@@ -66,7 +66,7 @@ Some text names something, and is checked, and resolved, where it's given:
 
 So a relative path is read by its slot's kind: in the app for a
 `wrapp-relative-path`, in the Wrappfile's folder for a `host-relative-path`
-([syntax.md § "Paths"](syntax.md#paths)). The names say what each is
+([paths.md](paths.md)). The names say what each is
 relative to.
 
 ## Kinds

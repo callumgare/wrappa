@@ -108,7 +108,7 @@ destination**, the destination in the app.
     (`stage://prefix/SharedSupport/wine`), from its `Contents/`, and checked
     against that stage. A module's stage is named as anywhere else:
     `stage://wine::prefix/SharedSupport/wine`. Only its files come, not its
-    declarations ([extensions/extension-points.md § "The `stage` scheme"](../extensions/extension-points.md#the-stage-scheme)).
+    declarations ([paths.md § "`stage://`"](paths.md#stage)).
   - **Any other path** is a file or folder of the Mac's, read only if it's
     allowed ([isolation.md](../isolation.md#paths-outside-the-app)). A
     relative one is in the Wrappfile's folder (a module's own folder, in a

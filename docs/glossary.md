@@ -428,7 +428,8 @@ read there as `${param.<name>}`. It's a node of the signature
 A kind of path, such as Windows' (`wine://C:\…`), what it means and how to
 download one: one of the [extension points](#extension-point), registered
 with `REGISTER PATH-SCHEME`. `stage://…`, `http` and `https` are wrappa's
-own ([extensions/extension-points.md](extensions/extension-points.md)).
+own ([wrappfile/paths.md](wrappfile/paths.md),
+[extensions/extension-points.md](extensions/extension-points.md)).
 
 ### Phase
 

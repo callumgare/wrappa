@@ -29,7 +29,7 @@ Wrappfile:
   `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
 
-wrappa has one more path scheme of its own, [`stage://`](#the-stage-scheme),
+wrappa has one more path scheme of its own, [`stage://`](../wrappfile/paths.md#stage),
 for a file in another stage, which can't be replaced.
 
 ```dockerfile
@@ -326,17 +326,9 @@ to itself, and only downloads.
 
 ### Where a path can have a scheme
 
-- **Its full form, wherever a path is taken** that it can resolve for: a
-  path in the app (`ADD`'s destination, `EDIT`'s file, a mount's target, the
-  program `LAUNCH` starts, and the rest), and where something is
-  read from (`ADD`'s source, a `bind` or `fetch` mount's source,
-  `APP --icon`).
-- **Its short form, only where a path in the app is taken.** Where a path is
-  the Mac's, `C:\…` is just a name.
-- **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
-- **Never in a `RUN`'s command**, which wrappa doesn't split into words:
-  `RUN C:\setup.exe` is handed to the shell as written, or to a
-  [command runner](#register-command-runner).
+Where a scheme's full and short forms may be written is with the rest of
+what a Wrappfile's paths mean, in
+[wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme).
 
 ### Downloading
 
@@ -378,26 +370,10 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
 
 ## The `stage` scheme
 
-`stage://<stage>/<path>` is a file or folder in another stage's tree,
-wrappa's own scheme, which nothing registers:
-
-```dockerfile
-ADD stage://prefix/SharedSupport/wine SharedSupport/wine
-ADD stage://wine::prefix/SharedSupport/wine SharedSupport/wine   # a module's stage
-RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
-```
-
-- **The stage's name ends at the first `/`**, as no stage's name has one, and
-  the path after it is from that stage's `Contents/`. `stage://prefix/.` is
-  all of it.
-- **It's written wherever a path is read rather than written**: `ADD`'s
-  source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
-  `source=`, `APP --icon`. As a destination, it's an error: a step only
-  writes its own tree.
-- **Only files come with it**, not the stage's declarations, as with
-  Docker's `COPY --from` ([wrappfile/blocks-and-scope.md § "Inherited scope"](../wrappfile/blocks-and-scope.md#inherited-scope)).
-- **A stage it names is built first**, and one that
-  names itself, directly or through others, is an error.
+`stage://<stage>/<path>`, a file or folder in another stage's tree, is
+wrappa's own, and can't be registered or replaced. It's specified with
+wrappa's other schemes, in
+[wrappfile/paths.md § "`stage://`"](../wrappfile/paths.md#stage).
 
 ## REGISTER EDITOR
 

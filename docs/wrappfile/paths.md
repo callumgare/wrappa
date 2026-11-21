@@ -1,0 +1,125 @@
+# Paths
+
+How a Wrappfile names a file or folder: a path with no scheme, which is in
+the app or on the Mac depending on where it's written, or a path with a
+scheme (`stage://…`, `https://…`, a module's `wine://…`), which the scheme
+says the meaning of. This page lists the schemes wrappa has of its own,
+and those its core modules add. How a module or Wrappfile adds one is
+[extensions/extension-points.md § "REGISTER PATH-SCHEME"](../extensions/extension-points.md#register-path-scheme).
+
+> **Status: draft spec, nothing implemented yet.**
+
+## Paths without a scheme
+
+- **A relative path is in the app**, from its `Contents/`
+  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level:
+  a [wrapp-relative path](../glossary.md#wrapp-relative-path).
+- **In a slot that reads from the Mac building it, a
+  [host-relative path](../glossary.md#host-relative-path), a relative path
+  is in the Wrappfile's folder** instead (a module's own folder, in a module), as a
+  Dockerfile's sources are in its build context: `ADD`'s source, a `bind`
+  mount's `source=`, `USE`'s module ([types.md](types.md#text-with-a-meaning)).
+  Planning writes each in full. Unlike a build context, the folder isn't
+  readable for being the Wrappfile's: a file in it is read only when it's
+  allowed, as any path of the Mac's is, usually with `--allow-path`
+  ([isolation.md](../isolation.md)).
+- **An absolute path is the Mac's** (`/Volumes/Drift/setup.exe`). A build
+  reads one outside the app only when it's allowed, pinned by a checksum, or
+  inside an input's path, and never writes outside the app
+  ([isolation.md](../isolation.md)).
+
+## Paths with a scheme
+
+A path with a scheme is the scheme's, a way to address something as a URL
+does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
+
+- **Its full form is `<name>://` and the scheme's own path**, written as
+  that kind of path is, never percent-encoded, with the scheme's own
+  separator: `wine://C:\Program Files\Drift`. A path with a space in it is
+  quoted, as any word with a space is.
+- **A scheme may have a short form**, a pattern a path with no scheme can
+  match (`C:\Program Files\Drift` for `wine://…`). Several schemes may claim
+  the same short form, and the newest that matches wins; the full form
+  always says which is meant
+  ([extensions/extension-points.md § "Its name and forms"](../extensions/extension-points.md#its-name-and-forms)).
+- **A scheme's name is global**, as a URL scheme is, not under a module's
+  name: `USE wine` gives the importer `wine://`, not `wine::wine://`.
+- **It's resolved while planning** to a path as if written in its place (a
+  path in the app, a file of the Mac's, another scheme's path, or the
+  scheme's own, to download), so the plan shows what it means
+  ([extensions/extension-points.md § "Resolving"](../extensions/extension-points.md#resolving)).
+
+### Where a path can have a scheme
+
+- **Its full form, wherever a path is taken** that it can resolve for: a
+  path in the app (`ADD`'s destination, `EDIT`'s file, a mount's target, the
+  program `LAUNCH` starts, and the rest), and where something is
+  read from (`ADD`'s source, a `bind` or `fetch` mount's source,
+  `APP --icon`).
+- **Its short form, only where a path in the app is taken.** Where a path is
+  the Mac's, `C:\…` is just a name.
+- **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
+- **Never in a `RUN`'s command**, which wrappa doesn't split into words:
+  `RUN C:\setup.exe` is handed to the shell as written, or to a
+  [command runner](../glossary.md#command-runner)
+  ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](../extensions/extension-points.md#register-command-runner)).
+
+## wrappa's own schemes
+
+| Scheme | Is | Can be replaced |
+| --- | --- | --- |
+| [`stage://`](#stage) | A file or folder in another stage's tree | No, and its name can't be registered |
+| [`http://`, `https://`](#http-and-https) | A download | Registrations stack on wrappa's own, the newest asked first |
+
+### `stage://`
+
+`stage://<stage>/<path>` is a file or folder in another stage's tree,
+which nothing registers:
+
+```dockerfile
+ADD stage://prefix/SharedSupport/wine SharedSupport/wine
+ADD stage://wine::prefix/SharedSupport/wine SharedSupport/wine   # a module's stage
+RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
+```
+
+- **The stage's name ends at the first `/`**, as no stage's name has one, and
+  the path after it is from that stage's `Contents/`. `stage://prefix/.` is
+  all of it. A module's stage is named through its namespace
+  (`stage://wine::prefix/…`).
+- **It's written wherever a path is read rather than written**: `ADD`'s
+  source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
+  `source=`, `APP --icon`. As a destination, it's an error: a step only
+  writes its own tree.
+- **Only files come with it**, not the stage's declarations, as with
+  Docker's `COPY --from` ([blocks-and-scope.md § "Inherited scope"](blocks-and-scope.md#inherited-scope)).
+- **A stage it names is built first**, and one that
+  names itself, directly or through others, is an error.
+- **In a layer's key**, it's the key of that stage's last step
+  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+
+### `http` and `https`
+
+`http://…` and `https://…` are downloaded, wherever something is read from
+(`ADD`'s source, a `fetch` mount's `url=`).
+
+- **A pinned one is kept in the
+  [download cache](../building/caching.md#the-download-cache)**, and checked
+  against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`
+  ([instructions.md § "ADD"](instructions.md#add)).
+- **A request must be allowed or pinned**
+  ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
+- **A Wrappfile or module can register for them too** (a download that
+  needs signing in to one site): registrations stack on wrappa's own, the
+  newest asked first, each able to pass a URL on to the next, down to
+  wrappa's
+  ([extensions/extension-points.md § "Downloading"](../extensions/extension-points.md#downloading)).
+
+## Schemes the core modules add
+
+A [core module](../glossary.md#core-module)'s schemes are global, as every
+scheme is, once the module is imported. Each is specified in its module's
+doc, and listed here, a row each, naming the scheme, its module and
+what it is.
+
+None ships yet ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
+A scheme a Wrappfile or another module registers is its own to document.

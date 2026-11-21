@@ -7,7 +7,8 @@ folder are the specification of the Wrappfile language:
 | Page | Covers |
 | --- | --- |
 | This page | What a Wrappfile is, a summary of its syntax, and a map of these pages |
-| [syntax.md](syntax.md) | The line grammar: words, quoting, `$`, `=`, the naming rule (a name first, or after `AS`), handles and values, case, the rules for names and paths, and how the syntax changes |
+| [syntax.md](syntax.md) | The line grammar: words, quoting, `$`, `=`, the naming rule (a name first, or after `AS`), handles and values, case, the rules for names, and how the syntax changes |
+| [paths.md](paths.md) | Paths: in the app or on the Mac, paths with a scheme and where one can be written, wrappa's own schemes (`stage://`, `http`, `https`) and those core modules add |
 | [instructions.md](instructions.md) | Every instruction, from `ADD` to `WHILE` |
 | [types.md](types.md) | Values (JSON), their kinds, the schema language `--kind=` writes, and `REGISTER KIND` |
 | [input.md](input.md) | Inputs: values a build is given from outside |

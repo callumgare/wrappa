@@ -346,25 +346,10 @@ The slot decides how a word is read, never the word:
 
 ## Paths
 
-- **A relative path is in the app**, from its `Contents/`
-  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level:
-  a [wrapp-relative path](../glossary.md#wrapp-relative-path).
-- **In a slot that reads from the Mac building it, a
-  [host-relative path](../glossary.md#host-relative-path), a relative path
-  is in the Wrappfile's folder** instead (a module's own folder, in a module), as a
-  Dockerfile's sources are in its build context: `ADD`'s source, a `bind`
-  mount's `source=`, `USE`'s module ([types.md](types.md)). Planning writes
-  each in full. Unlike a build context, the folder isn't readable for being
-  the Wrappfile's: a file in it is read only when it's allowed, as any path
-  of the Mac's is, usually with `--allow-path`
-  ([isolation.md](../isolation.md)).
-- **An absolute path is the Mac's** (`/Volumes/Drift/setup.exe`). A build
-  reads one outside the app only when it's allowed, pinned by a checksum, or
-  inside an input's path, and never writes outside the app
-  ([isolation.md](../isolation.md)).
-- **A path with a scheme is the scheme's** (`stage://prefix/drive_c`,
-  `wine://C:\setup.exe`, `https://…`), a way to address something as a URL
-  does ([extensions/extension-points.md](../extensions/extension-points.md)).
+A relative path is in the app, from its `Contents/`, except where a slot
+reads from the Mac, where it's in the Wrappfile's folder; an absolute path
+is the Mac's; and a path with a scheme (`stage://…`, `https://…`) is the
+scheme's. All of it is in [paths.md](paths.md).
 
 ## How the syntax changes
 
