@@ -220,6 +220,17 @@ signature: the `LAUNCH` part of `wrappa-plan/1`.
   default. The tests the foundation plan lists, comparing with `nix-hash` on
   a fixture tree, settle both.
 
+## Not reading Second Chance's code
+
+*Agreed. Callum, 2026-11-21* (moved here from AGENTS.md, where it was a
+repo rule).
+
+wrappa is a fresh implementation, so **Second Chance's code isn't consulted
+when implementing it**. Its behaviour is copied through the spec, which says
+what Second Chance does and records each deviation
+([second-chance.md](second-chance.md)), not through its sources. The one
+exception is Wine's shutdown, below.
+
 ## Shutting Wine down
 
 *Agreed. Callum and Claude, 2026-11-15.*
@@ -236,8 +247,8 @@ signature: the `LAUNCH` part of `wrappa-plan/1`.
   then `wineserver -k`; then `wineserver -k9`; then kill any process still
   in the prefix, found by its working folder, as `-k9` kills only the
   server.
-- **Second Chance's is the one to copy, an exception to not reading its
-  code**: getting it right took tuning (its periods, stretched on a heavily
+- **Second Chance's is the one to copy, an exception to
+  [not reading its code](#not-reading-second-chances-code)**: getting it right took tuning (its periods, stretched on a heavily
   loaded Mac; the race between `wineserver -w` and the system-programs
   check; leftovers from a killed session cleared before the next starts).
   Read `Packages/Modules/wine/Sources/WineKit/WineServer.swift`
@@ -248,7 +259,7 @@ signature: the `LAUNCH` part of `wrappa-plan/1`.
 ## The parser and the planner
 
 *Idea. Callum and Claude, 2026-11-16*, from the language review
-(`.local/reviews/2026-11-16-language-review.md`, § "P9. How it's built").
+(§ "P9. How it's built"; the review is kept locally, not in the repo).
 The spec is [execution-model.md](execution-model.md) and
 [wrappfile/syntax.md](wrappfile/syntax.md); this is how they might be
 built.
@@ -292,8 +303,8 @@ text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, gener
 
 ## Launch logic in an embedded language
 
-*Idea. Callum and Claude, 2026-11-16.* Set aside by the language review
-(`.local/reviews/2026-11-16-language-review.md`) and the language core plan
+*Idea. Callum and Claude, 2026-11-16.* Set aside by the language review and
+[the language core plan](historical-plans/2026-11-16-language-core.md)
 that followed it (decisions 9 and 11: a build language first), which let a
 launch loop and compute in the Wrappfile itself instead
 ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)). Kept here in case

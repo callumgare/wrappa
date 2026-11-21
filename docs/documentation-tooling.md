@@ -98,9 +98,11 @@ CI runs all of these, and any failure fails the pull request:
 Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
 via `AGENTS.md`) and the website. To keep it in one place:
 
-- `docs/wrappfile/*.md`, `docs/building/*.md`, `docs/app-runtime.md`, `docs/cli.md`,
-  `docs/goals-and-principles.md`, `docs/isolation.md`, `docs/modules/overview.md` and
-  `docs/second-chance.md` are published on the site. The site build copies them
+- `docs/wrappfile/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
+  `docs/execution-model.md`, `docs/glossary.md`, `docs/app-runtime.md`,
+  `docs/cli.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
+  `docs/modules/overview.md` and `docs/second-chance.md` are published on the
+  site. The site build copies them
   into Starlight's content folder and rewrites relative links between them.
   Their "Status" notes are removed once the feature ships.
 - Everything else in `docs/` (this file, plans, internal design) is

@@ -78,8 +78,8 @@ behind it. Nothing else may differ. What the app does differently is in
 | `INPUT --kind=<kind>` says what an input's value is, in the schema language ([wrappfile/types.md](wrappfile/types.md)), and only a `location` or `url` input allows what it names; an input given that the target never reads is a warning ([wrappfile/input.md](wrappfile/input.md)). | Callum, 2026-11-15. |
 | Which apps share a store or lock is `--shared-by=app\|all`, not a scope, as scope is where a name can be used ([wrappfile/stores.md](wrappfile/stores.md)). | Callum, 2026-11-15. |
 | `STAGE … FROM <path>` starts from a clone of a folder's contents, recording nothing, whether or not an app was built there ([wrappfile/instructions.md § "STAGE"](wrappfile/instructions.md#stage)). | Callum, 2026-11-15. |
-| `LAUNCH`'s core program must be a relative path in the app. | *Proposed, awaiting confirmation.* |
-| What belongs to Second Chance the app, rather than its builder, is left out: its vocabulary (the states it follows), its `sc` commands and environment variables, and its progress screen. Where a folder is named after Second Chance (`~/Library/Caches/SecondChance/`), wrappa's is named `wrappa`. | *Proposed, awaiting confirmation.* |
+| `LAUNCH`'s core program must be a relative path in the app. | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |
+| What belongs to Second Chance the app, rather than its builder, is left out: its vocabulary (the states it follows), its `sc` commands and environment variables, and its progress screen. Where a folder is named after Second Chance (`~/Library/Caches/SecondChance/`), wrappa's is named `wrappa`. | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |
 
 ## Second Chance's docs
 
@@ -115,10 +115,10 @@ END
 
 - **`updates`** is a list of the names of the updates applied, `[]` on a
   fresh build.
-- **`previous`** is the old app's tree. Its fields are what the old app
-  recorded.
+- **`previous`** is the old app's `Contents/` folder.
 - **The update stage is built `FROM ${input.previous}`**, a clone of the old
-  app that keeps its launch ([wrappfile/instructions.md § "STAGE"](wrappfile/instructions.md#stage)),
+  app's files; its launch is the update stage's own, or the top level's
+  ([wrappfile/instructions.md § "STAGE"](wrappfile/instructions.md#stage)),
   with `--target update`.
 - **An update that reads the build's source** (a disc, a download) is a
   fresh build.

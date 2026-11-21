@@ -29,15 +29,15 @@ STORE saves
   token, so another step of the same build shares it and another build or app
   waits. One that finds it taken says so (one of the builder's events, saying
   something else is using it), waits, and fails after the lock wait (30
-  minutes unless the caller says), naming who held it.
+  minutes, or `wrappa build --lock-wait`, or the Swift API's equivalent,
+  [cli.md § "wrappa build"](../cli.md#wrappa-build)), naming who held it.
 - **A step mounts one with `--mount=type=store,source=<store>,target=<path>`**,
   or a [`MOUNT`](instructions.md#mount) for as long as several steps need it:
   the target is a link to the store's folder while the step runs, so what the
   step changes there it changes in the store, then the link goes. A target
   the tree has already is an error.
 - **`snapshot`**, a word on its own among the mount's settings
-  (`--mount=type=store,source=saves,target=saves/,snapshot`), as `remove` is
-  on a `LAUNCH`'s, leaves a clone of what the store holds at the target
+  (`--mount=type=store,source=saves,target=saves/,snapshot`), leaves a clone of what the store holds at the target
   instead, so what the step changes there is thrown away.
 - **A build step may seed a kept store, never change one**, as it lasts
   beyond the build. A step that mounts a kept store that doesn't exist yet

@@ -14,6 +14,7 @@ is in [instructions.md](instructions.md); what a value can be, in
 INPUT disc --kind=location
 STATE renderer --one-of=metal,opengl = "metal"     # options before the =
 CONST window = {width: 800, height: 600}
+USE wine                                            # for wine::prefix, and its command runner
 
 STAGE game FROM wine::prefix
   ADD ${input.disc} Resources/game/
@@ -142,9 +143,10 @@ option  := "--" name [ "=" ( word | list | object ) ]
   its matching bracket**, by the same rule as after `=`:
   `--buttons=["Try Again", "Quit"]` is a list of two, and
   `--default={width: 800, height: 600}` an object.
-- **Options may be written anywhere among a line's words**, except:
+- **Options may be written anywhere among a line's words, as long as
+  they come**:
   - **before `=`**, as what follows it is an expression to the end of the
-    line: `STATE foo --kept = {bar: 4}`;
+    line: `STATE foo --kind=object = {bar: 4}`;
   - **before a raw command**, or a `LAUNCH`'s program: the first word that
     isn't an option starts it, and everything after it is the command, or
     the program's arguments.
@@ -172,10 +174,10 @@ option  := "--" name [ "=" ( word | list | object ) ]
   with no `\`:
 
   ```dockerfile
-  CONST patches = [
-    {id: "taffy-sort", url: "https://example.com/taffy.zip"},
-    {id: "widescreen", url: "https://example.com/wide.zip"},
-  ]
+  CONST patches = {
+    taffy-sort: {url: "https://example.com/taffy.zip"},
+    widescreen: {url: "https://example.com/wide.zip"},
+  }
   ```
 
 - **The same holds wherever a whole expression is expected**: the
@@ -196,6 +198,11 @@ comment taken off ([instructions.md § "RUN"](instructions.md#run)).
   for the shell, `$$` becoming `$`. A lone `$` isn't an error here.
 - **Quotes in it reach the shell**, which removes them, as a shell's quotes
   always are.
+- **So does `\`**, which the shell also removes, so `RUN wine C:\setup.exe`
+  reaches Wine as `C:setup.exe`. A [command runner](../glossary.md#command-runner)
+  that reads the command first can read it its own way (the wine module's
+  does, so `RUN wine C:\setup.exe` works where `USE wine` is in scope);
+  without one, quote the path: `RUN wine "C:\setup.exe"`.
 - **A `START`'s command ends at the line's last unquoted `AS <name>`**, and
   `AS` is case-insensitive ([Names and `AS`](#names-and-as)). So
   `START say Save as draft` runs `say Save`, as a process named `draft`. To

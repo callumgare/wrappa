@@ -193,7 +193,7 @@ A `STATE` or `CONST` needn't say its kind:
   declared `--kind=text = "none"` can't later be `SET` to `null`. In the
   JSON form, its `type` is a list: `["string", "null"]`.
 - **A `STATE` with neither a value nor `--kind` is an error**, as there's
-  nothing to take its kind from: `STATE answer --kind=text`.
+  nothing to take its kind from: `STATE answer`.
 
 ## A value in a word
 

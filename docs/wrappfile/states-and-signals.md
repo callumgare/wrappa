@@ -79,7 +79,7 @@ For a state:
   and includes the states it reads.
 - **A build's `SET` may only read what's known when planned**: inputs,
   `CONST`s, `PARAM`s, states, and values written out.
-  `SET dir = "${state.dir}/${input.disc.id}"` is fine. One that reads
+  `SET dir = "${state.dir}/${input.edition}"` is fine. One that reads
   something known only later fails the plan
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **What the build records into the app needs known values too**: a `LAUNCH`'s
@@ -178,7 +178,7 @@ whatever a step reads is the same in every build of that target.
     SET foo = "base"
   END
   STAGE builder
-    RUN echo ${state.foo} > some/file    # "main body"
+    RUN mkdir -p some && echo ${state.foo} > some/file    # "main body"
     SET foo = "builder"
   END
   STAGE main FROM base

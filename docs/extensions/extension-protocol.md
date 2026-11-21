@@ -598,7 +598,7 @@ When the build is planned:
 → { "type": "hello", "protocols": ["wrappa-extension/1"] }
 ← { "type": "hello", "protocol": "wrappa-extension/1" }
 → { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": "arial,times" } ], "arguments": [],
+    "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift",
                  "platform": { "arch": "arm64" }, "states": {} } }
 ← { "type": "response", "id": "f1",

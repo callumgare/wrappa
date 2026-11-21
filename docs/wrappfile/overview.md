@@ -8,7 +8,7 @@ folder are the specification of the Wrappfile language:
 | --- | --- |
 | This page | What a Wrappfile is, a summary of its syntax, and a map of these pages |
 | [syntax.md](syntax.md) | The line grammar: words, quoting, `$`, `=`, the naming rule (a name first, or after `AS`), handles and values, case, the rules for names and paths, and how the syntax changes |
-| [instructions.md](instructions.md) | Every instruction, from `ADD` to `WAIT` |
+| [instructions.md](instructions.md) | Every instruction, from `ADD` to `WHILE` |
 | [types.md](types.md) | Values (JSON), their kinds, the schema language `--kind=` writes, and `REGISTER KIND` |
 | [input.md](input.md) | Inputs: values a build is given from outside |
 | [blocks-and-scope.md](blocks-and-scope.md) | Contexts (what each kind of body holds); scope blocks (`STAGE`, `REGISTER`, `SIGNAL`) and plain blocks (`IF`, `FOR`, `LAUNCH`, `LAYER-HINT`, `ON` and the rest); the two types of scope, inherited scope (passed on through `FROM`) and lexical (`PARAM`); the top level, with and without a tree |

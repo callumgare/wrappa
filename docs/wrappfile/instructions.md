@@ -611,6 +611,7 @@ runs while it's in place, as a `RUN`'s `--mount` is for its step
 ([processes-and-mounts.md](processes-and-mounts.md)).
 
 ```dockerfile
+USE wine      # its command runner runs `wine C:\…`
 MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
 START wineserver --foreground --persistent AS wineserver
 UNMOUNT answers
@@ -826,7 +827,7 @@ END
   own ([RETURN](#return)).
 - **It reads the names declared where it's defined, not where it's used**:
   its `PARAM`s, what its body declares above, and what its stage has above
-  it, or the whole top level for one defined there. A value of the stage
+  it, or, for one defined at the top level, the top level as a stage sees it. A value of the stage
   using it reaches it only as a parameter, never by sharing a name.
 - **A state it reads has its value where the instruction is used**, in the
   run order: the name is found where it's defined, and a state has one
@@ -916,12 +917,15 @@ REGISTER INSTRUCTION busy-signal
   PARAM idle-after --option --kind=duration --default=5s
   RETURN SIGNAL
     PARAM process --kind=process
-    ON WINE::CPU-IDLE process --for=${param.idle-after}
+    ON CPU-IDLE process --for=${param.idle-after}
   END
 END
 
+USE ./modules/net.wrappfile
+
 REGISTER INSTRUCTION server
-  START Resources/server/run --port=8123 --ready-when=server-up AS server
+  SIGNAL server-up ON NET::PORT-OPEN 8123
+  START --ready-when=server-up Resources/server/run --port=8123 AS server
   RUN ./seed-database.sh
   RETURN --kind=process server
 END
@@ -1101,9 +1105,11 @@ no further into it ([syntax.md](syntax.md)).
     these.
   - **`type=fetch,url=<url>,sha256=<hash>,target=<path>`**: a download (a
     URL, or a path in a scheme that downloads) by its
-    hash, optionally `unpack=true`, unpacked as `ADD --unpack` would, and
-    `member=<file>`, through the
+    hash, through the
     [download cache](../building/caching.md#the-download-cache), cloned in.
+    `unpack=true` unpacks all of it, as a lone `ADD --unpack` would, and
+    `unpack=<path in archive>` just that file, put at the target, as
+    `ADD --unpack=<path in archive>` does.
 
   > **Unlike Docker's `RUN --mount`**: the target is a path in the app,
   > relative, and mustn't exist, where Docker's is an absolute path that a
@@ -1241,7 +1247,7 @@ END
   ([syntax.md](syntax.md)). A stage can be named anywhere in the file,
   above or below it; one that builds on or copies from itself, directly or
   through others, is an error ([Inherited scope](blocks-and-scope.md#inherited-scope)).
-- **Without `FROM`**, the stage starts from an empty tree, recording nothing.
+- **Without `FROM`**, the stage starts from an empty tree, and, with a target, from what the top level recorded.
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
@@ -1281,6 +1287,7 @@ Starts a process that runs beside the lines after it, until its
 ([processes-and-mounts.md](processes-and-mounts.md)).
 
 ```dockerfile
+USE wine      # its command runner runs `wine C:\…`
 START wineserver --foreground --persistent AS wineserver
 RUN wine C:\setup\setup.exe /s
 RUN wine C:\setup\patch.exe /s
@@ -1394,7 +1401,7 @@ ended and the `ON`s watching it are done.
 STORE <name> [--retention=keep|cache|session] [--shared-by=app|all] [--exclusive[=<lock>]]
 ```
 
-Declares a store, which steps and launches below it can mount ([Stores](stores.md)).
+Declares a store, which steps below it can mount, and a launch reaches by its folder, `${store.<name>}` ([Stores](stores.md)).
 
 - **`--retention` says how long it lasts, and so where it is**: `keep` (the
   default) until someone removes it, in Application Support; `cache` until

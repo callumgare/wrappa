@@ -544,6 +544,7 @@ END
 ```
 
 ```dockerfile
+USE wine
 RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 ```
 
@@ -595,7 +596,7 @@ REGISTER WATCHABLE PORT-OPEN tools/port-open
 # Wrappfile
 USE ./modules/net.wrappfile
 SIGNAL server-up ON NET::PORT-OPEN 8123
-START Resources/server/run --port=8123 --ready-when=server-up AS server
+START --ready-when=server-up Resources/server/run --port=8123 AS server
 ```
 
 - **`<keyword>` registers a name**, as an `INSTRUCTION` does

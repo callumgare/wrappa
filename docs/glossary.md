@@ -98,7 +98,9 @@ Of a [signal](#signal): able to be [triggered](#trigger). A signal with no
 parameters is armed from its declaration to the end of its scope. One with
 parameters is unarmed until something **arms** it, giving it its arguments
 (`RUN --monitor-process`, `START --monitor-process`, `START --ready-when`,
-or a code instruction run as a process), and is armed until that thing ends.
+`--fail-when` or `--done-when`, or a code instruction run as a process), and
+is armed until that thing ends, or, for `--ready-when`, `--fail-when` and
+`--done-when`, until its first trigger.
 Arming one that's armed already is an error naming both causes. `ON` never
 arms a signal: it only listens
 ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)). See
@@ -524,7 +526,8 @@ at launch, read as it stands, or [followed](#followed)
 
 An instruction that changes the [tree](#tree) when the build runs it
 (`ADD`, `RUN`, `EDIT`), as a Dockerfile instruction that makes a layer does.
-Every step is keyed and cached ([building/layers.md](building/layers.md)).
+Every step is keyed, and a layer is kept after some
+([building/layers.md](building/layers.md)).
 Where there's no tree, as at the top level with a target, steps are skipped.
 
 ### Store

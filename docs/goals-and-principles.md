@@ -40,19 +40,21 @@ a failure clear, not prevent it.
 wrappa uses concepts, syntax and conventions people already know where it
 can. Someone seeing a Wrappfile for the first time should get a sense of how it
 works without reading the reference first. Docker is the main source of inspiration.
-The "Wrappfile" filename deliberately mimics Docker's "Dockerfile" to help 
-communicate that it's syntax is very similar. Both the general [instruction](glossary.md#instruction) based
-building approach structured in [stages](glossary.md#stage) (`STAGE … FROM …`, after Docker's `FROM … AS …`) but also the specific
-instructions it makes available (`ADD`, `RUN --mount`,
-etc). It also adopts other concepts from docker like it's 
-[layer](glossary.md#layer) cache approach. However docker isn't the only place we adapt ideas from.
+The "Wrappfile" filename deliberately mimics Docker's "Dockerfile" to help
+communicate that its syntax is very similar: both the general
+[instruction](glossary.md#instruction)-based approach to building, structured in
+[stages](glossary.md#stage) (`STAGE … FROM …`, after Docker's `FROM … AS …`), and
+the specific instructions it makes available (`ADD`, `RUN --mount`, etc.). It
+also adopts other concepts from Docker, like its [layer](glossary.md#layer) cache.
+However, Docker isn't the only place we adopt ideas from.
 
-We have to be careful about invoking existing ideas however. While the assumptions
-that familiarity brings can be helpful for some one to quickly understand how 
-to use wrappa this this only works if those assumptions hold. Otherwise it can lead to 
-mistakes, confusion and annoyance which is generally a worse experience than having
-something unfamiliar that requires some reading/experimentation to understand.  
-  
+We have to be careful about invoking existing ideas, however. While the
+assumptions that familiarity brings can help someone quickly understand how
+to use wrappa, this only works if those assumptions hold. Otherwise it can lead
+to mistakes, confusion and annoyance, which is generally a worse experience
+than something unfamiliar that takes some reading or experimenting to
+understand.
+
 So we want to:
 
 - **Borrow a name or syntax only if it behaves the way people will expect**
@@ -73,12 +75,12 @@ So we want to:
 
 Code that runs in a build or an app is trusted not to be malicious. wrappa
 isolates what it runs where it can with the goal of avoiding mistakes (like a [step](glossary.md#step) that
-writes in the wrong folder, or a program that searches every disk) and to help make
-it explicit to anyone trying to understand what resources a wrapp has access to by
-trying to make access to host resources explicit. Any security benefits that come
-from isolation are provided on a best effort basis. We promises
-none of the separation of a Docker container, so shouldn't be used run code that isn't
-trusted (at least not without other security measures being put in place first).
+writes in the wrong folder, or a program that searches every disk), and so
+that anyone trying to understand what a wrapp can reach can see it, as access
+to the Mac's resources is made explicit. Any security benefit that comes from
+isolation is provided on a best-effort basis. We promise none of the
+separation of a Docker container, so wrappa shouldn't be used to run code that
+isn't trusted (at least not without other security measures in place first).
 
 - **A build reads only what it is given**: outside the app, the paths whoever
   runs it allows, the paths its [inputs](glossary.md#input) give, files pinned by a checksum, the
@@ -87,12 +89,12 @@ trusted (at least not without other security measures being put in place first).
   ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
   Nothing is read for being "next to" the Wrappfile
   ([isolation.md § "File system access"](isolation.md#file-system-access)).
-- **A build shouldn't be able to destructively change what is meant to outlive it**: a 
-  kept store can be seeded by a build step if it's not been created before but it shouldn't
-  be able to modify the contents of an existing kept store.
-- **An engine shows the program only its own world.** A Wine
-  prefix by default should include no fs links to the outside fs.
-  Connections must be made explicitly.
+- **A build shouldn't be able to destructively change what is meant to outlive it**: a
+  kept store can be seeded by a build step if it hasn't been created before, but
+  a build can't modify the contents of an existing kept store.
+- **A program run in an environment of its own sees only that
+  environment.** A Wine prefix has no links to the Mac's file system unless
+  the Wrappfile makes them.
 - **Apps are isolated from each other too.** A store belongs to its app unless
   it is declared `--shared-by=all`, which makes it an explicit connection
   shared by every app that declares it (one sign-in serving several games).

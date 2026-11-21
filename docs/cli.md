@@ -20,8 +20,14 @@ package is the product, and everything the CLI does can be done from Swift.
 | [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer |
 | [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
 
-A failure prints `error:` and its reason and exits non-zero. A problem in a
-Wrappfile names its file and line.
+A failure prints `error:` and its reason. A problem in a Wrappfile names its
+file and line. Every command exits with one of:
+
+| Code | Means |
+| --- | --- |
+| 0 | It succeeded. Warnings don't change it. |
+| 1 | It failed: a build or plan that failed, `lint` finding an error (warnings alone exit 0), `fmt --check` finding a file that isn't formatted, a store that couldn't be removed. |
+| 2 | The command line was wrong: an unknown command or option, a missing argument, a value that doesn't parse. Nothing was done. |
 
 A relative path given on the command line (the Wrappfile, `--out`,
 `--input`, `--allow-path`, `--icon`) is from the current directory, as any
@@ -195,19 +201,21 @@ Prints what building a stage would run, each step with where it was written
 ## wrappa build
 
 ```text
-wrappa build <Wrappfile> --out <app> [--target <stage>] [--input <name>=<value>]… [--app-id <id>] [--icon <path>] [--sign <identity>] [--cache all|off] [--allow-path <path>]… [--allow-net-req <url>]… [--events plain|json]
+wrappa build <Wrappfile> --out <app> [--target <stage>] [--input <name>=<value>]… [--app-id <id>] [--icon <path>] [--sign <identity>] [--cache all|off] [--lock-wait <duration>] [--force] [--allow-path <path>]… [--allow-net-req <url>]… [--events plain|json]
 ```
 
 Builds a stage into an app with the runner, then signs it.
 
 | Option | Meaning |
 | --- | --- |
-| `--out <app>` | Where the app is written |
+| `--out <app>` | Where the app is written. An app already there is replaced if its bundle id is the one being built; otherwise the build fails before it starts, naming both ids, unless `--force` is given |
+| `--force` | Replaces whatever is at `--out`, whatever its id |
 | `--target`, `--input`, `--allow-path`, `--allow-net-req` | As for [`plan`](#wrappa-plan) |
 | `--app-id <id>` | The app's id, over the Wrappfile's `APP --default-id` ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)) |
 | `--icon <path>` | The app's icon, an `.icns`, over the Wrappfile's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` as one from outside the app is ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)), and is allowed by being given, as an input's path is. |
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
+| `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrappfile/types.md](wrappfile/types.md)); 30 minutes by default ([wrappfile/stores.md](wrappfile/stores.md)) |
 | `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), a line each, or one JSON object a line ([wrappfile/states-and-signals.md § "Following a build"](wrappfile/states-and-signals.md#following-a-build)). |
 
 A build never asks anything: what it needs is given before it starts.
@@ -236,15 +244,17 @@ that isn't signed, and the build has changed what it copied in (the
 ## wrappa fmt
 
 ```text
-wrappa fmt <file or folder>… [--check]
+wrappa fmt <file or folder>… [--check] [--allow-path <path>]…
 ```
 
-Writes Wrappfiles in the one style, in place, a folder searched for files named
-`Wrappfile`.
+Writes Wrappfiles in the one style, in place, a folder searched, with the
+folders inside it, for files named `Wrappfile` or ending in `.wrappfile` (a
+module's, [modules/overview.md](modules/overview.md)).
 
 | Option | Meaning |
 | --- | --- |
 | `--check` | Changes nothing, names each file that isn't formatted, and fails if any isn't |
+| `--allow-path <path>` | A folder or file `fmt` may read to find a signature: a code instruction's program, or a module a file uses, outside the paths it's given. As for [`plan`](#wrappa-plan). Repeatable. |
 
 ### The style
 
@@ -325,4 +335,5 @@ read all of it.
 | `wrappa build` takes `--icon`, over the Wrappfile's. | Callum, 2026-11-14. |
 | `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
+| Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

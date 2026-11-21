@@ -3,13 +3,13 @@
 wrappa builds macOS `.app` bundles from **Wrappfiles**, a Dockerfile-like
 language. This repo is a monorepo with the core Swift package (at the root, so
 it can be depended on by URL), the `wrappa` CLI (`cli/`), and the website
-(`website/`). The planned layout is in
-`.local/plans/in-progress/2026-11-10-wrappa-foundation.md`. No code exists yet;
-the specs in `docs/` come first.
+(`website/`). The planned layout is in the foundation plan, which is still
+in progress (kept locally, under `.local/plans/`). No code exists yet; the
+specs in `docs/` come first.
 
 ## What we're building
 
-**The core product would be the wrappa swift library.** That library maybe used by
+**The core product would be the wrappa swift library.** That library may be used by
 third parties directly but our other products would also mostly be built around it. The
 `wrappa` CLI parses arguments, calls the library and prints what
 it returns.
@@ -22,9 +22,9 @@ point, not as wrappa's source of truth
 ([docs/second-chance.md](docs/second-chance.md)). Until Callum decides
 otherwise, the spec says what Second Chance does, and each deliberate deviation
 is recorded in a "Deviations from Second Chance" table: the affected doc's, or
-for the Wrappfile language, docs/second-chance.md's.
-**Don't consult Second Chance's code** when implementing: wrappa is a fresh
-implementation.
+for the Wrappfile language, docs/second-chance.md's. Implementing from
+the spec rather than Second Chance's code is covered in
+[docs/implementation-notes.md § "Not reading Second Chance's code"](docs/implementation-notes.md#not-reading-second-chances-code).
 
 ## Goals and principles
 
@@ -37,18 +37,19 @@ need neither Xcode nor the Command Line Tools, so nothing may depend on
 
 Principles:
 
-1. **Borrow what's familiar, where its assumptions hold.** Docker first, but not
-   only Docker. Something that only looks familiar gets a name of its own.
+1. **Adopt existing concepts/syntax/conventions where we can satisfy the
+   assumptions that brings.** Docker first, but not only Docker. Something
+   that only looks familiar gets a name of its own.
 2. **Isolate where it can, to prevent accidents.** Best effort, not a security
    boundary. What reaches outside the app is written down in the Wrappfile.
 
 ## Documentation
 
-`docs/` holds per-feature/area documentation. Read the one that covers what you are touching. The summaries are writen to help indicate when it's likely useful for you to read. Reach for `AGENTS.md` when the material is more overview related, reach for `docs` when you want more in-depth info relating to a specific feature/area.
+`docs/` holds per-feature/area documentation. Read the one that covers what you are touching. The summaries are written to help indicate when it's likely useful for you to read. Reach for `AGENTS.md` when the material is more overview related, reach for `docs` when you want more in-depth info relating to a specific feature/area.
 
 | Doc | Read it when |
 | --- | --- |
-| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision or deviation: the goal of working on a standard macOS install (no Xcode tools); borrow what's familiar where its assumptions hold; isolate where it can, to prevent accidents |
+| [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision or deviation: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
 | [docs/second-chance.md](docs/second-chance.md) | Comparing wrappa with Second Chance, or proposing or recording a deviation: why the first draft copies it, the rules for differing, the Wrappfile language's deviations, Second Chance's updates, and which of its docs became which of ours |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a Wrappfile may compute where: how a Wrappfile is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached, followed), what may be computed when, the top level and the tree, following a build |
 | [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (node, context, handle, watcher, armed, trigger, followed, …), or adding one: a summary table by area, then a section per term to link to |
@@ -59,7 +60,7 @@ Principles:
 | [docs/extensions/extension-points.md](docs/extensions/extension-points.md) | Touching `REGISTER`, custom instructions' lookup, unpacking, paths like `wine://C:\…` and `stage://…`, `EDIT`'s editors, how a `RUN`'s command is run, or what a watcher can watch: the extension points (`INSTRUCTION`, `UNPACKER`, `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER`, `WATCHABLE`), a command runner's options, a handler as a block or a program, `${handler.…}`, which handler is used (newest first), resolving, running and downloading a scheme's paths, `http`/`https` as replaceable schemes, wrappa's own watchables |
 | [docs/extensions/executable-handlers.md](docs/extensions/executable-handlers.md) | Touching a handler that's a program (an executable handler: `REGISTER INSTRUCTION <name> <path>`, an unpacker's, path scheme's, editor's or command runner's) or `WrappaExtensionKit`: what it's asked when (lint, plan, build, launch), a code instruction's signature and the handle it returns, its steps, declared calls and downloads, what it may reach and call, where it can be used, and running in a launch |
 | [docs/extensions/extension-protocol.md](docs/extensions/extension-protocol.md) | Touching how wrappa talks to an executable handler, or writing one: the JSON messages (`hello`, `request`, `response`), each provider's actions and phases, `signature` and its schemas, `describe`'s `returns`, the `lint` phase's unknowns, steps, resolving, the handler's own `call` and `download` requests, needs and sandboxes, processes |
-| [docs/wrappfile/blocks-and-scope.md](docs/wrappfile/blocks-and-scope.md) | Touching blocks, contexts, the top level or how a name is looked up: contexts (what each kind of body holds, and what a node is in it), scope blocks (`STAGE`, `REGISTER`) and plain blocks (`IF`, `FOR`, `LAUNCH`, `LAYER-HINT`, `ON`, …), the two types of scope (inherited scope, passed on through `FROM` like Docker's `ENV`; lexical, for `PARAM`), a returned handle's name, declaration order, the default build |
+| [docs/wrappfile/blocks-and-scope.md](docs/wrappfile/blocks-and-scope.md) | Touching blocks, contexts, the top level or how a name is looked up: contexts (what each kind of body holds, and what a node is in it), scope blocks (`STAGE`, `REGISTER`, `SIGNAL`) and plain blocks (`IF`, `FOR`, `LAUNCH`, `LAYER-HINT`, `ON`, …), the two types of scope (inherited scope, passed on through `FROM` like Docker's `ENV`; lexical, for `PARAM`), a returned handle's name, declaration order, the default build |
 | [docs/wrappfile/stores.md](docs/wrappfile/stores.md) | Touching stores or locks: names, mounting, seeding, declarations, where they live |
 | [docs/wrappfile/states-and-signals.md](docs/wrappfile/states-and-signals.md) | Touching `STATE`/`SET`, `SIGNAL`, `ON`, `TRIGGER`, `--monitor-process`, watchers, or what a caller follows of a build (`--events`, what's replayed from a layer): one state with one value along the run order, following a build by its signals' triggers, the run order, declaring a signal with parameters, arming it, a trigger's data, watching a process |
 | [docs/wrappfile/processes-and-mounts.md](docs/wrappfile/processes-and-mounts.md) | Touching `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, a `RUN`'s leftover processes, or anything that runs beside a step: what's alive when, why no layer is kept while something is, what ends a process or mount, ending one early (`--fail-when`, `--done-when`, `--timeout`), in a launch, a command runner's part |
@@ -69,7 +70,7 @@ Principles:
 | [docs/building/layers.md](docs/building/layers.md) | Touching the layer cache: keys, when layers are kept and restored, pruning |
 | [docs/building/caching.md](docs/building/caching.md) | Touching anything a build keeps between builds: the download cache, and where the layer cache and cache stores fit |
 | [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, stores and locks, and its deviations from Second Chance |
-| [docs/modules/overview.md](docs/modules/overview.md) | Touching `USE`, or anything that resolves a name across Wrappfiles: importing a Wrappfile, module names and `:` namespacing, `DIRECTLY`, core modules |
+| [docs/modules/overview.md](docs/modules/overview.md) | Touching `USE`, or anything that resolves a name across Wrappfiles: importing a Wrappfile, module names and `::` namespacing, `DIRECTLY`, core modules |
 | [docs/second-chance-modules.md](docs/second-chance-modules.md) | Picking up Second Chance's set-aside module features: engines, path types, module instructions and options, and what was found sandboxing Wine |
 | [docs/isolation.md](docs/isolation.md) | Touching anything that reads or writes outside the app, `RUN`'s sandbox, allowed paths, the network, or store scope: what a build and an app may reach, and why |
 | [docs/cli.md](docs/cli.md) | Touching the `wrappa` CLI: every command, flag, output format and exit code, what `lint` checks and `fmt`'s style |
@@ -86,7 +87,7 @@ row and a section there.
 
 ### Citing the documentation
 
-If the docs provide some relevent and useful info about the behaviour or context of some code then you should cite the relevent section in a code comment. Citations should be in the form of `docs/<file>.md § "<heading>"`, optionally followed by `- <the specific claim>` where the section covers several.
+If the docs provide some relevant and useful info about the behaviour or context of some code then you should cite the relevant section in a code comment. Citations should be in the form of `docs/<file>.md § "<heading>"`, optionally followed by `- <the specific claim>` where the section covers several.
 
 Citing docs is especially important for tests which should cite the requirement they are testing whenever such a requirement is listed in the docs. For example:
 
@@ -138,5 +139,5 @@ Unless the user explicitly indicates otherwise the plan or major change should i
 
 - [ ] Adding full tests for all requirements.
 - [ ] The plan file created in (or an exact copy put into) the `docs/historical-plans` directory with the filename `YYYY-MM-DD-title.md`.
-- [ ] A docs/*.md file should be added when working on a feature that isn't covered by the existing docs, or if there is already an existing relevant doc it should be updated. If adding new feature that is a superset of an existing feature with an existing doc file consider renaming the existing file under the new superset feature name and placing it's existing contents into a new section dedicated to that subfeature.
+- [ ] A docs/*.md file should be added when working on a feature that isn't covered by the existing docs, or if there is already an existing relevant doc it should be updated. If adding new feature that is a superset of an existing feature with an existing doc file consider renaming the existing file under the new superset feature name and placing its existing contents into a new section dedicated to that subfeature.
 - [ ] If the `docs/` file structure or any filenames in it have changed, AGENTS.md is updated so that every file is listed in the docs table and optionally if useful it's also linked in relevant sections elsewhere in the document (no more than 2 times).

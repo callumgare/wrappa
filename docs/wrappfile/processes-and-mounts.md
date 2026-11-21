@@ -11,6 +11,7 @@ with
 [`UNMOUNT`](instructions.md#unmount).
 
 ```dockerfile
+USE wine      # its command runner runs `wine C:\…` (unquoted, the shell would take the `\`)
 MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
 START wineserver --foreground --persistent AS wineserver
 RUN wine C:\setup\setup.exe /s      # reads the answers mounted at setup.iss
@@ -32,6 +33,7 @@ STOP wineserver
   ([What ends them](#what-ends-them)):
 
   ```dockerfile
+  USE wine
   START wineserver --foreground --persistent
   RUN wine C:\setup\setup.exe /s
   # the server is stopped at the stage's end

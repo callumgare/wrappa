@@ -6,8 +6,8 @@ Status: implemented in the spec, 2026-11-15
 chose the paired-instruction shape (proposal 1 below) on 2026-11-15. The
 To decide items still open went into the spec's "Not decided yet" lists,
 the spec using the names and choices proposed here. Frozen as written then. It comes out of the wine module's
-plan ([2026-11-15-wine-module.md](../../.local/plans/in-progress/2026-11-15-wine-module.md), "Steps that
-share a session"), whose proposals it replaces.
+plan (`2026-11-15-wine-module.md`, "Steps that
+share a session") *[Post-implementation edit, 2026-11-21, Claude for Callum: the link became plain text, as `.local/` stopped being committed and the wine module's plan is local until it's implemented.]*, whose proposals it replaces.
 
 ## Why
 

@@ -196,7 +196,7 @@ IF platform.arch == "arm64"
 END
 
 STAGE prefix
-  RUN ./make-prefix.sh --arch=${state.arch}   # "arm64" on an Apple silicon Mac
+  RUN mkdir -p drive_c && echo ${state.arch} > drive_c/arch.txt   # "arm64" on an Apple silicon Mac
 END
 
 ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: no tree
@@ -250,7 +250,7 @@ them ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md),
 - **In a build, an `ON`'s body may only trigger signals**: `TRIGGER
   <signal>`, its data given as options, with `IF`s around them and nothing
   else. It can't `SET`, so nothing a step reads depends on when a log line
-  or a file appeared. `--when=` and `--latest` stay. At launch, an `ON`'s
+  or a file appeared. `--when=` and `--latest` work there as anywhere. At launch, an `ON`'s
   body may hold anything a launch may run.
 - **`TRIGGER` may also be written between steps**:
   `TRIGGER phase --name=installing`.
