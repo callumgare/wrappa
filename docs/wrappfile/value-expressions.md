@@ -18,7 +18,7 @@ where it comes from: `${const.install-dir}` in a word, or
 | `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions.md#start) |
 | `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions.md#store) |
 | `error.<field>` | in a `TRY`'s `ELSE`, the failure: `step` (the line that failed), `exit-code` (a command's) and `message` (wrappa's description) | `TRY` ([instructions.md](instructions.md)) |
-| `platform.arch`, `platform.macos` | the Mac building | the core |
+| `platform.arch`, `platform.macos` | the Mac: in a build, the one building; in a launch, the one the app is opened on, which may not be the one that built it | the core |
 
 A module's are read through its name: `${wine::const.bin}`
 ([modules/overview.md](../modules/overview.md)).
@@ -26,8 +26,8 @@ A module's are read through its name: `${wine::const.bin}`
 - **When each is known** (when planned, when reached, or followed) is
   [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).
   A build's steps read only what's known when planned; a `${signal.…}`, a
-  `${process.…}`, a signal's `${param.…}`, a `${store.…}`, an `${error.…}`
-  and a `${state.…}` in a launch are known when reached.
+  `${process.…}`, a signal's `${param.…}`, a `${store.…}`, an `${error.…}`,
+  and a `${state.…}` or `${platform.…}` in a launch are known when reached.
 - **An input, `CONST` or `STATE` has inherited scope**: it's read below its
   declaration in its stage, and in every stage built `FROM` that one, and a
   top-level one by every stage that runs after it. **A param has lexical

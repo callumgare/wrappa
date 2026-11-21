@@ -13,6 +13,7 @@
 | [`LAUNCH`](#launch) | record, or block | How the app starts its program, or the steps it runs, and the stores they see. |
 | [`LAYER-HINT`](#layer-hint) | block | Where a layer is worth keeping. |
 | [`LOCK`](#lock) | declaration | A lock stores are used under. |
+| [`MODULE`](#module) | declaration | A module's id, which owns its stores and locks. |
 | [`MOUNT`](#mount) | declaration | Places a store, a file or a download in the tree until its `UNMOUNT`. |
 | [`ON`](#on) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
 | [`REGISTER`](#register) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
@@ -72,7 +73,7 @@ its `UNTIL <condition>` instead.
 ## ADD
 
 ```dockerfile
-ADD [--checksum=sha256:<hash>] [--unpack[=<path in archive>]]… <src> <dest>
+ADD [--checksum=sha256:<hash>] [--unpack[=<path in archive>]]… [--chmod=<mode>] <src> <dest>
 ```
 
 ```dockerfile
@@ -82,6 +83,7 @@ ADD stage://prefix/SharedSupport/wine SharedSupport/wine
 ADD --checksum=sha256:0d3f… /Volumes/Drift/Data Resources/game/data/
 ADD --checksum=sha256:4c13… --unpack=Drift/data.zip --unpack \
     https://example.com/drift.zip Resources/game/
+ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/
 ```
 
 Puts a file or folder in the tree: one of the Wrappfile's folder, another
@@ -161,6 +163,13 @@ destination**, the destination in the app.
   - **Why not another**: SWHID (ISO/IEC 18670) is Git's tree hash, SHA-1 in
     its published version and blind to empty folders; Go's `h1:` hash leaves
     out the executable bit and symlinks, which an app depends on.
+- **`--chmod=<mode>`** sets the mode of what's added, in octal (`755`,
+  `0644`), as Docker's `ADD --chmod` does: of each file and folder, an
+  unpacked archive's contents included. Without it, a file from the Mac, an
+  input or a stage keeps its mode, an unpacked file the one its archive
+  gives, and a download is `644`, so a downloaded program needs
+  `--chmod=755` to run. Only the permission bits are taken: a mode above
+  `0777` is an error.
 - **`--unpack[=<path in archive>]`** unpacks the archive. Without it, a file
   is put at `<dest>` as it is: nothing is unpacked unless the step asks.
   The source must be a file, not a folder.
@@ -204,13 +213,17 @@ destination**, the destination in the app.
 ## APP
 
 ```dockerfile
-APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>]
+APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]…
 ```
 
 ```dockerfile
 APP --icon=Resources/drift.icns                  # already in the app
 APP --icon=/Users/me/icons/drift.icns \
     --icon-checksum=sha256:7be0…                  # copied in from the Mac
+
+# Part of the wine module's prefix stage
+APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
+    --entitlement=com.apple.security.cs.allow-dyld-environment-variables
 ```
 
 - **`--icon=<path>`** is the app's icon, an `.icns`. The build sets it as the
@@ -240,7 +253,20 @@ APP --icon=/Users/me/icons/drift.icns \
   gives none.
   - **The caller's id always wins** (`wrappa build --app-id`).
   - **With neither, the build fails** rather than name an app by accident.
-- **For each value, the last `APP` a stage reaches wins** (`--icon` and
+- **`--entitlement=<key>`** gives the app an entitlement, set to `true`,
+  as many as needed: what the hardened runtime otherwise refuses, such as
+  Wine's need to write code into memory
+  (`com.apple.security.cs.allow-unsigned-executable-memory`). Every
+  executable the build signs is signed with them, the launcher included
+  ([cli.md § "Signing"](../cli.md#signing)).
+  - **They add up, rather than the last winning**: each `APP` adds to the
+    set, through `FROM` and from the top level, so `wine::prefix` declares
+    what Wine needs and a stage built from it adds its own. None is ever
+    taken away.
+  - **The plan lists the whole set**
+    ([building/planning.md](../building/planning.md)), so what the app is
+    allowed is seen before it's built.
+- **For each other value, the last `APP` a stage reaches wins** (`--icon` and
   `--icon-checksum` together, as one), inherited
   through `FROM`. So `APP --name=Drift --icon=a.icns` then `APP --icon=b.icns`
   keeps the name `Drift` and the icon `b.icns`.
@@ -456,11 +482,23 @@ in the Dockerfile: it depends on where the build put the program.
 
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), started by the
   app's launcher itself ([app-runtime.md](../app-runtime.md#launching)). An
-  absolute path is refused. Everything after it is its arguments. It takes
-  no environment and no stores of its own: a program that needs them is
-  started by a `LAUNCH` block's `RUN`, which sets its environment as any
-  shell command can and passes it a store's folder
-  ([The block form](#the-block-form)).
+  absolute path is refused. Everything after it is its arguments. It starts
+  in the app's `Contents/`, as a `LAUNCH` block's `RUN` does. It takes no
+  environment and no stores of its own: a program that needs them, or that
+  writes to the folder it starts in, is started by a `LAUNCH` block's `RUN`,
+  which sets its environment as any shell command can, passes it a store's
+  folder, or starts it there
+  ([The block form](#the-block-form)):
+
+  ```dockerfile
+  STORE data
+  LAUNCH
+    RUN cd ${store.data} && exec "$$OLDPWD/Resources/game/drift"   # writes ./saves/ in the store
+  END
+  ```
+
+  > **Unlike Second Chance's**, whose program starts in the app's folder
+  > in Application Support, both forms start in `Contents/`.
 - **A launch mounts nothing.** The app is signed when it's built, and a
   mount, a link placed in the app, would change it. A program reaches a
   store through its folder's path, `${store.<name>}`, given to it by a
@@ -521,10 +559,12 @@ in the app, the first time only.
   Wrappfile
   ([building/planning.md § "The plan as JSON"](../building/planning.md#the-plan-as-json)).
   What's known only when reached (a `${state.…}`, `${signal.…}`,
-  `${process.…}`, `${store.…}` or `${error.…}`, an `IF`, a loop) is left for
-  the app
+  `${process.…}`, `${store.…}`, `${platform.…}` or `${error.…}`, an `IF`, a
+  loop) is left for the app
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
-  A `${platform.…}` is still the Mac that builds.
+  A `${platform.…}` is the Mac the app is opened on, which may not be the
+  one that built it, so `IF platform.arch == "arm64"` in a launch picks the
+  program for the Mac it runs on.
 - **It runs after the whole build, so it starts from the build's end**, as if
   it were written there: with everything the target has at its end, each
   state at its value there, not at the `LAUNCH` line. What it declares is the
@@ -594,11 +634,37 @@ with `&&` in one `RUN`.
 ## LOCK
 
 ```dockerfile
-LOCK <name> [--shared-by=app|all]
+LOCK <name> [--shared-by=app|group:<group id>]
 ```
 
 A lock that every store naming it with `--exclusive=<name>` shares, so they're
 used one user at a time together, shared as a store is ([Stores](stores.md)).
+
+## MODULE
+
+```dockerfile
+MODULE <id>
+```
+
+```dockerfile
+# modules/wine.wrappfile
+MODULE com.example.wine
+STORE prefix-cache --retention=cache    # com.example.wine::prefix-cache
+```
+
+States the id of the module a Wrappfile is, reverse-DNS as a bundle id is.
+Its stores and locks shared by `app` are owned by it, whatever name an
+importer gives the module, so renaming a `USE` never loses a person's data
+([Stores](stores.md), [modules/overview.md](../modules/overview.md)).
+
+- **It's written once, at the top level**, above every `STORE` and `LOCK`.
+- **A file that declares a store or lock needs one to be imported**: a `USE`
+  of a module without one that declares either fails the plan, and `lint`.
+  A Wrappfile built as an app needs none, as its stores are the app's.
+- **Two modules with the same id are one owner**: importing the same file
+  twice, under two names, gives two namespaces with the same stores.
+- **It changes nothing else**: the module is still named by its `USE`
+  (`wine::prefix`), not by its id.
 
 ## MOUNT
 
@@ -855,7 +921,6 @@ END
 # Part of the wine module
 REGISTER KIND session
   FIELD prefix --kind=path
-  FIELD server --kind=process
   FIELD drives --kind=list --of=text --default=["C:"]
 END
 ```
@@ -865,7 +930,10 @@ Declares a kind of its own, a record made of [`FIELD`](#field)s, which a
 (`--kind=session`, or `--kind=wine::session` from the module's importer).
 A value of it is an object with those fields, each of its own kind.
 
-- **Its body holds only `FIELD`s.**
+- **Its body holds only `FIELD`s, each of a value's kind**: a record is a
+  value, and a handle isn't one, so a `FIELD` of a handle's kind is an error
+  ([types.md § "Handles"](types.md#handles)). Something that takes a record
+  and a process takes them as two `PARAM`s.
 - **It has inherited scope**, as any declaration.
 - **What a kind may say, and its JSON form**, are in [types.md](types.md).
 
@@ -992,9 +1060,10 @@ RUN --mount=type=fetch,url=https://example.com/drift-data.zip,sha256=4c13…,tar
 **`RUN` runs its command with a shell**, as a Dockerfile's shell-form
 `RUN` does: `/bin/sh -c "<command>"`. The command is everything after
 `RUN`'s options, handed to the shell as written once `${…}` values are
-substituted, continued lines joined and a comment taken off (a `#` at the start
-of a word, outside quotes, as everywhere in a Wrappfile), so the shell does the
-word splitting, quoting, pipes and `&&`. It's raw: the line grammar reads
+read in, each quoted so the shell gets exactly the value, and continued lines
+joined, so the shell does the word splitting, quoting, pipes and `&&`. A `#`
+in the line is the shell's: a comment is only a line of its own, as in a
+Dockerfile ([syntax.md § "A raw command"](syntax.md#a-raw-command)). It's raw: the line grammar reads
 no further into it ([syntax.md](syntax.md)).
 
 - **The step starts in the tree's `Contents/`**, so a relative path is in the
@@ -1051,6 +1120,9 @@ no further into it ([syntax.md](syntax.md)).
 - **`$` is the Wrappfile's first.** `${…}` reads a Wrappfile value, so a shell
   variable in braces is written `$${HOME}`; `$HOME` (no braces) and `$$` are
   left for the shell as they are, `$$` becoming `$`.
+- **A value is quoted for the shell**: `${input.disc}` is one argument even
+  when it holds a space, and a list is one argument for each item
+  ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **A non-zero exit fails the step**, as for any step.
 - **Its processes are its own**: when its command exits, wrappa waits for
   the rest of what it started to end, then stops what's left, so nothing it
@@ -1263,10 +1335,13 @@ END
     kept as a layer, as it's on the Mac already.
   - **A value with a `/` in it is a path**; any other is a stage's name, as no
     stage's name has one.
-  - **Either can come from a value**, as any argument can
+  - **A path can come from a value**, as any argument can
     ([value-expressions.md](value-expressions.md)):
     `STAGE update FROM ${input.previous}` starts from the folder an input
-    gives, which the input's path allows.
+    gives, which the input's path allows. A value naming a stage is an
+    error: a stage passes on what it declares and registers, and which
+    instructions a stage has, so how its lines read, mustn't depend on a
+    value ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **A stage is built only when it's needed**: when it's the target
   (`--target`), or another stage being built is built on or copies from it.
   With `--target`, the top level runs first, without a tree, so every
@@ -1398,7 +1473,7 @@ ended and the `ON`s watching it are done.
 ## STORE
 
 ```dockerfile
-STORE <name> [--retention=keep|cache|session] [--shared-by=app|all] [--exclusive[=<lock>]]
+STORE <name> [--retention=keep|cache|session] [--shared-by=app|group:<group id>] [--exclusive[=<lock>]]
 ```
 
 Declares a store, which steps below it can mount, and a launch reaches by its folder, `${store.<name>}` ([Stores](stores.md)).
@@ -1407,10 +1482,12 @@ Declares a store, which steps below it can mount, and a launch reaches by its fo
   default) until someone removes it, in Application Support; `cache` until
   space is needed, in the caches folder; `session` for the build or launch
   that made it, in the temporary folder, removed when it ends. A session
-  store can't be shared by `all`.
+  store can't be shared by a group.
 - **`--shared-by` says which apps share it**: `app` (the default), one for
-  each app id, so every build and copy of an app has the same one; `all`,
-  one for every app that declares it.
+  each app id, so every build and copy of an app has the same one;
+  `group:<group id>`, one for every app that declares it with that group
+  (`--shared-by=group:com.example.sign-in`), owned by the group
+  ([Stores](stores.md)).
 - **`--exclusive` says one user at a time.** On its own, the store has a
   lock of its own, shared as the store is; `--exclusive=<lock>` names a
   `LOCK` the file declares, which every store naming it shares.
@@ -1514,6 +1591,10 @@ input's path ([modules/overview.md](../modules/overview.md)). Its path
 starts with `./`, `../` or `/` (`USE ./modules/wine.wrappfile`); a bare
 name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing"](../modules/overview.md#importing)).
 
+- **It's never written inside an `IF`, a `FOR`, a `REPEAT`, a `WHILE` or a
+  `TRY`**, as a `REGISTER` isn't, so the instructions a line can name never
+  depend on a value
+  ([blocks-and-scope.md § "Scope blocks"](blocks-and-scope.md#scope-blocks)).
 - **The module's top level runs once, without a tree**, the first time the
   build reaches a `USE` of it: its declarations and `SET`s take effect, and
   its steps never run. A second `USE` doesn't set its states again
@@ -1642,8 +1723,8 @@ A field, a node of a kind ([`REGISTER KIND`](#register-kind)) or of a
 language ([types.md](types.md)).
 
 - **Without `--kind`, it's text**, as a regex group is.
-- **In a `REGISTER KIND`, it's one field of the record**; one with no
-  `--default` must be given.
+- **In a `REGISTER KIND`, it's one field of the record**, of a value's
+  kind, never a handle's; one with no `--default` must be given.
 - **In a `SIGNAL` block, it's one field of the signal's data**, read as
   `${signal.<name>.<field>}`: a `MANUAL TRIGGER` signal's, given by each
   [`TRIGGER`](#trigger) as an option, or the kind of what a watcher finds

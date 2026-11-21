@@ -107,9 +107,13 @@ problem's line:
   that runs its command, and every `EDIT`'s options are one [editor](glossary.md#editor)'s, with
   a target or that editor's default
   ([Scope](wrappfile/blocks-and-scope.md#scope));
-- every `STAGE` is at the top level, every block is closed, and no
-  `ELSE IF` follows a `TRY` (an `IF` is written inside its `ELSE`);
-- every module's name is one it may have, and no two of a file's are the same
+- every `STAGE` is at the top level, no `REGISTER` or `USE` is inside an
+  `IF`, a loop or a `TRY`, a `FROM` given a value gives a path, every block
+  is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
+  `ELSE`);
+- every module's name is one it may have, and no two of a file's are the same,
+  and a module that declares a store or lock states its id with one
+  `MODULE`, at its top level
   ([modules/overview.md](modules/overview.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
   that's there, and outside the app one it may read;
@@ -233,6 +237,13 @@ that isn't signed, and the build has changed what it copied in (the
 - **With `--sign <identity>`** (or the Swift API's), it's signed with that
   identity and the hardened runtime, for an app to share. Notarising it is
   left to whoever shares it.
+- **Either way, with the entitlements the Wrappfile's `APP`s add up to**
+  (`APP --entitlement`), and none it doesn't name
+  ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
+- **A symlink that leads out of the app fails the build at the step that
+  made it**, naming the link and the step, as signing would refuse it at
+  the end (a Wine prefix's `dosdevices/z:`, pointing at `/`, is one). A
+  link inside the app is fine.
 - **Everything executable in it is signed, from the inside out**: each
   program and library in the tree, each executable handler copied in
   ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),
@@ -298,9 +309,12 @@ wrappa store list
 wrappa store remove <owner>::<name> [--app <id>]
 ```
 
-`list` shows the kept and cache stores on the Mac, with their sizes and whether
-one's lock is held. `remove` removes one: an app's from every app, unless
-`--app` names one. A store whose lock is held is left alone
+`list` shows the kept and cache stores on the Mac, by full name
+(`app::saves`, `com.example.wine::prefix-cache`,
+`com.example.sign-in::client`), with their sizes, the apps or group they're
+kept for, and whether one's lock is held. `remove` removes one: one shared by
+`app` from every app, unless `--app` names one, and a group's for every app
+of the group. A store whose lock is held is left alone
 ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ## wrappa clean layers
@@ -334,6 +348,7 @@ read all of it.
 | A relative path on the command line is from the current directory, `--allow-path`'s included. | Callum, 2026-11-14. |
 | `wrappa build` takes `--icon`, over the Wrappfile's. | Callum, 2026-11-14. |
 | `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
+| The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the step that made it. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

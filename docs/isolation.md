@@ -357,9 +357,10 @@ as the allowing URL's, and its path is compared segment by segment, so
 
 ## Stores
 
-- **A store is the app's own** unless it is declared `--shared-by=all`, which
-  makes it an explicit connection shared by every app that declares it (one
-  sign-in serving several games). An app's id is never invented for it, since
+- **A store is the app's own** unless it is declared
+  `--shared-by=group:<group id>`, which makes it an explicit connection
+  shared by every app that names the group (one sign-in serving several
+  games). An app's id is never invented for it, since
   the id decides which stores it reaches
   ([wrappfile/stores.md](wrappfile/stores.md)).
 - **A build may seed a kept store but never change one**: a step that mounts
@@ -374,8 +375,8 @@ set aside with its other module features
 
 ## At launch
 
-A program the core starts runs as the person, unsandboxed, in the app's folder
-in Application Support ([app-runtime.md § "Launching"](app-runtime.md#launching)).
+A program the core starts runs as the person, unsandboxed, starting in the
+app's `Contents/` ([app-runtime.md § "Launching"](app-runtime.md#launching)).
 Each step of a `LAUNCH` [block](glossary.md#block), an executable handler's included, runs as the
 person, unsandboxed, too. How a core launch could be isolated is an open
 question.

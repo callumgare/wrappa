@@ -44,10 +44,12 @@ Swift API alike.
 | [Location](#location) | Wrappfile language | Text naming somewhere to read from |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
+| [Module id](#module-id) | modules | The reverse-DNS id a module states with `MODULE`, which owns its stores |
 | [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
 | [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
 | [Option](#option) | Wrappfile language | A `--name` or `--name=<value>` word |
+| [Owner](#owner) | Wrappfile language | What a store or lock belongs to: `app`, a module's id, or a group |
 | [Parameter](#parameter) | Wrappfile language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
 | [Phase](#phase) | building | What wrappa is doing: `lint`, `plan`, `build` or `launch` |
@@ -64,6 +66,7 @@ Swift API alike.
 | [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
 | [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
 | [Store](#store) | Wrappfile language | A named folder kept outside every app |
+| [Store group](#store-group) | Wrappfile language | A reverse-DNS id that apps name to share a store (`--shared-by=group:<id>`) |
 | [Target](#target) | building | What a build makes the app from |
 | [Top level](#top-level) | Wrappfile language | Everything outside every `STAGE` and `REGISTER` block |
 | [Tree](#tree) | building | The files a stage builds, which become the app |
@@ -309,8 +312,8 @@ takes its value's ([wrappfile/types.md](wrappfile/types.md#kinds)).
 ### Known when planned
 
 Of a [value](#value): worked out once, while planning, so it's the same in
-every build of the plan. An input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and
-a state in a build are known when planned, and a build's steps take only
+every build of the plan. An input, a `CONST`, a custom instruction's `PARAM`, and
+`${platform.…}` and a state in a build are known when planned, and a build's steps take only
 values known when planned
 ([execution-model.md](execution-model.md#when-a-value-is-known)).
 
@@ -318,7 +321,7 @@ values known when planned
 
 Of a [value](#value): worked out once, when the line reading it is reached,
 during a build (in an `ON`'s body) or a launch: a trigger's data, a started
-process's fields, a store's folder at launch, a state at launch
+process's fields, a store's folder at launch, a state or `${platform.…}` at launch
 ([execution-model.md](execution-model.md#when-a-value-is-known)).
 
 ### Launch
@@ -371,6 +374,13 @@ that line on, in its [namespace](#namespace): `wine::prefix`. Its top level
 runs once, without a tree, the first time the build reaches a `USE` of it
 ([modules/overview.md](modules/overview.md)).
 
+### Module id
+
+The reverse-DNS id a [module](#module) states at its top with `MODULE`
+(`com.example.wine`). Its [stores](#store) and [locks](#lock) shared by
+`app` are [owned](#owner) by it, whatever name the importer gives the module
+([modules/overview.md § "Its stores"](modules/overview.md#its-stores)).
+
 ### Mount
 
 Something placed in the [tree](#tree) for a while, a link to a store's
@@ -401,6 +411,15 @@ Dockerfile's flags are (`ADD --checksum=…`, `RUN --mount=…`). An option of
 kind `bool` given bare is `true`, and left out is its default, or `false`
 without one; it may also be given a value (`--create=${param.create}`)
 ([wrappfile/syntax.md](wrappfile/syntax.md#options)).
+
+### Owner
+
+What a [store](#store) or [lock](#lock) belongs to, and the first part of its
+full name: `app` for a Wrappfile's own (`app::saves`), a
+[module's id](#module-id) for a module's (`com.example.wine::prefix-cache`),
+or a [store group](#store-group) for one it shares
+(`com.example.sign-in::client`)
+([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Parameter
 
@@ -536,8 +555,16 @@ A named folder kept outside every app, which build steps mount and a launch
 reads by its path (`${store.<name>}`): a game's saves, a cache, a shared
 sign-in. Like a Docker named volume, it's kept apart from what it's mounted
 into and outlives it; unlike one, it's declared with a retention (`keep`,
-`cache` or `session`) and who shares it, and can have a [lock](#lock)
+`cache` or `session`) and who shares it, has an [owner](#owner), and can
+have a [lock](#lock)
 ([wrappfile/stores.md](wrappfile/stores.md)).
+
+### Store group
+
+A reverse-DNS id (`com.example.sign-in`) that apps name to share a
+[store](#store) or [lock](#lock): `--shared-by=group:<id>`. Every app that
+names the group shares it, as macOS's app groups share a container, and the
+group is its [owner](#owner) ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Target
 

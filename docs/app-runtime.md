@@ -29,8 +29,10 @@ as a Mac app does:
 
 - **These are the app's own [stores](glossary.md#store)**, which its launch reads by their paths
   ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)).
-- **The app's bundle is never written to** by its launch: a program it
-  starts runs in this folder.
+- **The app's bundle is never written to** by its launch: a program that
+  writes its files beside itself, or to the folder it starts in, is started
+  by a `LAUNCH` block from a store's folder
+  ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)).
 - An app whose launch reads no store still has `wrapp-settings/`.
 
 ## Launching
@@ -43,9 +45,11 @@ the app, it:
 
 1. **Shows its loading window** until the program's first window appears.
 2. **Starts the program**: the file at its place under the app's `Contents/`,
-   with the launch's [arguments](glossary.md#argument). It runs in
-   `~/Library/Application Support/<bundle id>/` (where it may write: never the
-   app), with the launcher's own environment.
+   with the launch's [arguments](glossary.md#argument). It starts in the
+   app's `Contents/`, as a `LAUNCH` block's `RUN` does, so a relative path
+   means the app wherever a launch is written, and with the launcher's own
+   environment. It mustn't write there: one that writes to the folder it
+   starts in is started by a `LAUNCH` block from a store's folder instead.
    Its output goes to the launch's log. A program that isn't there, or can't
    be run, fails the launch.
 3. **The program is the game's own [process](glossary.md#process).** The core shows no save warning.
@@ -109,8 +113,8 @@ program end or quit when asked.
 
 ## Isolation
 
-A program the core starts runs as the person, unsandboxed, in the app's
-folder in Application Support. Whether a core launch could be isolated is
+A program the core starts runs as the person, unsandboxed, starting in the
+app's `Contents/`. Whether a core launch could be isolated is
 in [isolation.md § "At launch"](isolation.md#at-launch).
 
 ## Deviations from Second Chance
@@ -122,4 +126,5 @@ decision behind it. Nothing else may differ.
 | --- | --- |
 | Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection beyond the window appearing, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
 | A launch mounts nothing, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15. |
+| A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
 | What is Second Chance's own is left out: its reports, its update check, its puppet control, its moving of files from older bundle ids (`former-bundle-ids`). Folders named after Second Chance are named after wrappa (`~/Library/Logs/wrappa/`). | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |

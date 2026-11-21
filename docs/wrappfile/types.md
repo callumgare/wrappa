@@ -46,8 +46,10 @@ process, store, lock, stage or mount), written by its name
 - **A handle isn't a value.** It can't be stored in a state, written in a
   `CONST`, or be part of a list or object.
 - **Its fields are values**: `${process.server.output}`, `${store.saves}`.
-- **A slot can take one**: a `PARAM`, a `FIELD` or a `RETURN` of a handle's
-  kind (`--kind=process`).
+- **A slot can take one**: a `PARAM` or a `RETURN` of a handle's kind
+  (`--kind=process`), or a signal's `FIELD`. A kind's `FIELD` can't, as a
+  record is a value ([REGISTER KIND](#register-kind)): something that needs a
+  record and a handle takes them as two parameters.
 
 ### Text with a meaning
 
@@ -258,7 +260,6 @@ can say what its instructions take and give:
 # Part of the wine module
 REGISTER KIND session
   FIELD prefix --kind=path
-  FIELD server --kind=process
   FIELD drives --kind=list --of=text --default=["C:"]
 END
 ```
@@ -268,10 +269,15 @@ END
     "type": "object",
     "properties": {
       "prefix": { "type": "string", "format": "wrappa:path" },
-      "server": { "wrappa:handle": "process" },
       "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
-    "required": ["prefix", "server"] } }
+    "required": ["prefix"] } }
 ```
+
+- **A kind holds values only**: each `FIELD` is of a value's kind, never a
+  handle's, so a value of the kind can be a `STATE`'s, a `CONST`'s or an
+  `INPUT`'s, as any value can. The wine module's server, a process, is a
+  `PARAM` of its own beside the session
+  (`PARAM server --kind=process`).
 
 - **It's used as a kind by its name**: `--kind=session` in the module, and
   `--kind=wine::session` where it's imported, as anything a module defines

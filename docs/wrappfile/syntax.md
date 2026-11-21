@@ -99,7 +99,9 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   `files="a b;*.hs"` is the one word `files=a b;*.hs`.
 - **`#` starts a comment** at the start of a word, outside quotes, to the
   end of the line; a `#` inside a word is ordinary. A comment may follow a
-  node on its line.
+  node on its line, except a raw command's
+  ([A raw command](#a-raw-command)), where only a line of its own is a
+  comment.
 - **A line whose last word, outside quotes, is a lone `\`** (a `\` with a
   space or tab before it) continues on the next. That's the only place `\`
   is special, so Windows paths and registry keys are written as they are
@@ -190,12 +192,39 @@ option  := "--" name [ "=" ( word | list | object ) ]
 ### A raw command
 
 A `RUN`'s or `START`'s command is the shell's, as in Docker: it's handed on
-as written once `${…}` values are read into it, continued lines joined and a
-comment taken off ([instructions.md § "RUN"](instructions.md#run)).
+as written once `${…}` values are read into it and continued lines joined
+([instructions.md § "RUN"](instructions.md#run)).
 
+- **A comment is only a line of its own**, as in a Dockerfile. A `#` later
+  in the line is the shell's, which reads a word starting with `#` as a
+  comment too, so `RUN make   # builds it` works as it reads, and
+  `RUN echo '[Video] # set by wrappa' >> drift.ini` writes the whole text.
+  So a `START`'s `AS <name>` takes no comment after it: the comment goes on
+  the line above.
 - **`$` is the Wrappfile's first.** `${…}` reads a Wrappfile value, so a
   shell variable in braces is written `$${HOME}`; `$HOME` and `$$` are left
   for the shell, `$$` becoming `$`. A lone `$` isn't an error here.
+- **A `${…}` reaches the shell as exactly its value**, quoted for it,
+  whatever the value holds: spaces, quotes, `$`, a backtick. wrappa follows
+  the shell's quotes (`'…'`, `"…"` and `\`) to know how:
+  - **outside quotes, it's one single-quoted word**, so
+    `RUN cp -R ${input.disc}/Data Resources/game/`, given
+    `/Volumes/Drift Disc 1`, hands the shell
+    `cp -R '/Volumes/Drift Disc 1'/Data Resources/game/`: two arguments
+    to `cp`, as written. A list is one quoted word for each item, so
+    `RUN make ${const.flags}` passes each flag as an argument, and an empty
+    list is no word at all;
+  - **inside the shell's double quotes**, it's escaped for them (a `\`
+    before each `"`, `$`, `` ` `` and `\`), so
+    `"${store.saves}/drift.ini"` is one argument, as written;
+  - **inside single quotes**, each `'` in it is written `'\''`, so it
+    stays inside them.
+
+  A list inside quotes, and an object anywhere, is an error, as nothing
+  says how to write it. A number or a boolean is written as JSON writes
+  it. To have the shell read a value as shell syntax, which is rarely
+  wanted, pass it through a variable the command sets
+  (`RUN env FLAGS=${const.flags-text} sh -c 'make $$FLAGS'`).
 - **Quotes in it reach the shell**, which removes them, as a shell's quotes
   always are.
 - **So does `\`**, which the shell also removes, so `RUN wine C:\setup.exe`
@@ -299,7 +328,7 @@ The slot decides how a word is read, never the word:
   `-`, as the core's are (`LAYER-HINT`), and case-insensitive
   ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
 - **A module's name follows the rule for stage names**, and can't be `app`
-  or `all` ([modules/overview.md](../modules/overview.md)).
+  ([modules/overview.md](../modules/overview.md)).
 - **A name a module provides is written after the module's and a `::`**,
   as a namespace is in C++ or Rust: `STAGE game FROM wine::prefix`,
   `WINE::INSTALL`, `${wine::const.bin}`, `--kind=wine::session`; through a

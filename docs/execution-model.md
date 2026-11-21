@@ -86,8 +86,8 @@ out.
 
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
-| **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}`, a state in a build: every argument of a build's step, an `IF` in a stage |
-| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state at launch, a failure's `${error.…}` |
+| **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a state in a build: every argument of a build's step, an `IF` in a stage |
+| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state at launch, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
 | **[followed](glossary.md#followed)** | again, whenever what it reads changes, within a launch | an element's options, an element's `IF` |
 
 - **An expression is known when the last of what it reads is known**: one
@@ -125,7 +125,12 @@ limited is *when*, to keep three properties:
 - **A line's structure never depends on a value.** `${…}` makes values,
   never instructions, options' names or blocks, so the parser, `wrappa fmt`
   and `wrappa lint` never work anything out to know a line's shape
-  ([wrappfile/syntax.md](wrappfile/syntax.md)).
+  ([wrappfile/syntax.md](wrappfile/syntax.md)). What decides a line's shape
+  is its keyword's [signature](glossary.md#signature), so nothing that adds
+  keywords depends on a value either: a `STAGE`, `REGISTER` or `USE` is never
+  written inside an `IF`, a loop or a `TRY`, and a `FROM` given a value takes
+  only a path, which passes on no declarations
+  ([wrappfile/blocks-and-scope.md § "Scope blocks"](wrappfile/blocks-and-scope.md#scope-blocks)).
 - **A build never feeds a value back into planning.**
 
 | Where the values are | May | May not |

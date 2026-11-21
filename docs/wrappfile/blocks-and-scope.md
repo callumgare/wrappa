@@ -126,7 +126,11 @@ When a value is known, and what may be computed then, is
 - **A `STAGE` is written only at the top level**, outside every other block,
   so whether a stage exists never depends on an `IF`.
 - **A `REGISTER` can be written at the top level, in a stage, or in another
-  `REGISTER`'s block.** It has inherited scope, as any declaration does: a
+  `REGISTER`'s block, but never inside an `IF`, a `FOR`, a `REPEAT`, a
+  `WHILE` or a `TRY`**, as a `USE` can't be either
+  ([modules/overview.md](../modules/overview.md)), so what a keyword means,
+  and whether its line opens a body, never depends on a value
+  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)). It has inherited scope, as any declaration does: a
   stage can use what's registered in the top level before it runs, above it
   in the stage, or in a stage it's built `FROM`. One in a block is
   registered in the stage using that block
@@ -438,7 +442,8 @@ its body; the caller names it with `AS`
 
 ```dockerfile
 REGISTER INSTRUCTION server
-  START Resources/server/run --port=8123 AS server   # the body's own name
+  # the body's own name
+  START Resources/server/run --port=8123 AS server
   RETURN server
 END
 
@@ -490,7 +495,7 @@ Steps at the top level, outside every stage, are the file's own build.
 They're what makes the simplest Wrappfile:
 
 ```dockerfile
-ADD --checksum=sha256:4c13… https://example.com/tool MacOS/
+ADD --chmod=755 --checksum=sha256:4c13… https://example.com/tool MacOS/
 LAUNCH MacOS/tool
 ```
 

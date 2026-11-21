@@ -11,19 +11,31 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 [Scope](blocks-and-scope.md#scope)).
 
 ```dockerfile
-LOCK client --shared-by=all
-STORE client --retention=cache --shared-by=all --exclusive=client
+LOCK client --shared-by=group:com.example.sign-in
+STORE client --retention=cache --shared-by=group:com.example.sign-in --exclusive=client
 STORE saves
 ```
 
-- **A store's full name is its owner's and its own**: a Wrappfile's own by
-  `app` or `all`, as it's shared (`app::saves`), a module's by the module's
-  name (`wine::prefix-cache`). Its owner's files name it by its short name;
-  any other names it in full.
 - **Who shares one is said by `--shared-by`**: `app`, the default, one store
-  for each app id; `all`, one for every app that declares it. Choosing a
-  name for an `all` store that no other Wrappfile means differently is up to
-  its author.
+  for each app id; `group:<group id>`, one for every app that declares it
+  with that group, as macOS's app groups share a container. A group's id is
+  reverse-DNS, as a bundle id is (`com.example.sign-in`), so two
+  Wrappfiles share a store only when both name the same group on purpose.
+- **A store's [owner](../glossary.md#owner) is what it belongs to, and
+  never changes by accident**:
+  - **a Wrappfile's own store**, shared by `app`, is owned by `app`, so its
+    full name is `app::saves`;
+  - **a module's**, shared by `app`, is owned by the module's id, which the
+    module states with [`MODULE`](instructions.md#module)
+    (`com.example.wine::prefix-cache`), whatever name the importer gives the
+    module, so renaming an import keeps its stores;
+  - **one shared by a group** is owned by the group, whoever declares it
+    (`com.example.sign-in::client`).
+
+  In a Wrappfile, a store is named as anything is: by its short name in the
+  file that declares it, and through the module's
+  [namespace](../glossary.md#namespace) elsewhere (`wine::prefix-cache`). Its
+  full name is what the CLI shows and takes ([cli.md § "wrappa store"](../cli.md#wrappa-store)).
 - **A lock is held by a build while a step uses the store**, or while a
   `MOUNT` of it is in place, for the build's
   token, so another step of the same build shares it and another build or app
@@ -108,11 +120,11 @@ The builder and the app work out where a store is the same way, so they
 agree. `<app id>` is the app's bundle id, and `<owner>` and `<name>` the
 store's full name:
 
-| Retention | Shared by `app` | Shared by `all` |
+| Retention | Shared by `app` | Shared by a group |
 | --- | --- | --- |
-| `keep` | `~/Library/Application Support/<app id>/stores/<owner>/<name>/` | `~/Library/Application Support/wrappa/stores/<owner>/<name>/` |
-| `cache` | `~/Library/Caches/wrappa/stores/apps/<app id>/<owner>/<name>/` | `~/Library/Caches/wrappa/stores/all/<owner>/<name>/` |
-| `session` | `$TMPDIR/wrappa/sessions/<session>/stores/<owner>/<name>/`, where `<session>` is the build's or launch's own | A session store is never shared by `all` |
+| `keep` | `~/Library/Application Support/<app id>/stores/<owner>/<name>/` | `~/Library/Application Support/wrappa/groups/<group id>/stores/<name>/` |
+| `cache` | `~/Library/Caches/wrappa/stores/apps/<app id>/<owner>/<name>/` | `~/Library/Caches/wrappa/stores/groups/<group id>/<name>/` |
+| `session` | `$TMPDIR/wrappa/sessions/<session>/stores/<owner>/<name>/`, where `<session>` is the build's or launch's own | A session store is never shared by a group |
 
 `wrappa store list` shows the kept and cache stores on the Mac, with their
 sizes and whether one's lock is held; `wrappa store remove <owner>::<name>`

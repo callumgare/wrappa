@@ -13,6 +13,7 @@ common install) without copying them. The Wrappfile language itself is
 
 ```dockerfile
 # modules/wine.wrappfile
+MODULE com.example.wine
 STORE prefix-cache --retention=cache
 CONST bin = "SharedSupport/wine/bin"
 
@@ -62,7 +63,10 @@ USE <core module> [AS <name>]
   A module beside the Wrappfile still needs its folder allowed
   (`--allow-path modules/`).
 - **`USE` has inherited scope**: written at the top level, in a stage or in a
-  `REGISTER` block (where it's the using stage's). What the module defines can
+  `REGISTER` block (where it's the using stage's), but never inside an `IF`,
+  a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER` can't be, so
+  which modules a line can name never depends on a value
+  ([blocks-and-scope.md § "Scope blocks"](../wrappfile/blocks-and-scope.md#scope-blocks)). What the module defines can
   be used from the next line on, in the build's run order: in that stage and the
   stages built `FROM` it, or, imported at the top level, in the top level below
   it and the stages that run after it ([blocks-and-scope.md § "Inherited
@@ -95,13 +99,14 @@ Everything a module defines is the importer's under the module's name:
 - **A file named just `Wrappfile` must be given a name** with `AS`, or the
   build fails.
 - **A name follows the rule for stage names**
-  ([wrappfile/syntax.md](../wrappfile/syntax.md)), and can't be `app` or `all`,
-  which already come before a `::` in a store's full name (`app::saves`). A file
-  name that doesn't make one needs `AS`.
+  ([wrappfile/syntax.md](../wrappfile/syntax.md)), and can't be `app`,
+  which comes before a `::` in the full name of a Wrappfile's own store
+  (`app::saves`). A file name that doesn't make one needs `AS`.
 - **Two imports of one file may not have the same name**: a `USE` whose name
   one of the file's imports already has fails the build.
-- **The same module imported twice, under two names, is two modules**, with
-  stores of their own.
+- **The same module imported twice, under two names, is two namespaces**,
+  whose stores are the same, as they belong to the module's id
+  ([Its stores](#its-stores)).
 
 ## Its namespace
 
@@ -120,10 +125,8 @@ What a module defines is named `<module>::<name>`:
   above writes `${const.bin}`, not `${wine::const.bin}`.
 - **Names nest.** If A imports B and B imports C, A names C's things through
   both: `b::c::helper`.
-- **A module's store is owned by the module's name** (`wine::prefix-cache`), and
-  kept in a folder of that owner
-  ([wrappfile/stores.md](../wrappfile/stores.md)). Renaming an import renames
-  its stores.
+- **A module's store is owned by the module's id**, which it states with
+  `MODULE` ([Its stores](#its-stores)), not by the name it's imported under.
 - **A module's paths are its own**: a relative source path in it (`ADD`'s, a `bind`
   mount's) is in the module's folder. Its
   steps are held to the same isolation as the importer's.
@@ -132,6 +135,25 @@ What a module defines is named `<module>::<name>`:
   ([Importing](#importing)); the build's default target is the importing
   Wrappfile's top level
   ([blocks-and-scope.md § "The top level"](../wrappfile/blocks-and-scope.md#the-top-level)).
+
+## Its stores
+
+```dockerfile
+MODULE com.example.wine
+STORE prefix-cache --retention=cache
+```
+
+- **A module that declares a store or lock states its id** with
+  [`MODULE`](../wrappfile/instructions.md#module), reverse-DNS as a bundle
+  id is. A `USE` of one that declares either without an id fails.
+- **Its stores shared by `app` are owned by its id**
+  (`com.example.wine::prefix-cache`), so they're the same whatever the
+  importer calls the module: `USE ./modules/wine.wrappfile AS wine10` names
+  the store `wine10::prefix-cache`, and it's the same store, with the
+  person's data in it. One shared by a group is the group's
+  ([wrappfile/stores.md](../wrappfile/stores.md)).
+- **A new store is a new name**: a module that wants a fresh store (a
+  cache made in a new format) declares one with a new name, or a new id.
 
 ## Core modules
 
