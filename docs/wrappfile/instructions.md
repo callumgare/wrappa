@@ -695,11 +695,18 @@ MODULE com.example.wine
 STORE prefix-cache --retention=cache    # com.example.wine::prefix-cache
 ```
 
-States the id of the module a Wrappfile is, reverse-DNS as a bundle id is.
-Its stores and locks shared by `app` are owned by it, whatever name an
+States the id of the module a Wrappfile is. Its stores and locks shared by `app` are owned by it, whatever name an
 importer gives the module, so renaming a `USE` never loses a person's data
 ([Stores](stores.md), [modules/overview.md](../modules/overview.md)).
 
+- **The id is its author's to choose**, in any scheme (reverse DNS as a
+  bundle id is, `com.example.wine`; a name and an owner; a plain name). It
+  must be unique among the modules a person uses, and never change once
+  anyone has data in its stores, which wrappa can't check: two modules with
+  the same id share stores ([Stores](stores.md)).
+- **It's letters, digits, `.`, `-` and `_`**, as it names folders on the
+  Mac ([stores.md § "Where each lives"](stores.md#where-each-lives)) and
+  comes before a `::` in a store's full name, and it isn't `app`.
 - **It's written once, at the top level**, above every `STORE` and `LOCK`.
 - **A file that declares a store or lock needs one to be imported**: a `USE`
   of a module without one that declares either, outside its instructions'

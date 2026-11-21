@@ -42,7 +42,7 @@ Swift API alike.
 | [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
-| [Module id](#module-id) | modules | The reverse-DNS id a module states with `MODULE`, which owns its stores |
+| [Module id](#module-id) | modules | The id a module's author gives it with `MODULE`, which owns its stores |
 | [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
 | [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
@@ -368,8 +368,8 @@ runs once, without a tree, the first time the build reaches a `USE` of it
 
 ### Module id
 
-The reverse-DNS id a [module](#module) states at its top with `MODULE`
-(`com.example.wine`). Its [stores](#store) and [locks](#lock) are
+The id a [module](#module)'s author gives it at its top with `MODULE`
+(`com.example.wine`), in whatever scheme they choose. Its [stores](#store) and [locks](#lock) are
 [owned](#owner) by it, one for each app or, `--shared-by=module`, one for
 every app that uses the module, whatever name the importer gives the module
 ([modules/overview.md § "Its stores"](modules/overview.md#its-stores)).
