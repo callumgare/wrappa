@@ -41,12 +41,20 @@ it couldn't count listed:
   handler's work, writes; a download not yet in the cache, as planning
   makes no request; and a layer the build will keep, which costs what its
   step changed.
-- **Where**: the volume the build's tree and layers are on, named in the
-  estimate, as that's where it's needed.
+- **Where, by volume**: the tree is built on the volume the
+  [layers](layers.md) are on, so restoring one is a clone; that volume
+  needs what's counted above. The finished app is then put in
+  [staging](../glossary.md#staging), beside its destination when it has
+  one ([swift-api.md § "Staging"](../swift-api.md#staging)): cloned on the
+  same volume, which costs nothing, or copied to another, which then needs
+  the whole app, as far as it's known (what's counted, and the sizes of the
+  layers restored, which each layer records). Each volume is named with
+  what it needs.
 
 `wrappa plan` prints it last (`needs at least 2.4 GB on Macintosh HD, and
-what 3 steps write`); the JSON form has it as `space`, its `at-least` in
-bytes, its `volume`, and the `unknown` steps.
+6.1 GB on Games, and what 3 steps write`); the JSON form has it as
+`space`: its `volumes`, each a `volume`, what it's for (`build` or
+`staging`) and its `at-least` in bytes, and the `unknown` steps.
 
 ## The plan as JSON
 
@@ -110,7 +118,7 @@ there's nothing):
   "stores": [ { "name": "app::saves", "retention": "keep", "shared-by": "app", "lock": "app::saves" } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
-  "space": { "at-least": 2400000000, "volume": "Macintosh HD", "unknown": [ <step>, … ] },
+  "space": { "volumes": [ { "volume": "Macintosh HD", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
   "launch": { "steps": [ <node>, … ] },
   "warnings": [ { "message": "…", "at": <at> } ]
 }

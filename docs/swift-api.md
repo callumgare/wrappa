@@ -210,8 +210,10 @@ build first and ask where to save afterwards.
 - **The staging folder is on the destination's volume** when there's a
   destination, beside it, hidden (`.<app name>.wrappa-staging-<build id>/`),
   so installing is a rename, not a copy of a game; otherwise it's in the
-  caches, `~/Library/Caches/wrappa/staging/<build id>/`. The plan's space
-  estimate counts it.
+  caches, `~/Library/Caches/wrappa/staging/<build id>/`. The app is built
+  where the layers are, then cloned into staging, or copied when staging
+  is on another volume, which the plan's space estimate counts for that
+  volume ([building/planning.md § "The space it needs"](building/planning.md#the-space-it-needs)).
 - **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
   and `discard()` removes it. One dropped without either is removed when
   the process ends.

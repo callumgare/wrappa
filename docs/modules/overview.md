@@ -210,7 +210,9 @@ USE ./modules/wine/wine.wrappfile  # its things are wine::prefix, wine::install
   imported this way.
 - **A name it brings that the importer already has**, of its own or from
   another import, fails the build, naming both.
-- **Its stores are the importer's**, as if the importer had declared them.
+- **Only its names change**: its stores are still owned by its `MODULE` id,
+  as any module's are ([Its stores](#its-stores)), so changing an import
+  to or from `DIRECTLY` never moves a person's data.
 
 ## Deviations from Second Chance
 
