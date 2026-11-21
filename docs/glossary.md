@@ -27,6 +27,7 @@ Swift API alike.
 | [Field](#field) | Wrappfile language | One named part of an object's kind or a trigger's data (`FIELD`) |
 | [Handle](#handle) | Wrappfile language | A declared thing, written by its name |
 | [Handler](#handler) | extensions | What's registered for an extension point: a block or a program |
+| [Host](#host) | building | The Mac that wrappa, or an app it built, is running on |
 | [Host-relative path](#host-relative-path) | Wrappfile language | Somewhere to read from outside the app; relative to the Wrappfile's folder |
 | [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
 | [Input](#input) | Wrappfile language | A value a build is given from outside |
@@ -250,10 +251,19 @@ What's registered for an [extension point](#extension-point): a block of
 nodes, or a program, an [executable handler](#executable-handler)
 ([extensions/extension-points.md](extensions/extension-points.md)).
 
+### Host
+
+The Mac that wrappa, or an [app](#app) it built, is running on: the Mac
+building, while a build runs, and the Mac the app is opened on, at
+[launch](#launch). The two needn't be the same Mac, so what's true of one
+(its architecture, its macOS, a program installed on it) needn't be true of
+the other. `${platform.…}` describes the host
+([wrappfile/value-expressions.md](wrappfile/value-expressions.md)).
+
 ### Host-relative path
 
-Text naming somewhere to read from, outside the app: a path of the Mac
-building it (a relative one in the Wrappfile's folder, a module's own in a
+Text naming somewhere to read from, outside the app: a path of the
+[host](#host) (a relative one in the Wrappfile's folder, a module's own in a
 module's), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL.
 `ADD`'s source, a `bind` mount's `source=` and `USE`'s module are
 host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
