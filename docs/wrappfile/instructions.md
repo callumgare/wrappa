@@ -437,9 +437,12 @@ can't yet do.
   ([app-runtime.md § "Launching"](../app-runtime.md#launching)).
 - **What carries across**: the stores' folders, made or checked before the
   launch's first step, which the program is given as arguments
-  (`${store.<name>}`); their locks, held by the launcher through open files
-  the program inherits, so they're held until the program ends; and its
-  standard output and error, the launch's log.
+  (`${store.<name>}`); their locks, whose open files the launcher lets the
+  program inherit (clearing their close-on-exec just before), naming them
+  in `WRAPPA_LOCK_FDS` (`5,6`), so they're held until the program ends, and
+  the program sets close-on-exec on them again so its own children don't
+  hold them ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held));
+  and its standard output and error, the launch's log.
 - **What doesn't**: anything of the launcher's after it. There's no loading
   or error window, no `ON` runs, no started process is stopped, and nothing
   is cleaned up when the program ends. So **a launch that ends in `EXEC`

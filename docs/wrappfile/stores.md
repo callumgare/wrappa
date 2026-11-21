@@ -134,3 +134,48 @@ sizes and whether one's lock is held; `wrappa store remove <owner>::<name>`
 removes one (an app's from every app, unless `--app` names one). A store whose
 lock is held is left alone ([cli.md](../cli.md)). Clearing the layer cache leaves
 stores alone.
+
+## How a lock is held
+
+A lock is a file, locked with `flock`, so the builder, a built app, and a
+host app's own launcher that runs the app instead
+([app-runtime.md](../app-runtime.md)) all hold the same one, and any of them
+can implement it. This is the whole of it; something that holds a lock any
+other way can corrupt a store another is using.
+
+- **Its file** is in the same place for every retention, as a `LOCK` can be
+  shared by a kept store and a cache store:
+
+  | Lock | Shared by `app` | Shared by a group |
+  | --- | --- | --- |
+  | A store's own (`--exclusive`) | `~/Library/Application Support/<app id>/locks/<owner>/store/<name>` | `~/Library/Application Support/wrappa/groups/<group id>/locks/store/<name>` |
+  | A `LOCK` (`--exclusive=<lock>`) | `~/Library/Application Support/<app id>/locks/<owner>/lock/<name>` | `~/Library/Application Support/wrappa/groups/<group id>/locks/lock/<name>` |
+
+  `<owner>` and `<name>` are the store's or lock's full name
+  ([the top of this page](#stores)). A session store's lock has no file:
+  only its own build or launch can reach the store, so the lock is that
+  process's own.
+- **To take it**: make the file's folders if they're missing, open the file
+  (made if it's missing, mode `0644`), and `flock(fd, LOCK_EX | LOCK_NB)`.
+  Taken, write the holder (below) into it. Refused, read the holder, report
+  it (one of the builder's events), and try again each second, until the
+  lock wait ends: a build's 30 minutes, or what `--lock-wait` says; a
+  launch's never.
+- **To hold it, keep the file open**, with close-on-exec set, so a program
+  the holder starts doesn't inherit it and hold the lock past the holder's
+  own end (a `wineserver` that lingers). Within one build or launch, every
+  step that needs it shares the one open file.
+- **To release it, close the file**, or end. The file is never removed: a
+  file removed while another opens it would let two holders each lock a
+  different file.
+- **The holder** is a JSON object written over the file's contents once it's
+  locked, so whoever is refused can name it:
+  `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`.
+  It's only a description. The lock is the `flock`: a file with a holder
+  written in it and nobody holding the lock is free.
+- **Not `fcntl` locks**: they're released when the process closes *any*
+  descriptor of the file, which a library can do without the holder
+  knowing.
+- **On a local disk only**: `flock` isn't reliable on a network volume, so a
+  home folder on one isn't supported.
+
