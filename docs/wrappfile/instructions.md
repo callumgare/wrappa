@@ -473,7 +473,7 @@ parameters are `PARAM`s, not inputs ([PARAM](#param)).
 
 - **`--kind`** says what its value is, in the schema language, `text` by
   default ([types.md](types.md)). Only an input whose kind names somewhere
-  (`location`, `url`) allows the build to reach what it names
+  (`host-relative-path`, `url`) allows the build to reach what it names
   ([input.md § "Its value"](input.md#its-value)).
 - **`--default=<value>`** is its value when nothing gives it one.
 
@@ -933,7 +933,7 @@ END
 ```dockerfile
 # Part of the wine module
 REGISTER KIND session
-  FIELD prefix --kind=path
+  FIELD prefix --kind=wrapp-relative-path
   FIELD drives --kind=list --of=text --default=["C:"]
 END
 ```

@@ -57,15 +57,17 @@ Some text names something, and is checked, and resolved, where it's given:
 
 | Kind | Is | Such as |
 | --- | --- | --- |
-| `path` | a path in the app, from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=`, `APP --icon` (which also takes an absolute path, or an input's) |
-| `location` | somewhere to read from: a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
+| `wrapp-relative-path` | a [path in the app](../glossary.md#wrapp-relative-path), from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=`, `APP --icon` (which also takes an absolute path, or an input's) |
+| `host-relative-path` | [somewhere to read from](../glossary.md#host-relative-path): a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
 | `url` | an `http` or `https` URL, or one in a registered scheme that downloads | `INPUT --kind=url` |
 | `regex` | a regular expression | a `LOG` watcher's `MATCHES` |
 | `checksum` | a checksum, `sha256:<hash>` | `--checksum=` |
 | `duration` | a length of time, in Docker's format, which is Go's: numbers, decimals allowed, each followed by a unit, `ns`, `us` (or `µs`), `ms`, `s`, `m` or `h` (`30s`, `90s`, `1.5h`, `1h30m`), as `HEALTHCHECK --interval=1m30s` takes | `RUN --timeout=`, `STALLED … --for=` |
 
-So a relative path is read by its slot's kind: in the app for a `path`, in
-the Wrappfile's folder for a `location` ([syntax.md § "Paths"](syntax.md#paths)).
+So a relative path is read by its slot's kind: in the app for a
+`wrapp-relative-path`, in the Wrappfile's folder for a `host-relative-path`
+([syntax.md § "Paths"](syntax.md#paths)). The names say what each is
+relative to.
 
 ## Kinds
 
@@ -73,7 +75,7 @@ A slot's **kind** says what it takes. It's written with `--kind=` and the
 options beside it, on the line that declares the slot:
 
 ```dockerfile
-INPUT disc --kind=location
+INPUT disc --kind=host-relative-path
 PARAM sizes --kind=list --of=number --min=1
 FIELD renderer --kind=text --one-of=metal,opengl --default=metal
 ```
@@ -82,7 +84,7 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   - **`text`**, **`number`**, **`integer`**, **`bool`**, **`list`**,
     **`object`**, or **`any`**: a JSON value, an `integer` a number with no
     fraction (`640`, never `640.5`), as JSON Schema's `integer` is;
-  - **`path`**, **`location`**, **`url`**, **`regex`**, **`checksum`**,
+  - **`wrapp-relative-path`**, **`host-relative-path`**, **`url`**, **`regex`**, **`checksum`**,
     **`duration`**: text with a meaning ([Text with a meaning](#text-with-a-meaning));
   - **`state`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
     **`stage`**, **`mount`**: a handle of that kind;
@@ -156,7 +158,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--pattern=<regex>` | `"pattern": "<regex>"` | text matching it |
 | `--min=1 --max=5` | `"minimum"`, `"maximum"` (a list's `"minItems"`, `"maxItems"`) | a number, or a list's length, in range |
 | `--default=<value>` | `"default"`, and its absence from `"required"` | its value when none is given; with no default, it's required (a bool is `false` instead) |
-| `--kind=path`, `location`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
+| `--kind=wrapp-relative-path`, `host-relative-path`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:wrapp-relative-path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
 | `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
 | `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
 | `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
@@ -271,7 +273,7 @@ can say what its instructions take and give:
 ```dockerfile
 # Part of the wine module
 REGISTER KIND session
-  FIELD prefix --kind=path
+  FIELD prefix --kind=wrapp-relative-path
   FIELD drives --kind=list --of=text --default=["C:"]
 END
 ```
@@ -280,7 +282,7 @@ END
 { "$defs": { "wine::session": {
     "type": "object",
     "properties": {
-      "prefix": { "type": "string", "format": "wrappa:path" },
+      "prefix": { "type": "string", "format": "wrappa:wrapp-relative-path" },
       "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
     "required": ["prefix"] } } }
 ```

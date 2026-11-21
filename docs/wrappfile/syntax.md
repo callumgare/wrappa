@@ -11,7 +11,7 @@ is in [instructions.md](instructions.md); what a value can be, in
 
 ```dockerfile
 # A comment, on a line of its own
-INPUT disc --kind=location
+INPUT disc --kind=host-relative-path
 STATE renderer --one-of=metal,opengl = "metal"     # options before the =
 CONST window = {width: 800, height: 600}
 USE wine                                            # for wine::prefix, and its command runner
@@ -346,10 +346,11 @@ The slot decides how a word is read, never the word:
 ## Paths
 
 - **A relative path is in the app**, from its `Contents/`
-  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level.
+  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level:
+  a [wrapp-relative path](../glossary.md#wrapp-relative-path).
 - **In a slot that reads from the Mac building it, a
-  [location](../glossary.md#location), a relative path is in the
-  Wrappfile's folder** instead (a module's own folder, in a module), as a
+  [host-relative path](../glossary.md#host-relative-path), a relative path
+  is in the Wrappfile's folder** instead (a module's own folder, in a module), as a
   Dockerfile's sources are in its build context: `ADD`'s source, a `bind`
   mount's `source=`, `USE`'s module ([types.md](types.md)). Planning writes
   each in full. Unlike a build context, the folder isn't readable for being

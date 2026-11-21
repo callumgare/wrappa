@@ -61,7 +61,7 @@ A module's are read through its name: `${wine::const.bin}`
   `${…}`, given to a slot whose kind isn't text, is read as JSON:
   `--port=8123` is a number
   ([types.md § "A value in a word"](types.md#a-value-in-a-word)).
-- **Text with a meaning** (a path, a location, a URL) is text, checked where
+- **Text with a meaning** (a wrapp-relative or host-relative path, a URL) is text, checked where
   it's given ([types.md](types.md)).
 - **Brackets hold a key worked out from another value**:
   `${const.patches[param.id].url}`. A `${…}` never holds another, and

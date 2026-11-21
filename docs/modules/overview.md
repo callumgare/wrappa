@@ -31,7 +31,7 @@ END
 # Wrappfile
 USE ./modules/wine.wrappfile
 
-INPUT disc --kind=location
+INPUT disc --kind=host-relative-path
 
 STAGE game FROM wine::prefix
   ADD ${input.disc}/setup.exe setup.exe

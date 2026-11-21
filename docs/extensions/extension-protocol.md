@@ -200,7 +200,7 @@ program, the one place it's written, before any of its uses is checked:
     "signature": {
       "options": { "type": "object",
                    "properties": { "fonts": { "type": "array", "items": { "type": "string" } },
-                                   "catalogue": { "type": "string", "format": "wrappa:location" } },
+                                   "catalogue": { "type": "string", "format": "wrappa:host-relative-path" } },
                    "required": ["fonts"], "additionalProperties": false },
       "arguments": { "type": "array", "maxItems": 0 },
       "used-in": ["build"] } }
@@ -216,8 +216,8 @@ program, the one place it's written, before any of its uses is checked:
   wrappa doesn't support is an error, never ignored. wrappa's own additions
   are prefixed `wrappa:`: `wrappa:handle` for an option or argument that
   takes a [handle](../glossary.md#handle) (`{ "wrappa:handle": "process" }`),
-  and `format` values for text with a meaning (`"format": "wrappa:path"`,
-  `"format": "wrappa:location"`). An option of kind `bool` may be given
+  and `format` values for text with a meaning (`"format": "wrappa:wrapp-relative-path"`,
+  `"format": "wrappa:host-relative-path"`). An option of kind `bool` may be given
   bare, as `--name`, for `true`; left out, it's its `"default"`, or `false`
   without one, and it may be given a value, `--name=${param.create}` or
   `--name=false`

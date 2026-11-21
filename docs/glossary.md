@@ -27,6 +27,7 @@ Swift API alike.
 | [Field](#field) | Wrappfile language | One named part of an object's kind or a trigger's data (`FIELD`) |
 | [Handle](#handle) | Wrappfile language | A declared thing, written by its name |
 | [Handler](#handler) | extensions | What's registered for an extension point: a block or a program |
+| [Host-relative path](#host-relative-path) | Wrappfile language | Somewhere to read from outside the app; relative to the Wrappfile's folder |
 | [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
 | [Input](#input) | Wrappfile language | A value a build is given from outside |
 | [Instruction](#instruction) | Wrappfile language | A node in a stage, a handler, a launch or an `ON`'s body |
@@ -38,7 +39,6 @@ Swift API alike.
 | [Launcher](#launcher) | launching | The app's executable, which carries out its launch |
 | [Layer](#layer) | building | A tree as it was after a step, kept for a later build |
 | [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
-| [Location](#location) | Wrappfile language | Text naming somewhere to read from |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
 | [Module id](#module-id) | modules | The reverse-DNS id a module states with `MODULE`, which owns its stores |
@@ -73,6 +73,7 @@ Swift API alike.
 | [Value](#value) | Wrappfile language | JSON: what a `${…}` reads and an expression works out |
 | [Watchable](#watchable) | extensions | A kind of thing that can be watched, such as `LOG` |
 | [Watcher](#watcher) | Wrappfile language | A watchable written with its arguments |
+| [Wrapp-relative path](#wrapp-relative-path) | Wrappfile language | A path in the app being built, relative to its `Contents/` |
 | [Word](#word) | Wrappfile language | One item of a line, split on spaces |
 | [Wrappfile](#wrappfile) | Wrappfile language | A file saying how to build an app |
 
@@ -249,6 +250,16 @@ What's registered for an [extension point](#extension-point): a block of
 nodes, or a program, an [executable handler](#executable-handler)
 ([extensions/extension-points.md](extensions/extension-points.md)).
 
+### Host-relative path
+
+Text naming somewhere to read from, outside the app: a path of the Mac
+building it (a relative one in the Wrappfile's folder, a module's own in a
+module's), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL.
+`ADD`'s source, a `bind` mount's `source=` and `USE`'s module are
+host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
+([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)). See
+[Wrapp-relative path](#wrapp-relative-path).
+
 ### Inherited scope
 
 The [scope](#scope) almost every declaration has, as a Dockerfile's `ENV`
@@ -261,7 +272,7 @@ top level to every stage
 
 A [value](#value) the build is given from outside (`INPUT`, `--input`), as
 Docker's build arguments are: text, a number, a bool, a list, an object, a
-location such as a disc, or a URL ([wrappfile/input.md](wrappfile/input.md)).
+host-relative path such as a disc, or a URL ([wrappfile/input.md](wrappfile/input.md)).
 
 ### Instruction
 
@@ -282,7 +293,7 @@ convention ([wrappfile/syntax.md](wrappfile/syntax.md#case)).
 
 What a slot takes, written `--kind=<kind>` with its options (`--of=`,
 `--one-of=`, `--default=`): a JSON value's (`text`, `number`, `integer`,
-`bool`, `list`, `object`, `any`), text with a meaning (`path`, `location`, `url`,
+`bool`, `list`, `object`, `any`), text with a meaning (`wrapp-relative-path`, `host-relative-path`, `url`,
 `regex`, `checksum`, `duration`), a [handle](#handle)'s (`process`, `signal`, …), or one
 a module declares with `REGISTER KIND`. A `STATE` or `CONST` without one
 takes its value's ([wrappfile/types.md](wrappfile/types.md#kinds)).
@@ -330,14 +341,6 @@ The [scope](#scope) a [parameter](#parameter), a handler's
 returning it, and a failure's `${error.…}` have, as in most programming languages: it belongs to the
 block it's written in, and ends at that block's `END`
 ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
-
-### Location
-
-Text naming somewhere to read from: a path of the Mac's (a relative one in
-the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`),
-or a URL. `ADD`'s source and a `bind` mount's `source=` are locations;
-`--kind=location` is its [kind](#kind)
-([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
 
 ### Lock
 
@@ -499,7 +502,7 @@ its `PARAM`s and body, and a code instruction's from asking its program
 ### Source
 
 Docker's meaning only: what `ADD` reads from, and a mount's `source=`. Its
-[kind](#kind) is a [location](#location).
+[kind](#kind) is a [host-relative path](#host-relative-path).
 
 ### Stage
 
@@ -594,7 +597,7 @@ What a `${…}` reads, through its namespace (`input.`, `const.`, `state.`,
 `param.`, `signal.`, `process.`, `store.`, `platform.`, …), and what an
 [expression](#expression) works out. A value is JSON: text, a number,
 `true` or `false`, `null`, a list or an object. Some text has a meaning (a
-path, a location). A [handle](#handle) isn't a value, though its fields are.
+path in the app or one to read from). A [handle](#handle) isn't a value, though its fields are.
 Each value is [known when planned](#known-when-planned) or
 [known when reached](#known-when-reached)
 ([wrappfile/types.md](wrappfile/types.md#values),
@@ -629,3 +632,13 @@ a slot whose kind isn't text, is read as JSON (`--port=8123` is a number)
 
 A text file of instructions saying how to build an app, as a Dockerfile
 says how to build an image ([wrappfile/overview.md](wrappfile/overview.md)).
+
+### Wrapp-relative path
+
+A path in the app being built (the wrapp), relative to its `Contents/`:
+`ADD`'s destination, `EDIT`'s file, a mount's `target=`, `LAUNCH`'s
+program. `..` is the app's top level, and an absolute path is refused
+where only the app is taken. `--kind=wrapp-relative-path` is its
+[kind](#kind) ([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
+See [Host-relative path](#host-relative-path).
+

@@ -10,7 +10,7 @@ expression.
 > **Status: draft spec, nothing implemented yet.**
 
 ```dockerfile
-INPUT disc --kind=location
+INPUT disc --kind=host-relative-path
 INPUT launch-mode --one-of=direct,steam --default=direct
 
 ADD ${input.disc} Resources/game/
@@ -69,7 +69,7 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
 ## Its value
 
 - **An input's kind is declared, never guessed from its value**, so
-  `--input mode=/` is the text `/` unless `mode` is a `location` input. Any
+  `--input mode=/` is the text `/` unless `mode` is a `host-relative-path` input. Any
   kind of [types.md](types.md) but a handle's can be an input's, as a
   handle isn't a value:
   - **`text`**, the default: the value as given.
@@ -80,7 +80,7 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
     (`${const.patches[param.id].url}`), and an `IF` tests whether a list
     holds an item with `HAS` (`IF input.patches HAS "taffy-sort"`,
     [value-expressions.md § "Expressions"](value-expressions.md#expressions)).
-  - **`location`**: somewhere to read from, here a file or folder of the
+  - **`host-relative-path`**: somewhere to read from, here a file or folder of the
     Mac's (a disc, a download, an app). It must exist when the build is
     planned. A relative one given on the command line is from the current
     directory ([cli.md](../cli.md)).
@@ -105,20 +105,20 @@ instruction:
 
 ## What it allows
 
-Giving a build a `location` or `url` input allows it to reach what the input
+Giving a build a `host-relative-path` or `url` input allows it to reach what the input
 names, as whoever runs the build chose it. An input of another kind allows
 nothing, whatever its text looks like:
 
-- **A `location` input** may be read, and everything beneath it once fully
+- **A `host-relative-path` input** may be read, and everything beneath it once fully
   resolved ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
 - **A `url` input** may be requested, and everything beneath it once
   resolved ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
 
 ## In a plan and a layer's key
 
-- **A plan writes an input's value out in full**: a `location` as the
+- **A plan writes an input's value out in full**: a `host-relative-path` as the
   absolute path it is ([building/planning.md](../building/planning.md)).
-- **A step's key holds each input it reads**: a `location` input by its
+- **A step's key holds each input it reads**: a `host-relative-path` input by its
   fingerprint (a file's size and time, every entry beneath a folder), and any
   other by its value, so giving a different disc rebuilds from the first step
   that reads it

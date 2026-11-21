@@ -48,7 +48,7 @@ Wrappfiles imported by another, are
 
 ```dockerfile
 # The inputs the build is given, the stores the app keeps, and a fixed value
-INPUT game --kind=location
+INPUT game --kind=host-relative-path
 INPUT renderer --one-of=metal,opengl --default=metal
 STORE saves
 CONST install-dir = "Resources/game"

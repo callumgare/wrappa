@@ -75,7 +75,7 @@ behind it. Nothing else may differ. What the app does differently is in
 | A launch mounts nothing (no `LAUNCH --mount`, no `files=`), as the app is signed and a mount would change it; it reaches a store through its folder, `${store.<name>}`, read in a `LAUNCH` block ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)). | Callum, 2026-11-15. |
 | `LAUNCH` takes no `--env` or `--fallback`: a program that needs an environment is started by a `LAUNCH` block's `RUN` ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)). | Callum, 2026-11-15: `--fallback`'s trigger was never designed, and `--env` had no form in the block. |
 | `RUN --network=none\|default` says whether a command may reach the network, `none` by default, as Docker's `RUN --network` names it ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)). | Callum, 2026-11-15. |
-| `INPUT --kind=<kind>` says what an input's value is, in the schema language ([wrappfile/types.md](wrappfile/types.md)), and only a `location` or `url` input allows what it names; an input given that the target never reads is a warning ([wrappfile/input.md](wrappfile/input.md)). | Callum, 2026-11-15. |
+| `INPUT --kind=<kind>` says what an input's value is, in the schema language ([wrappfile/types.md](wrappfile/types.md)), and only a `host-relative-path` or `url` input allows what it names; an input given that the target never reads is a warning ([wrappfile/input.md](wrappfile/input.md)). | Callum, 2026-11-15. |
 | Which apps share a store or lock is `--shared-by=app\|all`, not a scope, as scope is where a name can be used ([wrappfile/stores.md](wrappfile/stores.md)). | Callum, 2026-11-15. |
 | `STAGE … FROM <path>` starts from a clone of a folder's contents, recording nothing, whether or not an app was built there ([wrappfile/instructions.md § "STAGE"](wrappfile/instructions.md#stage)). | Callum, 2026-11-15. |
 | In a raw command, each `${…}` reaches the shell quoted, as exactly its value, and a list as one word for each item ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)). In Second Chance, values are pasted in unquoted. | Callum, 2026-11-21: a path with a space, or a value with a quote in it, broke the command. |
@@ -113,7 +113,7 @@ and its Wrappfiles see two inputs:
 
 ```dockerfile
 INPUT updates --kind=list --default=[]
-INPUT previous --kind=location
+INPUT previous --kind=host-relative-path
 
 STAGE update FROM ${input.previous}
   IF input.updates HAS "taffy-sort"
