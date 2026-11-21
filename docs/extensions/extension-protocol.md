@@ -12,10 +12,20 @@ implements, in any language; `WrappaExtensionKit` implements it for Swift
 
 ## Messages
 
-JSON, one message a line, UTF-8, on the handler's standard input (from
-wrappa) and standard output (to wrappa). Standard error is its log, kept with
-the step's output, and, for a use run as a process, is the process's
-`stderr` and part of its `output`, as a `RUN`'s output is.
+JSON, one message a line, UTF-8, on a file descriptor of the protocol's
+own, both ways: descriptor 3, a socket, its number also given in the
+environment variable `WRAPPA_PROTOCOL_FD`. Standard output and standard
+error are its log, kept with the step's output, and, for a use run as a
+process, are the process's `stdout` and `stderr`, and so its `output`, as a
+`RUN`'s output is. Standard input is empty.
+
+- **Why not standard output**: a program the handler starts inherits it, so
+  a tool printing a line (`cabextract` naming each file) would reach wrappa
+  as a message it doesn't understand, and fail the step. A child inherits
+  descriptor 3 too, but a program doesn't write to it unless told to.
+- **A handler should close it in what it starts**, as WrappaExtensionKit
+  does, though wrappa doesn't rely on that.
+
 Every message is an object with a `type`.
 
 | `type` | From | Fields |
@@ -209,6 +219,13 @@ program, the one place it's written, before any of its uses is checked:
   without one, and it may be given a value, `--name=${param.create}` or
   `--name=false`
   ([wrappfile/types.md § "Booleans given bare"](../wrappfile/types.md#booleans-given-bare)).
+- **An option that may be given more than once** is declared
+  `"type": "array"` with `"wrappa:repeat": true`, its `items` the schema of
+  each giving: `--ini=…` written three times is three entries in the use's
+  `options`, in order ([The actions](#the-actions)), checked against the
+  property's `items` one by one. Without `wrappa:repeat`, an option given
+  twice is an error, and an `array` option is given once, as a list
+  (`--fonts=["arial", "times"]`, or a comma form where its kind takes one).
 - **`used-in`** says where it may be used, `build`, `launch` or both, as
   `context.used-in` says where a use is, and as WrappaExtensionKit's
   `usableIn` declares it

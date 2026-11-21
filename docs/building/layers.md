@@ -5,16 +5,26 @@ What a build makes that the next build would make the same is kept as a
 [step](../glossary.md#step), with its key, when it was made and last used, and its size.
 
 - **Every step has a key**, a hash of its parent's (the step before it, or for
-  a [stage](../glossary.md#stage)'s first, the last of the stage it's built from, and for one built
-  from nothing, an empty tree) and its own inputs:
+  a [stage](../glossary.md#stage)'s first, the last of the stage it's built from; for one built
+  `FROM <path>`, the folder's fingerprint, as an input's path is
+  fingerprinted; and for one built from nothing, an empty tree) and its own
+  inputs, every one of them, so a layer is restored only when the step would
+  make it again:
   - its text as planned, and the builder's revision for that [instruction](../glossary.md#instruction);
   - each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place beside it, as planned
     ([wrappfile/processes-and-mounts.md § "Layers"](../wrappfile/processes-and-mounts.md#layers));
   - a fingerprint of each [source](../glossary.md#source) it reads from outside the tree
     ([What a source adds to a key](#what-a-source-adds-to-a-key));
   - the key of a stage it copies from;
-  - a [code instruction](../glossary.md#code-instruction)'s implementation (the hash of its executable or
-    bundle, or wrappa's revision of a [core module](../glossary.md#core-module)'s) and declared calls;
+  - the implementation of every [executable handler](../glossary.md#executable-handler) it uses (a
+    [code instruction](../glossary.md#code-instruction), or the [command runner](../glossary.md#command-runner), [editor](../glossary.md#editor), [path scheme](../glossary.md#path-scheme) or
+    [unpacker](../glossary.md#unpacker) that handles it): the hash of its executable or bundle, or
+    wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
+    declared calls;
+  - a fingerprint of what each [store](../glossary.md#store) it mounts holds, as an input's path
+    is fingerprinted, so a step given a snapshot of a person's saves runs
+    again when they change; a store it would seed, which doesn't exist
+    yet, adds only that ([wrappfile/stores.md](../wrappfile/stores.md));
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;

@@ -68,7 +68,7 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
   kind of [types.md](types.md) but a handle's can be an input's, as a
   handle isn't a value:
   - **`text`**, the default: the value as given.
-  - **`number`, `bool`, `list`, `object`, `any`**: the value given is read
+  - **`number`, `integer`, `bool`, `list`, `object`, `any`**: the value given is read
     as JSON, and fails the plan if it doesn't parse or isn't of the kind.
     An object's fields are read with a `.` (`${input.game.app-id}`), or with
     brackets for a key worked out from another value

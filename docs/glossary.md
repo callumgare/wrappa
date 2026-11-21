@@ -303,8 +303,8 @@ convention ([wrappfile/syntax.md](wrappfile/syntax.md#case)).
 ### Kind
 
 What a slot takes, written `--kind=<kind>` with its options (`--of=`,
-`--one-of=`, `--default=`): a JSON value's (`text`, `number`, `bool`,
-`list`, `object`, `any`), text with a meaning (`path`, `location`, `url`,
+`--one-of=`, `--default=`): a JSON value's (`text`, `number`, `integer`,
+`bool`, `list`, `object`, `any`), text with a meaning (`path`, `location`, `url`,
 `regex`, `checksum`, `duration`), a [handle](#handle)'s (`process`, `signal`, …), or one
 a module declares with `REGISTER KIND`. A `STATE` or `CONST` without one
 takes its value's ([wrappfile/types.md](wrappfile/types.md#kinds)).

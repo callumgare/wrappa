@@ -59,7 +59,10 @@ STORE saves
   already exists, the step gets a snapshot of it instead, and what it changes
   there is discarded, so the person's copy is left as it was. A step that
   would seed a store is never restored from the layer cache while the store
-  doesn't exist, so the store is always seeded.
+  doesn't exist, so the store is always seeded. A step that mounts one that
+  exists has a fingerprint of what it holds in its key, so a layer made from
+  other contents isn't restored
+  ([building/layers.md](../building/layers.md)).
 - **A store's declaration is recorded beside it** (`<name>.store.json`). One
   declared otherwise later (another retention, sharing or lock) is refused,
   naming both: a store that changes gets a new name, or the old one is

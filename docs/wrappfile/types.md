@@ -57,8 +57,8 @@ Some text names something, and is checked, and resolved, where it's given:
 
 | Kind | Is | Such as |
 | --- | --- | --- |
-| `path` | a path in the app, from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=` |
-| `location` | somewhere to read from: a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=`, `APP --icon` |
+| `path` | a path in the app, from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=`, `APP --icon` (which also takes an absolute path, or an input's) |
+| `location` | somewhere to read from: a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
 | `url` | an `http` or `https` URL, or one in a registered scheme that downloads | `INPUT --kind=url` |
 | `regex` | a regular expression | a `LOG` watcher's `MATCHES` |
 | `checksum` | a checksum, `sha256:<hash>` | `--checksum=` |
@@ -79,8 +79,9 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
 ```
 
 - **`--kind=<kind>`** is one of:
-  - **`text`**, **`number`**, **`bool`**, **`list`**, **`object`**, or
-    **`any`**: a JSON value;
+  - **`text`**, **`number`**, **`integer`**, **`bool`**, **`list`**,
+    **`object`**, or **`any`**: a JSON value, an `integer` a number with no
+    fraction (`640`, never `640.5`), as JSON Schema's `integer` is;
   - **`path`**, **`location`**, **`url`**, **`regex`**, **`checksum`**,
     **`duration`**: text with a meaning ([Text with a meaning](#text-with-a-meaning));
   - **`state`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
@@ -91,7 +92,12 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   regex group is ([A trigger's data](#a-triggers-data)).
 - **`--of=<kind>`** is the kind of each item of a `list`, or each value of
   an `object` used as a map from text.
-- **`--one-of=<value>,<value>…`** allows only those values.
+- **`--one-of=<value>,<value>…`** allows only those values. It takes a
+  list, written as one (`--one-of=["a,b", "c"]`), or, as a word with no
+  `${…}` that doesn't start with `[`, split at its commas, each part read by
+  the slot's kind, as a word is ([A value in a word](#a-value-in-a-word)):
+  `--one-of=metal,opengl` is `["metal", "opengl"]`, and `--one-of=1,2` for
+  a number slot `[1, 2]`. A value with a comma in it needs the list form.
 - **`--pattern=<regex>`** allows only text matching it.
 - **`--min=` and `--max=`** bound a number, or a list's length.
 - **`--default=<value>`** is its value when it isn't given. A slot with no
@@ -140,6 +146,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | --- | --- | --- |
 | `--kind=text` | `{"type": "string"}` | text |
 | `--kind=number` | `{"type": "number"}` | a number |
+| `--kind=integer` | `{"type": "integer"}` | a number with no fraction |
 | `--kind=bool` | `{"type": "boolean"}` | `true` or `false` |
 | `--kind=list --of=text` | `{"type": "array", "items": {"type": "string"}}` | a list, each item of one kind |
 | `--kind=object` | `{"type": "object"}` | an object, with any fields |
@@ -151,12 +158,17 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--default=<value>` | `"default"`, and its absence from `"required"` | its value when none is given; with no default, it's required (a bool is `false` instead) |
 | `--kind=path`, `location`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
 | `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
-| `--kind=wine::session` | `{"$ref": "wine::session"}` | a kind a module declares |
+| `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
 | `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
 
 - **Each keyword taken means what JSON Schema 2020-12 says it means**, so a
   schema an ordinary validator checks gets the same answer from wrappa,
   handles aside.
+- **A module's kinds are under the schema's `$defs`**, by their full names,
+  and a slot of one is a `$ref` into them (`"#/$defs/wine::session"`), a
+  reference within the document, so a validator never tries to fetch one. A
+  signature wrappa sends a handler holds the `$defs` its slots use
+  ([REGISTER KIND](#register-kind)).
 - **The subset is strict**: a keyword wrappa doesn't support is an error,
   naming it, never ignored. (JSON Schema's validators ignore keywords they
   don't know, which would let a schema written for a later wrappa be half
@@ -265,12 +277,12 @@ END
 ```
 
 ```json
-{ "wine::session": {
+{ "$defs": { "wine::session": {
     "type": "object",
     "properties": {
       "prefix": { "type": "string", "format": "wrappa:path" },
       "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
-    "required": ["prefix"] } }
+    "required": ["prefix"] } } }
 ```
 
 - **A kind holds values only**: each `FIELD` is of a value's kind, never a

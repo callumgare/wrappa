@@ -123,8 +123,9 @@ END
 
 ## A `RUN`'s processes
 
-A `RUN` is contained: when its command exits, wrappa waits for the rest of
-what it started to end, then stops what's left. A program a `RUN` starts
+A `RUN` is contained: when its command exits, wrappa waits up to ten
+seconds for the rest of what it started to end, then stops what's left, with
+`SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. A program a `RUN` starts
 that belongs to a started process instead (Wine's own services, started by
 a Wine program but serving the server) is the command runner's to say
 ([Command runners](#command-runners)).

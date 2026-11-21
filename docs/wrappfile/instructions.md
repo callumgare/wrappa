@@ -323,14 +323,14 @@ again by a stage that already has it ([Values](value-expressions.md),
 
 ```dockerfile
 EDIT <file> --ini=<section>.<key>=<value>… [--keys-must-exist] [--create]
-EDIT <file> --plist=<key>=<value>… [--create]
+EDIT <file> --plist=<key>[:<type>]=<value>… [--create]
 EDIT [<target>] --<editor option>=<value>… [--create]
 ```
 
 ```dockerfile
 EDIT Resources/game/drift.ini --ini=Video.Width=1280 --ini=Video.Height=960
 EDIT Resources/game/drift.ini --ini=.language=en      # a key above every section
-EDIT Info.plist --plist=LSMinimumSystemVersion=13.0 --plist=NSHighResolutionCapable=true
+EDIT Info.plist --plist=LSMinimumSystemVersion=13.0 --plist=NSHighResolutionCapable:bool=true
 ```
 
 **What `EDIT` changes is decided by its options**, each an editor's
@@ -358,21 +358,34 @@ as the wine module does for Windows' registry
   - **The dialect is the common one**: a section is a line `[<name>]`, a
     setting a line `<key>=<value>`, spaces around the `=` and at either end
     ignored, and a line starting with `;` or `#` a comment. Sections and keys
-    are matched exactly, case included. Everything the step doesn't change
+    are matched ignoring case, as Windows reads an `.ini`, so
+    `--ini=video.width=1280` changes `Width` in `[Video]`; a setting it adds
+    is written as the option gives it. Everything the step doesn't change
     is kept as it was, comments, blank lines and order included; a setting it
-    changes keeps its line, written `<key>=<value>`.
+    changes keeps its line, written `<key>=<value>`, the key as the file
+    had it.
+  - **The file keeps its form**: its line endings (`\r\n` or `\n`, the
+    file's first line ending deciding), and its encoding, UTF-8, or UTF-16
+    with a byte-order mark, little- or big-endian, its mark kept. Lines it
+    adds follow them. A new file (`--create`) is UTF-8 with `\n`.
   - **`--keys-must-exist`**: each setting must already be in the file, or the
     step fails naming those that aren't.
-- **`--plist=<key>=<value>`** sets each top-level key of a property list,
-  split at the first `=`.
-  - **The value's type is the key's**: a key that's already a boolean takes
+- **`--plist=<key>[:<type>]=<value>`** sets each top-level key of a
+  property list, split at the first `=`, and the key at its last `:` when
+  a type follows it: `bool`, `int`, `real` or `string`.
+  - **A key that's already in the file keeps its type**: a boolean takes
     `true` or `false`, an integer or real a number, and a string any text;
-    one that doesn't parse as its type fails the step. A new key, or one of
-    another type (an array, a dictionary, a date, data), is set as a string.
+    one that doesn't parse as its type fails the step, and so does a
+    `:<type>` that isn't the key's. One of another type (an array, a
+    dictionary, a date, data) can't be set.
+  - **A new key is set as its `:<type>` says**:
+    `--plist=NSHighResolutionCapable:bool=true` writes `<true/>`. Without
+    one, it's a string.
   - **The file keeps its format**: an XML property list stays XML, a binary
     one binary.
 
-  Not decided yet: setting a nested key, or a value of another type.
+  Not decided yet: setting a nested key, or a value of a type other than
+  these four.
 - **`--create`** makes the file if it isn't there: an empty `.ini`, or an
   XML property list holding an empty dictionary. Without it, the file must
   exist.
@@ -1124,9 +1137,9 @@ no further into it ([syntax.md](syntax.md)).
   when it holds a space, and a list is one argument for each item
   ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **A non-zero exit fails the step**, as for any step.
-- **Its processes are its own**: when its command exits, wrappa waits for
-  the rest of what it started to end, then stops what's left, so nothing it
-  starts outlives the step. A process that should is
+- **Its processes are its own**: when its command exits, wrappa waits up to
+  ten seconds for the rest of what it started to end, then stops what's
+  left as [`STOP`](#stop) does, so nothing it starts outlives the step. A process that should is
   [`START`](#start)ed ([processes-and-mounts.md](processes-and-mounts.md)).
 - **`--monitor-process=<signal>`**, as many as needed, arms a signal with
   parameters for as long as the step runs, giving it one argument, the
@@ -1331,8 +1344,11 @@ END
     its files, is copied as any file is, and the stage's own `LAUNCH` and
     `APP` say what the app does. It's read only if it's allowed, as any path
     outside the app is ([isolation.md](../isolation.md#paths-outside-the-app));
-    a relative one is in the Wrappfile's folder. Nothing built from one is
-    kept as a layer, as it's on the Mac already.
+    a relative one is in the Wrappfile's folder. The clone isn't kept as a
+    layer, as it's on the Mac already; the stage's steps are, their keys
+    starting from the folder's fingerprint, so a change in the folder
+    builds them again
+    ([building/layers.md](../building/layers.md)).
   - **A value with a `/` in it is a path**; any other is a stage's name, as no
     stage's name has one.
   - **A path can come from a value**, as any argument can

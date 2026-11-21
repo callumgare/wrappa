@@ -44,10 +44,11 @@ its step runs.
 - **The hash is checked as a file is added, and again when another account
   uses it.** A file an account added itself is taken to be what its name
   says, so someone who changes one on purpose (to test something) gets what
-  they asked for. One another account added is hashed before it's used, and
-  one that doesn't match is set aside and downloaded again into the
-  account's own cache (below), so one account's change, or a copy cut short,
-  never reaches another's build. Each account remembers which files it has
+  they asked for. One another account added is cloned first, and the clone
+  hashed and used, so a change its owner makes after the check can't reach
+  the build; one that doesn't match is set aside and downloaded again into
+  the account's own cache (below), so one account's change, or a copy cut
+  short, never reaches another's build. Each account remembers which files it has
   checked, so a file is hashed once for each account that uses it.
 - **Builds share the cache safely**, at once and across accounts:
   - a file is downloaded beside the cache under a name of its own, checked,

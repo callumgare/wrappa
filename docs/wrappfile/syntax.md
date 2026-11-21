@@ -162,7 +162,13 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **`=` needs a space on each side**: `STATE foo={bar: 4}` is one word.
   `wrappa lint` explains it where a declaration's name has an `=` in it, and
   `wrappa fmt` doesn't guess.
-- **Objects and lists extend JSON**, so any JSON parses:
+- **Objects and lists extend JSON**, so JSON without escapes parses. A
+  quoted text writes a quote as `""`, as a word does, and has no other
+  escapes: `\` is an ordinary character, so `"C:\Games"` is that path, and
+  `"line one\nline two"` holds a backslash and an `n`. JSON's escapes mean
+  what JSON says only where a value is read as JSON, as `--input`'s is
+  ([input.md § "Its value"](input.md#its-value)). `wrappa lint` points at a
+  `\"` in an expression, which JSON would read as a quote:
 
   ```text
   object := "{" [ entry ( "," entry )* [","] ] "}"

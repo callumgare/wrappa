@@ -233,8 +233,11 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
   profile.
 - **`/` itself must be readable**, the folder alone, not what's in it, or the
   shell stops before it starts.
-- **`sandbox-exec` is deprecated**, but works on macOS 15 and 26. If macOS
-  drops it, an XPC service with App Sandbox replaces it.
+- **`sandbox-exec` is deprecated**, but works on macOS 15 and 26. What
+  would replace it if macOS dropped it is open: App Sandbox can't, as its
+  entitlements are fixed when a program is signed, not given a profile for
+  each step
+  ([implementation-notes.md § "Risks the spec review found"](implementation-notes.md#risks-the-spec-review-found)).
 - **A denial looks like the program failing**: "Operation not permitted".
 
 ## Executable handlers' sandbox

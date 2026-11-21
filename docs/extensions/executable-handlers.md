@@ -223,7 +223,10 @@ execute step asks the handler to do its work in the stage's tree.
   a `RUN`. Its key covers what it was planned with (its input, needs and
   calls), the tree before it, and its implementation: the hash of its
   executable or bundle, or wrappa's revision of a core module's
-  ([building/layers.md](../building/layers.md)).
+  ([building/layers.md](../building/layers.md)). The same is in the key of
+  every step a handler of any kind takes part in: a command runner's,
+  editor's, path scheme's or unpacker's implementation changing builds the
+  step again.
 - **Its calls show in the build's report under it** (`INSTALL-FONTS › RUN
   fc-cache …`). What it writes to standard error is its log, kept with the
   step's output, and, for a use run as a process, is the process's
@@ -357,8 +360,9 @@ says.
   soon as it has, which fills in the process's `path`, `dir` and `name`
   ([wrappfile/states-and-signals.md § "Watching a process"](../wrappfile/states-and-signals.md#watching-a-process)).
   Work that ends without saying so fails the step.
-- **Its standard error is the process's `stderr`**, and part of its
-  `output`, as above.
+- **Its standard output and standard error are the process's `stdout` and
+  `stderr`**, and so its `output`, as above: the protocol has a descriptor
+  of its own ([extension-protocol.md § "Messages"](extension-protocol.md#messages)).
 - **For a `START`, it can say when the process is ready**, used when
   `--ready-when` isn't given: the step declares so, and its work tells wrappa
   once it is (Wine: once the server answers). Otherwise it's ready once
@@ -525,7 +529,10 @@ import WrappaExtensionKit
   from the tree) makes the two phases differ, and the build's check fails
   the step, naming the call.
 - **Options and arguments are declared as properties** (`@Option`,
-  `@Argument`), and checked when it's linted and planned. With
+  `@Argument`), and checked when it's linted and planned. A property's
+  Swift type gives its kind: `String` is `text`, `Int` is `integer`,
+  `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
+  element's kind. With
   `usableIn`, below, they're its signature, which the kit answers
   `signature` with, without running `body`
   ([Its signature](#its-signature)). Not decided yet: how the kit declares

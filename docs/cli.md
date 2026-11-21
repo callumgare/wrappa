@@ -64,7 +64,9 @@ problem's line:
   or taken from its value, an object's exactly its [fields](glossary.md#field)
   (`SET window = {widht: 900, …}` is an error)
   ([wrappfile/types.md § "A state's or constant's kind"](wrappfile/types.md#a-states-or-constants-kind));
-  no list or object is read into a word with anything else in it
+  no `\"` is written in an expression, where a quote is `""`
+  ([wrappfile/syntax.md § "After `=`"](wrappfile/syntax.md#after-)); no list
+  or object is read into a word with anything else in it
   ([wrappfile/types.md § "A value in a word"](wrappfile/types.md#a-value-in-a-word)).
   Something newer than this
   wrappa (an instruction, an option, an operator) is an error naming it and,

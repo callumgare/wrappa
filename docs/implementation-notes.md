@@ -256,6 +256,29 @@ exception is Wine's shutdown, below.
   `docs/historical-plans/2026-11-02-wine-hangs-under-load.md` there before
   writing wrappa's.
 
+## Risks the spec review found
+
+*Idea. Callum and Claude, 2026-11-21*, from the spec review. Things the
+spec asks for that macOS makes hard, to weigh when each is planned.
+
+- **Containing a step's processes.** A `RUN` stops what its command started
+  when it exits ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)),
+  but macOS has nothing like Linux's cgroups to find them: a daemon such as
+  `wineserver` leaves its process group, and a process can leave its
+  session. Candidates: a process group and session for each step, with
+  what a command runner says it started; the sandbox's own record of who's
+  inside it; walking the process tree by parent, which misses a
+  reparented one.
+- **App Sandbox can't replace `sandbox-exec`**: its entitlements are fixed
+  when the program is signed, so it can't give each step a profile of its
+  own, made from what the step may reach
+  ([isolation.md § "RUN's sandbox"](isolation.md#runs-sandbox)). An XPC
+  service per kind of step would only approximate it.
+- **`sandbox-exec` can't run inside a sandbox**, so a sandboxed app using
+  the library can't build: its builds would need a helper outside its
+  sandbox, or the library says plainly that building needs an unsandboxed
+  host.
+
 ## The parser and the planner
 
 *Idea. Callum and Claude, 2026-11-16*, from the language review
