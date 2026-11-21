@@ -23,7 +23,7 @@ where it comes from: `${const.install-dir}` in a word, or
 A module's are read through its name: `${wine::const.bin}`
 ([modules/overview.md](../modules/overview.md)).
 
-- **When each is known** (when planned, when reached, or followed) is
+- **When each is known** (when planned or when reached) is
   [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).
   A build's steps read only what's known when planned; a `${signal.…}`, a
   `${process.…}`, a signal's `${param.…}`, a `${store.…}`, an `${error.…}`,

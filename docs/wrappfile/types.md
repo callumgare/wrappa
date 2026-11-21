@@ -1,8 +1,8 @@
 # Values and kinds
 
 What a value can be, and the one schema language that says what a slot
-takes: an `INPUT`, a `PARAM`, a `FIELD`, a `RETURN`, a trigger's data, an
-element's options, what a handler is given, and an executable handler's
+takes: an `INPUT`, a `PARAM`, a `FIELD`, a `RETURN`, a trigger's data,
+what a handler is given, and an executable handler's
 answer to `signature`. How a value is written is in
 [syntax.md](syntax.md); how one is read and worked out, in
 [value-expressions.md](value-expressions.md); when it's known, in

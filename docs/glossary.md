@@ -13,7 +13,6 @@ Swift API alike.
 | [Block](#block) | Wrappfile language | A node with a body, up to its `END` |
 | [Body](#body) | Wrappfile language | The nodes between a line that opens a body and its closing line |
 | [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the Swift API |
-| [Choice](#choice) | modules | One of a picker's values (`CHOICE`) |
 | [Code instruction](#code-instruction) | extensions | A custom instruction implemented by a program |
 | [Command runner](#command-runner) | extensions | A way to run a `RUN`'s command, registered with `REGISTER COMMAND-RUNNER` |
 | [Context](#context) | Wrappfile language | A kind of body, saying which nodes it holds and when its values must be known |
@@ -21,13 +20,11 @@ Swift API alike.
 | [Custom instruction](#custom-instruction) | Wrappfile language | An instruction a Wrappfile or module defines |
 | [Default build](#default-build) | building | What a Wrappfile builds with no target: its top level |
 | [Editor](#editor) | extensions | A kind of change `EDIT` makes, registered with `REGISTER EDITOR` |
-| [Element](#element) | modules | A node in a body of elements, such as a window's |
 | [Event](#event) | building | Something the builder reports doing: a step starting, a layer restored |
 | [Executable handler](#executable-handler) | extensions | A handler implemented by a program |
 | [Expression](#expression) | Wrappfile language | What works a value out: names, values and operators |
 | [Extension point](#extension-point) | extensions | A place wrappa looks something up, which `REGISTER` adds a handler to |
 | [Field](#field) | Wrappfile language | One named part of an object's kind or a trigger's data (`FIELD`) |
-| [Followed](#followed) | Wrappfile language | Of a value: worked out again whenever what it reads changes |
 | [Handle](#handle) | Wrappfile language | A declared thing, written by its name |
 | [Handler](#handler) | extensions | What's registered for an extension point: a block or a program |
 | [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
@@ -133,11 +130,6 @@ the Swift API. A caller follows a build through its [events](#event) and
 its signals' [triggers](#trigger), never its states
 ([execution-model.md](execution-model.md#following-a-build)).
 
-### Choice
-
-One of a picker's values, a `CHOICE` node in a picker's body. It's not an
-[option](#option), which is always a `--name` word.
-
 ### Code instruction
 
 A [custom instruction](#custom-instruction) implemented by a program, an
@@ -161,10 +153,9 @@ itself, such as with a bundled program: one of the
 A kind of [body](#body). It says which [nodes](#node) may be written in it,
 what each is there, and when its values must be known. A node at the top level, in a stage, a
 handler, a launch or an `ON`'s body is an [instruction](#instruction); in a
-body of elements, an [element](#element); in a `REGISTER KIND`, a
-[field](#field); in a [signature](#signature), a [parameter](#parameter); in
-a signal, its [watcher](#watcher) and its fields; in a picker, a
-[choice](#choice). A keyword exists only in the contexts that take it, so
+`REGISTER KIND`, a [field](#field); in a [signature](#signature), a
+[parameter](#parameter); in a signal, its [watcher](#watcher) and its
+fields. A keyword exists only in the contexts that take it, so
 `FIELD` in a stage is an error, and an extension can add a context of its own
 ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md),
 [execution-model.md](execution-model.md#when-a-value-is-known)).
@@ -197,13 +188,6 @@ A kind of change `EDIT` makes, chosen by the options it's given (`--ini`,
 `--plist`, Windows' registry): one of the
 [extension points](#extension-point), registered with `REGISTER EDITOR`
 ([extensions/extension-points.md](extensions/extension-points.md)).
-
-### Element
-
-A [node](#node) in a body of elements, such as a window's or a menu's: what
-the ui module draws (`TEXT`, `BUTTON`, `TOGGLE`). Its options and `IF`s are
-[followed](#followed), so it changes as the states it reads do. A body of
-elements is a [context](#context) an extension adds.
 
 ### Event
 
@@ -247,12 +231,6 @@ One named part of an object's [kind](#kind), declared with
 declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
 It's a node of those [contexts](#context) only, never an instruction
 ([wrappfile/types.md](wrappfile/types.md#register-kind)).
-
-### Followed
-
-Of a [value](#value): worked out again whenever what it reads changes,
-within a launch. An [element](#element)'s options and `IF`s are followed
-([execution-model.md](execution-model.md#when-a-value-is-known)).
 
 ### Handle
 
@@ -399,10 +377,9 @@ A module's name and `::`, written before each name it provides:
 
 Any line in the generic shape, `keyword item* [= expression] [AS name]
 [body]`, with its [body](#body) if it has one. It's the word for syntax
-only: what a node *is* (an [instruction](#instruction), an
-[element](#element), a [field](#field), a [parameter](#parameter), a
-[watcher](#watcher), a [choice](#choice)) is its [context](#context)'s to
-say ([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+only: what a node *is* (an [instruction](#instruction), a
+[field](#field), a [parameter](#parameter), a [watcher](#watcher)) is its
+[context](#context)'s to say ([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
 
 ### Option
 
@@ -483,7 +460,7 @@ same in every build of that target
 ### Schema language
 
 The one way [kinds](#kind) are written, for an `INPUT`, a `PARAM`, a
-`FIELD`, a `RETURN`, a trigger's data, an element's options, what a handler
+`FIELD`, a `RETURN`, a trigger's data, what a handler
 is given and an executable handler's `signature` answer. In a Wrappfile it's
 `--kind=` and its options; elsewhere it's JSON, a strict subset of JSON
 Schema 2020-12, and the two map one to one
@@ -538,7 +515,7 @@ A value that can change, declared with `STATE` and changed with `SET`: one
 variable in a script has. A step reads what the last `SET` the build ran
 left it as, in whichever stage. Which stages can name it is scoped, as any
 declaration is. In a build it's [known when planned](#known-when-planned);
-at launch, read as it stands, or [followed](#followed)
+at launch, read as it stands when it's reached
 ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
 
 ### Step
@@ -618,8 +595,8 @@ What a `${…}` reads, through its namespace (`input.`, `const.`, `state.`,
 [expression](#expression) works out. A value is JSON: text, a number,
 `true` or `false`, `null`, a list or an object. Some text has a meaning (a
 path, a location). A [handle](#handle) isn't a value, though its fields are.
-Each value is [known when planned](#known-when-planned),
-[known when reached](#known-when-reached) or [followed](#followed)
+Each value is [known when planned](#known-when-planned) or
+[known when reached](#known-when-reached)
 ([wrappfile/types.md](wrappfile/types.md#values),
 [wrappfile/value-expressions.md](wrappfile/value-expressions.md)).
 

@@ -19,7 +19,7 @@ signal triggers during a build, as a build's `ON` may only trigger signals
 
 A state is declared with [`STATE`](instructions.md#state), which makes one
 state, a [handle](../glossary.md#handle) written by its name
-(`SET phase`, `--bind=phase`, `ON STATE CHANGE phase`). Its value is read as
+(`SET phase`, `ON STATE CHANGE phase`). Its value is read as
 `${state.<name>}` ([value-expressions.md](value-expressions.md)), and changed
 by [`SET`](instructions.md#set).
 
@@ -469,13 +469,13 @@ an unnamed signal with no parameters, armed from its line
 
 Left out for now, and possible later:
 
-- **UI controls** when the app runs, whose shape is settled: a control is a
-  watchable, watched by `ON` like any other (`ON UI::CLICK disc.continue`),
-  and triggers nothing itself; its value is a state, connected with
-  `--bind=<state>`. Choosing a value and the value changing differ:
-  `ON UI::SELECT …` triggers on every pick, the same item again included (as
-  AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>` only when it
-  differs.
+- **UI controls** when the app runs, which come with the ui module, not
+  specified yet. Its plan's shape: a control is a watchable, watched by
+  `ON` like any other (`ON UI::CLICK disc.continue`), and triggers nothing
+  itself; its value is a state. Choosing a value and the value changing
+  differ: `ON UI::SELECT …` triggers on every pick, the same item again
+  included (as AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>`
+  only when it differs.
 - **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
   with several `ON`s, and which fields a combination has. A signal has one
   watcher for now.

@@ -40,7 +40,7 @@ closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 - **The parser knows nothing about any instruction except what its
   [signature](../glossary.md#signature) tells it**
   ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
-  What a node *is* (an instruction, an element, a field, a parameter) is
+  What a node *is* (an instruction, a field, a parameter) is
   its [context](../glossary.md#context)'s to say, not the syntax's
   ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=` and `AS` are the only infix words the grammar reserves.** Every
@@ -264,7 +264,7 @@ Where a line's name goes depends on what it names:
   `REGISTER WATCHABLE`, `REGISTER KIND`.
 - **A name that labels the result of something a line does comes after
   `AS`**, as in Docker's `FROM … AS`: `START … AS <name>`,
-  `MOUNT … AS <name>`, `USE … AS <name>`, an element's id, and a custom
+  `MOUNT … AS <name>`, `USE … AS <name>`, and a custom
   instruction that returns a [handle](../glossary.md#handle)
   (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`).
 - **The test**: could the line make sense with no name at all? If so, its
@@ -288,7 +288,7 @@ The slot decides how a word is read, never the word:
 
 | A slot that takes… | Is written | Such as |
 | --- | --- | --- |
-| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `--monitor-process=copying`, `--bind=renderer`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
+| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `--monitor-process=copying`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
 | a value | words, with `${…}` reading a value into them | `ADD ${input.disc} Resources/game/`, `--title="${state.players} online"` |
 | an expression | the expression, `${…}` optional | `IF platform.arch == "arm64"`, `SET n = state.total` |
 

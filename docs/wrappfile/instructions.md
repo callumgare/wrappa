@@ -454,8 +454,7 @@ END
   `UNTIL`'s are written the same way.
 - **It's decided when its values are known**: when planning in a stage, so a
   branch not taken is dropped from the plan; when the app reaches it in a
-  `LAUNCH` block ([The block form](#the-block-form)); and again as they
-  change, among a window's elements
+  `LAUNCH` block ([The block form](#the-block-form))
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
 - **It makes no scope**: what's declared in a branch belongs to the stage,
   or top level, around it ([Plain blocks](blocks-and-scope.md#plain-blocks)).

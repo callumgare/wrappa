@@ -44,7 +44,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
 | **Runs** | the parser and every check, on every stage and branch; a target's plan too, when it's given the inputs that target reads | the target worked out into a plan: its stages in run order, custom instructions expanded, what's known when planned filled in, `IF`s decided | the plan's steps, in the run order, restoring what [layers](building/layers.md) it can | the app's launch, as the build recorded it |
 | **May read** | the Wrappfile, its modules, and what they name; nothing a plan would need (inputs it isn't given, the Mac's facts) | the inputs and the Mac's facts (`${platform.…}`); it records the files the steps read, for layers to hash | what the plan gives each step, and what it's allowed outside the app ([isolation.md](isolation.md)) | the app, its stores, and what the launch's steps are allowed |
 | **May do** | nothing: it changes no file | nothing outside its sandbox: a handler is only asked, never does work | write the tree, run processes, download | what the launch's steps do, as the person's app |
-| **Its values are** | known when planned, or marked unknown | [known when planned](#when-a-value-is-known) | known when planned, apart from what a build's `ON` hands its `TRIGGER`s | known when reached, or followed |
+| **Its values are** | known when planned, or marked unknown | [known when planned](#when-a-value-is-known) | known when planned, apart from what a build's `ON` hands its `TRIGGER`s | known when reached |
 | **A caller follows** | each problem, at its line | the plan, as text or JSON ([building/planning.md](building/planning.md)) | the builder's events and the build's signals' triggers ([Following a build](#following-a-build)) | nothing outside the app; it keeps a log ([app-runtime.md](app-runtime.md)) |
 
 - **Planning is deterministic.** The same Wrappfile, inputs, Mac and target
@@ -80,32 +80,32 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
 
 ## When a value is known
 
-Every value is known at one of three points. When a value is known isn't a
+Every value is known at one of two points. When a value is known isn't a
 phase: it's a property of the value, which decides the phase that works it
-out.
+out. (A third, a value worked out again whenever what it reads changes, is
+for a window's contents, and comes with the ui module, which isn't
+specified yet.)
 
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
 | **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a state in a build: every argument of a build's step, an `IF` in a stage |
 | **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state at launch, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
-| **[followed](glossary.md#followed)** | again, whenever what it reads changes, within a launch | an element's options, an element's `IF` |
 
 - **An expression is known when the last of what it reads is known**: one
   reading an input and a trigger's data is known when reached.
 - **Each slot says the latest it accepts, through its
   [context](glossary.md#context)**: a build's step takes a value known when
-  planned; a build's `ON` body, and a launch's step, one known when reached;
-  an element's option, a followed one. A value known later than its slot
-  accepts is an error, naming what made it so.
+  planned; a build's `ON` body, and a launch's step, one known when reached.
+  A value known later than its slot accepts is an error, naming what made
+  it so.
 - **A state in a build is known when planned.** Its `SET`s are in the run
   order, and a build's `ON` can't `SET` one, so a state is a plain variable
   there. At launch, a state is read as it stands when the line reading it is
-  reached, or followed where its context follows.
+  reached.
 - **An `IF` is decided when its context's values are known**: while
-  planning, so a branch a build doesn't take is dropped from the plan; when
-  it's reached, in a launch or an `ON`'s body; or again as they change,
-  among elements. It's one `IF`, with nothing special said about any of
-  them.
+  planning, so a branch a build doesn't take is dropped from the plan; or
+  when it's reached, in a launch or an `ON`'s body. It's one `IF`, with
+  nothing special said about either.
 - **Planning works out everything known when planned, and leaves the rest as
   structure**: in the `lint` phase, an executable handler is given what
   isn't known yet marked `{ "unknown": … }`
@@ -137,12 +137,10 @@ limited is *when*, to keep three properties:
 | --- | --- | --- |
 | **known when planned** (a build's steps, an `IF` in a stage) | arithmetic, comparison and text operators; conditions; custom instructions, never recursive; `FOR … IN` over a list known when planned | loop without a bound; recurse; read what a build has made |
 | **known when reached** (a launch, and a launch's `ON` bodies; a build's `ON` body only triggers signals) | all of that, and `REPEAT … UNTIL`, `WHILE`, `BREAK`, `TRY … ELSE`, and `SET` to any expression | nothing more than its context already forbids |
-| **followed** (an element's options, an element's `IF`) | expressions, worked out again as what they read changes | steps, or `SET` |
 
 - **`FOR <name> IN <list> … END` may be written anywhere**, over a list
   known where it's reached: when planned, in a build; when reached, at
-  launch; followed, among elements, where it makes its body again whenever
-  the list changes. Its list is finite, so it always ends. Its body may not
+  launch. Its list is finite, so it always ends. Its body may not
   declare anything, as a declaration there would be made again on each pass,
   nor may a `REPEAT`'s or `WHILE`'s
   ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
