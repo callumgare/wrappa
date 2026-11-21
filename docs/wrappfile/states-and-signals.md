@@ -492,7 +492,7 @@ Left out for now, and possible later:
   watcher for now.
 - **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
   until a process ends, such as for Steam to be signed in.
-- **Following a launch's signals**: in the launch's log, or by a host app.
+- **Following a launch's signals**: in the launch's log, or by the app that built it.
 - **A process by pattern** (a glob or regex), as well as `--named`'s exact
   name.
 - **A code instruction triggering signals as it works**, to report its own

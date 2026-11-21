@@ -138,7 +138,7 @@ stores alone.
 ## How a lock is held
 
 A lock is a file, locked with `flock`, so the builder, a built app, and a
-host app's own launcher that runs the app instead
+caller's own launcher that runs the app instead
 ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)) all hold the same one, and any of them
 can implement it. This is the whole of it; something that holds a lock any
 other way can corrupt a store another is using.

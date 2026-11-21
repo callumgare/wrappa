@@ -269,7 +269,7 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
 - **`--executable=<path>`** makes a program in the app the app's executable
   (`CFBundleExecutable`) in place of wrappa's
   [launcher](../glossary.md#launcher), which is then not put in the app at
-  all. It's for a host app's own launcher that runs the app itself
+  all. It's for a [caller](../glossary.md#caller)'s own launcher that runs the app itself
   (`APP --executable=MacOS/second-chance-launcher`), until wrappa's launch
   can do what it does
   ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).

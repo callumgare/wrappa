@@ -38,7 +38,7 @@ core modules' Wrappfiles, embedded                        ── the builder onl
   fills in what's known only at launch (the person's home, the [stores](glossary.md#store)'
   folders) and runs it.
 - **Each core module could be its own SwiftPM product** (`WrappaWine`, …), so
-  a host links only the [modules](glossary.md#module) it uses. The CLI links them all.
+  a caller links only the [modules](glossary.md#module) it uses. The CLI links them all.
 
 ## Code instructions
 
@@ -277,7 +277,7 @@ spec asks for that macOS makes hard, to weigh when each is planned.
 - **`sandbox-exec` can't run inside a sandbox**, so a sandboxed app using
   the library can't build: its builds would need a helper outside its
   sandbox, or the library says plainly that building needs an unsandboxed
-  host.
+  caller.
 
 ## The parser and the planner
 

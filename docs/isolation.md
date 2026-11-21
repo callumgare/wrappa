@@ -188,7 +188,7 @@ version is run again ([building/layers.md](building/layers.md)).
 A step's `PATH` is worked out when the build is planned, from the search
 path wrappa is given: the CLI gives its own `PATH`, and the Swift API takes
 one, its own process's by default. A GUI app started by `launchd` has only
-macOS's folders on its own, so a host wanting the person's shell's `PATH`
+macOS's folders on its own, so a caller wanting the person's shell's `PATH`
 gives it.
 
 - **Each folder in it covered by an allowed path is kept**, in its order:
