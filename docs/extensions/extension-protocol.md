@@ -96,6 +96,9 @@ Every message is an object with a `type`.
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
+| `watchable` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
+| `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
+| `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
 
 - **`describe` turns a use into steps; `execute` does a step's work.** The
   pair is the same for every provider.
@@ -357,11 +360,60 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
   ([Processes](#processes)): it must stop the process from its `input` and
   `pid` alone.
 
+### Watching
+
+A [watchable](../glossary.md#watchable) registered with a program
+(`REGISTER WATCHABLE PORT-OPEN tools/port-open`) is asked for its signature,
+then, each time a signal it's the watcher of is
+[armed](../glossary.md#armed), to watch, until wrappa says it's disarmed:
+
+```json
+→ { "type": "request", "id": "w0", "provider": "watchable", "action": "signature", "phase": "lint" }
+← { "type": "response", "id": "w0",
+    "signature": {
+      "arguments": { "type": "array", "prefixItems": [ { "type": "integer" } ], "minItems": 1, "maxItems": 1 },
+      "fields": { "type": "object", "properties": { "port": { "type": "integer" } } },
+      "needs": { "network-access": [ { "url": "http://localhost/" } ] } } }
+
+→ { "type": "request", "id": "w1", "provider": "watchable", "action": "watch", "phase": "build",
+    "arguments": [8123], "context": { "used-in": "build", "stage": "game", … } }
+← { "type": "request", "id": "t1", "action": "trigger", "watch": "w1", "data": { "port": 8123 } }
+→ { "type": "response", "id": "t1", "ok": true }
+→ { "type": "request", "id": "w2", "provider": "watchable", "action": "unwatch", "phase": "build", "watch": "w1" }
+← { "type": "response", "id": "w2" }
+← { "type": "response", "id": "w1" }
+```
+
+- **`signature` gives its `arguments` and `fields`** in the schema
+  language's JSON form, so `lint` checks a watcher's arguments, and each
+  `${signal.<name>.<field>}` read of its data, before anything runs; and the
+  `needs` its watching has ([What it needs](#what-it-needs)), checked when
+  the build is planned, as an execute step's are.
+- **`watch` runs for as long as the signal is armed**, in the sandbox its
+  needs make. Each thing it finds it sends as a `trigger`, its `data` an
+  object of its fields; wrappa answers each, and the signal is triggered
+  with it. A `trigger` whose data doesn't match its `fields` is answered
+  with an `error`, and fails the step that armed the signal, or, for one
+  armed by its declaration, the build or launch.
+- **A signal given a process** (`START --ready-when`, `--monitor-process`)
+  sends it as `process`, as a use run as a process is given it
+  ([Processes](#processes)), its `pid` and, once known, its `path`.
+- **`unwatch` ends it**: wrappa sends it, a request of its own, when the
+  signal is disarmed (the process it was given ended, its first trigger for
+  `--ready-when`, the end of its scope). The handler stops looking, answers
+  the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
+  dropped. One that doesn't answer within its time (a minute) is ended as a
+  process wrappa stops is.
+- **A `watch` that ends by itself**, with a response or an `error`, before
+  `unwatch` fails what armed the signal: a watcher can't stop watching on
+  its own, as a signal stays armed until what armed it ends.
+
 ## The handler's requests
 
-While it handles `execute` or `download`, and only then, a handler can send
-wrappa requests of its own, with no `provider` or `phase`: only an
-`action`, `call`, `download`, `started` or `ready`.
+While it handles `execute`, `download` or `watch`, and only then, a handler
+can send wrappa requests of its own, with no `provider` or `phase`: only an
+`action`, `call`, `download`, `started`, `ready` or, while it watches,
+`trigger` ([Watching](#watching)).
 
 - **Each `call` and `download` is one it declared** when it was planned: in its execute step's
   `calls` and `needs`, or, for a path scheme's `download`, in `resolve`'s
@@ -675,10 +727,9 @@ END
 `WINE::MOUNT-DRIVE` adds a drive and says so in the module's `drives` state,
 which the scheme's `resolve` reads. Both are the module's handlers, so both
 name the state `drives`, though the importer reads it as
-`${wine::state.drives}`. (The stage is built `FROM wine::prefix`, and what
-such a stage inherits from a module's isn't decided yet
-([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)):
-the example assumes it has the module's states.)
+`${wine::state.drives}`, as a stage built `FROM wine::prefix` inherits the
+module stage's states under the module's name
+([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 
 ```json
 → { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",

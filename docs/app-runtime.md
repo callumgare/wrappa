@@ -114,8 +114,9 @@ program end or quit when asked.
 ## Isolation
 
 A program the core starts runs as the person, unsandboxed, starting in the
-app's `Contents/`. Whether a core launch could be isolated is
-in [isolation.md § "At launch"](isolation.md#at-launch).
+app's `Contents/`, as does each step of a `LAUNCH` block: in wrappa's first
+version, a launch isn't sandboxed, by decision
+([isolation.md § "At launch"](isolation.md#at-launch)).
 
 ## Deviations from Second Chance
 

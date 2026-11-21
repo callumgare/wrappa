@@ -222,7 +222,7 @@ Builds a stage into an app with the runner, then signs it.
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
 | `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrappfile/types.md](wrappfile/types.md)); 30 minutes by default ([wrappfile/stores.md](wrappfile/stores.md)) |
-| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), a line each, or one JSON object a line ([wrappfile/states-and-signals.md § "Following a build"](wrappfile/states-and-signals.md#following-a-build)). |
+| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), a line each, or one JSON object a line ([wrappfile/states-and-signals.md § "Following a build"](wrappfile/states-and-signals.md#following-a-build)). The events and the JSON's shape are to be specified there before the builder is written. |
 
 A build never asks anything: what it needs is given before it starts.
 

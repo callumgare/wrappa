@@ -104,8 +104,11 @@ ending, a layer restored, a wait for a store's lock. A step is named by its
 stage, its position and its line in the Wrappfile, as Docker's output names
 one (`#5 [game 3/7] RUN ./install.sh`).
 
-Not specified yet: the builder's events, and what `--events` prints
-([cli.md](../cli.md#wrappa-build)).
+Not specified yet: the list of the builder's events, and the shape of each
+line `--events json` prints ([cli.md](../cli.md#wrappa-build)). Both are part
+of the Swift API and the CLI's output, which callers will depend on, so
+they're specified here before the builder is written (Callum, 2026-11-21),
+not left to the first builder to decide.
 
 ### Its signals
 

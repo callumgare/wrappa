@@ -11,7 +11,7 @@ six extension points:
 | [`PATH-SCHEME`](#register-path-scheme) | A kind of path, such as Windows', written `wine://C:\…` or in a short form (`C:\…`), what it means, and how to download one | Its name, or a short form's pattern, where a path is given | `${handler.action}`, `${handler.path}`, `${handler.url}`, `${handler.destination}` |
 | [`EDITOR`](#register-editor) | A kind of change `EDIT` makes, by the options it takes | The options an `EDIT` is given | Its target, and its options (an executable handler only) |
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
-| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | Not decided yet |
+| [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([extension-protocol.md § "Watching"](extension-protocol.md#watching)) |
 
 wrappa's own support is registered the same way, before anything in a
 Wrappfile:
@@ -615,7 +615,10 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   arguments and every `${signal.<name>.<field>}` read of its data before
   anything runs.
 
-Not decided yet: whether its handler may be a block as well as a program,
-and what a program is asked
-([extension-protocol.md](extension-protocol.md) has no watchable provider
-yet).
+- **Its handler is a program**, asked for its signature, then to watch for
+  as long as a signal it's the watcher of is armed, sending a trigger for
+  each thing it finds
+  ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
+
+Not decided yet: whether its handler may also be a block, a watchable made
+of other watchers.

@@ -123,6 +123,10 @@ What a module defines is named `<module>::<name>`:
 
 - **Inside the module, its own things have their short names**: the module
   above writes `${const.bin}`, not `${wine::const.bin}`.
+- **A stage built `FROM` a module's stage keeps the module's name** for
+  what it inherits: `STAGE game FROM wine::prefix` reads
+  `${wine::state.drives}` and uses `WINE::INSTALL`
+  ([blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 - **Names nest.** If A imports B and B imports C, A names C's things through
   both: `b::c::helper`.
 - **A module's store is owned by the module's id**, which it states with

@@ -624,8 +624,9 @@ in the app, the first time only.
   program before it. A `RUN` in it sets its own environment ([RUN](#run)).
 - **It isn't a step of the build**, and keeps no layer.
 
-Not decided yet: how a launch is isolated
-([isolation.md § "At launch"](../isolation.md#at-launch)).
+- **It's unsandboxed**, in wrappa's first version: its steps run as the
+  person, as the program does
+  ([isolation.md § "At launch"](../isolation.md#at-launch)).
 
 ## LAYER-HINT
 

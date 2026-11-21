@@ -378,11 +378,22 @@ set aside with its other module features
 
 ## At launch
 
-A program the core starts runs as the person, unsandboxed, starting in the
-app's `Contents/` ([app-runtime.md § "Launching"](app-runtime.md#launching)).
-Each step of a `LAUNCH` [block](glossary.md#block), an executable handler's included, runs as the
-person, unsandboxed, too. How a core launch could be isolated is an open
-question.
+**A launch is unsandboxed in wrappa's first version**: a decision, not an
+oversight (Callum, 2026-11-21). A program the core starts runs as the
+person, starting in the app's `Contents/`
+([app-runtime.md § "Launching"](app-runtime.md#launching)), and each step of
+a `LAUNCH` [block](glossary.md#block), an executable handler's included,
+runs as the person too. It can reach whatever the person can.
+
+- **Why**: a game run through Wine reaches the window server, audio,
+  controllers and often the network, and what a sandbox would have to allow
+  for that hasn't been worked out
+  ([second-chance-modules.md § "Isolation in an engine"](second-chance-modules.md#isolation-in-an-engine)
+  has what was found). A sandbox that refused something a program needs
+  would fail in front of the person, not at build time.
+- **A later version may sandbox a launch's `RUN`s**, with rules like a
+  build's (the app and its stores readable, its stores writable, the
+  network allowed), as a change recorded here.
 
 ## Deviations from Second Chance
 

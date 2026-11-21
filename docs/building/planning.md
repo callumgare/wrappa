@@ -61,4 +61,8 @@ thing.
   its `LAUNCH` part in this form, so what the plan shows is what the app
   runs, and there's no second format to keep in step with it.
 
-Not decided yet: the schema itself, which is written when the planner is.
+Not specified yet: the schema itself. It's specified before the planner is
+written (Callum, 2026-11-21), at least its `launch` part, as every app
+keeps its launch in this form (`launch.json`) and its launcher refuses a
+format it doesn't know, so the schema is part of the app's format, not
+only `wrappa plan`'s output.
