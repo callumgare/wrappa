@@ -293,7 +293,7 @@ so the part that must match is one implementation.
 ```swift
 import WrappaRuntime
 
-let saves = try StoreLocation(app: bundleID, store: "app::saves", retention: .keep)
+let saves = try StoreLocation(app: bundleID, store: "app::saves", retention: .keep, sharedBy: .app)
 try saves.checkDeclaration()
 let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
 defer { lock.release() }
@@ -328,8 +328,8 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 ## Stores and layers
 
 ```swift
-let stores = try await wrappa.stores.list()      // full name, retention, apps or group, size, locked
-try await wrappa.stores.remove("com.example.sign-in::client")    // app: nil, every app's
+let stores = try await wrappa.stores.list()      // full name, retention, its apps or shared by module, size, locked
+try await wrappa.stores.remove("com.example.steam::sign-in")    // app: nil, every app's
 try await wrappa.layers.prune(.standard)
 try await wrappa.layers.removeAll()
 ```

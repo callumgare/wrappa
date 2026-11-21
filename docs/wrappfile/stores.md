@@ -11,16 +11,23 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 [Scope](blocks-and-scope.md#scope)).
 
 ```dockerfile
-LOCK client --shared-by=group:com.example.sign-in
-STORE client --retention=cache --shared-by=group:com.example.sign-in --exclusive=client
+# modules/steam.wrappfile
+MODULE com.example.steam
+LOCK steam --shared-by=module
+STORE sign-in --shared-by=module --exclusive=steam
+
+# Wrappfile
 STORE saves
 ```
 
 - **Who shares one is said by `--shared-by`**: `app`, the default, one store
-  for each app id; `group:<group id>`, one for every app that declares it
-  with that group, as macOS's app groups share a container. A group's id is
-  reverse-DNS, as a bundle id is (`com.example.sign-in`), so two
-  Wrappfiles share a store only when both name the same group on purpose.
+  for each app id; or, for a module's store, `module`, one for every app
+  that uses the module, so a Steam module's sign-in serves every game that
+  imports it. Only a module, which states its id with
+  [`MODULE`](instructions.md#module), can share a store this way, so apps
+  share one only through a module made for it, never by happening to use
+  the same name. Two modules that must share a store import a third that
+  declares it.
 - **A store's [owner](../glossary.md#owner) is what it belongs to, and
   never changes by accident**:
   - **a Wrappfile's own store**, shared by `app`, is owned by `app`, so its
@@ -29,8 +36,9 @@ STORE saves
     module states with [`MODULE`](instructions.md#module)
     (`com.example.wine::prefix-cache`), whatever name the importer gives the
     module, so renaming an import keeps its stores;
-  - **one shared by a group** is owned by the group, whoever declares it
-    (`com.example.sign-in::client`);
+  - **one shared by `module`** is owned by the module's id too, one store
+    for every app (`com.example.steam::sign-in`), so the full name says
+    which store it is, and its declaration whether it's shared;
   - **one a custom instruction's body declares** is the using stage's, as
     everything else its body declares is
     ([blocks-and-scope.md § "In a `REGISTER` block"](blocks-and-scope.md#in-a-register-block)),
@@ -131,11 +139,11 @@ The builder and the app work out where a store is the same way, so they
 agree. `<app id>` is the app's bundle id, and `<owner>` and `<name>` the
 store's full name:
 
-| Retention | Shared by `app` | Shared by a group |
+| Retention | Shared by `app` | Shared by `module` |
 | --- | --- | --- |
-| `keep` | `~/Library/Application Support/<app id>/stores/<owner>/<name>/` | `~/Library/Application Support/wrappa/groups/<group id>/stores/<name>/` |
-| `cache` | `~/Library/Caches/wrappa/stores/apps/<app id>/<owner>/<name>/` | `~/Library/Caches/wrappa/stores/groups/<group id>/<name>/` |
-| `session` | `$TMPDIR/wrappa/sessions/<session>/stores/<owner>/<name>/`, where `<session>` is the build's or launch's own | A session store is never shared by a group |
+| `keep` | `~/Library/Application Support/<app id>/stores/<owner>/<name>/` | `~/Library/Application Support/wrappa/modules/<module id>/stores/<name>/` |
+| `cache` | `~/Library/Caches/wrappa/stores/apps/<app id>/<owner>/<name>/` | `~/Library/Caches/wrappa/stores/modules/<module id>/<name>/` |
+| `session` | `$TMPDIR/wrappa/sessions/<session>/stores/<owner>/<name>/`, where `<session>` is the build's or launch's own | A session store is never shared by `module` |
 
 `wrappa store list` shows the kept and cache stores on the Mac, with their
 sizes and whether one's lock is held; `wrappa store remove <owner>::<name>`
@@ -154,10 +162,10 @@ other way can corrupt a store another is using.
 - **Its file** is in the same place for every retention, as a `LOCK` can be
   shared by a kept store and a cache store:
 
-  | Lock | Shared by `app` | Shared by a group |
+  | Lock | Shared by `app` | Shared by `module` |
   | --- | --- | --- |
-  | A store's own (`--exclusive`) | `~/Library/Application Support/<app id>/locks/<owner>/store/<name>` | `~/Library/Application Support/wrappa/groups/<group id>/locks/store/<name>` |
-  | A `LOCK` (`--exclusive=<lock>`) | `~/Library/Application Support/<app id>/locks/<owner>/lock/<name>` | `~/Library/Application Support/wrappa/groups/<group id>/locks/lock/<name>` |
+  | A store's own (`--exclusive`) | `~/Library/Application Support/<app id>/locks/<owner>/store/<name>` | `~/Library/Application Support/wrappa/modules/<module id>/locks/store/<name>` |
+  | A `LOCK` (`--exclusive=<lock>`) | `~/Library/Application Support/<app id>/locks/<owner>/lock/<name>` | `~/Library/Application Support/wrappa/modules/<module id>/locks/lock/<name>` |
 
   `<owner>` and `<name>` are the store's or lock's full name
   ([the top of this page](#stores)). A session store's lock has no file:

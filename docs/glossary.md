@@ -47,7 +47,7 @@ Swift API alike.
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
 | [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
 | [Option](#option) | Wrappfile language | A `--name` or `--name=<value>` word |
-| [Owner](#owner) | Wrappfile language | What a store or lock belongs to: `app`, a module's id, or a group |
+| [Owner](#owner) | Wrappfile language | What a store or lock belongs to: `app`, or a module's id |
 | [Parameter](#parameter) | Wrappfile language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
 | [Phase](#phase) | building | What wrappa is doing: `lint`, `plan`, `build` or `launch` |
@@ -65,7 +65,6 @@ Swift API alike.
 | [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
 | [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
 | [Store](#store) | Wrappfile language | A named folder kept outside every app |
-| [Store group](#store-group) | Wrappfile language | A reverse-DNS id that apps name to share a store (`--shared-by=group:<id>`) |
 | [Target](#target) | building | What a build makes the app from |
 | [Top level](#top-level) | Wrappfile language | Everything outside every `STAGE` and `REGISTER` block |
 | [Tree](#tree) | building | The files a stage builds, which become the app |
@@ -370,8 +369,9 @@ runs once, without a tree, the first time the build reaches a `USE` of it
 ### Module id
 
 The reverse-DNS id a [module](#module) states at its top with `MODULE`
-(`com.example.wine`). Its [stores](#store) and [locks](#lock) shared by
-`app` are [owned](#owner) by it, whatever name the importer gives the module
+(`com.example.wine`). Its [stores](#store) and [locks](#lock) are
+[owned](#owner) by it, one for each app or, `--shared-by=module`, one for
+every app that uses the module, whatever name the importer gives the module
 ([modules/overview.md § "Its stores"](modules/overview.md#its-stores)).
 
 ### Mount
@@ -407,10 +407,10 @@ without one; it may also be given a value (`--create=${param.create}`)
 ### Owner
 
 What a [store](#store) or [lock](#lock) belongs to, and the first part of its
-full name: `app` for a Wrappfile's own (`app::saves`), a
+full name: `app` for a Wrappfile's own (`app::saves`), or a
 [module's id](#module-id) for a module's (`com.example.wine::prefix-cache`),
-or a [store group](#store-group) for one it shares
-(`com.example.sign-in::client`)
+whether it's one for each app or, `--shared-by=module`, one for every app
+that uses the module (`com.example.steam::sign-in`)
 ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Parameter
@@ -558,13 +558,6 @@ into and outlives it; unlike one, it's declared with a retention (`keep`,
 `cache` or `session`) and who shares it, has an [owner](#owner), and can
 have a [lock](#lock)
 ([wrappfile/stores.md](wrappfile/stores.md)).
-
-### Store group
-
-A reverse-DNS id (`com.example.sign-in`) that apps name to share a
-[store](#store) or [lock](#lock): `--shared-by=group:<id>`. Every app that
-names the group shares it, as macOS's app groups share a container, and the
-group is its [owner](#owner) ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Target
 

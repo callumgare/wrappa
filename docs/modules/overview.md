@@ -153,12 +153,16 @@ STORE prefix-cache --retention=cache
   declared in one of its instructions' bodies doesn't count: it's the
   using stage's, owned as that stage's stores are
   ([wrappfile/stores.md](../wrappfile/stores.md)).
-- **Its stores shared by `app` are owned by its id**
+- **Its stores are owned by its id**
   (`com.example.wine::prefix-cache`), so they're the same whatever the
   importer calls the module: `USE ./modules/wine.wrappfile AS wine10` names
   the store `wine10::prefix-cache`, and it's the same store, with the
-  person's data in it. One shared by a group is the group's
-  ([wrappfile/stores.md](../wrappfile/stores.md)).
+  person's data in it.
+- **It can share a store with every app that uses it**, `--shared-by=module`:
+  a Steam module's sign-in serves every game that imports the module, so
+  the person signs in once. A store shared by `app`, the default, is one
+  for each app. Two modules that must share a store import a third that
+  declares it ([wrappfile/stores.md](../wrappfile/stores.md)).
 - **A new store is a new name**: a module that wants a fresh store (a
   cache made in a new format) declares one with a new name, or a new id.
 

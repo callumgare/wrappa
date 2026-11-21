@@ -317,10 +317,10 @@ wrappa store remove <owner>::<name> [--app <id>]
 
 `list` shows the kept and cache stores on the Mac, by full name
 (`app::saves`, `com.example.wine::prefix-cache`,
-`com.example.sign-in::client`), with their sizes, the apps or group they're
-kept for, and whether one's lock is held. `remove` removes one: one shared by
-`app` from every app, unless `--app` names one, and a group's for every app
-of the group. A store whose lock is held is left alone
+`com.example.steam::sign-in`), with their sizes, the apps they're kept for,
+or that a module's is shared, and whether one's lock is held. `remove`
+removes one: one shared by `app` from every app, unless `--app` names one,
+and one shared by `module` for every app. A store whose lock is held is left alone
 ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ## wrappa clean layers

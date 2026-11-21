@@ -126,7 +126,7 @@ there's nothing):
 - **`inputs`** are those the target read, each as given, a
   `host-relative-path` in full.
 - **`stores`** are those the build or the launch use, each with its full
-  name, retention, sharing (`app`, or `group:<id>`) and lock (`null`
+  name, retention, sharing (`app` or `module`) and lock (`null`
   without one), as the launch needs them to make, check and lock.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says.

@@ -96,8 +96,8 @@ isn't trusted (at least not without other security measures in place first).
   environment.** A Wine prefix has no links to the Mac's file system unless
   the Wrappfile makes them.
 - **Apps are isolated from each other too.** A store belongs to its app unless
-  it is declared `--shared-by=group:<group id>`, which makes it an explicit
-  connection shared by every app that names the same group (one sign-in
+  a module declares it `--shared-by=module`, which makes it an explicit
+  connection shared by every app that uses the module (one sign-in
   serving several games). Nothing is shared by accident: a module's stores
   belong to the id it states, not to the name it's imported under. An app's id is never invented for it,
   because the id decides which stores it reaches.

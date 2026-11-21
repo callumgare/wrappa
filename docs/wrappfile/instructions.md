@@ -677,7 +677,7 @@ with `&&` in one `RUN`.
 ## LOCK
 
 ```dockerfile
-LOCK <name> [--shared-by=app|group:<group id>]
+LOCK <name> [--shared-by=app|module]
 ```
 
 A lock that every store naming it with `--exclusive=<name>` shares, so they're
@@ -1521,7 +1521,7 @@ ended and the `ON`s watching it are done.
 ## STORE
 
 ```dockerfile
-STORE <name> [--retention=keep|cache|session] [--shared-by=app|group:<group id>] [--exclusive[=<lock>]]
+STORE <name> [--retention=keep|cache|session] [--shared-by=app|module] [--exclusive[=<lock>]]
 ```
 
 Declares a store, which steps below it can mount, and a launch reaches by its folder, `${store.<name>}` ([Stores](stores.md)).
@@ -1530,12 +1530,14 @@ Declares a store, which steps below it can mount, and a launch reaches by its fo
   default) until someone removes it, in Application Support; `cache` until
   space is needed, in the caches folder; `session` for the build or launch
   that made it, in the temporary folder, removed when it ends. A session
-  store can't be shared by a group.
+  store can't be shared by `module`.
 - **`--shared-by` says which apps share it**: `app` (the default), one for
   each app id, so every build and copy of an app has the same one;
-  `group:<group id>`, one for every app that declares it with that group
-  (`--shared-by=group:com.example.sign-in`), owned by the group
-  ([Stores](stores.md)).
+  `module`, one for every app that uses the module, in a module only (one
+  with a [`MODULE`](#module) id, which owns it): a Steam module's sign-in,
+  serving every game that imports it ([Stores](stores.md)). A store a
+  module's instruction declares in an app's stage is the app's, so it
+  can't be.
 - **`--exclusive` says one user at a time.** On its own, the store has a
   lock of its own, shared as the store is; `--exclusive=<lock>` names a
   `LOCK` the file declares, which every store naming it shares.
