@@ -383,9 +383,7 @@ oversight (Callum, 2026-11-21). A program the core starts runs as the
 person, starting in the app's `Contents/`
 ([app-runtime.md § "Launching"](app-runtime.md#launching)), and each step of
 a `LAUNCH` [block](glossary.md#block), an executable handler's included,
-runs as the person too, and so does a program a block hands the app's
-process to with [`EXEC`](wrappfile/instructions.md#exec). It can reach
-whatever the person can.
+runs as the person too. It can reach whatever the person can.
 
 - **Why**: a game run through Wine reaches the window server, audio,
   controllers and often the network, and what a sandbox would have to allow

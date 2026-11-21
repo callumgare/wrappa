@@ -7,7 +7,6 @@
 | [`BREAK`](#break) | control | Leaves the loop around it, at launch. |
 | [`CONST`](#const) | declaration | A fixed value. |
 | [`EDIT`](#edit) | step | Changes settings in an `.ini` or a property list. |
-| [`EXEC`](#exec) | control | Hands the app's process to a program, ending a `LAUNCH` block. |
 | [`FOR`](#for) | block | Runs its body once for each item of a list. |
 | [`IF`](#if) (`ELSE IF`, `ELSE`) | block | Steps for some builds only. |
 | [`INPUT`](#input) | declaration | A value from outside. |
@@ -391,67 +390,6 @@ as the wine module does for Windows' registry
   XML property list holding an empty dictionary. Without it, the file must
   exist.
 
-## EXEC
-
-```dockerfile
-EXEC <program> [<argument>…]
-```
-
-```dockerfile
-STORE saves
-STORE prefix
-
-LAUNCH
-  EXEC /usr/bin/env WINEPREFIX=${store.prefix} \
-       MacOS/second-chance-launcher --saves=${store.saves} --game="C:\Drift\drift.exe"
-END
-```
-
-Ends a [`LAUNCH` block](#the-block-form) by handing the app's process to a
-program: the launcher replaces itself with it (`execve`), so the program
-*is* the app from then on, its Dock icon, menu bar and windows the app's,
-and nothing of wrappa's runs after it. It's for a program that manages the
-launch itself, such as a host app's own launcher, for what a Wrappfile
-can't yet do.
-
-- **It's the block's last line**, and only in a `LAUNCH` block. In an `IF`,
-  every branch ends with one, or none does, as a `RETURN` is written
-  ([RETURN](#return)). Anywhere else it fails the plan, and `lint`. The
-  steps above it run first, as in any launch, so a module's launch-time
-  instruction can set up what the program needs.
-- **No shell reads it**: `<program>` and each `<argument>` are words, and a
-  word that's one `${…}` is exactly one argument, whatever it holds. So
-  nothing in it needs quoting for a shell, and nothing is read as shell
-  syntax.
-- **`<program>` is a path in the app, or an absolute path**, a program of
-  the [host](../glossary.md#host)'s, checked for when the app is opened, as
-  `LAUNCH <program>`'s is. Environment variables are set through
-  `/usr/bin/env`, as above, and a starting folder through the shell, its
-  values passed as arguments so none is re-read:
-  `EXEC /bin/sh -c 'cd "$1" && exec "$2"' sh ${store.data} MacOS/tool`.
-  Each of these replaces itself in turn, so the process stays the app's.
-- **It starts in the app's `Contents/`**, with the launcher's environment,
-  as a `LAUNCH` block's `RUN` does. A program outside `Contents/MacOS/` is
-  given `CFProcessPath`, the app's executable, so it shows as the app, not
-  under its own name
-  ([app-runtime.md § "Launching"](../app-runtime.md#launching)).
-- **What carries across**: the stores' folders, made or checked before the
-  launch's first step, which the program is given as arguments
-  (`${store.<name>}`); their locks, whose open files the launcher lets the
-  program inherit (clearing their close-on-exec just before), naming them
-  in `WRAPPA_LOCK_FDS` (`5,6`), so they're held until the program ends, and
-  the program sets close-on-exec on them again so its own children don't
-  hold them ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held));
-  and its standard output and error, the launch's log.
-- **What doesn't**: anything of the launcher's after it. There's no loading
-  or error window, no `ON` runs, no started process is stopped, and nothing
-  is cleaned up when the program ends. So **a launch that ends in `EXEC`
-  reads no `session` store**, which nothing would remove, and **starts no
-  process that would outlive it** (`START` without a `STOP` or `WAIT`
-  before the `EXEC`): either fails the plan.
-- **The program runs as the person, unsandboxed**, as every launch does
-  ([isolation.md § "At launch"](../isolation.md#at-launch)).
-
 ## FOR
 
 ```dockerfile
@@ -614,7 +552,7 @@ The first `RUN` starts the person's settings from the default the build put
 in the app, the first time only.
 
 - **Its body is the launch context**, the instructions whose signatures take
-  it: `RUN`, `START`, `STOP` and `WAIT`, `EXEC` (only as its last line), `EDIT` (of a file in a store,
+  it: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
   `${store.<name>}/…`, as the app isn't written to), code instructions that
   can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../extensions/executable-handlers.md#where-it-can-be-used)),

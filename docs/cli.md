@@ -135,9 +135,7 @@ problem's line:
   ([building/layers.md § "A script's interpreter"](building/layers.md#a-scripts-interpreter));
 - nothing is used where it can't be, as each context allows
   ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)):
-  `EXEC` is only the last line of a `LAUNCH` block (in an `IF`, of every
-  branch or none), and a launch that ends in one reads no `session` store
-  and leaves no started process running at it; a `LAUNCH` block reaches nothing
+  a `LAUNCH` block reaches nothing
   build-only, and a build nothing launch-only, written there, in a custom
   instruction's block used there, or among an executable handler's steps or
   declared calls; `REPEAT`, `WHILE`, `BREAK` and `TRY` are only where values
