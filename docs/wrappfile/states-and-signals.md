@@ -136,11 +136,16 @@ not left to the first builder to decide.
   runs nothing, so nothing triggers.
 - **No step reads a signal**, so a `TRIGGER` written only to be followed
   changes no cached layer.
-- **A caller can hold a signal's data to a vocabulary of its own**: the
-  values it may take, and an order it never goes back on (a phase). The
-  lasting triggers are known when planning, in the order they'll be reported
-  (below), so a plan that breaks the vocabulary fails before anything is
-  built.
+- **A caller can check a signal's shape before anything is built**: the
+  plan gives each signal it can follow with its data's schema, the JSON
+  form of its `FIELD`s ([types.md § "The JSON form"](types.md#the-json-form)),
+  and its lasting triggers with their data, in the order they'll be
+  reported ([building/planning.md](../building/planning.md)). So a caller
+  that expects a shape (a `name` that's one of its phases), or an order (a
+  phase that never goes back), checks the plan with any JSON Schema
+  validator, and refuses to build one that doesn't fit. The values a field
+  may take are the Wrappfile's to say, with `--one-of`
+  (`FIELD name --kind=text --one-of=installing-game,patching`).
 - **Nothing follows a signal when the app runs.** A launch's signals are its
   own.
 

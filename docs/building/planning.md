@@ -64,7 +64,9 @@ thing.
   ([wrappfile/instructions.md § "APP"](../wrappfile/instructions.md#app)), in
   text as in JSON.
 - **Its [signals](../glossary.md#signal)**: every signal in the plan, which whoever runs the build
-  can follow, and the [triggers](../glossary.md#trigger) that follow the run order (a `TRIGGER`
+  can follow, each with its data's schema (the JSON form of its `FIELD`s,
+  [wrappfile/types.md § "The JSON form"](../wrappfile/types.md#the-json-form)),
+  for a caller to check against the shape it expects, and the [triggers](../glossary.md#trigger) that follow the run order (a `TRIGGER`
   between steps, a [state](../glossary.md#state) changing at its `SET`), with their data, in the
   order they'll be reported. A signal triggered by a [watcher](../glossary.md#watcher) that follows a
   process (a log, a file) is listed, its triggers known only as the build
