@@ -12,7 +12,7 @@ Swift API alike.
 | [Armed](#armed) | Wrappfile language | Of a signal: able to be triggered |
 | [Block](#block) | Wrappfile language | A node with a body, up to its `END` |
 | [Body](#body) | Wrappfile language | The nodes between a line that opens a body and its closing line |
-| [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the Swift API |
+| [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the [Swift API](swift-api.md) |
 | [Code instruction](#code-instruction) | extensions | A custom instruction implemented by a program |
 | [Command runner](#command-runner) | extensions | A way to run a `RUN`'s command, registered with `REGISTER COMMAND-RUNNER` |
 | [Context](#context) | Wrappfile language | A kind of body, saying which nodes it holds and when its values must be known |
@@ -60,6 +60,7 @@ Swift API alike.
 | [Signal](#signal) | Wrappfile language | A watcher, with any parameters: something happening, armed or not |
 | [Signature](#signature) | Wrappfile language | What a keyword's line takes, and where it may be used |
 | [Source](#source) | Wrappfile language | What `ADD` reads from, or a mount's `source=` |
+| [Staging](#staging) | building | Where a build puts the app, complete and signed, until it's installed |
 | [Stage](#stage) | Wrappfile language | A named tree a Wrappfile can build |
 | [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
 | [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
@@ -521,6 +522,14 @@ A named [tree](#tree) a Wrappfile can build, as in a multi-stage Dockerfile:
 a `STAGE <name> [FROM <stage or path>]` block. A stage can be built on
 (`FROM <stage>`), added from (`ADD stage://<stage>/<path>`), or built as the
 [target](#target) ([wrappfile/instructions.md](wrappfile/instructions.md#stage)).
+
+### Staging
+
+Where a build puts the [app](#app), complete and signed, until it's
+installed: a hidden folder beside the destination, when there is one, so
+installing is a rename, or in the caches. A **staged app** is one there,
+which a [caller](#caller) installs or discards
+([swift-api.md § "Staging"](swift-api.md#staging)).
 
 ### State
 

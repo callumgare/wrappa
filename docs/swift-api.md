@@ -1,0 +1,357 @@
+# The Swift API
+
+The wrappa package is the product; the [CLI](cli.md) parses arguments, calls
+it and prints what it returns. This is the package's public API: what a
+[caller](glossary.md#caller), an app that builds [apps](glossary.md#app)
+with wrappa, such as Second Chance, can do, and how each call behaves. Every
+CLI command and flag has its equivalent here. The reference for each type
+comes from its documentation comments
+([documentation-tooling.md](documentation-tooling.md)); this page is the
+shape, and what the rest of the spec means where it says "or the Swift API".
+
+> **Status: draft spec, nothing implemented yet.** Names are the shape, and
+> may still change before the first implementation.
+
+| CLI | API |
+| --- | --- |
+| `wrappa lint` | `wrappa.lint(_:) async throws -> LintReport` |
+| `wrappa plan` | `wrappa.plan(_:) async throws -> Plan`; `plan.text` is the plain form, `plan.json()` the JSON |
+| `wrappa build --out` | `wrappa.build(_:onEvent:)` with `request.destination`; or `startBuild(_:)`, then `StagedApp.install(at:replacing:)` |
+| `wrappa fmt` | `wrappa.format(_:access:) async throws -> String` |
+| `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(_:app:)` |
+| `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
+| `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
+
+Every call that reads files, runs a [handler](glossary.md#handler) or waits
+is `async`, and none blocks the main actor. Reading a built app
+(`AppInfo(at:)`) is synchronous.
+
+## Configuring
+
+```swift
+import Wrappa
+import WrappaWine            // a core module, linked only by callers that use it
+
+let wrappa = try Wrappa(configuration: .init(
+  coreModules: [Wine.self],
+  caches: .standard,                      // or .isolated(at: folder)
+  downloadProviders: [ShippedDownloads()],
+  searchPath: .explicit(shellPATH),       // default: the caller's own process's
+  log: { entry in record(entry) },        // optional
+  layerPruning: .standard,                // or .limits(…), or .never
+  inProcess: [MyInstall.self]             // optional (In-process handlers, below)
+))
+```
+
+- **One `Wrappa` serves a process**, and is `Sendable`: several builds run at
+  once, sharing nothing but the caches and [locks](glossary.md#lock), which
+  are safe across processes already ([wrappfile/stores.md](wrappfile/stores.md),
+  [building/caching.md](building/caching.md)).
+- **Core modules are products of their own** (`WrappaWine`, …), linked by a
+  caller that uses them. A Wrappfile's `USE wine` fails, saying so, when
+  the caller didn't link it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules)).
+- **`caches: .standard`** is the places [building/caching.md](building/caching.md)
+  names: the layer cache in the account's caches folder, the
+  [download cache](building/caching.md#the-download-cache) shared by every
+  account, with the account's own as its fallback. **`.isolated(at:)`**
+  keeps both in one folder of the caller's, shared with nothing, as a test
+  wants.
+- **A download provider** is asked for a pinned file by its checksum before
+  the download cache and the network: `func file(for: Checksum) async throws -> URL?`.
+  What it gives is checked against the checksum as any download is
+  ([building/caching.md § "The download cache"](building/caching.md#the-download-cache)).
+  Second Chance's shipped downloads are one.
+- **`searchPath`** is what a step's `PATH` is worked out from
+  ([isolation.md § "The search path"](isolation.md#the-search-path)). A GUI
+  app started by `launchd` has only macOS's folders on its own, so getting
+  the person's shell's is the caller's job.
+- **`log`** is given every entry wrappa logs, each a `LogEntry`: its build's
+  id, a level, a category (`layers`, `locks`, `steps`, `downloads`, …) and
+  the message. That's what the spec says the builder logs (a layer missed
+  and why, [building/layers.md](building/layers.md); a hint not followed),
+  for a caller's failure reports. wrappa also logs through `os.Logger`,
+  subsystem `wrappa`, with the build's id in each message as public text.
+- **`layerPruning`** says when the layer cache is pruned
+  ([building/layers.md](building/layers.md)): `.standard`, the policy there;
+  other limits; or `.never`, for a caller that prunes on its own schedule
+  with `wrappa.layers.prune(_:)`.
+- **`init` throws** only for a configuration that can't work, such as a
+  cache folder that can't be written. It also removes [staging](#staging)
+  left by a build that crashed.
+
+## Describing a build
+
+```swift
+var request = BuildRequest(wrappfile: wrappfileURL)
+request.target = "game"                              // nil: the default build
+request.inputs = [
+  "disc-1": .hostRelativePath(URL(filePath: "/Users/me/Library/Caches/Drift/disc-1")),
+  "edition": "cd",
+  "updates": .value(["taffy-sort"]),
+]
+request.access = .init(paths: [bundleURL], requests: ["https://example.com/patches/"])
+request.app = .init(id: "com.example.drift", icon: nil)
+request.signing = .adHoc                             // or .identity("Developer ID Application: …")
+request.cache = .all                                 // or .off
+request.lockWait = .seconds(30 * 60)
+request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing: .sameBundleID)
+```
+
+- **`BuildRequest` is a value** (`Sendable`, `Codable`), every flag of
+  `wrappa build` by name: the Wrappfile, `target`, `inputs`, `access`
+  (`--allow-path`, `--allow-net-req`), `app` (`--app-id`, `--icon`),
+  `signing` (`--sign`), `cache`, `lockWait` and `destination` (`--out`,
+  `--force`). `lint` and `plan` take the same value and read what they need.
+- **An input's value** ([wrappfile/input.md](wrappfile/input.md)) is one of:
+  - **`.text(String)`**, which a string literal makes, read by the input's
+    [kind](glossary.md#kind) exactly as `--input` reads text;
+  - **`.value(JSONValue)`**, a JSON value as it is;
+  - **`.hostRelativePath(URL)`**, an absolute file URL, for an input of kind
+    `host-relative-path`;
+  - **`.url(URL)`**, for an input of kind `url`.
+
+  A path or URL given is allowed, as the CLI's is
+  ([wrappfile/input.md § "What it allows"](wrappfile/input.md#what-it-allows)).
+  One given to an input of another kind is an error naming both.
+- **`destination`** is where the app goes, and what may be there: an app with
+  the same bundle id (`.sameBundleID`, `--out`'s rule), anything
+  (`.anything`, `--force`), or nothing (`.never`). It's checked before the
+  first step, so an app there with another id fails the build at once, not
+  after it, and checked again when the app is installed. Without one, the
+  build ends with the app staged.
+
+## Checking and planning
+
+```swift
+let summary = try await wrappa.inspect(wrappfileURL, access: request.access)
+let report = try await wrappa.lint(request)
+let plan = try await wrappa.plan(request)
+```
+
+- **`inspect`** parses and binds a Wrappfile, needing no inputs, so a caller
+  can ask only for what a target reads before asking the person: its
+  targets, its inputs (name, kind, default, and the targets that may read
+  each; whether one does can hang on an `IF` only a plan decides), and its
+  [signals](glossary.md#signal), each with its data's schema. Binding reads
+  modules and asks code instructions for their signatures, so it takes
+  `access`.
+- **`lint`** is `wrappa lint`: its problems, each with a `SourceLocation`
+  (file, line, column, and the chain through custom instructions), its
+  warnings, and the uses no handler could check without planning
+  ([cli.md § "What it checks"](cli.md#what-it-checks)).
+- **`plan`** is `wrappa plan`, its result the package's plan value, the
+  same the JSON form encodes ([building/planning.md](building/planning.md)):
+  its stages and steps, the inputs it read, its signals with their data's
+  schemas, what it records (the app's id, name, icon, entitlements and
+  executable, and its [launch](glossary.md#launch), none for an app with
+  `APP --executable`), its space estimate, and its warnings. Problems are
+  thrown. `Plan` is `Decodable`, for reading a recorded one, and never
+  made by a caller.
+- **A signal's schema** is the JSON form of its `FIELD`s, for a caller to
+  check against the shape it expects before building; the order its
+  triggers arrive in isn't promised
+  ([wrappfile/states-and-signals.md § "Its signals"](wrappfile/states-and-signals.md#its-signals)).
+
+## Building
+
+The usual form is structured: it runs the build and returns when it ends,
+and cancelling the task that called it cancels the build.
+
+```swift
+let app = try await wrappa.build(request) { event in
+  switch event.kind {
+  case .stepStarted: show(event.step!)
+  case .trigger:     follow(event.trigger!)
+  default:           break
+  }
+}
+```
+
+For a build that outlives the task that started it (a window's):
+
+```swift
+let build = wrappa.startBuild(request)
+for try await event in build.events { … }
+build.cancel()
+let staged = try await build.result
+```
+
+- **The events are the builder's, in one stream, in order**
+  ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)):
+  the same `wrappa build --events json` prints, each a `BuildEvent` with
+  its `kind`, its build's id and its time.
+- **`events` has one consumer.** A typed view of one signal is a
+  transformation of it, chosen instead of the plain stream:
+  `build.events.triggers(of: "progress", as: Progress.self)` decodes each
+  trigger's data.
+- **Nothing that matters is dropped**: every event but `output` is kept
+  until it's read. `output` lines are kept up to the newest 10,000, older
+  ones dropped with an event saying how many, as a program can write
+  without end; `request.outputEvents = false` leaves output to the log
+  only. A build runs whether or not anything reads its events.
+- **`build.cancel()` is the only way to cancel a started build**: awaiting
+  its `result` from a task that's cancelled doesn't cancel it. A cancelled
+  build stops its processes as `STOP` does, removes its session stores and
+  its staging, releases its locks, and throws `CancellationError`;
+  `build.startedFirstStep` says whether it got that far.
+- **A sandboxed caller can't build**, as the sandbox a `RUN` runs in can't
+  be made inside another ([isolation.md § "RUN's sandbox"](isolation.md#runs-sandbox)):
+  `build` throws `.callerIsSandboxed`. `inspect`, `lint`, `plan` and
+  `format` work for a Wrappfile whose handlers are all core modules' or
+  answered in-process, and throw it when they'd have to ask a program.
+
+## Staging
+
+Every build ends with the app complete and signed in a
+[staging](glossary.md#staging) folder. It's installed at once when the build
+was given a destination, and otherwise when the caller says, so a caller can
+build first and ask where to save afterwards.
+
+- **The staging folder is on the destination's volume** when there's a
+  destination, beside it, hidden (`.<app name>.wrappa-staging-<build id>/`),
+  so installing is a rename, not a copy of a game; otherwise it's in the
+  caches, `~/Library/Caches/wrappa/staging/<build id>/`. The plan's space
+  estimate counts it.
+- **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
+  and `discard()` removes it. One dropped without either is removed when
+  the process ends.
+- **One a crash left is removed** by the next `Wrappa.init`, or the next
+  `wrappa build`: each staging folder holds a [lock](glossary.md#lock) while
+  its build or `StagedApp` lives, so one whose lock is free is abandoned.
+
+## Installing
+
+```swift
+try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing: .sameBundleID)
+```
+
+- **The app is moved in under a hidden name, then swapped into place in one
+  step** (`replaceItemAt`), so a failure leaves the app that was there as it
+  was.
+- **What may be replaced** is `replacing`'s: `.sameBundleID` refuses an app
+  with another id, naming both, as `wrappa build --out` does
+  ([cli.md § "wrappa build"](cli.md#wrappa-build)); `.anything` is
+  `--force`; `.never` refuses anything there.
+- **An app that's running is refused**, naming its processes: any process
+  whose executable is inside the app's bundle, the app's own and one it
+  started from inside it (a `wineserver` in `SharedSupport/`) alike. The
+  caller asks the person to quit it.
+- **`wrappa.build(_:onEvent:)` with a `destination` installs too**, as
+  `wrappa build --out` does.
+
+## Reading an app
+
+```swift
+let info = try AppInfo(at: appURL)
+```
+
+`AppInfo` reads a built app and changes nothing: its bundle id, name,
+entitlements and executable (wrappa's launcher, or the program
+`APP --executable` named), and, for one with wrappa's launcher, the
+launcher's revision and its launch's plan format. A caller updating an app
+reads its own record from it (a file its Wrappfile added) and builds with
+the old app's `Contents/` as the `previous` input
+([second-chance.md § "Updates"](second-chance.md#updates)).
+
+## Failing
+
+A failure is a `WrappaError`:
+
+| `code` | When | Also has |
+| --- | --- | --- |
+| `problems` | `lint` or `plan` found errors in the Wrappfile, or in what it was given | the problems, with their locations |
+| `step-failed` | a step failed | the step, its exit code, the last lines of its output |
+| `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
+| `download-failed` | a download failed, or didn't match its checksum | the URL, the reason |
+| `no-space` | the disk filled | the volume |
+| `signing-failed` | signing a file failed | the file, `codesign`'s message |
+| `destination-taken` | the destination holds an app `replacing` refuses | what's there, its bundle id |
+| `app-running` | the app to replace is running | its processes |
+| `caller-is-sandboxed` | a program would have to run in a sandbox inside the caller's | |
+
+- **`code` is extensible**: a struct of static values, not an enum, as a
+  Swift package's public enums are exhaustive for its callers, and a new
+  code would break their `switch`. Each code's text is stable, for a
+  caller's reports to group by; a caller handling codes keeps a `default`.
+- **Every error has a `summary`**, the failure summary the CLI prints, for a
+  report to attach.
+- **Event kinds are extensible the same way.**
+
+## WrappaRuntime
+
+A small public product, with no planner and no AppKit, for what a program
+running an app must do exactly as wrappa's builds do: find a
+[store](glossary.md#store)'s folder
+([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)),
+check its recorded declaration, and take, hold and release its lock
+([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+wrappa's launcher uses it, and so can a caller's own launcher made an app's
+executable with `APP --executable`
+([app-runtime.md § "Another executable"](app-runtime.md#another-executable)),
+so the part that must match is one implementation.
+
+```swift
+import WrappaRuntime
+
+let saves = try StoreLocation(app: bundleID, store: "app::saves", retention: .keep)
+try saves.checkDeclaration()
+let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
+defer { lock.release() }
+```
+
+## In-process handlers
+
+A caller's own [executable handlers](glossary.md#executable-handler) come
+in through a module like anyone's, imported by path, registering a program
+([extensions/executable-handlers.md](extensions/executable-handlers.md)).
+The caller can also have wrappa answer their asking actions in its own
+process, given their WrappaExtensionKit types (`inProcess:`):
+
+- **The handler is split in two**: its code a library, which the caller
+  links, and the program at the registered path a thin executable around
+  it.
+- **Only the asking actions** (`signature`, `describe`, `match`, `resolve`)
+  are answered in-process, which
+  [extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)
+  leaves to wrappa. `execute`, `download` and `watch` are sent to the
+  program, in the sandbox its needs make, and a built app carries the
+  program, so a launch runs without the caller.
+- **The type and the program must be the same code**: each reports an
+  implementation revision (the program in its `hello`), and wrappa uses the
+  type only when they match.
+- **In-process answers are trusted, not sandboxed**: they run outside the
+  planning sandbox, so wrappa checks what they declare (needs, downloads,
+  calls) against `access` as it checks a program's, but can't stop what
+  their code reads. It's for a caller's own handlers, never a third
+  party's.
+
+## Stores and layers
+
+```swift
+let stores = try await wrappa.stores.list()      // full name, retention, apps or group, size, locked
+try await wrappa.stores.remove("com.example.sign-in::client")
+try await wrappa.layers.prune(.standard)
+try await wrappa.layers.removeAll()
+```
+
+As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
+
+## Where it lives
+
+The package's public products are `Wrappa` (everything above but the
+runtime), `WrappaRuntime`, and one for each core module. The launcher an
+app gets is built by wrappa's release and ships compiled in the `Wrappa`
+product, so a caller adds nothing to its own build for it
+([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).
+
+## Deviations from Second Chance
+
+Each place this API differs from how Second Chance's app drives its builder,
+and the decision behind it.
+
+| Deviation | Decided |
+| --- | --- |
+| A caller gives every input before the build starts, and a build asks nothing while it runs: no questions, no input asked for when a step first reads it. In Second Chance, a build asks for disc 2 when a step first reads it, and `--on-failure=ask` asks whether to go on. | Callum, 2026-11-21: Second Chance copies each disc before asking for the next. |
+| There's no template app laid in: an app's executable is wrappa's launcher, or the program `APP --executable` names. In Second Chance, a template app (its launcher) is laid in last. | Callum, 2026-11-21. |
+| A caller follows a build's signals, checking their data's schemas in the plan; there are no vocabularies, and no order is promised. In Second Chance, `EMIT` strings are held to a vocabulary, phases never going back. | Callum, 2026-11-21. |
+| A build ends with the app staged, installed by the caller, or by the build when given a destination, which is checked before the first step. In Second Chance, the build asks for the save location and swaps the app in itself. | Callum, 2026-11-21. |

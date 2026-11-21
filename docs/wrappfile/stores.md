@@ -49,7 +49,7 @@ STORE saves
   token, so another step of the same build shares it and another build or app
   waits. One that finds it taken says so (one of the builder's events, saying
   something else is using it), waits, and fails after the lock wait (30
-  minutes, or `wrappa build --lock-wait`, or the Swift API's equivalent,
+  minutes, or `wrappa build --lock-wait`, or the [Swift API](../swift-api.md)'s equivalent,
   [cli.md § "wrappa build"](../cli.md#wrappa-build)), naming who held it.
 - **A step mounts one with `--mount=type=store,source=<store>,target=<path>`**,
   or a [`MOUNT`](instructions.md#mount) for as long as several steps need it:

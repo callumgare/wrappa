@@ -100,7 +100,7 @@ via `AGENTS.md`) and the website. To keep it in one place:
 
 - `docs/wrappfile/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/execution-model.md`, `docs/glossary.md`, `docs/app-runtime.md`,
-  `docs/cli.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
+  `docs/cli.md`, `docs/swift-api.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/modules/overview.md` and `docs/second-chance.md` are published on the
   site. The site build copies them
   into Starlight's content folder and rewrites relative links between them.

@@ -26,19 +26,39 @@ only what runs a [launch](glossary.md#launch), not the parser or planner:
 ```text
 WrappaSyntax    the parser                                ┐
 WrappaPlanner   values, IF, scopes, checks, the plan      ├─ the builder (the CLI, the library's build API)
-WrappaExecutor  RUN's sandbox, mounts, stores, locks,     ┤
+WrappaExecutor  RUN's sandbox, mounts,                    ┤
                 running executable handlers (both ways)   ├─ the launcher, in every app
+WrappaRuntime   stores' folders, declarations, locks      ┤  (public: a caller's own launcher links it too)
 core modules' instruction code                            ┘
 core modules' Wrappfiles, embedded                        ── the builder only
 ```
+
+*The public surface is agreed, 2026-11-21* ([swift-api.md](swift-api.md)):
+`Wrappa`, `WrappaRuntime` and a product for each core module; the targets
+above `WrappaRuntime` stay internal.
 
 - **The [launcher](glossary.md#launcher) links `WrappaExecutor` and [core modules](glossary.md#core-module)' [instruction](glossary.md#instruction) code
   only.** It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
   ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)),
   fills in what's known only at launch (the person's home, the [stores](glossary.md#store)'
   folders) and runs it.
-- **Each core module could be its own SwiftPM product** (`WrappaWine`, …), so
+- **Each core module is its own SwiftPM product** (`WrappaWine`, …), so
   a caller links only the [modules](glossary.md#module) it uses. The CLI links them all.
+- **`WrappaRuntime` is public**, and needs no planner or AppKit: the part of
+  running an app that must match what builds do, so wrappa's launcher and a
+  caller's own (`APP --executable`) share one implementation
+  ([app-runtime.md § "Another executable"](app-runtime.md#another-executable)).
+- **The launcher ships compiled, in the `Wrappa` product** (*agreed,
+  Callum, 2026-11-21*): an app is built on a Mac with no compiler, so a
+  launcher already built is copied into each. wrappa's release builds it, a
+  universal binary from the same commit as the library, as a resource of
+  the product; a caller adds nothing to its own build. The launcher and the
+  library report the same revision, and a build refuses a launcher whose
+  revision isn't its own, so a stale binary can't ship; working on wrappa,
+  a script rebuilds it when its source changes. Each app re-signs it. It
+  holds every core module's launch code, as it's built once for every
+  caller; a core module whose launch code grows large ships it as an
+  executable handler instead, which only the apps using it carry.
 
 ## Code instructions
 
@@ -152,47 +172,11 @@ extension CoreModules {
 
 ### A launch: the plan's JSON, in the app
 
-The build writes `Contents/Resources/wrappa/launch.json`, sealed by the app's
-signature: the `LAUNCH` part of `wrappa-plan/1`.
-
-```json
-{ "format": "wrappa-plan/1",
-  "launch": {
-    "steps": [
-      { "keyword": "RUN", "args": ["Resources/tools/prepare-settings"], "at": "Wrappfile:14" },
-      { "keyword": "RUN", "at": "Wrappfile:15",
-        "args": [["Resources/game/drift --saves=\"", { "store": "saves" }, "\""]] },
-      { "keyword": "WINE::START", "at": "Wrappfile:16",
-        "implementation": { "core": "wine", "path": "./Start/", "revision": "sha256:8e2d…" },
-        "provider": "instruction", "execute": { "exe": "Resources/game/drift.exe" },
-        "calls": [ { "keyword": "RUN", "args": ["…"] } ] },
-      { "keyword": "TRAINER", "at": "Wrappfile:17",
-        "implementation": { "executable": "Resources/wrappa/handlers/3f9a…/trainer",
-                            "sha256": "3f9a…" },
-        "provider": "instruction", "execute": {}, "calls": [] }
-    ] } }
-```
-
-- **An execute step is recorded as its `describe` answered it**: its
-  `execute` input, needs and calls, sent to the [handler](glossary.md#handler)'s `execute` at
-  launch unchanged
-  ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)).
-  An instruction step is recorded as any written step is.
-- **What's known only at launch stays structured**: an [argument](glossary.md#argument) holding one
-  is a list of its parts, text and the [value](glossary.md#value) named (`{ "store": "saves" }`,
-  or a [state](glossary.md#state)'s), which the launcher joins once it knows the store's folder
-  or the state's value. The build writes no path it
-  can't know, and the launcher never reads `${…}`.
-- **A core instruction is named, not copied**: its module, path and
-  revision. The launcher has it compiled in, from the same wrappa build that
-  put the launcher in the app, and checks the revision anyway.
-- **A third party's executable is copied in by its hash**
-  (`Resources/wrappa/handlers/<sha256>/`), so two uses share one copy.
-- **The launcher reads only what it can run**: a `format` it doesn't know is
-  refused, and it needs no parser or planner.
-- **Both forms name an implementation the same way**: a core one by (module,
-  path, revision), a third party's by its hash, in a layer's key, in
-  `wrappa plan --format json` and in `launch.json` alike.
+Now spec: [building/planning.md § "Its schema"](building/planning.md#its-schema)
+(2026-11-21), which took this note's shape (an execute step recorded as its
+`describe` answered it; a value known only at launch kept structured; a
+core implementation named by module, path and revision, a third party's by
+its hash).
 
 ## The default app icon
 

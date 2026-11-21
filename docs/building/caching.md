@@ -36,7 +36,11 @@ its step runs.
   written, or a file in it didn't match its hash, the account's own
   `~/Library/Caches/wrappa/downloads/` is used instead.
 - **A build looks in the cache before downloading.** A file already there is
-  used without touching the network.
+  used without touching the network. A [caller](../glossary.md#caller) of
+  the [Swift API](../swift-api.md) can give providers that are asked first, by the checksum,
+  such as a game's shipped downloads; what one gives is checked against the
+  checksum as a download is
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)).
 - **The hash alone decides.** A downloaded file whose hash isn't the one
   pinned is never kept, and fails the step, so an error page served with a
   200, or a file replaced upstream, is never used or cached. The response's

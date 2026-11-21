@@ -94,7 +94,7 @@ For a state:
 ## Following a build
 
 Whoever runs a build (the person running `wrappa build`, or a program using
-the Swift API) can follow it as it runs
+the [Swift API](../swift-api.md)) can follow it as it runs
 ([execution-model.md § "Following a build"](../execution-model.md#following-a-build)).
 
 ### The builder's events
@@ -104,11 +104,40 @@ ending, a layer restored, a wait for a store's lock. A step is named by its
 stage, its position and its line in the Wrappfile, as Docker's output names
 one (`#5 [game 3/7] RUN ./install.sh`).
 
-Not specified yet: the list of the builder's events, and the shape of each
-line `--events json` prints ([cli.md](../cli.md#wrappa-build)). Both are part
-of the Swift API and the CLI's output, which callers will depend on, so
-they're specified here before the builder is written (Callum, 2026-11-21),
-not left to the first builder to decide.
+These, and the build's [triggers](../glossary.md#trigger), are one stream,
+in the order they happen: what `wrappa build --events` prints
+([cli.md § "wrappa build"](../cli.md#wrappa-build)) and a caller of the
+Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
+
+| `kind` | When | Its fields, besides `kind`, `build` and `time` |
+| --- | --- | --- |
+| `build-started` | the build begins, after planning | `format` (`wrappa-events/1`), `target` (a stage's name, or `null` for the default build) |
+| `build-finished` | it ends | `outcome` (`succeeded`, `failed` or `cancelled`), `duration` |
+| `stage-started` | a stage begins | `stage` |
+| `stage-finished` | it ends | `stage`, `outcome` (`built`, `restored`: every step from a layer, or `failed`) |
+| `step-started` | a step begins | `step` (below) |
+| `step-finished` | it ends | `step`, `outcome` (`ran`, `restored` from a layer, `skipped` where there's no tree, or `failed`), `duration` |
+| `trigger` | a signal is triggered | `signal` (its full name), `data` (an object of its fields), `replayed` (`true` for a lasting trigger reported again for a restored layer) |
+| `lock-waiting` | a lock is taken by another, and the step waits | `lock` (below), `holder` (as the lock file records it, [stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)) |
+| `lock-taken` | the lock it waited for is its | `lock` |
+| `download-progress` | a download goes on, at most once a second for each | `url`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
+| `output` | a step or started process writes a line | `source` (a `step`, or a `process`: its `AS` name), `stream` (`stdout` or `stderr`), `line` |
+| `output-dropped` | lines were dropped for a reader that fell behind ([swift-api.md § "Building"](../swift-api.md#building)) | `source`, `count` |
+| `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `at` (where in a Wrappfile, if anywhere) |
+| `signing-started`, `signing-finished` | the app is signed | `identity` (`ad hoc`, or the identity's name) |
+
+- **`build`** is the build's id, the same in every event of one build and in
+  its log entries; **`time`** an ISO 8601 time with its offset.
+- **A `step`** is `{"stage": "game", "position": 3, "of": 7, "keyword":
+  "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain form
+  writes it: `#5 [game 3/7] RUN ./install.sh`.
+- **A `lock`** is `{"name": "app::saves", "stores": ["app::saves"]}`: a
+  store's own lock is named for the store, a `LOCK` for itself, with the
+  stores that use it.
+- **The list grows**: a reader ignores a `kind` it doesn't know and a field
+  it doesn't know, so a later wrappa can add both. A field is never removed
+  or given another meaning within one `wrappa-events/1`, which
+  `build-started` carries as its `format`.
 
 ### Its signals
 

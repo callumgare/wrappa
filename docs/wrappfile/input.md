@@ -52,7 +52,7 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
 - **Whoever runs the build gives the inputs of the file and its stages**, by
   name, one value for every `INPUT` of that name: `--input
   <name>=<value>` to `wrappa lint`, `plan` and `build` ([cli.md](../cli.md)),
-  or the Swift API.
+  or the [Swift API](../swift-api.md).
 - **Every input is given before the build starts**, and none is asked for
   while it runs: a build never asks anything
   ([cli.md § "wrappa build"](../cli.md#wrappa-build)). A game on several

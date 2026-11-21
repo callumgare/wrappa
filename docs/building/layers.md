@@ -65,7 +65,13 @@ What a build makes that the next build would make the same is kept as a
 - **Restoring clones** (`clonefile`), which costs nothing until a file
   changes; across volumes the layer is copied, and the log says so.
 - **Pruned by use**: layers unused for 30 days, then the least recently used
-  beyond 40 GB, are removed.
+  beyond 40 GB, are removed, never one a build is using. wrappa prunes after
+  each build, in the background, so a build never waits for it; a
+  [caller](../glossary.md#caller) of the [Swift API](../swift-api.md) can set other limits, or
+  none and prune when it chooses
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and
+  `wrappa clean layers --prune` prunes now
+  ([cli.md § "wrappa clean layers"](../cli.md#wrappa-clean-layers)).
 
 ## What a source adds to a key
 

@@ -67,7 +67,7 @@ APP --name=Drift --icon=Resources/drift.icns
 
 ## Terms
 
-The words this spec, the CLI and the Swift API use each have one meaning,
+The words this spec, the CLI and the [Swift API](../swift-api.md) use each have one meaning,
 and are defined in [glossary.md](../glossary.md), the [Wrappfile
 language's](../glossary.md#wrappfile) among them: an
 [instruction](../glossary.md#instruction), a [node](../glossary.md#node) and

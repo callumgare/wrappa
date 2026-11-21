@@ -90,8 +90,108 @@ thing.
   its `LAUNCH` part in this form, so what the plan shows is what the app
   runs, and there's no second format to keep in step with it.
 
-Not specified yet: the schema itself. It's specified before the planner is
-written (Callum, 2026-11-21), at least its `launch` part, as every app
-keeps its launch in this form (`launch.json`) and its launcher refuses a
-format it doesn't know, so the schema is part of the app's format, not
-only `wrappa plan`'s output.
+### Its schema
+
+The document's top level, every field always present (`null` or empty where
+there's nothing):
+
+```json
+{
+  "format": "wrappa-plan/1",
+  "wrappa": "<the revision that planned it>",
+  "target": "game",
+  "app": {
+    "id": "com.example.drift", "name": "Drift", "icon": "Resources/drift.icns",
+    "executable": { "launcher": "<revision>" },
+    "entitlements": ["com.apple.security.cs.allow-unsigned-executable-memory"]
+  },
+  "inputs": { "disc-1": "/Users/me/Drift/disc-1" },
+  "stores": [ { "name": "app::saves", "retention": "keep", "shared-by": "app", "lock": "app::saves" } ],
+  "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
+  "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
+  "space": { "at-least": 2400000000, "volume": "Macintosh HD", "unknown": [ <step>, … ] },
+  "launch": { "steps": [ <node>, … ] },
+  "warnings": [ { "message": "…", "at": <at> } ]
+}
+```
+
+- **`format`** is `wrappa-plan/<major>`. Within one major, a later wrappa
+  only adds fields, and a reader ignores fields it doesn't know; anything
+  else is a new major. The launcher refuses a launch of a major it doesn't
+  know, naming it, as a launch read wrongly could do anything.
+- **`target`** is the stage built, or `null` for the default build.
+- **`app.executable`** is `{"launcher": "<revision>"}`, wrappa's launcher of
+  that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
+- **`inputs`** are those the target read, each as given, a
+  `host-relative-path` in full.
+- **`stores`** are those the build or the launch use, each with its full
+  name, retention, sharing (`app`, or `group:<id>`) and lock (`null`
+  without one), as the launch needs them to make, check and lock.
+- **`signals`**, **`space`** and **`warnings`** are as above, and
+  [The space it needs](#the-space-it-needs) says.
+- **`stages`** are in the run order, each a `name` (`null` for the default
+  build's top level), what it's `from` (`{"stage": "<name>"}`,
+  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes.
+- **`launch`** is what the app runs when it's opened, the `LAUNCH` the
+  target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
+  for one program, `{"steps": [ <node>, … ]}` for a block, or `null` for an
+  app with `APP --executable`, which records none. An app keeps it as
+  `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
+  "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
+  launcher reads.
+
+**A node** is a line as planned, in the generic shape every line has
+([wrappfile/syntax.md § "Lines"](../wrappfile/syntax.md#lines)):
+
+```json
+{ "keyword": "RUN",
+  "options": [ { "name": "network", "value": "default" } ],
+  "arguments": [ <value>, … ],
+  "as": null,
+  "body": null,
+  "at": { "file": "Wrappfile", "line": 12, "column": 3, "via": [ "SETUP" ] } }
+```
+
+- **`keyword`** is the node's, in upper case, a module's with its namespace
+  (`WINE::RUN`). **`options`** keep their order and repeats, each a `name`
+  and, when given one, a `value`. **`arguments`** are values. **`as`** is the
+  name after `AS`, or `null`. **`at`** is where it was written, `via` the
+  custom instructions it was expanded from, outermost first.
+- **`body`** is a block's nodes, or `null`. A node whose block has
+  branches (`IF`, `ELSE IF`, `ELSE`; `TRY` and its `ELSE`) has
+  `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its
+  place. A loop has its condition (`WHILE`, `UNTIL`) or its name and list
+  (`FOR`) as `"condition"`, `"name"` and `"list"`.
+- **A raw command** (`RUN`'s, `START`'s) is one argument,
+  `{"command": [ <part>, … ]}`: each part a piece of text as written, or
+  `{"value": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
+  where it stood in the shell's quotes, so whoever runs it quotes it as
+  [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)
+  says.
+- **A code instruction's use** names its implementation: a core module's
+  as `"handler": {"core": "wine", "path": "./Start/", "revision": "…"}`,
+  compiled into the launcher, which checks the revision; a third party's as
+  `"handler": {"program": "Resources/wrappa/handlers/<sha256>/…",
+  "sha256": "…"}`, copied into the app once by its hash. The same naming is
+  used in a layer's key. Its planned `steps` follow, each execute step with
+  its `input`, needs and calls as its `describe` answered them, sent to its
+  `execute` at launch unchanged
+  ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)).
+- **In a build's stages**, a node is a step as it will run, every value
+  known.
+
+**A value** is a JSON value when it's known when planned, as everything in
+a build's steps is. One known only when reached, in a launch, is
+`{"expression": <expression>}`, worked out as the launcher reaches it:
+
+| Expression | Is |
+| --- | --- |
+| `{"read": "state.mode"}` | a value read by its name, as in `${…}` (`signal.progress.done`, `store.saves`, `platform.arch`) |
+| `{"text": [ "Resources/", {"read": "state.dir"}, "/x" ]}` | a word with `${…}` and anything else in it, joined as text |
+| `{"op": "==", "args": [ <expression>, <expression> ]}` | an operator, as [wrappfile/value-expressions.md](../wrappfile/value-expressions.md) defines it, with its operands |
+| `{"index": <expression>, "key": <expression>}` | brackets: a key worked out from another value |
+| `{"value": <JSON value>}` | a value written in it |
+| `{"list": [ … ]}`, `{"object": { "<key>": … }}` | a list or object with expressions in it |
+
+So a launch is complete as recorded: the launcher reads no Wrappfile, and
+fills in only what's known when it's reached.

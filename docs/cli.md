@@ -6,7 +6,8 @@ plans, formats and builds [Wrappfiles](glossary.md#wrappfile)
 `wrapp-builder` (`~/repos/second-chance/docs/dev-cli.md § "wrapp-builder"`),
 with `check` named `lint`, plus the [store](glossary.md#store) and [layer](glossary.md#layer) commands Second Chance's
 `sc` has. It parses arguments, calls the package and prints what comes back: the
-package is the product, and everything the CLI does can be done from Swift.
+package is the product, and everything the CLI does can be done from Swift
+([swift-api.md](swift-api.md), which maps each command and flag).
 
 > **Status: draft spec, nothing implemented yet.**
 
@@ -17,7 +18,7 @@ package is the product, and everything the CLI does can be done from Swift.
 | [`wrappa build`](#wrappa-build) | `wrapp-builder build` | Builds a stage into an [app](glossary.md#app) |
 | [`wrappa fmt`](#wrappa-fmt) | `wrapp-builder fmt` | Writes Wrappfiles in the one style |
 | [`wrappa store`](#wrappa-store) | `sc store` | Lists and removes stores |
-| [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer |
+| [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer, or prunes them |
 | [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
 
 A failure prints `error:` and its reason. A problem in a Wrappfile names its
@@ -216,7 +217,7 @@ Builds a stage into an app with the runner, then signs it.
 
 | Option | Meaning |
 | --- | --- |
-| `--out <app>` | Where the app is written. An app already there is replaced if its bundle id is the one being built; otherwise the build fails before it starts, naming both ids, unless `--force` is given |
+| `--out <app>` | Where the app is written. An app already there is replaced if its bundle id is the one being built; otherwise the build fails before it starts, naming both ids, unless `--force` is given. The app is built in a staging folder beside it, then swapped into place in one step, so a failed build leaves what was there as it was; an app there that's running (any process whose executable is inside it) fails the build at the swap, naming its processes ([swift-api.md § "Installing"](swift-api.md#installing)) |
 | `--force` | Replaces whatever is at `--out`, whatever its id |
 | `--target`, `--input`, `--allow-path`, `--allow-net-req` | As for [`plan`](#wrappa-plan) |
 | `--app-id <id>` | The app's id, over the Wrappfile's `APP --default-id` ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)) |
@@ -224,7 +225,7 @@ Builds a stage into an app with the runner, then signs it.
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
 | `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrappfile/types.md](wrappfile/types.md)); 30 minutes by default ([wrappfile/stores.md](wrappfile/stores.md)) |
-| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), a line each, or one JSON object a line ([wrappfile/states-and-signals.md § "Following a build"](wrappfile/states-and-signals.md#following-a-build)). The events and the JSON's shape are to be specified there before the builder is written. |
+| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), as they happen: a line each (`#5 [game 3/7] RUN ./install.sh`), or one JSON object a line, each with its `kind` ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)). |
 
 A build never asks anything: what it needs is given before it starts.
 
@@ -238,7 +239,7 @@ that isn't signed, and the build has changed what it copied in (the
   has without Xcode. The app runs on the Mac that built it; another Mac's
   Gatekeeper refuses it as from an unidentified developer until the person
   allows it.
-- **With `--sign <identity>`** (or the Swift API's), it's signed with that
+- **With `--sign <identity>`** (or the [Swift API](swift-api.md)'s), it's signed with that
   identity and the hardened runtime, for an app to share. Notarising it is
   left to whoever shares it.
 - **Either way, with the entitlements the Wrappfile's `APP`s add up to**
@@ -325,11 +326,13 @@ of the group. A store whose lock is held is left alone
 ## wrappa clean layers
 
 ```text
-wrappa clean layers
+wrappa clean layers [--prune]
 ```
 
-Removes every layer ([building/layers.md](building/layers.md)).
-It leaves stores alone.
+Removes every layer ([building/layers.md](building/layers.md)), or, with
+`--prune`, only those the pruning policy would: unused for 30 days, then
+the least recently used beyond 40 GB. Neither touches a layer a build is
+using. It leaves stores alone.
 
 ## wrappa hash
 
@@ -355,5 +358,6 @@ read all of it.
 | `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
 | The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the step that made it. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
+| `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

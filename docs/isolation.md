@@ -110,7 +110,7 @@ something else allows it.
 ### Allowed paths
 
 - **Whoever runs the build gives them**: `--allow-path` ([cli.md](cli.md)), or
-  the Swift API. None is allowed unless given.
+  the [Swift API](swift-api.md). None is allowed unless given.
 - **Each is a folder or a file**, anywhere on the Mac. Given on the command
   line, a relative one is from the current directory
   ([cli.md](cli.md)), not the Wrappfile's folder. A folder allows

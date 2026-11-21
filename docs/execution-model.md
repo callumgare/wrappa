@@ -40,7 +40,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
 
 | | `lint` | `plan` | `build` | `launch` |
 | --- | --- | --- | --- | --- |
-| **Started by** | `wrappa lint` | `wrappa plan`, and every build first | `wrappa build`, or a program using the Swift API | someone opening the app |
+| **Started by** | `wrappa lint` | `wrappa plan`, and every build first | `wrappa build`, or a program using the [Swift API](swift-api.md) | someone opening the app |
 | **Runs** | the parser and every check, on every stage and branch; a target's plan too, when it's given the inputs that target reads | the target worked out into a plan: its stages in run order, custom instructions expanded, what's known when planned filled in, `IF`s decided | the plan's steps, in the run order, restoring what [layers](building/layers.md) it can | the app's launch, as the build recorded it |
 | **May read** | the Wrappfile, its modules, and what they name; nothing a plan would need (inputs it isn't given, the Mac's facts) | the inputs and the Mac's facts (`${platform.…}`); it records the files the steps read, for layers to hash | what the plan gives each step, and what it's allowed outside the app ([isolation.md](isolation.md)) | the app, its stores, and what the launch's steps are allowed |
 | **May do** | nothing: it changes no file | nothing outside its sandbox: a handler is only asked, never does work | write the tree, run processes, download | what the launch's steps do, as the person's app |

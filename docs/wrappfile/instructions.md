@@ -1564,7 +1564,7 @@ Triggers a signal by hand, handing its `ON`s its data.
 - **It may be written between steps in a build, in a build's `ON` body**
   (the only thing that body may do, with `IF`s around it), **and at
   launch**.
-- **A caller follows it**: `--events` and the Swift API report a build's
+- **A caller follows it**: `--events` and the [Swift API](../swift-api.md) report a build's
   triggers and their data, and a progress bar keeps the last trigger's
   ([execution-model.md § "Following a build"](../execution-model.md#following-a-build)).
 - **It isn't a step**, and changes nothing in the tree. A `TRIGGER` between

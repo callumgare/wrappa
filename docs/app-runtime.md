@@ -124,6 +124,9 @@ is the program's to do the same way:
   checked, and a store declared otherwise left alone, as the launcher
   would.
 
+The package's `WrappaRuntime` product does these three as the builder does,
+for a program written in Swift to link
+([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)).
 Everything else (its windows, its log, starting a program, a save warning,
 cleaning up) is its own. It's how Second Chance's launcher runs a wrappa
 app, for what wrappa's launch can't do yet.
