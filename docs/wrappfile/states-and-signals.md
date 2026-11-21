@@ -138,14 +138,17 @@ not left to the first builder to decide.
   changes no cached layer.
 - **A caller can check a signal's shape before anything is built**: the
   plan gives each signal it can follow with its data's schema, the JSON
-  form of its `FIELD`s ([types.md § "The JSON form"](types.md#the-json-form)),
-  and its lasting triggers with their data, in the order they'll be
-  reported ([building/planning.md](../building/planning.md)). So a caller
-  that expects a shape (a `name` that's one of its phases), or an order (a
-  phase that never goes back), checks the plan with any JSON Schema
-  validator, and refuses to build one that doesn't fit. The values a field
-  may take are the Wrappfile's to say, with `--one-of`
+  form of its `FIELD`s ([types.md § "The JSON form"](types.md#the-json-form),
+  [building/planning.md](../building/planning.md)). So a caller that
+  expects a shape (a `name` that's one of its phases) checks the plan with
+  any JSON Schema validator, and refuses to build one that doesn't fit. The
+  values a field may take are the Wrappfile's to say, with `--one-of`
   (`FIELD name --kind=text --one-of=installing-game,patching`).
+- **No order is promised.** A signal can be triggered by an `ON` hearing a
+  moment, whenever that happens, as well as between steps, so the order a
+  caller hears a signal's triggers in isn't known before the build. A
+  caller that relies on one (a phase that never goes back) checks the
+  Wrappfiles it builds itself.
 - **Nothing follows a signal when the app runs.** A launch's signals are its
   own.
 
