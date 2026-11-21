@@ -69,7 +69,7 @@ Principles:
 | [docs/building/planning.md](docs/building/planning.md) | Touching the planner or `wrappa plan`'s output: what a plan holds, the disk space it estimates, the plan as JSON |
 | [docs/building/layers.md](docs/building/layers.md) | Touching the layer cache: keys, when layers are kept and restored, pruning |
 | [docs/building/caching.md](docs/building/caching.md) | Touching anything a build keeps between builds: the download cache, and where the layer cache and cache stores fit |
-| [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, stores and locks, and its deviations from Second Chance |
+| [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, another executable in the launcher's place (`APP --executable`), stores and locks, and its deviations from Second Chance |
 | [docs/modules/overview.md](docs/modules/overview.md) | Touching `USE`, or anything that resolves a name across Wrappfiles: importing a Wrappfile, module names and `::` namespacing, a module's id (`MODULE`) and its stores, `DIRECTLY`, core modules |
 | [docs/second-chance-modules.md](docs/second-chance-modules.md) | Picking up Second Chance's set-aside module features: engines, path types, module instructions and options, and what was found sandboxing Wine |
 | [docs/isolation.md](docs/isolation.md) | Touching anything that reads or writes outside the app, `RUN`'s sandbox, allowed paths, the network, or store scope: what a build and an app may reach, and why (a launch is unsandboxed, for now) |

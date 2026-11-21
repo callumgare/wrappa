@@ -164,8 +164,8 @@ problem's line:
   anything; and no signal and state share a name;
 - the target (the top level, without `--target`) has something to build, and
   plans, for either kind of Mac, with the inputs `lint` is given,
-  and reaches a `LAUNCH`, so a problem only a plan shows fails the check, not
-  a build. Without the inputs a target reads, it's checked but not planned.
+  and reaches a `LAUNCH` or has an `APP --executable`, never both, so a
+  problem only a plan shows fails the check, not a build. Without the inputs a target reads, it's checked but not planned.
 
 Warnings (a name in upper case, an `INPUT`, `PARAM`, `CONST` or `STATE` nothing reads,
 an input given with `--input` that the target never reads,
@@ -250,7 +250,8 @@ that isn't signed, and the build has changed what it copied in (the
 - **Everything executable in it is signed, from the inside out**: each
   program and library in the tree, each executable handler copied in
   ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),
-  the launcher, and then the app, which seals the tree, `launch.json` and
+  the app's executable (wrappa's launcher, or `APP --executable`'s), and
+  then the app, which seals the tree, `launch.json` and
   `Info.plist`. A file in the tree that's already signed is signed again
   with the app's identity.
 - **Signing that fails fails the build**, naming the file.

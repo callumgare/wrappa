@@ -58,7 +58,8 @@ thing.
 - **Each step is structured, not a line of text**: its [keyword](../glossary.md#keyword), its [options](../glossary.md#option)
   and its [arguments](../glossary.md#argument), as planned (`${…}` substituted, paths in full), and
   where it was written.
-- **What the plan [records](../glossary.md#record) is in it too**: each stage's `APP` and `LAUNCH`,
+- **What the plan [records](../glossary.md#record) is in it too**: each stage's `APP` (and so the
+  app's executable, wrappa's launcher unless `APP --executable` names another) and `LAUNCH`,
   a `LAUNCH` block's steps planned as a build's are, and the app's
   entitlements, the whole set its `APP`s add up to
   ([wrappfile/instructions.md § "APP"](../wrappfile/instructions.md#app)), in

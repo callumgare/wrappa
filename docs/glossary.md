@@ -335,8 +335,9 @@ also the [phase](#phase) in which it runs.
 ### Launcher
 
 The app's executable, which carries out its [launch](#launch): it starts the
-program, or runs the launch's nodes, and shows the loading window
-([app-runtime.md](app-runtime.md)).
+program, or runs the launch's nodes, and shows the loading window. An app
+built with `APP --executable` has another program in its place, and no
+launcher ([app-runtime.md](app-runtime.md)).
 
 ### Layer
 

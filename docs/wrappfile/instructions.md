@@ -213,7 +213,7 @@ destination**, the destination in the app.
 ## APP
 
 ```dockerfile
-APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]…
+APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]… [--executable=<path>]
 ```
 
 ```dockerfile
@@ -266,6 +266,22 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
   - **The plan lists the whole set**
     ([building/planning.md](../building/planning.md)), so what the app is
     allowed is seen before it's built.
+- **`--executable=<path>`** makes a program in the app the app's executable
+  (`CFBundleExecutable`) in place of wrappa's
+  [launcher](../glossary.md#launcher), which is then not put in the app at
+  all. It's for a host app's own launcher that runs the app itself
+  (`APP --executable=MacOS/second-chance-launcher`), until wrappa's launch
+  can do what it does
+  ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
+  - **It's a path in the app's `MacOS/`**, as macOS looks for a bundle's
+    executable only there, and must be an executable file once the app is
+    built, or the build fails.
+  - **A target that has one has no `LAUNCH`**: nothing would run it, so
+    both together fail the plan, and `lint`.
+  - **Without it, the app's executable is always wrappa's launcher**,
+    written fresh by every build. A `CFBundleExecutable` already in the
+    tree's `Info.plist` (one cloned from an app with `FROM <path>`) never
+    counts, so an update never keeps an old launcher by accident.
 - **For each other value, the last `APP` a stage reaches wins** (`--icon` and
   `--icon-checksum` together, as one), inherited
   through `FROM`. So `APP --name=Drift --icon=a.icns` then `APP --icon=b.icns`
@@ -521,7 +537,8 @@ in the Dockerfile: it depends on where the build put the program.
   `LAUNCH` block's `RUN` ([Stores](stores.md#at-launch)).
 - **The last `LAUNCH` a stage reaches wins**, counting what it inherits
   through `FROM`, after `IF`s are decided; a stage with none has its
-  parent's. The target must reach one, which planning checks,
+  parent's. The target must reach one, or have an
+  `APP --executable` instead ([APP](#app)), which planning checks,
   and a build fails when a program in the app it runs isn't there once
   it's built.
 - **At the top level, with `--target`, its `LAUNCH`es are run and kept, not
