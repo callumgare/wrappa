@@ -1,0 +1,328 @@
+# Implementation notes
+
+The other docs say what wrappa does, and deliberately not how it's built.
+While writing them, ideas come up about how something might be built. They're
+collected here, so whoever plans the implementation starts from them rather
+than from nothing.
+
+> **Status: ideas, not decisions.** Nothing here binds the implementation, and
+> nothing here is spec: where a note and a spec doc disagree, the spec doc
+> wins. A note says when it was written, by whom, and how settled it is:
+> **idea** (worth considering), **leaning** (the likely choice, not yet
+> weighed against alternatives in a plan) or **agreed** (Callum agreed it in
+> discussion; a plan still decides it).
+
+When an implementation plan takes a note up, the plan decides it, and the
+note is removed from here or points at the plan. A note made wrong by the
+spec is removed.
+
+## The package's layers
+
+*Leaning. Callum and Claude, 2026-11-14.*
+
+The package splits into targets by who needs them, so a built [app](glossary.md#app) carries
+only what runs a [launch](glossary.md#launch), not the parser or planner:
+
+```text
+WrappaSyntax    the parser                                ┐
+WrappaPlanner   values, IF, scopes, checks, the plan      ├─ the builder (the CLI, the library's build API)
+WrappaExecutor  RUN's sandbox, mounts, stores, locks,     ┤
+                running executable handlers (both ways)   ├─ the launcher, in every app
+core modules' instruction code                            ┘
+core modules' Wrappfiles, embedded                        ── the builder only
+```
+
+- **The [launcher](glossary.md#launcher) links `WrappaExecutor` and [core modules](glossary.md#core-module)' [instruction](glossary.md#instruction) code
+  only.** It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
+  ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)),
+  fills in what's known only at launch (the person's home, the [stores](glossary.md#store)'
+  folders) and runs it.
+- **Each core module could be its own SwiftPM product** (`WrappaWine`, …), so
+  a host links only the [modules](glossary.md#module) it uses. The CLI links them all.
+
+## Code instructions
+
+*Agreed. Callum and Claude, 2026-11-14.* The behaviour is specced in
+[extensions/executable-handlers.md](extensions/executable-handlers.md) and
+[extensions/extension-protocol.md](extensions/extension-protocol.md), core modules in [modules/overview.md § "Core modules"](modules/overview.md#core-modules), and
+`LAUNCH`'s [block](glossary.md#block) form in
+[wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form).
+What's here is how they might be built.
+
+- **Two transports, one protocol type.** A `WrappaInstruction` is driven
+  either in-process (a core module's) or over the JSON protocol (anything
+  else), both through one internal interface, so planned calls, the call
+  check and expansion behave the same either way.
+- **wrappa's own instructions that do work are `WrappaInstruction`s too**:
+  `ADD`, `RUN` and `EDIT`, and (*agreed, Callum, 2026-11-16*) `START`,
+  `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER` and `APP`. They're written
+  against the same public `StepContext` a third party gets, run in-process
+  as core modules' are, and declare their needs as anyone's do (`ADD` of a
+  pinned path declares a pinned `fs-access`, and of a URL a
+  `network-access`; `RUN` declares its [mounts](glossary.md#mount)). They're the bottom layer:
+  they make no calls. One model for every [step](glossary.md#step). If the context can't
+  express what a core instruction needs, it's the context that grows,
+  publicly: so `StepContext` grows to cover [processes](glossary.md#process) (starting, stopping
+  and waiting for one, and arming the [signals](glossary.md#signal) given it) and mounts.
+- **Where [signatures](glossary.md#signature) come from** (*agreed, Callum, 2026-11-16*). The
+  language's own [keywords](glossary.md#keyword) (blocks, declarations, control flow, `USE`,
+  `REGISTER`, `RETURN`) are declared as data, in the planner. An
+  instruction that does work, core or not, is a [code instruction](glossary.md#code-instruction), and its
+  signature comes from its declarations: a third party's through the
+  protocol's `signature` action
+  ([extensions/extension-protocol.md § "Signatures"](extensions/extension-protocol.md#signatures)),
+  a core one's read in-process the same way. A block [custom instruction](glossary.md#custom-instruction)'s
+  comes from its `PARAM`s and [body](glossary.md#body). The parser, `lint`, `fmt` and the
+  generated reference pages read all of them alike.
+- **Why a third party's is never loaded into wrappa**: loading would bypass
+  the sandbox; Swift has no stable binary interface for it without library
+  evolution; the hardened runtime refuses a library another team signed; and
+  a crash or hang would take the build with it.
+- **In-process running is internal**: `package` or `@_spi` API, undocumented
+  for users of the library or CLI, who use executables. Hosts other than ours
+  aren't stopped from it, but nothing promises it works.
+- **Rules for in-process code**, as nothing sandboxes it: files outside the
+  [tree](glossary.md#tree), declared URLs and programs reached only through `StepContext`,
+  which refuses what the instruction didn't declare, so it's held to its
+  needs by code, as a third party's is by its sandbox; programs it starts
+  run under `sandbox-exec` with the profile its needs make, as a third
+  party's whole process does; a fresh instruction value for each step, with no
+  static state (Swift 6's strict concurrency catches most); cooperating with
+  `Task` cancellation in long loops, as it can't be killed.
+- **Tests run each core instruction both ways**, in-process and built as an
+  executable from the same source, comparing the results, so the two
+  transports can't drift. A test also lints every embedded [Wrappfile](glossary.md#wrappfile).
+- **Processes**: the protocol lets wrappa reuse an instruction's process
+  across requests, or restart it between any two
+  ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
+  To start with: one process per implementation for the whole plan, as
+  Bazel's persistent workers do, and one per step when building. Later, as
+  performance asks, keep one per implementation for a launch (where a
+  launch block could run an instruction many times, with no sandbox to
+  match), and for a build, one per sandbox profile, reused while the steps'
+  needs are the same.
+
+## The compiled forms
+
+*Leaning. Callum and Claude, 2026-11-14.* Two forms, as they're made at
+different times and read by different things: core modules when wrappa is
+built, a launch when each app is.
+
+### Core modules: generated Swift
+
+A SwiftPM build-tool plugin reads `Modules/*/` and generates one Swift file
+in the builder's target. Each instruction's Swift is an ordinary target,
+compiled in; the generated file only joins things up:
+
+```swift
+// Generated by WrappaCoreModulesPlugin from Modules/. Don't edit.
+extension CoreModules {
+  static let all: [CoreModule] = [
+    CoreModule(
+      name: "wine",
+      file: "Modules/wine/wine.wrappfile",          // for error messages
+      wrappfile: ##"""
+        REGISTER INSTRUCTION install ./Install/
+        STAGE prefix
+          ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-11.0.tar.xz SharedSupport/
+        END
+        """##,
+      instructions: [
+        "./Install/": .init(type: WineInstall.self, revision: "sha256:51c0…"),
+      ]
+    ),
+  ]
+}
+```
+
+- **The Wrappfile is embedded as text, not parsed**: parsing it takes
+  microseconds, text keeps its lines for error messages (`wine:12: …`), and
+  there's one parser. The plugin picks enough `#`s for the raw string that
+  the file can't end it.
+- **Not SwiftPM resources**, which ship as a `…_Wine.bundle` beside the
+  binary. Swift has no way of its own to embed a file, so a plugin is the
+  usual one.
+- **`revision` is a hash of the instruction's source folder**, computed by
+  the plugin: the "builder's revision for that instruction" a [layer](glossary.md#layer)'s key
+  holds. A new wrappa invalidates only the layers whose instruction's code
+  changed.
+- **The plugin checks each path resolves** to a target in the module's
+  folder, failing the library's build if not. It can't run the parser it's
+  helping build, so linting the Wrappfile is a test's.
+
+### A launch: the plan's JSON, in the app
+
+The build writes `Contents/Resources/wrappa/launch.json`, sealed by the app's
+signature: the `LAUNCH` part of `wrappa-plan/1`.
+
+```json
+{ "format": "wrappa-plan/1",
+  "launch": {
+    "steps": [
+      { "keyword": "RUN", "args": ["Resources/tools/prepare-settings"], "at": "Wrappfile:14" },
+      { "keyword": "RUN", "at": "Wrappfile:15",
+        "args": [["Resources/game/drift --saves=\"", { "store": "saves" }, "\""]] },
+      { "keyword": "WINE::START", "at": "Wrappfile:16",
+        "implementation": { "core": "wine", "path": "./Start/", "revision": "sha256:8e2d…" },
+        "provider": "instruction", "execute": { "exe": "Resources/game/drift.exe" },
+        "calls": [ { "keyword": "RUN", "args": ["…"] } ] },
+      { "keyword": "TRAINER", "at": "Wrappfile:17",
+        "implementation": { "executable": "Resources/wrappa/handlers/3f9a…/trainer",
+                            "sha256": "3f9a…" },
+        "provider": "instruction", "execute": {}, "calls": [] }
+    ] } }
+```
+
+- **An execute step is recorded as its `describe` answered it**: its
+  `execute` input, needs and calls, sent to the [handler](glossary.md#handler)'s `execute` at
+  launch unchanged
+  ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)).
+  An instruction step is recorded as any written step is.
+- **What's known only at launch stays structured**: an [argument](glossary.md#argument) holding one
+  is a list of its parts, text and the [value](glossary.md#value) named (`{ "store": "saves" }`,
+  or a [state](glossary.md#state)'s), which the launcher joins once it knows the store's folder
+  or the state's value. The build writes no path it
+  can't know, and the launcher never reads `${…}`.
+- **A core instruction is named, not copied**: its module, path and
+  revision. The launcher has it compiled in, from the same wrappa build that
+  put the launcher in the app, and checks the revision anyway.
+- **A third party's executable is copied in by its hash**
+  (`Resources/wrappa/handlers/<sha256>/`), so two uses share one copy.
+- **The launcher reads only what it can run**: a `format` it doesn't know is
+  refused, and it needs no parser or planner.
+- **Both forms name an implementation the same way**: a core one by (module,
+  path, revision), a third party's by its hash, in a layer's key, in
+  `wrappa plan --format json` and in `launch.json` alike.
+
+## The default app icon
+
+*Leaning. Callum and Claude, 2026-11-15.*
+
+- **`assets/GenericWrappIcon.icon` is the source**, Second Chance's generic
+  wrapp icon, an Icon Composer document. An app wrappa builds can't use it
+  as it is: compiling one (`actool`) needs Xcode, which the Mac building an
+  app needn't have
+  ([goals-and-principles.md § "Works on a standard macOS install"](goals-and-principles.md#works-on-a-standard-macos-install)).
+- **So it's compiled when wrappa itself is built**, where Xcode is there,
+  into what the launcher ships with (an `.icns`, and an `Assets.car` for the
+  newer icon styles), and a build copies those into an app with no icon of
+  its own. A test checks the compiled files are current with the source.
+
+## The folder checksum
+
+*Leaning. Claude, 2026-11-14.*
+
+- **NAR is written by wrappa itself**, not by running Nix: it's a short
+  format ([Nix Archive (NAR) format](https://nix.dev/manual/nix/latest/protocols/nix-archive)).
+- **Two things to confirm against Nix while writing it**: that folder
+  entries are sorted by their names' bytes (the format page says only "by
+  their names"), and that `nix-hash --type sha256 <path>` prints hex by
+  default. The tests the foundation plan lists, comparing with `nix-hash` on
+  a fixture tree, settle both.
+
+## Shutting Wine down
+
+*Agreed. Callum and Claude, 2026-11-15.*
+
+- **Wine's server lingers a few seconds** after its last program ends, so a
+  program that ends and starts another doesn't take the server down in
+  between. That's right while Wine is in use. When wrappa knows it's done
+  with it (a person quitting an app, a build step whose session ends), it
+  shouldn't wait the linger out.
+- **So it shuts Wine down on purpose, more forcefully at each stage**, and
+  watches for it to end: wait a grace period for its programs to end, telling
+  "only Wine's own system programs are left" (`services`, `winedevice`,
+  `plugplay`, `svchost`, `rpcss`, `explorer`) from a program still running;
+  then `wineserver -k`; then `wineserver -k9`; then kill any process still
+  in the prefix, found by its working folder, as `-k9` kills only the
+  server.
+- **Second Chance's is the one to copy, an exception to not reading its
+  code**: getting it right took tuning (its periods, stretched on a heavily
+  loaded Mac; the race between `wineserver -w` and the system-programs
+  check; leftovers from a killed session cleared before the next starts).
+  Read `Packages/Modules/wine/Sources/WineKit/WineServer.swift`
+  (`shutDown`, `waitUntilStoppedOrIdle`, `clearLeftovers`) and
+  `docs/historical-plans/2026-11-02-wine-hangs-under-load.md` there before
+  writing wrappa's.
+
+## The parser and the planner
+
+*Idea. Callum and Claude, 2026-11-16*, from the language review
+(`.local/reviews/2026-11-16-language-review.md`, § "P9. How it's built").
+The spec is [execution-model.md](execution-model.md) and
+[wrappfile/syntax.md](wrappfile/syntax.md); this is how they might be
+built.
+
+```text
+text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, generic nodes)
+                                     │  fmt works here
+                                     ▼
+                     bind: look up each keyword's signature,
+                     read each word as its slot's type, resolve names
+                                     │  lint works here
+                                     ▼
+                     typed tree (what each line means)
+                                     │
+                     plan: work out what's known when planned,
+                     expand macros, decide IFs, check contexts
+                                     ▼
+                ┌────────── the plan ──────────┐
+                ▼                              ▼
+     build steps (straight-line)      launch program (launch.json)
+     run by the builder               run by the launcher's interpreter
+```
+
+- **A syntax tree** is the file as a tree of [nodes](glossary.md#node), each with its exact
+  text and position. *Lossless* means printing it gives back the file
+  byte for byte, comments and spacing included, which is what `fmt` and an
+  editor need.
+- **Binding** is where a keyword's signature is looked up and each [word](glossary.md#word) is
+  read as what its slot takes. Most errors a person makes are found here,
+  with a line and column.
+- **Planning is partial evaluation**: it runs the parts of the program it
+  can and writes out what's left. That's the formal name for what the spec
+  already does.
+- **A hand-written recursive-descent parser in Swift**, not a parser
+  generator: the grammar is small, and good error messages and recovery
+  (carrying on after a mistake to report the next) matter more than speed.
+  A tree-sitter grammar for editors' highlighting can come later, for the
+  website and editors, generated from the same signatures where it can.
+- **Nothing here needs a tool outside macOS**: a parser, a schema checker
+  and an interpreter, in Swift, compiled when wrappa is.
+
+## Launch logic in an embedded language
+
+*Idea. Callum and Claude, 2026-11-16.* Set aside by the language review
+(`.local/reviews/2026-11-16-language-review.md`) and the language core plan
+that followed it (decisions 9 and 11: a build language first), which let a
+launch loop and compute in the Wrappfile itself instead
+([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)). Kept here in case
+that ever proves too little.
+
+- **The idea**: a launch's logic written in an existing language, run by
+  the launcher, rather than grown in the Wrappfile: a `SCRIPT` step, say,
+  with bindings to states, signals and the launch's instructions.
+- **The candidate is JavaScriptCore**: a system framework on every Mac, so
+  the launcher can embed it with nothing installed, as the goal of working
+  on a standard install needs. It has no file or network access unless
+  the launcher gives it some, which fits isolation's rules, and it's a
+  language people know. `osascript -l JavaScript` (JXA) is there too, but
+  as a separate process. Lua would have to be compiled into the launcher
+  (allowed, as that's done when wrappa is built, not for each app). Python
+  isn't on a standard install.
+- **Why not now**:
+  - A launch is mostly the same instructions as a build (`RUN`, `START`,
+    `EDIT`, code instructions, stores), so a script would need bindings to
+    all of them, and would lose the plan's checks: every value resolved,
+    every [context](glossary.md#context) checked, isolation decided when the app is built.
+  - One file in one language is what keeps a simple Wrappfile simple.
+  - Code instructions are already the way to compute in another language,
+    sandboxed.
+- **When to reconsider**: when Wrappfiles' launches start to read like
+  programs written around the language's limits (long chains of `SET`s,
+  `REPEAT`s and states standing in for data structures), or when someone
+  needs a library that only a real language has.
+- **What others found**: Gradle's move from Groovy to Kotlin gave better
+  tools at the cost of start-up time, and WezTerm's Lua configuration must
+  be written to run more than once without harm. Both are worth reading
+  before a binding is designed.

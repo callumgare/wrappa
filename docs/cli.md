@@ -1,0 +1,328 @@
+# The `wrappa` CLI
+
+`wrappa` is the command-line interface to the wrappa Swift package. It checks,
+plans, formats and builds [Wrappfiles](glossary.md#wrappfile)
+([wrappfile/overview.md](wrappfile/overview.md)). Its commands are Second Chance's builder tool's,
+`wrapp-builder` (`~/repos/second-chance/docs/dev-cli.md § "wrapp-builder"`),
+with `check` named `lint`, plus the [store](glossary.md#store) and [layer](glossary.md#layer) commands Second Chance's
+`sc` has. It parses arguments, calls the package and prints what comes back: the
+package is the product, and everything the CLI does can be done from Swift.
+
+> **Status: draft spec, nothing implemented yet.**
+
+| Command | Second Chance's | Does |
+| --- | --- | --- |
+| [`wrappa lint`](#wrappa-lint) | `wrapp-builder check` | Checks a Wrappfile, planning its [target](glossary.md#target), without building it |
+| [`wrappa plan`](#wrappa-plan) | `wrapp-builder plan` | Prints what building a [stage](glossary.md#stage) would run |
+| [`wrappa build`](#wrappa-build) | `wrapp-builder build` | Builds a stage into an [app](glossary.md#app) |
+| [`wrappa fmt`](#wrappa-fmt) | `wrapp-builder fmt` | Writes Wrappfiles in the one style |
+| [`wrappa store`](#wrappa-store) | `sc store` | Lists and removes stores |
+| [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer |
+| [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
+
+A failure prints `error:` and its reason and exits non-zero. A problem in a
+Wrappfile names its file and line.
+
+A relative path given on the command line (the Wrappfile, `--out`,
+`--input`, `--allow-path`, `--icon`) is from the current directory, as any
+command's is, not the Wrappfile's folder or the app. The CLI makes each
+absolute before calling the package.
+
+## wrappa lint
+
+```text
+wrappa lint <Wrappfile> [--target <stage>] [--input <name>=<value>]… [--allow-path <path>]… [--allow-net-req <url>]…
+```
+
+Parses and checks a Wrappfile, planning its target for either kind of Mac when
+it's given the [inputs](glossary.md#input) the target reads, without building it. The options are
+[`plan`](#wrappa-plan)'s. Warnings are printed too; they don't fail it.
+
+### What it checks
+
+`wrappa lint` checks a Wrappfile, and the [modules](glossary.md#module) it uses, naming each
+problem's line:
+
+- every line parses ([wrappfile/syntax.md](wrappfile/syntax.md)): an `=`
+  has a space on each side (`STATE foo={bar: 4}` is one [word](glossary.md#word), explained
+  where a declaration's name has an `=` in it), and a `$` is followed by
+  `{` or `$`, outside a raw command (a `RUN`'s, a `START`'s), the message
+  suggesting `${…}` or `$$`;
+- every [instruction](glossary.md#instruction) is a core instruction, or a custom, module or code
+  instruction in [scope](glossary.md#scope), given [options](glossary.md#option) and [arguments](glossary.md#argument) it takes, each [value](glossary.md#value) of
+  its [kind](glossary.md#kind) ([wrappfile/types.md](wrappfile/types.md)); a `STATE` or `CONST`
+  given a `--kind` has a value that matches it, and one without has a value
+  other than `null`, an empty list or a list whose items differ in kind; a
+  `STATE` has a value, a `--kind` or both; a kind admits `null` only where
+  its declaration's value or default is `null`; every `SET` gives a value of its [state](glossary.md#state)'s kind, declared
+  or taken from its value, an object's exactly its [fields](glossary.md#field)
+  (`SET window = {widht: 900, …}` is an error)
+  ([wrappfile/types.md § "A state's or constant's kind"](wrappfile/types.md#a-states-or-constants-kind));
+  no list or object is read into a word with anything else in it
+  ([wrappfile/types.md § "A value in a word"](wrappfile/types.md#a-value-in-a-word)).
+  Something newer than this
+  wrappa (an instruction, an option, an operator) is an error naming it and,
+  where wrappa can tell, the version that added it; a Wrappfile's own
+  instruction sharing a name a later wrappa gave a core instruction is an
+  error saying so, fixed by renaming its own;
+- every path is in the app, or one outside it the build may read
+  ([isolation.md](isolation.md#paths-outside-the-app)); nothing is written
+  outside the app. A `stage://<stage>/<path>` [source](glossary.md#source) is checked against the stage
+  it's added from. A path a [custom instruction](glossary.md#custom-instruction) writes, or one a `${…}` starts, is
+  checked when the build is planned, in the stage that has it;
+- stage names follow Docker's rule, and a custom instruction's name the
+  rule for instruction names, and isn't a core instruction's;
+- every value read (a `${…}` in a word, or a name in an [expression](glossary.md#expression))
+  names something there is ([Values](wrappfile/value-expressions.md)), in any branch;
+  every file it names is there, and one outside the app is allowed
+  ([isolation.md](isolation.md#paths-outside-the-app)); a [handle](glossary.md#handle) is written
+  by its name where one is taken, and a value read with `${…}`
+  ([wrappfile/syntax.md § "Handles and values"](wrappfile/syntax.md#handles-and-values));
+- every stage, instruction, [signal](glossary.md#signal), store, [lock](glossary.md#lock) and input named is declared
+  where it can be used: above it in the [run order](glossary.md#run-order), in its stage, in a stage
+  it's built `FROM`, or at the [top level](glossary.md#top-level), and nothing reads what's declared
+  below it, at the top level as in a stage, whether or not a target is
+  given, as the same Wrappfile can be built either way
+  ([execution-model.md § "The top level and the tree"](execution-model.md#the-top-level-and-the-tree));
+  no stage builds on or copies from itself, no
+  stage declares a name it already has (counting what custom instructions'
+  [bodies](glossary.md#body) declare there), no `FOR`, `REPEAT` or `WHILE` body declares anything, no `FOR`'s name is
+  one an outer `CONST` has ([wrappfile/instructions.md § "FOR"](wrappfile/instructions.md#for)),
+  every [node](glossary.md#node) is one
+  its [context](glossary.md#context) takes (a `PARAM` only first in a `REGISTER INSTRUCTION`,
+  `SIGNAL` or `REGISTER COMMAND-RUNNER` [block](glossary.md#block), a runner's only options, and none `RUN`
+  or `START` has; a `FIELD` only in a `REGISTER KIND` or `SIGNAL` block;
+  [wrappfile/blocks-and-scope.md § "Contexts"](wrappfile/blocks-and-scope.md#contexts)),
+  every `RETURN` is the last node of its body, or of each branch of a final
+  `IF`, each returning a handle of the same kind, and that of its
+  `--kind`, every custom
+  instruction is given its [parameters](glossary.md#parameter), and nothing it doesn't declare, and
+  every option a `RUN` or `START` doesn't have is declared by the runner
+  that runs its command, and every `EDIT`'s options are one [editor](glossary.md#editor)'s, with
+  a target or that editor's default
+  ([Scope](wrappfile/blocks-and-scope.md#scope));
+- every `STAGE` is at the top level, every block is closed, and no
+  `ELSE IF` follows a `TRY` (an `IF` is written inside its `ELSE`);
+- every module's name is one it may have, and no two of a file's are the same
+  ([modules/overview.md](modules/overview.md));
+- every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
+  that's there, and outside the app one it may read;
+- every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
+  path, a command a runner takes) is one it accepts: `lint` asks each, in stages it
+  can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a
+  plan knows marked unknown. A use the [handler](glossary.md#handler) can't check without planning
+  is listed as unchecked, and doesn't fail it
+  ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase));
+- where it plans, every executable handler's [steps](glossary.md#step), needs, calls and
+  downloads pass the checks the same written out would, and what it needs is
+  allowed ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs));
+- every program a step uses (a `RUN`'s first word or `--uses`, an
+  executable handler's interpreter or `fs-access` program) is found, an `xcrun` stub's with
+  a developer folder ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)),
+  and a script's interpreter when it's known before the build
+  ([building/layers.md § "A script's interpreter"](building/layers.md#a-scripts-interpreter));
+- nothing is used where it can't be, as each context allows
+  ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)):
+  a `LAUNCH` block reaches nothing
+  build-only, and a build nothing launch-only, written there, in a custom
+  instruction's block used there, or among an executable handler's steps or
+  declared calls; `REPEAT`, `WHILE`, `BREAK` and `TRY` are only where values
+  are [known when reached](glossary.md#known-when-reached) (a [launch](glossary.md#launch)), and a `FOR`'s list is known where it's
+  reached; a launch mounts nothing, and `${store.…}` is read only in
+  a `LAUNCH` block;
+- states and signals are used as
+  [wrappfile/states-and-signals.md](wrappfile/states-and-signals.md) allows:
+  an `ON` in a stage or at the top level holds only `TRIGGER`s, and `IF`s
+  around them; every `--monitor-process` names a signal with parameters
+  (one with none is always [armed](glossary.md#armed)), and every `--monitor-process`,
+  `--ready-when`, `--fail-when` and `--done-when` a signal whose parameters,
+  if it has any, take a [process](glossary.md#process); `TRIGGER` names only a signal whose
+  [watcher](glossary.md#watcher) is `MANUAL TRIGGER`, and a `MANUAL TRIGGER` signal has no
+  `PARAM`s, as nothing would arm it; no signal with no parameters declared
+  at the top level has a watcher that reads the [tree](glossary.md#tree) (a `FILE` path),
+  whether or not a target is given; a [trigger](glossary.md#trigger)'s data is read only in an
+  `ON` listening to its signal, and each field read is one its watcher
+  gives; no watcher's data is left unreadable (an `ON LOG … MATCHES` with
+  named groups); every `STOP`, `WAIT` and
+  `UNMOUNT` names a process or mount alive there, once, and no process is
+  started twice; no signal is armed while it's already armed, where the plan
+  shows it, the error naming both causes
+  ([wrappfile/states-and-signals.md § "Arming a signal"](wrappfile/states-and-signals.md#arming-a-signal));
+  no launch names a process the build started, or mounts
+  anything; and no signal and state share a name;
+- the target (the top level, without `--target`) has something to build, and
+  plans, for either kind of Mac, with the inputs `lint` is given,
+  and reaches a `LAUNCH`, so a problem only a plan shows fails the check, not
+  a build. Without the inputs a target reads, it's checked but not planned.
+
+Warnings (a name in upper case, an `INPUT`, `PARAM`, `CONST` or `STATE` nothing reads,
+an input given with `--input` that the target never reads,
+a line ending in a `\` that's part of a word,
+a `-` between two names without a space on each side, which is part of a
+name rather than subtraction,
+a lower-case `as` ending a `START`'s raw command (`START say Save as draft`
+runs `say Save` as a process named `draft`), in case quotes were meant
+(`START say Save "as" draft`): as `fmt` writes it `AS`, it's seen only in a
+file `fmt` hasn't formatted
+([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)),
+a module's top-level steps, which never run when it's imported, a process
+or mount still alive at its stage's end, a `RUN --mount` while a process is
+alive, an `ON` in a launch that reads a
+state above the `ON` that sets it, for the same signal,
+and an executable handler's own warnings) are shown as well, with the uses no handler could check
+without planning, and those of a code instruction whose program gave no
+[signature](glossary.md#signature)
+([extensions/executable-handlers.md § "Its signature"](extensions/executable-handlers.md#its-signature));
+they don't stop a build.
+
+## wrappa plan
+
+```text
+wrappa plan <Wrappfile> [--target <stage>] [--input <name>=<value>]… [--allow-path <path>]… [--allow-net-req <url>]… [--format plain|json]
+```
+
+Prints what building a stage would run, each step with where it was written
+([building/planning.md](building/planning.md)).
+
+| Option | Meaning |
+| --- | --- |
+| `--target <stage>` | The stage to build. Without it, the file's top-level steps are built, and a file with none fails ([The top level](wrappfile/blocks-and-scope.md#the-top-level)) |
+| `--input <name>=<value>` | An input's value, by name. Repeatable. |
+| `--allow-path <path>` | A folder or file outside the app the build may read: relative or absolute; or `*` for any path, with a warning ([isolation.md § "Allowed paths"](isolation.md#allowed-paths)). Repeatable. |
+| `--allow-net-req <url>` | A URL the build may request, with everything beneath it, or a host alone (`example.com`); or `*` for any request, with a warning ([isolation.md § "Allowed requests"](isolation.md#allowed-requests)). Repeatable. |
+| `--format plain\|json` | The plan as text, a step a line (the default), or as one JSON document ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). |
+
+## wrappa build
+
+```text
+wrappa build <Wrappfile> --out <app> [--target <stage>] [--input <name>=<value>]… [--app-id <id>] [--icon <path>] [--sign <identity>] [--cache all|off] [--allow-path <path>]… [--allow-net-req <url>]… [--events plain|json]
+```
+
+Builds a stage into an app with the runner, then signs it.
+
+| Option | Meaning |
+| --- | --- |
+| `--out <app>` | Where the app is written |
+| `--target`, `--input`, `--allow-path`, `--allow-net-req` | As for [`plan`](#wrappa-plan) |
+| `--app-id <id>` | The app's id, over the Wrappfile's `APP --default-id` ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)) |
+| `--icon <path>` | The app's icon, an `.icns`, over the Wrappfile's `APP --icon`. A relative path is from the current directory, not the app. It's copied in to the app's `Resources/` as one from outside the app is ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)), and is allowed by being given, as an input's path is. |
+| `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
+| `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
+| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), a line each, or one JSON object a line ([wrappfile/states-and-signals.md § "Following a build"](wrappfile/states-and-signals.md#following-a-build)). |
+
+A build never asks anything: what it needs is given before it starts.
+
+### Signing
+
+The build's last step signs the app, as macOS runs nothing on Apple silicon
+that isn't signed, and the build has changed what it copied in (the
+[launcher](glossary.md#launcher), `Info.plist`, the tree, the launch it recorded).
+
+- **By default it's signed ad hoc**, with `/usr/bin/codesign`, which macOS
+  has without Xcode. The app runs on the Mac that built it; another Mac's
+  Gatekeeper refuses it as from an unidentified developer until the person
+  allows it.
+- **With `--sign <identity>`** (or the Swift API's), it's signed with that
+  identity and the hardened runtime, for an app to share. Notarising it is
+  left to whoever shares it.
+- **Everything executable in it is signed, from the inside out**: each
+  program and library in the tree, each executable handler copied in
+  ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),
+  the launcher, and then the app, which seals the tree, `launch.json` and
+  `Info.plist`. A file in the tree that's already signed is signed again
+  with the app's identity.
+- **Signing that fails fails the build**, naming the file.
+
+## wrappa fmt
+
+```text
+wrappa fmt <file or folder>… [--check]
+```
+
+Writes Wrappfiles in the one style, in place, a folder searched for files named
+`Wrappfile`.
+
+| Option | Meaning |
+| --- | --- |
+| `--check` | Changes nothing, names each file that isn't formatted, and fails if any isn't |
+
+### The style
+
+`wrappa fmt` writes Wrappfiles in one style, in place, and `wrappa fmt --check`
+fails on one that isn't:
+
+- instructions in upper case, their [keyword](glossary.md#keyword) alone (`ELSE IF` as two words),
+  a custom one's included where it's used, but its name in lower case where
+  `REGISTER INSTRUCTION` defines it; `AS` and the operators (`AND`, `OR`,
+  `NOT`, `IN`, `HAS`) in upper case too, and `true`, `false` and `null` as
+  JSON writes them
+  ([wrappfile/syntax.md § "Case"](wrappfile/syntax.md#case)). So an `as`
+  ending a `START`'s raw command is written `AS`, showing what wrappa reads:
+  `START say Save as draft` becomes `START say Save AS draft`
+  ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command));
+- two spaces of indent for each block's body (`STAGE`, `REGISTER`,
+  `SIGNAL`, `IF`, `ELSE`, `FOR`, `WHILE`, `REPEAT`, `TRY`, `LAYER-HINT`,
+  `LAUNCH`, `ON`), whether a line opens one being read from its signature
+  ([wrappfile/syntax.md § "What a signature tells the parser"](wrappfile/syntax.md#what-a-signature-tells-the-parser)):
+  where a code instruction's program gave none, `fmt` keeps the file's
+  indentation for it, and says so;
+- every stage above the first top-level step, in the order they were
+  written, so the top-level steps come last. Everything else at the top level
+  keeps its order. As where a stage is written never changes what it does,
+  this never changes what anything reads
+  ([The top level](wrappfile/blocks-and-scope.md#the-top-level));
+- a line continued with `\` indented four spaces past its instruction;
+- one blank line between stages, before the comments that lead into a
+  `STAGE`, and never two blank lines in a row;
+- comments kept where they are, with their text unchanged, and a comment
+  after an instruction kept the distance from it it had.
+
+It reads a file into a syntax tree that loses nothing (comments, blank lines
+and continued lines included) and writes it back from that; planning reads the
+parser's tree instead and ignores all of it.
+
+## wrappa store
+
+```text
+wrappa store list
+wrappa store remove <owner>::<name> [--app <id>]
+```
+
+`list` shows the kept and cache stores on the Mac, with their sizes and whether
+one's lock is held. `remove` removes one: an app's from every app, unless
+`--app` names one. A store whose lock is held is left alone
+([wrappfile/stores.md](wrappfile/stores.md)).
+
+## wrappa clean layers
+
+```text
+wrappa clean layers
+```
+
+Removes every layer ([building/layers.md](building/layers.md)).
+It leaves stores alone.
+
+## wrappa hash
+
+```text
+wrappa hash <path>
+```
+
+Prints the checksum `ADD --checksum` takes for a path
+([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)), ready to
+paste: `sha256:<hash>`, of a file's bytes or a folder's NAR serialisation.
+A symlink in a folder is hashed as a symlink, not followed. It reads only the path it's given, and exits non-zero if it can't
+read all of it.
+
+## Deviations from Second Chance
+
+| Deviation | Decided |
+| --- | --- |
+| The command is `wrappa`, and `check` is named `lint`. | Callum, at the start: `wrappa lint`, `wrappa fmt` and `wrappa build`. |
+| Commands take a Wrappfile, not a bundle folder, and have no `--edition`: a Wrappfile is given as `<path>`, or a folder holding one named `Wrappfile`. | Callum, 2026-11-13: wrappa knows only Wrappfiles. |
+| `wrappa plan` takes `--format json`, printing the plan in the form the app's launch is recorded in. | Callum, 2026-11-14. |
+| A relative path on the command line is from the current directory, `--allow-path`'s included. | Callum, 2026-11-14. |
+| `wrappa build` takes `--icon`, over the Wrappfile's. | Callum, 2026-11-14. |
+| `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
+| `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
+| `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

@@ -1,0 +1,104 @@
+# Goals and principles
+
+The goals say what wrappa must achieve; the principles are the rules for
+deciding its design questions: what a new feature looks like, and whether to
+make a deliberate deviation from the first draft
+([second-chance.md](second-chance.md)). If a proposal and a goal or principle
+disagree, either the proposal changes, or the goal or principle is changed here
+first. They apply to the [Wrappfile](glossary.md#wrappfile) language
+([wrappfile/overview.md](wrappfile/overview.md)), the [apps](glossary.md#app) wrappa builds
+([app-runtime.md](app-runtime.md)), the CLI ([cli.md](cli.md)) and the Swift
+API.
+
+## Goals
+
+### Works on a standard macOS install
+
+wrappa, and the apps it builds, work on a Mac as it comes, without Xcode or the
+Command Line Tools installed. Someone shouldn't need a developer toolchain to
+build an app from a Wrappfile, let alone to open one.
+
+So wrappa can't rely on anything those tools provide, including at build
+time: no compiling with `swiftc` or `clang` (a [launcher](glossary.md#launcher) wrappa needs is shipped
+prebuilt, not compiled per app), and no shelling out to `git`, `python3` or
+`make`, which on a standard install are stubs that prompt to install the
+Command Line Tools. What wrappa uses from the system must be part of macOS
+itself.
+
+**This binds what we control**: the library, the CLI, the launcher, the [core
+modules](glossary.md#core-module) that ship with wrappa, and anything wrappa does on its own account.
+It doesn't bind what a Wrappfile's author chooses to use. A Wrappfile or a
+third-party [module](glossary.md#module) may `RUN` a program that isn't part of macOS, or use a
+[code instruction](glossary.md#code-instruction) written in Python; on a Mac without it, that Wrappfile's
+build fails, and that's the author's choice to make. wrappa should make such
+a failure clear, not prevent it.
+
+## Principles
+
+### 1. Adopt existing concepts/syntax/conventions where we can satisfy the assumptions that brings
+
+wrappa uses concepts, syntax and conventions people already know where it
+can. Someone seeing a Wrappfile for the first time should get a sense of how it
+works without reading the reference first. Docker is the main source of inspiration.
+The "Wrappfile" filename deliberately mimics Docker's "Dockerfile" to help 
+communicate that it's syntax is very similar. Both the general [instruction](glossary.md#instruction) based
+building approach structured in [stages](glossary.md#stage) (`STAGE … FROM …`, after Docker's `FROM … AS …`) but also the specific
+instructions it makes available (`ADD`, `RUN --mount`,
+etc). It also adopts other concepts from docker like it's 
+[layer](glossary.md#layer) cache approach. However docker isn't the only place we adapt ideas from.
+
+We have to be careful about invoking existing ideas however. While the assumptions
+that familiarity brings can be helpful for some one to quickly understand how 
+to use wrappa this this only works if those assumptions hold. Otherwise it can lead to 
+mistakes, confusion and annoyance which is generally a worse experience than having
+something unfamiliar that requires some reading/experimentation to understand.  
+  
+So we want to:
+
+- **Borrow a name or syntax only if it behaves the way people will expect**
+  in the ways they'll rely on. Take its meaning along with its spelling.
+- **Give a thing that only looks similar a name of its own.** A [store](glossary.md#store) is like
+  a Docker named volume, but it has a retention, a scope and a [lock](glossary.md#lock), so it is
+  `STORE`, not `VOLUME`.
+- **Point out a small difference where it's used.** For example, a `RUN`'s [mounts](glossary.md#mount)
+  are a bit different to mounts in Docker so we want to make sure the documentation
+  makes that really clear. There should be a note for this next
+  to the borrowed thing, not only in a list of differences somewhere else.
+- **For something new, look first at what our main sources of inspiration do.** When
+  wrappa needs something it doesn't have yet, take Docker's word and meaning
+  for it if they hold, then another familiar source's, and only then invent
+  one.
+
+### 2. Isolate where it can, to prevent accidents
+
+Code that runs in a build or an app is trusted not to be malicious. wrappa
+isolates what it runs where it can with the goal of avoiding mistakes (like a [step](glossary.md#step) that
+writes in the wrong folder, or a program that searches every disk) and to help make
+it explicit to anyone trying to understand what resources a wrapp has access to by
+trying to make access to host resources explicit. Any security benefits that come
+from isolation are provided on a best effort basis. We promises
+none of the separation of a Docker container, so shouldn't be used run code that isn't
+trusted (at least not without other security measures being put in place first).
+
+- **A build reads only what it is given**: outside the app, the paths whoever
+  runs it allows, the paths its [inputs](glossary.md#input) give, files pinned by a checksum, the
+  Mac's own system files, and the programs its steps name, with what they
+  need to run
+  ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
+  Nothing is read for being "next to" the Wrappfile
+  ([isolation.md § "File system access"](isolation.md#file-system-access)).
+- **A build shouldn't be able to destructively change what is meant to outlive it**: a 
+  kept store can be seeded by a build step if it's not been created before but it shouldn't
+  be able to modify the contents of an existing kept store.
+- **An engine shows the program only its own world.** A Wine
+  prefix by default should include no fs links to the outside fs.
+  Connections must be made explicitly.
+- **Apps are isolated from each other too.** A store belongs to its app unless
+  it is declared `--shared-by=all`, which makes it an explicit connection
+  shared by every app that declares it (one sign-in serving several games).
+  Nothing is shared by accident. An app's id is never invented for it,
+  because the id decides which stores it reaches.
+- **What reaches outside is written down.** Where code needs something from
+  outside the app (a folder of the person's, the network, another app's
+  store), the Wrappfile says so, rather than the code being allowed it
+  silently.

@@ -1,0 +1,174 @@
+# Processes and mounts
+
+A `RUN`'s [process](../glossary.md#process) lives only for its step.
+Something that should outlive a step, such as a server that many steps use,
+is started with
+[`START`](instructions.md#start) and ended with [`STOP`](instructions.md#stop)
+or [`WAIT`](instructions.md#wait). Something a process should reach for a
+while, such as a store or a file of the Mac's, is placed in the
+[tree](../glossary.md#tree) with [`MOUNT`](instructions.md#mount) and removed
+with
+[`UNMOUNT`](instructions.md#unmount).
+
+```dockerfile
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+START wineserver --foreground --persistent AS wineserver
+RUN wine C:\setup\setup.exe /s      # reads the answers mounted at setup.iss
+UNMOUNT answers
+RUN wine C:\setup\patch.exe /s
+STOP wineserver
+```
+
+> **Status: draft spec, nothing implemented yet.**
+
+- **They're pairs of instructions, not blocks.** This is the escape hatch for
+  what a line of `RUN`s can't do, so it's the most flexible shape: a process
+  can be stopped in one branch of an `IF` and later in another, and two
+  lifetimes can overlap without one being inside the other, as the mount and
+  the server's above do. A block would fix each lifetime to its lines.
+- **`AS` names one, and is optional.** A named process or mount is a
+  [handle](../glossary.md#handle), ended by its name (`STOP wineserver`,
+  `UNMOUNT answers`). An unnamed one lasts until its stage's end
+  ([What ends them](#what-ends-them)):
+
+  ```dockerfile
+  START wineserver --foreground --persistent
+  RUN wine C:\setup\setup.exe /s
+  # the server is stopped at the stage's end
+  ```
+
+- **They need a tree**: `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT` run a
+  process or change the tree, so where there's none (the top level, given a
+  `--target`, and a module's top level) they're skipped, as steps are
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+- **What's alive while a step runs can be reached by it**: a started
+  process's server socket, a mount's files
+  ([instructions.md § "MOUNT"](instructions.md#mount) says which mounts a
+  sandbox allows).
+- **A process is watched through signals**: `--monitor-process` and
+  `--ready-when` arm a signal with it
+  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
+  and `--fail-when` and `--done-when` end it when one triggers
+  ([Ending a process early](#ending-a-process-early)).
+
+## Known when planning
+
+What's alive at each line of a build is known when planning, as every `IF`
+in a build is decided then
+([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
+So the plan shows, for every step, the processes and mounts alive beside it,
+and a `STOP`, `WAIT` or `UNMOUNT` of one not alive there (never started, or
+already ended) fails the plan.
+
+## Layers
+
+- **No layer is kept while a process is alive or a mount is in place.** A
+  running server may hold changes it hasn't written yet (Wine's registry),
+  and a mount's target isn't part of the tree. So everything from a `START`
+  to its `STOP` or `WAIT`, or a `MOUNT` to its `UNMOUNT`, is in one layer,
+  kept at the first point after where nothing is alive
+  ([building/layers.md](../building/layers.md)). A Wrappfile that wants a
+  layer between stops and starts again, which says plainly what it costs.
+- **A step's key includes what's alive beside it**, as planned: each
+  started process's command and options, and each mount. `RUN wine a.exe`
+  with a server started and without one are different steps.
+
+## What ends them
+
+- **What's still alive at the end of a stage is stopped or unmounted** by
+  wrappa, newest first. That's where an unnamed one is meant to end; for a
+  named one, lint warns, as each should end where its author means. A
+  process can't outlive its stage: a stage built `FROM` it starts
+  from its layers, and a layer never has one alive.
+- **A failed step, or a cancelled build**, stops everything alive, newest
+  first, each as its command runner says, so nothing is left running.
+- **A process that ends by itself before a `WAIT` or `STOP`** isn't an error
+  when it happens. It's reported at its `WAIT`, which fails as the process
+  did, or its `STOP`, which doesn't.
+
+## Ending a process early
+
+A signal, or a time limit, can end a process before it ends by itself, for
+a program that's finished but won't exit, or one that's stopped making
+progress:
+
+- **`RUN --fail-when=<signal>`** ends the process when the signal triggers,
+  and fails the step, naming the trigger.
+- **`RUN --done-when=<signal>`** ends it and lets the step succeed: an
+  installer that has finished but never exits.
+- **`START --fail-when=<signal>`** ends a started process when the signal
+  triggers, and fails, naming the trigger.
+- **Each arms its signal as `--ready-when` does**: one with parameters is
+  armed with the process, and one without is armed already
+  ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
+- **`STALLED <path> --for=<duration>`** is a watcher that triggers when the
+  folder's size hasn't changed for that long, a
+  [duration](types.md#text-with-a-meaning) such as `10m`, so `--fail-when`
+  given a signal watching it fails a step that's stopped making progress.
+- **`RUN --timeout=<duration>`** ends the process and fails the step once
+  it has run that long in all, progress or not, a duration such as `2h`.
+
+```dockerfile
+STAGE game FROM wine::prefix
+  SIGNAL install-stalled ON STALLED "drive_c/Program Files" --for=10m
+  SIGNAL install-finished
+    PARAM installer --kind=process
+    ON LOG "${param.installer.output}" CONTAINS "Installation complete"
+  END
+  RUN --fail-when=install-stalled --done-when=install-finished --timeout=2h wine setup.exe
+END
+```
+
+## A `RUN`'s processes
+
+A `RUN` is contained: when its command exits, wrappa waits for the rest of
+what it started to end, then stops what's left. A program a `RUN` starts
+that belongs to a started process instead (Wine's own services, started by
+a Wine program but serving the server) is the command runner's to say
+([Command runners](#command-runners)).
+
+## In a `LAUNCH` block
+
+The same instructions, but `MOUNT` and `UNMOUNT`, as a launch mounts
+nothing ([instructions.md § "The block form"](instructions.md#the-block-form)).
+
+```dockerfile
+LAUNCH
+  START 'C:\Program Files (x86)\Steam\steam.exe' -silent AS steam
+  RUN wine 'C:\Program Files (x86)\Nancy Drew\Game.exe'
+  STOP steam
+END
+```
+
+- **What's alive at a line is known only as the launch runs**, as an `IF`
+  there is decided then. A `STOP` of a process that isn't alive does
+  nothing.
+- **What's alive when the launch ends is stopped**, newest first: when its
+  last step ends, when a step fails, and when the person quits. An unnamed
+  process lasts until then.
+
+## Command runners
+
+A command runner that takes a `START`'s command runs it as it would a
+`RUN`'s, one of its steps marked as the process, and can also say
+([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)):
+
+- **when it's ready**, used when `--ready-when` isn't given (Wine: the
+  server answers);
+- **how to stop it gracefully**, which every `STOP`, and every stop wrappa
+  makes, asks for first; wrappa ends what's left only if it fails;
+- **what the steps beside it need to reach it**: a runner is told what's
+  alive when it's asked about a command, so for a Wine program run while a
+  Wine server is alive it allows the server's socket.
+
+## Not decided yet
+
+- **Whether a process that ends unexpectedly fails the build** as soon as
+  wrappa notices, rather than at its `WAIT` or `STOP`.
+- **Whether `RUN --mount` stays**, as shorthand for a `MOUNT` and an
+  `UNMOUNT` around the step, or goes, so that every mount is written one
+  way.
+- **The names**: `START` reuses Docker's container command; `SPAWN` would
+  leave nothing of an old meaning behind.
+- **How a runner says a program a `RUN` started belongs to a started
+  process**, in the protocol.

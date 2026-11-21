@@ -1,0 +1,815 @@
+# The extension protocol
+
+How wrappa and an [executable handler](executable-handlers.md) talk: the
+messages each sends, in what order, and how what a handler says it needs
+becomes what its sandbox allows. It's the contract a handler's author
+implements, in any language; `WrappaExtensionKit` implements it for Swift
+([executable-handlers.md § "WrappaExtensionKit"](executable-handlers.md#wrappaextensionkit)).
+
+> **Status: draft spec, nothing implemented yet.** The messages below are
+> the protocol's shape; field names may still change before its first
+> implementation.
+
+## Messages
+
+JSON, one message a line, UTF-8, on the handler's standard input (from
+wrappa) and standard output (to wrappa). Standard error is its log, kept with
+the step's output, and, for a use run as a process, is the process's
+`stderr` and part of its `output`, as a `RUN`'s output is.
+Every message is an object with a `type`.
+
+| `type` | From | Fields |
+| --- | --- | --- |
+| `hello` | wrappa, first | `protocols`: the versions wrappa speaks, best first |
+| `hello` | the handler, in reply | `protocol`: the one it chose |
+| `request` | wrappa | `id`, `provider`, `action`, `phase`, then the action's own properties |
+| `response` | the handler | `id`, then the action's own properties; or `error` |
+| `request` | the handler, while it handles `execute` or `download` | `id`, `action` (`call`, `download`, `started` or `ready`), then the action's own properties |
+| `response` | wrappa | `id`, then the action's own properties; or `error` |
+
+### The handshake
+
+```json
+→ { "type": "hello", "protocols": ["wrappa-extension/2", "wrappa-extension/1"] }
+← { "type": "hello", "protocol": "wrappa-extension/1" }
+```
+
+- **wrappa offers every version it speaks, best first; the handler picks
+  one.** A handler can support several versions and answer with the best it
+  shares, so an older handler keeps working with a newer wrappa, and a newer
+  one can still serve an older wrappa.
+- **One it can't speak** is answered with `{ "type": "hello", "error": "…"
+  }`, and the plan fails, showing it.
+- **It comes once a process**, before its first request, and everything
+  after it is in the chosen version.
+
+### Requests and responses
+
+```json
+→ { "type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+    "path": "wine://D:\\patch.exe", "use": "app", "context": { … } }
+← { "type": "response", "id": "r1", "path": "SharedSupport/prefix/drive_d/patch.exe" }
+```
+
+- **`provider`** is the extension point the request is for (`instruction`,
+  `unpacker`, `path-scheme`, `editor`, `command-runner`), **`action`** what's asked of it, and
+  **`phase`** when it's asked: `lint`, `plan`, `build` or `launch`. Each
+  provider has its own actions ([The actions](#the-actions)).
+- **An action's properties sit beside them**, at the top level: `type`,
+  `id`, `provider`, `action` and `phase` are the only reserved names.
+- **`id`** pairs a response with its request. Each side picks the ids of
+  its own requests; a response always answers the other side's.
+- **`error`** in a response refuses or fails the request, its text shown at
+  the Wrappfile's line: `{ "type": "response", "id": "r1", "error": "no
+  drive E: is mounted" }`.
+- **A handler ignores properties it doesn't know**, so wrappa can add some
+  within a version. A provider, action or phase it doesn't support is
+  answered with an `error`.
+- **A message wrappa doesn't understand**, or one at the wrong time, fails
+  the step, naming it.
+
+## The actions
+
+| Provider | Action | Phase | Asked | Properties | Response |
+| --- | --- | --- | --- | --- | --- |
+| `instruction` | `signature` | `lint` | once for each implementation, before any use is checked, and again only when its executable changes | none | `signature` ([Signatures](#signatures)) |
+| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets` and `returns`; in `lint`: [a check's answer](#the-lint-phase) |
+| `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
+| `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `steps` |
+| `unpacker` | `execute` | `build` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `path-scheme` | `resolve` | `lint` or `plan`, or `launch` for a path only a launch knows | for each path that might be its own, if it's registered without `--match` and `--to` | `path`, `use`, `context` | `path`, or `null`: not its own ([Resolving](#resolving)) |
+| `path-scheme` | `download` | `build` or `launch` | when a path it resolved to its own scheme is read | `path`, `temp`, `granted` | `path`: the file or folder it wrote in `temp` |
+| `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
+| `editor` | `execute` | `build` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
+| `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
+| `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
+
+- **`describe` turns a use into steps; `execute` does a step's work.** The
+  pair is the same for every provider.
+- **`signature`, `describe`, `match` and `resolve` only ask**: they run in
+  [the planning sandbox](#the-planning-sandbox), and their answer depends on
+  the request alone, so wrappa may cache it, keyed on the handler's hash and
+  the request (`id` aside). `signature`'s request is always the same, so
+  its answer is cached against the executable's checksum alone. `execute`
+  and `download` do work, each in the sandbox its needs make ([What it needs](#what-it-needs)).
+- **The phase is when a request is sent, not what it may do.** `resolve` in
+  `launch` runs in the same read-only sandbox as in `plan`.
+- **`context`** is what an asking action may depend on:
+  - **`used-in`**: where the steps it gives will run, `build` or `launch`
+    (in a `LAUNCH` block, planned when the app is built). A handler refuses
+    a use it can't do there
+    ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
+  - **`stage`**, and **`folder`**: the folder a relative path of the Mac's
+    is in (the Wrappfile's, or a module's). A relative path in the app needs
+    nothing: it's from the tree's `Contents/`, as everywhere.
+  - **`platform`**: the Mac's facts, as `${platform.…}` gives them.
+  - **`states`**: the states as they stand at that step.
+  - **`alive`**: the processes started and alive at that step, each its
+    `as` (the name `AS` gave it, if any), its `command`, and whether this
+    handler runs it, and the mounts in place, each its `target`
+    ([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
+    A runner uses it to allow what a step needs to reach a process it runs.
+- **A use's `options`** are in the order written, each a `name` and, if it
+  was given one, a `value`. Order is kept, and repeats are separate entries,
+  as an option's meaning can depend on both (`ADD`'s `--unpack`). The
+  options wrappa handles (`--monitor-process`, `--ready-when`,
+  `--fail-when`, `--done-when`, `--timeout`, and `AS <name>`) aren't among them: a use
+  run as a process is given **`process`** instead, `{ "started-by": "START"
+  | "RUN" | "instruction", "as": <name, for a START named with AS> }`
+  ([`started`](#started-the-processs-program)). **`arguments`** are as
+  written. `${…}` is already substituted in both.
+- **`sets`**, from an instruction's `describe` in `plan`, is the new values
+  of states, as if a `SET` for each were written after its steps: each a
+  state declared where it's used.
+- **`returns`**, from an instruction's `describe` in `plan`, is the step
+  whose [handle](../glossary.md#handle) the use returns, by its position in
+  `steps`, counting from 0: `"returns": 0`. It's given when, and only when,
+  the instruction's signature says it returns one, and that step must make
+  a handle of the kind the signature gives; the line using it names the
+  handle with `AS`
+  ([extension-points.md § "REGISTER INSTRUCTION"](extension-points.md#register-instruction)).
+- **A state is named as it is where the handler was registered**, in
+  `context.states` and in `sets`: a module's handler names its own module's
+  states by their short names, whatever the importer called the module, and
+  may set them
+  ([executable-handlers.md § "When the build is planned"](executable-handlers.md#when-the-build-is-planned)).
+
+### Steps
+
+```json
+{ "steps": [
+    { "instruction": "ADD", "options": [ { "name": "checksum", "value": "sha256:4c13…" }, { "name": "unpack" } ],
+      "arguments": ["https://example.com/arial.zip", "SharedSupport/fonts/"] },
+    { "execute": { "fonts": ["arial"] }, "label": "rewrite font table",
+      "needs": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ] },
+      "calls": [ { "instruction": "RUN", "options": [], "arguments": ["fc-cache -f SharedSupport/fonts"] } ] }
+] }
+```
+
+- **An instruction step** is planned by wrappa as if written in the
+  Wrappfile. It may be any instruction that does work (`ADD`, `RUN`,
+  `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), or
+  a custom instruction in the handler's scope, so a use can make a process
+  or a mount and return it
+  ([executable-handlers.md § "What it may call"](executable-handlers.md#what-it-may-call)).
+- **An execute step** gives:
+  - **`execute`**: the input wrappa will send the same provider's `execute`
+    (any JSON). A step has no name: a handler with several kinds of work
+    says which in its input.
+  - **`label`**, optionally: what `wrappa plan` and the build's report call
+    it.
+  - **`needs`**: what its work will reach outside its tree
+    ([What it needs](#what-it-needs)).
+  - **`calls`**: the instructions it will ask wrappa to run, in order, each
+    fully planned ([`call`](#call-running-an-instruction)).
+  - **`process`**: `true` on the one step of a use given `process`, which is
+    the process.
+  - **`ready`**: `true`, for a `START`, if its work will send
+    [`ready`](#ready-the-process-is-ready). Without it, the process is ready
+    once `started` is sent.
+  - **`stop`**, for a `START`: the input wrappa sends the same handler's
+    `stop` when the process is to be stopped (any JSON). Without it, wrappa
+    stops the process itself.
+- **Each is a step**, shown in the plan and kept as a layer. Steps given
+  for an unpacker are part of the step that unpacks.
+
+### Signatures
+
+A code instruction's [signature](../glossary.md#signature) is asked of its
+program, the one place it's written, before any of its uses is checked:
+
+```json
+→ { "type": "request", "id": "g1", "provider": "instruction", "action": "signature", "phase": "lint" }
+← { "type": "response", "id": "g1",
+    "signature": {
+      "options": { "type": "object",
+                   "properties": { "fonts": { "type": "array", "items": { "type": "string" } },
+                                   "catalogue": { "type": "string", "format": "wrappa:location" } },
+                   "required": ["fonts"], "additionalProperties": false },
+      "arguments": { "type": "array", "maxItems": 0 },
+      "used-in": ["build"] } }
+```
+
+- **It's given nothing** beyond the request's own fields, and answers the
+  same however it's used: it runs in [the planning sandbox](#the-planning-sandbox),
+  and wrappa caches its answer against the executable's checksum, so it's
+  asked again only when the program changes.
+- **`options` and `arguments` are schemas** in the
+  [schema language](../wrappfile/types.md)'s JSON form, a strict subset of
+  JSON Schema 2020-12: each keyword means what JSON Schema says, and one
+  wrappa doesn't support is an error, never ignored. wrappa's own additions
+  are prefixed `wrappa:`: `wrappa:handle` for an option or argument that
+  takes a [handle](../glossary.md#handle) (`{ "wrappa:handle": "process" }`),
+  and `format` values for text with a meaning (`"format": "wrappa:path"`,
+  `"format": "wrappa:location"`). An option of kind `bool` may be given
+  bare, as `--name`, for `true`; left out, it's its `"default"`, or `false`
+  without one, and it may be given a value, `--name=${param.create}` or
+  `--name=false`
+  ([wrappfile/types.md § "Booleans given bare"](../wrappfile/types.md#booleans-given-bare)).
+- **`used-in`** says where it may be used, `build`, `launch` or both, as
+  `context.used-in` says where a use is, and as WrappaExtensionKit's
+  `usableIn` declares it
+  ([executable-handlers.md § "WrappaExtensionKit"](executable-handlers.md#wrappaextensionkit)).
+  wrappa expands it to the [contexts](../glossary.md#context) the
+  instruction may be written in: `build` to the top level, a stage and a
+  handler, `launch` to a launch. A use anywhere else fails `lint`, naming
+  the chain that reached it.
+- **`returns`**, if it returns a handle, is that handle's kind, as a schema:
+  `"returns": { "wrappa:handle": "process" }`. Each use's `describe` then
+  answers which of its steps makes it ([The actions](#the-actions)).
+- **wrappa checks every use against it** before sending `describe`: each
+  option's name, the number of arguments, each value known without
+  planning against its schema. `describe` checks the rest.
+- **With no answer** (the program is missing, or built for another kind of
+  Mac, or answers with an `error`), `wrappa fmt` falls back to the file's
+  indentation and says so, and `lint` reports the uses as unchecked rather
+  than wrong.
+
+### The `lint` phase
+
+`wrappa lint` sends `describe` (an instruction's or a command runner's) and
+`resolve` in the `lint` phase for every use it finds: in stages it can't
+plan, and in `IF` branches a plan wouldn't take. When it has the inputs a
+target reads, it then plans it too, in the `plan` phase. So a mistake is
+found even where no plan reaches.
+
+```json
+→ { "type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint",
+    "instruction": "FONTS::INSTALL",
+    "options": [ { "name": "fnots", "value": "arial" } ],
+    "arguments": [ { "unknown": "${input.disc}/Fonts" } ],
+    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift" } }
+← { "type": "response", "id": "k1", "error": "FONTS::INSTALL takes no option --fnots; did you mean --fonts?" }
+```
+
+- **What isn't known yet is marked, not left out.** An argument, option
+  value or path that reads an input, a state or anything else only a plan
+  knows is `{ "unknown": "<its source text>" }`. One with a value known
+  without planning (a `CONST`, literal text) is given as usual.
+- **`context` has only what's known without planning**: `used-in`, `stage`
+  and `folder`. No `states`, and no `platform`, as `lint` checks for either
+  kind of Mac.
+- **The answer is a check's, not steps**:
+  - nothing: it found nothing wrong;
+  - `error`: what's wrong, shown at the use's line, failing `lint`;
+  - `warnings`: a list of strings, shown, not failing it;
+  - `unchecked: true`: it can't check this use without planning, or doesn't
+    support the phase. `lint` lists the uses that went unchecked, and
+    doesn't fail.
+
+  `resolve` in `lint` may also answer `path` or `null`, as in `plan`, when
+  the path is known: wrappa then checks the result as it would a written
+  path.
+- **A handler should let unknowns pass**, checking only what it can: an
+  option's name, the number of arguments, a literal value. A code
+  instruction's signature has already been checked by wrappa
+  ([Signatures](#signatures)).
+- **An unpacker has no `lint` phase**: there's nothing to check without the
+  archive.
+
+### Resolving
+
+A path scheme's `resolve` is given a path in the scheme's full form
+(`wine://C:\setup.exe`, written in either form) and its **`use`**:
+
+- `app`: a path in the app, written to, read in place or started (`ADD`'s
+  destination, `EDIT`'s file, a mount's target, the program `LAUNCH`
+  starts);
+- `source`: where something is read from, outside the step's tree (`ADD`'s
+  source, a `bind` or `fetch` mount's source, `APP --icon`).
+
+It answers with a **`path` as if written where the original was**, or
+`null`, not its own, for a short form another scheme may claim
+([extension-points.md § "Which one is used"](extension-points.md#which-one-is-used)).
+What wrappa does with the path depends on its scheme:
+
+- **None**: it's read as a path written there is. For `app`, a path in the
+  app; for `source`, a file of the Mac's (from the context's
+  folder, or absolute), held to the rules for one.
+- **Another scheme's**: that scheme resolves it in turn (`gog://…` →
+  `https://…`). A chain that comes back to a path it has already seen is an
+  error, naming the chain.
+- **Its own**: it's the scheme's to download, so only for `source`. The
+  response also gives the download's **`needs`** and **`calls`**, as an
+  execute step's are, so `lint` and the plan see them.
+
+### Running a command
+
+A command runner's `resolve` is given a `RUN`'s **`command`**, the whole of
+it, as written, `${…}` substituted, and never split into words
+([extension-points.md § "REGISTER COMMAND-RUNNER"](extension-points.md#register-command-runner)).
+It answers:
+
+- **`null`**: not its own, and the next runner is asked;
+- **`command`**: a rewritten command, run by the same `RUN` with the same
+  options, and asked about again from the newest runner;
+- **`handle: true`**: its own. wrappa then sends `describe`, with the
+  command and the `RUN`'s or `START`'s **`options`** (`--uses`,
+  `--network`, `--mount`, and those `RUN` doesn't have, which are the
+  runner's own, each as a code instruction's options are), and
+  `process` for one run as a process, and plans the steps it answers in its
+  place.
+
+In a `LAUNCH` block, a value only the launch knows is marked
+`{ "unknown": "<its source text>" }` in the command, as in
+[the `lint` phase](#the-lint-phase). A `command` answer may keep it, and
+the launcher fills it in.
+
+### Stopping a started process
+
+When a `START`ed process is to be stopped (its `STOP`, the end of its stage
+or launch, a failed step or a cancelled build), wrappa sends a new request,
+`stop`, to the handler, if the process's step gave a `stop` input, while its
+`execute` is still running:
+
+```json
+→ { "type": "request", "id": "x1", "provider": "command-runner", "action": "stop", "phase": "build",
+    "input": { "prefix": "SharedSupport/prefix" }, "pid": 4182 }
+← { "type": "response", "id": "x1" }
+```
+
+- **It answers once the process has ended**, and the `execute` then ends as
+  the process did.
+- **wrappa ends what's left if it fails**: an `error`, or no answer within
+  its time (a minute), and then `SIGTERM` and `SIGKILL` as for a process it
+  stops itself.
+- **It's sent to a process of its own**, as any request may be
+  ([Processes](#processes)): it must stop the process from its `input` and
+  `pid` alone.
+
+## The handler's requests
+
+While it handles `execute` or `download`, and only then, a handler can send
+wrappa requests of its own, with no `provider` or `phase`: only an
+`action`, `call`, `download`, `started` or `ready`.
+
+- **Each `call` and `download` is one it declared** when it was planned: in its execute step's
+  `calls` and `needs`, or, for a path scheme's `download`, in `resolve`'s
+  answer. One it didn't declare is answered with an `error` and fails the
+  step, showing what was asked and what was declared. The exception is a
+  build step that declared `unlisted-downloads`, which may ask for downloads
+  it couldn't list ([`download`](#download-getting-a-file)).
+- **One at a time.** It sends one only once the last is answered, and wrappa
+  sends it nothing else until it has answered its `execute` or `download`.
+- **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
+  as if written in the Wrappfile, the step's layer key covers them, and a
+  launch, which isn't planned again, knows what it may be asked. Which ones
+  it declares can't depend on the tree; only its own work can.
+
+### `started`: the process's program
+
+```json
+← { "type": "request", "id": "s1", "action": "started",
+    "path": "/private/var/folders/…/T/wrappa-build-7c2e/Contents/SharedSupport/wine/bin/wine", "pid": 4182 }
+→ { "type": "response", "id": "s1", "ok": true }
+```
+
+- **Sent once, by an execute step marked `process`**, as soon as it has
+  started the program: `path` is the program's on this Mac, and `pid` its
+  process id. wrappa fills in the process's `path`, `dir` and `name` from
+  it, and the signals given it can read them from then on.
+- **It's not declared**, as which program starts is the work's own to
+  know. Sent by a step not marked `process`, or twice, it's answered with an
+  `error`; an execute step marked `process` that answers without sending it
+  fails.
+
+### `ready`: the process is ready
+
+```json
+← { "type": "request", "id": "r1", "action": "ready" }
+→ { "type": "response", "id": "r1", "ok": true }
+```
+
+- **Sent once, by a `START`'s execute step that declared `ready`**, after
+  `started`, when the process is ready, so the `START` moves on. It's
+  ignored when the `START` has `--ready-when`, which decides instead.
+- **A process that ends before it's sent** fails the `START`. Sent by a step
+  that didn't declare `ready`, or twice, it's answered with an `error`.
+
+### `call`: running an instruction
+
+```json
+← { "type": "request", "id": "c1", "action": "call",
+    "instruction": "RUN", "options": [], "arguments": ["fc-cache -f SharedSupport/fonts"] }
+→ { "type": "response", "id": "c1", "ok": true }
+```
+
+- **Each call must be the next one declared**, compared in its planned
+  form. One that differs is answered with an `error` and fails the step,
+  showing both. Declared calls it never made fail the step when it answers.
+- **A call is run by wrappa**, held to its own instruction's rules: an `ADD`
+  to `ADD`'s, a `RUN` in `RUN`'s sandbox, not the handler's. It's part of
+  the handler's step, and shows under it in the build's report.
+- **The response** is `ok: true`, or `ok: false` with the call's `error` and
+  `log`. The handler may carry on after a failure or fail itself.
+
+### `download`: getting a file
+
+```json
+← { "type": "request", "id": "d1", "action": "download", "path": "ftp://files.example.com/fonts/times.zip" }
+→ { "type": "response", "id": "d1", "path": "/private/var/folders/…/step-7/tmp/downloads/times.zip" }
+```
+
+- **The path is one of its declared `downloads`**, in any scheme that
+  downloads: `https://…`, or a registered one's (`ftp://…`). wrappa resolves
+  it, as anywhere else, and downloads it with that scheme's handler.
+- **Or, for a build step that declared `unlisted-downloads`, any path.** This
+  is for work that only finds out what it needs as it goes, such as a
+  script it runs that fetches its own files:
+
+  ```json
+  ← { "type": "request", "id": "d2", "action": "download",
+      "path": "https://github.com/FunkyFr3sh/cnc-ddraw/releases/download/v7.0.0.0/cnc-ddraw.zip",
+      "checksum": "sha256:f9640f69…239d6" }
+  ```
+
+  - **It's checked when it's asked for**, against the same rules as a
+    declared one, so one the build doesn't allow fails the step then, rather
+    than the plan.
+  - **The request may carry a `checksum`**, which pins it, as a declared
+    download's does: it's checked, it's kept in the download cache, and the
+    pin allows the request.
+  - **The step's key doesn't cover it**, as it couldn't be known when the
+    step was keyed. The step is cached on what it was planned with, as a
+    `RUN` that downloads is cached on its text
+    ([isolation.md § "Programs' own requests"](../isolation.md#programs-own-requests)),
+    so a cached step isn't run again when what it would download changes
+    upstream. Building with the layer cache cleared or off runs it again.
+- **It's asked for when it's wanted, in any order, or not at all.** A
+  declared download it never asks for is fine: skipping what it turns out
+  not to need is the point. One asked for twice is downloaded once in a
+  step.
+- **wrappa handles it as an `ADD` of the path**: a `checksum` declared with
+  it is checked, a pinned one is kept in the
+  [download cache](../building/caching.md#the-download-cache), and the
+  request must be one the build allows
+  ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
+- **The response** is the `path` of the file or folder, in the handler's
+  `temp`, or an `error`: the download failed, or its checksum didn't match.
+
+## What it needs
+
+What an execute step's work, or a download, reaches beyond the step's tree,
+said when it's planned. wrappa checks each need against the isolation rules
+when the build is planned, fails the plan for one they don't allow, and
+shows them all in `wrappa plan`. What's on the Mac's file system, it builds
+the step's sandbox from, so the handler reads what it said and nothing
+more. The network it can't divide that way, so there it's the handler's
+word.
+
+| Need | Is | Allowed when |
+| --- | --- | --- |
+| `fs-access` | Files of the Mac's, outside the app, to read and run. Either `{ "path", "checksum"? }`, a file or folder; or `{ "program" }`, a program by path or by name on the search path, for wrappa to find what it needs: the program, its interpreter, their installations and the libraries they load ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)) | A `path`: the [rules for a path outside the app](../isolation.md#paths-outside-the-app), an allowed path, inside an input's path, or pinned by its `checksum`. A `program`: always, as a `RUN`'s `--uses` is |
+| `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, beneath an input's URL, or pinned by its `checksum` |
+| `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
+| `unlisted-downloads` | `true`: it may also ask wrappa to download paths it can't list when it's planned, each checked as it's asked for ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
+| `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared, a `bind` source allowed, a `fetch` pinned |
+
+- **`granted`**, in `execute` and `download`, is its needs as checked, which
+  its sandbox allows: a program's path as found, a mount's folder.
+- **A `checksum` is checked before the step starts**: a file's SHA-256 of its
+  bytes, a folder's [folder checksum](../wrappfile/instructions.md#add). One
+  that doesn't match fails the step before the handler runs. As
+  everywhere in isolation, this guards against accidents: a file changed
+  after it's checked isn't caught.
+- **Its process has the network only when it declares `network-access`**,
+  as a `RUN` has it only with `--network=default`, and then all of it, as
+  `sandbox-exec` can refuse the network but not tell one host from another
+  ([isolation.md § "Network access"](../isolation.md#network-access)). So
+  one URL declared lets it reach any: a request it didn't declare isn't
+  stopped once it has the network. It should still declare each URL it will
+  reach, so that wrappa can refuse one this build doesn't allow before
+  anything runs, with a reason, rather than the handler finding out halfway. A request it makes itself is cached
+  on the step's key, as a `RUN`'s download is; one it has wrappa make is
+  kept in the download cache when pinned.
+- **It can always**: read and write its tree and its temporary folder, read
+  its own implementation (with its shebang's interpreter, its installation
+  and libraries) and the Mac's system files, and start
+  macOS's programs and those its `fs-access` allows, which run in its
+  sandbox with it. Its `PATH` is a `RUN`'s
+  ([isolation.md § "The search path"](../isolation.md#the-search-path)). It
+  can never write outside the app, but to the stores it mounts.
+- **Calls need no needs**: each is run by wrappa under its own
+  instruction's rules, and its own needs are its own.
+- **A core module's handlers**, run inside wrappa, declare their needs the
+  same way, and wrappa holds them to them in its own code instead of a
+  sandbox.
+
+### The planning sandbox
+
+While it answers `signature`, `describe`, `match` or `resolve`, the
+process may read its own implementation and its interpreter's installation, the Mac's system
+files, and what the build may read: its allowed paths and the paths its
+inputs give, and for `match`, the archive it's given. It has no network, as
+its answers must depend on its requests alone, and writes nothing but its
+own temporary folder. A file it can only reach by pinning is out of its
+reach until it's built.
+
+## Processes
+
+**How many processes wrappa uses is its own choice, and may change.** It
+may start one for every request, keep one for a whole build or launch, or
+anything between, and it may end one and start another between any two
+requests, as it finds faster. So a handler must be written for all of them
+from the start:
+
+- **Each answer, and each step, depends on its request alone.** Nothing
+  carried from one request to the next may change what a later one does:
+  not a value remembered, a file left in a temporary folder, or a working
+  folder changed. A cache that only saves time (a catalogue read once and
+  kept) is fine, as long as a fresh process would do the same with it
+  empty.
+- **wrappa sends one request at a time.** It sends a request only once the
+  process has answered the last, so a process never has two in hand.
+  Requests while planning may come in any order.
+- **Steps may run in parallel, but never in one process.** wrappa may one
+  day run steps side by side: in a multi-stage build, a stage's steps before
+  an `ADD stage://…` while the stage it adds from is built, where the two
+  share no state or signal
+  ([execution-model.md](../execution-model.md)). Two uses of a
+  handler may then run at once, each in a process of its own. Those
+  processes may share a cache that only saves time, outside the tree and
+  temporary folder, only as safely as any two programs can.
+- **A process waits for its next request** once it's answered one, and
+  exits when its input is closed. One that exits between requests fails
+  nothing: wrappa starts another for the next. One that exits with a
+  request unanswered, or a declared call not made, fails its step.
+- **A process's sandbox fits each request it's sent.** wrappa sends one to
+  a running process only when that process's sandbox allows what the
+  request needs (an asking action the planning sandbox's, a step its own),
+  and starts another otherwise; the handler needn't care which.
+- **wrappa ends a process** by closing its input, then `SIGTERM`, then
+  `SIGKILL` ten seconds later, when it has no more for it, when its step is
+  cancelled (`wrappa build` interrupted), or when it breaks the protocol.
+
+wrappa may, for now, start one process for each step and keep one for the
+whole plan; nothing promises it stays that way.
+
+## At launch
+
+In a [`LAUNCH` block](../wrappfile/instructions.md#the-block-form), the app's
+launcher speaks the same protocol as a build, in the `launch` phase:
+
+- **A use isn't planned again.** It was planned once, when the app was
+  built, with `used-in` `launch`, on the Mac that built it. The launcher
+  sends `execute` for each execute step, with what that planning gave: its
+  input, needs and calls, unchanged. Only what's known at launch alone is
+  filled in: `tree`, `temp`, and the values below.
+- **A value only a launch knows is filled in.** When the use was planned,
+  an option or argument reading a state, a store's folder, a trigger's
+  data or a process was sent as `{ "unknown": "<its source text>" }`, as in
+  [the `lint` phase](#the-lint-phase). Wherever the planned `input` holds
+  one, the launcher replaces it with the value as it stands when the app
+  reaches the step, so the handler's work sees `"Resources/game/settings/drift.ini"`
+  where it planned with `{ "unknown": "${state.settings-file}" }`. Its
+  steps, needs and calls were fixed when it was planned, and can't depend on
+  it; a step or call holding an unknown fails the plan.
+- **`tree` is the app's `Contents/`**, which the handler must not write to;
+  it writes to a store through the store's folder, given in its input.
+- **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):
+  `granted` is still what it declared when the app was built, and the
+  launcher still answers only declared calls and downloads (a launch can't
+  declare `unlisted-downloads`).
+- **A path scheme's `resolve`** is sent in `launch` only for a path only a
+  launch knows, one read from a state a launch's `ON` sets. (In a build,
+  every state is known when planned, as a build's `ON` only triggers
+  signals.)
+- **A failed step fails the launch**: an `error` shows the error window with
+  its text, and the steps after it, the game included, don't run.
+
+## Examples
+
+### A code instruction
+
+```dockerfile
+REGISTER INSTRUCTION install-fonts tools/install-fonts
+
+STAGE game FROM install
+  INSTALL-FONTS --fonts=["arial", "times"]
+END
+```
+
+When the build is planned:
+
+```json
+→ { "type": "hello", "protocols": ["wrappa-extension/1"] }
+← { "type": "hello", "protocol": "wrappa-extension/1" }
+→ { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
+    "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": "arial,times" } ], "arguments": [],
+    "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift",
+                 "platform": { "arch": "arm64" }, "states": {} } }
+← { "type": "response", "id": "f1",
+    "steps": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
+                 "needs": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ],
+                            "downloads": [ { "path": "https://example.com/arial.zip", "checksum": "sha256:4c13…" },
+                                           { "path": "https://example.com/times.zip", "checksum": "sha256:9a1f…" } ] },
+                 "calls": [ { "instruction": "RUN", "options": [], "arguments": ["fc-cache -f SharedSupport/fonts"] } ] } ] }
+```
+
+When it's built:
+
+```json
+→ { "type": "request", "id": "f2", "provider": "instruction", "action": "execute", "phase": "build",
+    "input": { "fonts": ["arial", "times"] },
+    "tree": "/private/var/folders/x7/…/wrappa/build-91c2/game/Contents",
+    "temp": "/private/var/folders/x7/…/wrappa/build-91c2/step-7/tmp",
+    "granted": { "fs-access": [ { "path": "/Library/Fonts/fonts.table" } ] } }
+← { "type": "request", "id": "d1", "action": "download", "path": "https://example.com/arial.zip" }
+→ { "type": "response", "id": "d1", "path": "/private/var/folders/x7/…/step-7/tmp/downloads/arial.zip" }
+← { "type": "request", "id": "d2", "action": "download", "path": "https://example.com/times.zip" }
+→ { "type": "response", "id": "d2", "path": "/private/var/folders/x7/…/step-7/tmp/downloads/times.zip" }
+      (it unpacks the fonts into the tree and rewrites its copy of fonts.table, then:)
+← { "type": "request", "id": "c1", "action": "call",
+    "instruction": "RUN", "options": [], "arguments": ["fc-cache -f SharedSupport/fonts"] }
+→ { "type": "response", "id": "c1", "ok": true }
+← { "type": "response", "id": "f2" }
+```
+
+A call it didn't declare, and a failure:
+
+```json
+← { "type": "request", "id": "c2", "action": "call", "instruction": "RUN", "options": [], "arguments": ["rm -rf SharedSupport/fonts/cache"] }
+→ { "type": "response", "id": "c2", "error": "INSTALL-FONTS declared no call after RUN fc-cache -f SharedSupport/fonts" }
+
+← { "type": "response", "id": "f2", "error": "fonts.table has no entry for \"times\"" }
+```
+
+Used where it can't be:
+
+```json
+→ { "type": "request", "id": "f3", "provider": "instruction", "action": "describe", "phase": "plan",
+    "instruction": "INSTALL-FONTS", …, "context": { "used-in": "launch", … } }
+← { "type": "response", "id": "f3", "error": "INSTALL-FONTS can only be used in a build" }
+```
+
+### A path scheme that resolves from a state
+
+```dockerfile
+USE wine
+STAGE game FROM wine::prefix
+  WINE::MOUNT-DRIVE d ${input.disc}
+  ADD patch.exe D:\patch.exe
+END
+```
+
+`WINE::MOUNT-DRIVE` adds a drive and says so in the module's `drives` state,
+which the scheme's `resolve` reads. Both are the module's handlers, so both
+name the state `drives`, though the importer reads it as
+`${wine::state.drives}`. (The stage is built `FROM wine::prefix`, and what
+such a stage inherits from a module's isn't decided yet
+([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)):
+the example assumes it has the module's states.)
+
+```json
+→ { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",
+    "instruction": "WINE::MOUNT-DRIVE", "options": [], "arguments": ["d", "/Volumes/Drift"],
+    "context": { "used-in": "build", "stage": "game",
+                 "states": { "drives": { "c": "SharedSupport/prefix/drive_c" } }, … } }
+← { "type": "response", "id": "r1",
+    "steps": [ { "instruction": "ADD", "options": [], "arguments": ["/Volumes/Drift", "SharedSupport/prefix/drive_d/"] } ],
+    "sets": { "drives": { "c": "SharedSupport/prefix/drive_c", "d": "SharedSupport/prefix/drive_d" } } }
+
+→ { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+    "path": "wine://D:\\patch.exe", "use": "app",
+    "context": { "states": { "drives": { "c": "SharedSupport/prefix/drive_c", "d": "SharedSupport/prefix/drive_d" } }, … } }
+← { "type": "response", "id": "r2", "path": "SharedSupport/prefix/drive_d/patch.exe" }
+```
+
+A drive it doesn't have:
+
+```json
+→ { "type": "request", "id": "r5", "provider": "path-scheme", "action": "resolve", "phase": "plan", "path": "wine://E:\\x", … }
+← { "type": "response", "id": "r5", "error": "no drive E: is mounted; mount one with WINE::MOUNT-DRIVE e <folder>" }
+```
+
+### A command runner
+
+```dockerfile
+# Part of a module for Wine
+REGISTER COMMAND-RUNNER --match=^wine\s tools/wine-runner
+```
+
+```dockerfile
+RUN wine "C:\setup.exe" /S
+RUN --uses=osascript wine --until-window "C:\Drift\drift.exe"
+```
+
+The first is rewritten. The runner reads the command its own way, keeping
+the `\`, and quotes it for the shell:
+
+```json
+→ { "type": "request", "id": "w1", "provider": "command-runner", "action": "resolve", "phase": "plan",
+    "command": "wine \"C:\\setup.exe\" /S", "context": { "used-in": "build", … } }
+← { "type": "response", "id": "w1",
+    "command": "SharedSupport/wine/bin/wine 'C:\\setup.exe' /S" }
+```
+
+The second it handles itself, as running a program until its window opens
+is work of its own:
+
+```json
+→ { "type": "request", "id": "w2", "provider": "command-runner", "action": "resolve", "phase": "plan",
+    "command": "wine --until-window \"C:\\Drift\\drift.exe\"", "context": { … } }
+← { "type": "response", "id": "w2", "handle": true }
+
+→ { "type": "request", "id": "w3", "provider": "command-runner", "action": "describe", "phase": "plan",
+    "command": "wine --until-window \"C:\\Drift\\drift.exe\"",
+    "options": [ { "name": "uses", "value": "osascript" } ], "context": { … } }
+← { "type": "response", "id": "w3",
+    "steps": [ { "execute": { "exe": "C:\\Drift\\drift.exe", "until": "window" },
+                 "label": "run drift.exe until its window opens",
+                 "needs": { "fs-access": [ { "program": "osascript" } ] } } ] }
+```
+
+### A path scheme that downloads
+
+```dockerfile
+REGISTER PATH-SCHEME ftp tools/ftp
+ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
+```
+
+```json
+→ { "type": "request", "id": "p1", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+    "path": "ftp://files.example.com/drift/patch.zip", "use": "source", "context": { … } }
+← { "type": "response", "id": "p1", "path": "ftp://files.example.com/drift/patch.zip",
+    "needs": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
+
+→ { "type": "request", "id": "p2", "provider": "path-scheme", "action": "download", "phase": "build",
+    "path": "ftp://files.example.com/drift/patch.zip",
+    "temp": "/private/var/folders/x7/…/step-4/tmp",
+    "granted": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
+← { "type": "response", "id": "p2", "path": "/private/var/folders/x7/…/step-4/tmp/patch.zip" }
+```
+
+wrappa then checks the file against `--checksum`, keeps it in the download
+cache, and adds it.
+
+### An unpacker that recognises its own archives
+
+The archive is only there once the build has downloaded it, so `match` and
+`describe` are sent in the `build` phase:
+
+```json
+→ { "type": "request", "id": "u1", "provider": "unpacker", "action": "match", "phase": "build",
+    "file": "/private/var/folders/x7/…/step-6/tmp/data.cab", "name": "data.cab" }
+← { "type": "response", "id": "u1", "matches": true }
+
+→ { "type": "request", "id": "u2", "provider": "unpacker", "action": "describe", "phase": "build",
+    "source": "/private/var/folders/x7/…/step-6/tmp/data.cab", "destination": "Resources/data/", "context": { … } }
+← { "type": "response", "id": "u2",
+    "steps": [ { "execute": { "cab": "/private/var/folders/x7/…/step-6/tmp/data.cab", "to": "Resources/data/" },
+                 "needs": { "fs-access": [ { "program": "cabextract" } ] } } ] }
+
+→ { "type": "request", "id": "u3", "provider": "unpacker", "action": "execute", "phase": "build",
+    "input": { "cab": "/private/var/folders/x7/…/step-6/tmp/data.cab", "to": "Resources/data/" },
+    "tree": "…/game/Contents", "temp": "…/step-6/tmp",
+    "granted": { "fs-access": [ { "program": "/opt/homebrew/bin/cabextract" } ] } }
+← { "type": "response", "id": "u3" }
+```
+
+### A launch-only instruction
+
+A launch-only instruction that fits the game's resolution to the display
+the app is opened on:
+
+```dockerfile
+STORE settings
+REGISTER INSTRUCTION fit-resolution tools/fit-resolution
+
+LAUNCH
+  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+  RUN Resources/game/drift --config="${store.settings}/drift.ini"
+END
+```
+
+When the app is built, it's planned for a launch:
+
+```json
+→ { "type": "request", "id": "p1", "provider": "instruction", "action": "describe", "phase": "plan",
+    "instruction": "FIT-RESOLUTION",
+    "options": [ { "name": "file", "value": { "unknown": "${store.settings}/drift.ini" } } ],
+    "arguments": [], "context": { "used-in": "launch", … } }
+← { "type": "response", "id": "p1",
+    "steps": [ { "execute": { "file": { "unknown": "${store.settings}/drift.ini" } },
+                 "label": "fit resolution" } ] }
+```
+
+Each time the app is opened, the launcher runs its step:
+
+```json
+→ { "type": "hello", "protocols": ["wrappa-extension/1"] }
+← { "type": "hello", "protocol": "wrappa-extension/1" }
+→ { "type": "request", "id": "l1", "provider": "instruction", "action": "execute", "phase": "launch",
+    "input": { "file": "/Users/me/Library/Application Support/com.example.drift/stores/app/settings/drift.ini" },
+    "tree": "/Applications/Drift.app/Contents",
+    "temp": "/private/var/folders/…/T/wrappa-launch-4f1c/l1",
+    "granted": {} }
+← { "type": "response", "id": "l1" }
+```
+
+`tree` is where the app is, which it reads but doesn't write. The launcher
+filled in the store's folder, which the handler planned without, and it
+writes the settings there.

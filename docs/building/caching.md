@@ -1,0 +1,73 @@
+# Caching
+
+What a build keeps on the Mac between builds, so the next one does less. There
+are three caches, in caches folders macOS may clear when it needs space:
+
+| Cache | Keeps | Where |
+| --- | --- | --- |
+| [The download cache](#the-download-cache) | Every file a build downloaded, by its hash, for every account | `/Library/Caches/wrappa/downloads/` |
+| [The layer cache](layers.md) | [Trees](../glossary.md#tree) as they were after a [step](../glossary.md#step) | `~/Library/Caches/wrappa/layers/` |
+| [Cache stores](../wrappfile/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/wrappa/stores/` |
+
+A cache only saves work. A build that finds one empty, or cleared, does the
+work again and gets the same result.
+
+> **Status: draft spec, nothing implemented yet.**
+
+## The download cache
+
+The download cache holds the downloads that are pinned by their SHA-256: an
+[`ADD --checksum`](../wrappfile/instructions.md#add) of a URL, a `RUN`'s
+`fetch` [mount](../glossary.md#mount) (`sha256=`), or an [executable handler](../glossary.md#executable-handler)'s download, declared or
+asked for with a `checksum`
+([extensions/extension-protocol.md § "`download`: getting a file"](../extensions/extension-protocol.md#download-getting-a-file)). As the hash says what the file holds, the hash is
+all that's needed to find it again. An `ADD` of a URL without `--checksum` isn't
+cached: nothing names it before it's downloaded, so it's downloaded each time
+its step runs.
+
+- **Downloads are kept by their hash**, in
+  `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once
+  per Mac, whatever its URL, whichever [Wrappfile](../glossary.md#wrappfile) or [app](../glossary.md#app) asks for it, and
+  whichever account builds it.
+- **The folder is shared by every account.** wrappa makes it, if it isn't
+  there, writable by everyone with the sticky bit set (as `/tmp` is), so any
+  account can add a file but only the one that added it can remove it. Each
+  file is readable by every account. Where the shared folder can't be made or
+  written, or a file in it didn't match its hash, the account's own
+  `~/Library/Caches/wrappa/downloads/` is used instead.
+- **A build looks in the cache before downloading.** A file already there is
+  used without touching the network.
+- **The hash alone decides.** A downloaded file whose hash isn't the one
+  pinned is never kept, and fails the step, so an error page served with a
+  200, or a file replaced upstream, is never used or cached. The response's
+  status code isn't trusted.
+- **The hash is checked as a file is added, and again when another account
+  uses it.** A file an account added itself is taken to be what its name
+  says, so someone who changes one on purpose (to test something) gets what
+  they asked for. One another account added is hashed before it's used, and
+  one that doesn't match is set aside and downloaded again into the
+  account's own cache (below), so one account's change, or a copy cut short,
+  never reaches another's build. Each account remembers which files it has
+  checked, so a file is hashed once for each account that uses it.
+- **Builds share the cache safely**, at once and across accounts:
+  - a file is downloaded beside the cache under a name of its own, checked,
+    then moved into place in one step, so a build never finds one half
+    downloaded;
+  - a file already in place is never replaced: a build that finds one has
+    appeared while it downloaded keeps that one and throws its own away;
+  - a download in progress holds a lock on its hash, so a second build that
+    needs the same file waits for it rather than downloading it again.
+
+  An interrupted download is resumed with `Range` where the server allows it.
+- **Downloading is polite**: one download at a time from each site, a
+  User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,
+  three times at most.
+- **What's cached is the file as downloaded.** Unpacking it
+  (`ADD --unpack`) happens in the step, each time it runs: it isn't kept in
+  the download cache, and no [layer](../glossary.md#layer) is kept after an `ADD`.
+- **A local file pinned by a checksum** (`ADD --checksum=… <path>`) is
+  read where it is, and not copied into the cache.
+
+Not decided yet: whether downloads are pruned, as layers are, and a command to
+clear them. As the folder is shared, an account can remove only the files it
+added.

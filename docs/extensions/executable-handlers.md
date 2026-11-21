@@ -1,0 +1,602 @@
+# Executable handlers
+
+A handler is what [`REGISTER`](extension-points.md#register) adds to an
+extension point: a block of instructions, or a program at a path. The
+program is an **executable handler**. It's for what chaining instructions
+can't do: reading an installer's files, converting an icon, editing a format
+no instruction knows, resolving a path by rules a pattern can't express,
+downloading by a protocol wrappa doesn't speak, running a command a shell
+can't run as written.
+
+```dockerfile
+REGISTER INSTRUCTION install-fonts tools/install-fonts.artifactbundle
+REGISTER UNPACKER tools/unpack-installshield
+REGISTER PATH-SCHEME ftp tools/ftp
+
+STAGE game FROM install
+  INSTALL-FONTS --fonts=["arial", "times"]
+  ADD --checksum=sha256:… --unpack ftp://files.example.com/drift/data.cab Resources/data/
+END
+```
+
+A custom instruction whose handler is executable is a **code instruction**.
+
+> **Status: draft spec, nothing implemented yet.**
+
+This page says what an executable handler does and how a Wrappfile uses one.
+How wrappa talks to it, message by message, is the
+[extension protocol](extension-protocol.md).
+
+## Registering one
+
+```dockerfile
+REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
+```
+
+- **`<path>` is its implementation**, one of:
+  - **an executable**;
+  - **a SwiftPM artifact bundle** (`.artifactbundle`): an `info.json` and an
+    executable for each architecture, the one for the Mac building being
+    used, as Swift package plugins ship their tools.
+
+  It's always built already: wrappa doesn't compile one, as compiling needs
+  Xcode's tools, which a Mac as it comes doesn't have
+  ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install)).
+  A Swift package's folder is refused, except a core module's.
+- **A script is fine**: an executable file with a shebang (`#!/bin/sh`,
+  `#!/usr/bin/env swift`) is run by its interpreter, which is allowed with
+  its installation ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)).
+  An interpreter that isn't part of macOS is the author's choice
+  ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install));
+  a Mac without it fails the plan, naming it.
+- **The path is read as `USE`'s is**: a relative one is in the Wrappfile's
+  folder (a module's own, in a module), and it's read only when allowed,
+  pinned by `--checksum`, or inside an input's path
+  ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
+  `--checksum` is of the file's bytes for an executable, and the
+  [folder checksum](../wrappfile/instructions.md#add) for a bundle.
+- **A core module's** names a Swift package in the module's own folder,
+  compiled when wrappa itself is, and part of it
+  ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
+- **One program can serve several extension points**: each request names
+  the one it's for. Registering it for one it doesn't serve fails when it's
+  first asked.
+
+## When it's asked
+
+wrappa asks a handler at four times, the **phases**: when a Wrappfile is
+linted, when a build is planned, when it's built, and when the app is
+launched. What it's asked depends on its extension point:
+
+| Extension point | `lint` | `plan` | `build` | `launch` |
+| --- | --- | --- | --- | --- |
+| `INSTRUCTION` | What's your signature (asked once, and cached)? Is this use right? | What are this use's steps? | Do this step's work | Do this step's work |
+| `UNPACKER` | | Is this archive yours? What are the steps to unpack it? | The same, for an archive only a build has; do this step's work | |
+| `PATH-SCHEME` | Is this path right? | What does this path mean? | Download this path | What does this path mean (one only a launch knows)? Download it |
+| `COMMAND-RUNNER` | Is this command yours, and is it right? | Is this command yours? Rewritten how, or with what steps? | Do this step's work | Do this step's work |
+
+- **Asking and doing are separate.** Linting and planning only ask: the
+  handler answers, reading what the build may read, writing nothing, with no
+  network, so its answer depends on what it's asked alone and can be cached.
+  Its work is done later, in a step, in a sandbox built from what it said it
+  needs.
+- **A plan's answer is steps.** A step is an instruction (`ADD`, `RUN`, …),
+  planned as if written in the Wrappfile, or an **execute step**: a piece of
+  the handler's own work, done when the step runs, with what it said it
+  needs and the instructions it will call.
+- **A code instruction's [signature](../glossary.md#signature) is asked
+  once, in advance**: its options and arguments, their kinds, where it may
+  be used (`build` and/or `launch`), and what it returns, so `lint`, `fmt` and the plan
+  read it without asking about each use
+  ([Its signature](#its-signature)). Everything else is found out by
+  asking: a use given a value the instruction refuses, or one it can't do
+  where it's used, says so when it's linted or planned.
+
+## Code instructions
+
+```dockerfile
+REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
+
+<NAME> [--<option>=<value>]… [<argument>…]
+```
+
+- **`<name>`** follows the rules for any custom instruction's name
+  ([wrappfile/instructions.md § "REGISTER INSTRUCTION"](../wrappfile/instructions.md#register-instruction)),
+  and it can be defined, and is used, wherever a block one can be.
+- **Its options and arguments are its own**: its signature declares them,
+  and the instruction checks their values. An option it doesn't take, or a
+  value it refuses, fails the lint or the plan.
+- **`${…}` is substituted before it sees them**, as for any instruction.
+- **`--monitor-process=<signal>` is wrappa's**, handled and not passed on:
+  as for a `RUN`, it [arms](../glossary.md#armed) a signal with parameters
+  with the program the use runs, until that program ends
+  ([wrappfile/states-and-signals.md § "Arming a signal"](../wrappfile/states-and-signals.md#arming-a-signal)).
+  Only a use with one execute step marked as the process takes it
+  ([As a process](#as-a-process)); on any other, it fails the plan.
+- **It may return a [handle](../glossary.md#handle)**, which the line
+  using it names with `AS`, as a block custom instruction's `RETURN` does
+  ([wrappfile/instructions.md § "RETURN"](../wrappfile/instructions.md#return)). Its
+  signature gives the handle's kind, so a use is checked without planning
+  (a process given to `--monitor-process` is an error), and its plan's
+  answer says which of its steps makes it
+  ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
+
+### Its signature
+
+A code instruction's signature is asked of its program, the one place it's
+written, with the protocol's `signature` action
+([extension-protocol.md § "Signatures"](extension-protocol.md#signatures)):
+
+- **It's given nothing**, and answers the same whatever it's used for: its
+  options and arguments in the [schema language](../wrappfile/types.md),
+  where it may be used, `build` and/or `launch` (`used-in`, as the kit's
+  `usableIn` declares it), and the kind of handle it returns, if any.
+  wrappa expands `used-in` to the contexts it may be written in: `build` to
+  the top level, a stage and a handler, `launch` to a launch.
+- **It's asked as `lint` asks**, in the planning sandbox: no network,
+  nothing written.
+- **Its answer is cached against the executable's checksum**, so it's
+  asked again only when the program changes.
+- **With no answer** (the program is missing, or built for another kind of
+  Mac), `fmt` falls back to the file's indentation and says so, and `lint`
+  reports the instruction's uses as unchecked rather than wrong.
+- **`WrappaExtensionKit` answers it from the instruction's declarations**
+  ([WrappaExtensionKit](#wrappaextensionkit)), so it can't drift from what
+  the instruction takes.
+
+### When the build is planned
+
+The instruction is asked for the use's **steps**, each fully planned
+(`ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip
+SharedSupport/fonts/`), in order.
+
+- **Each step is checked as if it were written in the Wrappfile**:
+  isolation, `--checksum`, the stores it mounts. One that would fail, fails
+  the plan, so `wrappa lint` catches it.
+- **An execute step says what its work needs** beyond the tree: files of the
+  Mac's to read, programs to run, paths it may download, mounts
+  ([What it may reach](#what-it-may-reach)), and **the instructions it will
+  call**, in order, each fully planned. Each is checked as a step is, and
+  shown by `wrappa plan`.
+- **`wrappa plan` shows the steps under the instruction**, and an execute
+  step's calls under it:
+
+  ```text
+  STAGE game FROM install
+    INSTALL-FONTS --fonts=["arial", "times"]    # Wrappfile:6
+      › ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
+      › ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
+      › install-fonts: rewrite font table   reads /Library/Fonts/fonts.table
+        › RUN fc-cache -f SharedSupport/fonts
+  ```
+
+- **Its steps can't depend on the tree**, which doesn't exist yet when the
+  build is planned. Its work, when it's built, can read the tree; which
+  steps it has and which instructions it calls can't change because of it.
+- **It may set states**: the new values of states declared where it's used,
+  as if a `SET` for each were written after its steps. As for any `SET` in a
+  build, each value is known when planning. This is how an instruction tells
+  a path scheme about a new drive
+  ([wrappfile/states-and-signals.md](../wrappfile/states-and-signals.md)).
+- **It names states as they're named where it was registered**, in what it's
+  told and what it sets: a module's handler names its module's states by
+  their short names (`drives`, not `wine::drives`), whatever the importer
+  called the module, and a handler the Wrappfile registered names a
+  module's as the Wrappfile does (`wine::drives`). A module's handler may set
+  its own module's states, even used in an importer's stage, as the module's
+  instructions are how its states change; another's handler may only set
+  the states it could `SET`
+  ([wrappfile/instructions.md § "SET"](../wrappfile/instructions.md#set)).
+- **One whose steps are all instructions is expanded** into them, as a
+  custom instruction's block is: each its own step, layered as that
+  instruction is (so an `ADD` among them keeps none), and it's never run when
+  the build runs.
+
+### When it's built
+
+Each step runs in turn. An instruction step runs as it would written out; an
+execute step asks the handler to do its work in the stage's tree.
+
+- **Its work is sandboxed to what it said it needs**
+  ([What it may reach](#what-it-may-reach)), and it can start programs,
+  which run in its sandbox with it.
+- **It makes its declared calls as it goes**, each the next one declared,
+  compared in its planned form. One that differs, or wasn't declared, fails
+  the step, showing both; declared calls it never made fail the step when it
+  ends.
+- **A call is run by wrappa**, held to its own instruction's rules: an `ADD`
+  to `ADD`'s, a `RUN` in `RUN`'s sandbox. Its result, or its failure, is
+  answered to the handler, which may carry on after a failure or fail
+  itself. A call is part of its step, not a step of its own: use an
+  instruction step when it can come before or after the work, and a call
+  when the work needs its result to carry on.
+- **It downloads what it declared when it wants it**, in any order, or not at
+  all: a path in any scheme that downloads (`https://…`, `ftp://…`). wrappa
+  downloads it as an `ADD` of the path would, into the step's temporary
+  folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
+  A step that only finds out what it needs as it goes declares
+  `unlisted-downloads` instead, and then may ask for any path, each checked
+  as it's asked for, and none of them covered by the step's key. A cached
+  step isn't run again when what it would download changes, as a `RUN`
+  that downloads isn't.
+- **An execute step is one step, and one layer is kept after it**, as after
+  a `RUN`. Its key covers what it was planned with (its input, needs and
+  calls), the tree before it, and its implementation: the hash of its
+  executable or bundle, or wrappa's revision of a core module's
+  ([building/layers.md](../building/layers.md)).
+- **Its calls show in the build's report under it** (`INSTALL-FONTS › RUN
+  fc-cache …`). What it writes to standard error is its log, kept with the
+  step's output, and, for a use run as a process, is the process's
+  `stderr` and `output`.
+- **Each request stands alone.** One process may be sent many requests, or
+  each may get a fresh one, as wrappa chooses
+  ([extension-protocol.md § "Processes"](extension-protocol.md#processes)).
+
+### When it's linted
+
+`wrappa lint` asks every use of a code instruction whether it's right,
+including those in stages it can't plan and `IF` branches a plan wouldn't
+take, before planning what it can. A value only a plan knows (an input, a
+state) is marked unknown. wrappa checks the use against the instruction's
+signature first (each option's name, the number of arguments, each value's
+kind), and the instruction checks what else it can. It answers that
+it found nothing wrong, an error, warnings, or that it can't check this
+use without planning, which `lint` reports without failing
+([extension-protocol.md § "The `lint` phase"](extension-protocol.md#the-lint-phase)).
+
+## Unpackers
+
+```dockerfile
+REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha256:<hash>] <path>
+```
+
+- **Matching**: with `--extension` or `--magic`, it's matched as a block
+  handler is ([extension-points.md § "REGISTER UNPACKER"](extension-points.md#register-unpacker)).
+  Without either, it's asked whether each archive is its own, given the file,
+  when the archive can be read: while planning, or while building for a
+  download not yet in the cache.
+- **Once chosen, it's asked for the steps** to unpack the archive into the
+  destination, as a code instruction is for its use's, and its execute steps
+  run as a code instruction's do. Its steps are part of the step that
+  unpacks (an `ADD --unpack`, a `RUN`'s `fetch` mount).
+- **One chosen while building** is shown in the plan as decided when built,
+  with the unpackers that could match, newest first
+  ([extension-points.md § "Which one is used"](extension-points.md#which-one-is-used)).
+
+## Path schemes
+
+```dockerfile
+REGISTER PATH-SCHEME <name> [--short=<pattern>] [--checksum=sha256:<hash>] <path>
+```
+
+An executable handler can do two things for a path scheme
+([extension-points.md § "REGISTER PATH-SCHEME"](extension-points.md#register-path-scheme)):
+
+- **Resolve** a path, when the scheme has no `--match` and `--to`: given a
+  path in its full form and how it's used, it answers with a path as if
+  written in its place (a path in the app, a file of the Mac's, another
+  scheme's path, or its own to download), or that the path isn't its own,
+  or an error. It's asked while planning, while linting for a path that's
+  written out, and while launching for a path only a launch knows.
+- **Download** a path it resolved to its own scheme, when a build or launch
+  reads it: it writes the file or folder into its temporary folder, and
+  wrappa takes it from there, as for an `https://` URL. What it will reach
+  and call is said when it resolves the path, so `lint` and the plan see
+  it.
+
+## Editors
+
+```dockerfile
+REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:<hash>] <path>
+```
+
+- **It's chosen by its options**, as written on the `REGISTER`
+  ([extension-points.md § "REGISTER EDITOR"](extension-points.md#register-editor)),
+  never asked whether an `EDIT` is its own.
+- **Once chosen, it's asked for the steps** that make the change, given the
+  target (the `EDIT`'s, or its default), its options in the order written,
+  whether `--create` was given, and what's alive. It checks what follows
+  each option's `=`, as a code instruction checks its options, and refuses
+  what it can't read, in `lint` as in `plan`.
+- **It can make the change through a process that's alive**, rather than in
+  the file, when one holds what the target holds, by calling an
+  instruction ([What it may call](#what-it-may-call)). The wine module's
+  editor writes `user.reg` and `system.reg` itself when nothing of Wine's
+  is alive, and otherwise calls `RUN wine regedit /S` with a `.reg` file of
+  the change, so the running server takes it. The plan shows which it
+  chose.
+- **Its steps are part of the `EDIT`'s step**, as an unpacker's are, and its
+  execute steps run as a code instruction's do.
+
+## Command runners
+
+```dockerfile
+REGISTER COMMAND-RUNNER [--match=<pattern>] [--checksum=sha256:<hash>] <path>
+```
+
+An executable handler is asked about each `RUN`'s command, the whole of it
+([extension-points.md § "REGISTER COMMAND-RUNNER"](extension-points.md#register-command-runner)):
+with `--match`, only those it matches, and without, every one. It answers
+in one of three ways:
+
+- **Not its own**, and the next runner is asked.
+- **A rewritten command**, which the same `RUN` runs instead, with the same
+  options. It may read the command its own way, as a shell can't: Windows'
+  `\`, or a program's own syntax.
+- **Its own**: it's then asked for the command's steps, given the `RUN`'s
+  options, as a code instruction is for a use, and its execute steps' work
+  is done as a code instruction's is. Options `RUN` doesn't have are its
+  own, which it checks as a code instruction does, refusing one it doesn't
+  take ([extension-points.md § "Its options"](extension-points.md#its-options)). A command that runs in a `LAUNCH`
+  block runs as any launch step does ([In a launch](#in-a-launch)).
+
+Its answers are planned, as all its asking is, so the plan shows what runs.
+A `START`'s command, or that of a `RUN` given a signal that takes its
+process (`--monitor-process`, `--fail-when`, `--done-when`), that it runs
+itself is a process as a code instruction's use is
+([As a process](#as-a-process)).
+It's told which processes are alive when it's asked about a command, so it
+can allow what a step needs to reach one (Wine's server socket).
+
+## As a process
+
+A use run as a process is the handler's to run: a code instruction's use
+with `--monitor-process`, or a command a runner runs itself in a `START`
+or in a `RUN` given a signal that takes its process
+([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
+Its program [arms](../glossary.md#armed) the signals given it, as
+[states-and-signals.md § "Arming a signal"](../wrappfile/states-and-signals.md#arming-a-signal)
+says.
+
+- **It's told so when it's planned**, with the name a `START` gives it with
+  `AS`, if any, and
+  answers with one execute step marked as the process. One that answers
+  otherwise fails the plan, naming the use, as only one step can be the
+  process.
+- **Its work says which program it started**, its path and process id, as
+  soon as it has, which fills in the process's `path`, `dir` and `name`
+  ([wrappfile/states-and-signals.md § "Watching a process"](../wrappfile/states-and-signals.md#watching-a-process)).
+  Work that ends without saying so fails the step.
+- **Its standard error is the process's `stderr`**, and part of its
+  `output`, as above.
+- **For a `START`, it can say when the process is ready**, used when
+  `--ready-when` isn't given: the step declares so, and its work tells wrappa
+  once it is (Wine: once the server answers). Otherwise it's ready once
+  started.
+- **For a `START`, it can say how to stop the process gracefully**: the step
+  gives what wrappa sends when it's to be stopped, by a `STOP` or by
+  wrappa, and the handler stops it then. wrappa ends what's left only if
+  that fails.
+
+## What it may reach
+
+An executable handler can do what wrappa's own instructions do, as long as it
+says so when it's planned: what wrappa's `ADD` and `RUN` reach, it can
+reach, under the same rules. Its sandbox is built from what it says, and
+it has the network only when it declares `network-access`, as a `RUN` has
+it only with `--network=default`
+([extension-protocol.md § "What it needs"](extension-protocol.md#what-it-needs)):
+
+| It needs | To | Allowed by |
+| --- | --- | --- |
+| `fs-access` with a `path`: a file or folder of the Mac's | read and run it | The rules for a path outside the app: allowed, inside an input's path, or pinned by a checksum it gives, checked before the step. Its sandbox allows nothing else. |
+| `fs-access` with a `program`: a path, or a name on the search path | run it: wrappa finds and allows its interpreter, installation and libraries | Always, as a `RUN`'s `--uses` |
+| `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, beneath an input's URL, or pinned. Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
+| `downloads`: a path in a scheme that downloads | have wrappa download it, on request | As for an `ADD` of the path |
+| `unlisted-downloads` | have wrappa download paths it couldn't list when planned, on request, in a build | Each as for an `ADD` of the path, checked when it's asked for |
+| A mount | have a store, a file or a download placed in its tree, in a build | As for a `RUN`'s `--mount` |
+
+So `FOOBAR [--checksum=…] <path>`, an instruction reading a file of the
+Mac's, says it needs to read `<path>`, pinned by the checksum it was given;
+if the path isn't allowed some other way and has no checksum, the plan
+fails, as an `ADD` of it would.
+
+Without saying so, it can always read and write its tree and temporary
+folder, and start macOS's own programs, its own interpreter's, and those its
+`fs-access` allows. In a build, it never writes outside the app but to its
+mounted stores.
+
+## Where it can be used
+
+A handler decides **where it can be used**: in a build, in a launch, or
+both. It's told where a use's steps will run (`used-in`) when it's linted
+and planned, and refuses a use it can't do there. A code instruction says
+so in its signature too, as `used-in`
+([Its signature](#its-signature)), so `lint` checks a use against it
+without asking.
+
+- **Build-only** suits one that only makes sense while the app is built:
+  one that changes the tree for good, or reads what only the building Mac
+  has.
+- **Launch-only** suits one that only makes sense when the app is opened:
+  one that works on the person's stores, or what the Mac opening the app
+  has.
+- **Used where it can't be, it fails the lint or the plan**: directly,
+  through a custom instruction's block, or by another code instruction's
+  step or call, however deep. The error names the chain that reached it
+  (`LAUNCH` › `SETUP` › `ADD`;
+  [wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+- **wrappa's own** follow the same rule, and which of them a launch may run
+  is listed with the `LAUNCH` block
+  ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+  None of wrappa's own is launch-only.
+- **One that can be used in both may do different things in each**: declare
+  other steps or needs at launch (writing to a store's folder, as the app
+  can't be written to then), or refuse options it can only do in one.
+
+## What it may call
+
+The same for its steps and its calls:
+
+- **Steps**: any instruction that does work (`ADD`, `RUN`, `EDIT`, `START`,
+  `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), as each is a code
+  instruction, and custom instructions in its scope, code instructions
+  included. So one can start a process or make a mount, and return it.
+- **Not** declarations or blocks (`LAUNCH`, `STORE`, `IF`, a `REGISTER`):
+  what they say is settled when the build is planned.
+- **Not `SET`**: a code instruction sets states with its plan's answer
+  instead.
+- Not decided yet: whether a call may give `RUN` mounts of its own, or only
+  use what its step was given.
+
+## In a launch
+
+In a [`LAUNCH` block](../wrappfile/instructions.md#the-block-form), a code
+instruction's steps run when the app is opened, by the app's launcher.
+
+- **It isn't planned again.** Its use was planned when the app was built,
+  told it was for a launch, and the app records its steps, needs and calls.
+  The launcher asks it only to do its execute steps' work, and answers only
+  the calls and downloads it declared.
+- **A value only the launch knows reaches its work, not its plan.** An
+  option or argument that reads a state, a trigger's data or a process is
+  marked unknown when its use is planned, as when it's linted, and its
+  steps, needs and calls can't depend on it. An execute step may carry the
+  marked value in its input, and the launcher fills it in, read as the app
+  reaches the step, before it asks for the work
+  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
+- **Every step and call must be usable in a launch**: one to a build-only
+  instruction (`ADD`, or a code instruction that says so) fails the plan,
+  naming the chain. In a build, likewise, one to a launch-only one fails it.
+- **It mounts nothing**, as a launch's `RUN` doesn't: a mount among its
+  needs fails the plan. It reaches a store through the store's folder,
+  given as a value at launch. As nothing is unpacked at launch (`ADD` is
+  build-only, and there's no `fetch` mount), an unpacker is never asked at
+  launch.
+- **The build puts it in the app**: an executable, or the Mac's one from an
+  artifact bundle, is copied to `Resources/wrappa/handlers/<sha256>/`, and a
+  core module's is part of the launcher already. The launch records which.
+- **It runs as a launch's `RUN` does**
+  ([isolation.md § "At launch"](../isolation.md#at-launch)).
+- **A path scheme's** handler may be asked to resolve a path only a launch
+  knows (one read from a state an `ON` sets, which only a launch's `ON`
+  can: in a build, every state is known when planned), and to download.
+- **A command runner's** answer for a `RUN` in a `LAUNCH` block was planned
+  when the app was built; a value only the launch knows is marked unknown
+  in the command, and filled in when the app reaches the step.
+
+## WrappaExtensionKit
+
+`WrappaExtensionKit` is a Swift package for writing an executable handler.
+Any language can implement the [protocol](extension-protocol.md); the kit is
+a convenience. A code instruction is written as **one function, which runs
+when it's planned and when it's built**, so what's declared and what's done
+can't drift apart:
+
+```swift
+import WrappaExtensionKit
+
+@main struct InstallFonts: WrappaInstruction {
+  @Option var fonts: [String]
+
+  func body(_ step: StepContext) async throws {
+    for font in fonts {
+      let (url, hash) = try Catalogue.lookup(font)
+      try await step.add(url, to: "SharedSupport/fonts/", checksum: hash, unpack: true)
+    }
+    let table = try await step.fsAccess("/Library/Fonts/fonts.table", checksum: tableHash)
+    try await step.work("rewrite font table") { try rewriteFontTable(in: step.tree, from: table) }
+    try await step.run("fc-cache -f SharedSupport/fonts")
+  }
+}
+```
+
+- **When it's planned**, each instruction (`step.add`, `step.run`,
+  `step.edit`, or `step.call` for any instruction) and each need
+  (`step.fsAccess(path, checksum:)`, `step.fsAccess(program:)`,
+  `step.download(path, checksum:)`, `step.mount(…)`) is recorded, not made,
+  and `step.work { … }` is skipped. The instructions before the first
+  `step.work` become instruction steps; from it on, everything is one
+  execute step, and its instructions are its calls. One with no `step.work`
+  is expanded.
+- **When it's built**, it's run from the first `step.work`: the work is
+  done, and the calls and downloads are made, in order.
+- **When it's linted**, its options are parsed with unknown values marked.
+  Reading one that's unknown ends the check, answering that the use can't be
+  checked without planning, so a body that's right when planned needs
+  nothing more to be linted.
+- **It's what wrappa's own instructions that do work are written with**:
+  `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
+  `TRIGGER` and `APP` use the same `StepContext`
+  ([implementation-notes.md § "Code instructions"](../implementation-notes.md#code-instructions)),
+  and a third party's steps and calls may include any of them
+  ([What it may call](#what-it-may-call)).
+- **Work that changes which calls are made** (a call whose arguments came
+  from the tree) makes the two phases differ, and the build's check fails
+  the step, naming the call.
+- **Options and arguments are declared as properties** (`@Option`,
+  `@Argument`), and checked when it's linted and planned. With
+  `usableIn`, below, they're its signature, which the kit answers
+  `signature` with, without running `body`
+  ([Its signature](#its-signature)). Not decided yet: how the kit declares
+  the kind of handle an instruction returns.
+- **The kit answers each request with a fresh value**, so its properties
+  never carry one request's state into the next. Shared state is only
+  what's kept outside it, which must only save time.
+- **Where it can be used** is `static let usableIn: Set<Use>`, `[.build,
+  .launch]` unless it says otherwise, answered as the signature's `used-in`
+  (`["build", "launch"]`), and `step.usedIn` (`.build` or `.launch`) tells
+  one where it's used.
+- **Unpackers, path schemes and command runners** conform to
+  `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
+  `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
+  answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
+  their steps.
+
+`InstallFonts` above adds files to the app for good, so it's build-only:
+
+```swift
+@main struct InstallFonts: WrappaInstruction {
+  static let usableIn: Set<Use> = [.build]   // in a LAUNCH block: "INSTALL-FONTS can only be used in a build"
+  …
+}
+```
+
+`SetResolution` sets the game's resolution in its settings file. Used while
+the app is built, it sets the default in the app; used in a launch, it
+changes the person's own copy, in a store's folder, as the app can't be
+written to then:
+
+```swift
+@main struct SetResolution: WrappaInstruction {
+  @Option var width: Int
+  @Option var height: Int
+  @Option var file = "Resources/game/drift.ini"   // --file: the settings file
+  @Option var asDefault = false                   // --as-default
+
+  func body(_ step: StepContext) async throws {
+    let values = ["Video.Width": "\(width)", "Video.Height": "\(height)"]
+    switch step.usedIn {
+    case .build:
+      try await step.edit(file, ini: values)
+    case .launch:
+      if asDefault {
+        throw step.refuse("--as-default sets what's built into the app, so it can't be used at launch")
+      }
+      // --file names a store's folder, known only when the app is opened,
+      // so it's read in the work alone
+      try await step.work("set resolution") { try Ini.set(values, in: file) }
+    }
+  }
+}
+```
+
+```dockerfile
+STORE settings
+REGISTER INSTRUCTION set-resolution tools/set-resolution
+
+SET-RESOLUTION --width=640 --height=480 --as-default   # built in: Resources/game/drift.ini
+
+LAUNCH
+  SET-RESOLUTION --width=1280 --height=960 --file="${store.settings}/drift.ini"   # each launch: the person's copy
+  RUN Resources/game/drift --config="${store.settings}/drift.ini"
+END
+```
+
+When the app is built, the first is planned for a build and answers with one
+`EDIT` of the app's file, which, with no `step.work`, is expanded: wrappa
+makes the `EDIT` itself, as a step of the build. The second is planned for a
+launch with `--file` unknown, and answers with one execute step, which the
+app records for its launch; each time the app is opened, the launcher fills
+in the store's folder and asks for the work
+([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).

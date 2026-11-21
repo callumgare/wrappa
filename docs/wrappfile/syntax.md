@@ -1,0 +1,340 @@
+# Syntax
+
+How a Wrappfile is written: the one shape every line has, how a line is
+split into words, how a name is given and a value read, case, the rules for
+names and paths, and how the syntax may change. What each instruction means
+is in [instructions.md](instructions.md); what a value can be, in
+[types.md](types.md); what an expression can do, in
+[value-expressions.md](value-expressions.md).
+
+> **Status: draft spec, nothing implemented yet.**
+
+```dockerfile
+# A comment, on a line of its own
+INPUT disc --kind=location
+STATE renderer --one-of=metal,opengl = "metal"     # options before the =
+CONST window = {width: 800, height: 600}
+
+STAGE game FROM wine::prefix
+  ADD ${input.disc} Resources/game/
+  START wineserver --foreground --persistent AS wineserver
+  RUN wine C:\setup\setup.exe /s \
+      /dir="C:\Games\Drift"
+  STOP wineserver
+END
+```
+
+## Lines
+
+Every line is a [node](../glossary.md#node), in one shape, whatever its
+keyword:
+
+```text
+node    := keyword item* [ "=" expression ] [ "AS" name ] [ body ]
+item    := option | word
+body    := NEWLINE node* closing
+closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
+```
+
+- **The parser knows nothing about any instruction except what its
+  [signature](../glossary.md#signature) tells it**
+  ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
+  What a node *is* (an instruction, an element, a field, a parameter) is
+  its [context](../glossary.md#context)'s to say, not the syntax's
+  ([blocks-and-scope.md](blocks-and-scope.md)).
+- **`=` and `AS` are the only infix words the grammar reserves.** Every
+  other connecting word stays where it reads naturally (`FROM`, `MATCHES`,
+  `DIRECTLY`, `STATE CHANGE`, `MANUAL TRIGGER`), as a word the signature
+  expects, as Docker's `HEALTHCHECK CMD` is: `STAGE game FROM base`,
+  `ON LOG "setup.log" MATCHES "(\d+)%"`.
+- **One node a line**, with its continuations
+  ([Words and quoting](#words-and-quoting)). A body's nodes follow on the
+  lines after it, up to its closing line.
+- **`END` closes the innermost open body.** It's part of the node that
+  opened it, not a node of its own. A body left open at the end of a file is
+  an error, naming the line that opened it. `ELSE IF` and `ELSE` close the
+  branch before them and open the next, in the same `IF`; `UNTIL
+  <condition>` closes a `REPEAT`.
+
+### What a signature tells the parser
+
+A keyword's signature tells the parser four things, and nothing else about
+it:
+
+- **Whether the line opens a body, in each context it's used in.** `ON` has
+  one in a stage or a launch, and none as a `SIGNAL`'s watcher.
+- **Which form a line with two is**, from the line's shape: `SIGNAL <name>`
+  opens a body and `SIGNAL <name> ON …` doesn't; nor does `LAUNCH <program>`,
+  where `LAUNCH` alone does; nor `REGISTER … <path>`.
+- **What the rest of the line is after the keyword's words**:
+  - **words**, the usual;
+  - **an expression**: the conditions of `IF`, `ELSE IF`, `WHILE` and
+    `UNTIL`, and a `FOR`'s list, so `IF "a" IN {a: 1}` parses, and a bracket
+    may continue onto the next line ([After `=`](#after-)); or
+  - **raw**: a `RUN`'s or `START`'s command, handed on as written
+    ([A raw command](#a-raw-command)).
+- **Its closing lines other than `END`**: `ELSE` and `ELSE IF` for `IF`,
+  `UNTIL` for `REPEAT`.
+
+Where a signature can't be had (a code instruction's program that's missing,
+or built for another Mac), `wrappa fmt` falls back to the indentation and
+says so, and `wrappa lint` reports the uses as unchecked rather than wrong
+([cli.md](../cli.md)).
+
+## Words and quoting
+
+```text
+word    := piece+                 (pieces touch: no space between them)
+piece   := bare | quoted | value
+bare    := ( any character but space, tab, newline, `"` or `$` | "$$" )+
+quoted  := `"` ( any character but `"` or `$` | `""` | "$$" | value )* `"`
+value   := "${" expression "}"    (the expression runs to its matching `}`,
+                                   so its own quotes don't end a quoted word)
+```
+
+- **Words are split on spaces and tabs.** Double quotes make one word of
+  what's between them, and `""` inside them is a quote. Quotes may start or
+  end inside a word, joining what's around them, as a shell's do:
+  `files="a b;*.hs"` is the one word `files=a b;*.hs`.
+- **`#` starts a comment** at the start of a word, outside quotes, to the
+  end of the line; a `#` inside a word is ordinary. A comment may follow a
+  node on its line.
+- **A line whose last word, outside quotes, is a lone `\`** (a `\` with a
+  space or tab before it) continues on the next. That's the only place `\`
+  is special, so Windows paths and registry keys are written as they are
+  (`HKCU\Software\Wine`), even at a line's end: `ADD setup.exe
+  C:\Games\Drift\` ends there. `wrappa lint` warns about a line ending in a
+  `\` that's part of a word, in case a continuation was meant.
+- **`${…}` reads a value** into a word
+  ([Handles and values](#handles-and-values)): `${const.install-dir}`,
+  `"${state.attempt} of 3"`. A word that's exactly one `${…}` keeps its
+  value's kind; one with `${…}` and anything else in it is text; and one
+  with no `${…}`, given to a slot whose kind isn't text, is read as JSON
+  ([Options](#options), [types.md](types.md#a-value-in-a-word)).
+- **`$$` is a `$`.**
+- **A `$` followed by anything but `{` or `$` is an error**, outside a raw
+  command, which is the shell's. It's almost always `${…}` meant, and the
+  message suggests `${…}` or `$$`.
+- **`=` alone is the grammar's** ([After `=`](#after-)); inside a word it's
+  ordinary: `--mount=type=bind,source=assets/setup.iss,target=setup.iss`.
+
+### Options
+
+```text
+option  := "--" name [ "=" ( word | list | object ) ]
+```
+
+- **An option is `--name` or `--name=<value>`**, as a Dockerfile's flags
+  are (`ADD --checksum=…`, `RUN --mount=…`). Any other word is an argument.
+- **`--name` alone is `true`**, for an option of kind `bool`, and leaving it
+  out is its default, or `false` without one; `--name=<value>` gives one
+  too, as in `--create=${param.create}` or `--name=false`
+  ([types.md § "Booleans given bare"](types.md#booleans-given-bare)).
+- **A value with no `${…}` in it is read by the slot's kind**: given to a
+  slot whose kind isn't text, it's read as JSON, as `--input`'s value is, and
+  is an error if it doesn't parse as that kind; in a slot of kind `any`, it's
+  the JSON value if it parses and text if it doesn't. So `--port=8123` is
+  the number 8123 where a number is taken, and the text `8123` where text
+  is. Quotes don't change it (`--port="8123"` is 8123 too), as they're only
+  how a word is written, and the same holds for an argument: the slot
+  decides ([types.md § "A value in a word"](types.md#a-value-in-a-word)).
+- **An option's value starting with `[` or `{` is an expression running to
+  its matching bracket**, by the same rule as after `=`:
+  `--buttons=["Try Again", "Quit"]` is a list of two, and
+  `--default={width: 800, height: 600}` an object.
+- **Options may be written anywhere among a line's words**, except:
+  - **before `=`**, as what follows it is an expression to the end of the
+    line: `STATE foo --kept = {bar: 4}`;
+  - **before a raw command**, or a `LAUNCH`'s program: the first word that
+    isn't an option starts it, and everything after it is the command, or
+    the program's arguments.
+
+### After `=`
+
+- **A value after `=` is an [expression](../glossary.md#expression)**, not
+  words, running to the end of the line, or to an `AS <name>` or a comment
+  ([value-expressions.md](value-expressions.md)). `${…}` isn't needed
+  around it: `SET attempt = state.attempt + 1`.
+- **`=` needs a space on each side**: `STATE foo={bar: 4}` is one word.
+  `wrappa lint` explains it where a declaration's name has an `=` in it, and
+  `wrappa fmt` doesn't guess.
+- **Objects and lists extend JSON**, so any JSON parses:
+
+  ```text
+  object := "{" [ entry ( "," entry )* [","] ] "}"
+  entry  := ( name | quoted ) ":" expression
+  list   := "[" [ expression ( "," expression )* [","] ] "]"
+  ```
+
+  A bare key is a key by where it is, so `{bar: state.x}` reads `state.x`
+  into the key `bar`. A trailing comma is allowed.
+- **An expression continues onto the next line while a bracket is open**,
+  with no `\`:
+
+  ```dockerfile
+  CONST patches = [
+    {id: "taffy-sort", url: "https://example.com/taffy.zip"},
+    {id: "widescreen", url: "https://example.com/wide.zip"},
+  ]
+  ```
+
+- **The same holds wherever a whole expression is expected**: the
+  conditions of `IF`, `ELSE IF`, `WHILE` and `UNTIL`, and a `FOR`'s list
+  (`IF platform.arch == "arm64"`, `FOR patch IN input.patches`). Inside a
+  word, an expression is written in `${…}`:
+  `--when=${state.phase != "done"}`. Writing `${…}` where it could be left
+  out means the same.
+
+### A raw command
+
+A `RUN`'s or `START`'s command is the shell's, as in Docker: it's handed on
+as written once `${…}` values are read into it, continued lines joined and a
+comment taken off ([instructions.md § "RUN"](instructions.md#run)).
+
+- **`$` is the Wrappfile's first.** `${…}` reads a Wrappfile value, so a
+  shell variable in braces is written `$${HOME}`; `$HOME` and `$$` are left
+  for the shell, `$$` becoming `$`. A lone `$` isn't an error here.
+- **Quotes in it reach the shell**, which removes them, as a shell's quotes
+  always are.
+- **A `START`'s command ends at the line's last unquoted `AS <name>`**, and
+  `AS` is case-insensitive ([Names and `AS`](#names-and-as)). So
+  `START say Save as draft` runs `say Save`, as a process named `draft`. To
+  keep the word, quote it: `START say Save "as" draft` always works, as the
+  shell removes the quotes and the program gets the same three words.
+  Quoting the phrase, `START say "Save as draft"`, also stops `AS` ending
+  the command, and often reads better, but the program then gets one
+  argument instead of three, which is the same only to a program that joins
+  its arguments, as `say` does.
+- **`wrappa fmt` writes it `AS`**, which shows what wrappa reads
+  (`START say Save AS draft`), and **`wrappa lint` warns about a lower-case
+  `as` ending a raw command**, which is only seen in a file `fmt` hasn't
+  formatted, in case quotes were meant.
+- **`RUN` takes no `AS`**, so in a `RUN` the shell gets every word:
+  `RUN say Save as draft` says all three.
+
+## Names and `AS`
+
+Where a line's name goes depends on what it names:
+
+- **A name that's the identity of what's defined comes first**:
+  `STAGE <name>`, `STORE`, `LOCK`, `SIGNAL`, `INPUT`, `CONST`, `STATE`,
+  `PARAM`, `FIELD`, `REGISTER INSTRUCTION`, `REGISTER PATH-SCHEME`,
+  `REGISTER WATCHABLE`, `REGISTER KIND`.
+- **A name that labels the result of something a line does comes after
+  `AS`**, as in Docker's `FROM … AS`: `START … AS <name>`,
+  `MOUNT … AS <name>`, `USE … AS <name>`, an element's id, and a custom
+  instruction that returns a [handle](../glossary.md#handle)
+  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`).
+- **The test**: could the line make sense with no name at all? If so, its
+  name comes after `AS`. So `AS` is optional on `START` and `MOUNT`: an
+  unnamed process or mount lasts until its stage's end
+  ([processes-and-mounts.md](processes-and-mounts.md)). A stage is only ever
+  built by being named, so `STAGE <name>` keeps its name first.
+- **`AS` is read as `AS` only unquoted, and followed by one name that ends
+  the line** (before a comment). Anywhere else it's an ordinary word, and a
+  literal "as" in that place is quoted.
+- **`AS` is case-insensitive**, as every keyword is ([Case](#case)), so a
+  lower-case `as` before a line's last word ends a `START`'s raw command:
+  `START say Save as draft` runs `say Save` as a process named `draft`, and
+  `START say Save "as" draft` keeps the word
+  ([A raw command](#a-raw-command)). `wrappa fmt` writes it `AS`, which
+  shows what wrappa reads.
+
+## Handles and values
+
+The slot decides how a word is read, never the word:
+
+| A slot that takes… | Is written | Such as |
+| --- | --- | --- |
+| a [handle](../glossary.md#handle): a state, signal, process, store, lock, stage or mount | its name, bare | `SET mode`, `STOP wineserver`, `FROM base`, `--monitor-process=copying`, `--bind=renderer`, `ON SIGNAL copying`, `ON STATE CHANGE renderer` |
+| a value | words, with `${…}` reading a value into them | `ADD ${input.disc} Resources/game/`, `--title="${state.players} online"` |
+| an expression | the expression, `${…}` optional | `IF platform.arch == "arm64"`, `SET n = state.total` |
+
+- **A handle's fields are values**, read with `${…}`:
+  `${process.wineserver.output}`, `${store.saves}`.
+- **A handle can't be a value**: it isn't stored in a state or written in a
+  `CONST` ([types.md](types.md)).
+- **A `PARAM` of a handle's kind is a handle in its body, under its name**:
+  written bare in a handle slot (`ON PROCESS installer --end`,
+  `ON WINE::CPU-IDLE process`), its fields read as
+  `${param.installer.output}`.
+- **Where a name and text could both be meant, there are two options**: a
+  process filter is a started process's name, bare (`ON PROCESS wineserver
+  --end`), or any process on the Mac by name with `--named=`
+  (`ON PROCESS --named="Steam" --start`).
+- **`ON` is always followed by a keyword** (`ON SIGNAL`, `ON STATE CHANGE`,
+  `ON CONDITION`, `ON LOG`, `ON MANUAL TRIGGER`), so what it listens to is
+  never told apart by a word's case.
+
+## Case
+
+- **Keywords are case-insensitive, and written in upper case by
+  convention**, as in Docker: `stage` and `run` are `STAGE` and `RUN`. So
+  are `END`, a signature's connecting words (`from`, `matches`) and `AS`:
+  `START … as wineserver` is `START … AS wineserver`, as Docker's
+  `FROM base as builder` is.
+- **A Wrappfile's own instructions are too**, though by convention
+  `REGISTER INSTRUCTION` names one in lower case, and it's used in upper
+  case ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
+- **Operators are case-insensitive, upper case by convention**: `AND`,
+  `OR`, `NOT`, `IN`, `HAS`. `==` compares, and `=` only assigns
+  ([value-expressions.md](value-expressions.md)).
+- **`true`, `false` and `null` are values, not operators**, and are written
+  as JSON writes them.
+
+## Names' rules
+
+- **Stage names follow Docker's rule for stage names**: they're
+  case-insensitive (`FROM Prefix` finds `STAGE prefix`), and start with a
+  letter followed by letters, digits, `-`, `_` and `.`. One written in upper
+  case is warned about, to keep names and instructions apart.
+- **An instruction's name** is a letter followed by letters, digits and
+  `-`, as the core's are (`LAYER-HINT`), and case-insensitive
+  ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
+- **A module's name follows the rule for stage names**, and can't be `app`
+  or `all` ([modules/overview.md](../modules/overview.md)).
+- **A name a module provides is written after the module's and a `::`**,
+  as a namespace is in C++ or Rust: `STAGE game FROM wine::prefix`,
+  `WINE::INSTALL`, `${wine::const.bin}`, `--kind=wine::session`; through a
+  module of a module, `b::c::helper` ([modules/overview.md](../modules/overview.md)).
+- **Names keep their dashes** (`state.running-jobs`), so in an expression a
+  `-` between two names is subtraction only with spaces around it
+  (`state.total - state.done`). `wrappa lint` warns about one without.
+
+## Paths
+
+- **A relative path is in the app**, from its `Contents/`
+  (`Resources/drift.icns`, `MacOS/tool`), and `..` is the app's top level.
+- **In a slot that reads from the Mac building it, a
+  [location](../glossary.md#location), a relative path is in the
+  Wrappfile's folder** instead (a module's own folder, in a module), as a
+  Dockerfile's sources are in its build context: `ADD`'s source, a `bind`
+  mount's `source=`, `USE`'s module ([types.md](types.md)). Planning writes
+  each in full. Unlike a build context, the folder isn't readable for being
+  the Wrappfile's: a file in it is read only when it's allowed, as any path
+  of the Mac's is, usually with `--allow-path`
+  ([isolation.md](../isolation.md)).
+- **An absolute path is the Mac's** (`/Volumes/Drift/setup.exe`). A build
+  reads one outside the app only when it's allowed, pinned by a checksum, or
+  inside an input's path, and never writes outside the app
+  ([isolation.md](../isolation.md)).
+- **A path with a scheme is the scheme's** (`stage://prefix/drive_c`,
+  `wine://C:\setup.exe`, `https://…`), a way to address something as a URL
+  does ([extensions/extension-points.md](../extensions/extension-points.md)).
+
+## How the syntax changes
+
+A Wrappfile has no version line, as Docker's `# syntax=` exists to fetch a
+newer parser than the one installed, which wrappa never does, and Compose
+made its `version:` obsolete.
+
+- **After the first release, the syntax only grows**: new instructions,
+  options and operators, never a changed meaning.
+- **A file using something newer than the wrappa reading it is an error**,
+  naming what's unknown and, where wrappa can tell, the version that added
+  it.
+- **A new core instruction may take a Wrappfile's own instruction's name.**
+  The file then fails, with an error saying the name is now a core
+  instruction's, and is fixed by renaming its own.
+- **If a breaking change is ever unavoidable**, a version line comes then,
+  and a file without one is the version before it.

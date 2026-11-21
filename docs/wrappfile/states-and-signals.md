@@ -1,0 +1,500 @@
+# States and signals
+
+A Wrappfile has two kinds of thing that change while it runs, kept apart:
+
+- **A [state](../glossary.md#state)** is a value that's always there and can
+  change: a phase, a count of files copied. A step reads it where the run
+  order reaches it ([States](#states)).
+- **A [signal](../glossary.md#signal)** is something happening: a log line
+  matching, a process ending. It has no value of its own, only each
+  [trigger](../glossary.md#trigger), which an [`ON`](instructions.md#on)
+  listens for ([Signals](#signals)).
+
+Whoever runs a build follows it through its signals' triggers ([Following a
+build](#following-a-build)), and nothing a step reads depends on when a
+signal triggers during a build, as a build's `ON` may only trigger signals
+([Where `ON` can be written](#where-on-can-be-written)).
+
+## States
+
+A state is declared with [`STATE`](instructions.md#state), which makes one
+state, a [handle](../glossary.md#handle) written by its name
+(`SET phase`, `--bind=phase`, `ON STATE CHANGE phase`). Its value is read as
+`${state.<name>}` ([value-expressions.md](value-expressions.md)), and changed
+by [`SET`](instructions.md#set).
+
+```dockerfile
+STATE phase = "starting"
+SET phase = "installing"
+RUN echo ${state.phase}      # "installing"
+```
+
+- **Which stages can name it is scoped**: it has inherited scope and is
+  never declared twice, as a `CONST`
+  ([blocks-and-scope.md § "Inherited scope"](blocks-and-scope.md#inherited-scope)).
+  It's named where it's declared and in the stages built from there, and in
+  every stage, for a top-level one.
+- **It's one state, with one value along the build's run order**, as a
+  variable in a script is: a step reads what the last `SET` the build ran
+  left it as, in whichever stage. The run order is fixed by the target
+  ([The run order](#the-run-order)), so what a step reads is the same in
+  every build of that target.
+- **A stage that wants a value of its own declares a state of its own**,
+  which no sibling can name; one that wants its context's value reads a
+  shared one. Which is meant is written down, not implied by where the stage
+  sits.
+
+  ```dockerfile
+  STATE arch = "x86_64"
+
+  STAGE prefix32
+    STATE prefix-arch = "i386"   # this stage's own: no sibling can name it
+    SET arch = "i386"            # the shared one: read as "i386" by what runs after this
+  END
+  ```
+
+- **A step reads a state's value when it's reached.** In a build that's
+  where the run order reaches it, worked out when it's planned. In a
+  [`LAUNCH` block](instructions.md#the-block-form) it's when the app gets
+  there.
+- **A step that reads one keys its layer by the value**
+  ([building/layers.md](../building/layers.md)), so a stage built for two
+  targets, which reach it with different values, may build twice.
+- **A custom instruction can return one**, which the caller names with `AS`
+  ([instructions.md](instructions.md)).
+- **A module's states** are read as `${wine::state.<name>}`; a `SET` can't
+  change one ([modules/overview.md](../modules/overview.md)).
+
+### Known when planning
+
+When a value is known is a property of the value
+([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
+For a state:
+
+- **In a build, every state is known when planned.** A build's `SET`s are in
+  its run order, which is worked out when it's planned, and a build's `ON`
+  can't `SET` ([Where `ON` can be written](#where-on-can-be-written)), so a
+  build's states are plain variables. A step's key is worked out from the
+  plan, before the step runs ([building/layers.md](../building/layers.md)),
+  and includes the states it reads.
+- **A build's `SET` may only read what's known when planned**: inputs,
+  `CONST`s, `PARAM`s, states, and values written out.
+  `SET dir = "${state.dir}/${input.disc.id}"` is fine. One that reads
+  something known only later fails the plan
+  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
+- **What the build records into the app needs known values too**: a `LAUNCH`'s
+  program and its arguments.
+- **At launch, a `SET` in an `ON` body makes its state known only when
+  reached**, from the `ON`'s line on, as when it runs and what it sets
+  depend on what happens while the app runs. What reads it is left for the
+  launch to work out.
+- **A step in a `LAUNCH` block may read any state**: it has no key, and runs
+  when the app does.
+
+## Following a build
+
+Whoever runs a build (the person running `wrappa build`, or a program using
+the Swift API) can follow it as it runs
+([execution-model.md § "Following a build"](../execution-model.md#following-a-build)).
+
+### The builder's events
+
+The builder reports what it's doing, each as it happens: a step starting and
+ending, a layer restored, a wait for a store's lock. A step is named by its
+stage, its position and its line in the Wrappfile, as Docker's output names
+one (`#5 [game 3/7] RUN ./install.sh`).
+
+Not specified yet: the builder's events, and what `--events` prints
+([cli.md](../cli.md#wrappa-build)).
+
+### Its signals
+
+- **A caller follows a build's signals, not its states**: each trigger is
+  reported with its data ([A trigger's data](#a-triggers-data)). A progress
+  bar keeps the last trigger's data. A Wrappfile publishes a state it wants
+  followed with an `ON STATE CHANGE` that triggers a signal
+  ([Where `ON` can be written](#where-on-can-be-written)).
+- **Whoever runs a build can follow any signal in its plan**, by name. A
+  signal in an `IF` branch not taken, or in a stage the target doesn't need,
+  isn't in the plan, so a caller can check before the build starts that it
+  has the signals it needs ([building/planning.md](../building/planning.md)).
+- **A trigger that follows the run order is reported when the build reaches
+  it**, before the line after it: a [`TRIGGER`](instructions.md) between
+  steps, and one from a state changing or a condition becoming true, at the
+  `SET` that does it. It's *lasting*: when a
+  layer is restored, the lasting triggers of the steps it covers are
+  reported again, in order, from the plan being built, not from the layer,
+  so a caller hears the same whether the build ran or was restored, and
+  hears the data the Wrappfile now gives even when it has changed since the
+  layer was made ([building/layers.md](../building/layers.md)).
+- **A trigger that follows a process is a *moment***: a log line, a file
+  appearing, a process ending, and what an `ON` triggers on hearing one. It's
+  reported as it happens and never replayed: a step restored from a layer
+  runs nothing, so nothing triggers.
+- **No step reads a signal**, so a `TRIGGER` written only to be followed
+  changes no cached layer.
+- **A caller can hold a signal's data to a vocabulary of its own**: the
+  values it may take, and an order it never goes back on (a phase). The
+  lasting triggers are known when planning, in the order they'll be reported
+  (below), so a plan that breaks the vocabulary fails before anything is
+  built.
+- **Nothing follows a signal when the app runs.** A launch's signals are its
+  own.
+
+```dockerfile
+SIGNAL second-chance-phase
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+
+STAGE game FROM wine::prefix
+  TRIGGER second-chance-phase --name=installing-game
+  ADD ${input.disc-1} ${const.install-dir}/
+  RUN ./setup.sh
+  TRIGGER second-chance-phase --name=patching
+END
+```
+
+### The run order
+
+A build's run order is fixed by its target, so it's known when planned, and
+whatever a step reads is the same in every build of that target.
+
+- **Stages run where a build of the target, one step at a time, would reach
+  them: right before they're needed, not after, and not before.** A stage's
+  `FROM` stage runs before its body; a stage it adds from runs at the step
+  that adds from it, the stage needing it waiting there; a stage needed in
+  two places runs at the first. This depends only on the target and the
+  steps, never on the order stages are written in.
+- **With `--target`, the top level runs first, without a tree**, so every
+  top-level declaration and `SET` is in place before the first stage runs.
+  Without one, the top level is one stage, and a stage it needs sees the top
+  level as it stands at the step that needs it
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+
+  ```dockerfile
+  STATE foo = "top level"
+  STAGE base
+    SET foo = "base"
+  END
+  STAGE builder
+    RUN echo ${state.foo} > some/file    # "main body"
+    SET foo = "builder"
+  END
+  STAGE main FROM base
+    SET foo = "main body"
+    ADD stage://builder/some/file Resources/
+    RUN echo ${state.foo}                # "builder"
+  END
+  # the target main runs: base, main's body to its ADD, builder, the rest of main
+  ```
+
+- **Stages that set or read the same state, or arm, trigger or listen to the
+  same signal, run one after another**, in the run order. wrappa builds
+  stages side by side, for speed, only where they share none of these, so
+  neither a step's values, an arming error, nor the order a caller sees
+  triggers in depends on scheduling.
+
+## Signals
+
+A signal triggers each time its [watcher](../glossary.md#watcher) finds
+something: a [watchable](../glossary.md#watchable), such as `LOG` or
+`PROCESS`, written with its arguments. An [`ON`](instructions.md#on) runs its
+body each time what it names triggers:
+
+| `ON` … | Triggers when |
+| --- | --- |
+| `SIGNAL <signal>` | the named signal does, while it's armed: `ON SIGNAL copying`, its name written as a store's or a stage's is |
+| `STATE CHANGE <state>` | the state's value changes: a `SET` to the value it already has isn't a change |
+| `CONDITION <expression>` (`ON CONDITION state.copied == state.total`), as [`IF`](instructions.md#if) takes one | the expression becomes true |
+| `LOG <path> MATCHES "<regex>"` or `CONTAINS "<text>"` | a line written to the file after the `ON` began listening has the text, or matches the regex |
+| `FILE <path>` | the file appears |
+| `GROWS <path>` | the folder's size changes |
+| `STALLED <path> --for=<duration>` | the folder's size hasn't changed for that long, a [duration](types.md#text-with-a-meaning) (`--for=10m`) |
+| `PROCESS <process> --start` | a matching process starts |
+| `PROCESS <process> --end` | a matching process ends |
+| `PROCESS <process> --window` | a matching process puts a window on screen |
+
+A `SIGNAL` block's watcher may also be `MANUAL TRIGGER`: it triggers only
+when a [`TRIGGER`](instructions.md) names the signal
+([Declaring a signal](#declaring-a-signal)).
+
+- **`ON` is always followed by a keyword naming its watchable**, so the
+  forms never overlap. A handle (a signal, a state, a process) is written by
+  its name, and a value is read with `${…}`.
+- **A process** is a process's name: a signal's parameter of kind `process`
+  (`ON PROCESS installer --end`), or one started with `AS`
+  (`ON PROCESS wineserver --end`) ([Watching a process](#watching-a-process)).
+  **`--named="<name>"`** in its place is any process on the Mac with exactly
+  that name (`ON PROCESS --named="Steam" --start`).
+- **A process's output is a file**, watched with `LOG`:
+  `ON LOG "${param.installer.output}" MATCHES "…"`.
+- **`--when=<condition>`** keeps only the triggers for which the condition
+  holds.
+- **Triggers queue**: each is handled by every `ON` listening to it before
+  the next. **`--latest`** keeps at most one waiting for its `ON`, the
+  newest, for a watcher that triggers faster than its `ON` keeps up.
+- **For one trigger, its `ON`s run in the order they're written**, each
+  finishing before the next starts. So at launch an `ON` that sets states
+  another reads comes first, and lint warns when one that reads a state is
+  written above the one that sets it, for the same signal.
+
+wrappa looks at each watcher once a second, and reads a `LOG` in order, so no
+line is missed.
+
+### Declaring a signal
+
+[`SIGNAL`](instructions.md#signal) names a watcher, so that several `ON`s can
+listen to it, a step can arm it, or a module can export it, and declares the
+parameters it's given, as a function does, and the fields of its data:
+
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+
+SIGNAL steam-running ON PROCESS --named="Steam" --start
+
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+```
+
+- **A block holds its [`PARAM`](instructions.md#param)s, in order, then its
+  one `ON`**, a single line, with no body, naming its watcher, **and the
+  `FIELD`s of its data**. Nothing else can be written in it. A signal with no
+  parameters or fields can be written on one line.
+- **Its watcher reads each parameter as `${param.<name>}`**, with lexical
+  scope ending at the block's `END`, as a custom instruction's body reads
+  its own. `PARAM` works the same in both, `--kind` and `--default`
+  included. A parameter of a handle's kind is a handle in the block, under
+  its name: `ON PROCESS installer --end`, its fields read as
+  `${param.installer.output}`.
+- **A `FIELD` declares a field of its data**, in the schema language
+  ([types.md](types.md)). A `MANUAL TRIGGER` signal's fields are given as a
+  `TRIGGER`'s options (`TRIGGER progress --done=3 --total=10`); another
+  watcher's are what it finds, and a `FIELD` says what one is: a regex group
+  is text, converted to a number by `FIELD done --kind=number`, or an error
+  naming the line when it isn't one.
+- **A `MANUAL TRIGGER` signal with `PARAM`s is an error**, as nothing would
+  arm it. A `TRIGGER` naming any other signal is an error.
+- **It has inherited scope**, as any declaration, and shares its names with
+  states: a signal and a state are never named alike.
+- **What's known when planning is substituted where it's declared**
+  (`${const.…}`, `${input.…}`), **a `${param.…}` where it's armed, and a
+  `${state.…}` as it's watched.**
+- **One whose watcher can't exist where it's armed fails the plan.** A
+  signal with no parameters declared at the top level, so armed there, whose
+  watcher reads the tree (a `FILE` path in it) is an error, whether or not a
+  target is given, as the same Wrappfile can be built either way
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+  One with parameters is armed by a step in a stage, and watches that
+  stage's tree.
+- **A custom instruction can return one**, which the caller names with `AS`
+  (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`), so a module's
+  signal can be made as many times as it's needed
+  ([instructions.md](instructions.md)).
+
+### Arming a signal
+
+A signal is [armed or unarmed](../glossary.md#armed). Armed, it can be
+triggered: its watcher watches, and each trigger reaches every `ON` listening
+to it once. Unarmed, it can't, until something arms it.
+
+| Armed by | Given | Armed |
+| --- | --- | --- |
+| its declaration, for a signal with no `PARAM`s | nothing | until the end of its scope: in a launch, the launch's end; in a build, while anything that can see it is built (for a top-level one, the whole build; for one declared in a stage, while that stage and the stages built `FROM` it are) |
+| `RUN --monitor-process=<signal>` | the process the step runs | while the step runs |
+| `START --monitor-process=<signal>` | the started process | while it's alive |
+| `START --ready-when=<signal>` | the started process | until its first trigger |
+| `RUN` or `START` `--fail-when=<signal>`, `RUN --done-when=<signal>` | the process | as `--ready-when` ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)) |
+| a code instruction run as a process | the process | while it runs ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)) |
+| an `ON` with its watcher written in place | nothing | from its line: it's an unnamed signal with no parameters |
+
+- **A signal with no parameters is one signal**: every stage that can see it
+  hears the same triggers, and isn't given a copy.
+- **A signal with parameters is unarmed until something arms it** with its
+  arguments, and disarmed when that thing ends. It may be armed again later,
+  with other arguments.
+- **Arming a signal while it's armed is an error**, naming both causes. Two
+  at once are two signals, each named, each given to its own `RUN` or
+  `START`.
+- **`--monitor-process` takes only a signal with parameters**, as it gives a
+  process to a signal that takes one: one with none is armed already, so
+  giving it one is an error `lint` explains. It gives one argument, of kind
+  `process`, as its name says: it fits a signal whose first positional
+  parameter is of kind `process` and any after it have defaults; a signal
+  can leave the process unused. One that asks for more, or another kind,
+  fails the plan, naming what it asks for and what the flag gives, and
+  `lint` reports it too. A code instruction that runs a process takes the
+  same flag
+  ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
+- **`--ready-when` given a signal with no parameters waits for its next
+  trigger**, as it's armed already; given one with parameters, it arms it
+  with the process until its first trigger.
+- **An `ON` only listens**: it hears a signal's triggers from its line on,
+  whenever the signal is armed, and never arms it
+  ([Where `ON` can be written](#where-on-can-be-written)).
+- **Parameters are what an arming is given; data is what a trigger finds**
+  ([A trigger's data](#a-triggers-data)).
+
+### A trigger's data
+
+Each trigger carries what its watcher found: a `MATCHES`'s named groups, a
+`FILE`'s `path`, a `GROWS`'s `size`, a `PROCESS … --end`'s exit `code`, a
+`MANUAL TRIGGER`'s fields as its `TRIGGER` gives them. Each is a value
+([types.md](types.md)).
+
+- **Only a named signal's data can be read**, as
+  `${signal.<name>.<field>}` (`${wine::signal.<name>.<field>}` for a module's),
+  and **only in an `ON` listening to that signal**. Read anywhere else, it
+  fails the plan, so a trigger's data is never stale or missing.
+- **An inline watcher's data can't be read**: an `ON LOG … MATCHES` with
+  named groups is a lint error, suggesting a `SIGNAL`.
+- **A field is checked when planning**: a regex is known by then, so
+  `${signal.copying.flie}` fails the plan.
+- **Data from several signals is brought together in states**, at launch:
+  an `ON` for each sets a state, and another reads them.
+
+```dockerfile
+ON SIGNAL copying
+  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+END
+```
+
+## Watching a process
+
+An `ON` hears triggers from its line on, so it has to be reached before the
+process it watches starts. The signal is declared, then listened to, then
+armed with the process by the instruction that runs it:
+
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+ON SIGNAL copying
+  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+END
+RUN --monitor-process=copying wine setup.exe
+```
+
+- **A process's fields** are read through a parameter of kind `process`
+  (`${param.<name>.…}`), or, for one started with `AS`, as
+  `${process.<name>.…}`, known once it has started:
+
+  | Field | What it is |
+  | --- | --- |
+  | `path`, `dir`, `name` | the program's path on this Mac, its folder and its file name |
+  | `stdout`, `stderr` | what it writes to each, as a file |
+  | `output` | both, as a terminal shows them, as a file |
+
+  A command runner or code instruction that runs the program itself says
+  which program it started
+  ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
+- **`PROCESS <name> --end`** triggers as it ends.
+- **A signal can end a step**: `--fail-when` and `--done-when` end the
+  process when the signal triggers, and `STALLED` watches for no progress
+  ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
+- **A step ends only once its signals' `ON`s are done**: after the process
+  exits, wrappa reads each watcher a last time, so the output written just
+  before it exited isn't missed, and the step waits for every trigger still
+  waiting, and every `ON` body running, to finish. Only then does the next
+  step start. A started process's `STOP` or `WAIT` waits the same way
+  ([processes-and-mounts.md](processes-and-mounts.md)).
+
+## Where `ON` can be written
+
+An `ON` takes effect from where it's reached, as every instruction does. It
+only listens: it hears its signal's triggers from its line on, whenever the
+signal is armed, and never arms it. One with its watcher written in place is
+an unnamed signal with no parameters, armed from its line
+([Arming a signal](#arming-a-signal)).
+
+- **In a stage, or at the top level, its body may only
+  [`TRIGGER`](instructions.md) signals**, with `IF`s around its `TRIGGER`s,
+  and nothing else; `--when=` and `--latest` work as anywhere. It can't
+  `SET`, so nothing a step reads depends on when a trigger happens: this is
+  how a build reports progress. Ending or failing a step on a signal is a
+  `RUN` option instead
+  ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
+  - **It listens from its line to the end of its stage, in the run order**,
+    and hears whatever happens in that time, in any stage, as the run order
+    fixes what that is ([The run order](#the-run-order)).
+  - **Its body never holds an `ON`**, here or in a launch.
+  - **Its watcher may be written in place**
+    (`ON LOG "setup.log" MATCHES "(\d+)%"`, triggering a progress signal).
+  - **`ON STATE CHANGE <state>` runs its body at the `SET`**, before the next
+    line, so it reads the value that `SET` gave. A `SET` is where the run
+    order puts it, so that trigger is the same in every build of the
+    target, and is replayed from a restored layer
+    ([Its signals](#its-signals)). This is how a Wrappfile publishes a state
+    it wants followed:
+
+    ```dockerfile
+    ON STATE CHANGE phase
+      TRIGGER phase-changed --name=${state.phase}
+    END
+    ```
+
+  - **`ON CONDITION <expression>` runs its body at the `SET` that makes its
+    condition true**, before the next line, in the same way, so that
+    trigger too is the same in every build of the target, and is replayed
+    from a restored layer.
+
+  - **At the top level**, an `ON` is allowed and listens, as what doesn't
+    need a tree takes effect there; its `TRIGGER`s need none
+    ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+    With a target given, it listens for the whole build, from its line on,
+    though the top level runs before the first stage.
+- **In a `LAUNCH` block, anything a launch may run but an `ON`**
+  ([instructions.md § "The block form"](instructions.md#the-block-form)). It
+  listens from its line until the launch ends. Its `ON`s don't keep a launch
+  running: when the launch ends, a body that's running finishes, and the
+  triggers still waiting are dropped.
+  - **`ON STATE CHANGE <state>`'s body** hands it no data: it reads
+    `${state.<name>}`, the value where the body is reached, not the previous
+    one. A body that sets the state it listens to is allowed, and loops if
+    written to: there's no `lint` error, and an `ON` hears its own body's
+    changes.
+
+## Not decided yet
+
+Left out for now, and possible later:
+
+- **UI controls** when the app runs, whose shape is settled: a control is a
+  watchable, watched by `ON` like any other (`ON UI::CLICK disc.continue`),
+  and triggers nothing itself; its value is a state, connected with
+  `--bind=<state>`. Choosing a value and the value changing differ:
+  `ON UI::SELECT …` triggers on every pick, the same item again included (as
+  AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>` only when it
+  differs.
+- **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
+  with several `ON`s, and which fields a combination has. A signal has one
+  watcher for now.
+- **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
+  until a process ends, such as for Steam to be signed in.
+- **Following a launch's signals**: in the launch's log, or by a host app.
+- **A process by pattern** (a glob or regex), as well as `--named`'s exact
+  name.
+- **A code instruction triggering signals as it works**, to report its own
+  progress. It can set states when it's planned
+  ([extensions/extension-protocol.md § "The actions"](../extensions/extension-protocol.md#the-actions)),
+  but its work's requests are declared when planning and held to that form,
+  which a progress value can't be, so it would declare the signals it
+  triggers and trigger them outside its calls' order.
+- **A guard that stops a launch when a loop looks endless**: many triggers,
+  with nothing else happening, as an `ON STATE CHANGE` that sets its own
+  state can make.
+
+A value read from a file is left out for now, while building and at launch.
+While building it would be Nix's import from derivation, a build feeding its
+own planning; at launch nothing yet needs it. It can come back as a feature
+of its own when a Wrappfile needs one.
