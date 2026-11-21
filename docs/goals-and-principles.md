@@ -89,9 +89,9 @@ isn't trusted (at least not without other security measures in place first).
   ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
   Nothing is read for being "next to" the Wrappfile
   ([isolation.md § "File system access"](isolation.md#file-system-access)).
-- **A build shouldn't be able to destructively change what is meant to outlive it**: a
-  kept store can be seeded by a build step if it hasn't been created before, but
-  a build can't modify the contents of an existing kept store.
+- **A build shouldn't be able to destructively change what is meant to outlive it**,
+  nor take the person's data into the app: a build never reaches a kept
+  store, to read it, seed it or change it.
 - **A program run in an environment of its own sees only that
   environment.** A Wine prefix has no links to the Mac's file system unless
   the Wrappfile makes them.

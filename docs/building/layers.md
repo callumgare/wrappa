@@ -22,9 +22,9 @@ What a build makes that the next build would make the same is kept as a
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
     declared calls;
   - a fingerprint of what each [store](../glossary.md#store) it mounts holds, as an input's path
-    is fingerprinted, so a step given a snapshot of a person's saves runs
-    again when they change; a store it would seed, which doesn't exist
-    yet, adds only that ([wrappfile/stores.md](../wrappfile/stores.md));
+    is fingerprinted, so a step that reads a cache store runs again when
+    it changes (a build never mounts a kept store,
+    [wrappfile/stores.md](../wrappfile/stores.md));
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;

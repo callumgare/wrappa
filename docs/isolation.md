@@ -366,9 +366,10 @@ as the allowing URL's, and its path is compared segment by segment, so
   games). An app's id is never invented for it, since
   the id decides which stores it reaches
   ([wrappfile/stores.md](wrappfile/stores.md)).
-- **A build may seed a kept store but never change one**: a step that mounts
-  one that doesn't exist yet fills it, and one that does gets a snapshot,
-  whose changes are discarded ([wrappfile/stores.md](wrappfile/stores.md)).
+- **A build never reaches a kept store**: no step mounts, seeds or reads
+  one, so nothing of the person's gets into an app built on their Mac, and
+  no build changes what they made. A build's own data is in cache and
+  session stores ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ## Engines
 

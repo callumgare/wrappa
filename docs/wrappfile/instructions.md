@@ -1211,9 +1211,10 @@ no further into it ([syntax.md](syntax.md)).
     `RUN --mount` while one is alive.
   - **Its target is a path in the app**, and one that already exists is an
     error, so a mount never hides a file.
-  - **`type=store,source=<store>,target=<path>`**: a store
-    ([Stores](stores.md)), with `snapshot` for a clone of what it holds
-    rather than the store itself ([Stores](stores.md)).
+  - **`type=store,source=<store>,target=<path>`**: a cache or session store,
+    never a kept one, which a build doesn't reach, with `snapshot` for a
+    clone of what it holds rather than the store itself
+    ([Stores](stores.md)).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the
     Mac's, cloned in: one the build may read
     ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
@@ -1524,10 +1525,11 @@ ended and the `ON`s watching it are done.
 STORE <name> [--retention=keep|cache|session] [--shared-by=app|module] [--exclusive[=<lock>]]
 ```
 
-Declares a store, which steps below it can mount, and a launch reaches by its folder, `${store.<name>}` ([Stores](stores.md)).
+Declares a store, which a launch reaches by its folder, `${store.<name>}`, and steps below it can mount, unless it's kept ([Stores](stores.md)).
 
 - **`--retention` says how long it lasts, and so where it is**: `keep` (the
-  default) until someone removes it, in Application Support; `cache` until
+  default) until someone removes it, in Application Support, and never
+  reached by a build, only a launch; `cache` until
   space is needed, in the caches folder; `session` for the build or launch
   that made it, in the temporary folder, removed when it ends. A session
   store can't be shared by `module`.

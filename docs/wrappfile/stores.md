@@ -1,8 +1,8 @@
 # Stores
 
 A **[store](../glossary.md#store)** is a named folder kept outside any app,
-which build steps mount and a launch reads by its path: a game's saves, a
-cache a build keeps, a sign-in several apps share. The builder never looks
+which a launch reads by its path and build steps mount, a kept one never:
+a game's saves, a cache a build keeps, a sign-in several apps share. The builder never looks
 inside one. A Wrappfile declares its own, at the top level, in a stage or in
 a `REGISTER` block, or names one a custom instruction returns
 ([A returned store](#a-returned-store)), and what's below the declaration can
@@ -59,25 +59,24 @@ STORE saves
   something else is using it), waits, and fails after the lock wait (30
   minutes, or `wrappa build --lock-wait`, or the [Swift API](../swift-api.md)'s equivalent,
   [cli.md § "wrappa build"](../cli.md#wrappa-build)), naming who held it.
-- **A step mounts one with `--mount=type=store,source=<store>,target=<path>`**,
+- **A build never reaches a kept store** (`--retention=keep`, the
+  default): no step mounts one, seeds one, or reads a snapshot of one, and
+  a mount of one fails the plan, and `lint`. A kept store holds what the
+  person made (their saves, their settings), so nothing of theirs gets into
+  an app built on their Mac, which they might share, and no build changes
+  it. A launch seeds a kept store itself, with a step
+  ([At launch](#at-launch)). A build's own data goes in a `cache` or
+  `session` store.
+- **A step mounts a cache or session store with `--mount=type=store,source=<store>,target=<path>`**,
   or a [`MOUNT`](instructions.md#mount) for as long as several steps need it:
   the target is a link to the store's folder while the step runs, so what the
   step changes there it changes in the store, then the link goes. A target
   the tree has already is an error.
 - **`snapshot`**, a word on its own among the mount's settings
-  (`--mount=type=store,source=saves,target=saves/,snapshot`), leaves a clone of what the store holds at the target
+  (`--mount=type=store,source=downloads,target=downloads/,snapshot`), leaves a clone of what the store holds at the target
   instead, so what the step changes there is thrown away.
-- **A build step may seed a kept store, never change one**, as it lasts
-  beyond the build. A step that mounts a kept store that doesn't exist yet
-  fills it: the step writes into a new folder, which becomes the store only if
-  the step succeeds, so a failed step leaves no half-filled store, and if
-  another build made the store meanwhile, this one's is discarded. If the store
-  already exists, the step gets a snapshot of it instead, and what it changes
-  there is discarded, so the person's copy is left as it was. A step that
-  would seed a store is never restored from the layer cache while the store
-  doesn't exist, so the store is always seeded. A step that mounts one that
-  exists has a fingerprint of what it holds in its key, so a layer made from
-  other contents isn't restored
+- **A step that mounts a store has a fingerprint of what it holds in its
+  key**, so a layer made from other contents isn't restored
   ([building/layers.md](../building/layers.md)).
 - **A store's declaration is recorded beside it** (`<name>.store.json`). One
   declared otherwise later (another retention, sharing or lock) is refused,
@@ -129,9 +128,10 @@ END
   launcher makes each one that doesn't exist yet, empty, and checks the
   declaration of each that does. A store's lock (`--exclusive`) is held from
   the first step until the launch ends.
-- **A launch seeds a store itself**, with a step: a store the build seeded
-  is on the Mac that built the app, which needn't be the one it's opened
-  on.
+- **A launch seeds a store itself**, with a step, from what the build put
+  in the app: a build never reaches a kept store, and one it could reach
+  would be on the Mac that built the app, which needn't be the one it's
+  opened on.
 
 ## Where each lives
 

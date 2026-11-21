@@ -552,9 +552,9 @@ Where there's no tree, as at the top level with a target, steps are skipped.
 
 ### Store
 
-A named folder kept outside every app, which build steps mount and a launch
-reads by its path (`${store.<name>}`): a game's saves, a cache, a shared
-sign-in. Like a Docker named volume, it's kept apart from what it's mounted
+A named folder kept outside every app, which a launch reads by its path
+(`${store.<name>}`) and build steps mount, but for a kept one, which a build
+never reaches: a game's saves, a cache, a shared sign-in. Like a Docker named volume, it's kept apart from what it's mounted
 into and outlives it; unlike one, it's declared with a retention (`keep`,
 `cache` or `session`) and who shares it, has an [owner](#owner), and can
 have a [lock](#lock)
