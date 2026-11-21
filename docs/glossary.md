@@ -646,9 +646,9 @@ says how to build an image ([wrappfile/overview.md](wrappfile/overview.md)).
 ### Wrapp-relative path
 
 A path in the app being built (the wrapp), relative to its `Contents/`:
-`ADD`'s destination, `EDIT`'s file, a mount's `target=`, `LAUNCH`'s
-program. `..` is the app's top level, and an absolute path is refused
-where only the app is taken. `--kind=wrapp-relative-path` is its
+`ADD`'s destination, `EDIT`'s file, a mount's `target=`, a relative
+`LAUNCH` program. `..` is the app's top level, and an absolute path is
+refused where only the app is taken. `--kind=wrapp-relative-path` is its
 [kind](#kind) ([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
 See [Host-relative path](#host-relative-path).
 

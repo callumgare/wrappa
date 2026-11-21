@@ -41,11 +41,12 @@ The app's executable is wrappa's [launcher](glossary.md#launcher). It starts the
 recorded it (the launch in the app's settings, from the Wrappfile's
 `LAUNCH`es), recorded in the [plan](glossary.md#plan)'s JSON form
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
-the app, it:
+the app or an absolute path on this Mac, it:
 
 1. **Shows its loading window** until the program's first window appears.
 2. **Starts the program**: the file at its place under the app's `Contents/`,
-   with the launch's [arguments](glossary.md#argument). It starts in the
+   or at its absolute path, which the launcher first checks is on this Mac,
+   failing the launch naming it if it isn't, with the launch's [arguments](glossary.md#argument). It starts in the
    app's `Contents/`, as a `LAUNCH` block's `RUN` does, so a relative path
    means the app wherever a launch is written, and with the launcher's own
    environment. It mustn't write there: one that writes to the folder it

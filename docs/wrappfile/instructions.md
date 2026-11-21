@@ -492,9 +492,13 @@ END
 How the app starts its program is decided by the build, as Docker keeps `CMD`
 in the Dockerfile: it depends on where the build put the program.
 
-- **The program is a path in the app** (`LAUNCH MacOS/tool`), started by the
-  app's launcher itself ([app-runtime.md](../app-runtime.md#launching)). An
-  absolute path is refused. Everything after it is its arguments. It starts
+- **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
+  absolute path, a program of the [host](../glossary.md#host)'s**
+  (`LAUNCH /usr/bin/env WINEPREFIX=… MacOS/tool`), started by the app's
+  launcher itself ([app-runtime.md](../app-runtime.md#launching)). One
+  outside the app is checked for when the app is opened, not built, as the
+  Mac that opens an app may not be the one that built it. Everything after
+  it is its arguments. It starts
   in the app's `Contents/`, as a `LAUNCH` block's `RUN` does. It takes no
   environment and no stores of its own: a program that needs them, or that
   writes to the folder it starts in, is started by a `LAUNCH` block's `RUN`,
@@ -518,7 +522,8 @@ in the Dockerfile: it depends on where the build put the program.
 - **The last `LAUNCH` a stage reaches wins**, counting what it inherits
   through `FROM`, after `IF`s are decided; a stage with none has its
   parent's. The target must reach one, which planning checks,
-  and a build fails when what it runs isn't in the app once it's built.
+  and a build fails when a program in the app it runs isn't there once
+  it's built.
 - **At the top level, with `--target`, its `LAUNCH`es are run and kept, not
   applied**: the last wins, and every stage starts from it, its own
   `LAUNCH`es winning over it. A module's top-level `LAUNCH`es are its own
