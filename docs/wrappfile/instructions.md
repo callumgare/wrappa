@@ -293,7 +293,12 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **It isn't a step**: the plan records it, so it changes no layer key, and
   the build writes its values into the app's `Info.plist`, copying the icon
-  in first if it needs to, after the last step.
+  in first if it needs to, after the last step. It merges them in: an
+  `Info.plist` the tree already has (one a step made with
+  `EDIT Info.plist --create --plist=…`, or one cloned with `FROM <path>`)
+  keeps its other keys, and only the keys `APP` and wrappa set are
+  replaced (`CFBundleIdentifier`, `CFBundleName`, `CFBundleIconFile`,
+  `CFBundleExecutable` and wrappa's own).
 
 ## BREAK
 
@@ -694,7 +699,9 @@ importer gives the module, so renaming a `USE` never loses a person's data
 
 - **It's written once, at the top level**, above every `STORE` and `LOCK`.
 - **A file that declares a store or lock needs one to be imported**: a `USE`
-  of a module without one that declares either fails the plan, and `lint`.
+  of a module without one that declares either, outside its instructions'
+  bodies, fails the plan, and `lint`. A store an instruction's body
+  declares is the using stage's ([Stores](stores.md)).
   A Wrappfile built as an app needs none, as its stores are the app's.
 - **Two modules with the same id are one owner**: importing the same file
   twice, under two names, gives two namespaces with the same stores.

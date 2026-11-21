@@ -149,7 +149,10 @@ STORE prefix-cache --retention=cache
 
 - **A module that declares a store or lock states its id** with
   [`MODULE`](../wrappfile/instructions.md#module), reverse-DNS as a bundle
-  id is. A `USE` of one that declares either without an id fails.
+  id is. A `USE` of one that declares either without an id fails. A store
+  declared in one of its instructions' bodies doesn't count: it's the
+  using stage's, owned as that stage's stores are
+  ([wrappfile/stores.md](../wrappfile/stores.md)).
 - **Its stores shared by `app` are owned by its id**
   (`com.example.wine::prefix-cache`), so they're the same whatever the
   importer calls the module: `USE ./modules/wine.wrappfile AS wine10` names

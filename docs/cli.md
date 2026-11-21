@@ -114,7 +114,8 @@ problem's line:
   is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
   `ELSE`);
 - every module's name is one it may have, and no two of a file's are the same,
-  and a module that declares a store or lock states its id with one
+  and a module that declares a store or lock outside its instructions'
+  bodies states its id with one
   `MODULE`, at its top level
   ([modules/overview.md](modules/overview.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`

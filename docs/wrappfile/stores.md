@@ -30,7 +30,15 @@ STORE saves
     (`com.example.wine::prefix-cache`), whatever name the importer gives the
     module, so renaming an import keeps its stores;
   - **one shared by a group** is owned by the group, whoever declares it
-    (`com.example.sign-in::client`).
+    (`com.example.sign-in::client`);
+  - **one a custom instruction's body declares** is the using stage's, as
+    everything else its body declares is
+    ([blocks-and-scope.md § "In a `REGISTER` block"](blocks-and-scope.md#in-a-register-block)),
+    so it's owned by whoever owns that stage: `app` where a Wrappfile uses
+    the instruction, the module's id where a module's own stage does,
+    wherever the instruction was defined. A module's instruction that
+    declares `STORE saves`, used by an app's Wrappfile, gives that app
+    `app::saves`.
 
   In a Wrappfile, a store is named as anything is: by its short name in the
   file that declares it, and through the module's
