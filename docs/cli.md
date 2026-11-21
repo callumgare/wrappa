@@ -193,7 +193,8 @@ they don't stop a build.
 wrappa plan <Wrappfile> [--target <stage>] [--input <name>=<value>]… [--allow-path <path>]… [--allow-net-req <url>]… [--format plain|json]
 ```
 
-Prints what building a stage would run, each step with where it was written
+Prints what building a stage would run, each step with where it was written,
+and the disk space it needs at least
 ([building/planning.md](building/planning.md)).
 
 | Option | Meaning |

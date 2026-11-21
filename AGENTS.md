@@ -66,7 +66,7 @@ Principles:
 | [docs/wrappfile/processes-and-mounts.md](docs/wrappfile/processes-and-mounts.md) | Touching `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, a `RUN`'s leftover processes, or anything that runs beside a step: what's alive when, why no layer is kept while something is, what ends a process or mount, ending one early (`--fail-when`, `--done-when`, `--timeout`), in a launch, a command runner's part |
 | [docs/wrappfile/value-expressions.md](docs/wrappfile/value-expressions.md) | Touching `${…}` or an expression: namespaces, brackets, operators, scopes and what's an error |
 | [docs/wrappfile/types.md](docs/wrappfile/types.md) | Touching `--kind` (`INPUT`, `PARAM`, `FIELD`, `RETURN`), `REGISTER KIND`, a signature's schemas or how a value is checked: values as JSON, records of values only, handles, text with a meaning, the schema language and its JSON form (a subset of JSON Schema), booleans given bare, a trigger's data |
-| [docs/building/planning.md](docs/building/planning.md) | Touching the planner or `wrappa plan`'s output |
+| [docs/building/planning.md](docs/building/planning.md) | Touching the planner or `wrappa plan`'s output: what a plan holds, the disk space it estimates, the plan as JSON |
 | [docs/building/layers.md](docs/building/layers.md) | Touching the layer cache: keys, when layers are kept and restored, pruning |
 | [docs/building/caching.md](docs/building/caching.md) | Touching anything a build keeps between builds: the download cache, and where the layer cache and cache stores fit |
 | [docs/app-runtime.md](docs/app-runtime.md) | Touching the launcher or anything about what a built app does when opened: the person's files, launching, stores and locks, and its deviations from Second Chance |

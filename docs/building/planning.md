@@ -22,6 +22,32 @@ STAGE download
   ADD /Users/me/drift/assets/drift.icns Resources/drift.icns    # Wrappfile:3 from Wrappfile:8
 ```
 
+## The space it needs
+
+A plan estimates the disk space its build will use, so a
+[caller](../glossary.md#caller) can check there's room before anything runs,
+rather than fail halfway through an install. It's a lower bound, with what
+it couldn't count listed:
+
+- **Counted**: what an `ADD` copies from another volume (a disc's files, by
+  their sizes, which planning reads anyway to fingerprint them); what an
+  archive unpacks to, where its listing gives sizes (zip, 7z, tar and the
+  other formats wrappa unpacks itself list them); and a pinned download
+  already in the [download cache](caching.md#the-download-cache), when it's
+  cloned onto another volume. A copy within one volume is an APFS clone,
+  and costs nothing until it's changed, so it isn't counted; nor is a layer
+  restored.
+- **Not counted, and listed by step**: what a `RUN`, or an executable
+  handler's work, writes; a download not yet in the cache, as planning
+  makes no request; and a layer the build will keep, which costs what its
+  step changed.
+- **Where**: the volume the build's tree and layers are on, named in the
+  estimate, as that's where it's needed.
+
+`wrappa plan` prints it last (`needs at least 2.4 GB on Macintosh HD, and
+what 3 steps write`); the JSON form has it as `space`, its `at-least` in
+bytes, its `volume`, and the `unknown` steps.
+
 ## The plan as JSON
 
 `wrappa plan --format json` prints the same plan as one JSON document, versioned

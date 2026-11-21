@@ -53,6 +53,11 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
   name, one value for every `INPUT` of that name: `--input
   <name>=<value>` to `wrappa lint`, `plan` and `build` ([cli.md](../cli.md)),
   or the Swift API.
+- **Every input is given before the build starts**, and none is asked for
+  while it runs: a build never asks anything
+  ([cli.md § "wrappa build"](../cli.md#wrappa-build)). A game on several
+  discs is given them all, so a host with one drive copies each disc to the
+  Mac before asking for the next, and gives the build the copies.
 - **A value given always beats the default.**
 - **One missing is an error only if the build reads it**: a target that never
   reads an input needn't be given it.
