@@ -69,7 +69,8 @@ thing.
   [wrappfile/types.md § "The JSON form"](../wrappfile/types.md#the-json-form)),
   for a caller to check against the shape it expects, and the [triggers](../glossary.md#trigger) that follow the run order (a `TRIGGER`
   between steps, a [state](../glossary.md#state) changing at its `SET`), with their data, in the
-  order they'll be reported. A signal triggered by a [watcher](../glossary.md#watcher) that follows a
+  order they'll be reported among themselves; moments can come between
+  them. A signal triggered by a [watcher](../glossary.md#watcher) that follows a
   process (a log, a file) is listed, its triggers known only as the build
   runs
   ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals)).
@@ -130,7 +131,8 @@ there's nothing):
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says.
 - **`stages`** are in the run order, each a `name` (`null` for the default
-  build's top level), what it's `from` (`{"stage": "<name>"}`,
+  build's top level; with a target, the top level runs without a tree, so
+  it isn't among them), what it's `from` (`{"stage": "<name>"}`,
   `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
@@ -164,7 +166,7 @@ there's nothing):
   (`FOR`) as `"condition"`, `"name"` and `"list"`.
 - **A raw command** (`RUN`'s, `START`'s) is one argument,
   `{"command": [ <part>, … ]}`: each part a piece of text as written, or
-  `{"value": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
+  `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
   where it stood in the shell's quotes, so whoever runs it quotes it as
   [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)
   says.
@@ -180,9 +182,11 @@ there's nothing):
 - **In a build's stages**, a node is a step as it will run, every value
   known.
 
-**A value** is a JSON value when it's known when planned, as everything in
-a build's steps is. One known only when reached, in a launch, is
-`{"expression": <expression>}`, worked out as the launcher reaches it:
+**A value** in a build's steps is a JSON value, as everything there is known
+when planned. In a launch, where some aren't, every value is tagged, so
+one can't be mistaken for the other: `{"value": <JSON value>}` for one
+known when planned, `{"expression": <expression>}` for one known only when
+reached, worked out as the launcher reaches it:
 
 | Expression | Is |
 | --- | --- |

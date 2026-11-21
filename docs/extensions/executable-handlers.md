@@ -548,7 +548,10 @@ import WrappaExtensionKit
   `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
   `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
   answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their steps.
+  their steps. **Editors** conform to `WrappaEditor`, with a `body`, and
+  **watchables** to `WrappaWatchable`: its arguments and fields, and
+  `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
+  cancelled ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
 
 `InstallFonts` above adds files to the app for good, so it's build-only:
 

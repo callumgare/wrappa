@@ -460,8 +460,8 @@ fields read as `${process.<name>.…}`
 
 An instruction that records something into the app rather than building it:
 `APP` (the app's settings) and `LAUNCH`. It isn't a step, and changes no
-layer's key. For each `APP` value the last wins, and the last `LAUNCH`
-wins ([wrappfile/instructions.md](wrappfile/instructions.md)).
+layer's key. For each `APP` value the last wins, but entitlements, which
+add up, and the last `LAUNCH` wins ([wrappfile/instructions.md](wrappfile/instructions.md)).
 
 ### Run order
 

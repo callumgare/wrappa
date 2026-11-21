@@ -98,9 +98,9 @@ What's here is how they might be built.
   the sandbox; Swift has no stable binary interface for it without library
   evolution; the hardened runtime refuses a library another team signed; and
   a crash or hang would take the build with it.
-- **In-process running is internal**: `package` or `@_spi` API, undocumented
-  for users of the library or CLI, who use executables. Hosts other than ours
-  aren't stopped from it, but nothing promises it works.
+- **In-process running is now spec**, for a caller's own handlers and only
+  their asking actions ([swift-api.md § "In-process handlers"](swift-api.md#in-process-handlers),
+  2026-11-21); for core modules it stays internal.
 - **Rules for in-process code**, as nothing sandboxes it: files outside the
   [tree](glossary.md#tree), declared URLs and programs reached only through `StepContext`,
   which refuses what the instruction didn't declare, so it's held to its

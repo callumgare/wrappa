@@ -34,7 +34,7 @@ Every message is an object with a `type`.
 | `hello` | the handler, in reply | `protocol`: the one it chose |
 | `request` | wrappa | `id`, `provider`, `action`, `phase`, then the action's own properties |
 | `response` | the handler | `id`, then the action's own properties; or `error` |
-| `request` | the handler, while it handles `execute` or `download` | `id`, `action` (`call`, `download`, `started` or `ready`), then the action's own properties |
+| `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches), then the action's own properties |
 | `response` | wrappa | `id`, then the action's own properties; or `error` |
 
 ### The handshake
@@ -62,7 +62,7 @@ Every message is an object with a `type`.
 ```
 
 - **`provider`** is the extension point the request is for (`instruction`,
-  `unpacker`, `path-scheme`, `editor`, `command-runner`), **`action`** what's asked of it, and
+  `unpacker`, `path-scheme`, `editor`, `command-runner`, `watchable`), **`action`** what's asked of it, and
   **`phase`** when it's asked: `lint`, `plan`, `build` or `launch`. Each
   provider has its own actions ([The actions](#the-actions)).
 - **An action's properties sit beside them**, at the top level: `type`,
@@ -107,9 +107,12 @@ Every message is an object with a `type`.
   the request alone, so wrappa may cache it, keyed on the handler's hash and
   the request (`id` aside). `signature`'s request is always the same, so
   its answer is cached against the executable's checksum alone. `execute`
-  and `download` do work, each in the sandbox its needs make ([What it needs](#what-it-needs)).
+  and `download` do work, each in the sandbox its needs make in a build
+  ([What it needs](#what-it-needs)); at launch nothing is sandboxed
+  ([At launch](#at-launch)).
 - **The phase is when a request is sent, not what it may do.** `resolve` in
-  `launch` runs in the same read-only sandbox as in `plan`.
+  `launch` answers from the same request as in `plan`, but, as everything
+  at launch, unsandboxed.
 - **`context`** is what an asking action may depend on:
   - **`used-in`**: where the steps it gives will run, `build` or `launch`
     (in a `LAUNCH` block, planned when the app is built). A handler refuses
@@ -389,8 +392,9 @@ then, each time a signal it's the watcher of is
   `${signal.<name>.<field>}` read of its data, before anything runs; and the
   `needs` its watching has ([What it needs](#what-it-needs)), checked when
   the build is planned, as an execute step's are.
-- **`watch` runs for as long as the signal is armed**, in the sandbox its
-  needs make. Each thing it finds it sends as a `trigger`, its `data` an
+- **`watch` runs for as long as the signal is armed**, in a build in the
+  sandbox its needs make, and at launch unsandboxed, as every handler is
+  then ([At launch](#at-launch)). Each thing it finds it sends as a `trigger`, its `data` an
   object of its fields; wrappa answers each, and the signal is triggered
   with it. A `trigger` whose data doesn't match its `fields` is answered
   with an `error`, and fails the step that armed the signal, or, for one
@@ -603,14 +607,14 @@ from the start:
   processes may share a cache that only saves time, outside the tree and
   temporary folder, only as safely as any two programs can.
 - **A process waits for its next request** once it's answered one, and
-  exits when its input is closed. One that exits between requests fails
+  exits when wrappa closes its end of descriptor 3. One that exits between requests fails
   nothing: wrappa starts another for the next. One that exits with a
   request unanswered, or a declared call not made, fails its step.
 - **A process's sandbox fits each request it's sent.** wrappa sends one to
   a running process only when that process's sandbox allows what the
   request needs (an asking action the planning sandbox's, a step its own),
   and starts another otherwise; the handler needn't care which.
-- **wrappa ends a process** by closing its input, then `SIGTERM`, then
+- **wrappa ends a process** by closing its end of descriptor 3, then `SIGTERM`, then
   `SIGKILL` ten seconds later, when it has no more for it, when its step is
   cancelled (`wrappa build` interrupted), or when it breaks the protocol.
 

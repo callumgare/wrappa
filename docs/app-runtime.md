@@ -23,8 +23,9 @@ as a Mac app does:
 
 ```text
 ~/Library/Application Support/<bundle id>/
-  stores/app/<store>/  the app's kept stores: the program's saves, and the settings it keeps beside them
-  wrapp-settings/      wrappa's own settings for the app
+  stores/<owner>/<store>/  the app's kept stores: the program's saves, and the settings it keeps beside them
+  locks/                   the stores' lock files (wrappfile/stores.md § "How a lock is held")
+  wrapp-settings/          wrappa's own settings for the app
 ```
 
 - **These are the app's own [stores](glossary.md#store)**, which its launch reads by their paths
@@ -38,7 +39,7 @@ as a Mac app does:
 ## Launching
 
 The app's executable is wrappa's [launcher](glossary.md#launcher). It starts the program as its build
-recorded it (the launch in the app's settings, from the Wrappfile's
+recorded it (`Contents/Resources/wrappa/launch.json`, from the Wrappfile's
 `LAUNCH`es), recorded in the [plan](glossary.md#plan)'s JSON form
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
 the app or an absolute path on this Mac, it:

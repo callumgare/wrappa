@@ -47,7 +47,7 @@ process, store, lock, stage or mount), written by its name
   `CONST`, or be part of a list or object.
 - **Its fields are values**: `${process.server.output}`, `${store.saves}`.
 - **A slot can take one**: a `PARAM` or a `RETURN` of a handle's kind
-  (`--kind=process`), or a signal's `FIELD`. A kind's `FIELD` can't, as a
+  (`--kind=process`). A `FIELD` can't, a kind's or a signal's data's, as a
   record is a value ([REGISTER KIND](#register-kind)): something that needs a
   record and a handle takes them as two parameters.
 

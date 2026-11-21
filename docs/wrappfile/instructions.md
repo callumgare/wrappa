@@ -521,7 +521,9 @@ in the Dockerfile: it depends on where the build put the program.
   Mac that opens an app may not be the one that built it. Everything after
   it is its arguments. It starts
   in the app's `Contents/`, as a `LAUNCH` block's `RUN` does. It takes no
-  environment and no stores of its own: a program that needs them, or that
+  environment and no stores of its own, but through `/usr/bin/env` as above,
+  which sets variables before starting the program: a program that needs a
+  store's folder, or that
   writes to the folder it starts in, is started by a `LAUNCH` block's `RUN`,
   which sets its environment as any shell command can, passes it a store's
   folder, or starts it there
@@ -552,8 +554,9 @@ in the Dockerfile: it depends on where the build put the program.
   default build's, never the importer's
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
 - **It isn't a step**: the plan records it, so it changes no layer key, and
-  the build writes it into the app's settings, which the app reads
-  ([app-runtime.md](../app-runtime.md)). A launch records its format, so the
+  the build writes it into the app, as `Resources/wrappa/launch.json`, which
+  the launcher reads ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
+  [app-runtime.md](../app-runtime.md)). A launch records its format, so the
   app can tell one recorded before an option it reads.
 
 ### The block form

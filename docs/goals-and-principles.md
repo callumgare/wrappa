@@ -60,7 +60,7 @@ So we want to:
 - **Borrow a name or syntax only if it behaves the way people will expect**
   in the ways they'll rely on. Take its meaning along with its spelling.
 - **Give a thing that only looks similar a name of its own.** A [store](glossary.md#store) is like
-  a Docker named volume, but it has a retention, a scope and a [lock](glossary.md#lock), so it is
+  a Docker named volume, but it has a retention, who shares it, an owner and a [lock](glossary.md#lock), so it is
   `STORE`, not `VOLUME`.
 - **Point out a small difference where it's used.** For example, a `RUN`'s [mounts](glossary.md#mount)
   are a bit different to mounts in Docker so we want to make sure the documentation

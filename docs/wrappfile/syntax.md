@@ -104,7 +104,8 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   comment.
 - **A line whose last word, outside quotes, is a lone `\`** (a `\` with a
   space or tab before it) continues on the next. That's the only place `\`
-  is special, so Windows paths and registry keys are written as they are
+  is special to the Wrappfile (in a raw command, the shell reads it:
+  [A raw command](#a-raw-command)), so Windows paths and registry keys are written as they are
   (`HKCU\Software\Wine`), even at a line's end: `ADD setup.exe
   C:\Games\Drift\` ends there. `wrappa lint` warns about a line ending in a
   `\` that's part of a word, in case a continuation was meant.

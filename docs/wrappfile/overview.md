@@ -86,13 +86,15 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   `= <expression>` and an `AS <name>` where it takes them, and a body ending
   with `END` where it opens one. A lone `\` ending a line continues it, and
   `\` is special nowhere else, so Windows paths are written as they are
-  (`HKCU\Software\Wine`).
+  (`HKCU\Software\Wine`), but in a raw command, which the shell reads.
 - **Keywords are case-insensitive, upper case by convention**, as in Docker,
   and so are `AS` and an expression's operators (`AND`, `OR`, `NOT`, `IN`,
   `HAS`).
 - **Words are split on spaces**, and double quotes make one word of what's
   between them; a `RUN`'s or `START`'s command is handed to the shell as
-  written. `#` at the start of a word starts a comment.
+  written, values quoted for it. `#` at the start of a word starts a
+  comment, but in a raw command, where only a line of its own is one
+  ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **Options are `--name` or `--name=value`**, and come before a line's `=`:
   `STATE window --kind=object = {width: 800, height: 600}`.
 - **A slot that takes a [handle](../glossary.md#handle) takes its name, bare** (`SET mode`,
@@ -100,7 +102,8 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   (`${const.install-dir}`); where the line expects a whole expression (after
   `=`, an `IF`'s condition) it's written without `${…}`
   ([value-expressions.md](value-expressions.md)). `$$` is a `$`, and a `$`
-  followed by anything else is an error.
+  followed by anything else is an error, but in a raw command, where it's
+  the shell's.
 - **A name that's the identity of what's defined comes first** (`STAGE game`,
   `STATE mode`); **one that labels what a line makes comes after `AS`**
   (`START … AS server`, `USE … AS wine`).

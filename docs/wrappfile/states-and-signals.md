@@ -114,10 +114,10 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 | `build-started` | the build begins, after planning | `format` (`wrappa-events/1`), `target` (a stage's name, or `null` for the default build) |
 | `build-finished` | it ends | `outcome` (`succeeded`, `failed` or `cancelled`), `duration` |
 | `stage-started` | a stage begins | `stage` |
-| `stage-finished` | it ends | `stage`, `outcome` (`built`, `restored`: every step from a layer, or `failed`) |
+| `stage-finished` | it ends | `stage`, `outcome` (`built`, `restored`: every step from a layer, `failed` or `cancelled`) |
 | `step-started` | a step begins | `step` (below) |
-| `step-finished` | it ends | `step`, `outcome` (`ran`, `restored` from a layer, `skipped` where there's no tree, or `failed`), `duration` |
-| `trigger` | a signal is triggered | `signal` (its full name), `data` (an object of its fields), `replayed` (`true` for a lasting trigger reported again for a restored layer) |
+| `step-finished` | it ends | `step`, `outcome` (`ran`, `restored` from a layer, `skipped` where there's no tree, `failed` or `cancelled`), `duration` |
+| `trigger` | a signal is triggered | `signal` (its name as the target's Wrappfile names it, a module's with its namespace: `wine::busy`), `data` (an object of its fields), `replayed` (`true` for a lasting trigger reported again for a restored layer) |
 | `lock-waiting` | a lock is taken by another, and the step waits | `lock` (below), `holder` (as the lock file records it, [stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)) |
 | `lock-taken` | the lock it waited for is its | `lock` |
 | `download-progress` | a download goes on, at most once a second for each | `url`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
@@ -125,12 +125,14 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 | `output-dropped` | lines were dropped for a reader that fell behind ([swift-api.md § "Building"](../swift-api.md#building)) | `source`, `count` |
 | `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `at` (where in a Wrappfile, if anywhere) |
 | `signing-started`, `signing-finished` | the app is signed | `identity` (`ad hoc`, or the identity's name) |
+| `installed` | a build given a destination put the app there | `path`, `replaced` (`true` when an app was there) |
 
 - **`build`** is the build's id, the same in every event of one build and in
   its log entries; **`time`** an ISO 8601 time with its offset.
-- **A `step`** is `{"stage": "game", "position": 3, "of": 7, "keyword":
-  "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain form
-  writes it: `#5 [game 3/7] RUN ./install.sh`.
+- **A `step`** is `{"number": 5, "stage": "game", "position": 3, "of": 7,
+  "keyword": "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain
+  form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
+  build's steps in the run order, from 1.
 - **A `lock`** is `{"name": "app::saves", "stores": ["app::saves"]}`: a
   store's own lock is named for the store, a `LOCK` for itself, with the
   stores that use it.
@@ -173,9 +175,11 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   any JSON Schema validator, and refuses to build one that doesn't fit. The
   values a field may take are the Wrappfile's to say, with `--one-of`
   (`FIELD name --kind=text --one-of=installing-game,patching`).
-- **No order is promised.** A signal can be triggered by an `ON` hearing a
-  moment, whenever that happens, as well as between steps, so the order a
-  caller hears a signal's triggers in isn't known before the build. A
+- **No order is promised for a signal's triggers as a whole.** The lasting
+  ones keep the run order, and the plan lists them in it, but a signal can
+  also be triggered by an `ON` hearing a moment, whenever that happens,
+  between or among them, so the order a caller hears a signal's triggers in
+  isn't known before the build. A
   caller that relies on one (a phase that never goes back) checks the
   Wrappfiles it builds itself.
 - **Nothing follows a signal when the app runs.** A launch's signals are its
@@ -232,8 +236,8 @@ whatever a step reads is the same in every build of that target.
 - **Stages that set or read the same state, or arm, trigger or listen to the
   same signal, run one after another**, in the run order. wrappa builds
   stages side by side, for speed, only where they share none of these, so
-  neither a step's values, an arming error, nor the order a caller sees
-  triggers in depends on scheduling.
+  neither a step's values, an arming error, nor the order of the triggers
+  that follow the run order depends on scheduling.
 
 ## Signals
 

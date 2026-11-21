@@ -161,7 +161,7 @@ and cancelling the task that called it cancels the build.
 let app = try await wrappa.build(request) { event in
   switch event.kind {
   case .stepStarted: show(event.step!)
-  case .trigger:     follow(event.trigger!)
+  case .trigger:     follow(event.signal!, event.data!)
   default:           break
   }
 }
@@ -314,8 +314,8 @@ process, given their WrappaExtensionKit types (`inProcess:`):
   are answered in-process, which
   [extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)
   leaves to wrappa. `execute`, `download` and `watch` are sent to the
-  program, in the sandbox its needs make, and a built app carries the
-  program, so a launch runs without the caller.
+  program, in a build in the sandbox its needs make, and a built app
+  carries the program, so a launch runs it without the caller.
 - **The type and the program must be the same code**: each reports an
   implementation revision (the program in its `hello`), and wrappa uses the
   type only when they match.
@@ -329,7 +329,7 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 
 ```swift
 let stores = try await wrappa.stores.list()      // full name, retention, apps or group, size, locked
-try await wrappa.stores.remove("com.example.sign-in::client")
+try await wrappa.stores.remove("com.example.sign-in::client")    // app: nil, every app's
 try await wrappa.layers.prune(.standard)
 try await wrappa.layers.removeAll()
 ```

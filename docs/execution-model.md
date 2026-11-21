@@ -68,7 +68,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
   step reads or a caller follows.** Stages that set or read the same state,
   or arm, trigger or listen to the same signal, run one after another, in
   the run order. So neither a step's values, an arming error, nor the order
-  a caller sees triggers in depends on scheduling. Building side by side is
+  of the triggers that follow the run order depends on scheduling. Building side by side is
   for speed, and only for stages that share none of these.
 - **A build never feeds a value back into planning.** Nothing a step makes
   is read while planning, and a build's `ON` can't `SET` a state, only
@@ -186,7 +186,8 @@ target is given.
   declaration and `SET` is in place before the first stage runs, as
   Docker's `ARG`s before the first `FROM` are.
 - **Its `APP`s and `LAUNCH`es are run and kept, not applied.** They're
-  combined as everywhere: for each `APP` value the last wins, so
+  combined as everywhere: for each `APP` value the last wins (but
+  `--entitlement`, which adds up), so
   `APP --a=1 --b=1` then `APP --b=2 --c=2` keeps `a=1`, `b=2` and `c=2`, and
   the last `LAUNCH` wins. Every stage starts from them, its own `APP`s and
   `LAUNCH`es winning over them, as it starts with the top level's
