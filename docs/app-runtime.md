@@ -96,8 +96,22 @@ None of these waits has a time limit. A launch that may still work is waited
 for until it does, or until the person gives up. A wait ends early only when
 what it waits on can no longer arrive.
 
-**The Dock.** The launcher stays in the Dock beside the program. Clicked
-there, or chosen in ⌘-Tab, it brings the program forward. It keeps App Nap off
+**A launch handed over.** A `LAUNCH` block that ends in
+[`EXEC`](wrappfile/instructions.md#exec) runs its steps as above, then the
+launcher replaces itself with the program `EXEC` names, in the same
+process, so the program is the app: one Dock icon, its menu bar, its
+windows, and macOS's reopen events. The stores' folders reach it as
+arguments; their locks, held through files it inherits, stay held until it
+ends; its output still goes to the launch's log. A program outside
+`Contents/MacOS/` is given `CFProcessPath`, the app's executable, so macOS
+shows it as the app rather than under its own name. Nothing of the
+launcher's runs after it: no loading or error window, no `ON`s, no cleanup,
+so such a launch reads no `session` store. It's for a host app's own
+launcher that manages the launch itself, as Second Chance's does.
+
+**The Dock.** The launcher stays in the Dock beside the program, but for a
+launch handed over with `EXEC`, where the program is the app's only
+process. Clicked there, or chosen in ⌘-Tab, it brings the program forward. It keeps App Nap off
 for as long as it runs, as a napped launcher behind the program couldn't see the
 program end or quit when asked.
 
@@ -129,4 +143,5 @@ decision behind it. Nothing else may differ.
 | Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection beyond the window appearing, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
 | A launch mounts nothing, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15. |
 | A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
+| A `LAUNCH` block can end by handing the app's process to a program with `EXEC`, which then is the app: one Dock icon, the stores' folders as its arguments, their locks held until it ends, nothing of wrappa's after it ([wrappfile/instructions.md § "EXEC"](wrappfile/instructions.md#exec)). In Second Chance, its own launcher is the app's executable. | Callum, 2026-11-21: so Second Chance can move to wrappa keeping its own launcher (the save warning, starting Wine after it) until wrappa's launch can do what it does. |
 | What is Second Chance's own is left out: its reports, its update check, its puppet control, its moving of files from older bundle ids (`former-bundle-ids`). Folders named after Second Chance are named after wrappa (`~/Library/Logs/wrappa/`). | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |
