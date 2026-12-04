@@ -111,6 +111,9 @@ Make sure you only cite a stated requirement. A test for something the docs do n
 ### Maintenance
 
 - A change should not be considered finished if there is wrong/out-of-date info in `docs/`.
+- The spec stays the source of truth. When code has to disagree with it
+  (implementing it shows the spec is wrong, unclear or can't be done), the
+  doc is fixed in the same commit as the code, never left for later.
 - A change that adds a concept someone would need explained — a new dialect, a
   new attribute namespace, a new output style — gets it documented in the
   relevant doc, not only in code comments.
