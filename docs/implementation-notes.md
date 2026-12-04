@@ -209,13 +209,12 @@ its hash).
 *Agreed. Callum, 2026-11-21* (moved here from AGENTS.md, where it was a
 repo rule).
 
-wrappa is a fresh implementation, so **Second Chance's code isn't consulted
-when implementing it**. Its behaviour is copied through the spec, which says
-what Second Chance does and records each deviation
-([second-chance.md](second-chance.md)), not through its sources. The one
-exception is Wine's shutdown, below.
+wrappa is a fresh implementation, so **Second Chance's code should not copied unless there's a good reason**. It can and
+should be consulted to see if there's particular things in implements well or corner cases it handles that we should be
+aware of. But a critical eye should always be taken when reviewing it's code and we should always think about if there's
+a cleaner way we can architect things.
 
-## Shutting Wine down
+### One place that Second Chance's code should be consulted: Shutting Wine down
 
 *Agreed. Callum and Claude, 2026-11-15.*
 
@@ -307,6 +306,22 @@ text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, gener
   website and editors, generated from the same signatures where it can.
 - **Nothing here needs a tool outside macOS**: a parser, a schema checker
   and an interpreter, in Swift, compiled when wrappa is.
+
+## Launch hooks
+
+*Idea. Callum and Claude, 2026-11-15; parked 2026-11-22.* From the wine
+module's plan, for a module whose set-up belongs to every launch.
+
+- **`ON LAUNCH START` and `ON LAUNCH END`**, written where a step can be
+  (a `REGISTER INSTRUCTION` block included) and inherited through `FROM`,
+  so a module's instruction adds them and the Wrappfile never sees them.
+- **Recorded with the app**, and run by the launcher around whichever
+  launch it has: start bodies first-registered first, end bodies
+  last-registered first, end bodies also when the launch fails or the
+  person quits.
+- **Why parked**: nothing needs them. The wine module deliberately doesn't,
+  as a launch that never runs Wine mustn't ask for Rosetta, and an app
+  with `APP --executable` has no launch of wrappa's to hook into.
 
 ## Launch logic in an embedded language
 
