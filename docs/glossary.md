@@ -46,6 +46,7 @@ Swift API alike.
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
 | [Module id](#module-id) | modules | The id a module's author gives it with `MODULE`, which owns its stores |
 | [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
+| [Mount type](#mount-type) | extensions | A kind of mount a module adds, with `REGISTER MOUNT-TYPE` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
 | [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
 | [Option](#option) | Wrappfile language | A `--name` or `--name=<value>` word |
@@ -241,7 +242,8 @@ adds a [handler](#handler) to: `INSTRUCTION`
 ([custom instructions](#custom-instruction)), `UNPACKER`
 ([unpackers](#unpacker)), `PATH-SCHEME` ([path schemes](#path-scheme)),
 `EDITOR` ([editors](#editor)), `COMMAND-RUNNER`
-([command runners](#command-runner)) and `WATCHABLE`
+([command runners](#command-runner)), `MOUNT-TYPE`
+([mount types](#mount-type)) and `WATCHABLE`
 ([watchables](#watchable)). wrappa's own support is registered the same way
 ([extensions/extension-points.md](extensions/extension-points.md)).
 
@@ -401,6 +403,18 @@ folder or a file of the Mac's: for one step, with `RUN --mount=…`, or until
 its `UNMOUNT` or its stage's end, with `MOUNT`. A mount named with `AS` is a
 [handle](#handle)
 ([wrappfile/processes-and-mounts.md](wrappfile/processes-and-mounts.md)).
+Its type is wrappa's (`store`, `bind`, `fetch`) or a module's
+[mount type](#mount-type).
+
+### Mount type
+
+A kind of [mount](#mount) a module adds, one of the
+[extension points](#extension-point), registered with
+`REGISTER MOUNT-TYPE` and written after `type=` (`type=wine::drive`). Its
+[executable handler](#executable-handler) places and removes it. One
+usable at launch has its target outside the app, and one may replace its
+target, which wrappa sets aside while it's in place
+([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
 
 ### Namespace
 

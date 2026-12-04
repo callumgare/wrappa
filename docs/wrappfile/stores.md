@@ -123,8 +123,12 @@ RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
 
 ## At launch
 
-A launch mounts nothing, as the app is signed and a mount would change it
-([LAUNCH](instructions.md#launch)). It reaches a store through its folder:
+A launch changes nothing in the app, as it's signed: wrappa's own mounts,
+which place a store in the app, aren't taken there
+([LAUNCH](instructions.md#launch)). A module's mount type usable at
+launch, whose target is outside the app, may take any store as its
+source (`source=store://saves`, a Wine prefix's link to the person's
+saves). Otherwise a launch reaches a store through its folder:
 
 ```dockerfile
 STORE saves

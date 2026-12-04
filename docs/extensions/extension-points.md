@@ -2,7 +2,7 @@
 
 An **extension point** is a place where wrappa looks something up while
 planning. A Wrappfile or a module can add to it with `REGISTER`. There are
-six extension points:
+seven extension points:
 
 | Extension point | What's registered | Looked up by | Its handler is given |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@ six extension points:
 | [`PATH-SCHEME`](#register-path-scheme) | A kind of path, such as Windows', written `wine://C:\…` or in a short form (`C:\…`), what it means, and how to download one | Its name, or a short form's pattern, where a path is given | `${handler.action}`, `${handler.path}`, `${handler.url}`, `${handler.destination}` |
 | [`EDITOR`](#register-editor) | A kind of change `EDIT` makes, by the options it takes | The options an `EDIT` is given | Its target, and its options (an executable handler only) |
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
+| [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, after `type=`, where a mount is given | Its settings, and what's alive (an executable handler only) |
 | [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([extension-protocol.md § "Watching"](extension-protocol.md#watching)) |
 
 wrappa's own support is registered the same way, before anything in a
@@ -25,6 +26,8 @@ Wrappfile:
   ([EDIT](../wrappfile/instructions.md#edit));
 - nothing for `COMMAND-RUNNER`: without a runner, the shell runs a command
   as written;
+- `store`, `bind` and `fetch` for `MOUNT-TYPE`
+  ([RUN](../wrappfile/instructions.md#run));
 - `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `STATE CHANGE`,
   `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
@@ -64,7 +67,7 @@ END
 ```
 
 - **`<extension point>` is a keyword**: `INSTRUCTION`, `UNPACKER`,
-  `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER` or `WATCHABLE`. It decides
+  `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER`, `MOUNT-TYPE` or `WATCHABLE`. It decides
   what the rest of the line means, as `CMD` does in Docker's
   `HEALTHCHECK CMD`. The set is wrappa's: a module can register for
   an extension point, but can't add one. `REGISTER KIND` registers no
@@ -72,8 +75,8 @@ END
   ([wrappfile/types.md § "REGISTER KIND"](../wrappfile/types.md#register-kind)).
 - **Its options are the extension point's own**: an instruction's name, an
   unpacker's matchers, a path scheme's name and patterns, an editor's
-  options and default target, a command runner's pattern, a watchable's
-  keyword.
+  options and default target, a command runner's pattern, a mount type's
+  name, a watchable's keyword.
 - **The handler is written in one of two ways**:
   - **a block**: the instructions in its body, planned where the handler is
     used, as if they were written there;
@@ -86,7 +89,8 @@ END
   complete without a handler ([Resolving](#resolving)). Any other opens a
   block, which `END` closes. So a block never takes `--to`, and a scheme or
   runner that works declaratively has no handler. A one-line `REGISTER INSTRUCTION` or `REGISTER UNPACKER` always
-  takes a path, and a `REGISTER EDITOR` is always one line.
+  takes a path, and a `REGISTER EDITOR` or `REGISTER MOUNT-TYPE` is always
+  one line.
 - **A block's body takes what a stage's does**, except `STAGE`. A
   declaration in it keeps its own scope: one with inherited scope is made in
   the stage the handler is used in
@@ -109,8 +113,9 @@ END
 it's made in the stage being built when it's reached, and inherited by every
 stage built `FROM` that one. A top-level one is inherited by every stage.
 
-- **An `INSTRUCTION`, `PATH-SCHEME` or `WATCHABLE` registers a name**,
-  which lines use: `PATCH`, `wine://`, `NET::PORT-OPEN`, and an `EDITOR`
+- **An `INSTRUCTION`, `PATH-SCHEME`, `MOUNT-TYPE` or `WATCHABLE` registers
+  a name**, which lines use: `PATCH`, `wine://`, `type=wine::drive`,
+  `NET::PORT-OPEN`, and an `EDITOR`
   the names of its options (`--registry`). So it's declared once in what a stage has. Registering
   a name the stage already has is an error, as declaring a `CONST` twice is.
   The exception is `http` and `https`, wrappa's own: registrations of them
@@ -550,6 +555,77 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
   renames it, rather than meaning one thing on one line and another on the
   next. An executable handler is given `RUN`'s own options and may read
   them, but can't refuse or redefine one.
+
+## REGISTER MOUNT-TYPE
+
+```dockerfile
+REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
+```
+
+A kind of [mount](../glossary.md#mount), beside wrappa's own `store`,
+`bind` and `fetch`: something a module places for some steps, given by a
+`RUN`'s `--mount` or a `MOUNT` as any mount is, so it has a mount's
+lifetime, handle, place in the plan and in each step's key, with nothing
+written for it:
+
+```dockerfile
+# Part of the wine module
+REGISTER MOUNT-TYPE drive --checksum=sha256:… bin/wine-handler
+```
+
+```dockerfile
+USE wine
+RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
+    wine "D:\setup.exe" /s
+```
+
+- **`<name>` registers a name**, as an `INSTRUCTION` does
+  ([Which one is used](#which-one-is-used)), written after `type=`
+  through the module's namespace (`type=wine::drive`). wrappa's own types
+  are registered before anything, and can't be replaced.
+- **Its settings are its own**, given by its handler's signature, a schema
+  for each, as a code instruction's options are, so `lint` checks a
+  mount's settings before anything runs. `type=` is wrappa's. Written as a
+  word, a setting given more than once is a list, and one given bare is
+  `true`; written as an object, each is a field
+  ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)).
+  A setting of a path's kind is resolved as any path is (a
+  `host-relative-path` for something read, `store://` included); one of
+  kind `text` is handed over as written, for a path the type reads its own
+  way (a Windows path, which the wine module's types resolve against the
+  prefix when the mount is placed).
+- **It's an executable handler**, asked for its signature, then, for each
+  mount of it, for the steps that place it and those that remove it, what
+  they need, and where they write
+  ([executable-handlers.md § "Mount types"](executable-handlers.md#mount-types)).
+  Its remove steps run whatever happens, as any mount's removal does.
+- **wrappa's rules hold on what it does**: what it reads outside the tree
+  is its needs, allowed by the rules a `bind` mount's source is
+  ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
+  and a kept store only at launch
+  ([wrappfile/stores.md](../wrappfile/stores.md)). Two mounts writing the
+  same path collide, which fails the plan: a type says where it writes,
+  its `target=` or what it writes instead (a drive's link, and its entry
+  in the registry).
+- **A type may replace its target**, saying so in its signature. Its
+  target may then exist, unlike any other mount's: as the mount is placed,
+  the handler asks wrappa to set the target aside, and wrappa puts it back
+  when the mount is removed, whatever happens. It's the one exception to "a
+  mount never hides a file"
+  ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)),
+  for a type that replaces a folder (a link to a store in place of the
+  folder a program writes to).
+- **It's told what's alive**, when it's planned and when it's placed, as
+  an editor is, so a type that changes what a running process holds (Wine's
+  registry) can refuse, or make the change through that process.
+- **Where it can be used** is its handler's to say
+  ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
+  A type used in a launch has its target outside the app, as a launch never
+  changes the signed app: in a disk image the launch attached, say
+  ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+
+Not decided yet: a block form, with one body that places a mount and one
+that removes it.
 
 ## REGISTER WATCHABLE
 

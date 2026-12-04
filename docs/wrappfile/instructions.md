@@ -16,7 +16,7 @@
 | [`MODULE`](#module) | declaration | A module's id, which owns its stores and locks. |
 | [`MOUNT`](#mount) | declaration | Places a store, a file or a download in the tree until its `UNMOUNT`. |
 | [`ON`](#on) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
-| [`REGISTER`](#register) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
+| [`REGISTER`](#register) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner, a mount type or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
 | [`REPEAT`](#repeat) (`UNTIL`) | block | Runs its body until a condition holds, at launch. |
 | [`RETURN`](#return) | control | The handle a custom instruction gives the line that uses it. |
 | [`RUN`](#run) | step | Runs a shell command, sandboxed. |
@@ -539,10 +539,13 @@ in the Dockerfile: it depends on where the build put the program.
 
   > **Unlike Second Chance's**, whose program starts in the app's folder
   > in Application Support, both forms start in `Contents/`.
-- **A launch mounts nothing.** The app is signed when it's built, and a
-  mount, a link placed in the app, would change it. A program reaches a
-  store through its folder's path, `${store.<name>}`, given to it by a
-  `LAUNCH` block's `RUN` ([Stores](stores.md#at-launch)).
+- **A launch changes nothing in the app.** The app is signed when it's
+  built, so wrappa's own mounts, which place something in the app, aren't
+  taken in a launch; a module's [mount type](../glossary.md#mount-type)
+  usable at launch is, as its target is outside the app (in a disk image
+  the launch attached). A program reaches a store through its folder's
+  path, `${store.<name>}`, given to it by a `LAUNCH` block's `RUN`
+  ([Stores](stores.md#at-launch)).
 - **The last `LAUNCH` a stage reaches wins**, counting what it inherits
   through `FROM`, after `IF`s are decided; a stage with none has its
   parent's. The target must reach one, or have an
@@ -583,11 +586,12 @@ in the app, the first time only.
   can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../extensions/executable-handlers.md#where-it-can-be-used)),
   `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`, `WHILE` and
-  `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, and `IF`s and
-  custom instructions made only of these.
+  `BREAK`), the declarations `CONST`, `STATE` and `SIGNAL`, `MOUNT`,
+  `UNMOUNT` and `RUN --mount` of a mount type usable at launch, and `IF`s
+  and custom instructions made only of these.
   - **The rest aren't taken there**: `ADD`, every record (`APP`, `LAUNCH`), the
-    other declarations (`STORE`, `LOCK`, `INPUT`, …), `MOUNT` and
-    `UNMOUNT`, `USE`, `STAGE` and `LAYER-HINT`. What a launch may reach,
+    other declarations (`STORE`, `LOCK`, `INPUT`, …), a mount of wrappa's
+    own types, `USE`, `STAGE` and `LAYER-HINT`. What a launch may reach,
     and what the app is, are decided when it's built.
   - **One reached any way fails the plan**: written in the block, in a custom
     instruction's block it uses, or among a code instruction's steps or
@@ -647,9 +651,14 @@ in the app, the first time only.
   the program does. It must not write to the app, which is never written to
   once built: a step writes to a store, through its folder,
   `${store.<name>}`.
-- **A `RUN` in it takes no `--mount`, and it has no `MOUNT`**, which fail
-  the plan: a mount would change the signed app, and a `bind` or `fetch`
-  mount reads what only the Mac that builds has.
+- **A mount in it is of a module's mount type usable at launch**, by a
+  `RUN`'s `--mount` or a `MOUNT`, lasting until its step ends, its
+  `UNMOUNT`, or the launch's end. Its target is outside the app, so it
+  changes nothing signed, and it may name a kept store
+  (`source=store://saves`). wrappa's own types (`store`, `bind`, `fetch`)
+  fail the plan there: each places something in the app, and a `bind` or
+  `fetch` mount reads what only the Mac that builds has
+  ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
 - **It's a launch like any other**: the last `LAUNCH` a stage reaches wins,
   so a `LAUNCH <program>` after it replaces its steps, and it replaces a
   program before it. A `RUN` in it sets its own environment ([RUN](#run)).
@@ -740,7 +749,7 @@ STOP wineserver
 ```
 
 - **Its types and settings are a `RUN`'s `--mount`'s** (`store`, `bind`,
-  `fetch`), with the same rules for its target ([RUN](#run)), written the
+  `fetch`, and a module's), with the same rules for its target ([RUN](#run)), written the
   same two ways: as a word, or as an object after `=`
   (`MOUNT = {type: "store", source: "downloads", target: "downloads/"} AS downloads`).
 - **A `bind` or `fetch` mount is a clone in the tree**, reachable by every
@@ -754,7 +763,9 @@ STOP wineserver
   until its stage's end.
 - **It isn't a step**, and keeps no layer: no layer is kept while it's in
   place ([processes-and-mounts.md § "Layers"](processes-and-mounts.md#layers)).
-- **Build only**: a launch mounts nothing.
+- **In a launch, only a mount of a type usable there**, whose target is
+  outside the app ([The block form](#the-block-form)). It lasts until its
+  `UNMOUNT` or the launch's end.
 
 ## ON
 
@@ -1296,7 +1307,11 @@ no further into it ([syntax.md](syntax.md)).
     mount while it's in place, as it can a `MOUNT`'s, and lint warns of a
     `RUN --mount` while one is alive.
   - **Its target is a path in the app**, and one that already exists is an
-    error, so a mount never hides a file.
+    error, so a mount never hides a file. The one exception is a module's
+    mount type that replaces its target (a link to a store in place of a
+    folder): wrappa sets what's there aside while the mount is in place,
+    and puts it back when it's removed, whatever happens
+    ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
   - **It's a word, or an object**: `type=…,<setting>=<value>,…` split at
     commas, or, when the value starts with `{`, an
     [expression](../glossary.md#expression), an object with a field for
@@ -1319,6 +1334,10 @@ no further into it ([syntax.md](syntax.md)).
     a relative one in the Wrappfile's folder; another stage's
     (`stage://<stage>/<path>`); or a path scheme's that resolves to one of
     these.
+  - **`type=<module>::<name>,…`**: a module's
+    [mount type](../glossary.md#mount-type), with settings of its own
+    (`type=wine::drive,letter=d,source=${input.disc-1}`), registered with
+    [`REGISTER MOUNT-TYPE`](../extensions/extension-points.md#register-mount-type).
   - **`type=fetch,url=<url>,sha256=<hash>,target=<path>`**: a download (a
     URL, or a path in a scheme that downloads) by its
     hash, through the

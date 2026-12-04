@@ -62,7 +62,7 @@ Every message is an object with a `type`.
 ```
 
 - **`provider`** is the extension point the request is for (`instruction`,
-  `unpacker`, `path-scheme`, `editor`, `command-runner`, `watchable`), **`action`** what's asked of it, and
+  `unpacker`, `path-scheme`, `editor`, `command-runner`, `mount-type`, `watchable`), **`action`** what's asked of it, and
   **`phase`** when it's asked: `lint`, `plan`, `build` or `launch`. Each
   provider has its own actions ([The actions](#the-actions)).
 - **An action's properties sit beside them**, at the top level: `type`,
@@ -96,6 +96,9 @@ Every message is an object with a `type`.
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
+| `mount-type` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
+| `mount-type` | `describe` | `lint` or `plan` | for each mount of the type | `settings`, `context` | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
+| `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `watchable` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
 | `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
 | `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
@@ -363,6 +366,50 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
   ([Processes](#processes)): it must stop the process from its `input` and
   `pid` alone.
 
+### Mount types
+
+A mount type's signature is asked once, as an instruction's is; then each
+mount of it is described, when it's linted and planned:
+
+```json
+← { "type": "response", "id": "s1", "signature": {
+      "settings": { "type": "object",
+        "properties": { "letter": { "type": "string" }, "cdrom": { "type": "boolean" },
+                        "source": { "type": "array", "items": { "type": "string", "format": "wrappa:host-relative-path" } } },
+        "required": ["letter", "source"] },
+      "used-in": ["build"], "replaces-target": false } }
+
+→ { "type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan",
+    "settings": { "letter": "d", "cdrom": true, "source": ["/Users/me/discs/disc-1"] },
+    "context": { "used-in": "build", "alive": { … }, … } }
+← { "type": "response", "id": "m1",
+    "place": [ { "execute": { "place": "d" }, "label": "drive D:",
+                 "needs": { "mounts": [ { "type": "bind", "source": "/Users/me/discs/disc-1", "target": "SharedSupport/.wine-drives/d" } ] } } ],
+    "remove": [ { "execute": { "remove": "d" } } ],
+    "writes": [ "SharedSupport/wine-prefix/dosdevices/d:", "SharedSupport/wine-prefix/system.reg" ] }
+```
+
+- **`settings`** in its signature is a schema, an object with a field for
+  each setting ([wrappfile/types.md § "The JSON form"](../wrappfile/types.md#the-json-form)),
+  which `lint` checks each mount's against; **`used-in`** is where it can
+  be used, `build`, `launch` or both; **`replaces-target`**, `true` for a
+  type whose target may exist, which it sets aside
+  ([`set-aside`](#set-aside-moving-a-targets-contents-aside)).
+- **`settings`** in `describe` are the mount's, `type` aside, each
+  resolved by its kind (a path in full), a repeated one a list.
+- **`place`** and **`remove`** are steps, as a code instruction's are
+  ([Steps](#steps)): `place`'s run where the mount is placed, before its
+  step or at its `MOUNT`; `remove`'s where it's removed, after its step, at
+  its `UNMOUNT`, or wherever wrappa removes what's in place, whatever
+  happened. A `mounts` need of wrappa's own types is placed before the
+  first `place` step and removed after the last `remove` step.
+- **`writes`** is every path in the tree its steps change, for wrappa to
+  refuse two mounts that collide; at launch, `[]`, as a launch's mount
+  writes outside the app.
+- **It's asked again only when its request changes**, as any asking action
+  is; what's alive is in its `context`, so a mount beside a running
+  process is described for that process.
+
 ### Watching
 
 A [watchable](../glossary.md#watchable) registered with a program
@@ -416,8 +463,8 @@ then, each time a signal it's the watcher of is
 
 While it handles `execute`, `download` or `watch`, and only then, a handler
 can send wrappa requests of its own, with no `provider` or `phase`: only an
-`action`, `call`, `download`, `started`, `ready` or, while it watches,
-`trigger` ([Watching](#watching)).
+`action`, `call`, `download`, `started`, `ready`, `belongs-to`,
+`set-aside` or, while it watches, `trigger` ([Watching](#watching)).
 
 - **Each `call` and `download` is one it declared** when it was planned: in its execute step's
   `calls` and `needs`, or, for a path scheme's `download`, in `resolve`'s
@@ -461,6 +508,43 @@ can send wrappa requests of its own, with no `provider` or `phase`: only an
   ignored when the `START` has `--ready-when`, which decides instead.
 - **A process that ends before it's sent** fails the `START`. Sent by a step
   that didn't declare `ready`, or twice, it's answered with an `error`.
+
+### `belongs-to`: a started process's programs
+
+```json
+← { "type": "request", "id": "b1", "action": "belongs-to", "pids": [4190, 4191], "process": 0 }
+→ { "type": "response", "id": "b1", "ok": true }
+```
+
+- **Sent by a command runner's execute step for a `RUN`**, naming programs
+  its command started that serve a started process rather than the step:
+  Wine's own services, started by a Wine program but serving the server.
+  `process` is that process's position among `context.alive`'s processes,
+  and must be one this handler runs.
+- **wrappa hands them over**: the `RUN`'s clean-up leaves them
+  ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
+  and they're stopped with that process.
+- **It's not declared**, as which programs start is the work's own to know.
+  Naming a process the handler doesn't run, or one not alive, is answered
+  with an `error`.
+
+### `set-aside`: moving a target's contents aside
+
+```json
+← { "type": "request", "id": "a1", "action": "set-aside",
+    "path": "/Users/me/Library/Caches/wrappa/wine/com.example.drift/prefix/drive_c/users/wrappa/Documents" }
+→ { "type": "response", "id": "a1", "ok": true }
+```
+
+- **Sent by a mount type's `place` step**, for a type whose signature has
+  `replaces-target`, with the path its target resolved to, before it puts
+  anything there.
+- **wrappa moves what's at the path aside**, beside it on the same volume,
+  and puts it back once the mount's last `remove` step has run, whatever
+  happened. It's answered once the path is free.
+- **The path must be where the mount may write**: in the tree at build, in
+  a path its `writes` names; at launch, a path outside the app that its
+  needs reach. Anything else is answered with an `error`.
 
 ### `call`: running an instruction
 

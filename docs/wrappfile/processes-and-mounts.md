@@ -39,6 +39,14 @@ STOP wineserver
   # the server is stopped at the stage's end
   ```
 
+- **`RUN --mount` is the one-step form**: a `MOUNT` before the step and an
+  `UNMOUNT` after it, written in one
+  ([instructions.md § "RUN"](instructions.md#run)).
+- **A mount's type is wrappa's or a module's**: `store`, `bind` and
+  `fetch`, or one a module registers, such as the wine module's drives
+  ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](../extensions/extension-points.md#register-mount-type)).
+  A module's type that replaces its target is the one mount whose target
+  may exist, which wrappa sets aside while it's in place.
 - **They need a tree**: `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT` run a
   process or change the tree, so where there's none (the top level, given a
   `--target`, and a module's top level) they're skipped, as steps are
@@ -127,13 +135,17 @@ A `RUN` is contained: when its command exits, wrappa waits up to ten
 seconds for the rest of what it started to end, then stops what's left, with
 `SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. A program a `RUN` starts
 that belongs to a started process instead (Wine's own services, started by
-a Wine program but serving the server) is the command runner's to say
-([Command runners](#command-runners)).
+a Wine program but serving the server) is left: the command runner's work
+names it, and it's stopped with that process
+([extensions/extension-protocol.md § "`belongs-to`"](../extensions/extension-protocol.md#belongs-to-a-started-processs-programs)).
 
 ## In a `LAUNCH` block
 
-The same instructions, but `MOUNT` and `UNMOUNT`, as a launch mounts
-nothing ([instructions.md § "The block form"](instructions.md#the-block-form)).
+The same instructions, but a mount is only of a module's type usable at
+launch, whose target is outside the app, as a launch changes nothing in
+the signed app
+([instructions.md § "The block form"](instructions.md#the-block-form)).
+A Wine prefix's links to stores, made in its attached image, are one.
 
 ```dockerfile
 LAUNCH
@@ -146,9 +158,9 @@ END
 - **What's alive at a line is known only as the launch runs**, as an `IF`
   there is decided then. A `STOP` of a process that isn't alive does
   nothing.
-- **What's alive when the launch ends is stopped**, newest first: when its
-  last step ends, when a step fails, and when the person quits. An unnamed
-  process lasts until then.
+- **What's alive when the launch ends is stopped or removed**, newest
+  first: when its last step ends, when a step fails, and when the person
+  quits. An unnamed process or mount lasts until then.
 
 ## Command runners
 
@@ -168,10 +180,6 @@ A command runner that takes a `START`'s command runs it as it would a
 
 - **Whether a process that ends unexpectedly fails the build** as soon as
   wrappa notices, rather than at its `WAIT` or `STOP`.
-- **Whether `RUN --mount` stays**, as shorthand for a `MOUNT` and an
-  `UNMOUNT` around the step, or goes, so that every mount is written one
-  way.
 - **The names**: `START` reuses Docker's container command; `SPAWN` would
   leave nothing of an old meaning behind.
-- **How a runner says a program a `RUN` started belongs to a started
-  process**, in the protocol.
+

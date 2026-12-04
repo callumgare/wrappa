@@ -333,6 +333,13 @@ in one of three ways:
   take ([extension-points.md § "Its options"](extension-points.md#its-options)). A command that runs in a `LAUNCH`
   block runs as any launch step does ([In a launch](#in-a-launch)).
 
+A program its command starts that serves a started process rather than
+the step (Wine's own services, serving the server) is handed to that
+process, by its work's
+[`belongs-to`](extension-protocol.md#belongs-to-a-started-processs-programs),
+so the `RUN`'s clean-up leaves it
+([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)).
+
 Its answers are planned, as all its asking is, so the plan shows what runs.
 A `START`'s command, or that of a `RUN` given a signal that takes its
 process (`--monitor-process`, `--fail-when`, `--done-when`), that it runs
@@ -340,6 +347,32 @@ itself is a process as a code instruction's use is
 ([As a process](#as-a-process)).
 It's told which processes are alive when it's asked about a command, so it
 can allow what a step needs to reach one (Wine's server socket).
+
+## Mount types
+
+```dockerfile
+REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
+```
+
+- **It's asked for its signature once**: its settings, each a schema,
+  which `lint` checks every mount of it against; where it can be used; and
+  whether it replaces its target
+  ([extension-points.md § "REGISTER MOUNT-TYPE"](extension-points.md#register-mount-type)).
+- **Then, for each mount of it, for two lists of steps**: those that place
+  it, before its step or at its `MOUNT`, and those that remove it, after
+  its step, at its `UNMOUNT`, or wherever wrappa removes what's in place
+  ([wrappfile/processes-and-mounts.md § "What ends them"](../wrappfile/processes-and-mounts.md#what-ends-them)).
+  It's given the mount's settings, resolved, and what's alive, and answers
+  with what its steps need (the folders they read, through wrappa's own
+  mounts, and the stores they reach) and the paths in the tree they write.
+- **Its steps' work is done as a code instruction's is**, in the sandbox
+  its needs make at build, unsandboxed at launch.
+- **One that replaces its target** asks wrappa, as it's placed, to set
+  the path its target resolved to aside
+  ([extension-protocol.md § "`set-aside`"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)),
+  and wrappa puts it back after its remove steps, whatever happened.
+- **The plan shows each mount's steps** under the step or `MOUNT` that
+  places it, as an editor's are under its `EDIT`.
 
 ## As a process
 
@@ -462,9 +495,11 @@ instruction's steps run when the app is opened, by the app's launcher.
 - **Every step and call must be usable in a launch**: one to a build-only
   instruction (`ADD`, or a code instruction that says so) fails the plan,
   naming the chain. In a build, likewise, one to a launch-only one fails it.
-- **It mounts nothing**, as a launch's `RUN` doesn't: a mount among its
-  needs fails the plan. It reaches a store through the store's folder,
-  given as a value at launch. As nothing is unpacked at launch (`ADD` is
+- **It mounts only what a launch can**: a mount of a module's type
+  usable at launch, whose target is outside the app. wrappa's own mounts
+  among its needs fail the plan, as they'd change the signed app. It
+  reaches a store through the store's folder, given as a value at launch,
+  or its `stores` need. As nothing is unpacked at launch (`ADD` is
   build-only, and there's no `fetch` mount), an unpacker is never asked at
   launch.
 - **The build puts it in the app**: an executable, or the Mac's one from an
