@@ -400,6 +400,18 @@ runs as the person too. It can reach whatever the person can.
   build's (the app and its stores readable, its stores writable, the
   network allowed), as a change recorded here.
 
+## Tools
+
+**A module's [tool](glossary.md#tool) runs unsandboxed**, as a launch
+does (Callum, 2026-12-04): a person runs it on purpose, outside any
+build, and it may read an app and its stores and change them (removing a
+person's old shadows). It takes a store's lock before it changes the
+store, as everything that uses one must
+([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+It reaches whatever the person can, so a tool is trusted as a module's
+code at launch is
+([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
+
 ## Deviations from Second Chance
 
 | Deviation | Decided |

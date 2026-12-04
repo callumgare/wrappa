@@ -71,6 +71,7 @@ Swift API alike.
 | [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
 | [Store](#store) | Wrappfile language | A named folder kept outside every app |
 | [Target](#target) | building | What a build makes the app from |
+| [Tool](#tool) | extensions | A command a module offers outside any build, run with `wrappa module` |
 | [Top level](#top-level) | Wrappfile language | Everything outside every `STAGE` and `REGISTER` block |
 | [Tree](#tree) | building | The files a stage builds, which become the app |
 | [Trigger](#trigger) | Wrappfile language | Each time a signal happens, and the verb for it |
@@ -245,7 +246,7 @@ adds a [handler](#handler) to: `INSTRUCTION`
 ([unpackers](#unpacker)), `PATH-SCHEME` ([path schemes](#path-scheme)),
 `EDITOR` ([editors](#editor)), `COMMAND-RUNNER`
 ([command runners](#command-runner)), `MOUNT-TYPE`
-([mount types](#mount-type)) and `WATCHABLE`
+([mount types](#mount-type)), `TOOL` ([tools](#tool)) and `WATCHABLE`
 ([watchables](#watchable)). wrappa's own support is registered the same way
 ([extensions/extension-points.md](extensions/extension-points.md)).
 
@@ -618,6 +619,15 @@ have a [lock](#lock)
 What a build makes the app from: the stage `--target` names, or without one
 the [top level](#top-level), the [default build](#default-build). Only the
 stages it needs are built, and it fixes the [run order](#run-order).
+
+### Tool
+
+A command a module offers outside any build, one of the
+[extension points](#extension-point), registered at its top level with
+`REGISTER TOOL` and run with `wrappa module <module> <tool>`: the wine
+module's `audit` and `shadows`. Its signature gives what it takes and the
+value it returns, and it runs unsandboxed, as a launch does
+([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
 
 ### Top level
 

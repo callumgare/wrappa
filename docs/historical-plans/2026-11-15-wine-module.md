@@ -3,8 +3,7 @@
 Status: decided (Callum, 2026-11-15 to 2026-12-04), and specified on
 2026-12-04 in [docs/modules/wine.md](../modules/wine.md),
 [docs/modules/rosetta.md](../modules/rosetta.md) and the
-general features it needed ([When it's decided](#when-its-decided)), but
-for module commands (decision 29), whose design is still to be settled.
+general features it needed ([When it's decided](#when-its-decided)).
 Nothing is implemented yet.
 
 ## What was reviewed
@@ -121,7 +120,7 @@ The review's open items decided (Callum, 2026-12-04,
   cache store out of a step's key, for the `gstreamer` store (28); a
   disc's label and serial come with the caller's copy, with options to
   override (10); and modules may add CLI commands, so the module offers
-  `wrappa wine audit` and `wrappa wine shadows` (29).
+  `wrappa module wine audit` and `wrappa module wine shadows` (29).
 
 ## The needs
 
@@ -887,7 +886,7 @@ Callum, 2026-11-15):
   whose app is gone is just space. `wrappa store list` sees only the
   `prefix-data` store as a whole. Shadows are removed only by hand, with
   the store (Callum, 2026-11-22), or one by one with the module's
-  `wrappa wine shadows` command (decision 29);
+  `wrappa module wine shadows` tool (decision 29);
 - the person's data survives a rebuild only through stores and registry
   layers. That's what makes "link the folders a program writes to" the rule
   and the shadow only the safety net. Lint could warn when a launch has no
@@ -1126,7 +1125,7 @@ registry-sources plan worked out:
   `identity.reg` is missing, the module makes a new GUID and writes it
   there before composing.
 - **Finding what matters**: a porter can't declare a key they don't know
-  about. The module's `wrappa wine audit <app>` command lists what's in an
+  about. The module's `wrappa module wine audit <app>` tool lists what's in an
   app's shadow and differs from its image, both files and registry values,
   after playing, saving and changing a setting (Callum, 2026-12-04,
   decision 29). It's like Second Chance's write audit, but read from the
@@ -1279,7 +1278,7 @@ a game that needs its discs only to install mounts them on the installer's
 | L8 | Not yet. The runner would need a "watch this exe instead" option, and a watchable for a Windows process (GAP-2, 17); side-by-side launch steps are a `START` in the `LAUNCH` block. |
 | L9 | Not the module's: what's good for everyone is patched into the `wine-mac-binaries` flavour the module uses; what's one program's is its Wrappfile's |
 | S1–S5 | The image and shadow, `wine::link` mounts, registry layers, the module's stores |
-| S6 | The shadow keeps everything, and the module's `wrappa wine audit` command finds it, through module commands, a new extension point (decision 29) |
+| S6 | The shadow keeps everything, and the module's `wrappa module wine audit` tool finds it, through tools, a new extension point (decision 29) |
 | F1 | `ON BUILD END` |
 | F2 | `WINE::PREFIX --unpack` |
 
@@ -1485,14 +1484,17 @@ a game that needs its discs only to install mounts them on the installer's
     ([Stores the module declares](#stores-the-module-declares)).
 29. ~~**Seeing what a person's prefix holds**~~ (S6, and listing shadows):
     decided (Callum, 2026-12-04): a way for modules to add CLI commands, a
-    new extension point, so the module offers `wrappa wine audit <app>`
+    new extension point, so the module offers `wrappa module wine audit <app>`
     (what the shadow changes from the image, files and registry values)
-    and `wrappa wine shadows <app>` (each shadow, its size, whether its
+    and `wrappa module wine shadows <app>` (each shadow, its size, whether its
     image is in an app here, and removing one under the store's lock). The
     work is library functions, which Second Chance's tools can call too.
-    Designed with the spec: its keyword, how a command is found (by the
-    module's name, or its id), what it may reach (an app and its stores,
-    outside any build), and the protocol's provider.
+    Designed (Callum, 2026-12-04): `REGISTER TOOL`, run as
+    `wrappa module <module> <tool>` (a core module's name or a path, as
+    `USE` names it), unsandboxed as a launch is, its arguments, options
+    and returned value given by a signature, so the CLI parses and prints
+    them and the Swift API returns the value. So the wine module's are
+    `wrappa module wine audit` and `wrappa module wine shadows`.
 
 ## When it's decided
 
@@ -1532,7 +1534,7 @@ the decisions need (review F20):
 - [x] A store out of the key: the `stores` need's `in-key`, for a cache
   store only, in stores.md, layers.md and the protocol's needs table
   (decision 28).
-- [ ] Module commands (not yet: their design goes to Callum first): a new extension point, in extension-points.md,
+- [x] Module commands, as tools (`REGISTER TOOL`, `wrappa module`): a new extension point, in extension-points.md,
   extension-protocol.md, executable-handlers.md and cli.md, a glossary
   entry (decision 29).
 - [x] types.md: a kind for "any path" (`WINE::DRIVE`'s folder, and

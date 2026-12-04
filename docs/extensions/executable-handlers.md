@@ -374,6 +374,22 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 - **The plan shows each mount's steps** under the step or `MOUNT` that
   places it, as an editor's are under its `EDIT`.
 
+## Tools
+
+```dockerfile
+REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
+```
+
+- **It's asked for its signature**, its arguments, options and the value
+  it returns, so `wrappa module <module> <name>` parses its command line
+  and prints its value with nothing written for it
+  ([extension-points.md § "REGISTER TOOL"](extension-points.md#register-tool)).
+- **Then it's run**, outside any build, unsandboxed, given what the person
+  or caller gave it, and answers with its value
+  ([extension-protocol.md § "Tools"](extension-protocol.md#tools)). It does
+  its own work, with no steps to plan, and takes the locks of the stores
+  it changes itself.
+
 ## As a process
 
 A use run as a process is the handler's to run: a code instruction's use

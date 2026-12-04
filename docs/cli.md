@@ -20,6 +20,7 @@ package is the product, and everything the CLI does can be done from Swift
 | [`wrappa store`](#wrappa-store) | `sc store` | Lists and removes stores |
 | [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer, or prunes them |
 | [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
+| [`wrappa module`](#wrappa-module) | none | Runs a module's [tool](glossary.md#tool) |
 
 A failure prints `error:` and its reason. A problem in a Wrappfile names its
 file and line. Every command exits with one of:
@@ -357,6 +358,40 @@ paste: `sha256:<hash>`, of a file's bytes or a folder's NAR serialisation.
 A symlink in a folder is hashed as a symlink, not followed. It reads only the path it's given, and exits non-zero if it can't
 read all of it.
 
+## wrappa module
+
+```text
+wrappa module <module> <tool> [<arguments and options>…] [--format text|json]
+wrappa module <module> <tool> --help
+wrappa module <module>
+```
+
+Runs a module's [tool](glossary.md#tool), a command it offers outside any
+build
+([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)):
+
+```text
+wrappa module wine audit ~/Applications/Drift.app
+wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
+wrappa module ./modules/steam.wrappfile sign-out
+```
+
+- **`<module>` is named as `USE` names one**: a core module by its name
+  (`wine`), any other by its path (with `./`, `../` or `/`). A module's
+  file named here is read as the Wrappfile given to `wrappa lint` is, and
+  a handler it registers as `USE` reads one, allowed or pinned by its
+  `--checksum`. Its top level is run, without a tree, to find its tools.
+- **What follows the tool is parsed by its signature**: its arguments and
+  options, written as an instruction's are, refused with exit code 2 if
+  they don't match, before the tool runs. `--help` prints them, and
+  `wrappa module <module>` lists the module's tools.
+- **It prints the value the tool returns**, as text, or as JSON with
+  `--format json`. A tool that fails exits 1, printing its error.
+- **It runs unsandboxed**, as a launch does
+  ([isolation.md § "Tools"](isolation.md#tools)).
+- **`--format`** and `--help` are wrappa's, so a tool can't declare
+  either.
+
 ## Deviations from Second Chance
 
 | Deviation | Decided |
@@ -370,6 +405,7 @@ read all of it.
 | The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the build where a layer could be kept, so a link a process makes and removes while it runs (a Wine session's drive links) passes, as a mount's does. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. Links a process removes, Callum, 2026-12-04, from the wine module's plan. |
 | An ad hoc build leaves a file already signed ad hoc, with the entitlements it would be given, as it is, rather than signing it again, so it keeps sharing its blocks with its clones in other apps. In Second Chance, only the app's own bundle is signed (`codesign --force --sign -`), and the files inside are left as they were. | Callum, 2026-11-22, from the wine module's plan: Wine's prepared programs and libraries are about 320 MB of each app. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
+| `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. |
 | `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

@@ -338,6 +338,21 @@ try await wrappa.layers.removeAll()
 
 As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
 
+## Modules' tools
+
+```swift
+let shadows = try await wrappa.modules.runTool("shadows", of: .core("wine"),
+                                               arguments: [appURL], options: [:])
+// a JSON value, checked against the tool's `returns`
+let tools = try await wrappa.modules.tools(of: .path(steamModuleURL))   // names and signatures
+```
+
+As `wrappa module` ([cli.md § "wrappa module"](cli.md#wrappa-module)): a
+module's [tool](glossary.md#tool), run outside any build, unsandboxed,
+given its arguments and options, which are checked against its signature,
+returning the value it gives back
+([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
+
 ## Where it lives
 
 The package's public products are `Wrappa` (everything above but the

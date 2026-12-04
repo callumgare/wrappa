@@ -612,7 +612,7 @@ of changed blocks.
   is the rule, and the shadow only the safety net.
 - **Other images' shadows are left alone**, so two builds of one app side
   by side keep their own. They're removed by hand, with the store, or one
-  by one with the module's command ([Commands](#commands)).
+  by one with the module's `shadows` tool ([Tools](#tools)).
 
 ## Its stores
 
@@ -661,20 +661,26 @@ WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
 - With `STALLED` on a log or folder, and `PROCESS … --window`, they tell a
   stuck installer from a slow one.
 
-## Commands
+## Tools
 
-The module adds two commands to the CLI, through module commands (to be
-specified with that extension point):
+Two [tools](../glossary.md#tool), run outside any build
+([cli.md § "wrappa module"](../cli.md#wrappa-module)):
 
-- **`wrappa wine audit <app>`** lists what the app's shadow changes from
-  its image, files and registry values, after playing, saving and
-  changing a setting, so a porter can give what matters a link or a
-  layer.
-- **`wrappa wine shadows <app>`** lists the app's shadows on this Mac, each
-  with its size and whether its image is in an app here, and removes one,
-  holding the `prefix-data` store's lock.
+```text
+wrappa module wine audit ~/Applications/Drift.app
+wrappa module wine shadows ~/Applications/Drift.app
+wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
+```
 
-Both are the library's functions, which a caller's own tools can call.
+- **`audit <app>`** lists what the app's shadow changes from its image,
+  files and registry values, after playing, saving and changing a
+  setting, so a porter can give what matters a link or a layer.
+- **`shadows <app>`** lists the app's shadows on this Mac, each with its
+  image's hash, its size, and whether that image is in an app here;
+  `--remove=<hash>` removes one, holding the `prefix-data` store's lock,
+  and refuses the shadow of an image that's attached.
+- **They run unsandboxed**, as any tool does, and are the library's
+  functions, which a caller's own tools can call too.
 
 ## What isn't the module's
 
@@ -704,6 +710,7 @@ Both are the library's functions, which a caller's own tools can call.
 | End-of-build work is `ON BUILD END`, which `WINE::PREFIX --create` registers. In Second Chance, it's the module's `finalize`. | Callum, 2026-11-22. |
 | The module has no in-process helpers. | Callum, 2026-11-15. |
 | Rosetta is asked for through the [rosetta module](rosetta.md), only when Wine is about to run. | Callum, 2026-11-15. |
+| What a shadow holds is listed by the `audit` tool, read from the shadow after playing, and shadows are listed and removed by the `shadows` tool (`wrappa module wine …`). In Second Chance, a write audit records what a program writes while it runs. | Callum, 2026-12-04. |
 
 ## Not decided yet
 

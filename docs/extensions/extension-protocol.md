@@ -62,8 +62,9 @@ Every message is an object with a `type`.
 ```
 
 - **`provider`** is the extension point the request is for (`instruction`,
-  `unpacker`, `path-scheme`, `editor`, `command-runner`, `mount-type`, `watchable`), **`action`** what's asked of it, and
-  **`phase`** when it's asked: `lint`, `plan`, `build` or `launch`. Each
+  `unpacker`, `path-scheme`, `editor`, `command-runner`, `mount-type`, `tool`, `watchable`), **`action`** what's asked of it, and
+  **`phase`** when it's asked: `lint`, `plan`, `build`, `launch`, or `tool`
+  for a tool run outside any build. Each
   provider has its own actions ([The actions](#the-actions)).
 - **An action's properties sit beside them**, at the top level: `type`,
   `id`, `provider`, `action` and `phase` are the only reserved names.
@@ -99,6 +100,8 @@ Every message is an object with a `type`.
 | `mount-type` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
 | `mount-type` | `describe` | `lint` or `plan` | for each mount of the type | `settings`, `context` | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
 | `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `tool` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
+| `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `temp` | `value`, or `error` |
 | `watchable` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
 | `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
 | `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
@@ -409,6 +412,30 @@ mount of it is described, when it's linted and planned:
 - **It's asked again only when its request changes**, as any asking action
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
+
+### Tools
+
+```json
+← { "type": "response", "id": "g1", "signature": {
+      "options": { "type": "object", "properties": { "remove": { "type": "string" } } },
+      "arguments": { "type": "array", "items": [ { "type": "string" } ], "minItems": 1, "maxItems": 1 },
+      "returns": { "type": "array", "items": { "type": "object" } } } }
+
+→ { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool",
+    "options": [], "arguments": ["/Users/me/Applications/Drift.app"], "temp": "/private/var/folders/…/T/wrappa-tool-5d1e" }
+← { "type": "response", "id": "t1", "value": [ { "image": "4c13…", "size": 81264640, "in-an-app": true } ] }
+```
+
+- **Its signature** gives its `options` and `arguments`, as a code
+  instruction's do ([Signatures](#signatures)), and `returns`, the schema
+  of the value it gives back. A path among its arguments or options is
+  absolute, as the CLI makes every path it's given.
+- **`run`** is sent once, with what the person or caller gave, checked
+  against the signature. Its `value` is checked against `returns`, and one
+  that doesn't match is an error naming the tool.
+- **It's unsandboxed**, as a launch's steps are
+  ([At launch](#at-launch)), and sends wrappa no requests: no `call` or
+  `download`, as it's not a step of any build.
 
 ### Watching
 

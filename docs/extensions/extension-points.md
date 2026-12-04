@@ -2,7 +2,7 @@
 
 An **extension point** is a place where wrappa looks something up while
 planning. A Wrappfile or a module can add to it with `REGISTER`. There are
-seven extension points:
+eight extension points:
 
 | Extension point | What's registered | Looked up by | Its handler is given |
 | --- | --- | --- | --- |
@@ -11,6 +11,7 @@ seven extension points:
 | [`PATH-SCHEME`](#register-path-scheme) | A kind of path, such as Windows', written `wine://C:\…` or in a short form (`C:\…`), what it means, and how to download one | Its name, or a short form's pattern, where a path is given | `${handler.action}`, `${handler.path}`, `${handler.url}`, `${handler.destination}` |
 | [`EDITOR`](#register-editor) | A kind of change `EDIT` makes, by the options it takes | The options an `EDIT` is given | Its target, and its options (an executable handler only) |
 | [`COMMAND-RUNNER`](#register-command-runner) | A way to run a command, rewriting it or running it itself | A pattern, or its handler's answer, for each `RUN`'s command | `${handler.command}`, `${handler.rest}`, and `${param.…}`, the options it declares |
+| [`TOOL`](#register-tool) | A command a module offers outside any build, run as `wrappa module <module> <tool>` | Its name, where a module's tool is run | Its arguments and options (an executable handler only) |
 | [`MOUNT-TYPE`](#register-mount-type) | A kind of [mount](../glossary.md#mount), placed for some steps by `RUN --mount` or `MOUNT` (a Wine drive) | Its name, after `type=`, where a mount is given | Its settings, and what's alive (an executable handler only) |
 | [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([extension-protocol.md § "Watching"](extension-protocol.md#watching)) |
 
@@ -26,6 +27,7 @@ Wrappfile:
   ([EDIT](../wrappfile/instructions.md#edit));
 - nothing for `COMMAND-RUNNER`: without a runner, the shell runs a command
   as written;
+- nothing for `TOOL`: wrappa's own commands are its CLI's;
 - `store`, `bind` and `fetch` for `MOUNT-TYPE`
   ([RUN](../wrappfile/instructions.md#run));
 - `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `STATE CHANGE`,
@@ -67,7 +69,7 @@ END
 ```
 
 - **`<extension point>` is a keyword**: `INSTRUCTION`, `UNPACKER`,
-  `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER`, `MOUNT-TYPE` or `WATCHABLE`. It decides
+  `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER`, `MOUNT-TYPE`, `TOOL` or `WATCHABLE`. It decides
   what the rest of the line means, as `CMD` does in Docker's
   `HEALTHCHECK CMD`. The set is wrappa's: a module can register for
   an extension point, but can't add one. `REGISTER KIND` registers no
@@ -76,7 +78,7 @@ END
 - **Its options are the extension point's own**: an instruction's name, an
   unpacker's matchers, a path scheme's name and patterns, an editor's
   options and default target, a command runner's pattern, a mount type's
-  name, a watchable's keyword.
+  name, a tool's name, a watchable's keyword.
 - **The handler is written in one of two ways**:
   - **a block**: the instructions in its body, planned where the handler is
     used, as if they were written there;
@@ -89,8 +91,8 @@ END
   complete without a handler ([Resolving](#resolving)). Any other opens a
   block, which `END` closes. So a block never takes `--to`, and a scheme or
   runner that works declaratively has no handler. A one-line `REGISTER INSTRUCTION` or `REGISTER UNPACKER` always
-  takes a path, and a `REGISTER EDITOR` or `REGISTER MOUNT-TYPE` is always
-  one line.
+  takes a path, and a `REGISTER EDITOR`, `REGISTER MOUNT-TYPE` or `REGISTER TOOL`
+  is always one line.
 - **A block's body takes what a stage's does**, except `STAGE`. A
   declaration in it keeps its own scope: one with inherited scope is made in
   the stage the handler is used in
@@ -113,9 +115,9 @@ END
 it's made in the stage being built when it's reached, and inherited by every
 stage built `FROM` that one. A top-level one is inherited by every stage.
 
-- **An `INSTRUCTION`, `PATH-SCHEME`, `MOUNT-TYPE` or `WATCHABLE` registers
-  a name**, which lines use: `PATCH`, `wine://`, `type=wine::drive`,
-  `NET::PORT-OPEN`, and an `EDITOR`
+- **An `INSTRUCTION`, `PATH-SCHEME`, `MOUNT-TYPE`, `TOOL` or `WATCHABLE`
+  registers a name**, which lines use: `PATCH`, `wine://`,
+  `type=wine::drive`, `wrappa module wine audit`, `NET::PORT-OPEN`, and an `EDITOR`
   the names of its options (`--registry`). So it's declared once in what a stage has. Registering
   a name the stage already has is an error, as declaring a `CONST` twice is.
   The exception is `http` and `https`, wrappa's own: registrations of them
@@ -626,6 +628,49 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
 
 Not decided yet: a block form, with one body that places a mount and one
 that removes it.
+
+## REGISTER TOOL
+
+```dockerfile
+REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
+```
+
+A command a module offers outside any build, which a person runs with
+`wrappa module <module> <name>` ([cli.md § "wrappa module"](../cli.md#wrappa-module)),
+and a caller from the [Swift API](../swift-api.md#modules-tools): a
+module's own way to look at, or tidy, what its apps leave on a Mac.
+
+```dockerfile
+# Part of the wine module
+REGISTER TOOL audit --checksum=sha256:… bin/wine-handler
+REGISTER TOOL shadows --checksum=sha256:… bin/wine-handler
+```
+
+```text
+wrappa module wine audit ~/Applications/Drift.app
+wrappa module ./modules/steam.wrappfile sign-out
+```
+
+- **It's registered at a module's top level**, as a tool belongs to the
+  module, not to a stage or a build: one registered anywhere else fails
+  `lint`. `<name>` is registered as an instruction's is, but read only
+  after `wrappa module` and the module, so it can never clash with a
+  command of wrappa's, or another module's tool.
+- **It has a signature**, asked of its handler as a code instruction's
+  is: the arguments and options it takes and the value it returns, each a
+  schema ([wrappfile/types.md](../wrappfile/types.md)). So the CLI parses
+  its command line from it, refusing what doesn't match before the tool
+  runs, and prints the value it returns
+  ([extension-protocol.md § "Tools"](extension-protocol.md#tools)).
+- **It's an executable handler only**, as it runs outside any build, with
+  no tree for a block's instructions.
+- **It runs unsandboxed, as a launch does**
+  ([isolation.md § "Tools"](../isolation.md#tools)): it's run by a person,
+  or a caller, on purpose. It finds an app's stores as the launcher does
+  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)),
+  and takes a store's lock itself before it changes the store, as anything
+  that uses a store must
+  ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
 
 ## REGISTER WATCHABLE
 
