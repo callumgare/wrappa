@@ -14,9 +14,10 @@ is in [instructions.md](instructions.md); what a value can be, in
 INPUT disc --kind=host-relative-path
 STATE renderer --one-of=metal,opengl = "metal"     # options before the =
 CONST window = {width: 800, height: 600}
-USE wine                                            # for wine::prefix, and its command runner
+USE wine                                            # for wine::v10, and its command runner
 
-STAGE game FROM wine::prefix
+STAGE game FROM wine::v10
+  WINE::PREFIX --create
   ADD ${input.disc} Resources/game/
   START wineserver --foreground --persistent AS wineserver
   RUN wine C:\setup\setup.exe /s \
@@ -339,7 +340,7 @@ The slot decides how a word is read, never the word:
 - **A module's name follows the rule for stage names**, and can't be `app`
   ([modules/overview.md](../modules/overview.md)).
 - **A name a module provides is written after the module's and a `::`**,
-  as a namespace is in C++ or Rust: `STAGE game FROM wine::prefix`,
+  as a namespace is in C++ or Rust: `STAGE game FROM wine::v10`,
   `WINE::INSTALL`, `${wine::const.bin}`, `--kind=wine::session`; through a
   module of a module, `b::c::helper` ([modules/overview.md](../modules/overview.md)).
 - **Names keep their dashes** (`state.running-jobs`), so in an expression a

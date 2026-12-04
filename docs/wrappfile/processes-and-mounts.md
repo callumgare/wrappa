@@ -119,8 +119,9 @@ progress:
   it has run that long in all, progress or not, a duration such as `2h`.
 
 ```dockerfile
-STAGE game FROM wine::prefix
-  SIGNAL install-stalled ON STALLED "drive_c/Program Files" --for=10m
+STAGE game FROM wine::v10
+  WINE::PREFIX --create
+  SIGNAL install-stalled ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
   SIGNAL install-finished
     PARAM installer --kind=process
     ON LOG "${param.installer.output}" CONTAINS "Installation complete"

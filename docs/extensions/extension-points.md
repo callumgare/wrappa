@@ -234,7 +234,7 @@ A module for Wine registers one:
 ```dockerfile
 # Part of a module for Wine
 REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] \
-    --match=^[Cc]:\\ --to=SharedSupport/prefix/drive_c/ --separator="\"
+    --match=^[Cc]:\\ --to=SharedSupport/wine-prefix/drive_c/ --separator="\"
 ```
 
 ```dockerfile
@@ -242,11 +242,11 @@ ADD setup.exe "wine://C:\Program Files\Drift\setup.exe"   # the full form
 ADD setup.exe "C:\Program Files\Drift\setup.exe"          # the short form: the same path
 ```
 
-Each is planned as `SharedSupport/prefix/drive_c/Program Files/Drift/setup.exe`,
+Each is planned as `SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe`,
 and the plan shows the full form it came from.
 
 Only `C:` resolves: a prefix's other drives aren't in the tree. `Z:` is the
-Mac's `/`, which a path in the app must never reach. A module that mounts
+Mac's `/`, which a path in the app must never reach. A module that adds
 drives as it goes resolves with an executable handler instead, reading
 which drives there are from a state
 ([extension-protocol.md § "A path scheme that resolves from a state"](extension-protocol.md#a-path-scheme-that-resolves-from-a-state)).

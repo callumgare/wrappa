@@ -109,7 +109,7 @@ The syntax is specified in [syntax.md](syntax.md). In short:
   `STATE mode`); **one that labels what a line makes comes after `AS`**
   (`START … AS server`, `USE … AS wine`).
 - **A name a module provides is written after the module's and a `::`**:
-  `STAGE game FROM wine::prefix`, `WINE::INSTALL`, `${wine::const.bin}`
+  `STAGE game FROM wine::v10`, `WINE::INSTALL`, `${wine::const.bin}`
   ([modules/overview.md](../modules/overview.md)).
 - **A relative path is in the app**, from its `Contents/`, except where a
   step reads a file of the Mac building it, where it's in the Wrappfile's

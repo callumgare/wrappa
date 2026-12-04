@@ -143,8 +143,8 @@ extension CoreModules {
       file: "Modules/wine/wine.wrappfile",          // for error messages
       wrappfile: ##"""
         REGISTER INSTRUCTION install ./Install/
-        STAGE prefix
-          ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-11.0.tar.xz SharedSupport/
+        STAGE v10
+          ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-10.0.tar.xz SharedSupport/
         END
         """##,
       instructions: [

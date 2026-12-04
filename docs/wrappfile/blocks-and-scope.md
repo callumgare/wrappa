@@ -490,8 +490,8 @@ END
 
 - **A stage built `FROM` a module's stage inherits what that stage
   declares and registers under the module's name**, as the importer already
-  names the module's things: `STAGE game FROM wine::prefix` has
-  `${wine::state.drives}`, `WINE::INSTALL` and `wine::prefix-cache`, never
+  names the module's things: `STAGE game FROM wine::v10` has
+  `${wine::state.drives}`, `WINE::INSTALL` and `wine::prefix-data`, never
   `${state.drives}`. Its handlers, being the module's, still name them by
   their short names. A module imported `DIRECTLY` has no name, so a stage
   built from one of its stages inherits its things as its own.

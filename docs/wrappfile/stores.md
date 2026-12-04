@@ -34,7 +34,7 @@ STORE saves
     full name is `app::saves`;
   - **a module's**, shared by `app`, is owned by the module's id, which the
     module states with [`MODULE`](instructions.md#module)
-    (`com.example.wine::prefix-cache`), whatever name the importer gives the
+    (`com.example.wine::prefix-data`), whatever name the importer gives the
     module, so renaming an import keeps its stores;
   - **one shared by `module`** is owned by the module's id too, one store
     for every app (`com.example.steam::sign-in`), so the full name says
@@ -50,7 +50,7 @@ STORE saves
 
   In a Wrappfile, a store is named as anything is: by its short name in the
   file that declares it, and through the module's
-  [namespace](../glossary.md#namespace) elsewhere (`wine::prefix-cache`). Its
+  [namespace](../glossary.md#namespace) elsewhere (`wine::prefix-data`). Its
   full name is what the CLI shows and takes ([cli.md § "wrappa store"](../cli.md#wrappa-store)).
 - **A lock is held by a build while a step uses the store**, or while a
   `MOUNT` of it is in place, for the build's

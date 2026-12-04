@@ -191,7 +191,7 @@ SIGNAL second-chance-phase
   FIELD name --kind=text
 END
 
-STAGE game FROM wine::prefix
+STAGE game FROM wine::v10
   TRIGGER second-chance-phase --name=installing-game
   ADD ${input.disc-1} ${const.install-dir}/
   RUN ./setup.sh

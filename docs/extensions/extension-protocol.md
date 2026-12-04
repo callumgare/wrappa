@@ -58,7 +58,7 @@ Every message is an object with a `type`.
 ```json
 → { "type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan",
     "path": "wine://D:\\patch.exe", "use": "app", "context": { … } }
-← { "type": "response", "id": "r1", "path": "SharedSupport/prefix/drive_d/patch.exe" }
+← { "type": "response", "id": "r1", "path": "SharedSupport/patches/patch.exe" }
 ```
 
 - **`provider`** is the extension point the request is for (`instruction`,
@@ -353,7 +353,7 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
 
 ```json
 → { "type": "request", "id": "x1", "provider": "command-runner", "action": "stop", "phase": "build",
-    "input": { "prefix": "SharedSupport/prefix" }, "pid": 4182 }
+    "input": { "prefix": "SharedSupport/wine-prefix" }, "pid": 4182 }
 ← { "type": "response", "id": "x1" }
 ```
 
@@ -816,39 +816,41 @@ Used where it can't be:
 
 ```dockerfile
 USE wine
-STAGE game FROM wine::prefix
-  WINE::MOUNT-DRIVE d ${input.disc}
+STAGE game FROM wine::v10
+  WINE::PREFIX --create
+  WINE::DRIVE d SharedSupport/patches
   ADD patch.exe D:\patch.exe
 END
 ```
 
-`WINE::MOUNT-DRIVE` adds a drive and says so in the module's `drives` state,
-which the scheme's `resolve` reads. Both are the module's handlers, so both
+`WINE::DRIVE` links a drive to its folder, never copying it, and records it
+in the module's `drives` state, which the scheme's `resolve` reads, so
+`D:\…` resolves from the next line. Both are the module's handlers, so both
 name the state `drives`, though the importer reads it as
-`${wine::state.drives}`, as a stage built `FROM wine::prefix` inherits the
+`${wine::state.drives}`, as a stage built `FROM wine::v10` inherits the
 module stage's states under the module's name
 ([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 
 ```json
 → { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "WINE::MOUNT-DRIVE", "options": [], "arguments": ["d", "/Volumes/Drift"],
+    "instruction": "WINE::DRIVE", "options": [], "arguments": ["d", "SharedSupport/patches"],
     "context": { "used-in": "build", "stage": "game",
-                 "states": { "drives": { "c": "SharedSupport/prefix/drive_c" } }, … } }
+                 "states": { "drives": {} }, … } }
 ← { "type": "response", "id": "r1",
-    "steps": [ { "instruction": "ADD", "options": [], "arguments": ["/Volumes/Drift", "SharedSupport/prefix/drive_d/"] } ],
-    "sets": { "drives": { "c": "SharedSupport/prefix/drive_c", "d": "SharedSupport/prefix/drive_d" } } }
+    "steps": [ { "execute": { "letter": "d", "folder": "SharedSupport/patches" }, "label": "record drive D:" } ],
+    "sets": { "drives": { "d": "SharedSupport/patches" } } }
 
 → { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan",
     "path": "wine://D:\\patch.exe", "use": "app",
-    "context": { "states": { "drives": { "c": "SharedSupport/prefix/drive_c", "d": "SharedSupport/prefix/drive_d" } }, … } }
-← { "type": "response", "id": "r2", "path": "SharedSupport/prefix/drive_d/patch.exe" }
+    "context": { "states": { "drives": { "d": "SharedSupport/patches" } }, … } }
+← { "type": "response", "id": "r2", "path": "SharedSupport/patches/patch.exe" }
 ```
 
 A drive it doesn't have:
 
 ```json
 → { "type": "request", "id": "r5", "provider": "path-scheme", "action": "resolve", "phase": "plan", "path": "wine://E:\\x", … }
-← { "type": "response", "id": "r5", "error": "no drive E: is mounted; mount one with WINE::MOUNT-DRIVE e <folder>" }
+← { "type": "response", "id": "r5", "error": "there's no drive E:; add one with WINE::DRIVE e <folder>" }
 ```
 
 ### A command runner

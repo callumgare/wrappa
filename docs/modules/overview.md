@@ -14,11 +14,12 @@ common install) without copying them. The Wrappfile language itself is
 ```dockerfile
 # modules/wine.wrappfile
 MODULE com.example.wine
-STORE prefix-cache --retention=cache
+STORE prefix-data
+STORE temp --retention=cache
 CONST bin = "SharedSupport/wine/bin"
 
-STAGE prefix
-  ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-11.0.tar.xz SharedSupport/
+STAGE v10
+  ADD --checksum=sha256:9a1f… --unpack https://example.com/wine-10.0.tar.xz SharedSupport/
 END
 
 REGISTER INSTRUCTION install
@@ -33,7 +34,7 @@ USE ./modules/wine.wrappfile
 
 INPUT disc --kind=host-relative-path
 
-STAGE game FROM wine::prefix
+STAGE game FROM wine::v10
   ADD ${input.disc}/setup.exe setup.exe
   WINE::INSTALL --exe=setup.exe
   LAUNCH MacOS/drift
@@ -114,17 +115,17 @@ What a module defines is named `<module>::<name>`:
 
 | Defined in the module | Used by the importer |
 | --- | --- |
-| a stage `prefix` | `STAGE game FROM wine::prefix`, `ADD stage://wine::prefix/<path> …`, `--target wine::prefix` |
+| a stage `v10` | `STAGE game FROM wine::v10`, `ADD stage://wine::v10/<path> …`, `--target wine::v10` |
 | an instruction `install` | `WINE::INSTALL --exe=setup.exe` |
 | a signal `busy` | `ON SIGNAL wine::busy`, `${wine::signal.busy.<field>}` in it |
-| a store `prefix-cache` | `--mount=type=store,source=wine::prefix-cache,…` |
+| a store `temp` | `--mount=type=store,source=wine::temp,…` |
 | a lock `client` | `STORE … --exclusive=wine::client` |
 | a `CONST` or `STATE` `bin` | `${wine::const.bin}`, `${wine::state.bin}`, or `wine::const.bin` where a line expects a whole expression (the importer's `SET` can't change one) |
 
 - **Inside the module, its own things have their short names**: the module
   above writes `${const.bin}`, not `${wine::const.bin}`.
 - **A stage built `FROM` a module's stage keeps the module's name** for
-  what it inherits: `STAGE game FROM wine::prefix` reads
+  what it inherits: `STAGE game FROM wine::v10` reads
   `${wine::state.drives}` and uses `WINE::INSTALL`
   ([blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 - **Names nest.** If A imports B and B imports C, A names C's things through
@@ -144,7 +145,7 @@ What a module defines is named `<module>::<name>`:
 
 ```dockerfile
 MODULE com.example.wine
-STORE prefix-cache --retention=cache
+STORE prefix-data
 ```
 
 - **A module that declares a store or lock states its id** with
@@ -154,9 +155,9 @@ STORE prefix-cache --retention=cache
   using stage's, owned as that stage's stores are
   ([wrappfile/stores.md](../wrappfile/stores.md)).
 - **Its stores are owned by its id**
-  (`com.example.wine::prefix-cache`), so they're the same whatever the
+  (`com.example.wine::prefix-data`), so they're the same whatever the
   importer calls the module: `USE ./modules/wine.wrappfile AS wine10` names
-  the store `wine10::prefix-cache`, and it's the same store, with the
+  the store `wine10::prefix-data`, and it's the same store, with the
   person's data in it.
 - **It can share a store with every app that uses it**, `--shared-by=module`:
   a Steam module's sign-in serves every game that imports the module, so
@@ -184,12 +185,14 @@ every program built on the wrappa package has the same ones.
 - **A core module and a file can share a name**: `USE wine` is the core
   module, `USE ./wine` the file. A file is never found by a bare name.
 
-None ships yet.
+Specified so far, neither built yet: [wine](wine.md), for Windows
+programs through Wine, and [rosetta](rosetta.md), for x86_64 code on
+Apple silicon, which wine uses.
 
 ## Importing directly
 
 `USE <path> DIRECTLY` makes what the module defines the importer's own, with
-no name in front: a stage `prefix` in it is `prefix` in the importer.
+no name in front: a stage `v10` in it is `v10` in the importer.
 
 It's for a module made of several files: one Wrappfile that a person imports,
 which imports the rest `DIRECTLY`. The module can lay its own files out however
@@ -197,13 +200,13 @@ suits it, and whoever uses it still writes one name:
 
 ```dockerfile
 # modules/wine/wine.wrappfile, the file people import
-USE ./prefix.wrappfile DIRECTLY
+USE ./versions.wrappfile DIRECTLY
 USE ./install.wrappfile DIRECTLY
 ```
 
 ```dockerfile
 # Wrappfile
-USE ./modules/wine/wine.wrappfile  # its things are wine::prefix, wine::install
+USE ./modules/wine/wine.wrappfile  # its things are wine::v10, wine::install
 ```
 
 - **It has no name**, so it takes no `AS`, and a file named `Wrappfile` can be

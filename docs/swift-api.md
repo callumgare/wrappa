@@ -341,7 +341,12 @@ As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
 ## Where it lives
 
 The package's public products are `Wrappa` (everything above but the
-runtime), `WrappaRuntime`, and one for each core module. The launcher an
+runtime), `WrappaRuntime`, one for each core module, and the libraries a
+core module is built on, where a caller's own launcher needs them too: the
+Wine library, plain Swift that knows nothing of Wrappfiles, depending on
+none of wrappa's other targets and named without "wrappa", which the wine
+module adapts and Second Chance's launcher uses directly
+([modules/wine.md](modules/wine.md)). The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it
 ([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).

@@ -57,9 +57,11 @@ Swift API alike.
 | [Plan](#plan) | building | A target worked out before anything runs |
 | [Process](#process) | Wrappfile language | A program a step or `START` runs |
 | [Record](#record) | Wrappfile language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
+| [Registry layer](#registry-layer) | modules | A `.reg` file in a store, laid over a Wine prefix's registry for the keys it owns |
 | [Run order](#run-order) | building | The order a build runs its lines in, fixed by the target |
 | [Schema language](#schema-language) | Wrappfile language | The one way kinds are written, as `--kind=` or as JSON |
 | [Scope](#scope) | Wrappfile language | Where something declared can be used |
+| [Shadow](#shadow) | modules | The file that takes every write to a Wine prefix's disk image at launch |
 | [Signal](#signal) | Wrappfile language | A watcher, with any parameters: something happening, armed or not |
 | [Signature](#signature) | Wrappfile language | What a keyword's line takes, and where it may be used |
 | [Source](#source) | Wrappfile language | What `ADD` reads from, or a mount's `source=` |
@@ -384,7 +386,7 @@ apps (`LOCK`, `--exclusive=`) ([wrappfile/stores.md](wrappfile/stores.md)).
 
 A Wrappfile imported by another with `USE`. What it defines (stages,
 instructions, signals, stores, locks, values, kinds) is the importer's from
-that line on, in its [namespace](#namespace): `wine::prefix`. Its top level
+that line on, in its [namespace](#namespace): `wine::v10`. Its top level
 runs once, without a tree, the first time the build reaches a `USE` of it
 ([modules/overview.md](modules/overview.md)).
 
@@ -419,7 +421,7 @@ target, which wrappa sets aside while it's in place
 ### Namespace
 
 A module's name and `::`, written before each name it provides:
-`wine::prefix`, `WINE::INSTALL`, `${wine::const.bin}`. Names nest
+`wine::v10`, `WINE::INSTALL`, `${wine::const.bin}`. Names nest
 (`b::c::helper`) ([modules/overview.md](modules/overview.md)).
 
 ### Node
@@ -442,7 +444,7 @@ without one; it may also be given a value (`--create=${param.create}`)
 
 What a [store](#store) or [lock](#lock) belongs to, and the first part of its
 full name: `app` for a Wrappfile's own (`app::saves`), or a
-[module's id](#module-id) for a module's (`com.example.wine::prefix-cache`),
+[module's id](#module-id) for a module's (`com.example.wine::prefix-data`),
 whether it's one for each app or, `--shared-by=module`, one for every app
 that uses the module (`com.example.steam::sign-in`)
 ([wrappfile/stores.md](wrappfile/stores.md)).
@@ -498,6 +500,14 @@ An instruction that records something into the app rather than building it:
 layer's key. For each `APP` value the last wins, but entitlements, which
 add up, and the last `LAUNCH` wins ([wrappfile/instructions.md](wrappfile/instructions.md)).
 
+### Registry layer
+
+A `.reg` file in a [store](#store), laid over a Wine prefix's registry
+for the keys it owns, by a `wine::registry` [mount](#mount): composed in
+before Wine starts, and split back out after it stops, so a game's
+settings or a sign-in outlive the [shadow](#shadow)
+([modules/wine.md § "Registry layers"](modules/wine.md#registry-layers)).
+
 ### Run order
 
 The order a build runs its lines in, which is fixed by the
@@ -524,6 +534,15 @@ Where something declared can be used. Most declarations have
 `${error.…}` have [lexical scope](#lexical-scope). Which apps share a
 store or lock is something else, `--shared-by`
 ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+
+### Shadow
+
+The file that takes every write to a Wine prefix's disk image at launch
+(`hdiutil attach -shadow`), kept in the wine module's `prefix-data`
+[store](#store), one for each image. It's the safety net for what no link
+or [registry layer](#registry-layer) catches, and starts fresh when the
+image changes
+([modules/wine.md § "Shadows"](modules/wine.md#shadows)).
 
 ### Signal
 

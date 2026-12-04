@@ -169,7 +169,7 @@ there's nothing):
 ```
 
 - **`keyword`** is the node's, in upper case, a module's with its namespace
-  (`WINE::RUN`). **`options`** keep their order and repeats, each a `name`
+  (`WINE::DRIVE`). **`options`** keep their order and repeats, each a `name`
   and, when given one, a `value`. **`arguments`** are values. **`as`** is the
   name after `AS`, or `null`. **`at`** is where it was written, `via` the
   custom instructions it was expanded from, outermost first.

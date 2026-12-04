@@ -79,14 +79,14 @@ which nothing registers:
 
 ```dockerfile
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine
-ADD stage://wine::prefix/SharedSupport/wine SharedSupport/wine   # a module's stage
+ADD stage://wine::v10/SharedSupport/wine SharedSupport/wine      # a module's stage
 RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
 ```
 
 - **The stage's name ends at the first `/`**, as no stage's name has one, and
   the path after it is from that stage's `Contents/`. `stage://prefix/.` is
   all of it. A module's stage is named through its namespace
-  (`stage://wine::prefix/…`).
+  (`stage://wine::v10/…`).
 - **It's written wherever a path is read rather than written**: `ADD`'s
   source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
   `source=`, `APP --icon`. As a destination, it's an error: a step only
@@ -107,7 +107,7 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 ADD store://defaults/drift.ini Resources/drift.ini        # a cache store's file
 RUN --mount=type=store,source=store://sign-in/config,target=config ./sign-in.sh
 LAUNCH
-  WINE::DRIVE a store://saves                              # a module's option, at launch
+  WINE::DRIVE a store://saves                              # a module's instruction, at launch
 END
 ```
 
@@ -165,5 +165,8 @@ scheme is, once the module is imported. Each is specified in its module's
 doc, and listed here, a row each, naming the scheme, its module and
 what it is.
 
-None ships yet ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
+| Scheme | Module | Is |
+| --- | --- | --- |
+| `wine://`, short form `C:\…` | [wine](../modules/wine.md#windows-paths) | A Windows path in a Wine prefix: in the tree at build, through a drive's letter from the line after its `WINE::DRIVE` |
+
 A scheme a Wrappfile or another module registers is its own to document.

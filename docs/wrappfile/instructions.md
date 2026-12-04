@@ -107,7 +107,7 @@ destination**, the destination in the app.
   - **`stage://<stage>/<path>`** is a path in another stage's tree
     (`stage://prefix/SharedSupport/wine`), from its `Contents/`, and checked
     against that stage. A module's stage is named as anywhere else:
-    `stage://wine::prefix/SharedSupport/wine`. Only its files come, not its
+    `stage://wine::v10/SharedSupport/wine`. Only its files come, not its
     declarations ([paths.md § "`stage://`"](paths.md#stage)).
   - **Any other path** is a file or folder of the Mac's, read only if it's
     allowed ([isolation.md](../isolation.md#paths-outside-the-app)). A
@@ -221,7 +221,7 @@ APP --icon=Resources/drift.icns                  # already in the app
 APP --icon=/Users/me/icons/drift.icns \
     --icon-checksum=sha256:7be0…                  # copied in from the Mac
 
-# Part of the wine module's prefix stage
+# Part of the wine module's WINE::INSTALL
 APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
     --entitlement=com.apple.security.cs.allow-dyld-environment-variables
 ```
@@ -261,7 +261,7 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
   executable the build signs is signed with them, the launcher included
   ([cli.md § "Signing"](../cli.md#signing)).
   - **They add up, rather than the last winning**: each `APP` adds to the
-    set, through `FROM` and from the top level, so `wine::prefix` declares
+    set, through `FROM` and from the top level, so `wine::v10` declares
     what Wine needs and a stage built from it adds its own. None is ever
     taken away.
   - **The plan lists the whole set**
@@ -702,7 +702,7 @@ MODULE <id>
 ```dockerfile
 # modules/wine.wrappfile
 MODULE com.example.wine
-STORE prefix-cache --retention=cache    # com.example.wine::prefix-cache
+STORE prefix-data    # com.example.wine::prefix-data
 ```
 
 States the id of the module a Wrappfile is. Its stores and locks shared by `app` are owned by it, whatever name an
@@ -726,7 +726,7 @@ importer gives the module, so renaming a `USE` never loses a person's data
 - **Two modules with the same id are one owner**: importing the same file
   twice, under two names, gives two namespaces with the same stores.
 - **It changes nothing else**: the module is still named by its `USE`
-  (`wine::prefix`), not by its id.
+  (`wine::prefix-data`), not by its id.
 
 ## MOUNT
 
@@ -1047,7 +1047,7 @@ END
   stage using that body. Its name is declared once in what a stage has
   ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used))
   ([Inherited scope](blocks-and-scope.md#inherited-scope)). A module's is used with
-  the module's name in front: `WINE::INSTALL --exe=setup.exe`
+  the module's name in front: `WINE::PREFIX --create`
   ([modules/overview.md](../modules/overview.md#its-namespace)).
 - **One whose body uses itself**, directly or through others, is an error.
 
@@ -1124,7 +1124,7 @@ RETURN [--kind=<kind>] <a node that makes one>
 ```dockerfile
 # Part of the wine module
 REGISTER INSTRUCTION busy-signal
-  PARAM idle-after --option --kind=duration --default=5s
+  PARAM idle-after --option --kind=duration --default=10s
   RETURN SIGNAL
     PARAM process --kind=process
     ON CPU-IDLE process --for=${param.idle-after}
@@ -1488,7 +1488,7 @@ END
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
-    module's (`FROM wine::prefix`).
+    module's (`FROM wine::v10`).
   - **A path** names a folder of the Mac's (`FROM /Volumes/Drift/Contents`),
     and starts the stage with a clone of everything in it as its tree,
     recording nothing and declaring nothing. Nothing in it is special: a
@@ -1756,7 +1756,7 @@ USE [--checksum=sha256:<hash>] <path> DIRECTLY
 
 Imports a module: another Wrappfile, whose stages, instructions, signals, stores,
 locks and values are this file's from the next line on, named after the
-module (`wine::prefix`), or as this file's own with `DIRECTLY`. The module's
+module (`wine::v10`), or as this file's own with `DIRECTLY`. The module's
 file is read only if it's allowed, pinned by `--checksum`, or inside an
 input's path ([modules/overview.md](../modules/overview.md)). Its path
 starts with `./`, `../` or `/` (`USE ./modules/wine.wrappfile`); a bare

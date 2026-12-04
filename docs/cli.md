@@ -245,17 +245,28 @@ that isn't signed, and the build has changed what it copied in (the
 - **Either way, with the entitlements the Wrappfile's `APP`s add up to**
   (`APP --entitlement`), and none it doesn't name
   ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
-- **A symlink that leads out of the app fails the build at the step that
-  made it**, naming the link and the step, as signing would refuse it at
-  the end (a Wine prefix's `dosdevices/z:`, pointing at `/`, is one). A
-  link inside the app is fine.
+- **A symlink that leads out of the app fails the build**, as signing
+  would refuse it at the end (a Wine prefix's `dosdevices/z:`, pointing at
+  `/`, is one). It's checked wherever a layer could be kept: after a step
+  with nothing alive or in place, and at the `STOP`, `WAIT` or `UNMOUNT`
+  that ends the last of what was
+  ([wrappfile/processes-and-mounts.md § "Layers"](wrappfile/processes-and-mounts.md#layers)).
+  So a link that's gone by then passes, as a mount's is: one a process
+  makes for as long as it runs, such as a Wine session's links to its
+  drives, removed when Wine's server stops. One that's still there fails
+  the build, naming the link and the steps since the last check. A link
+  inside the app is fine.
 - **Everything executable in it is signed, from the inside out**: each
   program and library in the tree, each executable handler copied in
   ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),
   the app's executable (wrappa's launcher, or `APP --executable`'s), and
   then the app, which seals the tree, `launch.json` and
   `Info.plist`. A file in the tree that's already signed is signed again
-  with the app's identity.
+  with the app's identity, but in an ad hoc build, one already signed ad
+  hoc with the entitlements it would be given is left as it is: signing
+  rewrites a file, so it would stop sharing its blocks with the APFS
+  clones of it in other apps and layers (Wine's programs and libraries,
+  hundreds of megabytes in each app). A `--sign` build signs it again.
 - **Signing that fails fails the build**, naming the file.
 
 ## wrappa fmt
@@ -316,7 +327,7 @@ wrappa store remove <owner>::<name> [--app <id>]
 ```
 
 `list` shows the kept and cache stores on the Mac, by full name
-(`app::saves`, `com.example.wine::prefix-cache`,
+(`app::saves`, `com.example.wine::prefix-data`,
 `com.example.steam::sign-in`), with their sizes, the apps they're kept for,
 or that a module's is shared, and whether one's lock is held. `remove`
 removes one: one shared by `app` from every app, unless `--app` names one,
@@ -356,7 +367,8 @@ read all of it.
 | A relative path on the command line is from the current directory, `--allow-path`'s included. | Callum, 2026-11-14. |
 | `wrappa build` takes `--icon`, over the Wrappfile's. | Callum, 2026-11-14. |
 | `wrappa build` signs the app, ad hoc unless given `--sign <identity>`, and takes `--cache all\|off`. | Callum, 2026-11-15. |
-| The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the step that made it. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. |
+| The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the build where a layer could be kept, so a link a process makes and removes while it runs (a Wine session's drive links) passes, as a mount's does. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. Links a process removes, Callum, 2026-12-04, from the wine module's plan. |
+| An ad hoc build leaves a file already signed ad hoc, with the entitlements it would be given, as it is, rather than signing it again, so it keeps sharing its blocks with its clones in other apps. In Second Chance, only the app's own bundle is signed (`codesign --force --sign -`), and the files inside are left as they were. | Callum, 2026-11-22, from the wine module's plan: Wine's prepared programs and libraries are about 320 MB of each app. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
 | `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
