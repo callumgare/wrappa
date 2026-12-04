@@ -7,11 +7,13 @@ Swift API alike.
 
 | Term | Area | Means |
 | --- | --- | --- |
+| [Any path](#any-path) | Wrappfile language | A path wherever it is: in the app, the Mac's, or a scheme's |
 | [App](#app) | building | The macOS `.app` bundle a build makes |
 | [Argument](#argument) | Wrappfile language | A word given to an instruction that isn't an option |
 | [Armed](#armed) | Wrappfile language | Of a signal: able to be triggered |
 | [Block](#block) | Wrappfile language | A node with a body, up to its `END` |
 | [Body](#body) | Wrappfile language | The nodes between a line that opens a body and its closing line |
+| [Build end](#build-end) | Wrappfile language | Where `ON BUILD END`'s steps run: after the target's last step, before signing |
 | [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the [Swift API](swift-api.md) |
 | [Code instruction](#code-instruction) | extensions | A custom instruction implemented by a program |
 | [Command runner](#command-runner) | extensions | A way to run a `RUN`'s command, registered with `REGISTER COMMAND-RUNNER` |
@@ -80,6 +82,15 @@ Swift API alike.
 
 ## Terms
 
+### Any path
+
+Text naming a path wherever it is: a relative one in the app, as a
+[wrapp-relative path](#wrapp-relative-path) is; an absolute one the
+[host](#host)'s; or a scheme's (`stage://…`, `store://…`, `wine://…`),
+but never a URL. `APP --icon` takes one, as does a module's option naming
+a folder that may be anywhere. `--kind=any-path` is its [kind](#kind)
+([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
+
 ### App
 
 What a build makes: a macOS `.app` bundle, holding the target's
@@ -124,6 +135,14 @@ The nodes after a line that opens one, up to its closing line: `END`, or
 another its [signature](#signature) names (`ELSE`, `ELSE IF`, `UNTIL`).
 Which nodes a body may hold is its [context](#context)'s to say
 ([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+
+### Build end
+
+Where [`ON BUILD END`](wrappfile/instructions.md#on-build-end)'s steps
+run: after the [target](#target)'s last [step](#step), on the finished
+[tree](#tree), before the app is signed, last-registered first, as Go's
+`defer` runs. They're inherited through `FROM`, keep one [layer](#layer),
+and end the [run order](#run-order).
 
 ### Caller
 
@@ -264,7 +283,8 @@ the other. `${platform.…}` describes the host
 
 Text naming somewhere to read from, outside the app: a path of the
 [host](#host) (a relative one in the Wrappfile's folder, a module's own in a
-module's), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL.
+module's), a stage's (`stage://…`), a store's (`store://…`), a scheme's
+(`wine://…`), or a URL.
 `ADD`'s source, a `bind` mount's `source=` and `USE`'s module are
 host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
 ([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)). See
@@ -427,8 +447,8 @@ read there as `${param.<name>}`. It's a node of the signature
 
 A kind of path, such as Windows' (`wine://C:\…`), what it means and how to
 download one: one of the [extension points](#extension-point), registered
-with `REGISTER PATH-SCHEME`. `stage://…`, `http` and `https` are wrappa's
-own ([wrappfile/paths.md](wrappfile/paths.md),
+with `REGISTER PATH-SCHEME`. `stage://…`, `store://…`, `http` and `https`
+are wrappa's own ([wrappfile/paths.md](wrappfile/paths.md),
 [extensions/extension-points.md](extensions/extension-points.md)).
 
 ### Phase
@@ -553,8 +573,8 @@ Where there's no tree, as at the top level with a target, steps are skipped.
 ### Store
 
 A named folder kept outside every app, which a launch reads by its path
-(`${store.<name>}`) and build steps mount, but for a kept one, which a build
-never reaches: a game's saves, a cache, a shared sign-in. Like a Docker named volume, it's kept apart from what it's mounted
+(`${store.<name>}`, or `store://<store>/<path>`) and build steps mount, but
+for a kept one, which a build never reaches: a game's saves, a cache, a shared sign-in. Like a Docker named volume, it's kept apart from what it's mounted
 into and outlives it; unlike one, it's declared with a retention (`keep`,
 `cache` or `session`) and who shares it, has an [owner](#owner), and can
 have a [lock](#lock)

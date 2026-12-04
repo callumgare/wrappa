@@ -227,8 +227,9 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
 ```
 
 - **`--icon=<path>`** is the app's icon, an `.icns`. The build sets it as the
-  app's icon (`CFBundleIconFile` in `Info.plist`). Its path is like any other
-  path: relative, in the app from its `Contents/`; absolute, the Mac's; or an
+  app's icon (`CFBundleIconFile` in `Info.plist`). Its path is an
+  [any path](../glossary.md#any-path): relative, in the app from its
+  `Contents/`; absolute, the Mac's; a scheme's (`stage://…`); or an
   input's (`--icon=${input.icon}`).
   - **One in the app's `Resources/`**, or a folder in it, is used where it is.
   - **Any other is copied in** to `Resources/<its file name>`, replacing a
@@ -722,6 +723,7 @@ importer gives the module, so renaming a `USE` never loses a person's data
 
 ```dockerfile
 MOUNT type=<type>,<settings> [AS <name>]
+MOUNT = <object> [AS <name>]
 ```
 
 Places a mount in the tree until its [`UNMOUNT`](#unmount), reachable by what
@@ -738,7 +740,9 @@ STOP wineserver
 ```
 
 - **Its types and settings are a `RUN`'s `--mount`'s** (`store`, `bind`,
-  `fetch`), with the same rules for its target ([RUN](#run)).
+  `fetch`), with the same rules for its target ([RUN](#run)), written the
+  same two ways: as a word, or as an object after `=`
+  (`MOUNT = {type: "store", source: "downloads", target: "downloads/"} AS downloads`).
 - **A `bind` or `fetch` mount is a clone in the tree**, reachable by every
   step and started process while it's in place. **A `store` mount** is a
   link to a folder outside the tree, which a sandbox allows as its process
@@ -768,6 +772,10 @@ ON CONDITION <expression>
 END
 
 ON <watcher> [--when=<condition>] [--latest]
+  …
+END
+
+ON BUILD END
   …
 END
 ```
@@ -812,7 +820,8 @@ RUN --monitor-process=installed wine setup.exe
   `PARAM` of a handle's kind is written by its name too:
   `ON PROCESS installer --end` ([PARAM](#param)).
 - **In a build, in a stage or at the top level, its body may only hold
-  [`TRIGGER`](#trigger)s, and `IF`s around them**, as nothing a step reads
+  [`TRIGGER`](#trigger)s, and `IF`s around them**, but for
+  [`ON BUILD END`](#on-build-end)'s, as nothing a step reads
   may depend on when a trigger comes
   ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)).
   It listens from its line to the end of its stage, in the
@@ -863,6 +872,76 @@ RUN --monitor-process=installed wine setup.exe
   **`--latest`** keeps at most one trigger waiting for it, the newest.
 - **For one trigger, `ON`s run in the order they're written**, each finishing
   before the next.
+- **`ON BUILD END` isn't a trigger**, but steps run at the end of the
+  build ([below](#on-build-end)).
+
+### `ON BUILD END`
+
+```dockerfile
+REGISTER INSTRUCTION make-prefix
+  RUN ./make-prefix.sh
+  ON BUILD END
+    RUN ./pack-prefix.sh          # packing, which has to come last
+  END
+END
+
+STAGE game
+  MAKE-PREFIX
+  RUN ./install.sh
+  ON BUILD END
+    RUN rm -rf prefix/drive_c/setup
+  END
+END
+# the build's end: the game's clean-up, then the prefix packed
+```
+
+Steps run once the [target](../glossary.md#target)'s last step has run, on
+the finished tree, before the app is signed: clean-up that has to come
+last, and what packs up what earlier steps made, such as a Wine prefix
+packed into a disk image.
+
+- **It's written wherever a step can be**, a `REGISTER INSTRUCTION` block
+  included, so an instruction registers what must come last for it, and
+  the Wrappfile using it never writes it.
+- **It belongs to the stage it's reached in, and is inherited through
+  `FROM`**, as a declaration is
+  ([blocks-and-scope.md § "Inherited scope"](blocks-and-scope.md#inherited-scope)).
+  Only the target's chain counts: a stage that's only copied from
+  (`ADD stage://…`) runs none of its own, so a stage that installs with
+  Wine, copied from for its files, never packs its prefix. A top-level one
+  is every stage's.
+- **They run last-registered first**, as Swift's and Go's `defer` do: a
+  Wrappfile's clean-up, registered after an instruction's packing, runs
+  before it.
+- **When**: after what's still alive at the target's end is stopped or
+  unmounted
+  ([processes-and-mounts.md § "What ends them"](processes-and-mounts.md#what-ends-them)),
+  and before `APP`'s values are written into `Info.plist` and the app is
+  signed. A process an end step starts is stopped, and a mount removed,
+  when its body ends. A build that fails runs none.
+- **Its body holds what a stage's does but a declaration**: steps, `SET`,
+  processes and mounts, `TRIGGER`, and `IF` and `FOR` around them; never
+  `APP`, `LAUNCH`, an `ON`, or a declaration
+  ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
+- **It may change states**, by `SET` or a code instruction's, as the
+  [run order](../glossary.md#run-order) carries on through the end steps:
+  one end step's state is read by those after it, and a `LAUNCH` starts
+  from after the last, so it sees the states they leave
+  ([states-and-signals.md § "The run order"](states-and-signals.md#the-run-order)).
+- **It's planned like any step**, and the plan lists the end steps after
+  the stages', in the order they'll run
+  ([building/planning.md](../building/planning.md)).
+- **The end steps keep one layer**, of the finished tree, keyed on the
+  target's last step's key and their own, so a build restored entirely
+  from the cache runs none of them again
+  ([building/layers.md](../building/layers.md)).
+- **It isn't a trigger.** `BUILD END` is a fixed point in the run order,
+  not something that comes at an unknown time, so, unlike any other `ON` in
+  a build, its body holds steps, and the build stays deterministic.
+  `BUILD` is reserved, as wrappa's own watchables are, so no
+  `REGISTER WATCHABLE BUILD` can make it ambiguous
+  ([extensions/extension-points.md § "REGISTER WATCHABLE"](../extensions/extension-points.md#register-watchable)).
+  In a `LAUNCH` block, it fails the plan, and `lint`.
 
 ## REGISTER
 
@@ -1218,6 +1297,18 @@ no further into it ([syntax.md](syntax.md)).
     `RUN --mount` while one is alive.
   - **Its target is a path in the app**, and one that already exists is an
     error, so a mount never hides a file.
+  - **It's a word, or an object**: `type=…,<setting>=<value>,…` split at
+    commas, or, when the value starts with `{`, an
+    [expression](../glossary.md#expression), an object with a field for
+    each setting ([syntax.md § "Options"](syntax.md#options)). The object is
+    for a setting the word can't hold, one with a comma in it, or a list: a
+    setting given more than once in the word is a list in the object, and
+    one given bare (`snapshot`) is `true`.
+
+    ```dockerfile
+    RUN --mount={type: "bind", source: "assets/setup, v2.iss", target: "setup.iss"} \
+        wine 'C:\setup.exe' /s
+    ```
   - **`type=store,source=<store>,target=<path>`**: a cache or session store,
     never a kept one, which a build doesn't reach, with `snapshot` for a
     clone of what it holds rather than the store itself
@@ -1242,7 +1333,9 @@ no further into it ([syntax.md](syntax.md)).
   > there is thrown away rather than written to the source, and needs no
   > `rw`; and the types are wrappa's. `store` is close to Docker's `cache`,
   > but it's named, declared and can outlive the app; `fetch` is wrappa's
-  > own; Docker's `secret`, `ssh` and `tmpfs` aren't taken.
+  > own; Docker's `secret`, `ssh` and `tmpfs` aren't taken. Docker reads
+  > `--mount` as CSV, so a quoted field may hold a comma; wrappa's quotes
+  > only join a word, so a mount that needs one is written as an object.
 - **A layer is kept after it**, unless a process is alive or a mount in place
   ([processes-and-mounts.md § "Layers"](processes-and-mounts.md#layers)),
   keyed on its command as planned

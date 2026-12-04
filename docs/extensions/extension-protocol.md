@@ -540,9 +540,18 @@ word.
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download paths it can't list when it's planned, each checked as it's asked for ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared, a `bind` source allowed, a `fetch` pinned |
+| `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "in-key"? }`. `path` is a [`store://` path](../wrappfile/paths.md#store); `write`, `true` to write it as well as read it; `in-key`, `false` for a store that only saves it time | In a build, a cache or session store, never a kept one ([stores.md](../wrappfile/stores.md)), and `in-key: false` only for a cache store. In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
 
 - **`granted`**, in `execute` and `download`, is its needs as checked, which
-  its sandbox allows: a program's path as found, a mount's folder.
+  its sandbox allows: a program's path as found, a mount's folder, a
+  store's folder.
+- **A store a `stores` need names is used as a mount of it is**: locked
+  while the work runs, and in a build, what it holds fingerprinted into the
+  step's key, unless `in-key` is `false`. That's for a cache that only
+  saves the handler time (a plugin or font cache), which changes nothing
+  the step writes, so the key stays the same while the cache fills. A
+  handler that says so of a store that does change what it writes gets
+  stale layers restored.
 - **A `checksum` is checked before the step starts**: a file's SHA-256 of its
   bytes, a folder's [folder checksum](../wrappfile/instructions.md#add). One
   that doesn't match fails the step before the handler runs. As
@@ -564,7 +573,8 @@ word.
   macOS's programs and those its `fs-access` allows, which run in its
   sandbox with it. Its `PATH` is a `RUN`'s
   ([isolation.md § "The search path"](../isolation.md#the-search-path)). It
-  can never write outside the app, but to the stores it mounts.
+  can never write outside the app, but to the stores it mounts and those
+  its `stores` need lets it write.
 - **Calls need no needs**: each is run by wrappa under its own
   instruction's rules, and its own needs are its own.
 - **A core module's handlers**, run inside wrappa, declare their needs the

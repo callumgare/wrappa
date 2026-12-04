@@ -145,7 +145,9 @@ option  := "--" name [ "=" ( word | list | object ) ]
 - **An option's value starting with `[` or `{` is an expression running to
   its matching bracket**, by the same rule as after `=`:
   `--buttons=["Try Again", "Quit"]` is a list of two, and
-  `--default={width: 800, height: 600}` an object.
+  `--default={width: 800, height: 600}` an object. So a mount can be
+  written as an object, `--mount={type: "bind", …}`, where a setting holds
+  a comma ([instructions.md § "RUN"](instructions.md#run)).
 - **Options may be written anywhere among a line's words, as long as
   they come**:
   - **before `=`**, as what follows it is an expression to the end of the

@@ -21,10 +21,14 @@ What a build makes that the next build would make the same is kept as a
     [unpacker](../glossary.md#unpacker) that handles it): the hash of its executable or bundle, or
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
     declared calls;
-  - a fingerprint of what each [store](../glossary.md#store) it mounts holds, as an input's path
-    is fingerprinted, so a step that reads a cache store runs again when
-    it changes (a build never mounts a kept store,
-    [wrappfile/stores.md](../wrappfile/stores.md));
+  - a fingerprint of what each [store](../glossary.md#store) it mounts,
+    reads by a `store://` path, or names in a handler's `stores` need
+    holds, as an input's path is fingerprinted, so a step that reads a
+    cache store runs again when it changes (a build never reaches a kept
+    store, [wrappfile/stores.md](../wrappfile/stores.md)). A cache store
+    a handler declares out of the key (`"in-key": false`) isn't, as it
+    only saves the handler time
+    ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs));
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;
@@ -39,6 +43,11 @@ What a build makes that the next build would make the same is kept as a
   ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals),
   [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)). A stage nothing still to run reads isn't
   built at all.
+- **The build's end steps keep one layer**
+  ([`ON BUILD END`](../wrappfile/instructions.md#on-build-end)), of the
+  finished tree, keyed on the target's last step's key and on the end
+  steps themselves, so a build restored entirely from the cache doesn't
+  run them again.
 - **Where a layer is kept is wrappa's to decide**, for what saves the most
   time and space, and may change from one version of wrappa to the next.
   Which steps share a layer never changes what a build makes, only what a
@@ -88,6 +97,7 @@ looking for a layer to restore, below.
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
 | `stage://<stage>/<path>` | The key of that stage's last step |
+| `store://<store>/<path>` | A fingerprint of what the store holds, as a mounted store's is |
 | An input's [value](../glossary.md#value) that isn't a path | The value |
 
 - **A fingerprint is quick to read and changes when the contents do**: for a

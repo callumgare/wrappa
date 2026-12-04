@@ -29,8 +29,9 @@ Wrappfile:
   `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
 
-wrappa has one more path scheme of its own, [`stage://`](../wrappfile/paths.md#stage),
-for a file in another stage, which can't be replaced.
+wrappa has two more path schemes of its own, which can't be replaced:
+[`stage://`](../wrappfile/paths.md#stage), for a file in another stage, and
+[`store://`](../wrappfile/paths.md#store), for one in a store.
 
 ```dockerfile
 # modules/zstd.wrappfile
@@ -253,8 +254,8 @@ doesn't run a program at one: a `RUN`'s command is a
 ### Its name and forms
 
 - **`<name>`** is letters, digits and `-`, at least two characters, so a
-  drive letter (`C:`) is never read as one. `stage` is wrappa's, and can't
-  be registered; `http` and `https` are wrappa's too, and registrations of
+  drive letter (`C:`) is never read as one. `stage` and `store` are
+  wrappa's, and can't be registered; `http` and `https` are wrappa's too, and registrations of
   them stack on wrappa's ([Downloading](#downloading)).
 - **The full form is `<name>://` and the scheme's own path**, written as that
   kind of path is: `wine://C:\Program Files\Drift`. Unlike a URL's, it's
@@ -368,12 +369,13 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   a request wrappa makes, and must be allowed or pinned
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
 
-## The `stage` scheme
+## The `stage` and `store` schemes
 
-`stage://<stage>/<path>`, a file or folder in another stage's tree, is
-wrappa's own, and can't be registered or replaced. It's specified with
-wrappa's other schemes, in
-[wrappfile/paths.md § "`stage://`"](../wrappfile/paths.md#stage).
+`stage://<stage>/<path>`, a file or folder in another stage's tree, and
+`store://<store>/<path>`, one in a store, are wrappa's own, and can't be
+registered or replaced. They're specified with wrappa's other schemes, in
+[wrappfile/paths.md § "`stage://`"](../wrappfile/paths.md#stage) and
+[§ "`store://`"](../wrappfile/paths.md#store).
 
 ## REGISTER EDITOR
 
@@ -585,7 +587,9 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   growing), `PROCESS` (a process starting, ending, or opening a window),
   `SIGNAL` (a named signal's triggers), `STATE CHANGE` (a state changing),
   `CONDITION` (an expression becoming true) and `MANUAL TRIGGER` (a signal
-  only `TRIGGER` triggers).
+  only `TRIGGER` triggers). `BUILD` is reserved too, for
+  [`ON BUILD END`](../wrappfile/instructions.md#on-build-end), which isn't
+  a watcher.
 - **A watcher's arguments and fields** are its watchable's to give, in the
   [schema language](../wrappfile/types.md), so `lint` checks a watcher's
   arguments and every `${signal.<name>.<field>}` read of its data before

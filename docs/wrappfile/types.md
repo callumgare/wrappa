@@ -57,16 +57,20 @@ Some text names something, and is checked, and resolved, where it's given:
 
 | Kind | Is | Such as |
 | --- | --- | --- |
-| `wrapp-relative-path` | a [path in the app](../glossary.md#wrapp-relative-path), from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=`, `APP --icon` (which also takes an absolute path, or an input's) |
-| `host-relative-path` | [somewhere to read from](../glossary.md#host-relative-path): a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
+| `wrapp-relative-path` | a [path in the app](../glossary.md#wrapp-relative-path), from its `Contents/` | `ADD`'s destination, `EDIT`'s target, a mount's `target=` |
+| `host-relative-path` | [somewhere to read from](../glossary.md#host-relative-path): a path of the Mac's (a relative one in the Wrappfile's folder), a stage's (`stage://…`), a store's (`store://…`), a scheme's (`wine://…`), or a URL | `ADD`'s source, a `bind` mount's `source=` |
+| `any-path` | [a path wherever it is](../glossary.md#any-path): a relative one in the app, an absolute one the Mac's, or a scheme's (`stage://…`, `store://…`, `wine://…`), but never a URL | `APP --icon`, a module's option naming a folder anywhere (a Wine drive's) |
 | `url` | an `http` or `https` URL, or one in a registered scheme that downloads | `INPUT --kind=url` |
 | `regex` | a regular expression | a `LOG` watcher's `MATCHES` |
 | `checksum` | a checksum, `sha256:<hash>` | `--checksum=` |
 | `duration` | a length of time, in Docker's format, which is Go's: numbers, decimals allowed, each followed by a unit, `ns`, `us` (or `µs`), `ms`, `s`, `m` or `h` (`30s`, `90s`, `1.5h`, `1h30m`), as `HEALTHCHECK --interval=1m30s` takes | `RUN --timeout=`, `STALLED … --for=` |
 
 So a relative path is read by its slot's kind: in the app for a
-`wrapp-relative-path`, in the Wrappfile's folder for a `host-relative-path`
-([paths.md](paths.md)). The names say what each is
+`wrapp-relative-path` or an `any-path`, in the Wrappfile's folder for a
+`host-relative-path` ([paths.md](paths.md)). An `any-path` is the one
+that may be anywhere, the app, the Mac or a scheme's, for a slot that
+takes a path without reading or writing it then (a folder a launch will
+link to). The names say what each is
 relative to.
 
 ## Kinds
@@ -84,7 +88,7 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   - **`text`**, **`number`**, **`integer`**, **`bool`**, **`list`**,
     **`object`**, or **`any`**: a JSON value, an `integer` a number with no
     fraction (`640`, never `640.5`), as JSON Schema's `integer` is;
-  - **`wrapp-relative-path`**, **`host-relative-path`**, **`url`**, **`regex`**, **`checksum`**,
+  - **`wrapp-relative-path`**, **`host-relative-path`**, **`any-path`**, **`url`**, **`regex`**, **`checksum`**,
     **`duration`**: text with a meaning ([Text with a meaning](#text-with-a-meaning));
   - **`state`**, **`signal`**, **`process`**, **`store`**, **`lock`**,
     **`stage`**, **`mount`**: a handle of that kind;
@@ -158,7 +162,7 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--pattern=<regex>` | `"pattern": "<regex>"` | text matching it |
 | `--min=1 --max=5` | `"minimum"`, `"maximum"` (a list's `"minItems"`, `"maxItems"`) | a number, or a list's length, in range |
 | `--default=<value>` | `"default"`, and its absence from `"required"` | its value when none is given; with no default, it's required (a bool is `false` instead) |
-| `--kind=wrapp-relative-path`, `host-relative-path`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:wrapp-relative-path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
+| `--kind=wrapp-relative-path`, `host-relative-path`, `any-path`, `url`, `regex`, `checksum`, `duration` | `{"type": "string", "format": "wrappa:wrapp-relative-path"}`, and so on (`"format": "wrappa:duration"`) | text with a meaning, checked and resolved where it's given |
 | `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
 | `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
 | `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |

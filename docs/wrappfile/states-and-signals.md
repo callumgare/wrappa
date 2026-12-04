@@ -233,6 +233,11 @@ whatever a step reads is the same in every build of that target.
   # the target main runs: base, main's body to its ADD, builder, the rest of main
   ```
 
+- **The end steps come last**: once the target's last step has run, its
+  [`ON BUILD END`](instructions.md#on-build-end) steps run, last-registered
+  first, and the run order carries on through them. A state one sets is
+  read by those after it, and a `LAUNCH` starts from after the last of
+  them, each state at its value there.
 - **Stages that set or read the same state, or arm, trigger or listen to the
   same signal, run one after another**, in the run order. wrappa builds
   stages side by side, for speed, only where they share none of these, so
@@ -462,6 +467,9 @@ signal is armed, and never arms it. One with its watcher written in place is
 an unnamed signal with no parameters, armed from its line
 ([Arming a signal](#arming-a-signal)).
 
+- **`ON BUILD END` is the exception**: it isn't a trigger, but a fixed
+  point at the end of the run order, so its body holds steps, and may
+  `SET` ([instructions.md § "`ON BUILD END`"](instructions.md#on-build-end)).
 - **In a stage, or at the top level, its body may only
   [`TRIGGER`](instructions.md) signals**, with `IF`s around its `TRIGGER`s,
   and nothing else; `--when=` and `--latest` work as anywhere. It can't

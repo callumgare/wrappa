@@ -370,6 +370,10 @@ as the allowing URL's, and its path is compared segment by segment, so
   one, so nothing of the person's gets into an app built on their Mac, and
   no build changes what they made. A build's own data is in cache and
   session stores ([wrappfile/stores.md](wrappfile/stores.md)).
+- **A build reads a store by its path only as a mount could**:
+  `ADD store://defaults/drift.ini …` reads a cache or session store, with
+  its lock, and its fingerprint in the step's key
+  ([wrappfile/paths.md § "`store://`"](wrappfile/paths.md#store)).
 
 ## Engines
 

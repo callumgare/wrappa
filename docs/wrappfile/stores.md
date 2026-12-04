@@ -72,12 +72,26 @@ STORE saves
   the target is a link to the store's folder while the step runs, so what the
   step changes there it changes in the store, then the link goes. A target
   the tree has already is an error.
+- **A store's path is `store://<store>/<path>`**
+  ([paths.md § "`store://`"](paths.md#store)): its folder, or something
+  in it. `ADD` reads one, and a mount's `source=` takes one
+  (`source=store://sign-in/config`, a folder within the store), with the
+  same lock, and the same fingerprint in the step's key, as a mount of the
+  store. A kept store's path in a build fails the plan, as a mount of it
+  does.
+- **A handler that uses a store itself declares it** in its `stores` need,
+  rather than having it mounted in its tree: its sandbox reaches the
+  store's folder, and writes it only if the need says so, with the same
+  lock and fingerprint as a mount
+  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
 - **`snapshot`**, a word on its own among the mount's settings
   (`--mount=type=store,source=downloads,target=downloads/,snapshot`), leaves a clone of what the store holds at the target
   instead, so what the step changes there is thrown away.
 - **A step that mounts a store has a fingerprint of what it holds in its
   key**, so a layer made from other contents isn't restored
-  ([building/layers.md](../building/layers.md)).
+  ([building/layers.md](../building/layers.md)). The one exception is a
+  cache store a handler's `stores` need declares out of the key, as only
+  saving it time.
 - **A store's declaration is recorded beside it** (`<name>.store.json`). One
   declared otherwise later (another retention, sharing or lock) is refused,
   naming both: a store that changes gets a new name, or the old one is
@@ -124,7 +138,8 @@ END
   only in a `LAUNCH` block, when the app reaches it, as a state is; read in a
   build, it fails the plan, as a build step mounts a store instead. A
   module's is `${wine::store.<name>}`.
-- **A store a launch reads is the launch's**: before its first step, the
+- **A store a launch reads is the launch's**, whether by `${store.…}`, a
+  `store://` path, or a handler's `stores` need: before its first step, the
   launcher makes each one that doesn't exist yet, empty, and checks the
   declaration of each that does. A store's lock (`--exclusive`) is held from
   the first step until the launch ends.

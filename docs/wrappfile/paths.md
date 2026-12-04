@@ -2,7 +2,7 @@
 
 How a Wrappfile names a file or folder: a path with no scheme, which is in
 the app or on the Mac depending on where it's written, or a path with a
-scheme (`stage://…`, `https://…`, a module's `wine://…`), which the scheme
+scheme (`stage://…`, `store://…`, `https://…`, a module's `wine://…`), which the scheme
 says the meaning of. This page lists the schemes wrappa has of its own,
 and those its core modules add. How a module or Wrappfile adds one is
 [extensions/extension-points.md § "REGISTER PATH-SCHEME"](../extensions/extension-points.md#register-path-scheme).
@@ -69,6 +69,7 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 | Scheme | Is | Can be replaced |
 | --- | --- | --- |
 | [`stage://`](#stage) | A file or folder in another stage's tree | No, and its name can't be registered |
+| [`store://`](#store) | A file or folder in a store | No, and its name can't be registered |
 | [`http://`, `https://`](#http-and-https) | A download | Registrations stack on wrappa's own, the newest asked first |
 
 ### `stage://`
@@ -96,6 +97,49 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
   names itself, directly or through others, is an error.
 - **In a layer's key**, it's the key of that stage's last step
   ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+
+### `store://`
+
+`store://<store>/<path>` is a file or folder in a
+[store](../glossary.md#store)'s folder, which nothing registers:
+
+```dockerfile
+ADD store://defaults/drift.ini Resources/drift.ini        # a cache store's file
+RUN --mount=type=store,source=store://sign-in/config,target=config ./sign-in.sh
+LAUNCH
+  WINE::DRIVE a store://saves                              # a module's option, at launch
+END
+```
+
+- **The store's name ends at the first `/`**, and is written as the store
+  is named where the path is: its short name, or through a module's
+  [namespace](../glossary.md#namespace) (`store://wine::temp`).
+  `store://saves` is the store's folder.
+- **It's the store's folder on the Mac it's used on**: the building Mac's
+  in a build, and the opening Mac's in a launch, filled in when reached,
+  as `${store.<name>}` is
+  ([stores.md § "Where each lives"](stores.md#where-each-lives)).
+- **Its store is known when planned**, as a store is a
+  [handle](../glossary.md#handle), whose name never comes from a value. So
+  wherever the path is written, the plan treats the store as used: made or
+  checked, locked for as long as what uses it lasts, and in a build, what
+  it holds fingerprinted into the step's key
+  ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+- **A build reaches only a cache or session store with it**, as it could
+  by mounting one: a `store://` path naming a kept store in a build fails
+  the plan, and `lint`
+  ([stores.md](stores.md)). A launch may name any store.
+- **It's written where a path is read from**, as `stage://` is: `ADD`'s
+  source, a `store` or `bind` mount's `source=`, and an
+  [executable handler](../glossary.md#executable-handler)'s options of a
+  path's kind and its `stores` need
+  ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+  Whether a use reads the store or writes it is its slot's: `ADD` and a
+  `bind` mount read it, a `store` mount writes it. As a destination it's an
+  error: a step writes a store only through a mount of it.
+- **Never in a `RUN`'s command**, as no scheme is. A launch's command
+  takes `${store.<name>}`, a real folder, and a build step mounts the
+  store.
 
 ### `http` and `https`
 

@@ -62,7 +62,9 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
   [top level](#the-top-level-and-the-tree) first when a target is given; a
   stage's `FROM` stage before its body; a stage it adds from at the step
   that adds from it, the stage needing it waiting there; a stage needed in
-  two places at the first. It never depends on the order stages are
+  two places at the first; and last, the target's
+  [`ON BUILD END`](wrappfile/instructions.md#on-build-end) steps,
+  last-registered first. It never depends on the order stages are
   written in, or on how long anything takes.
 - **Stages are built side by side only where that can't change anything a
   step reads or a caller follows.** Stages that set or read the same state,

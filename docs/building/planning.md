@@ -118,6 +118,7 @@ there's nothing):
   "stores": [ { "name": "app::saves", "retention": "keep", "shared-by": "app", "lock": "app::saves" } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
+  "build-end": { "steps": [ <node>, … ] },
   "space": { "volumes": [ { "volume": "Macintosh HD", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
   "launch": { "steps": [ <node>, … ] },
   "warnings": [ { "message": "…", "at": <at> } ]
@@ -142,6 +143,11 @@ there's nothing):
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
   `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes.
+- **`build-end`** is the target's
+  [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) steps, in the
+  order they'll run (last-registered first), each with where it was
+  written; `{"steps": []}` with none. In text, they're under `BUILD END`,
+  after the last stage.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, `{"steps": [ <node>, … ]}` for a block, or `null` for an
