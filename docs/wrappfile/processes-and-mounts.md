@@ -140,6 +140,14 @@ a Wine program but serving the server) is left: the command runner's work
 names it, and it's stopped with that process
 ([extensions/extension-protocol.md § "`belongs-to`"](../extensions/extension-protocol.md#belongs-to-a-started-processs-programs)).
 
+- **In a build, wrappa finds all of it.** What a step starts stays in its
+  sandbox ([isolation.md § "RUN's sandbox"](../isolation.md#runs-sandbox))
+  whatever it does to leave its session, and the sandbox is how wrappa
+  finds it.
+- **In a launch, it's best effort**, as a launch is unsandboxed: a program
+  that detaches itself fully (leaves its session, closes its files and
+  clears its environment) may be missed and left running.
+
 ## In a `LAUNCH` block
 
 The same instructions, but a mount is only of a module's type usable at

@@ -79,7 +79,7 @@ Principles:
 | [docs/cli.md](docs/cli.md) | Touching the `wrappa` CLI: every command (`wrappa module`, a module's tools, included), flag, output format and exit code, what `lint` checks and `fmt`'s style |
 | [docs/swift-api.md](docs/swift-api.md) | Touching the package's public API, or anything a caller (an app using wrappa, such as Second Chance) does: configuring, describing a build, checking and planning, building and its event stream, staging and installing, reading an app, errors and their codes, `WrappaRuntime` for a caller's own launcher, in-process handlers, the public products |
 | [docs/documentation-tooling.md](docs/documentation-tooling.md) | Touching the website, DocC catalogs or doc generators, or deciding where a piece of documentation belongs |
-| [docs/implementation-notes.md](docs/implementation-notes.md) | Planning an implementation, or when an idea comes up about how something might be built: ideas not yet decided, such as the package's layers, code-backed instructions, core modules compiled in |
+| [docs/implementation-notes.md](docs/implementation-notes.md) | Planning an implementation, or when an idea comes up about how something might be built: ideas not yet decided, such as the package's layers, code-backed instructions, core modules compiled in; what spikes found about macOS (containing a step's processes, a step's sandbox profile, hiding the developer tools in tests) |
 | [docs/historical-plans/](docs/historical-plans) | Wanting to know why something was built the way it was; frozen at implementation time |
 
 ### Linking terms

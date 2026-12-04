@@ -248,10 +248,31 @@ spec asks for that macOS makes hard, to weigh when each is planned.
   when it exits ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)),
   but macOS has nothing like Linux's cgroups to find them: a daemon such as
   `wineserver` leaves its process group, and a process can leave its
-  session. Candidates: a process group and session for each step, with
-  what a command runner says it started; the sandbox's own record of who's
-  inside it; walking the process tree by parent, which misses a
-  reparented one.
+  session.
+  *Leaning, from a spike, 2026-12-04 (macOS 27.2):*
+  - **Sandboxed, the sandbox finds them.** Each step's profile denies
+    reading a marker file of its own and allows a control file beside it.
+    When the command exits, wrappa checks every process of the person's
+    with `sandbox_check`, and a process denied the marker but allowed the
+    control is the step's. This found every escape tried (a background
+    child, a double fork with `setsid`, a daemon that closes its files,
+    changes folder and re-runs itself with an empty environment), with no
+    false positives. Both files must exist: a missing marker reads as
+    denied for every process, and without the control every App Sandboxed
+    app on the Mac matches.
+  - **A session and process group per step** (`POSIX_SPAWN_SETSID`) still
+    come first, as they catch ordinary children cheaply.
+  - **Unsandboxed** (a launch), the fallbacks are the session, an
+    environment variable naming the step (read with `KERN_PROCARGS2`) and
+    a lock file held open by the step (`PROC_PIDLISTFDS`; also a cheap
+    "is anything left?" test). A daemon that closes its files and clears
+    its environment escapes all three.
+  - **What doesn't work**: walking the tree by parent (a reparented
+    process's parent is `launchd`), the responsible pid (always the
+    process's own), audit sessions (need root) and `kqueue`'s
+    `NOTE_TRACK` (removed: `ENOTSUP`).
+  - **`sandbox_check` takes variable arguments**, which Swift can't call
+    portably, so it needs a small C target.
 - **App Sandbox can't replace `sandbox-exec`**: its entitlements are fixed
   when the program is signed, so it can't give each step a profile of its
   own, made from what the step may reach
@@ -260,7 +281,56 @@ spec asks for that macOS makes hard, to weigh when each is planned.
 - **`sandbox-exec` can't run inside a sandbox**, so a sandboxed app using
   the library can't build: its builds would need a helper outside its
   sandbox, or the library says plainly that building needs an unsandboxed
-  caller.
+  caller. *Confirmed by a spike, 2026-12-04*: `sandbox_apply` fails with
+  "Operation not permitted" inside a deny-default profile and inside an
+  app signed with the App Sandbox entitlement.
+
+## A step's sandbox profile
+
+*Leaning, from a spike, 2026-12-04 (macOS 27.2).* What a working
+deny-default profile for a `RUN` needed, beyond what
+[isolation.md § "RUN's sandbox"](isolation.md#runs-sandbox) says it may
+reach:
+
+- **Fixed rules**: `process-fork`, `sysctl-read`; `file-read*` on
+  `/System`, `/usr`, `/bin`, `/sbin`, `/private/var/db/dyld`,
+  `/private/etc` and `/private/var/select` (`/bin/sh` reads
+  `/private/var/select/sh`); `/dev/null` and the tty; `process-exec` on
+  the system folders. `/` needs `file-read-data` on the literal path, not
+  only metadata, or every program aborts silently (exit 134).
+- **The network** (`--network=default`) needs `network-outbound`,
+  `system-socket` and these Mach services: `dnssd`, `configd`, `trustd` and
+  `com.apple.TrustEvaluationAgent`. Without the last, HTTPS fails
+  certificate checks.
+- **Mach lookups deny by default**, with an explicit list. A system tool
+  needing more (`security`, `ditto` with extended attributes) would add
+  its own; not yet tried.
+- **Give a step pipes, not files, for its output**: a program checks the
+  file it writes to (`cat: stdout: Operation not permitted`) when it's
+  outside what the step may reach.
+- **User names can't be looked up** (`id -un` prints the uid). Harmless
+  so far.
+- **Rosetta needs nothing extra**: an x86_64 program ran under the same
+  profile.
+- **Pass the profile with `-f`, or with `-D` parameters for its paths.**
+  About 6,000 paths compile; tens are what a step has. Rule order
+  matters: a later `allow file-read*` doesn't undo an earlier
+  `deny file-read-data`, as the allow must name the same operation.
+- **`sandbox-exec` still prints no deprecation warning**; only its manual
+  says it's deprecated.
+
+### Hiding the developer tools in tests
+
+*Leaning, from the same spike.* Tests that check wrappa and its apps work
+without Xcode or the Command Line Tools
+([goals-and-principles.md](goals-and-principles.md)) run under a profile
+that denies reading, checking and running `/Library/Developer/CommandLineTools`
+and `^/Applications/Xcode[^/]*\.app`, **and** the Mach service
+`com.apple.dt.CommandLineTools.installondemand`. The `/usr/bin` stubs
+(`git`, `python3`, `swiftc`, `clang`, `make`, `xcrun`) then fail as on a
+Mac without the tools ("xcode-select: error: No developer tools were
+found…"). Without the Mach rule a stub opens macOS's install dialog. Don't
+deny `/var/db/xcode_select_link`, which gives a different error.
 
 ## The parser and the planner
 

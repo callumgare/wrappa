@@ -232,8 +232,9 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
   the `/var/…` link, so each path is resolved before it's written into the
   profile.
 - **`/` itself must be readable**, the folder alone, not what's in it, or the
-  shell stops before it starts.
-- **`sandbox-exec` is deprecated**, but works on macOS 15 and 26. What
+  shell stops before it starts. Its listing must be readable too, not only
+  its details.
+- **`sandbox-exec` is deprecated**, but works on macOS 15, 26 and 27. What
   would replace it if macOS dropped it is open: App Sandbox can't, as its
   entitlements are fixed when a program is signed, not given a profile for
   each step
