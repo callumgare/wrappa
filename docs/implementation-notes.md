@@ -429,3 +429,23 @@ that ever proves too little.
   tools at the cost of start-up time, and WezTerm's Lua configuration must
   be written to run more than once without harm. Both are worth reading
   before a binding is designed.
+
+## A dialog for a launch waiting on a lock
+
+*Idea. Callum and Claude, 2026-12-06.* From
+[the store sharing plan](historical-plans/2026-12-06-store-sharing-and-module-params.md).
+
+- **What happens now**: a launch that needs a store whose
+  [lock](glossary.md#lock) another app holds waits until the lock is freed
+  ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)),
+  with nothing on screen to say why it hasn't opened. A store locked with
+  one key, such as a platform's sign-in for one account, lets only one app
+  using it run at a time.
+- **The idea**: after a short wait, the launcher shows a dialog saying what
+  it's waiting for: the store, and what holds its lock (the holder recorded
+  in the lock's file, an app and its process), with a way to bring that app
+  forward or quit it, and to stop waiting.
+- **Open questions**: whether it's the launcher's or the caller's to show
+  (Second Chance has its own progress screen, and a caller's own launcher
+  waits through `WrappaRuntime`), so the runtime may only need to report the
+  wait and its holder as an event; and how long to wait before showing it.

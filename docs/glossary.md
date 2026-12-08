@@ -44,13 +44,11 @@ Swift API alike.
 | [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
-| [Module id](#module-id) | modules | The id a module's author gives it with `MODULE`, which owns its stores |
 | [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Mount type](#mount-type) | extensions | A kind of mount a module adds, with `REGISTER MOUNT-TYPE` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
 | [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
 | [Option](#option) | Wrappfile language | A `--name` or `--name=<value>` word |
-| [Owner](#owner) | Wrappfile language | What a store or lock belongs to: `app`, or a module's id |
 | [Parameter](#parameter) | Wrappfile language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
 | [Phase](#phase) | building | What wrappa is doing: `lint`, `plan`, `build` or `launch` |
@@ -70,6 +68,7 @@ Swift API alike.
 | [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
 | [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
 | [Store](#store) | Wrappfile language | A named folder kept outside every app |
+| [Store key](#store-key) | Wrappfile language | What names a store or lock on disk, and with its sharing says which apps share it |
 | [Target](#target) | building | What a build makes the app from |
 | [Tool](#tool) | extensions | A command a module offers outside any build, run with `wrappa module` |
 | [Top level](#top-level) | Wrappfile language | Everything outside every `STAGE` and `REGISTER` block |
@@ -381,23 +380,18 @@ block it's written in, and ends at that block's `END`
 ### Lock
 
 What makes a [store](#store) one user at a time, across builds and running
-apps (`LOCK`, `--exclusive=`) ([wrappfile/stores.md](wrappfile/stores.md)).
+apps (`LOCK`, `--exclusive=`). It's named by a [store key](#store-key), so
+every store locked with the same key, whatever app declares it, shares one
+lock ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
 
 ### Module
 
 A Wrappfile imported by another with `USE`. What it defines (stages,
 instructions, signals, stores, locks, values, kinds) is the importer's from
-that line on, in its [namespace](#namespace): `wine::v10`. Its top level
-runs once, without a tree, the first time the build reaches a `USE` of it
-([modules/overview.md](modules/overview.md)).
-
-### Module id
-
-The id a [module](#module)'s author gives it at its top with `MODULE`
-(`com.example.wine`), in whatever scheme they choose. Its [stores](#store) and [locks](#lock) are
-[owned](#owner) by it, one for each app or, `--shared-by=module`, one for
-every app that uses the module, whatever name the importer gives the module
-([modules/overview.md § "Its stores"](modules/overview.md#its-stores)).
+that line on, in its [namespace](#namespace): `wine::v10`. It may declare
+params, given on `USE` (`USE platform --account=alice`). Its top level
+runs once in a build, without a tree, the first time the build reaches a
+`USE` of it ([modules/overview.md](modules/overview.md)).
 
 ### Mount
 
@@ -440,15 +434,6 @@ Dockerfile's flags are (`ADD --checksum=…`, `RUN --mount=…`). An option of
 kind `bool` given bare is `true`, and left out is its default, or `false`
 without one; it may also be given a value (`--create=${param.create}`)
 ([wrappfile/syntax.md](wrappfile/syntax.md#options)).
-
-### Owner
-
-What a [store](#store) or [lock](#lock) belongs to, and the first part of its
-full name: `app` for a Wrappfile's own (`app::saves`), or a
-[module's id](#module-id) for a module's (`com.example.wine::prefix-data`),
-whether it's one for each app or, `--shared-by=module`, one for every app
-that uses the module (`com.example.steam::sign-in`)
-([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Parameter
 
@@ -532,8 +517,9 @@ Schema 2020-12, and the two map one to one
 Where something declared can be used. Most declarations have
 [inherited scope](#inherited-scope); a [parameter](#parameter),
 `${handler.…}`, a `FOR`'s name, a returned handle's name in its body and
-`${error.…}` have [lexical scope](#lexical-scope). Which apps share a
-store or lock is something else, `--shared-by`
+`${error.…}` have [lexical scope](#lexical-scope), as do a module's params.
+Which apps share a store or lock is something else, its `--shared-by` and
+[key](#store-key)
 ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
 
 ### Shadow
@@ -610,8 +596,17 @@ A named folder kept outside every app, which a launch reads by its path
 (`${store.<name>}`, or `store://<store>/<path>`) and build steps mount, but
 for a kept one, which a build never reaches: a game's saves, a cache, a shared sign-in. Like a Docker named volume, it's kept apart from what it's mounted
 into and outlives it; unlike one, it's declared with a retention (`keep`,
-`cache` or `session`) and who shares it, has an [owner](#owner), and can
-have a [lock](#lock)
+`cache` or `session`) and who shares it, has a [key](#store-key), and can
+have a [lock](#lock). What a store holds is in its folder's `contents/`
+([wrappfile/stores.md](wrappfile/stores.md)).
+
+### Store key
+
+What names a [store](#store) or [lock](#lock) on disk (`--key=`,
+`com.example.drift.saves`), its name by default. With its sharing it says
+which apps share it: shared by `app-bundle-id`, each app has its own store
+with that key; shared by `key`, every app declaring the key shares one. Not
+to be confused with a step's key in the [layer](#layer) cache
 ([wrappfile/stores.md](wrappfile/stores.md)).
 
 ### Target

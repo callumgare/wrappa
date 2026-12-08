@@ -115,7 +115,7 @@ there's nothing):
     "entitlements": ["com.apple.security.cs.allow-unsigned-executable-memory"]
   },
   "inputs": { "disc-1": "/Users/me/Drift/disc-1" },
-  "stores": [ { "name": "app::saves", "retention": "keep", "shared-by": "app", "lock": "app::saves" } ],
+  "stores": [ { "names": ["saves"], "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.drift.saves", "shared-by": "app-bundle-id" } } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
   "build-end": { "steps": [ <node>, … ] },
@@ -134,9 +134,13 @@ there's nothing):
   that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
 - **`inputs`** are those the target read, each as given, a
   `host-relative-path` in full.
-- **`stores`** are those the build or the launch use, each with its full
-  name, retention, sharing (`app` or `module`) and lock (`null`
-  without one), as the launch needs them to make, check and lock.
+- **`stores`** are those the build or the launch use, each once: the
+  `names` it's declared under, with their namespaces as a launch's
+  `{"read": "store.…"}` names them (`platform::sign-in`); its
+  [store key](../glossary.md#store-key), lower-cased, as worked out when
+  planned; its retention; its sharing (`app-bundle-id` or `key`); and its
+  lock, as the lock's `key` and `shared-by` (`null` without one), as the
+  launch needs them to make, check and lock.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says.
 - **`stages`** are in the run order, each a `name` (`null` for the default
@@ -151,10 +155,12 @@ there's nothing):
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, `{"steps": [ <node>, … ]}` for a block, or `null` for an
-  app with `APP --executable`, which records none. An app keeps it as
+  app with `APP --executable`, which records none. Every app keeps it as
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
-  launcher reads.
+  launcher reads. An app with `APP --executable` has one too, with
+  `"launch": null`, so its program can find its stores by name
+  ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
 
 **A node** is a line as planned, in the generic shape every line has
 ([wrappfile/syntax.md § "Lines"](../wrappfile/syntax.md#lines)):

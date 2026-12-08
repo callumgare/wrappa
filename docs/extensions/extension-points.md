@@ -591,6 +591,11 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   word, a setting given more than once is a list, and one given bare is
   `true`; written as an object, each is a field
   ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)).
+  `rebuild-on-contents-change` is wrappa's too, and can't be one of a
+  type's settings: given on a mount of a type whose source is a store, it
+  says whether the store's contents are in the step's key, as on a `store`
+  mount
+  ([wrappfile/stores.md](../wrappfile/stores.md)).
   A setting of a path's kind is resolved as any path is (a
   `host-relative-path` for something read, `store://` included); one of
   kind `text` is handed over as written, for a path the type reads its own
@@ -648,12 +653,13 @@ REGISTER TOOL shadows --checksum=sha256:… bin/wine-handler
 
 ```text
 wrappa module wine audit ~/Applications/Drift.app
-wrappa module ./modules/steam.wrappfile sign-out
+wrappa module ./modules/platform.wrappfile --account=alice sign-out
 ```
 
 - **It's registered at a module's top level**, as a tool belongs to the
   module, not to a stage or a build: one registered anywhere else fails
-  `lint`. `<name>` is registered as an instruction's is, but read only
+  `lint`. Listing a module's tools needs none of its params; running one
+  is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, but read only
   after `wrappa module` and the module, so it can never clash with a
   command of wrappa's, or another module's tool.
 - **It has a signature**, asked of its handler as a code instruction's

@@ -362,10 +362,10 @@ as the allowing URL's, and its path is compared segment by segment, so
 ## Stores
 
 - **A store is the app's own** unless it is declared
-  `--shared-by=module` in a module, which makes it an explicit connection
-  shared by every app that uses the module (one sign-in serving several
-  games). An app's id is never invented for it, since
-  the id decides which stores it reaches
+  `--shared-by=key`, with a key the Wrappfile chose, which makes it an
+  explicit connection shared by every app that declares the same key (one
+  sign-in serving several games). An app's id is never invented for it,
+  since the id decides which stores it reaches
   ([wrappfile/stores.md](wrappfile/stores.md)).
 - **A build never reaches a kept store**: no step mounts, seeds or reads
   one, so nothing of the person's gets into an app built on their Mac, and

@@ -23,13 +23,16 @@ as a Mac app does:
 
 ```text
 ~/Library/Application Support/<bundle id>/
-  stores/<owner>/<store>/  the app's kept stores: the program's saves, and the settings it keeps beside them
-  locks/                   the stores' lock files (wrappfile/stores.md § "How a lock is held")
-  wrapp-settings/          wrappa's own settings for the app
+  stores/<key>/      the app's kept stores: the program's saves, and the settings it keeps beside them
+  locks/<key>        the lock files of the locks it shares by app (wrappfile/stores.md § "How a lock is held")
+  wrapp-settings/    wrappa's own settings for the app
 ```
 
 - **These are the app's own [stores](glossary.md#store)**, which its launch reads by their paths
   ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)).
+  Its cache stores are in `~/Library/Caches/<bundle id>/stores/`, and the
+  stores it shares with other apps by key are in wrappa's own folders
+  ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
 - **The app's bundle is never written to** by its launch: a program that
   writes its files beside itself, or to the folder it starts in, is started
   by a `LAUNCH` block from a store's folder
@@ -109,23 +112,33 @@ program end or quit when asked.
 
 An app built with [`APP --executable`](wrappfile/instructions.md#app) has
 that program as its executable, and no launcher: it runs when the app is
-opened, and the app is whatever it does. wrappa records no launch for it.
+opened, and the app is whatever it does. wrappa records no launch for it,
+but does record its stores, in the app's `launch.json`, whose `launch` is
+then `null` ([building/planning.md](building/planning.md)).
 What the launcher would have done that touches what wrappa's builds share
 is the program's to do the same way:
 
+- **A store is found by its key, retention and sharing**, which the
+  program can give itself, or look up by the store's name in the
+  Wrappfile (`platform::sign-in`) in what the app records. The record holds
+  each store's [store key](glossary.md#store-key) as the build worked it
+  out, so a program needn't repeat a key the Wrappfile made from an input
+  or a module's param.
 - **A store's folder** is where
   [wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)
-  says, from the app's id and the store's full name, made if it's missing.
+  says, from the app's id and the store's key, made as
+  [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+  says if it's missing.
 - **A store's lock** is held exactly as
   [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
   says, for as long as the program uses the store, so a build and the app
   never use one at once. This is the part that must match: a program that
   locks another way can corrupt a store a build is using.
-- **A store's recorded declaration** (`<name>.store.json` beside it) is
+- **A store's recorded declaration** (its `store.json`) is
   checked, and a store declared otherwise left alone, as the launcher
   would.
 
-The package's `WrappaRuntime` product does these three as the builder does,
+The package's `WrappaRuntime` product does these as the builder does,
 for a program written in Swift to link
 ([swift-api.md § "WrappaRuntime"](swift-api.md#wrapparuntime)).
 Everything else (its windows, its log, starting a program, a save warning,

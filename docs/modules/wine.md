@@ -11,8 +11,8 @@ USE wine
 
 INPUT disc-1 --kind=host-relative-path
 INPUT disc-2 --kind=host-relative-path
-STORE saves
-STORE settings
+STORE saves --key=com.example.nancy-drew.saves
+STORE settings --key=com.example.nancy-drew.settings
 
 STAGE game FROM wine::v10
   WINE::PREFIX --create
@@ -65,8 +65,8 @@ keeps nothing.
   Wine's), and checks it when it opens one, failing clearly on a mismatch
   rather than damaging a person's prefix.
 - **It uses the [rosetta module](rosetta.md)**, as Wine is x86_64.
-- **Its id** is stated with `MODULE` when it's written, and owns its
-  stores ([Its stores](#its-stores)).
+- **Its stores' keys start `cafe.cals.wrappa.wine.`**, wrappa's bundle id,
+  so they're never the same as an app's own ([Its stores](#its-stores)).
 - **Wine comes from `wine-mac-binaries`**: every Wine release built for
   macOS, pinned and never changed once published. One flavour carries
   every patch good for anyone running a program through wrappa. A patch
@@ -446,8 +446,8 @@ The mount type `wine::link` puts a folder in place of a folder or files in
 the prefix, so what a program writes there goes to a store:
 
 ```dockerfile
-STORE saves
-STORE iji-files
+STORE saves --key=com.example.iji.saves
+STORE iji-files --key=com.example.iji.files
 
 LAUNCH
   RUN --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" \
@@ -616,35 +616,50 @@ of changed blocks.
 
 ## Its stores
 
-Declared at the module's top level, so they're owned by its id, one of
-each for each app, whatever the importer calls the module
-([wrappfile/stores.md](../wrappfile/stores.md)):
+Declared at the module's top level, each with a
+[store key](../glossary.md#store-key) of its own under `cafe.cals.wrappa.wine.`
+(wrappa's bundle id, the reverse of its domain), so they're the same
+whatever the importer calls the module, and never the same as an app's own
+`temp` or `settings` ([wrappfile/stores.md](../wrappfile/stores.md)):
 
-| Store | Retention | Shared by | Holds |
-| --- | --- | --- | --- |
-| `prefix-data` | keep | app | What the person's copy of the prefix adds to the app's: `shadow/`, a shadow for each image, and `identity.reg`, the `MachineGuid` layer |
-| `temp` | cache | app | `C:\windows\temp` and the user's `Temp`, at launch |
-| `gstreamer` | cache | app | GStreamer's plugin registry for the app's copy of Wine |
+| Store | Key | Retention | Shared by | Holds |
+| --- | --- | --- | --- | --- |
+| `prefix-data` | `cafe.cals.wrappa.wine.prefix-data` | keep | app | What the person's copy of the prefix adds to the app's: `shadow/`, a shadow for each image, and `identity.reg`, the `MachineGuid` layer |
+| `temp` | `cafe.cals.wrappa.wine.temp` | cache | app | `C:\windows\temp` and the user's `Temp`, at launch |
+| `gstreamer` | `cafe.cals.wrappa.wine.gstreamer` | cache | app | GStreamer's plugin registry for the app's copy of Wine, at launch |
+| `gstreamer-build` | `cafe.cals.wrappa.wine.gstreamer-build` | session | app | GStreamer's plugin registry for the build's copy of Wine, at build |
 
 - **`prefix-data` is locked** (`--exclusive`), as a shadow can be attached
-  only once. `wrappa store remove <module id>::prefix-data` resets the
-  person's prefix as a whole. Apart from `identity.reg`, nothing in it is
-  of more than a cache's importance: what matters is in the Wrappfile's
-  own stores. A lingering `wineserver` never holds its lock
+  only once. `wrappa store remove cafe.cals.wrappa.wine.prefix-data --app <id>`
+  resets the person's prefix as a whole. Apart from `identity.reg`, nothing
+  in it is of more than a cache's importance: what matters is in the
+  Wrappfile's own stores. A lingering `wineserver` never holds its lock
   ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
 - **The runner declares the stores it uses** in its `stores` need
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
-  as the Wrappfile never names them: `prefix-data` at launch, and `temp`
-  and `gstreamer` at build and launch. So the launcher makes, checks and
-  locks them before the launch's first step.
+  as the Wrappfile never names them: at launch, `prefix-data`, `temp` and
+  `gstreamer`, which the launcher makes, checks and locks before the
+  launch's first step; at build, `gstreamer-build` alone. At build,
+  `C:\windows\temp` is a temporary folder of the session's own
+  ([The module's own links](#the-modules-own-links)), not the `temp` store.
+- **No store shared by the app is reached at build**, so Wine's install
+  and `WINE::PREFIX --create` stay one layer for every app
+  ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
+  is keyed to that app ([wrappfile/stores.md](../wrappfile/stores.md)). A
+  build's session stores have no app id, so `gstreamer-build` doesn't key a
+  step to one.
 - **GStreamer's registry** is its cache of what its plugins offer, rebuilt
   by loading every plugin when it doesn't match (about a minute under
-  Rosetta). The shared default, `~/.cache/gstreamer-1.0/`, never matches
-  an app's copy of Wine at its own path, so the runner points
-  `GST_REGISTRY` into the `gstreamer` store, at build and at launch, and
-  warms it at launch alongside the rest. At build it's declared out of the
-  step's key (`"in-key": false`), as it only saves a rescan and changes
-  nothing a step writes.
+  Rosetta). It's reused only for a plugin at the same path, with the same
+  modification time and size, so the shared default,
+  `~/.cache/gstreamer-1.0/`, never matches an app's copy of Wine at its own
+  path. The runner points `GST_REGISTRY` into `gstreamer` at launch, where
+  an app's Wine stays put, and warms it alongside the rest; and into
+  `gstreamer-build` at build, as each build's tree puts Wine at a path of
+  its own, so a registry kept between builds would be rebuilt anyway. A
+  build that loads GStreamer rebuilds it once. At build it's declared with
+  `"rebuild-on-contents-change": false`, as it only saves a rescan and
+  changes nothing a step writes.
 
 ## Signals
 

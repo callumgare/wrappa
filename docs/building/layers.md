@@ -21,14 +21,23 @@ What a build makes that the next build would make the same is kept as a
     [unpacker](../glossary.md#unpacker) that handles it): the hash of its executable or bundle, or
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
     declared calls;
-  - a fingerprint of what each [store](../glossary.md#store) it mounts,
-    reads by a `store://` path, or names in a handler's `stores` need
-    holds, as an input's path is fingerprinted, so a step that reads a
-    cache store runs again when it changes (a build never reaches a kept
-    store, [wrappfile/stores.md](../wrappfile/stores.md)). A cache store
-    a handler declares out of the key (`"in-key": false`) isn't, as it
-    only saves the handler time
-    ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs));
+  - each [store](../glossary.md#store) it mounts, reads by a `store://`
+    path, or names in a handler's `stores` need (a build never reaches a
+    kept one, [wrappfile/stores.md](../wrappfile/stores.md)):
+    - **its identity**, always: its retention, its sharing, its
+      [store key](../glossary.md#store-key), and its app id when it's
+      shared by `app-bundle-id`, which is what decides its folder. So a
+      step that reaches a store shared by an app is keyed to that app, and
+      its layer is never shared with another app's build; a build's
+      session stores have no app id, and don't key a step to one;
+    - **a fingerprint of what it holds**, as an input's path is
+      fingerprinted, so a step that reads a cache store runs again when it
+      changes, unless the step says the store's changes don't change what
+      it writes: `rebuild-on-contents-change=false` on the mount (a
+      module's mount type's included), on `ADD`, or in the handler's need
+      ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+      A step that says so of a store that does change what it writes gets
+      stale layers restored;
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;
@@ -97,7 +106,7 @@ looking for a layer to restore, below.
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
 | `stage://<stage>/<path>` | The key of that stage's last step |
-| `store://<store>/<path>` | A fingerprint of what the store holds, as a mounted store's is |
+| `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
 | An input's [value](../glossary.md#value) that isn't a path | The value |
 
 - **A fingerprint is quick to read and changes when the contents do**: for a

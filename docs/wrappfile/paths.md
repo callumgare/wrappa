@@ -114,7 +114,9 @@ END
 - **The store's name ends at the first `/`**, and is written as the store
   is named where the path is: its short name, or through a module's
   [namespace](../glossary.md#namespace) (`store://wine::temp`).
-  `store://saves` is the store's folder.
+  `store://saves` is the store's folder: the `contents/` of its folder on
+  disk, never its lock or `store.json`
+  ([stores.md § "Where each lives"](stores.md#where-each-lives)).
 - **It's the store's folder on the Mac it's used on**: the building Mac's
   in a build, and the opening Mac's in a launch, filled in when reached,
   as `${store.<name>}` is

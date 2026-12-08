@@ -13,9 +13,8 @@ common install) without copying them. The Wrappfile language itself is
 
 ```dockerfile
 # modules/wine.wrappfile
-MODULE com.example.wine
-STORE prefix-data
-STORE temp --retention=cache
+STORE prefix-data --key=com.example.wine.prefix-data
+STORE temp --retention=cache --key=com.example.wine.temp
 CONST bin = "SharedSupport/wine/bin"
 
 STAGE v10
@@ -44,9 +43,9 @@ END
 ## Importing
 
 ```dockerfile
-USE [--checksum=sha256:<hash>] <path> [AS <name>]
-USE [--checksum=sha256:<hash>] <path> DIRECTLY
-USE <core module> [AS <name>]
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
+USE <core module> [--<param>=<value>]… [AS <name>]
 ```
 
 - **`<path>` is the module's file, and starts with `./`, `../` or `/`**,
@@ -77,13 +76,14 @@ USE <core module> [AS <name>]
   level"](../wrappfile/blocks-and-scope.md#the-top-level)).
 - **A module is a whole Wrappfile**, checked as one ([cli.md § "What it
   checks"](../cli.md#what-it-checks)), with one exception: it declares no
-  `INPUT`s, as an importer can't give it values yet. Its custom instructions
-  still take `PARAM`s.
+  `INPUT`s. An input is a value from whoever runs the build; a module is
+  given values by whoever imports it, as params ([Its params](#its-params)).
 - **Importing doesn't build anything.** A module's stages are built only when
   a target needs one, like any stage.
 - **A module's [top level](../glossary.md#top-level) runs once, without a
   [tree](../glossary.md#tree)**, the first time the build reaches a `USE` of
-  it, so a second `USE` doesn't set its states again. Its declarations and
+  it, so a second `USE`, with the same values, doesn't set its states again
+  ([Its params](#its-params)). Its declarations and
   `SET`s take effect, in its own order; its steps (`ADD`, `RUN`, `EDIT`), and
   `START`, `STOP`, `WAIT`, `MOUNT` and `UNMOUNT`, never run. Its `APP`s and
   `LAUNCH`es are its own default build's, and never the importer's
@@ -100,14 +100,16 @@ Everything a module defines is the importer's under the module's name:
 - **A file named just `Wrappfile` must be given a name** with `AS`, or the
   build fails.
 - **A name follows the rule for stage names**
-  ([wrappfile/syntax.md](../wrappfile/syntax.md)), and can't be `app`,
-  which comes before a `::` in the full name of a Wrappfile's own store
-  (`app::saves`). A file name that doesn't make one needs `AS`.
+  ([wrappfile/syntax.md](../wrappfile/syntax.md)). A file name that doesn't
+  make one needs `AS`.
 - **Two imports of one file may not have the same name**: a `USE` whose name
   one of the file's imports already has fails the build.
-- **The same module imported twice, under two names, is two namespaces**,
-  whose stores are the same, as they belong to the module's id
-  ([Its stores](#its-stores)).
+- **The same module imported twice, under two names, is one module under
+  two namespaces**: its top level runs once, and its stores are the same,
+  as a store is found by its key ([Its stores](#its-stores)). `lint` warns
+  about one file doing this. A module that a file and one of its imports
+  both use (an app and the wine module both using `rosetta`) is ordinary,
+  and isn't warned about.
 
 ## Its namespace
 
@@ -130,8 +132,8 @@ What a module defines is named `<module>::<name>`:
   ([blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 - **Names nest.** If A imports B and B imports C, A names C's things through
   both: `b::c::helper`.
-- **A module's store is owned by the module's id**, which it states with
-  `MODULE` ([Its stores](#its-stores)), not by the name it's imported under.
+- **A module's store is found by its [store key](../glossary.md#store-key)**
+  ([Its stores](#its-stores)), not by the name it's imported under.
 - **A module's paths are its own**: a relative source path in it (`ADD`'s, a `bind`
   mount's) is in the module's folder. Its
   steps are held to the same isolation as the importer's.
@@ -141,31 +143,71 @@ What a module defines is named `<module>::<name>`:
   Wrappfile's top level
   ([blocks-and-scope.md § "The top level"](../wrappfile/blocks-and-scope.md#the-top-level)).
 
+## Its params
+
+```dockerfile
+# modules/platform.wrappfile
+PARAM account --default=default
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
+
+# Wrappfile
+INPUT account --default=default
+USE ./modules/platform.wrappfile --account=${input.account} AS platform
+```
+
+- **A module declares its params with `PARAM`** at the start of its top
+  level, as a custom instruction does at the start of its body, and its
+  importer gives them on its `USE`, `--<name>=<value>`
+  ([PARAM](../wrappfile/instructions.md#param)). They're always options, so
+  `--option` needn't be written, and values only, not handles, for now.
+  None is named `checksum`, `USE`'s own option, nor `format` or `help`,
+  which `wrappa module` takes.
+- **They're read anywhere in the module's file** as `${param.<name>}`,
+  inside its instructions' bodies too. Their scope is lexical: the
+  closest `PARAM` of a name is the one read, so an instruction's own hides
+  the module's, and an instruction's body never sees its caller's params
+  unless they're passed on.
+- **Each value is known when the build is planned**: written out, an
+  input, a const, or a param whose value is (a `USE` in a `REGISTER` block,
+  or a module passing its own on to one it imports), never a state. A
+  value for a param the module doesn't declare, or a param with no default
+  left out, fails `lint`.
+- **A module has one instance in a build**, so it's imported with one set
+  of values. Two `USE`s of it with different values fail the plan, whatever
+  names they import it under, naming both lines and the values that
+  differ, and `lint` when the values are written out. Two with the same
+  values are the same module. It's the same module when its file's
+  resolved path is the same, or, for a core module, its name: two copies
+  of one file are two modules.
+- **A module built rather than imported** (its own default build, or any
+  Wrappfile with `PARAM`s at its top level) gives each its default, and
+  one without a default fails the build.
+- **A module's tools take its values** before the tool's name
+  (`wrappa module ./modules/platform.wrappfile --account=alice sign-out`),
+  and listing its tools needs none
+  ([cli.md § "wrappa module"](../cli.md#wrappa-module)).
+
 ## Its stores
 
 ```dockerfile
-MODULE com.example.wine
-STORE prefix-data
+STORE prefix-data --key=com.example.wine.prefix-data
 ```
 
-- **A module that declares a store or lock states its id** with
-  [`MODULE`](../wrappfile/instructions.md#module), chosen by its author
-  ([MODULE](../wrappfile/instructions.md#module)). A `USE` of one that declares either without an id fails. A store
-  declared in one of its instructions' bodies doesn't count: it's the
-  using stage's, owned as that stage's stores are
-  ([wrappfile/stores.md](../wrappfile/stores.md)).
-- **Its stores are owned by its id**
-  (`com.example.wine::prefix-data`), so they're the same whatever the
-  importer calls the module: `USE ./modules/wine.wrappfile AS wine10` names
-  the store `wine10::prefix-data`, and it's the same store, with the
-  person's data in it.
-- **It can share a store with every app that uses it**, `--shared-by=module`:
-  a Steam module's sign-in serves every game that imports the module, so
-  the person signs in once. A store shared by `app`, the default, is one
-  for each app. Two modules that must share a store import a third that
-  declares it ([wrappfile/stores.md](../wrappfile/stores.md)).
-- **A new store is a new name**: a module that wants a fresh store (a
-  cache made in a new format) declares one with a new name, or a new id.
+- **A module's stores are declared as any Wrappfile's are**, and found
+  by their [store key](../glossary.md#store-key), so they're the same
+  whatever the importer calls the module: `USE ./modules/wine.wrappfile AS
+  wine10` names the store `wine10::prefix-data`, and it's the same store,
+  with the person's data in it. A module gives its stores keys of their own
+  (reverse DNS, `com.example.wine.prefix-data`), so they're never the same
+  as the importing app's, which defaults to a store's name.
+- **It can share a store with other apps**, `--shared-by=key`: a platform
+  module's sign-in serves every game that imports the module with the same
+  account, so the person signs in once for each. A store shared by
+  `app-bundle-id`, the default, is one for each app. Anything that declares
+  the same key and sharing reaches the same store, so two modules that
+  must share one each declare it ([wrappfile/stores.md](../wrappfile/stores.md)).
+- **A new store is a new key**: a module that wants a fresh store (a
+  cache made in a new format) gives it a new key.
 
 ## Core modules
 
@@ -213,15 +255,17 @@ USE ./modules/wine/wine.wrappfile  # its things are wine::v10, wine::install
   imported this way.
 - **A name it brings that the importer already has**, of its own or from
   another import, fails the build, naming both.
-- **Only its names change**: its stores are still owned by its `MODULE` id,
+- **Only its names change**: its stores are still found by their keys,
   as any module's are ([Its stores](#its-stores)), so changing an import
   to or from `DIRECTLY` never moves a person's data.
+- **It takes the module's params** as any `USE` does, and is the same
+  module, with one set of values, as a named import of the same file.
 
 ## Deviations from Second Chance
 
 | Deviation | Decided |
 | --- | --- |
 | A module is a Wrappfile imported by path (`USE <path> [AS <name>]`, `USE <path> DIRECTLY`), its things named `<module>::<name>`. In Second Chance, a module is a folder with a `module.yaml`, Swift engines and Wrappfile stages, added by id and version (`USE <module>@<constraint>`), and its things are named `<module>.<name>`. | Callum, 2026-11-13; `::` rather than `:`, Callum, 2026-11-14: `wine:prefix` read like Docker's `image:tag`, and `:` is left for path schemes (`wine://…`). |
-| An importer gives a module no values: a module declares no `INPUT`s. | Callum, 2026-11-13: not for now. |
+| An importer gives a module values, as its top level's `PARAM`s, on its `USE` (`--<param>=<value>`), and a module has one instance in a build, so two `USE`s of it with different values fail. A module still declares no `INPUT`s. | Callum, 2026-11-13, no values for now; params given at `USE`, Callum, 2026-12-06, so a module's stores can be keyed on what the importer chooses (an account); one instance per module, Callum, 2026-12-06. |
 | A module's file is held to the isolation rules (allowed, pinned by `--checksum`, or inside an input's path). | Callum, 2026-11-13. |
 | Core modules ship with wrappa, imported by name (`USE wine`), written as Wrappfiles with code instructions and built into wrappa. A module's file is written with `./`, `../` or `/` (`USE ./modules/wine.wrappfile`). | Callum, 2026-11-14: a bare name is always a core module's, so a core module added later can't change what an existing `USE` imports. |

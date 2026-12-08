@@ -133,9 +133,10 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   "keyword": "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain
   form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
   build's steps in the run order, from 1.
-- **A `lock`** is `{"name": "app::saves", "stores": ["app::saves"]}`: a
-  store's own lock is named for the store, a `LOCK` for itself, with the
-  stores that use it.
+- **A `lock`** is `{"key": "com.example.drift.saves", "shared-by":
+  "app-bundle-id", "stores": ["saves"]}`: the lock's key and sharing, which
+  say which lock it is ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)),
+  with the names of the stores in this build that use it.
 - **The list grows**: a reader ignores a `kind` it doesn't know and a field
   it doesn't know, so a later wrappa can add both. A field is never removed
   or given another meaning within one `wrappa-events/1`, which

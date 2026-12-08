@@ -68,7 +68,7 @@ context, never on a list of exceptions:
 | A node in… | Is a… |
 | --- | --- |
 | the top level, a stage, a handler, a launch, an `ON`'s body | **instruction** |
-| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block) | **parameter** ([`PARAM`](instructions.md)) |
+| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | **parameter** ([`PARAM`](instructions.md#param)) |
 | a signal (a `SIGNAL` block) | **watcher** (its one-line `ON`), or **field** (`FIELD`, the data of a signal triggered by hand) |
 | a kind (a `REGISTER KIND` block) | **field** (`FIELD`) |
 
@@ -81,7 +81,7 @@ context, never on a list of exceptions:
 | a build's end | [`ON BUILD END`](instructions.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH` and `ON` | when planned |
 | a launch | a `LAUNCH` block ([The block form](instructions.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
-| a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block | `PARAM`s, before anything else in the block | when planned |
+| a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |
 | a signal | [`SIGNAL`](instructions.md#signal)'s block form | its signature's `PARAM`s, then one `ON` naming its [watcher](../glossary.md#watcher), then any `FIELD`s | where it's [armed](../glossary.md#armed) |
 | a kind | `REGISTER KIND` ([types.md](types.md)) | `FIELD`s | when planned |
 
@@ -331,7 +331,11 @@ These have it:
 
 - **`PARAM`** declares a parameter of a custom instruction, a signal or a
   command runner, in its signature ([Contexts](#contexts),
-  [instructions.md](instructions.md)), which can be used only in that block.
+  [instructions.md](instructions.md)), which can be used only in that block;
+  or of a module, at the start of its top level, given on `USE`, which can
+  be used anywhere in the module's file
+  ([modules/overview.md § "Its params"](../modules/overview.md#its-params)).
+  A module's `PARAM`s are options only, and values only, never a handle.
   A `PARAM` of a handle's kind (`--kind=process`) is a handle in the body,
   under its name ([value-expressions.md](value-expressions.md)).
 - **`${handler.…}`** is what an unpacker's, path scheme's or command runner's
@@ -360,7 +364,9 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
 
 - **A `${param.…}` or `${handler.…}` is the innermost block's.** In a
   `REGISTER` block inside another, the inner block reads its own first, then
-  the outer block's, as a nested function does in most languages. An
+  the outer block's, as a nested function does in most languages, and a
+  block in a module reads the module's own params last: the closest
+  `PARAM` of a name is the one read. An
   instruction a block only uses has `PARAM`s of its own, which the block
   can't read.
 - **A value from where it's used reaches the body only as a parameter**:
@@ -484,9 +490,11 @@ END
 - **A module's are its own.** The importer uses them through the module's
   name (`${wine::const.bin}`, `WINE::INSTALL`), or as its own with
   `USE … DIRECTLY` ([modules/overview.md](../modules/overview.md#its-namespace)).
-- **A store or lock is the same one wherever it's declared**: its name and
-  owner say which it is ([stores.md](stores.md)), and declaring it in a stage
-  only says where it can be used. Two declarations of one store must agree.
+- **A store or lock is the same one wherever it's declared**: its
+  retention, sharing and [store key](../glossary.md#store-key) say which it
+  is ([stores.md](stores.md)), and declaring it in a stage, a module or an
+  instruction's body only says where its name can be used. Two declarations
+  of one store must agree.
 
 - **A stage built `FROM` a module's stage inherits what that stage
   declares and registers under the module's name**, as the importer already

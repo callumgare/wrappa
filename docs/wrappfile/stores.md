@@ -11,47 +11,54 @@ mount it, by its name, as any [handle](../glossary.md#handle) is named
 [Scope](blocks-and-scope.md#scope)).
 
 ```dockerfile
-# modules/steam.wrappfile
-MODULE com.example.steam
-LOCK steam --shared-by=module
-STORE sign-in --shared-by=module --exclusive=steam
-
 # Wrappfile
-STORE saves
+STORE saves --key=com.example.drift.saves
+
+# modules/platform.wrappfile, a game platform's module
+PARAM account --default=default
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account} --exclusive
 ```
 
-- **Who shares one is said by `--shared-by`**: `app`, the default, one store
-  for each app id; or, for a module's store, `module`, one for every app
-  that uses the module, so a Steam module's sign-in serves every game that
-  imports it. Only a module, which states its id with
-  [`MODULE`](instructions.md#module), can share a store this way, so apps
-  share one only through a module made for it, never by happening to use
-  the same name. Two modules that must share a store import a third that
-  declares it.
-- **A store's [owner](../glossary.md#owner) is what it belongs to, and
-  never changes by accident**:
-  - **a Wrappfile's own store**, shared by `app`, is owned by `app`, so its
-    full name is `app::saves`;
-  - **a module's**, shared by `app`, is owned by the module's id, which the
-    module states with [`MODULE`](instructions.md#module)
-    (`com.example.wine::prefix-data`), whatever name the importer gives the
-    module, so renaming an import keeps its stores;
-  - **one shared by `module`** is owned by the module's id too, one store
-    for every app (`com.example.steam::sign-in`), so the full name says
-    which store it is, and its declaration whether it's shared;
-  - **one a custom instruction's body declares** is the using stage's, as
-    everything else its body declares is
-    ([blocks-and-scope.md § "In a `REGISTER` block"](blocks-and-scope.md#in-a-register-block)),
-    so it's owned by whoever owns that stage: `app` where a Wrappfile uses
-    the instruction, the module's id where a module's own stage does,
-    wherever the instruction was defined. A module's instruction that
-    declares `STORE saves`, used by an app's Wrappfile, gives that app
-    `app::saves`.
-
-  In a Wrappfile, a store is named as anything is: by its short name in the
-  file that declares it, and through the module's
-  [namespace](../glossary.md#namespace) elsewhere (`wine::prefix-data`). Its
-  full name is what the CLI shows and takes ([cli.md § "wrappa store"](../cli.md#wrappa-store)).
+- **Who shares one is said by `--shared-by`**: `app-bundle-id`, the
+  default, one store for each app id, so every build and copy of an app has
+  the same one; or `key`, one store for every app that declares its
+  [store key](../glossary.md#store-key), so a platform module's sign-in
+  serves every game that imports the module with the same account. Where
+  the store is declared doesn't matter (an app's Wrappfile, a module, an
+  instruction's body): apps share a store only when a Wrappfile says
+  `--shared-by=key`, with a key it chose.
+- **Its store key, `--key`, says which store it is**: which folder it's
+  in, and which lock its `--exclusive` means
+  ([Where each lives](#where-each-lives), [How a lock is held](#how-a-lock-is-held)).
+  - **Shared by `app-bundle-id`, it defaults to the store's name.**
+    `lint` warns about one with no `--key`, naming the key it falls back
+    to, unless it's a session store: renaming a store with no key moves it
+    to a new, empty folder, leaving its data behind, and two unrelated
+    declarations with the same name share one.
+  - **Shared by `key`, it's required**, and one without fails `lint`, so
+    sharing between apps is always a key chosen on purpose. `lint` warns
+    about one with no `.`, as these keys are one namespace for every app on
+    the Mac: reverse DNS (`com.example.platform.sign-in.alice`) keeps them
+    apart.
+  - **It's letters, digits, `.`, `-` and `_`**, and doesn't start with
+    `.`; anything else fails the plan, or `lint` when it's written out.
+  - **It's case-insensitive**, and lower-cased for everything on disk
+    (folders, lock files, `store.json`), so `Saves` and `saves` are one
+    store, in `saves/`.
+  - **It must be known when the build is planned**: written out, or an
+    input, a const, or a param whose value is, never a state
+    ([execution-model.md](../execution-model.md)). It decides the store's
+    folder, its lock and the key of every step that reaches it.
+- **A store is named in a Wrappfile by its name**, as anything is: its
+  short name in the file that declares it, and through the module's
+  [namespace](../glossary.md#namespace) elsewhere (`platform::sign-in`). Its
+  key only says which folder it is, so renaming a store that has one keeps
+  its data. The CLI names a store by its key ([cli.md § "wrappa store"](../cli.md#wrappa-store)).
+- **Two declarations of one store**, which land on the same folder (the
+  same retention, sharing and key), are one store if they declare it the
+  same way (the same lock), and fail the plan, naming both, if they don't.
+  `lint` warns about two from different files unless both give `--key`,
+  which shows the sharing is meant.
 - **A lock is held by a build while a step uses the store**, or while a
   `MOUNT` of it is in place, for the build's
   token, so another step of the same build shares it and another build or app
@@ -67,6 +74,11 @@ STORE saves
   it. A launch seeds a kept store itself, with a step
   ([At launch](#at-launch)). A build's own data goes in a `cache` or
   `session` store.
+- **"The store's folder" is its `contents/`** everywhere it's reached: a
+  mount's link and its snapshot, `store://`, `${store.<name>}`, and a
+  handler's `stores` need and its sandbox. Beside it are the store's lock
+  and its recorded declaration, which no step reaches
+  ([Where each lives](#where-each-lives)).
 - **A step mounts a cache or session store with `--mount=type=store,source=<store>,target=<path>`**,
   or a [`MOUNT`](instructions.md#mount) for as long as several steps need it:
   the target is a link to the store's folder while the step runs, so what the
@@ -76,26 +88,41 @@ STORE saves
   ([paths.md § "`store://`"](paths.md#store)): its folder, or something
   in it. `ADD` reads one, and a mount's `source=` takes one
   (`source=store://sign-in/config`, a folder within the store), with the
-  same lock, and the same fingerprint in the step's key, as a mount of the
+  same lock, and the same part in the step's key, as a mount of the
   store. A kept store's path in a build fails the plan, as a mount of it
   does.
 - **A handler that uses a store itself declares it** in its `stores` need,
   rather than having it mounted in its tree: its sandbox reaches the
   store's folder, and writes it only if the need says so, with the same
-  lock and fingerprint as a mount
+  lock and the same part in the step's key as a mount
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
 - **`snapshot`**, a word on its own among the mount's settings
   (`--mount=type=store,source=downloads,target=downloads/,snapshot`), leaves a clone of what the store holds at the target
   instead, so what the step changes there is thrown away.
-- **A step that mounts a store has a fingerprint of what it holds in its
-  key**, so a layer made from other contents isn't restored
-  ([building/layers.md](../building/layers.md)). The one exception is a
-  cache store a handler's `stores` need declares out of the key, as only
-  saving it time.
-- **A store's declaration is recorded beside it** (`<name>.store.json`). One
+- **A step that reaches a store has the store's identity in its key, and a
+  fingerprint of what it holds**, so a layer made from another store, or
+  from other contents, isn't restored ([building/layers.md](../building/layers.md)):
+  - **Its identity** is its retention, its sharing, its key, and its app id
+    when it's shared by `app-bundle-id`: what decides its folder. A build's
+    session stores have no app id ([Where each lives](#where-each-lives)).
+    So a step that reaches a store shared by app is keyed to that app, and
+    its layer is never shared with another app's build.
+  - **`rebuild-on-contents-change=false`** leaves the fingerprint out,
+    keeping the identity: a step reaching a store whose changes don't change
+    what it writes (a sign-in whose tokens are refreshed, a plugin cache)
+    isn't run again each time they change. It's a setting of a store mount
+    (`--mount`, `MOUNT`, and a module's mount type whose source is a
+    store), an option of `ADD store://…`, and part of a handler's `stores`
+    need (`"rebuild-on-contents-change": false`), for any store a build
+    can reach. `true` is the default: a step whose output does depend on
+    the store gets stale layers restored without it.
+- **A store's declaration is recorded beside it** (`store.json`). One
   declared otherwise later (another retention, sharing or lock) is refused,
-  naming both: a store that changes gets a new name, or the old one is
-  removed.
+  naming both: a store that changes gets a new key, or the old one is
+  removed. Its lock is recorded as the lock's key and sharing, never a
+  Wrappfile's name for a `LOCK`, so `--exclusive` and an
+  `--exclusive=<lock>` whose `LOCK` has the store's own key and sharing are
+  the same declaration.
 - **A build's session stores are removed when it ends.**
 
 ## A returned store
@@ -106,18 +133,20 @@ A custom instruction can return a store, which the caller names with `AS`
 ```dockerfile
 # Part of the wine module
 REGISTER INSTRUCTION download-cache
-  RETURN STORE --retention=cache
+  PARAM key --option
+  RETURN STORE --retention=cache --key=${param.key}
 END
 
 # A Wrappfile using it
-WINE::DOWNLOAD-CACHE AS downloads
+WINE::DOWNLOAD-CACHE --key=com.example.drift.downloads AS downloads
 RUN --mount=type=store,source=downloads,target=downloads/ ./fetch.sh
 ```
 
-- **The caller's `AS` name becomes the store**, owned by the caller's app:
-  above, `app::downloads`, not a store of the wine module's. A store is
-  identified by its name, so the module gives its shape (retention, sharing,
-  lock) and the caller its identity.
+- **`RETURN STORE` must give `--key`**, and one without fails `lint`. The
+  module gives the store's shape (retention, sharing, lock) and its key, and
+  the caller's `AS` name is only its name in the caller's file. A module
+  that gives each caller a store of its own takes the key, or part of it,
+  as a param, as above.
 - **It's declared where the caller names it**, as a `STORE` written there
   would be, and recorded beside it by that declaration.
 
@@ -131,14 +160,14 @@ source (`source=store://saves`, a Wine prefix's link to the person's
 saves). Otherwise a launch reaches a store through its folder:
 
 ```dockerfile
-STORE saves
+STORE saves --key=com.example.drift.saves
 LAUNCH
   RUN Resources/game/drift --saves="${store.saves}"
 END
 ```
 
-- **`${store.<name>}` is the store's folder**, an absolute path on the Mac
-  the app is opened on ([Where each lives](#where-each-lives)). It's read
+- **`${store.<name>}` is the store's folder** (its `contents/`), an absolute
+  path on the Mac the app is opened on ([Where each lives](#where-each-lives)). It's read
   only in a `LAUNCH` block, when the app reaches it, as a state is; read in a
   build, it fails the plan, as a build step mounts a store instead. A
   module's is `${wine::store.<name>}`.
@@ -155,20 +184,54 @@ END
 ## Where each lives
 
 The builder and the app work out where a store is the same way, so they
-agree. `<app id>` is the app's bundle id, and `<owner>` and `<name>` the
-store's full name:
+agree. `<app id>` is the app's bundle id, and `<key>` the store's key,
+lower-cased. A store shared by one app is in that app's own folders, and
+only one shared by key is in wrappa's:
 
-| Retention | Shared by `app` | Shared by `module` |
+| Retention | Shared by `app-bundle-id` | Shared by `key` |
 | --- | --- | --- |
-| `keep` | `~/Library/Application Support/<app id>/stores/<owner>/<name>/` | `~/Library/Application Support/wrappa/modules/<module id>/stores/<name>/` |
-| `cache` | `~/Library/Caches/wrappa/stores/apps/<app id>/<owner>/<name>/` | `~/Library/Caches/wrappa/stores/modules/<module id>/<name>/` |
-| `session` | `$TMPDIR/wrappa/sessions/<session>/stores/<owner>/<name>/`, where `<session>` is the build's or launch's own | A session store is never shared by `module` |
+| `keep` | `~/Library/Application Support/<app id>/stores/<key>/` | `~/Library/Application Support/wrappa/stores/<key>/` |
+| `cache` | `~/Library/Caches/<app id>/stores/<key>/` | `~/Library/Caches/wrappa/stores/<key>/` |
+| `session`, a build's | `$TMPDIR/wrappa/sessions/<session>/stores/<key>/` | A session store is never shared by `key` |
+| `session`, a launch's | `$TMPDIR/<app id>/sessions/<session>/stores/<key>/` | |
+
+`<session>` is the build's or launch's own. A build belongs to wrappa, so its
+session stores are in wrappa's folder; a launch is the app running, so its
+are in the app's.
+
+A store's folder holds three things:
+
+```text
+<key>/
+  contents/     the store's folder, as everything that reaches the store sees it
+  lock          its lock, a link (How a lock is held); only if it's --exclusive
+  store.json    its recorded declaration
+```
+
+- **Nothing a key could be named shares a level with a store's own
+  files**, and a step is given `contents/` only, so it can't reach the lock
+  or the declaration.
+- **The `stores/` level** keeps wrappa's folders apart from what the app's
+  own program writes in its folders: a program run in the launcher's place
+  ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable))
+  has the app's bundle id, so macOS points it at the same ones.
+- **An app id of `wrappa` is refused**, so an app's folders are never the
+  ones stores shared by key use.
+- **Each app with a store is indexed**: whatever makes a store shared by
+  `app-bundle-id` (the builder, the launcher, `WrappaRuntime`) adds an
+  empty file named after the app's id to
+  `~/Library/Application Support/wrappa/apps/`, one file each, so no two
+  writers share a file. `wrappa store list` reads the index, then those
+  apps' `stores/`, and never looks through other apps' folders, which macOS
+  may protect. An entry for an app that's gone is harmless: its folder is
+  missing.
 
 `wrappa store list` shows the kept and cache stores on the Mac, with their
-sizes and whether one's lock is held; `wrappa store remove <owner>::<name>`
-removes one (an app's from every app, unless `--app` names one). A store whose
-lock is held is left alone ([cli.md](../cli.md)). Clearing the layer cache leaves
-stores alone.
+sizes and whether one's lock is held; `wrappa store remove <key>` removes
+one, with `--app <id>`, `--all-apps` or `--shared` saying whose. A store whose
+lock is held is left alone, and one without `--exclusive`, having no lock,
+is removed even while something uses it ([cli.md](../cli.md)). Clearing
+the layer cache leaves stores alone.
 
 ## How a lock is held
 
@@ -178,31 +241,67 @@ caller's own launcher that runs the app instead
 can implement it. This is the whole of it; something that holds a lock any
 other way can corrupt a store another is using.
 
-- **Its file** is in the same place for every retention, as a `LOCK` can be
-  shared by a kept store and a cache store:
+- **A lock is named by a key**, as a store is, and belongs to no one store:
+  every store and `LOCK` with the same key, shared the same way, uses the
+  same lock, whatever their retention. `--exclusive` on its own is the lock
+  with the store's own key, shared as the store is; `--exclusive=<lock>`
+  names a [`LOCK`](instructions.md#lock), which takes `--shared-by` and
+  `--key` as a store does. A kept store and a cache store with one key are
+  locked together: giving them one key asks for it.
+- **Its file** is in Application Support for every retention:
 
-  | Lock | Shared by `app` | Shared by `module` |
-  | --- | --- | --- |
-  | A store's own (`--exclusive`) | `~/Library/Application Support/<app id>/locks/<owner>/store/<name>` | `~/Library/Application Support/wrappa/modules/<module id>/locks/store/<name>` |
-  | A `LOCK` (`--exclusive=<lock>`) | `~/Library/Application Support/<app id>/locks/<owner>/lock/<name>` | `~/Library/Application Support/wrappa/modules/<module id>/locks/lock/<name>` |
+  | Shared by `app-bundle-id` | Shared by `key` |
+  | --- | --- |
+  | `~/Library/Application Support/<app id>/locks/<key>` | `~/Library/Application Support/wrappa/locks/<key>` |
 
-  `<owner>` and `<name>` are the store's or lock's full name
-  ([the top of this page](#stores)). A session store's lock has no file:
-  only its own build or launch can reach the store, so the lock is that
-  process's own.
-- **To take it**: make the file's folders if they're missing, open the file
-  (made if it's missing, mode `0644`), and `flock(fd, LOCK_EX | LOCK_NB)`.
-  Taken, write the holder (below) into it. Refused, read the holder, report
-  it (one of the builder's events), and try again each second, until the
-  lock wait ends: a build's 30 minutes, or what `--lock-wait` says; a
-  launch's never.
+  Cleaning tools sometimes empty `~/Library/Caches` while apps run; with
+  the file there, a waiter on the old file and a newcomer making a new one
+  could both hold the lock. Here, only a cache store's link is lost, and
+  the link made again leads to the same file.
+- **A store reaches its lock at `<store>/lock`**, a symlink to the lock's
+  file, so whatever checks or takes a store's lock opens one path, and
+  `flock` follows the link to the one file every store using the lock
+  shares. A store without `--exclusive` has none.
+  - **The link is relative** (`../../../../Application Support/wrappa/locks/<key>`),
+    so it survives the home folder being renamed or moved; a session
+    store's is absolute, as `$TMPDIR` doesn't move with it.
+  - **It never changes**: it follows from the declaration, and a store
+    declared otherwise is refused.
+  - **A session store with `--exclusive` on its own has no lock file**:
+    only its own build or launch can reach it, so the lock is that
+    process's own, and isn't shared with a kept or cache store of the same
+    key. With `--exclusive=<lock>`, it links to that lock as any store
+    does.
+- **To make or open a store**: make the lock's folder, then the store's
+  folder and its link, trying again if a folder vanishes (`ENOENT`) while
+  a remove runs; a maker that finds the link already made (`EEXIST`) uses
+  it. Take the lock (below), then make or check `contents/` and
+  `store.json`, which is written with `O_EXCL`: a maker that finds one
+  already written reads it and compares. A holder that took the lock after
+  waiting checks the store again, and makes it if it's gone, as it may
+  have been removed meanwhile.
+- **To take it**: open `<store>/lock` (made if it's missing, mode
+  `0644`), then check it's the real file: its `fstat` device and inode must
+  match a `stat` of the lock's file, worked out from the lock's key and
+  sharing (as the declaration gives them, or `store.json` records them for
+  a program that has only the store), or taking it fails, naming both. A link leading
+  elsewhere (`~/Library/Caches` a symlink to another volume) would
+  otherwise make a second file, and a second holder. Then
+  `flock(fd, LOCK_EX | LOCK_NB)`. Taken, write the holder (below) into it.
+  Refused, read the holder, report it (one of the builder's events), and
+  try again each second, until the lock wait ends: a build's 30 minutes, or
+  what `--lock-wait` says; a launch's never.
 - **To hold it, keep the file open**, with close-on-exec set, so a program
   the holder starts doesn't inherit it and hold the lock past the holder's
   own end (a `wineserver` that lingers). Within one build or launch, every
   step that needs it shares the one open file.
-- **To release it, close the file**, or end. The file is never removed: a
-  file removed while another opens it would let two holders each lock a
-  different file.
+- **To release it, close the file**, or end. The lock's file is never
+  removed: a file removed while another opens it would let two holders
+  each lock a different file.
+- **To remove a store**: take its lock, rename the store's folder aside
+  (to a hidden sibling, `.removing-<key>-<random>`, which is atomic), release
+  the lock, then delete what was renamed. Its link goes with it; the lock's
+  file stays.
 - **The holder** is a JSON object written over the file's contents once it's
   locked, so whoever is refused can name it:
   `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`.
@@ -213,4 +312,3 @@ other way can corrupt a store another is using.
   knowing.
 - **On a local disk only**: `flock` isn't reliable on a network volume, so a
   home folder on one isn't supported.
-

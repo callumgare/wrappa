@@ -100,8 +100,9 @@ problem's line:
   one an outer `CONST` has ([wrappfile/instructions.md § "FOR"](wrappfile/instructions.md#for)),
   every [node](glossary.md#node) is one
   its [context](glossary.md#context) takes (a `PARAM` only first in a `REGISTER INSTRUCTION`,
-  `SIGNAL` or `REGISTER COMMAND-RUNNER` [block](glossary.md#block), a runner's only options, and none `RUN`
-  or `START` has; a `FIELD` only in a `REGISTER KIND` or `SIGNAL` block;
+  `SIGNAL` or `REGISTER COMMAND-RUNNER` [block](glossary.md#block), or at a module's top level, a runner's only options, and none `RUN`
+  or `START` has; a module's of no handle's kind, and none named `checksum`,
+  `format` or `help`; a `FIELD` only in a `REGISTER KIND` or `SIGNAL` block;
   [wrappfile/blocks-and-scope.md § "Contexts"](wrappfile/blocks-and-scope.md#contexts)),
   every `RETURN` is the last node of its body, or of each branch of a final
   `IF`, each returning a handle of the same kind, and that of its
@@ -115,11 +116,15 @@ problem's line:
   `IF`, a loop or a `TRY`, a `FROM` given a value gives a path, every block
   is closed, and no `ELSE IF` follows a `TRY` (an `IF` is written inside its
   `ELSE`);
-- every module's name is one it may have, and no two of a file's are the same,
-  and a module that declares a store or lock outside its instructions'
-  bodies states its id with one
-  `MODULE`, at its top level
-  ([modules/overview.md](modules/overview.md));
+- every module's name is one it may have, and no two of a file's are the same;
+  every `USE` gives the module's params, and nothing it doesn't declare;
+  and no two `USE`s of one module give it different values, where they're
+  written out ([modules/overview.md § "Its params"](modules/overview.md#its-params));
+- every store and `LOCK` shared by `key`, and every store a `RETURN STORE`
+  returns, gives `--key`; every key written out is letters, digits, `.`,
+  `-` and `_`, not starting with `.`; no session store is shared by `key`;
+  and two declarations of one store, in one build, declare it the same way
+  ([wrappfile/stores.md](wrappfile/stores.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
   that's there, and outside the app one it may read;
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
@@ -180,6 +185,10 @@ runs `say Save` as a process named `draft`), in case quotes were meant
 (`START say Save "as" draft`): as `fmt` writes it `AS`, it's seen only in a
 file `fmt` hasn't formatted
 ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)),
+a store shared by `app-bundle-id`, other than a session store, with no
+`--key` (renaming it would leave its data behind), a key shared by `key`
+with no `.`, two declarations of one store from different files unless both
+give `--key`, a file importing one module under two names,
 a module's top-level steps, which never run when it's imported, a process
 or mount still alive at its stage's end, a `RUN --mount` while a process is
 alive, an `ON` in a launch that reads a
@@ -324,16 +333,30 @@ parser's tree instead and ignores all of it.
 
 ```text
 wrappa store list
-wrappa store remove <owner>::<name> [--app <id>]
+wrappa store remove <key> (--app <id> | --all-apps | --shared) [--retention keep|cache]
 ```
 
-`list` shows the kept and cache stores on the Mac, by full name
-(`app::saves`, `com.example.wine::prefix-data`,
-`com.example.steam::sign-in`), with their sizes, the apps they're kept for,
-or that a module's is shared, and whether one's lock is held. `remove`
-removes one: one shared by `app` from every app, unless `--app` names one,
-and one shared by `module` for every app. A store whose lock is held is left alone
-([wrappfile/stores.md](wrappfile/stores.md)).
+`list` shows the kept and cache stores on the Mac, each by its
+[store key](glossary.md#store-key) (`com.example.drift.saves`,
+`cafe.cals.wrappa.wine.prefix-data`, `com.example.platform.sign-in.alice`),
+with its retention, whether it's shared by an app (which) or by key, its
+size, and whether its lock is held. It finds the stores shared by an app
+through the index of apps with stores, never by looking through every
+app's folders ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+
+`remove` removes one, as
+[wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+says:
+
+- **Whose is required**: `--app <id>`, one app's store shared by its app;
+  `--all-apps`, that key's store for every app in the index; or
+  `--shared`, the store shared by key.
+- **`--retention`** is needed only when a kept store and a cache store
+  have the same key, and is an error otherwise.
+- **A store whose lock is held is left alone**, naming the holder; it
+  doesn't wait. A store without `--exclusive` has no lock, so it's removed
+  even while something uses it.
+- **A key is case-insensitive**, as in a Wrappfile.
 
 ## wrappa clean layers
 
@@ -361,7 +384,7 @@ read all of it.
 ## wrappa module
 
 ```text
-wrappa module <module> <tool> [<arguments and options>…] [--format text|json]
+wrappa module <module> [--<param>=<value>]… <tool> [<arguments and options>…] [--format text|json]
 wrappa module <module> <tool> --help
 wrappa module <module>
 ```
@@ -373,7 +396,7 @@ build
 ```text
 wrappa module wine audit ~/Applications/Drift.app
 wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
-wrappa module ./modules/steam.wrappfile sign-out
+wrappa module ./modules/platform.wrappfile --account=alice sign-out
 ```
 
 - **`<module>` is named as `USE` names one**: a core module by its name
@@ -381,6 +404,11 @@ wrappa module ./modules/steam.wrappfile sign-out
   file named here is read as the Wrappfile given to `wrappa lint` is, and
   a handler it registers as `USE` reads one, allowed or pinned by its
   `--checksum`. Its top level is run, without a tree, to find its tools.
+- **The module's params come before the tool's name**, given as `USE`
+  gives them ([modules/overview.md § "Its params"](modules/overview.md#its-params)),
+  so they're never mistaken for the tool's options. Running a tool needs
+  every param without a default; listing the tools and a tool's `--help`
+  need none, as which tools a module has never depends on a value.
 - **What follows the tool is parsed by its signature**: its arguments and
   options, written as an instruction's are, refused with exit code 2 if
   they don't match, before the tool runs. `--help` prints them, and
@@ -390,7 +418,7 @@ wrappa module ./modules/steam.wrappfile sign-out
 - **It runs unsandboxed**, as a launch does
   ([isolation.md § "Tools"](isolation.md#tools)).
 - **`--format`** and `--help` are wrappa's, so a tool can't declare
-  either.
+  either, nor a module a param of either name.
 
 ## Deviations from Second Chance
 

@@ -18,7 +18,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa plan` | `wrappa.plan(_:) async throws -> Plan`; `plan.text` is the plain form, `plan.json()` the JSON |
 | `wrappa build --out` | `wrappa.build(_:onEvent:)` with `request.destination`; or `startBuild(_:)`, then `StagedApp.install(at:replacing:)` |
 | `wrappa fmt` | `wrappa.format(_:access:) async throws -> String` |
-| `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(_:app:)` |
+| `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
 
@@ -295,11 +295,26 @@ so the part that must match is one implementation.
 ```swift
 import WrappaRuntime
 
-let saves = try StoreLocation(app: bundleID, store: "app::saves", retention: .keep, sharedBy: .app)
+// by its key, retention and sharing, which the program gives itself
+let saves = try StoreLocation(app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID)
+// or by its name in the Wrappfile, looked up in the app's launch.json
+let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
 try saves.checkDeclaration()
 let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
 defer { lock.release() }
 ```
+
+- **A store is found by its key, retention and sharing**, or by its name,
+  which reads them from the app's `launch.json`, where the build recorded
+  each store's key as it worked it out
+  ([building/planning.md](building/planning.md)). Every app has one, an app
+  with `APP --executable` included, so a program needn't repeat a key the
+  Wrappfile made from an input or a module's param.
+- **Making a store, and taking its lock**, follow
+  [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+  exactly: the order, the link to the lock's file, and the check that the
+  link reached it. Making a store shared by app adds the app to the index
+  of apps with stores ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
 
 ## In-process handlers
 
@@ -330,8 +345,10 @@ process, given their WrappaExtensionKit types (`inProcess:`):
 ## Stores and layers
 
 ```swift
-let stores = try await wrappa.stores.list()      // full name, retention, its apps or shared by module, size, locked
-try await wrappa.stores.remove("com.example.steam::sign-in")    // app: nil, every app's
+let stores = try await wrappa.stores.list()      // key, retention, its app or shared by key, size, locked
+try await wrappa.stores.remove(key: "com.example.platform.sign-in.alice", sharing: .shared)
+try await wrappa.stores.remove(key: "com.example.drift.saves", sharing: .app("com.example.drift"), retention: .keep)
+// sharing: .app(id), .allApps (every app in the index) or .shared; retention only when two stores share the key
 try await wrappa.layers.prune(.standard)
 try await wrappa.layers.removeAll()
 ```
@@ -344,12 +361,14 @@ As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
 let shadows = try await wrappa.modules.runTool("shadows", of: .core("wine"),
                                                arguments: [appURL], options: [:])
 // a JSON value, checked against the tool's `returns`
-let tools = try await wrappa.modules.tools(of: .path(steamModuleURL))   // names and signatures
+let signOut = try await wrappa.modules.runTool("sign-out", of: .path(platformModuleURL),
+                                               params: ["account": "alice"], arguments: [], options: [:])
+let tools = try await wrappa.modules.tools(of: .path(platformModuleURL))   // names and signatures, needing no params
 ```
 
 As `wrappa module` ([cli.md § "wrappa module"](cli.md#wrappa-module)): a
 module's [tool](glossary.md#tool), run outside any build, unsandboxed,
-given its arguments and options, which are checked against its signature,
+given the module's params (`params:`), and its arguments and options, which are checked against its signature,
 returning the value it gives back
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
 

@@ -60,7 +60,7 @@ So we want to:
 - **Borrow a name or syntax only if it behaves the way people will expect**
   in the ways they'll rely on. Take its meaning along with its spelling.
 - **Give a thing that only looks similar a name of its own.** A [store](glossary.md#store) is like
-  a Docker named volume, but it has a retention, who shares it, an owner and a [lock](glossary.md#lock), so it is
+  a Docker named volume, but it has a retention, who shares it, a key and a [lock](glossary.md#lock), so it is
   `STORE`, not `VOLUME`.
 - **Point out a small difference where it's used.** For example, a `RUN`'s [mounts](glossary.md#mount)
   are a bit different to mounts in Docker so we want to make sure the documentation
@@ -96,10 +96,11 @@ isn't trusted (at least not without other security measures in place first).
   environment.** A Wine prefix has no links to the Mac's file system unless
   the Wrappfile makes them.
 - **Apps are isolated from each other too.** A store belongs to its app unless
-  a module declares it `--shared-by=module`, which makes it an explicit
-  connection shared by every app that uses the module (one sign-in
-  serving several games). Nothing is shared by accident: a module's stores
-  belong to the id it states, not to the name it's imported under. An app's id is never invented for it,
+  a Wrappfile declares it `--shared-by=key`, with a key it chose, which
+  makes it an explicit connection shared by every app that declares the
+  same key (one sign-in serving several games). Nothing is shared by
+  accident: a store shared by key must name its key, and a store is found
+  by its key, never by the name a module is imported under. An app's id is never invented for it,
   because the id decides which stores it reaches.
 - **What reaches outside is written down.** Where code needs something from
   outside the app (a folder of the person's, the network, another app's

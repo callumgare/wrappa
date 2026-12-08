@@ -229,7 +229,9 @@ CONST title = "Drift"
 ### A module's top level
 
 - **It runs once, without a tree**, the first time the build reaches a `USE`
-  of the module, so a second `USE` doesn't set its states again. Its
+  of the module, so a second `USE`, which must give it the same values,
+  doesn't set its states again. A `USE` giving it other values fails the
+  plan: a module has one instance in a build. Its
   declarations and `SET`s take effect; its steps never run
   ([modules/overview.md](modules/overview.md)).
 - **Its `APP`s and `LAUNCH`es are its own default build's**, and never the

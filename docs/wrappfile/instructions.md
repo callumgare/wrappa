@@ -13,7 +13,6 @@
 | [`LAUNCH`](#launch) | record, or block | How the app starts its program, or the steps it runs, and the stores they see. |
 | [`LAYER-HINT`](#layer-hint) | block | Where a layer is worth keeping. |
 | [`LOCK`](#lock) | declaration | A lock stores are used under. |
-| [`MODULE`](#module) | declaration | A module's id, which owns its stores and locks. |
 | [`MOUNT`](#mount) | declaration | Places a store, a file or a download in the tree until its `UNMOUNT`. |
 | [`ON`](#on) | block | Listens for a signal, a state changing, a condition or a watcher, and runs its body each time it's triggered. |
 | [`REGISTER`](#register) | block, or declaration | Registers a handler: a custom instruction (`REGISTER INSTRUCTION`), an unpacker, a path scheme, an editor for `EDIT`, a command runner, a mount type or a kind of thing `ON` can watch (`WATCHABLE`) ([Extension points](../extensions/extension-points.md)); or declares a kind (`REGISTER KIND`). |
@@ -73,7 +72,7 @@ its `UNTIL <condition>` instead.
 ## ADD
 
 ```dockerfile
-ADD [--checksum=sha256:<hash>] [--unpack[=<path in archive>]]… [--chmod=<mode>] <src> <dest>
+ADD [--checksum=sha256:<hash>] [--unpack[=<path in archive>]]… [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
 ```
 
 ```dockerfile
@@ -206,6 +205,13 @@ destination**, the destination in the app.
     2026-11-13, with the system's `bsdtar`: tar with each compressor, 7z, zip
     and a self-extracting zip, xar, cpio, ISO 9660, and single gzip, bzip2 and
     xz files; RAR and `.cab` are libarchive's but weren't tried.
+- **`--rebuild-on-contents-change=false`**, for a source in a store
+  (`store://<store>/…`), keys the step on the store without what it holds,
+  so the step isn't run again when only the store's contents change. What
+  it adds is copied from the store, so a layer may then hold a stale copy:
+  that's the author's to accept
+  ([stores.md](stores.md), [building/layers.md](../building/layers.md)).
+  With any other source it's an error.
 - **No layer is kept after it**: a download is in the download cache
   already, and the rest is a copy or an unpack, quick to do again
   ([The layer cache](../building/layers.md)).
@@ -254,6 +260,9 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
   gives none.
   - **The caller's id always wins** (`wrappa build --app-id`).
   - **With neither, the build fails** rather than name an app by accident.
+  - **`wrappa` isn't one**, as it would share the folders wrappa keeps
+    stores shared by key in ([stores.md § "Where each lives"](stores.md#where-each-lives)).
+    It isn't a reverse-DNS bundle id anyway.
 - **`--entitlement=<key>`** gives the app an entitlement, set to `true`,
   as many as needed: what the hardened runtime otherwise refuses, such as
   Wine's need to write code into memory
@@ -687,46 +696,17 @@ with `&&` in one `RUN`.
 ## LOCK
 
 ```dockerfile
-LOCK <name> [--shared-by=app|module]
+LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]
 ```
 
 A lock that every store naming it with `--exclusive=<name>` shares, so they're
-used one user at a time together, shared as a store is ([Stores](stores.md)).
-
-## MODULE
-
-```dockerfile
-MODULE <id>
-```
-
-```dockerfile
-# modules/wine.wrappfile
-MODULE com.example.wine
-STORE prefix-data    # com.example.wine::prefix-data
-```
-
-States the id of the module a Wrappfile is. Its stores and locks shared by `app` are owned by it, whatever name an
-importer gives the module, so renaming a `USE` never loses a person's data
-([Stores](stores.md), [modules/overview.md](../modules/overview.md)).
-
-- **The id is its author's to choose**, in any scheme (reverse DNS as a
-  bundle id is, `com.example.wine`; a name and an owner; a plain name). It
-  must be unique among the modules a person uses, and never change once
-  anyone has data in its stores, which wrappa can't check: two modules with
-  the same id share stores ([Stores](stores.md)).
-- **It's letters, digits, `.`, `-` and `_`**, as it names folders on the
-  Mac ([stores.md § "Where each lives"](stores.md#where-each-lives)) and
-  comes before a `::` in a store's full name, and it isn't `app`.
-- **It's written once, at the top level**, above every `STORE` and `LOCK`.
-- **A file that declares a store or lock needs one to be imported**: a `USE`
-  of a module without one that declares either, outside its instructions'
-  bodies, fails the plan, and `lint`. A store an instruction's body
-  declares is the using stage's ([Stores](stores.md)).
-  A Wrappfile built as an app needs none, as its stores are the app's.
-- **Two modules with the same id are one owner**: importing the same file
-  twice, under two names, gives two namespaces with the same stores.
-- **It changes nothing else**: the module is still named by its `USE`
-  (`wine::prefix-data`), not by its id.
+used one user at a time together. It's shared as a store is, and named by a
+[store key](../glossary.md#store-key) as a store is: `--key` defaults to its
+name when it's shared by `app-bundle-id`, and is required when it's shared
+by `key`. Every `LOCK` and store with the same key and sharing is one lock,
+so a store's own lock (`--exclusive` on its own) and a `LOCK` with the
+store's key are the same lock
+([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
 
 ## MOUNT
 
@@ -749,7 +729,7 @@ STOP wineserver
 ```
 
 - **Its types and settings are a `RUN`'s `--mount`'s** (`store`, `bind`,
-  `fetch`, and a module's), with the same rules for its target ([RUN](#run)), written the
+  `fetch`, and a module's, `rebuild-on-contents-change` included), with the same rules for its target ([RUN](#run)), written the
   same two ways: as a word, or as an object after `=`
   (`MOUNT = {type: "store", source: "downloads", target: "downloads/"} AS downloads`).
 - **A `bind` or `fetch` mount is a clone in the tree**, reachable by every
@@ -1183,8 +1163,9 @@ a started server.
   times in one stage. What else its body declares keeps inherited scope, so
   using one that declares more than it returns twice in a stage declares
   that twice, an error.
-- **A returned store becomes the caller's**: the caller's `AS` name is the
-  store, owned by the caller's app
+- **A returned store must give `--key`**, which says which store it is;
+  the caller's `AS` name is its name in the caller's file. One without
+  fails `lint`
   ([stores.md § "A returned store"](stores.md#a-returned-store)).
 - **Handles only, for now**: a custom instruction can't return a value.
 
@@ -1328,6 +1309,12 @@ no further into it ([syntax.md](syntax.md)).
     never a kept one, which a build doesn't reach, with `snapshot` for a
     clone of what it holds rather than the store itself
     ([Stores](stores.md)).
+  - **`rebuild-on-contents-change=false`**, on a mount whose source is a
+    store (`store`, or a module's mount type), keys the step on the store
+    without what it holds, so it isn't run again when only the store's
+    contents change (a sign-in whose tokens are refreshed). wrappa reads it
+    before a mount type sees its settings, so no mount type has a setting
+    of that name ([stores.md](stores.md)).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the
     Mac's, cloned in: one the build may read
     ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
@@ -1641,7 +1628,7 @@ ended and the `ON`s watching it are done.
 ## STORE
 
 ```dockerfile
-STORE <name> [--retention=keep|cache|session] [--shared-by=app|module] [--exclusive[=<lock>]]
+STORE <name> [--retention=keep|cache|session] [--shared-by=app-bundle-id|key] [--key=<key>] [--exclusive[=<lock>]]
 ```
 
 Declares a store, which a launch reaches by its folder, `${store.<name>}`, and steps below it can mount, unless it's kept ([Stores](stores.md)).
@@ -1651,17 +1638,24 @@ Declares a store, which a launch reaches by its folder, `${store.<name>}`, and s
   reached by a build, only a launch; `cache` until
   space is needed, in the caches folder; `session` for the build or launch
   that made it, in the temporary folder, removed when it ends. A session
-  store can't be shared by `module`.
-- **`--shared-by` says which apps share it**: `app` (the default), one for
-  each app id, so every build and copy of an app has the same one;
-  `module`, one for every app that uses the module, in a module only (one
-  with a [`MODULE`](#module) id, which owns it): a Steam module's sign-in,
-  serving every game that imports it ([Stores](stores.md)). A store a
-  module's instruction declares in an app's stage is the app's, so it
-  can't be.
-- **`--exclusive` says one user at a time.** On its own, the store has a
-  lock of its own, shared as the store is; `--exclusive=<lock>` names a
-  `LOCK` the file declares, which every store naming it shares.
+  store can't be shared by `key`.
+- **`--shared-by` says which apps share it**: `app-bundle-id` (the
+  default), one for each app id, so every build and copy of an app has the
+  same one; `key`, one for every app that declares the same key: a
+  platform module's sign-in, serving every game that imports the module
+  with the same account ([Stores](stores.md)). It's the same wherever the
+  store is declared: an app's Wrappfile, a module or an instruction's body.
+- **`--key` says which store it is**: its
+  [store key](../glossary.md#store-key), which names its folder and its
+  lock. It defaults to the store's name when it's shared by
+  `app-bundle-id`, with a `lint` warning (renaming the store would leave
+  its data behind), and is required when it's shared by `key`. It's
+  letters, digits, `.`, `-` and `_`, case-insensitive, and known when the
+  build is planned ([stores.md](stores.md)).
+- **`--exclusive` says one user at a time.** On its own, the store uses
+  the lock with its own key, shared as the store is; `--exclusive=<lock>`
+  names a `LOCK`, which every store naming it shares
+  ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
 
 ## TRIGGER
 
@@ -1750,8 +1744,8 @@ still mounted at its stage's end is removed then
 ## USE
 
 ```dockerfile
-USE [--checksum=sha256:<hash>] <path> [AS <name>]
-USE [--checksum=sha256:<hash>] <path> DIRECTLY
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name>]
+USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
 ```
 
 Imports a module: another Wrappfile, whose stages, instructions, signals, stores,
@@ -1766,10 +1760,25 @@ name, such as `USE wine`, is a core module's ([modules/overview.md § "Importing
   `TRY`**, as a `REGISTER` isn't, so the instructions a line can name never
   depend on a value
   ([blocks-and-scope.md § "Scope blocks"](blocks-and-scope.md#scope-blocks)).
+- **`--<param>=<value>` gives the module's params**, the `PARAM`s at its top
+  level, all options ([PARAM](#param)), as an instruction's options are
+  given. Each value is known when the build is planned (written out, an
+  input, a const, or a param whose value is), never a state. One the
+  module doesn't declare, or a param without a default left out, fails
+  `lint` ([modules/overview.md § "Its params"](../modules/overview.md#its-params)).
+- **A module has one instance in a build**, so it's imported with one set
+  of values: two `USE`s of it with different values fail the plan, whatever
+  names they import it under, naming both lines and the values that
+  differ, and `lint` when the values are written out. Two with the same
+  values are the same module, under each name. "It" is the module's file,
+  by its resolved path, or a core module by its name.
 - **The module's top level runs once, without a tree**, the first time the
   build reaches a `USE` of it: its declarations and `SET`s take effect, and
   its steps never run. A second `USE` doesn't set its states again
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+- **`lint` warns about a file importing one module under two names**. A
+  module that a file and one of its imports both use (an app and the wine
+  module both using `rosetta`) is ordinary, and isn't warned about.
 
 ## WAIT
 
@@ -1813,12 +1822,16 @@ PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]
 
 A parameter, a node of a signature: the start of a
 [`REGISTER INSTRUCTION`](#register-instruction), `REGISTER COMMAND-RUNNER` or
-[`SIGNAL`](#signal) block. It's read
+[`SIGNAL`](#signal) block, or of a module's top level. It's read
 there as `${param.<name>}`, or `param.<name>` in an expression. It has
 lexical scope: it ends at the body's
-`END`, and is never passed on ([Lexical scope](blocks-and-scope.md#lexical-scope)).
+`END`, or a module's at the end of its file, and is never passed on
+([Lexical scope](blocks-and-scope.md#lexical-scope)); within it, the
+closest `PARAM` of a name is the one read, so an instruction's own hides
+its module's.
 It works the same in each; a signal's arguments are given by what arms it
-([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).
+([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)),
+and a module's by its `USE` ([USE](#use)).
 
 ```dockerfile
 REGISTER INSTRUCTION add-icon
@@ -1876,6 +1889,15 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   WINE::PREFIX --create=${param.create}   # in an instruction passing its own on
   ```
 
+- **At a module's top level**, it's a value given on the module's `USE`
+  ([modules/overview.md § "Its params"](../modules/overview.md#its-params)):
+  - **it's always an option**, so `--option` is implied, and needn't be
+    written;
+  - **it's a value only**, never a handle's kind, for now;
+  - **it isn't named `checksum`**, `USE`'s own option, **nor `format` or
+    `help`**, `wrappa module`'s;
+  - **in a file built rather than imported**, it's its default, and one
+    without a default fails the build.
 - **Every param is read through `${param.<name>}`**, argument or option.
 - **Giving an argument too many, or an option it doesn't declare**, is an
   error.

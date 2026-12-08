@@ -7,7 +7,7 @@ are three caches, in caches folders macOS may clear when it needs space:
 | --- | --- | --- |
 | [The download cache](#the-download-cache) | Every file a build downloaded, by its hash, for every account | `/Library/Caches/wrappa/downloads/` |
 | [The layer cache](layers.md) | [Trees](../glossary.md#tree) as they were after a [step](../glossary.md#step) | `~/Library/Caches/wrappa/layers/` |
-| [Cache stores](../wrappfile/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/wrappa/stores/` |
+| [Cache stores](../wrappfile/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/<app id>/stores/`, or `~/Library/Caches/wrappa/stores/` for one shared by key |
 
 A cache only saves work. A build that finds one empty, or cleared, does the
 work again and gets the same result.
