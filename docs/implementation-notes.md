@@ -330,7 +330,15 @@ reach:
 
 ### Hiding the developer tools in tests
 
-*Leaning, from the same spike.* Tests that check wrappa and its apps work
+*Idea, from the same spike; not used for now (Callum, 2026-12-09).* A
+build can't run inside this profile, as each `RUN`'s own sandbox can't
+nest in it, and a step's deny-default profile already refuses the tools.
+The no-Xcode goal is tested on a Mac without them instead. If it's taken
+up for lint, plan or launch tests: the child also needs `DEVELOPER_DIR`,
+`SDKROOT` and `TOOLCHAINS` cleared, or the stubs fail with another error
+(`swift test` passes `SDKROOT` on).
+
+Tests that check wrappa and its apps work
 without Xcode or the Command Line Tools
 ([goals-and-principles.md](goals-and-principles.md)) run under a profile
 that denies reading, checking and running `/Library/Developer/CommandLineTools`
