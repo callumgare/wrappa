@@ -1,0 +1,6 @@
+{
+  "errors": [],
+  "warnings": [
+    {"check": "backslash-ends-word", "at": {"line": 2}}
+  ]
+}

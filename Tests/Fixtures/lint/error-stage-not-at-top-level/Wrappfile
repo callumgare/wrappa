@@ -1,0 +1,13 @@
+STAGE outer
+  STAGE inner
+    RUN echo inner
+  END
+  IF platform.arch == "arm64"
+    STAGE armonly
+      RUN echo arm
+    END
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

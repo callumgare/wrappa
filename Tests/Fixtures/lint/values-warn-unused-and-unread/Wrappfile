@@ -1,0 +1,7 @@
+INPUT mode --default=direct
+INPUT extra
+CONST spare = 1
+STATE idle = 0
+APP --default-id=com.example.hello --name=${input.mode}
+RUN true
+LAUNCH /usr/bin/true

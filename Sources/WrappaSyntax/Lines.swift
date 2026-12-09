@@ -39,6 +39,7 @@ extension ParseState {
     let firstRow = cursor.row
     comment = nil
     cursor.skipBlanks()
+    lineIndent = cursor.column
     var header = LineHeader(location: cursor.location, lineRange: firstRow + 1...firstRow + 1)
     var keyword: [String] = []
     while keyword.count < max(1, shape.keywordWords), skipToNextWord() {
@@ -52,6 +53,11 @@ extension ParseState {
       readLeadingOptions(into: &header, comments: true)
       if skipToNextWord() {
         (header.expression, header.asName) = scanExpressionWithName()
+      }
+    case .arguments:
+      readLeadingOptions(into: &header, comments: true)
+      while skipToNextWord() {
+        header.items.append(.word(lexWord()))
       }
     case .raw:
       readLeadingOptions(into: &header, comments: false)

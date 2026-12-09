@@ -1,0 +1,9 @@
+{"stages": [{"steps": [{"keyword": "RUN", "arguments": [{"command": [
+  "echo ",
+  {"read": "arm64", "quoted": "none"},
+  " \"",
+  {"read": "arm64", "quoted": "double"},
+  "\" '",
+  {"read": "arm64", "quoted": "single"},
+  "' > arch.txt"
+]}], "at": {"file": "Wrappfile", "line": 2, "column": 1}}]}]}

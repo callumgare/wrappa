@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+ADD hello.sh Resources/${platform.arch}-${platform.macos}.sh
+LAUNCH /usr/bin/true

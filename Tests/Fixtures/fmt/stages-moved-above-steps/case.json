@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\"",
+    "docs/wrappfile/blocks-and-scope.md § \"The top level\""
+  ],
+  "about": "Every stage is moved above the first top-level step, in the order written, so the steps come last; everything else at the top level keeps its order."
+}

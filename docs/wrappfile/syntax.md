@@ -165,7 +165,8 @@ option  := "--" name [ "=" ( word | list | object ) ]
   words, running to the end of the line, or to an `AS <name>` or a comment
   ([value-expressions.md](value-expressions.md)). `${…}` isn't needed
   around it: `SET attempt = state.attempt + 1`.
-- **`=` needs a space on each side**: `STATE foo={bar: 4}` is one word.
+- **`=` needs a space on each side**: the words of `STATE foo={bar: 4}`
+  are `foo={bar:` and `4}`, none of them an `=` alone, so it has no value.
   `wrappa lint` explains it where a declaration's name has an `=` in it, and
   `wrappa fmt` doesn't guess.
 - **Objects and lists extend JSON**, so JSON without escapes parses. A
@@ -235,7 +236,10 @@ taken out, and the command's trailing spaces are dropped.
     stays inside them.
 
   A list inside quotes, and an object anywhere, is an error, as nothing
-  says how to write it. A number or a boolean is written as JSON writes
+  says how to write it. So is a `${…}` straight after a `\`
+  (`RUN wine C:\Games\${const.exe}`), as the shell would read the `\` and
+  the value's quoting together; quote the `\` instead
+  (`'C:\Games\'${const.exe}`). A number or a boolean is written as JSON writes
   it. To have the shell read a value as shell syntax, which is rarely
   wanted, pass it through a variable the command sets
   (`RUN env FLAGS=${const.flags-text} sh -c 'make $$FLAGS'`).

@@ -1,0 +1,15 @@
+INPUT level --default=1
+
+ADD tool.sh MacOS/tool
+
+STAGE one
+  RUN echo one
+END
+
+CONST name = "two"
+
+STAGE two
+  RUN echo two
+END
+
+LAUNCH MacOS/tool

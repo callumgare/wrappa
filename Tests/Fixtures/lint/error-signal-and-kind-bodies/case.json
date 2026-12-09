@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrappfile/instructions.md § \"SIGNAL\"",
+    "docs/wrappfile/instructions.md § \"REGISTER KIND\""
+  ],
+  "about": "A SIGNAL block holds only its PARAMs, one ON and FIELDs, and a REGISTER KIND block only FIELDs: an instruction in either is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

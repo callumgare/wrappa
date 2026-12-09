@@ -1,0 +1,15 @@
+STAGE game
+  SIGNAL copying
+    PARAM installer --kind=process
+    RUN echo nope
+    ON LOG "${param.installer.output}" CONTAINS "done"
+  END
+  REGISTER KIND session
+    FIELD prefix --kind=text
+    RUN echo nope
+  END
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

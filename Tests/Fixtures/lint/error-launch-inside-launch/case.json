@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrappfile/instructions.md § \"The block form\""
+  ],
+  "about": "A launch never holds a LAUNCH: neither a LAUNCH block nor a LAUNCH program is taken inside a LAUNCH block.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/input.md § \"Giving one\""
+  ],
+  "about": "An input given that the file declares nowhere is an error, so a misspelt name doesn't go unnoticed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {"mdoe": "steam"}}
+}

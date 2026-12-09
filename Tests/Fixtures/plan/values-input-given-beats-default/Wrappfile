@@ -1,0 +1,4 @@
+INPUT mode --default=direct
+APP --default-id=com.example.hello --name=${input.mode}
+RUN true
+LAUNCH /usr/bin/true

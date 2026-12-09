@@ -1,0 +1,27 @@
+STAGE game
+  SIGNAL progress ON MANUAL TRIGGER
+  SIGNAL done ON MANUAL TRIGGER
+  ON SIGNAL done
+    LAYER-HINT
+      TRIGGER progress
+    END
+    RUN echo not-a-trigger
+  END
+  LAUNCH
+    SIGNAL started ON MANUAL TRIGGER
+    SIGNAL stopped ON MANUAL TRIGGER
+    LAYER-HINT
+      RUN /usr/bin/true
+    END
+    ON SIGNAL started
+      ON SIGNAL stopped
+        RUN /usr/bin/true
+      END
+    END
+    TRIGGER started
+  END
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

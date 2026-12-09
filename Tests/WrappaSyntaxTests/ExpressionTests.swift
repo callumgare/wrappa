@@ -60,6 +60,25 @@ import WrappaSyntax
     #expect(tree.problems[0].location == location(1, 15))
   }
 
+  @Test func anUnclosedBracketStopsAtALineThatStartsANode() {
+    let tree = parse("STAGE s\n  CONST x = {a: 1\n  ADD b\n  CONST y = [1,\n    ADD c\nEND\nADD d")
+    #expect(tree.problems.map(\.check) == ["unclosed-bracket", "unclosed-bracket"])
+    #expect(tree.problems.map(\.location) == [location(2, 13), location(4, 13)])
+    #expect(tree.problems[0].message.contains("line 3"))
+    let stage = tree.nodes[0]
+    #expect(stage.body?.map(\.keyword) == ["CONST", "ADD", "CONST"])
+    #expect(stage.body?[0].assignment?.text == "{a: 1")
+    #expect(stage.body?[2].assignment?.text == "[1,\n    ADD c")
+    #expect(stage.endLocation == location(6, 1))
+    #expect(tree.nodes.map(\.keyword) == ["STAGE", "ADD"])
+  }
+
+  @Test func anOptionsUnclosedBracketStopsTheSameWay() {
+    let tree = parse("ADD --x=[1\nADD b")
+    #expect(tree.problems.map(\.check) == ["unclosed-bracket"])
+    #expect(tree.nodes.count == 2)
+  }
+
   @Test func anUnclosedQuoteIsReported() {
     let tree = parse("CONST x = \"abc\nADD a")
     #expect(tree.problems.map(\.check) == ["unclosed-quote"])

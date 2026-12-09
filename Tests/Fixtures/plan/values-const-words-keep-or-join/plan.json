@@ -1,0 +1,4 @@
+{
+  "app": {"name": "Drift 5"},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "Drift"}, {"value": "v3"}, {"value": "Drift!"}, {"value": "n=4"}]}}
+}

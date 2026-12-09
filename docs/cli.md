@@ -231,6 +231,14 @@ above are implemented:
 | `unexpected-as` | an `AS <name>` on a line whose instruction makes nothing to name |
 | `file-missing` | a file the Wrappfile names, or the Wrappfile itself, isn't there |
 | `refused` | a code instruction refused its use, with its own message |
+| `escaped-value` | a `${…}` straight after a `\` in a raw command, which the shell would read together |
+| `words-after-closing` | an `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`) |
+| `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
+| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch |
+| `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
+| `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
+| `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |
+| `any-path-allowed` | a warning: `--allow-path=*` allows any path, so paths outside the app aren't checked |
 | `path-not-allowed` | a path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)) |
 | `no-app-id` | an app with no id: neither the caller's nor `APP --default-id` |
 | `no-launch` | a target that reaches no `LAUNCH` and has no `APP --executable` |

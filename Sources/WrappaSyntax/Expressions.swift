@@ -89,6 +89,13 @@ extension ParseState {
       scan.quote = nil
     }
     guard let open = scan.brackets.last else { return false }
+    if cursor.row + 1 < cursor.lines.count, startsNode(cursor.row + 1) {
+      report(
+        "unclosed-bracket",
+        "This `\(character(at: open))` isn't closed by its matching bracket before line "
+          + "\(cursor.row + 2), which starts the next line.", at: open)
+      return false
+    }
     guard cursor.moveToNextLine() else {
       report(
         "unclosed-bracket",
@@ -99,6 +106,18 @@ extension ParseState {
     scan.trimBlanks()
     scan.text.append("\n")
     return true
+  }
+
+  /// Whether a row, met while a bracket is open, must be a node of its own rather than
+  /// the expression's next line: `END`, or a line indented no further than the line the
+  /// expression is on that starts with a keyword the lookup knows.
+  private func startsNode(_ row: Int) -> Bool {
+    let line = cursor.lines[row]
+    let indent = line.prefix(while: \.isBlank).count
+    let words = line.split(whereSeparator: { $0.isBlank }).map { String($0) }
+    guard let first = words.first else { return false }
+    if first.uppercased() == "END" { return true }
+    return indent <= lineIndent && signatures.shape(of: words, in: context) != nil
   }
 
   /// The character written at a location.

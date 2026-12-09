@@ -1,0 +1,12 @@
+STAGE game
+  EDIT Resources/game.ini --ini=Video.Width=1280 --keys-must-exist
+  EDIT Resources/game.ini --ini=Video.Height=960 --keys-must-exist=true
+  EDIT Resources/game.ini --ini=Video.Depth=32 --create
+  EDIT Resources/game.ini --ini=Video.Vsync=1 --create=false
+  EDIT Resources/game.ini --ini=Video.Gamma=2 --create=maybe
+  EDIT Resources/game.ini --ini=Video.Mode=3 --keys-must-exist=1
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

@@ -1,0 +1,4 @@
+{"cites": ["docs/isolation.md § \"Paths outside the app\""],
+ "about": "A build never writes outside the app, even through a link a step made in the tree.",
+ "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+ "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}}

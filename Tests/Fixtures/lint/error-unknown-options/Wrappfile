@@ -1,0 +1,14 @@
+STAGE game
+  APP --colour=red
+  STORE saves --retain=keep
+  LOCK saves-lock --shared=key
+  INPUT level --defualt=1
+  CONST width --knid=number = 800
+  LAYER-HINT --keep
+    RUN echo layered
+  END
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

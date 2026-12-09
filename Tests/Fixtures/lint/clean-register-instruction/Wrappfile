@@ -1,0 +1,18 @@
+STAGE game
+  REGISTER INSTRUCTION add-icon
+    PARAM file
+    PARAM name --option --default=app
+    PARAM pack --option --kind=bool
+    RUN cp ${param.file} Resources/${param.name}.icns
+    IF param.pack
+      RUN echo packed
+    END
+  END
+  ADD-ICON drift.icns --name=drift --pack
+  ADD-ICON other.icns --pack=false
+  ADD-ICON third.icns
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

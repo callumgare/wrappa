@@ -1,0 +1,4 @@
+{"cites": ["docs/cli.md § \"Signing\""],
+ "about": "A symlink that leads out of the app fails the build, as signing would refuse it.",
+ "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+ "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}}

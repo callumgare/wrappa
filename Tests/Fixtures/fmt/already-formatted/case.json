@@ -1,0 +1,6 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\""
+  ],
+  "about": "A file already in the style is left exactly as it is."
+}

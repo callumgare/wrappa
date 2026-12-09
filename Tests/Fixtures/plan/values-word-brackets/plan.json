@@ -1,0 +1,4 @@
+{
+  "app": {"name": "https://example.com/wide.zip"},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "https://example.com/taffy.zip"}]}}
+}

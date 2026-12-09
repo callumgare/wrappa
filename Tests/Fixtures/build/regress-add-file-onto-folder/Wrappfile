@@ -1,0 +1,4 @@
+APP --default-id=com.example.onto
+RUN mkdir -p Resources/keep MacOS && echo k > Resources/keep/k.txt && printf '#!/bin/sh\n' > MacOS/hello && chmod 755 MacOS/hello
+ADD data.txt Resources/keep
+LAUNCH MacOS/hello

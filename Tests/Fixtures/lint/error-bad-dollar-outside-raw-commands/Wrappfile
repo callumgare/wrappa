@@ -1,0 +1,9 @@
+STAGE game
+  INPUT price --default=$5
+  EDIT Resources/shop.ini --ini=Shop.Price=$5
+  APP --name=US$$5
+  RUN echo $HOME $5 $$ "$1"
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

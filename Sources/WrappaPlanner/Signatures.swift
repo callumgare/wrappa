@@ -13,7 +13,8 @@ package struct Signatures: SignatureLookup {
     CoreInstructions.named(keyword)
   }
 
-  package func shape(of words: [String]) -> LineShape? {
+  /// The context isn't read yet: no M1 keyword's shape depends on it.
+  package func shape(of words: [String], in context: [String]) -> LineShape? {
     guard let first = words.first?.uppercased() else { return nil }
     if let instruction = instruction(first) {
       return LineShape(
@@ -24,10 +25,11 @@ package struct Signatures: SignatureLookup {
     switch first {
     case "LAUNCH":
       // `LAUNCH` alone opens a block; `LAUNCH <program> …` is one line
-      // (docs/wrappfile/syntax.md § "What a signature tells the parser").
+      // (docs/wrappfile/syntax.md § "What a signature tells the parser"), whose words
+      // after the program are its arguments (docs/wrappfile/syntax.md § "Options").
       return LineShape(
-        keywordWords: 1, opensBody: words.count == 1, rest: .words, closings: [],
-        rawEndsAtAS: false)
+        keywordWords: 1, opensBody: words.count == 1,
+        rest: words.count == 1 ? .words : .arguments, closings: [], rawEndsAtAS: false)
     default:
       return nil
     }

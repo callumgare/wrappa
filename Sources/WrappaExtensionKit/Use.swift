@@ -121,7 +121,8 @@ extension WrappaInstruction {
     -> JSONValue?
   {
     if let value { return value }
-    return schema.type == "boolean" ? .bool(true) : nil
+    // An option of any kind given bare is `true` too, as `ADD --unpack` is.
+    return schema.type == "boolean" || schema.type == nil ? .bool(true) : nil
   }
 
   private static func bareProblem(_ name: String, _ index: Int) -> UseProblem {

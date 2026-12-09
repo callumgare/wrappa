@@ -1,0 +1,24 @@
+STAGE game
+  CONST sizes = [640, 800]
+  STATE mode = "direct"
+  IF platform.arch == "arm64"
+    SET mode = "native"
+  ELSE IF platform.arch == "x86_64"
+    SET mode = "intel"
+  ELSE
+    RUN echo unknown
+  END
+  FOR size IN const.sizes
+    RUN echo ${const.size}
+  END
+  LAYER-HINT
+    RUN echo one
+    RUN echo two
+  END
+  RUN echo ${state.mode}
+  APP --name=Game --entitlement=com.apple.security.cs.allow-jit --entitlement=com.apple.security.cs.disable-library-validation
+  LAUNCH MacOS/game --windowed
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "kind-needed", "at": {"line": 1}},
+  {"check": "kind-needed", "at": {"line": 2}},
+  {"check": "kind-needed", "at": {"line": 3}},
+  {"check": "kind-needed", "at": {"line": 4}}
+]}

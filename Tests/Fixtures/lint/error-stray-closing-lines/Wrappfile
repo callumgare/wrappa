@@ -1,0 +1,9 @@
+STAGE game
+  RUN echo game
+END
+END
+UNTIL platform.arch == "arm64"
+ELSE
+ELSE IF platform.arch == "arm64"
+RUN echo hi
+LAUNCH MacOS/tool

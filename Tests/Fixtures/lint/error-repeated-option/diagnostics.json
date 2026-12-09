@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "repeated-option", "at": {"line": 4}},
+  {"check": "repeated-option", "at": {"line": 5}},
+  {"check": "repeated-option", "at": {"line": 6}}
+]}

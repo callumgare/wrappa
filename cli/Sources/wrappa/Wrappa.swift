@@ -150,7 +150,10 @@ struct Build: WrappaRunnable {
 
   func execute() async throws {
     if sign != nil || cache != "all" || lockWait != nil {
-      throw ValidationError("--sign, --cache and --lock-wait come with M3")
+      // A well-formed command wrappa can't do yet fails (1), not a wrong command line (2).
+      FileHandle.standardError.write(
+        Data("error: --sign, --cache and --lock-wait come with M3\n".utf8))
+      throw ExitCode(ExitCodes.failed)
     }
     var request = try planning.request()
     request.destination = .init(
@@ -177,6 +180,11 @@ enum EventText {
   static func line(_ event: BuildEvent) -> String {
     let step = event.step.map { $0.label + " " } ?? ""
     switch event.kind {
+    case .stepStarted:
+      // As Docker names a step: `#5 [game 3/7] RUN ./install.sh`.
+      let text = event.fields["text"]?.stringValue
+      return (event.step?.label ?? "")
+        + (text.map { " " + $0.dropFirst((event.step?.keyword.count ?? 0)) } ?? "")
     case .output:
       return "\(step)| \(event.fields["line"]?.stringValue ?? "")"
     case .stepFinished:

@@ -68,12 +68,54 @@ import WrappaSyntax
     #expect(tree.nodes.count == 2)
   }
 
-  @Test func aClosingLineOnlyClosesTheInnermostBody() {
-    let tree = parse("IF a\n  STAGE s\n    UNTIL x\n  END\nEND")
+  @Test func aClosingLineOfAnOuterBodyClosesTheBodiesInsideIt() {
+    let tree = parse("IF a\n  STAGE s\n    ADD x\nELSE\n  ADD y\nEND")
+    #expect(tree.problems.map(\.check) == ["unclosed-body"])
+    #expect(tree.problems[0].location == location(2, 3))
+    #expect(tree.problems[0].message.contains("line 4"))
+    let ifNode = tree.nodes[0]
+    #expect(ifNode.body?.map(\.keyword) == ["STAGE"])
+    #expect(ifNode.body?[0].body?.map(\.keyword) == ["ADD"])
+    #expect(ifNode.branches.map(\.keyword) == ["ELSE"])
+    #expect(ifNode.branches[0].body.map(\.keyword) == ["ADD"])
+    #expect(ifNode.endLocation == location(6, 1))
+  }
+
+  @Test func aClosingLineNoOpenBodyTakesClosesNothing() {
+    let tree = parse("STAGE s\n  ELSE\n  ADD a\nEND\nUNTIL x")
+    #expect(tree.problems.map(\.check) == ["unexpected-end", "unexpected-end"])
+    #expect(tree.problems.map(\.location) == [location(2, 3), location(5, 1)])
+    #expect(tree.nodes.count == 1)
+    #expect(tree.nodes[0].body?.map(\.keyword) == ["ADD"])
+    #expect(tree.nodes[0].endLocation == location(4, 1))
+  }
+
+  @Test func aClosingLinesShapeComesFromItsBodysSignature() {
+    let tree = parse("IF a\nELSE IF b == [\n  1]\nEND")
     #expect(tree.problems == [])
-    let stage = tree.nodes[0].body?[0]
-    #expect(stage?.body?.map(\.keyword) == ["UNTIL"])
-    #expect(tree.nodes[0].branches.isEmpty)
+    #expect(tree.nodes[0].branches[0].expression?.text == "b == [\n  1]")
+    #expect(tree.nodes[0].branches[0].lineRange == 2...3)
+  }
+
+  @Test func aClosingLineTakesNoAssignmentOrName() {
+    let tree = parse("IF a\nELSE x AS y\nEND\nREPEAT\nUNTIL b = c")
+    #expect(tree.problems.map(\.check) == ["words-after-closing"])
+    #expect(tree.problems[0].location == location(2, 1))
+    #expect(tree.nodes.count == 2)
+  }
+
+  @Test func aRepeatIsClosedOnlyByUntil() {
+    let tree = parse("REPEAT\n  ADD a\nEND\nADD b")
+    #expect(tree.problems.map(\.check) == ["missing-until"])
+    #expect(tree.problems[0].location == location(3, 1))
+    #expect(tree.problems[0].message.contains("UNTIL"))
+    #expect(tree.nodes.map(\.keyword) == ["REPEAT", "ADD"])
+  }
+
+  @Test func anUnclosedRepeatSaysToEndItWithUntil() {
+    let tree = parse("REPEAT\n  ADD a")
+    #expect(tree.problems.map(\.check) == ["unclosed-body"])
+    #expect(tree.problems[0].message.contains("UNTIL"))
   }
 
   @Test func aBodyLeftOpenIsAnErrorNamingItsLine() {
@@ -100,6 +142,32 @@ import WrappaSyntax
 
   @Test func endMayHaveAComment() {
     #expect(parse("STAGE a\nEND # done").problems == [])
+  }
+}
+
+/// @see docs/wrappfile/syntax.md § "What a signature tells the parser" - whether the line opens a body, in each context
+@Suite struct ContextTests {
+  @Test func theLookupIsGivenTheEnclosingKeywords() {
+    let tree = parse("STAGE s\n  ON x\n    ADD a\n  END\n  SIGNAL t\n    ON y\n  END\nEND")
+    #expect(tree.problems == [])
+    let stage = tree.nodes[0]
+    #expect(stage.body?.map(\.keyword) == ["ON", "SIGNAL"])
+    #expect(stage.body?[0].body?.count == 1)
+    #expect(stage.body?[1].body?.map(\.keyword) == ["ON"])
+    #expect(stage.body?[1].body?[0].body == nil)
+  }
+
+  @Test func theContextIsOutermostFirstAndUpperCased() {
+    final class Recording: SignatureLookup, @unchecked Sendable {
+      var contexts: [[String]] = []
+      func shape(of words: [String], in context: [String]) -> LineShape? {
+        contexts.append(context)
+        return LineShape(opensBody: words[0].lowercased() != "add")
+      }
+    }
+    let lookup = Recording()
+    _ = Parser.parse("stage a\n  register instruction x\n    add b", file: "f", signatures: lookup)
+    #expect(lookup.contexts == [[], ["STAGE"], ["STAGE", "REGISTER"]])
   }
 }
 

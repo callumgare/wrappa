@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/value-expressions.md § \"Expressions\""
+  ],
+  "about": "Arithmetic follows the grammar's precedence: * / % before + -, left to right, unary minus, brackets, and a - with spaces between two names subtracts.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

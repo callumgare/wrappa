@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/cli.md § \"Check ids\"",
+    "docs/wrappfile/instructions.md § \"APP\"",
+    "docs/wrappfile/instructions.md § \"EDIT\""
+  ],
+  "about": "An option that may be given once is an error given twice, a bool given bare included; --entitlement and --ini, which repeat, are not.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -64,19 +64,21 @@ struct Builder {
     let work = wrappa.configuration.caches.folder
       .appending(path: "staging/\(buildID)", directoryHint: .isDirectory)
     try manager.createDirectory(at: work, withIntermediateDirectories: true)
-    defer { try? manager.removeItem(at: work) }
+    // A step may leave folders read-only, so the work is made writable as it's removed.
+    defer { try? AppTree.removeTree(work) }
     let appName = request.destination?.url.lastPathComponent ?? "\(plan.app.name ?? appID).app"
     let app = work.appending(path: appName, directoryHint: .isDirectory)
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     try manager.createDirectory(at: contents, withIntermediateDirectories: true)
 
     try await runSteps(in: contents, work: work)
+    let tree = AppTree(contents: contents)
     try checkLaunchProgram(in: contents)
-    let icon = try placeIcon(in: contents)
-    try placeLauncher(in: contents)
-    try writeLaunch(in: contents)
+    let icon = try placeIcon(in: contents, tree: tree)
+    try placeLauncher(in: contents, tree: tree)
+    try writeLaunch(in: contents, tree: tree)
     try InfoPlist.write(
-      in: contents,
+      to: try tree.placeable(contents.appending(path: "Info.plist")),
       keys: [
         "CFBundleIdentifier": appID,
         "CFBundleName": plan.app.name ?? app.deletingPathExtension().lastPathComponent,
@@ -94,6 +96,7 @@ struct Builder {
     case .adHoc: identity = "ad hoc"
     case .identity(let name): identity = name
     }
+    try checkLinks(in: app, tree: tree)
     emit(.signingStarted, ["identity": .string(identity)])
     try Signing.sign(app: app, entitlements: plan.app.entitlements, signing: request.signing)
     emit(.signingFinished, ["identity": .string(identity)])
@@ -126,7 +129,7 @@ struct Builder {
         let step = BuildEvent.Step(
           number: number, stage: stage.name, position: position + 1, of: stage.steps.count,
           keyword: planned.keyword, at: planned.at)
-        emit(.stepStarted, ["step": step.json])
+        emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
         let started = Date()
         do {
           try await run(planned, step: step, contents: contents, work: work)
@@ -196,77 +199,116 @@ struct Builder {
   /// built (docs/wrappfile/instructions.md § "LAUNCH").
   private func checkLaunchProgram(in contents: URL) throws {
     guard let launch = plan.launch, !launch.program.hasPrefix("/") else { return }
-    let program = try AppPath.resolve(launch.program, in: contents)
-    guard FileManager.default.isExecutableFile(atPath: program.path(percentEncoded: false)) else {
+    let program = Access.realPath(try AppPath.resolve(launch.program, in: contents))
+    let values = try? program.resourceValues(forKeys: [.isRegularFileKey])
+    guard values?.isRegularFile == true,
+      FileManager.default.isExecutableFile(atPath: program.path(percentEncoded: false))
+    else {
       throw WrappaError(
         code: .programMissing,
         summary:
-          "the app's launch runs \(launch.program), which isn't an executable file in the app")
+          "the app's launch runs \(launch.program), which isn't an executable file in the app",
+        path: launch.program)
     }
+  }
+
+  /// A symlink that leads out of the app fails the build, as signing would refuse it
+  /// (docs/cli.md § "Signing"). A link inside the app is fine.
+  private func checkLinks(in app: URL, tree: AppTree) throws {
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: app, includingPropertiesForKeys: [.isSymbolicLinkKey])
+    else { return }
+    for case let url as URL in enumerator {
+      guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true,
+        let destination = try? FileManager.default.destinationOfSymbolicLink(
+          atPath: url.path(percentEncoded: false))
+      else { continue }
+      let target =
+        destination.hasPrefix("/")
+        ? URL(fileURLWithPath: destination)
+        : url.deletingLastPathComponent().appending(path: destination)
+      let relative = url.path(percentEncoded: false).dropFirst(
+        app.path(percentEncoded: false).count)
+      do {
+        _ = try tree.placeable(Access.realPath(target))
+      } catch {
+        throw WrappaError(
+          code: .linkOutOfApp,
+          summary: "the link \(relative) leads out of the app, to \(destination)",
+          path: String(relative))
+      }
+    }
+  }
+
+  /// Puts a file of wrappa's in the app, replacing a file there, never writing outside it.
+  private func place(_ source: URL, at target: URL, tree: AppTree) throws {
+    try tree.makeFolder(target.deletingLastPathComponent())
+    let place = try tree.placeable(target)
+    if (try? FileManager.default.attributesOfItem(atPath: place.path(percentEncoded: false))) != nil
+    {
+      try tree.remove(place)
+    }
+    try FileManager.default.copyItem(at: source, to: place)
   }
 
   /// The app's icon: one in the app's `Resources/` used where it is, any other copied
   /// in, or wrappa's generic icon (docs/wrappfile/instructions.md § "APP").
-  private func placeIcon(in contents: URL) throws -> (file: String, name: String?) {
-    let manager = FileManager.default
+  private func placeIcon(in contents: URL, tree: AppTree) throws -> (file: String, name: String?) {
     let resources = contents.appending(path: "Resources", directoryHint: .isDirectory)
-    try manager.createDirectory(at: resources, withIntermediateDirectories: true)
+    try tree.makeFolder(resources)
     if let icon = plan.app.icon {
-      if icon.hasPrefix("/") {
-        let to = resources.appending(path: (icon as NSString).lastPathComponent)
-        if manager.fileExists(atPath: to.path(percentEncoded: false)) {
-          try manager.removeItem(at: to)
+      let from =
+        icon.hasPrefix("/")
+        ? URL(fileURLWithPath: icon) : try AppPath.resolve(AppPath.normalize(icon), in: contents)
+      guard FileManager.default.fileExists(atPath: from.path(percentEncoded: false)) else {
+        throw WrappaError.problems([
+          Problem(
+            check: "file-missing", message: "the app's icon \(icon) isn't there", location: nil)
+        ])
+      }
+      if !icon.hasPrefix("/") {
+        let normalized = try AppPath.normalize(icon)
+        if normalized.hasPrefix("Resources/") {
+          return (String(normalized.dropFirst("Resources/".count)), nil)
         }
-        try manager.copyItem(at: URL(fileURLWithPath: icon), to: to)
-        return (to.lastPathComponent, nil)
       }
-      let normalized = try AppPath.normalize(icon)
-      if normalized.hasPrefix("Resources/") {
-        return (String(normalized.dropFirst("Resources/".count)), nil)
-      }
-      let from = try AppPath.resolve(normalized, in: contents)
-      let to = resources.appending(path: from.lastPathComponent)
-      if manager.fileExists(atPath: to.path(percentEncoded: false)) {
-        try manager.removeItem(at: to)
-      }
-      try manager.copyItem(at: from, to: to)
-      return (to.lastPathComponent, nil)
+      try place(from, at: resources.appending(path: from.lastPathComponent), tree: tree)
+      return (from.lastPathComponent, nil)
     }
     let generic = try LauncherResource.resourcesFolder(
       override: wrappa.configuration.resourceFolder
     )
     .appending(path: "GenericWrappIcon", directoryHint: .isDirectory)
     for file in ["GenericWrappIcon.icns", "Assets.car"] {
-      let to = resources.appending(path: file)
-      if manager.fileExists(atPath: to.path(percentEncoded: false)) {
-        try manager.removeItem(at: to)
-      }
-      try manager.copyItem(at: generic.appending(path: file), to: to)
+      try place(generic.appending(path: file), at: resources.appending(path: file), tree: tree)
     }
     return ("GenericWrappIcon", "GenericWrappIcon")
   }
 
   /// wrappa's launcher, written fresh by every build
   /// (docs/wrappfile/instructions.md § "APP" - without `--executable`).
-  private func placeLauncher(in contents: URL) throws {
-    let manager = FileManager.default
+  private func placeLauncher(in contents: URL, tree: AppTree) throws {
     let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
-    let macOS = contents.appending(path: "MacOS", directoryHint: .isDirectory)
-    try manager.createDirectory(at: macOS, withIntermediateDirectories: true)
-    let to = macOS.appending(path: Self.launcherName)
-    if manager.fileExists(atPath: to.path(percentEncoded: false)) { try manager.removeItem(at: to) }
-    try manager.copyItem(at: launcher, to: to)
-    try manager.setAttributes(
-      [.posixPermissions: 0o755], ofItemAtPath: to.path(percentEncoded: false))
+    let target = contents.appending(path: "MacOS/\(Self.launcherName)")
+    try place(launcher, at: target, tree: tree)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
   }
 
   /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").
-  private func writeLaunch(in contents: URL) throws {
+  private func writeLaunch(in contents: URL, tree: AppTree) throws {
     let folder = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try tree.makeFolder(folder)
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    try encoder.encode(plan.launchJSON).write(to: folder.appending(path: "launch.json"))
+    let file = try tree.placeable(folder.appending(path: "launch.json"))
+    if (try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))) != nil
+    {
+      try tree.remove(file)
+    }
+    try encoder.encode(plan.launchJSON).write(to: file)
   }
 }
 

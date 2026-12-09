@@ -1,0 +1,4 @@
+CONST x = 1 + "a"
+APP --default-id=com.example.hello --name=x${const.x}
+RUN true
+LAUNCH /usr/bin/true

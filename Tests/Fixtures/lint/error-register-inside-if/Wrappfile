@@ -1,0 +1,15 @@
+STAGE game
+  IF platform.arch == "arm64"
+    REGISTER INSTRUCTION arm-setup
+      RUN echo arm
+    END
+  ELSE
+    REGISTER INSTRUCTION intel-setup
+      RUN echo intel
+    END
+  END
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A quote with no closing quote on its line, and a ${ with no closing } on its line, are errors naming the line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

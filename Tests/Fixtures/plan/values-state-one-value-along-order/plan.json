@@ -1,0 +1,1 @@
+{"launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "first=1"}, {"value": "second=2"}, {"value": "Resources/gold"}]}}}

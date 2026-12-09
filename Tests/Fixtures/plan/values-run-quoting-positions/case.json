@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\"",
+    "docs/wrappfile/syntax.md § \"A raw command\""
+  ],
+  "about": "A ${…} in a raw command is a read part, marked with where it stood in the shell's quotes: outside them, in double quotes, or in single quotes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

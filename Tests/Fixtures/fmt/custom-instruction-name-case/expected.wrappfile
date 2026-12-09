@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION add-icon
+  PARAM file
+  RUN cp ${param.file} Resources/app.icns
+END
+
+STAGE game
+  ADD-ICON drift.icns
+  ADD-ICON other.icns
+END

@@ -1,0 +1,27 @@
+REGISTER INSTRUCTION setup
+PARAM name
+RUN echo ${param.name}
+REGISTER INSTRUCTION inner
+RUN echo inner
+END
+END
+
+STAGE game
+LAUNCH
+STATE attempt = 0
+ON STATE CHANGE attempt
+RUN echo again
+END
+REPEAT
+SET attempt = state.attempt + 1
+TRY
+RUN /usr/bin/true
+ELSE
+RUN echo failed
+END
+UNTIL state.attempt >= 3
+WHILE state.attempt < 5
+BREAK
+END
+END
+END

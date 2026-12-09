@@ -1,0 +1,7 @@
+STATE total = 5
+STATE done = 2
+CONST left = state.total-state.done
+CONST sum = state.total + state.done
+APP --default-id=com.example.hello --name=x${const.left}-${const.sum}
+RUN true
+LAUNCH /usr/bin/true

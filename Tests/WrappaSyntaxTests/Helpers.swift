@@ -3,26 +3,36 @@ import WrappaSyntax
 
 /// A few keywords' shapes, enough to exercise every rule of the parser.
 struct TestSignatures: SignatureLookup {
-  func shape(of words: [String]) -> LineShape? {
+  func shape(of words: [String], in context: [String]) -> LineShape? {
     let upper = words.map { $0.uppercased() }
     switch upper.first {
-    case "ELSE" where upper.count > 1 && upper[1] == "IF":
-      return LineShape(keywordWords: 2, opensBody: true, rest: .expression)
-    case "LAUNCH": return LineShape(opensBody: words.count == 1)
+    case "LAUNCH":
+      return LineShape(opensBody: words.count == 1, rest: words.count == 1 ? .words : .arguments)
+    // `ON` opens a body in a stage, and none as a `SIGNAL`'s watcher.
+    case "ON": return LineShape(opensBody: context.last != "SIGNAL")
     case let keyword?: return Self.shapes[keyword]
     case nil: return nil
     }
   }
 
+  func isClosingLine(_ words: [String]) -> Bool {
+    ["ELSE", "UNTIL"].contains(words.first?.uppercased() ?? "")
+  }
+
   static let shapes: [String: LineShape] = [
     "RUN": LineShape(rest: .raw),
     "START": LineShape(rest: .raw, rawEndsAtAS: true),
-    "IF": LineShape(opensBody: true, rest: .expression, closings: ["ELSE IF", "ELSE"]),
-    "ELSE": LineShape(opensBody: true),
-    "REPEAT": LineShape(opensBody: true, closings: ["UNTIL"]),
-    "UNTIL": LineShape(rest: .expression),
+    "IF": LineShape(
+      opensBody: true, rest: .expression,
+      closings: [Closing(["ELSE", "IF"], rest: .expression), Closing(["ELSE"])]),
+    "REPEAT": LineShape(
+      opensBody: true, closings: [Closing(["UNTIL"], rest: .expression, opensBranch: false)],
+      closedByEnd: false),
     "STAGE": LineShape(opensBody: true),
+    "SIGNAL": LineShape(opensBody: true),
     "REGISTER": LineShape(keywordWords: 2),
+    "ADD": LineShape(),
+    "CONST": LineShape(),
   ]
 }
 

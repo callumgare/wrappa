@@ -1,0 +1,10 @@
+STAGE talk
+  START say Save as draft
+  STOP draft
+  START sleep 5 AS sleeper
+  STOP sleeper
+  RUN say Save as draft
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

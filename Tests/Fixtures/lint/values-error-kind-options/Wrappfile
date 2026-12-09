@@ -1,0 +1,11 @@
+STATE renderer --one-of=metal,opengl = "vulkan"
+STATE size --kind=number --min=1 --max=5 = 6
+CONST name --pattern=^[a-z]+$$ = "Drift"
+CONST sizes --kind=list --of=number = [640, "800"]
+CONST few --kind=list --of=text --min=2 = ["a"]
+INPUT port --kind=number --default=abc
+INPUT level --kind=number --one-of=1,2 --default=3
+INPUT width --kind=integer --default=640.5
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true

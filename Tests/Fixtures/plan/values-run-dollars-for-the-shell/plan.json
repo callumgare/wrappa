@@ -1,0 +1,5 @@
+{"stages": [{"steps": [{"keyword": "RUN", "arguments": [{"command": [
+  "echo ${HOME} $HOME $PATH ",
+  {"read": "arm64", "quoted": "none"},
+  " > env.txt"
+]}]}]}]}

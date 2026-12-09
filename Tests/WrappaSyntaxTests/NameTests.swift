@@ -37,6 +37,13 @@ import WrappaSyntax
     #expect(node("ADD a AS b c").asName == nil)
   }
 
+  @Test func aNameIsNamesJoinedByDoubleColons() {
+    #expect(node("USE a AS wine::helper").asName?.text == "wine::helper")
+    #expect(node("USE a AS b:c").asName == nil)
+    #expect(node("USE a AS b::").asName == nil)
+    #expect(node("USE a AS ::b").asName == nil)
+  }
+
   @Test func anAssignmentMayEndWithAName() {
     let parsed = node("STATE x = {a: 1} AS y")
     #expect(parsed.assignment?.text == "{a: 1}")
@@ -67,7 +74,7 @@ import WrappaSyntax
 
   @Test func theLookupGetsTheLinesWords() {
     struct Recording: SignatureLookup {
-      func shape(of words: [String]) -> LineShape? {
+      func shape(of words: [String], in context: [String]) -> LineShape? {
         #expect(words == ["ADD", "--x=[1, 2]", "\"a b\"", "=", "c"])
         return nil
       }

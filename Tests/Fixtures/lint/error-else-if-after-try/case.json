@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Plain blocks\"",
+    "docs/wrappfile/instructions.md § \"TRY\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "ELSE IF after a TRY is an error: TRY's only closing line besides END is ELSE.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

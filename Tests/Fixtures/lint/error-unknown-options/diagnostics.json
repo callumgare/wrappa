@@ -1,0 +1,8 @@
+{"errors": [
+  {"check": "unknown-option", "at": {"line": 2}},
+  {"check": "unknown-option", "at": {"line": 3}},
+  {"check": "unknown-option", "at": {"line": 4}},
+  {"check": "unknown-option", "at": {"line": 5}},
+  {"check": "unknown-option", "at": {"line": 6}},
+  {"check": "unknown-option", "at": {"line": 7}}
+]}

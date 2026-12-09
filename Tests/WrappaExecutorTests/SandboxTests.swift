@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaExtensionKit
 
 @testable import WrappaExecutor
 
@@ -79,4 +80,33 @@ final class Lines: @unchecked Sendable {
   private var lines: [String] = []
   func append(_ line: String) { lock.withLock { lines.append(line) } }
   var all: [String] { lock.withLock { lines } }
+}
+
+/// @see docs/isolation.md § "The Mac's own system files" - not `/usr/local`.
+@Test func usrLocalIsNotTheMacsOwn() {
+  #expect(
+    SandboxProfile(readWrite: []).text.contains(
+      "(deny file-read* file-test-existence process-exec (subpath \"/usr/local\"))"))
+}
+
+/// @see docs/isolation.md § "RUN's sandbox" - it may read what the build may read outside
+/// the app: its allowed paths.
+@Test func aRunMayReadTheAllowedPaths() async throws {
+  let root = FileManager.default.temporaryDirectory
+    .appending(path: "wrappa-allowed-\(UUID().uuidString)", directoryHint: .isDirectory)
+  defer { try? FileManager.default.removeItem(at: root) }
+  let allowed = root.appending(path: "allowed", directoryHint: .isDirectory)
+  let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
+  let temporary = root.appending(path: "tmp", directoryHint: .isDirectory)
+  for folder in [allowed, contents, temporary] {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+  }
+  try "secret".write(to: allowed.appending(path: "f"), atomically: true, encoding: .utf8)
+  let context = BuildStepContext(
+    contents: contents, access: Access(paths: [allowed.path]), temporary: temporary
+  ) { _, _ in }
+  let status = try await context.runProgram(
+    "/bin/sh", arguments: ["-c", "cat '\(allowed.path)/f' > copied"],
+    environment: ["PATH": "/usr/bin:/bin"])
+  #expect(status == 0)
 }

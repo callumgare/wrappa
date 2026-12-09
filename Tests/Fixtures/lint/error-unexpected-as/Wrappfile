@@ -1,0 +1,8 @@
+STAGE game
+  APP --name=Drift AS drift
+  EDIT Resources/game.ini --ini=Video.Width=1280 AS edited
+  RUN echo game AS shell-word
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

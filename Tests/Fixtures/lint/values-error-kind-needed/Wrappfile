@@ -1,0 +1,10 @@
+STATE answer
+CONST nothing = null
+CONST empty = []
+CONST mixed = [1, "a"]
+CONST any-items --kind=list --of=any = [1, "a"]
+CONST no-names --kind=list --of=text = []
+STATE later --kind=text
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true

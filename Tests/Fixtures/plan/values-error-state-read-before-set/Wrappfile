@@ -1,0 +1,4 @@
+STATE answer --kind=text
+APP --default-id=com.example.hello --name=${state.answer}
+RUN true
+LAUNCH /usr/bin/true

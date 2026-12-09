@@ -1,0 +1,7 @@
+INPUT patches --kind=list --of=text
+INPUT game --kind=object
+CONST has-taffy = input.patches HAS "taffy-sort"
+CONST has-hd = input.patches HAS "hd"
+APP --default-id=${input.game.app-id} --name=${input.game.title}
+RUN true
+LAUNCH /usr/bin/true taffy=${const.has-taffy} hd=${const.has-hd}

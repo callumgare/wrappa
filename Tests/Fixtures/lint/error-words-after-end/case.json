@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "Anything after END on its line but a comment is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

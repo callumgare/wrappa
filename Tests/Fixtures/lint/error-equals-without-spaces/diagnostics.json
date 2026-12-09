@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "equals-without-spaces", "at": {"line": 2}},
+  {"check": "equals-without-spaces", "at": {"line": 3}}
+]}

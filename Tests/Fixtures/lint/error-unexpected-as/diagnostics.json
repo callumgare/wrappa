@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "unexpected-as", "at": {"line": 2}},
+  {"check": "unexpected-as", "at": {"line": 3}}
+]}

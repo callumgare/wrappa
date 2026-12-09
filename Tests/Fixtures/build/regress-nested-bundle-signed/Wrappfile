@@ -1,0 +1,3 @@
+APP --default-id=com.example.nested
+RUN mkdir -p MacOS Helpers/Helper.app/Contents/MacOS && cp /bin/echo Helpers/Helper.app/Contents/MacOS/Helper && printf '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>CFBundleExecutable</key><string>Helper</string><key>CFBundleIdentifier</key><string>com.example.nested.helper</string></dict></plist>' > Helpers/Helper.app/Contents/Info.plist && printf '#!/bin/sh\n' > MacOS/hello && chmod 755 MacOS/hello
+LAUNCH MacOS/hello

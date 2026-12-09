@@ -1,0 +1,48 @@
+# Drift, built from its disc
+INPUT disc --kind=host-relative-path
+CONST install-dir = "Resources/game"
+
+REGISTER INSTRUCTION add-icon
+  PARAM file
+  RUN cp ${param.file} Resources/app.icns
+END
+
+# The game, installed
+STAGE game
+  STATE mode = "direct"
+  IF platform.arch == "arm64" AND NOT input.disc HAS "demo"
+    SET mode = "native"
+  ELSE IF platform.arch IN ["x86_64"]
+    SET mode = "intel"
+  ELSE
+    RUN echo other
+  END
+  ADD --checksum=sha256:4c13 \
+      https://example.com/drift.zip ${const.install-dir}/   # pinned
+  SIGNAL progress
+    ON MANUAL TRIGGER
+    FIELD percent --kind=number
+  END
+  START sleep 30 AS sleeper
+  TRIGGER progress --percent=50
+  STOP sleeper
+  LAUNCH
+    STATE attempt = 0
+    REPEAT
+      SET attempt = state.attempt + 1
+      TRY
+        RUN Resources/game/drift
+      ELSE
+        RUN echo "${error.message}"
+      END
+    UNTIL state.attempt >= 3
+  END
+END
+
+STAGE extras FROM game
+  ADD-ICON assets/drift.icns
+END
+
+ADD ${input.disc} Resources/disc/
+APP --name=Drift
+LAUNCH MacOS/drift

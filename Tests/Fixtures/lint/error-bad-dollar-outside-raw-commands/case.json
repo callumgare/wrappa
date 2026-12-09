@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrappfile/syntax.md § \"A raw command\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A $ followed by neither { nor $ is an error in a word, while 24450 is a $ and a raw command's $ is the shell's.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -11,10 +11,12 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var step: BuildEvent.Step?
   public var exitCode: Int32?
   public var lastLines: [String]
+  /// For `program-missing` and `link-out-of-app`: the path in the app.
+  public var path: String?
 
   public init(
     code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
-    exitCode: Int32? = nil, lastLines: [String] = []
+    exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil
   ) {
     self.code = code
     self.summary = summary
@@ -22,6 +24,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     self.step = step
     self.exitCode = exitCode
     self.lastLines = lastLines
+    self.path = path
   }
 
   public var description: String { summary }
@@ -43,6 +46,8 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     public static let stepFailed = Code(rawValue: "step-failed")
     /// The program a `LAUNCH` or `APP --executable` names isn't in the app once built.
     public static let programMissing = Code(rawValue: "program-missing")
+    /// A symlink in the app leads out of it, which signing would refuse.
+    public static let linkOutOfApp = Code(rawValue: "link-out-of-app")
     /// Signing a file failed.
     public static let signingFailed = Code(rawValue: "signing-failed")
     /// The destination holds an app `replacing` refuses.

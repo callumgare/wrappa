@@ -55,8 +55,14 @@ package actor BuildStepContext: CoreStepContext {
   ) async throws -> Int32 {
     // The app's whole tree may be written, `..` from Contents/ being its top level
     // (docs/isolation.md § "Inside and outside the app").
+    // It may read and run what the build may read outside the app: its allowed paths, and
+    // what it declared (docs/isolation.md § "RUN's sandbox"). `*` allows any path.
+    let allowed =
+      access.allowsAnyPath
+      ? [URL(fileURLWithPath: "/")]
+      : access.paths.map { URL(fileURLWithPath: $0) }
     let sandbox = SandboxProfile(
-      readWrite: [contents.deletingLastPathComponent(), temporary], readOnly: reads,
+      readWrite: [contents.deletingLastPathComponent(), temporary], readOnly: reads + allowed,
       network: network)
     return try await ProgramRunner.run(
       executable, arguments: arguments, environment: environment, workingDirectory: contents,

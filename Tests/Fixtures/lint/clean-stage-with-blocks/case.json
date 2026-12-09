@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Plain blocks\"",
+    "docs/wrappfile/instructions.md § \"APP\""
+  ],
+  "about": "A stage holding IF with ELSE IF and ELSE, FOR, LAYER-HINT, declarations and records, each where its context takes it, and APP --entitlement given twice, binds with no errors.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

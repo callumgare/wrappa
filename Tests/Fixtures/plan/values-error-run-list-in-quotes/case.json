@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"A raw command\""
+  ],
+  "about": "A list read into a raw command inside the shell's quotes is an error, as nothing says how to write it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

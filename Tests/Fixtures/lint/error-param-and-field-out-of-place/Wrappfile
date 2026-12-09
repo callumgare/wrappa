@@ -1,0 +1,16 @@
+STAGE game
+  FIELD colour --kind=text
+  PARAM size
+  RUN echo game
+END
+
+STAGE tools
+  REGISTER INSTRUCTION greet
+    RUN echo hello
+    PARAM who
+    FIELD loud --kind=bool
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

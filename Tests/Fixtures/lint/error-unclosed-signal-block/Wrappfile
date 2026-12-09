@@ -1,0 +1,10 @@
+RUN echo hi
+LAUNCH MacOS/tool
+
+STAGE game
+  RUN echo game
+END
+
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD percent --kind=number

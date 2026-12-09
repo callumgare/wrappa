@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+RUN echo ${platform.arch} "${platform.arch}" '${platform.arch}' > arch.txt
+LAUNCH /usr/bin/true

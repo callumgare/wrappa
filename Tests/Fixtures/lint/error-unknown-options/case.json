@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "An option an instruction doesn't take is an error on each instruction it's given to, a block's opening line included.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

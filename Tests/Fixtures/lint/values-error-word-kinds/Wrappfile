@@ -1,0 +1,6 @@
+CONST n = 3
+CONST flags = ["-a", "-b"]
+APP --default-id=com.example.hello --name=${const.n}
+APP --name=x${const.flags}
+RUN true
+LAUNCH /usr/bin/true

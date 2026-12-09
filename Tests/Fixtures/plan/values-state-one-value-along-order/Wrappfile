@@ -1,0 +1,12 @@
+STATE n = 0
+SET n = state.n + 1
+CONST first = state.n
+SET n = state.n + 1
+CONST second = state.n
+INPUT edition --default=gold
+STATE dir = "Resources"
+SET dir = "${state.dir}/${input.edition}"
+CONST where = state.dir
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true first=${const.first} second=${const.second} ${const.where}

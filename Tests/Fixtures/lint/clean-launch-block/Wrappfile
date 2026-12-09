@@ -1,0 +1,31 @@
+STAGE game
+  STORE saves --key=com.example.x.saves
+  LAUNCH
+    STATE attempt = 0
+    STATE launched = false
+    ON STATE CHANGE attempt
+      RUN echo "attempt ${state.attempt}"
+    END
+    REPEAT
+      SET attempt = state.attempt + 1
+      TRY
+        RUN /usr/bin/true --saves="${store.saves}"
+        SET launched = true
+      ELSE
+        RUN echo "${error.message}"
+      END
+      IF state.attempt >= 3
+        BREAK
+      END
+    UNTIL state.launched
+    WHILE NOT state.launched
+      BREAK
+    END
+    FOR size IN [640, 800]
+      RUN echo ${const.size}
+    END
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

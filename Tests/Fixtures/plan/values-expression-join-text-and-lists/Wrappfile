@@ -1,0 +1,6 @@
+CONST t = "Dri" + "ft"
+CONST l --kind=list --of=number --min=3 --max=3 = [1] + [2, 3]
+CONST has = const.l HAS 3
+APP --default-id=com.example.hello --name=${const.t}
+RUN true
+LAUNCH /usr/bin/true has=${const.has}

@@ -1,0 +1,9 @@
+STAGE game
+  RUN echo game
+END game
+STAGE tools
+  RUN echo tools
+END   # a comment after END is fine
+
+RUN echo hi
+LAUNCH MacOS/tool

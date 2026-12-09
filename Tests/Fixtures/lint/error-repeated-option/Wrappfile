@@ -1,0 +1,11 @@
+STAGE game
+  APP --entitlement=com.apple.security.cs.allow-jit --entitlement=com.apple.security.cs.disable-library-validation
+  EDIT Resources/game.ini --ini=Video.Width=1280 --ini=Video.Height=960
+  APP --name=Drift --name=Drift2
+  STORE saves --retention=keep --retention=cache
+  EDIT Resources/game.ini --ini=Video.Depth=32 --create --create
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

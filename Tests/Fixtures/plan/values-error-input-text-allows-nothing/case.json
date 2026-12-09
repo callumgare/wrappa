@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/input.md § \"What it allows\"",
+    "docs/isolation.md § \"Paths outside the app\""
+  ],
+  "about": "A text input allows nothing, whatever its text looks like: a path read through it needs allowing as any other.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"dir": "$CASE_DIR/disc"}}
+}

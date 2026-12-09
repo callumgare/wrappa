@@ -1,0 +1,4 @@
+{"cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+ "about": "A file added at a folder that's there goes into it, as COPY's does, and the folder keeps what it had.",
+ "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+ "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}}

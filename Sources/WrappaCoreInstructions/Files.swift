@@ -38,17 +38,93 @@ package enum FileChecksum {
   }
 }
 
+/// The app being built, as the place every write must stay in: the build never writes
+/// outside the app (docs/isolation.md § "Paths outside the app"), and a link in the tree,
+/// which a step may make, mustn't lead a write out of it.
+package struct AppTree: Sendable {
+  /// The app's folder, its real path.
+  package let root: URL
+
+  /// The tree whose `Contents/` folder is given.
+  package init(contents: URL) {
+    root = Access.realPath(contents.deletingLastPathComponent())
+  }
+
+  /// Where a write to `url` really lands: its folder's real path, and its name. Fails
+  /// when that's outside the app.
+  package func placeable(_ url: URL) throws -> URL {
+    let folder = Access.realPath(url.deletingLastPathComponent())
+    let target = folder.appending(path: url.lastPathComponent)
+    guard contains(target) else {
+      throw Refusal(
+        "\(url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
+      )
+    }
+    return target
+  }
+
+  /// Makes a folder and any missing above it, each checked to be in the app.
+  package func makeFolder(_ url: URL) throws {
+    let real = Access.realPath(url)
+    guard contains(real) else {
+      throw Refusal(
+        "\(url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
+      )
+    }
+    try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+  }
+
+  /// Removes what's at a path in the app, first making it writable, so a folder a step
+  /// made read-only goes too.
+  package func remove(_ url: URL) throws {
+    let target = try placeable(url)
+    try Self.removeTree(target)
+  }
+
+  /// Removes a file or folder, making each folder in it writable first.
+  package static func removeTree(_ url: URL) throws {
+    let manager = FileManager.default
+    let path = url.path(percentEncoded: false)
+    guard (try? manager.attributesOfItem(atPath: path)) != nil else { return }
+    if let enumerator = manager.enumerator(atPath: path),
+      (try? manager.destinationOfSymbolicLink(atPath: path)) == nil
+    {
+      try? manager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: path)
+      for case let relative as String in enumerator {
+        let item = url.appending(path: relative)
+        let values = try? item.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+        if values?.isDirectory == true && values?.isSymbolicLink != true {
+          try? manager.setAttributes(
+            [.posixPermissions: 0o755], ofItemAtPath: item.path(percentEncoded: false))
+        }
+      }
+    }
+    try manager.removeItem(at: url)
+  }
+
+  /// Whether a real path is the app or in it. Both are compared as real paths: a URL's
+  /// `standardizedFileURL` would turn `/private/var` back into `/var`.
+  private func contains(_ url: URL) -> Bool {
+    let parts = url.pathComponents
+    let rootParts = root.pathComponents
+    return parts.count > rootParts.count && Array(parts.prefix(rootParts.count)) == rootParts
+      || parts == rootParts
+  }
+}
+
 /// Copying into the tree as `ADD` does, which follows Docker's `COPY`
 /// (docs/wrappfile/instructions.md § "ADD").
 package enum FileCopy {
   /// Adds a file or folder of the Mac's at a path in the app.
   ///
-  /// - A file goes at `destination`, or into it under its own name when it ends in `/`.
+  /// - A file goes at `destination`, or into it under its own name when it ends in `/` or
+  ///   is a folder already there.
   /// - A folder's contents go into the folder `destination`, merged file by file.
-  /// - A missing folder is made; what's there is replaced.
+  /// - A missing folder is made; a file there is replaced, a folder never.
   /// - `mode`, if given, is set on each file and folder added; otherwise each keeps its own.
+  @discardableResult
   package static func add(_ source: URL, to destination: String, in contents: URL, mode: Int?)
-    throws
+    throws -> [URL]
   {
     let manager = FileManager.default
     var isFolder: ObjCBool = false
@@ -56,50 +132,68 @@ package enum FileCopy {
     else {
       throw Refusal("\(source.path(percentEncoded: false)) isn't there")
     }
+    let tree = AppTree(contents: contents)
     let target = try AppPath.resolve(destination, in: contents)
     if isFolder.boolValue {
-      try merge(folder: source, into: target, mode: mode)
-    } else {
-      let file =
-        destination.hasSuffix("/") ? target.appending(path: source.lastPathComponent) : target
-      try manager.createDirectory(
-        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try copy(source, to: file, mode: mode)
+      var added: [URL] = []
+      try merge(folder: source, into: target, mode: mode, tree: tree, added: &added)
+      return added
     }
+    var existingFolder: ObjCBool = false
+    let intoFolder =
+      destination.hasSuffix("/")
+      || (manager.fileExists(
+        atPath: target.path(percentEncoded: false), isDirectory: &existingFolder)
+        && existingFolder.boolValue)
+    let file = intoFolder ? target.appending(path: source.lastPathComponent) : target
+    try tree.makeFolder(file.deletingLastPathComponent())
+    return [try copy(source, to: file, mode: mode, tree: tree)]
   }
 
-  private static func merge(folder source: URL, into target: URL, mode: Int?) throws {
+  private static func merge(
+    folder source: URL, into target: URL, mode: Int?, tree: AppTree, added: inout [URL]
+  ) throws {
     let manager = FileManager.default
-    try manager.createDirectory(at: target, withIntermediateDirectories: true)
-    if let mode {
-      try manager.setAttributes(
-        [.posixPermissions: mode], ofItemAtPath: target.path(percentEncoded: false))
-    }
+    try tree.makeFolder(target)
     for name in try manager.contentsOfDirectory(atPath: source.path(percentEncoded: false)) {
       let from = source.appending(path: name)
       let to = target.appending(path: name)
       let values = try from.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
       if values.isDirectory == true && values.isSymbolicLink != true {
-        try merge(folder: from, into: to, mode: mode)
+        try merge(folder: from, into: to, mode: mode, tree: tree, added: &added)
       } else {
-        try copy(from, to: to, mode: mode)
+        added.append(try copy(from, to: to, mode: mode, tree: tree))
       }
+    }
+    // The folder's mode last, so a mode without the owner's write bit doesn't stop its
+    // contents being copied in.
+    if let mode {
+      try manager.setAttributes(
+        [.posixPermissions: mode],
+        ofItemAtPath: Access.realPath(target).path(percentEncoded: false))
     }
   }
 
-  /// Copies one file (or link), replacing what's there. On APFS, a copy is a clone.
-  private static func copy(_ source: URL, to target: URL, mode: Int?) throws {
+  /// Copies one file (or link), replacing a file or link there; a folder there is never
+  /// replaced. On APFS, a copy is a clone.
+  private static func copy(_ source: URL, to target: URL, mode: Int?, tree: AppTree) throws
+    -> URL
+  {
     let manager = FileManager.default
-    if (try? target.checkResourceIsReachable()) == true
-      || (try? manager.destinationOfSymbolicLink(atPath: target.path(percentEncoded: false))) != nil
-    {
-      try manager.removeItem(at: target)
+    let place = try tree.placeable(target)
+    let path = place.path(percentEncoded: false)
+    if let attributes = try? manager.attributesOfItem(atPath: path) {
+      if attributes[.type] as? FileAttributeType == .typeDirectory {
+        throw Refusal(
+          "\(target.lastPathComponent) is a folder in the app, which a file can't replace")
+      }
+      try manager.removeItem(at: place)
     }
-    try manager.copyItem(at: source, to: target)
+    try manager.copyItem(at: source, to: place)
     if let mode {
-      try manager.setAttributes(
-        [.posixPermissions: mode], ofItemAtPath: target.path(percentEncoded: false))
+      try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
     }
+    return place
   }
 }
 

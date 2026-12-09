@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"REGISTER INSTRUCTION\"",
+    "docs/wrappfile/instructions.md § \"PARAM\"",
+    "docs/wrappfile/types.md § \"Booleans given bare\""
+  ],
+  "about": "A REGISTER INSTRUCTION block whose PARAMs come first, used with an argument, an option, and a bool option given bare and given a value, binds with no errors.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,12 @@
+STAGE game
+  ADD --checksum=sha256:4c13 \
+      https://example.com/drift.zip Resources/game/
+  RUN ./configure \
+      --prefix=/usr \
+      --quiet
+END
+
+APP --name=Drift \
+    --entitlement=com.apple.security.cs.allow-jit
+ADD --chmod=755 --checksum=sha256:9e2a \
+    https://example.com/tool MacOS/

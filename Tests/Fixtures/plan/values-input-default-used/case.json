@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/input.md § \"Declaring one\""
+  ],
+  "about": "An input nothing gives a value has its default.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

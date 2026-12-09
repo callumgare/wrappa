@@ -27,6 +27,11 @@ public struct App: WrappaInstruction {
     if defaultID == "wrappa" {
       throw step.refuse("wrappa can't be an app's id")
     }
+    // An icon outside the app is read only if it's allowed, as an ADD's source is
+    // (docs/wrappfile/instructions.md § "APP").
+    if let icon, icon.hasPrefix("/") {
+      _ = try await step.fsAccess(icon, checksum: iconChecksum)
+    }
     try await core.recordApp(
       AppRecord(
         defaultID: defaultID, name: name, icon: icon, iconChecksum: iconChecksum,

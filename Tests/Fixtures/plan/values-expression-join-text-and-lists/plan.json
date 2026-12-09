@@ -1,0 +1,1 @@
+{"app": {"name": "Drift"}, "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "has=true"}]}}}

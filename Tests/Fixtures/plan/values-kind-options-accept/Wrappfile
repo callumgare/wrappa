@@ -1,0 +1,12 @@
+INPUT level --kind=number --one-of=1,2 --default=2
+INPUT port --kind=number --default="8123"
+INPUT anything --kind=any --default=hello
+INPUT count --kind=any --default=3
+INPUT flag --kind=bool --default=false
+INPUT width --kind=integer --default=640
+STATE renderer --one-of=metal,opengl = "metal"
+CONST name --pattern=^[a-z]+$$ = "drift"
+CONST r = state.renderer
+APP --default-id=com.example.hello --name=${const.name}
+RUN true
+LAUNCH /usr/bin/true level=${input.level} next=${input.port + 1} any=${input.anything} count=${input.count + 1} flag=${NOT input.flag} width=${input.width} ${const.r}

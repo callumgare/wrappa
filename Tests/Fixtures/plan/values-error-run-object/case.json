@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"A raw command\""
+  ],
+  "about": "An object read into a raw command is an error anywhere, even outside quotes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

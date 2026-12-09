@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"Booleans given bare\"",
+    "docs/wrappfile/syntax.md § \"Options\"",
+    "docs/wrappfile/types.md § \"A value in a word\""
+  ],
+  "about": "A bool option is true given bare and may be given a value; a word that doesn't parse as a bool, given to one, is the wrong kind.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

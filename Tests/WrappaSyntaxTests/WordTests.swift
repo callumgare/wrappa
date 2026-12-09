@@ -112,6 +112,19 @@ import WrappaSyntax
     #expect(parsed.lineRange == 1...3)
   }
 
+  @Test func aLineThatsOnlyABackslashDoesntContinue() {
+    let tree = parse("  \\\nADD a")
+    #expect(tree.nodes.map(\.keyword) == ["\\", "ADD"])
+    #expect(tree.nodes[1].location == location(2, 1))
+    #expect(tree.nodes[1].lineRange == 2...2)
+  }
+
+  @Test func anUnclosedQuoteSkipsTheLinesItContinuesOnto() {
+    let tree = parse("ADD \"a \\\n  b\nADD c")
+    #expect(tree.problems.map(\.check) == ["unclosed-quote"])
+    #expect(tree.nodes.map(\.keyword) == ["ADD", "ADD"])
+  }
+
   @Test func aBackslashThatsPartOfAWordIsOrdinary() {
     let tree = parse(#"ADD setup.exe C:\Games\Drift\"# + "\nADD b")
     #expect(tree.nodes.count == 2)

@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello --name="${platform.arch} on ${platform.macos}"
+RUN true
+LAUNCH /usr/bin/true

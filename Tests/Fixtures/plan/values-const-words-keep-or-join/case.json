@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"A value in a word\"",
+    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrappfile/instructions.md § \"CONST\""
+  ],
+  "about": "A word that's one ${…} keeps its value; one with anything else is text, a number written as JSON; spaces and quotes inside ${…} don't split or end the word.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

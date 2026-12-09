@@ -267,6 +267,7 @@ A failure is a `WrappaError`:
 | `download-failed` | a download failed, or didn't match its checksum | the URL, the reason |
 | `no-space` | the disk filled | the volume |
 | `program-missing` | the program a `LAUNCH` or `APP --executable` names in the app isn't there once the app is built | the path |
+| `link-out-of-app` | a symlink in the app leads out of it, which signing would refuse ([cli.md § "Signing"](cli.md#signing)) | the link |
 | `signing-failed` | signing a file failed | the file, `codesign`'s message |
 | `destination-taken` | the destination holds an app `replacing` refuses | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |

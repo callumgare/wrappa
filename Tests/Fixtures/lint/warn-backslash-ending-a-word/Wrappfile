@@ -1,0 +1,9 @@
+STAGE game
+  EDIT Resources/drift.ini --ini=Paths.Dir=C:\Games\Drift\
+  EDIT Resources/drift.ini \
+      --ini=Video.Width=1280
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

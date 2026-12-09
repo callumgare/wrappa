@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/value-expressions.md § \"Expressions\"",
+    "docs/wrappfile/types.md § \"Values\""
+  ],
+  "about": "+ never mixes kinds: a number and text is an error, not a conversion.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

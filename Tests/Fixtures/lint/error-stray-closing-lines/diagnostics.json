@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "unexpected-end", "at": {"line": 4}},
+  {"check": "unexpected-end", "at": {"line": 5}},
+  {"check": "unexpected-end", "at": {"line": 6}},
+  {"check": "unexpected-end", "at": {"line": 7}}
+]}

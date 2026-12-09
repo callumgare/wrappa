@@ -1,0 +1,4 @@
+CONST settings = {width: 800}
+RUN echo ${const.settings}
+APP --default-id=com.example.hello
+LAUNCH /usr/bin/true

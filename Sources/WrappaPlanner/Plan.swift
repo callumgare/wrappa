@@ -210,7 +210,7 @@ extension PlannedStep {
   }
 
   /// The step as a line of text.
-  var text: String {
+  public var text: String {
     var words = [keyword]
     for option in options {
       words.append("--\(option.name)" + (option.value.map { "=" + Self.wordText($0) } ?? ""))

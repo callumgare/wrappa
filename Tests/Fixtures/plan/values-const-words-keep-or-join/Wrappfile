@@ -1,0 +1,6 @@
+CONST title = "Drift"
+CONST n = 3
+CONST a = 2
+APP --default-id=com.example.hello --name="${const.title} ${const.n + const.a}"
+RUN true
+LAUNCH /usr/bin/true ${const.title} v${const.n} "${const.title + "!"}" n=${const.a * 2}

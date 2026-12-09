@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "unclosed-quote", "at": {"line": 2}},
+  {"check": "unclosed-bracket", "at": {"line": 4}}
+]}

@@ -1,0 +1,8 @@
+STATE attempt = 0
+STATE window = {width: 800, height: 600}
+SET attempt = "three"
+SET window = {widht: 900, height: 600}
+SET window = {width: 900, height: 700}
+APP --default-id=com.example.hello --name=n${state.attempt}-${state.window.width}
+RUN true
+LAUNCH /usr/bin/true

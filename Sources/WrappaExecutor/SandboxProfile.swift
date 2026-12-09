@@ -78,6 +78,19 @@ package struct SandboxProfile: Sendable, Hashable {
           (subpath "/private/var/db/mds"))
         """)
     }
+    // Not the Mac's own, but Intel Homebrew's:
+    // docs/isolation.md § "The Mac's own system files"
+    // A deny after the allows wins, as later rules do; an allowed path or a program a step
+    // uses there is let back in after it.
+    lines.append("(deny file-read* file-test-existence process-exec (subpath \"/usr/local\"))")
+    let reallowed = (readOnly + readWrite).filter {
+      Access.realPath($0).path(percentEncoded: false).hasPrefix("/usr/local")
+    }
+    if !reallowed.isEmpty {
+      lines.append(
+        "(allow file-read* file-test-existence process-exec \(reallowed.map(Self.filter).joined(separator: " ")))"
+      )
+    }
     return lines.joined(separator: "\n") + "\n"
   }
 

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Lines\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Ending a block\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A body left open at the end of the file is an error naming the line that opened it, not the inner block the last END closed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

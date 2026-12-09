@@ -1,0 +1,19 @@
+STAGE game
+  STORE
+  STORE saves cache
+  CONST width height = 800
+  INPUT
+  LAUNCH
+    REPEAT
+      BREAK now
+    UNTIL platform.arch == "arm64"
+  END
+  RUN echo game
+END
+
+STAGE
+  RUN echo nameless
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

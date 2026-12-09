@@ -1,0 +1,7 @@
+STAGE game
+  RUN --network=none echo --frobnicate --network=default as draft
+  RUN echo a=b --x=1
+END
+
+RUN echo hi
+LAUNCH MacOS/tool --verbose --frobnicate=1

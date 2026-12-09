@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/input.md § \"Giving one\"",
+    "docs/building/planning.md § \"Its schema\""
+  ],
+  "about": "A value given always beats the default.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {"mode": "steam"}}
+}

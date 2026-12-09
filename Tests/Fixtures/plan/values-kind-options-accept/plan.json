@@ -1,0 +1,7 @@
+{
+  "app": {"name": "drift"},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [
+    {"value": "level=1"}, {"value": "next=8124"}, {"value": "any=hello"}, {"value": "count=4"},
+    {"value": "flag=true"}, {"value": "width=640"}, {"value": "metal"}
+  ]}}
+}

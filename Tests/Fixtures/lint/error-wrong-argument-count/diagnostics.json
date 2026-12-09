@@ -1,0 +1,8 @@
+{"errors": [
+  {"check": "wrong-argument-count", "at": {"line": 2}},
+  {"check": "wrong-argument-count", "at": {"line": 3}},
+  {"check": "wrong-argument-count", "at": {"line": 4}},
+  {"check": "wrong-argument-count", "at": {"line": 5}},
+  {"check": "wrong-argument-count", "at": {"line": 8}},
+  {"check": "wrong-argument-count", "at": {"line": 14}}
+]}

@@ -1,0 +1,6 @@
+STAGE game
+  RUN echo   'two   spaces'  &&  say Save as draft   # the shell's, not a comment
+  RUN --network=none printf '%s\n' "$HOME"  $$HOME  "a""b"   $${HOME}
+  START sleep  30 AS sleeper
+  STOP sleeper
+END

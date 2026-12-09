@@ -1,0 +1,8 @@
+CONST n --kind=number = "3"
+CONST t --kind=text = 3
+STATE b --kind=bool = "true"
+CONST i --kind=integer = 640.5
+CONST ok --kind=number = 3
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true

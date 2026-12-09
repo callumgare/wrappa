@@ -1,0 +1,19 @@
+STAGE game
+  REPEAT
+    RUN echo again
+  UNTIL platform.arch == "arm64"
+  WHILE platform.arch == "x86_64"
+    RUN echo loop
+  END
+  TRY
+    RUN echo try
+  ELSE
+    RUN echo else
+  END
+  FOR size IN [640, 800]
+    BREAK
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

@@ -28,9 +28,6 @@ struct Cursor {
     return index < line.count ? line[index] : nil
   }
 
-  /// The line's text from `start` up to the cursor, as written.
-  func text(from start: Int) -> String { String(line[start..<min(column, line.count)]) }
-
   /// The rest of the line, from the cursor.
   var restOfLine: String { String(line[min(column, line.count)...]) }
 
@@ -43,13 +40,35 @@ struct Cursor {
   mutating func moveToLineEnd() { column = line.count }
 
   /// Whether the cursor is on a lone `\` ending the line (a `\` with a space or tab
-  /// before it, or nothing), which continues the line on the next.
+  /// before it, after a word), which continues the line on the next. A line that's only
+  /// a `\` doesn't continue.
   ///
   /// See docs/wrappfile/syntax.md § "Words and quoting".
   var atContinuation: Bool {
-    guard current == "\\" else { return false }
-    if column > 0 && !line[column - 1].isBlank { return false }
-    return line[(column + 1)...].allSatisfy(\.isBlank)
+    current == "\\" && Self.continues(line, at: column)
+  }
+
+  /// Whether a row ends with a lone `\` that continues it.
+  func endsWithContinuation(_ row: Int) -> Bool {
+    let line = lines[row]
+    guard let last = line.lastIndex(where: { !$0.isBlank }), line[last] == "\\" else {
+      return false
+    }
+    return Self.continues(line, at: last)
+  }
+
+  private static func continues(_ line: [Character], at column: Int) -> Bool {
+    column > 0 && line[column - 1].isBlank
+      && line[..<column].contains { !$0.isBlank }
+      && line[(column + 1)...].allSatisfy(\.isBlank)
+  }
+
+  /// Skips the lines a line ending in a lone `\` continues onto, without reading them:
+  /// after a problem that leaves the rest of the line unreadable, so they don't become
+  /// nodes of their own.
+  mutating func skipContinuedLines() {
+    while endsWithContinuation(row), continueLine() {}
+    moveToLineEnd()
   }
 
   /// Whether a line is only a comment: its first character that isn't blank is `#`.
@@ -95,8 +114,10 @@ extension Character {
   var isClosingBracket: Bool { self == "]" || self == "}" || self == ")" }
 }
 
-/// Whether text is a name `AS` can give: letters, digits, `-`, `_`, `.` and `:`.
+/// Whether text is a name `AS` can give: `name(::name)*`, each name of letters, digits,
+/// `-`, `_` and `.`.
 func isName(_ text: String) -> Bool {
-  !text.isEmpty
-    && text.allSatisfy { $0.isLetter || $0.isNumber || "-_.:".contains($0) }
+  text.split(separator: "::", omittingEmptySubsequences: false).allSatisfy { part in
+    !part.isEmpty && part.allSatisfy { $0.isLetter || $0.isNumber || "-_.".contains($0) }
+  }
 }

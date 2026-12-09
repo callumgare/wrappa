@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Ending a block\"",
+    "docs/wrappfile/syntax.md § \"What a signature tells the parser\""
+  ],
+  "about": "Each body is indented two spaces past the line that opens it, whatever indent it had, tabs included; a SIGNAL block's ON opens no body, so the FIELD after it isn't indented further."
+}

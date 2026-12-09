@@ -1,0 +1,26 @@
+STAGE game
+  SIGNAL copying
+    PARAM installer --kind=process
+    ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+    FIELD done --kind=number
+    FIELD total --kind=number
+  END
+  SIGNAL progress
+    ON MANUAL TRIGGER
+    FIELD percent --kind=number
+  END
+  SIGNAL finished ON MANUAL TRIGGER
+  ON SIGNAL copying
+    TRIGGER progress --percent=${signal.copying.done}
+  END
+  ON SIGNAL finished
+    IF platform.arch == "arm64"
+      TRIGGER progress --percent=100
+    END
+  END
+  RUN --monitor-process=copying sh -c 'echo Copying 1 of 2'
+  TRIGGER finished
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

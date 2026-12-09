@@ -31,10 +31,19 @@ public struct Add: WrappaInstruction {
     let from = try await step.fsAccess(source, checksum: checksum)
     try await step.work("add") {
       let contents = try step.tree()
-      if let checksum {
-        try FileChecksum.verify(from, matches: checksum)
+      let added = try FileCopy.add(from, to: destination, in: contents, mode: mode)
+      // What's checked is what's in the tree, not the source read again
+      // (docs/wrappfile/instructions.md § "ADD" - a folder is checked as it's added).
+      if let checksum, let file = added.first, added.count == 1 {
+        do {
+          try FileChecksum.verify(file, matches: checksum)
+        } catch {
+          try? AppTree.removeTree(file)
+          throw error
+        }
+      } else if checksum != nil {
+        throw core.notYetSupported("a folder's checksum (its NAR hash)")
       }
-      try FileCopy.add(from, to: destination, in: contents, mode: mode)
     }
   }
 

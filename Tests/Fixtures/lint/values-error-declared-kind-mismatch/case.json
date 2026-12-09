@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"A state's or constant's kind\"",
+    "docs/wrappfile/types.md § \"Values\"",
+    "docs/wrappfile/types.md § \"Kinds\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "With --kind, a CONST's or STATE's value must match it: nothing is converted, a boolean is true not text, and an integer has no fraction.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

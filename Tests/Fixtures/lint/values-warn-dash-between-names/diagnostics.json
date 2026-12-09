@@ -1,0 +1,4 @@
+{
+  "errors": [{"check": "undeclared-name", "at": {"line": 3}}],
+  "warnings": [{"check": "dash-between-names", "at": {"line": 3}}]
+}

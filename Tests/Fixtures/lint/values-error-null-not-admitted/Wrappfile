@@ -1,0 +1,8 @@
+STATE answer --kind=text = null
+SET answer = "yes"
+SET answer = null
+STATE mode --kind=text = "none"
+SET mode = null
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true

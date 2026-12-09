@@ -1,0 +1,3 @@
+{"errors": [
+  {"check": "unclosed-body", "at": {"line": 4}}
+]}

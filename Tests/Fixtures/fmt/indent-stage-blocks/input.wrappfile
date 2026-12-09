@@ -1,0 +1,25 @@
+STAGE game
+RUN echo zero
+      IF platform.arch == "arm64"
+ RUN echo arm
+    ELSE
+            RUN echo other
+  END
+	FOR size IN [640, 800]
+	RUN echo ${const.size}
+	END
+    LAYER-HINT
+    RUN echo one
+    END
+SIGNAL progress
+ON MANUAL TRIGGER
+    FIELD percent --kind=number
+END
+SIGNAL done ON MANUAL TRIGGER
+        ON SIGNAL done
+TRIGGER progress --percent=100
+    END
+ON BUILD END
+RUN echo last
+END
+END

@@ -1,0 +1,9 @@
+CONST patches = {
+  taffy-sort: {url: "https://example.com/taffy.zip"},
+  widescreen: {url: "https://example.com/wide.zip"},
+}
+CONST id = "widescreen"
+CONST first = const.patches["taffy-sort"].url
+APP --default-id=com.example.hello --name=${const.patches[const.id].url}
+RUN true
+LAUNCH /usr/bin/true ${const.first}

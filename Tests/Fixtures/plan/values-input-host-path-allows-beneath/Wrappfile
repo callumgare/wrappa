@@ -1,0 +1,4 @@
+INPUT disc --kind=host-relative-path
+APP --default-id=com.example.hello
+ADD ${input.disc}/setup.txt Resources/setup.txt
+LAUNCH /usr/bin/true

@@ -53,7 +53,7 @@ extension ParseState {
   /// outside quotes or the line's end.
   mutating func lexWord() -> Word {
     let location = cursor.location
-    let start = cursor.column
+    let (row, start) = (cursor.row, cursor.column)
     var builder = PieceBuilder()
     while let character = cursor.current, !character.isBlank {
       switch character {
@@ -65,7 +65,10 @@ extension ParseState {
       }
     }
     if builder.pieces.isEmpty { builder.append("") }
-    return Word(pieces: builder.pieces, text: cursor.text(from: start), location: location)
+    // A problem that skips continued lines leaves the cursor on a later line.
+    let end = cursor.row == row ? cursor.column : cursor.lines[row].count
+    let text = String(cursor.lines[row][start..<end])
+    return Word(pieces: builder.pieces, text: text, location: location)
   }
 
   /// Reads a quoted piece, from its opening `"`: `""` is a quote, and `${…}`'s own quotes
@@ -91,6 +94,7 @@ extension ParseState {
       "unclosed-quote",
       "This quote isn't closed on its line. Close it, or write a quote in a "
         + "quoted word as \"\".", at: open)
+    cursor.skipContinuedLines()
   }
 
   /// Reads a `$`: `$$` is a `$`, `${…}` a value, and anything else an error.
@@ -135,6 +139,7 @@ extension ParseState {
       text.append(character)
     }
     report("unclosed-bracket", "This `${` isn't closed by a `}` on its line.", at: open)
+    cursor.skipContinuedLines()
     return Expression(text: text, location: location)
   }
 

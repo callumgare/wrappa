@@ -1,0 +1,8 @@
+# A Wrappfile with comments
+#no space after the hash, Kept As Is
+
+STAGE game   # the game stage
+  # a comment line in a body
+  ADD assets/a.txt Resources/a.txt  # two spaces before
+  CONST width = 800 # one space
+END	# a tab before

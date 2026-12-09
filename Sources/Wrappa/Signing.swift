@@ -3,9 +3,9 @@ import Foundation
 /// Writing the app's `Info.plist` (docs/wrappfile/instructions.md § "APP" - it isn't a
 /// step: the build writes its values into the app's `Info.plist`).
 enum InfoPlist {
-  /// Merges keys into `Contents/Info.plist`: one the tree already has keeps its other keys.
-  static func write(in contents: URL, keys: [String: String]) throws {
-    let file = contents.appending(path: "Info.plist")
+  /// Merges keys into `Contents/Info.plist`, given as the real path to write: one the
+  /// tree already has keeps its other keys.
+  static func write(to file: URL, keys: [String: String]) throws {
     var plist: [String: Any] = [:]
     var format = PropertyListSerialization.PropertyListFormat.xml
     if let data = try? Data(contentsOf: file),
@@ -38,17 +38,37 @@ enum Signing {
     // signed before what holds it.
     let contents = app.appending(path: "Contents")
     let executable = contents.appending(path: "MacOS/\(Builder.launcherName)")
-    // codesign counts whatever is in MacOS/ as code, so a script there is signed too.
+    // codesign counts whatever is in MacOS/ as code, so a script there is signed too; a
+    // bundle inside (an app, a framework) is signed as one, after what's in it.
     let programs =
       try machOFiles(in: contents) + executableFiles(in: contents.appending(path: "MacOS"))
+      + bundles(in: contents)
     var seen: Set<String> = [executable.standardizedFileURL.path(percentEncoded: false)]
-    let inside = programs.filter {
-      seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted
-    }
-    .sorted { $0.pathComponents.count > $1.pathComponents.count }
+    let inside =
+      programs
+      .filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
+      .sorted { $0.pathComponents.count > $1.pathComponents.count }
     for file in inside + [executable, app] {
       try codesign(file, entitlements: entitlementsFile, signing: signing)
     }
+  }
+
+  /// The bundles inside a folder that codesign signs as one: apps, frameworks, plug-ins
+  /// and XPC services.
+  static func bundles(in folder: URL) throws -> [URL] {
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: folder, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+    else { return [] }
+    var found: [URL] = []
+    for case let url as URL in enumerator
+    where ["app", "framework", "bundle", "xpc", "appex", "plugin"].contains(url.pathExtension) {
+      let values = try url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+      if values.isDirectory == true && values.isSymbolicLink != true {
+        found.append(url)
+      }
+    }
+    return found
   }
 
   private static func codesign(_ file: URL, entitlements: URL, signing: BuildRequest.Signing)
@@ -117,8 +137,19 @@ enum Signing {
   private static func isMachO(_ url: URL) -> Bool {
     guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
     defer { try? handle.close() }
-    guard let data = try? handle.read(upToCount: 4), data.count == 4 else { return false }
+    guard let data = try? handle.read(upToCount: 8), data.count == 8 else { return false }
     let magic = data.withUnsafeBytes { $0.load(as: UInt32.self) }
-    return machOMagics.contains(magic) || machOMagics.contains(magic.byteSwapped)
+    guard machOMagics.contains(magic) || machOMagics.contains(magic.byteSwapped) else {
+      return false
+    }
+    // A universal binary's magic is a Java class file's too; its next word, the number of
+    // architectures, is small, where a class file's version is 45 or more.
+    if magic == 0xbeba_feca || magic == 0xcafe_babe {
+      let count = data.withUnsafeBytes {
+        UInt32(bigEndian: $0.load(fromByteOffset: 4, as: UInt32.self))
+      }
+      return count > 0 && count < 20
+    }
+    return true
   }
 }

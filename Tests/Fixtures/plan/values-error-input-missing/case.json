@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/input.md § \"Giving one\"",
+    "docs/wrappfile/types.md § \"Kinds\""
+  ],
+  "about": "An input with no default that the build reads must be given.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

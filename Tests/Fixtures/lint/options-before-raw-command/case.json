@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Options\"",
+    "docs/wrappfile/syntax.md § \"A raw command\""
+  ],
+  "about": "Options come before a raw command or a LAUNCH's program: what looks like an option after the first other word is the command's, or the program's arguments, and RUN takes no AS.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

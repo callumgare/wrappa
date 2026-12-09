@@ -1,0 +1,4 @@
+INPUT dir
+APP --default-id=com.example.hello
+ADD ${input.dir}/setup.txt Resources/setup.txt
+LAUNCH /usr/bin/true

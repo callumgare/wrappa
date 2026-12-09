@@ -1,0 +1,16 @@
+CONST a = "0" == 0
+CONST b = 1 != 2
+CONST c = 2 < 10
+CONST d = 3 >= 3
+CONST e = "b" IN ["a", "b"]
+CONST f = "k" IN {k: 1}
+CONST g = "abcd" HAS "bc"
+CONST h = [1, 2] HAS 3
+CONST i = true OR false AND false
+CONST j = NOT false AND false
+CONST k = "x" in ["x"]
+CONST l = 1 + 1 == 2
+CONST m = not (1 == 2)
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true a=${const.a} b=${const.b} c=${const.c} d=${const.d} e=${const.e} f=${const.f} g=${const.g} h=${const.h} i=${const.i} j=${const.j} k=${const.k} l=${const.l} m=${const.m}

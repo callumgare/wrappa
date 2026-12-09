@@ -77,10 +77,21 @@ func temporaryFolder(_ name: String) throws -> URL {
   return url
 }
 
+/// Cases written for a part of M2 that isn't built yet, by the prefix of their names. Each
+/// is taken off as its part lands.
+let pendingFixtures = ["values-"]
+
+/// The cases in an area that the code is expected to pass now.
+func readyFixtures(in area: String) throws -> [FixtureCase] {
+  try FixtureCase.all(in: area).filter { fixture in
+    !pendingFixtures.contains { fixture.name.hasPrefix($0) }
+  }
+}
+
 /// Spec-first cases for planning: a Wrappfile's plan, as JSON, or the problems that stop
 /// it (Tests/Fixtures/plan; each case cites its requirement).
 @Suite struct PlanFixtureTests {
-  @Test(arguments: try FixtureCase.all(in: "plan"))
+  @Test(arguments: try readyFixtures(in: "plan"))
   func plansAsTheSpecSays(fixture: FixtureCase) async throws {
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
@@ -111,7 +122,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 /// Spec-first cases for building: the app a Wrappfile builds, checked file by file and
 /// run, or the failure that stops it (Tests/Fixtures/build).
 @Suite struct BuildFixtureTests {
-  @Test(arguments: try FixtureCase.all(in: "build"))
+  @Test(arguments: try readyFixtures(in: "build"))
   func buildsAsTheSpecSays(fixture: FixtureCase) async throws {
     let work = try temporaryFolder("build")
     defer { try? FileManager.default.removeItem(at: work) }
@@ -176,6 +187,14 @@ func temporaryFolder(_ name: String) throws -> URL {
       if expectedObject["launch-json"] != nil {
         description["launch-json"] = try WrappaTestSupport.JSONValue(
           data: Data(contentsOf: contents.appending(path: "Resources/wrappa/launch.json")))
+      }
+      if expectedObject["codesign-verify"] != nil {
+        // The app as macOS checks it, nested code included.
+        let result = try runProgram(
+          "/usr/bin/codesign",
+          ["--verify", "--deep", "--strict", app.path(percentEncoded: false)])
+        description["codesign-verify"] = .string(
+          result.status == 0 ? "valid" : "invalid: \(result.errorOutput)")
       }
       if case .object(let run)? = expectedObject["run"] {
         description["run"] = try runApp(contents, run: run, work: work)

@@ -27,22 +27,34 @@ public enum Parser {
   }
 }
 
-/// A body still open, with the node that opened it.
+/// A body still open, with the node that opened it and its shape.
 struct OpenBody {
   var node: Node
-  /// The closing lines other than `END` its signature names.
-  var closings: [String]
+  var shape: LineShape
 
   /// Adds a node to the body, or to its last branch's.
   mutating func append(_ child: Node) {
-    if branches.isEmpty {
+    if node.branches.isEmpty {
       node.body?.append(child)
     } else {
-      node.branches[branches.count - 1].body.append(child)
+      node.branches[node.branches.count - 1].body.append(child)
     }
   }
 
-  private var branches: [Branch] { node.branches }
+  /// The closing line the line's words start with, if the body takes one; the longest
+  /// is matched, so `ELSE IF` isn't read as `ELSE`.
+  func closing(matching words: [String]) -> Closing? {
+    shape.closings.sorted { $0.words.count > $1.words.count }.first { closing in
+      closing.words.count <= words.count
+        && zip(closing.words, words).allSatisfy { $0.uppercased() == $1.uppercased() }
+    }
+  }
+
+  /// How the body is closed, for a message: `END`, or its closing line that ends it.
+  var closedBy: String {
+    if shape.closedByEnd { return "END" }
+    return shape.closings.first { !$0.opensBranch }?.words.joined(separator: " ") ?? "END"
+  }
 }
 
 /// The parser's state as it reads a file.
@@ -52,9 +64,15 @@ struct ParseState {
   var problems: [SyntaxProblem] = []
   /// The comment read on the current line, if any.
   var comment: String?
+  /// The indentation of the line being read: an unclosed bracket's expression stops at
+  /// a line indented no further that starts with a keyword.
+  var lineIndent = 0
   /// The bodies open, innermost last.
   var open: [OpenBody] = []
   var topLevel: [Node] = []
+
+  /// The keywords of the open bodies' nodes, outermost first, as the lookup is given them.
+  var context: [String] { open.map { $0.node.keyword.uppercased() } }
 
   mutating func report(_ check: String, _ message: String, at location: SourceLocation) {
     problems.append(SyntaxProblem(check: check, message: message, location: location))
@@ -75,43 +93,36 @@ struct ParseState {
       report(
         "unclosed-body",
         "`\(node.keyword)` on line \(node.location.line) opens a body that's "
-          + "never closed: end it with END.", at: node.location)
+          + "never closed: end it with \(body.closedBy).", at: node.location)
       attach(node)
     }
   }
 
-  /// Reads one line that's a node, or `END`, or a closing line of the innermost body.
+  /// Reads one line that's a node, or `END`, or a closing line of an open body.
   ///
   /// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
   private mutating func parseLine() {
     let words = roughWords()
     if words.first?.uppercased() == "END" {
       parseEnd()
-    } else if let body = open.last, let closing = closing(of: body, matching: words) {
-      let shape =
-        signatures.shape(of: words)
-        ?? LineShape(keywordWords: closing.count, opensBody: true)
-      parseClosing(shape: shape)
+    } else if let index = open.lastIndex(where: { $0.closing(matching: words) != nil }),
+      let closing = open[index].closing(matching: words)
+    {
+      parseClosing(closing, of: index)
+    } else if signatures.isClosingLine(words) {
+      let header = readLine(shape: LineShape())
+      report(
+        "unexpected-end", "This `\(header.keyword)` closes nothing: no open body takes it.",
+        at: header.location)
     } else {
-      let shape = signatures.shape(of: words) ?? LineShape()
+      let shape = signatures.shape(of: words, in: context) ?? LineShape()
       let header = readLine(shape: shape)
       let node = Node(header: header, opensBody: shape.opensBody)
       if shape.opensBody {
-        open.append(OpenBody(node: node, closings: shape.closings))
+        open.append(OpenBody(node: node, shape: shape))
       } else {
         attach(node)
       }
-    }
-  }
-
-  /// The words of the innermost body's closing line the line starts with, if it does;
-  /// the longest is matched, so `ELSE IF` isn't read as `ELSE`.
-  private func closing(of body: OpenBody, matching words: [String]) -> [String]? {
-    let candidates = body.closings.map { $0.split(separator: " ").map(String.init) }
-      .sorted { $0.count > $1.count }
-    return candidates.first { closing in
-      closing.count <= words.count
-        && zip(closing, words).allSatisfy { $0.uppercased() == $1.uppercased() }
     }
   }
 
@@ -125,19 +136,40 @@ struct ParseState {
       report("unexpected-end", "This END closes nothing: no body is open.", at: header.location)
       return
     }
+    if !body.shape.closedByEnd {
+      report(
+        "missing-until",
+        "`\(body.node.keyword)` on line \(body.node.location.line) is closed by "
+          + "\(body.closedBy), not END.", at: header.location)
+    }
     body.node.endLocation = header.location
     attach(body.node)
   }
 
-  /// A closing line other than `END`: opens the next branch of the innermost body, or,
-  /// if it opens no body of its own (`UNTIL`), ends it.
-  private mutating func parseClosing(shape: LineShape) {
+  /// A closing line other than `END`, of the open body at `index`: the bodies inside it
+  /// are reported as unclosed and closed here. It opens the body's next branch, or, if it
+  /// opens none (`UNTIL`), ends the body.
+  private mutating func parseClosing(_ closing: Closing, of index: Int) {
+    let shape = LineShape(keywordWords: closing.words.count, rest: closing.rest)
     let header = readLine(shape: shape)
+    while open.count > index + 1, let inner = open.popLast() {
+      report(
+        "unclosed-body",
+        "`\(inner.node.keyword)` on line \(inner.node.location.line) isn't closed before "
+          + "`\(header.keyword)` on line \(header.location.line): end it with "
+          + "\(inner.closedBy).", at: inner.node.location)
+      attach(inner.node)
+    }
+    if header.assignment != nil || header.asName != nil || header.raw != nil {
+      report(
+        "words-after-closing", "`\(header.keyword)` takes no ` = `, `AS` or command after it.",
+        at: header.location)
+    }
     let branch = Branch(
       keyword: header.keyword, items: header.items, expression: header.expression, body: [],
       location: header.location, lineRange: header.lineRange, comment: header.comment)
-    open[open.count - 1].node.branches.append(branch)
-    if !shape.opensBody, var body = open.popLast() {
+    open[index].node.branches.append(branch)
+    if !closing.opensBranch, var body = open.popLast() {
       body.node.endLocation = header.location
       attach(body.node)
     }

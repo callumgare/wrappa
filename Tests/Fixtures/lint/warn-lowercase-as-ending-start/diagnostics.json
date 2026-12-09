@@ -1,0 +1,6 @@
+{
+  "errors": [],
+  "warnings": [
+    {"check": "lowercase-as", "at": {"line": 2}}
+  ]
+}

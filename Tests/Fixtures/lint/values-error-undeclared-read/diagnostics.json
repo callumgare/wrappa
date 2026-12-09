@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "undeclared-name", "at": {"line": 1}},
+  {"check": "undeclared-name", "at": {"line": 2}},
+  {"check": "undeclared-name", "at": {"line": 4}}
+]}

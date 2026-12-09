@@ -1,0 +1,12 @@
+CONST a = 1 + 2 * 3
+CONST b = (1 + 2) * 3
+CONST c = 10 - 4 - 3
+CONST d = 7 % 4
+CONST e = -2 + 5
+CONST f = 8 / 2
+CONST total = 5
+CONST done = 2
+CONST left = const.total - const.done
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true a=${const.a} b=${const.b} c=${const.c} d=${const.d} e=${const.e} f=${const.f} left=${const.left}

@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "wrong-kind", "at": {"line": 6}},
+  {"check": "wrong-kind", "at": {"line": 7}}
+]}

@@ -33,10 +33,13 @@ actor PlanStepContext: CoreStepContext {
     let full = URL(fileURLWithPath: HostPath.full(path, folder: folder))
     let shown = full.path(percentEncoded: false)
     if checksum == nil && !request.access.allows(full) {
+      // Named by where it really is, as a link may lead out of an allowed folder.
+      let real = Access.realPath(full).path(percentEncoded: false)
+      let named = real == shown ? shown : "\(shown) (\(real))"
       throw Problem(
         check: "path-not-allowed",
         message:
-          "\(shown) is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input",
+          "\(named) is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input",
         location: at)
     }
     guard FileManager.default.fileExists(atPath: shown) else {

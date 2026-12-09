@@ -1,0 +1,23 @@
+CONST a = 1
+
+CONST b = 2
+
+STAGE one
+  RUN echo one
+
+  RUN echo again
+END
+
+STAGE two
+  RUN echo two
+END
+
+# builds three
+STAGE three
+  RUN echo three
+END
+
+# builds four
+STAGE four
+  RUN echo four
+END

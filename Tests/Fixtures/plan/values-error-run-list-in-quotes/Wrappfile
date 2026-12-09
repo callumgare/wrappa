@@ -1,0 +1,4 @@
+CONST flags = ["-a", "-b"]
+RUN echo "${const.flags}"
+APP --default-id=com.example.hello
+LAUNCH /usr/bin/true

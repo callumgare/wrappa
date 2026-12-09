@@ -77,4 +77,13 @@ import WrappaSyntax
     #expect(tree.problems.map(\.check) == ["unclosed-bracket"])
     #expect(tree.problems[0].location == location(1, 9))
   }
+
+  @Test func aLaunchsProgramAndEverythingAfterItAreArguments() {
+    let parsed = node("LAUNCH --env=a ./game --windowed [1, 2] {x} = AS y # note")
+    #expect(options(parsed).map(\.name) == ["env"])
+    #expect(words(parsed) == ["./game", "--windowed", "[1,", "2]", "{x}", "=", "AS", "y"])
+    #expect(parsed.assignment == nil)
+    #expect(parsed.asName == nil)
+    #expect(parsed.comment == "# note")
+  }
 }

@@ -1,0 +1,11 @@
+STAGE game
+  CONST width = 800
+  IF platform.arch == "arm64"
+    RUN echo Arm
+  ELSE IF platform.arch == "x86_64"
+    RUN echo Intel
+  ELSE
+    RUN echo Other
+  END
+  LAUNCH MacOS/Game
+END

@@ -1,0 +1,5 @@
+APP --default-id=com.example.hello --name=${const.title}
+RUN echo ${input.disc}
+STATE n = 0
+SET n = state.m + 1
+LAUNCH /usr/bin/true

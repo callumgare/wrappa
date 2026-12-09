@@ -36,10 +36,31 @@ import WrappaSyntax
     #expect(parsed.lineRange == 1...2)
   }
 
-  @Test func aBackslashInsideShellQuotesDoesntContinue() {
-    let tree = parse("RUN echo 'a \\\nADD b")
-    #expect(tree.nodes.count == 2)
-    #expect(rawText(tree.nodes[0]) == "echo 'a \\")
+  @Test func aContinuationInsideShellQuotesIsAnUnclosedQuote() {
+    let tree = parse("RUN echo 'a \\\n  b\nADD c")
+    #expect(tree.problems.map(\.check) == ["unclosed-quote"])
+    #expect(tree.problems[0].location == location(1, 10))
+    #expect(tree.nodes.map(\.keyword) == ["RUN", "ADD"])
+  }
+
+  @Test func anUnclosedValueSkipsTheLinesItContinuesOnto() {
+    let tree = parse("RUN echo ${a \\\n  b \\\n  c\nADD d")
+    #expect(tree.problems.map(\.check) == ["unclosed-bracket"])
+    #expect(tree.nodes.map(\.keyword) == ["RUN", "ADD"])
+  }
+
+  @Test func aValueStraightAfterABackslashIsAnError() {
+    let tree = parse(#"RUN wine C:\Games\${x}"# + "\n" + #"RUN echo "\${y}" a\b ${z}"#)
+    #expect(tree.problems.map(\.check) == ["escaped-value", "escaped-value"])
+    #expect(tree.problems.map(\.location) == [location(1, 19), location(2, 12)])
+    #expect(tree.problems[0].message.contains("'C:\\Games\\'"))
+  }
+
+  @Test func anEscapedBlankIsntABlank() {
+    let parsed = node(#"START foo bar\ as x"#)
+    #expect(parsed.asName == nil)
+    #expect(rawText(parsed) == #"foo bar\ as x"#)
+    #expect(rawText(node(#"RUN echo a\ "#)) == #"echo a\ "#)
   }
 
   @Test func dollarsAreTheWrappfilesFirst() {

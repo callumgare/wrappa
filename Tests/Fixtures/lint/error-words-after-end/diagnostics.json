@@ -1,0 +1,3 @@
+{"errors": [
+  {"check": "words-after-end", "at": {"line": 3}}
+]}

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"A state's or constant's kind\"",
+    "docs/wrappfile/instructions.md § \"STATE\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A declared kind admits null only when the declaration's value is null.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

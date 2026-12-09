@@ -1,0 +1,5 @@
+INPUT port --kind=number
+CONST next = input.port + 1
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true --port=${input.port} --next=${const.next}

@@ -34,33 +34,46 @@ package enum ProgramRunner {
     process.standardOutput = output
     process.standardError = errorOutput
 
-    return try await withCheckedThrowingContinuation { continuation in
-      let readers = DispatchGroup()
-      for (pipe, stream) in [(output, OutputStream.stdout), (errorOutput, .stderr)] {
-        readers.enter()
-        Thread.detachNewThread {
-          LineReader.read(pipe.fileHandleForReading) { onOutput(stream, $0) }
-          readers.leave()
+    return try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        let readers = DispatchGroup()
+        for (pipe, stream) in [(output, OutputStream.stdout), (errorOutput, .stderr)] {
+          readers.enter()
+          Thread.detachNewThread {
+            LineReader.read(pipe.fileHandleForReading) { onOutput(stream, $0) }
+            readers.leave()
+          }
+        }
+        process.terminationHandler = { process in
+          // A process the command left behind keeps the pipes open. Its output is read
+          // for up to ten seconds after the command exits, then the step goes on; finding
+          // and stopping what's left is containment's (M3,
+          // docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+          DispatchQueue.global().async {
+            _ = readers.wait(timeout: .now() + ProgramRunner.leftoverGrace)
+            let status =
+              process.terminationReason == .uncaughtSignal
+              ? 128 + process.terminationStatus : process.terminationStatus
+            continuation.resume(returning: status)
+          }
+        }
+        do {
+          try process.run()
+        } catch {
+          try? output.fileHandleForWriting.close()
+          try? errorOutput.fileHandleForWriting.close()
+          process.terminationHandler = nil
+          continuation.resume(throwing: error)
         }
       }
-      process.terminationHandler = { process in
-        readers.notify(queue: .global()) {
-          let status =
-            process.terminationReason == .uncaughtSignal
-            ? 128 + process.terminationStatus : process.terminationStatus
-          continuation.resume(returning: status)
-        }
-      }
-      do {
-        try process.run()
-      } catch {
-        try? output.fileHandleForWriting.close()
-        try? errorOutput.fileHandleForWriting.close()
-        process.terminationHandler = nil
-        continuation.resume(throwing: error)
-      }
+    } onCancel: {
+      // Cancelling the build stops its step (docs/swift-api.md § "Building").
+      if process.isRunning { process.terminate() }
     }
   }
+
+  /// How long a step's output is read after its command exits.
+  package static let leftoverGrace: TimeInterval = 10
 }
 
 /// Reads a file handle to its end, a line at a time.

@@ -1,0 +1,9 @@
+STAGE game
+  APP --name="Drift
+  CONST width = 800
+  APP --name=${const.width
+  RUN echo game
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

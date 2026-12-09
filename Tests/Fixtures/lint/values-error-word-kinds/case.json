@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"A value in a word\"",
+    "docs/wrappfile/value-expressions.md § \"Values\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A word that's one ${…} keeps its kind, so a number given to a text slot is an error; a list read into a word with anything else in it is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,5 @@
+{"launch": {"program": {"path": "/usr/bin/true", "arguments": [
+  {"value": "a=false"}, {"value": "b=true"}, {"value": "c=true"}, {"value": "d=true"},
+  {"value": "e=true"}, {"value": "f=true"}, {"value": "g=true"}, {"value": "h=false"},
+  {"value": "i=true"}, {"value": "j=false"}, {"value": "k=true"}, {"value": "l=true"}, {"value": "m=true"}
+]}}}

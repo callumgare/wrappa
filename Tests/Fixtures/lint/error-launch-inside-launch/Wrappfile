@@ -1,0 +1,12 @@
+STAGE game
+  LAUNCH
+    RUN /usr/bin/true
+    LAUNCH
+      RUN /usr/bin/false
+    END
+    LAUNCH MacOS/tool
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

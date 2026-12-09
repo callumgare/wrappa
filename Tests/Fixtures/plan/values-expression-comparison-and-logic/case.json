@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/value-expressions.md § \"Expressions\"",
+    "docs/wrappfile/types.md § \"Values\""
+  ],
+  "about": "Comparison is by value; IN asks for an item in a list or a key in an object, HAS for text in text or an item in a list; NOT binds tighter than AND, AND than OR; operators are case-insensitive.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

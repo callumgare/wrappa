@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/value-expressions.md § \"Values\"",
+    "docs/execution-model.md § \"When a value is known\""
+  ],
+  "about": "platform.… reads the Mac the case is planned for, here an Intel Mac on another macOS.",
+  "mac": {"arch": "x86_64", "macos": "26.1", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

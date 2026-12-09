@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\"",
+    "docs/wrappfile/syntax.md § \"Case\""
+  ],
+  "about": "Keywords and closing lines are written in upper case, ELSE IF as two words, and only the keyword: the arguments keep their case."
+}

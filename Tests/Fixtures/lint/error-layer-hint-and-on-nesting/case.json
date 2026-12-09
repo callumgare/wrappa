@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\""
+  ],
+  "about": "A LAYER-HINT is never in an ON's body or a launch, a build's ON body holds only TRIGGERs and IFs, and an ON's body never holds an ON.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

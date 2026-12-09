@@ -1,0 +1,4 @@
+{
+  "app": {"id": "com.example.drift", "name": "Drift"},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "taffy=true"}, {"value": "hd=false"}]}}
+}
