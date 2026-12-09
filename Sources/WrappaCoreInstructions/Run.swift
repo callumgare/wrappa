@@ -3,8 +3,7 @@ import WrappaExtensionKit
 
 /// `RUN`: runs a shell command, sandboxed (docs/wrappfile/instructions.md § "RUN").
 ///
-/// In M1: `--network` and the command; mounts, programs a step uses, signals and
-/// timeouts come in M3.
+/// Mounts, signals and a command runner's options come later in M3 and in M5.
 public struct Run: WrappaInstruction {
   public static let keyword = "RUN"
 
@@ -24,32 +23,42 @@ public struct Run: WrappaInstruction {
       throw step.refuse("RUN is wrappa's own")
     }
     for (option, given) in [
-      ("--uses", !uses.isEmpty), ("--mount", !mounts.isEmpty),
-      ("--monitor-process", !monitorProcess.isEmpty), ("--fail-when", !failWhen.isEmpty),
-      ("--done-when", !doneWhen.isEmpty), ("--timeout", timeout != nil),
+      ("--mount", !mounts.isEmpty), ("--monitor-process", !monitorProcess.isEmpty),
+      ("--fail-when", !failWhen.isEmpty), ("--done-when", !doneWhen.isEmpty),
     ] where given {
       throw core.notYetSupported("RUN \(option)")
+    }
+    let limit = try timeout.map { timeout in
+      guard let seconds = DurationText.seconds(timeout), seconds > 0 else {
+        throw core.problem(
+          "wrong-kind", "RUN --timeout=\(timeout): a duration is written as 30s, 90m or 1h30m")
+      }
+      return seconds
     }
     if network == "default" {
       try await step.networkAccess()
     }
     let shellCommand = try command.shellText()
+    let path = try await core.usePrograms(
+      (ShellWords.firstProgram(shellCommand).map { [$0] } ?? []) + uses)
     try await step.work("run") {
-      let temporary = try core.temporaryFolder()
-      // The step's environment: macOS's folders, its own HOME and TMPDIR, and nothing of
-      // the builder's (docs/wrappfile/instructions.md § "RUN").
-      let environment = [
-        "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
-        "HOME": temporary.path(percentEncoded: false),
-        "TMPDIR": temporary.path(percentEncoded: false),
-        "LANG": "en_US.UTF-8",
-      ]
-      let status = try await step.runProgram(
-        "/bin/sh", arguments: ["-c", shellCommand], environment: environment)
+      let environment = try Self.environment(core, path: path)
+      let status = try await core.runProgram(
+        "/bin/sh", arguments: ["-c", shellCommand], environment: environment, timeout: limit)
       if status != 0 {
         throw StepExit(status: status)
       }
     }
+  }
+
+  /// A step's environment: its `PATH`, its own `HOME` and `TMPDIR`, and nothing of the
+  /// builder's (docs/wrappfile/instructions.md § "RUN").
+  static func environment(_ core: any CoreStepContext, path: [String]) throws -> [String: String] {
+    let temporary = try core.temporaryFolder().path(percentEncoded: false)
+    return [
+      "PATH": path.joined(separator: ":"), "HOME": temporary, "TMPDIR": temporary,
+      "LANG": "en_US.UTF-8",
+    ]
   }
 }
 

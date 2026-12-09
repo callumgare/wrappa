@@ -37,6 +37,8 @@ extension Planning {
       }
     }
     if let taken { await planNodes(bodies[taken]) }
+    // What's alive after an IF nothing decided isn't known.
+    if !decided { processes.unknown = true }
     for (index, body) in bodies.enumerated() where index != taken {
       markUntaken(body, known: decided)
     }

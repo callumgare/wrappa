@@ -294,6 +294,12 @@ above are implemented:
 | `mirror-not-a-download` | an `ADD --mirror` whose source isn't a download |
 | `download-needs-a-name` | an `ADD` of a URL whose path ends in `/`, so names no file, to a destination that ends in `/` too |
 | `unpack-not-a-file` | an `ADD --unpack` whose source is a folder: only a file is unpacked |
+| `program-not-found` | a program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
+| `needs-command-line-tools` | a program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program |
+| `not-alive` | a `STOP` or `WAIT` of a process that isn't alive there: never started, or already stopped or waited for ([wrappfile/processes-and-mounts.md § "Known when planning"](wrappfile/processes-and-mounts.md#known-when-planning)) |
+| `started-twice` | a `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrappfile/instructions.md § "START"](wrappfile/instructions.md#start)) |
+| `alive-at-stage-end` | a warning: a named process still alive at its stage's end, where wrappa stops it, at its `START` ([wrappfile/processes-and-mounts.md § "What ends them"](wrappfile/processes-and-mounts.md#what-ends-them)) |
+| `run-mount-while-alive` | a warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)) |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

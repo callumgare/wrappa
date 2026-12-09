@@ -15,18 +15,35 @@ package actor BuildStepContext: CoreStepContext {
   package let stages: [String: URL]
   /// What downloads its URLs; nil where nothing may be downloaded.
   package let downloader: Downloader?
+  /// What the build's steps share: what's alive, and the search path.
+  package let session: BuildSession?
+  /// Where the step is: its number in the run order, its stage's place in the plan, and
+  /// its line's `AS` name.
+  package let place: StepPlace
+  /// A folder of the step's that it can't reach, for what finds its processes.
+  package let containment: URL
   private let onOutput: @Sendable (OutputStream, String) -> Void
   private var network = false
   private var reads: [URL] = []
+  /// What the programs it uses let it read and run, and the links they were found through.
+  private var programPaths: [URL] = []
+  private var programLinks: [URL] = []
   /// What each download got, by its URL: the hash a download without a checksum adds to
   /// the step's key (docs/building/layers.md § "What a source adds to a key").
   package private(set) var downloaded: [String: Checksum] = [:]
 
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
-    downloader: Downloader? = nil,
+    downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
+    containment: URL? = nil,
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
+    self.session = session
+    self.place = place
+    self.containment =
+      containment
+      ?? temporary.deletingLastPathComponent().appending(
+        path: "containment-\(UUID().uuidString)", directoryHint: .isDirectory)
     self.contents = contents
     self.access = access
     self.temporary = temporary
@@ -92,20 +109,109 @@ package actor BuildStepContext: CoreStepContext {
   package func runProgram(
     _ executable: String, arguments: [String], environment: [String: String]
   ) async throws -> Int32 {
-    // The app's whole tree may be written, `..` from Contents/ being its top level
-    // (docs/isolation.md § "Inside and outside the app").
-    // It may read and run what the build may read outside the app: its allowed paths, and
-    // what it declared (docs/isolation.md § "RUN's sandbox"). `*` allows any path.
+    try await runProgram(executable, arguments: arguments, environment: environment, timeout: nil)
+  }
+
+  package func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
+  ) async throws -> Int32 {
+    try await ProgramRunner.run(
+      executable, arguments: arguments, environment: environment, workingDirectory: contents,
+      sandbox: sandbox(temporary: temporary), containment: containment, timeout: timeout,
+      onOutput: onOutput)
+  }
+
+  /// The step's sandbox (docs/isolation.md § "RUN's sandbox"): the app's whole tree may be
+  /// written, `..` from Contents/ being its top level, and its temporary folder; it may
+  /// read and run what the build may read outside the app (its allowed paths, and what it
+  /// declared; `*` allows any path) and the programs it uses.
+  private func sandbox(temporary: URL) -> SandboxProfile {
     let allowed =
       access.allowsAnyPath
       ? [URL(fileURLWithPath: "/")]
       : access.paths.map { URL(fileURLWithPath: $0) }
-    let sandbox = SandboxProfile(
-      readWrite: [contents.deletingLastPathComponent(), temporary], readOnly: reads + allowed,
-      network: network)
-    return try await ProgramRunner.run(
-      executable, arguments: arguments, environment: environment, workingDirectory: contents,
-      sandbox: sandbox, temporaryFolder: temporary, onOutput: onOutput)
+    return SandboxProfile(
+      readWrite: [contents.deletingLastPathComponent(), temporary],
+      readOnly: reads + allowed + programPaths, network: network, exact: programLinks)
+  }
+
+  /// docs/isolation.md § "How one is resolved" - checked again when built, and a program
+  /// in the tree, which an earlier step may have made, has its interpreter found now.
+  package func usePrograms(_ names: [String]) async throws -> [String] {
+    let resolver = ProgramResolver(
+      searchPath: session?.searchPath ?? ProgramResolver.macOSFolders, access: access,
+      tree: contents)
+    var found: [ResolvedProgram] = []
+    for name in names {
+      do {
+        guard let program = try resolver.resolve(name) else { continue }
+        found.append(program)
+        let allowed = program.allowed
+        programPaths += allowed.paths.map { URL(fileURLWithPath: $0) }
+        programLinks += allowed.exact.map { URL(fileURLWithPath: $0) }
+      } catch {
+        throw Refusal("\(name): \(error.message)")
+      }
+    }
+    return resolver.stepSearchPath(programs: found)
+  }
+
+  /// docs/wrappfile/instructions.md § "START" - run as a RUN's command is, in a sandbox of
+  /// its own, its profile fixed as it starts; ready once started.
+  package func startProcess(
+    _ executable: String, arguments: [String], environment: [String: String]
+  ) async throws {
+    guard let session else { throw Refusal("a process can't be started here") }
+    let folder = session.folder.appending(
+      path: "processes/\(place.number)", directoryHint: .isDirectory)
+    let processTemporary = folder.appending(path: "tmp", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: processTemporary, withIntermediateDirectories: true)
+    var environment = environment
+    for key in ["HOME", "TMPDIR"] {
+      environment[key] = processTemporary.path(percentEncoded: false)
+    }
+    let container = try Container(
+      folder: folder.appending(path: "containment", directoryHint: .isDirectory))
+    let profileFile = container.folder.appending(path: "sandbox.sb")
+    try sandbox(temporary: processTemporary).text(container: container)
+      .write(to: profileFile, atomically: true, encoding: .utf8)
+    let files = try ProcessOutputFiles(folder: folder)
+    let name = place.asName
+    let onProcessOutput = session.onProcessOutput
+    let process = try SpawnedProcess.spawn(
+      "/usr/bin/sandbox-exec",
+      arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
+      environment: environment, workingDirectory: contents
+    ) { stream, line in
+      files.write(stream, line)
+      onProcessOutput(name, stream, line)
+    }
+    await session.processes.add(
+      StartedProcess(
+        name: name, stage: place.stage, process: process, container: container,
+        temporary: processTemporary))
+  }
+
+  /// docs/wrappfile/instructions.md § "STOP" - how it ended fails nothing.
+  package func stopProcess(_ name: String) async throws {
+    guard let process = await session?.processes.take(name) else {
+      throw Refusal("no process named \(name) is alive here")
+    }
+    await process.stop()
+  }
+
+  /// docs/wrappfile/instructions.md § "WAIT" - fails as it does.
+  package func waitForProcess(_ name: String) async throws -> Int32 {
+    guard let process = await session?.processes.take(name) else {
+      throw Refusal("no process named \(name) is alive here")
+    }
+    let status = await withTaskCancellationHandler {
+      await process.wait()
+    } onCancel: {
+      process.end()
+    }
+    if Task.isCancelled { throw CancellationError() }
+    return status
   }
 
   package nonisolated func refuse(_ message: String) -> any Error {
@@ -130,5 +236,21 @@ package actor BuildStepContext: CoreStepContext {
       throw Refusal("the stage \(stage) hasn't been built before this step")
     }
     return contents
+  }
+}
+
+/// Where a step is in its build.
+package struct StepPlace: Sendable, Hashable {
+  /// Its number in the run order, from 1.
+  package var number: Int
+  /// Its stage's place in the plan's stages.
+  package var stage: Int
+  /// Its line's `AS` name, for a `START`.
+  package var asName: String?
+
+  package init(number: Int = 0, stage: Int = 0, asName: String? = nil) {
+    self.number = number
+    self.stage = stage
+    self.asName = asName
   }
 }

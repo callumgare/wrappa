@@ -1,0 +1,154 @@
+import Foundation
+
+/// A process a `START` started, in a sandbox of its own, and what it writes, kept in the
+/// build's session folder as `stdout`, `stderr` and `output`, both streams merged in the
+/// order they're read (docs/wrappfile/states-and-signals.md § "Watching a process").
+package final class StartedProcess: Sendable {
+  /// Its `AS` name; nil for an unnamed one.
+  package let name: String?
+  /// The stage it was started in, by its place in the plan: it's stopped at its end.
+  package let stage: Int
+  let process: SpawnedProcess
+  let container: Container
+  /// Its `HOME` and `TMPDIR`, removed once it has ended.
+  let temporary: URL
+
+  init(
+    name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL
+  ) {
+    self.name = name
+    self.stage = stage
+    self.process = process
+    self.container = container
+    self.temporary = temporary
+  }
+
+  /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
+  /// everything in its sandbox, then `SIGKILL` of what's left ten seconds later
+  /// (docs/wrappfile/instructions.md § "STOP"). One that has already ended only has
+  /// what it left stopped. Returns how it ended.
+  @discardableResult
+  package func stop() async -> Int32 {
+    if process.exitStatus == nil { process.signalGroup(SIGTERM) }
+    container.signal(SIGTERM)
+    let deadline = Date().addingTimeInterval(Container.grace)
+    while Date() < deadline {
+      if process.exitStatus != nil && container.members().isEmpty { break }
+      await pause(0.1)
+    }
+    if process.exitStatus == nil { process.signalGroup(SIGKILL) }
+    await container.stop()
+    let status = await process.exit()
+    await finish()
+    return status
+  }
+
+  /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
+  /// (docs/wrappfile/instructions.md § "WAIT"). Returns how it ended.
+  package func wait() async -> Int32 {
+    let status = await process.exit()
+    await container.settle()
+    await finish()
+    return status
+  }
+
+  /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
+  func end() {
+    ProgramRunner.end(process, container)
+  }
+
+  private func finish() async {
+    await process.waitForOutput(2)
+    container.remove()
+    try? FileManager.default.removeItem(at: temporary)
+  }
+}
+
+/// What's alive in a build: its started processes, newest last
+/// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+package actor ProcessTable {
+  private var alive: [StartedProcess] = []
+
+  package init() {}
+
+  package func add(_ process: StartedProcess) {
+    alive.append(process)
+  }
+
+  /// Takes the newest alive process of a name out of the table, to be stopped or waited
+  /// for.
+  package func take(_ name: String) -> StartedProcess? {
+    guard let index = alive.lastIndex(where: { $0.name == name }) else { return nil }
+    return alive.remove(at: index)
+  }
+
+  /// Stops what a stage started that's still alive at its end, newest first, each ended
+  /// before the next is stopped.
+  package func stopStage(_ stage: Int) async {
+    while let index = alive.lastIndex(where: { $0.stage == stage }) {
+      let process = alive.remove(at: index)
+      await process.stop()
+    }
+  }
+
+  /// Stops everything alive, newest first: for a failed step or a cancelled build.
+  package func stopAll() async {
+    while let process = alive.popLast() {
+      await process.stop()
+    }
+  }
+}
+
+/// What a build's steps share while it runs: what's alive, the session folder its
+/// processes write to (`$TMPDIR/wrappa/sessions/<build id>/`), and the search path a
+/// step's programs are found on.
+package final class BuildSession: Sendable {
+  package let processes = ProcessTable()
+  package let folder: URL
+  package let searchPath: [String]
+  /// Hands on a line a started process wrote: its `AS` name, the stream, the line.
+  package let onProcessOutput: @Sendable (String?, OutputStream, String) -> Void
+
+  package init(
+    folder: URL, searchPath: [String],
+    onProcessOutput: @escaping @Sendable (String?, OutputStream, String) -> Void
+  ) {
+    self.folder = folder
+    self.searchPath = searchPath
+    self.onProcessOutput = onProcessOutput
+  }
+}
+
+/// A started process's output files, written as its lines are read.
+final class ProcessOutputFiles: @unchecked Sendable {
+  private let lock = NSLock()
+  private let stdout: FileHandle
+  private let stderr: FileHandle
+  private let output: FileHandle
+
+  init(folder: URL) throws {
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    func open(_ name: String) throws -> FileHandle {
+      let file = folder.appending(path: name)
+      FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
+      return try FileHandle(forWritingTo: file)
+    }
+    stdout = try open("stdout")
+    stderr = try open("stderr")
+    output = try open("output")
+  }
+
+  func write(_ stream: OutputStream, _ line: String) {
+    let data = Data((line + "\n").utf8)
+    lock.withLock {
+      (stream == .stdout ? stdout : stderr).write(data)
+      output.write(data)
+    }
+  }
+
+  deinit {
+    try? stdout.close()
+    try? stderr.close()
+    try? output.close()
+  }
+}

@@ -1,3 +1,4 @@
+import WrappaCoreInstructions
 import WrappaExtensionKit
 
 extension PlannedStep {
@@ -22,7 +23,7 @@ extension PlannedStep {
           return .object(json)
         }),
       "arguments": .array(arguments),
-      "as": .null,
+      "as": asName.map(JSONValue.string) ?? .null,
       "at": atJSON,
     ]
     if let branches {
@@ -37,6 +38,18 @@ extension PlannedStep {
     if let value { json["value"] = value }
     if let unpacker { json["unpacker"] = .string(unpacker) }
     if keyWorkedOutWhenBuilt { json["key"] = .null }
+    if let programs { json["programs"] = .array(programs.map(\.json)) }
+    if let searchPath { json["search-path"] = .array(searchPath.map(JSONValue.string)) }
+    if let alive {
+      json["alive"] = .array(
+        alive.map { entry in
+          var at = entry.at.json.objectValue ?? [:]
+          at["via"] = .array(entry.via.map(JSONValue.string))
+          return [
+            entry.kind.rawValue: entry.name.map(JSONValue.string) ?? .null, "at": .object(at),
+          ]
+        })
+    }
     return .object(json)
   }
 

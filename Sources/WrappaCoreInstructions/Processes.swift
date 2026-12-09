@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 /// `START`: starts a process that runs beside the lines after it
-/// (docs/wrappfile/instructions.md § "START"). Declared in full; its work comes in M3.
+/// (docs/wrappfile/instructions.md § "START"). Its signals come with M3e.
 public struct Start: WrappaInstruction {
   public static let keyword = "START"
   public static let returns: Schema? = .handle(.process)
@@ -16,12 +16,31 @@ public struct Start: WrappaInstruction {
   public init() {}
 
   public func body(_ step: any StepContext) async throws {
-    throw notYet(step, "START")
+    guard let core = step as? any CoreStepContext else {
+      throw step.refuse("START is wrappa's own")
+    }
+    for (option, given) in [
+      ("--ready-when", readyWhen != nil), ("--fail-when", !failWhen.isEmpty),
+      ("--monitor-process", !monitorProcess.isEmpty),
+    ] where given {
+      throw core.notYetSupported("START \(option)")
+    }
+    if network == "default" {
+      try await step.networkAccess()
+    }
+    // The process is run as a RUN's command is: with a shell, its sandbox and environment.
+    let shellCommand = try command.shellText()
+    let path = try await core.usePrograms(
+      (ShellWords.firstProgram(shellCommand).map { [$0] } ?? []) + uses)
+    try await step.work("start") {
+      let environment = try Run.environment(core, path: path)
+      try await core.startProcess(
+        "/bin/sh", arguments: ["-c", shellCommand], environment: environment)
+    }
   }
 }
 
-/// `STOP`: stops a started process (docs/wrappfile/instructions.md § "STOP"). Its work
-/// comes in M3.
+/// `STOP`: stops a started process (docs/wrappfile/instructions.md § "STOP").
 public struct Stop: WrappaInstruction {
   public static let keyword = "STOP"
 
@@ -30,12 +49,17 @@ public struct Stop: WrappaInstruction {
   public init() {}
 
   public func body(_ step: any StepContext) async throws {
-    throw notYet(step, "STOP")
+    guard let core = step as? any CoreStepContext else {
+      throw step.refuse("STOP is wrappa's own")
+    }
+    try await step.work("stop") {
+      try await core.stopProcess(process)
+    }
   }
 }
 
-/// `WAIT`: waits for a started process to end by itself
-/// (docs/wrappfile/instructions.md § "WAIT"). Its work comes in M3.
+/// `WAIT`: waits for a started process to end by itself, and fails as it does
+/// (docs/wrappfile/instructions.md § "WAIT").
 public struct Wait: WrappaInstruction {
   public static let keyword = "WAIT"
 
@@ -44,7 +68,15 @@ public struct Wait: WrappaInstruction {
   public init() {}
 
   public func body(_ step: any StepContext) async throws {
-    throw notYet(step, "WAIT")
+    guard let core = step as? any CoreStepContext else {
+      throw step.refuse("WAIT is wrappa's own")
+    }
+    try await step.work("wait") {
+      let status = try await core.waitForProcess(process)
+      if status != 0 {
+        throw StepExit(status: status)
+      }
+    }
   }
 }
 

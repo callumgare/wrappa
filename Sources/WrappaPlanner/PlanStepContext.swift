@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -17,6 +18,10 @@ actor PlanStepContext: CoreStepContext {
   private(set) var network = false
   /// Whether it downloads something no checksum pins, so its key is worked out when built.
   private(set) var unpinnedDownload = false
+  /// The programs it uses outside macOS, as resolved, and its `PATH`, when it runs a
+  /// command (docs/isolation.md § "Programs a step uses").
+  private(set) var programs: [ResolvedProgram]?
+  private(set) var searchPath: [String]?
 
   init(request: PlanningRequest, access: Access, folder: URL, at: SourceLocation) {
     self.request = request
@@ -102,6 +107,46 @@ actor PlanStepContext: CoreStepContext {
 
   nonisolated func problem(_ check: String, _ message: String) -> any Error {
     Problem(check: check, message: message, location: at)
+  }
+
+  /// docs/isolation.md § "How one is resolved" - one that isn't found fails the plan,
+  /// naming it and the step.
+  func usePrograms(_ names: [String]) async throws -> [String] {
+    let resolver = ProgramResolver(searchPath: request.searchPath, access: access)
+    var found: [ResolvedProgram] = []
+    for name in names {
+      do {
+        if let program = try resolver.resolve(name), !found.contains(program) {
+          found.append(program)
+        }
+      } catch {
+        throw Problem(check: error.check, message: "\(name): \(error.message)", location: at)
+      }
+    }
+    let path = resolver.stepSearchPath(programs: found)
+    programs = found
+    searchPath = path
+    return path
+  }
+
+  nonisolated func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
+  ) async throws -> Int32 {
+    throw Refusal("a program is run from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func startProcess(
+    _ executable: String, arguments: [String], environment: [String: String]
+  ) async throws {
+    throw Refusal("a process is started from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func stopProcess(_ name: String) async throws {
+    throw Refusal("a process is stopped from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func waitForProcess(_ name: String) async throws -> Int32 {
+    throw Refusal("a process is waited for from a step's work, which isn't done when it's planned")
   }
 
   nonisolated func temporaryFolder() throws -> URL {

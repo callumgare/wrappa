@@ -1,0 +1,124 @@
+// wrappa-test-helper: the long-running processes the fixtures start, in C so it can fork
+// and links only libSystem. Never shipped. Tests/Fixtures/README.md describes it.
+//
+//   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] <command> [arguments]
+//
+//   sleep <duration>                  sleeps (`30s`, `0.5s`, `200ms`)
+//   lines <count> <interval> <file>   appends `line 1`, `line 2`, … to a file, one each
+//                                     interval, then exits 0; a count of 0 never ends
+//   exit <status>                     exits with that status
+//   daemonize <command> …             leaves its session and its files (a double fork
+//                                     with setsid, every file closed), then runs the
+//                                     command; the first process exits 0 at once
+//
+// --tag names the process in its arguments, so a test can find it (`pgrep -f`).
+// --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
+#include <fcntl.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/types.h>
+#include <time.h>
+#include <unistd.h>
+
+static const char *tag = "";
+static const char *onTerm = NULL;
+
+static void terminated(int signal) {
+  (void)signal;
+  if (onTerm != NULL) {
+    int file = open(onTerm, O_WRONLY | O_APPEND | O_CREAT, 0644);
+    if (file >= 0) {
+      write(file, tag, strlen(tag));
+      write(file, "\n", 1);
+      close(file);
+    }
+  }
+  _exit(143);
+}
+
+static double seconds(const char *text) {
+  char *end = NULL;
+  double value = strtod(text, &end);
+  if (end == NULL || strcmp(end, "s") == 0 || *end == '\0') return value;
+  if (strcmp(end, "ms") == 0) return value / 1000;
+  if (strcmp(end, "m") == 0) return value * 60;
+  fprintf(stderr, "wrappa-test-helper: not a duration: %s\n", text);
+  exit(2);
+}
+
+static void pause_for(double duration) {
+  struct timespec wait = {(time_t)duration, (long)((duration - (time_t)duration) * 1e9)};
+  while (nanosleep(&wait, &wait) == -1) {
+  }
+}
+
+static int run(int count, char **words);
+
+static int lines(long count, double interval, const char *path) {
+  for (long line = 1; count == 0 || line <= count; line++) {
+    int file = open(path, O_WRONLY | O_APPEND | O_CREAT, 0644);
+    if (file < 0) {
+      perror(path);
+      return 1;
+    }
+    char text[64];
+    int length = snprintf(text, sizeof text, "line %ld\n", line);
+    write(file, text, (size_t)length);
+    close(file);
+    if (count == 0 || line < count) pause_for(interval);
+  }
+  return 0;
+}
+
+static int daemonize(int count, char **words) {
+  pid_t first = fork();
+  if (first < 0) return 1;
+  if (first > 0) return 0;
+  setsid();
+  pid_t second = fork();
+  if (second < 0) _exit(1);
+  if (second > 0) _exit(0);
+  for (int descriptor = (int)sysconf(_SC_OPEN_MAX); descriptor >= 0; descriptor--) {
+    close(descriptor);
+  }
+  int null = open("/dev/null", O_RDWR);
+  dup2(null, 0);
+  dup2(null, 1);
+  dup2(null, 2);
+  _exit(run(count, words));
+}
+
+static int run(int count, char **words) {
+  if (count < 1) {
+    fprintf(stderr, "wrappa-test-helper: no command\n");
+    return 2;
+  }
+  const char *command = words[0];
+  if (strcmp(command, "sleep") == 0 && count == 2) {
+    pause_for(seconds(words[1]));
+    return 0;
+  }
+  if (strcmp(command, "lines") == 0 && count == 4) {
+    return lines(atol(words[1]), seconds(words[2]), words[3]);
+  }
+  if (strcmp(command, "exit") == 0 && count == 2) {
+    return atoi(words[1]);
+  }
+  if (strcmp(command, "daemonize") == 0) {
+    return daemonize(count - 1, words + 1);
+  }
+  fprintf(stderr, "wrappa-test-helper: unknown command: %s\n", command);
+  return 2;
+}
+
+int main(int count, char **words) {
+  int first = 1;
+  for (; first < count && strncmp(words[first], "--", 2) == 0; first++) {
+    if (strncmp(words[first], "--tag=", 6) == 0) tag = words[first] + 6;
+    if (strncmp(words[first], "--on-term=", 10) == 0) onTerm = words[first] + 10;
+  }
+  if (onTerm != NULL) signal(SIGTERM, terminated);
+  return run(count - first, words + first);
+}

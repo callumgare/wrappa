@@ -5,5 +5,5 @@
   ],
   "about": "A FOR over a list known when planned is in the plan as its body's steps once for each item, in order, with the item read as const.<name>.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["$CASE_DIR/tools", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
 }

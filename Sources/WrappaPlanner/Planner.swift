@@ -26,13 +26,18 @@ package struct PlanningRequest: Sendable {
   /// The folder a relative path given as an input is in: the current directory, as on the
   /// command line (docs/wrappfile/input.md § "Its value").
   package var currentDirectory: String
+  /// The search path a step's programs are looked up on, and its `PATH` worked out from
+  /// (docs/isolation.md § "The search path").
+  package var searchPath: [String]
 
   package init(
     wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
     icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String,
     inputs: [String: GivenInput] = [:],
-    currentDirectory: String = FileManager.default.currentDirectoryPath
+    currentDirectory: String = FileManager.default.currentDirectoryPath,
+    searchPath: [String] = ProgramResolver.macOSFolders
   ) {
+    self.searchPath = searchPath
     self.inputs = inputs
     self.currentDirectory = currentDirectory
     self.wrappfile = wrappfile
@@ -133,6 +138,8 @@ struct Planning {
   var flow = FlowState()
   /// Whether a `REGISTER EDITOR` has been reached, whose options an `EDIT` may take.
   var editorRegistered = false
+  /// What's alive along the stage being planned.
+  var processes = AliveState()
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet { scope.readPrefix = expansion.readPrefix }
@@ -199,6 +206,7 @@ struct Planning {
     checkRecursion()
     scope.declaredLines = checked.declaredLines
     checkGivenInputs()
+    if scope.lint { warnNeverEnded() }
   }
 
   /// Plans what's been read: the target and what it needs, in the run order; what was
@@ -244,6 +252,7 @@ struct Planning {
       // docs/execution-model.md § "Without one" - the top level is one stage, from an
       // empty tree, its stages planned where it needs them.
       await planTopLevel(hasTree: true)
+      warnAliveAtEnd()
       await planLaunchBlock(endNames: scope.names)
       stages = planned + [PlannedStage(name: nil, from: nil, steps: steps)]
     }
@@ -288,6 +297,7 @@ struct Planning {
       guard await stageSource(path, at: source.location) != nil else { return }
     }
     guard var planned = use(of: bound) else { return }
+    if signature.keyword == "RUN" { warnRunMount(planned.use, at: node.location) }
     if signature.keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
       StagePath.split(path) != nil
     {
@@ -353,18 +363,7 @@ struct Planning {
       merge(record)
       return
     }
-    var step = PlannedStep(
-      keyword: signature.keyword,
-      options: use.options.map { .init(name: $0.name, value: $0.value) },
-      arguments: use.arguments, at: node.location, via: expansion.via)
-    if signature.keyword == "ADD" {
-      // docs/building/planning.md § "Its schema" - which unpacker unpacks: wrappa's own,
-      // as no other can be registered yet (M5); and a download no checksum pins has its
-      // key worked out when built, from what it got.
-      if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
-      step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
-    }
-    steps.append(step)
+    await recordStep(signature.keyword, use: use, node: node, context: context)
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up

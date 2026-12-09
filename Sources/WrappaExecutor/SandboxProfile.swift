@@ -12,15 +12,22 @@ package struct SandboxProfile: Sendable, Hashable {
   /// Whether it may reach the network: all of it, as the sandbox can't allow one host
   /// and refuse another.
   package var network: Bool
+  /// Paths it may read and run exactly as they are, not followed: the links a program it
+  /// uses was found through, which the shell reads on its way to the program.
+  package var exact: [URL]
 
-  package init(readWrite: [URL], readOnly: [URL] = [], network: Bool = false) {
+  package init(readWrite: [URL], readOnly: [URL] = [], network: Bool = false, exact: [URL] = []) {
     self.readWrite = readWrite
     self.readOnly = readOnly
     self.network = network
+    self.exact = exact
   }
 
   /// The profile's text, in Apple's sandbox profile language.
-  package var text: String {
+  package var text: String { text(container: nil) }
+
+  /// The profile's text, ending with a container's rules, which find the step's processes.
+  package func text(container: Container?) -> String {
     var lines = [
       "(version 1)",
       "(deny default)",
@@ -91,7 +98,19 @@ package struct SandboxProfile: Sendable, Hashable {
         "(allow file-read* file-test-existence process-exec \(reallowed.map(Self.filter).joined(separator: " ")))"
       )
     }
-    return lines.joined(separator: "\n") + "\n"
+    if !exact.isEmpty {
+      // A link's own path: its folder resolved, the link itself not followed.
+      let literals = exact.map { url in
+        let folder = Access.realPath(url.deletingLastPathComponent()).path(percentEncoded: false)
+        return
+          "(literal \(Self.quoted((folder as NSString).appendingPathComponent(url.lastPathComponent))))"
+      }
+      lines.append(
+        "(allow file-read* file-test-existence process-exec \(literals.joined(separator: " ")))")
+    }
+    var text = lines.joined(separator: "\n") + "\n"
+    if let container { text += container.profileRules }
+    return text
   }
 
   /// A path the kernel checks, which is the real path (`/private/var/…`, not
@@ -99,8 +118,13 @@ package struct SandboxProfile: Sendable, Hashable {
   private static func filter(_ url: URL) -> String {
     let real = Access.realPath(url).path(percentEncoded: false)
     let trimmed = real.count > 1 && real.hasSuffix("/") ? String(real.dropLast()) : real
-    let escaped = trimmed.replacingOccurrences(of: "\\", with: "\\\\")
+    return "(subpath \(quoted(trimmed)))"
+  }
+
+  /// A path as the profile language quotes it.
+  package static func quoted(_ path: String) -> String {
+    let escaped = path.replacingOccurrences(of: "\\", with: "\\\\")
       .replacingOccurrences(of: "\"", with: "\\\"")
-    return "(subpath \"\(escaped)\")"
+    return "\"\(escaped)\""
   }
 }

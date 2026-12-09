@@ -10,8 +10,9 @@ public struct Configuration: Sendable {
   /// Asked for a pinned file by its checksum before the download cache and the network
   /// (docs/swift-api.md § "Configuring").
   public var downloadProviders: [any DownloadProvider]
-  /// What a step's `PATH` is worked out from; the process's own by default.
-  public var searchPath: [String]
+  /// What a step's programs are looked up on and its `PATH` worked out from; the
+  /// process's own by default (docs/isolation.md § "The search path").
+  public var searchPath: SearchPath
   /// A folder holding wrappa's resource bundle (`wrappa_Wrappa.bundle`), for a caller that
   /// packaged it somewhere wrappa doesn't look: beside the binary wrappa is linked into,
   /// beside the main executable, and in the main bundle's resources.
@@ -24,15 +25,32 @@ public struct Configuration: Sendable {
   public init(
     caches: Caches = .standard,
     downloadProviders: [any DownloadProvider] = [],
-    searchPath: [String] = ProcessInfo.processInfo.environment["PATH"].map {
-      $0.split(separator: ":").map(String.init)
-    } ?? [],
+    searchPath: SearchPath = .process,
     resourceFolder: URL? = nil
   ) {
     self.caches = caches
     self.downloadProviders = downloadProviders
     self.searchPath = searchPath
     self.resourceFolder = resourceFolder
+  }
+
+  /// A search path: the caller's own process's `PATH`, or folders it gives, such as the
+  /// person's shell's, as a GUI app started by `launchd` has only macOS's own
+  /// (docs/swift-api.md § "Configuring").
+  public enum SearchPath: Sendable, Hashable {
+    case process
+    case explicit([String])
+
+    /// Its folders, in order.
+    public var folders: [String] {
+      switch self {
+      case .process:
+        ProcessInfo.processInfo.environment["PATH"].map {
+          $0.split(separator: ":").map(String.init)
+        } ?? []
+      case .explicit(let folders): folders
+      }
+    }
   }
 
   /// Where builds keep what they keep.

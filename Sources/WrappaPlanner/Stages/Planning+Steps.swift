@@ -81,4 +81,26 @@ extension Planning {
           location: node.syntax.location))
     }
   }
+
+  /// A use planned as a step: with what planning found for it
+  /// (docs/building/planning.md § "Its schema").
+  mutating func recordStep(
+    _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext
+  ) async {
+    var step = PlannedStep(
+      keyword: keyword,
+      options: use.options.map { .init(name: $0.name, value: $0.value) },
+      arguments: use.arguments, at: node.location, via: expansion.via)
+    if keyword == "ADD" {
+      // docs/building/planning.md § "Its schema" - which unpacker unpacks: wrappa's own,
+      // as no other can be registered yet (M5); and a download no checksum pins has its
+      // key worked out when built, from what it got.
+      if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
+      step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
+    }
+    step.programs = await context.programs
+    step.searchPath = await context.searchPath
+    track(&step, asName: node.asName?.literal)
+    steps.append(step)
+  }
 }

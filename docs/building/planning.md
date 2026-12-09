@@ -269,7 +269,7 @@ there's nothing):
   - **`programs`**: each program it uses outside macOS
     ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)),
     `{"name", "path", "interpreter", "installation"}`: its name as written,
-    its real path, its interpreter (a program in the same shape, `"decided
+    its real path (a path in the app, for one in the tree), its interpreter (a program in the same shape, `"decided
     when built"`, or `null` for none) and the installation allowed with it
     (`null` for none);
   - **`search-path`**: its `PATH`, a list of folders

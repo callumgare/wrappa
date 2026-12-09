@@ -133,8 +133,11 @@ the program, so what's run is still written down.
   rewrote it to, if one did. Only the first word: wrappa doesn't parse the shell,
   so `cd x && node …`, `env A=1 node …` or a pipeline's later commands
   aren't seen. A first word that names no program is skipped: an
-  assignment (`A=1`), or one of the shell's special built-ins or keywords
-  (`export`, `cd`, `set`, `exec`, `if`, `for`, `(`, `{`, `!`, …). So
+  assignment (`A=1`), one of the shell's special built-ins or keywords
+  (`export`, `set`, `exec`, `if`, `for`, `(`, `{`, `!`, …), or a built-in
+  the shell runs itself though macOS has a program of its name (`cd`,
+  `read`, `wait`, `command`, …). A word the shell works out (`$CC`, a
+  glob) names none wrappa can know either. So
   `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
   and `--uses` names one it should.
 - **Each a `RUN` names with `--uses`**, for those

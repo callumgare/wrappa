@@ -30,6 +30,7 @@ struct PlanningPlace {
   var hasTree: Bool
   var stage: StageKey?
   var expansion: Expansion
+  var processes = AliveState()
 }
 
 // Planning in the run order: the top level, and each stage where the run order reaches it.
@@ -40,7 +41,8 @@ extension Planning {
   var place: PlanningPlace {
     PlanningPlace(
       names: scope.names, params: scope.params, file: scope.file, steps: steps, app: app,
-      launch: launch, hasTree: hasTree, stage: stage, expansion: expansion)
+      launch: launch, hasTree: hasTree, stage: stage, expansion: expansion,
+      processes: processes)
   }
 
   mutating func enter(_ place: PlanningPlace) {
@@ -53,6 +55,7 @@ extension Planning {
     hasTree = place.hasTree
     stage = place.stage
     expansion = place.expansion
+    processes = place.processes
   }
 
   /// Whether the built Wrappfile's top level is being planned.
@@ -107,6 +110,7 @@ extension Planning {
     enter(start)
     let from = await planFrom(info)
     await planNodes(info.node.body ?? [])
+    warnAliveAtEnd()
     let result = StageResult(names: scope.names, app: app, launch: launch)
     planned.append(PlannedStage(name: info.display, from: from, steps: steps))
     enter(outside)

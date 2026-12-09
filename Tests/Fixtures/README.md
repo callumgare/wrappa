@@ -76,6 +76,29 @@ takes the first three too):
   reliably on the Mac it was written on (diskarbitration stalls), so it's
   for checking by hand.
 
+### Processes
+
+A case that starts processes may also have:
+
+- `$HELPER`, written in its Wrappfile or `case.json` (an allowed path, the
+  source of an `ADD`), the path of `wrappa-test-helper`, which `swift test`
+  builds beside the test bundles (`Tests/WrappaTestHelper/main.c`). A case
+  that writes it runs in a copy of itself, as one with a `server` does. It
+  runs `[--tag=<tag>] [--on-term=<file>] <command>`: `sleep <duration>`,
+  `lines <count> <interval> <file>` (appends `line 1`, `line 2`, … one each
+  interval, then exits 0; a count of 0 never ends), `exit <status>`, and
+  `daemonize <command> …` (a double fork with `setsid`, every file closed,
+  then the command). `--tag` puts a name in its arguments to find it by;
+  `--on-term` makes `SIGTERM` append the tag and a line break to a file,
+  then exit 143.
+- `request`'s `search-path`, the folders programs are looked up on
+  (`Configuration.searchPath`). Without one, a case is given macOS's own
+  (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`), so it plans the same whatever
+  the test's `PATH` holds. A `plan/` or `lint/` case takes it too.
+- `case.json`'s `after`'s `not-running`: tags no process may be running
+  with once the case has run, built or not. Any found is killed, so no test
+  leaves one behind.
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

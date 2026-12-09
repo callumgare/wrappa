@@ -124,7 +124,18 @@ extension Planning {
         read = syntax.firstPlainWord
       }
     case "START", "MOUNT":
-      if let name = syntax.asName?.literal {
+      if let name = syntax.asName?.literal, keyword.name == "START",
+        let existing = names["handle." + name],
+        existing.id != DeclID(file, syntax.asName!.location)
+      {
+        // docs/wrappfile/instructions.md § "START" - a process is started once, which the
+        // plan checks too, at the same line.
+        problems.append(
+          Problem(
+            check: "started-twice",
+            message: "START … AS \(name): a process named \(name) is started already, on line "
+              + "\(existing.id.line), and a process is started once", location: syntax.location))
+      } else if let name = syntax.asName?.literal {
         declare(
           "handle." + name, file: file, at: syntax.asName!.location, names: &names,
           what: "the handle \(name)")

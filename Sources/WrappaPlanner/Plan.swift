@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -98,6 +99,16 @@ public struct PlannedStep: Sendable, Hashable {
   /// Whether its layer key is worked out only when it's built: a download no checksum
   /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false
+  /// The name its `AS` gives what it makes: a `START`'s process.
+  public var asName: String?
+  /// What's alive beside it as it starts, newest first, for a step of a build
+  /// (docs/wrappfile/processes-and-mounts.md § "Known when planning").
+  public var alive: [AliveEntry]?
+  /// The programs a step running a command uses outside macOS, as resolved
+  /// (docs/isolation.md § "Programs a step uses").
+  package var programs: [ResolvedProgram]?
+  /// A step running a command: its `PATH` (docs/isolation.md § "The search path").
+  public var searchPath: [String]?
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -115,6 +126,20 @@ public struct PlannedStep: Sendable, Hashable {
   public var runnable: [PlannedStep] {
     keyword == "LAYER-HINT" ? (body ?? []).flatMap(\.runnable) : [self]
   }
+}
+
+/// A process or mount alive beside a step: its `AS` name, or nil for an unnamed one, and
+/// where it was started or mounted.
+public struct AliveEntry: Sendable, Hashable {
+  public enum Kind: String, Sendable, Hashable {
+    case process, mount
+  }
+
+  public var kind: Kind
+  public var name: String?
+  public var at: SourceLocation
+  /// The custom instructions its line was expanded from.
+  public var via: [String] = []
 }
 
 /// A branch of an `IF` or a `TRY` in a launch: its condition, tagged, or nil for an `ELSE`

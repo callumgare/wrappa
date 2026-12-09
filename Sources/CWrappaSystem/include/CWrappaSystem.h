@@ -64,4 +64,13 @@ const char *archive_entry_symlink(struct archive_entry *);
 const char *archive_entry_hardlink(struct archive_entry *);
 int64_t archive_entry_size(struct archive_entry *);
 
+// sandbox_check: whether a process's sandbox allows an operation on a path. Private
+// (libsystem_sandbox, part of libSystem), and variadic, which Swift can't call portably,
+// so it's wrapped here. A step's processes are found with it: each step's profile
+// denies a marker file of its own and allows a control file beside it
+// (docs/implementation-notes.md § "Risks the spec review found" - containing a step's
+// processes). Returns 0 when allowed, 1 when denied, -1 when it can't tell (the process
+// is gone, or isn't the person's).
+int wrappa_sandbox_check_path(pid_t pid, const char *operation, const char *path);
+
 #endif

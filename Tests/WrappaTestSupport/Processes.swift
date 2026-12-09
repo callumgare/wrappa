@@ -72,3 +72,31 @@ public struct ProgramFailed: Error, CustomStringConvertible {
 
   public var description: String { "\(program) exited \(status): \(errorOutput)" }
 }
+
+/// The test helper `swift test` built beside the test bundles: the long-running processes
+/// process tests start (Tests/Fixtures/README.md - `wrappa-test-helper`).
+public func testHelper() throws -> URL {
+  var info = Dl_info()
+  guard dladdr(#dsohandle, &info) != 0, let path = info.dli_fname else {
+    throw ProgramFailed(program: "wrappa-test-helper", status: -1, errorOutput: "no test binary")
+  }
+  var folder = URL(fileURLWithPath: String(cString: path)).deletingLastPathComponent()
+  for _ in 0..<5 {
+    let helper = folder.appending(path: "wrappa-test-helper")
+    if FileManager.default.isExecutableFile(atPath: helper.path(percentEncoded: false)) {
+      return helper
+    }
+    folder.deleteLastPathComponent()
+  }
+  throw ProgramFailed(
+    program: "wrappa-test-helper", status: -1, errorOutput: "not built beside the tests")
+}
+
+/// The processes whose arguments hold `--tag=<tag>`, as the test helper is given: what a
+/// test checks it left nothing of. Any found are killed, so no test leaves one running.
+public func killTagged(_ tag: String) throws -> [String] {
+  let found = try runProgram("/usr/bin/pgrep", ["-f", "--", "--tag=\(tag)"])
+  let pids = found.output.split(separator: "\n").map(String.init)
+  for pid in pids { _ = try? runProgram("/bin/kill", ["-9", pid]) }
+  return pids
+}

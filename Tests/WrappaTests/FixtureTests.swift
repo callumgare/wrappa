@@ -17,6 +17,15 @@ func fixtureWrappa(
     configuration.mac = Mac(
       arch: mac.arch ?? "arm64", macos: mac.macos ?? "15.0", home: mac.home ?? "/Users/someone")
   }
+  // The case's `search-path`, or macOS's own folders, so a case plans the same on every Mac
+  // whatever the test's PATH holds.
+  configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+  if case .object(let request)? = fixture.info.request?.replacing(fixture.placeholders),
+    case .array(let folders)? = request["search-path"]
+  {
+    configuration.searchPath = .explicit(
+      folders.compactMap { if case .string(let folder) = $0 { folder } else { nil } })
+  }
   return try Wrappa(configuration: configuration)
 }
 
@@ -114,7 +123,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
 /// off as its part lands.
-let pendingFixtures: [String] = ["proc-", "store-", "mount-"]
+let pendingFixtures: [String] = ["store-", "mount-"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {

@@ -91,6 +91,29 @@ package protocol CoreStepContext: StepContext {
   /// the work.
   func download(_ url: String, checksum: String?, mirrors: [String], name: String) async throws
     -> URL
+  /// Declares the programs a step uses, as written: its command's first word and each
+  /// `--uses` (docs/isolation.md § "Which programs"). When planned, each is resolved, and
+  /// one that isn't found fails the plan; when built, each is allowed in the step's
+  /// sandbox. Returns the step's `PATH`, its folders (docs/isolation.md § "The search path").
+  func usePrograms(_ names: [String]) async throws -> [String]
+  /// Runs a program as `runProgram` does, ending it, and all it started, once it has run
+  /// for `timeout` seconds, which fails the step
+  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early"). Only from the work.
+  func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
+  ) async throws -> Int32
+  /// Starts a process that runs beside the steps after it, in a sandbox of its own, ready
+  /// once started, named by the line's `AS`, if it has one
+  /// (docs/wrappfile/instructions.md § "START"). Only from the work.
+  func startProcess(_ executable: String, arguments: [String], environment: [String: String])
+    async throws
+  /// Stops a started process by its name, and waits until it and what it started have
+  /// ended; how it ended fails nothing (docs/wrappfile/instructions.md § "STOP"). Only
+  /// from the work.
+  func stopProcess(_ name: String) async throws
+  /// Waits for a started process to end by itself, and returns its exit status
+  /// (docs/wrappfile/instructions.md § "WAIT"). Only from the work.
+  func waitForProcess(_ name: String) async throws -> Int32
 }
 
 /// What one `APP` says of the app: each value it gives, `nil` where it gives none.

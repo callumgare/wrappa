@@ -118,7 +118,7 @@ struct Builder {
 
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
-    stages: [String: URL]
+    stages: [String: URL], session: BuildSession, stage: Int
   ) async throws {
     guard let instruction = CoreInstructions.named(planned.keyword) else {
       throw WrappaError(
@@ -160,9 +160,14 @@ struct Builder {
               "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
             ]))
       })
+    let containment = work.appending(
+      path: "containment/\(step.number)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: containment) }
     let context = BuildStepContext(
       contents: contents, access: access, temporary: temporary, stages: stages,
-      downloader: downloader
+      downloader: downloader, session: session,
+      place: StepPlace(number: step.number, stage: stage, asName: planned.asName),
+      containment: containment
     ) {
       stream, line in
       lines.append(line)

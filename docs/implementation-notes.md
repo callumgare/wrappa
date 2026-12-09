@@ -370,6 +370,12 @@ spec asks for that macOS makes hard, to weigh when each is planned.
     `NOTE_TRACK` (removed: `ENOTSUP`).
   - **`sandbox_check` takes variable arguments**, which Swift can't call
     portably, so it needs a small C target.
+  *Built in M3c, 2026-12-09*, as the leaning says: the marker and control
+  are kept in a folder the step can't write, the profile's last rules deny
+  the one and allow the other, and a check that finds wrappa's own process
+  (never sandboxed) is taken as broken and finds nothing, so a missing
+  marker can never make every process the step's. `sandbox_check` is asked
+  with `SANDBOX_CHECK_NO_REPORT`, so a denial isn't logged.
 - **App Sandbox can't replace `sandbox-exec`**: its entitlements are fixed
   when the program is signed, so it can't give each step a profile of its
   own, made from what the step may reach

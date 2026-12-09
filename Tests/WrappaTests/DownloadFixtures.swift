@@ -13,6 +13,9 @@ import WrappaTestSupport
 ///   wherever `$SERVER` is written (the Wrappfile, `case.json`, the expected files), and
 ///   its `server.routes` scripted.
 ///
+/// - a case that writes `$HELPER` (in its Wrappfile or `case.json`) is copied too, the
+///   path of `wrappa-test-helper`, as `swift test` built it, put in its place.
+///
 /// Any other case is used where it is.
 final class PreparedFixture: @unchecked Sendable {
   let fixture: FixtureCase
@@ -44,7 +47,10 @@ final class PreparedFixture: @unchecked Sendable {
     let script = original.file("make-archives.sh")
     let hasScript = manager.fileExists(atPath: script.path(percentEncoded: false))
     let wantsServer = info["server"] != nil
-    guard hasScript || wantsServer else {
+    let wantsHelper = [original.file("Wrappfile"), original.file("case.json")].contains {
+      (try? String(contentsOf: $0, encoding: .utf8))?.contains("$HELPER") == true
+    }
+    guard hasScript || wantsServer || wantsHelper else {
       return PreparedFixture(fixture: original, server: nil, copy: nil, info: info)
     }
     let work = try temporaryFolder("case")
@@ -65,6 +71,15 @@ final class PreparedFixture: @unchecked Sendable {
             description:
               "\(original.name)'s make-archives.sh \(made.timedOut ? "didn't finish in 120 s" : "failed (\(made.status))"): \(made.errorOutput)"
           )
+        }
+      }
+      if wantsHelper {
+        let helper = try builtProductsFolder().appending(path: "wrappa-test-helper")
+        for name in try filesToReplace(in: copy) {
+          let file = copy.appending(path: name)
+          let text = try String(contentsOf: file, encoding: .utf8)
+          try text.replacingOccurrences(of: "$HELPER", with: helper.path(percentEncoded: false))
+            .write(to: file, atomically: true, encoding: .utf8)
         }
       }
       if wantsServer {
@@ -134,8 +149,9 @@ final class PreparedFixture: @unchecked Sendable {
   }
 
   /// What the case says must hold after it ran, built or not: `requests.json`, the
-  /// download cache as `download-cache.json` says, and `after`'s `absent` paths and
-  /// `no-image-attached`.
+  /// download cache as `download-cache.json` says, and `after`'s `absent` paths,
+  /// `no-image-attached` and `not-running` tags (each `--tag=<tag>` of the test helper's,
+  /// any found killed, so no test leaves a process behind).
   func checkAfter(caches: URL) throws {
     let manager = FileManager.default
     if let server,
@@ -162,6 +178,12 @@ final class PreparedFixture: @unchecked Sendable {
     if case .array(let absent)? = info["after"]?["absent"] {
       for case .string(let path) in absent {
         #expect(!manager.fileExists(atPath: path), "\(path) is there")
+      }
+    }
+    if case .array(let tags)? = info["after"]?["not-running"] {
+      for case .string(let tag) in tags {
+        let pids = try killTagged(tag)
+        #expect(pids.isEmpty, "a process tagged \(tag) was still running: \(pids)")
       }
     }
     if case .string(let image)? = info["after"]?["no-image-attached"] {

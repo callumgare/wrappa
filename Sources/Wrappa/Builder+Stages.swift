@@ -1,4 +1,5 @@
 import Foundation
+import WrappaExecutor
 import WrappaExtensionKit
 
 // Building the stages, in the run order.
@@ -16,14 +17,35 @@ extension Builder {
       throw WrappaError(code: .stepFailed, summary: "the plan has no stage to build")
     }
     let built = BuiltStages()
-    try await buildStage(last, work: work, appName: appName, built: built)
+    // docs/wrappfile/processes-and-mounts.md § "What ends them" - a failed step, or a
+    // cancelled build, stops everything alive, newest first.
+    let session = BuildSession(
+      folder: FileManager.default.temporaryDirectory.appending(
+        path: "wrappa/sessions/\(buildID)", directoryHint: .isDirectory),
+      searchPath: wrappa.configuration.searchPath.folders,
+      onProcessOutput: { [onEvent, buildID] name, stream, line in
+        onEvent(
+          BuildEvent(
+            kind: .output, build: buildID, time: Date(),
+            fields: [
+              "source": ["process": name.map(JSONValue.string) ?? .null],
+              "stream": .string(stream.rawValue), "line": .string(line),
+            ]))
+      })
+    defer { try? FileManager.default.removeItem(at: session.folder) }
+    do {
+      try await buildStage(last, work: work, appName: appName, built: built, session: session)
+    } catch {
+      await session.processes.stopAll()
+      throw error
+    }
     return built.trees[last]!.deletingLastPathComponent()
   }
 
   /// One stage, once, and what it needs first.
-  func buildStage(_ index: Int, work: URL, appName: String, built: BuiltStages)
-    async throws
-  {
+  func buildStage(
+    _ index: Int, work: URL, appName: String, built: BuiltStages, session: BuildSession
+  ) async throws {
     guard built.trees[index] == nil else { return }
     let manager = FileManager.default
     let stage = plan.stages[index]
@@ -37,7 +59,8 @@ extension Builder {
         throw WrappaError(
           code: .stepFailed, summary: "the stage \(parent) isn't in the plan, to build on")
       }
-      try await buildStage(parentIndex, work: work, appName: appName, built: built)
+      try await buildStage(
+        parentIndex, work: work, appName: appName, built: built, session: session)
       let tree = built.trees[parentIndex]!
       try Self.checkSpecialFiles(in: tree, stage: parent)
       try manager.copyItem(at: tree.deletingLastPathComponent(), to: app)
@@ -57,7 +80,8 @@ extension Builder {
       if let needed = planned.stageAddedFrom,
         let neededIndex = plan.stages.firstIndex(where: { $0.name == needed })
       {
-        try await buildStage(neededIndex, work: work, appName: appName, built: built)
+        try await buildStage(
+          neededIndex, work: work, appName: appName, built: built, session: session)
       }
       built.number += 1
       let step = BuildEvent.Step(
@@ -67,7 +91,8 @@ extension Builder {
       let started = Date()
       do {
         try await run(
-          planned, step: step, contents: contents, work: work, stages: built.byName(plan))
+          planned, step: step, contents: contents, work: work, stages: built.byName(plan),
+          session: session, stage: index)
       } catch {
         emit(
           .stepFinished,
@@ -85,6 +110,9 @@ extension Builder {
           "duration": .number(Date().timeIntervalSince(started)),
         ])
     }
+    // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
+    // the end of a stage is stopped, newest first, before a stage built FROM it starts.
+    await session.processes.stopStage(index)
     emit(.stageFinished, ["stage": stageName, "outcome": "built"])
     built.trees[index] = contents
   }

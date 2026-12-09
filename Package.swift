@@ -56,6 +56,9 @@ let package = Package(
 
     // Shared by the test targets only; never a product.
     .target(name: "WrappaTestSupport", path: "Tests/WrappaTestSupport"),
+    // The long-running processes process fixtures start (Tests/Fixtures/README.md); never
+    // a product. `swift test` builds it beside the test bundles.
+    .executableTarget(name: "wrappa-test-helper", path: "Tests/WrappaTestHelper"),
 
     .testTarget(name: "WrappaSyntaxTests", dependencies: ["WrappaSyntax", "WrappaTestSupport"]),
     .testTarget(

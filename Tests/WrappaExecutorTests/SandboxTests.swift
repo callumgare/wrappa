@@ -27,7 +27,7 @@ import WrappaExtensionKit
       workingDirectory: tree,
       sandbox: SandboxProfile(
         readWrite: [tree.deletingLastPathComponent(), temporary], network: network),
-      temporaryFolder: temporary
+      containment: root.appending(path: "containment", directoryHint: .isDirectory)
     ) { _, line in lines.append(line) }
     return (status, lines.all)
   }

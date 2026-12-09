@@ -91,7 +91,8 @@ public final class Wrappa: Sendable {
       appID: request.app.id,
       icon: request.app.icon?.standardizedFileURL.path(percentEncoded: false),
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
-      wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given))
+      wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
+      searchPath: configuration.searchPath.folders)
   }
 }
 
