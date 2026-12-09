@@ -18,6 +18,9 @@ package struct Binder {
   /// The handles the `REGISTER INSTRUCTION` body being bound declares, by name: a `RETURN`
   /// naming one returns it, rather than using an instruction of that name.
   var bodyHandles: [Set<String>] = []
+  /// For each `REGISTER INSTRUCTION` body being bound, whether a line so far has made it a
+  /// build's or a launch's, and which line.
+  var bodyModes: [(mode: CustomInstruction.Mode, line: Int)?] = []
 
   /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
@@ -89,10 +92,16 @@ package struct Binder {
       bound.meaning = bindUse(node, in: &frame, into: &bound, checkingContext: true)
     }
     if let body = node.body {
-      if point == "INSTRUCTION" { bodyHandles.append(Self.handleNames(in: body, depth: 0)) }
+      if point == "INSTRUCTION" {
+        bodyHandles.append(Self.handleNames(in: body, depth: 0))
+        bodyModes.append(nil)
+      }
       bindBody(
         of: node, body, rule: bodyRule, point: point, frame: frame, depth: depth, into: &bound)
-      if point == "INSTRUCTION" { bodyHandles.removeLast() }
+      if point == "INSTRUCTION" {
+        bodyHandles.removeLast()
+        bodyModes.removeLast()
+      }
     }
     if point == "INSTRUCTION", let body = bound.body { checkReturns(in: body) }
     bound.isWellFormed = problems.count == before
@@ -133,6 +142,9 @@ package struct Binder {
     let refusal = frame.refusal(of: keyword, node)
     if let refusal {
       report("wrong-context", "\(refusal).", at: node.location)
+      return false
+    }
+    if frame.context == .handler && frame.point == "INSTRUCTION", !decideBody(keyword, node) {
       return false
     }
     if keyword.name != "PARAM" { frame.signatureOpen = false }
@@ -246,7 +258,9 @@ package struct Binder {
       return .unknown
     }
     let use = Keyword(
-      name: name, contexts: Keyword.anywhereSteps,
+      name: name,
+      contexts: custom?.mode == .launch
+        ? ContextKind.launches.union([.handler]) : Keyword.anywhereSteps,
       forms: [KeywordForm(slots: custom?.slots ?? [], named: custom?.returns ?? true)],
       milestone: "M2d")
     if checkingContext {

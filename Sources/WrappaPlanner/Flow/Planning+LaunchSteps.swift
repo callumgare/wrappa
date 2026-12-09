@@ -55,6 +55,7 @@ extension Planning {
         return nil
       }
     } else {
+      if declaresInLoop(keyword, at: location) { return nil }
       let namespace = keyword.lowercased()
       guard !isDeclared(namespace, name) else {
         problems.append(
@@ -72,13 +73,15 @@ extension Planning {
       scope.names[NameKey.value([], namespace, name)] = NameEntry(id: id)
       if keyword == "CONST" {
         let known = flow.launchBlocks == 0 && { if case .value? = value { true } else { false } }()
-        scope.consts[id] = known ? value! : .reached(["read": .string("const.\(name)")])
+        scope.consts[id] =
+          known ? value! : .reached(["read": .string(scope.readPrefix + "const.\(name)")])
       } else {
         scope.states[id] = Scope.StateSlot(schema: schema, value: .reached(["read": "launch"]))
       }
     }
     var planned = PlannedStep(
-      keyword: keyword, options: options, arguments: [["value": .string(name)]], at: location,
+      keyword: keyword, options: options, arguments: [["value": .string(scope.readPrefix + name)]],
+      at: location,
       via: expansion.via)
     planned.value = value.flatMap { tagged($0) }
     return planned

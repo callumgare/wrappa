@@ -71,7 +71,11 @@ struct Frame {
     default:
       break
     }
-    if !keyword.contexts.contains(context) {
+    // docs/wrappfile/blocks-and-scope.md § "Contexts" - a custom instruction's body holds
+    // what a stage holds, or what a launch holds, as its body decides.
+    let launchBody =
+      context == .handler && point == "INSTRUCTION" && keyword.contexts.contains(.launch)
+    if !keyword.contexts.contains(context) && !launchBody {
       return "\(keyword.name) isn't taken in \(context.rawValue)\(Self.whereTaken(keyword))"
     }
     return narrowing(of: keyword)

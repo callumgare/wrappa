@@ -132,7 +132,9 @@ struct Planning {
   /// Custom instructions, expansions and launch blocks.
   var flow = FlowState()
   /// Where planning is in custom instructions' bodies.
-  var expansion = Expansion()
+  var expansion = Expansion() {
+    didSet { scope.readPrefix = expansion.readPrefix }
+  }
 
   init(request: PlanningRequest, lint: Bool = false) {
     self.request = request

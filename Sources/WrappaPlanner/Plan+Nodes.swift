@@ -43,18 +43,18 @@ extension PlannedStep {
   func lines(indent: String) -> [String] {
     let place = "    # \(at.file):\(at.line)"
     var head = text
-    if let loopName, let list { head += " \(loopName) IN \(Self.taggedText(list))" }
-    if keyword == "WHILE", let condition { head += " \(Self.taggedText(condition))" }
-    if let value { head += " = \(Self.taggedText(value))" }
+    if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
+    if keyword == "WHILE", let condition { head += " \(Self.conditionText(condition))" }
+    if let value { head += " = \(Self.conditionText(value))" }
     var lines = [indent + head + place]
     let inner = indent + "  "
     if let branches {
       for (index, branch) in branches.enumerated() {
         if index > 0 {
-          let condition = branch.condition.map { " IF " + Self.taggedText($0) } ?? ""
+          let condition = branch.condition.map { " IF " + Self.conditionText($0) } ?? ""
           lines.append(indent + "ELSE" + (keyword == "IF" ? condition : ""))
         } else if let condition = branch.condition {
-          lines[0] = indent + head + " " + Self.taggedText(condition) + place
+          lines[0] = indent + head + " " + Self.conditionText(condition) + place
         }
         for node in branch.body { lines += node.lines(indent: inner) }
       }
@@ -63,7 +63,7 @@ extension PlannedStep {
     if body != nil || branches != nil {
       lines.append(
         indent
-          + (keyword == "REPEAT" ? "UNTIL " + (condition.map(Self.taggedText) ?? "") : "END"))
+          + (keyword == "REPEAT" ? "UNTIL " + (condition.map(Self.conditionText) ?? "") : "END"))
     }
     return lines
   }
@@ -76,7 +76,8 @@ extension PlannedStep {
     }
     for argument in arguments {
       if let command = WrappaExtensionKit.RawCommand(json: argument) {
-        words.append((try? command.shellText()) ?? argument.jsonText)
+        words.append(
+          Self.launchCommandText(command) ?? (try? command.shellText()) ?? argument.jsonText)
       } else {
         words.append(Self.wordText(argument))
       }
@@ -87,6 +88,12 @@ extension PlannedStep {
   /// A value written as a word: text as it is, quoted if it has a space; anything else
   /// as JSON.
   static func wordText(_ value: JSONValue) -> String {
+    // A launch's values are tagged.
+    if let fields = value.objectValue, fields.count == 1,
+      fields["value"] != nil || fields["expression"] != nil
+    {
+      return taggedText(value)
+    }
     guard let text = value.stringValue else { return value.jsonText }
     if text.isEmpty || text.contains(where: { $0 == " " || $0 == "\t" || $0 == "\"" }) {
       return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
@@ -97,7 +104,53 @@ extension PlannedStep {
   /// A launch's tagged value as text: a value known when planned as a word, one known
   /// when reached as its expression, in `${…}`.
   static func taggedText(_ tagged: JSONValue) -> String {
-    tagged["value"].map(wordText) ?? "${\(tagged["expression"]?.jsonText ?? tagged.jsonText)}"
+    tagged["value"].map(wordText) ?? "${" + expressionText(tagged["expression"] ?? tagged) + "}"
+  }
+
+  /// A tagged value where an expression is written bare: a condition, a list, a value.
+  static func conditionText(_ tagged: JSONValue) -> String {
+    tagged["value"].map(\.jsonText) ?? expressionText(tagged["expression"] ?? tagged)
+  }
+
+  /// An expression known when reached, as it would be written
+  /// (docs/building/planning.md § "Its schema" - the expression table).
+  static func expressionText(_ expression: JSONValue) -> String {
+    if let name = expression["read"]?.stringValue { return name }
+    if let value = expression["value"] { return value.jsonText }
+    if let name = expression["op"]?.stringValue, let args = expression["args"]?.arrayValue {
+      let operands = args.map(expressionText)
+      return operands.count == 1
+        ? "\(name) \(operands[0])" : "(" + operands.joined(separator: " \(name) ") + ")"
+    }
+    if let parts = expression["text"]?.arrayValue {
+      return "\"" + parts.map { $0.stringValue ?? "${" + expressionText($0) + "}" }.joined() + "\""
+    }
+    if let base = expression["index"], let key = expression["key"] {
+      return expressionText(base) + "[" + expressionText(key) + "]"
+    }
+    if let items = expression["list"]?.arrayValue {
+      return "[" + items.map(expressionText).joined(separator: ", ") + "]"
+    }
+    if let fields = expression["object"]?.objectValue {
+      return "{"
+        + fields.sorted { $0.key < $1.key }.map { "\($0.key): \(expressionText($0.value))" }
+        .joined(separator: ", ") + "}"
+    }
+    return expression.jsonText
+  }
+
+  /// A launch's command as text: each read as `${…}`, or its value's text.
+  static func launchCommandText(_ command: WrappaExtensionKit.RawCommand) -> String? {
+    var text = ""
+    for part in command.parts {
+      switch part {
+      case .text(let piece): text += piece
+      case .value(let read, _):
+        guard read["value"] != nil || read["expression"] != nil else { return nil }
+        text += read["value"].map { $0.stringValue ?? $0.jsonText } ?? taggedText(read)
+      }
+    }
+    return text
   }
 }
 

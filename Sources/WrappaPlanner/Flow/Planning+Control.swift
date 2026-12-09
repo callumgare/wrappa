@@ -69,30 +69,58 @@ extension Planning {
   /// The values a branch not taken declares: in the stage, with no value, so reading one
   /// is an error; or unknown, when nothing decided the branch.
   private mutating func markUntaken(_ nodes: [BoundNode], known: Bool) {
+    for (key, keyword, location) in untakenDeclarations(nodes, prefix: "", visiting: []) {
+      guard scope.names[key] == nil else { continue }
+      let id = declID(location)
+      scope.names[key] = NameEntry(id: id)
+      if known {
+        scope.notTaken.insert(id)
+      } else {
+        switch keyword {
+        case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
+        case "CONST": scope.consts[id] = .unknown
+        default: scope.states[id] = Scope.StateSlot(value: .unknown)
+        }
+      }
+    }
+  }
+
+  /// The values nodes declare, in their `IF`s and `LAYER-HINT`s, and through the custom
+  /// instructions they use, a module's under its name.
+  private func untakenDeclarations(_ nodes: [BoundNode], prefix: String, visiting: Set<DeclID>)
+    -> [(String, String, SourceLocation)]
+  {
+    var found: [(String, String, SourceLocation)] = []
     for node in nodes {
+      if case .custom(let name) = node.meaning,
+        case (let id, let definition)?? = definition(named: name),
+        !visiting.contains(id)
+      {
+        let parts = name.components(separatedBy: "::").dropLast()
+        let inner =
+          definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
+        found += untakenDeclarations(
+          definition.node.body ?? [], prefix: prefix + inner, visiting: visiting.union([id]))
+        continue
+      }
       guard case .keyword(let keyword) = node.meaning else { continue }
       switch keyword.name {
       case "INPUT", "CONST", "STATE":
         guard let name = Self.name(of: node.syntax) else { continue }
-        let key = NameKey.value([], keyword.name.lowercased(), name)
-        guard scope.names[key] == nil else { continue }
-        let id = declID(node.syntax.location)
-        scope.names[key] = NameEntry(id: id)
-        if known {
-          scope.notTaken.insert(id)
-        } else {
-          switch keyword.name {
-          case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
-          case "CONST": scope.consts[id] = .unknown
-          default: scope.states[id] = Scope.StateSlot(value: .unknown)
-          }
-        }
+        found.append(
+          (
+            prefix + NameKey.value([], keyword.name.lowercased(), name), keyword.name,
+            node.syntax.location
+          ))
       case "IF", "LAYER-HINT":
-        for body in [node.body ?? []] + node.branches { markUntaken(body, known: known) }
+        for body in [node.body ?? []] + node.branches {
+          found += untakenDeclarations(body, prefix: prefix, visiting: visiting)
+        }
       default:
         continue
       }
     }
+    return found
   }
 
   /// A `FOR` over a list known when planned, unrolled: its body planned once for each
@@ -130,11 +158,13 @@ extension Planning {
       return
     }
     let id = declID(node.syntax.location)
+    flow.loops.append((expansion.via.count, "FOR"))
     for item in items {
       scope.names[key] = NameEntry(id: id)
       scope.consts[id] = .value(item)
       await planNodes(node.body ?? [])
     }
+    flow.loops.removeLast()
     scope.names[key] = nil
   }
 
@@ -149,9 +179,22 @@ extension Planning {
   /// keep; where there's no tree its steps are skipped, and it's dropped
   /// (docs/wrappfile/instructions.md § "LAYER-HINT").
   mutating func planLayerHint(_ node: BoundNode) async {
+    // docs/wrappfile/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
+    if let outer = flow.layerHints.last {
+      let chain = ["LAYER-HINT"] + expansion.via.dropFirst(outer) + ["LAYER-HINT"]
+      problems.append(
+        Problem(
+          check: "wrong-context",
+          message: "a LAYER-HINT is never in another, and a custom instruction's body counts as "
+            + "written where it's used: \(chain.joined(separator: " › "))",
+          location: expansion.uses[outer]))
+      return
+    }
     let outside = steps
     steps = []
+    flow.layerHints.append(expansion.via.count)
     await planNodes(node.body ?? [])
+    flow.layerHints.removeLast()
     let body = steps
     steps = outside
     guard hasTree else { return }
@@ -159,5 +202,43 @@ extension Planning {
       PlannedStep(
         keyword: "LAYER-HINT", options: [], arguments: [], at: node.syntax.location,
         via: expansion.via, body: body))
+  }
+}
+
+// What a custom instruction's body brings into a block, as it counts as written where it's
+// used (docs/wrappfile/blocks-and-scope.md § "Contexts" - a custom instruction's body counts
+// as written where it's used, naming the chain).
+extension Planning {
+  /// The most nodes a plan holds: an expansion growing past it stops the plan.
+  static let mostNodes = 50_000
+
+  /// Counts a node planned; false once there are too many, reported once.
+  mutating func countNode(at location: SourceLocation) -> Bool {
+    guard !flow.tooMany else { return false }
+    flow.planned += 1
+    guard flow.planned > Self.mostNodes else { return true }
+    flow.tooMany = true
+    problems.append(
+      Problem(
+        check: "too-many-steps",
+        message: "the plan holds more than \(Self.mostNodes) nodes here: custom instructions "
+          + "using each other many times over expand to more than wrappa plans",
+        location: location))
+    return false
+  }
+
+  /// Whether a declaration a body brings into a loop's body is refused: a loop's body
+  /// declares nothing, as it would be declared again on each pass
+  /// (docs/wrappfile/blocks-and-scope.md § "In a `FOR`").
+  mutating func declaresInLoop(_ keyword: String, at location: SourceLocation) -> Bool {
+    guard let loop = flow.loops.last, expansion.via.count > loop.depth else { return false }
+    let chain = [loop.keyword] + expansion.via.dropFirst(loop.depth) + [keyword]
+    problems.append(
+      Problem(
+        check: "wrong-context",
+        message: "a loop's body declares nothing, and a custom instruction's body counts as "
+          + "written where it's used: \(chain.joined(separator: " › "))",
+        location: expansion.uses[loop.depth]))
+    return true
   }
 }

@@ -76,7 +76,7 @@ context, never on a list of exceptions:
 | --- | --- | --- | --- |
 | the top level | the file | what a stage holds, and `STAGE` | when planned |
 | a stage | [`STAGE`](instructions.md#stage) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
-| a handler | [`REGISTER`](instructions.md#register)'s block form | what a stage holds | where it's used |
+| a handler | [`REGISTER`](instructions.md#register)'s block form | what a stage holds; a custom instruction's, what a stage holds or what a launch holds, as its body decides: one with a launch's only lines (`TRY`, `WHILE`, `REPEAT`, `BREAK`, or a launch's only instruction) is used only in a launch, one with a build's only lines (`ADD`, a record, `INPUT`, …) only in a build, and one line of each is an error | where it's used |
 | a build's `ON` body | an `ON` in the top level, a stage or a handler | `TRIGGER`s, and `IF`s around them | when reached |
 | a build's end | [`ON BUILD END`](instructions.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH`, `LAYER-HINT` and `ON` | when planned |
 | a launch | a `LAUNCH` block ([The block form](instructions.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
@@ -321,6 +321,13 @@ set before it *ran*, so:
 - **What it declares is the launch's own** (it may declare a `CONST`,
   `STATE` or `SIGNAL`), read below it in the launch. The build never sees
   it, and a stage built `FROM` this one doesn't inherit it.
+- **One in a custom instruction's body finds names where the instruction is
+  defined**, as the body does, never the using stage's own, with their values
+  at the build's end.
+- **After an `IF` or a `TRY` in it, a name is read only if every branch
+  declares it**, an `IF` with an `ELSE`, or a `TRY`'s body and its `ELSE`: one
+  only some declare may have no value, so reading it is an error
+  (`declared-in-branch-not-taken`).
 - **A process the build defines can't be named in it**: by the time the app
   runs, it has run, or never will.
 

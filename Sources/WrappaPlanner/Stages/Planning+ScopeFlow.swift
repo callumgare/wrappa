@@ -16,7 +16,7 @@ extension Planning {
       for key in bodyDeclarations(definition.node, definition.names, visiting: &visiting) {
         declare(
           prefix + key, file: file, at: syntax.location, names: &names,
-          what: "\(key), which \(name.uppercased()) declares,")
+          what: "\(Self.shown(key)), which \(name.uppercased()) declares,")
       }
     }
     if let handle = syntax.asName?.literal {

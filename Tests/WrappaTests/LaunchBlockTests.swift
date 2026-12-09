@@ -116,7 +116,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let text = try #require(try await flow.plan().plan).text
     #expect(text.contains("LAUNCH    # Wrappfile:3"))
-    #expect(text.contains("  IF ${{\"args\":"))
+    #expect(text.contains("  IF (platform.arch == \"arm64\")"))
     #expect(text.contains("    RUN echo arm    # Wrappfile:5"))
     #expect(text.contains("  ELSE\n"))
   }

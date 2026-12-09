@@ -69,6 +69,7 @@ extension Planning {
   /// Plans nodes in order; one binding found wrong is reported once, by binding.
   mutating func planNodes(_ nodes: [BoundNode]) async {
     for node in nodes {
+      guard countNode(at: node.syntax.location) else { return }
       if node.isWellFormed {
         await planNode(node)
       } else {
@@ -86,6 +87,9 @@ extension Planning {
     guard let info = graph.stages[key], !running.contains(key) else { return nil }
     running.insert(key)
     defer { running.remove(key) }
+    let blocks = (flow.loops, flow.layerHints)
+    (flow.loops, flow.layerHints) = ([], [])
+    defer { (flow.loops, flow.layerHints) = blocks }
     let outside = place
     if atTopLevel {
       topNames = scope.names

@@ -10,6 +10,10 @@ struct CustomInstruction {
   /// Whether its body returns a handle, which a use names with `AS`
   /// (docs/wrappfile/instructions.md § "RETURN"); a program's may.
   var returns = true
+  /// Whether its body makes it a build's only or a launch's only, or nil for either.
+  var mode: Mode?
+  /// Its body, as written.
+  var body: [Node] = []
 
   /// Every instruction registered anywhere in a file's nodes, by name in upper case.
   /// Which are in scope where is worked out with scopes (M2c); until then, one registered
@@ -17,6 +21,8 @@ struct CustomInstruction {
   static func registered(in nodes: [Node]) -> [String: CustomInstruction] {
     var found: [String: CustomInstruction] = [:]
     collect(nodes, into: &found, depth: 0)
+    let modes = modes(of: found.mapValues(\.body))
+    for name in found.keys { found[name]?.mode = modes[name] }
     return found
   }
 
@@ -34,7 +40,8 @@ struct CustomInstruction {
         let text = name.literal
       {
         found[text.uppercased()] = CustomInstruction(
-          slots: node.body.map(slots(of:)), returns: node.body.map { Self.returns(in: $0) } ?? true)
+          slots: node.body.map(slots(of:)), returns: node.body.map { Self.returns(in: $0) } ?? true,
+          body: node.body ?? [])
       }
       collect(node.body ?? [], into: &found, depth: depth + 1)
       for branch in node.branches { collect(branch.body, into: &found, depth: depth + 1) }
@@ -79,5 +86,52 @@ extension CustomInstruction {
         returns(in: $0, depth: depth + 1)
       }
     }
+  }
+}
+
+extension CustomInstruction {
+  /// Where an instruction's body lets it be used: a build only, a launch only, or either.
+  enum Mode: Sendable {
+    case build, launch
+  }
+
+  /// A keyword's line's: a build's only, a launch's only, or nil when both take it.
+  static func mode(of keyword: Keyword) -> Mode? {
+    if ["PARAM", "RETURN"].contains(keyword.name) { return nil }
+    let build = keyword.contexts.contains(.handler) || keyword.contexts.contains(.stage)
+    let launch = keyword.contexts.contains(.launch)
+    if build && !launch { return .build }
+    if launch && !build { return .launch }
+    return nil
+  }
+
+  /// Each instruction's mode, from its body's lines and the instructions it uses.
+  static func modes(of bodies: [String: [Node]]) -> [String: Mode] {
+    var modes: [String: Mode] = [:]
+    func mode(_ name: String, visiting: Set<String>) -> Mode? {
+      if let known = modes[name] { return known }
+      guard let body = bodies[name], !visiting.contains(name) else { return nil }
+      let found = mode(in: body, visiting: visiting.union([name]), depth: 0)
+      modes[name] = found
+      return found
+    }
+    func mode(in nodes: [Node], visiting: Set<String>, depth: Int) -> Mode? {
+      guard depth <= Binder.deepest else { return nil }
+      for node in nodes {
+        let words = node.keyword.split(separator: " ").map { $0.uppercased() }
+        if let keyword = KeywordTable.keyword(startingWith: words) {
+          if let found = Self.mode(of: keyword) { return found }
+          if keyword.words[0] == "REGISTER" { continue }
+        } else if let found = mode(node.keyword.uppercased(), visiting: visiting) {
+          return found
+        }
+        for body in [node.body ?? []] + node.branches.map(\.body) {
+          if let found = mode(in: body, visiting: visiting, depth: depth + 1) { return found }
+        }
+      }
+      return nil
+    }
+    for name in bodies.keys { _ = mode(name, visiting: []) }
+    return modes
   }
 }

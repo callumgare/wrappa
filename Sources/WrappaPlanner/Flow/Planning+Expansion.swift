@@ -11,6 +11,7 @@ struct ExpansionFrame {
   /// The use's name, as written, upper case (`TOOLS::INSTALL`).
   var name: String
   var at: SourceLocation
+  var tryElses: Int
 }
 
 // Custom instructions: registered where they're written, and planned where they're used,
@@ -32,6 +33,7 @@ extension Planning {
         Problem(check: "not-yet-supported", message: what, location: syntax.location))
       return
     }
+    if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }
     guard let name = syntax.firstPlainWord?.literal else { return }
     let id = declID(syntax.location)
     let key = NameKey.instruction(name)
@@ -50,14 +52,17 @@ extension Planning {
       params: scope.params)
   }
 
-  /// The definition a use names: found where the body it's written in is defined, then
-  /// where that body is used, as it's planned as if written there.
-  func definition(named name: String) -> (DeclID, Definition)? {
+  /// The definition a use names: found where the body it's written in is defined, in its
+  /// module's top level as it ends, then where that body is used, as it's planned as if
+  /// written there. A name registered by a `REGISTER` that failed has none, and isn't
+  /// reported again.
+  func definition(named name: String) -> (DeclID, Definition)?? {
     let key = NameKey.instruction(name)
-    for names in [scope.names] + expansion.useSites.reversed() {
-      if let id = names[key]?.id, let definition = flow.definitions[id] {
-        return (id, definition)
-      }
+    let module = scope.file == 0 ? [] : [instances[scope.file]?.names ?? [:]]
+    for names in [scope.names] + module + expansion.useSites.reversed() {
+      guard let id = names[key]?.id else { continue }
+      guard let definition = flow.definitions[id] else { return .some(nil) }
+      return (id, definition)
     }
     return nil
   }
@@ -67,7 +72,7 @@ extension Planning {
   /// Nil when there's nothing to expand: an instruction not registered here (reported),
   /// or one being expanded already, a cycle the check of its `REGISTER`s reports.
   mutating func beginExpansion(_ node: BoundNode, name: String) -> ExpansionFrame? {
-    guard let (id, definition) = definition(named: name) else {
+    guard let found = definition(named: name) else {
       if !Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {
         problems.append(
           Problem(
@@ -78,29 +83,91 @@ extension Planning {
       }
       return nil
     }
-    guard !expansion.expanding.contains(id) else { return nil }
+    guard let (id, definition) = found, !expansion.expanding.contains(id) else { return nil }
     // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a value from where it's used
-    // reaches the body only as a parameter, worked out there.
+    // reaches the body only as a parameter, worked out there; a path in it is resolved
+    // there too (docs/wrappfile/paths.md § "Paths without a scheme").
+    let kinds = Self.paramKinds(of: definition)
     var given: [String: (Evaluated, SourceLocation)] = [:]
     for argument in node.arguments {
-      given[argument.slot.name] = (evaluated(argument.value), argument.location)
+      given[argument.slot.name] = (
+        resolved(evaluated(argument.value), kinds[argument.slot.name], at: argument.location),
+        argument.location
+      )
     }
     for option in node.options where option.declared {
-      given[option.name] = (option.value.map { evaluated($0) } ?? .value(true), option.location)
+      let value = option.value.map { evaluated($0) } ?? .value(true)
+      given[option.name] = (
+        resolved(value, kinds[option.name], at: option.location), option.location
+      )
     }
+    let parts = name.uppercased().components(separatedBy: "::").dropLast()
+    let prefix =
+      definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
     let frame = ExpansionFrame(
       names: scope.names, params: scope.params, file: scope.file, expansion: expansion,
-      definition: definition, name: name.uppercased(), at: node.syntax.location)
+      definition: definition, name: name.uppercased(), at: node.syntax.location,
+      tryElses: scope.tryElses)
     flow.expansions += 1
     scope.names = definition.names
     scope.file = definition.file
     scope.params = params(of: definition, given: given)
+    // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a failure is read only in its
+    // TRY's ELSE, never in a body that ELSE uses.
+    scope.tryElses = 0
     expansion = Expansion(
       id: flow.expansions, via: frame.expansion.via + [frame.name],
       useSites: frame.expansion.useSites + [frame.names],
       uses: frame.expansion.uses + [node.syntax.location],
-      expanding: frame.expansion.expanding + [id])
+      expanding: frame.expansion.expanding + [id],
+      readPrefix: frame.expansion.readPrefix + prefix)
     return frame
+  }
+
+  /// The kinds a definition's `PARAM`s name, for resolving what's given to them.
+  static func paramKinds(of definition: Definition) -> [String: Schema] {
+    var kinds: [String: Schema] = [:]
+    for param in (definition.node.syntax.body ?? []).prefix(while: {
+      $0.keyword.uppercased() == "PARAM"
+    }) {
+      let line = ParamLine(param)
+      guard let name = line.name else { continue }
+      let written = line.options["kind"].flatMap { $0 } ?? "text"
+      guard case .schema(var schema) = Kinds.named(written) else { continue }
+      if let of = line.options["of"].flatMap({ $0 }), case .schema(let item) = Kinds.named(of) {
+        schema = schema.with(schema.type == "object" ? "additionalProperties" : "items", item.json)
+      }
+      kinds[name] = schema
+    }
+    return kinds
+  }
+
+  /// A value given for a kind with its paths written in full where it's given: a path of
+  /// the Mac's in the folder of the file whose line gives it, one in the app normalized; in
+  /// a list's items and an object's values too.
+  mutating func resolved(_ value: Evaluated, _ schema: Schema?, at location: SourceLocation)
+    -> Evaluated
+  {
+    guard let schema, case .value(let known) = value else { return value }
+    return .value(fullPaths(known, schema: schema, at: location))
+  }
+
+  private mutating func fullPaths(_ value: JSONValue, schema: Schema, at location: SourceLocation)
+    -> JSONValue
+  {
+    switch value {
+    case .array(let items):
+      guard let item = schema.items else { return value }
+      return .array(items.map { fullPaths($0, schema: item, at: location) })
+    case .object(let fields):
+      guard let json = schema.json["additionalProperties"], json.objectValue != nil else {
+        return value
+      }
+      let item = Schema(json: json)
+      return .object(fields.mapValues { fullPaths($0, schema: item, at: location) })
+    default:
+      return fullForm(value, schema: schema, at: location)
+    }
   }
 
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
@@ -157,6 +224,7 @@ extension Planning {
     scope.names = frame.names
     scope.params = frame.params
     scope.file = frame.file
+    scope.tryElses = frame.tryElses
     expansion = frame.expansion
     let parts = frame.name.components(separatedBy: "::").dropLast()
     let prefix =
@@ -168,7 +236,8 @@ extension Planning {
         problems.append(
           Problem(
             check: "declared-twice",
-            message: "\(frame.name) declares \(key), which is declared here already: using an "
+            message:
+              "\(frame.name) declares \(Self.shown(key)), which is declared here already: using an "
               + "instruction declares what its body does, so twice in a stage is twice",
             location: frame.at))
         continue
@@ -284,5 +353,19 @@ extension Planning {
       return false
     }
     return walk(start) ? path : nil
+  }
+}
+
+extension Planning {
+  /// A name's key as a message says it: `const.dir`, the instruction `INNER`, the handle
+  /// `server`.
+  static func shown(_ key: String) -> String {
+    if let range = key.range(of: "instruction.") {
+      return "the instruction " + key[..<range.lowerBound] + key[range.upperBound...]
+    }
+    if let range = key.range(of: "handle.") {
+      return "the handle " + key[..<range.lowerBound] + key[range.upperBound...]
+    }
+    return key
   }
 }

@@ -23,7 +23,8 @@ extension Planning {
         problems.append(
           Problem(
             check: "module-name-needed",
-            message: "\(program.files[module].url.lastPathComponent) makes no module name: give "
+            message:
+              "\(syntax.firstPlainWord?.literal ?? program.files[module].name) makes no module name: give "
               + "it one with AS <name>", location: syntax.location))
       }
       return

@@ -29,6 +29,9 @@ struct Expansion {
   var uses: [SourceLocation] = []
   /// The definitions being expanded, so none is expanded inside itself.
   var expanding: [DeclID] = []
+  /// What a name read in the body is written in front of in the launch: the module names
+  /// the bodies being expanded are reached through, as the launch names their things.
+  var readPrefix = ""
 }
 
 /// A `LAUNCH` block reached by the build, planned once the target is, from the build's end
@@ -57,4 +60,14 @@ struct FlowState {
   /// How deep in a launch's blocks planning is: a launch's own `CONST` at its top is known
   /// when planned, one in a block when reached.
   var launchBlocks = 0
+  /// For each `LAYER-HINT` being planned, how deep in expansions it is: deeper, another is
+  /// one inside it, through a custom instruction.
+  var layerHints: [Int] = []
+  /// For each loop being planned, how deep in expansions it is: deeper, a declaration is
+  /// one in its body, through a custom instruction.
+  var loops: [(depth: Int, keyword: String)] = []
+  /// How many nodes have been planned, to stop an expansion that grows without end.
+  var planned = 0
+  /// Whether planning stopped there.
+  var tooMany = false
 }

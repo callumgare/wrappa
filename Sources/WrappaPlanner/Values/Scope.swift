@@ -53,6 +53,9 @@ final class Scope: ValueEnvironment {
   /// How many `TRY` `ELSE`s of a launch the values being read are in, where `${error.…}` is
   /// read (docs/wrappfile/instructions.md § "TRY").
   var tryElses = 0
+  /// What a state read in a launch is written in front of: the module names the bodies
+  /// being expanded are reached through (docs/building/planning.md § "Its schema").
+  var readPrefix = ""
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -76,7 +79,7 @@ final class Scope: ValueEnvironment {
     case "state":
       let id = try declared(lookup, at: location)
       guard let state = states[id] else { throw undeclared(lookup, at: location) }
-      if inLaunch { return .reached(["read": .string(lookup.base)]) }
+      if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
       // docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error.
       guard let value = state.value else {
         throw Problem(
@@ -180,8 +183,9 @@ extension Scope {
     guard notTaken.contains(id) else { return }
     throw Problem(
       check: "declared-in-branch-not-taken",
-      message: "\(lookup.base) is declared only in a branch of an IF this build doesn't take, "
-        + "on line \(id.line), so it has no value here", location: location)
+      message: "\(lookup.base) is declared only in a branch that doesn't run, or may not: an IF "
+        + "branch this build doesn't take, or one of a launch's IF or TRY that isn't its every "
+        + "branch, on line \(id.line), so it has no value here", location: location)
   }
 }
 

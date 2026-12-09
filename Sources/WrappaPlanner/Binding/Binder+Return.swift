@@ -194,3 +194,30 @@ extension Binder {
     return names
   }
 }
+
+extension Binder {
+  /// A custom instruction's body holds what a stage holds, or what a launch holds: its first
+  /// line that only one takes decides which, and a line only the other takes is
+  /// `wrong-context` (docs/wrappfile/blocks-and-scope.md § "Contexts").
+  mutating func decideBody(_ keyword: Keyword, _ node: Node) -> Bool {
+    guard !bodyModes.isEmpty, let mode = mode(of: keyword) else { return true }
+    guard let (decided, line) = bodyModes[bodyModes.count - 1] else {
+      bodyModes[bodyModes.count - 1] = (mode, node.location.line)
+      return true
+    }
+    guard decided != mode else { return true }
+    report(
+      "wrong-context",
+      "a custom instruction's body is what a stage holds or what a launch holds: line \(line) "
+        + "makes this one \(decided == .launch ? "a launch's" : "a build's"), and "
+        + "\(keyword.name) is \(mode == .launch ? "a launch's" : "a build's") only",
+      at: node.location)
+    return false
+  }
+
+  /// Whether a line is a build's only or a launch's only, or nil when both take it.
+  func mode(of keyword: Keyword) -> CustomInstruction.Mode? {
+    if let instruction = custom[keyword.name] { return instruction.mode }
+    return CustomInstruction.mode(of: keyword)
+  }
+}

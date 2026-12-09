@@ -23,6 +23,7 @@ extension Planning {
           location: node.syntax.location))
       return
     }
+    if keyword != "SET", declaresInLoop(keyword, at: node.syntax.location) { return }
     let id = declID(node.syntax.location)
     switch keyword {
     case "INPUT":
@@ -62,6 +63,10 @@ extension Planning {
       }
     case "SET":
       if let state = scope.declaration([], "state", name) { scope.states[state]?.value = .unknown }
+    case "REGISTER INSTRUCTION":
+      // Its uses aren't reported again: it's registered, with no body to expand.
+      let key = NameKey.instruction(name)
+      if scope.names[key] == nil { scope.names[key] = NameEntry(id: id) }
     default: break
     }
   }

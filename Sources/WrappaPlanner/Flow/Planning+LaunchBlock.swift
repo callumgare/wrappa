@@ -33,9 +33,10 @@ extension Planning {
       states[name] = value
     }
     let outside = place
-    var names = pending.names
-    for (key, entry) in endNames { names[key] = entry }
-    scope.names = names
+    // One in a custom instruction's body finds names where the instruction is defined,
+    // their values at the build's end (docs/wrappfile/blocks-and-scope.md
+    // § "In a `LAUNCH` block").
+    scope.names = pending.expansion.id == 0 ? endNames : pending.names
     scope.params = pending.params
     scope.file = pending.file
     expansion = pending.expansion
@@ -62,6 +63,7 @@ extension Planning {
   mutating func launchNodes(_ nodes: [BoundNode]) async -> [PlannedStep] {
     var planned: [PlannedStep] = []
     for node in nodes {
+      guard countNode(at: node.syntax.location) else { break }
       if node.isWellFormed {
         planned += await launchNode(node)
       } else {
@@ -179,19 +181,33 @@ extension Planning {
       keyword: keyword, options: [], arguments: [], at: node.syntax.location, via: expansion.via)
   }
 
-  /// Bodies planned each from the names before them, as only one runs; after them, what
-  /// any declared is there.
-  mutating func launchBranches(_ bodies: [[BoundNode]]) async -> [[PlannedStep]] {
+  /// Bodies planned each from the names before them, as only one runs, the last of them
+  /// a `TRY`'s `ELSE` when `tryElse`. After them, a name is read as declared only if every
+  /// body declared it, and `complete` says one of them always runs (an `IF` with an
+  /// `ELSE`, a `TRY` with one); reading one another declared is an error, as it may have
+  /// no value (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+  mutating func launchBranches(_ bodies: [[BoundNode]], complete: Bool, tryElse: Bool = false)
+    async -> [[PlannedStep]]
+  {
     let before = scope.names
-    var after = before
+    var declared: [[String: NameEntry]] = []
     var planned: [[PlannedStep]] = []
     flow.launchBlocks += 1
-    for body in bodies {
+    for (index, body) in bodies.enumerated() {
       scope.names = before
+      let isElse = tryElse && index == bodies.count - 1
+      if isElse { scope.tryElses += 1 }
       planned.append(await launchNodes(body))
-      for (key, entry) in scope.names where after[key] == nil { after[key] = entry }
+      if isElse { scope.tryElses -= 1 }
+      declared.append(scope.names.filter { before[$0.key] != $0.value })
     }
     flow.launchBlocks -= 1
+    var after = before
+    for (key, entry) in declared.flatMap({ $0 }) where after[key] == nil {
+      after[key] = entry
+      let everywhere = complete && declared.allSatisfy { $0[key] != nil }
+      if !everywhere { scope.notTaken.insert(entry.id) }
+    }
     scope.names = after
     return planned
   }
@@ -201,7 +217,8 @@ extension Planning {
   mutating func launchIf(_ node: BoundNode) async -> PlannedStep? {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
     let tags = conditions.map { $0.map { condition($0) } }
-    let bodies = await launchBranches([node.body ?? []] + node.branches)
+    let bodies = await launchBranches(
+      [node.body ?? []] + node.branches, complete: conditions.last == .some(nil))
     guard !zip(conditions, tags).contains(where: { $0 != nil && $1 == .some(nil) }) else {
       return nil
     }
@@ -215,22 +232,11 @@ extension Planning {
   /// A `TRY`, its body and its `ELSE` as two branches; the `ELSE` reads the failure as
   /// `${error.…}` (docs/wrappfile/instructions.md § "TRY").
   mutating func launchTry(_ node: BoundNode) async -> PlannedStep? {
-    let before = scope.names
-    flow.launchBlocks += 1
-    let body = await launchNodes(node.body ?? [])
-    var after = scope.names
-    var branches = [PlannedBranch(condition: nil, body: body)]
-    if let elseBody = node.branches.first {
-      scope.names = before
-      scope.tryElses += 1
-      branches.append(PlannedBranch(condition: nil, body: await launchNodes(elseBody)))
-      scope.tryElses -= 1
-      for (key, entry) in scope.names where after[key] == nil { after[key] = entry }
-    }
-    flow.launchBlocks -= 1
-    scope.names = after
+    let hasElse = !node.branches.isEmpty
+    let bodies = await launchBranches(
+      [node.body ?? []] + node.branches.prefix(1), complete: hasElse, tryElse: hasElse)
     var planned = launchNodeShell(node, "TRY")
-    planned.branches = branches
+    planned.branches = bodies.map { PlannedBranch(condition: nil, body: $0) }
     return planned
   }
 
@@ -240,7 +246,9 @@ extension Planning {
     let expression =
       keyword == "WHILE" ? node.syntax.expression : node.syntax.branches.first?.expression
     flow.launchBlocks += 1
+    flow.loops.append((expansion.via.count, keyword))
     let body = await launchNodes(node.body ?? [])
+    flow.loops.removeLast()
     flow.launchBlocks -= 1
     guard let expression, let condition = condition(expression) else { return nil }
     var planned = launchNodeShell(node, keyword)
@@ -270,14 +278,16 @@ extension Planning {
     }
     let id = declID(node.syntax.location)
     scope.names[key] = NameEntry(id: id)
-    scope.consts[id] = .reached(["read": .string("const.\(name)")])
+    scope.consts[id] = .reached(["read": .string(scope.readPrefix + "const.\(name)")])
     flow.launchBlocks += 1
+    flow.loops.append((expansion.via.count, "FOR"))
     let body = await launchNodes(node.body ?? [])
+    flow.loops.removeLast()
     flow.launchBlocks -= 1
     scope.names[key] = nil
     guard let list = tagged(list) else { return nil }
     var planned = launchNodeShell(node, "FOR")
-    planned.loopName = name
+    planned.loopName = scope.readPrefix + name
     planned.list = list
     planned.body = body
     return planned
