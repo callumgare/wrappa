@@ -144,7 +144,21 @@ extension Binder {
       }
       return .literal(.string(text))
     }
+    if !schema.takesText, JSONText.depth(of: text) > ExpressionParser.deepest {
+      report(
+        "too-deep",
+        "\(slot): the value nests more than \(ExpressionParser.deepest) deep: wrappa reads no "
+          + "deeper", at: word.location)
+      return .literal(.string(text))
+    }
     let value = Kinds.read(text, as: schema)
+    if let large = value.firstTooLarge {
+      report(
+        "number-too-large",
+        "\(slot): \(JSONValue.number(large)) is ±2^53 (9007199254740992) or beyond, so it can't "
+          + "be kept exactly", at: word.location)
+      return .literal(value)
+    }
     if let problem = schema.problem(with: value) {
       report("wrong-kind", "\(slot): \(problem)", at: word.location)
     }

@@ -31,6 +31,9 @@ final class Scope: ValueEnvironment {
   var inputsRead: [String: JSONValue] = [:]
   /// The names of the inputs read, known or not.
   var inputsReached: Set<String> = []
+  /// Whether a launch's values are being read, where a state and `${platform.…}` are
+  /// known only when the app is opened (docs/execution-model.md § "When a value is known").
+  var inLaunch = false
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
   var readsUngiven = false
   /// Where each name is declared at the top level of the file (`const.title`), for
@@ -56,6 +59,7 @@ final class Scope: ValueEnvironment {
       return value
     case "state":
       guard let state = states[lookup.name] else { throw undeclared(lookup, at: location) }
+      if inLaunch { return .reached(["read": .string(lookup.base)]) }
       // docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error.
       guard let value = state.value else {
         throw Problem(
@@ -64,7 +68,11 @@ final class Scope: ValueEnvironment {
       }
       return value
     case "platform":
-      // docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building.
+      // docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at
+      // launch, the Mac the app is opened on.
+      if inLaunch && ["arch", "macos"].contains(lookup.name) {
+        return .reached(["read": .string(lookup.base)])
+      }
       switch lookup.name {
       case "arch": return .value(.string(mac.arch))
       case "macos": return .value(.string(mac.macos))

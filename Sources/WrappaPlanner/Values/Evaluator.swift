@@ -71,11 +71,23 @@ package struct Evaluator {
       return try Self.apply("-", [value], at: location) { values throws(Problem) in
         try Operators.negate(values[0], at: location)
       }
-    case .binary(let binary, let left, let right):
-      let values = [try evaluate(left), try evaluate(right)]
-      return try Self.apply(binary.rawValue, values, at: location) { known throws(Problem) in
-        try Operators.apply(binary, known[0], known[1], at: location)
+    case .binary:
+      // A chain of operators leans left (`1 + 2 + 3` is `(1 + 2) + 3`): it's walked down
+      // its left side here, not recursed into once for each operator.
+      var spine: [(BinaryOperator, ValueExpression, SourceLocation)] = []
+      var leftmost = expression
+      while case .binary(let binary, let left, let right) = leftmost.form {
+        spine.append((binary, right, leftmost.location))
+        leftmost = left
       }
+      var value = try evaluate(leftmost)
+      for (binary, right, at) in spine.reversed() {
+        let values = [value, try evaluate(right)]
+        value = try Self.apply(binary.rawValue, values, at: at) { known throws(Problem) in
+          try Operators.apply(binary, known[0], known[1], at: at)
+        }
+      }
+      return value
     }
   }
 
@@ -118,7 +130,7 @@ package struct Evaluator {
     case .array, .object:
       throw Problem(
         check: "value-not-text",
-        message: "a \(value.kindName) has no text of its own, so it can't be read into "
+        message: "\(value.kindName.withArticle) has no text of its own, so it can't be read into "
           + "text: \(value)", location: location)
     default: return value.jsonText
     }
@@ -338,5 +350,13 @@ package enum Operators {
       message: "\(binary.rawValue) takes \(takes), not \(left.kindName) \(left) and "
         + "\(right.kindName) \(right): nothing is converted",
       location: location)
+  }
+}
+
+extension String {
+  /// The word with `a` or `an` before it, for a message: `a list`, `an object`.
+  var withArticle: String {
+    let vowel = first.map { "aeiou".contains($0.lowercased()) } ?? false
+    return (vowel ? "an " : "a ") + self
   }
 }

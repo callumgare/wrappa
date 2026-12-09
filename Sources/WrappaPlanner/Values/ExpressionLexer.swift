@@ -80,7 +80,8 @@ struct ExpressionLexer {
   private mutating func next() throws(Problem) -> ExpressionToken.Kind {
     let character = characters[index]
     if character == "\"" { return try quoted() }
-    if character.isLetter || character == "_" { return .name(name()) }
+    // docs/wrappfile/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
+    if character.isASCIIName && !character.isNumber { return .name(name()) }
     if character.isASCII && character.isNumber { return try number() }
     if index + 1 < characters.count,
       Self.pairs.contains(String([character, characters[index + 1]]))
@@ -109,12 +110,9 @@ struct ExpressionLexer {
     var name = ""
     while index < characters.count {
       let character = characters[index]
-      if character.isLetter || character.isNumber || character == "_" {
+      if character.isASCIIName {
         name.append(character)
-      } else if character == "-", index + 1 < characters.count,
-        characters[index + 1].isLetter || characters[index + 1].isNumber
-          || characters[index + 1] == "_"
-      {
+      } else if character == "-", index + 1 < characters.count, characters[index + 1].isASCIIName {
         name.append(character)
       } else {
         break
@@ -147,9 +145,14 @@ struct ExpressionLexer {
       digits()
     }
     let text = String(characters[start..<index])
-    guard let value = Double(text), value.isFinite else {
+    // JSON writes no leading zero before another digit: `01` isn't a number.
+    let leadingZero = text.count > 1 && text.hasPrefix("0") && characters[start + 1].isNumber
+    guard !leadingZero, let value = Double(text), value.isFinite else {
       throw Problem(
         check: "bad-expression", message: "`\(text)` isn't a number", location: locations[start])
+    }
+    if let problem = JSONValue.tooLarge(value, written: text, at: locations[start]) {
+      throw problem
     }
     return .number(value)
   }
@@ -230,5 +233,25 @@ struct ExpressionLexer {
     }
     throw Problem(
       check: "unclosed-bracket", message: "This `${` isn't closed by a `}`.", location: open)
+  }
+}
+
+extension Character {
+  /// A character a name is made of, besides its dashes: an ASCII letter, digit or `_`.
+  var isASCIIName: Bool { isASCII && (isLetter || isNumber || self == "_") }
+}
+
+extension JSONValue {
+  /// The first whole number a value can't tell from its neighbour: 2^53, as a value is a double.
+  static let firstInexact: Double = 9_007_199_254_740_992
+
+  /// A number of ±2^53 or beyond, which a double can't keep exactly, refused
+  /// rather than rounded (docs/wrappfile/types.md § "Values").
+  static func tooLarge(_ value: Double, written: String, at location: SourceLocation?) -> Problem? {
+    guard abs(value) >= firstInexact else { return nil }
+    return Problem(
+      check: "number-too-large",
+      message: "\(written) is ±2^53 (9007199254740992) or beyond, so it can't be kept exactly: "
+        + "write it as text", location: location)
   }
 }

@@ -167,16 +167,27 @@ extension Planning {
       schema = schema.oneOf(values)
     }
     if let pattern = options["pattern"], case .string(let regex)? = optionValue(pattern, .text) {
-      if schema.takesText {
-        schema = schema.pattern(regex)
-      } else {
+      if !schema.takesText {
         report(pattern, "--pattern is for text")
+      } else if (try? NSRegularExpression(pattern: regex)) == nil {
+        // docs/wrappfile/types.md § "Kinds" - ICU's regular expressions.
+        problems.append(
+          Problem(
+            check: "bad-pattern",
+            message: "--pattern=\(regex) isn't a regular expression (ICU's, as "
+              + "NSRegularExpression reads one)", location: pattern.location))
+      } else {
+        schema = schema.pattern(regex)
       }
     }
     for bound in ["min", "max"] {
       guard let option = options[bound], case .number(let number)? = optionValue(option, .number)
       else { continue }
       switch schema.type {
+      case "array" where number.rounded() != number || number < 0:
+        report(
+          option,
+          "--\(bound) bounds a list's length, a whole number, not \(JSONValue.number(number))")
       case "array": schema = schema.with(bound + "Items", .number(number))
       case "number", "integer": schema = schema.with(bound + "imum", .number(number))
       default: report(option, "--\(bound) bounds a number, or a list's length")

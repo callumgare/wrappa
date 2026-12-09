@@ -20,6 +20,10 @@ import WrappaSyntax
 package struct ExpressionParser {
   var tokens: [ExpressionToken]
   var position = 0
+  /// How deep brackets, `${…}`, `NOT` and `-` nest here, counting the expressions it's in.
+  var depth = 0
+  /// How many operators it has joined so far.
+  var operators = 0
   /// What reads as written but may not be what was meant: a `-` between two names
   /// without spaces (`dash-between-names`).
   package private(set) var warnings: [Problem] = []
@@ -31,11 +35,11 @@ package struct ExpressionParser {
   ]
 
   /// Parses an expression, with the warnings it gives.
-  package static func parse(_ expression: Expression) throws(Problem) -> (
+  package static func parse(_ expression: Expression, depth: Int = 0) throws(Problem) -> (
     ValueExpression, warnings: [Problem]
   ) {
     var lexer = ExpressionLexer(expression)
-    var parser = ExpressionParser(tokens: try lexer.tokens())
+    var parser = ExpressionParser(tokens: try lexer.tokens(), depth: depth)
     guard parser.current.kind != .end else {
       throw Problem(
         check: "bad-expression", message: "an expression is needed here",
@@ -70,6 +74,38 @@ package struct ExpressionParser {
       location: current.location)
   }
 
+  /// How deep an expression may nest, as blocks may (`too-deep`): deeper, it's refused
+  /// rather than read, so nothing recurses past it on a task's small stack.
+  static let deepest = 64
+  /// How many operators one expression may join.
+  static let longest = 1000
+
+  /// Goes one level deeper, or fails past `deepest`.
+  mutating func enter() throws(Problem) {
+    depth += 1
+    guard depth <= Self.deepest else {
+      throw Problem(
+        check: "too-deep",
+        message: "the expression nests more than \(Self.deepest) deep here: wrappa reads no "
+          + "deeper", location: current.location)
+    }
+  }
+
+  /// Joins two operands by an operator, at the operator, or fails past `longest`.
+  mutating func joined(
+    _ binary: BinaryOperator, _ left: ValueExpression, _ right: ValueExpression,
+    at location: SourceLocation
+  ) throws(Problem) -> ValueExpression {
+    operators += 1
+    guard operators <= Self.longest else {
+      throw Problem(
+        check: "too-deep",
+        message: "the expression joins more than \(Self.longest) operators: wrappa reads no "
+          + "longer", location: location)
+    }
+    return ValueExpression(.binary(binary, left, right), at: location)
+  }
+
   mutating func expect(_ symbol: String, _ place: String) throws(Problem) {
     guard current.isSymbol(symbol) else { throw unexpected("where `\(symbol)` \(place)") }
     advance()
@@ -80,8 +116,9 @@ package struct ExpressionParser {
   mutating func expression() throws(Problem) -> ValueExpression {
     var left = try and()
     while current.word == "OR" {
+      let location = current.location
       advance()
-      left = ValueExpression(.binary(.or, left, try and()), at: left.location)
+      left = try joined(.or, left, try and(), at: location)
     }
     return left
   }
@@ -89,8 +126,9 @@ package struct ExpressionParser {
   private mutating func and() throws(Problem) -> ValueExpression {
     var left = try not()
     while current.word == "AND" {
+      let location = current.location
       advance()
-      left = ValueExpression(.binary(.and, left, try not()), at: left.location)
+      left = try joined(.and, left, try not(), at: location)
     }
     return left
   }
@@ -99,6 +137,8 @@ package struct ExpressionParser {
     guard current.word == "NOT" else { return try compare() }
     let location = current.location
     advance()
+    try enter()
+    defer { depth -= 1 }
     return ValueExpression(.not(try not()), at: location)
   }
 
@@ -108,15 +148,17 @@ package struct ExpressionParser {
       .equal, .notEqual, .less, .lessOrEqual, .greater, .greaterOrEqual, .isIn, .has,
     ]
     guard let found = comparisons.first(where: { matches($0) }) else { return left }
+    let location = current.location
     advance()
-    return ValueExpression(.binary(found, left, try sum()), at: left.location)
+    return try joined(found, left, try sum(), at: location)
   }
 
   private mutating func sum() throws(Problem) -> ValueExpression {
     var left = try product()
     while let found = [BinaryOperator.add, .subtract].first(where: { matches($0) }) {
+      let location = current.location
       advance()
-      left = ValueExpression(.binary(found, left, try product()), at: left.location)
+      left = try joined(found, left, try product(), at: location)
     }
     return left
   }
@@ -124,8 +166,9 @@ package struct ExpressionParser {
   private mutating func product() throws(Problem) -> ValueExpression {
     var left = try unary()
     while let found = [BinaryOperator.multiply, .divide, .remainder].first(where: { matches($0) }) {
+      let location = current.location
       advance()
-      left = ValueExpression(.binary(found, left, try unary()), at: left.location)
+      left = try joined(found, left, try unary(), at: location)
     }
     return left
   }
@@ -134,6 +177,8 @@ package struct ExpressionParser {
     guard current.isSymbol("-") else { return try operand() }
     let location = current.location
     advance()
+    try enter()
+    defer { depth -= 1 }
     return ValueExpression(.negate(try unary()), at: location)
   }
 
@@ -156,11 +201,13 @@ package struct ExpressionParser {
       return ValueExpression(.literal(.number(number)), at: location)
     case .quoted(let pieces):
       advance()
-      return ValueExpression(.text(try Self.parts(of: pieces)), at: location)
+      return ValueExpression(.text(try Self.parts(of: pieces, depth: depth + 1)), at: location)
     case .name:
       return try named()
     case .symbol("("):
       advance()
+      try enter()
+      defer { depth -= 1 }
       let inner = try expression()
       try expect(")", "closes the bracket")
       return inner
@@ -168,12 +215,18 @@ package struct ExpressionParser {
       // docs/wrappfile/value-expressions.md § "Expressions" - writing `${…}` where a
       // whole expression is expected means the same.
       advance()
+      try enter()
+      defer { depth -= 1 }
       let inner = try expression()
       try expect("}", "closes the `${`")
       return inner
     case .symbol("["):
+      try enter()
+      defer { depth -= 1 }
       return try list()
     case .symbol("{"):
+      try enter()
+      defer { depth -= 1 }
       return try object()
     default:
       throw unexpected("where a value should")
@@ -181,12 +234,21 @@ package struct ExpressionParser {
   }
 
   /// A quoted text's pieces, each `${…}` in it parsed.
-  static func parts(of pieces: [ExpressionToken.QuotedPiece]) throws(Problem) -> [TextPart] {
+  static func parts(of pieces: [ExpressionToken.QuotedPiece], depth: Int = 0) throws(Problem)
+    -> [TextPart]
+  {
     var parts: [TextPart] = []
     for piece in pieces {
       switch piece {
       case .text(let text): parts.append(.text(text))
-      case .value(let expression): parts.append(.value(try parse(expression).0))
+      case .value(let expression):
+        guard depth <= deepest else {
+          throw Problem(
+            check: "too-deep",
+            message: "the expression nests more than \(deepest) deep here: wrappa reads no deeper",
+            location: expression.location)
+        }
+        parts.append(.value(try parse(expression, depth: depth).0))
       }
     }
     return parts
@@ -232,7 +294,9 @@ package struct ExpressionParser {
         path.append(.field(try segment()))
       } else if current.isSymbol("[") {
         advance()
+        try enter()
         path.append(.key(try expression()))
+        depth -= 1
         try expect("]", "closes the bracket")
       } else {
         break

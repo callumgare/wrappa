@@ -24,7 +24,8 @@ package struct ValueExpression: Sendable, Hashable {
   }
 
   package var form: Form
-  /// Where it starts.
+  /// Where it starts; an operator's, where the operator is, so a problem with it points
+  /// there.
   package var location: SourceLocation
 
   package init(_ form: Form, at location: SourceLocation) {
@@ -92,23 +93,28 @@ package enum BinaryOperator: String, Sendable, Hashable, CaseIterable {
 }
 
 extension ValueExpression {
-  /// Every lookup in it, in the order written, those in brackets and quoted text too.
+  /// Every lookup in it, in the order written, those in brackets and quoted text too. It's
+  /// walked with a stack, not recursed into, as an operator chain can be long.
   package var lookups: [Lookup] {
-    switch form {
-    case .literal: return []
-    case .text(let parts):
-      return parts.flatMap { part -> [Lookup] in
-        if case .value(let value) = part { value.lookups } else { [] }
+    var found: [Lookup] = []
+    var pending: [ValueExpression] = [self]
+    while let expression = pending.popLast() {
+      // Pushed in reverse, so they come off the stack in the order written.
+      var children: [ValueExpression] = []
+      switch expression.form {
+      case .literal: break
+      case .text(let parts):
+        for case .value(let value) in parts { children.append(value) }
+      case .lookup(let lookup):
+        found.append(lookup)
+        for case .key(let key) in lookup.path { children.append(key) }
+      case .list(let items): children = items
+      case .object(let entries): children = entries.map(\.value)
+      case .not(let operand), .negate(let operand): children = [operand]
+      case .binary(_, let left, let right): children = [left, right]
       }
-    case .lookup(let lookup):
-      return [lookup]
-        + lookup.path.flatMap { accessor -> [Lookup] in
-          if case .key(let key) = accessor { key.lookups } else { [] }
-        }
-    case .list(let items): return items.flatMap(\.lookups)
-    case .object(let entries): return entries.flatMap(\.value.lookups)
-    case .not(let operand), .negate(let operand): return operand.lookups
-    case .binary(_, let left, let right): return left.lookups + right.lookups
+      pending += children.reversed()
     }
+    return found
   }
 }

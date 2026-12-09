@@ -114,10 +114,11 @@ public struct Schema: Sendable, Hashable {
 
   /// The keywords the JSON form takes: a strict subset of JSON Schema 2020-12, and
   /// wrappa's own, prefixed `wrappa:` (docs/wrappfile/types.md § "The JSON form").
+  /// `$ref` and `$defs`, which a module's kinds are named by, are refused until those
+  /// are read, never taken unchecked.
   public static let keywords: Set<String> = [
     "type", "items", "properties", "required", "additionalProperties", "enum", "pattern",
-    "minimum", "maximum", "minItems", "maxItems", "default", "format", "$ref", "$defs",
-    "wrappa:handle",
+    "minimum", "maximum", "minItems", "maxItems", "default", "format", "wrappa:handle",
   ]
 
   /// The first keyword the schema uses that wrappa doesn't support, at any depth: the
@@ -163,10 +164,15 @@ public struct Schema: Sendable, Hashable {
       let list = allowed.map(\.description).joined(separator: ", ")
       return "expected one of \(list), got \(value)"
     }
-    if let pattern = json["pattern"]?.stringValue, let text = value.stringValue,
-      text.range(of: pattern, options: .regularExpression) == nil
-    {
-      return "\(value) doesn't match \(pattern)"
+    if let pattern = json["pattern"]?.stringValue, let text = value.stringValue {
+      // ICU's dialect (NSRegularExpression), as docs/wrappfile/types.md § "Kinds" says.
+      guard let regex = try? NSRegularExpression(pattern: pattern) else {
+        return "the kind's pattern \(pattern) isn't a regular expression"
+      }
+      let range = NSRange(text.startIndex..., in: text)
+      if regex.firstMatch(in: text, range: range) == nil {
+        return "\(value) doesn't match \(pattern)"
+      }
     }
     return boundsProblem(with: value) ?? itemsProblem(with: value)
       ?? fieldsProblem(with: value)

@@ -64,7 +64,7 @@ private struct Planned {
     test.request.inputs["sizes"] = .value([640, 800])
     let plan = try #require(try await test.plan().plan)
     #expect(plan.inputs == ["sizes": [640, 800]])
-    #expect(plan.launch?.arguments == ["640", "800"])
+    #expect(plan.launch?.arguments == [["value": "640"], ["value": "800"]])
   }
 
   /// @see docs/wrappfile/input.md § "What it allows"
@@ -195,6 +195,120 @@ private struct Planned {
     )
     defer { test.remove() }
     #expect(try await test.plan().plan?.app.name == "n2")
+    let early = try Case(
+      "STATE a --kind=number\nAPP --default-id=a.b --name=n${state.a}\nSET a = 2\n"
+        + "LAUNCH /usr/bin/true")
+    defer { early.remove() }
+    #expect(try await early.plan().problems == ["state-not-set@2"])
+  }
+}
+
+/// Values nesting past what wrappa reads are refused, never crash it.
+/// @see docs/cli.md § "Check ids" - too-deep
+@Suite struct TooDeepTests {
+  @Test func anExpressionNestedTooDeepIsRefused() async throws {
+    let nested = String(repeating: "(", count: 70) + "1" + String(repeating: ")", count: 70)
+    let test = try Case("CONST a = \(nested)\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["too-deep@1"])
+  }
+
+  @Test func aLongChainOfOperatorsIsWorkedOutWithoutRecursingOnEach() async throws {
+    let chain = Array(repeating: "1", count: 500).joined(separator: " + ")
+    let test = try Case(
+      "CONST a = \(chain)\nAPP --default-id=a.b --name=n${const.a}\nRUN true\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    let planned = try await test.plan()
+    #expect(planned.plan?.app.name == "n500", "\(planned.problems)")
+    let longer = Array(repeating: "1", count: 1002).joined(separator: " + ")
+    let refused = try Case(
+      "CONST a = \(longer)\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true")
+    defer { refused.remove() }
+    #expect(try await refused.plan().problems == ["too-deep@1"])
+  }
+
+  @Test func aGivenValueNestedTooDeepIsRefused() async throws {
+    var test = try Case(
+      "INPUT x --kind=any\nAPP --default-id=a.b --name=${input.x}\nRUN true\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    test.request.inputs["x"] = .text(
+      String(repeating: "[", count: 400) + String(repeating: "]", count: 400))
+    #expect(try await test.plan().problems == ["too-deep@1"])
+  }
+
+  /// @see docs/wrappfile/types.md § "Values" - a whole number beyond ±2^53 is an error
+  @Test func aNumberBeyondTwoToTheFiftyThreeIsRefused() async throws {
+    let test = try Case(
+      "CONST a = 9007199254740993\nAPP --default-id=a.b --name=${const.a}\nRUN true\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["number-too-large@1"])
+    var given = try Case(
+      "INPUT n --kind=number\nAPP --default-id=a.b --name=${input.n}\nRUN true\nLAUNCH /usr/bin/true"
+    )
+    defer { given.remove() }
+    given.request.inputs["n"] = "12345678901234567890"
+    #expect(try await given.plan().problems == ["number-too-large@1"])
+  }
+
+  /// @see docs/wrappfile/value-expressions.md § "Expressions" - a number as JSON writes one
+  @Test func aLeadingZeroIsntANumber() async throws {
+    let test = try Case("CONST a = 01\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["bad-expression@1"])
+  }
+}
+
+/// @see docs/wrappfile/input.md § "Its value" - each path a list or object input holds
+@Suite struct PathsInGivenValuesTests {
+  @Test func eachPathInAListIsResolvedCheckedAndAllowed() async throws {
+    var test = try Case(
+      "INPUT discs --kind=list --of=host-relative-path\nAPP --default-id=a.b\n"
+        + "ADD ${input.discs[1]}/setup.txt Resources/\nLAUNCH /usr/bin/true",
+      files: ["one/setup.txt", "two/setup.txt"])
+    defer { test.remove() }
+    let one = test.folder.appending(path: "one").standardizedFileURL.path(percentEncoded: false)
+    let two = test.folder.appending(path: "x/../two").standardizedFileURL.path(
+      percentEncoded: false)
+    test.request.inputs["discs"] = .value([.string(one), .string(two)])
+    let plan = try #require(try await test.plan().plan)
+    #expect(plan.inputs == ["discs": [.string(one), .string(two)]])
+    #expect(plan.inputAccess.paths == [one, two])
+    test.request.inputs["discs"] = .value([.string(one), .string(one + "-not")])
+    #expect(try await test.plan().problems == ["file-missing@1"])
+  }
+
+  @Test func aURLIsntAPath() async throws {
+    var test = try Case(
+      "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b --name=${input.disc}\n"
+        + "RUN true\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    test.request.inputs["disc"] = "file:///etc"
+    #expect(try await test.plan().problems == ["wrong-kind@1"])
+  }
+}
+
+/// @see docs/wrappfile/syntax.md § "A raw command" - a list is one word for each item only
+/// as a word of its own
+@Suite struct ListGluedInARawCommandTests {
+  @Test func aListGluedToTextIsAnError() async throws {
+    let test = try Case(
+      "CONST flags = [\"-a\"]\nCONST empty --kind=list = []\nAPP --default-id=a.b\n"
+        + "RUN make --flags=${const.flags}\nRUN echo x${const.empty}y\nRUN make ${const.flags}\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["value-not-quotable@4", "value-not-quotable@5"])
+  }
+}
+
+/// @see docs/wrappfile/types.md § "Kinds" - --pattern, ICU's regular expressions
+@Suite struct PatternTests {
+  @Test func aPatternThatIsntARegularExpressionIsAnError() async throws {
+    let test = try Case(
+      "INPUT a --pattern=\"a(\" --default=x\nAPP --default-id=a.b --name=${input.a}\nRUN true\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["bad-pattern@1"])
   }
 }
 
@@ -236,7 +350,24 @@ private struct Planned {
     )
     defer { ok.remove() }
     let arguments = try await ok.plan().plan?.launch?.arguments
-    #expect(arguments == ["1", "b c", "--x=1"])
+    #expect(arguments == [["value": "1"], ["value": "b c"], ["value": "--x=1"]])
+  }
+}
+
+/// @see docs/execution-model.md § "When a value is known" - known when reached: a state at
+/// launch, `${platform.…}` at launch
+@Suite struct LaunchReadsWhenReachedTests {
+  @Test func aStateAndThePlatformAreReadWhenTheAppIsOpened() async throws {
+    let test = try Case(
+      "STATE s = \"a\"\nAPP --default-id=a.b\nLAUNCH /usr/bin/printf ${platform.arch} ${state.s} "
+        + "x-${state.s}")
+    defer { test.remove() }
+    let arguments = try await test.plan().plan?.launch?.arguments
+    #expect(
+      arguments == [
+        ["expression": ["read": "platform.arch"]], ["expression": ["read": "state.s"]],
+        ["expression": ["text": ["x-", ["read": "state.s"]]]],
+      ])
   }
 }
 

@@ -36,6 +36,11 @@ as, and what a state, `CONST`, input or trigger's data holds.
 - **Nothing is converted for you**: `+` adds numbers, or joins text or
   lists, never a mix ([value-expressions.md](value-expressions.md)). Text
   is built by reading values into it: `"${state.attempt} of 3"`.
+- **A number is a double**, as JSON numbers are in most readers, so a
+  whole number of ±2^53 (9007199254740992) or beyond can't be kept exactly. One
+  written in a Wrappfile, or given as an input, is an error
+  (`number-too-large`) rather than rounded: an id that large is written as
+  text.
 
 ### Handles
 
@@ -104,9 +109,16 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   the slot's kind, as a word is ([A value in a word](#a-value-in-a-word)):
   `--one-of=metal,opengl` is `["metal", "opengl"]`, and `--one-of=1,2` for
   a number slot `[1, 2]`. A value with a comma in it needs the list form.
-- **`--pattern=<regex>`** allows only text matching it. A `$` in it is
+- **`--pattern=<regex>`** allows only text matching it, anywhere in it
+  unless the pattern anchors itself with `^` and `$`. A `$` in it is
   written `$$`, as anywhere outside a raw command
-  ([syntax.md § "Words and quoting"](syntax.md#words-and-quoting)).
+  ([syntax.md § "Words and quoting"](syntax.md#words-and-quoting)). It's
+  read as ICU's regular expressions, as macOS's `NSRegularExpression`
+  reads them, not ECMA-262's, which JSON Schema names: the two agree on
+  what a kind usually needs (classes, groups, `*`, `+`, `?`, `{n,m}`,
+  anchors), and wrappa has no second engine to read ECMA-262's exactly. One
+  that isn't a regular expression is an error where the kind is read
+  (`bad-pattern`).
 - **`--min=` and `--max=`** bound a number, or a list's length.
 - **`--default=<value>`** is its value when it isn't given. A slot with no
   default must be given, but for an option of kind `bool`, which is `false`
@@ -171,7 +183,8 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 
 - **Each keyword taken means what JSON Schema 2020-12 says it means**, so a
   schema an ordinary validator checks gets the same answer from wrappa,
-  handles aside.
+  handles aside, and `pattern`'s dialect, which is ICU's
+  ([Kinds](#kinds)).
 - **A module's kinds are under the schema's `$defs`**, by their full names,
   and a slot of one is a `$ref` into them (`"#/$defs/wine::session"`), a
   reference within the document, so a validator never tries to fetch one. A

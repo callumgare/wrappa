@@ -228,7 +228,10 @@ taken out, and the command's trailing spaces are dropped.
     `cp -R '/Volumes/Drift Disc 1'/Data Resources/game/`: two arguments
     to `cp`, as written. A list is one quoted word for each item, so
     `RUN make ${const.flags}` passes each flag as an argument, and an empty
-    list is no word at all;
+    list is no word at all. That's only for a `${…}` that's a word of its
+    own: a list, empty or not, with anything else in its word
+    (`--flags=${const.flags}`, `x${const.empty}y`) is an error, as nothing
+    says how to write it;
   - **inside the shell's double quotes**, it's escaped for them (a `\`
     before each `"`, `$`, `` ` `` and `\`), so
     `"${store.saves}/drift.ini"` is one argument, as written;

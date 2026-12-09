@@ -17,16 +17,7 @@ package struct Binder {
   /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
   package static func bind(_ tree: SyntaxTree) -> BoundTree {
-    let result = BoundBox()
-    let done = DispatchSemaphore(value: 0)
-    let thread = Thread {
-      result.tree = bindHere(tree)
-      done.signal()
-    }
-    thread.stackSize = 64 << 20
-    thread.start()
-    done.wait()
-    return result.tree ?? BoundTree(nodes: [], problems: [], warnings: [], unchecked: [])
+    DeepStack.run { bindHere(tree) }
   }
 
   /// Binds a parsed Wrappfile on the current thread.
@@ -264,7 +255,32 @@ extension [Node] {
   }
 }
 
-/// Hands a bound tree back from the thread that bound it.
-private final class BoundBox: @unchecked Sendable {
-  var tree: BoundTree?
+/// Work that recurses as deep as what it reads nests, run on a thread of its own with a
+/// stack deep enough for it: a task's stack is too small for blocks or expressions nested
+/// as deep as wrappa reads them (64).
+enum DeepStack {
+  static func run<T>(_ body: @escaping () -> T) -> T {
+    let box = Box(body)
+    let done = DispatchSemaphore(value: 0)
+    let thread = Thread {
+      box.result = box.body?()
+      box.body = nil
+      done.signal()
+    }
+    thread.stackSize = 64 << 20
+    thread.start()
+    done.wait()
+    // The thread has set it before signalling.
+    return box.result!
+  }
+
+  /// Hands the work to its thread, and its result back.
+  private final class Box<T>: @unchecked Sendable {
+    var body: (() -> T)?
+    var result: T?
+
+    init(_ body: @escaping () -> T) {
+      self.body = body
+    }
+  }
 }

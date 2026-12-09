@@ -241,7 +241,9 @@ above are implemented:
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
 | `manual-trigger-with-params` | a `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm |
-| `too-deep` | blocks nested more than 64 deep, which wrappa doesn't read |
+| `too-deep` | blocks nested more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read |
+| `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)) |
+| `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |
 | `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
@@ -282,7 +284,7 @@ and the disk space it needs at least
 | Option | Meaning |
 | --- | --- |
 | `--target <stage>` | The stage to build. Without it, the file's top-level steps are built, and a file with none fails ([The top level](wrappfile/blocks-and-scope.md#the-top-level)) |
-| `--input <name>=<value>` | An input's value, by name. Repeatable. |
+| `--input <name>=<value>` | An input's value, by name. Repeatable, an input given once: giving one twice is a wrong command line (2). |
 | `--allow-path <path>` | A folder or file outside the app the build may read: relative or absolute; or `*` for any path, with a warning ([isolation.md § "Allowed paths"](isolation.md#allowed-paths)). Repeatable. |
 | `--allow-net-req <url>` | A URL the build may request, with everything beneath it, or a host alone (`example.com`); or `*` for any request, with a warning ([isolation.md § "Allowed requests"](isolation.md#allowed-requests)). Repeatable. |
 | `--format plain\|json` | The plan as text, a step a line (the default), or as one JSON document ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). |

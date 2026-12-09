@@ -128,7 +128,11 @@ literal    := quoted | number | "true" | "false" | "null"
 ```
 
 `quoted`, `list` and `object` are [syntax.md](syntax.md)'s: a quoted text may
-hold `${…}`.
+hold `${…}`. A `number` is written as JSON writes one, so `01` is an error, and
+a `name` is ASCII letters, digits, `_` and its dashes
+([syntax.md § "Names' rules"](syntax.md#names-rules)). An expression nests at
+most 64 deep and joins at most 1000 operators; past that, wrappa doesn't read
+it (`too-deep`).
 
 - **Operators are case-insensitive, upper case by convention** (`AND`,
   `OR`, `NOT`, `IN`, `HAS`), as keywords are. `true`, `false` and `null`

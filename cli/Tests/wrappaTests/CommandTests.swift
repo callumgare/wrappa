@@ -72,7 +72,8 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
   @Test(arguments: [
     ["frobnicate"], ["clean", "everything"], ["store", "list", "--bogus"], ["lint", "--bogus"],
     ["lint"], ["plan", "Wrappfile", "--format", "yaml"], ["build", "Wrappfile"], ["store"],
-    ["clean"], ["module"],
+    ["clean"], ["module"], ["plan", "Wrappfile", "--input", "t=a", "--input", "t=b"],
+    ["lint", "Wrappfile", "--input", "novalue"],
   ])
   func aWrongCommandLineExits2(arguments: [String]) throws {
     let ran = try wrappa(arguments)

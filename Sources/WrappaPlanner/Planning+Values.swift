@@ -20,11 +20,13 @@ extension Planning {
     let key = ExpressionKey(expression)
     if let known = expressions[key] { return known }
     let result: ValueExpression?
-    do {
-      let (parsed, found) = try ExpressionParser.parse(expression)
+    // Parsed on a deep stack, as an expression may nest 64 deep.
+    switch DeepStack.run({ Result { () throws(Problem) in try ExpressionParser.parse(expression) } }
+    ) {
+    case .success(let (parsed, found)):
       warnings += found
       result = parsed
-    } catch {
+    case .failure(let error):
       problems.append(error)
       result = nil
     }
@@ -134,7 +136,7 @@ extension Planning {
   mutating func rawParts(_ raw: WrappaSyntax.RawCommand) -> [WrappaExtensionKit.RawCommand.Part]? {
     var parts: [WrappaExtensionKit.RawCommand.Part] = []
     var failed = false
-    for part in raw.parts {
+    for (index, part) in raw.parts.enumerated() {
       switch part {
       case .text(let text): parts.append(.text(text))
       case .value(let expression, let quoting):
@@ -146,7 +148,9 @@ extension Planning {
           continue
         }
         let quoted = WrappaExtensionKit.RawCommand.Quoting(rawValue: quoting.rawValue) ?? .none
-        if let problem = Self.unquotable(value, quoted) {
+        if let problem = Self.unquotable(value, quoted)
+          ?? Self.listGlued(value, at: index, in: raw.parts)
+        {
           problems.append(
             Problem(check: "value-not-quotable", message: problem, location: expression.location))
           failed = true
@@ -156,6 +160,24 @@ extension Planning {
       }
     }
     return failed ? nil : parts
+  }
+
+  /// A list is one word for each item only as a word of its own: one glued to anything
+  /// else in its word (`--flags=${const.flags}`) is an error, as nothing says how to write
+  /// it (docs/wrappfile/syntax.md § "A raw command").
+  static func listGlued(_ value: JSONValue, at index: Int, in parts: [RawPart])
+    -> String?
+  {
+    guard value.arrayValue != nil else { return nil }
+    func glued(_ neighbour: Int, atEnd: Bool) -> Bool {
+      guard parts.indices.contains(neighbour) else { return false }
+      guard case .text(let text) = parts[neighbour] else { return true }
+      guard let character = atEnd ? text.last : text.first else { return false }
+      return !character.isWhitespace
+    }
+    guard glued(index - 1, atEnd: true) || glued(index + 1, atEnd: false) else { return nil }
+    return "a list is one word for each item only as a word of its own: here it's part of a "
+      + "word with something else in it"
   }
 
   /// Why a value can't be handed to the shell where it stands, or nil.
@@ -182,25 +204,55 @@ extension Planning {
   /// A `LAUNCH`'s argument as text: a word with no `${…}` is its text, a value read alone
   /// that's a number or a boolean is written as JSON writes it, a list is one argument
   /// for each item, and an object is an error (docs/wrappfile/instructions.md § "LAUNCH").
-  mutating func launchArguments(_ word: Word, prefix: String = "") -> [String]? {
-    if let literal = word.literal { return [prefix + literal] }
+  /// Each is tagged, as everything in a launch is: `{"value": …}`, or `{"expression": …}`
+  /// for one known only when the app is opened (docs/building/planning.md § "Its schema").
+  mutating func launchArguments(_ word: Word, prefix: String = "") -> [JSONValue]? {
+    if let literal = word.literal { return [["value": .string(prefix + literal)]] }
     if prefix.isEmpty, word.pieces.count == 1, case .value(let expression) = word.pieces[0] {
-      guard case .value(let value) = evaluate(expression) else { return nil }
-      do {
-        if let items = value.arrayValue {
-          var texts: [String] = []
-          for item in items { texts.append(try Evaluator.text(of: item, at: expression.location)) }
-          return texts
-        }
-        return [try Evaluator.text(of: value, at: expression.location)]
-      } catch {
-        problems.append(error)
+      switch evaluate(expression) {
+      case .unknown:
         return nil
+      case .reached(let reached):
+        return [["expression": reached]]
+      case .value(let value):
+        do {
+          let items = value.arrayValue ?? [value]
+          var texts: [JSONValue] = []
+          for item in items {
+            texts.append(["value": .string(try Evaluator.text(of: item, at: expression.location))])
+          }
+          return texts
+        } catch {
+          problems.append(error)
+          return nil
+        }
       }
     }
-    guard case .value(.string(let text)) = self.text([.text(prefix)] + word.pieces) else {
+    var parts: [TextPart] = prefix.isEmpty ? [] : [.text(prefix)]
+    for piece in word.pieces {
+      switch piece {
+      case .text(let text): parts.append(.text(text))
+      case .value(let expression):
+        guard let parsed = parsed(expression) else { return nil }
+        parts.append(.value(parsed))
+      }
+    }
+    return launchText(parts).map { [$0] }
+  }
+
+  /// Pieces of a launch's argument read as text, tagged; nil when it's unknown or wrong,
+  /// which is reported. Nothing is dropped: a value known only when reached is kept as
+  /// its expression.
+  mutating func launchText(_ parts: [TextPart]) -> JSONValue? {
+    do {
+      switch try Evaluator(scope).text(parts) {
+      case .unknown: return nil
+      case .value(let value): return ["value": value]
+      case .reached(let reached): return ["expression": reached]
+      }
+    } catch {
+      problems.append(error)
       return nil
     }
-    return [text]
   }
 }

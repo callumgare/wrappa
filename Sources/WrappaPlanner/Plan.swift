@@ -77,6 +77,9 @@ public struct PlannedStep: Sendable, Hashable {
 public struct PlannedLaunch: Sendable, Hashable {
   /// A path in the app, from `Contents/`, or an absolute path of the Mac's.
   public var program: String
+  /// Its arguments, each tagged as a launch's values are: `{"value": <text>}`, or
+  /// `{"expression": …}` for one worked out when the app is opened
+  /// (docs/building/planning.md § "Its schema").
   public var arguments: [JSONValue]
   public var at: SourceLocation
 }
@@ -177,7 +180,9 @@ extension Plan {
       }
     }
     if let launch {
-      let arguments = launch.arguments.map(PlannedStep.wordText).joined(separator: " ")
+      let arguments = launch.arguments.map { tagged in
+        tagged["value"].map(PlannedStep.wordText) ?? "${\(tagged["expression"]?.jsonText ?? "")}"
+      }.joined(separator: " ")
       lines.append(
         "LAUNCH \(launch.program)\(arguments.isEmpty ? "" : " " + arguments)    # \(launch.at.file):\(launch.at.line)"
       )
@@ -249,7 +254,7 @@ extension PlannedLaunch {
     [
       "program": [
         "path": .string(program),
-        "arguments": .array(arguments.map { ["value": $0] }),
+        "arguments": .array(arguments),
       ]
     ]
   }

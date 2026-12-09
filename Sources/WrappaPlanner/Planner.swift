@@ -221,12 +221,16 @@ struct Planning {
   /// `LAUNCH <program> [<argument>…]`: its first word the program, the rest its
   /// arguments, an option-looking word among them as written
   /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program), each text
-  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text).
+  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). They're read as
+  /// a launch reads them: a state or `${platform.…}` when the app is opened, so tagged as
+  /// an expression (docs/execution-model.md § "When a value is known").
   mutating func planLaunch(_ node: Node) {
-    var words: [String] = []
+    scope.inLaunch = true
+    defer { scope.inLaunch = false }
+    var words: [JSONValue] = []
     var failed = false
     for item in node.items {
-      var texts: [String]?
+      var texts: [JSONValue]?
       switch item {
       case .word(let word):
         texts = launchArguments(word)
@@ -243,11 +247,19 @@ struct Planning {
       if let texts { words += texts } else { failed = true }
     }
     guard !failed else { return }
-    guard let program = words.first else {
+    guard let first = words.first else {
       problems.append(
         Problem(
           check: "wrong-argument-count", message: "LAUNCH needs a program",
           location: node.location))
+      return
+    }
+    guard case .string(let program)? = first["value"] else {
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message: "LAUNCH's program is read when the app is opened here: a program worked out "
+            + "at launch comes with M4", location: node.location))
       return
     }
     let path: String
@@ -263,23 +275,18 @@ struct Planning {
       }
     }
     // The last LAUNCH reached wins (docs/wrappfile/instructions.md § "LAUNCH").
-    launch = PlannedLaunch(
-      program: path, arguments: words.dropFirst().map(JSONValue.string), at: node.location)
+    launch = PlannedLaunch(program: path, arguments: Array(words.dropFirst()), at: node.location)
   }
 
-  /// An option among a LAUNCH's arguments, as the word it was written as.
-  mutating func launchOption(_ option: OptionItem) -> [String]? {
+  /// An option among a LAUNCH's arguments, as the word it was written as, tagged.
+  mutating func launchOption(_ option: OptionItem) -> [JSONValue]? {
     switch option.value {
-    case nil: return ["--\(option.name)"]
+    case nil: return [["value": .string("--\(option.name)")]]
     case .word(let word): return launchArguments(word, prefix: "--\(option.name)=")
     case .expression(let expression):
-      guard case .value(let value) = evaluate(expression) else { return nil }
-      do {
-        return ["--\(option.name)=" + (try Evaluator.text(of: value, at: expression.location))]
-      } catch {
-        problems.append(error)
-        return nil
-      }
+      let prefix = TextPart.text("--\(option.name)=")
+      guard let parsed = parsed(expression) else { return nil }
+      return launchText([prefix, .value(parsed)]).map { [$0] }
     }
   }
 

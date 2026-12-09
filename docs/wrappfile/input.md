@@ -86,8 +86,10 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
     holds an item with `HAS` (`IF input.patches HAS "taffy-sort"`,
     [value-expressions.md § "Expressions"](value-expressions.md#expressions)).
   - **`host-relative-path`**: somewhere to read from, here a file or folder of the
-    Mac's (a disc, a download, an app). It must exist when the build is
-    planned. A relative one given on the command line, or as text through the
+    Mac's (a disc, a download, an app), never a URL (`file:///…` included).
+    It must exist when the build is planned. So must each one a list or
+    object input holds (`--kind=list --of=host-relative-path`), each allowing
+    what it names as one given alone does. A relative one given on the command line, or as text through the
     Swift API, is from the current directory ([cli.md](../cli.md)).
   - **`url`**: an `http` or `https` URL, or one in a registered scheme that
     downloads.

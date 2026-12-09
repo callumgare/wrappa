@@ -65,7 +65,12 @@ extension PlanningOptions {
       guard let equals = input.firstIndex(of: "=") else {
         throw ValidationError("--input \(input) isn't <name>=<value>")
       }
-      request.inputs[String(input[..<equals])] = .text(String(input[input.index(after: equals)...]))
+      let name = String(input[..<equals])
+      // docs/cli.md § "wrappa plan" - an input is given once.
+      guard request.inputs[name] == nil else {
+        throw ValidationError("--input \(name) is given twice: an input is given once")
+      }
+      request.inputs[name] = .text(String(input[input.index(after: equals)...]))
     }
     for path in allowPaths {
       if path == "*" {
@@ -119,7 +124,8 @@ struct Lint: WrappaRunnable {
   /// warnings alone pass (docs/cli.md § "wrappa lint").
   func execute() async throws {
     let wrappa = try Wrappa()
-    let report = try await reportingFailure { try await wrappa.lint(planning.request()) }
+    let request = try planning.request()
+    let report = try await reportingFailure { try await wrappa.lint(request) }
     for (problem, level) in report.problems.map({ ($0, "error") })
       + report.warnings.map({ ($0, "warning") })
     {
@@ -146,7 +152,8 @@ struct Plan: WrappaRunnable {
 
   func execute() async throws {
     let wrappa = try Wrappa()
-    let plan = try await reportingFailure { try await wrappa.plan(planning.request()) }
+    let request = try planning.request()
+    let plan = try await reportingFailure { try await wrappa.plan(request) }
     switch format {
     case .plain: print(plan.text, terminator: "")
     case .json: print(String(decoding: try plan.jsonData(), as: UTF8.self))

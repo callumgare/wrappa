@@ -41,6 +41,8 @@ package enum Kinds {
   /// of another kind, is text, which the slot's kind then refuses.
   package static func read(_ text: String, as schema: Schema) -> JSONValue {
     if schema.takesText { return .string(text) }
+    // Deeper than an expression may nest, it isn't read: whoever gave it is told so.
+    guard JSONText.depth(of: text) <= ExpressionParser.deepest else { return .string(text) }
     return (try? JSONValue(json: text)) ?? .string(text)
   }
 
