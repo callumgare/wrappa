@@ -345,10 +345,12 @@ module's, [modules/overview.md](modules/overview.md)).
 fails on one that isn't:
 
 - instructions in upper case, their [keyword](glossary.md#keyword) alone (`ELSE IF` as two words),
+  and a signature's connecting words with them (`FROM`, `IN`, `MATCHES`,
+  `STATE CHANGE`),
   a custom one's included where it's used, but its name in lower case where
   `REGISTER INSTRUCTION` defines it; `AS` and the operators (`AND`, `OR`,
-  `NOT`, `IN`, `HAS`) in upper case too, and `true`, `false` and `null` as
-  JSON writes them
+  `NOT`, `IN`, `HAS`) in upper case too, inside a `${…}` as anywhere, and
+  `true`, `false` and `null` as JSON writes them
   ([wrappfile/syntax.md § "Case"](wrappfile/syntax.md#case)). So an `as`
   ending a `START`'s raw command is written `AS`, showing what wrappa reads:
   `START say Save as draft` becomes `START say Save AS draft`
@@ -365,10 +367,14 @@ fails on one that isn't:
   this never changes what anything reads
   ([The top level](wrappfile/blocks-and-scope.md#the-top-level));
 - a line continued with `\` indented four spaces past its instruction;
+- one space between a line's words, but within a raw command, which is
+  the shell's and kept as written, and before a comment after a line;
 - one blank line between stages, before the comments that lead into a
   `STAGE`, and never two blank lines in a row;
 - comments kept where they are, with their text unchanged, and a comment
-  after an instruction kept the distance from it it had.
+  after an instruction kept the distance from it it had. A comment line is
+  indented as the lines of the body it's in are, and the comment lines
+  leading into a `STAGE` (with no blank line between) move with it.
 
 It reads a file into a syntax tree that loses nothing (comments, blank lines
 and continued lines included) and writes it back from that; planning reads the

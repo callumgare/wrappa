@@ -335,7 +335,8 @@ The slot decides how a word is read, never the word:
   `OR`, `NOT`, `IN`, `HAS`. `==` compares, and `=` only assigns
   ([value-expressions.md](value-expressions.md)).
 - **`true`, `false` and `null` are values, not operators**, and are written
-  as JSON writes them.
+  as JSON writes them. They're read in any case (`True`), as keywords are,
+  and `wrappa fmt` writes them in lower case.
 
 ## Names' rules
 
