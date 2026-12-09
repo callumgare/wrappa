@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/building/planning.md § \"Its schema\""
+  ],
+  "about": "A # starts a comment only at the start of a word, a comment may follow a node, and lines keep their numbers in the file.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

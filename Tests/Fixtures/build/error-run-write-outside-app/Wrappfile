@@ -1,0 +1,3 @@
+APP --default-id=com.example.escape
+RUN touch /Users/Shared/wrappa-fixture-run-escape
+LAUNCH /usr/bin/true

@@ -1,0 +1,3 @@
+APP --default-id=com.example.args
+ADD --chmod=755 args.sh MacOS/args
+LAUNCH MacOS/args "two words" "say ""hi"""

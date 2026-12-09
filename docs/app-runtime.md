@@ -66,7 +66,8 @@ the app or an absolute path on this Mac, it:
 5. **Quitting the app** (⌘Q, or a SIGTERM, SIGINT or SIGHUP to the launcher)
    terminates the program. That is a quit, not a failure, whatever signal the
    program got.
-6. **When the program has ended**, the launcher exits.
+6. **When the program has ended**, the launcher exits, with the program's
+   exit status (0 after a quit).
 
 **A launch of steps.** A `LAUNCH` written as a block runs its steps in
 order, each when the one before it ends, in place of starting one program

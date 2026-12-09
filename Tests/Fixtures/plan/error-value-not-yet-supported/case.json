@@ -1,0 +1,6 @@
+{
+  "cites": [],
+  "about": "A ${…} in a word parses, but values come in a later milestone, so planning fails saying so rather than ignoring it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

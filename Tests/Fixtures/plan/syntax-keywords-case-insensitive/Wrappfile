@@ -1,0 +1,4 @@
+app --default-id=com.example.hello
+Add hello.sh MacOS/hello
+run chmod 755 MacOS/hello
+Launch MacOS/hello

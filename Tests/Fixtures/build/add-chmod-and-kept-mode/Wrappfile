@@ -1,0 +1,4 @@
+APP --default-id=com.example.mode
+ADD --chmod=0755 tool.sh MacOS/tool
+ADD data.txt Resources/data.txt
+LAUNCH MacOS/tool

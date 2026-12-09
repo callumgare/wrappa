@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+ADD hello.sh Resources/hello.sh
+LAUNCH /bin/sh Resources/hello.sh hi

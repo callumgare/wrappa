@@ -1,0 +1,1 @@
+{"stages": [{"steps": [{"keyword": "RUN", "arguments": [{"command": ["echo $TMPDIR > tmpdir.txt # the shell's comment"]}], "at": {"file": "Wrappfile", "line": 2, "column": 1}}]}]}

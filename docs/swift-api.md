@@ -266,6 +266,7 @@ A failure is a `WrappaError`:
 | `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
 | `download-failed` | a download failed, or didn't match its checksum | the URL, the reason |
 | `no-space` | the disk filled | the volume |
+| `program-missing` | the program a `LAUNCH` or `APP --executable` names in the app isn't there once the app is built | the path |
 | `signing-failed` | signing a file failed | the file, `codesign`'s message |
 | `destination-taken` | the destination holds an app `replacing` refuses | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |

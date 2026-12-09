@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\"",
+    "docs/wrappfile/instructions.md § \"LAUNCH\"",
+    "docs/app-runtime.md § \"Launching\"",
+    "docs/building/planning.md § \"Its schema\"",
+    "docs/cli.md § \"wrappa build\""
+  ],
+  "about": "The walking skeleton: the app has its id and name, the launch recorded as launch.json, and its launcher starts the program with its arguments, a word after the program that looks like an option among them.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,6 @@
+# The simplest app.
+APP --default-id=com.example.hello   # its id
+
+  # an indented comment
+ADD hello.sh MacOS/h#llo   # a # inside a word is ordinary
+LAUNCH MacOS/h#llo

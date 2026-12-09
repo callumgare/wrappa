@@ -138,6 +138,8 @@ there's nothing):
 - **`target`** is the stage built, or `null` for the default build.
 - **`app.executable`** is `{"launcher": "<revision>"}`, wrappa's launcher of
   that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
+  **`app.entitlements`** is a set, written sorted. **`app.id`** is `null`
+  when nothing gives one, which a plan shows and a build fails on.
 - **`inputs`** are those the target read, each as given, a
   `host-relative-path` in full.
 - **`stores`** are those the build or the launch use, and those
@@ -153,7 +155,9 @@ there's nothing):
 - **`stages`** are in the run order, each a `name` (`null` for the default
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
-  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes.
+  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes. What
+  a stage records (`APP`, `LAUNCH`) isn't among its steps: it's in `app`
+  and `launch`.
 - **`build-end`** is the target's
   [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) steps, in the
   order they'll run (last-registered first), each with where it was
@@ -161,6 +165,7 @@ there's nothing):
   after the last stage.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
+  (its arguments tagged values, as everything in a launch is, below)
   for one program, `{"steps": [ <node>, … ]}` for a block, or `null` for an
   app with `APP --executable`, which records none. Every app keeps it as
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
@@ -183,17 +188,24 @@ there's nothing):
 ```
 
 - **`keyword`** is the node's, in upper case, a module's with its namespace
-  (`WINE::DRIVE`). **`options`** keep their order and repeats, each a `name`
-  and, when given one, a `value`. **`arguments`** are values. **`as`** is the
-  name after `AS`, or `null`. **`at`** is where it was written, `via` the
-  custom instructions it was expanded from, outermost first.
+  (`WINE::DRIVE`). **`options`** are those written, in their order and with
+  their repeats, each a `name` and, when given one, a `value`, read by the
+  option's kind (`--chmod=755` is the text `"755"`, as `--chmod` takes
+  text); an option left out isn't added with its default. **`arguments`**
+  are values. **`as`** is the name after `AS`, or `null`. **`at`** is where
+  it was written: its `file`, the Wrappfile's path from the folder of the
+  Wrappfile the build was given (`Wrappfile`, `modules/steam.wrappfile`),
+  and its `line` and `column`, counted from 1; `via` the custom
+  instructions it was expanded from, outermost first.
 - **`body`** is a block's nodes, or `null`. A node whose block has
   branches (`IF`, `ELSE IF`, `ELSE`; `TRY` and its `ELSE`) has
   `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its
   place. A loop has its condition (`WHILE`, `UNTIL`) or its name and list
   (`FOR`) as `"condition"`, `"name"` and `"list"`.
 - **A raw command** (`RUN`'s, `START`'s) is one argument,
-  `{"command": [ <part>, … ]}`: each part a piece of text as written, or
+  `{"command": [ <part>, … ]}`: each part a piece of text as written (`$$`
+  already a `$`, and a continued line joined to the one before it by one
+  space, the `\` and the line's indent taken out), or
   `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
   where it stood in the shell's quotes, so whoever runs it quotes it as
   [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)

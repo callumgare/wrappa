@@ -1,0 +1,4 @@
+APP --default-id=com.example.hello --icon=Resources/hello.icns
+ADD hello.icns Resources/hello.icns
+ADD hello.sh MacOS/hello
+LAUNCH MacOS/hello

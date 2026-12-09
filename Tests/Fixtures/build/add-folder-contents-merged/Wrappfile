@@ -1,0 +1,4 @@
+APP --default-id=com.example.merge
+ADD assets Resources/game/
+ADD more Resources/game
+LAUNCH /usr/bin/true

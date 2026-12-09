@@ -203,7 +203,9 @@ option  := "--" name [ "=" ( word | list | object ) ]
 
 A `RUN`'s or `START`'s command is the shell's, as in Docker: it's handed on
 as written once `${…}` values are read into it and continued lines joined
-([instructions.md § "RUN"](instructions.md#run)).
+([instructions.md § "RUN"](instructions.md#run)). A continued line is
+joined to the one before it by one space, the `\` and the line's indent
+taken out, and the command's trailing spaces are dropped.
 
 - **A comment is only a line of its own**, as in a Dockerfile. A `#` later
   in the line is the shell's, which reads a word starting with `#` as a

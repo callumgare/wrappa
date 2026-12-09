@@ -1,0 +1,3 @@
+APP --default-id=com.example.done
+ADD --chmod=755 done.sh MacOS/done
+LAUNCH MacOS/done

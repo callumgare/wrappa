@@ -1,0 +1,3 @@
+APP --default-id=com.example.pin
+ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 data.txt Resources/data.txt
+LAUNCH /usr/bin/true

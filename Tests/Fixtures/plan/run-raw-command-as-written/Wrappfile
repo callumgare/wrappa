@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+RUN echo $TMPDIR > tmpdir.txt # the shell's comment
+LAUNCH /usr/bin/true

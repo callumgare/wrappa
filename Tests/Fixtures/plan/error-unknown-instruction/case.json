@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A keyword that's no core instruction, nor any in scope, is an error naming its line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

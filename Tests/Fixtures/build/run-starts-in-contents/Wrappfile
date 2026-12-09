@@ -1,0 +1,3 @@
+APP --default-id=com.example.run
+RUN mkdir -p Resources && echo hi > Resources/made-by-run.txt
+LAUNCH /usr/bin/true

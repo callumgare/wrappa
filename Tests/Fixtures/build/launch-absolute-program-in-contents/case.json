@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"LAUNCH\"",
+    "docs/app-runtime.md § \"Launching\""
+  ],
+  "about": "A LAUNCH's program may be an absolute path of the Mac's, and it starts in the app's Contents/, so a relative argument is in the app.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

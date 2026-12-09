@@ -1,0 +1,3 @@
+APP --default-id=com.example.fail
+RUN exit 3
+LAUNCH /usr/bin/true

@@ -204,6 +204,34 @@ without planning, and those of a code instruction whose program gave no
 ([extensions/executable-handlers.md § "Its signature"](extensions/executable-handlers.md#its-signature));
 they don't stop a build.
 
+### Check ids
+
+Each problem carries the id of the check that found it, for a tool or a
+test to match on rather than its message, which may change. An id is
+kebab-case, as `WrappaError`'s codes are
+([swift-api.md § "Failing"](swift-api.md#failing)), and is stable once a
+release has it. Planning reports problems with the same ids, as a plan
+fails for the same reasons `lint` does. Ids are added here as the checks
+above are implemented:
+
+| Id | The problem |
+| --- | --- |
+| `unknown-instruction` | a keyword that isn't an instruction in scope |
+| `unknown-option` | an option the instruction doesn't take |
+| `missing-option` | an option the instruction needs, not given |
+| `repeated-option` | an option given twice that may be given once |
+| `wrong-argument-count` | too few or too many arguments |
+| `wrong-kind` | a value that isn't of its slot's kind |
+| `unclosed-body` | a body left open at the end of the file, naming the line that opened it |
+| `unexpected-end` | an `END`, or a closing line, with no body open that it closes |
+| `unclosed-quote` | a quote with no closing quote on its line |
+| `unclosed-bracket` | a `[`, `{` or `${` with no matching close |
+| `bad-dollar` | a `$` followed by neither `{` nor `$`, outside a raw command |
+| `path-not-allowed` | a path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)) |
+| `no-app-id` | an app with no id: neither the caller's nor `APP --default-id` |
+| `no-launch` | a target that reaches no `LAUNCH` and has no `APP --executable` |
+| `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
+
 ## wrappa plan
 
 ```text

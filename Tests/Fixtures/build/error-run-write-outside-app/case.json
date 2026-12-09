@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/isolation.md § \"RUN's sandbox\"",
+    "docs/isolation.md § \"Paths outside the app\""
+  ],
+  "about": "A RUN's sandbox refuses a write outside the app, which fails the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

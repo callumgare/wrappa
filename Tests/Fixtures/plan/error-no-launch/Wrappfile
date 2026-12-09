@@ -1,0 +1,2 @@
+APP --default-id=com.example.hello
+ADD hello.sh MacOS/hello

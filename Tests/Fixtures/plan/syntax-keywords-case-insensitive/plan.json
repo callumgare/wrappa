@@ -1,0 +1,5 @@
+{
+  "app": {"id": "com.example.hello"},
+  "stages": [{"steps": [{"keyword": "ADD"}, {"keyword": "RUN"}]}],
+  "launch": {"program": {"path": "MacOS/hello"}}
+}

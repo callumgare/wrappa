@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\""
+  ],
+  "about": "The caller's app id wins over APP --default-id.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.caller", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

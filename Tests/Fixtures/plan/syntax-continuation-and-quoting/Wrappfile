@@ -1,0 +1,5 @@
+APP --default-id=com.example.hello \
+    --name="Hello ""Quoted"" App"
+ADD --chmod=755 my" "file.sh \
+    MacOS/hello
+LAUNCH MacOS/hello

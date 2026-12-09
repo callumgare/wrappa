@@ -191,12 +191,13 @@ not more sources.
     its published version and blind to empty folders; Go's `h1:` hash leaves
     out the executable bit and symlinks, which an app depends on.
 - **`--chmod=<mode>`** sets the mode of what's added, in octal (`755`,
-  `0644`), as Docker's `ADD --chmod` does: of each file and folder, an
+  `0644`), as Docker's `ADD --chmod` does, written as text so a leading
+  `0` is kept: of each file and folder, an
   unpacked archive's contents included. Without it, a file from the Mac, an
   input or a stage keeps its mode, an unpacked file the one its archive
   gives, and a download is `644`, so a downloaded program needs
   `--chmod=755` to run. Only the permission bits are taken: a mode above
-  `0777` is an error.
+  `0777` is an error when it's planned (`wrong-kind`).
 - **`--unpack[=<path in archive>]`** unpacks the archive. Without it, a file
   is put at `<dest>` as it is: nothing is unpacked unless the step asks.
   The source must be a file, not a folder.
@@ -265,7 +266,8 @@ APP --executable=MacOS/second-chance-launcher \
 ```
 
 - **`--icon=<path>`** is the app's icon, an `.icns`. The build sets it as the
-  app's icon (`CFBundleIconFile` in `Info.plist`). Its path is an
+  app's icon: `CFBundleIconFile` in `Info.plist`, its path from
+  `Resources/` (`drift.icns`, `icons/drift.icns`). Its path is an
   [any path](../glossary.md#any-path): relative, in the app from its
   `Contents/`; absolute, the Mac's; a scheme's (`stage://…`); or an
   input's (`--icon=${input.icon}`).
@@ -629,7 +631,8 @@ in the Dockerfile: it depends on where the build put the program.
   parent's. The target must reach one, or have an
   `APP --executable` instead ([APP](#app)), which planning checks,
   and a build fails when a program in the app it runs isn't there once
-  it's built.
+  it's built (`program-missing`,
+  [swift-api.md § "Failing"](../swift-api.md#failing)).
 - **At the top level, with `--target`, its `LAUNCH`es are run and kept, not
   applied**: the last wins, and every stage starts from it, its own
   `LAUNCH`es winning over it. A module's top-level `LAUNCH`es are its own

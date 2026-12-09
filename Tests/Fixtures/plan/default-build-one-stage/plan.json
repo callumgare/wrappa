@@ -1,0 +1,17 @@
+{
+  "format": "wrappa-plan/1",
+  "target": null,
+  "app": {"id": "com.example.hello", "name": "Hello", "icon": null, "entitlements": []},
+  "inputs": {},
+  "stages": [
+    {
+      "name": null,
+      "from": null,
+      "steps": [
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/hello.sh", "MacOS/hello"], "as": null, "body": null, "at": {"file": "Wrappfile", "line": 2, "column": 1}},
+        {"keyword": "RUN", "arguments": [{"command": ["chmod 755 MacOS/hello"]}], "as": null, "body": null, "at": {"file": "Wrappfile", "line": 3, "column": 1}}
+      ]
+    }
+  ],
+  "launch": {"program": {"path": "MacOS/hello", "arguments": [{"value": "--greeting=hi"}]}}
+}

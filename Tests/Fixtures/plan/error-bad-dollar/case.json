@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/cli.md § \"What it checks\""
+  ],
+  "about": "A $ followed by anything but { or $, outside a raw command, is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

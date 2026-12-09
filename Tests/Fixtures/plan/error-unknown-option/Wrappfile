@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+ADD --frobnicate hello.sh MacOS/hello
+LAUNCH MacOS/hello

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Lines\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Ending a block\""
+  ],
+  "about": "END closes the innermost open body, so one with no body open is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\"",
+    "docs/isolation.md § \"RUN's sandbox\""
+  ],
+  "about": "A RUN's command starts in the tree's Contents/, so a relative path it writes is in the app.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

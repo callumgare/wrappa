@@ -1,0 +1,3 @@
+APP --name=Hello
+ADD hello.sh MacOS/hello
+LAUNCH MacOS/hello

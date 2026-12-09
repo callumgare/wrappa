@@ -1,0 +1,4 @@
+{
+  "launch-json": {"launch": {"program": {"path": "/bin/sh"}}},
+  "run": {"exit-status": 0, "marker": "hello.txt", "marker-contents": "hi\n"}
+}

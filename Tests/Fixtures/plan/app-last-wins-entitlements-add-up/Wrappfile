@@ -1,0 +1,5 @@
+APP --default-id=com.example.hello --name=First --entitlement=com.apple.security.cs.allow-jit
+APP --name=Second
+APP --entitlement=com.apple.security.cs.allow-jit
+ADD hello.sh MacOS/hello
+LAUNCH MacOS/hello

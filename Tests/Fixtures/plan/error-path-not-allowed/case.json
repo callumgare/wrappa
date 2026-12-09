@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Paths outside the app\"",
+    "docs/isolation.md § \"When it's checked\"",
+    "docs/wrappfile/paths.md § \"Paths without a scheme\""
+  ],
+  "about": "A file beside the Wrappfile isn't readable for being there: without an allowed path or a checksum, planning fails, naming the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

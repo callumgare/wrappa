@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+ADD --checksum=sha256:48f79c29870bca1ee691e23efef8c606f683a76369e5558686fba1f72da9eec5 hello.sh MacOS/hello
+LAUNCH MacOS/hello

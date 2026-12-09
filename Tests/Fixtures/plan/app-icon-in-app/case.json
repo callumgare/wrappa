@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\"",
+    "docs/building/planning.md § \"Its schema\""
+  ],
+  "about": "An APP --icon already in the app's Resources/ is used where it is, as a path in the app.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

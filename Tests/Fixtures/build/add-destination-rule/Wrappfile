@@ -1,0 +1,4 @@
+APP --default-id=com.example.dest
+ADD one.txt Resources/renamed.txt
+ADD two.txt Resources/deep/folder/
+LAUNCH /usr/bin/true
