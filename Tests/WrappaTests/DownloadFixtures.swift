@@ -1,0 +1,253 @@
+import Foundation
+import Testing
+import WrappaTestSupport
+
+@testable import Wrappa
+
+/// A fixture case made ready to run, for cases that download or unpack
+/// (Tests/Fixtures/README.md):
+///
+/// - a case with a `make-archives.sh` or a `server` is copied to a folder of its own, and
+///   its script run there (`/bin/sh`, `PATH=/usr/bin:/bin:/usr/sbin`) before planning;
+/// - a case with a `server` gets a `FixtureHTTPServer` serving the copy, its origin put
+///   wherever `$SERVER` is written (the Wrappfile, `case.json`, the expected files), and
+///   its `server.routes` scripted.
+///
+/// Any other case is used where it is.
+final class PreparedFixture: @unchecked Sendable {
+  let fixture: FixtureCase
+  let server: FixtureHTTPServer?
+  /// The case's copy, removed by `cleanUp()`.
+  let copy: URL?
+  /// The case's `case.json`, `$SERVER` replaced.
+  let info: WrappaTestSupport.JSONValue
+
+  private init(
+    fixture: FixtureCase, server: FixtureHTTPServer?, copy: URL?,
+    info: WrappaTestSupport.JSONValue
+  ) {
+    self.fixture = fixture
+    self.server = server
+    self.copy = copy
+    self.info = info
+  }
+
+  /// Why a case can't be made on this Mac, so it's skipped rather than failed.
+  struct Unavailable: Error, CustomStringConvertible {
+    var description: String
+  }
+
+  static func prepare(_ original: FixtureCase) async throws -> PreparedFixture {
+    let manager = FileManager.default
+    let info = try WrappaTestSupport.JSONValue(
+      data: Data(contentsOf: original.file("case.json")))
+    let script = original.file("make-archives.sh")
+    let hasScript = manager.fileExists(atPath: script.path(percentEncoded: false))
+    let wantsServer = info["server"] != nil
+    guard hasScript || wantsServer else {
+      return PreparedFixture(fixture: original, server: nil, copy: nil, info: info)
+    }
+    let work = try temporaryFolder("case")
+    let copy = work.appending(path: original.name, directoryHint: .isDirectory)
+    try manager.copyItem(at: original.folder, to: copy)
+    var server: FixtureHTTPServer?
+    do {
+      if hasScript {
+        // Disk images are made with hdiutil, which can hang where the disk image service
+        // is stuck, so the script has a deadline.
+        let made = try runWithDeadline(
+          "/bin/sh", ["make-archives.sh"], in: copy, seconds: 120,
+          environment: [
+            "PATH": "/usr/bin:/bin:/usr/sbin", "HOME": work.path(percentEncoded: false),
+          ])
+        guard made.status == 0 else {
+          throw Unavailable(
+            description:
+              "\(original.name)'s make-archives.sh \(made.timedOut ? "didn't finish in 120 s" : "failed (\(made.status))"): \(made.errorOutput)"
+          )
+        }
+      }
+      if wantsServer {
+        let started = try await FixtureHTTPServer(serving: copy)
+        server = started
+        for name in try filesToReplace(in: copy) {
+          let file = copy.appending(path: name)
+          let text = try String(contentsOf: file, encoding: .utf8)
+          try text.replacingOccurrences(of: "$SERVER", with: started.origin)
+            .write(to: file, atomically: true, encoding: .utf8)
+        }
+      }
+      let prepared = PreparedFixture(
+        fixture: try FixtureCase(area: original.area, folder: copy), server: server, copy: work,
+        info: try WrappaTestSupport.JSONValue(
+          data: Data(contentsOf: copy.appending(path: "case.json"))))
+      if let server, case .object(let routes)? = prepared.info["server"]?["routes"] {
+        server.setRoutes(
+          routes.mapValues { list in
+            guard case .array(let responses) = list else { return [] }
+            return responses.map(FixtureHTTPServer.Response.init(json:))
+          })
+      }
+      return prepared
+    } catch {
+      server?.stop()
+      FixtureTree.remove(work)
+      throw error
+    }
+  }
+
+  /// The case's text files a `$SERVER` may be written in.
+  private static func filesToReplace(in folder: URL) throws -> [String] {
+    var names = ["Wrappfile"]
+    let enumerator = FileManager.default.enumerator(atPath: folder.path(percentEncoded: false))
+    while let name = enumerator?.nextObject() as? String {
+      if name.hasSuffix(".json") && !name.hasPrefix("server/") { names.append(name) }
+    }
+    return names.filter {
+      FileManager.default.fileExists(atPath: folder.appending(path: $0).path(percentEncoded: false))
+    }
+  }
+
+  func cleanUp() {
+    server?.stop()
+    if let copy { FixtureTree.remove(copy) }
+  }
+
+  /// The caller's download providers `download-providers` gives: a checksum's hex to a
+  /// file of the case's.
+  var downloadProviders: [any DownloadProvider] {
+    guard case .object(let map)? = info["download-providers"] else { return [] }
+    var files: [String: URL] = [:]
+    for case (let hex, .string(let path)) in map { files[hex] = fixture.file(path) }
+    return [MapProvider(files: files)]
+  }
+
+  /// Puts `download-cache`'s files in the isolated caches' download cache, under their
+  /// hashes, as earlier builds would have.
+  func seedDownloadCache(caches: URL) throws {
+    guard case .object(let map)? = info["download-cache"] else { return }
+    let folder = caches.appending(path: "downloads", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    for case (let hex, .string(let path)) in map {
+      try FileManager.default.copyItem(at: fixture.file(path), to: folder.appending(path: hex))
+    }
+  }
+
+  /// What the case says must hold after it ran, built or not: `requests.json`, the
+  /// download cache as `download-cache.json` says, and `after`'s `absent` paths and
+  /// `no-image-attached`.
+  func checkAfter(caches: URL) throws {
+    let manager = FileManager.default
+    if let server,
+      manager.fileExists(atPath: fixture.file("requests.json").path(percentEncoded: false))
+    {
+      let actual = WrappaTestSupport.JSONValue.array(
+        server.requests.map { .object(["method": .string($0.method), "path": .string($0.path)]) })
+      let difference = JSONSubset.difference(
+        expected: try fixture.expectedJSON("requests.json"), actual: actual)
+      #expect(difference == nil, "requests: \(difference.map { "\($0)" } ?? "")\nmade: \(actual)")
+    }
+    if manager.fileExists(atPath: fixture.file("download-cache.json").path(percentEncoded: false)) {
+      let folder = caches.appending(path: "downloads").path(percentEncoded: false)
+      let names = ((try? manager.contentsOfDirectory(atPath: folder)) ?? []).filter {
+        !$0.hasPrefix(".")
+      }
+      let actual = WrappaTestSupport.JSONValue.object(
+        Dictionary(uniqueKeysWithValues: names.map { ($0, .object([:])) }))
+      let difference = JSONSubset.difference(
+        expected: try fixture.expectedJSON("download-cache.json"), actual: actual)
+      #expect(
+        difference == nil, "download cache: \(difference.map { "\($0)" } ?? "")\nholds: \(names)")
+    }
+    if case .array(let absent)? = info["after"]?["absent"] {
+      for case .string(let path) in absent {
+        #expect(!manager.fileExists(atPath: path), "\(path) is there")
+      }
+    }
+    if case .string(let image)? = info["after"]?["no-image-attached"] {
+      let path = fixture.file(image).path(percentEncoded: false)
+      let attached = try runWithDeadline("/usr/bin/hdiutil", ["info"], in: nil, seconds: 60)
+      #expect(!attached.output.contains(path), "\(image) is still attached")
+    }
+  }
+}
+
+/// A download provider giving files by their checksums' hex.
+struct MapProvider: DownloadProvider {
+  var files: [String: URL]
+
+  func file(for checksum: Checksum) async throws -> URL? { files[checksum.sha256] }
+}
+
+extension WrappaTestSupport.JSONValue {
+  fileprivate subscript(key: String) -> WrappaTestSupport.JSONValue? {
+    if case .object(let object) = self { object[key] } else { nil }
+  }
+}
+
+/// A program run to its end or its deadline.
+struct DeadlineResult {
+  var status: Int32
+  var output: String
+  var errorOutput: String
+  var timedOut: Bool
+}
+
+/// Runs a program, killing it at a deadline.
+func runWithDeadline(
+  _ executable: String, _ arguments: [String], in folder: URL?, seconds: Double,
+  environment: [String: String]? = nil
+) throws -> DeadlineResult {
+  let logs = try temporaryFolder("run")
+  defer { try? FileManager.default.removeItem(at: logs) }
+  let out = logs.appending(path: "out")
+  let err = logs.appending(path: "err")
+  FileManager.default.createFile(atPath: out.path(percentEncoded: false), contents: nil)
+  FileManager.default.createFile(atPath: err.path(percentEncoded: false), contents: nil)
+  let process = Process()
+  process.executableURL = URL(fileURLWithPath: executable)
+  process.arguments = arguments
+  if let folder { process.currentDirectoryURL = folder }
+  if let environment { process.environment = environment }
+  process.standardOutput = try FileHandle(forWritingTo: out)
+  process.standardError = try FileHandle(forWritingTo: err)
+  process.standardInput = FileHandle.nullDevice
+  try process.run()
+  let deadline = Date().addingTimeInterval(seconds)
+  var timedOut = false
+  while process.isRunning {
+    if Date() > deadline {
+      timedOut = true
+      process.terminate()
+      usleep(500_000)
+      if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+      break
+    }
+    usleep(20_000)
+  }
+  process.waitUntilExit()
+  return DeadlineResult(
+    status: process.terminationStatus,
+    output: String(decoding: (try? Data(contentsOf: out)) ?? Data(), as: UTF8.self),
+    errorOutput: String(decoding: (try? Data(contentsOf: err)) ?? Data(), as: UTF8.self),
+    timedOut: timedOut)
+}
+
+/// Prepares a case, or skips it, saying why, when this Mac can't make what it needs.
+func prepared(_ fixture: FixtureCase) async throws -> PreparedFixture {
+  if fixture.name == "unpack-dmg" {
+    // Making the image and attaching it stall the whole Mac's disk image service where
+    // it's stuck, as it was on the Mac this was written on (macOS 27.2), so the case is
+    // for checking by hand, not run here: Tests/Fixtures/build/unpack-dmg.
+    try Test.cancel(
+      "skipped: disk images can't be attached reliably on this Mac (diskarbitration stalls); test it by hand"
+    )
+  }
+  do {
+    return try await PreparedFixture.prepare(fixture)
+  } catch let unavailable as PreparedFixture.Unavailable where fixture.name == "unpack-dmg" {
+    // hdiutil can't make or attach images on a Mac whose disk image service is stuck
+    // (seen on macOS 27.2: "Resource temporarily unavailable"), which isn't wrappa's to fix.
+    try Test.cancel("skipped: \(unavailable)")
+  }
+}

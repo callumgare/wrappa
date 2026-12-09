@@ -361,10 +361,17 @@ struct Clean: CommandGroup {
   }
 }
 
-struct Hash: NotImplemented {
+/// `sha256:<hash>`, ready to paste into `ADD --checksum`: a file's bytes, or a folder's
+/// NAR serialisation (docs/cli.md § "wrappa hash").
+struct Hash: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "Prints a folder's or file's checksum, for ADD --checksum.")
   @Argument(help: "The file or folder.") var path: String
+
+  func execute() async throws {
+    let checksum = try await reportingFailure { try await Checksum.of(absolute(path)) }
+    print(checksum)
+  }
 }
 
 /// Its arguments pass through untouched: the module's params come before the tool's

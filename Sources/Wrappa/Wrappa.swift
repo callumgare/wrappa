@@ -3,6 +3,8 @@ import WrappaExtensionKit
 import WrappaLauncherRevision
 @_exported import WrappaPlanner
 
+@_exported import struct WrappaCoreInstructions.Checksum
+@_exported import struct WrappaCoreInstructions.ChecksumError
 @_exported import enum WrappaExtensionKit.JSONValue
 @_exported import struct WrappaSyntax.SourceLocation
 

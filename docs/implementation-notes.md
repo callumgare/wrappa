@@ -252,6 +252,34 @@ its hash).
   their names"), and that `nix-hash --type sha256 <path>` prints hex by
   default. The tests the foundation plan lists, comparing with `nix-hash` on
   a fixture tree, settle both.
+- *Built in M3a, 2026-12-09*: `WrappaCoreInstructions/Checksum/NAR.swift`
+  streams the serialisation into SHA-256, entries sorted by their names'
+  bytes, the executable bit the owner's (`S_IXUSR`), as Nix reads it. The
+  `Tests/Fixtures/hash/` vectors are checked against a second NAR written out
+  byte by byte in the tests; the `nix-hash` cross-check runs where Nix is
+  installed, and was skipped on the Mac it was built on, so the byte order
+  and hex output are still to confirm against Nix itself.
+
+## Attaching disk images
+
+*Agreed, from M3a. Claude, 2026-12-09* (Second Chance traced the hang in its
+`.local/notes/disc-mount-slowdown/report.md`).
+
+- **`hdiutil attach`, never `diskutil image attach`**: a stuck `diskutil
+  image attach` hangs for good, its disk served by `diskimagesiod` (running
+  as `_diskimagesiod`, which only root can stop), wedging every later
+  attach on the Mac. A stuck `hdiutil attach` gives up after about two
+  minutes and lets the disk go. wrappa gives it 150 s.
+- **One attach at a time on the Mac**, across processes, under `flock` on
+  `/tmp/wrappa-disk-image-attach.lock`: three at once have made
+  diskarbitration lose a disk.
+- **Detaching is always deferred**, each try with a deadline: `hdiutil
+  detach`, then `-force`, then `diskutil unmountDisk force` and `diskutil
+  eject`.
+- **The dmg fixture (`build/unpack-dmg`) is skipped by default**: on the
+  Mac M3a was built on, disk images couldn't be made or attached reliably
+  (diskarbitration stalled on an earlier image), and a test attaching
+  images held up other work on the Mac. It's for checking by hand.
 
 ## Not reading Second Chance's code
 

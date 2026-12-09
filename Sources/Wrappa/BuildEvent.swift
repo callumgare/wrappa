@@ -27,6 +27,7 @@ public struct BuildEvent: Sendable {
     public static let stepStarted = Kind(rawValue: "step-started")
     public static let stepFinished = Kind(rawValue: "step-finished")
     public static let output = Kind(rawValue: "output")
+    public static let downloadProgress = Kind(rawValue: "download-progress")
     public static let warning = Kind(rawValue: "warning")
     public static let signingStarted = Kind(rawValue: "signing-started")
     public static let signingFinished = Kind(rawValue: "signing-finished")

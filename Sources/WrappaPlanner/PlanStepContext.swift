@@ -15,6 +15,8 @@ actor PlanStepContext: CoreStepContext {
   private(set) var app: AppRecord?
   private(set) var reads: [URL] = []
   private(set) var network = false
+  /// Whether it downloads something no checksum pins, so its key is worked out when built.
+  private(set) var unpinnedDownload = false
 
   init(request: PlanningRequest, access: Access, folder: URL, at: SourceLocation) {
     self.request = request
@@ -50,6 +52,27 @@ actor PlanStepContext: CoreStepContext {
     }
     reads.append(full)
     return full
+  }
+
+  /// docs/isolation.md § "Requests wrappa makes" - a request is allowed, pinned by a
+  /// checksum, or beneath an input's URL; one that isn't fails the plan, saying how it
+  /// could be.
+  func requestAccess(_ url: String, pinned: Bool) async throws {
+    if pinned { return }
+    unpinnedDownload = true
+    if !access.allowsRequest(url) {
+      throw Problem(
+        check: "request-not-allowed",
+        message:
+          "\(url) may not be requested: allow it (--allow-net-req), pin it with --checksum, or give it as an input",
+        location: at)
+    }
+  }
+
+  nonisolated func download(_ url: String, checksum: String?, mirrors: [String], name: String)
+    async throws -> URL
+  {
+    throw Refusal("a download is made from a step's work, which isn't done when it's planned")
   }
 
   func networkAccess() async throws {

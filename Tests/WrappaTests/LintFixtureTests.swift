@@ -8,7 +8,10 @@ import WrappaTestSupport
 /// check id and line (Tests/Fixtures/lint; each case cites its requirement).
 @Suite struct LintFixtureTests {
   @Test(arguments: try readyFixtures(in: "lint"))
-  func lintsAsTheSpecSays(fixture: FixtureCase) async throws {
+  func lintsAsTheSpecSays(fixture original: FixtureCase) async throws {
+    let prepared = try await prepared(original)
+    defer { prepared.cleanUp() }
+    let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
     let wrappa = try fixtureWrappa(fixture, caches: caches)

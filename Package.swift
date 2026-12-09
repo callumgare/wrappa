@@ -17,8 +17,12 @@ let package = Package(
     // Writing code instructions: WrappaInstruction, StepContext, signatures, values.
     // A public product with the JSON transport, in M5.
     .target(name: "WrappaExtensionKit"),
+    // macOS's C libraries the SDK has no headers for (libarchive), declared by hand.
+    // Everything it links is in /usr/lib, so the launcher may link it.
+    .target(name: "CWrappaSystem", linkerSettings: [.linkedLibrary("archive")]),
     // wrappa's own instructions that do work, written against WrappaExtensionKit.
-    .target(name: "WrappaCoreInstructions", dependencies: ["WrappaExtensionKit"]),
+    .target(
+      name: "WrappaCoreInstructions", dependencies: ["WrappaExtensionKit", "CWrappaSystem"]),
     // Binding, values, scopes, checks and the plan.
     .target(
       name: "WrappaPlanner",
@@ -28,7 +32,9 @@ let package = Package(
     // Running steps: RUN's sandbox, processes, mounts, executable handlers.
     .target(
       name: "WrappaExecutor",
-      dependencies: ["WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions"]),
+      dependencies: [
+        "WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions", "CWrappaSystem",
+      ]),
     // The launcher's revision, a hash of its sources, written by Scripts/rebuild-launcher.
     .target(name: "WrappaLauncherRevision"),
     // The public API.

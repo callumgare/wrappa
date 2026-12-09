@@ -71,3 +71,82 @@ package enum HostPath {
     return full
   }
 }
+
+extension Access {
+  /// Whether any request is allowed (`--allow-net-req=*`).
+  package var allowsAnyRequest: Bool { requests.contains("*") }
+
+  /// Whether wrappa may request a URL: it's at or beneath an allowed request once both
+  /// are resolved, or on a host allowed alone (docs/isolation.md § "Allowed requests",
+  /// § "How a URL is resolved"). A pinned request needs no allowing, which is the
+  /// caller's to know.
+  package func allowsRequest(_ url: String) -> Bool {
+    if allowsAnyRequest { return true }
+    guard let resolved = RequestURL(url) else { return false }
+    return requests.contains { allowed in
+      if !allowed.contains("://") {
+        // A host alone allows every https and http URL on it, on any port.
+        return resolved.host == allowed.lowercased()
+      }
+      guard let base = RequestURL(allowed) else { return false }
+      return resolved.isAtOrBeneath(base)
+    }
+  }
+}
+
+/// A URL as it's compared (docs/isolation.md § "How a URL is resolved"): its scheme and
+/// host in lower case, a default port dropped, `.` and `..` segments taken out, and its
+/// segments percent-decoded, so one encoding of a name matches another. A query and
+/// fragment are left out.
+package struct RequestURL: Sendable, Hashable {
+  package var scheme: String
+  package var host: String
+  package var port: Int?
+  package var segments: [String]
+
+  /// An `http` or `https` URL, resolved; nil for anything else.
+  package init?(_ text: String) {
+    guard let components = URLComponents(string: text),
+      let scheme = components.scheme?.lowercased(), ["http", "https"].contains(scheme),
+      let host = components.host?.lowercased(), !host.isEmpty
+    else { return nil }
+    self.scheme = scheme
+    self.host = host
+    let defaultPort = scheme == "https" ? 443 : 80
+    port = components.port == defaultPort ? nil : components.port
+    var segments: [String] = []
+    for raw in components.percentEncodedPath.split(separator: "/", omittingEmptySubsequences: false)
+      .dropFirst()
+    {
+      let segment = String(raw).removingPercentEncoding ?? String(raw)
+      switch segment {
+      case ".": continue
+      case "..": if !segments.isEmpty { segments.removeLast() }
+      default: segments.append(segment)
+      }
+    }
+    // A trailing `/` names the folder it ends: `/a/b/` is `/a/b`.
+    while segments.last == "" { segments.removeLast() }
+    self.segments = segments
+  }
+
+  /// Whether it's the same as another, or beneath it, segment by segment: `/a/b1` isn't
+  /// beneath `/a/b`.
+  package func isAtOrBeneath(_ base: RequestURL) -> Bool {
+    scheme == base.scheme && host == base.host && port == base.port
+      && segments.count >= base.segments.count
+      && Array(segments.prefix(base.segments.count)) == base.segments
+  }
+
+  /// Its last segment, percent-decoded: a download's name. Nil when the path ends in `/`
+  /// or is empty (docs/wrappfile/instructions.md § "ADD" - a download's name).
+  package static func name(of text: String) -> String? {
+    guard let components = URLComponents(string: text) else { return nil }
+    let path = components.percentEncodedPath
+    guard !path.isEmpty, !path.hasSuffix("/"),
+      let last = path.split(separator: "/").last
+    else { return nil }
+    let name = String(last).removingPercentEncoding ?? String(last)
+    return name.isEmpty || name == "." || name == ".." || name.contains("/") ? nil : name
+  }
+}

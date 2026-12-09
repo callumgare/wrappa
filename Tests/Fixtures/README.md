@@ -32,8 +32,9 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
 `plan/`'s. The case builds the app, then checks it against what's there:
 
 - `app.json`: the built app as a JSON subset: `files` (each with its
-  `mode`), `info-plist`, `launch-json`, `codesign-verify`, and `run`, which
-  runs the app's launcher.
+  `mode`, a file's `contents` as text, a symlink's `link`, its target),
+  `info-plist`, `launch-json`, `codesign-verify`, and `run`, which runs the
+  app's launcher.
 - `expected-files/<path from Contents>`: a file the app must hold, compared
   byte for byte.
 - `expected-plists/<path from Contents>`: a property list the app must hold,
@@ -42,7 +43,55 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
 - `error.json`: instead, the build must fail with this error, as a subset
   (`{"code": "step-failed"}`). `"message-contains": ["…"]` lists texts its
   message, or one of its problems', must hold: what the spec says a failure
-  names. `plan/`'s `error.json` takes it too.
+  names. `plan/`'s `error.json` takes it too. A `download-failed` error has
+  `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`).
+
+### Downloads and archives
+
+A case that downloads or unpacks may also have (a `plan/` or `lint/` case
+takes the first three too):
+
+- `make-archives.sh`: run with `/bin/sh` in a copy of the case, with
+  `PATH=/usr/bin:/bin:/usr/sbin`, before the case is planned, to make its
+  archives with macOS's tools. A case with one, or with a `server`, runs in
+  that copy, so `$CASE_DIR` is the copy.
+- `case.json`'s `server`: a local HTTP server (no test reaches the internet)
+  serving the case's `server/<percent-decoded path>`, with `Range`, and
+  `routes`: `{"/x": [{"status": 503, "retry-after": 0}, {"file": "server/x"}]}`,
+  each request to a path taking the next response in its list, the last
+  repeating. A response has `status` (200), `retry-after`, `file` (from the
+  case's folder), `body` (text) and `location`. `$SERVER`, the server's
+  origin, is replaced in the Wrappfile, `case.json` and the expected files.
+- `request`'s `allow-net-reqs`, as `--allow-net-req` gives them.
+- `requests.json`: every request the server got, in order, as
+  `[{"method": "GET", "path": "/x"}]`.
+- `case.json`'s `download-cache` (a hash's hex to a file of the case's), put
+  in the isolated download cache before the build, and `download-providers`,
+  the same, given by a caller's download provider.
+- `download-cache.json`: the download cache's files after the build, by
+  name, as a subset (`{"<hex>": {}}`, or `{"$absent": true}`).
+- `case.json`'s `after`: `absent`, paths that mustn't be there, and
+  `no-image-attached`, a disk image of the case's that mustn't be left
+  attached. `build/unpack-dmg` is skipped: disk images couldn't be attached
+  reliably on the Mac it was written on (diskarbitration stalls), so it's
+  for checking by hand.
+
+## `hash/`
+
+A `tree.json` describing a tree of files, made at test time (git can't hold
+empty folders, modes or times), `case.json`'s `path`, in it, to hash, and
+`expected.txt`, exactly what `wrappa hash` prints (`sha256:<hex>`):
+
+```json
+{"entries": [{"path": "bin/tool", "type": "file", "contents": "…", "executable": true},
+             {"path": "to-a", "type": "link", "target": "a.txt"},
+             {"path": "empty", "type": "folder", "mode": "0700"}]}
+```
+
+Entries are made in order, their folders as needed; a file is 644, or 755
+when `executable`, `mode` (octal text) overriding either; `mtime` and
+`xattrs` are set too. `nix-hash-path`, if given, is what `nix-hash` hashes
+for the cross-check, where Nix is installed.
 
 ## `lint/`
 

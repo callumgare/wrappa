@@ -26,11 +26,11 @@ Command Line Tools alone); wrappa's users need neither.
 
 | Path | Holds |
 | --- | --- |
-| `Package.swift`, `Sources/` | The core package, its targets its layers: `WrappaSyntax` (the parser), `WrappaExtensionKit` (`WrappaInstruction`, `StepContext`, signatures, `JSONValue`), `WrappaCoreInstructions` (`ADD`, `RUN`, `APP`, written against the kit), `WrappaPlanner`, `WrappaRuntime` (public), `WrappaExecutor` (sandboxed steps), `Wrappa` (public: the API and the builder), `WrappaLauncherRevision`, and `wrappa-launcher`, which may never depend on the parser or planner (a test enforces it) |
+| `Package.swift`, `Sources/` | The core package, its targets its layers: `WrappaSyntax` (the parser), `WrappaExtensionKit` (`WrappaInstruction`, `StepContext`, signatures, `JSONValue`), `WrappaCoreInstructions` (`ADD`, `RUN`, `APP`, the folder checksum and wrappa's own unpackers, written against the kit), `WrappaPlanner`, `WrappaRuntime` (public), `WrappaExecutor` (sandboxed steps, downloads and the download cache), `CWrappaSystem` (macOS's C libraries the SDK has no headers for, such as libarchive, declared by hand; only `/usr/lib`, so the launcher may link it), `Wrappa` (public: the API and the builder), `WrappaLauncherRevision`, and `wrappa-launcher`, which may never depend on the parser or planner (a test enforces it) |
 | `Sources/Wrappa/Resources/` | What ships with the library, checked in: the launcher, built universal by `Scripts/rebuild-launcher`, and the generic icon, compiled by `Scripts/rebuild-icon`. A test fails when either is stale |
 | `cli/` | The `wrappa` CLI (module `WrappaCLI`), its own package so swift-argument-parser never reaches a caller |
 | `Tests/<Target>Tests/` | Each target's tests; `Tests/PackageTests/` checks the targets' boundaries and that every doc citation resolves |
-| `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs |
+| `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs, trees made from `tree.json`, and a local HTTP server (tests never reach the internet) |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 

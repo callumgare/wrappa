@@ -13,10 +13,13 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var lastLines: [String]
   /// For `program-missing`, `link-out-of-app` and `special-file`: the path in the app.
   public var path: String?
+  /// For `download-failed`: each URL tried, in order, and why it failed.
+  public var failures: [DownloadFailure]
 
   public init(
     code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
-    exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil
+    exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil,
+    failures: [DownloadFailure] = []
   ) {
     self.code = code
     self.summary = summary
@@ -25,6 +28,18 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     self.exitCode = exitCode
     self.lastLines = lastLines
     self.path = path
+    self.failures = failures
+  }
+
+  /// One URL of a download that failed, and why.
+  public struct DownloadFailure: Sendable, Hashable {
+    public var url: String
+    public var reason: String
+
+    public init(url: String, reason: String) {
+      self.url = url
+      self.reason = reason
+    }
   }
 
   public var description: String { summary }
@@ -54,6 +69,8 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     public static let signingFailed = Code(rawValue: "signing-failed")
     /// The destination holds an app `replacing` refuses.
     public static let destinationTaken = Code(rawValue: "destination-taken")
+    /// A download failed, or didn't match its checksum, at every URL it has.
+    public static let downloadFailed = Code(rawValue: "download-failed")
     /// A program would have to run in a sandbox inside the caller's.
     public static let callerIsSandboxed = Code(rawValue: "caller-is-sandboxed")
   }

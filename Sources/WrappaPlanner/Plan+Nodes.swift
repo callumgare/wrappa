@@ -35,6 +35,8 @@ extension PlannedStep {
     if let loopName { json["name"] = .string(loopName) }
     if let list { json["list"] = list }
     if let value { json["value"] = value }
+    if let unpacker { json["unpacker"] = .string(unpacker) }
+    if keyWorkedOutWhenBuilt { json["key"] = .null }
     return .object(json)
   }
 

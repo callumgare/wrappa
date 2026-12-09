@@ -7,9 +7,12 @@ import WrappaTestSupport
 
 /// A `Wrappa` for a fixture case: caches of its own, the Mac the case gives, and the
 /// resource bundle the build made.
-func fixtureWrappa(_ fixture: FixtureCase, caches: URL) throws -> Wrappa {
+func fixtureWrappa(
+  _ fixture: FixtureCase, caches: URL, downloadProviders: [any DownloadProvider] = []
+) throws -> Wrappa {
   var configuration = Configuration(
-    caches: .isolated(at: caches), resourceFolder: try builtProductsFolder())
+    caches: .isolated(at: caches), downloadProviders: downloadProviders,
+    resourceFolder: try builtProductsFolder())
   if let mac = fixture.info.mac {
     configuration.mac = Mac(
       arch: mac.arch ?? "arm64", macos: mac.macos ?? "15.0", home: mac.home ?? "/Users/someone")
@@ -18,8 +21,8 @@ func fixtureWrappa(_ fixture: FixtureCase, caches: URL) throws -> Wrappa {
 }
 
 /// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,
-/// `allow-paths`, `inputs` (each text, as `--input` gives it) and `target`, placeholders
-/// replaced.
+/// `allow-paths`, `allow-net-reqs`, `inputs` (each text, as `--input` gives it) and
+/// `target`, placeholders replaced.
 func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
   var request = BuildRequest(wrappfile: fixture.file("Wrappfile"))
   let given = fixture.info.request?.replacing(fixture.placeholders)
@@ -37,6 +40,9 @@ func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
       }
     }
   }
+  if case .array(let requests)? = given?["allow-net-reqs"] {
+    for case .string(let url) in requests { request.access.requests.append(url) }
+  }
   return request
 }
 
@@ -53,6 +59,8 @@ func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
   }
   return .object([
     "code": .string(error.code.rawValue),
+    "failures": .array(
+      error.failures.map { .object(["url": .string($0.url), "reason": .string($0.reason)]) }),
     "problems": .array(
       error.problems.map { problem in
         var at: [String: WrappaTestSupport.JSONValue] = [:]
@@ -106,7 +114,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
 /// off as its part lands.
-let pendingFixtures: [String] = ["dl-", "unpack-", "proc-", "store-", "mount-"]
+let pendingFixtures: [String] = ["proc-", "store-", "mount-"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {
@@ -119,7 +127,10 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
 /// it (Tests/Fixtures/plan; each case cites its requirement).
 @Suite struct PlanFixtureTests {
   @Test(arguments: try readyFixtures(in: "plan"))
-  func plansAsTheSpecSays(fixture: FixtureCase) async throws {
+  func plansAsTheSpecSays(fixture original: FixtureCase) async throws {
+    let prepared = try await prepared(original)
+    defer { prepared.cleanUp() }
+    let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
     let wrappa = try fixtureWrappa(fixture, caches: caches)
@@ -147,10 +158,16 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
 /// run, or the failure that stops it (Tests/Fixtures/build).
 @Suite struct BuildFixtureTests {
   @Test(arguments: try readyFixtures(in: "build"))
-  func buildsAsTheSpecSays(fixture: FixtureCase) async throws {
+  func buildsAsTheSpecSays(fixture original: FixtureCase) async throws {
+    let prepared = try await prepared(original)
+    defer { prepared.cleanUp() }
+    let fixture = prepared.fixture
     let work = try temporaryFolder("build")
     defer { try? FileManager.default.removeItem(at: work) }
-    let wrappa = try fixtureWrappa(fixture, caches: work.appending(path: "caches"))
+    let caches = work.appending(path: "caches")
+    try prepared.seedDownloadCache(caches: caches)
+    let wrappa = try fixtureWrappa(
+      fixture, caches: caches, downloadProviders: prepared.downloadProviders)
     var request = fixtureRequest(fixture)
     let app = work.appending(path: "Out/Built.app", directoryHint: .isDirectory)
     request.destination = .init(app)
@@ -167,11 +184,15 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         try checkFiles(app, fixture: fixture)
       }
     } catch {
+      if fixture.name == "unpack-dmg", "\(error)".contains("couldn't be attached") {
+        try Test.cancel("skipped: this Mac can't attach disk images: \(error)")
+      }
       #expect(expectsError, "failed: \(error)")
       if expectsError {
         try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
+    try prepared.checkAfter(caches: caches)
   }
 
   /// The built app as `app.json` describes it: `files` (each with its `mode`),
@@ -235,12 +256,23 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         var found: [String: WrappaTestSupport.JSONValue] = [:]
         for path in files.keys {
           let url = contents.appending(path: path)
+          let filePath = url.path(percentEncoded: false)
           guard
-            let attributes = try? FileManager.default.attributesOfItem(
-              atPath: url.path(percentEncoded: false)),
+            let attributes = try? FileManager.default.attributesOfItem(atPath: filePath),
             let mode = attributes[.posixPermissions] as? Int
           else { continue }
-          found[path] = .object(["mode": .string(String(mode, radix: 8))])
+          var file: [String: WrappaTestSupport.JSONValue] = [
+            "mode": .string(String(mode, radix: 8))
+          ]
+          // A link's target, as it's written; a file's contents, as text.
+          if let target = try? FileManager.default.destinationOfSymbolicLink(atPath: filePath) {
+            file["link"] = .string(target)
+          } else if attributes[.type] as? FileAttributeType == .typeRegular,
+            let data = FileManager.default.contents(atPath: filePath)
+          {
+            file["contents"] = .string(String(decoding: data, as: UTF8.self))
+          }
+          found[path] = .object(file)
         }
         description["files"] = .object(found)
       }

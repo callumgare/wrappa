@@ -1,10 +1,8 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `ADD`: puts a file or folder in the tree (docs/wrappfile/instructions.md § "ADD").
-///
-/// From a path of the Mac's, or another stage's (`stage://`); a download, unpacking and
-/// mirrors come in M3.
+/// `ADD`: puts a file or folder in the tree (docs/wrappfile/instructions.md § "ADD"): one
+/// of the Mac's, another stage's (`stage://`) or a download, as it is or unpacked.
 public struct Add: WrappaInstruction {
   public static let keyword = "ADD"
   public static let usableIn: Set<Use> = [.build]
@@ -19,38 +17,129 @@ public struct Add: WrappaInstruction {
 
   public init() {}
 
+  /// Whether a source is a download wrappa makes itself: `http` or `https`.
+  static func isDownload(_ source: String) -> Bool {
+    let lower = source.lowercased()
+    return lower.hasPrefix("http://") || lower.hasPrefix("https://")
+  }
+
   public func body(_ step: any StepContext) async throws {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("ADD is wrappa's own")
     }
-    if !mirrors.isEmpty { throw core.notYetSupported("ADD --mirror") }
-    if !unpack.isEmpty { throw core.notYetSupported("ADD --unpack") }
     let stage = Self.stagePath(source)
-    if stage == nil && source.contains("://") {
+    let download = Self.isDownload(source)
+    if stage == nil && !download && source.contains("://") {
       throw core.notYetSupported("ADD from \(source)")
     }
-    let mode = try chmod.map { try Self.mode($0) }
-
-    // docs/wrappfile/instructions.md § "ADD" - a stage's path is always allowed: it's read
-    // from that stage's tree, built first.
-    let read = stage == nil ? try await step.fsAccess(source, checksum: checksum) : nil
-    try await step.work("add") {
-      let contents = try step.tree()
-      let from = try read ?? Self.stageFile(stage!, in: core)
-      let added = try FileCopy.add(from, to: destination, in: contents, mode: mode)
-      // What's checked is what's in the tree, not the source read again
-      // (docs/wrappfile/instructions.md § "ADD" - a folder is checked as it's added).
-      if let checksum, let file = added.first, added.count == 1 {
-        do {
-          try FileChecksum.verify(file, matches: checksum)
-        } catch {
-          try? AppTree.removeTree(file)
-          throw error
-        }
-      } else if checksum != nil {
-        throw core.notYetSupported("a folder's checksum (its NAR hash)")
+    let levels = try unpackLevels(core)
+    // docs/wrappfile/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
+    // for a download.
+    if !mirrors.isEmpty {
+      if checksum == nil {
+        throw core.problem(
+          "mirror-without-checksum",
+          "ADD --mirror needs --checksum: the checksum is what makes another URL safe")
+      }
+      if !download {
+        throw core.problem(
+          "mirror-not-a-download", "ADD --mirror is for a download, and \(source) isn't one")
       }
     }
+    let mode = try chmod.map { try Self.mode($0) }
+    var downloadName = "download"
+    if download {
+      // A download's name is its URL's last segment; one ending in `/` has none, so
+      // <dest> must name the file.
+      if let own = RequestURL.name(of: source) {
+        downloadName = own
+      } else if destination.hasSuffix("/") {
+        throw core.problem(
+          "download-needs-a-name",
+          "\(source) names no file, so ADD's destination must: \(destination) ends in /")
+      }
+      try await core.requestAccess(source, pinned: checksum != nil)
+    }
+    // docs/wrappfile/instructions.md § "ADD" - a stage's path is always allowed: it's read
+    // from that stage's tree, built first.
+    let read =
+      stage == nil && !download ? try await step.fsAccess(source, checksum: checksum) : nil
+    if let read, !levels.isEmpty, Self.isFolder(read) {
+      throw core.problem(
+        "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
+    }
+    let name = downloadName
+    try await step.work("add") {
+      let contents = try step.tree()
+      let temporary = try core.temporaryFolder()
+      var from: URL
+      if download {
+        // Checked against the checksum as it's downloaded.
+        from = try await core.download(
+          source, checksum: checksum, mirrors: mirrors, name: name)
+      } else {
+        from = try read ?? Self.stageFile(stage!, in: core)
+        if let checksum {
+          // What's checked is what's added, alone: a copy of the source of its own, before
+          // it's merged into what's at <dest>, unpacked, or given --chmod
+          // (docs/wrappfile/instructions.md § "ADD" - a folder is checked as it's added).
+          let copy = temporary.appending(
+            path: "checked-\(UUID().uuidString)/\(from.lastPathComponent)")
+          try FileManager.default.createDirectory(
+            at: copy.deletingLastPathComponent(), withIntermediateDirectories: true)
+          try FileManager.default.copyItem(at: from, to: copy)
+          try FileChecksum.verify(copy, matches: checksum)
+          from = copy
+        }
+      }
+      if !levels.isEmpty {
+        guard !Self.isFolder(from) else {
+          throw core.problem(
+            "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
+        }
+        from = try Self.unpack(from, levels: levels, temporary: temporary)
+      }
+      try FileCopy.add(from, to: destination, in: contents, mode: mode)
+    }
+  }
+
+  /// `--unpack`'s levels, in order: a path in the archive, or nil for all of it. Every
+  /// one but the last names the file the next unpacks.
+  func unpackLevels(_ core: any CoreStepContext) throws -> [String?] {
+    var levels: [String?] = []
+    for (index, value) in unpack.enumerated() {
+      switch value {
+      case .string(let path) where !path.isEmpty: levels.append(path)
+      case .bool(true) where index == unpack.count - 1: levels.append(nil)
+      default:
+        throw core.problem(
+          "wrong-kind",
+          "ADD --unpack: every --unpack but the last names the file the next one unpacks")
+      }
+    }
+    return levels
+  }
+
+  /// Unpacks a file over each level in turn, in a folder of the step's own; returns the
+  /// last level's file, or the folder holding all of it.
+  static func unpack(_ archive: URL, levels: [String?], temporary: URL) throws -> URL {
+    var current = archive
+    for (index, level) in levels.enumerated() {
+      let folder = temporary.appending(path: "unpacked-\(index)-\(UUID().uuidString)")
+      if let path = level {
+        current = try Unpacker.extract(path, from: current, into: folder, temporary: temporary)
+      } else {
+        try Unpacker.unpackAll(current, into: folder, temporary: temporary)
+        current = folder
+      }
+    }
+    return current
+  }
+
+  static func isFolder(_ url: URL) -> Bool {
+    var isFolder: ObjCBool = false
+    return FileManager.default.fileExists(
+      atPath: url.path(percentEncoded: false), isDirectory: &isFolder) && isFolder.boolValue
   }
 
   /// `stage://<stage>/<path>`'s stage and path, or nil for another source

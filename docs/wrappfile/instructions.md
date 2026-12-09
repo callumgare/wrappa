@@ -211,7 +211,8 @@ not more sources.
     packed unless another `--unpack` follows, so unpacking several levels
     takes an `--unpack` for each.
   - **Each further `--unpack` unpacks what the one before it gave**, in order.
-    So every `--unpack` but the last names one file, which the next unpacks:
+    So every `--unpack` but the last names one file, which the next unpacks
+    (a bare one before another is an error when it's planned, `wrong-kind`):
     in the last example, `Drift/data.zip` is taken out of the download, then
     all of it is unpacked into `Resources/game/`.
   - **Each archive is unpacked by the newest unpacker that matches it**:

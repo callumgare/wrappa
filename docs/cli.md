@@ -288,6 +288,12 @@ above are implemented:
 | `no-launch` | a target that reaches no `LAUNCH` and has no `APP --executable` |
 | `two-editors` | an `EDIT` with options of two editors (`--ini` and `--plist`), which uses one ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)) |
 | `create-with-glob` | an `EDIT --create` whose `--ini` target is a glob, with no one file to make |
+| `request-not-allowed` | a URL wrappa would request (an `ADD` of one) that no checksum pins and nothing allows: no allowed request, and not beneath an input's URL ([isolation.md § "Requests wrappa makes"](isolation.md#requests-wrappa-makes)) |
+| `any-request-allowed` | a warning: `--allow-net-req=*` allows any request, so requests aren't checked |
+| `mirror-without-checksum` | an `ADD --mirror` on an `ADD` with no `--checksum`, which is what makes another URL safe ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)) |
+| `mirror-not-a-download` | an `ADD --mirror` whose source isn't a download |
+| `download-needs-a-name` | an `ADD` of a URL whose path ends in `/`, so names no file, to a destination that ends in `/` too |
+| `unpack-not-a-file` | an `ADD --unpack` whose source is a folder: only a file is unpacked |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

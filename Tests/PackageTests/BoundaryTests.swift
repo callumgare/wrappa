@@ -17,6 +17,15 @@ import WrappaTestSupport
     #expect(!closure.contains("Wrappa"))
   }
 
+  /// `CWrappaSystem` declares macOS's own C libraries and depends on nothing; the
+  /// launcher may link it, as everything it links is in `/usr/lib` (the launcher's
+  /// linked libraries are checked in LauncherResourceTests).
+  @Test func theSystemDeclarationsStandAlone() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "CWrappaSystem") == ["CWrappaSystem"])
+    #expect(package.closure(of: "wrappa-launcher").contains("CWrappaSystem"))
+  }
+
   /// @see docs/swift-api.md § "WrappaRuntime"
   @Test func theRuntimeNeedsNoPlannerAndNoAppKit() throws {
     let package = try Self.package.get()

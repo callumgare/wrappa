@@ -57,7 +57,7 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
 @Suite struct CommandTests {
   static let commands: [[String]] = [
     ["store", "list"], ["store", "remove", "key", "--shared"],
-    ["clean", "layers"], ["hash", "."], ["module", "wine", "audit", "--format", "json"],
+    ["clean", "layers"], ["module", "wine", "audit", "--format", "json"],
   ]
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 1 for a command that failed.

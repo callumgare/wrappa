@@ -81,6 +81,16 @@ package protocol CoreStepContext: StepContext {
   /// Another stage's tree, its `Contents/` folder, built before the step that reads it
   /// (docs/wrappfile/paths.md § "`stage://`"), by its name as the plan writes it.
   func stageContents(_ stage: String) throws -> URL
+  /// Declares requesting a URL, as wrappa does for a download: one pinned by a checksum
+  /// needs no allowing; another must be allowed, or the plan fails
+  /// (docs/isolation.md § "Requests wrappa makes").
+  func requestAccess(_ url: String, pinned: Bool) async throws
+  /// Downloads a URL, or one of its mirrors, in order, into the step's temporary folder
+  /// under `name`, and returns the file. A pinned one is looked for in the download cache
+  /// first and kept there (docs/building/caching.md § "The download cache"). Only from
+  /// the work.
+  func download(_ url: String, checksum: String?, mirrors: [String], name: String) async throws
+    -> URL
 }
 
 /// What one `APP` says of the app: each value it gives, `nil` where it gives none.

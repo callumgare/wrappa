@@ -93,6 +93,11 @@ public struct PlannedStep: Sendable, Hashable {
   public var list: JSONValue?
   /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
   public var value: JSONValue?
+  /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own.
+  public var unpacker: String?
+  /// Whether its layer key is worked out only when it's built: a download no checksum
+  /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
+  public var keyWorkedOutWhenBuilt = false
 
   public struct Option: Sendable, Hashable {
     public var name: String

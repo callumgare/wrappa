@@ -261,14 +261,7 @@ struct Planning {
     if !problems.isEmpty {
       throw PlanningFailed(problems: problems, warnings: Self.once(warnings))
     }
-    if request.access.allowsAnyPath {
-      // docs/isolation.md § "Allowed paths" - `*` allows any path, with a warning.
-      warnings.append(
-        Problem(
-          check: "any-path-allowed",
-          message: "any path outside the app may be read: paths aren't being checked",
-          location: nil))
-    }
+    warnings += Self.accessWarnings(request.access)
     return Plan(
       target: target.map { graph.stages[$0]!.display },
       app: PlannedApp(
@@ -360,11 +353,18 @@ struct Planning {
       merge(record)
       return
     }
-    steps.append(
-      PlannedStep(
-        keyword: signature.keyword,
-        options: use.options.map { .init(name: $0.name, value: $0.value) },
-        arguments: use.arguments, at: node.location, via: expansion.via))
+    var step = PlannedStep(
+      keyword: signature.keyword,
+      options: use.options.map { .init(name: $0.name, value: $0.value) },
+      arguments: use.arguments, at: node.location, via: expansion.via)
+    if signature.keyword == "ADD" {
+      // docs/building/planning.md § "Its schema" - which unpacker unpacks: wrappa's own,
+      // as no other can be registered yet (M5); and a download no checksum pins has its
+      // key worked out when built, from what it got.
+      if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
+      step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
+    }
+    steps.append(step)
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up

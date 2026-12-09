@@ -134,8 +134,35 @@ struct Builder {
     var access = try wrappa.planningRequest(request).access
     access.paths += plan.inputAccess.paths
     access.requests += plan.inputAccess.requests
+    let providers = wrappa.configuration.downloadProviders.map { provider in
+      { @Sendable (checksum: Checksum) async throws -> URL? in
+        try await provider.file(for: checksum)
+      }
+    }
+    let downloader = Downloader(
+      cache: wrappa.configuration.downloadCache, providers: providers, access: access,
+      userAgent: "wrappa/\(Wrappa.version)",
+      onProgress: { url, received, total in
+        onEvent(
+          BuildEvent(
+            kind: .downloadProgress, build: buildID, time: Date(),
+            fields: [
+              "url": .string(url), "received": .number(Double(received)),
+              "total": total.map { .number(Double($0)) } ?? .null,
+            ]))
+      },
+      onWarning: { message in
+        onEvent(
+          BuildEvent(
+            kind: .warning, build: buildID, time: Date(),
+            fields: [
+              "message": .string(message),
+              "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
+            ]))
+      })
     let context = BuildStepContext(
-      contents: contents, access: access, temporary: temporary, stages: stages
+      contents: contents, access: access, temporary: temporary, stages: stages,
+      downloader: downloader
     ) {
       stream, line in
       lines.append(line)
@@ -156,6 +183,12 @@ struct Builder {
         exitCode: exit.status, lastLines: lines.lines)
     } catch let error as WrappaError {
       throw error
+    } catch let failed as DownloadFailed {
+      // docs/swift-api.md § "Failing" - each URL, and why it failed.
+      throw WrappaError(
+        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
+        lastLines: lines.lines,
+        failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
     } catch {
       throw WrappaError(
         code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,

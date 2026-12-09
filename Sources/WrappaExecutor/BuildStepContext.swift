@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// What an instruction's body is given when its step is built: its needs checked again
@@ -12,18 +13,25 @@ package actor BuildStepContext: CoreStepContext {
   package let temporary: URL
   /// The trees of the stages built before it, their `Contents/` folders, by name.
   package let stages: [String: URL]
+  /// What downloads its URLs; nil where nothing may be downloaded.
+  package let downloader: Downloader?
   private let onOutput: @Sendable (OutputStream, String) -> Void
   private var network = false
   private var reads: [URL] = []
+  /// What each download got, by its URL: the hash a download without a checksum adds to
+  /// the step's key (docs/building/layers.md § "What a source adds to a key").
+  package private(set) var downloaded: [String: Checksum] = [:]
 
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
+    downloader: Downloader? = nil,
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
     self.contents = contents
     self.access = access
     self.temporary = temporary
     self.stages = stages
+    self.downloader = downloader
     self.onOutput = onOutput
   }
 
@@ -41,6 +49,34 @@ package actor BuildStepContext: CoreStepContext {
     }
     reads.append(url)
     return url
+  }
+
+  /// Checked again when built, as planning did (docs/isolation.md § "When it's checked").
+  package func requestAccess(_ url: String, pinned: Bool) async throws {
+    if !pinned && !access.allowsRequest(url) {
+      throw Refusal("\(url) isn't allowed, and isn't pinned by a checksum: nothing requests it")
+    }
+  }
+
+  package func download(_ url: String, checksum: String?, mirrors: [String], name: String)
+    async throws -> URL
+  {
+    guard let downloader else { throw Refusal("nothing may be downloaded here") }
+    var pinned: Checksum?
+    if let checksum {
+      guard let parsed = Checksum(checksum) else {
+        throw Refusal("\(checksum) isn't a checksum: it's written sha256:<hex>")
+      }
+      pinned = parsed
+    }
+    let folder = temporary.appending(
+      path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
+    let target = folder.appending(path: name)
+    let got = try await downloader.download(
+      url, checksum: pinned, mirrors: mirrors, to: target,
+      scratch: temporary.appending(path: "cache-clones", directoryHint: .isDirectory))
+    downloaded[url] = got
+    return target
   }
 
   package func networkAccess() async throws {

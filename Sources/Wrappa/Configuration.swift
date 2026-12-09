@@ -1,9 +1,15 @@
 import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaRuntime
 
 /// How a `Wrappa` is set up (docs/swift-api.md § "Configuring").
 public struct Configuration: Sendable {
   /// Where builds keep what they keep between builds.
   public var caches: Caches
+  /// Asked for a pinned file by its checksum before the download cache and the network
+  /// (docs/swift-api.md § "Configuring").
+  public var downloadProviders: [any DownloadProvider]
   /// What a step's `PATH` is worked out from; the process's own by default.
   public var searchPath: [String]
   /// A folder holding wrappa's resource bundle (`wrappa_Wrappa.bundle`), for a caller that
@@ -12,15 +18,19 @@ public struct Configuration: Sendable {
   public var resourceFolder: URL?
   /// The Mac a plan is made for, given rather than read: for tests.
   package var mac: Mac?
+  /// The account's home and the shared download cache, given rather than read: for tests.
+  package var roots: Roots = .standard
 
   public init(
     caches: Caches = .standard,
+    downloadProviders: [any DownloadProvider] = [],
     searchPath: [String] = ProcessInfo.processInfo.environment["PATH"].map {
       $0.split(separator: ":").map(String.init)
     } ?? [],
     resourceFolder: URL? = nil
   ) {
     self.caches = caches
+    self.downloadProviders = downloadProviders
     self.searchPath = searchPath
     self.resourceFolder = resourceFolder
   }
@@ -42,4 +52,22 @@ public struct Configuration: Sendable {
       }
     }
   }
+
+  /// The download cache (docs/building/caching.md § "The download cache"): shared by
+  /// every account, with the account's own as its fallback; or the isolated folder's.
+  var downloadCache: DownloadCache {
+    switch caches {
+    case .standard:
+      .standard(shared: roots.sharedDownloads, accountCaches: roots.accountCaches)
+    case .isolated(let folder): .isolated(at: folder)
+    }
+  }
+}
+
+/// Gives pinned files by their checksum, such as a game's shipped downloads. What one
+/// gives is checked against the checksum as any download is; a file that doesn't match is
+/// passed over, with a warning (docs/swift-api.md § "Configuring").
+public protocol DownloadProvider: Sendable {
+  /// The file for a checksum, or nil when it has none.
+  func file(for checksum: Checksum) async throws -> URL?
 }

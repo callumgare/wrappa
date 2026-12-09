@@ -1,23 +1,16 @@
-import CryptoKit
 import Foundation
 import WrappaExtensionKit
 
-/// A file's checksum, as `ADD --checksum` pins one: `sha256:<hex>` of its bytes
+/// A file's or folder's checksum, as `ADD --checksum` pins one
 /// (docs/wrappfile/instructions.md § "ADD").
 package enum FileChecksum {
   /// The checksum of a file's bytes.
   package static func of(_ file: URL) throws -> String {
-    let handle = try FileHandle(forReadingFrom: file)
-    defer { try? handle.close() }
-    var hasher = SHA256()
-    while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
-      hasher.update(data: chunk)
-    }
-    return "sha256:" + hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    try Checksum.ofFile(file).description
   }
 
-  /// Fails unless the file at a path matches a checksum. A folder's checksum, its NAR
-  /// hash, comes in M3.
+  /// Fails unless what's at a path matches a checksum: a file's bytes, or a folder's NAR
+  /// serialisation (the folder checksum).
   package static func verify(_ path: URL, matches expected: String) throws {
     var isFolder: ObjCBool = false
     guard
@@ -26,11 +19,9 @@ package enum FileChecksum {
     else {
       throw Refusal("\(path.path(percentEncoded: false)) isn't there")
     }
-    if isFolder.boolValue {
-      throw Refusal("a folder's checksum isn't supported yet (M3)")
-    }
-    let actual = try of(path)
-    guard actual.lowercased() == expected.lowercased() else {
+    let actual =
+      isFolder.boolValue ? try NAR.checksum(of: path) : try Checksum.ofFile(path)
+    guard actual.description == expected.lowercased() else {
       throw Refusal(
         "\(path.path(percentEncoded: false)) doesn't match its checksum: expected \(expected), found \(actual)"
       )
