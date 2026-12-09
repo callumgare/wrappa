@@ -104,7 +104,9 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   the slot's kind, as a word is ([A value in a word](#a-value-in-a-word)):
   `--one-of=metal,opengl` is `["metal", "opengl"]`, and `--one-of=1,2` for
   a number slot `[1, 2]`. A value with a comma in it needs the list form.
-- **`--pattern=<regex>`** allows only text matching it.
+- **`--pattern=<regex>`** allows only text matching it. A `$` in it is
+  written `$$`, as anywhere outside a raw command
+  ([syntax.md § "Words and quoting"](syntax.md#words-and-quoting)).
 - **`--min=` and `--max=`** bound a number, or a list's length.
 - **`--default=<value>`** is its value when it isn't given. A slot with no
   default must be given, but for an option of kind `bool`, which is `false`
@@ -221,8 +223,10 @@ A `STATE` or `CONST` needn't say its kind:
   `--attempt=${state.attempt}` gives a number, and `--sizes=${const.sizes}`
   a list.
 - **A word with `${…}` and anything else in it is text**:
-  `"${state.attempt} of 3"`, `Resources/${const.dir}`. A list or object read
-  into one is an error, as it has no text of its own.
+  `"${state.attempt} of 3"`, `Resources/${const.dir}`. A number, a boolean
+  or `null` read into one is written as JSON writes it (`8 / 2` as `4`,
+  `false` as `false`). A list or object read into one is an error, as it
+  has no text of its own.
 - **A word with no `${…}`, given to a slot whose kind isn't text, is read as
   JSON**, as `--input` reads its value
   ([input.md § "Its value"](input.md#its-value)), and is an error if it

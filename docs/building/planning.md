@@ -140,8 +140,9 @@ there's nothing):
   that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
   **`app.entitlements`** is a set, written sorted. **`app.id`** is `null`
   when nothing gives one, which a plan shows and a build fails on.
-- **`inputs`** are those the target read, each as given, a
-  `host-relative-path` in full.
+- **`inputs`** are those the target read, each with the value it was
+  read as: given, or its default; of its kind (`--input port=8123` for a
+  `number` input is `8123`); a `host-relative-path` in full.
 - **`stores`** are those the build or the launch use, and those
   [`APP --store`](../wrappfile/instructions.md#app) names, each once: the
   `names` it's declared under, with their namespaces as a launch's
@@ -155,9 +156,14 @@ there's nothing):
 - **`stages`** are in the run order, each a `name` (`null` for the default
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
-  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes. What
-  a stage records (`APP`, `LAUNCH`) isn't among its steps: it's in `app`
-  and `launch`.
+  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes: what
+  the build runs, in order. What a stage records (`APP`, `LAUNCH`) isn't
+  among them, being in `app` and `launch`, nor are its declarations
+  (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`,
+  `REGISTER`), whose values are already in the steps that read them. An
+  `IF` decided while planning, a `FOR`, and a custom instruction are
+  there as the steps they come to, each step's `via` naming the custom
+  instructions it was expanded from.
 - **`build-end`** is the target's
   [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) steps, in the
   order they'll run (last-registered first), each with where it was
@@ -207,7 +213,9 @@ there's nothing):
   already a `$`, and a continued line joined to the one before it by one
   space, the `\` and the line's indent taken out), or
   `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
-  where it stood in the shell's quotes, so whoever runs it quotes it as
+  where it stood in the shell's quotes (in a build's steps, `read` is the
+  value it worked out to; in a launch, a tagged value, below), each run
+  of text between two of them one part, so whoever runs it quotes it as
   [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)
   says.
 - **A code instruction's use** names its implementation: a core module's

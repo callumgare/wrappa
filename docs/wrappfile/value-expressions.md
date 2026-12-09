@@ -64,8 +64,10 @@ A module's are read through its name: `${wine::const.bin}`
 - **Text with a meaning** (a wrapp-relative or host-relative path, a URL) is text, checked where
   it's given ([types.md](types.md)).
 - **Brackets hold a key worked out from another value**:
-  `${const.patches[param.id].url}`. A `${…}` never holds another, and
-  there are no modifiers (`:-`).
+  `${const.patches[param.id].url}`, or a list's item by its position,
+  from 0 (`${const.sizes[0]}`). A key that isn't there, or a position past
+  the list's end, is an error. A `${…}` never holds another, and there are
+  no modifiers (`:-`).
 
 ## Handles and values
 
@@ -142,7 +144,9 @@ hold `${…}`.
   spaces between two names.
 - **`+` adds numbers, or joins text or lists**, never mixing them: a number
   and text is an error, not a conversion, so text is built in a quoted
-  text (`"${state.attempt} of 3"`).
+  text (`"${state.attempt} of 3"`). **`-`, `*`, `/` and `%`** take
+  numbers only; `/` may give a fraction (`7 / 2` is `3.5`), and `%` is the
+  remainder. Dividing by zero is an error.
 - **There are no functions yet.**
 
 ## A trigger's data

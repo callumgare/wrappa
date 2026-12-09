@@ -60,9 +60,11 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
   Mac before asking for the next, and gives the build the copies.
 - **A value given always beats the default.**
 - **One missing is an error only if the build reads it**: a target that never
-  reads an input needn't be given it.
-- **One given that's declared but the target never reads is a warning**, not
-  an error, as whether it's read can depend on the Mac building (an `IF` on
+  reads an input needn't be given it. The error is at the first line that
+  reads it; a value that doesn't parse as the input's kind, at its
+  `INPUT`.
+- **One given that's declared but the target never reads is a warning**
+  (only this one, not also that nothing reads it), not an error, as whether it's read can depend on the Mac building (an `IF` on
   `${platform.arch}`). One given that the file declares nowhere is an error,
   so a misspelt name doesn't go unnoticed.
 

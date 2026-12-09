@@ -594,6 +594,10 @@ END
 How the app starts its program is decided by the build, as Docker keeps `CMD`
 in the Dockerfile: it depends on where the build put the program.
 
+- **Its arguments are text**, as a program's are: a word with no `${…}` is
+  its text (`3` is the text `3`), a value read alone that's a number or a
+  boolean is written as JSON writes it, a list is one argument for each
+  item, and an object is an error.
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
   absolute path, a program of the [host](../glossary.md#host)'s**
   (`LAUNCH /usr/bin/env WINEPREFIX=… MacOS/tool`), started by the app's
