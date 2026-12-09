@@ -310,6 +310,11 @@ defer { lock.release() }
   ([building/planning.md](building/planning.md)). Every app has one, an app
   with `APP --executable` included, so a program needn't repeat a key the
   Wrappfile made from an input or a module's param.
+- **`StoreLocation(app:named:)` finds only a recorded store**: one the
+  build uses, or one the Wrappfile names with
+  [`APP --store`](wrappfile/instructions.md#app). Any other name fails,
+  saying so, though the store may exist; a program that needs it names it
+  on `APP`, or finds it by its key.
 - **Making a store, and taking its lock**, follow
   [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
   exactly: the order, the link to the lock's file, and the check that the
@@ -376,11 +381,21 @@ returning the value it gives back
 
 The package's public products are `Wrappa` (everything above but the
 runtime), `WrappaRuntime`, one for each core module, and the libraries a
-core module is built on, where a caller's own launcher needs them too: the
-Wine library, plain Swift that knows nothing of Wrappfiles, depending on
-none of wrappa's other targets and named without "wrappa", which the wine
-module adapts and Second Chance's launcher uses directly
-([modules/wine.md](modules/wine.md)). The launcher an
+core module is built on, where a caller's own launcher needs them too.
+For Wine there are two, each plain Swift that knows nothing of Wrappfiles,
+depending on none of wrappa's other targets and named without "wrappa"
+([modules/wine.md § "The libraries"](modules/wine.md#the-libraries)):
+
+- **`WineKit`** manages Wine in general (prefixes, running programs,
+  shutting Wine down, the registry, drives, the disk image), with no
+  AppKit. The wine module adapts it, and a caller's own launcher uses it
+  directly.
+- **`WineHostKit`** depends on `WineKit` and adds Wine's
+  [host mode](glossary.md#host-mode), which shows a program's windows as
+  the app's own, with AppKit. The wine module never links it; Second
+  Chance's launcher does.
+
+The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it
 ([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).

@@ -30,8 +30,8 @@ Wrappfile:
 - nothing for `TOOL`: wrappa's own commands are its CLI's;
 - `store`, `bind` and `fetch` for `MOUNT-TYPE`
   ([RUN](../wrappfile/instructions.md#run));
-- `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `STATE CHANGE`,
-  `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
+- `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `QUIET`,
+  `STATE CHANGE`, `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
 
 wrappa has two more path schemes of its own, which can't be replaced:
@@ -712,7 +712,10 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   Wrappfile, as its instructions are, and can't be replaced: `LOG`, `FILE`,
   `GROWS` and `STALLED` (something written, appearing, growing, or not
   growing), `PROCESS` (a process starting, ending, or opening a window),
-  `SIGNAL` (a named signal's triggers), `STATE CHANGE` (a state changing),
+  `SIGNAL` (a named signal's triggers), `QUIET` (none of several named
+  signals triggering for a while,
+  [wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"](../wrappfile/states-and-signals.md#quiet-nothing-for-a-while)),
+  `STATE CHANGE` (a state changing),
   `CONDITION` (an expression becoming true) and `MANUAL TRIGGER` (a signal
   only `TRIGGER` triggers). `BUILD` is reserved too, for
   [`ON BUILD END`](../wrappfile/instructions.md#on-build-end), which isn't

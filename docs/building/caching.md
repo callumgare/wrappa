@@ -29,6 +29,11 @@ its step runs.
   `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once
   per Mac, whatever its URL, whichever [Wrappfile](../glossary.md#wrappfile) or [app](../glossary.md#app) asks for it, and
   whichever account builds it.
+- **Whichever URL filled it, any later build finds it**: a download's main
+  URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
+  `fetch` mount's `mirror=`), tried in order when the one before fails
+  ([wrappfile/instructions.md § "ADD"](../wrappfile/instructions.md#add)).
+  A file a mirror gave is checked against the hash as any download is.
 - **The folder is shared by every account.** wrappa makes it, if it isn't
   there, writable by everyone with the sticky bit set (as `/tmp` is), so any
   account can add a file but only the one that added it can remove it. Each
@@ -44,7 +49,8 @@ its step runs.
 - **The hash alone decides.** A downloaded file whose hash isn't the one
   pinned is never kept, and fails the step, so an error page served with a
   200, or a file replaced upstream, is never used or cached. The response's
-  status code isn't trusted.
+  status code isn't trusted. With mirrors, the step fails only once every
+  URL has, its error listing each and why.
 - **The hash is checked as a file is added, and again when another account
   uses it.** A file an account added itself is taken to be what its name
   says, so someone who changes one on purpose (to test something) gets what
@@ -66,7 +72,8 @@ its step runs.
   An interrupted download is resumed with `Range` where the server allows it.
 - **Downloading is polite**: one download at a time from each site, a
   User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,
-  three times at most.
+  three times at most, and only then trying the next mirror, if there is
+  one.
 - **What's cached is the file as downloaded.** Unpacking it
   (`ADD --unpack`) happens in the step, each time it runs: it isn't kept in
   the download cache, and no [layer](../glossary.md#layer) is kept after an `ADD`.

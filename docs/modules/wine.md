@@ -14,7 +14,7 @@ INPUT disc-2 --kind=host-relative-path
 STORE saves --key=com.example.nancy-drew.saves
 STORE settings --key=com.example.nancy-drew.settings
 
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   ADD ${input.disc-2} "C:\nancy-drew-disc"
   ADD ${input.disc-1} "C:\nancy-drew-disc"
@@ -52,26 +52,60 @@ keeps nothing.
   scheme, editor, command runner, mount types and watchable, built into
   wrappa and into the launcher, and a product of the package of its own
   (`WrappaWine`) ([swift-api.md](../swift-api.md)).
-- **A thin adapter over a library**: the code that manages Wine (prefixes,
-  running programs and shutting Wine down, the registry, drives, the disk
-  image, links and registry layers) is plain Swift that knows nothing of
-  Wrappfiles or the protocol, a product of the package depending on none
-  of wrappa's other targets. The module turns protocol requests into its
-  calls. A caller's own launcher (`APP --executable`, Second Chance's)
-  links the same library, so Wine behaves the same when an app is built
-  and when it's opened, whoever opens it
-  ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
-- **The library records its format in the prefix** (its own version, and
-  Wine's), and checks it when it opens one, failing clearly on a mismatch
-  rather than damaging a person's prefix.
+- **A thin adapter over a library**, `WineKit`
+  ([The libraries](#the-libraries)). The module turns protocol requests
+  into its calls. A caller's own launcher (`APP --executable`, Second
+  Chance's) links the same library, so Wine behaves the same when an app
+  is built and when it's opened, whoever opens it
+  ([A caller's own launcher](#a-callers-own-launcher)).
+- **The library records its format beside the prefix's image**, in
+  `SharedSupport/wine-prefix.json` ([Packing](#packing)), and checks it
+  when it opens a prefix, failing clearly on a mismatch rather than
+  damaging a person's prefix.
 - **It uses the [rosetta module](rosetta.md)**, as Wine is x86_64.
 - **Its stores' keys start `cafe.cals.wrappa.wine.`**, wrappa's bundle id,
   so they're never the same as an app's own ([Its stores](#its-stores)).
-- **Wine comes from `wine-mac-binaries`**: every Wine release built for
-  macOS, pinned and never changed once published. One flavour carries
-  every patch good for anyone running a program through wrappa. A patch
-  for one program (to Wine's own DLLs, say) is that program's Wrappfile's,
-  not the module's.
+- **Wine comes from `wine-mac-builds`**: our builds of WineHQ's releases
+  with CrossOver's, Sikarugir's and our own Mac fixes, each pinned and
+  never changed once published. Their patches are in `wine-mac-binaries`.
+  One flavour carries every patch good for anyone running a program
+  through wrappa. A patch for one program (to Wine's own DLLs, say) is
+  that program's Wrappfile's, not the module's.
+
+### The libraries
+
+The code that manages Wine is in two libraries. Both are plain Swift that
+knows nothing of Wrappfiles or the protocol, depend on none of wrappa's
+targets, and are products of the package named without "wrappa"
+([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
+
+- **`WineKit` manages Wine in general**: prefixes, running programs and
+  shutting Wine down, the registry, drives, the disk image and its record,
+  links and registry layers, and acting on a version's
+  [features](../glossary.md#wine-feature)
+  ([Versions and their features](#versions-and-their-features)). It has no
+  AppKit. It also offers what a caller's own launcher needs and the module
+  doesn't use:
+  - a program's output, streamed as it runs;
+  - Windows processes, found by their exe's name;
+  - the caller's environment variables and in-process plugins for a
+    program;
+  - shutting Wine down with leftovers the caller names
+    ([Sharing a Wine server](#sharing-a-wine-server));
+  - drives at launch ([Drives](#drives));
+  - finding a shadow ([Shadows](#shadows));
+  - keeping programs other than the main one as accessories, with no Dock
+    icon (with `activation-policy`);
+  - migrating a prefix of an older format.
+- **`WineHostKit` manages Wine's windows**: it depends on `WineKit`, and
+  adds Wine's [host mode](../glossary.md#host-mode), which shows a
+  program's windows as the app's own
+  ([A program's windows in the app's own](#a-programs-windows-in-the-apps-own)).
+  It needs AppKit, so the module never links it.
+
+Second Chance's launcher links both. wrappa's own launcher links
+`WineKit`, and would link `WineHostKit` too once its launch shows Wine's
+windows.
 
 ## Wine in the app
 
@@ -83,22 +117,73 @@ WINE::INSTALL [--version=<version>]
   module's table of versions, with `ADD --checksum=… --unpack`, into
   `SharedSupport/wine` and `Frameworks`, then prepares what's left for
   the Mac that builds, if anything. What can be done once (the run paths,
-  the 32-bit `ntdll`'s fix for Armadillo under Rosetta) is done in
-  `wine-mac-binaries` instead.
+  the fixes for Armadillo under Rosetta) is done in `wine-mac-builds`
+  instead. `--version` is a build's id (`macfixes-11.23-build4`)
+  ([Versions and their features](#versions-and-their-features)).
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
 - **Gives the app Wine's [entitlements](../wrappfile/instructions.md#app)**:
   `com.apple.security.cs.allow-unsigned-executable-memory`,
   `allow-dyld-environment-variables` for its library paths, and what else
   the hardened runtime refuses Wine.
-- **The module has a stage for each version** to build `FROM`
-  (`FROM wine::v10`, `FROM wine::v11-21`), so every Wrappfile's install is
-  the same steps from the same start, and shares the layer.
+- **The module has a stage for each version** to build `FROM`, named by
+  its build id (`FROM wine::macfixes-11.23-build4`), so every Wrappfile's
+  install is the same steps from the same start, and shares the layer.
 - **Wine is in every app**, so the app is self-contained. Apps share Wine's
   blocks on disk through APFS clones (layers off layers, and the app off
   the last layer). Signing rewrites what it signs, so an ad hoc build
   leaves Wine's files, already signed ad hoc, as they are, and they stay
   shared ([cli.md § "Signing"](../cli.md#signing)).
+
+### Versions and their features
+
+A version is named by its `wine-mac-builds` build id: the release
+`wine-macfixes-11.23-build4` is the version `macfixes-11.23-build4`, and
+its stage `wine::macfixes-11.23-build4`. The release's platform suffix
+(`-macos-x86_64`) isn't part of the id. The module offers:
+
+| Version | Preview | What it is |
+| --- | --- | --- |
+| `macfixes-11.23-build6` | yes | Build 5's, and a window resized without a redraw keeps its picture |
+| `macfixes-11.23-build5` | yes | Build 4's, gdiplus makes a picture of a DirectDraw surface, and the fixes otvdm's 16-bit programs need |
+| `macfixes-11.23-build4` | | Build 3's, and a program's sound follows a changed output |
+| `macfixes-11.23-build3` | yes | Build 1's, view layers, and a fix for a fault as Rosetta delivers a signal |
+| `macfixes-11.23-build1` | | WineHQ's 11.23 with the Mac fixes, host mode among them |
+| `macfixes-11.22-build1` | | The same from WineHQ's 11.22 |
+
+- **Only exact builds have stages, for now.** There's no stage for a major
+  version that picks its newest build. It may come later.
+- **A version may be marked a preview**: the build is still being tried.
+  With exact builds only, that's all it says. It matters once a stage for
+  a major version comes, which would never pick one.
+- **A version lists its features** (`has`), by name, so nothing guesses
+  what a Wine has from its version number. Every version has every
+  feature below but these: `macfixes-11.22-build1` lacks `host-event-time`
+  and `view-layer`, and `macfixes-11.23-build1` lacks `view-layer`.
+
+  | Feature | What the Wine has | What acts on it |
+  | --- | --- | --- |
+  | `msync` | CrossOver's msync and esync | The runner sets `WINEMSYNC` and `WINEESYNC` only with it |
+  | `plugin-hook` | Wine's Mac driver loads each dylib `WINEMAC_PLUGINS` names, before Cocoa starts | `WineKit` loads a caller's in-process plugins through it; without it, a program runs with none |
+  | `app-embedded` | Wine's Mac driver has host mode | `WineHostKit` ([A program's windows in the app's own](#a-programs-windows-in-the-apps-own)) |
+  | `view-layer` | Host mode shows a program's Metal and Vulkan views as layers | Host mode for DXMT and DXVK ([Direct3D 10 and 11](#direct3d-10-and-11)) |
+  | `host-event-time` | Host mode turns an event's time, on `-[NSEvent timestamp]`'s clock, into Wine's ticks | `WineHostKit` sends times on that clock, and otherwise on the clock Wine's ticks count on |
+  | `activation-policy` | Wine's Mac driver reads `WINEMAC_ACTIVATION_POLICY` and `ActivationPolicy` (`accessory`: no Dock icon, never brought to the front) | The runner at build ([Running programs](#running-programs)), and `WineKit` keeping programs other than the main one as accessories |
+  | `color-depth` | Wine tells one program the screen has the depth `AppDefaults\<exe>\Mac Driver\ColorDepth` names (`8`, `16`), and the rest of Wine stays at 32 | An `EDIT --registry` of that value |
+  | `gdi-scaled-centred` | Wine's Mac driver centres a GDI picture scaled up from an emulated mode, with black bars | Nothing of the module's |
+  | `cocoa-start-wait` | Wine waits for a program's main thread to start Cocoa for as long as it takes | Without it, a loaded Mac can leave a program with no display, which the runner tries again once |
+  | `rosetta-fs-addr32`, `rosetta-softice-probes` | Wine works around what Armadillo does that Rosetta faults on | Nothing of the module's: they let Armadillo-wrapped programs run |
+
+- **`WineKit` acts on them**: given them by the module at build, and
+  reading them from the prefix's record at launch ([Packing](#packing)).
+- **The module's instructions check them when planning**, knowing the
+  version `WINE::INSTALL` laid in: a step that needs a feature the version
+  lacks fails the plan, naming it, such as an `EDIT --registry` of
+  `ColorDepth` without `color-depth`.
+- **An update moves an app only to another Wine of the same major
+  version**, naming the new build exactly: `WINE::PREFIX --unpack` takes
+  a prefix whose record names the same major version as the Wine laid in,
+  and fails otherwise. Crossing major versions builds the app afresh.
 
 ## The prefix
 
@@ -123,9 +208,13 @@ state `prefix` says which it is: `none`, `created` or `packed`.
   - **C: only**: every other letter, Z: included, is blocked at both `x:`
     and `x::`, so Wine can't hand a mounted Mac disk a letter;
   - **no link out of the app**: in the same step, it removes every link
-    `wineboot` made out of the prefix (`dosdevices/z:` to `/`, the user's
-    folders it links to `HOME`), as a link out of the app fails the build
+    `wineboot` made out of the prefix (`dosdevices/z:` to `/`, and every
+    profile's folders it links to `HOME`, `users/Default/*` included), as
+    a link out of the app fails the build
     ([cli.md § "Signing"](../cli.md#signing));
+  - **the `app` link**: `SharedSupport/app`, a link to `..`, beside the
+    prefix, through which a drive's link reaches the rest of the app
+    ([Drives](#drives)). It stays inside the app, so signing allows it;
   - **sets `prefix` to `created`**, and registers an
     [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) that packs
     the prefix if `prefix` is still `created` then, so the Wrappfile never
@@ -140,7 +229,8 @@ state `prefix` says which it is: `none`, `created` or `packed`.
   that packed it.
 - **`--unpack`** turns a packed prefix back into a folder, for a build
   `FROM` an older app, and sets `prefix` to `created`, so the end packs it
-  again.
+  again. A prefix of an older format is migrated when the library can, and
+  fails the step clearly, naming both formats, when it can't.
 - **`--delete`** removes the prefix, for a build that needs Wine only to run
   an installer, and sets `prefix` to `none`. It fails the plan while a Wine
   process is alive, naming its `START`. A prefix in a stage the app only
@@ -176,27 +266,41 @@ environment.
 ```dockerfile
 RUN wine 'C:\setup\setup.exe' /s
 RUN C:\game\config.exe
-RUN --display-mode=640x480 --colors=256 wine 'D:\setup.exe'
+RUN --display-mode=640x480 wine 'D:\setup.exe'
 ```
 
 - **It reads the command its own way**: a Windows path, `\` and all, and
   Windows arguments, run with `start /wait /unix` so the program finds its
   own folder.
 - **It gives every Wine process Wine's whole environment**, worked out for
-  where it runs (the tree at build, the attached image at launch):
-  `WINEPREFIX`, `USER`, `WINEDEBUG`, the library paths, msync, MoltenVK and
-  GStreamer's settings, and nothing inherited from `DYLD_*`. wrappa has no
-  `ENV`, and a build-wide one would reach steps that aren't Wine's.
+  where it runs (the tree at build, the attached image at launch), and
+  nothing inherited from `DYLD_*`. wrappa has no `ENV`, and a build-wide
+  one would reach steps that aren't Wine's. It sets:
+  - `WINEPREFIX`, `USER` ([The Windows user](#the-windows-user)), the
+    library paths, MoltenVK's and GStreamer's settings;
+  - `WINEDEBUG=-all,err+all,trace+msgbox`, so a message box's text reaches
+    the log;
+  - msync's and esync's variables, with `msync`;
+  - `WINEDLLPATH_DXMT`, whenever `SharedSupport/dxmt` is there
+    ([Direct3D 10 and 11](#direct3d-10-and-11));
+  - at build, `WINEMAC_ACTIVATION_POLICY=accessory`, with
+    `activation-policy`, as a build runs unattended: in Wine's processes
+    only, so no installer takes a Dock icon or the front.
+
+  A caller's own launcher adds its own variables and in-process plugins
+  through `WineKit` (`WINEMAC_PLUGINS`, with `plugin-hook`); the module
+  adds none.
 - **It waits its programs out itself**, before its step ends, as a `RUN`'s
   leftovers get only ten seconds
   ([processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
   with a limit, then ends what's left, found by its working folder (an
   installer hands off to a child). Beside a started server it waits until
   only Wine's own system programs are left (`services`, `winedevice`,
-  `plugplay`, `svchost`, `rpcss`, `explorer`), as `wineserver -w` would
-  wait for the server itself, which a `--persistent` one never ends.
+  `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`), as `wineserver -w`
+  would wait for the server itself, which a `--persistent` one never ends.
 - **No display** (`nodrv_CreateWindow`) fails the step, which is tried
-  again once.
+  again once (on a Wine without `cocoa-start-wait`, a loaded Mac can cause
+  it).
 - **It starts the desktop first**, and waits as long as that takes.
 - **`--monitor-process` works**, the program being the process.
 - **Its options**, given on the `RUN` or `START`
@@ -204,13 +308,17 @@ RUN --display-mode=640x480 --colors=256 wine 'D:\setup.exe'
 
   | Option | At | Is |
   | --- | --- | --- |
-  | `--display-mode=<w>x<h>`, `--colors=<depth>` | build | The screen an installer sees, for installers that check |
-  | `--graphics=direct-draw\|direct-3d`, `--window=…`, `--display-mode`, `--colors`, `--mouse=grab-early\|free` | launch | How the game is shown |
+  | `--display-mode=<w>x<h>` | build | The screen an installer sees, for installers that check |
+  | `--graphics=direct-draw\|direct-3d`, `--window=…`, `--display-mode`, `--mouse=grab-early\|free` | launch | How the game is shown |
   | `--quit-key=<key>`, `--quit-confirm-key=<key>` | launch | A quit key for a game that ignores ⌘Q |
   | `--clean-exit-log=<file>`, `--clean-exit-line=<text>` | launch | A log line that says the game quit, rather than crashed |
   | `--fullscreen-setting=<file>:<key>` | launch | Where the person's fullscreen choice is written back into the game's settings |
   | `--clear=<path>` | launch | A file removed before the program starts (a lock file a game left) |
 
+- **A program that needs fewer colours** gets an `EDIT --registry` of its
+  `ColorDepth`, which needs `color-depth`:
+  `EDIT --registry="HKCU\Software\Wine\AppDefaults\wm.exe\Mac Driver\ColorDepth=8"`.
+  Only that program sees the depth.
 - **There's no `WINE::RUN`**: Wine is run by `RUN`.
 
 ### Sharing a Wine server
@@ -240,7 +348,9 @@ STOP wineserver
 - **Shutting Wine down** waits a grace period for its programs, telling
   Wine's own system programs from one still running, then
   `wineserver -k`, then `-k9`, then ends any process still in the prefix,
-  found by its working folder
+  found by its working folder. A session counts as done once only system
+  programs and the leftovers a caller of `WineKit` names (Steam's overlay
+  and web helper) remain; the module names none
   ([implementation-notes.md § "Shutting Wine down"](../implementation-notes.md#one-place-that-second-chances-code-should-be-consulted-shutting-wine-down)).
 
 At launch, Wine's session is a started server too, or a `RUN`'s own:
@@ -255,7 +365,7 @@ END
 
 - **Opening the session** requires Rosetta, attaches the prefix's image
   if it isn't, and makes the session's links
-  ([Drives](#drives), [Links](#links)).
+  ([The module's own links](#the-modules-own-links)).
 - **Closing it** shuts Wine down, splits the registry, removes the links,
   and detaches the image once nothing else of Wine's needs it: at a
   `STOP`, the launch's end, a failed step, or the person quitting.
@@ -335,6 +445,61 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
 - **It's cached** on the verb and the script's checksum, as a `RUN` is on
   its text.
 
+## A program's windows in the app's own
+
+Wine's Mac driver in our builds has a [host mode](../glossary.md#host-mode)
+(`app-embedded`): it hands a program's windows to the app that started
+Wine, instead of opening them itself, so the app owns real windows and
+shows what the program draws in them.
+
+- **The wiring**: the host checks in a Mach service, given to Wine as
+  `WINEMAC_HOST_SERVICE`, with the app's process id as `WINE_HOST_PID`.
+  The prefix's `HostWindows` value (in `HKCU\Software\Wine\Mac Driver`, or
+  an `AppDefaults` key for one program) says which programs go to the
+  host. A process whose host isn't listening is the plain driver. The
+  messages are a protocol `wine-mac-binaries` defines.
+- **`WineHostKit` holds it** ([The libraries](#the-libraries)): the
+  service, and the AppKit host that shows a program's windows as the
+  app's own.
+- **It needs a Wine with `app-embedded`**, and `view-layer` for a program
+  that draws through Metal or Vulkan ([Direct3D 10 and 11](#direct3d-10-and-11)).
+- **Second Chance's launcher uses it.** wrappa's own launch shows Wine's
+  own windows, until its launcher uses host mode. The host's behaviour
+  (fullscreen Spaces, the pointer, the close button, the Window menu, a
+  display unplugged, input methods, Metal views) is written down then,
+  with Second Chance's `docs/wine.md` § "A program's windows in the
+  wrapp's own" as the reference.
+
+## Direct3D 10 and 11
+
+Wine's own Direct3D offers at most feature level 9_3 on a Mac, so a
+program that asks for 10_0 or more can't make its device. Three
+instructions give it another:
+
+```dockerfile
+WINE::DXMT                                 # DXMT 0.80 into SharedSupport/dxmt
+WINE::DXVK --into="C:\Program Files\Key Fairy"
+WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi first
+```
+
+- **`WINE::DXMT`** lays DXMT 0.80, its last MIT release, into
+  `SharedSupport/dxmt/`, laid out as Wine's own DLLs are. The runner sets
+  `WINEDLLPATH_DXMT` to it whenever that folder is there
+  ([Running programs](#running-programs)), and our builds look up the
+  DLLs their stubs name there first. Beside the program its DLLs don't
+  work.
+- **`WINE::DXVK --into=<folder>`** puts DXVK-macOS 1.10.3's 64-bit
+  `d3d11.dll` and `d3d10core.dll` in the program's folder, a Windows path.
+- **`WINE::BUILTIN-DIRECT3D`** sets the prefix-wide DLL overrides that put
+  Wine's own `d3d8`, `d3d9`, `d3d10core`, `d3d11` and `dxgi` first, for a
+  release that ships a DXVK of its own which can't make a device on a Mac
+  (Her Interactive's Steam releases).
+- **Each download is pinned** by its checksum, through a `fetch` mount
+  ([wrappfile/instructions.md](../wrappfile/instructions.md)).
+- **DXMT and DXVK draw into a Metal layer**, so with host mode the Wine
+  version needs `view-layer`. Without it, the program's windows stay
+  Wine's own, and planning warns.
+
 ## Drives
 
 A drive is a link in the prefix's `dosdevices` (`d:`) to a folder, and its
@@ -356,15 +521,35 @@ END
 ```
 
 - **In a build, it's kept**: recorded in the prefix's registry (a CD-ROM
-  with `--cdrom`) and the `drives` state, and its link made each time
-  Wine's session opens, at build and at launch, and removed when it
-  closes. So a folder in the app is found wherever the app has moved to,
-  and no link out of the app is left in the tree. A folder inside the
-  prefix needs no remaking: its link is relative, inside the image.
+  with `--cdrom`) and the `drives` state, and its link made in the prefix
+  then, a relative link that's packed into the image and never remade:
+  - **a folder in the prefix** is linked inside it;
+  - **a folder elsewhere in the app** is linked through the `app` link
+    beside the prefix, which leads to the app's `Contents/`:
+    `d:` → `../../app/SharedSupport/discs/disc-1`. At build that's
+    `SharedSupport/app`, a link to `..` ([The prefix](#the-prefix)). At
+    launch, `WineKit` places a link beside the attached image,
+    `~/Library/Caches/wrappa/wine/<app id>/app`, to the app's `Contents/`,
+    remade at each launch as attaching the image is
+    ([At launch](#at-launch)). So the drive follows the app wherever it's
+    moved, and the app holds no link out of itself.
+  - **a path of the Mac's** (`/Volumes/Drift`) can't be reached by a
+    relative link, so it's listed in the prefix's record
+    ([Packing](#packing)), and its link made each time Wine's session
+    opens, at build and at launch, and removed when it closes.
+
+  The `drives` state is kept at build only: `D:\…` paths resolve through
+  it ([Windows paths](#windows-paths)), the record's Mac paths come from
+  it, and a build's session places them from it while it's open.
 - **In a `LAUNCH` block, it lasts for the rest of the launch**, and it's
   how a kept store becomes a drive, as a build never reaches one
   ([wrappfile/stores.md](../wrappfile/stores.md)). It writes the registry,
   so it's placed only while nothing of Wine's is alive.
+- **A store as a drive** is a relative link too: a store's
+  folder is at a fixed depth under the home folder
+  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)),
+  so a link from the attached image reaches it, as a store's lock link
+  does.
 - **It links, and never copies**. A folder that's there on the Mac that
   opens the app is the author's to choose, as a `RUN` of a path of the
   Mac's is. One that isn't there when the session opens leaves the drive
@@ -489,8 +674,10 @@ Unless turned off, Wine's session links `C:\windows\temp` and the user's
 wiped; at build, to a temporary folder of the session's own, removed when
 it closes, so an installer's temp files never reach a layer.
 
-These, and drives' links, are the session's: made when it opens and
-removed when it closes. At build, a link out of the tree is allowed while
+These, and the links of drives at a path of the Mac's, are the
+session's: made when it opens and removed when it closes. At launch, so
+is the `app` link beside the attached image ([Drives](#drives)). At
+build, a link out of the tree is allowed while
 it's open, as a mount's is, as it's gone before any layer is kept
 ([cli.md § "Signing"](../cli.md#signing)); a store one reaches is
 declared in the runner's `stores` need.
@@ -573,14 +760,22 @@ only:
    `SharedSupport/wine-prefix.dmg`, and removes the folder. The free space
    compresses to almost nothing, but the volume keeps its size, so a
    shadow has room to write.
-4. Records the image's hash. The app's signature covers the image.
+4. Writes the prefix's record beside the image,
+   `SharedSupport/wine-prefix.json`: the library's format version, Wine's
+   version and its features
+   ([Versions and their features](#versions-and-their-features)), the
+   image's hash, and the drives at a path of the Mac's
+   ([Drives](#drives)). It's readable before the image is attached, which
+   naming the shadow needs, and it's the library's, so whoever opens the
+   prefix reads the same record. The app's signature covers the image and
+   the record.
 
 ### At launch
 
 Opening Wine's session first requires Rosetta, then:
 
 1. Takes the `prefix-data` store's lock, so a second launch of the app
-   waits.
+   waits, and reads the prefix's record, checking its format.
 2. Clears what a killed session left: `wineserver -k` on the old mount,
    then programs found by their working folder, then
    `hdiutil detach -force` of any old attachment.
@@ -588,8 +783,12 @@ Opening Wine's session first requires Rosetta, then:
    `-shadow <prefix-data>/shadow/<image hash>.shadow -nobrowse -noautoopen`,
    at a fixed path for the app,
    `~/Library/Caches/wrappa/wine/<app id>/prefix`, so the Mac paths Wine
-   writes stay the same between launches.
-4. Places the session's links and the launch's Wine mounts.
+   writes stay the same between launches, and remakes the `app` link
+   beside it, `~/Library/Caches/wrappa/wine/<app id>/app`, to the app's
+   `Contents/`, through which the image's drives reach the app
+   ([Drives](#drives)).
+4. Places the session's links, the drives at a path of the Mac's the
+   record lists, and the launch's Wine mounts.
 
 Closing the session shuts Wine down, splits the registry, removes the
 links, and detaches the image.
@@ -599,7 +798,8 @@ links, and detaches the image.
 **A shadow only works with the image it was made against**: it's a record
 of changed blocks.
 
-- **It's named by the image's hash**, and a new image starts a new one.
+- **It's named by the image's hash**, read from the prefix's record
+  ([Packing](#packing)), and a new image starts a new one.
   What ends a shadow is the image changing, not the app being rebuilt: a
   rebuild whose packing is restored from the
   [layer cache](../building/layers.md) keeps the same image, and the
@@ -638,8 +838,10 @@ whatever the importer calls the module, and never the same as an app's own
 - **The runner declares the stores it uses** in its `stores` need
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
   as the Wrappfile never names them: at launch, `prefix-data`, `temp` and
-  `gstreamer`, which the launcher makes, checks and locks before the
-  launch's first step; at build, `gstreamer-build` alone. At build,
+  `gstreamer`, which wrappa's launcher makes, checks and locks before the
+  launch's first step (a caller's own launcher does so itself:
+  [A caller's own launcher](#a-callers-own-launcher)); at build,
+  `gstreamer-build` alone. At build,
   `C:\windows\temp` is a temporary folder of the session's own
   ([The module's own links](#the-modules-own-links)), not the `temp` store.
 - **No store shared by the app is reached at build**, so Wine's install
@@ -697,6 +899,38 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
 - **They run unsandboxed**, as any tool does, and are the library's
   functions, which a caller's own tools can call too.
 
+## A caller's own launcher
+
+An app with `APP --executable` has no launch of wrappa's
+([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)),
+so its own launcher does Wine's launch half, through `WineKit` (and
+`WineHostKit`, for host mode):
+
+```dockerfile
+APP --executable=MacOS/second-chance-launcher \
+    --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
+```
+
+- **It finds the module's stores** by name, when the Wrappfile names them
+  on `APP` ([wrappfile/instructions.md § "APP"](../wrappfile/instructions.md#app)),
+  or by their fixed keys ([Its stores](#its-stores)). It holds their locks
+  through `WrappaRuntime`
+  ([swift-api.md § "WrappaRuntime"](../swift-api.md#wrapparuntime)), and
+  gives the library their folders. The library knows nothing of wrappa's
+  stores.
+- **Launch-time Wine setup isn't written in its Wrappfile**: `wine::link`
+  and `wine::registry` mounts, the runner's launch options, and
+  `WINE::DRIVE` in a `LAUNCH`. The caller does each through the library,
+  which opens the session as the module does
+  ([At launch](#at-launch)), and checks for Rosetta through the
+  [rosetta module](rosetta.md#a-callers-own-launcher)'s library.
+- **What only a launcher needs** is the library's alone, with nothing in a
+  Wrappfile: watching a Windows process by its exe's name (a launch
+  through Steam or Big Fish, where the game isn't the program started),
+  giving a program the caller's environment variables and plugins, and
+  naming leftovers ([The libraries](#the-libraries)). A build has no
+  watchable for a Windows process, and the runner no `--env`.
+
 ## What isn't the module's
 
 - **Answer files and AutoIt scripts**: an installer module's.
@@ -708,8 +942,12 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
   `--keys-must-exist`, after `WINE::WINETRICKS cnc_ddraw`.
 - **Steam and Big Fish**: modules of their own, built on this one.
 - **In-process helpers** (native fullscreen, the notch, the quit watch):
-  what's good for everyone is patched into `wine-mac-binaries`; what's one
-  program's is its Wrappfile's.
+  what's good for everyone is patched into `wine-mac-builds` (its patches
+  in `wine-mac-binaries`); what's one program's is its caller's, loaded
+  through the library ([A caller's own launcher](#a-callers-own-launcher)).
+- **Watching a Windows process, and a program's own environment
+  variables**: the library's, for a caller's own launcher, not a build's
+  ([A caller's own launcher](#a-callers-own-launcher)).
 
 ## Deviations from Second Chance
 
@@ -726,6 +964,8 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
 | The module has no in-process helpers. | Callum, 2026-11-15. |
 | Rosetta is asked for through the [rosetta module](rosetta.md), only when Wine is about to run. | Callum, 2026-11-15. |
 | What a shadow holds is listed by the `audit` tool, read from the shadow after playing, and shadows are listed and removed by the `shadows` tool (`wrappa module wine …`). In Second Chance, a write audit records what a program writes while it runs. | Callum, 2026-12-04. |
+| Only exact builds have stages, for now: there's no stage for a major version that picks its newest build. In Second Chance, `wine@11` picks the newest build of 11 that isn't a preview. | Callum, 2026-12-09. |
+| A version is named by its `wine-mac-builds` build id (`macfixes-11.23-build4`, the stage `wine::macfixes-11.23-build4`). In Second Chance, it's `11.23-macfixes.4`. | Callum, 2026-12-09. |
 
 ## Not decided yet
 
@@ -739,15 +979,13 @@ To check on real Macs, any of which could change the design:
   translocated or read-only copy of the app works.
 - **Wine's own DLLs in each image**: whether the prefix can hold Wine's
   small placeholder DLLs instead of `wineboot`'s copies, Wine loading its
-  own builtins from `SharedSupport/wine`; or else links to them through a
-  fixed link beside the mount point.
+  own builtins from `SharedSupport/wine`; or else relative links to them
+  through the `app` link beside the mount point ([Drives](#drives)).
 - **Disc labels**: that each Wine version reads `.windows-label` and
   `.windows-serial` at a drive's root.
 - **Discs in the image or beside it**: whether a 650 MB disc copy is
   better compressed into the image, or cloned in `SharedSupport/discs`.
-- **The Windows user**: that Sikarugir's CrossOver-based Wine 10.0 takes
-  the name from `USER`, as upstream does.
+- **The Windows user**: that `wine-mac-builds`' builds, with CrossOver's
+  fixes, take the name from `USER`, as upstream does.
 - **`cabextract`**: whether a stand-in on macOS's `tar` reads winetricks'
   `.cab`s.
-- **Launches through Steam or Big Fish**, watching a different program from
-  the one started: a runner option and a watchable for a Windows process.

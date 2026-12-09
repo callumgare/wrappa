@@ -66,6 +66,11 @@ thing.
 - **Each step is structured, not a line of text**: its [keyword](../glossary.md#keyword), its [options](../glossary.md#option)
   and its [arguments](../glossary.md#argument), as planned (`${…}` substituted, paths in full), and
   where it was written.
+- **A download's [mirrors](../glossary.md#mirror) are listed with it**, in
+  the order they're tried: an `ADD`'s `--mirror`s among its options, a
+  `fetch` mount's `mirror`s among its settings
+  ([wrappfile/instructions.md § "ADD"](../wrappfile/instructions.md#add)),
+  in text as in JSON. They're not in its layer key, as its checksum is.
 - **What the plan [records](../glossary.md#record) is in it too**: each stage's `APP` (and so the
   app's executable, wrappa's launcher unless `APP --executable` names another) and `LAUNCH`,
   a `LAUNCH` block's steps planned as a build's are, and the app's
@@ -80,7 +85,8 @@ thing.
   order they'll be reported among themselves; moments can come between
   them. A signal triggered by a [watcher](../glossary.md#watcher) that follows a
   process (a log, a file) is listed, its triggers known only as the build
-  runs
+  runs, as are a `QUIET`'s and the signals a code instruction's `describe`
+  declares, with the schema it gave
   ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals)).
 - **An [executable handler](../glossary.md#executable-handler)'s steps are under its use**, and under an
   execute step its needs, calls and downloads
@@ -134,7 +140,8 @@ there's nothing):
   that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
 - **`inputs`** are those the target read, each as given, a
   `host-relative-path` in full.
-- **`stores`** are those the build or the launch use, each once: the
+- **`stores`** are those the build or the launch use, and those
+  [`APP --store`](../wrappfile/instructions.md#app) names, each once: the
   `names` it's declared under, with their namespaces as a launch's
   `{"read": "store.…"}` names them (`platform::sign-in`); its
   [store key](../glossary.md#store-key), lower-cased, as worked out when
@@ -159,7 +166,8 @@ there's nothing):
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
   launcher reads. An app with `APP --executable` has one too, with
-  `"launch": null`, so its program can find its stores by name
+  `"launch": null`, so its program can find its stores by name: those the
+  build uses and those `APP --store` names, and no others
   ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
 
 **A node** is a line as planned, in the generic shape every line has

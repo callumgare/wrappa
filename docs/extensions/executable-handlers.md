@@ -187,6 +187,14 @@ SharedSupport/fonts/`), in order.
   instructions are how its states change; another's handler may only set
   the states it could `SET`
   ([wrappfile/instructions.md § "SET"](../wrappfile/instructions.md#set)).
+- **It may declare [signals](../glossary.md#signal) of its own**, which its
+  execute steps trigger while they run, to report progress: each a name and
+  its data's schema. They're named as its states are: a module's handler
+  gives a short name (`download`), which the importer reads through the
+  module's namespace (`steam::download`). They're in the plan, so a caller
+  can follow them and `lint` checks each read of their data, and an `ON`
+  may listen to them
+  ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
 - **One whose steps are all instructions is expanded** into them, as a
   custom instruction's block is: each its own step, layered as that
   instruction is (so an `ADD` among them keeps none), and it's never run when
@@ -210,6 +218,11 @@ execute step asks the handler to do its work in the stage's tree.
   itself. A call is part of its step, not a step of its own: use an
   instruction step when it can come before or after the work, and a call
   when the work needs its result to carry on.
+- **It triggers the signals it declared as it goes**, at any point, outside
+  its calls' order, with data that must match each signal's schema, or the
+  step fails. These are progress, not results: a step restored from a layer
+  runs nothing, so its triggers aren't replayed
+  ([extension-protocol.md § "`trigger`: a code instruction's signal"](extension-protocol.md#trigger-a-code-instructions-signal)).
 - **It downloads what it declared when it wants it**, in any order, or not at
   all: a path in any scheme that downloads (`https://…`, `ftp://…`). wrappa
   downloads it as an `ADD` of the path would, into the step's temporary
@@ -500,7 +513,8 @@ instruction's steps run when the app is opened, by the app's launcher.
 - **It isn't planned again.** Its use was planned when the app was built,
   told it was for a launch, and the app records its steps, needs and calls.
   The launcher asks it only to do its execute steps' work, and answers only
-  the calls and downloads it declared.
+  the calls and downloads it declared, and triggers of the signals it
+  declared.
 - **A value only the launch knows reaches its work, not its plan.** An
   option or argument that reads a state, a trigger's data or a process is
   marked unknown when its use is planned, as when it's linted, and its
@@ -566,6 +580,9 @@ import WrappaExtensionKit
   is expanded.
 - **When it's built**, it's run from the first `step.work`: the work is
   done, and the calls and downloads are made, in order.
+- **Its signals** are declared with `step.signal(_:fields:)`, recorded when
+  it's planned, and triggered from its work with `trigger(_:)` on what that
+  returns, at any point.
 - **When it's linted**, its options are parsed with unknown values marked.
   Reading one that's unknown ends the check, answering that the use can't be
   checked without planning, so a body that's right when planned needs

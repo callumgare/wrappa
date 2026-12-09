@@ -23,6 +23,13 @@ and those its core modules add. How a module or Wrappfile adds one is
   readable for being the Wrappfile's: a file in it is read only when it's
   allowed, as any path of the Mac's is, usually with `--allow-path`
   ([isolation.md](../isolation.md)).
+- **A relative path written in a module is in the module's folder, wherever
+  it's used.** One in a module's `REGISTER` body (a custom instruction's
+  `ADD assets/nancy-drew.icns …`, a block handler's `bind` mount) is read
+  from the module's folder when an importer's stage uses it, not from the
+  importer's. The folder is that of the file whose line takes the path: a
+  module's `CONST` holding a relative path, read in an importer's `ADD`,
+  is in the importer's folder.
 - **An absolute path is the Mac's** (`/Volumes/Drift/setup.exe`). A build
   reads one outside the app only when it's allowed, pinned by a checksum, or
   inside an input's path, and never writes outside the app
@@ -79,14 +86,14 @@ which nothing registers:
 
 ```dockerfile
 ADD stage://prefix/SharedSupport/wine SharedSupport/wine
-ADD stage://wine::v10/SharedSupport/wine SharedSupport/wine      # a module's stage
+ADD stage://wine::macfixes-11.23-build4/SharedSupport/wine SharedSupport/wine      # a module's stage
 RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./convert in.ini
 ```
 
 - **The stage's name ends at the first `/`**, as no stage's name has one, and
   the path after it is from that stage's `Contents/`. `stage://prefix/.` is
   all of it. A module's stage is named through its namespace
-  (`stage://wine::v10/…`).
+  (`stage://wine::macfixes-11.23-build4/…`).
 - **It's written wherever a path is read rather than written**: `ADD`'s
   source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
   `source=`, `APP --icon`. As a destination, it's an error: a step only
@@ -146,7 +153,8 @@ END
 ### `http` and `https`
 
 `http://…` and `https://…` are downloaded, wherever something is read from
-(`ADD`'s source, a `fetch` mount's `url=`).
+(`ADD`'s source, a `fetch` mount's `url=`, and a
+[mirror](../glossary.md#mirror) of either, `ADD --mirror` or `mirror=`).
 
 - **A pinned one is kept in the
   [download cache](../building/caching.md#the-download-cache)**, and checked

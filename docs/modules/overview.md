@@ -33,7 +33,7 @@ USE ./modules/wine.wrappfile
 
 INPUT disc --kind=host-relative-path
 
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   ADD ${input.disc}/setup.exe setup.exe
   WINE::INSTALL --exe=setup.exe
   LAUNCH MacOS/drift
@@ -117,7 +117,7 @@ What a module defines is named `<module>::<name>`:
 
 | Defined in the module | Used by the importer |
 | --- | --- |
-| a stage `v10` | `STAGE game FROM wine::v10`, `ADD stage://wine::v10/<path> …`, `--target wine::v10` |
+| a stage `macfixes-11.23-build4` | `STAGE game FROM wine::macfixes-11.23-build4`, `ADD stage://wine::macfixes-11.23-build4/<path> …`, `--target wine::macfixes-11.23-build4` |
 | an instruction `install` | `WINE::INSTALL --exe=setup.exe` |
 | a signal `busy` | `ON SIGNAL wine::busy`, `${wine::signal.busy.<field>}` in it |
 | a store `temp` | `--mount=type=store,source=wine::temp,…` |
@@ -127,7 +127,7 @@ What a module defines is named `<module>::<name>`:
 - **Inside the module, its own things have their short names**: the module
   above writes `${const.bin}`, not `${wine::const.bin}`.
 - **A stage built `FROM` a module's stage keeps the module's name** for
-  what it inherits: `STAGE game FROM wine::v10` reads
+  what it inherits: `STAGE game FROM wine::macfixes-11.23-build4` reads
   `${wine::state.drives}` and uses `WINE::INSTALL`
   ([blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 - **Names nest.** If A imports B and B imports C, A names C's things through
@@ -234,7 +234,7 @@ Apple silicon, which wine uses.
 ## Importing directly
 
 `USE <path> DIRECTLY` makes what the module defines the importer's own, with
-no name in front: a stage `v10` in it is `v10` in the importer.
+no name in front: a stage `macfixes-11.23-build4` in it is `macfixes-11.23-build4` in the importer.
 
 It's for a module made of several files: one Wrappfile that a person imports,
 which imports the rest `DIRECTLY`. The module can lay its own files out however
@@ -248,7 +248,7 @@ USE ./install.wrappfile DIRECTLY
 
 ```dockerfile
 # Wrappfile
-USE ./modules/wine/wine.wrappfile  # its things are wine::v10, wine::install
+USE ./modules/wine/wine.wrappfile  # its things are wine::macfixes-11.23-build4, wine::install
 ```
 
 - **It has no name**, so it takes no `AS`, and a file named `Wrappfile` can be

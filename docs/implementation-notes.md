@@ -226,10 +226,16 @@ a cleaner way we can architect things.
 - **So it shuts Wine down on purpose, more forcefully at each stage**, and
   watches for it to end: wait a grace period for its programs to end, telling
   "only Wine's own system programs are left" (`services`, `winedevice`,
-  `plugplay`, `svchost`, `rpcss`, `explorer`) from a program still running;
-  then `wineserver -k`; then `wineserver -k9`; then kill any process still
-  in the prefix, found by its working folder, as `-k9` kills only the
-  server.
+  `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`) from a program still
+  running; then `wineserver -k`; then `wineserver -k9`; then kill any
+  process still in the prefix, found by its working folder, as `-k9` kills
+  only the server.
+- **A caller can name leftovers** (*agreed, Callum, 2026-12-09*, following
+  Second Chance): programs that outlive the one that matters and never
+  end by themselves, such as Steam's overlay and web helper. `WineKit`
+  takes their exe names, and a session counts as done once only system
+  programs and named leftovers remain, then shuts down as above. The wine
+  module names none ([modules/wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server)).
 - **Second Chance's is the one to copy, an exception to
   [not reading its code](#not-reading-second-chances-code)**: getting it right took tuning (its periods, stretched on a heavily
   loaded Mac; the race between `wineserver -w` and the system-programs

@@ -127,6 +127,11 @@ problem's line:
   ([wrappfile/stores.md](wrappfile/stores.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
   that's there, and outside the app one it may read;
+- every `APP --store` is on an `APP` that gives `--executable`, and names a
+  store declared where the target can see it, never a session store
+  ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app));
+- every `ADD --mirror` is on an `ADD` that gives `--checksum`, of a download
+  ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add));
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
   path, a command a runner takes) is one it accepts: `lint` asks each, in stages it
   can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a

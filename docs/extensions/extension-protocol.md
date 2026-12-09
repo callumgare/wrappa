@@ -34,7 +34,7 @@ Every message is an object with a `type`.
 | `hello` | the handler, in reply | `protocol`: the one it chose |
 | `request` | wrappa | `id`, `provider`, `action`, `phase`, then the action's own properties |
 | `response` | the handler | `id`, then the action's own properties; or `error` |
-| `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches), then the action's own properties |
+| `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches or does a code instruction's work), then the action's own properties |
 | `response` | wrappa | `id`, then the action's own properties; or `error` |
 
 ### The handshake
@@ -84,7 +84,7 @@ Every message is an object with a `type`.
 | Provider | Action | Phase | Asked | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
 | `instruction` | `signature` | `lint` | once for each implementation, before any use is checked, and again only when its executable changes | none | `signature` ([Signatures](#signatures)) |
-| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets` and `returns`; in `lint`: [a check's answer](#the-lint-phase) |
+| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets`, `returns` and `signals`; in `lint`: [a check's answer](#the-lint-phase) |
 | `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
 | `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `steps` |
@@ -153,10 +153,20 @@ Every message is an object with a `type`.
   a handle of the kind the signature gives; the line using it names the
   handle with `AS`
   ([extension-points.md § "REGISTER INSTRUCTION"](extension-points.md#register-instruction)).
-- **A state is named as it is where the handler was registered**, in
-  `context.states` and in `sets`: a module's handler names its own module's
+- **`signals`**, from an instruction's `describe` in `plan`, is the signals
+  its execute steps may trigger while they run, each its name and its
+  data's schema, an object with a property for each field, as a watchable's
+  `fields` are ([Watching](#watching)):
+  `"signals": { "download": { "type": "object", "properties": { "received":
+  { "type": "integer" }, "total": { "type": "integer" } } } }`. They're the
+  use's own signals, triggered with
+  [`trigger`](#trigger-a-code-instructions-signal)
+  ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
+- **A state or signal is named as it is where the handler was registered**,
+  in `context.states`, `sets` and `signals`: a module's handler names its own module's
   states by their short names, whatever the importer called the module, and
-  may set them
+  may set them, and its signals by theirs (`download`, which the importer
+  reads as `steam::download`)
   ([executable-handlers.md § "When the build is planned"](executable-handlers.md#when-the-build-is-planned)).
 
 ### Steps
@@ -491,7 +501,9 @@ then, each time a signal it's the watcher of is
 While it handles `execute`, `download` or `watch`, and only then, a handler
 can send wrappa requests of its own, with no `provider` or `phase`: only an
 `action`, `call`, `download`, `started`, `ready`, `belongs-to`,
-`set-aside` or, while it watches, `trigger` ([Watching](#watching)).
+`set-aside`, or `trigger` while it watches ([Watching](#watching)) or does
+a code instruction's work
+([`trigger`](#trigger-a-code-instructions-signal)).
 
 - **Each `call` and `download` is one it declared** when it was planned: in its execute step's
   `calls` and `needs`, or, for a path scheme's `download`, in `resolve`'s
@@ -501,6 +513,8 @@ can send wrappa requests of its own, with no `provider` or `phase`: only an
   it couldn't list ([`download`](#download-getting-a-file)).
 - **One at a time.** It sends one only once the last is answered, and wrappa
   sends it nothing else until it has answered its `execute` or `download`.
+  A code instruction's `trigger` is the exception: it may be sent while
+  another request waits for its answer, as progress goes on during a call.
 - **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
   as if written in the Wrappfile, the step's layer key covers them, and a
   launch, which isn't planned again, knows what it may be asked. Which ones
@@ -572,6 +586,28 @@ can send wrappa requests of its own, with no `provider` or `phase`: only an
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
   needs reach. Anything else is answered with an `error`.
+
+### `trigger`: a code instruction's signal
+
+```json
+← { "type": "request", "id": "t1", "action": "trigger", "signal": "download",
+    "data": { "received": 52428800, "total": 81264640 } }
+→ { "type": "response", "id": "t1", "ok": true }
+```
+
+- **Sent by a code instruction's execute step**, at any point while it
+  runs, outside its calls' order, naming one of the `signals` its use's
+  `describe` declared ([The actions](#the-actions)), and `data`, an object
+  of its fields. wrappa answers it, and the signal is triggered with it, as
+  a watcher's `trigger` is ([Watching](#watching)).
+- **It's not declared** beyond its signal, as how many triggers come, and
+  when, is the work's own to know.
+- **A signal its use didn't declare, or data that doesn't match its
+  schema,** is answered with an `error`, and fails the step. Sent by
+  another provider's step, it's answered with an `error` too.
+- **It's never replayed**: a step restored from a layer runs nothing, so it
+  sends nothing
+  ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals)).
 
 ### `call`: running an instruction
 
@@ -845,7 +881,7 @@ Used where it can't be:
 
 ```dockerfile
 USE wine
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   WINE::DRIVE d SharedSupport/patches
   ADD patch.exe D:\patch.exe
@@ -856,7 +892,7 @@ END
 in the module's `drives` state, which the scheme's `resolve` reads, so
 `D:\…` resolves from the next line. Both are the module's handlers, so both
 name the state `drives`, though the importer reads it as
-`${wine::state.drives}`, as a stage built `FROM wine::v10` inherits the
+`${wine::state.drives}`, as a stage built `FROM wine::macfixes-11.23-build4` inherits the
 module stage's states under the module's name
 ([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
 

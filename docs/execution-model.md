@@ -285,7 +285,7 @@ SIGNAL copying
   ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
 END
 
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   TRIGGER phase --name=installing
   RUN --monitor-process=copying wine setup.exe   # a caller follows copying's triggers

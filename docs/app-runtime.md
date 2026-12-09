@@ -114,7 +114,14 @@ An app built with [`APP --executable`](wrappfile/instructions.md#app) has
 that program as its executable, and no launcher: it runs when the app is
 opened, and the app is whatever it does. wrappa records no launch for it,
 but does record its stores, in the app's `launch.json`, whose `launch` is
-then `null` ([building/planning.md](building/planning.md)).
+then `null` ([building/planning.md](building/planning.md)): those the
+build uses, and those the Wrappfile names with `APP --store`.
+
+```dockerfile
+APP --executable=MacOS/second-chance-launcher \
+    --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
+```
+
 What the launcher would have done that touches what wrappa's builds share
 is the program's to do the same way:
 
@@ -124,6 +131,11 @@ is the program's to do the same way:
   each store's [store key](glossary.md#store-key) as the build worked it
   out, so a program needn't repeat a key the Wrappfile made from an input
   or a module's param.
+- **Only a recorded store is found by its name.** One the build doesn't
+  use is recorded only if `APP --store` names it, so the Wrappfile says
+  which of its stores the program reaches. A session store can't be named,
+  as nothing makes or removes a session for the program
+  ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
 - **A store's folder** is where
   [wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)
   says, from the app's id and the store's key, made as

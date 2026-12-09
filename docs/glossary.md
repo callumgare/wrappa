@@ -30,6 +30,7 @@ Swift API alike.
 | [Handle](#handle) | Wrappfile language | A declared thing, written by its name |
 | [Handler](#handler) | extensions | What's registered for an extension point: a block or a program |
 | [Host](#host) | building | The Mac that wrappa, or an app it built, is running on |
+| [Host mode](#host-mode) | modules | Our Wine builds handing a program's windows to the app that started Wine, to show as its own |
 | [Host-relative path](#host-relative-path) | Wrappfile language | Somewhere to read from outside the app; relative to the Wrappfile's folder |
 | [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
 | [Input](#input) | Wrappfile language | A value a build is given from outside |
@@ -43,6 +44,7 @@ Swift API alike.
 | [Layer](#layer) | building | A tree as it was after a step, kept for a later build |
 | [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
+| [Mirror](#mirror) | building | Another URL for the same pinned download, tried after the main one fails |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
 | [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Mount type](#mount-type) | extensions | A kind of mount a module adds, with `REGISTER MOUNT-TYPE` |
@@ -79,6 +81,7 @@ Swift API alike.
 | [Value](#value) | Wrappfile language | JSON: what a `${…}` reads and an expression works out |
 | [Watchable](#watchable) | extensions | A kind of thing that can be watched, such as `LOG` |
 | [Watcher](#watcher) | Wrappfile language | A watchable written with its arguments |
+| [Wine feature](#wine-feature) | modules | A capability a Wine version lists in its `has`, by name |
 | [Wrapp-relative path](#wrapp-relative-path) | Wrappfile language | A path in the app being built, relative to its `Contents/` |
 | [Word](#word) | Wrappfile language | One item of a line, split on spaces |
 | [Wrappfile](#wrappfile) | Wrappfile language | A file saying how to build an app |
@@ -283,6 +286,13 @@ building, while a build runs, and the Mac the app is opened on, at
 the other. `${platform.…}` describes the host
 ([wrappfile/value-expressions.md](wrappfile/value-expressions.md)).
 
+### Host mode
+
+Our Wine builds' Mac driver handing a program's windows to the app that
+started Wine, which shows them as its own (the `app-embedded`
+[Wine feature](#wine-feature)). It's `WineHostKit`'s, not the wine
+module's ([modules/wine.md § "A program's windows in the app's own"](modules/wine.md#a-programs-windows-in-the-apps-own)).
+
 ### Host-relative path
 
 Text naming somewhere to read from, outside the app: a path of the
@@ -384,11 +394,18 @@ apps (`LOCK`, `--exclusive=`). It's named by a [store key](#store-key), so
 every store locked with the same key, whatever app declares it, shares one
 lock ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
 
+### Mirror
+
+Another URL for the same download, given with `ADD --mirror` or a `fetch`
+mount's `mirror=`, and tried in order after the main URL fails. It's
+allowed only with a checksum, which is what makes another URL safe
+([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)).
+
 ### Module
 
 A Wrappfile imported by another with `USE`. What it defines (stages,
 instructions, signals, stores, locks, values, kinds) is the importer's from
-that line on, in its [namespace](#namespace): `wine::v10`. It may declare
+that line on, in its [namespace](#namespace): `wine::macfixes-11.23-build4`. It may declare
 params, given on `USE` (`USE platform --account=alice`). Its top level
 runs once in a build, without a tree, the first time the build reaches a
 `USE` of it ([modules/overview.md](modules/overview.md)).
@@ -416,7 +433,7 @@ target, which wrappa sets aside while it's in place
 ### Namespace
 
 A module's name and `::`, written before each name it provides:
-`wine::v10`, `WINE::INSTALL`, `${wine::const.bin}`. Names nest
+`wine::macfixes-11.23-build4`, `WINE::INSTALL`, `${wine::const.bin}`. Names nest
 (`b::c::helper`) ([modules/overview.md](modules/overview.md)).
 
 ### Node
@@ -691,6 +708,14 @@ A [watchable](#watchable) written with its arguments
 after an `ON` or a `SIGNAL`'s `ON`. Every [signal](#signal) has one, written
 the same way after either `ON`
 ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+
+### Wine feature
+
+A capability a version of Wine lists in its `has`, by name (`color-depth`,
+`view-layer`, `app-embedded`), so nothing guesses from a version number
+what a build of Wine can do. The wine module's instructions check them
+when planning, and `WineKit` acts on them
+([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
 
 ### Word
 

@@ -6,7 +6,7 @@
 | [`APP`](#app) | record | Says what the app is: its id, name and icon. |
 | [`BREAK`](#break) | control | Leaves the loop around it, at launch. |
 | [`CONST`](#const) | declaration | A fixed value. |
-| [`EDIT`](#edit) | step | Changes settings in an `.ini` or a property list. |
+| [`EDIT`](#edit) | step | Changes settings in `.ini` files or a property list. |
 | [`FOR`](#for) | block | Runs its body once for each item of a list. |
 | [`IF`](#if) (`ELSE IF`, `ELSE`) | block | Steps for some builds only. |
 | [`INPUT`](#input) | declaration | A value from outside. |
@@ -72,7 +72,7 @@ its `UNTIL <condition>` instead.
 ## ADD
 
 ```dockerfile
-ADD [--checksum=sha256:<hash>] [--unpack[=<path in archive>]]… [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
+ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]]… [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
 ```
 
 ```dockerfile
@@ -83,11 +83,15 @@ ADD --checksum=sha256:0d3f… /Volumes/Drift/Data Resources/game/data/
 ADD --checksum=sha256:4c13… --unpack=Drift/data.zip --unpack \
     https://example.com/drift.zip Resources/game/
 ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/
+ADD --checksum=sha256:b71e… --mirror=https://mirror.example.org/drift-patch.zip \
+    https://example.com/drift-patch.zip Resources/game/
 ```
 
 Puts a file or folder in the tree: one of the Wrappfile's folder, another
 stage's, the Mac's or an input's, or a download. **One source and one
-destination**, the destination in the app.
+destination**, the destination in the app. A download's
+[mirrors](../glossary.md#mirror) are other places to get the same source,
+not more sources.
 
 > **Unlike Docker's `ADD`, it never unpacks on its own.** Docker's unpacks a
 > local tar archive whether or not you meant it to, which is why Docker
@@ -106,7 +110,7 @@ destination**, the destination in the app.
   - **`stage://<stage>/<path>`** is a path in another stage's tree
     (`stage://prefix/SharedSupport/wine`), from its `Contents/`, and checked
     against that stage. A module's stage is named as anywhere else:
-    `stage://wine::v10/SharedSupport/wine`. Only its files come, not its
+    `stage://wine::macfixes-11.23-build4/SharedSupport/wine`. Only its files come, not its
     declarations ([paths.md § "`stage://`"](paths.md#stage)).
   - **Any other path** is a file or folder of the Mac's, read only if it's
     allowed ([isolation.md](../isolation.md#paths-outside-the-app)). A
@@ -120,7 +124,8 @@ destination**, the destination in the app.
   name. A download's name is the last segment of its URL's path,
   percent-decoded (`https://example.com/dl/drift%20v2.zip` is
   `drift v2.zip`); one whose path ends in `/` has none, so its `<dest>` must
-  name the file. A missing folder is made.
+  name the file. It's always the main URL's, never a mirror's, so `<dest>`
+  means the same whichever URL gave the file. A missing folder is made.
 - **It replaces what's there**: a file of the same name is overwritten, and a
   folder's contents are merged into a folder already there, file by file.
 - **`--checksum=sha256:<hash>`** pins the source, in hex. It's optional.
@@ -144,6 +149,29 @@ destination**, the destination in the app.
     names it there. Its layer key includes the hash of what was downloaded, so
     a file that changed upstream makes the step, and every step after it,
     fresh.
+- **`--mirror=<url>`**, as many as needed, is another URL for the same
+  download, tried when the ones before it have failed.
+  - **Only with `--checksum`**, as the checksum is what makes another URL
+    safe: whatever a mirror serves is used only if it's the file pinned.
+    Without it, `lint` fails ([cli.md § "What it checks"](../cli.md#what-it-checks)).
+    The source must be a download too.
+  - **The URLs are tried in order**: the main one (`<src>`), then each
+    mirror as written. The next is tried after a connection failure, an
+    HTTP status that isn't 2xx (once a 429 or 503 has been waited on, as
+    [caching.md § "The download cache"](../building/caching.md#the-download-cache)
+    says), or a file that doesn't match the checksum.
+  - **The step fails only when every URL has failed**, and its error lists
+    each URL and why it failed.
+  - **The download cache is looked in first**, by the checksum, so a file
+    any of them put there is found by every later build, and no URL is
+    tried.
+  - **A mirror is downloaded as the main URL would be**: a registered
+    `https` handler handles a mirror's `https://…` as it handles the main
+    one ([paths.md § "`http` and `https`"](paths.md#http-and-https)), and a
+    mirror needs no other allowing, as the checksum pins it.
+  - **The plan lists the mirrors**, in order
+    ([building/planning.md](../building/planning.md)). They're not in the
+    step's layer key, as the checksum already is.
 - **The folder checksum** is Nix's NAR hash, borrowed rather
   than invented: hashing a folder needs one fixed way to write it out as
   bytes, and NAR is a published one
@@ -219,7 +247,7 @@ destination**, the destination in the app.
 ## APP
 
 ```dockerfile
-APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]… [--executable=<path>]
+APP [--default-id=<id>] [--name=<name>] [--icon=<path>] [--icon-checksum=sha256:<hash>] [--entitlement=<key>]… [--executable=<path> [--store=<store>]…]
 ```
 
 ```dockerfile
@@ -230,6 +258,10 @@ APP --icon=/Users/me/icons/drift.icns \
 # Part of the wine module's WINE::INSTALL
 APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
     --entitlement=com.apple.security.cs.allow-dyld-environment-variables
+
+# A caller's own launcher, and the stores it finds by name
+APP --executable=MacOS/second-chance-launcher \
+    --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```
 
 - **`--icon=<path>`** is the app's icon, an `.icns`. The build sets it as the
@@ -270,7 +302,7 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
   executable the build signs is signed with them, the launcher included
   ([cli.md § "Signing"](../cli.md#signing)).
   - **They add up, rather than the last winning**: each `APP` adds to the
-    set, through `FROM` and from the top level, so `wine::v10` declares
+    set, through `FROM` and from the top level, so `wine::macfixes-11.23-build4` declares
     what Wine needs and a stage built from it adds its own. None is ever
     taken away.
   - **The plan lists the whole set**
@@ -292,8 +324,24 @@ APP --entitlement=com.apple.security.cs.allow-unsigned-executable-memory \
     written fresh by every build. A `CFBundleExecutable` already in the
     tree's `Info.plist` (one cloned from an app with `FROM <path>`) never
     counts, so an update never keeps an old launcher by accident.
+- **`--store=<store>`**, as many as needed, names a
+  [store](../glossary.md#store) the app's program can find by its name
+  ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
+  It takes a store, so it's a [handle](../glossary.md#handle) written bare.
+  - **Only with `--executable`**, on the same `APP`: without it, `lint`
+    fails. wrappa's launcher finds the stores its `LAUNCH` uses already.
+  - **Each is a store declared where the target can see it**, a module's
+    written through its namespace (`--store=wine::prefix-data`). One that
+    isn't declared fails the plan.
+  - **Never a session store**: `lint` fails it. An `APP --executable` app
+    has no launch of wrappa's, so nothing makes or removes a session for
+    its program, and the store's folder would have no path.
+  - **The app records each one**, with the stores the build uses, in its
+    `launch.json` ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+    and those are the only stores its program finds by name.
 - **For each other value, the last `APP` a stage reaches wins** (`--icon` and
-  `--icon-checksum` together, as one), inherited
+  `--icon-checksum` together, as one, and `--executable` and its `--store`s
+  together, as one), inherited
   through `FROM`. So `APP --name=Drift --icon=a.icns` then `APP --icon=b.icns`
   keeps the name `Drift` and the icon `b.icns`.
 - **At the top level, with `--target`, its `APP`s are run and kept, not
@@ -353,7 +401,7 @@ again by a stage that already has it ([Values](value-expressions.md),
 ## EDIT
 
 ```dockerfile
-EDIT <file> --ini=<section>.<key>=<value>… [--keys-must-exist] [--create]
+EDIT <file, folder or glob> --ini=<section>.<key>=<value>… [--keys-must-exist] [--create]
 EDIT <file> --plist=<key>[:<type>]=<value>… [--create]
 EDIT [<target>] --<editor option>=<value>… [--create]
 ```
@@ -361,6 +409,8 @@ EDIT [<target>] --<editor option>=<value>… [--create]
 ```dockerfile
 EDIT Resources/game/drift.ini --ini=Video.Width=1280 --ini=Video.Height=960
 EDIT Resources/game/drift.ini --ini=.language=en      # a key above every section
+EDIT Resources/game/ --ini=Video.Fullscreen=0         # every .ini directly in the folder
+EDIT "C:\Iji\*.ini" --ini=Options.Fullscreen=0        # with the wine module, each match
 EDIT Info.plist --plist=LSMinimumSystemVersion=13.0 --plist=NSHighResolutionCapable:bool=true
 ```
 
@@ -372,8 +422,8 @@ as the wine module does for Windows' registry
 
 - **An `EDIT` uses one editor**: options of two (`--ini` and `--plist`) are
   an error, as is an option no editor in the stage takes.
-- **Its target is a file or a folder**, as its editor takes, and a path in
-  the app as everywhere. It may be left out when the editor has a default
+- **Its target is a file or a folder**, as its editor takes (or a glob,
+  for `--ini`), and a path in the app as everywhere. It may be left out when the editor has a default
   target, which the plan shows; otherwise it's required. `--ini` and
   `--plist` have none.
 - **`--create`** is `EDIT`'s own, given to every editor.
@@ -381,6 +431,16 @@ as the wine module does for Windows' registry
 - **`--ini=<section>.<key>=<value>`** changes each setting of an `.ini` in
   its section, or adds it at the section's end, adding the section at the
   file's end if it has none.
+  - **Its target is a file, a folder or a glob**:
+    - **A file** is edited as it is, whatever its name.
+    - **A folder** means every `*.ini` directly in it, not in its
+      subfolders.
+    - **A glob** uses `*` and `?` in the last part of the path only
+      (`Resources/game/*.cfg`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
+      target does ([modules/wine.md § "Links"](../modules/wine.md#links)).
+    - **No file matched** fails the step, naming the pattern.
+    - **Each file is edited as one file would be**, by the rules below.
+      `--keys-must-exist` applies to each.
   - **It's split at the first `.` and the first `=` after it**: the section
     is what's before the `.`, the key what's between, and the value the
     rest, `=`s and `.`s included. So a section's name can't hold a `.`, and a
@@ -399,6 +459,14 @@ as the wine module does for Windows' registry
     file's first line ending deciding), and its encoding, UTF-8, or UTF-16
     with a byte-order mark, little- or big-endian, its mark kept. Lines it
     adds follow them. A new file (`--create`) is UTF-8 with `\n`.
+  - **A file in another encoding is edited byte for byte**: one with no
+    UTF-16 byte-order mark that isn't valid UTF-8 (Windows-1252, and so
+    on). It's read and written as bytes, and its line endings are kept as
+    any file's are.
+    - **Sections and keys are matched ignoring ASCII case** only, as
+      nothing says what its other bytes mean.
+    - **A value that isn't ASCII fails the step** for such a file, as the
+      bytes to write it in can't be known.
   - **`--keys-must-exist`**: each setting must already be in the file, or the
     step fails naming those that aren't.
 - **`--plist=<key>[:<type>]=<value>`** sets each top-level key of a
@@ -419,7 +487,8 @@ as the wine module does for Windows' registry
   these four.
 - **`--create`** makes the file if it isn't there: an empty `.ini`, or an
   XML property list holding an empty dictionary. Without it, the file must
-  exist.
+  exist. It takes a file only: with an `--ini` folder or glob there's no
+  one file to make, so it's an error.
 
 ## FOR
 
@@ -780,7 +849,7 @@ Runs its body each time what it names is
 | `SIGNAL <signal>` | the [signal](../glossary.md#signal), declared with [`SIGNAL`](#signal), is: `ON SIGNAL copying`, `ON SIGNAL wine::busy` |
 | `STATE CHANGE <state>` | the state's value changes |
 | `CONDITION <expression>` | the expression becomes true, a condition as [`IF`](#if) takes one: `ON CONDITION state.copied == state.total` |
-| a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, or a module's |
+| a watcher written in place | it finds what it watches for: `LOG`, `FILE`, `GROWS`, `PROCESS`, `STALLED`, `QUIET` (none of several signals triggering for a while, [states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)), or a module's |
 
 ```dockerfile
 SIGNAL installed
@@ -1269,7 +1338,7 @@ no further into it ([syntax.md](syntax.md)).
   has run for that long, a [duration](types.md#text-with-a-meaning)
   (`--timeout=30m`). For a step that's stopped
   making progress, rather than one that's taken too long in all, a signal
-  watching with `STALLED` is given to `--fail-when`
+  watching with `STALLED` (or `QUIET`, for progress other signals report) is given to `--fail-when`
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)):
 
   ```dockerfile
@@ -1331,7 +1400,11 @@ no further into it ([syntax.md](syntax.md)).
     [download cache](../building/caching.md#the-download-cache), cloned in.
     `unpack=true` unpacks all of it, as a lone `ADD --unpack` would, and
     `unpack=<path in archive>` just that file, put at the target, as
-    `ADD --unpack=<path in archive>` does.
+    `ADD --unpack=<path in archive>` does. `mirror=<url>`, given as many
+    times as needed (`mirror=https://a.example/x.zip,mirror=https://b.example/x.zip`),
+    is another URL for the same file, tried in order after `url=` as
+    [`ADD --mirror`](#add)'s are; as the mount always has its `sha256=`,
+    it needs nothing more.
 
   > **Unlike Docker's `RUN --mount`**: the target is a path in the app,
   > relative, and mustn't exist, where Docker's is an absolute path that a
@@ -1475,7 +1548,7 @@ END
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
-    module's (`FROM wine::v10`).
+    module's (`FROM wine::macfixes-11.23-build4`).
   - **A path** names a folder of the Mac's (`FROM /Volumes/Drift/Contents`),
     and starts the stage with a clone of everything in it as its tree,
     recording nothing and declaring nothing. Nothing in it is special: a
@@ -1750,7 +1823,7 @@ USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… DIRECTLY
 
 Imports a module: another Wrappfile, whose stages, instructions, signals, stores,
 locks and values are this file's from the next line on, named after the
-module (`wine::v10`), or as this file's own with `DIRECTLY`. The module's
+module (`wine::macfixes-11.23-build4`), or as this file's own with `DIRECTLY`. The module's
 file is read only if it's allowed, pinned by `--checksum`, or inside an
 input's path ([modules/overview.md](../modules/overview.md)). Its path
 starts with `./`, `../` or `/` (`USE ./modules/wine.wrappfile`); a bare

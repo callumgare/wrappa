@@ -115,11 +115,14 @@ progress:
   folder's size hasn't changed for that long, a
   [duration](types.md#text-with-a-meaning) such as `10m`, so `--fail-when`
   given a signal watching it fails a step that's stopped making progress.
+  Where progress shows in several ways (a log, a folder growing), `QUIET`
+  over the signals watching each does the same
+  ([states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)).
 - **`RUN --timeout=<duration>`** ends the process and fails the step once
   it has run that long in all, progress or not, a duration such as `2h`.
 
 ```dockerfile
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   SIGNAL install-stalled ON STALLED "SharedSupport/wine-prefix/drive_c/Program Files" --for=10m
   SIGNAL install-finished

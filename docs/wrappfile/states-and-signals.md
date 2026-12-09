@@ -163,9 +163,11 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   hears the data the Wrappfile now gives even when it has changed since the
   layer was made ([building/layers.md](../building/layers.md)).
 - **A trigger that follows a process is a *moment***: a log line, a file
-  appearing, a process ending, and what an `ON` triggers on hearing one. It's
-  reported as it happens and never replayed: a step restored from a layer
-  runs nothing, so nothing triggers.
+  appearing, a process ending, a spell of [`QUIET`](#quiet-nothing-for-a-while),
+  a code instruction's own trigger as it works
+  ([A code instruction's signals](#a-code-instructions-signals)), and what
+  an `ON` triggers on hearing one. It's reported as it happens and never
+  replayed: a step restored from a layer runs nothing, so nothing triggers.
 - **No step reads a signal**, so a `TRIGGER` written only to be followed
   changes no cached layer.
 - **A caller can check a signal's shape before anything is built**: the
@@ -192,7 +194,7 @@ SIGNAL second-chance-phase
   FIELD name --kind=text
 END
 
-STAGE game FROM wine::v10
+STAGE game FROM wine::macfixes-11.23-build4
   TRIGGER second-chance-phase --name=installing-game
   ADD ${input.disc-1} ${const.install-dir}/
   RUN ./setup.sh
@@ -240,7 +242,8 @@ whatever a step reads is the same in every build of that target.
   read by those after it, and a `LAUNCH` starts from after the last of
   them, each state at its value there.
 - **Stages that set or read the same state, or arm, trigger or listen to the
-  same signal, run one after another**, in the run order. wrappa builds
+  same signal (a `QUIET` reading it included), run one after another**, in
+  the run order. wrappa builds
   stages side by side, for speed, only where they share none of these, so
   neither a step's values, an arming error, nor the order of the triggers
   that follow the run order depends on scheduling.
@@ -261,6 +264,7 @@ body each time what it names triggers:
 | `FILE <path>` | the file appears |
 | `GROWS <path>` | the folder's size changes |
 | `STALLED <path> --for=<duration>` | the folder's size hasn't changed for that long, a [duration](types.md#text-with-a-meaning) (`--for=10m`) |
+| `QUIET <signal>… --for=<duration>` | none of the named signals has triggered for that long ([`QUIET`](#quiet-nothing-for-a-while)) |
 | `PROCESS <process> --start` | a matching process starts |
 | `PROCESS <process> --end` | a matching process ends |
 | `PROCESS <process> --window` | a matching process puts a window on screen |
@@ -365,6 +369,8 @@ to it once. Unarmed, it can't, until something arms it.
 | `RUN` or `START` `--fail-when=<signal>`, `RUN --done-when=<signal>` | the process | as `--ready-when` ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)) |
 | a code instruction run as a process | the process | while it runs ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)) |
 | an `ON` with its watcher written in place | nothing | from its line: it's an unnamed signal with no parameters |
+| its signals, for one watching `QUIET` | nothing | while any of them is armed, not from its declaration ([`QUIET`](#quiet-nothing-for-a-while)) |
+| a code instruction's execute step, for a signal its `describe` declared | nothing | while the step runs ([A code instruction's signals](#a-code-instructions-signals)) |
 
 - **A signal with no parameters is one signal**: every stage that can see it
   hears the same triggers, and isn't given a copy.
@@ -397,7 +403,8 @@ to it once. Unarmed, it can't, until something arms it.
 
 Each trigger carries what its watcher found: a `MATCHES`'s named groups, a
 `FILE`'s `path`, a `GROWS`'s `size`, a `PROCESS … --end`'s exit `code`, a
-`MANUAL TRIGGER`'s fields as its `TRIGGER` gives them. Each is a value
+`MANUAL TRIGGER`'s fields as its `TRIGGER` gives them, a code instruction's
+as its work sends them. A `QUIET` has none. Each is a value
 ([types.md](types.md)).
 
 - **Only a named signal's data can be read**, as
@@ -416,6 +423,78 @@ ON SIGNAL copying
   TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
 END
 ```
+
+### `QUIET`: nothing for a while
+
+`QUIET <signal>… --for=<duration>` is one of wrappa's own watchables. It
+triggers once that long, a [duration](types.md#text-with-a-meaning), passes
+with no trigger of any of the signals it names: a step that has stopped
+making progress, by whatever its signals say progress is.
+
+```dockerfile
+SIGNAL log-line ON LOG "drive_c/setup.log" MATCHES "."
+SIGNAL growing ON GROWS "drive_c/Program Files/Drift"
+SIGNAL stuck ON QUIET log-line growing --for=10m
+RUN --fail-when=stuck wine 'D:\setup.exe'
+```
+
+- **Each trigger of one of its signals restarts the count.**
+- **It triggers once a quiet spell**: once it has triggered, it triggers
+  again only after one of its signals has triggered again, and that long
+  has passed again.
+- **It's armed while any of its signals is**, and counts from when it's
+  armed. So a signal watching it isn't armed by its declaration, as other
+  signals with no parameters are ([Arming a signal](#arming-a-signal)): it's
+  armed when the first of its signals is, and disarmed when the last is.
+- **It only listens to its signals**, as an `ON` does, and never arms one.
+  Each is a named signal's handle, written by its name (`wine::busy` for a
+  module's).
+- **It has no data.**
+- **It's one watcher that reads several signals**, so a signal still has
+  one watcher ([Not decided yet](#not-decided-yet)).
+- **`STALLED` stays as it is**, watching one folder's size; `QUIET` is for
+  progress that other signals report.
+
+### A code instruction's signals
+
+A [code instruction](../extensions/executable-handlers.md#code-instructions)
+can report its own progress while its work runs (a download's bytes, a
+file it's unpacking), with signals of its own, which it declares when it's
+planned and triggers while its step runs.
+
+```dockerfile
+USE ./modules/steam.wrappfile
+ON SIGNAL steam::download
+  TRIGGER progress --done=${steam::signal.download.received} --total=${steam::signal.download.total}
+END
+STEAM::INSTALL --app=12345
+```
+
+- **Its `describe` answer, when it's planned, lists the signals it may
+  trigger**, each with its data's schema, as a `FIELD` gives one
+  ([extensions/extension-protocol.md § "The actions"](../extensions/extension-protocol.md#the-actions)).
+  So they're in the build's plan, a caller can follow them, and each
+  `${signal.<name>.<field>}` read is checked when planning, as any signal's
+  is.
+- **They're named as a module's own signals are**: a module's handler's
+  through its module's namespace (`steam::download`), one the Wrappfile
+  registered by its name alone
+  ([modules/overview.md § "Its namespace"](../modules/overview.md#its-namespace)).
+  One named as a signal or state declared there is an error, and two uses
+  that declare one signal must give it the same schema, or the plan fails:
+  it's one signal, as a module's is.
+- **Only its handler triggers one**, while one of its execute steps runs,
+  at any point, outside its calls' order. A `TRIGGER` naming one is an
+  error. Data that doesn't match its schema fails the step.
+- **It's armed while the step runs**, and an `ON` reached before the step
+  hears it, as for a signal armed by a process
+  ([Watching a process](#watching-a-process)).
+- **Its triggers are progress, not results**, so they're moments, reported
+  as they happen and never replayed from a restored layer
+  ([Its signals](#its-signals)). They come as the builder's events, as any
+  trigger does, and an `ON` may listen to them.
+- **No step reads one**, so the signals a use declares change no cached
+  layer.
 
 ## Watching a process
 
@@ -530,19 +609,15 @@ Left out for now, and possible later:
   included (as AppKit's `NSPopUpButton` does), and `ON STATE CHANGE <name>`
   only when it differs.
 - **Combining watchers**: one `ON` listening to several signals, a `SIGNAL`
-  with several `ON`s, and which fields a combination has. A signal has one
-  watcher for now.
+  with several `ON`s (`--any`, `--all`), and which fields a combination
+  has. A signal has one watcher for now.
+  [`QUIET`](#quiet-nothing-for-a-while) is one watcher that reads several
+  signals, with no data, so it leaves this open.
 - **`WAIT --until=<signal>`**, waiting until a signal triggers rather than
   until a process ends, such as for Steam to be signed in.
 - **Following a launch's signals**: in the launch's log, or by the app that built it.
 - **A process by pattern** (a glob or regex), as well as `--named`'s exact
   name.
-- **A code instruction triggering signals as it works**, to report its own
-  progress. It can set states when it's planned
-  ([extensions/extension-protocol.md § "The actions"](../extensions/extension-protocol.md#the-actions)),
-  but its work's requests are declared when planning and held to that form,
-  which a progress value can't be, so it would declare the signals it
-  triggers and trigger them outside its calls' order.
 - **A guard that stops a launch when a loop looks endless**: many triggers,
   with nothing else happening, as an `ON STATE CHANGE` that sets its own
   state can make.

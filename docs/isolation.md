@@ -311,7 +311,11 @@ A request is made only when one of these allows it:
    `https://example.com/a/b/../c` is not.
 
 A `fetch` mount always has a hash, so it's always pinned. An `ADD` of a URL
-without `--checksum` must be allowed by the first or third rule.
+without `--checksum` must be allowed by the first or third rule. A
+[mirror](glossary.md#mirror) (`ADD --mirror`, a `fetch` mount's `mirror=`)
+is pinned by the same checksum, which it can't be given without, so it
+needs no allowing either
+([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)).
 
 ### How a URL is resolved
 
