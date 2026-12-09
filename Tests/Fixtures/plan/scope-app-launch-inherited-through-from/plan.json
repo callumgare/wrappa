@@ -1,0 +1,4 @@
+{
+  "app": {"id": "com.example.base", "name": "Game", "entitlements": ["com.apple.security.cs.allow-jit"]},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "base"}]}}
+}

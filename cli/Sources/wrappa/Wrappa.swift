@@ -110,10 +110,31 @@ func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
   }
 }
 
-struct Lint: NotImplemented {
+struct Lint: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "Checks a Wrappfile, planning its target, without building it.")
   @OptionGroup var planning: PlanningOptions
+
+  /// Prints each problem and warning naming its file and line, and fails (1) on an error;
+  /// warnings alone pass (docs/cli.md § "wrappa lint").
+  func execute() async throws {
+    let wrappa = try Wrappa()
+    let report = try await reportingFailure { try await wrappa.lint(planning.request()) }
+    for (problem, level) in report.problems.map({ ($0, "error") })
+      + report.warnings.map({ ($0, "warning") })
+    {
+      let place = problem.location.map { "\($0.file):\($0.line):\($0.column): " } ?? ""
+      FileHandle.standardError.write(Data("\(place)\(level): \(problem.message)\n".utf8))
+    }
+    for use in report.unchecked {
+      let place = "\(use.location.file):\(use.location.line):\(use.location.column): "
+      FileHandle.standardError.write(
+        Data("\(place)note: \(use.keyword) isn't checked: \(use.reason)\n".utf8))
+    }
+    if !report.passed {
+      throw ExitCode(ExitCodes.failed)
+    }
+  }
 }
 
 struct Plan: WrappaRunnable {

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - naming or reading something undeclared is an error everywhere",
+    "docs/cli.md § \"What it checks\" - every stage named is declared"
+  ],
+  "about": "Naming a stage nothing declares, in an ADD stage:// source or a FROM, is an error, whether or not the build reaches it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

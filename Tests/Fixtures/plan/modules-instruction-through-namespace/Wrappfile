@@ -1,0 +1,4 @@
+USE ./modules/tools.wrappfile
+APP --default-id=com.example.hello
+TOOLS::INSTALL drift
+LAUNCH /usr/bin/true

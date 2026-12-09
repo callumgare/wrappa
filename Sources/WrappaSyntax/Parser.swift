@@ -18,12 +18,17 @@ public enum Parser {
       .map { String(String.UnicodeScalarView($0)) }
     var state = ParseState(cursor: Cursor(file: file, lines: lines), signatures: signatures)
     state.parseFile()
-    let problems = state.problems.enumerated().sorted { left, right in
+    return SyntaxTree(
+      file: file, nodes: state.topLevel, problems: ordered(state.problems),
+      warnings: ordered(state.warnings), lines: lines)
+  }
+
+  /// Problems by where they are, those at one place in the order found.
+  private static func ordered(_ problems: [SyntaxProblem]) -> [SyntaxProblem] {
+    problems.enumerated().sorted { left, right in
       let (one, other) = (left.element.location, right.element.location)
       return (one.line, one.column, left.offset) < (other.line, other.column, right.offset)
-    }
-    return SyntaxTree(
-      file: file, nodes: state.topLevel, problems: problems.map(\.element), lines: lines)
+    }.map(\.element)
   }
 }
 
@@ -42,10 +47,14 @@ struct OpenBody {
   }
 
   /// The closing line the line's words start with, if the body takes one; the longest
-  /// is matched, so `ELSE IF` isn't read as `ELSE`.
-  func closing(matching words: [String]) -> Closing? {
+  /// is matched, so `ELSE IF` isn't read as `ELSE`. Given the line's own closing keyword
+  /// (`SignatureLookup.closingLine(_:)`), only a closing line of exactly that keyword is.
+  func closing(matching words: [String], exactly keyword: [String]?) -> Closing? {
     shape.closings.sorted { $0.words.count > $1.words.count }.first { closing in
-      closing.words.count <= words.count
+      if let keyword {
+        return closing.words.map { $0.uppercased() } == keyword.map { $0.uppercased() }
+      }
+      return closing.words.count <= words.count
         && zip(closing.words, words).allSatisfy { $0.uppercased() == $1.uppercased() }
     }
   }
@@ -62,6 +71,7 @@ struct ParseState {
   var cursor: Cursor
   let signatures: any SignatureLookup
   var problems: [SyntaxProblem] = []
+  var warnings: [SyntaxProblem] = []
   /// The comment read on the current line, if any.
   var comment: String?
   /// The indentation of the line being read: an unclosed bracket's expression stops at
@@ -76,6 +86,11 @@ struct ParseState {
 
   mutating func report(_ check: String, _ message: String, at location: SourceLocation) {
     problems.append(SyntaxProblem(check: check, message: message, location: location))
+  }
+
+  mutating func warn(_ check: String, _ message: String, at location: SourceLocation) {
+    let warning = SyntaxProblem(check: check, message: message, location: location)
+    if !warnings.contains(warning) { warnings.append(warning) }
   }
 
   /// Reads every line, then reports the bodies left open.
@@ -103,14 +118,17 @@ struct ParseState {
   /// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
   private mutating func parseLine() {
     let words = roughWords()
+    let closingKeyword = signatures.closingLine(words)
     if words.first?.uppercased() == "END" {
       parseEnd()
-    } else if let index = open.lastIndex(where: { $0.closing(matching: words) != nil }),
-      let closing = open[index].closing(matching: words)
+    } else if let index = open.lastIndex(where: {
+      $0.closing(matching: words, exactly: closingKeyword) != nil
+    }),
+      let closing = open[index].closing(matching: words, exactly: closingKeyword)
     {
       parseClosing(closing, of: index)
     } else if signatures.isClosingLine(words) {
-      let header = readLine(shape: LineShape())
+      let header = readLine(shape: LineShape(keywordWords: closingKeyword?.count ?? 1))
       report(
         "unexpected-end", "This `\(header.keyword)` closes nothing: no open body takes it.",
         at: header.location)

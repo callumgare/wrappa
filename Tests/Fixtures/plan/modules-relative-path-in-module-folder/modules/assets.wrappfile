@@ -1,0 +1,5 @@
+CONST readme = "readme.txt"
+
+STAGE icons
+  ADD icon.txt Resources/icon.txt
+END

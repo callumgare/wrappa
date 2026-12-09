@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"LAUNCH\" - the last LAUNCH a stage reaches wins, counting what it inherits through FROM",
+    "docs/wrappfile/instructions.md § \"APP\" - entitlements add up, through FROM and from the top level"
+  ],
+  "about": "A stage's own LAUNCH wins over the one it inherits through FROM, and its entitlements add to the inherited ones.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

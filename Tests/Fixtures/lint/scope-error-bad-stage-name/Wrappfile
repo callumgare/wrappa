@@ -1,0 +1,11 @@
+APP --default-id=com.example.hello
+RUN echo top
+LAUNCH /usr/bin/true
+
+STAGE 1st
+  RUN echo first
+END
+
+STAGE game+1
+  RUN echo game
+END

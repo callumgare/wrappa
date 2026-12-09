@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+STAGE prefix
+  RUN echo prefix
+END
+STAGE game FROM Prefix
+  RUN echo game
+  LAUNCH /usr/bin/true
+END

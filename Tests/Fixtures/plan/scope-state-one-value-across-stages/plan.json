@@ -1,0 +1,5 @@
+{
+  "target": "main",
+  "stages": [{"name": "base"}, {}, {}],
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "base+main+builder"}]}}
+}

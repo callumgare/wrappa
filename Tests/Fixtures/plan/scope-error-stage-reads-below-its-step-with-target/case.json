@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"Without one\" - reading something declared below is an error lint reports, whether or not a target is given",
+    "docs/wrappfile/blocks-and-scope.md § \"The top level\""
+  ],
+  "about": "The same Wrappfile built with --target game fails too, though the top level would have run to its end, as the file can be built either way.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

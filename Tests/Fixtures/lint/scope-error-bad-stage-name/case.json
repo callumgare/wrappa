@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Names' rules\" - stage names start with a letter followed by letters, digits, -, _ and .",
+    "docs/cli.md § \"What it checks\" - stage names follow Docker's rule"
+  ],
+  "about": "A stage name that doesn't start with a letter, or has a character other than letters, digits, -, _ and ., is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

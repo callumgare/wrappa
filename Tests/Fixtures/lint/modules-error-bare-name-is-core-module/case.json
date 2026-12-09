@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing\" - anything else is a core module's name; so is USE modules/wine.wrappfile, which fails, as there's no core module of that name",
+    "docs/modules/overview.md § \"Core modules\" - a file is never found by a bare name"
+  ],
+  "about": "A USE path not starting with ./, ../ or / names a core module, so a file beside the Wrappfile written without ./ isn't found.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

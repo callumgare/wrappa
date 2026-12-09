@@ -1,0 +1,13 @@
+{
+  "inputs": {"edition": "gold"},
+  "stages": [
+    {"name": "base", "from": null, "steps": []},
+    {"name": "game", "from": {"stage": "base"}, "steps": [
+      {"keyword": "RUN", "arguments": [{"command": [
+        "echo ", {"read": "gold", "quoted": "none"},
+        " ", {"read": "Resources/game", "quoted": "none"},
+        " ", {"read": "patched", "quoted": "none"}
+      ]}], "at": {"file": "Wrappfile", "line": 11}}
+    ]}
+  ]
+}

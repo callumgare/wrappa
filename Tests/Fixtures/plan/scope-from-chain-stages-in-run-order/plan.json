@@ -1,0 +1,8 @@
+{
+  "target": "game",
+  "stages": [
+    {"name": "base", "from": null, "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 18}}]},
+    {"name": "mid", "from": {"stage": "base"}, "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}]},
+    {"name": "game", "from": {"stage": "mid"}, "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 5}}]}
+  ]
+}

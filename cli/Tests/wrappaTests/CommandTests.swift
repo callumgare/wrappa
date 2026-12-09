@@ -56,7 +56,7 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
 /// Every command in docs/cli.md exists, and isn't written yet.
 @Suite struct CommandTests {
   static let commands: [[String]] = [
-    ["lint", "Wrappfile"], ["fmt", "."], ["store", "list"], ["store", "remove", "key", "--shared"],
+    ["fmt", "."], ["store", "list"], ["store", "remove", "key", "--shared"],
     ["clean", "layers"], ["hash", "."], ["module", "wine", "audit", "--format", "json"],
   ]
 

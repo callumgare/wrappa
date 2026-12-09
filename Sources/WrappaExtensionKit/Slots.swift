@@ -82,6 +82,19 @@ package struct SlotDeclaration: Sendable {
   /// For an argument: whether it takes every argument left.
   package var variadic: Bool
   package var defaultValue: JSONValue?
+
+  package init(
+    role: Role, name: String, schema: Schema, required: Bool, repeats: Bool = false,
+    variadic: Bool = false, defaultValue: JSONValue? = nil
+  ) {
+    self.role = role
+    self.name = name
+    self.schema = schema
+    self.required = required
+    self.repeats = repeats
+    self.variadic = variadic
+    self.defaultValue = defaultValue
+  }
 }
 
 /// Where a declared slot's value is kept, shared by every copy of its property wrapper,
@@ -186,6 +199,15 @@ public struct Argument<Value: Sendable>: DeclaredSlot, Sendable {
       repeats: false, variadic: false, defaultValue: nil)
     fallback = nil
     decode = { Value(json: $0) }
+  }
+
+  /// An argument that may be left out.
+  public init<Wrapped: SlotValue>(name: String, kind: Schema? = nil) where Value == Wrapped? {
+    declaration = SlotDeclaration(
+      role: .argument, name: name, schema: kind ?? Wrapped.schema, required: false,
+      repeats: false, variadic: false, defaultValue: nil)
+    fallback = .some(nil)
+    decode = { Wrapped(json: $0) }
   }
 
   /// Every argument left, each of `kind`.

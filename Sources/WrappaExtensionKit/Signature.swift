@@ -64,6 +64,6 @@ extension WrappaInstruction {
     let slots = Mirror(reflecting: Self()).children.compactMap {
       ($0.value as? any DeclaredSlot)?.declaration
     }
-    return Signature(keyword: keyword, slots: slots, usedIn: usableIn, returns: nil)
+    return Signature(keyword: keyword, slots: slots, usedIn: usableIn, returns: returns)
   }
 }

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - STAGE … FROM <stage> passes on everything the stage had at its end",
+    "docs/wrappfile/instructions.md § \"STAGE\""
+  ],
+  "about": "A stage built FROM another has the INPUTs, CONSTs and STATEs it declared, a state as the FROM stage left it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

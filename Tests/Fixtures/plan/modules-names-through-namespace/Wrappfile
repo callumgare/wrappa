@@ -1,0 +1,6 @@
+USE ./modules/tools.wrappfile
+USE ./modules/kit.wrappfile AS helpers
+APP --default-id=com.example.hello
+CONST copied = helpers::const.flag
+RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}
+LAUNCH /usr/bin/true

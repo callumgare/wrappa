@@ -19,6 +19,12 @@ struct TestSignatures: SignatureLookup {
     ["ELSE", "UNTIL"].contains(words.first?.uppercased() ?? "")
   }
 
+  func closingLine(_ words: [String]) -> [String]? {
+    let upper = words.map { $0.uppercased() }
+    if upper.starts(with: ["ELSE", "IF"]) { return ["ELSE", "IF"] }
+    return ["ELSE", "UNTIL"].contains(upper.first ?? "") ? [upper[0]] : nil
+  }
+
   static let shapes: [String: LineShape] = [
     "RUN": LineShape(rest: .raw),
     "START": LineShape(rest: .raw, rawEndsAtAS: true),
@@ -28,6 +34,8 @@ struct TestSignatures: SignatureLookup {
     "REPEAT": LineShape(
       opensBody: true, closings: [Closing(["UNTIL"], rest: .expression, opensBranch: false)],
       closedByEnd: false),
+    "TRY": LineShape(opensBody: true, closings: [Closing(["ELSE"])]),
+    "FOR": LineShape(opensBody: true, rest: .expression, wordsBeforeRest: 2),
     "STAGE": LineShape(opensBody: true),
     "SIGNAL": LineShape(opensBody: true),
     "REGISTER": LineShape(keywordWords: 2),

@@ -1,0 +1,4 @@
+{
+  "app": {"id": "com.example.base", "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"]},
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "game"}]}}
+}

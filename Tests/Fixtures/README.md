@@ -25,3 +25,16 @@ means the key mustn't be there. `$CASE_DIR` (the case's folder) and `$HOME`
 (its `mac.home`) are replaced before comparing.
 
 `_runner/` holds the runner's own cases.
+
+## `lint/`
+
+A `Wrappfile` (and any modules), a `case.json` with a `request` as `plan/`'s,
+and `diagnostics.json`, what `wrappa lint` reports:
+
+```json
+{"errors": [{"check": "wrong-context", "at": {"line": 3}}],
+ "warnings": [{"check": "backslash-ends-word", "at": {"line": 2}}]}
+```
+
+Compared as a subset, so arrays are exact: every error is listed, in line
+order, as the report orders them. `warnings` left out isn't compared.

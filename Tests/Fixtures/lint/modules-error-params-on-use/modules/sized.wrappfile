@@ -1,0 +1,2 @@
+PARAM size --default=1
+CONST s = "${param.size}"

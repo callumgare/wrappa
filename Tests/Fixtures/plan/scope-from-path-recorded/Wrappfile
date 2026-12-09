@@ -1,0 +1,5 @@
+APP --default-id=com.example.hello
+STAGE update FROM ./previous
+  RUN echo update
+  LAUNCH /usr/bin/true
+END

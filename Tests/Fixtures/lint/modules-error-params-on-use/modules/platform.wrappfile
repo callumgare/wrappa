@@ -1,0 +1,2 @@
+PARAM account
+CONST k = "k.${param.account}"

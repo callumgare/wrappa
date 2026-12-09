@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Its namespace\" - an instruction install is used as WINE::INSTALL",
+    "docs/building/planning.md § \"Its schema\" - at.file is the path from the folder of the Wrappfile the build was given"
+  ],
+  "about": "A module's custom instruction is used through the module's name, and the step it expands to says it was written in the module's file.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

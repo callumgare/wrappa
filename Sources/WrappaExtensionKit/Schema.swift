@@ -96,8 +96,13 @@ public struct Schema: Sendable, Hashable {
   /// Why a value doesn't match, or `nil` when it does. Checks `type`, `enum` and a list's
   /// items; what a meaning requires is checked where the value is resolved.
   public func problem(with value: JSONValue) -> String? {
+    // A handle is given by its name, bare, and which one it names is resolved where it's
+    // planned: docs/wrappfile/syntax.md § "Handles and values".
     if let kind = handleKind {
-      return "a \(kind.rawValue) is a handle, written by its name"
+      guard let name = value.stringValue, Schema.isHandleName(name) else {
+        return "a \(kind.rawValue) is a handle, written by its name"
+      }
+      return nil
     }
     if let type, !Schema.matches(value, type: type) {
       return "expected \(Schema.kindName(of: self)), got \(value.kindName) \(value)"
@@ -119,6 +124,14 @@ public struct Schema: Sendable, Hashable {
       }
     }
     return nil
+  }
+
+  /// Whether text can name a handle: names joined by `::`, each of letters, digits, `-`,
+  /// `_` and `.` (docs/wrappfile/syntax.md § "Names and `AS`").
+  public static func isHandleName(_ text: String) -> Bool {
+    text.split(separator: "::", omittingEmptySubsequences: false).allSatisfy { part in
+      !part.isEmpty && part.allSatisfy { $0.isLetter || $0.isNumber || "-_.".contains($0) }
+    }
   }
 
   private static func matches(_ value: JSONValue, type: String) -> Bool {

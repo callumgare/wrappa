@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"The run order\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - a state is one handle, with one value along the build's run order"
+  ],
+  "about": "A top-level state has one value along the run order: base's SET, then main's body to its ADD, then builder (run at that ADD), then the rest of main, which reads what builder set.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "main"}
+}

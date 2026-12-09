@@ -1,0 +1,3 @@
+APP --default-id=com.example.module
+RUN echo module-step
+LAUNCH /usr/bin/true

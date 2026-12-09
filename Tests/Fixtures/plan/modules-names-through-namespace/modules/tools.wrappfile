@@ -1,0 +1,2 @@
+CONST bin = "MacOS/tool"
+STATE mode = "direct"

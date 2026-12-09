@@ -1,0 +1,5 @@
+{
+  "target": "main",
+  "stages": [{}, {}],
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "runs=1"}]}}
+}

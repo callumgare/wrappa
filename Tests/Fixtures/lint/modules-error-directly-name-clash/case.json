@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing directly\" - a name it brings that the importer already has fails the build, naming both"
+  ],
+  "about": "A module imported DIRECTLY that brings a name the importer already has is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

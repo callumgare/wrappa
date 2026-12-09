@@ -1,0 +1,7 @@
+USE ./modules/needs.wrappfile
+USE ./modules/sized.wrappfile --colour=red
+USE ./modules/platform.wrappfile --account=alice
+USE ./modules/platform.wrappfile --account=bob AS other
+APP --default-id=com.example.hello
+RUN echo hi
+LAUNCH /usr/bin/true

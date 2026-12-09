@@ -1,0 +1,4 @@
+STAGE base
+  CONST dir = "Resources/engine"
+  RUN mkdir -p Resources/engine
+END

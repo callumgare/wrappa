@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+RUN echo ${const.late}
+CONST late = "x"
+LAUNCH /usr/bin/true
+
+STAGE s
+  RUN echo ${state.mode}
+  STATE mode = "m"
+  RUN echo ${const.late}
+END

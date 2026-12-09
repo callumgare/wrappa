@@ -1,0 +1,5 @@
+{
+  "app": {"id": "com.example.hello", "name": null},
+  "stages": [{"name": null, "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 3}}]}],
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": []}}
+}

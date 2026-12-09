@@ -95,19 +95,25 @@ struct Planning {
   var folder: URL { request.wrappfile.deletingLastPathComponent() }
 
   mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
+    let tree = Parser.parse(text, file: fileName, signatures: signatures)
+    return try await plan(tree: tree, bound: Binder.bind(tree))
+  }
+
+  /// Plans a parsed and bound Wrappfile; what parsing and binding found wrong fails it,
+  /// as it fails `lint` (docs/cli.md § "Check ids" - planning reports problems with the
+  /// same ids).
+  mutating func plan(tree: SyntaxTree, bound: BoundTree) async throws(PlanningFailed) -> Plan {
     if let target = request.target {
       problems.append(
         Problem(
           check: "not-yet-supported", message: "--target \(target): stages come with M2c",
           location: nil))
     }
-    let tree = Parser.parse(text, file: fileName, signatures: signatures)
-    problems += tree.problems.map {
-      Problem(check: $0.check, message: $0.message, location: $0.location)
-    }
+    problems += tree.problems.map(Problem.init) + bound.problems
     // The default build: the top level is one stage, from an empty tree
-    // (docs/execution-model.md § "Without one").
-    for node in tree.nodes {
+    // (docs/execution-model.md § "Without one"). A node binding found wrong is reported
+    // once, by binding.
+    for node in bound.nodes where node.isWellFormed {
       await planNode(node)
     }
     if launch == nil && problems.isEmpty {
@@ -139,33 +145,40 @@ struct Planning {
       launch: launch, warnings: warnings, wrappa: request.wrappaRevision)
   }
 
-  mutating func planNode(_ node: Node) async {
-    let keyword = node.keyword.uppercased()
-    if let asName = node.asName {
-      problems.append(
-        Problem(
-          check: "unexpected-as", message: "\(keyword) doesn't return anything to name",
-          location: asName.location))
-    }
-    if node.body != nil, keyword != "LAUNCH" {
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(keyword)'s block comes with M2",
-          location: node.location))
-    }
-    switch keyword {
-    case "LAUNCH":
-      planLaunch(node)
-    default:
-      guard let instruction = signatures.instruction(keyword) else {
+  /// Plans one top-level node. What M2a binds but doesn't plan yet fails the plan, naming
+  /// the part that plans it, never silently.
+  mutating func planNode(_ node: BoundNode) async {
+    switch node.meaning {
+    case .keyword(let keyword):
+      if let instruction = keyword.instruction {
+        await planInstruction(instruction, node.syntax)
+      } else if keyword.name == "STAGE" {
+        // A stage is built only when it's needed (docs/wrappfile/instructions.md § "STAGE"),
+        // and nothing at the top level can need one until stages are planned (M2c): ADD
+        // from stage:// is refused until then.
+        return
+      } else if keyword.name == "LAUNCH" && node.syntax.body == nil {
+        planLaunch(node.syntax)
+      } else {
+        let form = node.syntax.body == nil ? "" : "'s block"
         problems.append(
           Problem(
-            check: "unknown-instruction",
-            message: "\(node.keyword) isn't an instruction wrappa knows", location: node.location)
-        )
-        return
+            check: "not-yet-supported",
+            message: "\(keyword.name)\(form) is planned from \(keyword.milestone)",
+            location: node.syntax.location))
       }
-      await planInstruction(instruction, node)
+    case .custom(let name):
+      problems.append(
+        Problem(
+          check: "not-yet-supported", message: "\(name): custom instructions are planned from M2d",
+          location: node.syntax.location))
+    case .unchecked(let name):
+      problems.append(
+        Problem(
+          check: "not-yet-supported", message: "\(name) can't be planned yet",
+          location: node.syntax.location))
+    case .unknown:
+      return
     }
   }
 
@@ -173,13 +186,6 @@ struct Planning {
   /// arguments, an option-looking word among them as written
   /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program).
   mutating func planLaunch(_ node: Node) {
-    if node.body != nil {
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "LAUNCH's block form comes with M4",
-          location: node.location))
-      return
-    }
     var words: [JSONValue] = []
     for item in node.items {
       switch item {
@@ -304,5 +310,12 @@ struct Planning {
       app.iconChecksum = record.iconChecksum
     }
     app.entitlements += record.entitlements
+  }
+}
+
+extension Problem {
+  /// A problem the parser found.
+  init(_ problem: SyntaxProblem) {
+    self.init(check: problem.check, message: problem.message, location: problem.location)
   }
 }

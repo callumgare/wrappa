@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "bad-name", "at": {"line": 5}},
+  {"check": "bad-name", "at": {"line": 9}}
+]}

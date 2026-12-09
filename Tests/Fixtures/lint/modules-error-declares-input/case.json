@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing\" - a module is a whole Wrappfile, with one exception: it declares no INPUTs"
+  ],
+  "about": "A module declaring an INPUT is an error: it's given values by its importer, as params.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

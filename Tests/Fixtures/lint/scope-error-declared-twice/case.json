@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - a name with inherited scope is declared once in what a stage has",
+    "docs/cli.md § \"What it checks\" - no stage declares a name it already has"
+  ],
+  "about": "Declaring a name a stage already has is an error, whether its own, inherited through FROM or the top level's; two stages that don't build on each other may each declare it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

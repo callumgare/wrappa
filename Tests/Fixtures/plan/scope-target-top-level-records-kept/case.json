@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"With a target\" - its APPs and LAUNCHes are run and kept, not applied",
+    "docs/wrappfile/instructions.md § \"APP\"",
+    "docs/wrappfile/instructions.md § \"LAUNCH\""
+  ],
+  "about": "With a target, the top level's APPs and LAUNCH are combined and kept, and the stage starts from them: last APP value wins, entitlements add up with the stage's, and the stage with no LAUNCH has the top level's.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "s"}
+}

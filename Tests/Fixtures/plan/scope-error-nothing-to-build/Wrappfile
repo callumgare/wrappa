@@ -1,0 +1,7 @@
+APP --default-id=com.example.hello
+CONST title = "Drift"
+LAUNCH /usr/bin/true ${const.title}
+
+STAGE game
+  RUN echo game
+END

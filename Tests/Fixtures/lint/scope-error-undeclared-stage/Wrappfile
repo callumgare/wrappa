@@ -1,0 +1,7 @@
+APP --default-id=com.example.hello
+ADD stage://nowhere/MacOS/tool MacOS/tool
+LAUNCH /usr/bin/true
+
+STAGE game FROM elsewhere
+  RUN echo game
+END

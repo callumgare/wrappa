@@ -1,0 +1,1 @@
+{"target": "update", "stages": [{"name": "update", "from": {"path": "$CASE_DIR/previous"}, "steps": [{"keyword": "RUN"}]}]}

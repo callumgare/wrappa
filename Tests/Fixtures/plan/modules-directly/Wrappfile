@@ -1,0 +1,6 @@
+USE ./modules/engine.wrappfile DIRECTLY
+APP --default-id=com.example.hello
+
+STAGE game FROM base
+  RUN echo ${const.dir} ${state.mode}
+END

@@ -1,0 +1,18 @@
+STATE foo = "top level"
+APP --default-id=com.example.hello
+
+STAGE base
+  SET foo = "base"
+END
+
+STAGE builder
+  RUN mkdir -p some && echo ${state.foo} > some/file
+  SET foo = "${state.foo}+builder"
+END
+
+STAGE main FROM base
+  SET foo = "${state.foo}+main"
+  ADD stage://builder/some/file Resources/
+  CONST seen = state.foo
+  LAUNCH /usr/bin/true ${const.seen}
+END

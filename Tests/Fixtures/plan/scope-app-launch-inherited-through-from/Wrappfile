@@ -1,0 +1,9 @@
+STAGE base
+  APP --default-id=com.example.base --name=Base --entitlement=com.apple.security.cs.allow-jit
+  LAUNCH /usr/bin/true base
+END
+
+STAGE game FROM base
+  APP --name=Game
+  RUN echo game
+END

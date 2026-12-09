@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"Without one\"",
+    "docs/wrappfile/blocks-and-scope.md § \"The top level\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - the top level's own steps are a sequence too"
+  ],
+  "about": "Without a target, the top level is the one stage, its steps a sequence reading a state as it stands at each, and a stage nothing needs isn't built.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

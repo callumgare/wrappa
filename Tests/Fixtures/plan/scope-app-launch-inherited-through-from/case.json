@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - for each other value, the last APP a stage reaches wins, inherited through FROM",
+    "docs/wrappfile/instructions.md § \"LAUNCH\" - a stage with none has its parent's"
+  ],
+  "about": "A stage built FROM another keeps what it recorded: its APP values unless the stage's own APP gives them again, and its LAUNCH when the stage has none.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

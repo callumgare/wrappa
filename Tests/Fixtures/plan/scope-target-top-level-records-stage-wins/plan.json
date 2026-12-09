@@ -1,0 +1,6 @@
+{
+  "target": "t",
+  "app": {"id": "com.example.top", "name": "S"},
+  "stages": [{"name": "s", "steps": []}, {"name": "t", "from": {"stage": "s"}}],
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "s"}]}}
+}

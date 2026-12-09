@@ -1,0 +1,14 @@
+STATE runs = 0
+APP --default-id=com.example.hello
+
+STAGE tools
+  SET runs = state.runs + 1
+  RUN mkdir -p MacOS && touch MacOS/a MacOS/b
+END
+
+STAGE main
+  ADD stage://tools/MacOS/a MacOS/a
+  ADD stage://tools/MacOS/b MacOS/b
+  CONST built = state.runs
+  LAUNCH /usr/bin/true runs=${const.built}
+END

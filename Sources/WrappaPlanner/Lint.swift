@@ -1,0 +1,68 @@
+import Foundation
+import WrappaSyntax
+
+/// What `wrappa lint` found: its problems, its warnings, and the uses nothing could
+/// check yet (docs/swift-api.md § "Checking and planning").
+public struct LintReport: Sendable {
+  /// The errors, by where they are.
+  public var problems: [Problem]
+  /// What's worth knowing but isn't wrong, by where it is.
+  public var warnings: [Problem]
+  /// The uses no handler could check without planning, or without what's still to come.
+  public var unchecked: [UncheckedUse]
+
+  public init(problems: [Problem] = [], warnings: [Problem] = [], unchecked: [UncheckedUse] = []) {
+    self.problems = problems
+    self.warnings = warnings
+    self.unchecked = unchecked
+  }
+
+  /// Whether it found no error: warnings don't fail it.
+  public var passed: Bool { problems.isEmpty }
+}
+
+extension Planner {
+  /// Checks a Wrappfile: parses and binds all of it, every stage and branch, and then,
+  /// when that found no error, plans its target, so a problem only a plan shows fails
+  /// the check (docs/cli.md § "What it checks").
+  package static func lint(_ request: PlanningRequest) async -> LintReport {
+    let text: String
+    do {
+      text = try String(contentsOf: request.wrappfile, encoding: .utf8)
+    } catch {
+      return LintReport(problems: [
+        Problem(
+          check: "file-missing",
+          message:
+            "can't read \(request.wrappfile.path(percentEncoded: false)): \(error.localizedDescription)",
+          location: nil)
+      ])
+    }
+    var planning = Planning(request: request)
+    let tree = Parser.parse(text, file: planning.fileName, signatures: planning.signatures)
+    let bound = Binder.bind(tree)
+    var report = LintReport(
+      problems: tree.problems.map(Problem.init) + bound.problems,
+      warnings: tree.warnings.map(Problem.init) + bound.warnings, unchecked: bound.unchecked)
+    if report.problems.isEmpty {
+      do {
+        let plan = try await planning.plan(tree: tree, bound: bound)
+        report.warnings += plan.warnings
+      } catch {
+        report.problems += error.problems
+      }
+    }
+    report.problems = ordered(report.problems)
+    report.warnings = ordered(report.warnings)
+    return report
+  }
+
+  /// Problems by where they are, those with no place last, each place's in the order found.
+  static func ordered(_ problems: [Problem]) -> [Problem] {
+    problems.enumerated().sorted { left, right in
+      let one = left.element.location.map { ($0.line, $0.column) } ?? (Int.max, Int.max)
+      let other = right.element.location.map { ($0.line, $0.column) } ?? (Int.max, Int.max)
+      return (one.0, one.1, left.offset) < (other.0, other.1, right.offset)
+    }.map(\.element)
+  }
+}

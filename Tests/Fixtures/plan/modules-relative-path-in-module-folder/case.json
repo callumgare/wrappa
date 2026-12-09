@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Paths without a scheme\" - a relative path written in a module is in the module's folder; a module's CONST holding a relative path, read in an importer's ADD, is in the importer's folder",
+    "docs/modules/overview.md § \"Its namespace\" - a module's paths are its own"
+  ],
+  "about": "A relative ADD source written in a module is in the module's folder, but one a module's CONST gives to the importer's ADD is in the importer's folder.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

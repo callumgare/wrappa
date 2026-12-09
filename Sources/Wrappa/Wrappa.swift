@@ -20,6 +20,20 @@ public final class Wrappa: Sendable {
     self.configuration = configuration
   }
 
+  /// `wrappa lint`: checks a Wrappfile, all of it, and plans its target when nothing
+  /// else is wrong, so a problem only a plan shows is found before a build
+  /// (docs/swift-api.md § "Checking and planning", docs/cli.md § "What it checks").
+  /// Problems are in the report, not thrown.
+  public func lint(_ request: BuildRequest) async throws -> LintReport {
+    let planning: PlanningRequest
+    do {
+      planning = try planningRequest(request)
+    } catch let error as WrappaError {
+      return LintReport(problems: error.problems)
+    }
+    return await Planner.lint(planning)
+  }
+
   /// `wrappa plan`: what building a target would run, and what it records
   /// (docs/building/planning.md). Problems are thrown, as a `WrappaError` with the code
   /// `problems`.

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Names' rules\" - stage names are case-insensitive (FROM Prefix finds STAGE prefix)"
+  ],
+  "about": "A stage is found by its name in any case: FROM Prefix builds on STAGE prefix.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

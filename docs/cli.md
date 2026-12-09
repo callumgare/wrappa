@@ -234,7 +234,9 @@ above are implemented:
 | `escaped-value` | a `${…}` straight after a `\` in a raw command, which the shell would read together |
 | `words-after-closing` | an `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`) |
 | `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
-| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch |
+| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop |
+| `unexpected-assignment` | an ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`) |
+| `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |

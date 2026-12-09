@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Its name\" - lint warns about one file importing one module under two names",
+    "docs/wrappfile/instructions.md § \"USE\"",
+    "docs/cli.md § \"What it checks\" - warnings: a file importing one module under two names"
+  ],
+  "about": "One file importing a module under two names, with the same values, is a warning, not an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

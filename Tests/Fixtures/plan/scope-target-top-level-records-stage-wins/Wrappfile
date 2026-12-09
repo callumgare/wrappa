@@ -1,0 +1,12 @@
+APP --default-id=com.example.top --name=Top
+LAUNCH /usr/bin/true top
+RUN echo skipped
+
+STAGE s
+  APP --name=S
+  LAUNCH /usr/bin/true s
+END
+
+STAGE t FROM s
+  RUN echo t
+END

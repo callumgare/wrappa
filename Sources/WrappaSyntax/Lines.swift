@@ -51,6 +51,11 @@ extension ParseState {
       readWords(into: &header)
     case .expression:
       readLeadingOptions(into: &header, comments: true)
+      var before = 0
+      while before < shape.wordsBeforeRest, skipToNextWord() {
+        header.items.append(.word(lexWord()))
+        before += 1
+      }
       if skipToNextWord() {
         (header.expression, header.asName) = scanExpressionWithName()
       }

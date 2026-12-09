@@ -68,6 +68,12 @@ extension ParseState {
     // A problem that skips continued lines leaves the cursor on a later line.
     let end = cursor.row == row ? cursor.column : cursor.lines[row].count
     let text = String(cursor.lines[row][start..<end])
+    if cursor.row == row, text.hasSuffix("\\"), cursor.line[end...].allSatisfy(\.isBlank) {
+      warn(
+        "backslash-ends-word",
+        "This line ends in a `\\` that's part of a word, so it doesn't continue on the next "
+          + "line. To continue it, put a space before the `\\`.", at: location)
+    }
     return Word(pieces: builder.pieces, text: text, location: location)
   }
 

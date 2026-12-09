@@ -1,0 +1,11 @@
+STATE log = "start"
+APP --default-id=com.example.hello
+SET log = "${state.log},top"
+ADD stage://tools/MacOS/tool MacOS/tool
+CONST seen = state.log
+LAUNCH /usr/bin/true ${const.seen}
+
+STAGE tools
+  SET log = "${state.log},tools"
+  RUN mkdir -p MacOS && touch MacOS/tool
+END

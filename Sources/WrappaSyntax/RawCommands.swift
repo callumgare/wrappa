@@ -120,9 +120,18 @@ extension ParseState {
     scan.trimBlanks()
     var end = scan.elements.count
     var asName: Word?
-    if endsAtAS, let (cut, name) = nameEnding(scan) {
+    if endsAtAS, let (cut, asWord, name) = nameEnding(scan) {
       end = cut
       asName = name
+      // docs/wrappfile/syntax.md § "A raw command" - lint warns about a lower-case `as`
+      // ending a raw command, in case quotes were meant.
+      if asWord.text != "AS" {
+        warn(
+          "lowercase-as",
+          "This `\(asWord.text)` ends the command, naming the process `\(name.text)`. "
+            + "Write it `AS` if that's meant, or quote it (\"\(asWord.text)\") to keep the "
+            + "word.", at: asWord.location)
+      }
     }
     var shortened = scan
     shortened.elements.removeSubrange(end...)
@@ -166,7 +175,7 @@ extension ParseState {
 
   /// Where a raw command's last two words are an unquoted `AS` and a name, the index
   /// the command ends at and the name; a command must come before them.
-  private func nameEnding(_ scan: RawScan) -> (Int, Word)? {
+  private func nameEnding(_ scan: RawScan) -> (Int, Word, Word)? {
     let starts = scan.wordStarts
     guard starts.count >= 3 else { return nil }
     let asStart = starts[starts.count - 2]
@@ -177,6 +186,10 @@ extension ParseState {
       let name = scan.plainText(nameStart.index..<scan.elements.count),
       isName(name)
     else { return nil }
-    return (asStart.index, Word(pieces: [.text(name)], text: name, location: nameStart.location))
+    return (
+      asStart.index,
+      Word(pieces: [.text(asWord)], text: asWord, location: asStart.location),
+      Word(pieces: [.text(name)], text: name, location: nameStart.location)
+    )
   }
 }

@@ -53,10 +53,14 @@ public struct LineShape: Sendable, Equatable {
   public var closedByEnd: Bool
   /// Whether a raw command ends at the line's last unquoted `AS <name>`, as `START`'s does.
   public var rawEndsAtAS: Bool
+  /// For a rest that's an expression, how many words come before it, after the leading
+  /// options: a `FOR`'s name and its `IN` (`FOR patch IN input.patches`).
+  public var wordsBeforeRest: Int
 
   public init(
     keywordWords: Int = 1, opensBody: Bool = false, rest: RestKind = .words,
-    closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false
+    closings: [Closing] = [], closedByEnd: Bool = true, rawEndsAtAS: Bool = false,
+    wordsBeforeRest: Int = 0
   ) {
     self.keywordWords = keywordWords
     self.opensBody = opensBody
@@ -64,6 +68,7 @@ public struct LineShape: Sendable, Equatable {
     self.closings = closings
     self.closedByEnd = closedByEnd
     self.rawEndsAtAS = rawEndsAtAS
+    self.wordsBeforeRest = wordsBeforeRest
   }
 }
 
@@ -85,10 +90,19 @@ public protocol SignatureLookup: Sendable {
   func shape(of words: [String], in context: [String]) -> LineShape?
 
   /// Whether a line is a closing line of some body (`ELSE`, `UNTIL`), so that one no
-  /// open body takes is reported rather than read as a node. False by default.
+  /// open body takes is reported rather than read as a node. By default, whether
+  /// `closingLine(_:)` finds one.
   func isClosingLine(_ words: [String]) -> Bool
+
+  /// The keyword's words of the closing line a line is, the longest that fits (`["ELSE",
+  /// "IF"]` for `ELSE IF x`, never `["ELSE"]`), or nil when it isn't one. An open body
+  /// takes the line only if it names exactly that closing line, so `ELSE IF` never closes
+  /// a `TRY`'s body as its `ELSE` (docs/wrappfile/blocks-and-scope.md § "Plain blocks").
+  /// Nil by default, when any closing line a body names that the line starts with is taken.
+  func closingLine(_ words: [String]) -> [String]?
 }
 
 extension SignatureLookup {
-  public func isClosingLine(_ words: [String]) -> Bool { false }
+  public func isClosingLine(_ words: [String]) -> Bool { closingLine(words) != nil }
+  public func closingLine(_ words: [String]) -> [String]? { nil }
 }

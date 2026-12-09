@@ -1,0 +1,12 @@
+APP --default-id=com.example.hello
+RUN echo top
+LAUNCH /usr/bin/true
+
+STAGE loop FROM loop
+  RUN echo loop
+END
+
+STAGE copier
+  RUN mkdir -p MacOS && touch MacOS/tool
+  ADD stage://copier/MacOS/tool MacOS/again
+END

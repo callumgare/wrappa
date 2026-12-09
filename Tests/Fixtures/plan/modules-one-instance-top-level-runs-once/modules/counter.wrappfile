@@ -1,0 +1,2 @@
+STATE n = 0
+SET n = state.n + 1

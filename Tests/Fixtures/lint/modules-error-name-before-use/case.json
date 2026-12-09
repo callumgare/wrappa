@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing\" - naming one of its things before its USE is an error, as reading any declaration from below it is"
+  ],
+  "about": "A module's things can be used from the line after its USE; naming one above it is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

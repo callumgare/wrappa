@@ -1,0 +1,183 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// Binding: walks the syntax tree with the context each node is in, checks each node is
+/// one its context takes, and reads its words into its slots
+/// (docs/implementation-notes.md § "The parser and the planner").
+package struct Binder {
+  var problems: [Problem] = []
+  var warnings: [Problem] = []
+  var unchecked: [UncheckedUse] = []
+  /// The instructions the Wrappfile registers, by name in upper case.
+  let custom: [String: CustomInstruction]
+  /// Whether the Wrappfile imports a module, whose instructions are named with `::`.
+  let usesModules: Bool
+
+  /// Binds a parsed Wrappfile.
+  package static func bind(_ tree: SyntaxTree) -> BoundTree {
+    var binder = Binder(
+      custom: CustomInstruction.registered(in: tree.nodes),
+      usesModules: tree.nodes.anySatisfies { $0.keyword.uppercased() == "USE" })
+    var frame = Frame.file
+    let nodes = binder.bindBody(tree.nodes, in: &frame)
+    return BoundTree(
+      nodes: nodes, problems: binder.problems, warnings: binder.warnings,
+      unchecked: binder.unchecked)
+  }
+
+  mutating func report(_ check: String, _ message: String, at location: SourceLocation) {
+    problems.append(Problem(check: check, message: message, location: location))
+  }
+
+  mutating func bindBody(_ nodes: [Node], in frame: inout Frame) -> [BoundNode] {
+    nodes.map { bindNode($0, in: &frame) }
+  }
+
+  mutating func bindNode(_ node: Node, in frame: inout Frame) -> BoundNode {
+    let before = problems.count
+    let words = node.keyword.split(separator: " ").map { $0.uppercased() }
+    var bound = BoundNode(
+      syntax: node, meaning: .unknown, returned: nil, context: frame.context, options: [],
+      arguments: [], body: nil, branches: [], isWellFormed: true)
+    var bodyRule = BodyRule.none
+    var point: String?
+    if words.first == "RETURN" {
+      bodyRule = bindReturn(node, words: words, frame: &frame, into: &bound)
+    } else if let keyword = KeywordTable.keyword(startingWith: words),
+      keyword.words.count == words.count
+    {
+      bound.meaning = .keyword(keyword)
+      if accept(keyword, node, in: &frame) {
+        let form = Self.form(of: keyword, node, named: true)
+        (bound.options, bound.arguments) = bindSlots(node, keyword: keyword, form: form)
+      }
+      bodyRule = keyword.body
+      point = keyword.words.count == 2 && keyword.words[0] == "REGISTER" ? keyword.words[1] : nil
+    } else {
+      bound.meaning = bindUse(node, in: &frame, into: &bound)
+    }
+    bound.isWellFormed = problems.count == before
+    if let body = node.body {
+      let child = frame.child(bodyRule, point: point)
+      var first = child
+      bound.body = bindBody(body, in: &first)
+      bound.branches = node.branches.map { branch in
+        var next = child
+        return bindBody(branch.body, in: &next)
+      }
+    }
+    return bound
+  }
+
+  /// Checks a keyword's node is one its context takes, and moves the frame past it. A
+  /// node its context doesn't take isn't counted in its order (a `PARAM` after it is
+  /// still first), and its words aren't read, so it's reported once.
+  mutating func accept(_ keyword: Keyword, _ node: Node, in frame: inout Frame) -> Bool {
+    let refusal = frame.refusal(of: keyword) { name in
+      node.items.contains {
+        if case .option(let option) = $0 { option.name == name } else { false }
+      }
+    }
+    if let refusal {
+      report("wrong-context", "\(refusal).", at: node.location)
+      return false
+    }
+    if keyword.name != "PARAM" { frame.signatureOpen = false }
+    if frame.context == .signal && keyword.words[0] == "ON" { frame.watcherSeen = true }
+    return true
+  }
+
+  /// The form a node is: one opening a body if it has one, by its words.
+  static func form(of keyword: Keyword, _ node: Node, named: Bool) -> KeywordForm {
+    var rest: [String] = node.items.map { item in
+      switch item {
+      case .option(let option): "--" + option.name
+      case .word(let word): word.text
+      }
+    }
+    if !named && keyword.namesFirst { rest.insert("_", at: 0) }
+    let opens = node.body != nil
+    let candidates = keyword.forms.filter { $0.opensBody == opens }
+    return candidates.first { $0.matches(rest) } ?? candidates.first ?? keyword.form(for: rest)
+  }
+
+  /// `RETURN`: its own `--kind`, then a handle's name or the node it returns, read as
+  /// that node with its name left out (docs/wrappfile/instructions.md § "RETURN").
+  mutating func bindReturn(
+    _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundNode
+  ) -> BodyRule {
+    let own = words.dropFirst().prefix { $0.hasPrefix("--") }
+    let returned = Array(words.dropFirst(1 + own.count))
+    bound.meaning = .keyword(.returnHandle)
+    guard accept(.returnHandle, node, in: &frame) else {
+      return KeywordTable.keyword(startingWith: returned)?.body ?? .none
+    }
+    for option in own where !option.hasPrefix("--KIND=") {
+      report("unknown-option", "RETURN has no option \(option.lowercased())", at: node.location)
+    }
+    guard let keyword = KeywordTable.keyword(startingWith: returned) else {
+      let form = Keyword.returnHandle.forms[0]
+      (bound.options, bound.arguments) = bindSlots(node, keyword: .returnHandle, form: form)
+      if !node.items.contains(where: { if case .word = $0 { true } else { false } }) {
+        report("wrong-argument-count", "RETURN needs what it returns", at: node.location)
+      }
+      return .none
+    }
+    bound.returned = keyword
+    var form = Self.form(of: keyword, node, named: false)
+    if keyword.namesFirst, let name = form.slots.firstIndex(where: { $0.role == .argument }) {
+      form.slots.remove(at: name)
+    }
+    (bound.options, bound.arguments) = bindSlots(node, keyword: keyword, form: form)
+    return keyword.body
+  }
+
+  /// A line whose keyword isn't the language's: a registered instruction's use, one
+  /// nothing can check yet, or an unknown keyword.
+  mutating func bindUse(_ node: Node, in frame: inout Frame, into bound: inout BoundNode)
+    -> BoundNode.Meaning
+  {
+    let name = node.keyword.uppercased()
+    if name.hasPrefix("REGISTER ") || name == "REGISTER" {
+      report(
+        "unknown-instruction",
+        "\(node.keyword) isn't an extension point: REGISTER takes INSTRUCTION, UNPACKER, "
+          + "PATH-SCHEME, EDITOR, COMMAND-RUNNER, MOUNT-TYPE, TOOL, WATCHABLE or KIND",
+        at: node.location)
+      return .unknown
+    }
+    let custom = self.custom[name]
+    let isModules = name.contains("::") && usesModules
+    guard custom != nil || isModules else {
+      report(
+        "unknown-instruction", "\(node.keyword) isn't an instruction wrappa knows",
+        at: node.location)
+      return .unknown
+    }
+    let use = Keyword(
+      name: name, contexts: Keyword.anywhereSteps,
+      forms: [KeywordForm(slots: custom?.slots ?? [], named: true)], milestone: "M2d")
+    guard accept(use, node, in: &frame) else { return .custom(name) }
+    guard let slots = custom?.slots else {
+      let reason =
+        isModules
+        ? "a module's instructions are read with modules, in M2c"
+        : "its program says its signature, which is asked for in M5"
+      unchecked.append(UncheckedUse(keyword: node.keyword, reason: reason, location: node.location))
+      return .unchecked(name)
+    }
+    (bound.options, bound.arguments) = bindSlots(
+      node, keyword: use, form: KeywordForm(slots: slots, named: true))
+    return .custom(name)
+  }
+}
+
+extension [Node] {
+  /// Whether a node here, or in any body or branch below, satisfies a test.
+  func anySatisfies(_ test: (Node) -> Bool) -> Bool {
+    contains { node in
+      test(node) || (node.body ?? []).anySatisfies(test)
+        || node.branches.contains { $0.body.anySatisfies(test) }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": [
+    "echo ", {"read": "MacOS/tool", "quoted": "none"},
+    " ", {"read": "direct", "quoted": "none"},
+    " ", {"read": "--fast", "quoted": "none"}
+  ]}], "at": {"file": "Wrappfile", "line": 5}}
+]}]}

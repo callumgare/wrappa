@@ -1,0 +1,9 @@
+APP --default-id=com.example.hello
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir -p Resources && echo ${const.title} > Resources/title.txt
+END
+
+ADD stage://game/Resources/ Resources/
+CONST title = "Drift"

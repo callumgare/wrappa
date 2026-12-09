@@ -11,6 +11,9 @@ public protocol WrappaInstruction: Sendable {
   static var keyword: String { get }
   /// Where it may be used: build, launch or both.
   static var usableIn: Set<Use> { get }
+  /// The kind of handle a use makes, which the line names with `AS <name>`
+  /// (`START … AS server`), or nil when it makes none.
+  static var returns: Schema? { get }
 
   init()
 
@@ -21,6 +24,7 @@ public protocol WrappaInstruction: Sendable {
 
 extension WrappaInstruction {
   public static var usableIn: Set<Use> { [.build, .launch] }
+  public static var returns: Schema? { nil }
 }
 
 /// What wrappa is doing when it asks an instruction (docs/execution-model.md § "The phases").

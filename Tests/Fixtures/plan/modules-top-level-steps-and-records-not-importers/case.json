@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"A module's top level\"",
+    "docs/modules/overview.md § \"Importing\" - its steps never run; its APPs and LAUNCHes are its own default build's, and never the importer's"
+  ],
+  "about": "Importing a module never runs its top-level steps, and its APP and LAUNCH aren't the importer's.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

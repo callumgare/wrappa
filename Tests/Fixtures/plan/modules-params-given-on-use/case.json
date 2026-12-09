@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Its params\"",
+    "docs/wrappfile/instructions.md § \"PARAM\" - at a module's top level, it's a value given on the module's USE"
+  ],
+  "about": "A module's PARAMs are given as options on its USE, a param left out taking its default, and read in the module as ${param.…}.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

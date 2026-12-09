@@ -38,6 +38,24 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.errorOutput.contains("error: "))
   }
 
+  /// @see docs/cli.md § "The `wrappa` CLI" - `lint` finding an error exits 1.
+  @Test func lintPrintsErrorsAndFails() throws {
+    let ran = try runWrappa(
+      ["lint", "Wrappfile", "--allow-path", "."], in: fixture("lint/error-unexpected-as"))
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.hasPrefix("Wrappfile:2:"), "\(ran.errorOutput)")
+    #expect(ran.errorOutput.contains(": error: "))
+  }
+
+  /// @see docs/cli.md § "The `wrappa` CLI" - warnings alone exit 0.
+  @Test func lintPrintsWarningsAndPasses() throws {
+    let ran = try runWrappa(
+      ["lint", "Wrappfile", "--allow-path", "."], in: fixture("lint/warn-backslash-ending-a-word"))
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(ran.errorOutput.hasPrefix("Wrappfile:2:"), "\(ran.errorOutput)")
+    #expect(ran.errorOutput.contains(": warning: "))
+  }
+
   /// @see docs/cli.md § "wrappa build"
   @Test func buildsAnAppThatLaunches() throws {
     let out = FileManager.default.temporaryDirectory

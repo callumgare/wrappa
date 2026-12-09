@@ -1,0 +1,7 @@
+INPUT first
+INPUT second
+USE ./modules/platform.wrappfile --account=${input.first}
+USE ./modules/platform.wrappfile --account=${input.second} AS other
+APP --default-id=com.example.hello
+RUN echo ${platform::const.key} ${other::const.key}
+LAUNCH /usr/bin/true

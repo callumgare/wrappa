@@ -1,0 +1,23 @@
+CONST title = "Drift"
+APP --default-id=com.example.hello
+
+STAGE base
+  CONST dir = "a"
+  STATE mode = "x"
+  STATE mode = "y"
+  RUN echo ${const.dir} ${state.mode}
+END
+
+STAGE game FROM base
+  CONST dir = "b"
+  CONST title = "Other"
+  RUN echo ${const.dir} ${const.title}
+END
+
+STAGE other
+  CONST dir = "c"
+  RUN echo ${const.dir}
+END
+
+RUN echo ${const.title}
+LAUNCH /usr/bin/true

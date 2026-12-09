@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+
+STAGE BUILD
+  RUN echo build
+END
+
+STAGE game FROM build
+  RUN echo game
+  LAUNCH /usr/bin/true
+END

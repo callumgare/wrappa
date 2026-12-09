@@ -1,0 +1,19 @@
+APP --default-id=com.example.hello
+RUN echo top-level step
+
+STAGE game FROM mid
+  RUN echo game
+  LAUNCH /usr/bin/true
+END
+
+STAGE unused
+  RUN echo unused
+END
+
+STAGE mid FROM base
+  RUN echo mid
+END
+
+STAGE base
+  RUN echo base
+END

@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"Without one\"",
+    "docs/wrappfile/blocks-and-scope.md § \"The top level\"",
+    "docs/wrappfile/states-and-signals.md § \"The run order\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - a state is one handle, with one value along the build's run order"
+  ],
+  "about": "Without a target, a stage the top level adds from runs at the ADD that needs it: it sees the top-level state as set above that step, and its SET is seen by the top level's lines below it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

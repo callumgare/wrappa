@@ -1,0 +1,12 @@
+{
+  "target": "game",
+  "stages": [
+    {"from": null, "steps": [{"keyword": "RUN", "at": {"file": "modules/engine.wrappfile", "line": 4}}]},
+    {"name": "game", "from": {"stage": "base"}, "steps": [
+      {"keyword": "RUN", "arguments": [{"command": [
+        "echo ", {"read": "Resources/engine", "quoted": "none"},
+        " ", {"read": "native", "quoted": "none"}
+      ]}]}
+    ]}
+  ]
+}

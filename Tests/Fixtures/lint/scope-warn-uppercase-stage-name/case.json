@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/syntax.md § \"Names' rules\" - one written in upper case is warned about, to keep names and instructions apart",
+    "docs/cli.md § \"What it checks\" - warnings: a name in upper case"
+  ],
+  "about": "A stage name written in upper case is a warning, not an error, and is still found in any case.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

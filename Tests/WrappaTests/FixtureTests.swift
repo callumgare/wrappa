@@ -79,7 +79,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part of M2 that isn't built yet, by the prefix of their names. Each
 /// is taken off as its part lands.
-let pendingFixtures = ["values-"]
+let pendingFixtures = ["values-", "scope-", "modules-"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {

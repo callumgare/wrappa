@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - ADD stage://<stage>/<path> takes only files",
+    "docs/wrappfile/paths.md § \"`stage://`\" - only files come with it, not the stage's declarations"
+  ],
+  "about": "A stage that adds from another gets none of its declarations, as Docker's COPY --from gets no ENV.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

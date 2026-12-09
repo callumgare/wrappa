@@ -1,0 +1,9 @@
+APP --default-id=com.example.top --name=First --entitlement=com.apple.security.cs.allow-jit
+APP --name=Second
+LAUNCH /usr/bin/true top
+RUN echo skipped
+
+STAGE s
+  APP --entitlement=com.apple.security.cs.disable-library-validation
+  RUN echo s
+END

@@ -1,0 +1,5 @@
+CONST bin = "MacOS/other"
+USE ./modules/tools.wrappfile DIRECTLY
+APP --default-id=com.example.hello
+RUN echo ${const.bin}
+LAUNCH /usr/bin/true

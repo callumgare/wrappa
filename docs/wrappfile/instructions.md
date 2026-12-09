@@ -374,6 +374,8 @@ Leaves the loop around it, [`FOR`](#for), [`REPEAT`](#repeat) or
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **In a [`TRY`](#try), it leaves the loop around the `TRY`**, not only the
   `TRY`.
+- **Outside a loop it's an error**, as there's nothing for it to leave
+  (`wrong-context`, [cli.md § "Check ids"](../cli.md#check-ids)).
 
 ## CONST
 

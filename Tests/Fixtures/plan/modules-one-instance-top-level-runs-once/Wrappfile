@@ -1,0 +1,6 @@
+USE ./modules/counter.wrappfile
+USE ./modules/counter.wrappfile AS again
+APP --default-id=com.example.hello
+CONST seen = again::state.n
+RUN echo once
+LAUNCH /usr/bin/true seen=${const.seen}

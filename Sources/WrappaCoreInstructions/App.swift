@@ -41,7 +41,10 @@ public struct App: WrappaInstruction {
 
 /// wrappa's own instructions that do work, by keyword.
 public enum CoreInstructions {
-  public static let all: [any WrappaInstruction.Type] = [Add.self, Run.self, App.self]
+  public static let all: [any WrappaInstruction.Type] = [
+    Add.self, Run.self, App.self, Edit.self, Start.self, Stop.self, Wait.self, Mount.self,
+    Unmount.self, Trigger.self,
+  ]
 
   /// The core instruction with a keyword, in upper case.
   public static func named(_ keyword: String) -> (any WrappaInstruction.Type)? {

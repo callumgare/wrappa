@@ -1,0 +1,7 @@
+USE ./modules/engine.wrappfile
+APP --default-id=com.example.hello
+
+STAGE game FROM engine::base
+  RUN echo ${const.dir}
+  LAUNCH /usr/bin/true
+END

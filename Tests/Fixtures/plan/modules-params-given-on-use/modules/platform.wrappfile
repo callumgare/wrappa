@@ -1,0 +1,3 @@
+PARAM account
+PARAM region --default=eu
+CONST key = "com.example.${param.region}.${param.account}"

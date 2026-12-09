@@ -1,0 +1,11 @@
+APP --default-id=com.example.hello
+ADD stage://heavy/Resources/data Resources/data
+LAUNCH /usr/bin/true
+
+STAGE heavy
+  RUN mkdir -p Resources && touch Resources/data
+END
+
+STAGE s
+  RUN echo s
+END

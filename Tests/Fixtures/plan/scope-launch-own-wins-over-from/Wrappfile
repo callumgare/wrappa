@@ -1,0 +1,9 @@
+STAGE base
+  APP --default-id=com.example.base --entitlement=com.apple.security.cs.allow-jit
+  LAUNCH /usr/bin/true base
+END
+
+STAGE game FROM base
+  LAUNCH /usr/bin/true game
+  APP --entitlement=com.apple.security.cs.disable-library-validation
+END

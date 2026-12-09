@@ -1,0 +1,151 @@
+import Testing
+import WrappaSyntax
+
+@testable import WrappaPlanner
+
+/// The problems binding a Wrappfile finds, as `check@line`.
+private func bound(_ text: String) -> [String] {
+  let tree = Parser.parse(text, file: "Wrappfile", signatures: Signatures())
+  #expect(tree.problems.isEmpty, "\(tree.problems)")
+  return Binder.bind(tree).problems.map { "\($0.check)@\($0.location?.line ?? 0)" }
+}
+
+/// @see docs/wrappfile/blocks-and-scope.md § "Contexts"
+@Suite struct ContextTests {
+  @Test func aKeywordExistsOnlyInTheContextsThatTakeIt() {
+    #expect(bound("STAGE a\n  FIELD x\nEND") == ["wrong-context@2"])
+    #expect(bound("REGISTER KIND k\n  FIELD x\n  RUN true\nEND") == ["wrong-context@3"])
+  }
+
+  @Test func aParamComesFirstInASignature() {
+    #expect(bound("PARAM top --option\nRUN true") == [])
+    #expect(bound("RUN true\nPARAM late") == ["wrong-context@2"])
+    #expect(
+      bound("REGISTER INSTRUCTION i\n  PARAM a\n  RUN true\n  PARAM b\nEND") == ["wrong-context@4"])
+    #expect(bound("REGISTER UNPACKER\n  PARAM a\nEND") == ["wrong-context@2"])
+  }
+
+  /// @see docs/cli.md § "What it checks" - a runner's PARAMs are only options
+  @Test func aCommandRunnersParamsAreOptions() {
+    #expect(
+      bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM a --option\n  PARAM b\nEND") == [
+        "wrong-context@3"
+      ])
+  }
+
+  /// @see docs/wrappfile/states-and-signals.md § "Declaring a signal"
+  @Test func aSignalHoldsItsParamsThenOneOnThenFields() {
+    #expect(bound("SIGNAL s\n  PARAM p --kind=process\n  ON PROCESS p --end\n  FIELD f\nEND") == [])
+    #expect(bound("SIGNAL s\n  FIELD f\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@2"])
+    #expect(bound("SIGNAL s\n  ON MANUAL TRIGGER\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@3"])
+    #expect(bound("SIGNAL s\n  ON MANUAL TRIGGER\n  PARAM p\nEND") == ["wrong-context@3"])
+  }
+
+  @Test func aBuildsOnBodyHoldsOnlyTriggersAndIfs() {
+    let text =
+      "SIGNAL s ON MANUAL TRIGGER\nON SIGNAL s\n  IF a\n    TRIGGER s\n  END\n  SET x = 1\nEND"
+    #expect(bound(text) == ["wrong-context@6"])
+  }
+
+  @Test func anOnsBodyNeverHoldsAnOn() {
+    #expect(
+      bound("LAUNCH\n  ON CONDITION a\n    ON CONDITION b\n    END\n  END\nEND") == [
+        "wrong-context@3"
+      ])
+  }
+
+  @Test func aLaunchNeverHoldsALaunchALayerHintOrAStage() {
+    let text = "LAUNCH\n  LAUNCH x\n  LAYER-HINT\n  END\n  ADD a b\n  APP --name=x\nEND"
+    #expect(
+      bound(text) == ["wrong-context@2", "wrong-context@3", "wrong-context@5", "wrong-context@6"])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "`ON BUILD END`"
+  @Test func aBuildsEndHoldsStepsButNoDeclarationOrRecord() {
+    let text =
+      "ON BUILD END\n  RUN true\n  SET x = 1\n  CONST c = 1\n  APP --name=x\n  LAUNCH x\nEND"
+    #expect(bound(text) == ["wrong-context@4", "wrong-context@5", "wrong-context@6"])
+    #expect(bound("LAUNCH\n  ON BUILD END\n  END\nEND") == ["wrong-context@2"])
+  }
+
+  /// @see docs/wrappfile/blocks-and-scope.md § "Plain blocks"
+  @Test func loopsTryAndBreakAreLaunchOnly() {
+    #expect(bound("WHILE a\nEND\nTRY\nEND") == ["wrong-context@1", "wrong-context@3"])
+    #expect(bound("LAUNCH\n  BREAK\n  FOR x IN [1]\n    BREAK\n  END\nEND") == ["wrong-context@2"])
+  }
+
+  /// @see docs/wrappfile/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
+  @Test func aLoopsBodyDeclaresNothing() {
+    #expect(bound("FOR x IN [1]\n  CONST c = 1\nEND") == ["wrong-context@2"])
+    #expect(bound("LAUNCH\n  TRY\n    CONST c = 1\n  END\nEND") == [])
+  }
+
+  /// @see docs/wrappfile/blocks-and-scope.md § "Scope blocks"
+  @Test func aStageIsOnlyAtTheTopLevelAndARegisterNeverInAnIf() {
+    #expect(bound("IF a\n  STAGE s\n  END\nEND") == ["wrong-context@2"])
+    #expect(bound("FOR x IN [1]\n  USE ./m.wrappfile\nEND") == ["wrong-context@2"])
+    #expect(bound("LAYER-HINT\n  REGISTER INSTRUCTION i\n  END\nEND") == [])
+    #expect(bound("LAYER-HINT\n  LAYER-HINT\n  END\nEND") == ["wrong-context@2"])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "RETURN"
+  @Test func aReturnIsACustomInstructionsAndReadsAsTheNodeItReturns() {
+    let text =
+      "REGISTER INSTRUCTION busy\n  RETURN SIGNAL\n    PARAM p --kind=process\n    ON PROCESS p --end\n  END\nEND"
+    #expect(bound(text) == [])
+    #expect(bound("RETURN x") == ["wrong-context@1"])
+    #expect(bound("REGISTER INSTRUCTION s\n  RETURN STORE --retention=cache --key=k\nEND") == [])
+  }
+
+  /// @see docs/wrappfile/blocks-and-scope.md § "Contexts" - a code instruction's signature says build and/or launch
+  @Test func aCodeInstructionIsWhereItsSignatureSays() {
+    #expect(
+      bound("LAUNCH\n  RUN true\n  EDIT x --ini=a.b=c\n  START sleep 1 AS s\n  STOP s\nEND") == [])
+  }
+}
+
+/// @see docs/cli.md § "What it checks"
+@Suite struct SlotTests {
+  @Test func optionsAndArgumentsAreChecked() {
+    #expect(bound("STORE s --retention=forever") == ["wrong-kind@1"])
+    #expect(bound("STOP not/a/name") == ["wrong-kind@1"])
+    #expect(bound("CONST c --kind=text --kind=number = 1") == ["repeated-option@1"])
+    #expect(bound("REGISTER PATH-SCHEME gog --to=x") == ["missing-option@1"])
+    #expect(bound("STAGE a b\nEND") == ["wrong-argument-count@1"])
+    #expect(bound("FOR x OF [1]\nEND") == ["wrong-argument-count@1"])
+  }
+
+  /// @see docs/wrappfile/syntax.md § "Handles and values"
+  @Test func aValueReadIntoAWordIsLeftToPlanning() {
+    #expect(bound("EDIT x --create=${param.create}") == [])
+  }
+
+  /// @see docs/wrappfile/syntax.md § "After `=`"
+  @Test func anEqualsNeedsSpaces() {
+    #expect(bound("SET mode=\"b\"") == ["equals-without-spaces@1"])
+    #expect(bound("MOUNT type=bind,source=a,target=b AS m") == [])
+    #expect(bound("CONST c") == ["missing-assignment@1"])
+    #expect(bound("APP --name=x = 1") == ["unexpected-assignment@1"])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "REGISTER INSTRUCTION"
+  @Test func aCustomInstructionIsGivenItsParams() {
+    let text =
+      "REGISTER INSTRUCTION patch\n  PARAM id\n  PARAM fast --option --kind=bool\n  RUN true\nEND\n"
+    #expect(bound(text + "PATCH a --fast") == [])
+    #expect(bound(text + "PATCH") == ["wrong-argument-count@6"])
+    #expect(bound(text + "PATCH a b --slow") == ["unknown-option@6", "wrong-argument-count@6"])
+    #expect(bound(text + "PATCH a --fast=maybe") == ["wrong-kind@6"])
+    #expect(bound("FROBNICATE x") == ["unknown-instruction@1"])
+    #expect(bound("REGISTER FROB x") == ["unknown-instruction@1"])
+  }
+
+  @Test func aUseNothingCanCheckYetIsListed() {
+    let tree = Parser.parse(
+      "USE wine\nWINE::PREFIX --create\nREGISTER INSTRUCTION x tools/x\nX 1",
+      file: "Wrappfile", signatures: Signatures())
+    let bound = Binder.bind(tree)
+    #expect(bound.problems.isEmpty)
+    #expect(bound.unchecked.map(\.location.line) == [2, 4])
+  }
+}

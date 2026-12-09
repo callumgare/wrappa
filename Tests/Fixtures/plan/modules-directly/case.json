@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Importing directly\"",
+    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - a module imported DIRECTLY has no name, so a stage built from one of its stages inherits its things as its own"
+  ],
+  "about": "USE … DIRECTLY makes a module's stage the importer's own, with no name in front, and a stage built FROM it reads its declarations by their short names.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

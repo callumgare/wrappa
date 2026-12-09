@@ -29,6 +29,10 @@ public struct SyntaxTree: Sendable, Equatable {
   /// What couldn't be read, ordered by where it is. The tree is still whole: the parser
   /// carries on after each problem to find the next.
   public var problems: [SyntaxProblem]
+  /// What reads as written but may not be what was meant, ordered by where it is: a line
+  /// ending in a `\` that's part of a word (`backslash-ends-word`), a lower-case `as`
+  /// ending a raw command (`lowercase-as`). See docs/cli.md § "What it checks".
+  public var warnings: [SyntaxProblem]
   /// The source's physical lines, exactly as written, so the tree prints the file back
   /// byte for byte (`lines.joined(separator: "\n")`), comments and spacing included.
   public var lines: [String]

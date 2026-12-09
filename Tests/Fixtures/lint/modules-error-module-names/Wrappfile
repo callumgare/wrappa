@@ -1,0 +1,7 @@
+USE ./modules/tools.wrappfile AS app
+USE ./modules/Wrappfile
+USE ./modules/a/kit.wrappfile
+USE ./modules/b/kit.wrappfile
+APP --default-id=com.example.hello
+RUN echo hi
+LAUNCH /usr/bin/true

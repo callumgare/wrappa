@@ -1,0 +1,6 @@
+STAGE base
+  CONST dir = "Resources/engine"
+  STATE mode = "native"
+  RUN mkdir -p Resources/engine
+  LAUNCH /usr/bin/true from-module
+END

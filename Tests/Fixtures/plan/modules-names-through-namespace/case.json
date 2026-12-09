@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Its name\"",
+    "docs/modules/overview.md § \"Its namespace\"",
+    "docs/wrappfile/syntax.md § \"Names' rules\" - a name a module provides is written after the module's and a ::"
+  ],
+  "about": "A module's CONST and STATE are read through its name, its file's without .wrappfile or the one AS gives, with ${…} in a word or bare where a whole expression is expected.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

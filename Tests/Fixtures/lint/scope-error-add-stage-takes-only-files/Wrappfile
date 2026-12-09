@@ -1,0 +1,12 @@
+APP --default-id=com.example.hello
+
+STAGE tools
+  CONST tool-name = "convert"
+  RUN mkdir -p MacOS && touch MacOS/convert
+END
+
+STAGE game
+  ADD stage://tools/MacOS/convert MacOS/convert
+  RUN echo ${const.tool-name}
+  LAUNCH /usr/bin/true
+END
