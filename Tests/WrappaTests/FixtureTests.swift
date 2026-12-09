@@ -70,6 +70,28 @@ func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
   ])
 }
 
+/// An error as `error.json` describes it: a subset of `errorJSON`, and with
+/// `message-contains`, each text found in its message or one of its problems'.
+func expectError(_ error: Error, as expected: WrappaTestSupport.JSONValue) {
+  var expected = expected
+  var texts: [String] = []
+  if case .object(var object) = expected {
+    if case .array(let wanted)? = object.removeValue(forKey: "message-contains") {
+      texts = wanted.compactMap { if case .string(let text) = $0 { text } else { nil } }
+    }
+    expected = .object(object)
+  }
+  let actual = errorJSON(error)
+  let difference = JSONSubset.difference(expected: expected, actual: actual)
+  #expect(difference == nil, "\(difference!)\nerror: \(actual)")
+  let messages =
+    [(error as? WrappaError)?.summary ?? "\(error)"]
+    + ((error as? WrappaError)?.problems.map(\.message) ?? [])
+  for text in texts {
+    #expect(messages.contains { $0.contains(text) }, "no message has \(text): \(messages)")
+  }
+}
+
 /// The kit's JSON as the test support's, to compare.
 func testJSON(_ value: WrappaExtensionKit.JSONValue) throws -> WrappaTestSupport.JSONValue {
   try WrappaTestSupport.JSONValue(text: value.jsonText)
@@ -115,10 +137,7 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     } catch {
       #expect(expectsError, "failed: \(error)")
       if expectsError {
-        let actual = errorJSON(error)
-        let difference = JSONSubset.difference(
-          expected: try fixture.expectedJSON("error.json"), actual: actual)
-        #expect(difference == nil, "\(difference!)\nerror: \(actual)")
+        try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
   }
@@ -150,10 +169,7 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     } catch {
       #expect(expectsError, "failed: \(error)")
       if expectsError {
-        let actual = errorJSON(error)
-        let difference = JSONSubset.difference(
-          expected: try fixture.expectedJSON("error.json"), actual: actual)
-        #expect(difference == nil, "\(difference!)\nerror: \(actual)")
+        try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
   }

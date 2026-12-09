@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD drift.ini Resources/game/drift.ini
+EDIT Resources/game/drift.ini --ini=Audio.Width=2 --ini=Video.Depth=32
+LAUNCH /usr/bin/true

@@ -65,22 +65,24 @@ package struct AppTree: Sendable {
 
   /// Where a file at `url` really is, every link followed, the file's own included: what
   /// a write to it changes. Fails when that's outside the app.
-  package func file(_ url: URL) throws -> URL {
+  /// `shown` names it in a refusal: its path in the app.
+  package func file(_ url: URL, shown: String? = nil) throws -> URL {
     let real = Access.realPath(url)
     guard contains(real) else {
       throw Refusal(
-        "\(url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
+        "\(shown ?? url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
       )
     }
     return real
   }
 
-  /// Makes a folder and any missing above it, each checked to be in the app.
-  package func makeFolder(_ url: URL) throws {
+  /// Makes a folder and any missing above it, each checked to be in the app. `shown`
+  /// names what's made in it in a refusal.
+  package func makeFolder(_ url: URL, shown: String? = nil) throws {
     let real = Access.realPath(url)
     guard contains(real) else {
       throw Refusal(
-        "\(url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
+        "\(shown ?? url.path(percentEncoded: false)) leads out of the app, through a link: nothing is written outside it"
       )
     }
     try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)

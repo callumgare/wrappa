@@ -40,7 +40,9 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
   compared by its format (XML or binary, as the expected file is) and its
   typed contents: an integer never equals a real, nor a boolean `1`.
 - `error.json`: instead, the build must fail with this error, as a subset
-  (`{"code": "step-failed"}`).
+  (`{"code": "step-failed"}`). `"message-contains": ["…"]` lists texts its
+  message, or one of its problems', must hold: what the spec says a failure
+  names. `plan/`'s `error.json` takes it too.
 
 ## `lint/`
 

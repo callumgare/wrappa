@@ -1,10 +1,27 @@
 import Foundation
 import Testing
+import WrappaExtensionKit
 
 @testable import WrappaCoreInstructions
 
+/// The message of the refusal a body throws, or nil when it throws none, or another error.
+func refusal(_ body: () throws -> Any) -> String? {
+  do {
+    _ = try body()
+    return nil
+  } catch let refusal as Refusal {
+    return refusal.message
+  } catch {
+    return "not a refusal: \(error)"
+  }
+}
+
 /// @see docs/wrappfile/instructions.md § "EDIT"
 @Suite struct IniEditorTests {
+  func editBytes(_ data: [UInt8], _ options: [String]) throws -> [UInt8] {
+    try IniEditor.edit(data, settings: options.map { IniSetting($0)! }, keysMustExist: false)
+  }
+
   func edit(_ text: String, _ options: [String], keysMustExist: Bool = false) throws -> String {
     let settings = options.map { IniSetting($0)! }
     let edited = try IniEditor.edit(
@@ -86,40 +103,77 @@ import Testing
   }
 
   @Test func keysMustExistNamesEachThatIsnt() throws {
-    #expect(throws: (any Error).self) {
+    let message = refusal {
       try edit("[A]\nx=1\n", ["A.x=2", "A.y=1", "B.z=1"], keysMustExist: true)
     }
-    do {
-      _ = try edit("[A]\nx=1\n", ["A.x=2", "A.y=1", "B.z=1"], keysMustExist: true)
-    } catch {
-      #expect("\(error)".contains("A.y, B.z"))
-    }
+    #expect(message == "--keys-must-exist: A.y, B.z aren't in the file")
     #expect(try edit("[A]\nX=1\n", ["a.x=2"], keysMustExist: true) == "[A]\nX=2\n")
   }
 
-  @Test func theEncodingIsTheMarkOrValidUTF8OrBytes() {
-    #expect(IniEditor.Encoding.of([0xFF, 0xFE, 0x41, 0x00]) == .utf16LittleEndian)
-    #expect(IniEditor.Encoding.of([0xFE, 0xFF, 0x00, 0x41]) == .utf16BigEndian)
-    #expect(IniEditor.Encoding.of([0xEF, 0xBB, 0xBF, 0x41]) == .utf8(mark: true))
-    #expect(IniEditor.Encoding.of(Array("é".utf8)) == .utf8(mark: false))
-    #expect(IniEditor.Encoding.of([0x43, 0x61, 0x66, 0xE9]) == .bytes)
+  @Test func theEncodingIsTheMarkOrValidUTF8OrBytes() throws {
+    #expect(try IniEditor.Encoding.of([0xFF, 0xFE, 0x41, 0x00]) == .utf16LittleEndian)
+    #expect(try IniEditor.Encoding.of([0xFE, 0xFF, 0x00, 0x41]) == .utf16BigEndian)
+    #expect(try IniEditor.Encoding.of([0xEF, 0xBB, 0xBF, 0x41]) == .utf8(mark: true))
+    #expect(try IniEditor.Encoding.of(Array("é".utf8)) == .utf8(mark: false))
+    #expect(try IniEditor.Encoding.of([0x43, 0x61, 0x66, 0xE9]) == .bytes(mark: false))
+    #expect(try IniEditor.Encoding.of([0xEF, 0xBB, 0xBF, 0xE9]) == .bytes(mark: true))
+  }
+
+  @Test func textItCantEditIsRefused() {
+    #expect(
+      refusal { try IniEditor.Encoding.of([0xFF, 0xFE, 0x00, 0x00, 0x41, 0, 0, 0]) }?
+        .contains("UTF-32") == true)
+    #expect(
+      refusal { try IniEditor.Encoding.of([0x00, 0x00, 0xFE, 0xFF]) }?
+        .contains("UTF-32") == true)
+    #expect(
+      refusal { try IniEditor.Encoding.of([0xFF, 0xFE, 0x41, 0x00, 0x42]) }?
+        .contains("odd number of bytes") == true)
+    #expect(
+      refusal { try IniEditor.Encoding.of([0x5B, 0x00, 0x41, 0x00]) }?
+        .contains("UTF-16 without a byte-order mark") == true)
+  }
+
+  @Test func aUTF8MarkOnAFileEditedByteForByteIsKept() throws {
+    let file: [UInt8] = [0xEF, 0xBB, 0xBF] + Array("[A]\nx=".utf8) + [0xE9, 0x0A]
+    #expect(
+      try editBytes(file, ["a.y=2"])
+        == [0xEF, 0xBB, 0xBF] + Array("[A]\nx=".utf8) + [0xE9, 0x0A] + Array("y=2\n".utf8))
+  }
+
+  @Test func aHeaderEndsAtItsFirstBracketAndWhatFollowsIsIgnored() throws {
+    #expect(
+      try edit("[Audio]\nWidth=1\n  [Video] ; display\nWidth=640\n", ["Audio.Width=2"])
+        == "[Audio]\nWidth=2\n  [Video] ; display\nWidth=640\n")
+    #expect(try edit("[A]]\nx=1\n", ["A.x=2"]) == "[A]]\nx=2\n")
+  }
+
+  @Test func aLoneCarriageReturnEndsALine() throws {
+    #expect(try edit("[A]\rx=1\r", ["A.x=2", "A.y=3"]) == "[A]\rx=2\ry=3\r")
+    #expect(try edit("[A]\rx=1", ["B.y=3"]) == "[A]\rx=1\r[B]\ry=3\r")
+    #expect(try edit("[A]\nx=1\r", ["A.x=2"]) == "[A]\nx=2\r")
+  }
+
+  @Test(arguments: ["A.x=1\n[B]", "A.x=1\r", "A.x\ny=1"])
+  func aSettingHoldingALineBreakFails(option: String) {
+    #expect(refusal { try edit("[A]\n", [option]) }?.contains("line break") == true)
   }
 
   @Test func aFileInAnotherEncodingMatchesASCIICaseOnly() throws {
     // [Café] in Windows-1252, then a key: the section's é (0xE9) isn't matched by É.
     let file: [UInt8] = Array("[Caf".utf8) + [0xE9] + Array("]\nX=1\n".utf8)
     let settings = [IniSetting("CAF\u{E9}.x=2")!]
-    #expect(throws: (any Error).self) {
-      // Not matched, so the section would be added, and its name isn't ASCII.
-      try IniEditor.edit(file, settings: settings, keysMustExist: false)
-    }
+    // Not matched, so the section would be added, and its name isn't ASCII.
+    let message = refusal { try IniEditor.edit(file, settings: settings, keysMustExist: false) }
+    #expect(message?.contains("the section or key isn't ASCII") == true)
   }
 
   @Test func aNonASCIIValueFailsForAFileInAnotherEncoding() {
     let file: [UInt8] = [0x3B, 0xE9, 0x0A] + Array("[A]\nx=1\n".utf8)
-    #expect(throws: (any Error).self) {
+    let message = refusal {
       try IniEditor.edit(file, settings: [IniSetting("A.x=é")!], keysMustExist: false)
     }
+    #expect(message?.contains("A.x=é: the value isn't ASCII") == true)
   }
 
   @Test func utf16IsKeptInItsByteOrder() throws {
@@ -159,16 +213,32 @@ import Testing
     #expect(PlistEditor.type(of: edited["Zoom"]!) == .real)
   }
 
-  @Test(arguments: ["Laps=1.0", "Laps=1e2", "Laps=x", "Laps=", "Fast=yes", "Fast=TRUE", "Fast=1"])
-  func aValueThatIsntItsKeysTypeFails(option: String) throws {
-    #expect(throws: (any Error).self) {
-      try edit(["Laps": 3, "Fast": false], [option])
-    }
+  @Test(arguments: [
+    ("Laps=1.0", "Laps is an integer, which takes a whole number, not 1.0"),
+    ("Laps=1e2", "Laps is an integer, which takes a whole number, not 1e2"),
+    ("Laps=x", "Laps is an integer, which takes a whole number, not x"),
+    ("Laps=", "Laps is an integer, which takes a whole number, not "),
+    ("Laps=99999999999999999999", "Laps is an integer, which takes a whole number"),
+    ("Fast=yes", "Fast is a boolean, which takes true or false, not yes"),
+    ("Fast=TRUE", "Fast is a boolean, which takes true or false, not TRUE"),
+    ("Fast=1", "Fast is a boolean, which takes true or false, not 1"),
+  ])
+  func aValueThatIsntItsKeysTypeFails(option: String, message: String) throws {
+    #expect(refusal { try edit(["Laps": 3, "Fast": false], [option]) }?.hasPrefix(message) == true)
   }
 
-  @Test(arguments: ["Gears:int=1.0", "Zoom:real=1.", "Zoom:real=nan", "Zoom:real=inf"])
-  func aNewKeysValueIsReadStrictly(option: String) {
-    #expect(throws: (any Error).self) { try edit([:], [option]) }
+  @Test(arguments: [
+    ("Gears:int=1.0", "Gears is an integer"), ("Zoom:real=1.", "Zoom is a real"),
+    ("Zoom:real=nan", "Zoom is a real"), ("Zoom:real=inf", "Zoom is a real"),
+    ("Zoom:real=1e400", "Zoom: 1e400 isn't a number a real can store"),
+    ("Zoom:real=1e-400", "Zoom: 1e-400 isn't a number a real can store"),
+  ])
+  func aNewKeysValueIsReadStrictly(option: String, message: String) {
+    #expect(refusal { try edit([:], [option]) }?.hasPrefix(message) == true)
+  }
+
+  @Test func zeroWrittenAnyWayIsAReal() throws {
+    #expect(try edit([:], ["Z:real=0.0e-400"])["Z"] as? Double == 0)
   }
 
   @Test func aRealTakesAnInteger() throws {
@@ -186,21 +256,22 @@ import Testing
 
   @Test(arguments: ["Laps:string=7", "Laps:real=7", "Name:bool=true"])
   func aTypeThatIsntTheKeysFails(option: String) {
-    #expect(throws: (any Error).self) { try edit(["Laps": 3, "Name": "x"], [option]) }
+    #expect(refusal { try edit(["Laps": 3, "Name": "x"], [option]) }?.contains(", not a") == true)
   }
 
   @Test func aKeyOfAnotherTypeCantBeSet() {
     for value: Any in [["a"], ["k": "v"], Date(), Data([1])] {
-      #expect(throws: (any Error).self) { try edit(["Other": value], ["Other=x"]) }
+      #expect(
+        refusal { try edit(["Other": value], ["Other=x"]) }?.contains("which --plist can't set")
+          == true)
     }
   }
 
   @Test func aTopLevelThatIsntADictionaryFails() throws {
     let array = try PropertyListSerialization.data(
       fromPropertyList: ["a"], format: .xml, options: 0)
-    #expect(throws: (any Error).self) {
-      try PlistEditor.edit(array, settings: [PlistSetting("a=b")!])
-    }
+    let message = refusal { try PlistEditor.edit(array, settings: [PlistSetting("a=b")!]) }
+    #expect(message == "its top level isn't a dictionary, so it has no keys to set")
   }
 
   @Test func theFormatIsKept() throws {

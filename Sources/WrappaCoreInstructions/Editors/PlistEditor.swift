@@ -115,9 +115,15 @@ package enum PlistEditor {
       return NSNumber(value: number)
     case .real:
       guard text.wholeMatch(of: /-?[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?/) != nil,
-        let number = Double(text), number.isFinite
+        let number = Double(text)
       else {
         throw Refusal("\(setting.key) is a real, which takes a number, not \(text)")
+      }
+      // 1e400 is infinite and 1e-400 is 0 as a double: neither is the number written.
+      let mantissa = text.split(whereSeparator: { $0 == "e" || $0 == "E" })[0]
+      guard number.isFinite, number != 0 || !mantissa.contains(where: { ("1"..."9").contains($0) })
+      else {
+        throw Refusal("\(setting.key): \(text) isn't a number a real can store")
       }
       return NSNumber(value: number)
     }

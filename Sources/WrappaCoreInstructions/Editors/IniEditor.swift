@@ -44,18 +44,40 @@ package enum IniEditor {
     case utf8(mark: Bool)
     case utf16LittleEndian
     case utf16BigEndian
-    /// Not UTF-8 and no UTF-16 mark: edited byte for byte.
-    case bytes
+    /// Not UTF-8 and no UTF-16 mark: edited byte for byte, a leading UTF-8 mark kept.
+    case bytes(mark: Bool)
 
-    /// The encoding of a file's bytes: a UTF-16 mark, or valid UTF-8, or neither.
-    package static func of(_ data: [UInt8]) -> Encoding {
-      if data.starts(with: [0xFF, 0xFE]) { return .utf16LittleEndian }
-      if data.starts(with: [0xFE, 0xFF]) { return .utf16BigEndian }
+    /// The encoding of a file's bytes: a UTF-16 mark, or valid UTF-8, or neither. A
+    /// UTF-32 mark, a UTF-16 file of an odd length, and NUL bytes without a UTF-16 mark
+    /// (UTF-16 without one?) are refused: none is text it can edit.
+    package static func of(_ data: [UInt8]) throws -> Encoding {
+      if data.starts(with: [0xFF, 0xFE, 0x00, 0x00]) || data.starts(with: [0x00, 0x00, 0xFE, 0xFF])
+      {
+        throw Refusal("it's UTF-32, which --ini doesn't edit")
+      }
+      let marks: [([UInt8], Encoding)] = [
+        ([0xFF, 0xFE], .utf16LittleEndian), ([0xFE, 0xFF], .utf16BigEndian),
+      ]
+      for (mark, encoding) in marks where data.starts(with: mark) {
+        guard data.count % 2 == 0 else {
+          throw Refusal("it has a UTF-16 byte-order mark, but an odd number of bytes")
+        }
+        return encoding
+      }
+      if data.contains(0) {
+        throw Refusal(
+          "it isn't text wrappa can edit: it holds NUL bytes (UTF-16 without a byte-order mark?)")
+      }
       let mark = data.starts(with: [0xEF, 0xBB, 0xBF])
       if String(validating: data.dropFirst(mark ? 3 : 0), as: UTF8.self) != nil {
         return .utf8(mark: mark)
       }
-      return .bytes
+      return .bytes(mark: mark)
+    }
+
+    var isBytes: Bool {
+      if case .bytes = self { return true }
+      return false
     }
   }
 
@@ -64,8 +86,13 @@ package enum IniEditor {
   package static func edit(_ data: [UInt8], settings: [IniSetting], keysMustExist: Bool)
     throws -> [UInt8]
   {
-    let encoding = Encoding.of(data)
-    var file = IniFile(try text(of: data, encoding), asciiOnly: encoding == .bytes)
+    let encoding = try Encoding.of(data)
+    // A line break in a setting would make lines of its own (a `${…}` can hold one).
+    for setting in settings
+    where "\(setting.section)\(setting.key)\(setting.value)".contains(where: \.isNewline) {
+      throw Refusal("--ini=\(setting)=…: it holds a line break, which a setting can't")
+    }
+    var file = IniFile(try text(of: data, encoding), asciiOnly: encoding.isBytes)
     if keysMustExist {
       let missing = settings.filter { !file.has($0) }
       if !missing.isEmpty {
@@ -74,7 +101,7 @@ package enum IniEditor {
             + "\(missing.count == 1 ? "isn't" : "aren't") in the file")
       }
     }
-    if encoding == .bytes {
+    if encoding.isBytes {
       // docs/wrappfile/instructions.md § "EDIT" - a value that isn't ASCII fails the step
       // for a file edited byte for byte; so does a section or key it would add.
       for setting in settings {
@@ -100,8 +127,7 @@ package enum IniEditor {
   /// The file's lines as UTF-8, or its own bytes in another encoding, without a mark.
   private static func text(of data: [UInt8], _ encoding: Encoding) throws -> [UInt8] {
     switch encoding {
-    case .utf8(let mark): return Array(data.dropFirst(mark ? 3 : 0))
-    case .bytes: return data
+    case .utf8(let mark), .bytes(let mark): return Array(data.dropFirst(mark ? 3 : 0))
     case .utf16LittleEndian, .utf16BigEndian:
       let foundation: String.Encoding =
         encoding == .utf16LittleEndian ? .utf16LittleEndian : .utf16BigEndian
@@ -115,8 +141,7 @@ package enum IniEditor {
   /// Lines back in the file's encoding, its mark kept.
   private static func bytes(of text: [UInt8], _ encoding: Encoding) throws -> [UInt8] {
     switch encoding {
-    case .utf8(let mark): return (mark ? [0xEF, 0xBB, 0xBF] : []) + text
-    case .bytes: return text
+    case .utf8(let mark), .bytes(let mark): return (mark ? [0xEF, 0xBB, 0xBF] : []) + text
     case .utf16LittleEndian, .utf16BigEndian:
       let little = encoding == .utf16LittleEndian
       var out: [UInt8] = little ? [0xFF, 0xFE] : [0xFE, 0xFF]
@@ -134,7 +159,7 @@ package enum IniEditor {
 struct IniFile {
   struct Line {
     var content: [UInt8]
-    /// `\r\n`, `\n`, or nothing for a last line with none.
+    /// `\r\n`, `\n`, `\r`, or nothing for a last line with none.
     var ending: [UInt8]
   }
 
@@ -156,11 +181,18 @@ struct IniFile {
     self.asciiOnly = asciiOnly
     var lines: [Line] = []
     var start = 0
-    for index in text.indices where text[index] == 0x0A {
-      let carriage = index > start && text[index - 1] == 0x0D
-      let end = carriage ? index - 1 : index
-      lines.append(Line(content: Array(text[start..<end]), ending: Array(text[end...index])))
-      start = index + 1
+    var index = 0
+    while index < text.count {
+      // A lone `\r` ends a line too, as an old Mac file's do.
+      guard text[index] == 0x0A || text[index] == 0x0D else {
+        index += 1
+        continue
+      }
+      let pair = text[index] == 0x0D && index + 1 < text.count && text[index + 1] == 0x0A
+      let end = pair ? index + 2 : index + 1
+      lines.append(Line(content: Array(text[start..<index]), ending: Array(text[index..<end])))
+      start = end
+      index = end
     }
     if start < text.count {
       lines.append(Line(content: Array(text[start...]), ending: []))
@@ -175,8 +207,10 @@ struct IniFile {
     let trimmed = trim(content)
     guard let first = trimmed.first else { return .blank }
     if first == UInt8(ascii: ";") || first == UInt8(ascii: "#") { return .comment }
-    if first == UInt8(ascii: "["), trimmed.last == UInt8(ascii: "]") {
-      return .section(name: trim(Array(trimmed.dropFirst().dropLast())))
+    // A header starts with `[` and has a `]`: its name ends at the first, and what
+    // follows (`[Video] ; display`) is ignored.
+    if first == UInt8(ascii: "["), let close = trimmed.firstIndex(of: UInt8(ascii: "]")) {
+      return .section(name: trim(Array(trimmed[1..<close])))
     }
     guard let equals = content.firstIndex(of: UInt8(ascii: "=")) else { return .other }
     let indent = Array(content.prefix { $0 == 0x20 || $0 == 0x09 })

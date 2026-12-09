@@ -458,14 +458,17 @@ as the wine module does for Windows' registry
   - **Its target is a file, a folder or a glob**:
     - **A file** is edited as it is, whatever its name.
     - **A folder** means every `*.ini` directly in it, not in its
-      subfolders, the extension matched ignoring case (`.INI`).
+      subfolders, the extension matched ignoring case (`.INI`), and a name
+      starting with `.` (an AppleDouble `._drift.ini`) left out, as a glob
+      leaves it.
     - **A glob** uses `*` and `?` in the last part of the path only
       (`Resources/game/*.cfg`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
       target does ([modules/wine.md § "Links"](../modules/wine.md#links)).
       Each matches as a shell's does: `*` any run of characters, `?` any
       one, case as written, a name starting with `.` only by a pattern
       starting with `.`; and only files match.
-    - **No file matched** fails the step, naming the pattern.
+    - **No file matched** fails the step, naming the pattern, or the
+      folder for a folder with no `*.ini` in it.
     - **Each file is edited as one file would be**, by the rules below.
       `--keys-must-exist` applies to each.
   - **It's split at the first `.` and the first `=` after it**: the section
@@ -473,25 +476,33 @@ as the wine module does for Windows' registry
     rest, `=`s and `.`s included. So a section's name can't hold a `.`, and a
     key's can't hold a `=`. An empty section (`--ini=.language=en`) is the
     keys above the first section.
-  - **The dialect is the common one**: a section is a line `[<name>]`, a
-    setting a line `<key>=<value>`, spaces around the `=` and at either end
+  - **The dialect is the common one**: a section is a line starting
+    (after any spaces) with `[` and holding a `]`, its name what's between
+    them, ending at the first `]`, and anything after it ignored
+    (`[Video] ; display` is `Video`); a setting is a line `<key>=<value>`, spaces around the `=` and at either end
     ignored, and a line starting with `;` or `#` a comment. Sections and keys
     are matched ignoring case, as Windows reads an `.ini`, so
     `--ini=video.width=1280` changes `Width` in `[Video]`; a setting it adds
     is written as the option gives it. Everything the step doesn't change
     is kept as it was, comments, blank lines and order included; a setting it
     changes keeps its line, written `<key>=<value>`, the key as the file
-    had it and the line's indent kept.
-  - **The file keeps its form**: its line endings (`\r\n` or `\n`, the
-    file's first line ending deciding), and its encoding, UTF-8, or UTF-16
+    had it and the line's indent kept. A setting holding a line break (as
+    a `${…}` can give it) fails the step.
+  - **The file keeps its form**: its line endings (`\r\n`, `\n` or `\r`,
+    as an old Mac file has, the file's first line ending deciding for the
+    lines it adds, each line keeping its own), and its encoding, UTF-8, or UTF-16
     with a byte-order mark, little- or big-endian, its mark kept (a UTF-8
     byte-order mark is kept too). Lines it adds follow them, a file whose
     last line has no line ending getting one before them. A new file
     (`--create`) is UTF-8 with `\n`.
+  - **Text it can't edit fails the step**: a file with a UTF-32 byte-order
+    mark, a UTF-16 one of an odd number of bytes, or one holding NUL bytes
+    with no UTF-16 mark ("isn't text wrappa can edit: UTF-16 without a
+    byte-order mark?").
   - **A file in another encoding is edited byte for byte**: one with no
     UTF-16 byte-order mark that isn't valid UTF-8 (Windows-1252, and so
     on). It's read and written as bytes, and its line endings are kept as
-    any file's are.
+    any file's are, as is a UTF-8 byte-order mark it starts with.
     - **Sections and keys are matched ignoring ASCII case** only, as
       nothing says what its other bytes mean.
     - **A value that isn't ASCII fails the step** for such a file, as the
@@ -529,7 +540,10 @@ as the wine module does for Windows' registry
     `--plist=NSHighResolutionCapable:bool=true` writes `<true/>`. Without
     one, it's a string.
   - **The file keeps its format**: an XML property list stays XML, a binary
-    one binary.
+    one binary. It's rewritten, not edited line by line: an XML file's
+    comments, layout and order of keys aren't kept.
+  - **A real that can't be stored fails the step**: one too large or too
+    small for a double (`1e400`, `1e-400`).
 
   Not decided yet: setting a nested key, or a value of a type other than
   these four.
@@ -539,6 +553,8 @@ as the wine module does for Windows' registry
   an `--ini` folder or glob there's no one file to make, so it's an error,
   found when the build is planned for a glob, which the line shows, and
   failing the step for a folder, which only the tree does.
+- **A read-only file is edited all the same**, made writable for the
+  write and its mode put back, as a `RUN` as root could edit it.
 
 ## FOR
 

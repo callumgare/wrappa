@@ -85,17 +85,31 @@ public struct Edit: WrappaInstruction {
     }
   }
 
-  /// Rewrites a file in place, so it keeps its mode, failing with its name.
+  /// Rewrites a file in place, so it keeps its mode, failing with its name. A read-only
+  /// file is made writable for the write and its mode put back, as a `RUN` as root could
+  /// edit it.
   static func edit(_ file: URL, named: String, _ tree: AppTree, _ change: (Data) throws -> Data)
     throws
   {
-    let real = try tree.file(file)
     do {
+      let real = try tree.file(file, shown: named)
       let data = try Data(contentsOf: real)
       let changed = try change(data)
-      if changed != data { try changed.write(to: real) }
+      guard changed != data else { return }
+      let manager = FileManager.default
+      let path = real.path(percentEncoded: false)
+      let mode = try manager.attributesOfItem(atPath: path)[.posixPermissions] as? Int ?? 0o644
+      if mode & 0o200 == 0 {
+        try manager.setAttributes([.posixPermissions: mode | 0o200], ofItemAtPath: path)
+      }
+      defer {
+        if mode & 0o200 == 0 {
+          try? manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
+        }
+      }
+      try changed.write(to: real)
     } catch let refusal as Refusal {
-      throw Refusal("EDIT \(named): \(refusal.message)")
+      throw Refusal("\(named): \(refusal.message)")
     }
   }
 
@@ -130,7 +144,7 @@ public struct Edit: WrappaInstruction {
         .map { folder.appending(path: $0) }
         .filter { isFile($0) }
       guard !matched.isEmpty else {
-        throw Refusal("EDIT \(target): no file matches the pattern \(target)")
+        throw Refusal("no file matches the pattern \(target)")
       }
       return matched
     }
@@ -143,15 +157,20 @@ public struct Edit: WrappaInstruction {
       // as only the tree shows it's one.
       if create {
         throw Refusal(
-          "EDIT \(target): --create makes one file, and \(target) is a folder: there's no one file to make"
-        )
+          "--create makes one file, and \(target) is a folder: there's no one file to make")
       }
       let real = Access.realPath(url)
       let names = try manager.contentsOfDirectory(atPath: real.path(percentEncoded: false))
-      return names.sorted()
-        .filter { ($0 as NSString).pathExtension.lowercased() == "ini" }
+      // A name starting with `.` (an AppleDouble `._x.ini`) isn't one, as with a glob.
+      let files = names.sorted()
+        .filter { !$0.hasPrefix(".") && ($0 as NSString).pathExtension.lowercased() == "ini" }
         .map { url.appending(path: $0) }
         .filter { isFile($0) }
+      // docs/wrappfile/instructions.md § "EDIT" - no file matched fails the step.
+      guard !files.isEmpty else {
+        throw Refusal("the folder \(target) has no .ini file directly in it")
+      }
+      return files
     }
     return [try file(target, create: create, empty: Data(), in: contents, tree)]
   }
@@ -166,19 +185,19 @@ public struct Edit: WrappaInstruction {
     var isFolder: ObjCBool = false
     if FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) {
       if isFolder.boolValue {
-        throw Refusal("EDIT \(target): it's a folder, and this editor takes a file")
+        throw Refusal("\(target) is a folder, and this editor takes a file")
       }
       return url
     }
     guard create else {
-      throw Refusal("EDIT \(target): there's no such file (--create makes one)")
+      throw Refusal("\(target) isn't there (--create makes it)")
     }
     // A link to nothing would lead the new file wherever it points.
     if (try? FileManager.default.attributesOfItem(atPath: path)) != nil {
-      throw Refusal("EDIT \(target): it's a link to nothing, which --create doesn't follow")
+      throw Refusal("\(target) is a link to nothing, which --create doesn't follow")
     }
-    try tree.makeFolder(url.deletingLastPathComponent())
-    try empty.write(to: try tree.file(url))
+    try tree.makeFolder(url.deletingLastPathComponent(), shown: target)
+    try empty.write(to: try tree.file(url, shown: target))
     return url
   }
 

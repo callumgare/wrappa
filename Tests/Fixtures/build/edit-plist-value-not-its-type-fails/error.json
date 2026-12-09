@@ -1,1 +1,1 @@
-{"code": "step-failed"}
+{"code": "step-failed", "message-contains": ["Resources/game/game.plist", "Fast", "yes"]}
