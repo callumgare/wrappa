@@ -112,7 +112,9 @@ extension Planning {
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath
-    countStep(&step)
+    // docs/wrappfile/instructions.md § "MOUNT" - it isn't a step: not counted, and what
+    // the run order reaches before it is reached before the step after it.
+    if step.isStep { countStep(&step) }
     track(&step, asName: node.asName?.literal)
     steps.append(step)
   }

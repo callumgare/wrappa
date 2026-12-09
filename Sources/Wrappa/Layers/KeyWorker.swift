@@ -1,0 +1,252 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaLauncherRevision
+import WrappaPlanner
+import WrappaRuntime
+
+/// A layer key: the SHA-256, in hex, of its inputs' JSON, keys sorted, no whitespace
+/// (docs/building/layers.md § "Build layers" - every step has a key).
+enum LayerKey {
+  static func of(_ inputs: JSONValue) -> String {
+    SourceHashing.hex(Data(inputs.jsonText.utf8))
+  }
+
+  /// The key a stage built from nothing starts from: an empty tree's.
+  static let emptyTree = of(["tree": "empty"])
+
+  /// The key a stage built `FROM <path>` starts from: the folder's fingerprint.
+  static func folder(_ fingerprint: String) -> String {
+    of(["tree": ["folder": .string(fingerprint)]])
+  }
+
+  /// The layer kept at a stage's end with something alive at its last step, stopped there.
+  static func stageEnd(_ last: String) -> String { of(["stage-end": .string(last)]) }
+
+  /// The build's end layer, after its end steps (docs/building/layers.md § "Build layers").
+  static func buildEnd(_ last: String) -> String { of(["build-end": .string(last)]) }
+}
+
+/// A download no checksum pins, fetched while looking for a layer: the file the step adds,
+/// and its hash (docs/building/layers.md § "What a source adds to a key").
+struct Fetched: Sendable {
+  var file: URL
+  var sha256: String
+}
+
+/// The nodes a stage runs, and their keys: a stage's in the plan, or the build's end steps
+/// at the index after the last stage.
+struct StageKeys {
+  /// The key its first step's parent is: an empty tree's, a folder's, or its `FROM`
+  /// stage's last; nil when that isn't known yet.
+  var base: String?
+  /// Its nodes, steps and `MOUNT`s, in order.
+  var nodes: [PlannedStep]
+  /// Each node's inputs and key; a `MOUNT` has inputs (what a step beside it holds of it)
+  /// but no key. Nil where it isn't known yet.
+  var inputs: [JSONValue?]
+  var keys: [String?]
+  /// Each node's programs, interpreters found.
+  var programs: [[ResolvedProgram]?]
+
+  /// The key before node `index`: the last step's before it, or the base.
+  func key(before index: Int) -> String? {
+    var position = index - 1
+    while position >= 0 {
+      if nodes[position].isStep { return keys[position] }
+      position -= 1
+    }
+    return base
+  }
+
+  /// The key after its last node.
+  var last: String? { key(before: nodes.count) }
+}
+
+/// Works out a plan's layer keys, from every input layers.md lists
+/// (docs/building/layers.md § "Build layers", § "What a source adds to a key",
+/// § "A script's interpreter"). Keys are worked out forward, as far as each is known when
+/// planned; the builder works out the rest as it reaches each step. Used by one task.
+final class KeyWorker {
+  let plan: Plan
+  let hashing: SourceHashing
+  let interpreters: InterpreterRecord
+  let layers: LayerStore
+  let roots: Roots
+  let resolver: ProgramResolver
+  /// Fetches a download no checksum pins, returning nil for one the build may not request
+  /// (the step refuses it); nil when planning, which fetches nothing.
+  let fetch: ((String) async throws -> Fetched?)?
+  /// The build's id, for its session stores.
+  let session: String?
+
+  /// What's fetched, by URL.
+  var fetched: [String: Fetched] = [:]
+  /// What failed to be fetched, by URL: never fetched again, the step failing as it did.
+  var failed: [String: any Error] = [:]
+  /// Each stage's keys, by its place in the plan; the end steps' at `plan.stages.count`.
+  var stages: [Int: StageKeys] = [:]
+  /// What a mount in place holds of a step's key, by where its `MOUNT` is.
+  var mounts: [String: JSONValue] = [:]
+  /// The stores a step before each node mounts writable, by stage and node: a step
+  /// reaching one has its key worked out when reached (G3).
+  var writtenBefore: [Int: [Set<String>]] = [:]
+  var written: Set<String> = []
+  /// What each node's tree has from a file of the Mac's an `ADD` put there with nothing
+  /// since, by its path in the app: where a script's interpreter can be read.
+  var addedBefore: [Int: [[String: URL]]] = [:]
+
+  init(
+    plan: Plan, caches: URL, roots: Roots, resolver: ProgramResolver, session: String? = nil,
+    fetch: ((String) async throws -> Fetched?)? = nil
+  ) {
+    self.plan = plan
+    layers = LayerStore(root: caches.appending(path: "layers", directoryHint: .isDirectory))
+    hashing = SourceHashing(cache: caches.appending(path: "hashes", directoryHint: .isDirectory))
+    interpreters = InterpreterRecord(
+      folder: caches.appending(path: "layers-interpreters", directoryHint: .isDirectory))
+    self.roots = roots
+    self.resolver = resolver
+    self.session = session
+    self.fetch = fetch
+  }
+
+  /// The end steps' place among the stages.
+  var endIndex: Int { plan.stages.count }
+
+  /// The build's end layer's key, when the target's last step's and every end step's are
+  /// known.
+  var endLayer: String? { stages[endIndex]?.last.map(LayerKey.buildEnd) }
+
+  // MARK: The plan
+
+  /// Works out every key known before anything runs, in the run order.
+  func workOut() async {
+    for index in plan.stages.indices { await stage(index) }
+    await stage(endIndex)
+  }
+
+  /// A stage's keys, its `FROM` stage's first.
+  @discardableResult
+  func stage(_ index: Int) async -> StageKeys {
+    if let known = stages[index] { return known }
+    let nodes =
+      index == endIndex
+      ? plan.buildEnd.flatMap(\.executed) : plan.stages[index].steps.flatMap(\.executed)
+    var base: String?
+    if index == endIndex {
+      if let target = plan.stages.indices.last { base = await stage(target).last }
+    } else {
+      switch plan.stages[index].from {
+      case nil: base = LayerKey.emptyTree
+      case .path(let path)?:
+        base = (try? hashing.fingerprint(URL(fileURLWithPath: path))).map(LayerKey.folder)
+      case .stage(let parent)?:
+        if let parentIndex = plan.stages.firstIndex(where: { $0.name == parent }) {
+          base = await stage(parentIndex).last
+        }
+      }
+    }
+    var keys = StageKeys(
+      base: base, nodes: nodes, inputs: Array(repeating: nil, count: nodes.count),
+      keys: Array(repeating: nil, count: nodes.count),
+      programs: nodes.map(\.programs))
+    stages[index] = keys
+    var writtenHere: [Set<String>] = []
+    var addedHere: [[String: URL]] = []
+    var added: [String: URL] = [:]
+    for (position, node) in nodes.enumerated() {
+      // A stage a step reads from is worked out first, in the run order.
+      for needed in node.stagesNeeded {
+        if let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) {
+          await stage(neededIndex)
+        }
+      }
+      writtenHere.append(written)
+      addedHere.append(added)
+      stages[index] = keys
+      writtenBefore[index] = writtenHere
+      addedBefore[index] = addedHere
+      if let parent = keys.key(before: position) {
+        let (inputs, programs) = await self.inputs(
+          index, position, parent: parent, contents: nil)
+        keys.inputs[position] = inputs
+        if let programs { keys.programs[position] = programs }
+        if node.isStep { keys.keys[position] = inputs.map(LayerKey.of) }
+      }
+      written.formUnion(writable(node))
+      added = node.keyword == "ADD" ? addedFiles(node, to: added) : [:]
+    }
+    stages[index] = keys
+    return keys
+  }
+
+  /// Works out a node's key again as the build reaches it, in the tree it runs in, and
+  /// the keys after it that are known now. Returns its key.
+  @discardableResult
+  func reach(_ index: Int, _ position: Int, contents: URL) async -> String? {
+    guard var keys = stages[index], let parent = keys.key(before: position) else { return nil }
+    let (inputs, programs) = await self.inputs(
+      index, position, parent: parent, contents: contents)
+    keys.inputs[position] = inputs
+    if let programs { keys.programs[position] = programs }
+    keys.keys[position] = keys.nodes[position].isStep ? inputs.map(LayerKey.of) : nil
+    // Those after it, as when planned, from what's known now.
+    for later in keys.nodes.indices.dropFirst(position + 1) {
+      guard let before = keys.key(before: later) else {
+        keys.inputs[later] = nil
+        keys.keys[later] = nil
+        continue
+      }
+      stages[index] = keys
+      let (inputs, programs) = await self.inputs(index, later, parent: before, contents: nil)
+      keys.inputs[later] = inputs
+      if let programs { keys.programs[later] = programs }
+      keys.keys[later] = keys.nodes[later].isStep ? inputs.map(LayerKey.of) : nil
+    }
+    stages[index] = keys
+    return keys.keys[position]
+  }
+
+  /// The end steps' keys, worked out again from the target's as it's been built.
+  func workOutEnd() async -> StageKeys {
+    stages[endIndex] = nil
+    return await stage(endIndex)
+  }
+
+  /// Puts the keys in the plan: each step's `key`, and a script's interpreter where it was
+  /// found (docs/building/planning.md § "Its schema").
+  func fill(_ plan: inout Plan) {
+    for index in plan.stages.indices {
+      guard let keys = stages[index] else { continue }
+      var position = 0
+      plan.stages[index].steps = plan.stages[index].steps.map {
+        fill($0, keys, &position)
+      }
+    }
+    if let keys = stages[endIndex] {
+      var position = 0
+      plan.buildEnd = plan.buildEnd.map { fill($0, keys, &position) }
+    }
+  }
+
+  private func fill(_ step: PlannedStep, _ keys: StageKeys, _ position: inout Int)
+    -> PlannedStep
+  {
+    var step = step
+    switch step.keyword {
+    case "LAYER-HINT":
+      step.body = step.body?.map { fill($0, keys, &position) }
+    case "TRIGGER":
+      break
+    default:
+      if step.isStep {
+        step.keyed = true
+        step.key = keys.keys[position]
+      }
+      if let programs = keys.programs[position] { step.programs = programs }
+      position += 1
+    }
+    return step
+  }
+}

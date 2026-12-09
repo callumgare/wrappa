@@ -37,7 +37,8 @@ extension Planning {
               + "in this build, and a process is started once", location: step.at))
       }
       processes.alive.insert(
-        AliveEntry(kind: .process, name: asName, at: step.at, via: step.via), at: 0)
+        AliveEntry(
+          kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode), at: 0)
     case "STOP", "WAIT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .process && $0.name == name }) {
@@ -57,7 +58,8 @@ extension Planning {
       step.asName = asName
       if let asName { processes.mounted.insert(asName) }
       processes.alive.insert(
-        AliveEntry(kind: .mount, name: asName, at: step.at, via: step.via), at: 0)
+        AliveEntry(
+          kind: .mount, name: asName, at: step.at, via: step.via, node: step.keyNode), at: 0)
     case "UNMOUNT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {

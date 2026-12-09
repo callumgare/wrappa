@@ -47,10 +47,12 @@ final class PreparedFixture: @unchecked Sendable {
     let script = original.file("make-archives.sh")
     let hasScript = manager.fileExists(atPath: script.path(percentEncoded: false))
     let wantsServer = info["server"] != nil
+    // Builds in sequence change the case's files between builds, so run in a copy.
+    let wantsCopy = info["builds"] != nil
     let wantsHelper = [original.file("Wrappfile"), original.file("case.json")].contains {
       (try? String(contentsOf: $0, encoding: .utf8))?.contains("$HELPER") == true
     }
-    guard hasScript || wantsServer || wantsHelper else {
+    guard hasScript || wantsServer || wantsHelper || wantsCopy else {
       return PreparedFixture(fixture: original, server: nil, copy: nil, info: info)
     }
     let work = try temporaryFolder("case")
@@ -111,12 +113,14 @@ final class PreparedFixture: @unchecked Sendable {
     }
   }
 
-  /// The case's text files a `$SERVER` may be written in.
+  /// The case's text files a `$SERVER` or `$HELPER` may be written in.
   private static func filesToReplace(in folder: URL) throws -> [String] {
     var names = ["Wrappfile"]
     let enumerator = FileManager.default.enumerator(atPath: folder.path(percentEncoded: false))
     while let name = enumerator?.nextObject() as? String {
       if name.hasSuffix(".json") && !name.hasPrefix("server/") { names.append(name) }
+      // The Wrappfiles a sequence copies over the Wrappfile: Wrappfile-2, …
+      if name.hasPrefix("Wrappfile-") { names.append(name) }
     }
     return names.filter {
       FileManager.default.fileExists(atPath: folder.appending(path: $0).path(percentEncoded: false))
@@ -199,12 +203,6 @@ struct MapProvider: DownloadProvider {
   var files: [String: URL]
 
   func file(for checksum: Checksum) async throws -> URL? { files[checksum.sha256] }
-}
-
-extension WrappaTestSupport.JSONValue {
-  fileprivate subscript(key: String) -> WrappaTestSupport.JSONValue? {
-    if case .object(let object) = self { object[key] } else { nil }
-  }
 }
 
 /// A program run to its end or its deadline.

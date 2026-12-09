@@ -126,8 +126,7 @@ A case that starts processes may also have:
 
 A case that needs more than one build (a layer kept by one and restored by
 the next: the `layer-` cases) has `case.json`'s `builds`, a list, each
-entry building the case again, in order. **M3f teaches the runner this
-format**; until then the `layer-` cases are pending.
+entry building the case again, in order.
 
 - **Every build shares one set of caches**, `.isolated(at:)` in the test's
   temporary folder (the layer cache and the download cache), and test
@@ -141,7 +140,9 @@ format**; until then the `layer-` cases are pending.
     `wrappa.layers.removeAll()`), `copy` (`{"<path>": "<case file>"}`: the
     case's file copied over the path, such as `{"Wrappfile":
     "Wrappfile-2"}`), `write` (`{"<path>": "<text>"}`, its folders made, a
-    file already there keeping its mode), and `touch` (`["<path>"]`: the
+    file already there keeping its mode, and its modification time moved
+    on as `touch` moves it, so a fingerprint sees the change however quickly
+    the builds follow each other), and `touch` (`["<path>"]`: the
     modification time moved 10 seconds later, the contents left as they
     are). A relative path is in `$CASE_DIR`; placeholders are replaced.
   - `request`, keys that replace the case's `request`'s for that build

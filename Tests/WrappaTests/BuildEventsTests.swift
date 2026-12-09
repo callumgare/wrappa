@@ -14,6 +14,7 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     resourceFolder: try builtProductsFolder())
   configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
   configuration.watchInterval = 0.25
+  configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
   var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
   request.destination = .init(folder.appending(path: "Out/Built.app", directoryHint: .isDirectory))
   return (try Wrappa(configuration: configuration), request, folder)

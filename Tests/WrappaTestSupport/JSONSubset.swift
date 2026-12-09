@@ -6,6 +6,7 @@
 /// - Arrays match element by element, and by length.
 /// - `null` means present and null.
 /// - `{"$absent": true}` means the key mustn't be there.
+/// - `{"$matches": "<regex>"}` matches a string the regex finds a match in.
 public enum JSONSubset {
   /// The first difference found, or `nil` when `actual` matches.
   public static func difference(expected: JSONValue, actual: JSONValue) -> Difference? {
@@ -67,6 +68,19 @@ public enum JSONSubset {
   private static func compare(_ expected: JSONValue, _ actual: JSONValue, path: String)
     -> Difference?
   {
+    if case .object(let object) = expected, object.count == 1,
+      case .string(let pattern)? = object["$matches"]
+    {
+      guard case .string(let text) = actual else {
+        return Difference(
+          path: path, reason: "expected a string matching /\(pattern)/, found \(actual)")
+      }
+      guard let regex = try? Regex(pattern) else {
+        return Difference(path: path, reason: "/\(pattern)/ isn't a regex")
+      }
+      return text.contains(regex)
+        ? nil : Difference(path: path, reason: "expected a match of /\(pattern)/, found \(actual)")
+    }
     switch (expected, actual) {
     case (.object(let expectedObject), .object(let actualObject)):
       return compareObjects(expectedObject, actualObject, path: path)

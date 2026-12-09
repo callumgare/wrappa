@@ -17,6 +17,12 @@ public struct Configuration: Sendable {
   /// packaged it somewhere wrappa doesn't look: beside the binary wrappa is linked into,
   /// beside the main executable, and in the main bundle's resources.
   public var resourceFolder: URL?
+  /// Given every entry wrappa logs: a layer missed and why, a hint not followed, a layer
+  /// copied rather than cloned (docs/swift-api.md § "Configuring").
+  public var log: (@Sendable (LogEntry) -> Void)?
+  /// When the layer cache is pruned: after each build, in the background, by this policy
+  /// (docs/building/layers.md § "Build layers" - pruned by use).
+  public var layerPruning: LayerPruning
   /// The Mac a plan is made for, given rather than read: for tests.
   package var mac: Mac?
   /// The account's home and the shared download cache, given rather than read: for tests.
@@ -29,12 +35,16 @@ public struct Configuration: Sendable {
     caches: Caches = .standard,
     downloadProviders: [any DownloadProvider] = [],
     searchPath: SearchPath = .process,
-    resourceFolder: URL? = nil
+    resourceFolder: URL? = nil,
+    log: (@Sendable (LogEntry) -> Void)? = nil,
+    layerPruning: LayerPruning = .standard
   ) {
     self.caches = caches
     self.downloadProviders = downloadProviders
     self.searchPath = searchPath
     self.resourceFolder = resourceFolder
+    self.log = log
+    self.layerPruning = layerPruning
   }
 
   /// A search path: the caller's own process's `PATH`, or folders it gives, such as the

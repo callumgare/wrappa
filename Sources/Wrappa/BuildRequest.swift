@@ -25,6 +25,14 @@ public struct BuildRequest: Sendable {
   /// Whether each line a step or started process writes is an `output` event; false
   /// leaves output out of the events (docs/swift-api.md § "Building").
   public var outputEvents = true
+  /// Which layers the build uses: `.all` restores and keeps them; `.off` restores none and
+  /// keeps none (`--cache`, docs/building/layers.md § "Build layers").
+  public var cache: Cache = .all
+
+  /// What is cached (docs/building/layers.md § "Build layers" - what is cached is a policy).
+  public enum Cache: String, Sendable, Hashable {
+    case all, off
+  }
 
   /// A length of time as `--lock-wait` takes it, in Docker's format (`30s`, `1h30m`), or
   /// nil for text that isn't one (docs/wrappfile/types.md § "Text with a meaning").

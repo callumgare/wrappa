@@ -144,7 +144,9 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 - **A `TRIGGER` isn't counted among the steps**: it has no `step-started`
   or `step-finished`, and no `number`, `position` or `of` counts it. Its
   `trigger` event is reported where the run order reaches it, between the
-  events of the steps around it.
+  events of the steps around it. **Nor is a `MOUNT`**, which
+  [isn't a step](instructions.md#mount) either: one that fails fails the
+  build naming its line, with no step.
 - **The plan's warnings** (an input given that the target never reads) are
   reported as `warning` events right after `build-started`, before the
   first stage starts.

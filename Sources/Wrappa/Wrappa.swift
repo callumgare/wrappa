@@ -1,4 +1,6 @@
 import Foundation
+import Synchronization
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaLauncherRevision
 @_exported import WrappaPlanner
@@ -16,6 +18,8 @@ public final class Wrappa: Sendable {
   public static let version = "0.0.0-dev"
 
   public let configuration: Configuration
+  /// The layer cache's pruning that builds started in the background.
+  let pruning = Mutex<[Task<Void, Never>]>([])
 
   /// Checks the configuration can work.
   public init(configuration: Configuration = Configuration()) throws {
@@ -40,6 +44,17 @@ public final class Wrappa: Sendable {
   /// (docs/building/planning.md). Problems are thrown, as a `WrappaError` with the code
   /// `problems`.
   public func plan(_ request: BuildRequest) async throws -> Plan {
+    var plan = try await planWithoutKeys(request)
+    // docs/building/planning.md § "Its schema" - each step's layer key, or null when it's
+    // worked out when built.
+    let keys = keyWorker(plan, request: request)
+    await keys.workOut()
+    keys.fill(&plan)
+    return plan
+  }
+
+  /// The plan, its steps' layer keys not worked out yet.
+  func planWithoutKeys(_ request: BuildRequest) async throws -> Plan {
     let planning = try planningRequest(request)
     do {
       return try await Planner.plan(planning)
@@ -55,7 +70,10 @@ public final class Wrappa: Sendable {
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> BuiltApp {
-    let plan = try await self.plan(request)
+    let plan = try await planWithoutKeys(request)
+    // docs/building/layers.md § "Build layers" - pruned after each build, in the
+    // background, so a build never waits for it.
+    defer { pruneInBackground() }
     let outputEvents = request.outputEvents
     let builder = Builder(
       wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
@@ -98,6 +116,19 @@ public final class Wrappa: Sendable {
     } catch {
       throw WrappaError.problems(error.problems)
     }
+  }
+
+  /// What works out a plan's layer keys (docs/building/layers.md).
+  func keyWorker(
+    _ plan: Plan, request: BuildRequest, session: String? = nil,
+    fetch: ((String) async throws -> Fetched?)? = nil
+  ) -> KeyWorker {
+    var access = (try? planningRequest(request).access) ?? Access()
+    access.paths += plan.inputAccess.paths
+    return KeyWorker(
+      plan: plan, caches: configuration.caches.folder, roots: configuration.roots,
+      resolver: ProgramResolver(searchPath: configuration.searchPath.folders, access: access),
+      session: session, fetch: fetch)
   }
 
   func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {

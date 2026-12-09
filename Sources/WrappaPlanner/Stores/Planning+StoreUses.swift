@@ -11,6 +11,7 @@ extension Planning {
   )
     -> [String: PlannedStore]?
   {
+    checkRebuildFlags(keyword, use, at: location)
     var names: [String] = []
     for mount in mountSpecs(keyword, use) {
       if let (store, _) = mount.storeSource { names.append(store) }
@@ -30,6 +31,39 @@ extension Planning {
       }
     }
     return failed ? nil : reached
+  }
+
+  /// `rebuild-on-contents-change=false` says a store's changes don't change what the step
+  /// writes, so it's only on an `ADD` of a `store://` path or a mount whose source is a
+  /// store.
+  /// docs/wrappfile/instructions.md § "ADD", § "RUN"
+  /// docs/cli.md § "What it checks"
+  mutating func checkRebuildFlags(
+    _ keyword: String, _ use: InstructionUse, at location: SourceLocation
+  ) {
+    var refused: [String] = []
+    if keyword == "ADD",
+      use.options.contains(where: {
+        $0.name == "rebuild-on-contents-change" && $0.value == .bool(false)
+      }),
+      case .string(let source)? = use.arguments.first, StorePath.split(source) == nil
+    {
+      refused.append("ADD --rebuild-on-contents-change=false of \(source)")
+    }
+    for mount in mountSpecs(keyword, use)
+    where !mount.rebuildOnContentsChange && mount.storeSource == nil {
+      refused.append(
+        "a \(mount.kind.rawValue) mount of \(mount.source ?? mount.url ?? "nothing") with "
+          + "rebuild-on-contents-change=false")
+    }
+    for what in refused {
+      problems.append(
+        Problem(
+          check: "rebuild-without-store",
+          message: "\(what): rebuild-on-contents-change=false is for a store, whose changes "
+            + "can be said not to change what the step writes; anything else is in the key by "
+            + "its hash or checksum", location: location))
+    }
   }
 
   /// A step's mounts, as written: a `RUN`'s `--mount`s, a `MOUNT`'s own. One that can't be

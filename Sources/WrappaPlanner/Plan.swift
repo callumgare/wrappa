@@ -119,6 +119,12 @@ public struct PlannedStep: Sendable, Hashable {
   /// Whether its layer key is worked out only when it's built: a download no checksum
   /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false
+  /// Its layer key, in hex, or nil when it's worked out when built
+  /// (docs/building/layers.md § "Build layers" - every step has a key).
+  public var key: String?
+  /// Whether it's a step of a build that has a key: its JSON has `key`, hex or null
+  /// (docs/building/planning.md § "Its schema").
+  package var keyed = false
   /// The name its `AS` gives what it makes: a `START`'s process.
   public var asName: String?
   /// What's alive beside it as it starts, newest first, for a step of a build
@@ -157,15 +163,24 @@ public struct PlannedStep: Sendable, Hashable {
   }
 
   /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
-  /// `TRIGGER`, which isn't a step (docs/wrappfile/instructions.md § "LAYER-HINT",
-  /// docs/wrappfile/states-and-signals.md § "The builder's events").
-  public var runnable: [PlannedStep] {
+  /// `TRIGGER` or a `MOUNT`, which aren't steps.
+  /// docs/wrappfile/instructions.md § "LAYER-HINT", § "MOUNT"
+  /// docs/wrappfile/states-and-signals.md § "The builder's events"
+  public var runnable: [PlannedStep] { executed.filter(\.isStep) }
+
+  /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place
+  /// their mounts but aren't steps.
+  package var executed: [PlannedStep] {
     switch keyword {
-    case "LAYER-HINT": (body ?? []).flatMap(\.runnable)
+    case "LAYER-HINT": (body ?? []).flatMap(\.executed)
     case "TRIGGER": []
     default: [self]
     }
   }
+
+  /// Whether it's a step: numbered, with its own events and layer key. A `MOUNT` isn't
+  /// (docs/wrappfile/instructions.md § "MOUNT").
+  package var isStep: Bool { !["MOUNT", "TRIGGER", "LAYER-HINT"].contains(keyword) }
 }
 
 /// A process or mount alive beside a step: its `AS` name, or nil for an unnamed one, and
@@ -180,6 +195,19 @@ public struct AliveEntry: Sendable, Hashable {
   public var at: SourceLocation
   /// The custom instructions its line was expanded from.
   public var via: [String] = []
+  /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
+  /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
+  package var node: JSONValue = .null
+
+  package init(
+    kind: Kind, name: String?, at: SourceLocation, via: [String] = [], node: JSONValue = .null
+  ) {
+    self.kind = kind
+    self.name = name
+    self.at = at
+    self.via = via
+    self.node = node
+  }
 }
 
 /// A branch of an `IF` or a `TRY` in a launch: its condition, tagged, or nil for an `ELSE`

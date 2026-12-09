@@ -1,28 +1,35 @@
 import Foundation
 import Testing
 import WrappaExtensionKit
+import WrappaRuntime
 import WrappaTestSupport
 
 @testable import Wrappa
 
-/// A `Wrappa` for a fixture case: caches of its own, the Mac the case gives, and the
-/// resource bundle the build made.
+/// A `Wrappa` for a fixture case: caches of its own, roots (home, shared downloads,
+/// temporary folder) beside them unless given, the Mac the case gives, and the resource
+/// bundle the build made. `request` is the case's `request`, placeholders replaced, when
+/// the caller has replaced them itself.
 func fixtureWrappa(
-  _ fixture: FixtureCase, caches: URL, downloadProviders: [any DownloadProvider] = []
+  _ fixture: FixtureCase, caches: URL, downloadProviders: [any DownloadProvider] = [],
+  roots: Roots? = nil, request: WrappaTestSupport.JSONValue? = nil,
+  log: (@Sendable (LogEntry) -> Void)? = nil
 ) throws -> Wrappa {
   var configuration = Configuration(
     caches: .isolated(at: caches), downloadProviders: downloadProviders,
-    resourceFolder: try builtProductsFolder())
+    resourceFolder: try builtProductsFolder(), log: log)
+  configuration.roots = try roots ?? fixtureRoots(under: caches.appending(path: "roots"))
   if let mac = fixture.info.mac {
     configuration.mac = Mac(
-      arch: mac.arch ?? "arm64", macos: mac.macos ?? "15.0", home: mac.home ?? "/Users/someone")
+      arch: mac.arch ?? "arm64", macos: mac.macos ?? "15.0",
+      home: mac.home ?? configuration.roots.home.path(percentEncoded: false))
   }
   // The case's `search-path`, or macOS's own folders, so a case plans the same on every Mac
   // whatever the test's PATH holds.
   configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
   // Watchers looked at more often than a build's once a second, so the cases run quickly.
   configuration.watchInterval = 0.25
-  if case .object(let request)? = fixture.info.request?.replacing(fixture.placeholders),
+  if case .object(let request)? = request ?? fixture.info.request?.replacing(fixture.placeholders),
     case .array(let folders)? = request["search-path"]
   {
     configuration.searchPath = .explicit(
@@ -33,10 +40,16 @@ func fixtureWrappa(
 
 /// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,
 /// `allow-paths`, `allow-net-reqs`, `inputs` (each text, as `--input` gives it) and
-/// `target`, placeholders replaced.
-func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
+/// `target`, placeholders replaced, and `cache`. `given` is the request to read instead of
+/// the case's, its placeholders replaced.
+func fixtureRequest(_ fixture: FixtureCase, given: WrappaTestSupport.JSONValue? = nil)
+  -> BuildRequest
+{
   var request = BuildRequest(wrappfile: fixture.file("Wrappfile"))
-  let given = fixture.info.request?.replacing(fixture.placeholders)
+  let given = given ?? fixture.info.request?.replacing(fixture.placeholders)
+  if case .string(let cache)? = given?["cache"], let policy = BuildRequest.Cache(rawValue: cache) {
+    request.cache = policy
+  }
   if case .string(let id)? = given?["app-id"] { request.app.id = id }
   if case .string(let target)? = given?["target"] { request.target = target }
   if case .object(let inputs)? = given?["inputs"] {
@@ -58,7 +71,7 @@ func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
 }
 
 extension WrappaTestSupport.JSONValue {
-  fileprivate subscript(key: String) -> WrappaTestSupport.JSONValue? {
+  subscript(key: String) -> WrappaTestSupport.JSONValue? {
     if case .object(let object) = self { object[key] } else { nil }
   }
 }
@@ -125,7 +138,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
 /// off as its part lands.
-let pendingFixtures: [String] = ["layer-"]
+let pendingFixtures: [String] = []
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {
@@ -172,6 +185,10 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
   func buildsAsTheSpecSays(fixture original: FixtureCase) async throws {
     let prepared = try await prepared(original)
     defer { prepared.cleanUp() }
+    if prepared.info["builds"] != nil {
+      try await FixtureSequence(prepared: prepared).run()
+      return
+    }
     let fixture = prepared.fixture
     let work = try temporaryFolder("build")
     defer { try? FileManager.default.removeItem(at: work) }
@@ -185,7 +202,10 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     let expectsError = FileManager.default.fileExists(
       atPath: fixture.file("error.json").path(percentEncoded: false))
     let events = EventLog()
-    defer { checkEvents(events.json, fixture: fixture) }
+    defer {
+      checkEvents(
+        events.json, file: fixture.file("events.json"), placeholders: fixture.placeholders)
+    }
     do {
       try await wrappa.build(request) { events.append($0) }
       #expect(!expectsError, "built, but the case expects it to fail")
@@ -194,7 +214,7 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         if FileManager.default.fileExists(atPath: described.path(percentEncoded: false)) {
           try check(app, against: fixture.expectedJSON("app.json"), work: work)
         }
-        try checkFiles(app, fixture: fixture)
+        try checkFiles(app, in: fixture.folder)
       }
     } catch {
       if fixture.name == "unpack-dmg", "\(error)".contains("couldn't be attached") {
@@ -208,12 +228,14 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     try prepared.checkAfter(caches: caches)
   }
 
-  /// The build's events as `events.json` expects them, when the case has one
-  /// (Tests/Fixtures/README.md, under "Events").
-  func checkEvents(_ events: [WrappaTestSupport.JSONValue], fixture: FixtureCase) {
-    let file = fixture.file("events.json")
+  /// The build's events as an `events.json` expects them, when the case has one
+  /// (Tests/Fixtures/README.md, under "Events"); a `log.json` is checked the same way.
+  func checkEvents(
+    _ events: [WrappaTestSupport.JSONValue], file: URL, placeholders: [String: String]
+  ) {
     guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
-      let expected = try? fixture.expectedJSON("events.json")
+      let expected = try? WrappaTestSupport.JSONValue(data: Data(contentsOf: file))
+        .replacing(placeholders)
     else { return }
     let difference = JSONSubset.eventsDifference(expected: expected, events: events)
     #expect(
@@ -234,11 +256,11 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
   /// The files the case's `expected-files/` holds, byte for byte, and its
   /// `expected-plists/`, as property lists: the same format and typed contents. Each at
   /// its path from `Contents/`.
-  func checkFiles(_ app: URL, fixture: FixtureCase) throws {
+  func checkFiles(_ app: URL, in caseFolder: URL) throws {
     let contents = app.appending(path: "Contents")
     for (folder, asPlist) in [("expected-files", false), ("expected-plists", true)] {
-      for path in try filesIn(fixture.file(folder)) {
-        let expected = try Data(contentsOf: fixture.file("\(folder)/\(path)"))
+      for path in try filesIn(caseFolder.appending(path: folder)) {
+        let expected = try Data(contentsOf: caseFolder.appending(path: "\(folder)/\(path)"))
         guard let actual = try? Data(contentsOf: contents.appending(path: path)) else {
           Issue.record("\(path) isn't in the app")
           continue

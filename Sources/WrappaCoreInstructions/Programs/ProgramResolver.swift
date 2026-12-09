@@ -228,7 +228,7 @@ package struct ProgramResolver: Sendable {
 
   /// A shebang's interpreter, resolved as a program is, `env`'s name looked up on the
   /// search path.
-  private func interpreter(_ shebang: Shebang) throws(ProgramNotFound)
+  package func interpreter(_ shebang: Shebang) throws(ProgramNotFound)
     -> ResolvedProgram.Interpreter
   {
     if let name = shebang.envName {

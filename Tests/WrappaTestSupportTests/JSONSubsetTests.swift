@@ -57,4 +57,14 @@ import WrappaTestSupport
   @Test func tellsBooleansFromNumbers() throws {
     #expect(try difference(#"{"a": true}"#, #"{"a": 1}"#)?.path == "$.a")
   }
+
+  @Test func matchesFindsTheRegexInAString() throws {
+    #expect(try difference(#"{"key": {"$matches": "^[0-9a-f]+$"}}"#, #"{"key": "0af3"}"#) == nil)
+    #expect(
+      try difference(#"{"key": {"$matches": "^[0-9a-f]+$"}}"#, #"{"key": "xyz"}"#)?.path == "$.key")
+    #expect(try difference(#"{"key": {"$matches": "a"}}"#, #"{"key": 1}"#)?.path == "$.key")
+    #expect(
+      try difference(#"{"m": {"$matches": "data\\.txt"}}"#, #"{"m": "source data.txt differs"}"#)
+        == nil)
+  }
 }

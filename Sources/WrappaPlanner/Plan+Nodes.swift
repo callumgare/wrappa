@@ -2,6 +2,23 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 extension PlannedStep {
+  /// Its text as planned, as its layer key holds it: its keyword, options and arguments,
+  /// every value worked out, but not where it was written; a download's mirrors left out,
+  /// as its checksum is in the key (docs/building/layers.md § "Build layers",
+  /// docs/building/planning.md § "The plan as JSON").
+  package var keyNode: JSONValue {
+    [
+      "keyword": .string(keyword),
+      "options": .array(
+        options.filter { $0.name != "mirror" }.map { option in
+          var json: [String: JSONValue] = ["name": .string(option.name)]
+          if let value = option.value { json["value"] = value }
+          return .object(json)
+        }),
+      "arguments": .array(arguments),
+    ]
+  }
+
   /// `at`, with `via`, the custom instructions it was expanded from
   /// (docs/building/planning.md § "Its schema").
   var atJSON: JSONValue {
@@ -37,7 +54,11 @@ extension PlannedStep {
     if let list { json["list"] = list }
     if let value { json["value"] = value }
     if let unpacker { json["unpacker"] = .string(unpacker) }
-    if keyWorkedOutWhenBuilt { json["key"] = .null }
+    if keyed {
+      json["key"] = key.map(JSONValue.string) ?? .null
+    } else if keyWorkedOutWhenBuilt {
+      json["key"] = .null
+    }
     if let programs { json["programs"] = .array(programs.map(\.json)) }
     if let searchPath { json["search-path"] = .array(searchPath.map(JSONValue.string)) }
     if let alive {

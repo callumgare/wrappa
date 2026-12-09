@@ -228,9 +228,9 @@ struct StageGraph {
 
 /// `stage://<stage>/<path>`: a path in another stage's tree, the stage's name ending at
 /// the first `/` (docs/wrappfile/paths.md § "`stage://`").
-enum StagePath {
+package enum StagePath {
   /// The stage's name and the path after it, or nil for a path that isn't one.
-  static func split(_ path: String) -> (stage: String, path: String)? {
+  package static func split(_ path: String) -> (stage: String, path: String)? {
     guard path.lowercased().hasPrefix("stage://") else { return nil }
     let rest = path.dropFirst("stage://".count)
     guard let slash = rest.firstIndex(of: "/") else { return (String(rest), "") }

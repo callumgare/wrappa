@@ -16,13 +16,21 @@ package struct Shebang: Sendable, Hashable {
       return nil
     }
     let line = String(decoding: head.dropFirst(2).prefix { $0 != 0x0a }, as: UTF8.self)
-      .trimmingCharacters(in: .whitespaces)
+    return parse(line)
+  }
+
+  /// A shebang from its line, after `#!`, as ``line`` writes it; nil for an empty one.
+  package static func parse(_ text: String) -> Shebang? {
+    let line = text.trimmingCharacters(in: .whitespaces)
     let parts = line.split(maxSplits: 1, whereSeparator: { $0 == " " || $0 == "\t" })
     guard let first = parts.first else { return nil }
     let argument = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : nil
     return Shebang(
       interpreter: String(first), argument: argument?.isEmpty == true ? nil : argument)
   }
+
+  /// The line after `#!`: its interpreter and argument.
+  package var line: String { interpreter + (argument.map { " " + $0 } ?? "") }
 
   /// The name `env` looks up, for `#!/usr/bin/env python3` (and `env -S python3 -u`):
   /// its first word that's neither an option, an option's argument, nor an assignment.

@@ -87,12 +87,14 @@ package struct MountSpec: Sendable, Hashable {
       throw MountProblem("a mount says where it's placed: target=<path in the app>")
     }
     var spec = MountSpec(kind: kind, target: target)
+    // Read on every kind, so one whose source isn't a store is reported as such
+    // (rebuild-without-store) rather than as an unknown setting
+    // (docs/wrappfile/instructions.md § "RUN").
+    spec.rebuildOnContentsChange = try settings.flag("rebuild-on-contents-change", default: true)
     switch kind {
     case .store:
       spec.source = try settings.one("source")
       spec.snapshot = try settings.flag("snapshot", default: false)
-      spec.rebuildOnContentsChange = try settings.flag(
-        "rebuild-on-contents-change", default: true)
       guard spec.source != nil else {
         throw MountProblem("a store mount names its store: source=<store>")
       }

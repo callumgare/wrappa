@@ -181,10 +181,13 @@ struct Build: WrappaRunnable {
   var events: PlanFormat?
 
   func execute() async throws {
-    if sign != nil || cache != "all" {
+    if sign != nil {
       // A well-formed command wrappa can't do yet fails (1), not a wrong command line (2).
-      FileHandle.standardError.write(Data("error: --sign and --cache come with M3\n".utf8))
+      FileHandle.standardError.write(Data("error: --sign comes with M3\n".utf8))
       throw ExitCode(ExitCodes.failed)
+    }
+    guard let cachePolicy = BuildRequest.Cache(rawValue: cache) else {
+      throw ValidationError("--cache is all or off, not \(cache)")
     }
     let wait = try lockWait.map { text in
       guard let wait = BuildRequest.duration(text) else {
@@ -194,6 +197,7 @@ struct Build: WrappaRunnable {
     }
     var request = try planning.request()
     if let wait { request.lockWait = wait }
+    request.cache = cachePolicy
     request.destination = .init(
       absolute(out), replacing: force ? .anything : .sameBundleID)
     request.app.id = appID
@@ -203,17 +207,25 @@ struct Build: WrappaRunnable {
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
-    _ = try await reportingFailure {
-      try await Interrupts.cancelling {
-        try await wrappa.build(built) { event in
-          switch events {
-          case .json?: print(event.json.jsonText)
-          case .plain?: print(EventText.line(event))
-          case nil: break
+    do {
+      _ = try await reportingFailure {
+        try await Interrupts.cancelling {
+          try await wrappa.build(built) { event in
+            switch events {
+            case .json?: print(event.json.jsonText)
+            case .plain?: print(EventText.line(event))
+            case nil: break
+            }
           }
         }
       }
+    } catch {
+      await wrappa.layers.waitForPruning()
+      throw error
     }
+    // docs/building/layers.md § "Build layers" - pruned after each build, in the
+    // background: the CLI lets it finish before it exits.
+    await wrappa.layers.waitForPruning()
   }
 }
 
@@ -343,17 +355,6 @@ protocol CommandGroup: WrappaRunnable {}
 extension CommandGroup {
   func execute() async throws {
     throw ValidationError("missing subcommand")
-  }
-}
-
-struct Clean: CommandGroup {
-  static let configuration = CommandConfiguration(
-    abstract: "Removes what builds keep.", subcommands: [Layers.self])
-
-  struct Layers: NotImplemented {
-    static let configuration = CommandConfiguration(
-      abstract: "Removes every layer, or prunes them.")
-    @Flag(help: "Remove only the layers the pruning policy would.") var prune = false
   }
 }
 

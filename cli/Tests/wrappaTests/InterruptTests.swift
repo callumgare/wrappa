@@ -58,7 +58,8 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     let build = Process()
     build.executableURL = try wrappaBinary()
     build.arguments = [
-      "build", "Wrappfile", "--out", folder.appending(path: "Interrupted.app").path(), "--events",
+      "build", "Wrappfile", "--cache", "off", "--out",
+      folder.appending(path: "Interrupted.app").path(), "--events",
       "json",
     ]
     build.currentDirectoryURL = folder

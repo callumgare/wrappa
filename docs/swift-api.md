@@ -75,8 +75,11 @@ let wrappa = try Wrappa(configuration: .init(
   subsystem `wrappa`, with the build's id in each message as public text.
 - **`layerPruning`** says when the layer cache is pruned
   ([building/layers.md](building/layers.md)): `.standard`, the policy there;
-  other limits; or `.never`, for a caller that prunes on its own schedule
-  with `wrappa.layers.prune(_:)`.
+  other limits, `.limits(maxAge:maxSize:)` (a `Duration` and bytes, either
+  `nil` for none); or `.never`, for a caller that prunes on its own schedule
+  with `wrappa.layers.prune(_:)`. A build prunes in the background once it's
+  done; a process about to exit awaits `wrappa.layers.waitForPruning()`
+  first, as the CLI does.
 - **`init` throws** only for a configuration that can't work, such as a
   cache folder that can't be written. It also removes [staging](#staging)
   left by a build that crashed.
@@ -375,8 +378,9 @@ let stores = try await wrappa.stores.list()      // key, retention, its app or s
 try await wrappa.stores.remove(key: "com.example.platform.sign-in.alice", sharing: .shared)
 try await wrappa.stores.remove(key: "com.example.drift.saves", sharing: .app("com.example.drift"), retention: .keep)
 // sharing: .app(id), .allApps (every app in the index) or .shared; retention only when two stores share the key
-try await wrappa.layers.prune(.standard)
+try await wrappa.layers.prune(.standard)          // how many it removed; never one a build is using
 try await wrappa.layers.removeAll()
+await wrappa.layers.waitForPruning()              // the pruning builds started, finished
 ```
 
 As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).

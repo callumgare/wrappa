@@ -107,7 +107,7 @@ struct Builder {
     case .adHoc: identity = "ad hoc"
     case .identity(let name): identity = name
     }
-    try checkLinks(in: app, tree: tree)
+    try checkLinks(in: app)
     // docs/swift-api.md § "Building" - a cancelled build throws CancellationError, even
     // once its steps have all run.
     try Task.checkCancellation()
@@ -141,7 +141,7 @@ struct Builder {
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
-    signals: (any StepSignals)? = nil
+    signals: (any StepSignals)? = nil, prefetched: [String: Result<URL, any Error>] = [:]
   ) async throws {
     guard let instruction = CoreInstructions.named(planned.keyword) else {
       throw WrappaError(
@@ -157,11 +157,6 @@ struct Builder {
     var access = try wrappa.planningRequest(request).access
     access.paths += plan.inputAccess.paths
     access.requests += plan.inputAccess.requests
-    let providers = wrappa.configuration.downloadProviders.map { provider in
-      { @Sendable (checksum: Checksum) async throws -> URL? in
-        try await provider.file(for: checksum)
-      }
-    }
     let onWarning = { @Sendable (message: String) in
       onEvent(
         BuildEvent(
@@ -171,19 +166,7 @@ struct Builder {
             "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
           ]))
     }
-    let downloader = Downloader(
-      cache: wrappa.configuration.downloadCache, providers: providers, access: access,
-      userAgent: "wrappa/\(Wrappa.version)",
-      onProgress: { url, received, total in
-        onEvent(
-          BuildEvent(
-            kind: .downloadProgress, build: buildID, time: Date(),
-            fields: [
-              "url": .string(url), "received": .number(Double(received)),
-              "total": total.map { .number(Double($0)) } ?? .null,
-            ]))
-      },
-      onWarning: onWarning)
+    let downloader = makeDownloader(access: access, at: step.at)
     let containment = work.appending(
       path: "containment/\(step.number)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: containment) }
@@ -196,7 +179,8 @@ struct Builder {
         BuildStore(key: $0.key, retention: $0.retention, sharedBy: $0.sharedBy, lock: $0.lock)
       },
       folder: planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) },
-      stageSources: planned.stageSources, signals: signals, onWarning: onWarning
+      stageSources: planned.stageSources, signals: signals, prefetched: prefetched,
+      onWarning: onWarning
     ) {
       stream, line in
       lines.append(line)
@@ -244,35 +228,6 @@ struct Builder {
         summary:
           "\(what) runs \(path), which isn't an executable file in the app",
         path: path)
-    }
-  }
-
-  /// A symlink that leads out of the app fails the build, as signing would refuse it
-  /// (docs/cli.md § "Signing"). A link inside the app is fine.
-  private func checkLinks(in app: URL, tree: AppTree) throws {
-    guard
-      let enumerator = FileManager.default.enumerator(
-        at: app, includingPropertiesForKeys: [.isSymbolicLinkKey])
-    else { return }
-    for case let url as URL in enumerator {
-      guard (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink) == true,
-        let destination = try? FileManager.default.destinationOfSymbolicLink(
-          atPath: url.path(percentEncoded: false))
-      else { continue }
-      let target =
-        destination.hasPrefix("/")
-        ? URL(fileURLWithPath: destination)
-        : url.deletingLastPathComponent().appending(path: destination)
-      let relative = url.path(percentEncoded: false).dropFirst(
-        app.path(percentEncoded: false).count)
-      do {
-        _ = try tree.placeable(Access.realPath(target))
-      } catch {
-        throw WrappaError(
-          code: .linkOutOfApp,
-          summary: "the link \(relative) leads out of the app, to \(destination)",
-          path: String(relative))
-      }
     }
   }
 

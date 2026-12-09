@@ -163,12 +163,6 @@ extension StoreFixtureRun {
   }
 }
 
-extension WrappaTestSupport.JSONValue {
-  fileprivate subscript(key: String) -> WrappaTestSupport.JSONValue? {
-    if case .object(let object) = self { object[key] } else { nil }
-  }
-}
-
 extension String {
   fileprivate var trimmingTrailingSlash: String {
     count > 1 && hasSuffix("/") ? String(dropLast()) : self

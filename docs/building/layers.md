@@ -40,7 +40,11 @@ What a build makes that the next build would make the same is kept as a
       module's mount type's included), on `ADD`, or in the handler's need
       ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
       A step that says so of a store that does change what it writes gets
-      stale layers restored;
+      stale layers restored. A step that writes a store it mounts, with the
+      fingerprint on, runs again on every build: its own write changes what
+      the store holds, so the next build's key for it differs from the
+      layer's. `rebuild-on-contents-change=false` is the way out, when what
+      the step writes doesn't depend on what the store held;
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;

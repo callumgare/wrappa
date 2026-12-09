@@ -48,18 +48,23 @@ package actor BuildStepContext: CoreStepContext {
   /// What each download got, by its URL: the hash a download without a checksum adds to
   /// the step's key (docs/building/layers.md § "What a source adds to a key").
   package private(set) var downloaded: [String: Checksum] = [:]
+  /// Downloads no checksum pins, fetched while the build looked for a layer, by URL: the
+  /// step adds that file, or fails as the fetch did, never downloading it twice
+  /// (docs/wrappfile/instructions.md § "ADD").
+  package let prefetched: [String: Result<URL, any Error>]
 
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
     containment: URL? = nil, mounts: BuildMounts? = nil, stores: [String: BuildStore] = [:],
     folder: URL? = nil, stageSources: [String: String] = [:],
-    signals: (any StepSignals)? = nil,
+    signals: (any StepSignals)? = nil, prefetched: [String: Result<URL, any Error>] = [:],
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
     self.mounts = mounts
     self.signals = signals
+    self.prefetched = prefetched
     self.stores = stores
     self.folder = folder
     self.stageSources = stageSources
@@ -115,6 +120,13 @@ package actor BuildStepContext: CoreStepContext {
     let folder = temporary.appending(
       path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
     let target = folder.appending(path: name)
+    if pinned == nil, let result = prefetched[url] {
+      let fetched = try result.get()
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      try FileManager.default.copyItem(at: fetched, to: target)
+      downloaded[url] = try Checksum.ofSynchronously(target)
+      return target
+    }
     let got = try await downloader.download(
       url, checksum: pinned, mirrors: mirrors, to: target,
       scratch: temporary.appending(path: "cache-clones", directoryHint: .isDirectory))

@@ -92,7 +92,7 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
 /// Every command in docs/cli.md exists, and isn't written yet.
 @Suite struct CommandTests {
   static let commands: [[String]] = [
-    ["clean", "layers"], ["module", "wine", "audit", "--format", "json"],
+    ["module", "wine", "audit", "--format", "json"]
   ]
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 1 for a command that failed.
@@ -110,6 +110,7 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
     ["clean"], ["module"], ["plan", "Wrappfile", "--input", "t=a", "--input", "t=b"],
     ["lint", "Wrappfile", "--input", "novalue"],
     ["build", "Wrappfile", "--out", "Drift.app", "--lock-wait", "soon"],
+    ["build", "Wrappfile", "--out", "Drift.app", "--cache", "some"],
   ])
   func aWrongCommandLineExits2(arguments: [String]) throws {
     let ran = try wrappa(arguments)

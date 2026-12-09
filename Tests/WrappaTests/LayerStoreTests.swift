@@ -1,0 +1,148 @@
+import Darwin
+import Foundation
+import Testing
+import WrappaExtensionKit
+import WrappaTestSupport
+
+@testable import Wrappa
+
+/// A layer store in a folder of its own, and an app folder to keep in it.
+private func store(_ name: String) throws -> (LayerStore, URL) {
+  let folder = try temporaryFolder("layers-\(name)")
+  let app = folder.appending(path: "work/Built.app", directoryHint: .isDirectory)
+  try FileManager.default.createDirectory(
+    at: app.appending(path: "Contents/Resources"), withIntermediateDirectories: true)
+  try Data("hello\n".utf8).write(to: app.appending(path: "Contents/Resources/a.txt"))
+  return (LayerStore(root: folder.appending(path: "layers", directoryHint: .isDirectory)), folder)
+}
+
+/// Sets when a layer was last used.
+private func used(_ store: LayerStore, _ key: String, at date: Date) throws {
+  try FileManager.default.setAttributes(
+    [.modificationDate: date],
+    ofItemAtPath: store.folder(key).appending(path: "used").path(percentEncoded: false))
+}
+
+/// Keeps a layer whose record says it's `size` bytes.
+private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? = nil) throws {
+  try store.keep(app, key: key, record: ["inputs": ["n": .string(key)]])
+  if let size {
+    let file = store.folder(key).appending(path: "layer.json")
+    var record = store.record(key)?.objectValue ?? [:]
+    record["size"] = .number(Double(size))
+    try Data(JSONValue.object(record).jsonText.utf8).write(to: file)
+  }
+}
+
+/// The layer cache's store on disk: keeping, restoring, locks and pruning.
+@Suite struct LayerStoreTests {
+  /// @see docs/building/layers.md § "Build layers" - pruned by use: layers unused for 30
+  /// days, then the least recently used beyond 40 GB, are removed
+  @Test func prunesThoseUnusedForLongerThanTheAge() throws {
+    let (store, folder) = try store("age")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    let now = Date(timeIntervalSince1970: 2_000_000_000)
+    for key in ["old", "recent"] { try keep(store, app, key) }
+    try used(store, "old", at: now.addingTimeInterval(-31 * 86_400))
+    try used(store, "recent", at: now.addingTimeInterval(-29 * 86_400))
+    let removed = try store.prune(maxAge: 30 * 86_400, maxSize: nil, now: now)
+    #expect(removed == ["old"])
+    #expect(!store.has("old"))
+    #expect(store.has("recent"))
+  }
+
+  /// @see docs/building/layers.md § "Build layers" - pruned by use: layers unused for 30
+  /// days, then the least recently used beyond 40 GB, are removed
+  @Test func prunesTheLeastRecentlyUsedBeyondTheSize() throws {
+    let (store, folder) = try store("size")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    let now = Date(timeIntervalSince1970: 2_000_000_000)
+    for (offset, key) in ["a", "b", "c"].enumerated() {
+      try keep(store, app, key, size: 100)
+      try used(store, key, at: now.addingTimeInterval(Double(offset - 10) * 60))
+    }
+    // 300 bytes in all, 150 allowed: the two least recently used go.
+    let removed = try store.prune(maxAge: nil, maxSize: 150, now: now)
+    #expect(removed == ["a", "b"])
+    #expect(store.entries().map(\.key) == ["c"])
+  }
+
+  /// @see docs/building/layers.md § "Build layers" - never one a build is using
+  @Test func neverPrunesOrRemovesALayerInUse() throws {
+    let (store, folder) = try store("in-use")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    let now = Date(timeIntervalSince1970: 2_000_000_000)
+    try keep(store, app, "held")
+    try used(store, "held", at: now.addingTimeInterval(-365 * 86_400))
+    let lease = try #require(try store.lock("held", exclusive: false))
+    #expect(try store.prune(maxAge: 1, maxSize: 0, now: now).isEmpty)
+    #expect(try store.remove("held") == false)
+    #expect(try store.removeAll() == ["held"])
+    #expect(store.has("held"))
+    // Two builds may use one layer at once.
+    let another = try store.lock("held", exclusive: false, wait: false)
+    #expect(another != nil)
+    another?.release()
+    lease.release()
+    #expect(try store.remove("held"))
+    #expect(!store.has("held"))
+  }
+
+  /// @see docs/building/layers.md § "Build layers" - a layer is put in place whole, under
+  /// a lock on its key, so none is ever taken half made
+  @Test func aLayerIsPutInPlaceWhole() async throws {
+    let (store, folder) = try store("whole")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    // While another holds the key's lock, the layer isn't there to find, half made or not.
+    let held = try #require(try store.lock("k", exclusive: true))
+    let keeping = Task.detached { try store.keep(app, key: "k", record: [:]) }
+    try await Task.sleep(for: .milliseconds(200))
+    #expect(!store.has("k"))
+    #expect(
+      !FileManager.default.fileExists(atPath: store.folder("k").path(percentEncoded: false)))
+    held.release()
+    _ = try await keeping.value
+    #expect(store.has("k"))
+    // A clone that fails partway leaves nothing behind, not even its scratch folder.
+    var failing = store
+    failing.clone = { _, _ in
+      errno = EIO
+      return -1
+    }
+    #expect(throws: LayerError.self) { try failing.keep(app, key: "broken", record: [:]) }
+    #expect(!store.has("broken"))
+    let names = try FileManager.default.contentsOfDirectory(
+      atPath: store.root.path(percentEncoded: false))
+    #expect(!names.contains { $0.hasPrefix(".tmp-") || $0 == "broken" })
+  }
+
+  /// @see docs/building/layers.md § "Build layers" - restoring clones (clonefile); across
+  /// volumes the layer is copied
+  @Test func copiesWhereItCantClone() throws {
+    let (store, folder) = try store("volumes")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    var across = store
+    across.clone = { _, _ in
+      errno = EXDEV
+      return -1
+    }
+    #expect(try across.keep(app, key: "k", record: [:]) == .copied)
+    let restored = folder.appending(path: "restored/Built.app")
+    try FileManager.default.createDirectory(
+      at: restored.deletingLastPathComponent(), withIntermediateDirectories: true)
+    #expect(try across.restore("k", to: restored) == .copied)
+    #expect(
+      try String(contentsOf: restored.appending(path: "Contents/Resources/a.txt"), encoding: .utf8)
+        == "hello\n")
+    // Where it can, it clones.
+    let cloned = folder.appending(path: "cloned/Built.app")
+    try FileManager.default.createDirectory(
+      at: cloned.deletingLastPathComponent(), withIntermediateDirectories: true)
+    #expect(try store.restore("k", to: cloned) == .cloned)
+  }
+}

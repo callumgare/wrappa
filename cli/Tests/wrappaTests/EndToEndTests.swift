@@ -12,7 +12,8 @@ private func fixture(_ path: String) -> URL {
 }
 
 /// The library's fixtures run through the `wrappa` command, which parses its arguments,
-/// calls the library and prints what comes back (docs/cli.md).
+/// calls the library and prints what comes back (docs/cli.md). Builds run with
+/// `--cache off`, so none keeps or restores a layer in the account's caches.
 @Suite struct EndToEndTests {
   /// @see docs/cli.md § "wrappa plan"
   @Test func plansAsJSON() throws {
@@ -63,7 +64,10 @@ private func fixture(_ path: String) -> URL {
     defer { try? FileManager.default.removeItem(at: out) }
     let app = out.appending(path: "Hello.app")
     let ran = try runWrappa(
-      ["build", "Wrappfile", "--allow-path", ".", "--out", app.path(percentEncoded: false)],
+      [
+        "build", "Wrappfile", "--cache", "off", "--allow-path", ".", "--out",
+        app.path(percentEncoded: false),
+      ],
       in: fixture("build/hello-launches"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let launcher = app.appending(path: "Contents/MacOS/wrappa-launcher")
@@ -85,7 +89,7 @@ private func fixture(_ path: String) -> URL {
     defer { try? FileManager.default.removeItem(at: out) }
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--allow-path", ".", "--out",
+        "build", "Wrappfile", "--cache", "off", "--allow-path", ".", "--out",
         out.appending(path: "Hello.app").path(percentEncoded: false), "--events", "json",
       ],
       in: fixture("build/hello-launches"))
@@ -108,7 +112,7 @@ private func fixture(_ path: String) -> URL {
     defer { try? FileManager.default.removeItem(at: out) }
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--target", "game", "--out",
+        "build", "Wrappfile", "--cache", "off", "--target", "game", "--out",
         out.appending(path: "Game.app").path(percentEncoded: false), "--events", "json",
       ],
       in: fixture("build/sig-events-build-stages-and-steps"))
