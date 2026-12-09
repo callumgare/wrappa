@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/isolation.md § \"How one is resolved\" - one that isn't found fails the plan, naming it and the step"
+  ],
+  "about": "A first word, and a --uses, naming no program on the search path each fail the plan at their step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

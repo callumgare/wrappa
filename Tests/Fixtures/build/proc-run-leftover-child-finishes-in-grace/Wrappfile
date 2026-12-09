@@ -1,0 +1,4 @@
+APP --default-id=com.example.proc
+RUN mkdir Resources
+RUN (sleep 1; echo late > Resources/late.txt) &
+LAUNCH /usr/bin/true

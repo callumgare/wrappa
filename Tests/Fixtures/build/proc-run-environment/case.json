@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - its environment is a PATH of macOS's folders, the folders of the search path that are allowed, and those of the programs it uses, and LANG=en_US.UTF-8",
+    "docs/isolation.md § \"The search path\""
+  ],
+  "about": "A RUN's PATH is the step's search path (here only macOS's folders, in the order given, as its programs are macOS's), and its LANG is en_US.UTF-8.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

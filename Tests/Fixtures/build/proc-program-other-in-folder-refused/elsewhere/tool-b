@@ -1,0 +1,3 @@
+#!/bin/sh
+mkdir -p Resources
+echo b > Resources/b.txt

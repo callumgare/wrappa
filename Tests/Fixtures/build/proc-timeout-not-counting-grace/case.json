@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"A `RUN`'s processes\" - that wait isn't counted against --timeout, which is the command's own",
+    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - it's the command's alone"
+  ],
+  "about": "The command exits at once, leaving a child that ends by itself after 3 s: past the 2 s --timeout, but within the wait after the command, which the timeout doesn't count, so the step succeeds and the child finishes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

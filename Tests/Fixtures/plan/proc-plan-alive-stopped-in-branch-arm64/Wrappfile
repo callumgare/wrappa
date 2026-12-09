@@ -1,0 +1,13 @@
+APP --default-id=com.example.proc
+START /bin/sleep 5 AS server
+IF platform.arch == "arm64"
+  RUN /usr/bin/true
+  STOP server
+ELSE
+  RUN /usr/bin/true
+END
+RUN /usr/bin/true
+IF platform.arch == "x86_64"
+  STOP server
+END
+LAUNCH /usr/bin/true

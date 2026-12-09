@@ -1,0 +1,5 @@
+APP --default-id=com.example.proc
+ADD --chmod=755 $HELPER MacOS/helper
+RUN mkdir Resources
+RUN --timeout=2s (MacOS/helper sleep 3s; echo done > Resources/late.txt) &
+LAUNCH /usr/bin/true

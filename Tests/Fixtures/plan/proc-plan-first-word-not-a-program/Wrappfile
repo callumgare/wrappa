@@ -1,0 +1,11 @@
+APP --default-id=com.example.proc
+RUN export GAME_DIR=Resources/game && /usr/bin/true
+RUN GAME_DIR=Resources/game
+RUN set -e; /usr/bin/true
+RUN if /usr/bin/true; then /usr/bin/true; fi
+RUN for f in a b; do /usr/bin/true; done
+RUN ( /usr/bin/true )
+RUN { /usr/bin/true; }
+RUN ! /usr/bin/false
+RUN exec /usr/bin/true
+LAUNCH /usr/bin/true

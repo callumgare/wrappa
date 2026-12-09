@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"STOP\" - a process that has already ended is fine: STOP then only reports how it ended, and an exit before the STOP doesn't fail the build",
+    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - reported at its STOP, which doesn't fail"
+  ],
+  "about": "A started process that exited 4 before its STOP fails nothing: the STOP only reports it, and the build succeeds.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

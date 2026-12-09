@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "not-alive", "at": {"line": 4}},
+  {"check": "not-alive", "at": {"line": 7}},
+  {"check": "not-alive", "at": {"line": 10}}
+]}

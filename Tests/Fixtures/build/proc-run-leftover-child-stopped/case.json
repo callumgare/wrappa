@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"A `RUN`'s processes\" - then stops what's left, with SIGTERM, then SIGKILL ten seconds later",
+    "docs/wrappfile/instructions.md § \"RUN\" - its processes are its own"
+  ],
+  "about": "An ordinary background child that never ends is waited for, then stopped before the next step: its file has stopped growing there, and it isn't running once the build returns.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["proc-run-leftover-child-stopped"]}
+}

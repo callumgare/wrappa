@@ -1,0 +1,9 @@
+APP --default-id=com.example.proc
+RUN /usr/bin/true
+START /bin/sleep 5 AS first
+RUN /usr/bin/true
+START /bin/sleep 5
+RUN /usr/bin/true
+STOP first
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

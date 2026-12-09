@@ -1,0 +1,3 @@
+APP --default-id=com.example.proc
+RUN build-site --out Resources
+LAUNCH /usr/bin/true

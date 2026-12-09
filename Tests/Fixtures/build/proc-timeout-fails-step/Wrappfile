@@ -1,0 +1,4 @@
+APP --default-id=com.example.proc
+ADD --chmod=755 $HELPER MacOS/helper
+RUN --timeout=1s MacOS/helper --tag=proc-timeout-fails-step sleep 30s
+LAUNCH /usr/bin/true

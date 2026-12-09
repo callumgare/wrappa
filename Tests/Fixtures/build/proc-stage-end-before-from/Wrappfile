@@ -1,0 +1,13 @@
+APP --default-id=com.example.proc
+
+STAGE base
+  ADD --chmod=755 $HELPER MacOS/helper
+  RUN mkdir Resources
+  START MacOS/helper --tag=proc-stage-end-before-from lines 0 0.1s Resources/ticks.txt
+  RUN sleep 1
+END
+
+STAGE game FROM base
+  RUN a=$(wc -l < Resources/ticks.txt) && sleep 1 && b=$(wc -l < Resources/ticks.txt) && [ $a -gt 5 ] && [ $a -eq $b ] && echo stopped > Resources/verdict.txt
+  LAUNCH /usr/bin/true
+END

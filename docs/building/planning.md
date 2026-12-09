@@ -177,7 +177,11 @@ there's nothing):
   the build runs, in order. What a stage records (`APP`, `LAUNCH`) isn't
   among them, being in `app` and `launch`, nor are its declarations
   (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`,
-  `REGISTER`), whose values are already in the steps that read them. An
+  `REGISTER`), whose values are already in the steps that read them.
+  What starts, stops or waits for a process, and what places or removes a
+  mount (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), are steps, as is a
+  `TRIGGER` between steps. A step's `alive` lists what's alive as it
+  starts. An
   `IF` decided while planning, a `FOR`, and a custom instruction are
   there as the steps they come to, each step's `via` naming the custom
   instructions it was expanded from.

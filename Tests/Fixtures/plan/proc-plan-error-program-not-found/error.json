@@ -1,0 +1,4 @@
+{"code": "problems", "problems": [
+  {"check": "program-not-found", "at": {"file": "Wrappfile", "line": 2}},
+  {"check": "program-not-found", "at": {"file": "Wrappfile", "line": 3}}
+]}

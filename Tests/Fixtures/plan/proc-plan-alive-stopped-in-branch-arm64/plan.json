@@ -1,0 +1,6 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "START", "as": "server", "at": {"file": "Wrappfile", "line": 2, "column": 1}},
+  {"keyword": "RUN", "alive": [{"process": "server", "at": {"file": "Wrappfile", "line": 2, "column": 1}}], "at": {"file": "Wrappfile", "line": 4, "column": 3}},
+  {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 5, "column": 3}},
+  {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 9, "column": 1}}
+]}]}

@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"START\" - it starts the process and moves on once it's ready, so the next line runs beside it; ready once started without --ready-when or a runner",
+    "docs/wrappfile/processes-and-mounts.md § \"Processes and mounts\" - what's alive while a step runs can be reached by it",
+    "docs/wrappfile/instructions.md § \"STOP\" - waits until it has ended; the exit it causes doesn't fail the build"
+  ],
+  "about": "A process started with AS runs beside the next RUN, which reads what it writes in the tree; STOP ends it (SIGTERM, which it records) and returns only once it has ended, so the next step sees its record and its file no longer grows.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["proc-start-run-reaches-stop"]}
+}

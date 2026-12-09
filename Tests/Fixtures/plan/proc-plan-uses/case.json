@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - --uses allows another the same way: a path, or a name on the search path; RUN --uses=node cd tools && node build.js",
+    "docs/isolation.md § \"Which programs\" - each a RUN names with --uses; a first word that's a special built-in (cd) is skipped",
+    "docs/building/planning.md § \"Its schema\""
+  ],
+  "about": "A program named with --uses is resolved as a first word is, and the first word cd, a shell built-in, adds none: the step's one program is node.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["$CASE_DIR/links", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

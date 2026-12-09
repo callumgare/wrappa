@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Processes and mounts\" - they need a tree: where there's none (the top level, given a --target) they're skipped, as steps are",
+    "docs/execution-model.md § \"With a target\""
+  ],
+  "about": "Given a target, a top-level START is skipped: it's in no stage, and nothing is alive beside the target's steps.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"}
+}

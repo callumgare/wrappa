@@ -1,0 +1,7 @@
+APP --default-id=com.example.proc
+ADD --chmod=755 $HELPER MacOS/helper
+START MacOS/helper --tag=proc-failed-step-named sleep 30s AS server
+START MacOS/helper --tag=proc-failed-step-unnamed sleep 30s
+RUN exit 1
+STOP server
+LAUNCH /usr/bin/true

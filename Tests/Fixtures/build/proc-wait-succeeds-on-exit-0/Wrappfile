@@ -1,0 +1,6 @@
+APP --default-id=com.example.proc
+ADD --chmod=755 $HELPER MacOS/helper
+RUN mkdir Resources
+START MacOS/helper lines 3 0.4s Resources/out.txt AS writer
+WAIT writer
+LAUNCH /usr/bin/true

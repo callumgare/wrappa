@@ -1,0 +1,4 @@
+APP --default-id=com.example.proc
+START touch /Users/Shared/wrappa-fixture-start-escape AS toucher
+WAIT toucher
+LAUNCH /usr/bin/true

@@ -1,0 +1,3 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "options": [{"name": "uses", "value": "node"}], "arguments": [{"command": ["cd Resources && node build.js"]}], "programs": [{"name": "node", "path": "$CASE_DIR/opt/node-23/bin/node", "installation": "$CASE_DIR/opt/node-23"}], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
+]}]}

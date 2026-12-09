@@ -1,0 +1,5 @@
+APP --default-id=com.example.proc
+START /bin/sleep 5 AS server
+STOP server
+WAIT server
+LAUNCH /usr/bin/true

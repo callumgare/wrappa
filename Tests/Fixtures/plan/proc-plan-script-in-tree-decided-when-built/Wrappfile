@@ -1,0 +1,4 @@
+APP --default-id=com.example.proc
+RUN mkdir MacOS && printf '#!/bin/sh\necho hi\n' > MacOS/hi && chmod 755 MacOS/hi
+RUN MacOS/hi
+LAUNCH /usr/bin/true

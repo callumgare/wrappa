@@ -1,0 +1,3 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "search-path": ["/bin", "$CASE_DIR/allowed/bin", "/usr/bin", "/usr/sbin", "/sbin"], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
+]}]}

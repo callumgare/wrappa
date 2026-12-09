@@ -1,0 +1,6 @@
+APP --default-id=com.example.proc
+ADD --chmod=755 $HELPER MacOS/helper
+START MacOS/helper exit 3 AS quitter
+RUN sleep 1
+WAIT quitter
+LAUNCH /usr/bin/true

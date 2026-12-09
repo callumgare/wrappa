@@ -150,7 +150,8 @@ When the build is planned:
    **bare name** (`node`) is looked up on [the search path](#the-search-path)
    wrappa was given, the whole of it, not only the step's.
 2. **Links are followed** to the real file: `/opt/homebrew/bin/node` is
-   `/opt/homebrew/Cellar/node/23.1.0/bin/node`.
+   `/opt/homebrew/Cellar/node/23.1.0/bin/node`. Its installation, below,
+   is judged by the real file.
 3. **A script's shebang names its interpreter** (`#!/bin/sh`,
    `#!/usr/bin/env python3`), which is resolved the same way, `env`'s name
    looked up on the search path. For a script in the tree, which an earlier
@@ -205,8 +206,9 @@ gives it.
   with `--allow-path /opt/homebrew`, `/opt/homebrew/bin` is on it.
 - **macOS's own folders are always on it** (`/usr/bin`, `/bin`,
   `/usr/sbin`, `/sbin`), where the search path has them, or at its end.
-- **The folder of each program the step uses is added**, if it isn't on it
-  already, so the shell finds the program. Only that program is allowed:
+- **The folder of each program the step uses is added**, at its end, if it
+  isn't on it already, so the shell finds the program: the folder it was
+  found in on the search path (`/opt/homebrew/bin`), not its real one. Only that program is allowed:
   another in its folder is still refused, as "Operation not permitted".
 - **The plan records it, and a layer's key holds it**, so a build with
   another `PATH` is another build.

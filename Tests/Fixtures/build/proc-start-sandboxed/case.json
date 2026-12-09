@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/isolation.md § \"RUN's sandbox\" - so does a START'ed process, its profile fixed as it starts",
+    "docs/wrappfile/instructions.md § \"START\" - the process is run as a RUN's command is: with a shell, its sandbox and environment"
+  ],
+  "about": "A started process runs in a sandbox as a RUN does: its write outside the app is refused, so it exits non-zero and its WAIT fails.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"absent": ["/Users/Shared/wrappa-fixture-start-escape"]}
+}

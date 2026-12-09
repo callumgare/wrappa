@@ -1,0 +1,3 @@
+APP --default-id=com.example.proc
+RUN --uses=node cd Resources && node build.js
+LAUNCH /usr/bin/true

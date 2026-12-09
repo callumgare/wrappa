@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Known when planning\" - what's alive at each line of a build is known when planning, as every IF in a build is decided then",
+    "docs/wrappfile/processes-and-mounts.md § \"Processes and mounts\" - a process can be stopped in one branch of an IF and later in another",
+    "docs/wrappfile/instructions.md § \"STOP\" - it can be in an IF, so a process can end at different places in different builds"
+  ],
+  "about": "A process stopped in an IF's branch on Apple silicon and in a later IF on Intel: each Mac's plan has the one STOP its decided IFs reach, and what's alive beside each RUN follows from it (x86_64 here).",
+  "mac": {"arch": "x86_64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

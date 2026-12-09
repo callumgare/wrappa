@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - a failed step stops everything alive, newest first, so nothing is left running"
+  ],
+  "about": "A step that fails stops every started process, named or not, so none is running once the build has failed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["proc-failed-step-named", "proc-failed-step-unnamed"]}
+}

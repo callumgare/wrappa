@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"START\"",
+    "docs/wrappfile/instructions.md § \"STOP\" - it can be in an IF",
+    "docs/wrappfile/instructions.md § \"WAIT\"",
+    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - an unnamed process lasting until its stage's end is where it's meant to end"
+  ],
+  "about": "Named processes each ended once (by WAIT, or by a STOP in each branch of an IF) and an unnamed one left to its stage's end give no error or warning.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

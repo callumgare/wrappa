@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/isolation.md § \"The search path\" - only that program is allowed: another in its folder is still refused",
+    "docs/isolation.md § \"Which programs\" - only the first word: a later command isn't seen"
+  ],
+  "about": "The first word's program is allowed, but another program in its folder, run later in the command, is refused by the sandbox, failing the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["$CASE_DIR/elsewhere", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

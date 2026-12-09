@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Which programs\" - a first word that names no program is skipped: an assignment (A=1), or one of the shell's special built-ins or keywords (export, cd, set, exec, if, for, (, {, !, …)"
+  ],
+  "about": "A RUN whose first word is an assignment, a special built-in or a shell keyword uses no program wrappa sees, so none is looked up (none of these is on the search path) and the plan holds.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

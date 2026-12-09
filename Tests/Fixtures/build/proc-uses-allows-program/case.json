@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - --uses allows another program the same way: a path, or a name on the search path",
+    "docs/isolation.md § \"Which programs\" - each a RUN names with --uses",
+    "docs/isolation.md § \"The search path\" - the folder of each program the step uses is added"
+  ],
+  "about": "A program that isn't the first word, named with --uses, is allowed and its folder put on the step's PATH, so the shell finds and runs it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["$CASE_DIR/elsewhere", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

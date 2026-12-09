@@ -1,0 +1,4 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 2, "column": 1}},
+  {"keyword": "RUN", "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}], "at": {"file": "Wrappfile", "line": 3, "column": 1}}
+]}]}

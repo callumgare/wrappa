@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"A `RUN`'s processes\" - in a build, wrappa finds all of it, whatever it does to leave its session",
+    "docs/wrappfile/instructions.md § \"RUN\" - its processes are its own: nothing it starts outlives the step"
+  ],
+  "about": "A daemon a RUN starts (a double fork with setsid, its files closed) keeps writing after the command exits, and is stopped before the next step: its file has stopped growing there, and nothing of it is left once the build returns.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["proc-run-daemon-stopped"]}
+}

@@ -1,0 +1,11 @@
+APP --default-id=com.example.proc
+START /bin/sleep 5 AS server
+STOP server
+STOP server
+START /bin/sleep 5 AS worker
+WAIT worker
+STOP worker
+START /bin/sleep 5 AS third
+STOP third
+WAIT third
+LAUNCH /usr/bin/true

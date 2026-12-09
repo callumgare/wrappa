@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/isolation.md § \"The search path\" - macOS's own folders are always on it (/usr/bin, /bin, /usr/sbin, /sbin), where the search path has them, or at its end"
+  ],
+  "about": "macOS's folders stay where the search path has them, and those it lacks are added at its end, in the order /usr/bin, /bin, /usr/sbin, /sbin.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR/allowed"], "inputs": {}, "search-path": ["/bin", "$CASE_DIR/allowed/bin", "/usr/bin"]}
+}

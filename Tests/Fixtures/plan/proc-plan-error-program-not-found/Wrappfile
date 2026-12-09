@@ -1,0 +1,4 @@
+APP --default-id=com.example.proc
+RUN wrappa-fixture-no-such-tool --version
+RUN --uses=wrappa-fixture-also-missing /usr/bin/true
+LAUNCH /usr/bin/true

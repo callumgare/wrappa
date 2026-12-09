@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - what's still alive at the end of a stage is stopped; a process can't outlive its stage"
+  ],
+  "about": "A process started in a stage is alive beside that stage's later steps, and not beside the steps of a stage built FROM it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"}
+}

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Known when planning\" - a STOP, WAIT or UNMOUNT of one not alive there (never started, or already ended) fails the plan",
+    "docs/wrappfile/instructions.md § \"WAIT\" - after a WAIT or a STOP, the process has ended, and a second of either fails the plan",
+    "docs/cli.md § \"Check ids\" - planning reports problems with the same ids, as a plan fails for the same reasons lint does"
+  ],
+  "about": "A STOP after a STOP, a STOP after a WAIT and a WAIT after a STOP each find nothing alive, and lint reports each.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

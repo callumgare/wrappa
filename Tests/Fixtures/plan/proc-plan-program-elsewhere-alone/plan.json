@@ -1,0 +1,3 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "programs": [{"name": "tool", "path": "$CASE_DIR/elsewhere/tool", "installation": null}], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
+]}]}

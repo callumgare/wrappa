@@ -1,0 +1,11 @@
+APP --default-id=com.example.proc
+
+STAGE game
+  START /bin/sleep 5 AS server
+  START /bin/sleep 5
+  RUN /usr/bin/true
+  LAUNCH /usr/bin/true
+END
+
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
