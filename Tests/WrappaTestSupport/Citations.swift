@@ -22,12 +22,13 @@ public enum Citations {
     }
   }
 
-  /// A citation that couldn't be read: a `§ "` whose quote isn't closed on its line.
+  /// A citation that couldn't be read: a `§ "` whose quote isn't closed on its line, or
+  /// one naming a doc without its path from the repository's root.
   public struct Malformed: Equatable, Sendable, CustomStringConvertible {
     public var location: String
     public var text: String
 
-    public var description: String { "\(location): unclosed citation: \(text)" }
+    public var description: String { "\(location): \(text)" }
   }
 
   /// The citations in one line of text, and any malformed ones.
@@ -41,7 +42,8 @@ public enum Citations {
       let before = rest[..<marker.lowerBound]
       let afterQuote = rest[marker.upperBound...]
       guard let close = afterQuote.firstIndex(of: "\"") else {
-        malformed.append(Malformed(location: location, text: String(rest[marker.lowerBound...])))
+        malformed.append(
+          Malformed(location: location, text: "unclosed citation: " + rest[marker.lowerBound...]))
         break
       }
       let heading = String(afterQuote[..<close])
@@ -51,8 +53,15 @@ public enum Citations {
         .split(whereSeparator: { $0 == " " || $0 == "`" || $0 == "(" || $0 == "[" }).last
         .map(String.init) ?? ""
       // A placeholder such as `docs/<file>.md` describes the form; it cites nothing.
-      if docWord.hasPrefix("docs/") && docWord.hasSuffix(".md") && !docWord.contains("<") {
-        citations.append(Citation(doc: docWord, heading: heading, location: location))
+      if docWord.hasSuffix(".md") && !docWord.contains("<") {
+        if docWord.hasPrefix("docs/") || docWord == "AGENTS.md" {
+          citations.append(Citation(doc: docWord, heading: heading, location: location))
+        } else {
+          // A doc named without its path from the repository's root (`cli.md § "…"`)
+          // can't be found, so it's reported rather than skipped.
+          malformed.append(
+            Malformed(location: location, text: "\(docWord) § \"\(heading)\": not a docs/ path"))
+        }
       }
       rest = afterQuote[afterQuote.index(after: close)...]
     }

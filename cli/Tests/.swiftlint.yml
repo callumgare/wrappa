@@ -1,0 +1,7 @@
+# Tests may force, and name things for what they test.
+disabled_rules:
+  - force_try
+  - force_cast
+  - force_unwrapping
+  - identifier_name
+  - type_name

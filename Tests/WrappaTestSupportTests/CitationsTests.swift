@@ -26,9 +26,23 @@ import WrappaTestSupport
     #expect(found.map(\.heading) == ["One", "Two"])
   }
 
-  @Test func ignoresAReferenceThatIsNotADocsPath() {
+  @Test func reportsADocNamedWithoutItsPath() {
     let (found, malformed) = Citations.find(
       inLine: #"implementation-notes.md § "The package's layers""#, location: "x:1")
+    #expect(found.isEmpty)
+    #expect(malformed.map(\.location) == ["x:1"])
+  }
+
+  @Test func readsACitationOfAgentsMD() {
+    let (found, malformed) = Citations.find(
+      inLine: #"@see AGENTS.md § "Citing the documentation""#, location: "x:1")
+    #expect(malformed.isEmpty)
+    #expect(found.map(\.doc) == ["AGENTS.md"])
+  }
+
+  @Test func ignoresAPlaceholderDoc() {
+    let (found, malformed) = Citations.find(
+      inLine: #"`docs/<file>.md § "<heading>"` - <claim>"#, location: "x:1")
     #expect(found.isEmpty)
     #expect(malformed.isEmpty)
   }
@@ -38,6 +52,7 @@ import WrappaTestSupport
       inLine: #"docs/a.md § "Hiding the developer tools"#, location: "x:7")
     #expect(found.isEmpty)
     #expect(malformed.map(\.location) == ["x:7"])
+    #expect(malformed.first?.text.hasPrefix("unclosed citation") == true)
   }
 
   @Test func readsHeadingsButNotFencedCode() {

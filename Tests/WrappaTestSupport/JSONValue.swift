@@ -44,9 +44,11 @@ public enum JSONValue: Equatable, Sendable {
   }
 
   /// Replaces each placeholder in every string, keys included.
+  /// The longest placeholder is replaced first, so `$HOMEDIR` isn't read as `$HOME`.
   public func replacing(_ placeholders: [String: String]) -> JSONValue {
+    let ordered = placeholders.sorted { $0.key.count > $1.key.count }
     func replace(_ string: String) -> String {
-      placeholders.reduce(string) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+      ordered.reduce(string) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
     }
     switch self {
     case .string(let string):
@@ -54,9 +56,11 @@ public enum JSONValue: Equatable, Sendable {
     case .array(let array):
       return .array(array.map { $0.replacing(placeholders) })
     case .object(let object):
+      // Two keys that become the same keep the last, rather than trap.
       return .object(
         Dictionary(
-          uniqueKeysWithValues: object.map { (replace($0.key), $0.value.replacing(placeholders)) }))
+          object.map { (replace($0.key), $0.value.replacing(placeholders)) },
+          uniquingKeysWith: { _, last in last }))
     default:
       return self
     }
@@ -86,6 +90,25 @@ extension JSONValue: CustomStringConvertible {
         JSONValue.string($0).description + ":" + object[$0]!.description
       }
       return "{" + body.joined(separator: ",") + "}"
+    }
+  }
+}
+
+extension JSONValue: Decodable {
+  public init(from decoder: Decoder) throws {
+    let container = try decoder.singleValueContainer()
+    if container.decodeNil() {
+      self = .null
+    } else if let bool = try? container.decode(Bool.self) {
+      self = .bool(bool)
+    } else if let number = try? container.decode(Double.self) {
+      self = .number(number)
+    } else if let string = try? container.decode(String.self) {
+      self = .string(string)
+    } else if let array = try? container.decode([JSONValue].self) {
+      self = .array(array)
+    } else {
+      self = .object(try container.decode([String: JSONValue].self))
     }
   }
 }

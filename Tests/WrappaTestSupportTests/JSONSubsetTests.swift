@@ -50,6 +50,10 @@ import WrappaTestSupport
     #expect(try difference(#"{"a": {"$absent": true}}"#, #"{"a": null}"#)?.path == "$.a")
   }
 
+  @Test func absentIsNotAnItem() throws {
+    #expect(try difference(#"[{"$absent": true}]"#, #"[1]"#)?.path == "$[0]")
+  }
+
   @Test func tellsBooleansFromNumbers() throws {
     #expect(try difference(#"{"a": true}"#, #"{"a": 1}"#)?.path == "$.a")
   }

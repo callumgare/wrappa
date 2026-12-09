@@ -63,6 +63,10 @@ public enum JSONSubset {
   private static func compareArrays(_ expected: [JSONValue], _ actual: [JSONValue], path: String)
     -> Difference?
   {
+    if let index = expected.firstIndex(of: absent) {
+      return Difference(
+        path: "\(path)[\(index)]", reason: "$absent means a missing key, not an item")
+    }
     for (index, (expectedElement, actualElement)) in zip(expected, actual).enumerated() {
       if let difference = compare(expectedElement, actualElement, path: "\(path)[\(index)]") {
         return difference

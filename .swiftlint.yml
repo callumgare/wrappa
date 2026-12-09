@@ -26,11 +26,6 @@ disabled_rules:
   - leading_whitespace
   - return_arrow_whitespace
   - function_name_whitespace
-  # Swift Testing's test names and fixtures' identifiers read better without these.
-  - identifier_name
-  - type_name
-  - force_try
-  - force_cast
   # A program's output is read lossily on purpose: String(decoding:as:).
   - optional_data_string_conversion
   # swift format already orders and checks these.
@@ -42,5 +37,3 @@ opt_in_rules:
   - discouraged_optional_boolean
   - explicit_init
   - redundant_nil_coalescing
-analyzer_rules:
-  - unused_import

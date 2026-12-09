@@ -24,7 +24,12 @@ import WrappaTestSupport
     let folder = Repo.root.appending(path: try #require(package.paths["WrappaRuntime"]))
     for file in try swiftFiles(in: folder) {
       let text = try String(contentsOf: file, encoding: .utf8)
-      #expect(!text.contains("import AppKit"), "\(file.lastPathComponent) imports AppKit")
+      // Cocoa and SwiftUI bring AppKit with them.
+      for framework in ["AppKit", "Cocoa", "SwiftUI"] {
+        #expect(
+          !text.contains("import \(framework)"),
+          "\(file.lastPathComponent) imports \(framework)")
+      }
     }
   }
 

@@ -1,20 +1,21 @@
 import Foundation
 import Testing
 
-/// The built `wrappa`, in this package's debug products (`.build/debug`, a link to
-/// where the build system puts them).
+/// Marks this test bundle, so the built `wrappa` beside it can be found.
+private final class BundleMarker {}
+
+/// The built `wrappa`, in the same products folder as this test bundle, wherever the
+/// build put them.
 private func wrappaBinary() throws -> URL {
-  let binary = URL(fileURLWithPath: #filePath)
-    .deletingLastPathComponent()  // wrappaTests
-    .deletingLastPathComponent()  // Tests
-    .deletingLastPathComponent()  // cli
-    .appending(path: ".build/debug/wrappa")
+  let binary = Bundle(for: BundleMarker.self).bundleURL
+    .deletingLastPathComponent().appending(path: "wrappa")
   try #require(FileManager.default.isExecutableFile(atPath: binary.path(percentEncoded: false)))
   return binary
 }
 
 private struct Ran {
   var status: Int32
+  var output: String
   var errorOutput: String
 }
 
@@ -23,24 +24,35 @@ private func wrappa(_ arguments: String...) throws -> Ran {
 }
 
 private func wrappa(_ arguments: [String]) throws -> Ran {
+  // Output goes to files rather than pipes, so a full pipe can never block the program.
+  let folder = FileManager.default.temporaryDirectory
+    .appending(path: "wrappa-cli-\(UUID().uuidString)", directoryHint: .isDirectory)
+  try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let outputFile = folder.appending(path: "out")
+  let errorFile = folder.appending(path: "err")
+  FileManager.default.createFile(atPath: outputFile.path(percentEncoded: false), contents: nil)
+  FileManager.default.createFile(atPath: errorFile.path(percentEncoded: false), contents: nil)
   let process = Process()
   process.executableURL = try wrappaBinary()
   process.arguments = arguments
-  let errorOutput = Pipe()
-  process.standardOutput = FileHandle.nullDevice
-  process.standardError = errorOutput
+  process.standardOutput = try FileHandle(forWritingTo: outputFile)
+  process.standardError = try FileHandle(forWritingTo: errorFile)
+  process.standardInput = FileHandle.nullDevice
   try process.run()
-  let data = errorOutput.fileHandleForReading.readDataToEndOfFile()
   process.waitUntilExit()
-  return Ran(status: process.terminationStatus, errorOutput: String(decoding: data, as: UTF8.self))
+  return Ran(
+    status: process.terminationStatus,
+    output: String(decoding: try Data(contentsOf: outputFile), as: UTF8.self),
+    errorOutput: String(decoding: try Data(contentsOf: errorFile), as: UTF8.self))
 }
 
 /// Every command in docs/cli.md exists, and isn't written yet.
 @Suite struct CommandTests {
   static let commands: [[String]] = [
-    ["lint", "Wrappfile"], ["plan", "Wrappfile"], ["build", "Wrappfile"], ["fmt"],
-    ["store", "list"], ["store", "remove", "key", "--shared"], ["clean", "layers"],
-    ["hash", "."], ["module", "wine", "audit", "--format", "json"],
+    ["lint", "Wrappfile"], ["plan", "Wrappfile"], ["build", "Wrappfile", "--out", "A.app"],
+    ["fmt", "."], ["store", "list"], ["store", "remove", "key", "--shared"],
+    ["clean", "layers"], ["hash", "."], ["module", "wine", "audit", "--format", "json"],
   ]
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 1 for a command that failed.
@@ -52,13 +64,19 @@ private func wrappa(_ arguments: [String]) throws -> Ran {
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong.
-  @Test func anUnknownCommandExits2() throws {
-    #expect(try wrappa("frobnicate").status == 2)
-    #expect(try wrappa("clean", "everything").status == 2)
-    #expect(try wrappa("store", "list", "--bogus").status == 2)
+  @Test(arguments: [
+    ["frobnicate"], ["clean", "everything"], ["store", "list", "--bogus"], ["lint", "--bogus"],
+    ["lint"], ["plan", "Wrappfile", "--format", "yaml"], ["build", "Wrappfile"], ["store"],
+    ["clean"], ["module"],
+  ])
+  func aWrongCommandLineExits2(arguments: [String]) throws {
+    let ran = try wrappa(arguments)
+    #expect(ran.status == 2)
+    #expect(ran.errorOutput.hasPrefix("error: "))
   }
 
-  @Test func helpSucceeds() throws {
-    #expect(try wrappa("--help").status == 0)
+  @Test(arguments: [["--help"], ["lint", "--help"], ["module", "--help"]])
+  func helpSucceeds(arguments: [String]) throws {
+    #expect(try wrappa(arguments).status == 0)
   }
 }

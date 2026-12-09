@@ -75,6 +75,11 @@ Both read `swift package describe --type json`, run with its own
 the `.build` lock `swift test` holds. They use `product_memberships`, as
 `target_dependencies` lists only direct dependencies.
 
+> *Post-implementation, 2026-12-09, Claude (from the M0 review): the tests
+> work out each target's dependencies, direct or not, from
+> `target_dependencies` themselves, rather than reading `product_memberships`,
+> which says which products a target is in, not what it depends on.*
+
 ## The CLI package
 
 - `cli/Package.swift` depends on the root package by path, and on

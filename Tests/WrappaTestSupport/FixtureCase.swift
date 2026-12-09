@@ -22,6 +22,9 @@ public struct FixtureCase: Sendable, CustomTestStringConvertible {
     public var about: String?
     /// The Mac the case is planned for, given rather than read from the real one.
     public var mac: Mac?
+    /// What the case asks of wrappa: the app id, allowed paths, inputs, and so on, in
+    /// the form its boundary's test reads.
+    public var request: JSONValue?
   }
 
   /// The facts about a Mac that a plan reads.
