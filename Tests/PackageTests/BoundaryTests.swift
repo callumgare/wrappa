@@ -1,0 +1,46 @@
+import Foundation
+import Testing
+import WrappaTestSupport
+
+/// The package's targets are split by who needs them.
+@Suite(.serialized) struct BoundaryTests {
+  static let package = Result { try DescribedPackage.root() }
+
+  /// @see docs/implementation-notes.md § "The package's layers" - the launcher links
+  /// `WrappaExecutor` and core modules' instruction code only.
+  @Test func theLauncherCarriesNoParserOrPlanner() throws {
+    let package = try Self.package.get()
+    let closure = package.closure(of: "wrappa-launcher")
+    #expect(closure.contains("WrappaExecutor"))
+    #expect(!closure.contains("WrappaSyntax"))
+    #expect(!closure.contains("WrappaPlanner"))
+    #expect(!closure.contains("Wrappa"))
+  }
+
+  /// @see docs/swift-api.md § "WrappaRuntime"
+  @Test func theRuntimeNeedsNoPlannerAndNoAppKit() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "WrappaRuntime") == ["WrappaRuntime"])
+    let folder = Repo.root.appending(path: try #require(package.paths["WrappaRuntime"]))
+    for file in try swiftFiles(in: folder) {
+      let text = try String(contentsOf: file, encoding: .utf8)
+      #expect(!text.contains("import AppKit"), "\(file.lastPathComponent) imports AppKit")
+    }
+  }
+
+  /// @see docs/swift-api.md § "Where it lives" - the public products.
+  @Test func onlyThePublicTargetsAreProducts() throws {
+    let package = try Self.package.get()
+    #expect(package.productMemberships["WrappaTestSupport"] == [])
+    #expect(package.productMemberships["WrappaRuntime"]?.contains("WrappaRuntime") == true)
+    #expect(package.productMemberships["Wrappa"]?.contains("Wrappa") == true)
+  }
+}
+
+func swiftFiles(in folder: URL) throws -> [URL] {
+  guard
+    let enumerator = FileManager.default.enumerator(
+      at: folder, includingPropertiesForKeys: nil)
+  else { return [] }
+  return enumerator.compactMap { $0 as? URL }.filter { $0.pathExtension == "swift" }
+}

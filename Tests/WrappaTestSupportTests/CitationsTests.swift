@@ -1,0 +1,67 @@
+import Foundation
+import Testing
+import WrappaTestSupport
+
+@Suite struct CitationsTests {
+  @Test func readsACitationInACodeComment() {
+    let (found, malformed) = Citations.find(
+      inLine: #"/// @see docs/cli.md § "wrappa lint" - exit codes"#, location: "x:1")
+    #expect(malformed.isEmpty)
+    #expect(found.map(\.doc) == ["docs/cli.md"])
+    #expect(found.map(\.heading) == ["wrappa lint"])
+  }
+
+  @Test func keepsBackticksInAHeading() {
+    let (found, _) = Citations.find(
+      inLine:
+        #"docs/wrappfile/processes-and-mounts.md § "`START`: a process that outlives its line""#,
+      location: "x:1")
+    #expect(found.map(\.heading) == ["`START`: a process that outlives its line"])
+  }
+
+  @Test func readsSeveralCitationsOnALine() {
+    let (found, _) = Citations.find(
+      inLine: #"see docs/a.md § "One" and docs/b.md § "Two""#, location: "x:1")
+    #expect(found.map(\.doc) == ["docs/a.md", "docs/b.md"])
+    #expect(found.map(\.heading) == ["One", "Two"])
+  }
+
+  @Test func ignoresAReferenceThatIsNotADocsPath() {
+    let (found, malformed) = Citations.find(
+      inLine: #"implementation-notes.md § "The package's layers""#, location: "x:1")
+    #expect(found.isEmpty)
+    #expect(malformed.isEmpty)
+  }
+
+  @Test func reportsAnUnclosedCitation() {
+    let (found, malformed) = Citations.find(
+      inLine: #"docs/a.md § "Hiding the developer tools"#, location: "x:7")
+    #expect(found.isEmpty)
+    #expect(malformed.map(\.location) == ["x:7"])
+  }
+
+  @Test func readsHeadingsButNotFencedCode() {
+    let headings = Citations.headings(
+      inMarkdown: """
+        # Title
+        ## `RUN`'s sandbox
+        ```text
+        # not a heading
+        ```
+        ####### too deep
+        #nospace
+        """)
+    #expect(headings == ["Title", "`RUN`'s sandbox"])
+  }
+
+  @Test func resolvesACitationAgainstTheDocs() {
+    let good = Citations.Citation(doc: "docs/cli.md", heading: "wrappa lint", location: "x:1")
+    let badHeading = Citations.Citation(
+      doc: "docs/cli.md", heading: "wrappa nothing", location: "x:1")
+    let badDoc = Citations.Citation(doc: "docs/nothing.md", heading: "x", location: "x:1")
+    #expect(Citations.problem(with: good, root: Repo.root) == nil)
+    #expect(
+      Citations.problem(with: badHeading, root: Repo.root)?.hasSuffix("no such heading") == true)
+    #expect(Citations.problem(with: badDoc, root: Repo.root)?.hasSuffix("no such doc") == true)
+  }
+}

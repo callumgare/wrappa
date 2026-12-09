@@ -1,0 +1,46 @@
+# SwiftLint owns the rules beyond formatting; `swift format` owns formatting
+# (.swift-format). Rules the two would disagree on are off here.
+included:
+  - Sources
+  - Tests
+  - cli/Sources
+  - cli/Tests
+  - Package.swift
+  - cli/Package.swift
+excluded:
+  - .build
+  - cli/.build
+  - Tests/Fixtures
+disabled_rules:
+  # Formatting, owned by swift format.
+  - line_length
+  - trailing_comma
+  - opening_brace
+  - closure_parameter_position
+  - vertical_parameter_alignment
+  - statement_position
+  - colon
+  - comma
+  - trailing_whitespace
+  - vertical_whitespace
+  - leading_whitespace
+  - return_arrow_whitespace
+  - function_name_whitespace
+  # Swift Testing's test names and fixtures' identifiers read better without these.
+  - identifier_name
+  - type_name
+  - force_try
+  - force_cast
+  # A program's output is read lossily on purpose: String(decoding:as:).
+  - optional_data_string_conversion
+  # swift format already orders and checks these.
+  - sorted_imports
+opt_in_rules:
+  - empty_count
+  - first_where
+  - contains_over_first_not_nil
+  - discouraged_optional_boolean
+  - explicit_init
+  - redundant_nil_coalescing
+analyzer_rules:
+  - unused_import

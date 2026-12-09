@@ -1,0 +1,77 @@
+/// Compares an output with a fixture's expected JSON, which states only what its
+/// case is about.
+///
+/// - Every key in `expected` must be in `actual` with a matching value; other keys
+///   in `actual` are ignored.
+/// - Arrays match element by element, and by length.
+/// - `null` means present and null.
+/// - `{"$absent": true}` means the key mustn't be there.
+public enum JSONSubset {
+  /// The first difference found, or `nil` when `actual` matches.
+  public static func difference(expected: JSONValue, actual: JSONValue) -> Difference? {
+    compare(expected, actual, path: "$")
+  }
+
+  /// Where and how an output differs from what was expected.
+  public struct Difference: Equatable, Sendable, CustomStringConvertible {
+    /// The JSON path of the difference, such as `$.steps[2].network`.
+    public var path: String
+    /// What was wrong there.
+    public var reason: String
+
+    public var description: String { "\(path): \(reason)" }
+  }
+
+  private static let absent: JSONValue = .object(["$absent": .bool(true)])
+
+  private static func compare(_ expected: JSONValue, _ actual: JSONValue, path: String)
+    -> Difference?
+  {
+    switch (expected, actual) {
+    case (.object(let expectedObject), .object(let actualObject)):
+      return compareObjects(expectedObject, actualObject, path: path)
+    case (.array(let expectedArray), .array(let actualArray)):
+      return compareArrays(expectedArray, actualArray, path: path)
+    default:
+      return expected == actual
+        ? nil : Difference(path: path, reason: "expected \(expected), found \(actual)")
+    }
+  }
+
+  private static func compareObjects(
+    _ expected: [String: JSONValue], _ actual: [String: JSONValue], path: String
+  ) -> Difference? {
+    for key in expected.keys.sorted() {
+      let expectedValue = expected[key]!
+      let keyPath = path + "." + key
+      if expectedValue == absent {
+        if let found = actual[key] {
+          return Difference(path: keyPath, reason: "expected no key, found \(found)")
+        }
+        continue
+      }
+      guard let actualValue = actual[key] else {
+        return Difference(path: keyPath, reason: "missing; expected \(expectedValue)")
+      }
+      if let difference = compare(expectedValue, actualValue, path: keyPath) {
+        return difference
+      }
+    }
+    return nil
+  }
+
+  private static func compareArrays(_ expected: [JSONValue], _ actual: [JSONValue], path: String)
+    -> Difference?
+  {
+    for (index, (expectedElement, actualElement)) in zip(expected, actual).enumerated() {
+      if let difference = compare(expectedElement, actualElement, path: "\(path)[\(index)]") {
+        return difference
+      }
+    }
+    if expected.count != actual.count {
+      return Difference(
+        path: path, reason: "expected \(expected.count) elements, found \(actual.count)")
+    }
+    return nil
+  }
+}

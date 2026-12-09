@@ -1,0 +1,35 @@
+#!/bin/zsh
+# Builds and tests both packages, then lints. What CI runs. Exits non-zero on the
+# first failure.
+#
+#   Scripts/check [--clean]    --clean removes both packages' .build folders after.
+set -euo pipefail
+cd "${0:A:h}/.."
+
+clean=false
+[[ "${1:-}" == "--clean" ]] && clean=true
+
+# Development uses Xcode's toolchain: Swift Testing has failed under the Command
+# Line Tools alone. wrappa's users need neither.
+print "toolchain: $(xcode-select -p) ($(swift --version 2>&1 | head -1))"
+
+print "== root package: test"
+swift test
+
+print "== cli package: test"
+(cd cli && swift test)
+
+print "== swift format lint"
+swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests
+
+print "== swiftlint"
+if ! command -v swiftlint >/dev/null; then
+  print -u2 "error: swiftlint isn't installed: brew install swiftlint"
+  exit 1
+fi
+swiftlint lint --strict --quiet
+
+if $clean; then
+  rm -rf .build cli/.build
+fi
+print "== all checks passed"

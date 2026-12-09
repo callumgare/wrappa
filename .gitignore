@@ -1,2 +1,6 @@
 .DS_Store
 .local/
+.build/
+.swiftpm/
+cli/.build/
+cli/.swiftpm/

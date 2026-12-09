@@ -6,8 +6,41 @@ it can be depended on by URL), the `wrappa` CLI (`cli/`), and the website
 (`website/`). The package's targets are in
 [docs/implementation-notes.md § "The package's layers"](docs/implementation-notes.md#the-packages-layers),
 and the order of the work is in the implementation strategy plan (kept
-locally, under `.local/plans/in-progress/`). No code exists yet; the specs
-in `docs/` come first.
+locally, under `.local/plans/in-progress/`). The specs in `docs/` come
+first; the code implements them.
+
+## Working on wrappa
+
+```sh
+Scripts/check            # build and test both packages, then lint: what CI runs
+Scripts/check --clean    # the same, then remove both .build folders (disk space)
+Scripts/format           # format every Swift file in place
+swift test               # the root package's tests only
+(cd cli && swift test)   # the CLI's
+```
+
+Development uses Xcode's toolchain (Swift Testing has failed under the
+Command Line Tools alone); wrappa's users need neither.
+
+| Path | Holds |
+| --- | --- |
+| `Package.swift`, `Sources/` | The core package, its targets its layers: `WrappaSyntax`, `WrappaPlanner`, `WrappaRuntime` (public), `WrappaExecutor`, `Wrappa` (public), and `wrappa-launcher`, which may never depend on the parser or planner (a test enforces it) |
+| `cli/` | The `wrappa` CLI, its own package so swift-argument-parser never reaches a caller |
+| `Tests/<Target>Tests/` | Each target's tests; `Tests/PackageTests/` checks the targets' boundaries and that every doc citation resolves |
+| `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs |
+| `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
+| `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
+
+- **Swift Testing**, not XCTest.
+- **Formatting is `swift format`'s** (`.swift-format`); SwiftLint
+  (`.swiftlint.yml`, `brew install swiftlint`) owns the rules beyond it,
+  with the overlapping ones turned off. Both run in `--strict` mode in
+  `Scripts/check`.
+- **Spec-first fixtures** are written before the code they test, in a pass
+  of their own, and compare outputs as a subset (only what the case is
+  about). Each cites the requirement it tests.
+- **A citation is one line**, `docs/<path>.md § "<heading>"`, the heading
+  verbatim (backticks included), or the citation test fails.
 
 ## What we're building
 

@@ -1,0 +1,57 @@
+import Foundation
+import Testing
+import WrappaTestSupport
+
+/// Every citation of the docs in the code and the fixtures names a real doc and
+/// heading, so a renamed heading breaks what cites it rather than leaving it dangling.
+///
+/// @see AGENTS.md § "Citing the documentation"
+@Suite struct CitationTests {
+  /// Files whose citations are examples, not citations.
+  static let examples: Set<String> = [
+    "Tests/WrappaTestSupport/Citations.swift",
+    "Tests/WrappaTestSupportTests/CitationsTests.swift",
+  ]
+
+  @Test func everyCitationResolves() throws {
+    var problems: [String] = []
+    var count = 0
+    for (relative, text) in try citingFiles() where !Self.examples.contains(relative) {
+      let (citations, malformed) = Citations.find(inText: text, file: relative)
+      problems += malformed.map(\.description)
+      count += citations.count
+      problems += citations.compactMap { Citations.problem(with: $0, root: Repo.root) }
+    }
+    #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
+    #expect(count > 0)
+  }
+
+  /// The Swift files of both packages and every fixture's `case.json`, read as JSON so
+  /// an escaped quote is a quote.
+  private func citingFiles() throws -> [(String, String)] {
+    let manager = FileManager.default
+    var files: [(String, String)] = []
+    let rootPath = Repo.root.path(percentEncoded: false)
+    for top in [
+      "Package.swift", "Sources", "Tests", "cli/Package.swift", "cli/Sources", "cli/Tests",
+    ] {
+      let url = Repo.root.appending(path: top)
+      guard manager.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
+      let urls =
+        url.pathExtension == "swift"
+        ? [url]
+        : (manager.enumerator(at: url, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL }
+          ?? [])
+      for file in urls {
+        let relative = String(file.path(percentEncoded: false).dropFirst(rootPath.count))
+        if file.pathExtension == "swift" {
+          files.append((relative, try String(contentsOf: file, encoding: .utf8)))
+        } else if file.lastPathComponent == "case.json" {
+          let info = try JSONDecoder().decode(FixtureCase.Info.self, from: Data(contentsOf: file))
+          files.append((relative, info.cites.joined(separator: "\n")))
+        }
+      }
+    }
+    return files
+  }
+}

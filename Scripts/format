@@ -1,0 +1,5 @@
+#!/bin/zsh
+# Formats every Swift file in both packages in place, with swift format (.swift-format).
+set -euo pipefail
+cd "${0:A:h}/.."
+swift format --in-place --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests
