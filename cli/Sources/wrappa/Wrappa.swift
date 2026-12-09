@@ -109,6 +109,10 @@ func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
     throw ExitCode(ExitCodes.failed)
   } catch let error as ExitCode {
     throw error
+  } catch let interrupted as Interrupted {
+    // docs/cli.md § "Stopping a build" - cancelled and cleaned up, exiting 128 + signal.
+    FileHandle.standardError.write(Data("error: cancelled\n".utf8))
+    throw ExitCode(ExitCodes.interrupted(by: interrupted.signal))
   } catch {
     FileHandle.standardError.write(Data("error: \(error)\n".utf8))
     throw ExitCode(ExitCodes.failed)
@@ -196,12 +200,17 @@ struct Build: WrappaRunnable {
     request.app.icon = icon.map(absolute)
     let wrappa = try Wrappa()
     let events = self.events
+    let built = request
+    // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
+    // processes and cleans up before the CLI exits.
     _ = try await reportingFailure {
-      try await wrappa.build(request) { event in
-        switch events {
-        case .json?: print(event.json.jsonText)
-        case .plain?: print(EventText.line(event))
-        case nil: break
+      try await Interrupts.cancelling {
+        try await wrappa.build(built) { event in
+          switch events {
+          case .json?: print(event.json.jsonText)
+          case .plain?: print(EventText.line(event))
+          case nil: break
+          }
         }
       }
     }

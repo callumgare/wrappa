@@ -6,7 +6,7 @@ private final class BundleMarker {}
 
 /// The built `wrappa`, in the same products folder as this test bundle, wherever the
 /// build put them.
-private func wrappaBinary() throws -> URL {
+func wrappaBinary() throws -> URL {
   let binary = Bundle(for: BundleMarker.self).bundleURL
     .deletingLastPathComponent().appending(path: "wrappa")
   try #require(FileManager.default.isExecutableFile(atPath: binary.path(percentEncoded: false)))

@@ -30,6 +30,7 @@ file and line. Every command exits with one of:
 | 0 | It succeeded. Warnings don't change it. |
 | 1 | It failed: a build or plan that failed, `lint` finding an error (warnings alone exit 0), `fmt --check` finding a file that isn't formatted, a store that couldn't be removed. |
 | 2 | The command line was wrong: an unknown command or option, a missing argument, a value that doesn't parse. Nothing was done. |
+| 128 + the signal's number | A build was stopped by a signal and cancelled: 130 for Ctrl-C (`SIGINT`), 143 for `SIGTERM`, 129 for `SIGHUP`, as a shell reports a program a signal ended ([Stopping a build](#stopping-a-build)). |
 
 A relative path given on the command line (the Wrappfile, `--out`,
 `--input`, `--allow-path`, `--icon`) is from the current directory, as any
@@ -368,6 +369,24 @@ Builds a stage into an app with the runner, then signs it.
 | `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), as they happen: a line each (`#5 [game 3/7] RUN ./install.sh`), or one JSON object a line, each with its `kind` ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)). |
 
 A build never asks anything: what it needs is given before it starts.
+
+### Stopping a build
+
+Ctrl-C (`SIGINT`), `SIGTERM` or `SIGHUP` during `wrappa build` cancels the
+build rather than ending the CLI at once, as the build's processes live in
+sessions of their own and would be left running
+([wrappfile/processes-and-mounts.md](wrappfile/processes-and-mounts.md)). The
+build is cancelled as [swift-api.md § "Building"](swift-api.md#building)
+cancels one: what it started is stopped as `STOP` does, its mounts removed,
+its session stores and staging removed and its locks released, and what was
+at `--out` is left as it was. Then it prints `error: cancelled` and exits with
+128 plus the signal's number: 130 for Ctrl-C. With `--events`, the events
+printed end with the cancelled step's, stage's and build's `cancelled`
+outcomes.
+
+A second signal while it's cleaning up ends the CLI at once, with 128 plus
+that signal's number, saying that processes the build started may still be
+running and that its mounts, locks and session folders may be left behind.
 
 ### Signing
 
