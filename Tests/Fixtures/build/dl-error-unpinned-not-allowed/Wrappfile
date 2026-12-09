@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD $SERVER/files/notes.txt Resources/
+LAUNCH /usr/bin/true

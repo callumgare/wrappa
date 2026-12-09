@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "zstd isn't one of wrappa's own unpackers: unpacking one fails the step, with a message saying so (it takes a registered unpacker).",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

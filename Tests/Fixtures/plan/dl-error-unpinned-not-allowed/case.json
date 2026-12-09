@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/isolation.md § \"Requests wrappa makes\"", "docs/isolation.md § \"When it's checked\"", "docs/cli.md § \"Check ids\""],
+  "about": "A URL without a checksum that no allowed request or input allows fails the plan, naming the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}}
+}

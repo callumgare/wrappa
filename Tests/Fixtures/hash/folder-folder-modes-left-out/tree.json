@@ -1,0 +1,19 @@
+{
+  "entries": [
+    {
+      "path": "empty",
+      "type": "folder",
+      "mode": "0700"
+    },
+    {
+      "path": "nested/deeper",
+      "type": "folder",
+      "mode": "0555"
+    },
+    {
+      "path": "a.txt",
+      "type": "file",
+      "contents": "hello\n"
+    }
+  ]
+}

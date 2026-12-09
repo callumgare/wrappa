@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "path": "empty.txt",
+      "type": "file",
+      "contents": ""
+    }
+  ]
+}

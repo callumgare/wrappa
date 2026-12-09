@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/isolation.md § \"Allowed requests\""],
+  "about": "An allowed request that's a host alone allows every https and http URL on it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["example.com"], "inputs": {}}
+}

@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --mirror=https://mirror.example.org/p.zip https://example.com/p.zip Resources/
+LAUNCH /usr/bin/true

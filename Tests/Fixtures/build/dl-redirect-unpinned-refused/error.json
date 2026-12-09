@@ -1,0 +1,4 @@
+{
+  "code": "download-failed",
+  "failures": [{"url": "$SERVER/allowed/notes.txt"}]
+}

@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/game/readme.txt": {"contents": "hi\n"}, "Resources/game/run.sh": {"contents": "#!/bin/sh\nexit 0\n"}, "Resources/game/.fseventsd": {"$absent": true}, "Resources/game/.Trashes": {"$absent": true}, "Resources/game/.Spotlight-V100": {"$absent": true}, "Resources/game/.DS_Store": {"$absent": true}}
+}

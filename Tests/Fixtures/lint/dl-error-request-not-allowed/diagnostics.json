@@ -1,0 +1,3 @@
+{
+  "errors": [{"check": "request-not-allowed", "at": {"line": 2}}]
+}

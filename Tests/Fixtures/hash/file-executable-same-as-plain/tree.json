@@ -1,0 +1,10 @@
+{
+  "entries": [
+    {
+      "path": "a.txt",
+      "type": "file",
+      "contents": "hello\n",
+      "executable": true
+    }
+  ]
+}

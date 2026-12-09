@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/drift v2.txt": {"contents": "version two\n"}, "Resources/drift%20v2.txt": {"$absent": true}}
+}

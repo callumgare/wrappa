@@ -1,0 +1,4 @@
+{
+  "code": "download-failed",
+  "failures": [{"url": "$SERVER/a/patch.txt"}, {"url": "$SERVER/b/patch.txt"}, {"url": "$SERVER/c/patch.txt"}]
+}

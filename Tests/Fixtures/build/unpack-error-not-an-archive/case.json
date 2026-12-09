@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A file nothing can unpack fails the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

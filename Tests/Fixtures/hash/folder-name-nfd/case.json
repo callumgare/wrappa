@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "A name in NFD (café as e + U+0301) is hashed as its bytes; it differs from folder-name-nfc, as names are compared as bytes.",
+  "path": "."
+}

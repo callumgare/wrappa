@@ -1,0 +1,4 @@
+{
+  "code": "problems",
+  "problems": [{"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 2}}, {"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 3}}, {"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 4}}, {"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 5}}]
+}

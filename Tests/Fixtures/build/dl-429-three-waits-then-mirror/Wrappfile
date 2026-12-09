@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --checksum=sha256:deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3 --mirror=$SERVER/mirror/drift.txt $SERVER/drift.txt Resources/
+LAUNCH /usr/bin/true

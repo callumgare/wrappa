@@ -1,0 +1,17 @@
+{
+  "entries": [
+    {
+      "path": "a.txt",
+      "type": "file",
+      "contents": "hello\n"
+    },
+    {
+      "path": "empty",
+      "type": "folder"
+    },
+    {
+      "path": "nested/deeper",
+      "type": "folder"
+    }
+  ]
+}

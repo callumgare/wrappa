@@ -1,0 +1,3 @@
+APP --default-id=com.example.unpack
+ADD --chmod=0750 --unpack game.zip Resources/game/
+LAUNCH /usr/bin/true

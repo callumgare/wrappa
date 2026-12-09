@@ -1,0 +1,8 @@
+{
+  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/swift-api.md § \"Configuring\""],
+  "about": "A caller's download provider is asked first, by the checksum, and what it gives is used with no request made.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}},
+  "download-providers": {"deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3": "provided/drift.txt"}
+}

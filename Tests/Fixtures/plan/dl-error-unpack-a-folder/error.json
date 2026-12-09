@@ -1,0 +1,4 @@
+{
+  "code": "problems",
+  "problems": [{"check": "unpack-not-a-file", "at": {"file": "Wrappfile", "line": 2}}]
+}

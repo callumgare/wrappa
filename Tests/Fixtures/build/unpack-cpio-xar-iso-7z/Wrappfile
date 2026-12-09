@@ -1,0 +1,6 @@
+APP --default-id=com.example.unpack
+ADD --unpack game.cpio Resources/cpio/
+ADD --unpack game.xar Resources/xar/
+ADD --unpack game.iso Resources/iso/
+ADD --unpack game.7z Resources/7z/
+LAUNCH /usr/bin/true

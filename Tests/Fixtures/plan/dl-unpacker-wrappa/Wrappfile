@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --unpack game.tar.gz Resources/game/
+LAUNCH /usr/bin/true

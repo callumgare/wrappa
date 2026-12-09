@@ -1,0 +1,54 @@
+{
+  "entries": [
+    {
+      "path": "é",
+      "type": "file",
+      "contents": "é"
+    },
+    {
+      "path": "a.b",
+      "type": "file",
+      "contents": "a.b"
+    },
+    {
+      "path": "Z",
+      "type": "file",
+      "contents": "Z"
+    },
+    {
+      "path": "9",
+      "type": "file",
+      "contents": "9"
+    },
+    {
+      "path": "_",
+      "type": "file",
+      "contents": "_"
+    },
+    {
+      "path": "a-b",
+      "type": "file",
+      "contents": "a-b"
+    },
+    {
+      "path": "10",
+      "type": "file",
+      "contents": "10"
+    },
+    {
+      "path": "a",
+      "type": "file",
+      "contents": "a"
+    },
+    {
+      "path": "B",
+      "type": "file",
+      "contents": "B"
+    },
+    {
+      "path": "~",
+      "type": "file",
+      "contents": "~"
+    }
+  ]
+}

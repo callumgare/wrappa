@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/tar/Drift/readme.txt": {"contents": "hi\n", "mode": "644"}, "Resources/tar/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n", "mode": "755"}, "Resources/gz/Drift/readme.txt": {"contents": "hi\n", "mode": "644"}, "Resources/gz/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n", "mode": "755"}, "Resources/bz2/Drift/readme.txt": {"contents": "hi\n", "mode": "644"}, "Resources/bz2/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n", "mode": "755"}, "Resources/xz/Drift/readme.txt": {"contents": "hi\n", "mode": "644"}, "Resources/xz/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n", "mode": "755"}}
+}

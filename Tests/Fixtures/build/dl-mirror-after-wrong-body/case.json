@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\"", "docs/building/caching.md § \"The download cache\""],
+  "about": "An error page served with a 200 doesn't match the checksum, so it's never used: the mirror is tried and its file used.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {"/patch.txt": [{"status": 200, "body": "<html>Sorry, try later</html>"}]}}
+}

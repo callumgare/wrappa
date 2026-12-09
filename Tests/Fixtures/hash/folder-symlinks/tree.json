@@ -1,0 +1,34 @@
+{
+  "entries": [
+    {
+      "path": "a.txt",
+      "type": "file",
+      "contents": "hello\n"
+    },
+    {
+      "path": "to-a",
+      "type": "link",
+      "target": "a.txt"
+    },
+    {
+      "path": "dangling",
+      "type": "link",
+      "target": "missing/target"
+    },
+    {
+      "path": "absolute",
+      "type": "link",
+      "target": "/etc/hosts"
+    },
+    {
+      "path": "sub/b.txt",
+      "type": "file",
+      "contents": "b"
+    },
+    {
+      "path": "to-sub",
+      "type": "link",
+      "target": "sub"
+    }
+  ]
+}

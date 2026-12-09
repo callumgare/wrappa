@@ -1,0 +1,4 @@
+APP --default-id=com.example.dl
+ADD https://EXAMPLE.com:443/downloads/./sub/../notes.txt Resources/
+ADD https://example.com/downloads/%6eotes2.txt Resources/
+LAUNCH /usr/bin/true

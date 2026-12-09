@@ -1,0 +1,3 @@
+APP --default-id=com.example.unpack
+ADD --unpack=Drift/missing.txt game.zip Resources/missing.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/isolation.md § \"Requests wrappa makes\"", "docs/isolation.md § \"When it's checked\""],
+  "about": "A URL with no checksum that nothing allows fails the plan, naming the step, and no request is made.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}}
+}

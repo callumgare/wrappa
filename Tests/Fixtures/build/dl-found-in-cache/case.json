@@ -1,0 +1,8 @@
+{
+  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A pinned download already in the download cache is used without touching the network: the server, which doesn't hold it, is never asked.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}},
+  "download-cache": {"deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3": "seed/drift.txt"}
+}

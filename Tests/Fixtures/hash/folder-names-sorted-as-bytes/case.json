@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "Entries are sorted by name as bytes (\"10\" before \"9\", \"B\" before \"Z\" before \"_\" before \"a\", \"a\" before \"a-b\" before \"a.b\", \"~\" before \"é\"), whatever order they were made in.",
+  "path": "."
+}

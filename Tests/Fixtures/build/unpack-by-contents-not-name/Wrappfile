@@ -1,0 +1,3 @@
+APP --default-id=com.example.unpack
+ADD --unpack data.zip Resources/game/
+LAUNCH /usr/bin/true

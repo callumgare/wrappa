@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD https://example.com/notes.txt Resources/
+LAUNCH /usr/bin/true

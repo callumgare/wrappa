@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "A name in NFC (café as U+00E9) is hashed as its bytes; it differs from folder-name-nfd.",
+  "path": "."
+}

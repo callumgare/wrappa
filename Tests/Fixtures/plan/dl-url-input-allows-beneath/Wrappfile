@@ -1,0 +1,4 @@
+INPUT base --kind=url
+APP --default-id=com.example.dl
+ADD ${input.base}/c/../d.txt Resources/
+LAUNCH /usr/bin/true

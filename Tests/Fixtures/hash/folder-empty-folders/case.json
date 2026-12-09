@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "Empty folders are part of the folder checksum, nested ones included (differs from folder-one-file).",
+  "path": "."
+}

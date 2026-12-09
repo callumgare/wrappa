@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"wrappa hash\""
+  ],
+  "about": "The path given, when it's a symlink itself, is followed, as an ADD's source is resolved: this matches folder-one-file. nix-hash itself hashes a root symlink as a symlink, so its cross-check hashes the folder it leads to (nix-hash-path).",
+  "path": "link",
+  "nix-hash-path": "real"
+}

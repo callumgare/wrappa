@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/isolation.md § \"How a URL is resolved\"", "docs/isolation.md § \"Requests wrappa makes\""],
+  "about": "Beneath is segment by segment (/a/b1 isn't beneath /a/b), the port and scheme must be the allowing URL's, and a .. that leaves it is taken out before comparing.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["https://example.com/a/b"], "inputs": {}}
+}

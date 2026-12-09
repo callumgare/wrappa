@@ -59,7 +59,9 @@ let wrappa = try Wrappa(configuration: .init(
 - **A download provider** is asked for a pinned file by its checksum before
   the download cache and the network: `func file(for: Checksum) async throws -> URL?`.
   What it gives is checked against the checksum as any download is
-  ([building/caching.md § "The download cache"](building/caching.md#the-download-cache)).
+  ([building/caching.md § "The download cache"](building/caching.md#the-download-cache));
+  a file that doesn't match is passed over, with a warning, and the
+  download cache and the network are tried as if it had none.
   Second Chance's shipped downloads are one.
 - **`searchPath`** is what a step's `PATH` is worked out from
   ([isolation.md § "The search path"](isolation.md#the-search-path)). A GUI

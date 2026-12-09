@@ -1,0 +1,9 @@
+{
+  "entries": [
+    {
+      "path": "café.txt",
+      "type": "file",
+      "contents": "x"
+    }
+  ]
+}

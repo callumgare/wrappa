@@ -1,0 +1,30 @@
+{
+  "entries": [
+    {
+      "path": "eight.bin",
+      "type": "file",
+      "contents": "12345678"
+    },
+    {
+      "path": "empty-file",
+      "type": "file",
+      "contents": ""
+    },
+    {
+      "path": "bin/tool",
+      "type": "file",
+      "contents": "#!/bin/sh\nexit 0\n",
+      "executable": true
+    },
+    {
+      "path": "bin/lib/data.txt",
+      "type": "file",
+      "contents": "nine char"
+    },
+    {
+      "path": "unicode.txt",
+      "type": "file",
+      "contents": "héllo ☃\n"
+    }
+  ]
+}

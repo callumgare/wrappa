@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "Nested folders, an empty file, contents of exactly 8 bytes (no padding) and of 9, and UTF-8 contents.",
+  "path": "."
+}

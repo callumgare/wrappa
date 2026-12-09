@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\"",
+    "docs/cli.md § \"wrappa hash\""
+  ],
+  "about": "A symlink in a folder is hashed as its target text, not followed: to a file, to a folder, dangling and absolute.",
+  "path": "."
+}

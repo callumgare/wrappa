@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --checksum=sha256:6e31dbbf8d8638f0895f68bee587497049f8afae97fb2957dd0a3a82d2034f3d $SERVER/latest/ Resources/latest.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "Permissions other than executable, timestamps and extended attributes are left out: this matches folder-one-file.",
+  "path": "."
+}

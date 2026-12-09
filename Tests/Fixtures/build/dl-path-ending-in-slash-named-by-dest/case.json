@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A URL whose path ends in / has no name of its own, so a <dest> that names the file is where it goes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {"/latest/": [{"file": "server/latest.txt"}]}}
+}

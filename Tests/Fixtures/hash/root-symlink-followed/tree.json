@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": "real/a.txt",
+      "type": "file",
+      "contents": "hello\n"
+    },
+    {
+      "path": "link",
+      "type": "link",
+      "target": "real"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A 503 with Retry-After is waited on and the same URL asked again, which then succeeds.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {"/drift.txt": [{"status": 503, "retry-after": 0}, {"file": "server/drift.txt"}]}}
+}

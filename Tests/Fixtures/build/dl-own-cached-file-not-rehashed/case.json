@@ -1,0 +1,8 @@
+{
+  "cites": ["docs/building/caching.md § \"The download cache\""],
+  "about": "A file the account added to the cache itself is taken to be what its name says, so one changed on purpose is what the build gets.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}},
+  "download-cache": {"deed8a1aab1c886650dae0a8062be6e79b777bc7abf12e319ea920750ffca1e3": "seed/changed.txt"}
+}

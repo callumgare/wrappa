@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/readme.txt": {"contents": "hi\n"}, "Resources/Drift": {"$absent": true}, "Resources/run.sh": {"$absent": true}}
+}

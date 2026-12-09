@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/cpio/Drift/readme.txt": {"contents": "hi\n"}, "Resources/cpio/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n"}, "Resources/xar/Drift/readme.txt": {"contents": "hi\n"}, "Resources/xar/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n"}, "Resources/iso/Drift/readme.txt": {"contents": "hi\n"}, "Resources/iso/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n"}, "Resources/7z/Drift/readme.txt": {"contents": "hi\n"}, "Resources/7z/Drift/run.sh": {"contents": "#!/bin/sh\nexit 0\n"}}
+}

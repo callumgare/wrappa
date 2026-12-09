@@ -1,0 +1,3 @@
+APP --default-id=com.example.unpack
+ADD --unpack setup.exe Resources/game/
+LAUNCH /usr/bin/true

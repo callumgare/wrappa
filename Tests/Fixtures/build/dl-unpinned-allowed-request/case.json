@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\"", "docs/isolation.md § \"Requests wrappa makes\"", "docs/isolation.md § \"Allowed requests\"", "docs/building/caching.md § \"The download cache\"", "docs/building/layers.md § \"What a source adds to a key\""],
+  "about": "A URL without a checksum, beneath an allowed request, is downloaded once in the build (the file fetched for its key is the one added) and never kept in the download cache.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["$SERVER/files/"], "inputs": {}},
+  "server": {"routes": {}}
+}

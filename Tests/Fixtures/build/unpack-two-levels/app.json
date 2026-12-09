@@ -1,0 +1,3 @@
+{
+  "files": {"Resources/game/data/level1.txt": {"contents": "level one\n"}, "Resources/game/Drift": {"$absent": true}, "Resources/one-level/Drift/data.zip": {}, "Resources/one-level/data": {"$absent": true}, "Resources/packed.zip": {}}
+}

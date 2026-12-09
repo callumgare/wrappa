@@ -1,0 +1,5 @@
+APP --default-id=com.example.dl
+ADD --mirror=https://mirror.example.org/p.zip https://example.com/p.zip Resources/
+ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 --mirror=https://mirror.example.org/data.txt data.txt Resources/
+ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 --mirror=https://mirror.example.org/p.zip https://example.com/p.zip Resources/
+LAUNCH /usr/bin/true

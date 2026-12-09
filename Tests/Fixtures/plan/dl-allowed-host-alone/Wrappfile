@@ -1,0 +1,4 @@
+APP --default-id=com.example.dl
+ADD https://example.com/a/one.txt Resources/
+ADD http://example.com/b/two.txt Resources/
+LAUNCH /usr/bin/true

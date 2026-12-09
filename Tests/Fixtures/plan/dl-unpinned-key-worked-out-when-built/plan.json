@@ -1,0 +1,3 @@
+{
+  "stages": [{"steps": [{"keyword": "ADD", "arguments": ["https://example.com/downloads/notes.txt", "Resources/"], "key": null}]}]
+}

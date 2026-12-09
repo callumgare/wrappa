@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\""
+  ],
+  "about": "An executable file read-only to all hashes as one with 755: this matches folder-executable-file.",
+  "path": "."
+}

@@ -1,0 +1,6 @@
+APP --default-id=com.example.unpack
+ADD --unpack game.tar Resources/tar/
+ADD --unpack game.tar.gz Resources/gz/
+ADD --unpack game.tar.bz2 Resources/bz2/
+ADD --unpack game.tar.xz Resources/xz/
+LAUNCH /usr/bin/true

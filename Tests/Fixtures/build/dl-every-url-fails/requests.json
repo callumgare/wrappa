@@ -1,0 +1,1 @@
+[{"method": "GET", "path": "/a/patch.txt"}, {"method": "GET", "path": "/b/patch.txt"}, {"method": "GET", "path": "/c/patch.txt"}]

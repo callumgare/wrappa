@@ -124,7 +124,8 @@ not more sources.
   name. A download's name is the last segment of its URL's path,
   percent-decoded (`https://example.com/dl/drift%20v2.zip` is
   `drift v2.zip`); one whose path ends in `/` has none, so its `<dest>` must
-  name the file. It's always the main URL's, never a mirror's, so `<dest>`
+  name the file, and one ending in `/` too fails the plan
+  (`download-needs-a-name`). It's always the main URL's, never a mirror's, so `<dest>`
   means the same whichever URL gave the file. A missing folder is made.
 - **It replaces what's there**: a file of the same name is overwritten, and a
   folder's contents are merged into a folder already there, file by file.
@@ -224,7 +225,8 @@ not more sources.
     - tar, plain or compressed with gzip, bzip2 or xz (`.tar.gz`, `.tgz`,
       `.tar.bz2`, `.tar.xz`), and cpio;
     - a single file compressed with gzip, bzip2 or xz (`.gz`, `.bz2`, `.xz`),
-      which unpacks to that one file;
+      which unpacks to that one file, named as the archive is without its
+      `.gz`, `.bz2` or `.xz` (`readme.txt.gz` is `readme.txt`);
     - xar (`.xar`, and the archive inside a flat `.pkg`), and ISO 9660 disc
       images (`.iso`);
     - a disk image (`.dmg`), attached read-only and out of sight, copied
@@ -460,6 +462,9 @@ as the wine module does for Windows' registry
     - **A glob** uses `*` and `?` in the last part of the path only
       (`Resources/game/*.cfg`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
       target does ([modules/wine.md § "Links"](../modules/wine.md#links)).
+      Each matches as a shell's does: `*` any run of characters, `?` any
+      one, case as written, a name starting with `.` only by a pattern
+      starting with `.`; and only files match.
     - **No file matched** fails the step, naming the pattern.
     - **Each file is edited as one file would be**, by the rules below.
       `--keys-must-exist` applies to each.
@@ -496,14 +501,17 @@ as the wine module does for Windows' registry
       changed.
     - **A setting that's missing** is added at the end of the last section
       that matches, after its last setting (before any blank lines and
-      comments that end the section); a section added at the file's end
-      has no blank line before it.
+      comments that end the section), or straight after its `[<name>]` line
+      when it has none; above every section, with none there, it's added
+      after the lines there, before any blank lines ending them. A section
+      added at the file's end has no blank line before it.
     - **A line with no `=` in a section** is kept as it is, and never
       matches a key.
     - **Quotes are part of a value**: `Name="Drift"` has the value
       `"Drift"`, quotes included, and a value given is written as it is.
   - **`--keys-must-exist`**: each setting must already be in the file, or the
-    step fails naming those that aren't.
+    step fails naming those that aren't. It's `--ini`'s alone: with
+    `--plist` it's an error.
 - **`--plist=<key>[:<type>]=<value>`** sets each top-level key of a
   property list, split at the first `=`, and the key at its last `:` when
   a type follows it: `bool`, `int`, `real` or `string`.

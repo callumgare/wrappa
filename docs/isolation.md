@@ -351,9 +351,10 @@ as the allowing URL's, and its path is compared segment by segment, so
   or the Swift API. None is allowed unless given.
 - **Each is a URL**, allowing it and everything beneath it
   (`https://example.com/downloads/`), or a host alone, allowing every `https`
-  and `http` URL on it (`example.com`).
+  and `http` URL on it (`example.com`), on any port.
 - **`--allow-net-req=*`** allows any request, with a warning that requests
-  aren't being checked, for someone trying a Wrappfile out.
+  aren't being checked (`any-request-allowed`), for someone trying a
+  Wrappfile out.
 
 ### Programs' own requests
 

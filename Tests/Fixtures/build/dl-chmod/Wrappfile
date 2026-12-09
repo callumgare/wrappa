@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --chmod=755 --checksum=sha256:306c6ca7407560340797866e077e053627ad409277d1b9da58106fce4cf717cb $SERVER/tool MacOS/
+LAUNCH /usr/bin/true

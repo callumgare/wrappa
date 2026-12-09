@@ -1,0 +1,4 @@
+APP --default-id=com.example.dl
+ADD https://example.com/notes.txt Resources/
+ADD --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 https://example.com/pinned.txt Resources/
+LAUNCH /usr/bin/true

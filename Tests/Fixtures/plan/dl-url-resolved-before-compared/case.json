@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/isolation.md § \"How a URL is resolved\""],
+  "about": "A URL is resolved before it's compared: host case, a default port, . and .. segments and percent-encoding don't stop one beneath an allowed request matching.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["HTTPS://Example.COM/downloads/"], "inputs": {}}
+}

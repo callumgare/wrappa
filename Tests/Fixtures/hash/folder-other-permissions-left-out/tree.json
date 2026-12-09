@@ -1,0 +1,14 @@
+{
+  "entries": [
+    {
+      "path": "a.txt",
+      "type": "file",
+      "contents": "hello\n",
+      "mode": "0444",
+      "mtime": "2001-02-03T04:05:06Z",
+      "xattrs": {
+        "com.example.note": "ignored"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\"", "docs/building/caching.md § \"The download cache\"", "docs/swift-api.md § \"Failing\""],
+  "about": "The URLs are tried in order, main then each mirror; when every one fails (a 404, a wrong body, a 500) the step fails with download-failed listing each URL, and nothing is cached.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {"/a/patch.txt": [{"status": 404}], "/c/patch.txt": [{"status": 500}]}}
+}

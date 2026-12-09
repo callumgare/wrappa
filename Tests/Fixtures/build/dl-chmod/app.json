@@ -1,0 +1,3 @@
+{
+  "files": {"MacOS/tool": {"mode": "755", "contents": "#!/bin/sh\nexit 0\n"}}
+}

@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/isolation.md § \"When it's checked\""],
+  "about": "An unpinned download redirected to a URL that's allowed too is followed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["$SERVER/allowed/"], "inputs": {}},
+  "server": {"routes": {"/allowed/notes.txt": [{"status": 302, "location": "$SERVER/allowed/real/notes.txt"}]}}
+}

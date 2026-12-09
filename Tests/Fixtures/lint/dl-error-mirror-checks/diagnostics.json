@@ -1,0 +1,3 @@
+{
+  "errors": [{"check": "mirror-without-checksum", "at": {"line": 2}}, {"check": "mirror-not-a-download", "at": {"line": 3}}]
+}

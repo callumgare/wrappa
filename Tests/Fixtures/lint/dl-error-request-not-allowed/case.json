@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/isolation.md § \"When it's checked\"", "docs/cli.md § \"Check ids\""],
+  "about": "lint checks every URL it can plan: an unpinned one that isn't allowed is an error, a pinned one isn't.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}}
+}

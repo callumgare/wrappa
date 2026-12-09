@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --checksum=sha256:906ed25f555e00f40f9f4293fe60f3ca97ef69ad82d1c47ff7b332dea5cb8197 $SERVER/dl/drift%20v2.txt Resources/
+LAUNCH /usr/bin/true

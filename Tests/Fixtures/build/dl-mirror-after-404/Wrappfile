@@ -1,0 +1,4 @@
+APP --default-id=com.example.dl
+ADD --checksum=sha256:6090542aaaef5e7e126453875dad3e87f6c130a3272d02b3edbf38b172bd2b7a --mirror=$SERVER/mirror/other-name.txt \
+    $SERVER/patch.txt Resources/
+LAUNCH /usr/bin/true

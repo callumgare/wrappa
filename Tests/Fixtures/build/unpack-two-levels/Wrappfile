@@ -1,0 +1,5 @@
+APP --default-id=com.example.unpack
+ADD --unpack=Drift/data.zip --unpack outer.zip Resources/game/
+ADD --unpack outer.zip Resources/one-level/
+ADD outer.zip Resources/packed.zip
+LAUNCH /usr/bin/true

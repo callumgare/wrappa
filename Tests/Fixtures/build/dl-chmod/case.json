@@ -1,0 +1,7 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A download is 644 unless --chmod gives its mode, so a downloaded program takes --chmod=755.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},
+  "server": {"routes": {}}
+}

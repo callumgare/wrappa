@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/building/planning.md § \"Its schema\"", "docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "A step unpacking a file of the Mac's, with no unpacker registered, shows wrappa's own as its unpacker, decided when planned.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}

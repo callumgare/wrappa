@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "about": "An archive is recognised from its contents, not its name: a .tar.gz named data.zip unpacks as a .tar.gz.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}
+}
