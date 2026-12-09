@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\""
+  ],
+  "about": "An empty section (--ini=.language=en) is the keys above the first section: one there is changed, and one that isn't is added at their end, before the first section.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

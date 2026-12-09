@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD drift.ini Resources/game/drift.ini
+EDIT Resources/game/drift.ini --create --ini=Video.Width=1280
+LAUNCH /usr/bin/true

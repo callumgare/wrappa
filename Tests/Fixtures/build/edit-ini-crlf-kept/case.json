@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\""
+  ],
+  "about": "A file whose first line ends \\r\\n keeps \\r\\n, and the lines and section the step adds use it too.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

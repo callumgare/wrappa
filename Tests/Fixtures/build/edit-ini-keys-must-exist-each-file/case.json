@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\""
+  ],
+  "about": "With a folder, --keys-must-exist applies to each file: one that lacks the setting fails the step.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

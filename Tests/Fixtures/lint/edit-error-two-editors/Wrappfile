@@ -1,0 +1,3 @@
+EDIT Resources/drift.ini --ini=Video.Width=1280 --plist=Fast:bool=true
+EDIT Resources/drift.ini --ini=Video.Width=1280 --ini=Video.Height=960
+LAUNCH /usr/bin/true

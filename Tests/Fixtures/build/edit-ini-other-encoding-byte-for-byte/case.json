@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\""
+  ],
+  "about": "A file that isn't valid UTF-8 and has no UTF-16 mark (here Windows-1252) is edited byte for byte: its other bytes and \\r\\n kept, sections and keys matched ignoring ASCII case.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

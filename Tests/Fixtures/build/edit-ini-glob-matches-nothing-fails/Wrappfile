@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD drift.ini Resources/game/drift.ini
+EDIT Resources/game/*.cfg --ini=Video.Fullscreen=0
+LAUNCH /usr/bin/true

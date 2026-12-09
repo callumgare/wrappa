@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD game Resources/game/
+EDIT Resources/game/ --ini=Video.Fullscreen=0
+LAUNCH /usr/bin/true

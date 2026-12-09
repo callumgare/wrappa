@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD game Resources/game/
+EDIT Resources/game/ --keys-must-exist --ini=Video.Width=1280
+LAUNCH /usr/bin/true

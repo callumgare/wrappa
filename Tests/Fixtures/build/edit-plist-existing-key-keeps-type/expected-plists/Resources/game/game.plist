@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Fast</key>
+	<true/>
+	<key>Laps</key>
+	<integer>7</integer>
+	<key>Name</key>
+	<string>42</string>
+	<key>Scale</key>
+	<real>2</real>
+	<key>Zoom</key>
+	<real>3.25</real>
+</dict>
+</plist>

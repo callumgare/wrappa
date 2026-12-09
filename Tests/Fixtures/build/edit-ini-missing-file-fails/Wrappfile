@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD readme.txt Resources/game/readme.txt
+EDIT Resources/game/drift.ini --ini=Video.Width=1280
+LAUNCH /usr/bin/true

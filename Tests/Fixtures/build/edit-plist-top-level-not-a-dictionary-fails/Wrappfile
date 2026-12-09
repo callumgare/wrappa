@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD game.plist Resources/game/game.plist
+EDIT Resources/game/game.plist --plist=Fast:bool=true
+LAUNCH /usr/bin/true

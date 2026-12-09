@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD drift.ini Resources/game/drift.ini
+EDIT Resources/game/drift.ini --ini=Game.Name=Dérive --ini=Video.Width=1280 --ini=Video.Depth=32 --ini=Audio.Volume=5
+LAUNCH /usr/bin/true

@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD game.plist Resources/game/game.plist
+EDIT Resources/game/game.plist --plist=Fast:bool=true --plist=Laps:int=3 --plist=Scale:real=1.5 --plist=Zoom:real=2 --plist=Code:string=42 --plist=Plain=7 --plist=ns:Lap:int=4 --plist=ns:Note=hi
+LAUNCH /usr/bin/true

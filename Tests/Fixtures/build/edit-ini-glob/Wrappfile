@@ -1,0 +1,5 @@
+APP --default-id=com.example.edit
+ADD game Resources/game/
+EDIT Resources/game/*.cfg --ini=Video.Fullscreen=0
+EDIT Resources/game/slot?.sav --ini=Save.Seen=1
+LAUNCH /usr/bin/true

@@ -456,7 +456,7 @@ as the wine module does for Windows' registry
   - **Its target is a file, a folder or a glob**:
     - **A file** is edited as it is, whatever its name.
     - **A folder** means every `*.ini` directly in it, not in its
-      subfolders.
+      subfolders, the extension matched ignoring case (`.INI`).
     - **A glob** uses `*` and `?` in the last part of the path only
       (`Resources/game/*.cfg`, `"C:\Iji\*.ini"`), as a `wine::link` mount's
       target does ([modules/wine.md § "Links"](../modules/wine.md#links)).
@@ -476,11 +476,13 @@ as the wine module does for Windows' registry
     is written as the option gives it. Everything the step doesn't change
     is kept as it was, comments, blank lines and order included; a setting it
     changes keeps its line, written `<key>=<value>`, the key as the file
-    had it.
+    had it and the line's indent kept.
   - **The file keeps its form**: its line endings (`\r\n` or `\n`, the
     file's first line ending deciding), and its encoding, UTF-8, or UTF-16
-    with a byte-order mark, little- or big-endian, its mark kept. Lines it
-    adds follow them. A new file (`--create`) is UTF-8 with `\n`.
+    with a byte-order mark, little- or big-endian, its mark kept (a UTF-8
+    byte-order mark is kept too). Lines it adds follow them, a file whose
+    last line has no line ending getting one before them. A new file
+    (`--create`) is UTF-8 with `\n`.
   - **A file in another encoding is edited byte for byte**: one with no
     UTF-16 byte-order mark that isn't valid UTF-8 (Windows-1252, and so
     on). It's read and written as bytes, and its line endings are kept as
@@ -493,7 +495,9 @@ as the wine module does for Windows' registry
     - **A section or key that appears more than once** has every match
       changed.
     - **A setting that's missing** is added at the end of the last section
-      that matches.
+      that matches, after its last setting (before any blank lines and
+      comments that end the section); a section added at the file's end
+      has no blank line before it.
     - **A line with no `=` in a section** is kept as it is, and never
       matches a key.
     - **Quotes are part of a value**: `Name="Drift"` has the value
@@ -521,10 +525,12 @@ as the wine module does for Windows' registry
 
   Not decided yet: setting a nested key, or a value of a type other than
   these four.
-- **`--create`** makes the file if it isn't there: an empty `.ini`, or an
-  XML property list holding an empty dictionary. Without it, the file must
-  exist. It takes a file only: with an `--ini` folder or glob there's no
-  one file to make, so it's an error.
+- **`--create`** makes the file if it isn't there, and any folders above
+  it in the app: an empty `.ini`, or an XML property list holding an empty
+  dictionary. Without it, the file must exist. It takes a file only: with
+  an `--ini` folder or glob there's no one file to make, so it's an error,
+  found when the build is planned for a glob, which the line shows, and
+  failing the step for a folder, which only the tree does.
 
 ## FOR
 

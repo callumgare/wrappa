@@ -132,7 +132,8 @@ option  := "--" name [ "=" ( word | list | object ) ]
 ```
 
 - **An option is `--name` or `--name=<value>`**, as a Dockerfile's flags
-  are (`ADD --checksum=…`, `RUN --mount=…`). Any other word is an argument.
+  are (`ADD --checksum=…`, `RUN --mount=…`), its `--` written unquoted. Any
+  other word is an argument, so `"--name"` quoted is the text `--name`.
 - **`--name` alone is `true`**, for an option of kind `bool`, and leaving it
   out is its default, or `false` without one; `--name=<value>` gives one
   too, as in `--create=${param.create}` or `--name=false`

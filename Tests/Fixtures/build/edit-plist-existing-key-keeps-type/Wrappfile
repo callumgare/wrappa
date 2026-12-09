@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD game.plist Resources/game/game.plist
+EDIT Resources/game/game.plist --plist=Laps=7 --plist=Fast=true --plist=Scale=2 --plist=Name=42 --plist=Zoom:real=3.25
+LAUNCH /usr/bin/true

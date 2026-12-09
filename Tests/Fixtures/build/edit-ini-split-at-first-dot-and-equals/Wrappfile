@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD net.cfg Resources/game/net.cfg
+EDIT Resources/game/net.cfg --ini=Server.Url=http://drift.example/a.b?c=d --ini=Server.Args=-x=1.5
+LAUNCH /usr/bin/true

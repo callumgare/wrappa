@@ -1,0 +1,6 @@
+EDIT Resources/drift.ini --create
+EDIT Resources/drift.ini --ini=Video.Width=1280 --yaml=Video.Width=1280
+EDIT --ini=Video.Width=1280
+EDIT Resources/drift.ini --ini=Video.Width=1280 --keys-must-exist --create
+EDIT Info.plist --plist=NSHighResolutionCapable:bool=true --create
+LAUNCH /usr/bin/true

@@ -1,0 +1,4 @@
+APP --default-id=com.example.edit
+ADD readme.txt Resources/game/readme.txt
+EDIT Resources/game/game.plist --create --plist=Fast:bool=true
+LAUNCH /usr/bin/true
