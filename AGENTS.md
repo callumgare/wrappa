@@ -3,9 +3,11 @@
 wrappa builds macOS `.app` bundles from **Wrappfiles**, a Dockerfile-like
 language. This repo is a monorepo with the core Swift package (at the root, so
 it can be depended on by URL), the `wrappa` CLI (`cli/`), and the website
-(`website/`). The planned layout is in the foundation plan, which is still
-in progress (kept locally, under `.local/plans/`). No code exists yet; the
-specs in `docs/` come first.
+(`website/`). The package's targets are in
+[docs/implementation-notes.md § "The package's layers"](docs/implementation-notes.md#the-packages-layers),
+and the order of the work is in the implementation strategy plan (kept
+locally, under `.local/plans/in-progress/`). No code exists yet; the specs
+in `docs/` come first.
 
 ## What we're building
 
@@ -116,6 +118,10 @@ Make sure you only cite a stated requirement. A test for something the docs do n
 - The spec stays the source of truth. When code has to disagree with it
   (implementing it shows the spec is wrong, unclear or can't be done), the
   doc is fixed in the same commit as the code, never left for later.
+- **Feature freeze until v1 ships.** v1 is the spec as it stood on
+  2026-12-09. Fixes and clarifications go in freely. A new feature may be
+  specced, but is marked v1.x in its doc and not built until v1 ships,
+  unless it's found to be necessary for Second Chance to move onto wrappa.
 - A change that adds a concept someone would need explained — a new dialect, a
   new attribute namespace, a new output style — gets it documented in the
   relevant doc, not only in code comments.

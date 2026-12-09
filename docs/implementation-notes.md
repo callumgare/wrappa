@@ -18,7 +18,10 @@ spec is removed.
 
 ## The package's layers
 
-*Leaning. Callum and Claude, 2026-11-14.*
+*Agreed, Callum, 2026-12-09*, as the targets the implementation starts
+with (the implementation strategy plan, decision D2, kept locally until
+it's moved to `historical-plans/`); first written by Callum and Claude,
+2026-11-14.
 
 The package splits into targets by who needs them, so a built [app](glossary.md#app) carries
 only what runs a [launch](glossary.md#launch), not the parser or planner:
