@@ -30,7 +30,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Sources/Wrappa/Resources/` | What ships with the library, checked in: the launcher, built universal by `Scripts/rebuild-launcher`, and the generic icon, compiled by `Scripts/rebuild-icon`. A test fails when either is stale |
 | `cli/` | The `wrappa` CLI (module `WrappaCLI`), its own package so swift-argument-parser never reaches a caller |
 | `Tests/<Target>Tests/` | Each target's tests; `Tests/PackageTests/` checks the targets' boundaries and that every doc citation resolves |
-| `Tests/WrappaTestHelper/` | `wrappa-test-helper`, a test-only C executable (never a product) that process fixtures and tests start: sleeps, writes lines, exits, daemonizes ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
+| `Tests/WrappaTestHelper/` | `wrappa-test-helper`, a test-only C executable (never a product) that process fixtures and tests start: sleeps, writes lines, exits, daemonizes, holds a store's lock (`hold-lock`) ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs, trees made from `tree.json`, and a local HTTP server (tests never reach the internet) |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |

@@ -282,6 +282,10 @@ A failure is a `WrappaError`:
 | `destination-taken` | the destination holds an app `replacing` refuses | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |
 | `caller-is-sandboxed` | a program would have to run in a sandbox inside the caller's | |
+| `invalid-request` | a call given something it can't take: a store key that breaks the rules, `remove` with a retention not needed or missing ([cli.md § "wrappa store"](cli.md#wrappa-store)) | |
+| `store-not-found` | `stores.remove` names a store that isn't there | |
+| `store-locked` | `stores.remove` finds a store's lock held: it's left alone, without waiting; its summary names the holder | |
+| `store-failed` | reading, making or removing a store failed: its files, or its recorded declaration (one declared otherwise, which a build refuses too) | |
 
 - **`code` is extensible**: a struct of static values, not an enum, as a
   Swift package's public enums are exhaustive for its callers, and a new

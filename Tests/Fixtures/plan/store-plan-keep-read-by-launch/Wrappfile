@@ -4,3 +4,4 @@ APP --default-id=com.example.drift
 LAUNCH
   RUN /usr/bin/true "${store.saves}"
 END
+RUN /usr/bin/true

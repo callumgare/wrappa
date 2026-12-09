@@ -1,6 +1,7 @@
 import Foundation
 import WrappaCoreInstructions
 import WrappaExtensionKit
+import WrappaRuntime
 
 /// What an instruction's body is given when its step is built: its needs checked again
 /// as they're used, and its work done in the stage's tree, sandboxed to what it needs
@@ -30,6 +31,18 @@ package actor BuildStepContext: CoreStepContext {
   /// What the programs it uses let it read and run, and the links they were found through.
   private var programPaths: [URL] = []
   private var programLinks: [URL] = []
+  /// What the build's steps share of stores and mounts; nil where nothing's mounted.
+  package let mounts: BuildMounts?
+  /// The stores the step reaches, by the name it writes each under.
+  package let stores: [String: BuildStore]
+  /// The folder a mount's relative source is in: its line's file's.
+  package let folder: URL?
+  /// Its mounts' `stage://` sources as written, each as the plan names it.
+  package let stageSources: [String: String]
+  /// What the step's own mounts link to outside the tree, which it may write.
+  var placedOutside: [URL] = []
+  /// The locks it holds for reading a store by its path, until it ends.
+  var stepLocks: [StoreLockKey] = []
   /// What each download got, by its URL: the hash a download without a checksum adds to
   /// the step's key (docs/building/layers.md § "What a source adds to a key").
   package private(set) var downloaded: [String: Checksum] = [:]
@@ -37,9 +50,15 @@ package actor BuildStepContext: CoreStepContext {
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
-    containment: URL? = nil, onWarning: @escaping @Sendable (String) -> Void = { _ in },
+    containment: URL? = nil, mounts: BuildMounts? = nil, stores: [String: BuildStore] = [:],
+    folder: URL? = nil, stageSources: [String: String] = [:],
+    onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
+    self.mounts = mounts
+    self.stores = stores
+    self.folder = folder
+    self.stageSources = stageSources
     self.onWarning = onWarning
     self.session = session
     self.place = place
@@ -120,7 +139,7 @@ package actor BuildStepContext: CoreStepContext {
   ) async throws -> Int32 {
     try await ProgramRunner.run(
       executable, arguments: arguments, environment: environment, workingDirectory: contents,
-      sandbox: sandbox(temporary: temporary), containment: containment, timeout: timeout,
+      sandbox: await sandbox(temporary: temporary), containment: containment, timeout: timeout,
       onWarning: onWarning, onOutput: onOutput)
   }
 
@@ -128,13 +147,17 @@ package actor BuildStepContext: CoreStepContext {
   /// written, `..` from Contents/ being its top level, and its temporary folder; it may
   /// read and run what the build may read outside the app (its allowed paths, and what it
   /// declared; `*` allows any path) and the programs it uses.
-  private func sandbox(temporary: URL) -> SandboxProfile {
+  /// What its mounts link to outside the tree, a store's folder, may be written too
+  /// (docs/wrappfile/stores.md § "Stores" - what the step changes there it changes in the
+  /// store).
+  private func sandbox(temporary: URL) async -> SandboxProfile {
     let allowed =
       access.allowsAnyPath
       ? [URL(fileURLWithPath: "/")]
       : access.paths.map { URL(fileURLWithPath: $0) }
+    let outside = placedOutside + (await mounts?.outside ?? [])
     return SandboxProfile(
-      readWrite: [contents.deletingLastPathComponent(), temporary],
+      readWrite: [contents.deletingLastPathComponent(), temporary] + outside,
       readOnly: reads + allowed + programPaths, network: network, exact: programLinks)
   }
 
@@ -176,7 +199,7 @@ package actor BuildStepContext: CoreStepContext {
     let container = try Container(
       folder: folder.appending(path: "containment", directoryHint: .isDirectory))
     let profileFile = container.folder.appending(path: "sandbox.sb")
-    try sandbox(temporary: processTemporary).text(container: container)
+    try await sandbox(temporary: processTemporary).text(container: container)
       .write(to: profileFile, atomically: true, encoding: .utf8)
     let files = try ProcessOutputFiles(folder: folder)
     let name = place.asName

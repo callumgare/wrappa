@@ -2,6 +2,7 @@ import Foundation
 import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
+import WrappaRuntime
 
 /// One build: the plan's steps run in a tree, what the plan records written into the
 /// app, the app signed, and installed at its destination (docs/execution-model.md
@@ -67,27 +68,37 @@ struct Builder {
     // A step may leave folders read-only, so the work is made writable as it's removed.
     defer { try? AppTree.removeTree(work) }
     let appName = request.destination?.url.lastPathComponent ?? "\(plan.app.name ?? appID).app"
-    let app = try await buildStages(work: work, appName: appName)
+    let app = try await buildStages(work: work, appName: appName, appID: appID)
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     try Self.checkSpecialFiles(in: contents, stage: plan.stages.last?.name ?? "")
     let tree = AppTree(contents: contents)
     try checkLaunchProgram(in: contents)
     let icon = try placeIcon(in: contents, tree: tree)
-    try placeLauncher(in: contents, tree: tree)
+    // docs/wrappfile/instructions.md § "APP" - with --executable, its program is the app's
+    // executable, and wrappa's launcher isn't put in the app at all.
+    var executable = Self.launcherName
+    var launcherKeys = ["WrappaLauncherRevision": plan.app.launcherRevision]
+    if let program = plan.app.executable {
+      try checkProgram(program, in: contents, for: "APP --executable")
+      executable = String(program.dropFirst("MacOS/".count))
+      launcherKeys = [:]
+    } else {
+      try placeLauncher(in: contents, tree: tree)
+    }
     try writeLaunch(in: contents, tree: tree)
     try InfoPlist.write(
       to: try tree.placeable(contents.appending(path: "Info.plist")),
       keys: [
         "CFBundleIdentifier": appID,
         "CFBundleName": plan.app.name ?? app.deletingPathExtension().lastPathComponent,
-        "CFBundleExecutable": Self.launcherName,
+        "CFBundleExecutable": executable,
         "CFBundlePackageType": "APPL",
         "CFBundleInfoDictionaryVersion": "6.0",
         "LSMinimumSystemVersion": "15.0",
         "CFBundleIconFile": icon.file,
-        "WrappaLauncherRevision": plan.app.launcherRevision,
         "WrappaPlanFormat": "wrappa-plan/1",
-      ].merging(icon.name.map { ["CFBundleIconName": $0] } ?? [:]) { $1 })
+      ].merging(icon.name.map { ["CFBundleIconName": $0] } ?? [:]) { $1 }
+        .merging(launcherKeys) { $1 })
 
     let identity: String
     switch request.signing {
@@ -96,7 +107,9 @@ struct Builder {
     }
     try checkLinks(in: app, tree: tree)
     emit(.signingStarted, ["identity": .string(identity)])
-    try Signing.sign(app: app, entitlements: plan.app.entitlements, signing: request.signing)
+    try Signing.sign(
+      app: app, entitlements: plan.app.entitlements, signing: request.signing,
+      executable: "MacOS/\(executable)")
     emit(.signingFinished, ["identity": .string(identity)])
 
     guard let destination = request.destination else {
@@ -118,7 +131,7 @@ struct Builder {
 
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
-    stages: [String: URL], session: BuildSession, stage: Int
+    stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int
   ) async throws {
     guard let instruction = CoreInstructions.named(planned.keyword) else {
       throw WrappaError(
@@ -168,7 +181,12 @@ struct Builder {
       contents: contents, access: access, temporary: temporary, stages: stages,
       downloader: downloader, session: session,
       place: StepPlace(number: step.number, stage: stage, asName: planned.asName),
-      containment: containment, onWarning: onWarning
+      containment: containment, mounts: mounts,
+      stores: planned.stores.mapValues {
+        BuildStore(key: $0.key, retention: $0.retention, sharedBy: $0.sharedBy, lock: $0.lock)
+      },
+      folder: planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) },
+      stageSources: planned.stageSources, onWarning: onWarning
     ) {
       stream, line in
       lines.append(line)
@@ -182,23 +200,49 @@ struct Builder {
     }
     do {
       let made = try instruction.make(planned.use)
-      try await made.body(context)
-    } catch let exit as StepExit {
-      throw WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
-        exitCode: exit.status, lastLines: lines.lines)
-    } catch let error as WrappaError {
-      throw error
-    } catch let failed as DownloadFailed {
-      // docs/swift-api.md § "Failing" - each URL, and why it failed.
-      throw WrappaError(
-        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
-        lastLines: lines.lines,
-        failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
+      do {
+        try await made.body(context)
+      } catch {
+        await context.finish()
+        throw error
+      }
+      await context.finish()
     } catch {
-      throw WrappaError(
+      throw failure(error, step: step, lastLines: lines.lines)
+    }
+  }
+
+  /// What a step's failure fails the build with (docs/swift-api.md § "Failing").
+  private func failure(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
+    -> WrappaError
+  {
+    switch error {
+    case let timedOut as LockTimedOut:
+      // lock-timed-out: the lock, its stores, its holder.
+      let lock =
+        timedOut.location.declaration.lock
+        ?? StoreLockKey(
+          key: timedOut.location.key, sharedBy: timedOut.location.declaration.sharedBy)
+      let stores = plan.stores.filter { $0.lock == lock }.flatMap(\.names).sorted()
+      return WrappaError(
+        code: .lockTimedOut, summary: "\(step.label) failed: \(timedOut)", step: step,
+        lock: .init(lock: lock, stores: stores, holder: timedOut.holder))
+    case let exit as StepExit:
+      return WrappaError(
+        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
+        exitCode: exit.status, lastLines: lastLines)
+    case let error as WrappaError:
+      return error
+    case let failed as DownloadFailed:
+      // Each URL, and why it failed.
+      return WrappaError(
+        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
+        lastLines: lastLines,
+        failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
+    default:
+      return WrappaError(
         code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,
-        lastLines: lines.lines)
+        lastLines: lastLines)
     }
   }
 
@@ -206,6 +250,11 @@ struct Builder {
   /// built (docs/wrappfile/instructions.md § "LAUNCH").
   private func checkLaunchProgram(in contents: URL) throws {
     guard let path = plan.launch?.program, !path.hasPrefix("/") else { return }
+    try checkProgram(path, in: contents, for: "the app's launch")
+  }
+
+  /// A program in the app, which must be an executable file once the app is built.
+  private func checkProgram(_ path: String, in contents: URL, for what: String) throws {
     let program = Access.realPath(try AppPath.resolve(path, in: contents))
     let values = try? program.resourceValues(forKeys: [.isRegularFileKey])
     guard values?.isRegularFile == true,
@@ -214,7 +263,7 @@ struct Builder {
       throw WrappaError(
         code: .programMissing,
         summary:
-          "the app's launch runs \(path), which isn't an executable file in the app",
+          "\(what) runs \(path), which isn't an executable file in the app",
         path: path)
     }
   }

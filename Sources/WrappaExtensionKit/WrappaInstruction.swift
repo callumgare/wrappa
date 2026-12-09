@@ -114,6 +114,30 @@ package protocol CoreStepContext: StepContext {
   /// Waits for a started process to end by itself, and returns its exit status
   /// (docs/wrappfile/instructions.md § "WAIT"). Only from the work.
   func waitForProcess(_ name: String) async throws -> Int32
+  /// Declares what a mount needs: a `bind` source's read, a `fetch`'s request; a store's
+  /// is the planner's (docs/wrappfile/instructions.md § "RUN" - `--mount`).
+  func checkMount(_ mount: MountSpec) async throws
+  /// Places a `RUN`'s mounts in the tree, in order, before its command; returns them, to
+  /// be removed after it, whatever happens. Only from the work.
+  func placeMounts(_ mounts: [MountSpec]) async throws -> [PlacedMount]
+  /// Removes what `placeMounts` placed, newest first.
+  func removeMounts(_ mounts: [PlacedMount]) async
+  /// Places a `MOUNT`'s mount until its `UNMOUNT` or its stage's end, under the line's
+  /// `AS` name (docs/wrappfile/instructions.md § "MOUNT"). Only from the work.
+  func keepMount(_ mount: MountSpec) async throws
+  /// Removes a `MOUNT`'s mount by its name (docs/wrappfile/instructions.md § "UNMOUNT").
+  func unmount(_ name: String) async throws
+  /// A file or folder in a store, `store://<store>/<path>`, for `ADD` to read, with the
+  /// store's lock held for the step (docs/wrappfile/paths.md § "`store://`"). Only from
+  /// the work.
+  func storeFile(_ store: String, path: String) async throws -> URL
+}
+
+/// A mount placed in the tree, for removing it.
+package struct PlacedMount: Sendable, Hashable {
+  package var id: Int
+
+  package init(id: Int) { self.id = id }
 }
 
 /// What one `APP` says of the app: each value it gives, `nil` where it gives none.

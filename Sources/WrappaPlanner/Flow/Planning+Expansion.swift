@@ -12,6 +12,8 @@ struct ExpansionFrame {
   var name: String
   var at: SourceLocation
   var tryElses: Int
+  /// The name the use's `AS` gives the handle its body returns.
+  var asName: String?
 }
 
 // Custom instructions: registered where they're written, and planned where they're used,
@@ -108,7 +110,7 @@ extension Planning {
     let frame = ExpansionFrame(
       names: scope.names, params: scope.params, file: scope.file, expansion: expansion,
       definition: definition, name: name.uppercased(), at: node.syntax.location,
-      tryElses: scope.tryElses)
+      tryElses: scope.tryElses, asName: node.syntax.asName?.literal)
     flow.expansions += 1
     scope.names = definition.names
     scope.file = definition.file
@@ -222,6 +224,7 @@ extension Planning {
   /// See docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block".
   mutating func endExpansion(_ frame: ExpansionFrame) {
     let declared = scope.names
+    let returnedStore = stores.returned.removeValue(forKey: expansion.id)
     scope.names = frame.names
     scope.params = frame.params
     scope.file = frame.file
@@ -245,6 +248,11 @@ extension Planning {
       }
       scope.names[name] = entry
     }
+    // docs/wrappfile/stores.md § "A returned store" - declared where the caller names it,
+    // by its AS name alone.
+    if let returnedStore, let name = frame.asName {
+      scope.names[NameKey.value([], "store", name)] = returnedStore
+    }
   }
 
   /// A custom instruction's use in a build: its body's nodes planned where it's used.
@@ -260,6 +268,8 @@ extension Planning {
   mutating func planReturn(_ node: BoundNode) async {
     if let use = returnedUse(node) {
       await planUse(of: use, name: use.syntax.keyword.uppercased())
+    } else if let made = node.returned, made.name == "STORE" {
+      planReturnedStore(node)
     } else if let made = node.returned {
       problems.append(
         Problem(

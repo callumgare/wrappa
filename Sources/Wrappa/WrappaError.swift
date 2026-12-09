@@ -1,4 +1,5 @@
 import Foundation
+import WrappaRuntime
 
 /// A failure (docs/swift-api.md § "Failing").
 public struct WrappaError: Error, Sendable, CustomStringConvertible {
@@ -15,12 +16,15 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var path: String?
   /// For `download-failed`: each URL tried, in order, and why it failed.
   public var failures: [DownloadFailure]
+  /// For `lock-timed-out`: the lock, the stores using it, and its holder.
+  public var lock: LockWaited?
 
   public init(
     code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
     exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil,
-    failures: [DownloadFailure] = []
+    failures: [DownloadFailure] = [], lock: LockWaited? = nil
   ) {
+    self.lock = lock
     self.code = code
     self.summary = summary
     self.problems = problems
@@ -42,6 +46,20 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     }
   }
 
+  /// A lock a step waited for: its key and sharing, the names of the stores in the build
+  /// that use it, and who held it, as its file records it.
+  public struct LockWaited: Sendable, Hashable {
+    public var lock: StoreLockKey
+    public var stores: [String]
+    public var holder: LockHolder?
+
+    public init(lock: StoreLockKey, stores: [String], holder: LockHolder?) {
+      self.lock = lock
+      self.stores = stores
+      self.holder = holder
+    }
+  }
+
   public var description: String { summary }
 
   /// What kind of failure it is. A struct of static values, not an enum, so a new code
@@ -59,6 +77,8 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     public static let problems = Code(rawValue: "problems")
     /// A step failed.
     public static let stepFailed = Code(rawValue: "step-failed")
+    /// A store's lock wasn't free within the lock wait.
+    public static let lockTimedOut = Code(rawValue: "lock-timed-out")
     /// The program a `LAUNCH` or `APP --executable` names isn't in the app once built.
     public static let programMissing = Code(rawValue: "program-missing")
     /// A symlink in the app leads out of it, which signing would refuse.

@@ -1,0 +1,201 @@
+import Foundation
+import Synchronization
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaRuntime
+
+/// A store a step reaches, as the plan worked it out: its key, retention, sharing and
+/// lock (docs/wrappfile/stores.md § "Stores").
+package struct BuildStore: Sendable, Hashable {
+  package var key: String
+  package var retention: StoreRetention
+  package var sharedBy: StoreSharing
+  package var lock: StoreLockKey?
+
+  package init(
+    key: String, retention: StoreRetention, sharedBy: StoreSharing, lock: StoreLockKey?
+  ) {
+    self.key = key
+    self.retention = retention
+    self.sharedBy = sharedBy
+    self.lock = lock
+  }
+}
+
+/// A mount in place in a tree: what's at its target, the folders made for it, and the
+/// lock held while it's there.
+package struct MountInPlace: Sendable {
+  /// Its target in the tree.
+  var target: URL
+  /// The folders made above its target, deepest first, removed again if they're empty.
+  var madeFolders: [URL]
+  /// A store's lock it holds while it's in place.
+  var lock: StoreLockKey?
+  /// What outside the tree it links to: a store's folder, which its steps may write.
+  var outside: URL?
+  /// A `MOUNT`'s `AS` name, and its stage's place in the plan.
+  var name: String?
+  var stage: Int
+}
+
+/// What a build's steps share of stores and mounts: each store's folder, made once, each
+/// lock, taken once and held while a step or mount needs it, and the mounts a `MOUNT`
+/// placed (docs/wrappfile/stores.md § "How a lock is held",
+/// docs/wrappfile/processes-and-mounts.md § "What ends them").
+package actor BuildMounts {
+  package let roots: Roots
+  /// The app being built: a store's app, and the lock's holder.
+  package let appID: String
+  /// The build's session, whose folder its session stores are in.
+  package let session: String
+  /// How long a step waits for a lock another holds; nil: for ever.
+  package let lockWait: Duration?
+  /// The names of the build's stores that use each lock, for its events.
+  package let lockStores: [StoreLockKey: [String]]
+  private let onWaiting: @Sendable (StoreLockKey, [String], LockHolder?) -> Void
+  private let onTaken: @Sendable (StoreLockKey, [String]) -> Void
+  private var opened: [BuildStore: StoreLocation] = [:]
+  private var locks: [StoreLockKey: (lock: StoreLock, count: Int)] = [:]
+  /// The mounts `MOUNT`s placed, oldest first.
+  private var kept: [MountInPlace] = []
+  /// A step's mounts, by the id its instruction is given.
+  private var placed: [Int: MountInPlace] = [:]
+  private var nextID = 0
+
+  package init(
+    roots: Roots, appID: String, session: String, lockWait: Duration?,
+    lockStores: [StoreLockKey: [String]],
+    onWaiting: @escaping @Sendable (StoreLockKey, [String], LockHolder?) -> Void,
+    onTaken: @escaping @Sendable (StoreLockKey, [String]) -> Void
+  ) {
+    self.roots = roots
+    self.appID = appID
+    self.session = session
+    self.lockWait = lockWait
+    self.lockStores = lockStores
+    self.onWaiting = onWaiting
+    self.onTaken = onTaken
+  }
+
+  /// Opens a store for a step: its folder and link made, its lock taken if it has one,
+  /// then `contents/` and `store.json` made or checked
+  /// (docs/wrappfile/stores.md § "How a lock is held" - to make or open a store). Returns
+  /// the lock taken, for the caller to release.
+  package func open(_ store: BuildStore) async throws -> (StoreLocation, StoreLockKey?) {
+    let location: StoreLocation
+    if let known = opened[store] {
+      location = known
+    } else {
+      location = try StoreLocation(
+        app: appID, key: store.key, retention: store.retention, sharedBy: store.sharedBy,
+        lock: store.lock, roots: roots, session: session)
+    }
+    try location.prepare()
+    var held: StoreLockKey?
+    if location.lockFile != nil, let key = location.declaration.lock {
+      try await take(key, for: location)
+      held = key
+    }
+    do {
+      try location.complete()
+    } catch {
+      if let held { release(held) }
+      throw error
+    }
+    opened[store] = location
+    return (location, held)
+  }
+
+  /// Takes a lock, or counts one more use of it when the build holds it already: within
+  /// a build every step that needs it shares the one open file.
+  private func take(_ key: StoreLockKey, for location: StoreLocation) async throws {
+    if let held = locks[key] {
+      locks[key] = (held.lock, held.count + 1)
+      return
+    }
+    let names = lockStores[key] ?? []
+    let onWaiting = self.onWaiting
+    let waited = Mutex(false)
+    let lock = try await StoreLock.take(
+      for: location, holder: .build(appID), wait: lockWait
+    ) { holder in
+      waited.withLock { $0 = true }
+      onWaiting(key, names, holder)
+    }
+    if let held = locks[key] {
+      // Taken meanwhile by another use of this build's: the one file is shared.
+      lock.release()
+      locks[key] = (held.lock, held.count + 1)
+    } else {
+      locks[key] = (lock, 1)
+    }
+    if waited.withLock({ $0 }) { onTaken(key, names) }
+  }
+
+  /// Lets go of one use of a lock; the last lets the lock go.
+  package func release(_ key: StoreLockKey) {
+    guard let held = locks[key] else { return }
+    if held.count > 1 {
+      locks[key] = (held.lock, held.count - 1)
+    } else {
+      held.lock.release()
+      locks[key] = nil
+    }
+  }
+
+  /// A step's mount, placed, by the id its instruction holds it by.
+  package func add(_ mount: MountInPlace) -> Int {
+    nextID += 1
+    placed[nextID] = mount
+    return nextID
+  }
+
+  package func take(placed id: Int) -> MountInPlace? {
+    placed.removeValue(forKey: id)
+  }
+
+  /// A `MOUNT`'s mount, kept until its `UNMOUNT` or its stage's end.
+  package func keep(_ mount: MountInPlace) {
+    kept.append(mount)
+  }
+
+  /// The newest kept mount with a name, taken off the list.
+  package func take(kept name: String) -> MountInPlace? {
+    guard let index = kept.lastIndex(where: { $0.name == name }) else { return nil }
+    return kept.remove(at: index)
+  }
+
+  /// What the mounts in place link to outside the tree, which a step may write.
+  package var outside: [URL] {
+    (kept + Array(placed.values)).compactMap(\.outside)
+  }
+
+  /// Removes a mount: what's at its target, the folders made for it that are empty, and
+  /// its lock (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  package func remove(_ mount: MountInPlace) {
+    try? AppTree.removeTree(mount.target)
+    for folder in mount.madeFolders {
+      _ = rmdir(folder.path(percentEncoded: false))
+    }
+    if let lock = mount.lock { release(lock) }
+  }
+
+  /// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's in place at a
+  /// stage's end is removed there, newest first.
+  package func removeStage(_ stage: Int) {
+    while let index = kept.lastIndex(where: { $0.stage == stage }) {
+      remove(kept.remove(at: index))
+    }
+  }
+
+  /// A failed or cancelled build removes everything in place, newest first, and lets go
+  /// of every lock.
+  package func removeAll() {
+    for id in placed.keys.sorted().reversed() {
+      if let mount = placed.removeValue(forKey: id) { remove(mount) }
+    }
+    while let mount = kept.popLast() { remove(mount) }
+    for (_, held) in locks { held.lock.release() }
+    locks = [:]
+  }
+}

@@ -20,8 +20,12 @@ public struct App: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("APP is wrappa's own")
     }
-    if executable != nil { throw core.notYetSupported("APP --executable") }
-    if !stores.isEmpty { throw core.notYetSupported("APP --store") }
+    // docs/wrappfile/instructions.md § "APP" - a path in the app's MacOS/, as macOS looks
+    // for a bundle's executable only there.
+    if let executable, !executable.hasPrefix("MacOS/") || executable == "MacOS/" {
+      throw core.problem(
+        "wrong-kind", "APP --executable=\(executable): the app's executable is in its MacOS/")
+    }
     if iconChecksum != nil { throw core.notYetSupported("APP --icon-checksum") }
     // `wrappa` isn't an id: it would share the folders wrappa keeps stores shared by key in.
     if defaultID == "wrappa" {

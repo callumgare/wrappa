@@ -86,10 +86,13 @@ A case that starts processes may also have:
   that writes it runs in a copy of itself, as one with a `server` does. It
   runs `[--tag=<tag>] [--on-term=<file>] <command>`: `sleep <duration>`,
   `lines <count> <interval> <file>` (appends `line 1`, `line 2`, … one each
-  interval, then exits 0; a count of 0 never ends), `exit <status>`, and
+  interval, then exits 0; a count of 0 never ends), `exit <status>`,
   `daemonize <command> …` (a double fork with `setsid`, every file closed,
-  then the command). `--tag` puts a name in its arguments to find it by;
-  `--on-term` makes `SIGTERM` append the tag and a line break to a file,
+  then the command), and
+  `hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>]` (takes a
+  store's lock as wrappa does, writes the holder, prints `held`, and holds
+  it until `--for` passes or it's killed: [`stores/`](stores/README.md)).
+  `--tag` puts a name in its arguments to find it by; `--on-term` makes `SIGTERM` append the tag and a line break to a file,
   then exit 143.
 - `request`'s `search-path`, the folders programs are looked up on
   (`Configuration.searchPath`). Without one, a case is given macOS's own

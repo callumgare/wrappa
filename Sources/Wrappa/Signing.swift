@@ -24,7 +24,12 @@ enum InfoPlist {
 /// Signing the app, from the inside out, with `/usr/bin/codesign`, which macOS has
 /// without Xcode (docs/cli.md § "Signing").
 enum Signing {
-  static func sign(app: URL, entitlements: [String], signing: BuildRequest.Signing) throws {
+  /// `executable` is the app's, from `Contents/`: wrappa's launcher, or
+  /// `APP --executable`'s program.
+  static func sign(
+    app: URL, entitlements: [String], signing: BuildRequest.Signing,
+    executable executablePath: String = "MacOS/\(Builder.launcherName)"
+  ) throws {
     let entitlementsFile = app.deletingLastPathComponent()
       .appending(path: ".wrappa-entitlements.plist")
     var dictionary: [String: Any] = [:]
@@ -37,7 +42,7 @@ enum Signing {
     // seals the tree, the launch and Info.plist. Deepest first, so a bundle inside is
     // signed before what holds it.
     let contents = app.appending(path: "Contents")
-    let executable = contents.appending(path: "MacOS/\(Builder.launcherName)")
+    let executable = contents.appending(path: executablePath)
     // codesign counts whatever is in MacOS/ as code, so a script there is signed too; a
     // bundle inside (an app, a framework) is signed as one, after what's in it.
     let programs =

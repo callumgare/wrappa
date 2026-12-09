@@ -25,6 +25,9 @@ public struct Plan: Sendable {
   /// What the build may reach because its inputs name it, besides what the caller
   /// allowed (docs/wrappfile/input.md § "What it allows").
   package var inputAccess = Access()
+  /// The stores the build and the launch use, each once, in the order first declared
+  /// (docs/building/planning.md § "Its schema" - `stores`).
+  public var stores: [PlannedStore] = []
 
   /// Every step, in the run order.
   public var steps: [PlannedStep] { stages.flatMap(\.steps) }
@@ -41,6 +44,9 @@ public struct PlannedApp: Sendable, Hashable {
   public var launcherRevision: String
   /// The entitlements its `APP`s add up to, sorted.
   public var entitlements: [String]
+  /// `APP --executable`'s program, a path in the app from `Contents/`, in the launcher's
+  /// place; nil for wrappa's launcher (docs/wrappfile/instructions.md § "APP").
+  public var executable: String?
 }
 
 /// A stage as planned.
@@ -109,6 +115,14 @@ public struct PlannedStep: Sendable, Hashable {
   package var programs: [ResolvedProgram]?
   /// A step running a command: its `PATH` (docs/isolation.md § "The search path").
   public var searchPath: [String]?
+  /// The stores the step reaches, by the name it writes each under: its store mounts' and
+  /// its `store://` paths' (docs/wrappfile/stores.md § "Stores").
+  package var stores: [String: PlannedStore] = [:]
+  /// The folder a mount's relative source is in: its line's file's, in full.
+  package var folder: String?
+  /// Its mounts' `stage://` sources as written, each as the plan names it, the stage
+  /// built first (docs/wrappfile/paths.md § "`stage://`").
+  package var stageSources: [String: String] = [:]
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -238,7 +252,7 @@ extension Plan {
       "target": target.map(JSONValue.string) ?? .null,
       "app": app.json,
       "inputs": .object(inputs),
-      "stores": [],
+      "stores": .array(stores.map(\.json)),
       "signals": [],
       "stages": .array(stagesJSON),
       "build-end": ["steps": []],
@@ -254,7 +268,7 @@ extension Plan {
     [
       "format": "wrappa-plan/1",
       "launch": launch?.json ?? .null,
-      "stores": [],
+      "stores": .array(stores.map(\.json)),
       "app": app.json,
     ]
   }
@@ -309,7 +323,8 @@ extension PlannedApp {
       "id": id.map(JSONValue.string) ?? .null,
       "name": name.map(JSONValue.string) ?? .null,
       "icon": icon.map(JSONValue.string) ?? .null,
-      "executable": ["launcher": .string(launcherRevision)],
+      "executable": executable.map { ["program": .string($0)] }
+        ?? ["launcher": .string(launcherRevision)],
       "entitlements": .array(entitlements.map(JSONValue.string)),
     ]
   }
@@ -336,7 +351,9 @@ extension Plan {
         visit(parent)
       }
       for (position, step) in stages[stage].steps.flatMap(\.runnable).enumerated() {
-        if let needed = step.stageAddedFrom, let needed = index(of: needed) { visit(needed) }
+        for needed in step.stagesNeeded {
+          if let needed = index(of: needed) { visit(needed) }
+        }
         order.append((stage, position, step))
       }
     }
@@ -353,5 +370,15 @@ extension PlannedStep {
       source.hasPrefix("stage://")
     else { return nil }
     return String(source.dropFirst("stage://".count).prefix { $0 != "/" })
+  }
+
+  /// The stages a step needs built before it: the one an `ADD` adds from, and those its
+  /// mounts clone from, by their names in the plan.
+  public var stagesNeeded: [String] {
+    var names = stageAddedFrom.map { [$0] } ?? []
+    for source in stageSources.values.sorted() {
+      if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
+    }
+    return names
   }
 }

@@ -30,7 +30,10 @@ public struct Add: WrappaInstruction {
     }
     let stage = Self.stagePath(source)
     let download = Self.isDownload(source)
-    if stage == nil && !download && source.contains("://") {
+    // docs/wrappfile/paths.md § "`store://`" - ADD reads a store's file; which store, and
+    // that a build may reach it, is the planner's.
+    let store = StorePath.split(source)
+    if stage == nil && !download && store == nil && source.contains("://") {
       throw core.notYetSupported("ADD from \(source)")
     }
     let levels = try unpackLevels(core)
@@ -71,7 +74,8 @@ public struct Add: WrappaInstruction {
     // docs/wrappfile/instructions.md § "ADD" - a stage's path is always allowed: it's read
     // from that stage's tree, built first.
     let read =
-      stage == nil && !download ? try await step.fsAccess(source, checksum: checksum) : nil
+      stage == nil && !download && store == nil
+      ? try await step.fsAccess(source, checksum: checksum) : nil
     if let read, !levels.isEmpty, Self.isFolder(read) {
       throw core.problem(
         "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
@@ -85,6 +89,8 @@ public struct Add: WrappaInstruction {
         // Checked against the checksum as it's downloaded.
         from = try await core.download(
           source, checksum: checksum, mirrors: mirrors, name: name)
+      } else if let store {
+        from = try await core.storeFile(store.store, path: store.path)
       } else {
         from = try read ?? Self.stageFile(stage!, in: core)
         if let checksum {

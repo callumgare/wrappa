@@ -56,7 +56,6 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
 /// Every command in docs/cli.md exists, and isn't written yet.
 @Suite struct CommandTests {
   static let commands: [[String]] = [
-    ["store", "list"], ["store", "remove", "key", "--shared"],
     ["clean", "layers"], ["module", "wine", "audit", "--format", "json"],
   ]
 
@@ -74,10 +73,33 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
     ["lint"], ["plan", "Wrappfile", "--format", "yaml"], ["build", "Wrappfile"], ["store"],
     ["clean"], ["module"], ["plan", "Wrappfile", "--input", "t=a", "--input", "t=b"],
     ["lint", "Wrappfile", "--input", "novalue"],
+    ["build", "Wrappfile", "--out", "Drift.app", "--lock-wait", "soon"],
   ])
   func aWrongCommandLineExits2(arguments: [String]) throws {
     let ran = try wrappa(arguments)
     #expect(ran.status == 2)
+    #expect(ran.errorOutput.hasPrefix("error: "))
+  }
+
+  /// `wrappa store`'s command lines that are wrong, which exit 2 before any store is read,
+  /// so none of these reach the real home folder.
+  /// @see docs/cli.md § "wrappa store" - whose is required: --app <id>, --all-apps or --shared
+  /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong
+  @Test(arguments: [
+    ["store", "list", "--format", "yaml"],
+    ["store", "remove", "com.example.saves"],
+    ["store", "remove", "com.example.saves", "--shared", "--all-apps"],
+    ["store", "remove", "com.example.saves", "--app", "com.example.drift", "--shared"],
+    ["store", "remove", "com.example.saves", "--app", "com.example.drift", "--all-apps"],
+    ["store", "remove", "com.example.saves", "--shared", "--retention", "session"],
+    ["store", "remove", "--shared"],
+    // A key that breaks the rules is a value that doesn't parse.
+    ["store", "remove", "com/example", "--shared"],
+    ["store", "remove", ".hidden", "--shared"],
+  ])
+  func aWrongStoreCommandLineExits2(arguments: [String]) throws {
+    let ran = try wrappa(arguments)
+    #expect(ran.status == 2, "\(ran.errorOutput)")
     #expect(ran.errorOutput.hasPrefix("error: "))
   }
 

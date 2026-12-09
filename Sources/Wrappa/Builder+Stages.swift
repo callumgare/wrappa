@@ -1,6 +1,8 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
+import WrappaRuntime
 
 // Building the stages, in the run order.
 extension Builder {
@@ -12,15 +14,18 @@ extension Builder {
   /// it's built from (docs/wrappfile/instructions.md § "STAGE"). The last stage is the
   /// target, whose tree is the app's. Cloning on APFS shares the files' blocks rather than
   /// copying them.
-  func buildStages(work: URL, appName: String) async throws -> URL {
+  func buildStages(work: URL, appName: String, appID: String) async throws -> URL {
     guard let last = plan.stages.indices.last else {
       throw WrappaError(code: .stepFailed, summary: "the plan has no stage to build")
     }
     let built = BuiltStages()
     // docs/wrappfile/processes-and-mounts.md § "What ends them" - a failed step, or a
     // cancelled build, stops everything alive, newest first.
+    // docs/wrappfile/stores.md § "Where each lives" - the build's session stores are in
+    // its session's folder, removed when it ends.
+    let roots = wrappa.configuration.roots
     let session = BuildSession(
-      folder: FileManager.default.temporaryDirectory.appending(
+      folder: roots.temporary.appending(
         path: "wrappa/sessions/\(buildID)", directoryHint: .isDirectory),
       searchPath: wrappa.configuration.searchPath.folders,
       onProcessOutput: { [onEvent, buildID] name, stream, line in
@@ -32,19 +37,24 @@ extension Builder {
               "stream": .string(stream.rawValue), "line": .string(line),
             ]))
       })
-    defer { try? FileManager.default.removeItem(at: session.folder) }
+    defer { try? AppTree.removeTree(session.folder) }
+    let mounts = makeMounts(roots: roots, appID: appID)
     do {
-      try await buildStage(last, work: work, appName: appName, built: built, session: session)
+      try await buildStage(
+        last, work: work, appName: appName, built: built, session: session, mounts: mounts)
     } catch {
       await session.processes.stopAll()
+      await mounts.removeAll()
       throw error
     }
+    await mounts.removeAll()
     return built.trees[last]!.deletingLastPathComponent()
   }
 
   /// One stage, once, and what it needs first.
   func buildStage(
-    _ index: Int, work: URL, appName: String, built: BuiltStages, session: BuildSession
+    _ index: Int, work: URL, appName: String, built: BuiltStages, session: BuildSession,
+    mounts: BuildMounts
   ) async throws {
     guard built.trees[index] == nil else { return }
     let manager = FileManager.default
@@ -60,7 +70,8 @@ extension Builder {
           code: .stepFailed, summary: "the stage \(parent) isn't in the plan, to build on")
       }
       try await buildStage(
-        parentIndex, work: work, appName: appName, built: built, session: session)
+        parentIndex, work: work, appName: appName, built: built, session: session,
+        mounts: mounts)
       let tree = built.trees[parentIndex]!
       try Self.checkSpecialFiles(in: tree, stage: parent)
       try manager.copyItem(at: tree.deletingLastPathComponent(), to: app)
@@ -77,11 +88,13 @@ extension Builder {
     // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md § "LAYER-HINT").
     let runnable = stage.steps.flatMap(\.runnable)
     for (position, planned) in runnable.enumerated() {
-      if let needed = planned.stageAddedFrom,
-        let neededIndex = plan.stages.firstIndex(where: { $0.name == needed })
-      {
+      for needed in planned.stagesNeeded {
+        guard let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) else {
+          continue
+        }
         try await buildStage(
-          neededIndex, work: work, appName: appName, built: built, session: session)
+          neededIndex, work: work, appName: appName, built: built, session: session,
+          mounts: mounts)
       }
       built.number += 1
       let step = BuildEvent.Step(
@@ -92,7 +105,7 @@ extension Builder {
       do {
         try await run(
           planned, step: step, contents: contents, work: work, stages: built.byName(plan),
-          session: session, stage: index)
+          session: session, mounts: mounts, stage: index)
       } catch {
         emit(
           .stepFinished,
@@ -113,8 +126,54 @@ extension Builder {
     // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
     // the end of a stage is stopped, newest first, before a stage built FROM it starts.
     await session.processes.stopStage(index)
+    await mounts.removeStage(index)
     emit(.stageFinished, ["stage": stageName, "outcome": "built"])
     built.trees[index] = contents
+  }
+
+  /// What the build's steps share of stores and mounts, its lock events reported as the
+  /// builder's (docs/wrappfile/states-and-signals.md § "The builder's events").
+  func makeMounts(roots: Roots, appID: String) -> BuildMounts {
+    var lockStores: [StoreLockKey: [String]] = [:]
+    for store in plan.stores {
+      if let lock = store.lock { lockStores[lock, default: []] += store.names }
+    }
+    let onEvent = self.onEvent
+    let buildID = self.buildID
+    return BuildMounts(
+      roots: roots, appID: appID, session: buildID, lockWait: request.lockWait,
+      lockStores: lockStores.mapValues { $0.sorted() },
+      onWaiting: { lock, stores, holder in
+        onEvent(
+          BuildEvent(
+            kind: .lockWaiting, build: buildID, time: Date(),
+            fields: [
+              "lock": Self.lockJSON(lock, stores: stores),
+              "holder": holder.map(Self.holderJSON) ?? .null,
+            ]))
+      },
+      onTaken: { lock, stores in
+        onEvent(
+          BuildEvent(
+            kind: .lockTaken, build: buildID, time: Date(),
+            fields: ["lock": Self.lockJSON(lock, stores: stores)]))
+      })
+  }
+
+  /// A lock in an event: its key and sharing, and the build's stores that use it.
+  static func lockJSON(_ lock: StoreLockKey, stores: [String]) -> JSONValue {
+    [
+      "key": .string(lock.key), "shared-by": .string(lock.sharedBy.rawValue),
+      "stores": .array(stores.map(JSONValue.string)),
+    ]
+  }
+
+  /// A lock's holder, as its file records it.
+  static func holderJSON(_ holder: LockHolder) -> JSONValue {
+    [
+      "pid": .number(Double(holder.pid)), "kind": .string(holder.kind.rawValue),
+      "app": .string(holder.app), "since": .string(holder.since),
+    ]
   }
 
   /// A special file (a FIFO, a socket, a device) left in a tree fails the build where the

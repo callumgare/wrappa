@@ -1,0 +1,290 @@
+import Foundation
+import Synchronization
+
+/// Who holds a lock, as its file records it: only a description, as the lock is the
+/// `flock` (docs/wrappfile/stores.md § "How a lock is held").
+public struct LockHolder: Codable, Sendable, Hashable {
+  /// The process holding the open file.
+  public var pid: Int32
+  public var kind: Kind
+  /// The app being built, for a build; the app running, for a launch.
+  public var app: String
+  /// When it was taken, ISO 8601, as written.
+  public var since: String
+
+  public init(pid: Int32, kind: Kind, app: String, since: String) {
+    self.pid = pid
+    self.kind = kind
+    self.app = app
+    self.since = since
+  }
+
+  /// This process, a build of an app.
+  public static func build(_ app: String) -> LockHolder {
+    LockHolder(pid: getpid(), kind: .build, app: app, since: now())
+  }
+
+  /// This process, an app running.
+  public static func app(_ app: String) -> LockHolder {
+    LockHolder(pid: getpid(), kind: .app, app: app, since: now())
+  }
+
+  /// Now, ISO 8601 with its offset.
+  static func now() -> String {
+    Date().formatted(Date.ISO8601FormatStyle(timeZone: .current))
+  }
+
+  /// `build` or `app`; extensible, so a holder of a kind written later is still read.
+  public struct Kind: Codable, Sendable, Hashable, RawRepresentable, CustomStringConvertible {
+    public var rawValue: String
+    public init(rawValue: String) { self.rawValue = rawValue }
+    public init(from decoder: Decoder) throws {
+      rawValue = try decoder.singleValueContainer().decode(String.self)
+    }
+    public func encode(to encoder: Encoder) throws {
+      var container = encoder.singleValueContainer()
+      try container.encode(rawValue)
+    }
+    public var description: String { rawValue }
+
+    public static let build = Kind(rawValue: "build")
+    public static let app = Kind(rawValue: "app")
+  }
+
+  /// The holder as the lock's file holds it.
+  var jsonText: String {
+    "{\"pid\": \(pid), \"kind\": \(jsonString(kind.rawValue)), \"app\": \(jsonString(app)), \"since\": \(jsonString(since))}\n"
+  }
+
+  /// The holder a lock's file records, or nil when it holds none that can be read.
+  static func read(_ data: Data) -> LockHolder? {
+    guard
+      let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      let pid = (object["pid"] as? NSNumber)?.int32Value,
+      let kind = object["kind"] as? String, let app = object["app"] as? String
+    else { return nil }
+    return LockHolder(
+      pid: pid, kind: Kind(rawValue: kind), app: app, since: object["since"] as? String ?? "")
+  }
+
+  /// The holder in words: `app com.example.drift (pid 4182, since …)`.
+  public var summary: String {
+    "\(kind.rawValue) \(app) (pid \(pid)\(since.isEmpty ? "" : ", since \(since)"))"
+  }
+}
+
+/// Whether a lock is held, and by whom, read without keeping it.
+public struct LockState: Sendable, Hashable {
+  public var held: Bool
+  /// As the lock's file records it; nil when it isn't held, or records none.
+  public var holder: LockHolder?
+
+  public init(held: Bool, holder: LockHolder?) {
+    self.held = held
+    self.holder = holder
+  }
+}
+
+/// A lock's wait ended with another still holding it.
+public struct LockTimedOut: Error, Sendable, CustomStringConvertible {
+  /// Who held it when the wait ended, as its file recorded it.
+  public var holder: LockHolder?
+  /// The store whose lock it is.
+  public var location: StoreLocation
+  public var wait: Duration
+
+  public var description: String {
+    let lock = location.declaration.lock.map { "\($0.key) (shared by \($0.sharedBy.rawValue))" }
+    return
+      "the lock \(lock ?? location.key) of the store \(location.key) wasn't free within \(wait): \(holder.map { "held by \($0.summary)" } ?? "held by another")"
+  }
+}
+
+/// A store's lock, held: its file open and `flock`ed, with close-on-exec set, until
+/// `release()` (docs/wrappfile/stores.md § "How a lock is held"). Never an `fcntl` lock,
+/// and the lock's file is never removed.
+public final class StoreLock: Sendable {
+  /// The lock's file.
+  public let file: URL
+  /// The lock's key and sharing.
+  public let key: StoreLockKey
+  private let descriptor: Mutex<Int32>
+
+  init(file: URL, key: StoreLockKey, descriptor: Int32) {
+    self.file = file
+    self.key = key
+    self.descriptor = Mutex(descriptor)
+  }
+
+  deinit {
+    release()
+  }
+
+  /// Releases the lock, closing its file. Releasing it again does nothing.
+  public func release() {
+    descriptor.withLock { descriptor in
+      if descriptor >= 0 {
+        close(descriptor)
+        descriptor = -1
+      }
+    }
+  }
+
+  /// Whether it's still held by this.
+  public var isHeld: Bool { descriptor.withLock { $0 >= 0 } }
+
+  /// Whether its open file has close-on-exec set, so a program started while it's held
+  /// doesn't inherit it.
+  package var isCloseOnExec: Bool {
+    descriptor.withLock { $0 >= 0 && fcntl($0, F_GETFD) & FD_CLOEXEC != 0 }
+  }
+
+  /// What trying to take a lock once gave.
+  public enum TakeResult: Sendable {
+    case taken(StoreLock)
+    /// Another holds it; its holder, as the file records it, if it records one.
+    case refused(holder: LockHolder?)
+  }
+
+  /// Tries once to take a store's lock: opens `<store>/lock` (made if it's missing, mode
+  /// `0644`, following the link; the store's folder and link are made first if they're
+  /// gone), checks it's the lock's file, then `flock(LOCK_EX | LOCK_NB)`. Taken, the
+  /// holder is written over the file's contents, its `since` now.
+  public static func tryTake(for location: StoreLocation, holder: LockHolder) throws
+    -> TakeResult
+  {
+    guard let lockFile = location.lockFile, let lock = location.declaration.lock else {
+      throw StoreError(
+        .noLock, "the store \(location.key) has no lock file to take", key: location.key)
+    }
+    let link = location.lockLink.path(percentEncoded: false)
+    for _ in 0..<StoreLocation.attempts {
+      var info = stat()
+      if lstat(link, &info) != 0 {
+        guard errno == ENOENT else { throw StoreError.posix("couldn't read", link) }
+        try location.prepare()
+      }
+      let descriptor = open(link, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
+      if descriptor < 0 {
+        if errno == ENOENT { continue }
+        throw StoreError.posix("couldn't open the lock", link, key: location.key)
+      }
+      switch try attempt(descriptor, link: link, expected: lockFile, key: location.key) {
+      case .free:
+        var written = holder
+        written.since = LockHolder.now()
+        write(holder: written, to: descriptor)
+        return .taken(StoreLock(file: lockFile, key: lock, descriptor: descriptor))
+      case .held(let holder):
+        return .refused(holder: holder)
+      }
+    }
+    throw StoreError(
+      .failed, "the store \(location.key)'s folder kept vanishing while its lock was taken",
+      key: location.key)
+  }
+
+  /// Takes a store's lock, trying again each second while another holds it: `onWaiting`
+  /// is told the holder at the first refusal, and after `wait` (nil: never) it fails with
+  /// `LockTimedOut`, naming the holder.
+  public static func take(
+    for location: StoreLocation, holder: LockHolder, wait: Duration? = nil,
+    onWaiting: @Sendable (LockHolder?) -> Void = { _ in }
+  ) async throws -> StoreLock {
+    let clock = ContinuousClock()
+    let start = clock.now
+    var waiting = false
+    while true {
+      switch try tryTake(for: location, holder: holder) {
+      case .taken(let lock):
+        return lock
+      case .refused(let current):
+        if !waiting {
+          waiting = true
+          onWaiting(current)
+        }
+        var pause = Duration.seconds(1)
+        if let wait {
+          let left = wait - (clock.now - start)
+          if left <= .zero {
+            throw LockTimedOut(holder: current, location: location, wait: wait)
+          }
+          pause = min(pause, left)
+        }
+        try await Task.sleep(for: pause)
+      }
+    }
+  }
+
+  /// Whether a store's lock is held, and by whom, read without keeping it (a shared
+  /// `flock` taken and let go at once); nil for a store without a lock file.
+  public static func state(of location: StoreLocation) -> LockState? {
+    guard location.lockFile != nil else { return nil }
+    return state(link: location.lockLink)
+  }
+
+  /// Whether the lock a store's link leads to is held. A link leading nowhere is a lock
+  /// nobody holds.
+  package static func state(link: URL) -> LockState {
+    let descriptor = open(link.path(percentEncoded: false), O_RDONLY | O_CLOEXEC)
+    guard descriptor >= 0 else { return LockState(held: false, holder: nil) }
+    defer { close(descriptor) }
+    if flock(descriptor, LOCK_SH | LOCK_NB) == 0 {
+      flock(descriptor, LOCK_UN)
+      return LockState(held: false, holder: nil)
+    }
+    return LockState(held: true, holder: readHolder(descriptor))
+  }
+
+  /// What one `flock` attempt on an open lock file found.
+  enum Attempt {
+    case free
+    case held(LockHolder?)
+  }
+
+  /// Checks an open file is the lock's file, by its device and inode, then tries
+  /// `flock(LOCK_EX | LOCK_NB)`. Refused, the file is closed. Free, the caller keeps it.
+  static func attempt(_ descriptor: Int32, link: String, expected: URL?, key: String) throws
+    -> Attempt
+  {
+    if let expected {
+      let path = expected.path(percentEncoded: false)
+      var opened = stat()
+      var real = stat()
+      guard fstat(descriptor, &opened) == 0, stat(path, &real) == 0,
+        opened.st_dev == real.st_dev, opened.st_ino == real.st_ino
+      else {
+        close(descriptor)
+        throw StoreError(
+          .lockElsewhere,
+          "the store \(key)'s lock link, \(link), doesn't lead to its lock's file, \(path): a link on the way leads elsewhere, so it isn't taken",
+          key: key)
+      }
+    }
+    if flock(descriptor, LOCK_EX | LOCK_NB) == 0 {
+      return .free
+    }
+    let code = errno
+    let holder = readHolder(descriptor)
+    close(descriptor)
+    guard code == EWOULDBLOCK else {
+      throw StoreError.posix("couldn't lock", link, code: code, key: key)
+    }
+    return .held(holder)
+  }
+
+  /// Writes the holder over the file's contents.
+  static func write(holder: LockHolder, to descriptor: Int32) {
+    let bytes = Array(holder.jsonText.utf8)
+    ftruncate(descriptor, 0)
+    _ = pwrite(descriptor, bytes, bytes.count, 0)
+  }
+
+  /// The holder an open lock file records.
+  static func readHolder(_ descriptor: Int32) -> LockHolder? {
+    var buffer = [UInt8](repeating: 0, count: 64 * 1024)
+    let count = pread(descriptor, &buffer, buffer.count, 0)
+    guard count > 0 else { return nil }
+    return LockHolder.read(Data(buffer[0..<count]))
+  }
+}

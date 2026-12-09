@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// A build, described: every flag of `wrappa build`, by name. `lint` and `plan` take the
@@ -17,6 +18,16 @@ public struct BuildRequest: Sendable {
   public var signing: Signing
   /// Where the app goes, and what may be there; without one, the app is left staged.
   public var destination: Destination?
+  /// How long a step waits for a store's lock another build or app holds before the
+  /// build fails (`--lock-wait`); 30 minutes by default
+  /// (docs/wrappfile/stores.md § "Stores").
+  public var lockWait: Duration = .seconds(30 * 60)
+
+  /// A length of time as `--lock-wait` takes it, in Docker's format (`30s`, `1h30m`), or
+  /// nil for text that isn't one (docs/wrappfile/types.md § "Text with a meaning").
+  public static func duration(_ text: String) -> Duration? {
+    DurationText.seconds(text).map { .milliseconds(Int64(($0 * 1000).rounded())) }
+  }
 
   public init(wrappfile: URL) {
     self.wrappfile = wrappfile

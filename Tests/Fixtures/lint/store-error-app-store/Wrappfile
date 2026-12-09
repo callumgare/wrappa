@@ -2,3 +2,4 @@ STORE scratch --retention=session
 STORE saves --key=com.example.own.saves
 APP --default-id=com.example.own --store=saves
 APP --executable=MacOS/own --store=scratch
+RUN /usr/bin/true

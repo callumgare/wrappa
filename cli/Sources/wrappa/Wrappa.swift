@@ -177,13 +177,19 @@ struct Build: WrappaRunnable {
   var events: PlanFormat?
 
   func execute() async throws {
-    if sign != nil || cache != "all" || lockWait != nil {
+    if sign != nil || cache != "all" {
       // A well-formed command wrappa can't do yet fails (1), not a wrong command line (2).
-      FileHandle.standardError.write(
-        Data("error: --sign, --cache and --lock-wait come with M3\n".utf8))
+      FileHandle.standardError.write(Data("error: --sign and --cache come with M3\n".utf8))
       throw ExitCode(ExitCodes.failed)
     }
+    let wait = try lockWait.map { text in
+      guard let wait = BuildRequest.duration(text) else {
+        throw ValidationError("--lock-wait \(text) isn't a duration: write it as 30s or 1h30m")
+      }
+      return wait
+    }
     var request = try planning.request()
+    if let wait { request.lockWait = wait }
     request.destination = .init(
       absolute(out), replacing: force ? .anything : .sameBundleID)
     request.app.id = appID
@@ -328,25 +334,6 @@ protocol CommandGroup: WrappaRunnable {}
 extension CommandGroup {
   func execute() async throws {
     throw ValidationError("missing subcommand")
-  }
-}
-
-struct Store: CommandGroup {
-  static let configuration = CommandConfiguration(
-    abstract: "Lists and removes stores.", subcommands: [List.self, Remove.self])
-
-  struct List: NotImplemented {
-    static let configuration = CommandConfiguration(abstract: "Lists the stores on the Mac.")
-  }
-
-  struct Remove: NotImplemented {
-    static let configuration = CommandConfiguration(abstract: "Removes a store.")
-    @Argument(help: "The store's key.") var key: String
-    @Option(help: "One app's store shared by its app.") var app: String?
-    @Flag(name: .customLong("all-apps"), help: "That key's store for every app.") var allApps =
-      false
-    @Flag(help: "The store shared by key.") var shared = false
-    @Option(help: "keep or cache, when both have the key.") var retention: String?
   }
 }
 

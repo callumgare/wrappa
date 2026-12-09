@@ -32,6 +32,10 @@ public struct BuildEvent: Sendable {
     public static let signingStarted = Kind(rawValue: "signing-started")
     public static let signingFinished = Kind(rawValue: "signing-finished")
     public static let installed = Kind(rawValue: "installed")
+    /// A lock is taken by another, and the step waits.
+    public static let lockWaiting = Kind(rawValue: "lock-waiting")
+    /// The lock a step waited for is its.
+    public static let lockTaken = Kind(rawValue: "lock-taken")
   }
 
   /// A step, as events name it: `#5 [game 3/7] RUN ./install.sh`.

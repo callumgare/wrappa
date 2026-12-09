@@ -69,6 +69,8 @@ extension Planning {
     case "FOR": await planFor(node)
     case "LAYER-HINT": await planLayerHint(node)
     case "RETURN": await planReturn(node)
+    case "STORE": planStore(node)
+    case "LOCK": planLock(node)
     case "LAUNCH" where node.syntax.body == nil: planLaunch(node.syntax)
     case "LAUNCH": recordLaunchBlock(node)
     case _ where keyword.words[0] == "REGISTER": planRegister(node, keyword)
@@ -85,7 +87,8 @@ extension Planning {
   /// A use planned as a step: with what planning found for it
   /// (docs/building/planning.md § "Its schema").
   mutating func recordStep(
-    _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext
+    _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
+    mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:])
   ) async {
     var step = PlannedStep(
       keyword: keyword,
@@ -98,6 +101,10 @@ extension Planning {
       if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
     }
+    if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
+    step.stores = mounts.stores
+    step.stageSources = mounts.stages
+    if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath
     track(&step, asName: node.asName?.literal)

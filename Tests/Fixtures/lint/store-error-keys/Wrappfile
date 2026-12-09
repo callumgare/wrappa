@@ -8,3 +8,4 @@ REGISTER INSTRUCTION download-cache
   RETURN STORE --retention=cache
 END
 LAUNCH /usr/bin/true
+RUN /usr/bin/true

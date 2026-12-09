@@ -56,6 +56,9 @@ final class Scope: ValueEnvironment {
   /// What a state read in a launch is written in front of: the module names the bodies
   /// being expanded are reached through (docs/building/planning.md § "Its schema").
   var readPrefix = ""
+  /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
+  /// read by, for the plan's `stores`.
+  var storesRead: [(DeclID, String)] = []
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -77,19 +80,12 @@ final class Scope: ValueEnvironment {
       guard let value = consts[id] else { throw undeclared(lookup, at: location) }
       return value
     case "state":
-      let id = try declared(lookup, at: location)
-      guard let state = states[id] else { throw undeclared(lookup, at: location) }
-      if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
-      // docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error.
-      guard let value = state.value else {
-        throw Problem(
-          check: "state-not-set",
-          message: "\(lookup.base) has no value here: nothing has set it yet", location: location)
-      }
-      return value
+      return try readState(lookup, at: location)
     case "param" where lookup.modules.isEmpty:
       guard let value = params[lookup.name] else { throw undeclared(lookup, at: location) }
       return value
+    case "store":
+      return try readStore(lookup, at: location)
     case _ where !lookup.modules.isEmpty:
       throw Problem(
         check: "not-yet-supported",
@@ -99,13 +95,46 @@ final class Scope: ValueEnvironment {
       return try readPlatform(lookup, at: location)
     case "error":
       return try readFailure(lookup, at: location)
-    case "signal", "process", "store":
+    case "signal", "process":
       throw Problem(
         check: "not-yet-supported",
         message: "\(lookup.base): \(lookup.namespace)s are read from M3", location: location)
     default:
       throw undeclared(lookup, at: location)
     }
+  }
+
+  /// docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error; in a
+  /// launch it's known when reached.
+  private func readState(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+    -> Evaluated
+  {
+    let id = try declared(lookup, at: location)
+    guard let state = states[id] else { throw undeclared(lookup, at: location) }
+    if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
+    guard let value = state.value else {
+      throw Problem(
+        check: "state-not-set",
+        message: "\(lookup.base) has no value here: nothing has set it yet", location: location)
+    }
+    return value
+  }
+
+  /// `${store.<name>}`: the store's folder, read only in a `LAUNCH` block, when the app
+  /// reaches it; read in a build, it fails the plan, as a build step mounts a store instead
+  /// (docs/wrappfile/stores.md § "At launch").
+  private func readStore(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+    -> Evaluated
+  {
+    let id = try declared(lookup, at: location)
+    guard inLaunch else {
+      throw Problem(
+        check: "wrong-context",
+        message: "\(lookup.base) is read only in a LAUNCH block: a build step mounts a store "
+          + "instead (--mount=type=store,…)", location: location)
+    }
+    storesRead.append((id, readPrefix + lookup.modules.map { $0 + "::" }.joined() + lookup.name))
+    return .reached(["read": .string(readPrefix + lookup.base)])
   }
 
   /// docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at

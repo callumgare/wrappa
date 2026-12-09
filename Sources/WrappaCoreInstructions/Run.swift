@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// `RUN`: runs a shell command, sandboxed (docs/wrappfile/instructions.md § "RUN").
 ///
-/// Mounts, signals and a command runner's options come later in M3 and in M5.
+/// Signals and a command runner's options come later in M3 and in M5.
 public struct Run: WrappaInstruction {
   public static let keyword = "RUN"
 
@@ -23,7 +23,7 @@ public struct Run: WrappaInstruction {
       throw step.refuse("RUN is wrappa's own")
     }
     for (option, given) in [
-      ("--mount", !mounts.isEmpty), ("--monitor-process", !monitorProcess.isEmpty),
+      ("--monitor-process", !monitorProcess.isEmpty),
       ("--fail-when", !failWhen.isEmpty), ("--done-when", !doneWhen.isEmpty),
     ] where given {
       throw core.notYetSupported("RUN \(option)")
@@ -38,13 +38,25 @@ public struct Run: WrappaInstruction {
     if network == "default" {
       try await step.networkAccess()
     }
+    // docs/wrappfile/instructions.md § "RUN" - `--mount`: placed before the shell starts
+    // and removed after, whatever happens.
+    let specs = try mounts.map { try Mount.spec($0, core) }
+    for spec in specs { try await core.checkMount(spec) }
     let shellCommand = try command.shellText()
     let path = try await core.usePrograms(
       (ShellWords.firstProgram(shellCommand).map { [$0] } ?? []) + uses)
     try await step.work("run") {
       let environment = try Self.environment(core, path: path)
-      let status = try await core.runProgram(
-        "/bin/sh", arguments: ["-c", shellCommand], environment: environment, timeout: limit)
+      let placed = try await core.placeMounts(specs)
+      let status: Int32
+      do {
+        status = try await core.runProgram(
+          "/bin/sh", arguments: ["-c", shellCommand], environment: environment, timeout: limit)
+      } catch {
+        await core.removeMounts(placed)
+        throw error
+      }
+      await core.removeMounts(placed)
       if status != 0 {
         throw StepExit(status: status)
       }

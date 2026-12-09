@@ -140,6 +140,8 @@ struct Planning {
   var editorRegistered = false
   /// What's alive along the stage being planned.
   var processes = AliveState()
+  /// The stores and locks declared, and the stores the build and the launch use.
+  var stores = StorePlanning()
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet { scope.readPrefix = expansion.readPrefix }
@@ -257,16 +259,26 @@ struct Planning {
       stages = planned + [PlannedStage(name: nil, from: nil, steps: steps)]
     }
     readWarnings()
+    checkReturnedStoreKeys()
     problems = Self.once(problems)
     // docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
     // but not planned.
-    if launch == nil && problems.isEmpty && !scope.readsUngiven {
+    if launch == nil && app.executable == nil && problems.isEmpty && !scope.readsUngiven {
       problems.append(
         Problem(
           check: "no-launch",
-          message: "nothing says what the app runs: give it a LAUNCH",
+          message: "nothing says what the app runs: give it a LAUNCH, or an APP --executable",
           location: nil))
     }
+    // docs/wrappfile/instructions.md § "APP" - a target with --executable has no LAUNCH.
+    if let launch, let executable = app.executable {
+      problems.append(
+        Problem(
+          check: "launch-and-executable",
+          message: "the app's executable is \(executable) (APP --executable), so nothing would "
+            + "run its LAUNCH: give one or the other", location: launch.at))
+    }
+    recordStoresRead()
     if !problems.isEmpty {
       throw PlanningFailed(problems: problems, warnings: Self.once(warnings))
     }
@@ -276,15 +288,31 @@ struct Planning {
       app: PlannedApp(
         id: request.appID ?? app.defaultID, name: app.name, icon: request.icon ?? app.icon,
         launcherRevision: request.launcherRevision,
-        entitlements: Array(Set(app.entitlements)).sorted()),
+        entitlements: Array(Set(app.entitlements)).sorted(), executable: app.executable),
       inputs: scope.inputsRead, stages: stages,
       launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaRevision,
       inputAccess: Access(
         paths: access.paths.filter { !request.access.paths.contains($0) },
-        requests: access.requests.filter { !request.access.requests.contains($0) }))
+        requests: access.requests.filter { !request.access.requests.contains($0) }),
+      stores: plannedStores)
   }
 
   mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
+    async
+  {
+    let stepsBefore = steps.count
+    await planInstructionUse(instruction, bound)
+    // A MOUNT that fails to plan is reported there, not again at its UNMOUNT.
+    if instruction.signature.keyword == "MOUNT", steps.count == stepsBefore,
+      let name = bound.syntax.asName?.literal
+    {
+      processes.failedMounts.insert(name)
+    }
+  }
+
+  private mutating func planInstructionUse(
+    _ instruction: any WrappaInstruction.Type, _ bound: BoundNode
+  )
     async
   {
     let node = bound.syntax
@@ -297,7 +325,9 @@ struct Planning {
       guard await stageSource(path, at: source.location) != nil else { return }
     }
     guard var planned = use(of: bound) else { return }
-    if signature.keyword == "RUN" { warnRunMount(planned.use, at: node.location) }
+    guard let stageSources = await planMounts(signature.keyword, &planned, node: node) else {
+      return
+    }
     if signature.keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
       StagePath.split(path) != nil
     {
@@ -307,7 +337,6 @@ struct Planning {
     let (use, optionLocations, argumentLocations) = (
       planned.use, planned.options, planned.arguments
     )
-    let foreign = planned.foreign
     let made: any WrappaInstruction
     do {
       made = try instruction.make(use)
@@ -321,6 +350,12 @@ struct Planning {
       }
       return
     }
+    // docs/wrappfile/stores.md § "Stores" - the stores a step reaches, each one a build
+    // may reach; APP --store's, each one the app's program may find.
+    guard let reached = storesReached(by: signature.keyword, use, at: node.location) else {
+      return
+    }
+    if signature.keyword == "APP" { checkAppStores(use, at: node.location) }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location)
     do {
@@ -334,48 +369,14 @@ struct Planning {
           check: "refused", message: "\(signature.keyword): \(error)", location: node.location))
       return
     }
-    // docs/wrappfile/instructions.md § "EDIT" - an option no editor in the stage takes is
-    // an error. wrappa's own editors are declared on EDIT; a registered one's are planned
-    // from M5, so with none registered, an option EDIT doesn't declare is no editor's.
-    if signature.keyword == "EDIT" && !editorRegistered && !foreign.isEmpty {
-      for option in foreign {
-        problems.append(
-          Problem(
-            check: "unknown-option",
-            message: "EDIT --\(option.name): no editor in the stage takes it",
-            location: option.location))
-      }
-      return
-    }
-    // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is its command
-    // runner's; EDIT's are its editors'. Neither is planned until M3.
-    if let option = foreign.first {
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message:
-            "\(signature.keyword) --\(option.name): a command runner's, editor's or signal's "
-            + "options are planned from M3",
-          location: option.location))
-      return
-    }
+    if reportForeign(signature.keyword, planned.foreign) { return }
     if let record = await context.app {
       merge(record)
       return
     }
-    await recordStep(signature.keyword, use: use, node: node, context: context)
-  }
-
-  /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up
-  /// (docs/wrappfile/instructions.md § "APP").
-  mutating func merge(_ record: AppRecord) {
-    app.defaultID = record.defaultID ?? app.defaultID
-    app.name = record.name ?? app.name
-    if let icon = record.icon {
-      app.icon = icon
-      app.iconChecksum = record.iconChecksum
-    }
-    app.entitlements += record.entitlements
+    await recordStep(
+      signature.keyword, use: use, node: node, context: context,
+      mounts: (reached, stageSources))
   }
 }
 

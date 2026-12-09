@@ -156,4 +156,39 @@ actor PlanStepContext: CoreStepContext {
   nonisolated func stageContents(_ stage: String) throws -> URL {
     throw Refusal("a stage's tree is built after it's planned")
   }
+
+  /// A mount's source is checked as an `ADD`'s is: a bind's path of the Mac's must be
+  /// allowed and there; a fetch is pinned by its `sha256`, so it needs nothing allowed
+  /// (docs/wrappfile/instructions.md § "RUN" - its mounts).
+  func checkMount(_ mount: MountSpec) async throws {
+    switch mount.kind {
+    case .bind:
+      guard let source = mount.source, StagePath.split(source) == nil,
+        StorePath.split(source) == nil
+      else { return }
+      _ = try await fsAccess(source, checksum: nil)
+    case .fetch:
+      if let url = mount.url { try await requestAccess(url, pinned: true) }
+    case .store:
+      return
+    }
+  }
+
+  nonisolated func placeMounts(_ mounts: [MountSpec]) async throws -> [PlacedMount] {
+    throw Refusal("a mount is placed from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func removeMounts(_ mounts: [PlacedMount]) async {}
+
+  nonisolated func keepMount(_ mount: MountSpec) async throws {
+    throw Refusal("a mount is placed from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func unmount(_ name: String) async throws {
+    throw Refusal("a mount is removed from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func storeFile(_ store: String, path: String) async throws -> URL {
+    throw Refusal("a store is read from a step's work, which isn't done when it's planned")
+  }
 }

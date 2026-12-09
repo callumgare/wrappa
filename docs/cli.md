@@ -298,10 +298,21 @@ above are implemented:
 | `program-not-found` | a program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
 | `needs-command-line-tools` | a program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program |
 | `developer-tool-by-path` | one of Apple's `xcrun` stubs named by its path (`RUN /usr/bin/git …`, `#!/usr/bin/python3`), which can't run in a step's sandbox: named bare, the developer folder's program runs in its place ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
-| `not-alive` | a `STOP` or `WAIT` of a process that isn't alive there: never started, or already stopped or waited for ([wrappfile/processes-and-mounts.md § "Known when planning"](wrappfile/processes-and-mounts.md#known-when-planning)) |
+| `not-alive` | a `STOP` or `WAIT` of a process that isn't alive there, or an `UNMOUNT` of a mount that isn't in place there: never started or mounted, or already ended ([wrappfile/processes-and-mounts.md § "Known when planning"](wrappfile/processes-and-mounts.md#known-when-planning)) |
 | `started-twice` | a `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrappfile/instructions.md § "START"](wrappfile/instructions.md#start)) |
-| `alive-at-stage-end` | a warning: a named process still alive at its stage's end, where wrappa stops it, at its `START` ([wrappfile/processes-and-mounts.md § "What ends them"](wrappfile/processes-and-mounts.md#what-ends-them)) |
+| `alive-at-stage-end` | a warning: a named process still alive, or a named mount still in place, at its stage's end, where wrappa stops or removes it, at its `START` or `MOUNT` ([wrappfile/processes-and-mounts.md § "What ends them"](wrappfile/processes-and-mounts.md#what-ends-them)) |
 | `run-mount-while-alive` | a warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)) |
+| `kept-store-in-build` | a build step reaching a kept store: a mount of one, or its `store://` path ([wrappfile/stores.md § "Stores"](wrappfile/stores.md#stores)) |
+| `store-key-needed` | a store or `LOCK` shared by key with no `--key`, or a `RETURN STORE` with none ([wrappfile/stores.md § "Stores"](wrappfile/stores.md#stores)) |
+| `bad-store-key` | a store key that isn't letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param |
+| `session-shared-by-key` | a session store shared by key ([wrappfile/instructions.md § "STORE"](wrappfile/instructions.md#store)) |
+| `store-declared-differently` | two declarations of one store (the same retention, sharing and key) with different locks, naming both |
+| `store-in-two-files` | a warning: two declarations of one store from different files, unless both give `--key` |
+| `store-no-key` | a warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`, naming the key it falls back to |
+| `store-key-no-dot` | a warning: a key shared by key with no `.` in it |
+| `app-store-needs-executable` | an `APP --store` on an `APP` that gives no `--executable` ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)) |
+| `app-store-session` | an `APP --store` naming a session store |
+| `launch-and-executable` | a target that reaches a `LAUNCH` and has an `APP --executable`: nothing would run its launch |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan
@@ -488,6 +499,10 @@ present:
                 "app": "com.example.drift", "size": 52428800, "path": "/Users/me/Library/Application Support/com.example.drift/stores/com.example.drift.saves",
                 "lock": { "held": true, "holder": { "pid": 4182, "kind": "app", "app": "com.example.drift", "since": "…" } } } ] }
 ```
+
+`--format plain`, the default, prints a line for each store: its key,
+retention, whose it is, size and lock
+(`com.example.drift.saves  keep  app com.example.drift  12 KB  free`).
 
 `app` is `null` for a store shared by key; `size` is in bytes, the
 store's whole folder (`contents/` and `store.json`); `lock` is

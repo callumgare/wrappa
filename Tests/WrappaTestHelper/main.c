@@ -10,6 +10,12 @@
 //   daemonize <command> …             leaves its session and its files (a double fork
 //                                     with setsid, every file closed), then runs the
 //                                     command; the first process exits 0 at once
+//   hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>]
+//                                     opens the file (following links, made if missing,
+//                                     0644), takes flock(LOCK_EX), writes the holder
+//                                     {"pid", "kind", "app", "since"} over its contents,
+//                                     prints `held`, then holds it until --for passes
+//                                     (then exits 0) or it's killed
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
@@ -18,6 +24,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/file.h>
 #include <sys/types.h>
 #include <time.h>
 #include <unistd.h>
@@ -90,6 +97,64 @@ static int daemonize(int count, char **words) {
   _exit(run(count, words));
 }
 
+// docs/wrappfile/stores.md § "How a lock is held" - the holder, as wrappa writes it.
+static int holdLock(int count, char **words) {
+  const char *path = words[1];
+  const char *kind = NULL;
+  const char *app = NULL;
+  double duration = -1;
+  for (int index = 2; index < count; index++) {
+    if (strncmp(words[index], "--kind=", 7) == 0) {
+      kind = words[index] + 7;
+    } else if (strncmp(words[index], "--app=", 6) == 0) {
+      app = words[index] + 6;
+    } else if (strncmp(words[index], "--for=", 6) == 0) {
+      duration = seconds(words[index] + 6);
+    } else {
+      fprintf(stderr, "wrappa-test-helper: hold-lock: unknown option: %s\n", words[index]);
+      return 2;
+    }
+  }
+  if (kind == NULL || app == NULL) {
+    fprintf(stderr, "wrappa-test-helper: hold-lock needs --kind and --app\n");
+    return 2;
+  }
+  int file = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0644);
+  if (file < 0) {
+    perror(path);
+    return 1;
+  }
+  if (flock(file, LOCK_EX) != 0) {
+    perror(path);
+    return 1;
+  }
+  // ISO 8601, its offset written `+11:00`.
+  time_t now = time(NULL);
+  struct tm local;
+  localtime_r(&now, &local);
+  char since[40];
+  strftime(since, sizeof since, "%Y-%m-%dT%H:%M:%S%z", &local);
+  size_t length = strlen(since);
+  if (length >= 5) {
+    memmove(since + length - 1, since + length - 2, 3);
+    since[length - 2] = ':';
+  }
+  char holder[1024];
+  int written = snprintf(
+      holder, sizeof holder, "{\"pid\": %d, \"kind\": \"%s\", \"app\": \"%s\", \"since\": \"%s\"}\n",
+      (int)getpid(), kind, app, since);
+  ftruncate(file, 0);
+  pwrite(file, holder, (size_t)written, 0);
+  printf("held\n");
+  fflush(stdout);
+  if (duration >= 0) {
+    pause_for(duration);
+    close(file);
+    return 0;
+  }
+  for (;;) pause();
+}
+
 static int run(int count, char **words) {
   if (count < 1) {
     fprintf(stderr, "wrappa-test-helper: no command\n");
@@ -105,6 +170,9 @@ static int run(int count, char **words) {
   }
   if (strcmp(command, "exit") == 0 && count == 2) {
     return atoi(words[1]);
+  }
+  if (strcmp(command, "hold-lock") == 0 && count >= 2) {
+    return holdLock(count, words);
   }
   if (strcmp(command, "daemonize") == 0) {
     return daemonize(count - 1, words + 1);

@@ -6,6 +6,11 @@ import WrappaSyntax
 struct AliveState {
   var alive: [AliveEntry] = []
   var started: Set<String> = []
+  /// The mount names mounted so far.
+  var mounted: Set<String> = []
+  /// The mount names whose `MOUNT` failed to plan, reported there: an `UNMOUNT` of one
+  /// isn't reported again.
+  var failedMounts: Set<String> = []
   /// Whether an `IF` nothing decided came before, so what's alive isn't known (in `lint`,
   /// without an input it reads): nothing's reported as not alive after it.
   var unknown = false
@@ -42,6 +47,26 @@ extension Planning {
             message: "\(step.keyword) \(name): no process named \(name) is alive here: \(ended)",
             location: step.at))
       }
+    // docs/wrappfile/instructions.md § "MOUNT", § "UNMOUNT" - a mount is in place until
+    // its UNMOUNT, which must find it in place.
+    case "MOUNT":
+      step.asName = asName
+      if let asName { processes.mounted.insert(asName) }
+      processes.alive.insert(
+        AliveEntry(kind: .mount, name: asName, at: step.at, via: step.via), at: 0)
+    case "UNMOUNT":
+      guard let name = step.arguments.first?.stringValue else { return }
+      if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {
+        processes.alive.remove(at: index)
+      } else if !processes.unknown && !processes.failedMounts.contains(name) {
+        let ended =
+          processes.mounted.contains(name) ? "it has already been unmounted" : "it wasn't mounted"
+        problems.append(
+          Problem(
+            check: "not-alive",
+            message: "UNMOUNT \(name): no mount named \(name) is in place here: \(ended)",
+            location: step.at))
+      }
     default:
       break
     }
@@ -67,15 +92,18 @@ extension Planning {
   mutating func warnAliveAtEnd() {
     for entry in processes.alive.reversed() {
       guard let name = entry.name else { continue }
-      warnings.append(aliveAtEnd(name, at: entry.at))
+      warnings.append(aliveAtEnd(name, kind: entry.kind, at: entry.at))
     }
   }
 
-  func aliveAtEnd(_ name: String, at location: SourceLocation) -> Problem {
+  func aliveAtEnd(_ name: String, kind: AliveEntry.Kind, at location: SourceLocation) -> Problem {
     Problem(
       check: "alive-at-stage-end",
-      message: "the process \(name) is still alive at its stage's end, where wrappa stops it: "
-        + "STOP or WAIT it where it should end", location: location)
+      message: kind == .process
+        ? "the process \(name) is still alive at its stage's end, where wrappa stops it: "
+          + "STOP or WAIT it where it should end"
+        : "the mount \(name) is still in place at its stage's end, where wrappa removes it: "
+          + "UNMOUNT it where it should end", location: location)
   }
 }
 
@@ -102,9 +130,9 @@ extension Planning {
         if keyword == "STAGE" || keyword == "LAUNCH" || keyword.hasPrefix("REGISTER") {
           continue
         }
-        if keyword == "START", let name = node.syntax.asName?.literal {
+        if keyword == "START" || keyword == "MOUNT", let name = node.syntax.asName?.literal {
           events.append((keyword, name, node.syntax.location))
-        } else if keyword == "STOP" || keyword == "WAIT",
+        } else if keyword == "STOP" || keyword == "WAIT" || keyword == "UNMOUNT",
           let name = node.syntax.firstPlainWord?.literal
         {
           events.append((keyword, name, node.syntax.location))
@@ -114,9 +142,14 @@ extension Planning {
       }
     }
     walk(nodes)
-    for (index, event) in events.enumerated() where event.keyword == "START" {
-      let ended = events[(index + 1)...].contains { $0.keyword != "START" && $0.name == event.name }
-      if !ended { warnings.append(aliveAtEnd(event.name, at: event.at)) }
+    let ends = ["START": ["STOP", "WAIT"], "MOUNT": ["UNMOUNT"]]
+    for (index, event) in events.enumerated() {
+      guard let enders = ends[event.keyword] else { continue }
+      let ended = events[(index + 1)...].contains {
+        enders.contains($0.keyword) && $0.name == event.name
+      }
+      let kind: AliveEntry.Kind = event.keyword == "START" ? .process : .mount
+      if !ended { warnings.append(aliveAtEnd(event.name, kind: kind, at: event.at)) }
     }
   }
 }

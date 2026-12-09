@@ -1,0 +1,147 @@
+import Foundation
+import Synchronization
+import Testing
+import WrappaTestSupport
+
+@testable import WrappaRuntime
+
+/// @see docs/wrappfile/stores.md § "How a lock is held" - to remove a store: take its lock, rename the store's folder aside, release the lock, then delete what was renamed
+@Suite(.serialized) struct StoreRemovalTests {
+  @Test func removingAStoreLeavesItsLockFile() throws {
+    let temporary = try TemporaryRoots()
+    let location = try temporary.location(
+      key: "saves", retention: .keep, lock: StoreLockKey(key: "saves", sharedBy: .appBundleID))
+    try location.make()
+    try location.remove()
+    #expect(!exists(location.folder))
+    #expect(exists(try #require(location.lockFile)))
+    let siblings = try FileManager.default.contentsOfDirectory(
+      atPath: location.folder.deletingLastPathComponent().path(percentEncoded: false))
+    #expect(siblings.isEmpty)
+  }
+
+  /// @see docs/wrappfile/stores.md § "Where each lives" - a store whose lock is held is left alone
+  @Test func aStoreWhoseLockIsHeldIsLeftAlone() throws {
+    let temporary = try TemporaryRoots()
+    let location = try temporary.location(
+      key: "sign-in", sharedBy: .key, lock: StoreLockKey(key: "sign-in", sharedBy: .key))
+    try location.make()
+    let held = try HeldLock(try #require(location.lockFile), app: "com.example.game2")
+    defer { held.stop() }
+    let error = try #require(throws: StoreError.self) { try location.remove() }
+    #expect(error.kind == .locked)
+    #expect(error.message.contains("com.example.game2"))
+    #expect(error.message.contains("\(held.process.processIdentifier)"))
+    #expect(exists(location.contents))
+  }
+
+  /// @see docs/wrappfile/stores.md § "Where each lives" - one without --exclusive, having no lock, is removed even while something uses it
+  @Test func aStoreWithoutALockIsRemovedRegardless() throws {
+    let temporary = try TemporaryRoots()
+    let location = try temporary.location(key: "dl")
+    try location.make()
+    try location.remove()
+    #expect(!exists(location.folder))
+  }
+
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - trying again if a folder vanishes (ENOENT) while a remove runs
+  @Test(.timeLimit(.minutes(1)), arguments: [true, false])
+  func aRemoveRacingAMakeLeavesAConsistentStore(locked: Bool) async throws {
+    let temporary = try TemporaryRoots()
+    let location = try temporary.location(
+      key: "dl", lock: locked ? StoreLockKey(key: "dl", sharedBy: .appBundleID) : nil)
+    for _ in 0..<50 {
+      async let made: Void = Task.detached {
+        try location.prepare()
+        if locked {
+          let lock = try await StoreLock.take(
+            for: location, holder: .build("x"), wait: .seconds(10))
+          defer { lock.release() }
+          try location.complete()
+        } else {
+          try location.complete()
+        }
+      }.value
+      async let removed: Void = Task.detached {
+        for _ in 0..<50 {
+          do {
+            try location.remove()
+            return
+          } catch let error as StoreError where error.kind == .locked {
+            try await Task.sleep(for: .milliseconds(1))
+          }
+        }
+      }.value
+      try await made
+      try await removed
+      let stores = location.folder.deletingLastPathComponent()
+      let left = try FileManager.default.contentsOfDirectory(
+        atPath: stores.path(percentEncoded: false))
+      #expect(left.allSatisfy { !$0.hasPrefix(".removing-") }, "\(left)")
+      if exists(location.folder) {
+        // Made after the remove, or the remove came first: whole either way.
+        #expect(exists(location.contents))
+        try location.checkDeclaration()
+        #expect(exists(location.declarationFile))
+        #expect(linkText(location.lockLink) == location.lockLinkText)
+      }
+      try location.remove()
+    }
+  }
+}
+
+/// @see docs/wrappfile/stores.md § "Where each lives" - wrappa store list reads the index, then those apps' stores/, and never looks through other apps' folders
+@Suite struct StoreCatalogTests {
+  @Test func listingFindsIndexedAppsAndSharedStoresOnly() throws {
+    let temporary = try TemporaryRoots()
+    let kept = try temporary.location(key: "saves", retention: .keep)
+    try kept.make()
+    try Data("12345".utf8).write(to: kept.contents.appending(path: "slot1"))
+    try temporary.location(
+      key: "token", sharedBy: .key, lock: StoreLockKey(key: "token", sharedBy: .key)
+    )
+    .make()
+    try temporary.location(key: "scratch", retention: .session, session: "b1").make()
+    // Another app's folder, not in the index.
+    let hidden = temporary.roots.applicationSupport.appending(
+      path: "com.example.hidden/stores/x/contents")
+    try FileManager.default.createDirectory(at: hidden, withIntermediateDirectories: true)
+    let entries = try StoreCatalog.list(roots: temporary.roots)
+    #expect(entries.map(\.key) == ["saves", "token"])
+    let saves = try #require(entries.first)
+    #expect(saves.app == "com.example.drift")
+    #expect(saves.retention == .keep)
+    #expect(saves.lock == nil)
+    let declaration = try Data(contentsOf: kept.declarationFile)
+    #expect(saves.size == Int64(5 + declaration.count))
+    let token = try #require(entries.last)
+    #expect(token.app == nil)
+    #expect(token.sharedBy == .key)
+    #expect(token.lock == LockState(held: false, holder: nil))
+  }
+
+  /// @see docs/cli.md § "wrappa store" - --retention is needed only when a kept store and a cache store have the same key
+  @Test func retentionIsNeededOnlyWhenAKeptAndACacheStoreShareTheKey() throws {
+    let temporary = try TemporaryRoots()
+    try temporary.location(key: "k", retention: .keep).make()
+    #expect(
+      throws: StoreError.self,
+      performing: {
+        try StoreCatalog.remove(
+          key: "k", whose: .app("com.example.drift"), retention: .keep, roots: temporary.roots)
+      })
+    try temporary.location(key: "k", retention: .cache).make()
+    let missing = try #require(throws: StoreError.self) {
+      try StoreCatalog.remove(
+        key: "k", whose: .app("com.example.drift"), retention: nil, roots: temporary.roots)
+    }
+    #expect(missing.kind == .wrongRequest)
+    try StoreCatalog.remove(
+      key: "K", whose: .app("com.example.drift"), retention: .cache, roots: temporary.roots)
+    #expect(try StoreCatalog.list(roots: temporary.roots).map(\.retention) == [.keep])
+    let notFound = try #require(throws: StoreError.self) {
+      try StoreCatalog.remove(key: "k", whose: .shared, retention: nil, roots: temporary.roots)
+    }
+    #expect(notFound.kind == .notFound)
+  }
+}

@@ -23,10 +23,6 @@ private func lint(_ text: String) async throws -> [String] {
   @Test func whatIsntPlannedYetIsSaidSo() async throws {
     #expect(
       try await lint("TRIGGER phase --name=z\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
-    #expect(
-      try await lint("MOUNT = {type: \"store\"} AS d\nLAUNCH /usr/bin/true") == [
-        "not-yet-supported@1"
-      ])
     #expect(try await lint("RUN --prefix=x true\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
   }
 

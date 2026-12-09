@@ -26,7 +26,9 @@ let package = Package(
     // Binding, values, scopes, checks and the plan.
     .target(
       name: "WrappaPlanner",
-      dependencies: ["WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions"]),
+      dependencies: [
+        "WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaRuntime",
+      ]),
     // Stores' folders, declarations and locks: what running an app must share with builds.
     .target(name: "WrappaRuntime"),
     // Running steps: RUN's sandbox, processes, mounts, executable handlers.
