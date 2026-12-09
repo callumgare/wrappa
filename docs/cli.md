@@ -244,6 +244,23 @@ above are implemented:
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |
+| `bad-expression` | an expression that doesn't parse: an operand or operator out of place, a bracket not closed, `=` where `==` was meant, a key given twice ([wrappfile/value-expressions.md § "Expressions"](wrappfile/value-expressions.md#expressions)) |
+| `escaped-quote` | a `\"` in an expression's quoted text, where a quote is `""` ([wrappfile/syntax.md § "After `=`"](wrappfile/syntax.md#after-)) |
+| `undeclared-name` | a value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state |
+| `declared-twice` | a name declared where it's declared already ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
+| `wrong-operand` | an operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted |
+| `divide-by-zero` | a `/` or `%` by zero |
+| `missing-key` | a key an object doesn't have, or a position past a list's end |
+| `value-not-text` | a list or object read into text: a word with `${…}` and anything else in it, a quoted text, a `LAUNCH`'s argument |
+| `value-not-quotable` | a list inside the shell's quotes, or an object anywhere, read into a raw command ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)) |
+| `kind-needed` | a `STATE` or `CONST` whose kind its value can't say (`null`, an empty list, items of differing kinds) given no `--kind`, or a `STATE` with neither ([wrappfile/types.md § "A state's or constant's kind"](wrappfile/types.md#a-states-or-constants-kind)) |
+| `unknown-kind` | a `--kind` or `--of` naming no kind |
+| `state-not-set` | a state read before anything has set it |
+| `missing-input` | an input the target reads that nothing gives a value: no `--input`, no default ([wrappfile/input.md § "Giving one"](wrappfile/input.md#giving-one)) |
+| `undeclared-input` | an input given that the Wrappfile declares nowhere |
+| `unread-input` | a warning: an input given that the target never reads |
+| `unused-declaration` | a warning: an `INPUT`, `CONST` or `STATE` nothing in the file reads |
+| `dash-between-names` | a warning: a `-` between two names without a space on each side, which is part of a name rather than subtraction (`state.total-state.done`) |
 | `any-path-allowed` | a warning: `--allow-path=*` allows any path, so paths outside the app aren't checked |
 | `path-not-allowed` | a path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)) |
 | `no-app-id` | an app with no id: neither the caller's nor `APP --default-id` |

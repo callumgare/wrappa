@@ -167,9 +167,12 @@ struct Builder {
     let lines = LastLines()
     let onEvent = self.onEvent
     let buildID = self.buildID
-    let context = BuildStepContext(
-      contents: contents, access: try wrappa.planningRequest(request).access, temporary: temporary
-    ) { stream, line in
+    // docs/wrappfile/input.md § "What it allows" - what an input names may be reached.
+    var access = try wrappa.planningRequest(request).access
+    access.paths += plan.inputAccess.paths
+    access.requests += plan.inputAccess.requests
+    let context = BuildStepContext(contents: contents, access: access, temporary: temporary) {
+      stream, line in
       lines.append(line)
       onEvent(
         BuildEvent(

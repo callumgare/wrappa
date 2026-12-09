@@ -1,0 +1,255 @@
+import Foundation
+import Testing
+import WrappaExtensionKit
+
+@testable import Wrappa
+
+/// A Wrappfile of the given text in a folder of its own, with the given files, and a
+/// `Wrappa` for a fixed Mac.
+private struct Case {
+  let folder: URL
+  let wrappa: Wrappa
+  var request: BuildRequest
+
+  init(_ text: String, files: [String] = []) throws {
+    folder = try temporaryFolder("values")
+    let file = folder.appending(path: "Wrappfile")
+    try text.write(to: file, atomically: true, encoding: .utf8)
+    for name in files {
+      let url = folder.appending(path: name)
+      try FileManager.default.createDirectory(
+        at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try "x".write(to: url, atomically: true, encoding: .utf8)
+    }
+    var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
+    configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
+    wrappa = try Wrappa(configuration: configuration)
+    request = BuildRequest(wrappfile: file)
+  }
+
+  /// The plan, or the problems that stop it as `check@line`.
+  func plan() async throws -> Planned {
+    do {
+      return Planned(plan: try await wrappa.plan(request))
+    } catch let error as WrappaError {
+      return Planned(problems: error.problems.map { "\($0.check)@\($0.location?.line ?? 0)" })
+    }
+  }
+
+  /// Lint's problems and warnings, as `check@line`.
+  func lint() async throws -> (problems: [String], warnings: [String]) {
+    let report = try await wrappa.lint(request)
+    return (
+      report.problems.map { "\($0.check)@\($0.location?.line ?? 0)" },
+      report.warnings.map { "\($0.check)@\($0.location?.line ?? 0)" }
+    )
+  }
+
+  func remove() { try? FileManager.default.removeItem(at: folder) }
+}
+
+/// A plan, or the problems that stopped it.
+private struct Planned {
+  var plan: Plan?
+  var problems: [String]?
+}
+
+/// @see docs/swift-api.md § "Describing a build"
+@Suite struct GivenInputTests {
+  @Test func aValueIsTakenAsItIs() async throws {
+    var test = try Case(
+      "INPUT sizes --kind=list --of=number\nAPP --default-id=a.b\nLAUNCH /usr/bin/true ${input.sizes}"
+    )
+    defer { test.remove() }
+    test.request.inputs["sizes"] = .value([640, 800])
+    let plan = try #require(try await test.plan().plan)
+    #expect(plan.inputs == ["sizes": [640, 800]])
+    #expect(plan.launch?.arguments == ["640", "800"])
+  }
+
+  /// @see docs/wrappfile/input.md § "What it allows"
+  @Test func aPathGivenMayBeReadBeneathIt() async throws {
+    var test = try Case(
+      "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b\n"
+        + "ADD ${input.disc}/setup.txt Resources/\nLAUNCH /usr/bin/true",
+      files: ["disc/setup.txt"])
+    defer { test.remove() }
+    let disc = test.folder.appending(path: "disc")
+    test.request.inputs["disc"] = .hostRelativePath(disc)
+    let plan = try #require(try await test.plan().plan)
+    let path = disc.standardizedFileURL.path(percentEncoded: false)
+    #expect(plan.inputs == ["disc": .string(path)])
+    #expect(plan.inputAccess.paths == [path])
+  }
+
+  /// @see docs/wrappfile/input.md § "What it allows"
+  @Test func aURLGivenMayBeRequested() async throws {
+    var test = try Case(
+      "INPUT patch --kind=url\nAPP --default-id=a.b --name=${input.patch}\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    test.request.inputs["patch"] = .url(URL(string: "https://example.com/p.zip")!)
+    let plan = try #require(try await test.plan().plan)
+    #expect(plan.inputAccess.requests == ["https://example.com/p.zip"])
+    test.request.inputs["patch"] = "ftp://example.com/p.zip"
+    #expect(try await test.plan().problems == ["wrong-kind@1"])
+  }
+
+  /// A path or URL given to an input of another kind is an error naming both.
+  @Test func aPathGivenToTextIsAnError() async throws {
+    var test = try Case(
+      "INPUT mode\nAPP --default-id=a.b --name=${input.mode}\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    test.request.inputs["mode"] = .hostRelativePath(test.folder)
+    #expect(try await test.plan().problems == ["wrong-kind@1"])
+  }
+
+  /// @see docs/wrappfile/input.md § "Its value" - a value that doesn't parse as the
+  /// input's kind, at its INPUT
+  @Test func aDefaultIsOfItsKind() async throws {
+    let test = try Case(
+      "INPUT n --kind=number --default=abc\nAPP --default-id=a.b\nLAUNCH /usr/bin/true ${input.n}")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["wrong-kind@1"])
+  }
+}
+
+/// @see docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
+/// but not planned
+@Suite struct LintWithoutInputsTests {
+  @Test func aTargetReadingAnInputItIsntGivenIsCheckedNotPlanned() async throws {
+    let test = try Case(
+      "INPUT program\nCONST n = 1 + \"a\"\nAPP --default-id=a.b\nLAUNCH ${input.program}")
+    defer { test.remove() }
+    #expect(try await test.lint().problems == ["wrong-operand@2"])
+  }
+
+  @Test func givenItsInputsItsPlanned() async throws {
+    var test = try Case("INPUT program\nAPP --default-id=a.b\nLAUNCH ${input.program}")
+    defer { test.remove() }
+    test.request.inputs["program"] = "MacOS/tool"
+    #expect(try await test.lint().problems == [])
+    test.request.inputs["program"] = "../../x"
+    let problems = try await test.lint().problems
+    #expect(problems == ["wrong-kind@3"])
+  }
+}
+
+/// @see docs/wrappfile/blocks-and-scope.md § "Inherited scope"
+@Suite struct TopLevelScopeTests {
+  @Test func aNameIsDeclaredOnce() async throws {
+    let test = try Case(
+      "CONST a = 1\nCONST a = 2\nSTATE a = 3\nAPP --default-id=a.b --name=${const.a}-${state.a}\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().problems == ["declared-twice@2"])
+  }
+
+  @Test func aNameIsReadOnlyBelowItsDeclaration() async throws {
+    let test = try Case(
+      "APP --default-id=a.b --name=${const.late}\nCONST late = \"x\"\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    let report = try await test.wrappa.lint(test.request)
+    #expect(report.problems.map(\.check) == ["undeclared-name"])
+    #expect(report.problems.first?.message.contains("declared below, on line 2") == true)
+  }
+
+  /// @see docs/wrappfile/instructions.md § "SET"
+  @Test func aSetNamesAState() async throws {
+    let test = try Case(
+      "CONST c = 1\nSET c = 2\nAPP --default-id=a.b --name=n${const.c}\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    let problems = try await test.plan().problems
+    #expect(problems == ["undeclared-name@2"])
+  }
+}
+
+/// @see docs/wrappfile/types.md § "Kinds"
+@Suite struct DeclaredKindTests {
+  @Test func aKindIsOneWrappaHas() async throws {
+    let test = try Case(
+      "CONST a --kind=string = \"x\"\nCONST b --kind=process = \"x\"\n"
+        + "CONST c --kind=text --of=number = \"x\"\nCONST d --kind=text --min=1 = \"x\"\n"
+        + "CONST e --kind=number --pattern=^1 = 1\n"
+        + "APP --default-id=a.b --name=${const.a}${const.b}${const.c}${const.d}${const.e}\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(
+      try await test.plan().problems == [
+        "unknown-kind@1", "wrong-kind@2", "wrong-kind@3", "wrong-kind@4", "wrong-kind@5",
+      ])
+  }
+
+  @Test func oneOfTakesAListWrittenAsOne() async throws {
+    let test = try Case(
+      "STATE r --one-of=[\"a,b\", \"c\"] = \"a,b\"\nAPP --default-id=a.b --name=${state.r}\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    #expect(try await test.plan().plan?.app.name == "a,b")
+  }
+
+  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - with --kind and no
+  /// value, reading it before a SET is an error
+  @Test func aStateWithAKindAndNoValueIsSetBeforeItsRead() async throws {
+    let test = try Case(
+      "STATE a --kind=number\nSET a = 2\nAPP --default-id=a.b --name=n${state.a}\nLAUNCH /usr/bin/true"
+    )
+    defer { test.remove() }
+    #expect(try await test.plan().plan?.app.name == "n2")
+  }
+}
+
+/// @see docs/wrappfile/syntax.md § "A raw command"
+@Suite struct RawCommandValueTests {
+  @Test func aValueReachesTheShellAsExactlyItself() async throws {
+    let test = try Case(
+      "CONST dir = \"/Volumes/Drift Disc 1\"\nCONST flags = [\"-a\", \"it's\"]\nCONST n = 3\n"
+        + "RUN cp -R ${const.dir}/Data \"${const.dir}/x\" '${const.flags[1]}' ${const.flags} ${const.n}\n"
+        + "APP --default-id=a.b\nLAUNCH /usr/bin/true")
+    defer { test.remove() }
+    let plan = try #require(try await test.plan().plan)
+    #expect(
+      plan.steps.first?.text
+        == #"RUN cp -R '/Volumes/Drift Disc 1'/Data "/Volumes/Drift Disc 1/x" 'it'\''s' '-a' 'it'\''s' 3"#
+    )
+  }
+
+  @Test func anEmptyListIsNoWord() async throws {
+    let test = try Case(
+      "CONST none --kind=list = []\nRUN make ${const.none}\nAPP --default-id=a.b\nLAUNCH /usr/bin/true"
+    )
+    defer { test.remove() }
+    #expect(try await test.plan().plan?.steps.first?.text == "RUN make ")
+  }
+}
+
+/// @see docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text
+@Suite struct LaunchArgumentTests {
+  @Test func aListIsOneArgumentForEachItemAndAnObjectAnError() async throws {
+    let test = try Case(
+      "CONST l --kind=list = [1, \"b c\"]\nCONST o = {a: 1}\nAPP --default-id=a.b\n"
+        + "LAUNCH /usr/bin/true ${const.l} --x=${const.l[0]}\nLAUNCH /usr/bin/true ${const.o}")
+    defer { test.remove() }
+    let problems = try await test.plan().problems
+    #expect(problems == ["value-not-text@5"])
+    let ok = try Case(
+      "CONST l --kind=list = [1, \"b c\"]\nAPP --default-id=a.b\nLAUNCH /usr/bin/true ${const.l} --x=${const.l[0]}"
+    )
+    defer { ok.remove() }
+    let arguments = try await ok.plan().plan?.launch?.arguments
+    #expect(arguments == ["1", "b c", "--x=1"])
+  }
+}
+
+/// @see docs/wrappfile/value-expressions.md § "Expressions" - lint warns about a `-`
+/// without spaces between two names
+@Suite struct ValueWarningTests {
+  @Test func aPlanCarriesItsValuesWarnings() async throws {
+    let test = try Case(
+      "STATE a-state = 1\nCONST b = state.a-state.x\nCONST unused = 2\nAPP --default-id=a.b\n"
+        + "LAUNCH /usr/bin/true")
+    defer { test.remove() }
+    let (_, warnings) = try await test.lint()
+    #expect(warnings.contains("dash-between-names@2"))
+    #expect(warnings.contains("unused-declaration@3"))
+  }
+}

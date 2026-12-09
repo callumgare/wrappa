@@ -104,7 +104,8 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
   `--force`). `lint` and `plan` take the same value and read what they need.
 - **An input's value** ([wrappfile/input.md](wrappfile/input.md)) is one of:
   - **`.text(String)`**, which a string literal makes, read by the input's
-    [kind](glossary.md#kind) exactly as `--input` reads text;
+    [kind](glossary.md#kind) exactly as `--input` reads text, so a relative
+    `host-relative-path` is from the process's current directory;
   - **`.value(JSONValue)`**, a JSON value as it is;
   - **`.hostRelativePath(URL)`**, an absolute file URL, for an input of kind
     `host-relative-path`;

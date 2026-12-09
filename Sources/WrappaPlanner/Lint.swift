@@ -38,7 +38,7 @@ extension Planner {
           location: nil)
       ])
     }
-    var planning = Planning(request: request)
+    var planning = Planning(request: request, lint: true)
     let tree = Parser.parse(text, file: planning.fileName, signatures: planning.signatures)
     let bound = Binder.bind(tree)
     var report = LintReport(
@@ -50,6 +50,7 @@ extension Planner {
         report.warnings += plan.warnings
       } catch {
         report.problems += error.problems
+        report.warnings += error.warnings
       }
     }
     report.problems = ordered(report.problems)

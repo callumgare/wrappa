@@ -80,12 +80,7 @@ public final class Wrappa: Sendable {
   }
 
   func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {
-    if !request.inputs.isEmpty {
-      throw WrappaError.problems([
-        Problem(check: "not-yet-supported", message: "inputs come with M2b", location: nil)
-      ])
-    }
-    return PlanningRequest(
+    PlanningRequest(
       wrappfile: request.wrappfile.standardizedFileURL, target: request.target,
       access: Access(
         paths: request.access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
@@ -94,7 +89,21 @@ public final class Wrappa: Sendable {
       appID: request.app.id,
       icon: request.app.icon?.standardizedFileURL.path(percentEncoded: false),
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
-      wrappaRevision: Wrappa.version)
+      wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given))
+  }
+}
+
+extension BuildRequest.InputValue {
+  /// The value as planning reads it: a path absolute, a URL as its text
+  /// (docs/swift-api.md § "Describing a build").
+  var given: GivenInput {
+    switch self {
+    case .text(let text): .text(text)
+    case .value(let value): .value(value)
+    case .hostRelativePath(let url):
+      .hostRelativePath(url.standardizedFileURL.path(percentEncoded: false))
+    case .url(let url): .url(url.absoluteString)
+    }
   }
 }
 

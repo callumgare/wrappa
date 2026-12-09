@@ -66,7 +66,7 @@ package struct BoundArgument: Sendable {
   package var location: SourceLocation
 }
 
-/// A value as bound: known when written out, or still to be worked out (M2b).
+/// A value as bound: known when written out, or worked out when it's planned.
 package enum BoundValue: Sendable {
   /// A word with no `${…}`, read by its slot's kind.
   /// See docs/wrappfile/types.md § "A value in a word".

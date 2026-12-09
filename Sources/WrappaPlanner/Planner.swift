@@ -21,11 +21,20 @@ package struct PlanningRequest: Sendable {
   package var launcherRevision: String
   /// wrappa's own revision.
   package var wrappaRevision: String
+  /// The inputs' values, by name (docs/wrappfile/input.md § "Giving one").
+  package var inputs: [String: GivenInput]
+  /// The folder a relative path given as an input is in: the current directory, as on the
+  /// command line (docs/wrappfile/input.md § "Its value").
+  package var currentDirectory: String
 
   package init(
     wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
-    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String
+    icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String,
+    inputs: [String: GivenInput] = [:],
+    currentDirectory: String = FileManager.default.currentDirectoryPath
   ) {
+    self.inputs = inputs
+    self.currentDirectory = currentDirectory
     self.wrappfile = wrappfile
     self.target = target
     self.access = access
@@ -51,9 +60,10 @@ public struct Mac: Sendable, Hashable {
   }
 }
 
-/// A plan that couldn't be made: every problem found.
+/// A plan that couldn't be made: every problem found, and the warnings found with them.
 public struct PlanningFailed: Error, Sendable {
   public var problems: [Problem]
+  public var warnings: [Problem] = []
 }
 
 /// Works a Wrappfile out into a plan (docs/building/planning.md).
@@ -84,9 +94,22 @@ struct Planning {
   var steps: [PlannedStep] = []
   var app = AppRecord()
   var launch: PlannedLaunch?
+  /// What reads as written but may not be what was meant.
+  var warnings: [Problem] = []
+  /// The values declared so far along the run order.
+  let scope: Scope
+  /// Every expression in the file, parsed once; nil for one that doesn't parse.
+  var expressions: [ExpressionKey: ValueExpression?] = [:]
+  /// What the whole file declares and reads.
+  var file = FileValues()
+  /// What the build may reach: what the caller allows, and the paths and URLs its inputs
+  /// name (docs/wrappfile/input.md § "What it allows").
+  var access: Access
 
-  init(request: PlanningRequest) {
+  init(request: PlanningRequest, lint: Bool = false) {
     self.request = request
+    access = request.access
+    scope = Scope(mac: request.mac, lint: lint)
   }
 
   /// The Wrappfile's path as `at.file` gives it: from the folder of the Wrappfile the
@@ -110,13 +133,22 @@ struct Planning {
           location: nil))
     }
     problems += tree.problems.map(Problem.init) + bound.problems
+    readFile(tree.nodes)
+    checkGivenInputs()
     // The default build: the top level is one stage, from an empty tree
     // (docs/execution-model.md § "Without one"). A node binding found wrong is reported
     // once, by binding.
-    for node in bound.nodes where node.isWellFormed {
-      await planNode(node)
+    for node in bound.nodes {
+      if node.isWellFormed {
+        await planNode(node)
+      } else {
+        declareFailed(node)
+      }
     }
-    if launch == nil && problems.isEmpty {
+    readWarnings()
+    // docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
+    // but not planned.
+    if launch == nil && problems.isEmpty && !scope.readsUngiven {
       problems.append(
         Problem(
           check: "no-launch",
@@ -124,9 +156,8 @@ struct Planning {
           location: nil))
     }
     if !problems.isEmpty {
-      throw PlanningFailed(problems: problems)
+      throw PlanningFailed(problems: problems, warnings: warnings)
     }
-    var warnings: [Problem] = []
     if request.access.allowsAnyPath {
       // docs/isolation.md § "Allowed paths" - `*` allows any path, with a warning.
       warnings.append(
@@ -141,8 +172,11 @@ struct Planning {
         id: request.appID ?? app.defaultID, name: app.name, icon: request.icon ?? app.icon,
         launcherRevision: request.launcherRevision,
         entitlements: Array(Set(app.entitlements)).sorted()),
-      stages: [PlannedStage(name: nil, steps: steps)],
-      launch: launch, warnings: warnings, wrappa: request.wrappaRevision)
+      inputs: scope.inputsRead, stages: [PlannedStage(name: nil, steps: steps)],
+      launch: launch, warnings: warnings, wrappa: request.wrappaRevision,
+      inputAccess: Access(
+        paths: access.paths.filter { !request.access.paths.contains($0) },
+        requests: access.requests.filter { !request.access.requests.contains($0) }))
   }
 
   /// Plans one top-level node. What M2a binds but doesn't plan yet fails the plan, naming
@@ -150,7 +184,9 @@ struct Planning {
   mutating func planNode(_ node: BoundNode) async {
     switch node.meaning {
     case .keyword(let keyword):
-      if let instruction = keyword.instruction {
+      if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
+        planDeclaration(keyword.name, node)
+      } else if let instruction = keyword.instruction {
         await planInstruction(instruction, node)
       } else if keyword.name == "STAGE" {
         // A stage is built only when it's needed (docs/wrappfile/instructions.md § "STAGE"),
@@ -184,27 +220,30 @@ struct Planning {
 
   /// `LAUNCH <program> [<argument>…]`: its first word the program, the rest its
   /// arguments, an option-looking word among them as written
-  /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program).
+  /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program), each text
+  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text).
   mutating func planLaunch(_ node: Node) {
-    var words: [JSONValue] = []
+    var words: [String] = []
+    var failed = false
     for item in node.items {
+      var texts: [String]?
       switch item {
       case .word(let word):
-        guard let text = textOf(word) else { return }
-        words.append(.string(text))
+        texts = launchArguments(word)
       case .option(let option):
-        guard words.isEmpty == false else {
+        guard !words.isEmpty || failed else {
           problems.append(
             Problem(
               check: "unknown-option", message: "LAUNCH has no option --\(option.name)",
               location: option.location))
           return
         }
-        guard let text = optionText(option) else { return }
-        words.append(.string(text))
+        texts = launchOption(option)
       }
+      if let texts { words += texts } else { failed = true }
     }
-    guard let program = words.first?.stringValue else {
+    guard !failed else { return }
+    guard let program = words.first else {
       problems.append(
         Problem(
           check: "wrong-argument-count", message: "LAUNCH needs a program",
@@ -224,39 +263,24 @@ struct Planning {
       }
     }
     // The last LAUNCH reached wins (docs/wrappfile/instructions.md § "LAUNCH").
-    launch = PlannedLaunch(program: path, arguments: Array(words.dropFirst()), at: node.location)
+    launch = PlannedLaunch(
+      program: path, arguments: words.dropFirst().map(JSONValue.string), at: node.location)
   }
 
   /// An option among a LAUNCH's arguments, as the word it was written as.
-  mutating func optionText(_ option: OptionItem) -> String? {
+  mutating func launchOption(_ option: OptionItem) -> [String]? {
     switch option.value {
-    case nil: return "--\(option.name)"
-    case .word(let word):
-      guard let text = textOf(word) else { return nil }
-      return "--\(option.name)=\(text)"
+    case nil: return ["--\(option.name)"]
+    case .word(let word): return launchArguments(word, prefix: "--\(option.name)=")
     case .expression(let expression):
-      problems.append(notYet("an expression (\(expression.text))", expression.location))
-      return nil
-    }
-  }
-
-  /// A word's text; a `${…}` in it isn't supported until values come (M2b).
-  mutating func textOf(_ word: Word) -> String? {
-    var text = ""
-    for piece in word.pieces {
-      switch piece {
-      case .text(let piece): text += piece
-      case .value(let expression):
-        problems.append(notYet("${\(expression.text)}", expression.location))
+      guard case .value(let value) = evaluate(expression) else { return nil }
+      do {
+        return ["--\(option.name)=" + (try Evaluator.text(of: value, at: expression.location))]
+      } catch {
+        problems.append(error)
         return nil
       }
     }
-    return text
-  }
-
-  func notYet(_ what: String, _ location: SourceLocation) -> Problem {
-    Problem(
-      check: "not-yet-supported", message: "\(what): values come with M2b", location: location)
   }
 
   mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
@@ -282,7 +306,8 @@ struct Planning {
       }
       return
     }
-    let context = PlanStepContext(request: request, folder: folder, at: node.location)
+    let context = PlanStepContext(
+      request: request, access: access, folder: folder, at: node.location)
     do {
       try await made.body(context)
     } catch let problem as Problem {

@@ -1,8 +1,7 @@
 {
   "errors": [],
   "warnings": [
-    {"check": "unused-declaration", "at": {"line": 2}},
-    {"check": "unread-input"},
+    {"check": "unread-input", "at": {"line": 2}},
     {"check": "unused-declaration", "at": {"line": 3}},
     {"check": "unused-declaration", "at": {"line": 4}}
   ]

@@ -70,8 +70,27 @@ public struct Schema: Sendable, Hashable {
     case state, signal, process, store, lock, stage, mount
   }
 
-  /// The JSON Schema `type`, if it names one.
-  public var type: String? { json["type"]?.stringValue }
+  /// The JSON Schema `type`, if it names one: the kind's own, when its `type` is a list
+  /// that only adds `"null"` (docs/wrappfile/types.md § "The JSON form").
+  public var type: String? {
+    if let type = json["type"]?.stringValue { return type }
+    return json["type"]?.arrayValue?.compactMap(\.stringValue).first { $0 != "null" }
+  }
+
+  /// Whether `null` is one of its values besides its kind's: its `type` a list with
+  /// `"null"` in it (docs/wrappfile/types.md § "A state's or constant's kind").
+  public var admitsNull: Bool {
+    json["type"]?.arrayValue?.contains("null") ?? false
+  }
+
+  /// The same kind, admitting `null` too: its `type` a list that adds `"null"`.
+  public func admittingNull() -> Schema {
+    guard var object = json.objectValue, let type = object["type"]?.stringValue else {
+      return self
+    }
+    object["type"] = [.string(type), "null"]
+    return Schema(json: .object(object))
+  }
 
   /// The `wrappa:` meaning of text, if it has one.
   public var meaning: Meaning? {
@@ -93,9 +112,41 @@ public struct Schema: Sendable, Hashable {
   /// (docs/wrappfile/types.md § "A value in a word"): text, and text with a meaning.
   public var takesText: Bool { type == "string" }
 
-  /// Why a value doesn't match, or `nil` when it does. Checks `type`, `enum` and a list's
-  /// items; what a meaning requires is checked where the value is resolved.
+  /// The keywords the JSON form takes: a strict subset of JSON Schema 2020-12, and
+  /// wrappa's own, prefixed `wrappa:` (docs/wrappfile/types.md § "The JSON form").
+  public static let keywords: Set<String> = [
+    "type", "items", "properties", "required", "additionalProperties", "enum", "pattern",
+    "minimum", "maximum", "minItems", "maxItems", "default", "format", "$ref", "$defs",
+    "wrappa:handle",
+  ]
+
+  /// The first keyword the schema uses that wrappa doesn't support, at any depth: the
+  /// subset is strict, so one is an error naming it, never ignored
+  /// (docs/wrappfile/types.md § "The JSON form").
+  public var unsupportedKeyword: String? {
+    guard let object = json.objectValue else { return "a schema that isn't an object" }
+    if let keyword = object.keys.sorted().first(where: { !Self.keywords.contains($0) }) {
+      return keyword
+    }
+    // `additionalProperties` is a schema, or `false`. (A `nil` here would be JSON's null.)
+    var nested = [items].compactMap { $0 }
+    if let additional = object["additionalProperties"], additional.objectValue != nil {
+      nested.append(Schema(json: additional))
+    }
+    nested += (object["properties"]?.objectValue ?? [:]).sorted { $0.key < $1.key }
+      .map { Schema(json: $0.value) }
+    return nested.lazy.compactMap(\.unsupportedKeyword).first
+  }
+
+  /// Why a value doesn't match, or `nil` when it does, naming the kind and the value's.
+  /// Checks the kind, `enum`, `pattern`, the bounds, a list's items and an object's
+  /// fields; what a meaning requires is checked where the value is resolved. A keyword
+  /// it doesn't support is a problem whatever the value.
+  /// See docs/wrappfile/types.md § "The JSON form" - the subset is strict.
   public func problem(with value: JSONValue) -> String? {
+    if let keyword = unsupportedKeyword {
+      return "the kind uses \(keyword), which this wrappa doesn't support"
+    }
     // A handle is given by its name, bare, and which one it names is resolved where it's
     // planned: docs/wrappfile/syntax.md § "Handles and values".
     if let kind = handleKind {
@@ -104,6 +155,7 @@ public struct Schema: Sendable, Hashable {
       }
       return nil
     }
+    if value == .null && admitsNull { return nil }
     if let type, !Schema.matches(value, type: type) {
       return "expected \(Schema.kindName(of: self)), got \(value.kindName) \(value)"
     }
@@ -116,11 +168,64 @@ public struct Schema: Sendable, Hashable {
     {
       return "\(value) doesn't match \(pattern)"
     }
-    if let items, let array = value.arrayValue {
-      for (index, item) in array.enumerated() {
-        if let problem = items.problem(with: item) {
-          return "item \(index + 1): \(problem)"
+    return boundsProblem(with: value) ?? itemsProblem(with: value)
+      ?? fieldsProblem(with: value)
+  }
+
+  /// `minimum` and `maximum` for a number, `minItems` and `maxItems` for a list's length.
+  private func boundsProblem(with value: JSONValue) -> String? {
+    if let number = value.numberValue {
+      if let least = json["minimum"]?.numberValue, number < least {
+        return "expected at least \(JSONValue.number(least)), got \(value)"
+      }
+      if let most = json["maximum"]?.numberValue, number > most {
+        return "expected at most \(JSONValue.number(most)), got \(value)"
+      }
+    }
+    if let count = value.arrayValue?.count {
+      if let least = json["minItems"]?.intValue, count < least {
+        return "expected a list of at least \(least), got \(count): \(value)"
+      }
+      if let most = json["maxItems"]?.intValue, count > most {
+        return "expected a list of at most \(most), got \(count): \(value)"
+      }
+    }
+    return nil
+  }
+
+  private func itemsProblem(with value: JSONValue) -> String? {
+    guard let items, let array = value.arrayValue else { return nil }
+    for (index, item) in array.enumerated() {
+      if let problem = items.problem(with: item) {
+        return "item \(index + 1): \(problem)"
+      }
+    }
+    return nil
+  }
+
+  /// `properties`, `required` and `additionalProperties`: an object's fields.
+  private func fieldsProblem(with value: JSONValue) -> String? {
+    guard let object = value.objectValue else { return nil }
+    let properties = json["properties"]?.objectValue ?? [:]
+    for case .string(let name) in json["required"]?.arrayValue ?? [] where object[name] == nil {
+      return "expected a field \(name), missing from \(value)"
+    }
+    for (name, field) in object.sorted(by: { $0.key < $1.key }) {
+      if let schema = properties[name] {
+        if let problem = Schema(json: schema).problem(with: field) {
+          return "field \(name): \(problem)"
         }
+        continue
+      }
+      switch json["additionalProperties"] {
+      case .bool(false)?:
+        let known = properties.keys.sorted().joined(separator: ", ")
+        return "expected only the fields \(known), got \(name) in \(value)"
+      case let schema? where schema.objectValue != nil:
+        if let problem = Schema(json: schema).problem(with: field) {
+          return "field \(name): \(problem)"
+        }
+      default: break
       }
     }
     return nil
@@ -149,6 +254,10 @@ public struct Schema: Sendable, Hashable {
 
   /// The kind's name as a Wrappfile writes it (`text`, `wrapp-relative-path`, `list`).
   public static func kindName(of schema: Schema) -> String {
+    if schema.admitsNull, schema.type != nil {
+      return kindName(of: Schema(json: schema.json.removing("type").adding("type", schema.type!)))
+        + " or null"
+    }
     if let meaning = schema.meaning { return meaning.rawValue }
     if let handle = schema.handleKind { return handle.rawValue }
     switch schema.type {
@@ -158,5 +267,21 @@ public struct Schema: Sendable, Hashable {
     case let type?: return type
     case nil: return "any"
     }
+  }
+}
+
+extension JSONValue {
+  /// An object without a field.
+  fileprivate func removing(_ key: String) -> JSONValue {
+    guard var object = objectValue else { return self }
+    object[key] = nil
+    return .object(object)
+  }
+
+  /// An object with a field set.
+  fileprivate func adding(_ key: String, _ value: String) -> JSONValue {
+    guard var object = objectValue else { return self }
+    object[key] = .string(value)
+    return .object(object)
   }
 }

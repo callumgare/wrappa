@@ -53,20 +53,12 @@ struct CustomInstruction {
     }
   }
 
-  /// A kind's schema, for checking a value written out; a kind named by a module, or one
-  /// not written out, takes any value until kinds are read (M2b).
+  /// A kind's schema, for checking a value written out (docs/wrappfile/types.md § "Kinds");
+  /// a kind named by a module takes any value until modules are read (M2c), and the
+  /// options beside `--kind` are read when custom instructions are planned (M2d).
   private static func kind(_ name: String?) -> Schema {
-    switch name {
-    case nil, "text": return .text
-    case "number": return .number
-    case "integer": return .integer
-    case "bool": return .bool
-    case "list": return .list(of: .any)
-    case "object": return .object
-    case let name?:
-      if let meaning = Schema.Meaning(rawValue: name) { return .text(meaning) }
-      if let handle = Schema.HandleKind(rawValue: name) { return .handle(handle) }
-      return .any
-    }
+    guard let name else { return .text }
+    if case .schema(let schema) = Kinds.named(name) { return schema }
+    return .any
   }
 }

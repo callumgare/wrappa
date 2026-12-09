@@ -9,6 +9,10 @@ public struct Plan: Sendable {
   public var target: String?
   /// What the app is.
   public var app: PlannedApp
+  /// The inputs the target read, each with the value it was read as: given, or its
+  /// default; of its kind; a `host-relative-path` in full.
+  /// See docs/building/planning.md § "Its schema".
+  public var inputs: [String: JSONValue]
   /// The stages, in the run order.
   public var stages: [PlannedStage]
   /// What the app runs when it's opened, or `nil` for one with `APP --executable`.
@@ -17,6 +21,9 @@ public struct Plan: Sendable {
   public var warnings: [Problem]
   /// The revision of wrappa that planned it.
   public var wrappa: String
+  /// What the build may reach because its inputs name it, besides what the caller
+  /// allowed (docs/wrappfile/input.md § "What it allows").
+  package var inputAccess = Access()
 
   /// Every step, in the run order.
   public var steps: [PlannedStep] { stages.flatMap(\.steps) }
@@ -129,7 +136,7 @@ extension Plan {
       "wrappa": .string(wrappa),
       "target": target.map(JSONValue.string) ?? .null,
       "app": app.json,
-      "inputs": [:],
+      "inputs": .object(inputs),
       "stores": [],
       "signals": [],
       "stages": .array(stagesJSON),

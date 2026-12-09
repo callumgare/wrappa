@@ -23,7 +23,11 @@ extension Planning {
       }
       var value: JSONValue?
       if let given = option.value {
-        guard let known = known(given) else {
+        let slot = bound.form?.slots.first { $0.role == .option && $0.name == option.name }
+        let schema = slot.map { $0.repeats ? ($0.schema.items ?? .any) : $0.schema } ?? .any
+        guard
+          let known = known(given, schema: schema, slot: "--\(option.name)", at: option.location)
+        else {
           failed = true
           continue
         }
@@ -33,54 +37,30 @@ extension Planning {
       optionLocations.append(option.location)
     }
     for argument in bound.arguments {
-      guard let value = known(argument.value) else {
+      let schema =
+        argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
+      guard
+        let value = known(
+          argument.value, schema: schema, slot: argument.slot.name, at: argument.location)
+      else {
         failed = true
         continue
       }
-      let schema =
-        argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
       arguments.append(fullForm(value, schema: schema, at: argument.location))
       argumentLocations.append(argument.location)
     }
     if let raw = bound.syntax.raw {
-      var parts: [WrappaExtensionKit.RawCommand.Part] = []
-      for part in raw.parts {
-        switch part {
-        case .text(let text): parts.append(.text(text))
-        case .value(let expression, _):
-          problems.append(notYet("${\(expression.text)}", expression.location))
-          failed = true
-        }
+      if let parts = rawParts(raw) {
+        arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
+        argumentLocations.append(raw.location)
+      } else {
+        failed = true
       }
-      arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
-      argumentLocations.append(raw.location)
     }
     if failed { return nil }
     return PlannedUse(
       use: InstructionUse(options: options, arguments: arguments), options: optionLocations,
       arguments: argumentLocations, foreign: foreign)
-  }
-
-  /// A bound value when it's known; one with a `${…}` in it, or an expression, isn't until
-  /// values come (M2b).
-  mutating func known(_ value: BoundValue) -> JSONValue? {
-    switch value {
-    case .literal(let value): return value
-    case .word(let word):
-      _ = textOf(word)
-      return nil
-    case .expression(let expression):
-      problems.append(notYet("an expression (\(expression.text))", expression.location))
-      return nil
-    }
-  }
-
-  /// A word's value for a slot: text for a slot of text, or of text with a meaning;
-  /// otherwise read as JSON, and as text for a slot of any kind if it isn't JSON.
-  func read(_ text: String, as schema: Schema) -> JSONValue {
-    if schema.takesText { return .string(text) }
-    if let value = try? JSONValue(json: text) { return value }
-    return .string(text)
   }
 
   /// Paths written in full (docs/building/planning.md - "Every path comes out in full

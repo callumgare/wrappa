@@ -7,6 +7,8 @@ import WrappaSyntax
 /// § "WrappaExtensionKit").
 actor PlanStepContext: CoreStepContext {
   let request: PlanningRequest
+  /// What the build may reach: what the caller allows, and what its inputs name.
+  let access: Access
   let folder: URL
   let at: SourceLocation
   /// What an `APP` recorded.
@@ -14,8 +16,9 @@ actor PlanStepContext: CoreStepContext {
   private(set) var reads: [URL] = []
   private(set) var network = false
 
-  init(request: PlanningRequest, folder: URL, at: SourceLocation) {
+  init(request: PlanningRequest, access: Access, folder: URL, at: SourceLocation) {
     self.request = request
+    self.access = access
     self.folder = folder
     self.at = at
   }
@@ -32,7 +35,7 @@ actor PlanStepContext: CoreStepContext {
   func fsAccess(_ path: String, checksum: String?) async throws -> URL {
     let full = URL(fileURLWithPath: HostPath.full(path, folder: folder))
     let shown = full.path(percentEncoded: false)
-    if checksum == nil && !request.access.allows(full) {
+    if checksum == nil && !access.allows(full) {
       // Named by where it really is, as a link may lead out of an allowed folder.
       let real = Access.realPath(full).path(percentEncoded: false)
       let named = real == shown ? shown : "\(shown) (\(real))"

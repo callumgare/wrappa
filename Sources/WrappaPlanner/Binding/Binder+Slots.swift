@@ -7,7 +7,7 @@ import WrappaSyntax
 
 extension Binder {
   /// A node's options and arguments, read into a form's slots; what doesn't fit is
-  /// reported. A value with a `${…}` in it is left to planning, which works it out (M2b).
+  /// reported. A value with a `${…}` in it is left to planning, which works it out.
   mutating func bindSlots(_ node: Node, keyword: Keyword, form: KeywordForm)
     -> ([BoundOption], [BoundArgument])
   {
@@ -144,12 +144,7 @@ extension Binder {
       }
       return .literal(.string(text))
     }
-    let value: JSONValue
-    if schema.takesText {
-      value = .string(text)
-    } else {
-      value = (try? JSONValue(json: text)) ?? .string(text)
-    }
+    let value = Kinds.read(text, as: schema)
     if let problem = schema.problem(with: value) {
       report("wrong-kind", "\(slot): \(problem)", at: word.location)
     }

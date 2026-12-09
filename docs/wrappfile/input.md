@@ -45,7 +45,10 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
   options (`--of=`, `--one-of=`, `--pattern=`): `text` unless it says
   otherwise ([Its value](#its-value)).
 - **`--default=<value>`** is used when nothing gives the input a value, and
-  must be of its kind.
+  must be of its kind. A relative `host-relative-path` default is in the
+  Wrappfile's folder, as any path the Wrappfile writes is, and allows
+  nothing: only what whoever runs the build gives does
+  ([What it allows](#what-it-allows)).
 
 ## Giving one
 
@@ -84,8 +87,8 @@ INPUT <name> [--kind=<kind>] [<the kind's options>]… [--default=<value>]
     [value-expressions.md § "Expressions"](value-expressions.md#expressions)).
   - **`host-relative-path`**: somewhere to read from, here a file or folder of the
     Mac's (a disc, a download, an app). It must exist when the build is
-    planned. A relative one given on the command line is from the current
-    directory ([cli.md](../cli.md)).
+    planned. A relative one given on the command line, or as text through the
+    Swift API, is from the current directory ([cli.md](../cli.md)).
   - **`url`**: an `http` or `https` URL, or one in a registered scheme that
     downloads.
 - **Every value is known when the build is planned**

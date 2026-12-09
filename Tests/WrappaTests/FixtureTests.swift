@@ -18,11 +18,16 @@ func fixtureWrappa(_ fixture: FixtureCase, caches: URL) throws -> Wrappa {
 }
 
 /// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,
-/// `allow-paths` and `inputs`, placeholders replaced.
+/// `allow-paths`, `inputs` (each text, as `--input` gives it) and `target`, placeholders
+/// replaced.
 func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
   var request = BuildRequest(wrappfile: fixture.file("Wrappfile"))
   let given = fixture.info.request?.replacing(fixture.placeholders)
   if case .string(let id)? = given?["app-id"] { request.app.id = id }
+  if case .string(let target)? = given?["target"] { request.target = target }
+  if case .object(let inputs)? = given?["inputs"] {
+    for case (let name, .string(let value)) in inputs { request.inputs[name] = .text(value) }
+  }
   if case .array(let paths)? = given?["allow-paths"] {
     for case .string(let path) in paths {
       if path == "*" {
@@ -79,7 +84,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part of M2 that isn't built yet, by the prefix of their names. Each
 /// is taken off as its part lands.
-let pendingFixtures = ["values-", "scope-", "modules-"]
+let pendingFixtures = ["scope-", "modules-", "flow-"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {

@@ -136,6 +136,11 @@ hold `${…}`.
 - **`==` compares, and `=` only assigns.** `!=`, `<`, `<=`, `>` and `>=`
   compare too.
 - **Comparison is by value**, so `"0" == 0` is false.
+- **`<`, `<=`, `>` and `>=` compare numbers only**, and **`AND`, `OR` and
+  `NOT` take booleans only**: text isn't ordered (`"10.0" < "9.0"` would be
+  true), and nothing is converted, so either given anything else is an
+  error. Every operand is worked out, so a name read on either side of an
+  `AND` or `OR` is checked.
 - **`IN` asks whether an item is in a list, or a key in an object; `HAS`
   whether text holds text, or a list an item.**
 - **A `-` between two names is subtraction only with spaces around it**, as
