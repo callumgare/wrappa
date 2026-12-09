@@ -19,11 +19,17 @@ package enum DiskImage {
   /// Attaches an image, runs `body` with its first volume's folder, and detaches it, even
   /// when `body` throws, all under the attach lock: a detach whose unmount stalls, with an
   /// attach in that window, can latch diskarbitration for two minutes.
-  static func withAttached<T>(_ image: URL, temporary: URL, _ body: (URL) throws -> T) throws
-    -> T
-  {
-    try withAttachLock {
-      let attached = try attach(image, temporary: temporary)
+  ///
+  /// One that asks for a licence agreement to be accepted is attached only with
+  /// `acceptLicense` (`ADD --accept-license`), which accepts it.
+  static func withAttached<T>(
+    _ image: URL, temporary: URL, acceptLicense: Bool = false, _ body: (URL) throws -> T
+  ) throws -> T {
+    if !acceptLicense && asksForLicense(image) {
+      throw licenseRefusal(image)
+    }
+    return try withAttachLock {
+      let attached = try attach(image, temporary: temporary, acceptLicense: acceptLicense)
       defer { detach(attached.device) }
       return try body(attached.volume)
     }
@@ -43,7 +49,9 @@ package enum DiskImage {
   /// several attaches at once can make diskarbitration lose a disk, so they're taken in
   /// turn, across processes, under a lock. One given up on has any disk it attached
   /// detached.
-  static func attach(_ image: URL, temporary: URL) throws -> Attached {
+  static func attach(_ image: URL, temporary: URL, acceptLicense: Bool = false) throws
+    -> Attached
+  {
     let random = temporary.appending(path: "dmg-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: random, withIntermediateDirectories: true)
     let result = try SystemProgram.run(
@@ -52,22 +60,60 @@ package enum DiskImage {
         "attach", "-readonly", "-nobrowse", "-noautoopen", "-plist", "-mountrandom",
         random.path(percentEncoded: false), image.path(percentEncoded: false),
       ],
-      timeout: timeout)
-    if result.status == 0, let attached = parseHdiutil(result.output) {
+      timeout: timeout,
+      // hdiutil shows the agreement through a pager and asks for it to be accepted on
+      // standard input; with nothing there, it isn't.
+      input: acceptLicense ? String(repeating: "Y\n", count: 64) : nil,
+      environment: acceptLicense ? ["PAGER": "/bin/cat"] : [:])
+    if result.status == 0, let attached = parseHdiutil(plistPart(of: result.output)) {
       return attached
     }
     var devices = Set(wholeDevice(in: result.output).map { [$0] } ?? [])
     if result.timedOut { devices.formUnion(attachedDevices(of: image)) }
     for device in devices { detach(device) }
     let said = (result.output + result.errorOutput).lowercased()
-    if said.contains("licen") || said.contains("agree") {
-      throw Refusal(
-        "\(image.lastPathComponent) is a disk image that asks for a licence agreement to be accepted, which wrappa doesn't do for anyone (hdiutil: \(result.summary))"
-      )
+    if !acceptLicense && (said.contains("licen") || said.contains("agree")) {
+      throw licenseRefusal(image, hdiutil: result.summary)
     }
     throw Refusal(
       "\(image.lastPathComponent) is a disk image that couldn't be attached (hdiutil: \(result.summary))"
     )
+  }
+
+  /// docs/wrappfile/instructions.md § "ADD" - `--accept-license`: without it, an image
+  /// that asks for a licence agreement fails the step, naming the option.
+  static func licenseRefusal(_ image: URL, hdiutil: String? = nil) -> Refusal {
+    Refusal(
+      "\(image.lastPathComponent) is a disk image that asks for its licence agreement to be accepted: give ADD --accept-license to accept it"
+        + (hdiutil.map { " (hdiutil: \($0))" } ?? ""))
+  }
+
+  /// Whether an image asks for a licence agreement to be accepted when it's attached, as
+  /// `hdiutil imageinfo` says; false when it can't tell, and attaching then finds out.
+  static func asksForLicense(_ image: URL) -> Bool {
+    guard
+      let result = try? SystemProgram.run(
+        "/usr/bin/hdiutil", ["imageinfo", "-plist", image.path(percentEncoded: false)],
+        timeout: detachTimeout),
+      result.status == 0
+    else { return false }
+    return asksForLicense(imageinfo: result.output)
+  }
+
+  /// `hdiutil imageinfo -plist`'s `Properties` → `Software License Agreement`.
+  static func asksForLicense(imageinfo output: String) -> Bool {
+    guard
+      let plist = try? PropertyListSerialization.propertyList(
+        from: Data(plistPart(of: output).utf8), format: nil) as? [String: Any],
+      let properties = plist["Properties"] as? [String: Any]
+    else { return false }
+    return properties["Software License Agreement"] as? Bool ?? false
+  }
+
+  /// A tool's output from its property list on: an agreement shown first comes before it.
+  static func plistPart(of output: String) -> String {
+    guard let start = output.range(of: "<?xml") else { return output }
+    return String(output[start.lowerBound...])
   }
 
   /// The whole devices `hdiutil info` lists as attached from an image, by its path.
@@ -202,9 +248,12 @@ package enum SystemProgram {
     }
   }
 
-  package static func run(_ executable: String, _ arguments: [String], timeout: TimeInterval)
-    throws -> Result
-  {
+  /// `input` is written to its standard input, which is otherwise empty; `environment`
+  /// is added to wrappa's own.
+  package static func run(
+    _ executable: String, _ arguments: [String], timeout: TimeInterval,
+    input: String? = nil, environment: [String: String] = [:]
+  ) throws -> Result {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-program-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -218,8 +267,17 @@ package enum SystemProgram {
     process.arguments = arguments
     process.standardOutput = try FileHandle(forWritingTo: outputFile)
     process.standardError = try FileHandle(forWritingTo: errorFile)
-    process.standardInput = FileHandle.nullDevice
+    if !environment.isEmpty {
+      process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
+    }
+    let inputPipe = input.map { _ in Pipe() }
+    process.standardInput = inputPipe ?? FileHandle.nullDevice
     try process.run()
+    if let inputPipe, let input {
+      // Small enough for the pipe's buffer, so writing never waits on the program.
+      try? inputPipe.fileHandleForWriting.write(contentsOf: Data(input.utf8))
+      try? inputPipe.fileHandleForWriting.close()
+    }
     let deadline = Date().addingTimeInterval(timeout)
     var timedOut = false
     while process.isRunning {

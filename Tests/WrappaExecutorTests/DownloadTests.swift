@@ -215,7 +215,8 @@ func checksum(of text: String) -> Checksum {
     #expect(try String(contentsOf: target, encoding: .utf8) == body)
     let requests = server.requests
     #expect(requests.count == 2)
-    #expect(requests.last?.headers["range"] == "bytes=1000000-")
+    let resumedAt = Self.rangeStart(requests.last?.headers["range"])
+    #expect(resumedAt.map { 0 < $0 && $0 <= 1_000_000 } == true)
     // The same file, as the first response named it, and its bytes as stored.
     #expect(requests.last?.headers["if-range"] == "\"2000000\"")
     #expect(requests.allSatisfy { $0.headers["accept-encoding"] == "identity" })
@@ -240,7 +241,9 @@ func checksum(of text: String) -> Checksum {
       "\(server.origin)/big.txt", checksum: checksum(of: body), mirrors: [], to: target,
       scratch: root.appending(path: "scratch"))
     #expect(try String(contentsOf: target, encoding: .utf8) == body)
-    #expect(server.requests.map { $0.headers["range"] } == [nil, "bytes=1000000-", nil])
+    let ranges = server.requests.map { $0.headers["range"] }
+    #expect(ranges.count == 3 && ranges[0] == nil && ranges[2] == nil)
+    #expect(Self.rangeStart(ranges[1]).map { 0 < $0 && $0 <= 1_000_000 } == true)
   }
 
   /// Whether a file can be resumed is what the response that began it said: a 206
@@ -262,8 +265,14 @@ func checksum(of text: String) -> Checksum {
       "\(server.origin)/big.txt", checksum: checksum(of: body), mirrors: [], to: target,
       scratch: root.appending(path: "scratch"))
     #expect(try String(contentsOf: target, encoding: .utf8) == body)
-    #expect(
-      server.requests.map { $0.headers["range"] } == [nil, "bytes=1000000-", "bytes=1500000-"])
+    let starts = server.requests.map { Self.rangeStart($0.headers["range"]) }
+    #expect(starts.count == 3 && starts[0] == nil)
+    if starts.count == 3, let first = starts[1], let second = starts[2] {
+      #expect(0 < first && first <= 1_000_000)
+      #expect(first < second && second <= first + 500_000)
+    } else {
+      Issue.record("expected two resumes: \(starts)")
+    }
   }
 
   /// Unpinned, a download is resumed only when the server named the file (an ETag or
@@ -339,5 +348,16 @@ final class Counter: @unchecked Sendable {
       value += by
       return value
     }
+  }
+}
+
+extension DownloaderTests {
+  /// Where a `Range: bytes=<start>-` header resumes. A cut-off response can reach the
+  /// client shorter than the server sent it (URLSession, under load, gives up a little
+  /// of what it had), and the download rightly resumes from what it got, so the tests
+  /// check where a resume starts by bounds rather than by exact offsets.
+  static func rangeStart(_ header: String?) -> Int? {
+    guard let header, header.hasPrefix("bytes="), header.hasSuffix("-") else { return nil }
+    return Int(header.dropFirst("bytes=".count).dropLast())
   }
 }

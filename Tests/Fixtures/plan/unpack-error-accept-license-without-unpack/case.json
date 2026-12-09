@@ -1,0 +1,6 @@
+{
+  "cites": ["docs/wrappfile/instructions.md § \"ADD\"", "docs/cli.md § \"Check ids\""],
+  "about": "--accept-license without --unpack fails the plan: nothing is attached, so there's no agreement to accept.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": ["example.com"], "inputs": {}}
+}

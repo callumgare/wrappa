@@ -294,6 +294,7 @@ above are implemented:
 | `mirror-not-a-download` | an `ADD --mirror` whose source isn't a download |
 | `download-needs-a-name` | an `ADD` of a URL whose path ends in `/`, so names no file, to a destination that ends in `/` too |
 | `unpack-not-a-file` | an `ADD --unpack` whose source is a folder: only a file is unpacked |
+| `accept-license-without-unpack` | an `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)) |
 | `program-not-found` | a program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
 | `needs-command-line-tools` | a program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program |
 | `not-alive` | a `STOP` or `WAIT` of a process that isn't alive there: never started, or already stopped or waited for ([wrappfile/processes-and-mounts.md § "Known when planning"](wrappfile/processes-and-mounts.md#known-when-planning)) |

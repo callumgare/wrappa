@@ -1,0 +1,3 @@
+APP --default-id=com.example.dl
+ADD --accept-license https://example.com/Game.dmg Resources/Game.dmg
+LAUNCH /usr/bin/true

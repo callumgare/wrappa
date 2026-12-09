@@ -72,7 +72,7 @@ its `UNTIL <condition>` instead.
 ## ADD
 
 ```dockerfile
-ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]]… [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
+ADD [--checksum=sha256:<hash>] [--mirror=<url>]… [--unpack[=<path in archive>]]… [--accept-license] [--chmod=<mode>] [--rebuild-on-contents-change=false] <src> <dest>
 ```
 
 ```dockerfile
@@ -233,7 +233,9 @@ not more sources.
     - a disk image (`.dmg`), attached read-only and out of sight, copied
       from, and detached, whatever happens. One with several volumes gives
       its first; macOS's own hidden files at a volume's top (`.Trashes`,
-      `.fseventsd`, `.Spotlight-V100`, `.DS_Store`) are left out.
+      `.fseventsd`, `.Spotlight-V100`, `.DS_Store`) are left out. One that
+      asks for a licence agreement to be accepted when it's attached is
+      unpacked only with `--accept-license`, below.
 
     zstd (`.zst`, `.tar.zst`) isn't one: macOS's libarchive can unpack it only
     by running a `zstd` program, which macOS doesn't have, so it takes a
@@ -246,6 +248,15 @@ not more sources.
     path, or with `..` in its path, fails the step, naming the entry. A
     symlink is kept as it is, and one leading out of the app fails the
     build as any does ([cli.md § "Signing"](../cli.md#signing)).
+- **`--accept-license`** accepts the licence agreement a disk image
+  (`.dmg`) asks to be accepted when it's attached, as clicking Agree would,
+  so it can be unpacked. Nobody is there to read an agreement during a
+  build, so wrappa never accepts one unasked: without the option, an image
+  that asks fails the step, its error naming the option. The Wrappfile's
+  author, who chose the image, accepts it by writing the option. An image
+  that asks for none is unpacked either way. Only with `--unpack`
+  (`accept-license-without-unpack` when it's planned, as without it nothing
+  is attached).
 - **`--rebuild-on-contents-change=false`**, for a source in a store
   (`store://<store>/…`), keys the step on the store without what it holds,
   so the step isn't run again when only the store's contents change. What

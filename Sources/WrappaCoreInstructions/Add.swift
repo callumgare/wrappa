@@ -12,6 +12,7 @@ public struct Add: WrappaInstruction {
   @Option(name: "unpack", repeating: .any) var unpack: [JSONValue]
   @Option(name: "chmod", kind: Schema.text.pattern("^0?[0-7]{3}$")) var chmod: String?
   @Option(name: "rebuild-on-contents-change") var rebuildOnContentsChange = true
+  @Option(name: "accept-license") var acceptLicense = false
   @Argument(name: "source", kind: .text(.hostRelativePath)) var source: String
   @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
 
@@ -33,6 +34,13 @@ public struct Add: WrappaInstruction {
       throw core.notYetSupported("ADD from \(source)")
     }
     let levels = try unpackLevels(core)
+    // docs/wrappfile/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
+    if acceptLicense && levels.isEmpty {
+      throw core.problem(
+        "accept-license-without-unpack",
+        "ADD --accept-license needs --unpack: only a disk image being unpacked has a licence agreement to accept"
+      )
+    }
     // docs/wrappfile/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
     // for a download.
     if !mirrors.isEmpty {
@@ -99,7 +107,8 @@ public struct Add: WrappaInstruction {
           throw core.problem(
             "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
         }
-        from = try Self.unpack(from, levels: levels, temporary: temporary)
+        from = try Self.unpack(
+          from, levels: levels, temporary: temporary, acceptLicense: acceptLicense)
       }
       try FileCopy.add(from, to: destination, in: contents, mode: mode)
     }
@@ -124,14 +133,18 @@ public struct Add: WrappaInstruction {
 
   /// Unpacks a file over each level in turn, in a folder of the step's own; returns the
   /// last level's file, or the folder holding all of it.
-  static func unpack(_ archive: URL, levels: [String?], temporary: URL) throws -> URL {
+  static func unpack(
+    _ archive: URL, levels: [String?], temporary: URL, acceptLicense: Bool = false
+  ) throws -> URL {
     var current = archive
     for (index, level) in levels.enumerated() {
       let folder = temporary.appending(path: "unpacked-\(index)-\(UUID().uuidString)")
       if let path = level {
-        current = try Unpacker.extract(path, from: current, into: folder, temporary: temporary)
+        current = try Unpacker.extract(
+          path, from: current, into: folder, temporary: temporary, acceptLicense: acceptLicense)
       } else {
-        try Unpacker.unpackAll(current, into: folder, temporary: temporary)
+        try Unpacker.unpackAll(
+          current, into: folder, temporary: temporary, acceptLicense: acceptLicense)
         current = folder
       }
     }

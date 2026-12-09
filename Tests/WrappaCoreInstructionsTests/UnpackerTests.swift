@@ -199,6 +199,45 @@ import WrappaTestSupport
         == ["/dev/disk7"])
   }
 
+  /// @see docs/wrappfile/instructions.md § "ADD" - `--accept-license`
+  @Test(arguments: [true, false])
+  func readsWhetherAnImageAsksForALicence(asks: Bool) {
+    let info = """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <plist version="1.0"><dict>
+      <key>Format</key><string>UDZO</string>
+      <key>Properties</key><dict>
+      <key>Encrypted</key><false/>
+      <key>Software License Agreement</key><\(asks)/>
+      </dict></dict></plist>
+      """
+    #expect(DiskImage.asksForLicense(imageinfo: info) == asks)
+    #expect(!DiskImage.asksForLicense(imageinfo: "not a property list"))
+  }
+
+  /// The agreement hdiutil shows before its property list is skipped when that's read.
+  @Test func readsAttachOutputAfterAnAgreement() {
+    let output = """
+      SOFTWARE LICENSE AGREEMENT
+      Agree Y/N? <?xml version="1.0" encoding="UTF-8"?>
+      <plist version="1.0"><dict><key>system-entities</key><array>
+      <dict><key>dev-entry</key><string>/dev/disk9</string></dict>
+      <dict><key>dev-entry</key><string>/dev/disk9s1</string>
+      <key>mount-point</key><string>/private/tmp/dmg-x</string></dict>
+      </array></dict></plist>
+      """
+    let attached = DiskImage.parseHdiutil(DiskImage.plistPart(of: output))
+    #expect(attached?.device == "/dev/disk9")
+    #expect(attached?.volume.path == "/private/tmp/dmg-x")
+  }
+
+  /// The answer to hdiutil's question reaches it on standard input.
+  @Test func givesAProgramItsInput() throws {
+    let result = try SystemProgram.run("/bin/cat", [], timeout: 10, input: "Y\nY\n")
+    #expect(result.output == "Y\nY\n")
+    #expect(try SystemProgram.run("/bin/cat", [], timeout: 10).output.isEmpty)
+  }
+
   /// Recognised by contents: a UDIF image by its `koly` trailer, zstd by its magic.
   @Test func recognisesByContents() throws {
     defer { try? FileManager.default.removeItem(at: root) }

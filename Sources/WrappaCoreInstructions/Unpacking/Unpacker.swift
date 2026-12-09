@@ -42,11 +42,14 @@ package enum Unpacker {
   /// Unpacks all of an archive into a folder, which is made if it's missing. Fails,
   /// naming the entry, for one with an absolute path or `..` in it, or one that would be
   /// written through a link; a symlink is kept as it is.
-  package static func unpackAll(_ archive: URL, into folder: URL, temporary: URL) throws {
+  package static func unpackAll(
+    _ archive: URL, into folder: URL, temporary: URL, acceptLicense: Bool = false
+  ) throws {
     switch try kind(of: archive) {
     case .zstd: throw zstdRefusal(archive)
     case .diskImage:
-      try DiskImage.withAttached(archive, temporary: temporary) { volume in
+      try DiskImage.withAttached(archive, temporary: temporary, acceptLicense: acceptLicense) {
+        volume in
         try DiskImage.copyVolume(volume, into: folder)
       }
     case .other:
@@ -59,7 +62,8 @@ package enum Unpacker {
   /// Takes one file out of an archive, at its path in it, into a folder under its own
   /// name. Returns where it was put. Fails when the archive doesn't hold it.
   package static func extract(
-    _ path: String, from archive: URL, into folder: URL, temporary: URL
+    _ path: String, from archive: URL, into folder: URL, temporary: URL,
+    acceptLicense: Bool = false
   ) throws -> URL {
     let wanted = try ArchivePath.parts(path, entry: path)
     guard let name = wanted.last else {
@@ -70,7 +74,8 @@ package enum Unpacker {
     switch try kind(of: archive) {
     case .zstd: throw zstdRefusal(archive)
     case .diskImage:
-      try DiskImage.withAttached(archive, temporary: temporary) { volume in
+      try DiskImage.withAttached(archive, temporary: temporary, acceptLicense: acceptLicense) {
+        volume in
         let source = volume.appending(path: wanted.joined(separator: "/"))
         let real = Access.realPath(source).pathComponents
         guard real.starts(with: Access.realPath(volume).pathComponents),
