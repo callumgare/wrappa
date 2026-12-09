@@ -93,7 +93,9 @@ RUN --mount=type=bind,source=stage://tools/MacOS/convert,target=convert ./conver
 - **The stage's name ends at the first `/`**, as no stage's name has one, and
   the path after it is from that stage's `Contents/`. `stage://prefix/.` is
   all of it. A module's stage is named through its namespace
-  (`stage://wine::macfixes-11.23-build4/…`).
+  (`stage://wine::macfixes-11.23-build4/…`). A plan writes it as it's
+  written, the stage named as its `STAGE` declares it and the path made
+  full, as a path in the app is.
 - **It's written wherever a path is read rather than written**: `ADD`'s
   source, as Docker's `COPY --from=<stage>` is, a `bind` mount's
   `source=`, `APP --icon`. As a destination, it's an error: a step only

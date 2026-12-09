@@ -174,8 +174,8 @@ USE ./modules/platform.wrappfile --account=${input.account} AS platform
   left out, fails `lint`.
 - **A module has one instance in a build**, so it's imported with one set
   of values. Two `USE`s of it with different values fail the plan, whatever
-  names they import it under, naming both lines and the values that
-  differ, and `lint` when the values are written out. Two with the same
+  names they import it under, at the second, naming both lines and the
+  values that differ, and `lint` when the values are written out. Two with the same
   values are the same module. It's the same module when its file's
   resolved path is the same, or, for a core module, its name: two copies
   of one file are two modules.

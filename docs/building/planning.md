@@ -153,7 +153,10 @@ there's nothing):
   launch needs them to make, check and lock.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says.
-- **`stages`** are in the run order, each a `name` (`null` for the default
+- **`stages`** are in the run order, a stage another one's step needs
+  (`FROM`, `ADD stage://`) before it, as it's built first; each a `name`
+  (as its `STAGE` declares it, a module's through the module's name as the
+  target's Wrappfile calls it, `engine::base`; `null` for the default
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
   `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes: what

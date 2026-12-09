@@ -266,7 +266,8 @@ way:
   written above it. A stage can be named anywhere in the file, built on or
   added from by a stage or step above or below it, which lets `wrappa fmt`
   move stages ([The top level](#the-top-level)). A stage that builds on or
-  adds from itself, directly or through others, is an error. Stages run in
+  adds from itself, directly or through others, is an error, reported
+  once, at the first `STAGE` of the cycle in the file, naming the chain. Stages run in
   an order that depends only on the target, never on where they're written
   ([states-and-signals.md § "The run order"](states-and-signals.md#the-run-order)).
 - **Every value a build's steps read is known when planned**
