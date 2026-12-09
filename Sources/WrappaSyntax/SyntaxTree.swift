@@ -1,0 +1,210 @@
+// The syntax tree: a Wrappfile's lines as generic nodes, before anything is known about
+// what they mean. See docs/implementation-notes.md § "The parser and the planner".
+
+/// A place in a Wrappfile: its physical line and the column in it, both from 1.
+///
+/// A column counts characters (grapheme clusters), not bytes.
+public struct SourceLocation: Hashable, Sendable, Codable, CustomStringConvertible {
+  public var file: String
+  public var line: Int
+  public var column: Int
+
+  public init(file: String, line: Int, column: Int) {
+    self.file = file
+    self.line = line
+    self.column = column
+  }
+
+  public var description: String { "\(file):\(line):\(column)" }
+}
+
+/// A Wrappfile, parsed: its nodes, the problems found reading it, and its lines.
+///
+/// See docs/wrappfile/syntax.md § "Lines".
+public struct SyntaxTree: Sendable, Equatable {
+  /// The file's name, as given to the parser, which every location carries.
+  public var file: String
+  /// The top level's nodes, in order; a body's nodes are in its node.
+  public var nodes: [Node]
+  /// What couldn't be read, ordered by where it is. The tree is still whole: the parser
+  /// carries on after each problem to find the next.
+  public var problems: [SyntaxProblem]
+  /// The source's physical lines, exactly as written, so the tree prints the file back
+  /// byte for byte (`lines.joined(separator: "\n")`), comments and spacing included.
+  public var lines: [String]
+}
+
+/// Something the parser couldn't read, with the check that found it.
+public struct SyntaxProblem: Sendable, Equatable, CustomStringConvertible {
+  /// The check's id, in kebab-case: `unclosed-quote`, `unclosed-bracket`, `bad-dollar`,
+  /// `unclosed-body`, `unexpected-end` or `words-after-end`.
+  public var check: String
+  /// What's wrong, and how to fix it.
+  public var message: String
+  public var location: SourceLocation
+
+  public init(check: String, message: String, location: SourceLocation) {
+    self.check = check
+    self.message = message
+    self.location = location
+  }
+
+  public var description: String { "\(location): \(message) [\(check)]" }
+}
+
+/// One line of a Wrappfile, with its continuations and its body:
+/// `keyword item* [= expression] [AS name] [body]`.
+///
+/// See docs/wrappfile/syntax.md § "Lines". What a node is (an instruction, a field, a
+/// parameter) is its context's to say; the parser only knows its shape.
+public struct Node: Sendable, Equatable {
+  /// The keyword as written, its words joined by one space: `run`, `ELSE IF`.
+  public var keyword: String
+  /// The options and words after the keyword, in order.
+  public var items: [Item]
+  /// What follows a lone ` = `, kept as text; expressions are parsed later.
+  public var assignment: Expression?
+  /// The rest of the line, when the signature says it's an expression (an `IF`'s condition).
+  public var expression: Expression?
+  /// The rest of the line, when the signature says it's raw (a `RUN`'s command).
+  public var raw: RawCommand?
+  /// The name after `AS`, when the line ends with one.
+  public var asName: Word?
+  /// The body's nodes, or nil when the line opens none.
+  public var body: [Node]?
+  /// The branches after the first, for a body with closing lines other than `END`: an
+  /// `IF`'s `ELSE IF` and `ELSE`, a `REPEAT`'s `UNTIL`.
+  public var branches: [Branch]
+  /// Where the keyword is.
+  public var location: SourceLocation
+  /// The physical lines (from 1) the node's own line spans, with its continuations; its
+  /// body's lines aren't included.
+  public var lineRange: ClosedRange<Int>
+  /// Where the `END` (or a closing line that ends the body, such as `UNTIL`) is; nil
+  /// when the line opens no body, or its body is never closed.
+  public var endLocation: SourceLocation?
+  /// A comment ending the line, as written from its `#`.
+  public var comment: String?
+}
+
+/// A body's further branch, begun by a closing line the signature names: `ELSE IF
+/// <condition>`, `ELSE`, or `UNTIL <condition>`, which ends the body and has none.
+///
+/// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
+public struct Branch: Sendable, Equatable {
+  /// The closing line's keyword as written, its words joined by one space.
+  public var keyword: String
+  /// The options and words after the keyword, when its rest is words.
+  public var items: [Item]
+  /// The condition, when its rest is an expression.
+  public var expression: Expression?
+  /// The branch's nodes; empty for a closing line that opens no body (`UNTIL`).
+  public var body: [Node]
+  /// Where the closing line's keyword is.
+  public var location: SourceLocation
+  /// The physical lines the closing line spans.
+  public var lineRange: ClosedRange<Int>
+  /// A comment ending the closing line, as written from its `#`.
+  public var comment: String?
+}
+
+/// An option or a word, in the order written.
+public enum Item: Sendable, Equatable {
+  case option(OptionItem)
+  case word(Word)
+}
+
+/// `--name` or `--name=<value>`. See docs/wrappfile/syntax.md § "Options".
+public struct OptionItem: Sendable, Equatable {
+  /// The name, without its `--`.
+  public var name: String
+  /// The value after `=`, or nil for `--name` alone.
+  public var value: OptionValue?
+  /// Where its `--` is.
+  public var location: SourceLocation
+}
+
+/// An option's value: a word, or an expression when it starts with `[` or `{`.
+public enum OptionValue: Sendable, Equatable {
+  case word(Word)
+  case expression(Expression)
+}
+
+/// A word: pieces that touch, with quotes removed and `${…}` kept as values.
+///
+/// See docs/wrappfile/syntax.md § "Words and quoting".
+public struct Word: Sendable, Equatable {
+  /// The word's text and values, touching text joined into one piece. A word written
+  /// `""` is one empty text piece.
+  public var pieces: [Piece]
+  /// The word exactly as written, quotes included.
+  public var text: String
+  /// Where its first character is.
+  public var location: SourceLocation
+
+  public init(pieces: [Piece], text: String, location: SourceLocation) {
+    self.pieces = pieces
+    self.text = text
+    self.location = location
+  }
+
+  /// The word's text, when it reads no value: quotes removed, `""` and `$$` read.
+  public var literal: String? {
+    var result = ""
+    for piece in pieces {
+      guard case .text(let text) = piece else { return nil }
+      result += text
+    }
+    return result
+  }
+}
+
+/// A piece of a word: text, or a value read into it with `${…}`.
+public enum Piece: Sendable, Equatable {
+  /// Text, with quotes removed, `""` read as `"` and `$$` as `$`.
+  case text(String)
+  /// A `${…}`'s expression, without the `${` and `}`.
+  case value(Expression)
+}
+
+/// An expression, kept as written, to be parsed when it's bound.
+///
+/// See docs/wrappfile/syntax.md § "After `=`". An expression continued over several lines
+/// keeps its line breaks, and has any comments in it removed.
+public struct Expression: Sendable, Equatable {
+  public var text: String
+  /// Where its first character is.
+  public var location: SourceLocation
+
+  public init(text: String, location: SourceLocation) {
+    self.text = text
+    self.location = location
+  }
+}
+
+/// A `RUN`'s or `START`'s command, handed to the shell as written once values are read
+/// into it. See docs/wrappfile/syntax.md § "A raw command".
+public struct RawCommand: Sendable, Equatable {
+  /// The command's text and values, in order. Continued lines are joined by one space.
+  public var parts: [RawPart]
+  /// Where its first character is.
+  public var location: SourceLocation
+}
+
+/// A piece of a raw command.
+public enum RawPart: Sendable, Equatable {
+  /// Text as written, for the shell, with `$$` read as `$`.
+  case text(String)
+  /// A `${…}`, and the shell's quotes it's inside, which decide how it's quoted for it.
+  case value(Expression, quoting: ShellQuoting)
+}
+
+/// The shell quotes a raw command's `${…}` is written inside.
+public enum ShellQuoting: String, Sendable, Equatable {
+  /// Outside quotes: the value is one single-quoted word.
+  case none
+  /// Inside `"…"`: the value is escaped for them.
+  case double
+  /// Inside `'…'`: each `'` in the value is written `'\''`.
+  case single
+}

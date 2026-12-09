@@ -1,0 +1,110 @@
+import Foundation
+
+/// A code instruction: one function that runs when it's planned and when it's built, so
+/// what's declared and what's done can't drift apart
+/// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+///
+/// Its options and arguments are declared as properties (`@Option`, `@Argument`); with
+/// `usableIn`, they're its signature. A fresh value is made for each use.
+public protocol WrappaInstruction: Sendable {
+  /// The instruction's keyword, in upper case (`ADD`, `INSTALL-FONTS`).
+  static var keyword: String { get }
+  /// Where it may be used: build, launch or both.
+  static var usableIn: Set<Use> { get }
+
+  init()
+
+  /// What the instruction does. When it's planned, the needs it declares are recorded
+  /// and `step.work` is skipped; when it's built, the work is done.
+  func body(_ step: any StepContext) async throws
+}
+
+extension WrappaInstruction {
+  public static var usableIn: Set<Use> { [.build, .launch] }
+}
+
+/// What wrappa is doing when it asks an instruction (docs/execution-model.md § "The phases").
+public enum Phase: String, Sendable, Hashable {
+  case lint, plan, build, launch
+}
+
+/// What an instruction's body is given: where it's used, and how it declares what it
+/// needs and does its work.
+public protocol StepContext: Sendable {
+  /// The phase it's asked in.
+  var phase: Phase { get }
+  /// Where the use is: in a build or a launch.
+  var usedIn: Use { get }
+
+  /// The tree's `Contents/` folder, while it's built. Reading it when planned is an
+  /// error: the tree doesn't exist yet.
+  func tree() throws -> URL
+
+  /// Declares reading a path of the Mac's: relative in the Wrappfile's folder, absolute,
+  /// or pinned by a checksum (`sha256:<hex>`). Returns it resolved. When planned, a path
+  /// nothing allows fails the plan; when built, it's checked again as it's read
+  /// (docs/isolation.md § "Paths outside the app").
+  func fsAccess(_ path: String, checksum: String?) async throws -> URL
+
+  /// Declares reaching the network: the whole of it, as the sandbox can't allow one host
+  /// and refuse another (docs/isolation.md § "Programs' own requests").
+  func networkAccess() async throws
+
+  /// The step's work: skipped when planned, done when built.
+  func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws
+
+  /// Starts a program in the step's sandbox, the one its needs make, starting in the
+  /// tree's `Contents/`, and waits for it. Only from the work. Returns its exit status;
+  /// its output is the step's.
+  func runProgram(_ executable: String, arguments: [String], environment: [String: String])
+    async throws -> Int32
+
+  /// An error refusing the use, with a message for the person.
+  func refuse(_ message: String) -> any Error
+}
+
+/// What wrappa's own instructions may also do, which a third party's can't.
+package protocol CoreStepContext: StepContext {
+  /// Records what an `APP` says of the app (docs/wrappfile/instructions.md § "APP").
+  func recordApp(_ record: AppRecord) async throws
+  /// Fails the use: something the spec has that this version doesn't do yet.
+  func notYetSupported(_ what: String) -> any Error
+  /// The step's temporary folder, its `HOME` and `TMPDIR`, removed after it.
+  func temporaryFolder() throws -> URL
+}
+
+/// What one `APP` says of the app: each value it gives, `nil` where it gives none.
+package struct AppRecord: Sendable, Hashable {
+  package var defaultID: String?
+  package var name: String?
+  package var icon: String?
+  package var iconChecksum: String?
+  package var entitlements: [String]
+  package var executable: String?
+  package var stores: [String]
+
+  package init(
+    defaultID: String? = nil, name: String? = nil, icon: String? = nil,
+    iconChecksum: String? = nil, entitlements: [String] = [], executable: String? = nil,
+    stores: [String] = []
+  ) {
+    self.defaultID = defaultID
+    self.name = name
+    self.icon = icon
+    self.iconChecksum = iconChecksum
+    self.entitlements = entitlements
+    self.executable = executable
+    self.stores = stores
+  }
+}
+
+/// An instruction refused by its body: the use can't be done as written.
+public struct Refusal: Error, Sendable, CustomStringConvertible {
+  public var message: String
+
+  public init(_ message: String) {
+    self.message = message
+  }
+
+  public var description: String { message }
+}

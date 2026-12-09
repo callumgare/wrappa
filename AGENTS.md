@@ -15,6 +15,8 @@ first; the code implements them.
 Scripts/check            # build and test both packages, then lint: what CI runs
 Scripts/check --clean    # the same, then remove both .build folders (disk space)
 Scripts/format           # format every Swift file in place
+Scripts/rebuild-launcher # rebuild the checked-in launcher after its sources change (format first)
+Scripts/rebuild-icon     # recompile the generic app icon after assets/GenericWrappIcon.icon changes
 swift test               # the root package's tests only
 (cd cli && swift test)   # the CLI's
 ```
@@ -24,8 +26,9 @@ Command Line Tools alone); wrappa's users need neither.
 
 | Path | Holds |
 | --- | --- |
-| `Package.swift`, `Sources/` | The core package, its targets its layers: `WrappaSyntax`, `WrappaPlanner`, `WrappaRuntime` (public), `WrappaExecutor`, `Wrappa` (public), and `wrappa-launcher`, which may never depend on the parser or planner (a test enforces it) |
-| `cli/` | The `wrappa` CLI, its own package so swift-argument-parser never reaches a caller |
+| `Package.swift`, `Sources/` | The core package, its targets its layers: `WrappaSyntax` (the parser), `WrappaExtensionKit` (`WrappaInstruction`, `StepContext`, signatures, `JSONValue`), `WrappaCoreInstructions` (`ADD`, `RUN`, `APP`, written against the kit), `WrappaPlanner`, `WrappaRuntime` (public), `WrappaExecutor` (sandboxed steps), `Wrappa` (public: the API and the builder), `WrappaLauncherRevision`, and `wrappa-launcher`, which may never depend on the parser or planner (a test enforces it) |
+| `Sources/Wrappa/Resources/` | What ships with the library, checked in: the launcher, built universal by `Scripts/rebuild-launcher`, and the generic icon, compiled by `Scripts/rebuild-icon`. A test fails when either is stale |
+| `cli/` | The `wrappa` CLI (module `WrappaCLI`), its own package so swift-argument-parser never reaches a caller |
 | `Tests/<Target>Tests/` | Each target's tests; `Tests/PackageTests/` checks the targets' boundaries and that every doc citation resolves |
 | `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |

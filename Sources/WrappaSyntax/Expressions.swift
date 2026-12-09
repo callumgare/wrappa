@@ -1,0 +1,132 @@
+// Expressions kept as text: after ` = `, an expression rest, and an option's bracketed
+// value. See docs/wrappfile/syntax.md § "After `=`".
+
+/// An expression as it's scanned.
+struct ExpressionScan {
+  var text: [Character] = []
+  /// The open brackets' locations, innermost last.
+  var brackets: [SourceLocation] = []
+  /// The open quote's location, inside one.
+  var quote: SourceLocation?
+  /// Where each word outside brackets and quotes starts, as an index into `text`, and
+  /// its location: for finding an `AS <name>` ending the line.
+  var wordStarts: [(index: Int, location: SourceLocation)] = []
+
+  var atWordBoundary: Bool { text.last.map { $0.isBlank || $0 == "\n" } ?? true }
+
+  mutating func trimBlanks() {
+    while text.last?.isBlank == true { text.removeLast() }
+  }
+
+  /// The text with blanks and line breaks at its end removed.
+  func trimmed(upTo end: Int? = nil) -> String {
+    let slice = text[..<(end ?? text.count)]
+    return String(slice.reversed().drop(while: { $0.isBlank || $0 == "\n" }).reversed())
+  }
+}
+
+extension ParseState {
+  /// Scans an expression from the cursor: to the line's end (or a comment), continuing
+  /// onto the next line while a bracket is open or after a lone `\`; or, when
+  /// `toMatchingBracket`, from an opening bracket to its match. Its comments are left
+  /// out, and one outside brackets becomes the line's.
+  mutating func scanExpression(toMatchingBracket: Bool) -> (
+    expression: Expression, scan: ExpressionScan
+  ) {
+    let location = cursor.location
+    var scan = ExpressionScan()
+    while true {
+      guard let character = cursor.current else {
+        if continueExpression(&scan) { continue }
+        break
+      }
+      if scan.quote == nil && character == "#" && scan.atWordBoundary {
+        if scan.brackets.isEmpty { readComment() } else { cursor.moveToLineEnd() }
+        scan.trimBlanks()
+        continue
+      }
+      if scan.quote == nil && scan.brackets.isEmpty && cursor.atContinuation {
+        scan.trimBlanks()
+        scan.text.append(" ")
+        guard cursor.continueLine() else { break }
+        cursor.skipBlanks()
+        continue
+      }
+      scanCharacter(character, into: &scan)
+      if toMatchingBracket && scan.brackets.isEmpty { break }
+    }
+    return (Expression(text: scan.trimmed(), location: location), scan)
+  }
+
+  /// Adds one character to an expression, following its quotes and brackets.
+  private mutating func scanCharacter(_ character: Character, into scan: inout ExpressionScan) {
+    if scan.quote != nil {
+      if character == "\"" { scan.quote = nil }
+    } else {
+      if !character.isBlank && scan.brackets.isEmpty && scan.atWordBoundary {
+        scan.wordStarts.append((scan.text.count, cursor.location))
+      }
+      if character == "\"" {
+        scan.quote = cursor.location
+      } else if character.isOpeningBracket {
+        scan.brackets.append(cursor.location)
+      } else if character.isClosingBracket {
+        _ = scan.brackets.popLast()
+      }
+    }
+    scan.text.append(character)
+    cursor.advance()
+  }
+
+  /// At a line's end in an expression: carries on with the next line if a bracket is
+  /// open, and reports what's left open where it can't.
+  private mutating func continueExpression(_ scan: inout ExpressionScan) -> Bool {
+    if let open = scan.quote {
+      report(
+        "unclosed-quote",
+        "This quote isn't closed on its line. Close it, or write a quote in "
+          + "a quoted text as \"\".", at: open)
+      scan.quote = nil
+    }
+    guard let open = scan.brackets.last else { return false }
+    guard cursor.moveToNextLine() else {
+      report(
+        "unclosed-bracket",
+        "This `\(character(at: open))` is never closed by its matching "
+          + "bracket.", at: open)
+      return false
+    }
+    scan.trimBlanks()
+    scan.text.append("\n")
+    return true
+  }
+
+  /// The character written at a location.
+  private func character(at location: SourceLocation) -> Character {
+    cursor.lines[location.line - 1][location.column - 1]
+  }
+
+  /// Scans an expression to the line's end and splits off an `AS <name>` ending it.
+  mutating func scanExpressionWithName() -> (expression: Expression, asName: Word?) {
+    let (expression, scan) = scanExpression(toMatchingBracket: false)
+    let starts = scan.wordStarts
+    guard starts.count >= 3 else { return (expression, nil) }
+    let asStart = starts[starts.count - 2]
+    let nameStart = starts[starts.count - 1]
+    let asWord = String(scan.text[asStart.index..<nameStart.index])
+      .trimmingBlanks()
+    let name = scan.trimmed().dropFirst(nameStart.index)
+    guard asWord.lowercased() == "as", isName(String(name)) else { return (expression, nil) }
+    let shortened = Expression(
+      text: scan.trimmed(upTo: asStart.index), location: expression.location)
+    let word = Word(pieces: [.text(String(name))], text: String(name), location: nameStart.location)
+    return (shortened, word)
+  }
+}
+
+extension String {
+  /// The string without blanks at either end.
+  func trimmingBlanks() -> String {
+    String(drop(while: \.isBlank).reversed().drop(while: \.isBlank).reversed())
+  }
+}

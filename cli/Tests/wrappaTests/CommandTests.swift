@@ -13,7 +13,7 @@ private func wrappaBinary() throws -> URL {
   return binary
 }
 
-private struct Ran {
+struct Ran {
   var status: Int32
   var output: String
   var errorOutput: String
@@ -24,6 +24,11 @@ private func wrappa(_ arguments: String...) throws -> Ran {
 }
 
 private func wrappa(_ arguments: [String]) throws -> Ran {
+  try runWrappa(arguments, in: nil)
+}
+
+/// Runs the built `wrappa` in a folder, its output read from files.
+func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-cli-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -36,6 +41,7 @@ private func wrappa(_ arguments: [String]) throws -> Ran {
   let process = Process()
   process.executableURL = try wrappaBinary()
   process.arguments = arguments
+  if let workingFolder { process.currentDirectoryURL = workingFolder }
   process.standardOutput = try FileHandle(forWritingTo: outputFile)
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
@@ -50,8 +56,7 @@ private func wrappa(_ arguments: [String]) throws -> Ran {
 /// Every command in docs/cli.md exists, and isn't written yet.
 @Suite struct CommandTests {
   static let commands: [[String]] = [
-    ["lint", "Wrappfile"], ["plan", "Wrappfile"], ["build", "Wrappfile", "--out", "A.app"],
-    ["fmt", "."], ["store", "list"], ["store", "remove", "key", "--shared"],
+    ["lint", "Wrappfile"], ["fmt", "."], ["store", "list"], ["store", "remove", "key", "--shared"],
     ["clean", "layers"], ["hash", "."], ["module", "wine", "audit", "--format", "json"],
   ]
 

@@ -1,0 +1,84 @@
+#!/bin/zsh
+# Rebuilds the launcher every app carries, Sources/Wrappa/Resources/wrappa-launcher, at
+# the revision of its sources. Run it whenever the launcher's sources change: the tests
+# fail until it is. See docs/implementation-notes.md § "The package's layers" - the
+# launcher ships compiled.
+#
+#   Scripts/rebuild-launcher            writes the revision, builds, installs and signs
+#   Scripts/rebuild-launcher --check    exits non-zero if the recorded revision is stale
+#   Scripts/rebuild-launcher --hash     prints the sources' revision
+set -euo pipefail
+cd "${0:A:h}/.."
+
+revision_file=Sources/WrappaLauncherRevision/LauncherRevision.swift
+resource=Sources/Wrappa/Resources/wrappa-launcher
+# The launcher's target and its dependencies', as Package.swift has them.
+source_folders=(
+  Sources/wrappa-launcher
+  Sources/WrappaLauncherRevision
+  Sources/WrappaExecutor
+  Sources/WrappaRuntime
+  Sources/WrappaExtensionKit
+  Sources/WrappaCoreInstructions
+)
+
+# The revision: a hash of Package.swift and every file the launcher is built from, each
+# path and its contents, sorted by path. The generated revision file is left out, as it
+# holds the hash. Dotfiles (.DS_Store) are left out too.
+source_hash() {
+  local file
+  {
+    print -r -- Package.swift
+    find $source_folders -type f ! -name '.*' ! -path $revision_file
+  } | LC_ALL=C sort | while IFS= read -r file; do
+    printf '%s\0' "$file"
+    cat "$file"
+  done | shasum -a 256 | cut -c1-16
+}
+
+recorded_revision() {
+  sed -n 's/.*static let value = "\(.*\)".*/\1/p' $revision_file
+}
+
+case "${1:-}" in
+  --hash)
+    source_hash
+    exit 0
+    ;;
+  --check)
+    current=$(source_hash)
+    recorded=$(recorded_revision)
+    if [[ "$current" != "$recorded" ]]; then
+      print -u2 "error: the launcher's sources are at $current, but it was built at $recorded: run Scripts/rebuild-launcher"
+      exit 1
+    fi
+    print "launcher is current at $current"
+    exit 0
+    ;;
+  "") ;;
+  *)
+    print -u2 "usage: Scripts/rebuild-launcher [--check | --hash]"
+    exit 2
+    ;;
+esac
+
+revision=$(source_hash)
+cat >$revision_file <<EOF
+// Written by Scripts/rebuild-launcher. Don't edit.
+
+/// The launcher's revision: a hash of its sources, its dependencies' and Package.swift.
+public enum LauncherRevision {
+  public static let value = "$revision"
+}
+EOF
+
+# A scratch path of its own, so a release build doesn't fight `swift test` for .build.
+build=(swift build -c release --arch arm64 --arch x86_64 --scratch-path .build/launcher)
+$build --product wrappa-launcher
+bin=$($build --show-bin-path)
+
+mkdir -p ${resource:h}
+# install, not cp: cp onto an existing file keeps its old mode.
+install -m 755 "$bin/wrappa-launcher" $resource
+/usr/bin/codesign --force --sign - $resource
+print "launcher rebuilt at revision $revision"

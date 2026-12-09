@@ -1,0 +1,213 @@
+import Foundation
+import Testing
+import WrappaExtensionKit
+import WrappaTestSupport
+
+@testable import Wrappa
+
+/// A `Wrappa` for a fixture case: caches of its own, the Mac the case gives, and the
+/// resource bundle the build made.
+func fixtureWrappa(_ fixture: FixtureCase, caches: URL) throws -> Wrappa {
+  var configuration = Configuration(
+    caches: .isolated(at: caches), resourceFolder: try builtProductsFolder())
+  if let mac = fixture.info.mac {
+    configuration.mac = Mac(
+      arch: mac.arch ?? "arm64", macos: mac.macos ?? "15.0", home: mac.home ?? "/Users/someone")
+  }
+  return try Wrappa(configuration: configuration)
+}
+
+/// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,
+/// `allow-paths` and `inputs`, placeholders replaced.
+func fixtureRequest(_ fixture: FixtureCase) -> BuildRequest {
+  var request = BuildRequest(wrappfile: fixture.file("Wrappfile"))
+  let given = fixture.info.request?.replacing(fixture.placeholders)
+  if case .string(let id)? = given?["app-id"] { request.app.id = id }
+  if case .array(let paths)? = given?["allow-paths"] {
+    for case .string(let path) in paths {
+      if path == "*" {
+        request.access.anyPath = true
+      } else {
+        request.access.paths.append(URL(fileURLWithPath: path))
+      }
+    }
+  }
+  return request
+}
+
+extension WrappaTestSupport.JSONValue {
+  fileprivate subscript(key: String) -> WrappaTestSupport.JSONValue? {
+    if case .object(let object) = self { object[key] } else { nil }
+  }
+}
+
+/// A failure as fixtures' `error.json` states it.
+func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
+  guard let error = error as? WrappaError else {
+    return .object(["code": .string("not-a-wrappa-error"), "message": .string("\(error)")])
+  }
+  return .object([
+    "code": .string(error.code.rawValue),
+    "problems": .array(
+      error.problems.map { problem in
+        var at: [String: WrappaTestSupport.JSONValue] = [:]
+        if let location = problem.location {
+          at = [
+            "file": .string(location.file), "line": .number(Double(location.line)),
+            "column": .number(Double(location.column)),
+          ]
+        }
+        return .object([
+          "check": .string(problem.check), "message": .string(problem.message),
+          "at": .object(at),
+        ])
+      }),
+  ])
+}
+
+/// The kit's JSON as the test support's, to compare.
+func testJSON(_ value: WrappaExtensionKit.JSONValue) throws -> WrappaTestSupport.JSONValue {
+  try WrappaTestSupport.JSONValue(text: value.jsonText)
+}
+
+func temporaryFolder(_ name: String) throws -> URL {
+  let url = FileManager.default.temporaryDirectory
+    .appending(path: "wrappa-\(name)-\(UUID().uuidString)", directoryHint: .isDirectory)
+  try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+  return url
+}
+
+/// Spec-first cases for planning: a Wrappfile's plan, as JSON, or the problems that stop
+/// it (Tests/Fixtures/plan; each case cites its requirement).
+@Suite struct PlanFixtureTests {
+  @Test(arguments: try FixtureCase.all(in: "plan"))
+  func plansAsTheSpecSays(fixture: FixtureCase) async throws {
+    let caches = try temporaryFolder("caches")
+    defer { try? FileManager.default.removeItem(at: caches) }
+    let wrappa = try fixtureWrappa(fixture, caches: caches)
+    let expectsError = FileManager.default.fileExists(
+      atPath: fixture.file("error.json").path(percentEncoded: false))
+    do {
+      let plan = try await wrappa.plan(fixtureRequest(fixture))
+      #expect(!expectsError, "planned, but the case expects it to fail")
+      if !expectsError {
+        let actual = try testJSON(plan.json)
+        let difference = JSONSubset.difference(
+          expected: try fixture.expectedJSON("plan.json"), actual: actual)
+        #expect(difference == nil, "\(difference!)\nplan: \(actual)")
+      }
+    } catch {
+      #expect(expectsError, "failed: \(error)")
+      if expectsError {
+        let actual = errorJSON(error)
+        let difference = JSONSubset.difference(
+          expected: try fixture.expectedJSON("error.json"), actual: actual)
+        #expect(difference == nil, "\(difference!)\nerror: \(actual)")
+      }
+    }
+  }
+}
+
+/// Spec-first cases for building: the app a Wrappfile builds, checked file by file and
+/// run, or the failure that stops it (Tests/Fixtures/build).
+@Suite struct BuildFixtureTests {
+  @Test(arguments: try FixtureCase.all(in: "build"))
+  func buildsAsTheSpecSays(fixture: FixtureCase) async throws {
+    let work = try temporaryFolder("build")
+    defer { try? FileManager.default.removeItem(at: work) }
+    let wrappa = try fixtureWrappa(fixture, caches: work.appending(path: "caches"))
+    var request = fixtureRequest(fixture)
+    let app = work.appending(path: "Out/Built.app", directoryHint: .isDirectory)
+    request.destination = .init(app)
+    let expectsError = FileManager.default.fileExists(
+      atPath: fixture.file("error.json").path(percentEncoded: false))
+    do {
+      try await wrappa.build(request)
+      #expect(!expectsError, "built, but the case expects it to fail")
+      if !expectsError {
+        try check(app, against: fixture.expectedJSON("app.json"), work: work)
+      }
+    } catch {
+      #expect(expectsError, "failed: \(error)")
+      if expectsError {
+        let actual = errorJSON(error)
+        let difference = JSONSubset.difference(
+          expected: try fixture.expectedJSON("error.json"), actual: actual)
+        #expect(difference == nil, "\(difference!)\nerror: \(actual)")
+      }
+    }
+  }
+
+  /// The built app as `app.json` describes it: `files` (each with its `mode`),
+  /// `info-plist`, `launch-json`, and `run`, which runs the app's launcher directly.
+  func check(_ app: URL, against expected: WrappaTestSupport.JSONValue, work: URL) throws {
+    let contents = app.appending(path: "Contents")
+    let actual = try describe(app, expected: expected, work: work)
+    let difference = JSONSubset.difference(expected: expected, actual: actual)
+    #expect(difference == nil, "\(difference!)\napp: \(actual)")
+    _ = contents
+  }
+
+  func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) throws
+    -> WrappaTestSupport.JSONValue
+  {
+    let contents = app.appending(path: "Contents")
+    var description: [String: WrappaTestSupport.JSONValue] = [:]
+    if case .object(let expectedObject) = expected {
+      if case .object(let files)? = expectedObject["files"] {
+        var found: [String: WrappaTestSupport.JSONValue] = [:]
+        for path in files.keys {
+          let url = contents.appending(path: path)
+          guard
+            let attributes = try? FileManager.default.attributesOfItem(
+              atPath: url.path(percentEncoded: false)),
+            let mode = attributes[.posixPermissions] as? Int
+          else { continue }
+          found[path] = .object(["mode": .string(String(mode, radix: 8))])
+        }
+        description["files"] = .object(found)
+      }
+      if expectedObject["info-plist"] != nil {
+        let data = try Data(contentsOf: contents.appending(path: "Info.plist"))
+        let plist = try PropertyListSerialization.propertyList(from: data, format: nil)
+        let json = try JSONSerialization.data(withJSONObject: plist)
+        description["info-plist"] = try WrappaTestSupport.JSONValue(data: json)
+      }
+      if expectedObject["launch-json"] != nil {
+        description["launch-json"] = try WrappaTestSupport.JSONValue(
+          data: Data(contentsOf: contents.appending(path: "Resources/wrappa/launch.json")))
+      }
+      if case .object(let run)? = expectedObject["run"] {
+        description["run"] = try runApp(contents, run: run, work: work)
+      }
+    }
+    return .object(description)
+  }
+
+  /// Runs the app's launcher directly, with `HOME` a folder of its own, and reads the
+  /// marker its program wrote there.
+  func runApp(_ contents: URL, run: [String: WrappaTestSupport.JSONValue], work: URL) throws
+    -> WrappaTestSupport.JSONValue
+  {
+    let home = work.appending(path: "home", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
+    let result = try runProgram(
+      contents.appending(path: "MacOS/wrappa-launcher").path(percentEncoded: false), [],
+      environment: ["HOME": home.path(percentEncoded: false), "PATH": "/usr/bin:/bin"])
+    var found: [String: WrappaTestSupport.JSONValue] = [
+      "exit-status": .number(Double(result.status))
+    ]
+    if case .string(let marker)? = run["marker"] {
+      found["marker"] = .string(marker)
+      if let text = try? String(
+        contentsOf: home.appending(path: marker), encoding: .utf8)
+      {
+        found["marker-contents"] = .string(text)
+      }
+    }
+    if result.status != 0 {
+      found["stderr"] = .string(result.errorOutput)
+    }
+    return .object(found)
+  }
+}

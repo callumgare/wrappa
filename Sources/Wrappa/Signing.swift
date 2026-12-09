@@ -1,0 +1,124 @@
+import Foundation
+
+/// Writing the app's `Info.plist` (docs/wrappfile/instructions.md § "APP" - it isn't a
+/// step: the build writes its values into the app's `Info.plist`).
+enum InfoPlist {
+  /// Merges keys into `Contents/Info.plist`: one the tree already has keeps its other keys.
+  static func write(in contents: URL, keys: [String: String]) throws {
+    let file = contents.appending(path: "Info.plist")
+    var plist: [String: Any] = [:]
+    var format = PropertyListSerialization.PropertyListFormat.xml
+    if let data = try? Data(contentsOf: file),
+      let existing = try PropertyListSerialization.propertyList(
+        from: data, options: [], format: &format) as? [String: Any]
+    {
+      plist = existing
+    }
+    for (key, value) in keys { plist[key] = value }
+    let data = try PropertyListSerialization.data(
+      fromPropertyList: plist, format: format, options: 0)
+    try data.write(to: file)
+  }
+}
+
+/// Signing the app, from the inside out, with `/usr/bin/codesign`, which macOS has
+/// without Xcode (docs/cli.md § "Signing").
+enum Signing {
+  static func sign(app: URL, entitlements: [String], signing: BuildRequest.Signing) throws {
+    let entitlementsFile = app.deletingLastPathComponent()
+      .appending(path: ".wrappa-entitlements.plist")
+    var dictionary: [String: Any] = [:]
+    for entitlement in entitlements { dictionary[entitlement] = true }
+    try PropertyListSerialization.data(fromPropertyList: dictionary, format: .xml, options: 0)
+      .write(to: entitlementsFile)
+    defer { try? FileManager.default.removeItem(at: entitlementsFile) }
+
+    // Everything executable in the tree, then the app's executable, then the app, which
+    // seals the tree, the launch and Info.plist. Deepest first, so a bundle inside is
+    // signed before what holds it.
+    let contents = app.appending(path: "Contents")
+    let executable = contents.appending(path: "MacOS/\(Builder.launcherName)")
+    // codesign counts whatever is in MacOS/ as code, so a script there is signed too.
+    let programs =
+      try machOFiles(in: contents) + executableFiles(in: contents.appending(path: "MacOS"))
+    var seen: Set<String> = [executable.standardizedFileURL.path(percentEncoded: false)]
+    let inside = programs.filter {
+      seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted
+    }
+    .sorted { $0.pathComponents.count > $1.pathComponents.count }
+    for file in inside + [executable, app] {
+      try codesign(file, entitlements: entitlementsFile, signing: signing)
+    }
+  }
+
+  private static func codesign(_ file: URL, entitlements: URL, signing: BuildRequest.Signing)
+    throws
+  {
+    var arguments = ["--force", "--entitlements", entitlements.path(percentEncoded: false)]
+    switch signing {
+    case .adHoc: arguments += ["--sign", "-"]
+    case .identity(let identity):
+      arguments += ["--sign", identity, "--options", "runtime", "--timestamp"]
+    }
+    arguments.append(file.path(percentEncoded: false))
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/codesign")
+    process.arguments = arguments
+    let errors = Pipe()
+    process.standardError = errors
+    process.standardOutput = FileHandle.nullDevice
+    try process.run()
+    let message = String(decoding: errors.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self)
+    process.waitUntilExit()
+    guard process.terminationStatus == 0 else {
+      throw WrappaError(
+        code: .signingFailed,
+        summary:
+          "signing \(file.path(percentEncoded: false)) failed: \(message.trimmingCharacters(in: .whitespacesAndNewlines))"
+      )
+    }
+  }
+
+  /// Files in a folder that are Mach-O programs or libraries, by their first bytes.
+  static func machOFiles(in folder: URL) throws -> [URL] {
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: folder, includingPropertiesForKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+    else { return [] }
+    var files: [URL] = []
+    for case let url as URL in enumerator {
+      let values = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+      guard values.isRegularFile == true, values.isSymbolicLink != true, isMachO(url) else {
+        continue
+      }
+      files.append(url)
+    }
+    return files
+  }
+
+  /// Executable files directly in a folder.
+  static func executableFiles(in folder: URL) throws -> [URL] {
+    let manager = FileManager.default
+    guard manager.fileExists(atPath: folder.path(percentEncoded: false)) else { return [] }
+    return try manager.contentsOfDirectory(
+      at: folder, includingPropertiesForKeys: [.isRegularFileKey]
+    )
+    .filter {
+      (try? $0.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+        && manager.isExecutableFile(atPath: $0.path(percentEncoded: false))
+    }
+  }
+
+  private static let machOMagics: Set<UInt32> = [
+    0xfeed_face, 0xfeed_facf, 0xcefa_edfe, 0xcffa_edfe,  // thin, either byte order
+    0xcafe_babe, 0xbeba_feca,  // universal
+  ]
+
+  private static func isMachO(_ url: URL) -> Bool {
+    guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+    defer { try? handle.close() }
+    guard let data = try? handle.read(upToCount: 4), data.count == 4 else { return false }
+    let magic = data.withUnsafeBytes { $0.load(as: UInt32.self) }
+    return machOMagics.contains(magic) || machOMagics.contains(magic.byteSwapped)
+  }
+}

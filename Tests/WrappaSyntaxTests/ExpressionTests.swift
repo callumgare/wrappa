@@ -1,0 +1,104 @@
+import Testing
+import WrappaSyntax
+
+/// @see docs/wrappfile/syntax.md § "After `=`"
+@Suite struct AssignmentTests {
+  @Test func aLoneEqualsStartsAnExpressionToTheLinesEnd() {
+    let parsed = node("STATE foo --kind=object = {bar: 4}   # comment")
+    #expect(words(parsed) == ["foo"])
+    #expect(options(parsed).map(\.name) == ["kind"])
+    #expect(parsed.assignment == Expression(text: "{bar: 4}", location: location(1, 27)))
+    #expect(parsed.comment == "# comment")
+  }
+
+  @Test func anExpressionNeedsNoValueBraces() {
+    let parsed = node("SET attempt = state.attempt + 1")
+    #expect(parsed.assignment?.text == "state.attempt + 1")
+  }
+
+  @Test func anEqualsWithoutSpacesIsPartOfAWord() {
+    let parsed = node("STATE foo={bar: 4}")
+    #expect(parsed.assignment == nil)
+    #expect(words(parsed) == ["foo={bar:", "4}"])
+  }
+
+  @Test func anExpressionContinuesWhileABracketIsOpen() {
+    let text = """
+      CONST patches = {
+        taffy-sort: {url: "https://example.com/taffy.zip"},  # the first
+        widescreen: {url: "https://example.com/wide.zip"},
+      }
+      ADD a
+      """
+    let tree = parse(text)
+    #expect(tree.problems == [])
+    #expect(tree.nodes.map(\.keyword) == ["CONST", "ADD"])
+    #expect(
+      tree.nodes[0].assignment?.text == """
+        {
+          taffy-sort: {url: "https://example.com/taffy.zip"},
+          widescreen: {url: "https://example.com/wide.zip"},
+        }
+        """)
+    #expect(tree.nodes[0].lineRange == 1...4)
+  }
+
+  @Test func quotesInAnExpressionKeepBracketsAndHashes() {
+    let parsed = node(#"CONST x = "{ # [" + "a ""b"" c""#)
+    #expect(parsed.assignment?.text == #""{ # [" + "a ""b"" c""#)
+    #expect(parsed.comment == nil)
+  }
+
+  @Test func aLoneBackslashContinuesAnExpression() {
+    let parsed = node("SET n = state.total \\\n  - state.done")
+    #expect(parsed.assignment?.text == "state.total - state.done")
+  }
+
+  @Test func anUnclosedBracketIsReportedAtItsOpening() {
+    let tree = parse("CONST x = {a: [1,\n  2")
+    #expect(tree.problems.map(\.check) == ["unclosed-bracket"])
+    #expect(tree.problems[0].location == location(1, 15))
+  }
+
+  @Test func anUnclosedQuoteIsReported() {
+    let tree = parse("CONST x = \"abc\nADD a")
+    #expect(tree.problems.map(\.check) == ["unclosed-quote"])
+    #expect(tree.problems[0].location == location(1, 11))
+    #expect(tree.nodes.count == 2)
+  }
+
+  @Test func anEmptyAssignmentIsStillOne() {
+    let parsed = node("CONST x =")
+    #expect(parsed.assignment?.text == "")
+  }
+}
+
+/// @see docs/wrappfile/syntax.md § "What a signature tells the parser" - an expression rest
+@Suite struct ExpressionRestTests {
+  @Test func theRestIsAnExpression() {
+    let tree = parse("IF \"a\" IN {a: 1}\nEND")
+    #expect(tree.problems == [])
+    #expect(
+      tree.nodes[0].expression == Expression(text: "\"a\" IN {a: 1}", location: location(1, 4)))
+    #expect(tree.nodes[0].items.isEmpty)
+  }
+
+  @Test func anExpressionRestContinuesWhileABracketIsOpen() {
+    let tree = parse("IF state.x IN [\n  1, 2]\n  ADD a\nEND")
+    #expect(tree.problems == [])
+    #expect(tree.nodes[0].expression?.text == "state.x IN [\n  1, 2]")
+    #expect(tree.nodes[0].body?.map(\.keyword) == ["ADD"])
+  }
+
+  @Test func aCommentEndsAnExpressionRest() {
+    let tree = parse("IF platform.arch == \"arm64\"  # Apple silicon\nEND")
+    #expect(tree.nodes[0].expression?.text == "platform.arch == \"arm64\"")
+    #expect(tree.nodes[0].comment == "# Apple silicon")
+  }
+
+  @Test func optionsMayComeBeforeAnExpressionRest() {
+    let tree = parse("IF --strict a == b\nEND")
+    #expect(options(tree.nodes[0]).map(\.name) == ["strict"])
+    #expect(tree.nodes[0].expression?.text == "a == b")
+  }
+}

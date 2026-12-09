@@ -227,6 +227,10 @@ above are implemented:
 | `unclosed-quote` | a quote with no closing quote on its line |
 | `unclosed-bracket` | a `[`, `{` or `${` with no matching close |
 | `bad-dollar` | a `$` followed by neither `{` nor `$`, outside a raw command |
+| `words-after-end` | anything after `END` on its line but a comment |
+| `unexpected-as` | an `AS <name>` on a line whose instruction makes nothing to name |
+| `file-missing` | a file the Wrappfile names, or the Wrappfile itself, isn't there |
+| `refused` | a code instruction refused its use, with its own message |
 | `path-not-allowed` | a path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)) |
 | `no-app-id` | an app with no id: neither the caller's nor `APP --default-id` |
 | `no-launch` | a target that reaches no `LAUNCH` and has no `APP --executable` |

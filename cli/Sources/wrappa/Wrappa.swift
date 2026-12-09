@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import Wrappa
 
 /// The `wrappa` command. Every command parses its arguments, calls the package and
 /// prints what comes back. See docs/cli.md.
@@ -54,21 +55,85 @@ enum PlanFormat: String, ExpressibleByArgument, CaseIterable {
   case plain, json
 }
 
+extension PlanningOptions {
+  /// The build the options describe. A relative path is from the current directory, as
+  /// any command's is (docs/cli.md § "The `wrappa` CLI").
+  func request() throws -> BuildRequest {
+    var request = BuildRequest(wrappfile: absolute(wrappfile))
+    request.target = target
+    for input in inputs {
+      guard let equals = input.firstIndex(of: "=") else {
+        throw ValidationError("--input \(input) isn't <name>=<value>")
+      }
+      request.inputs[String(input[..<equals])] = .text(String(input[input.index(after: equals)...]))
+    }
+    for path in allowPaths {
+      if path == "*" {
+        request.access.anyPath = true
+      } else {
+        request.access.paths.append(absolute(path))
+      }
+    }
+    request.access.requests = allowNetRequests
+    return request
+  }
+}
+
+/// A path from the command line, made absolute from the current directory.
+func absolute(_ path: String) -> URL {
+  URL(fileURLWithPath: path, relativeTo: URL.currentDirectory()).standardizedFileURL
+}
+
+/// Runs a library call, printing a failure as the CLI does: `error:` and its reason, a
+/// problem naming its file and line, and exit code 1 (docs/cli.md § "The `wrappa` CLI").
+func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
+  do {
+    return try await body()
+  } catch let error as WrappaError {
+    if error.problems.isEmpty {
+      FileHandle.standardError.write(Data("error: \(error.summary)\n".utf8))
+    } else {
+      for problem in error.problems {
+        let place = problem.location.map { "\($0.file):\($0.line):\($0.column): " } ?? ""
+        FileHandle.standardError.write(Data("\(place)error: \(problem.message)\n".utf8))
+      }
+    }
+    for line in error.lastLines {
+      FileHandle.standardError.write(Data("  | \(line)\n".utf8))
+    }
+    throw ExitCode(ExitCodes.failed)
+  } catch let error as ExitCode {
+    throw error
+  } catch {
+    FileHandle.standardError.write(Data("error: \(error)\n".utf8))
+    throw ExitCode(ExitCodes.failed)
+  }
+}
+
 struct Lint: NotImplemented {
   static let configuration = CommandConfiguration(
     abstract: "Checks a Wrappfile, planning its target, without building it.")
   @OptionGroup var planning: PlanningOptions
 }
 
-struct Plan: NotImplemented {
+struct Plan: WrappaRunnable {
   static let configuration = CommandConfiguration(
     abstract: "Prints what building a stage would run.")
   @OptionGroup var planning: PlanningOptions
   @Option(help: "The plan as text, a step a line, or as one JSON document.")
   var format: PlanFormat = .plain
+
+  func execute() async throws {
+    let wrappa = try Wrappa()
+    let plan = try await reportingFailure { try await wrappa.plan(planning.request()) }
+    switch format {
+    case .plain: print(plan.text, terminator: "")
+    case .json: print(String(decoding: try plan.jsonData(), as: UTF8.self))
+    }
+  }
 }
 
-struct Build: NotImplemented {
+struct Build: WrappaRunnable {
   static let configuration = CommandConfiguration(abstract: "Builds a stage into an app.")
   @OptionGroup var planning: PlanningOptions
   @Option(help: "Where the app is written.") var out: String
@@ -82,6 +147,46 @@ struct Build: NotImplemented {
   @Flag(help: "Replace whatever is at --out, whatever its id.") var force = false
   @Option(help: "Print the build's events as they happen: plain or json.")
   var events: PlanFormat?
+
+  func execute() async throws {
+    if sign != nil || cache != "all" || lockWait != nil {
+      throw ValidationError("--sign, --cache and --lock-wait come with M3")
+    }
+    var request = try planning.request()
+    request.destination = .init(
+      absolute(out), replacing: force ? .anything : .sameBundleID)
+    request.app.id = appID
+    request.app.icon = icon.map(absolute)
+    let wrappa = try Wrappa()
+    let events = self.events
+    _ = try await reportingFailure {
+      try await wrappa.build(request) { event in
+        switch events {
+        case .json?: print(event.json.jsonText)
+        case .plain?: print(EventText.line(event))
+        case nil: break
+        }
+      }
+    }
+  }
+}
+
+/// The builder's events as `--events plain` prints them, a line each
+/// (docs/cli.md § "wrappa build").
+enum EventText {
+  static func line(_ event: BuildEvent) -> String {
+    let step = event.step.map { $0.label + " " } ?? ""
+    switch event.kind {
+    case .output:
+      return "\(step)| \(event.fields["line"]?.stringValue ?? "")"
+    case .stepFinished:
+      return "\(step)\(event.fields["outcome"]?.stringValue ?? "")"
+    default:
+      let detail = event.fields.filter { $0.key != "step" }.sorted { $0.key < $1.key }
+        .map { "\($0.key)=\($0.value)" }.joined(separator: " ")
+      return "\(step)\(event.kind)\(detail.isEmpty ? "" : " " + detail)"
+    }
+  }
 }
 
 struct Fmt: NotImplemented {

@@ -104,13 +104,15 @@ value   := "${" expression "}"    (the expression runs to its matching `}`,
   ([A raw command](#a-raw-command)), where only a line of its own is a
   comment.
 - **A line whose last word, outside quotes, is a lone `\`** (a `\` with a
-  space or tab before it) continues on the next. That's the only place `\`
+  space or tab before it) continues on the next. A comment line between
+  continued lines is skipped, as in a Dockerfile, and a `\` followed by a
+  comment doesn't continue the line. That's the only place `\`
   is special to the Wrappfile (in a raw command, the shell reads it:
   [A raw command](#a-raw-command)), so Windows paths and registry keys are written as they are
   (`HKCU\Software\Wine`), even at a line's end: `ADD setup.exe
   C:\Games\Drift\` ends there. `wrappa lint` warns about a line ending in a
   `\` that's part of a word, in case a continuation was meant.
-- **`${…}` reads a value** into a word
+- **`${…}` reads a value** into a word, on one line
   ([Handles and values](#handles-and-values)): `${const.install-dir}`,
   `"${state.attempt} of 3"`. A word that's exactly one `${…}` keeps its
   value's kind; one with `${…}` and anything else in it is text; and one
@@ -279,7 +281,8 @@ Where a line's name goes depends on what it names:
   ([processes-and-mounts.md](processes-and-mounts.md)). A stage is only ever
   built by being named, so `STAGE <name>` keeps its name first.
 - **`AS` is read as `AS` only unquoted, and followed by one name that ends
-  the line** (before a comment). Anywhere else it's an ordinary word, and a
+  the line** (before a comment): letters, digits, `-`, `_`, `.` and `::`,
+  unquoted. Anywhere else it's an ordinary word, and a
   literal "as" in that place is quoted.
 - **`AS` is case-insensitive**, as every keyword is ([Case](#case)), so a
   lower-case `as` before a line's last word ends a `START`'s raw command:

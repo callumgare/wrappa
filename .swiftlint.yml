@@ -34,6 +34,25 @@ opt_in_rules:
   - empty_count
   - first_where
   - contains_over_first_not_nil
-  - discouraged_optional_boolean
   - explicit_init
   - redundant_nil_coalescing
+
+# Short names the spec gives its fields: a step's `at`, its position `of`, a copy's `to`.
+identifier_name:
+  min_length: 2
+  excluded: [at, of, to, id]
+
+# Size limits a little above SwiftLint's defaults, as the planner and builder walk the
+# spec's rules in one place. Anything past these is split.
+function_body_length:
+  warning: 80
+type_body_length:
+  warning: 400
+cyclomatic_complexity:
+  warning: 15
+function_parameter_count:
+  warning: 8
+large_tuple:
+  warning: 3
+nesting:
+  type_level: 2

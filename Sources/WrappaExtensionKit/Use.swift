@@ -1,0 +1,188 @@
+/// One use of an instruction, as planned: its options in the order written, each a name
+/// and, when given one, a value, and its arguments (docs/extensions/extension-protocol.md
+/// § "The actions").
+package struct InstructionUse: Sendable, Hashable {
+  package struct GivenOption: Sendable, Hashable {
+    package var name: String
+    package var value: JSONValue?
+
+    package init(name: String, value: JSONValue?) {
+      self.name = name
+      self.value = value
+    }
+  }
+
+  package var options: [GivenOption]
+  package var arguments: [JSONValue]
+
+  package init(options: [GivenOption], arguments: [JSONValue]) {
+    self.options = options
+    self.arguments = arguments
+  }
+}
+
+/// A use that doesn't fit its instruction's signature, with the check that found it
+/// (docs/cli.md § "Check ids"), and which option or argument it's about.
+package struct UseProblem: Error, Sendable, Equatable {
+  package var check: String
+  package var message: String
+  /// The option's position among the use's options, when it's about one.
+  package var option: Int?
+  /// The argument's position, when it's about one.
+  package var argument: Int?
+}
+
+extension WrappaInstruction {
+  /// A fresh value of the instruction, its declared options and arguments set from a use,
+  /// checked against its signature: each option's name, whether it may be repeated, the
+  /// number of arguments, and each value's kind.
+  package static func make(_ use: InstructionUse) throws(UseProblems) -> Self {
+    let instruction = Self()
+    let slots = Mirror(reflecting: instruction).children.compactMap {
+      $0.value as? any DeclaredSlot
+    }
+    var problems: [UseProblem] = []
+    setOptions(use.options, on: slots.filter { $0.declaration.role == .option }, &problems)
+    setArguments(use.arguments, on: slots.filter { $0.declaration.role != .option }, &problems)
+    if !problems.isEmpty {
+      throw UseProblems(problems: problems)
+    }
+    return instruction
+  }
+
+  private static func setOptions(
+    _ given: [InstructionUse.GivenOption], on slots: [any DeclaredSlot],
+    _ problems: inout [UseProblem]
+  ) {
+    var byName: [String: [(Int, JSONValue?)]] = [:]
+    for (index, option) in given.enumerated() {
+      guard slots.contains(where: { $0.declaration.name == option.name }) else {
+        problems.append(
+          UseProblem(
+            check: "unknown-option", message: "\(keyword) has no option --\(option.name)",
+            option: index))
+        continue
+      }
+      byName[option.name, default: []].append((index, option.value))
+    }
+    for slot in slots {
+      let declaration = slot.declaration
+      let givings = byName[declaration.name] ?? []
+      if givings.isEmpty {
+        if declaration.required && declaration.schema.type != "boolean" {
+          problems.append(
+            UseProblem(
+              check: "missing-option", message: "\(keyword) needs --\(declaration.name)"))
+        }
+        continue
+      }
+      if declaration.repeats {
+        let itemSchema = declaration.schema.items ?? .any
+        var items: [JSONValue] = []
+        for (index, value) in givings {
+          guard let item = optionValue(value, schema: itemSchema, name: declaration.name) else {
+            problems.append(bareProblem(declaration.name, index))
+            continue
+          }
+          if let problem = itemSchema.problem(with: item) {
+            problems.append(kindProblem("--\(declaration.name)", problem, option: index))
+            continue
+          }
+          items.append(item)
+        }
+        slot.box.value = .array(items)
+        continue
+      }
+      if givings.count > 1 {
+        problems.append(
+          UseProblem(
+            check: "repeated-option",
+            message: "--\(declaration.name) may be given once", option: givings[1].0))
+        continue
+      }
+      let (index, value) = givings[0]
+      guard let json = optionValue(value, schema: declaration.schema, name: declaration.name)
+      else {
+        problems.append(bareProblem(declaration.name, index))
+        continue
+      }
+      if let problem = declaration.schema.problem(with: json) {
+        problems.append(kindProblem("--\(declaration.name)", problem, option: index))
+        continue
+      }
+      slot.box.value = json
+    }
+  }
+
+  /// An option's value; a `bool` option given bare is `true`
+  /// (docs/wrappfile/types.md § "Booleans given bare"). `nil` for a bare option of
+  /// another kind.
+  private static func optionValue(_ value: JSONValue?, schema: Schema, name: String)
+    -> JSONValue?
+  {
+    if let value { return value }
+    return schema.type == "boolean" ? .bool(true) : nil
+  }
+
+  private static func bareProblem(_ name: String, _ index: Int) -> UseProblem {
+    UseProblem(check: "wrong-kind", message: "--\(name) needs a value", option: index)
+  }
+
+  private static func kindProblem(
+    _ slot: String, _ problem: String, option: Int? = nil,
+    argument: Int? = nil
+  ) -> UseProblem {
+    UseProblem(
+      check: "wrong-kind", message: "\(slot): \(problem)", option: option, argument: argument)
+  }
+
+  private static func setArguments(
+    _ given: [JSONValue], on slots: [any DeclaredSlot], _ problems: inout [UseProblem]
+  ) {
+    var index = 0
+    for slot in slots {
+      let declaration = slot.declaration
+      if declaration.variadic {
+        let rest = Array(given[min(index, given.count)...])
+        let itemSchema = declaration.schema.items ?? .any
+        for (offset, item) in rest.enumerated() {
+          if let problem = itemSchema.problem(with: item) {
+            problems.append(kindProblem(declaration.name, problem, argument: index + offset))
+          }
+        }
+        slot.box.value = .array(rest)
+        index = given.count
+        continue
+      }
+      guard index < given.count else {
+        if declaration.required {
+          problems.append(
+            UseProblem(
+              check: "wrong-argument-count",
+              message: "\(keyword) needs \(declaration.name)", argument: index))
+        }
+        continue
+      }
+      let value = given[index]
+      if declaration.role == .argument, let problem = declaration.schema.problem(with: value) {
+        problems.append(kindProblem(declaration.name, problem, argument: index))
+      } else {
+        slot.box.value = value
+      }
+      index += 1
+    }
+    if index < given.count {
+      problems.append(
+        UseProblem(
+          check: "wrong-argument-count",
+          message:
+            "\(keyword) takes \(index) argument\(index == 1 ? "" : "s"), given \(given.count)",
+          argument: index))
+    }
+  }
+}
+
+/// Every way a use doesn't fit its instruction's signature.
+package struct UseProblems: Error, Sendable {
+  package var problems: [UseProblem]
+}

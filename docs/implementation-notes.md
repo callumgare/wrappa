@@ -69,8 +69,12 @@ above `WrappaRuntime` stay internal.
   commit holding it, and nothing has git at run time). Code:
   `.local/spikes/2026-12-09-launcher-resource/`.
   - **Where**: `Sources/Wrappa/Resources/wrappa-launcher`, mode 755,
-    declared `.copy`. About 100 KB, as the Swift runtime is the OS's. It
-    keeps its universal slices, mode and ad-hoc signature through SwiftPM.
+    declared `.copy`. About 100 KB with no Foundation, 420 KB with it (as
+    built in M1), as the Swift runtime is the OS's. It keeps its universal
+    slices, mode and ad-hoc signature through SwiftPM. Swift Build makes
+    the resource bundle a macOS one, the binary in
+    `wrappa_Wrappa.bundle/Contents/Resources/`; the native build system a
+    flat one, so wrappa looks in both.
   - **The revision is a hash of the launcher's sources** (its target's,
     its dependencies' and `Package.swift`). The rebuild script writes it
     into a generated `LauncherRevision` in a small target of its own, builds
@@ -229,6 +233,10 @@ its hash).
   into what the launcher ships with (an `.icns`, and an `Assets.car` for the
   newer icon styles), and a build copies those into an app with no icon of
   its own. A test checks the compiled files are current with the source.
+  *Built in M1, 2026-12-09*: `Scripts/rebuild-icon` compiles it with
+  `actool` into `Sources/Wrappa/Resources/GenericWrappIcon/`, with a hash
+  of the source; the app's `Info.plist` names it as both
+  `CFBundleIconFile` and `CFBundleIconName`.
 
 ## The folder checksum
 

@@ -1,0 +1,77 @@
+import Foundation
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// What an instruction's body is given when its use is planned: its needs are checked
+/// and recorded, and its work is skipped (docs/extensions/executable-handlers.md
+/// § "WrappaExtensionKit").
+actor PlanStepContext: CoreStepContext {
+  let request: PlanningRequest
+  let folder: URL
+  let at: SourceLocation
+  /// What an `APP` recorded.
+  private(set) var app: AppRecord?
+  private(set) var reads: [URL] = []
+  private(set) var network = false
+
+  init(request: PlanningRequest, folder: URL, at: SourceLocation) {
+    self.request = request
+    self.folder = folder
+    self.at = at
+  }
+
+  nonisolated var phase: Phase { .plan }
+  nonisolated var usedIn: Use { .build }
+
+  nonisolated func tree() throws -> URL {
+    throw Refusal("the tree doesn't exist yet when a build is planned")
+  }
+
+  /// A path of the Mac's may be read when it's allowed or pinned by a checksum
+  /// (docs/isolation.md § "Paths outside the app"); planning checks it's there.
+  func fsAccess(_ path: String, checksum: String?) async throws -> URL {
+    let full = URL(fileURLWithPath: HostPath.full(path, folder: folder))
+    let shown = full.path(percentEncoded: false)
+    if checksum == nil && !request.access.allows(full) {
+      throw Problem(
+        check: "path-not-allowed",
+        message:
+          "\(shown) is outside the app, and nothing allows reading it: allow it (--allow-path), pin it with --checksum, or give it as an input",
+        location: at)
+    }
+    guard FileManager.default.fileExists(atPath: shown) else {
+      throw Problem(check: "file-missing", message: "\(shown) isn't there", location: at)
+    }
+    reads.append(full)
+    return full
+  }
+
+  func networkAccess() async throws {
+    network = true
+  }
+
+  nonisolated func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws {
+  }
+
+  nonisolated func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String]
+  ) async throws -> Int32 {
+    throw Refusal("a program is run from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func refuse(_ message: String) -> any Error {
+    Problem(check: "refused", message: message, location: at)
+  }
+
+  func recordApp(_ record: AppRecord) async throws {
+    app = record
+  }
+
+  nonisolated func notYetSupported(_ what: String) -> any Error {
+    Problem(check: "not-yet-supported", message: "\(what) isn't supported yet", location: at)
+  }
+
+  nonisolated func temporaryFolder() throws -> URL {
+    throw Refusal("a step's temporary folder is made when it's built")
+  }
+}

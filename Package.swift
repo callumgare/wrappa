@@ -14,27 +14,49 @@ let package = Package(
   targets: [
     // The parser and the syntax tree.
     .target(name: "WrappaSyntax"),
-    // Values, scopes, checks and the plan.
-    .target(name: "WrappaPlanner", dependencies: ["WrappaSyntax"]),
+    // Writing code instructions: WrappaInstruction, StepContext, signatures, values.
+    // A public product with the JSON transport, in M5.
+    .target(name: "WrappaExtensionKit"),
+    // wrappa's own instructions that do work, written against WrappaExtensionKit.
+    .target(name: "WrappaCoreInstructions", dependencies: ["WrappaExtensionKit"]),
+    // Binding, values, scopes, checks and the plan.
+    .target(
+      name: "WrappaPlanner",
+      dependencies: ["WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions"]),
     // Stores' folders, declarations and locks: what running an app must share with builds.
     .target(name: "WrappaRuntime"),
-    // Running steps: RUN's sandbox, mounts, executable handlers.
-    .target(name: "WrappaExecutor", dependencies: ["WrappaRuntime"]),
+    // Running steps: RUN's sandbox, processes, mounts, executable handlers.
+    .target(
+      name: "WrappaExecutor",
+      dependencies: ["WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions"]),
+    // The launcher's revision, a hash of its sources, written by Scripts/rebuild-launcher.
+    .target(name: "WrappaLauncherRevision"),
     // The public API.
     .target(
       name: "Wrappa",
-      dependencies: ["WrappaSyntax", "WrappaPlanner", "WrappaRuntime", "WrappaExecutor"]
+      dependencies: [
+        "WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaPlanner",
+        "WrappaRuntime", "WrappaExecutor", "WrappaLauncherRevision",
+      ],
+      // The launcher, built universal by Scripts/rebuild-launcher and checked in:
+      // docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
+      resources: [.copy("Resources/wrappa-launcher"), .copy("Resources/GenericWrappIcon")]
     ),
     // The launcher every app carries: no parser, no planner.
     .executableTarget(
       name: "wrappa-launcher",
-      dependencies: ["WrappaExecutor", "WrappaRuntime"]
+      dependencies: ["WrappaExecutor", "WrappaRuntime", "WrappaLauncherRevision"]
     ),
 
     // Shared by the test targets only; never a product.
     .target(name: "WrappaTestSupport", path: "Tests/WrappaTestSupport"),
 
     .testTarget(name: "WrappaSyntaxTests", dependencies: ["WrappaSyntax", "WrappaTestSupport"]),
+    .testTarget(
+      name: "WrappaExtensionKitTests", dependencies: ["WrappaExtensionKit", "WrappaTestSupport"]),
+    .testTarget(
+      name: "WrappaCoreInstructionsTests",
+      dependencies: ["WrappaCoreInstructions", "WrappaTestSupport"]),
     .testTarget(name: "WrappaPlannerTests", dependencies: ["WrappaPlanner", "WrappaTestSupport"]),
     .testTarget(name: "WrappaRuntimeTests", dependencies: ["WrappaRuntime", "WrappaTestSupport"]),
     .testTarget(

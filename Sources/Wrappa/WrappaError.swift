@@ -1,0 +1,59 @@
+import Foundation
+
+/// A failure (docs/swift-api.md § "Failing").
+public struct WrappaError: Error, Sendable, CustomStringConvertible {
+  public var code: Code
+  /// The failure summary the CLI prints.
+  public var summary: String
+  /// For `problems`: each problem, with its location.
+  public var problems: [Problem]
+  /// For `step-failed`: the step, its exit code and the last lines of its output.
+  public var step: BuildEvent.Step?
+  public var exitCode: Int32?
+  public var lastLines: [String]
+
+  public init(
+    code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
+    exitCode: Int32? = nil, lastLines: [String] = []
+  ) {
+    self.code = code
+    self.summary = summary
+    self.problems = problems
+    self.step = step
+    self.exitCode = exitCode
+    self.lastLines = lastLines
+  }
+
+  public var description: String { summary }
+
+  /// What kind of failure it is. A struct of static values, not an enum, so a new code
+  /// doesn't break a caller's `switch`; each code's text is stable.
+  public struct Code: Sendable, Hashable, RawRepresentable, CustomStringConvertible {
+    public var rawValue: String
+
+    public init(rawValue: String) {
+      self.rawValue = rawValue
+    }
+
+    public var description: String { rawValue }
+
+    /// `lint` or `plan` found errors in the Wrappfile, or in what it was given.
+    public static let problems = Code(rawValue: "problems")
+    /// A step failed.
+    public static let stepFailed = Code(rawValue: "step-failed")
+    /// The program a `LAUNCH` or `APP --executable` names isn't in the app once built.
+    public static let programMissing = Code(rawValue: "program-missing")
+    /// Signing a file failed.
+    public static let signingFailed = Code(rawValue: "signing-failed")
+    /// The destination holds an app `replacing` refuses.
+    public static let destinationTaken = Code(rawValue: "destination-taken")
+    /// A program would have to run in a sandbox inside the caller's.
+    public static let callerIsSandboxed = Code(rawValue: "caller-is-sandboxed")
+  }
+
+  static func problems(_ problems: [Problem]) -> WrappaError {
+    WrappaError(
+      code: .problems,
+      summary: problems.map(\.description).joined(separator: "\n"), problems: problems)
+  }
+}

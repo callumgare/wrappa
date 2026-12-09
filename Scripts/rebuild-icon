@@ -1,0 +1,44 @@
+#!/bin/zsh
+# Compiles the generic app icon (assets/GenericWrappIcon.icon, an Icon Composer document)
+# into what an app with no icon of its own gets: an .icns and an Assets.car, recorded
+# with a hash of the source so a test can tell they're current.
+# docs/implementation-notes.md § "The default app icon" - compiled when wrappa is built,
+# as compiling one needs Xcode, which the Mac building an app needn't have.
+#
+#   Scripts/rebuild-icon            compile it
+#   Scripts/rebuild-icon --check    exit non-zero if the compiled icon is stale
+#   Scripts/rebuild-icon --hash     print the source's hash
+set -euo pipefail
+cd "${0:A:h}/.."
+
+source_dir=assets/GenericWrappIcon.icon
+out=Sources/Wrappa/Resources/GenericWrappIcon
+
+source_hash() {
+  # Each file's path and contents, sorted by path, so the hash changes with either.
+  (cd "$source_dir" && find . -type f ! -name '.*' | LC_ALL=C sort | while read -r f; do
+    print -r -- "$f"
+    shasum -a 256 "$f" | cut -d' ' -f1
+  done) | shasum -a 256 | cut -c1-16
+}
+
+case "${1:-}" in
+  --hash) source_hash; exit 0 ;;
+  --check)
+    [[ "$(source_hash)" == "$(cat "$out/source-hash" 2>/dev/null)" ]] || {
+      print -u2 "error: the compiled icon is stale: run Scripts/rebuild-icon"
+      exit 1
+    }
+    exit 0 ;;
+esac
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+xcrun actool "$source_dir" --compile "$work" --platform macosx \
+  --minimum-deployment-target 15.0 --app-icon GenericWrappIcon \
+  --output-partial-info-plist "$work/partial.plist" >/dev/null
+mkdir -p "$out"
+install -m 644 "$work/GenericWrappIcon.icns" "$out/GenericWrappIcon.icns"
+install -m 644 "$work/Assets.car" "$out/Assets.car"
+source_hash > "$out/source-hash"
+print "compiled the generic icon ($(cat "$out/source-hash"))"

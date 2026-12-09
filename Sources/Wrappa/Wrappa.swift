@@ -1,9 +1,81 @@
-import WrappaExecutor
-import WrappaPlanner
-import WrappaRuntime
-import WrappaSyntax
+import Foundation
+import WrappaExtensionKit
+import WrappaLauncherRevision
+@_exported import WrappaPlanner
 
-/// The public API: checking, planning and building Wrappfiles.
+@_exported import enum WrappaExtensionKit.JSONValue
+@_exported import struct WrappaSyntax.SourceLocation
+
+/// wrappa: checking, planning and building Wrappfiles into apps. One serves a process.
 ///
 /// See docs/swift-api.md.
-public enum Wrappa {}
+public final class Wrappa: Sendable {
+  /// wrappa's version, recorded in each plan it makes.
+  public static let version = "0.0.0-dev"
+
+  public let configuration: Configuration
+
+  /// Checks the configuration can work.
+  public init(configuration: Configuration = Configuration()) throws {
+    self.configuration = configuration
+  }
+
+  /// `wrappa plan`: what building a target would run, and what it records
+  /// (docs/building/planning.md). Problems are thrown, as a `WrappaError` with the code
+  /// `problems`.
+  public func plan(_ request: BuildRequest) async throws -> Plan {
+    let planning = try planningRequest(request)
+    do {
+      return try await Planner.plan(planning)
+    } catch {
+      throw WrappaError.problems(error.problems)
+    }
+  }
+
+  /// `wrappa build`: plans the target, builds it, signs the app and, given a
+  /// destination, installs it there, reporting its events as they happen
+  /// (docs/swift-api.md § "Building").
+  @discardableResult
+  public func build(
+    _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
+  ) async throws -> BuiltApp {
+    let plan = try await self.plan(request)
+    let builder = Builder(
+      wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
+      onEvent: onEvent)
+    return try await builder.run()
+  }
+
+  func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {
+    if !request.inputs.isEmpty {
+      throw WrappaError.problems([
+        Problem(check: "not-yet-supported", message: "inputs come with M2b", location: nil)
+      ])
+    }
+    return PlanningRequest(
+      wrappfile: request.wrappfile.standardizedFileURL, target: request.target,
+      access: Access(
+        paths: request.access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
+          + (request.access.anyPath ? ["*"] : []),
+        requests: request.access.requests),
+      appID: request.app.id,
+      icon: request.app.icon?.standardizedFileURL.path(percentEncoded: false),
+      mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
+      wrappaRevision: Wrappa.version)
+  }
+}
+
+extension Mac {
+  /// The Mac wrappa is running on.
+  static var this: Mac {
+    #if arch(arm64)
+      let arch = "arm64"
+    #else
+      let arch = "x86_64"
+    #endif
+    let version = ProcessInfo.processInfo.operatingSystemVersion
+    return Mac(
+      arch: arch, macos: "\(version.majorVersion).\(version.minorVersion)",
+      home: FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false))
+  }
+}

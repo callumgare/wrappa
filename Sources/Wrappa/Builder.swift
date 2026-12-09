@@ -1,0 +1,287 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+
+/// One build: the plan's steps run in a tree, what the plan records written into the
+/// app, the app signed, and installed at its destination (docs/execution-model.md
+/// § "The phases").
+struct Builder {
+  let wrappa: Wrappa
+  let request: BuildRequest
+  let plan: Plan
+  let buildID: String
+  let onEvent: @Sendable (BuildEvent) -> Void
+
+  /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
+  static let launcherName = "wrappa-launcher"
+
+  func emit(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue] = [:]) {
+    onEvent(BuildEvent(kind: kind, build: buildID, time: Date(), fields: fields))
+  }
+
+  func run() async throws -> BuiltApp {
+    let started = Date()
+    emit(
+      .buildStarted,
+      ["format": "wrappa-events/1", "target": plan.target.map(JSONValue.string) ?? .null])
+    do {
+      let app = try await build()
+      emit(
+        .buildFinished,
+        ["outcome": "succeeded", "duration": .number(Date().timeIntervalSince(started))])
+      return BuiltApp(url: app, plan: plan)
+    } catch {
+      let outcome: JSONValue = error is CancellationError ? "cancelled" : "failed"
+      emit(
+        .buildFinished,
+        ["outcome": outcome, "duration": .number(Date().timeIntervalSince(started))])
+      throw error
+    }
+  }
+
+  private func build() async throws -> URL {
+    // With neither the caller's id nor APP --default-id, the build fails rather than name
+    // an app by accident (docs/wrappfile/instructions.md § "APP").
+    guard let appID = plan.app.id else {
+      throw WrappaError.problems([
+        Problem(
+          check: "no-app-id",
+          message: "the app has no id: give it one with APP --default-id, or the build's app id",
+          location: nil)
+      ])
+    }
+    if let destination = request.destination,
+      FileManager.default.fileExists(atPath: destination.url.path(percentEncoded: false))
+    {
+      throw WrappaError(
+        code: .destinationTaken,
+        summary:
+          "\(destination.url.path(percentEncoded: false)) is already there: replacing an app comes with M3"
+      )
+    }
+    let manager = FileManager.default
+    let work = wrappa.configuration.caches.folder
+      .appending(path: "staging/\(buildID)", directoryHint: .isDirectory)
+    try manager.createDirectory(at: work, withIntermediateDirectories: true)
+    defer { try? manager.removeItem(at: work) }
+    let appName = request.destination?.url.lastPathComponent ?? "\(plan.app.name ?? appID).app"
+    let app = work.appending(path: appName, directoryHint: .isDirectory)
+    let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
+    try manager.createDirectory(at: contents, withIntermediateDirectories: true)
+
+    try await runSteps(in: contents, work: work)
+    try checkLaunchProgram(in: contents)
+    let icon = try placeIcon(in: contents)
+    try placeLauncher(in: contents)
+    try writeLaunch(in: contents)
+    try InfoPlist.write(
+      in: contents,
+      keys: [
+        "CFBundleIdentifier": appID,
+        "CFBundleName": plan.app.name ?? app.deletingPathExtension().lastPathComponent,
+        "CFBundleExecutable": Self.launcherName,
+        "CFBundlePackageType": "APPL",
+        "CFBundleInfoDictionaryVersion": "6.0",
+        "LSMinimumSystemVersion": "15.0",
+        "CFBundleIconFile": icon.file,
+        "WrappaLauncherRevision": plan.app.launcherRevision,
+        "WrappaPlanFormat": "wrappa-plan/1",
+      ].merging(icon.name.map { ["CFBundleIconName": $0] } ?? [:]) { $1 })
+
+    let identity: String
+    switch request.signing {
+    case .adHoc: identity = "ad hoc"
+    case .identity(let name): identity = name
+    }
+    emit(.signingStarted, ["identity": .string(identity)])
+    try Signing.sign(app: app, entitlements: plan.app.entitlements, signing: request.signing)
+    emit(.signingFinished, ["identity": .string(identity)])
+
+    guard let destination = request.destination else {
+      // Without a destination, the app is left staged, outside the work folder.
+      let staged = wrappa.configuration.caches.folder
+        .appending(path: "staged/\(buildID)/\(appName)", directoryHint: .isDirectory)
+      try manager.createDirectory(
+        at: staged.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try manager.moveItem(at: app, to: staged)
+      return staged
+    }
+    try manager.createDirectory(
+      at: destination.url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try manager.moveItem(at: app, to: destination.url)
+    emit(
+      .installed, ["path": .string(destination.url.path(percentEncoded: false)), "replaced": false])
+    return destination.url
+  }
+
+  /// Runs each step, in the run order, in the tree.
+  private func runSteps(in contents: URL, work: URL) async throws {
+    var number = 0
+    for stage in plan.stages {
+      let stageName = stage.name.map(JSONValue.string) ?? .null
+      emit(.stageStarted, ["stage": stageName])
+      for (position, planned) in stage.steps.enumerated() {
+        number += 1
+        let step = BuildEvent.Step(
+          number: number, stage: stage.name, position: position + 1, of: stage.steps.count,
+          keyword: planned.keyword, at: planned.at)
+        emit(.stepStarted, ["step": step.json])
+        let started = Date()
+        do {
+          try await run(planned, step: step, contents: contents, work: work)
+        } catch {
+          emit(
+            .stepFinished,
+            [
+              "step": step.json, "outcome": "failed",
+              "duration": .number(Date().timeIntervalSince(started)),
+            ])
+          emit(.stageFinished, ["stage": stageName, "outcome": "failed"])
+          throw error
+        }
+        emit(
+          .stepFinished,
+          [
+            "step": step.json, "outcome": "ran",
+            "duration": .number(Date().timeIntervalSince(started)),
+          ])
+      }
+      emit(.stageFinished, ["stage": stageName, "outcome": "built"])
+    }
+  }
+
+  private func run(_ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL)
+    async throws
+  {
+    guard let instruction = CoreInstructions.named(planned.keyword) else {
+      throw WrappaError(
+        code: .stepFailed, summary: "\(step.label): no instruction \(planned.keyword)", step: step)
+    }
+    let temporary = work.appending(path: "tmp/\(step.number)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: temporary) }
+    let lines = LastLines()
+    let onEvent = self.onEvent
+    let buildID = self.buildID
+    let context = BuildStepContext(
+      contents: contents, access: try wrappa.planningRequest(request).access, temporary: temporary
+    ) { stream, line in
+      lines.append(line)
+      onEvent(
+        BuildEvent(
+          kind: .output, build: buildID, time: Date(),
+          fields: [
+            "source": ["step": step.json], "stream": .string(stream.rawValue),
+            "line": .string(line),
+          ]))
+    }
+    do {
+      let made = try instruction.make(planned.use)
+      try await made.body(context)
+    } catch let exit as StepExit {
+      throw WrappaError(
+        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
+        exitCode: exit.status, lastLines: lines.lines)
+    } catch let error as WrappaError {
+      throw error
+    } catch {
+      throw WrappaError(
+        code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,
+        lastLines: lines.lines)
+    }
+  }
+
+  /// A build fails when the program in the app its launch runs isn't there once it's
+  /// built (docs/wrappfile/instructions.md § "LAUNCH").
+  private func checkLaunchProgram(in contents: URL) throws {
+    guard let launch = plan.launch, !launch.program.hasPrefix("/") else { return }
+    let program = try AppPath.resolve(launch.program, in: contents)
+    guard FileManager.default.isExecutableFile(atPath: program.path(percentEncoded: false)) else {
+      throw WrappaError(
+        code: .programMissing,
+        summary:
+          "the app's launch runs \(launch.program), which isn't an executable file in the app")
+    }
+  }
+
+  /// The app's icon: one in the app's `Resources/` used where it is, any other copied
+  /// in, or wrappa's generic icon (docs/wrappfile/instructions.md § "APP").
+  private func placeIcon(in contents: URL) throws -> (file: String, name: String?) {
+    let manager = FileManager.default
+    let resources = contents.appending(path: "Resources", directoryHint: .isDirectory)
+    try manager.createDirectory(at: resources, withIntermediateDirectories: true)
+    if let icon = plan.app.icon {
+      if icon.hasPrefix("/") {
+        let to = resources.appending(path: (icon as NSString).lastPathComponent)
+        if manager.fileExists(atPath: to.path(percentEncoded: false)) {
+          try manager.removeItem(at: to)
+        }
+        try manager.copyItem(at: URL(fileURLWithPath: icon), to: to)
+        return (to.lastPathComponent, nil)
+      }
+      let normalized = try AppPath.normalize(icon)
+      if normalized.hasPrefix("Resources/") {
+        return (String(normalized.dropFirst("Resources/".count)), nil)
+      }
+      let from = try AppPath.resolve(normalized, in: contents)
+      let to = resources.appending(path: from.lastPathComponent)
+      if manager.fileExists(atPath: to.path(percentEncoded: false)) {
+        try manager.removeItem(at: to)
+      }
+      try manager.copyItem(at: from, to: to)
+      return (to.lastPathComponent, nil)
+    }
+    let generic = try LauncherResource.resourcesFolder(
+      override: wrappa.configuration.resourceFolder
+    )
+    .appending(path: "GenericWrappIcon", directoryHint: .isDirectory)
+    for file in ["GenericWrappIcon.icns", "Assets.car"] {
+      let to = resources.appending(path: file)
+      if manager.fileExists(atPath: to.path(percentEncoded: false)) {
+        try manager.removeItem(at: to)
+      }
+      try manager.copyItem(at: generic.appending(path: file), to: to)
+    }
+    return ("GenericWrappIcon", "GenericWrappIcon")
+  }
+
+  /// wrappa's launcher, written fresh by every build
+  /// (docs/wrappfile/instructions.md § "APP" - without `--executable`).
+  private func placeLauncher(in contents: URL) throws {
+    let manager = FileManager.default
+    let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
+    let macOS = contents.appending(path: "MacOS", directoryHint: .isDirectory)
+    try manager.createDirectory(at: macOS, withIntermediateDirectories: true)
+    let to = macOS.appending(path: Self.launcherName)
+    if manager.fileExists(atPath: to.path(percentEncoded: false)) { try manager.removeItem(at: to) }
+    try manager.copyItem(at: launcher, to: to)
+    try manager.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: to.path(percentEncoded: false))
+  }
+
+  /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").
+  private func writeLaunch(in contents: URL) throws {
+    let folder = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    try encoder.encode(plan.launchJSON).write(to: folder.appending(path: "launch.json"))
+  }
+}
+
+/// The last lines a step wrote, for its failure.
+final class LastLines: @unchecked Sendable {
+  private let lock = NSLock()
+  private var kept: [String] = []
+  static let count = 20
+
+  func append(_ line: String) {
+    lock.withLock {
+      kept.append(line)
+      if kept.count > Self.count { kept.removeFirst(kept.count - Self.count) }
+    }
+  }
+
+  var lines: [String] { lock.withLock { kept } }
+}
