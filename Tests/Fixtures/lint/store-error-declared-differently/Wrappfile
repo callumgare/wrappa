@@ -1,0 +1,5 @@
+APP --default-id=com.example.drift
+STORE game-cache --retention=cache --key=com.example.drift.cache
+STORE other-cache --retention=cache --key=COM.example.drift.cache --exclusive
+RUN --mount=type=store,source=game-cache,target=a/ --mount=type=store,source=other-cache,target=b/ /usr/bin/true
+LAUNCH /usr/bin/true

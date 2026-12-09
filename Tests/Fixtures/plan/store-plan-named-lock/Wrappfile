@@ -1,0 +1,5 @@
+LOCK platform --shared-by=key --key=com.example.Platform
+STORE downloads --retention=cache --key=com.example.drift.downloads --exclusive=platform
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+LAUNCH /usr/bin/true

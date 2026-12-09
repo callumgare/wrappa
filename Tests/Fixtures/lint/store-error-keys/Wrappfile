@@ -1,0 +1,10 @@
+APP --default-id=com.example.drift
+STORE sign-in --retention=cache --shared-by=key
+LOCK platform --shared-by=key
+STORE bad-slash --retention=cache --key=com.example/saves
+STORE bad-dot --retention=cache --key=.hidden
+STORE scratch --retention=session --shared-by=key --key=com.example.scratch
+REGISTER INSTRUCTION download-cache
+  RETURN STORE --retention=cache
+END
+LAUNCH /usr/bin/true

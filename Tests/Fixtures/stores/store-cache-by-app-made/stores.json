@@ -1,0 +1,8 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.downloads": {"store": {
+    "contents": {"a.txt": {"contents": "fetched\n"}},
+    "lock": null,
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store.downloads", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.store", "lock": null}
+  }},
+  "$HOME/Library/Application Support/wrappa/apps/com.example.store": {"file": {"contents": ""}}
+}

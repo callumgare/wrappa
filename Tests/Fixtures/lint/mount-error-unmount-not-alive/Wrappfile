@@ -1,0 +1,6 @@
+APP --default-id=com.example.mount
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+RUN /usr/bin/true
+UNMOUNT answers
+UNMOUNT answers
+LAUNCH /usr/bin/true

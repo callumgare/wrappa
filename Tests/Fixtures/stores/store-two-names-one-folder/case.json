@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - two declarations of one store, which land on the same folder (the same retention, sharing and key), are one store if they declare it the same way",
+    "docs/wrappfile/stores.md § \"Stores\" - its key only says which folder it is"
+  ],
+  "about": "Two declarations with different names and the same retention, sharing and key are one store: what a step writes through one, the next reads through the other, and there's one folder.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

@@ -1,0 +1,10 @@
+{"files": {
+  "$HOME/Library/Application Support/wrappa/apps/com.example.one": {"contents": ""},
+  "$HOME/Library/Application Support/wrappa/apps/com.example.two": {"contents": ""},
+  "$HOME/Library/Caches/com.example.one/stores/com.example.shared.cache/contents/a.txt": {"contents": "a\n"},
+  "$HOME/Library/Caches/com.example.one/stores/com.example.shared.cache/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.shared.cache\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.one\", \"lock\": null}"},
+  "$HOME/Library/Caches/com.example.two/stores/com.example.shared.cache/contents/b.txt": {"contents": "b\n"},
+  "$HOME/Library/Caches/com.example.two/stores/com.example.shared.cache/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.shared.cache\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.two\", \"lock\": null}"},
+  "$HOME/Library/Caches/wrappa/stores/com.example.shared.cache/contents/c.txt": {"contents": "c\n"},
+  "$HOME/Library/Caches/wrappa/stores/com.example.shared.cache/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.shared.cache\", \"retention\": \"cache\", \"shared-by\": \"key\", \"app\": null, \"lock\": null}"}
+}}

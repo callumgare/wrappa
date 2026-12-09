@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"How a lock is held\" - refused, read the holder, report it (one of the builder's events), and try again each second, until the lock wait ends",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - lock-waiting: a lock is taken by another, and the step waits, with lock and holder; lock-taken: the lock it waited for is its",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a lock is the lock's key and sharing, with the names of the stores in this build that use it"
+  ],
+  "about": "A step whose store's lock an app holds waits: the build reports lock-waiting, with the lock and the holder as its file records it, then lock-taken once the holder lets go (after 2 s, within the 30-minute default wait), and the build succeeds, the lock's file then naming the build as its holder.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

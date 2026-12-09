@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - a process started beside the step can reach a bind or fetch mount while it's in place, and lint warns of a RUN --mount while one is alive",
+    "docs/cli.md § \"What it checks\" - warnings: a RUN --mount while a process is alive"
+  ],
+  "about": "lint warns of a RUN --mount while a started process is alive, and not of one after it's stopped.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

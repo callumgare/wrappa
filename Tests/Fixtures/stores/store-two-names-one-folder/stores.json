@@ -1,0 +1,6 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.cache": {"store": {
+    "contents": {"note.txt": {"contents": "through first\n"}},
+    "store-json": {"key": "com.example.store.cache", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.store", "lock": null}
+  }}
+}

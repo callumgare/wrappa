@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"MOUNT\" - its types and settings are a RUN's --mount's, with the same rules for its target",
+    "docs/wrappfile/instructions.md § \"RUN\" - its target is a path in the app, and one that already exists is an error"
+  ],
+  "about": "A MOUNT whose target is a folder the tree already has fails the build, naming the target, as a RUN --mount's does.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

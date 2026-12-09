@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "app-store-needs-executable", "at": {"line": 3}},
+  {"check": "app-store-session", "at": {"line": 4}}
+]}

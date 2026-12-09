@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - every store and LOCK shared by key, and every store a RETURN STORE returns, gives --key; every key written out is letters, digits, ., - and _, not starting with .; no session store is shared by key",
+    "docs/wrappfile/stores.md § \"Stores\" - shared by key, it's required, and one without fails lint",
+    "docs/wrappfile/stores.md § \"A returned store\" - RETURN STORE must give --key, and one without fails lint",
+    "docs/wrappfile/instructions.md § \"STORE\" - a session store can't be shared by key",
+    "docs/wrappfile/instructions.md § \"LOCK\" - --key is required when it's shared by key"
+  ],
+  "about": "lint fails a store and a LOCK shared by key with no --key, a written-out key with a / in it or starting with ., a session store shared by key, and a RETURN STORE with no --key.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

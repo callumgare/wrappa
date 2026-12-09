@@ -1,0 +1,5 @@
+INPUT account
+STORE sign-in --retention=cache --shared-by=key --key=com.example.Platform.sign-in.${input.account} --exclusive
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=sign-in,target=sign-in/ /usr/bin/true
+LAUNCH /usr/bin/true

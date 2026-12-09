@@ -1,0 +1,4 @@
+STORE defaults --retention=cache --key=com.example.store.defaults
+APP --default-id=com.example.store
+ADD store://defaults/config/drift.ini Resources/drift.ini
+LAUNCH /usr/bin/true

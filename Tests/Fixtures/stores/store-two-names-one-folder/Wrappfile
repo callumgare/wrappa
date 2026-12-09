@@ -1,0 +1,7 @@
+STORE first --retention=cache --key=com.example.store.cache
+STORE second --retention=cache --key=COM.EXAMPLE.STORE.CACHE
+APP --default-id=com.example.store
+RUN mkdir Resources
+RUN --mount=type=store,source=first,target=first/ echo through first > first/note.txt
+RUN --mount=type=store,source=second,target=second/ cp second/note.txt Resources/note.txt
+LAUNCH /usr/bin/true

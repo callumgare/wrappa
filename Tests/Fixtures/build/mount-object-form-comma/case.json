@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - it's a word, or an object: the object is for a setting the word can't hold, one with a comma in it"
+  ],
+  "about": "A --mount written as an object, for a source whose name has a comma in it, mounts as the word form would.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

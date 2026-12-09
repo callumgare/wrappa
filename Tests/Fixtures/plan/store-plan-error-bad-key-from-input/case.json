@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - it's letters, digits, ., - and _, and doesn't start with .; anything else fails the plan, or lint when it's written out"
+  ],
+  "about": "A store key made from an input that has a / in it fails the plan, at the store's declaration.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"account": "alice/../bob"}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

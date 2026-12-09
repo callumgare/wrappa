@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - every STOP, WAIT and UNMOUNT names a process or mount alive there, once",
+    "docs/wrappfile/instructions.md § \"UNMOUNT\" - one of a mount not in place fails the plan"
+  ],
+  "about": "lint fails an UNMOUNT of a mount already unmounted.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

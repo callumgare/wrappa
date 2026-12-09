@@ -1,0 +1,5 @@
+[
+  {"kind": "lock-waiting", "lock": {"key": "com.example.store.downloads", "shared-by": "app-bundle-id", "stores": ["downloads"]}, "holder": {"kind": "app", "app": "com.example.store"}},
+  {"kind": "lock-taken", "lock": {"key": "com.example.store.downloads", "shared-by": "app-bundle-id", "stores": ["downloads"]}},
+  {"kind": "build-finished", "outcome": "succeeded"}
+]

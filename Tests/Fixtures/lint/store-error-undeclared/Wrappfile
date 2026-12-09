@@ -1,0 +1,4 @@
+APP --default-id=com.example.own
+RUN --mount=type=store,source=nothing,target=a/ /usr/bin/true
+ADD store://missing/a.txt Resources/
+APP --executable=MacOS/own --store=absent

@@ -1,0 +1,5 @@
+{
+  "$HOME/Library/Caches/com.example.one/stores/com.example.shared.cache": {"$absent": true},
+  "$HOME/Library/Caches/com.example.two/stores/com.example.shared.cache": {"$absent": true},
+  "$HOME/Library/Caches/wrappa/stores/com.example.shared.cache": {"store": {"contents": {"c.txt": {"contents": "c\n"}}}}
+}

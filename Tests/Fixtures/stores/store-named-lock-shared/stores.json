@@ -1,0 +1,16 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.games": {"store": {
+    "contents": {"a.txt": {"contents": "a\n"}},
+    "lock": {"link": "../../../../Application Support/wrappa/locks/com.example.platform", "relative": true,
+             "resolves-to": "$HOME/Library/Application Support/wrappa/locks/com.example.platform"},
+    "store-json": {"key": "com.example.store.games", "shared-by": "app-bundle-id", "app": "com.example.store", "lock": {"key": "com.example.platform", "shared-by": "key"}}
+  }},
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in": {"store": {
+    "contents": {"b.txt": {"contents": "b\n"}},
+    "lock": {"link": "../../../../Application Support/wrappa/locks/com.example.platform", "relative": true,
+             "resolves-to": "$HOME/Library/Application Support/wrappa/locks/com.example.platform"},
+    "store-json": {"key": "com.example.platform.sign-in", "shared-by": "key", "app": null, "lock": {"key": "com.example.platform", "shared-by": "key"}}
+  }},
+  "$HOME/Library/Application Support/com.example.store/locks/com.example.store.games": {"$absent": true},
+  "$HOME/Library/Application Support/wrappa/locks/platform": {"$absent": true}
+}

@@ -1,0 +1,6 @@
+APP --default-id=com.example.mount
+RUN mkdir -p Resources/game
+MOUNT type=bind,source=assets/setup.iss,target=Resources/game AS answers
+RUN true
+UNMOUNT answers
+LAUNCH /usr/bin/true

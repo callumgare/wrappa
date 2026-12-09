@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - lint warns about two from different files unless both give --key, which shows the sharing is meant"
+  ],
+  "about": "Two declarations of one store from different files that both give --key, declared the same way, are clean.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

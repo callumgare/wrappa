@@ -1,0 +1,4 @@
+{"files": {
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.defaults/contents/config/drift.ini": {"contents": "[video]\nwidth=800\n"},
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.defaults/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.store.defaults\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.store\", \"lock\": null}\n"}
+}}

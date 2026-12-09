@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"check": "store-declared-differently"}], "message-contains": ["game-cache", "shared-cache"]}

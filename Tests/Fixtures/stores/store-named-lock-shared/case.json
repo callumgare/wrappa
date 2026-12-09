@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"How a lock is held\" - every store and LOCK with the same key, shared the same way, uses the same lock, whatever their retention; --exclusive=<lock> names a LOCK",
+    "docs/wrappfile/stores.md § \"How a lock is held\" - within one build or launch, every step that needs it shares the one open file",
+    "docs/wrappfile/stores.md § \"Stores\" - its lock is recorded as the lock's key and sharing, never a Wrappfile's name for a LOCK"
+  ],
+  "about": "Two stores, one shared by app and one by key, both --exclusive=<a LOCK shared by key>: both lock links lead to wrappa's one lock file for the LOCK's key, both store.json files record that lock by key and sharing, and one step mounting both takes the lock once, without waiting on itself.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

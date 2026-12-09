@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - shared by app-bundle-id, it defaults to the store's name",
+    "docs/building/planning.md § \"Its schema\" - stores"
+  ],
+  "about": "A cache store with no --key, shared by app-bundle-id, has its name as its key; a build step mounting it puts it in the plan's stores.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

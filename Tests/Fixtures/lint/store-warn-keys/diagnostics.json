@@ -1,0 +1,4 @@
+{"errors": [], "warnings": [
+  {"check": "store-no-key", "at": {"line": 2}},
+  {"check": "store-key-no-dot", "at": {"line": 4}}
+]}

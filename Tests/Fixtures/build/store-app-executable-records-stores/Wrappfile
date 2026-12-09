@@ -1,0 +1,5 @@
+STORE saves --key=com.example.own.saves
+STORE settings --key=com.example.Own.Settings --exclusive
+APP --default-id=com.example.own
+ADD --chmod=755 own.sh MacOS/own
+APP --executable=MacOS/own --store=settings

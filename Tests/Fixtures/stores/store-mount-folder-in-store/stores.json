@@ -1,0 +1,5 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.sign-in": {"store": {
+    "contents": {"config/settings.txt": {"contents": "region=eu\n"}, "config/token.txt": {"contents": "token\n"}, "token.txt": {"$absent": true}}
+  }}
+}

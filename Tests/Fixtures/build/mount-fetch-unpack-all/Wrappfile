@@ -1,0 +1,4 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources
+RUN --mount=type=fetch,url=$SERVER/drift.zip,sha256=cde710f30e4ceff1f80de8b63afc19b64110f484375090c78d37b4247f7e2f6a,unpack=true,target=unpacked/ cp -R unpacked Resources/game
+LAUNCH /usr/bin/true

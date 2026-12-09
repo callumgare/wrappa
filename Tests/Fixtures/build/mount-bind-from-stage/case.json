@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - type=bind: another stage's (stage://<stage>/<path>)"
+  ],
+  "about": "A bind mount's source may be another stage's file, stage://<stage>/<path>: it's cloned in at the target for the step, and nothing else of that stage reaches the app.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

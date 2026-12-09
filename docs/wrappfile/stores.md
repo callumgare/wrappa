@@ -58,7 +58,7 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
   same retention, sharing and key), are one store if they declare it the
   same way (the same lock), and fail the plan, naming both, if they don't.
   `lint` warns about two from different files unless both give `--key`,
-  which shows the sharing is meant.
+  which shows the sharing is meant, at the second.
 - **A lock is held by a build while a step uses the store**, or while a
   `MOUNT` of it is in place, for the build's
   token, so another step of the same build shares it and another build or app
@@ -118,8 +118,10 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
     the store gets stale layers restored without it.
 - **A store's declaration is recorded beside it** (`store.json`). One
   declared otherwise later (another retention, sharing or lock) is refused,
-  naming both: a store that changes gets a new key, or the old one is
-  removed. Its lock is recorded as the lock's key and sharing, never a
+  naming both: it fails the step that would use the store
+  (`step-failed`), as only the store shows it. A store that changes gets a
+  new key, or the old one is removed. Its lock is recorded as the lock's
+  key and sharing, never a
   Wrappfile's name for a `LOCK`, so `--exclusive` and an
   `--exclusive=<lock>` whose `LOCK` has the store's own key and sharing are
   the same declaration.
@@ -212,7 +214,8 @@ A store's folder holds three things:
   the store (a caller's own launcher) can check and lock it:
   `{"format": "wrappa-store/1", "key": "<key>", "retention": "keep" | "cache" | "session", "shared-by": "app-bundle-id" | "key", "app": "<app id>" | null, "lock": {"key": "<key>", "shared-by": "app-bundle-id" | "key"} | null}`.
   `app` is the app id for a store shared by `app-bundle-id`, and `null`
-  otherwise; `lock` is `null` for a store without `--exclusive`.
+  for one shared by `key` and for a build's session store, which has no
+  app id; `lock` is `null` for a store without `--exclusive`.
 - **Nothing a key could be named shares a level with a store's own
   files**, and a step is given `contents/` only, so it can't reach the lock
   or the declaration.
@@ -268,7 +271,10 @@ other way can corrupt a store another is using.
   `flock` follows the link to the one file every store using the lock
   shares. A store without `--exclusive` has none.
   - **The link is relative** (`../../../../Application Support/wrappa/locks/<key>`),
-    so it survives the home folder being renamed or moved; a session
+    so it survives the home folder being renamed or moved. A kept store's
+    is relative too, the same form from its own depth
+    (`../../locks/<key>`, as its lock is in the same app's or wrappa's
+    folder); a session
     store's is absolute, as `$TMPDIR` doesn't move with it.
   - **It never changes**: it follows from the declaration, and a store
     declared otherwise is refused.

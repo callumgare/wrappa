@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Where each lives\" - session, a build's: $TMPDIR/wrappa/sessions/<session>/stores/<key>/",
+    "docs/wrappfile/stores.md § \"Stores\" - a build's session stores are removed when it ends",
+    "docs/wrappfile/stores.md § \"How a lock is held\" - a session store with --exclusive on its own has no lock file"
+  ],
+  "about": "A session store is one store for the whole build (what one step writes in it the next reads) and is gone once the build ends; with --exclusive on its own it makes no lock file.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

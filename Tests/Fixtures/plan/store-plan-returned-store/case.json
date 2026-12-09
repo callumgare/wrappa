@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"A returned store\" - the module gives the store's shape and its key, and the caller's AS name is only its name in the caller's file; it's declared where the caller names it",
+    "docs/wrappfile/instructions.md § \"RETURN\" - a returned store must give --key"
+  ],
+  "about": "A store a custom instruction returns, keyed by its param, is named by the caller's AS name and has the module's retention and the key worked out from the caller's option.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

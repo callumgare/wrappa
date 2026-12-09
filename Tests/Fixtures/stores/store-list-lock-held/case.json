@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"wrappa store\" - lock is null for a store without one, and holder is null when it isn't held, otherwise as the lock's file records it",
+    "docs/wrappfile/stores.md § \"Where each lives\" - wrappa store list shows the kept and cache stores on the Mac, with whether one's lock is held"
+  ],
+  "about": "A cache store shared by key whose lock another process holds is listed with app null, held true and the holder its lock's file records.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "command": {"store": ["list", "--format", "json"]}
+}

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"MOUNT\" - places a mount in the tree until its UNMOUNT, reachable by what runs while it's in place; a bind mount is a clone in the tree, reachable by every step while it's in place",
+    "docs/wrappfile/instructions.md § \"UNMOUNT\" - removes a MOUNT's mount from the tree"
+  ],
+  "about": "A MOUNT's bind mount is at its target for every step until its UNMOUNT, and gone for the steps after it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

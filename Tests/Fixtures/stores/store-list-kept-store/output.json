@@ -1,0 +1,4 @@
+{"format": "wrappa-stores/1", "stores": [
+  {"key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "app": "com.example.drift",
+   "path": "$HOME/Library/Application Support/com.example.drift/stores/com.example.drift.saves", "lock": null}
+]}

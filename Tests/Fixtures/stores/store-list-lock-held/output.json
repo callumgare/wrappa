@@ -1,0 +1,5 @@
+{"format": "wrappa-stores/1", "stores": [
+  {"key": "com.example.platform.sign-in", "retention": "cache", "shared-by": "key", "app": null,
+   "path": "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in",
+   "lock": {"held": true, "holder": {"kind": "app", "app": "com.example.game2"}}}
+]}

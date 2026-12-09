@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION download-cache
+  PARAM key --option
+  RETURN STORE --retention=cache --key=${param.key}
+END

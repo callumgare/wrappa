@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "kept-store-in-build", "at": {"line": 3}},
+  {"check": "kept-store-in-build", "at": {"line": 4}},
+  {"check": "kept-store-in-build", "at": {"line": 6}},
+  {"check": "kept-store-in-build", "at": {"line": 7}}
+]}

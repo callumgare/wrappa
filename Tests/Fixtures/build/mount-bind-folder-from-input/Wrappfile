@@ -1,0 +1,5 @@
+INPUT disc --kind=host-relative-path
+APP --default-id=com.example.mount
+RUN mkdir Resources
+RUN --mount=type=bind,source=${input.disc},target=disc/ cp -R disc Resources/copied
+LAUNCH /usr/bin/true

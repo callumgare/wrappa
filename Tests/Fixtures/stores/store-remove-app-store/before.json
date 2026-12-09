@@ -1,0 +1,10 @@
+{"files": {
+  "$HOME/Library/Application Support/wrappa/apps/com.example.drift": {"contents": ""},
+  "$HOME/Library/Application Support/wrappa/apps/com.example.other": {"contents": ""},
+  "$HOME/Library/Application Support/com.example.drift/stores/com.example.drift.saves/contents/slot1.sav": {"contents": "12345"},
+  "$HOME/Library/Application Support/com.example.drift/stores/com.example.drift.saves/lock": {"link": "../../locks/com.example.drift.saves"},
+  "$HOME/Library/Application Support/com.example.drift/stores/com.example.drift.saves/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.drift.saves\", \"retention\": \"keep\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.drift\", \"lock\": {\"key\": \"com.example.drift.saves\", \"shared-by\": \"app-bundle-id\"}}\n"},
+  "$HOME/Library/Application Support/com.example.drift/locks/com.example.drift.saves": {"contents": ""},
+  "$HOME/Library/Application Support/com.example.other/stores/com.example.drift.saves/contents/x.sav": {"contents": "x"},
+  "$HOME/Library/Application Support/com.example.other/stores/com.example.drift.saves/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.drift.saves\", \"retention\": \"keep\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.other\", \"lock\": null}\n"}
+}}

@@ -1,0 +1,7 @@
+{"files": {
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in/contents/token.txt": {"contents": "token\n"},
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in/lock": {"link": "../../../../Application Support/wrappa/locks/com.example.platform.sign-in"},
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.platform.sign-in\", \"retention\": \"cache\", \"shared-by\": \"key\", \"app\": null, \"lock\": {\"key\": \"com.example.platform.sign-in\", \"shared-by\": \"key\"}}\n"},
+  "$HOME/Library/Application Support/wrappa/locks/com.example.platform.sign-in": {"contents": ""}
+ },
+ "hold-locks": [{"file": "$HOME/Library/Application Support/wrappa/locks/com.example.platform.sign-in", "kind": "app", "app": "com.example.game2"}]}

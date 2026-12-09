@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.downloads": {"store": {
+    "contents": {"old.txt": {"contents": "from an earlier build\n"}, "new.txt": {"contents": "new\n"}},
+    "lock": null,
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store.downloads", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.store", "lock": null}
+  }}
+}

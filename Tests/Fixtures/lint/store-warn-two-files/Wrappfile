@@ -1,0 +1,5 @@
+USE ./modules/temp.wrappfile
+STORE scratch --retention=session
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=scratch,target=a/ --mount=type=store,source=temp::scratch,target=b/ /usr/bin/true
+LAUNCH /usr/bin/true

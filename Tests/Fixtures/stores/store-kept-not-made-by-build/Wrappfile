@@ -1,0 +1,5 @@
+STORE saves --key=com.example.store.saves --exclusive
+APP --default-id=com.example.store
+LAUNCH
+  RUN /usr/bin/true "${store.saves}"
+END

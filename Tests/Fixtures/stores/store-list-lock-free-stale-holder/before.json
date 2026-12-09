@@ -1,0 +1,7 @@
+{"files": {
+  "$HOME/Library/Application Support/wrappa/apps/com.example.drift": {"contents": ""},
+  "$HOME/Library/Caches/com.example.drift/stores/com.example.drift.cache/contents/a.txt": {"contents": "a\n"},
+  "$HOME/Library/Caches/com.example.drift/stores/com.example.drift.cache/lock": {"link": "../../../../Application Support/com.example.drift/locks/com.example.drift.cache"},
+  "$HOME/Library/Caches/com.example.drift/stores/com.example.drift.cache/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.drift.cache\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.drift\", \"lock\": {\"key\": \"com.example.drift.cache\", \"shared-by\": \"app-bundle-id\"}}\n"},
+  "$HOME/Library/Application Support/com.example.drift/locks/com.example.drift.cache": {"contents": "{\"pid\": 4182, \"kind\": \"app\", \"app\": \"com.example.drift\", \"since\": \"2026-12-01T10:00:00+11:00\"}"}
+}}

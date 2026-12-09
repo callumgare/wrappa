@@ -1,0 +1,2 @@
+{"files": {"$HOME/Library/Application Support/com.example.store/locks/com.example.store.downloads": {"contents": ""}},
+ "hold-locks": [{"file": "$HOME/Library/Application Support/com.example.store/locks/com.example.store.downloads", "kind": "app", "app": "com.example.store", "for": "2s"}]}

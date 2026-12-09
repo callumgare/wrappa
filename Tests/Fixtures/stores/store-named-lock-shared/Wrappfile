@@ -1,0 +1,6 @@
+LOCK platform --shared-by=key --key=com.example.Platform
+STORE games --retention=cache --key=com.example.store.games --exclusive=platform
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in --exclusive=platform
+APP --default-id=com.example.store
+RUN --mount=type=store,source=games,target=games/ --mount=type=store,source=sign-in,target=sign-in/ echo a > games/a.txt && echo b > sign-in/b.txt
+LAUNCH /usr/bin/true

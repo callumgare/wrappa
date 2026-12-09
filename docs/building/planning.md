@@ -153,7 +153,8 @@ there's nothing):
   [store key](../glossary.md#store-key), lower-cased, as worked out when
   planned; its retention; its sharing (`app-bundle-id` or `key`); and its
   lock, as the lock's `key` and `shared-by` (`null` without one), as the
-  launch needs them to make, check and lock.
+  launch needs them to make, check and lock. They're in the order each was
+  first declared along the run order, and an entry's `names` are sorted.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says. A signal's `triggers`
   are those that follow the run order, in order, each
@@ -181,7 +182,7 @@ there's nothing):
   What starts, stops or waits for a process, and what places or removes a
   mount (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), are steps, as is a
   `TRIGGER` between steps. A step's `alive` lists what's alive as it
-  starts. An
+  starts, not its own `RUN --mount`, which is the step's. An
   `IF` decided while planning, a `FOR`, and a custom instruction are
   there as the steps they come to, each step's `via` naming the custom
   instructions it was expanded from.
@@ -228,7 +229,8 @@ there's nothing):
   instructions it was expanded from, outermost first, `[]` for a node
   written where it is (one an `IF` or `FOR` came to included). **`value`**
   is what follows `=`, for a node that has one (a launch's `CONST`,
-  `STATE` and `SET`, a `MOUNT = {…}`), or absent.
+  `STATE` and `SET`, a `MOUNT = {…}`), or absent. A `MOUNT`'s value and
+  settings have their paths in full, as every path in a plan does.
 - **`body`** is a block's nodes, or `null`. A node whose block has
   branches (`IF`, `ELSE IF`, `ELSE`; `TRY` and its `ELSE`) has
   `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its

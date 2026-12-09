@@ -1,0 +1,10 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.downloads": {"store": {
+    "contents": {"a.txt": {"contents": "fetched\n"}},
+    "lock": {"link": "../../../../Application Support/com.example.store/locks/com.example.store.downloads", "relative": true,
+             "resolves-to": "$HOME/Library/Application Support/com.example.store/locks/com.example.store.downloads"},
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store.downloads", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.store",
+                   "lock": {"key": "com.example.store.downloads", "shared-by": "app-bundle-id"}}
+  }},
+  "$HOME/Library/Application Support/com.example.store/locks/com.example.store.downloads": {"file": {"json": {"kind": "build", "app": "com.example.store"}}}
+}

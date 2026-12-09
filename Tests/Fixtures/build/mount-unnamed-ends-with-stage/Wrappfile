@@ -1,0 +1,9 @@
+APP --default-id=com.example.mount
+ADD stage://prep/Resources/ Resources/
+LAUNCH /usr/bin/true
+
+STAGE prep
+  RUN mkdir Resources
+  MOUNT type=bind,source=assets/setup.iss,target=Resources/setup.iss
+  RUN cp Resources/setup.iss Resources/seen.iss
+END

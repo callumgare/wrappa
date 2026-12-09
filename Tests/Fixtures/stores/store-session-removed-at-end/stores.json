@@ -1,0 +1,4 @@
+{
+  "$TMPDIR/wrappa/sessions/*/stores/scratch": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.store/locks/scratch": {"$absent": true}
+}

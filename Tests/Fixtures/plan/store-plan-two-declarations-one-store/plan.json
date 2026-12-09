@@ -1,0 +1,1 @@
+{"stores": [{"key": "com.example.drift.cache", "retention": "cache", "shared-by": "app-bundle-id", "lock": null}]}

@@ -1,0 +1,5 @@
+{"format": "wrappa-stores/1", "stores": [
+  {"key": "com.example.drift.cache", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.drift",
+   "path": "$HOME/Library/Caches/com.example.drift/stores/com.example.drift.cache",
+   "lock": {"held": false, "holder": null}}
+]}

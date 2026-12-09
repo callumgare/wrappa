@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - type=fetch: unpack=<path in archive> just that file, put at the target, as ADD --unpack=<path in archive> does"
+  ],
+  "about": "A fetch mount with unpack=<path in archive> puts just that file at its target.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "server": {"routes": {}}
+}

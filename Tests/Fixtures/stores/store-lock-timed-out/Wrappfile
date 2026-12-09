@@ -1,0 +1,4 @@
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in --exclusive
+APP --default-id=com.example.store
+RUN --mount=type=store,source=sign-in,target=sign-in/ echo token > sign-in/token.txt
+LAUNCH /usr/bin/true

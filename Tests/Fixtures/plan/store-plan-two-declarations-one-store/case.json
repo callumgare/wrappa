@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - two declarations of one store, which land on the same folder (the same retention, sharing and key), are one store if they declare it the same way",
+    "docs/building/planning.md § \"Its schema\" - stores: each once"
+  ],
+  "about": "A module's store and the Wrappfile's, with different names but the same retention, sharing and key, declared the same way, are one store, listed once.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

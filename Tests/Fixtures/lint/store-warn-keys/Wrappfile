@@ -1,0 +1,9 @@
+APP --default-id=com.example.drift
+STORE downloads --retention=cache
+STORE scratch --retention=session
+STORE sign-in --retention=cache --shared-by=key --key=signin
+STORE saves --key=com.example.drift.saves
+RUN --mount=type=store,source=downloads,target=a/ --mount=type=store,source=scratch,target=b/ --mount=type=store,source=sign-in,target=c/ /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true "${store.saves}"
+END

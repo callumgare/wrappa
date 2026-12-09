@@ -1,0 +1,6 @@
+STORE saves --key=com.example.Drift.Saves
+STORE unused --key=com.example.drift.unused
+APP --default-id=com.example.drift
+LAUNCH
+  RUN /usr/bin/true "${store.saves}"
+END

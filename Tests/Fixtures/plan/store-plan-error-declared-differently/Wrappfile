@@ -1,0 +1,6 @@
+USE ./modules/caches.wrappfile
+STORE game-cache --retention=cache --key=com.example.drift.cache
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=game-cache,target=a/ /usr/bin/true
+RUN --mount=type=store,source=caches::shared-cache,target=b/ /usr/bin/true
+LAUNCH /usr/bin/true

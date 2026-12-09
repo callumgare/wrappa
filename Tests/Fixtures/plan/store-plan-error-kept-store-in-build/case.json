@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - a build never reaches a kept store: a mount of one fails the plan, and lint",
+    "docs/wrappfile/paths.md § \"`store://`\" - a store:// path naming a kept store in a build fails the plan, and lint"
+  ],
+  "about": "A build step mounting a kept store (the default retention), and an ADD reading one by its store:// path, each fail the plan at its line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

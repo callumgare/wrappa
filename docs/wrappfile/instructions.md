@@ -870,7 +870,8 @@ STOP wineserver
 ```
 
 - **Its types and settings are a `RUN`'s `--mount`'s** (`store`, `bind`,
-  `fetch`, and a module's, `rebuild-on-contents-change` included), with the same rules for its target ([RUN](#run)), written the
+  `fetch`, and a module's, `rebuild-on-contents-change` included), with the same rules for its target ([RUN](#run)): one that already
+  exists fails the step (`step-failed`), naming it. It's written the
   same two ways: as a word, or as an object after `=`
   (`MOUNT = {type: "store", source: "downloads", target: "downloads/"} AS downloads`).
 - **A `bind` or `fetch` mount is a clone in the tree**, reachable by every
@@ -1433,7 +1434,8 @@ no further into it ([syntax.md](syntax.md)).
     mount while it's in place, as it can a `MOUNT`'s, and lint warns of a
     `RUN --mount` while one is alive.
   - **Its target is a path in the app**, and one that already exists is an
-    error, so a mount never hides a file. The one exception is a module's
+    error, so a mount never hides a file: it fails the step
+    (`step-failed`), naming the target, as only the tree shows it. The one exception is a module's
     mount type that replaces its target (a link to a store in place of a
     folder): wrappa sets what's there aside while the mount is in place,
     and puts it back when it's removed, whatever happens

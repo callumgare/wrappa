@@ -1,0 +1,10 @@
+{
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in.alice": {"store": {
+    "contents": {"token.txt": {"contents": "token\n"}},
+    "lock": {"link": "../../../../Application Support/wrappa/locks/com.example.platform.sign-in.alice", "relative": true,
+             "resolves-to": "$HOME/Library/Application Support/wrappa/locks/com.example.platform.sign-in.alice"},
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.platform.sign-in.alice", "retention": "cache", "shared-by": "key", "app": null,
+                   "lock": {"key": "com.example.platform.sign-in.alice", "shared-by": "key"}}
+  }},
+  "$HOME/Library/Application Support/wrappa/locks/com.example.platform.sign-in.alice": {"file": {"json": {"kind": "build", "app": "com.example.store"}}}
+}

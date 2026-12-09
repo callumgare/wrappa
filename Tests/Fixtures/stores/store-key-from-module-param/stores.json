@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Caches/wrappa/stores/com.example.platform.sign-in.bob": {"store": {
+    "contents": {"token.txt": {"contents": "token\n"}},
+    "lock": null,
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.platform.sign-in.bob", "retention": "cache", "shared-by": "key", "app": null, "lock": null}
+  }}
+}

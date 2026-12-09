@@ -1,0 +1,6 @@
+APP --default-id=com.example.mount
+START /bin/sleep 5 AS server
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss /usr/bin/true
+STOP server
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss /usr/bin/true
+LAUNCH /usr/bin/true

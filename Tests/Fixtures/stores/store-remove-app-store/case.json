@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"wrappa store\" - remove: --app <id>, one app's store shared by its app; a key is case-insensitive",
+    "docs/wrappfile/stores.md § \"How a lock is held\" - to remove a store: take its lock, rename the store's folder aside (.removing-<key>-<random>), release the lock, then delete what was renamed; its link goes with it; the lock's file stays"
+  ],
+  "about": "wrappa store remove, given the key in another case and --app, removes that app's kept store, folder, link and all, leaving nothing set aside and the lock's file where it was; another app's store with the same key is left alone.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "command": {"store": ["remove", "COM.Example.Drift.Saves", "--app", "com.example.drift"]}
+}

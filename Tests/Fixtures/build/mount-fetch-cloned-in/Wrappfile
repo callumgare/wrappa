@@ -1,0 +1,4 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources
+RUN --mount=type=fetch,url=$SERVER/drift-data.txt,sha256=9e68d0c13acbaf3aa1755fe77555e94f866bf54c9aee6dc5dfef53911b79e249,target=drift-data.txt cp drift-data.txt Resources/data.txt
+LAUNCH /usr/bin/true

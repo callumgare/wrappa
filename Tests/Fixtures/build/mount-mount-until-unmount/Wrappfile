@@ -1,0 +1,8 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+RUN cp setup.iss Resources/first.iss
+RUN cp setup.iss Resources/second.iss
+UNMOUNT answers
+RUN [ ! -e setup.iss ] && echo gone > Resources/verdict.txt
+LAUNCH /usr/bin/true

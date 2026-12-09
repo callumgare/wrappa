@@ -1,0 +1,5 @@
+INPUT account
+STORE profile --retention=cache --key=com.example.Store.${input.account} --exclusive
+APP --default-id=com.example.store
+RUN --mount=type=store,source=profile,target=profile/ echo hi > profile/a.txt
+LAUNCH /usr/bin/true

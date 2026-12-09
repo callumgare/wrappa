@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - type=fetch: a download by its hash, through the download cache, cloned in",
+    "docs/wrappfile/instructions.md § \"RUN\" - it's placed before the shell starts and removed after, so the command reaches it at its target"
+  ],
+  "about": "A fetch mount downloads its URL by its sha256 into the download cache, with no --network and no allowed request (it's pinned), and clones it in at the target while the step runs; the target is gone after.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "server": {"routes": {}}
+}

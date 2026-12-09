@@ -1,0 +1,8 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.alice": {"store": {
+    "contents": {"a.txt": {"contents": "hi\n"}},
+    "lock": {"link": "../../../../Application Support/com.example.store/locks/com.example.store.alice", "relative": true,
+             "resolves-to": "$HOME/Library/Application Support/com.example.store/locks/com.example.store.alice"},
+    "store-json": {"key": "com.example.store.alice", "lock": {"key": "com.example.store.alice", "shared-by": "app-bundle-id"}}
+  }}
+}

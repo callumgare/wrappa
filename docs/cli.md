@@ -191,11 +191,11 @@ runs `say Save` as a process named `draft`), in case quotes were meant
 file `fmt` hasn't formatted
 ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)),
 a store shared by `app-bundle-id`, other than a session store, with no
-`--key` (renaming it would leave its data behind), a key shared by `key`
-with no `.`, two declarations of one store from different files unless both
+`--key` (renaming it would leave its data behind), a store's or `LOCK`'s
+key shared by `key` with no `.`, two declarations of one store from different files unless both
 give `--key`, a file importing one module under two names,
 a module's top-level steps, which never run when it's imported, a process
-or mount still alive at its stage's end, a `RUN --mount` while a process is
+or mount still alive at its stage's end (at its `START` or `MOUNT`), a `RUN --mount` while a process is
 alive, an `ON` in a launch that reads a
 state above the `ON` that sets it, for the same signal,
 and an executable handler's own warnings) are shown as well, with the uses no handler could check
@@ -475,7 +475,8 @@ present:
                 "lock": { "held": true, "holder": { "pid": 4182, "kind": "app", "app": "com.example.drift", "since": "…" } } } ] }
 ```
 
-`app` is `null` for a store shared by key; `size` is in bytes; `lock` is
+`app` is `null` for a store shared by key; `size` is in bytes, the
+store's whole folder (`contents/` and `store.json`); `lock` is
 `null` for a store without one, and `holder` is `null` when it isn't held,
 otherwise as the lock's file records it.
 
@@ -487,9 +488,10 @@ says:
   `--all-apps`, that key's store for every app in the index; or
   `--shared`, the store shared by key.
 - **`--retention`** is needed only when a kept store and a cache store
-  have the same key, and is an error otherwise.
-- **A store whose lock is held is left alone**, naming the holder; it
-  doesn't wait. A store without `--exclusive` has no lock, so it's removed
+  have the same key: given otherwise, or missing then, the command line is
+  wrong (exit 2).
+- **A store whose lock is held is left alone**, naming the holder (`error:`
+  on stderr, exit 1); it doesn't wait. A store without `--exclusive` has no lock, so it's removed
   even while something uses it.
 - **A key is case-insensitive**, as in a Wrappfile.
 

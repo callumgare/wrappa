@@ -1,0 +1,8 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources
+RUN --mount=type=bind,source=stage://prep/Resources/made.txt,target=made.txt cp made.txt Resources/from-prep.txt
+LAUNCH /usr/bin/true
+
+STAGE prep
+  RUN mkdir Resources && echo made by prep > Resources/made.txt
+END

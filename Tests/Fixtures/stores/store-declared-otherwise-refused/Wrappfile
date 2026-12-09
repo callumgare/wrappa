@@ -1,0 +1,4 @@
+STORE downloads --retention=cache --key=com.example.store.downloads --exclusive
+APP --default-id=com.example.store
+RUN --mount=type=store,source=downloads,target=downloads/ echo new > downloads/new.txt
+LAUNCH /usr/bin/true

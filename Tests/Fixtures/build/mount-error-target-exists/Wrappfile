@@ -1,0 +1,4 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources && echo already here > Resources/setup.iss
+RUN --mount=type=bind,source=assets/setup.iss,target=Resources/setup.iss cat Resources/setup.iss
+LAUNCH /usr/bin/true

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Where each lives\" - cache, shared by key: ~/Library/Caches/wrappa/stores/<key>/; app is null otherwise",
+    "docs/wrappfile/stores.md § \"How a lock is held\" - shared by key: ~/Library/Application Support/wrappa/locks/<key>; the link is relative (../../../../Application Support/wrappa/locks/<key>)"
+  ],
+  "about": "A cache store shared by key is in wrappa's caches folder, its lock link leads to wrappa's locks folder, and store.json records no app.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

@@ -1,0 +1,5 @@
+APP --default-id=com.example.mount
+RUN mkdir Resources
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss cp setup.iss Resources/seen.iss && echo changed > setup.iss
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss cp setup.iss Resources/again.iss
+LAUNCH /usr/bin/true

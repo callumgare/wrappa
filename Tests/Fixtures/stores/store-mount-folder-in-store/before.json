@@ -1,0 +1,4 @@
+{"files": {
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.sign-in/contents/config/settings.txt": {"contents": "region=eu\n"},
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.sign-in/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.store.sign-in\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.store\", \"lock\": null}\n"}
+}}

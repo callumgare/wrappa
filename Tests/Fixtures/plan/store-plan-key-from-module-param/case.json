@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - it must be known when the build is planned: written out, or an input, a const, or a param whose value is",
+    "docs/wrappfile/stores.md § \"Stores\" - a store is named in a Wrappfile by its name: through the module's namespace elsewhere (platform::sign-in)",
+    "docs/building/planning.md § \"Its schema\" - the names it's declared under, with their namespaces"
+  ],
+  "about": "A module's store keyed by a param given on its USE: the key is worked out and lower-cased, and the store is named through the module's namespace.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

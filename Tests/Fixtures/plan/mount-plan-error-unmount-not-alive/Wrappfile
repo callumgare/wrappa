@@ -1,0 +1,7 @@
+APP --default-id=com.example.mount
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+IF platform.arch == "arm64"
+  UNMOUNT answers
+END
+UNMOUNT answers
+LAUNCH /usr/bin/true

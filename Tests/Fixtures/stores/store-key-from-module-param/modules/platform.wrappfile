@@ -1,0 +1,2 @@
+PARAM account
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in.${param.account}

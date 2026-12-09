@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - --store: each is a store declared where the target can see it, a module's written through its namespace",
+    "docs/building/planning.md § \"Its schema\" - stores are those the build or the launch use, and those APP --store names"
+  ],
+  "about": "A module's store named by APP --store, through its namespace, is in the plan's stores though no step uses it, and the app's executable is the program.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

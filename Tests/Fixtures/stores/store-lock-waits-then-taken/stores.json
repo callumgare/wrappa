@@ -1,0 +1,4 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.downloads": {"store": {"contents": {"a.txt": {"contents": "fetched\n"}}}},
+  "$HOME/Library/Application Support/com.example.store/locks/com.example.store.downloads": {"file": {"json": {"kind": "build", "app": "com.example.store"}}}
+}

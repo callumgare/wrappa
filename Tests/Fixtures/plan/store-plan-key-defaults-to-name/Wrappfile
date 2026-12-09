@@ -1,0 +1,4 @@
+STORE downloads --retention=cache
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+LAUNCH /usr/bin/true

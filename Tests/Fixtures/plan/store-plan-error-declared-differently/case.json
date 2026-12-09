@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Stores\" - two declarations of one store ... fail the plan, naming both, if they don't"
+  ],
+  "about": "Two declarations landing on one folder (the same retention, sharing and key) that differ in their lock fail the plan, naming both.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

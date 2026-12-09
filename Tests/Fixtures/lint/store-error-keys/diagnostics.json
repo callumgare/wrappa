@@ -1,0 +1,8 @@
+{"errors": [
+  {"check": "store-key-needed", "at": {"line": 2}},
+  {"check": "store-key-needed", "at": {"line": 3}},
+  {"check": "bad-store-key", "at": {"line": 4}},
+  {"check": "bad-store-key", "at": {"line": 5}},
+  {"check": "session-shared-by-key", "at": {"line": 6}},
+  {"check": "store-key-needed", "at": {"line": 8}}
+]}

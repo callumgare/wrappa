@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - every store a mount names is declared",
+    "docs/wrappfile/instructions.md § \"APP\" - --store: one that isn't declared fails the plan"
+  ],
+  "about": "lint fails a mount of a store nothing declares, a store:// path naming one, and an APP --store naming one.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

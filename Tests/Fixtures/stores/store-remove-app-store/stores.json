@@ -1,0 +1,6 @@
+{
+  "$HOME/Library/Application Support/com.example.drift/stores/com.example.drift.saves": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.drift/stores/.removing-*": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.drift/locks/com.example.drift.saves": {"file": {}},
+  "$HOME/Library/Application Support/com.example.other/stores/com.example.drift.saves": {"store": {"contents": {"x.sav": {"contents": "x"}}}}
+}

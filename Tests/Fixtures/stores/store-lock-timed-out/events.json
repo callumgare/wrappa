@@ -1,0 +1,4 @@
+[
+  {"kind": "lock-waiting", "lock": {"key": "com.example.platform.sign-in", "shared-by": "key", "stores": ["sign-in"]}, "holder": {"kind": "app", "app": "com.example.game2"}},
+  {"kind": "build-finished", "outcome": "failed"}
+]

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - type=fetch: unpack=true unpacks all of it, as a lone ADD --unpack would"
+  ],
+  "about": "A fetch mount with unpack=true puts the archive's contents at its target, not the archive; the download cache keeps the archive as downloaded.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "server": {"routes": {}}
+}

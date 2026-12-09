@@ -1,0 +1,6 @@
+{"files": {
+  "$HOME/Library/Application Support/wrappa/apps/com.example.gone": {"contents": ""},
+  "$HOME/Library/Application Support/com.example.hidden/stores/com.example.hidden.saves/contents/a.txt": {"contents": "a\n"},
+  "$HOME/Library/Application Support/com.example.hidden/stores/com.example.hidden.saves/store.json": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.hidden.saves\", \"retention\": \"keep\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.hidden\", \"lock\": null}\n"},
+  "$TMPDIR/wrappa/sessions/old-build/stores/scratch/contents/a.txt": {"contents": "a\n"}
+}}

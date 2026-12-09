@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"wrappa store\" - remove: --all-apps, that key's store for every app in the index"
+  ],
+  "about": "wrappa store remove --all-apps removes the key's store of every app in the index, and leaves the store of that key shared by key.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "command": {"store": ["remove", "com.example.shared.cache", "--all-apps"]}
+}
