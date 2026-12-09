@@ -90,6 +90,39 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
     #expect(try folder.read("b.wrappfile") == formatted)
   }
 
+  @Test func aLinkedWrappfileIsWrittenThroughAndKept() throws {
+    let folder = Folder()
+    defer { folder.remove() }
+    try folder.write("real/source.txt", unformatted)
+    try FileManager.default.createSymbolicLink(
+      at: folder.url.appending(path: "Wrappfile"),
+      withDestinationURL: folder.url.appending(path: "real/source.txt"))
+    try FileManager.default.createDirectory(
+      at: folder.url.appending(path: "sub"), withIntermediateDirectories: true)
+    try FileManager.default.createSymbolicLink(
+      atPath: folder.url.appending(path: "sub/tools.wrappfile").path(percentEncoded: false),
+      withDestinationPath: "../real/source.txt")
+    let ran = try runWrappa(["fmt", "."], in: folder.url)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(try folder.read("real/source.txt") == formatted)
+    for link in ["Wrappfile", "sub/tools.wrappfile"] {
+      let path = folder.url.appending(path: link).path(percentEncoded: false)
+      #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: path)) != nil)
+    }
+  }
+
+  /// @see docs/cli.md § "wrappa fmt" - a path that names nothing is reported, and the rest
+  /// are formatted.
+  @Test func aMissingPathFailsAndTheRestAreFormatted() throws {
+    let folder = Folder()
+    defer { folder.remove() }
+    try folder.write("good.wrappfile", unformatted)
+    let ran = try runWrappa(["fmt", "nope", "good.wrappfile"], in: folder.url)
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.contains("nope"))
+    #expect(try folder.read("good.wrappfile") == formatted)
+  }
+
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong.
   @Test func needsAPath() throws {
     #expect(try runWrappa(["fmt"], in: nil).status == 2)

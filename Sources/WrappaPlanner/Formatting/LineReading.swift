@@ -139,6 +139,5 @@ func rawTrimmedEnd(_ line: [Character], from start: Int, to end: Int) -> Int {
 /// Whether a word is an instruction's name: a letter, then letters, digits and `-`
 /// (docs/wrappfile/syntax.md § "Names' rules").
 func isInstructionName(_ word: String) -> Bool {
-  guard let first = word.first, first.isLetter else { return false }
-  return word.allSatisfy { $0.isLetter || $0.isNumber || $0 == "-" }
+  NameRule.instruction.allows(word)
 }

@@ -68,6 +68,14 @@ func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool)
       index += 1
       continue
     }
+    // A `${…}`'s spacing is kept as written, its case written in the style
+    // (docs/cli.md § "The style").
+    if character == "$", index + 1 < text.endIndex, text[index + 1] == "{" {
+      let end = valueEnd(text, from: index)
+      result += normalizedWord(text[index..<end])
+      index = end
+      continue
+    }
     guard isNameCharacter(character) else {
       result.append(character)
       index += 1

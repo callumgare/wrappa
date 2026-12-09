@@ -184,22 +184,12 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
 }
 
 /// What a file means, as far as the syntax says: each node's keyword, its words and
-/// options (case aside: keywords and connecting words are case-insensitive), its
-/// expressions with their spacing and case aside, its raw command exactly, and its body.
+/// options piece by piece, its expressions (case and spacing aside, outside quoted text),
+/// its raw command exactly, its name, its body and its branches.
 private func meaning(_ nodes: [Node]) -> [String] {
   nodes.flatMap { node -> [String] in
-    var parts = [node.keyword.uppercased()]
-    for item in node.items {
-      switch item {
-      case .word(let word): parts.append(word.text.lowercased())
-      case .option(let option):
-        switch option.value {
-        case nil: parts.append("--" + option.name)
-        case .word(let word)?: parts.append("--\(option.name)=\(word.text.lowercased())")
-        case .expression(let expression)?: parts.append("--\(option.name)=\(squeezed(expression))")
-        }
-      }
-    }
+    let keyword = node.keyword.uppercased()
+    var parts = [keyword] + node.items.enumerated().map { item(keyword, $0.offset, $0.element) }
     parts += [node.assignment, node.expression].compactMap { $0.map(squeezed) }
     parts +=
       node.raw.map { raw in
@@ -215,16 +205,67 @@ private func meaning(_ nodes: [Node]) -> [String] {
     parts += node.asName.map { ["AS " + $0.text] } ?? []
     parts += ["{"] + meaning(node.body ?? []) + ["}"]
     for branch in node.branches {
-      parts += [branch.keyword.uppercased()] + (branch.expression.map { [squeezed($0)] } ?? [])
-      parts += meaning(branch.body)
+      let closing = branch.keyword.uppercased()
+      parts += [closing] + branch.items.enumerated().map { item(closing, $0.offset, $0.element) }
+      parts += (branch.expression.map { [squeezed($0)] } ?? []) + meaning(branch.body)
     }
     return parts
   }
 }
 
+/// The bare words whose case means nothing: a signature's connecting words, a watcher's,
+/// and the name `REGISTER INSTRUCTION` defines.
+private let caseless: Set<String> = [
+  "from", "in", "directly", "on", "log", "matches", "contains", "process", "state", "change",
+  "manual", "trigger", "condition",
+]
+
+private func item(_ keyword: String, _ index: Int, _ item: Item) -> String {
+  switch item {
+  case .word(let word):
+    let text = pieces(word.pieces)
+    let isCaseless =
+      word.literal.map { caseless.contains($0.lowercased()) } ?? false
+      || (keyword == "REGISTER INSTRUCTION" && index == 0)
+    return isCaseless ? text.lowercased() : text
+  case .option(let option):
+    switch option.value {
+    case nil: return "--" + option.name
+    case .word(let word)?: return "--\(option.name)=\(pieces(word.pieces))"
+    case .expression(let expression)?: return "--\(option.name)=\(squeezed(expression))"
+    }
+  }
+}
+
+/// A word's pieces exactly, its values' expressions with case and spacing aside.
+private func pieces(_ pieces: [Piece]) -> String {
+  pieces.map { piece in
+    switch piece {
+    case .text(let text): "t(\(text))"
+    case .value(let expression): "v(\(squeezed(expression)))"
+    }
+  }.joined()
+}
+
+/// An expression with its case and spacing aside, outside quoted text.
 private func squeezed(_ expression: Expression) -> String {
-  expression.text.lowercased().split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
-    .joined(separator: " ")
+  var result = ""
+  var inQuote = false
+  var blank = false
+  for character in expression.text {
+    if inQuote {
+      result.append(character)
+      inQuote = character != "\""
+    } else if character == " " || character == "\t" || character == "\n" {
+      blank = true
+    } else {
+      if blank && !result.isEmpty { result += " " }
+      blank = false
+      inQuote = character == "\""
+      result += character.lowercased()
+    }
+  }
+  return result
 }
 
 /// docs/cli.md § "The style" - this never changes what anything reads.
@@ -236,11 +277,48 @@ private func squeezed(_ expression: Expression) -> String {
     let before = Parser.parse(input, file: "Wrappfile", signatures: Signatures())
     let after = Parser.parse(output, file: "Wrappfile", signatures: Signatures())
     #expect(after.problems.isEmpty)
-    // Stages may move above the top-level steps, so the top level is compared as a set
-    // of its nodes, each in the order written.
-    let sortedMeaning = { (tree: SyntaxTree) in
-      tree.nodes.map { meaning([$0]) }.sorted { "\($0)" < "\($1)" }
-    }
-    #expect(sortedMeaning(before) == sortedMeaning(after))
+    // Stages may move above the top-level steps; the rest of the top level, and the
+    // stages among themselves, keep their order.
+    let isStage = { (node: Node) in node.keyword.uppercased() == "STAGE" }
+    #expect(
+      meaning(before.nodes.filter(isStage)) == meaning(after.nodes.filter(isStage)))
+    #expect(
+      meaning(before.nodes.filter { !isStage($0) }) == meaning(after.nodes.filter { !isStage($0) }))
+  }
+
+  @Test func theMeaningCheckSeesAChangedWord() throws {
+    let one = Parser.parse("ADD \"a\" b\n", file: "Wrappfile", signatures: Signatures())
+    let other = Parser.parse("ADD \"A\" b\n", file: "Wrappfile", signatures: Signatures())
+    #expect(meaning(one.nodes) != meaning(other.nodes))
+    let quoted = Parser.parse("CONST x = \"a  b\"\n", file: "Wrappfile", signatures: Signatures())
+    let squeezedOne = Parser.parse(
+      "CONST x = \"a b\"\n", file: "Wrappfile", signatures: Signatures())
+    #expect(meaning(quoted.nodes) != meaning(squeezedOne.nodes))
+  }
+}
+
+/// Fixes from the fmt review.
+@Suite struct FormatterReviewTests {
+  /// docs/cli.md § "The style" - a `${…}`'s spacing is kept as written.
+  @Test func aValuesSpacingIsKeptInAnExpression() throws {
+    #expect(try formatted("CONST x = ${a   and   b}  +  1\n") == "CONST x = ${a   AND   b} + 1\n")
+  }
+
+  @Test func aBackslashBeforeBlankLinesEndingTheFileIsDropped() throws {
+    #expect(try formatted("ADD a b \\\n\n") == "ADD a b\n")
+    #expect(try formatted("ADD a b \\\n\nADD c d\n") == "ADD a b\nADD c d\n")
+  }
+
+  /// A one-line signal's `ON CONDITION` watcher is an expression.
+  @Test func aSignalsConditionIsAnExpression() throws {
+    #expect(
+      try formatted("SIGNAL s on condition state.a and not state.b\n")
+        == "SIGNAL s ON CONDITION state.a AND NOT state.b\n")
+  }
+
+  /// docs/wrappfile/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
+  @Test func aNameThatIsntASCIIIsLeftAsWritten() throws {
+    #expect(
+      try formatted("REGISTER INSTRUCTION Ünïcode\nEND\n") == "REGISTER INSTRUCTION Ünïcode\nEND\n")
   }
 }

@@ -67,6 +67,7 @@ package struct Binder {
       keyword.words.count == words.count
     {
       bound.meaning = .keyword(keyword)
+      checkName(of: node, keyword: keyword)
       if accept(keyword, node, in: &frame) {
         let form = Self.form(of: keyword, node, named: true)
         bound.form = form

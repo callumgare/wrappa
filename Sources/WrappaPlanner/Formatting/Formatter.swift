@@ -265,6 +265,7 @@ struct FormatWriter {
   mutating func writeLine(rows: ClosedRange<Int>, indent: Int, plan: LinePlan) {
     var writer = LineWriter(lines: lines, plan: plan, indent: indent, firstRow: rows.lowerBound - 1)
     for row in rows { writer.write(row: row - 1) }
+    writer.finish()
     output += writer.output
   }
 

@@ -236,8 +236,8 @@ struct Fmt: WrappaRunnable {
     for path in allowPaths {
       if path == "*" { access.anyPath = true } else { access.paths.append(absolute(path)) }
     }
-    var failed = false
-    for (shown, url) in try Self.files(paths) {
+    var (files, failed) = Self.files(paths)
+    for (shown, url) in files {
       do {
         let text = try String(contentsOf: url, encoding: .utf8)
         let result = try await reportingFailure {
@@ -252,7 +252,9 @@ struct Fmt: WrappaRunnable {
           print(shown)
           failed = true
         } else {
-          try result.text.write(to: url, atomically: true, encoding: .utf8)
+          // A link is written through to its target, and kept.
+          try result.text.write(
+            to: url.resolvingSymlinksInPath(), atomically: true, encoding: .utf8)
         }
       } catch is ExitCode {
         failed = true
@@ -267,9 +269,11 @@ struct Fmt: WrappaRunnable {
 
   /// The files the paths name, each with the path it's shown by: a file as given, and a
   /// folder searched, with the folders inside it, for files named `Wrappfile` or ending
-  /// in `.wrappfile`, hidden ones left out.
-  static func files(_ paths: [String]) throws -> [(String, URL)] {
+  /// in `.wrappfile`, hidden ones left out; and whether a path named nothing, which is
+  /// reported, the rest carrying on.
+  static func files(_ paths: [String]) -> ([(String, URL)], missing: Bool) {
     var files: [(String, URL)] = []
+    var missing = false
     let manager = FileManager.default
     for path in paths {
       let url = absolute(path)
@@ -277,30 +281,37 @@ struct Fmt: WrappaRunnable {
       guard manager.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder)
       else {
         FileHandle.standardError.write(Data("error: \(path): no such file or folder\n".utf8))
-        throw ExitCode(ExitCodes.failed)
+        missing = true
+        continue
       }
       guard isFolder.boolValue else {
         files.append((path, url))
         continue
       }
-      let relatives =
-        (manager.enumerator(atPath: url.path(percentEncoded: false))?.allObjects
-        as? [String] ?? []).filter { relative in
-          let name = (relative as NSString).lastPathComponent
-          var isFile: ObjCBool = false
-          return (name == "Wrappfile" || name.hasSuffix(".wrappfile"))
-            && !relative.split(separator: "/").contains { $0.hasPrefix(".") }
-            && manager.fileExists(
-              atPath: url.appending(path: relative).path(percentEncoded: false),
-              isDirectory: &isFile)
-            && !isFile.boolValue
-        }
+      let base = url.resolvingSymlinksInPath().standardizedFileURL
+      let basePath = base.path(percentEncoded: false)
+      var found: [String] = []
+      let walk = manager.enumerator(
+        at: base, includingPropertiesForKeys: nil,
+        options: [.skipsHiddenFiles, .skipsPackageDescendants])
+      while let file = walk?.nextObject() as? URL {
+        let name = file.lastPathComponent
+        var isDirectory: ObjCBool = false
+        // A link to a file counts, as the file it leads to is what's formatted.
+        guard name == "Wrappfile" || name.hasSuffix(".wrappfile"),
+          manager.fileExists(atPath: file.path(percentEncoded: false), isDirectory: &isDirectory),
+          !isDirectory.boolValue
+        else { continue }
+        let full = file.standardizedFileURL.path(percentEncoded: false)
+        guard full.hasPrefix(basePath) else { continue }
+        found.append(String(full.dropFirst(basePath.count)).trimmingPrefix("/").description)
+      }
       let prefix = path == "." ? "" : path.hasSuffix("/") ? path : path + "/"
-      for relative in relatives.sorted() {
+      for relative in found.sorted() {
         files.append((prefix + relative, url.appending(path: relative)))
       }
     }
-    return files
+    return (files, missing)
   }
 }
 

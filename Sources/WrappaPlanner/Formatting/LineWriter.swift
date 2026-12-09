@@ -49,6 +49,8 @@ struct LineWriter {
   let indent: Int
   let firstRow: Int
   var output: [String] = []
+  /// Which of the output's rows are comment lines between continued lines.
+  var commentRows: Set<Int> = []
 
   var mode = Mode.keyword
   var keywordLeft: Int
@@ -103,6 +105,21 @@ struct LineWriter {
     }
   }
 
+  /// Ends the line: a `\` continuing it onto blank lines, which end it, is dropped with
+  /// them, so no blank line is left inside it, and the comment lines after the `\` are
+  /// indented as the line is, as they now follow it.
+  mutating func finish() {
+    guard output.last == "" else { return }
+    while output.last == "" { output.removeLast() }
+    guard let last = output.indices.last(where: { !commentRows.contains($0) }),
+      output[last].hasSuffix(" \\")
+    else { return }
+    output[last].removeLast(2)
+    for row in output.indices where row > last {
+      output[row] = spaces(indent) + output[row].drop(while: { $0 == " " })
+    }
+  }
+
   mutating func write(row: Int) {
     let line = lines[row]
     guard let start = line.firstIndex(where: { !$0.isBlank }) else {
@@ -111,6 +128,7 @@ struct LineWriter {
     }
     let pad = spaces(indent(of: row))
     if row != firstRow && line[start] == "#" {
+      commentRows.insert(output.count)
       output.append(pad + trimmedEnd(line[start...]))
       return
     }
@@ -293,6 +311,12 @@ struct LineWriter {
   func connecting(_ word: String) -> String {
     let index = plainWords.count
     let lower = word.lowercased()
+    // A one-line `SIGNAL`'s `ON CONDITION` watcher is an expression, written in words.
+    if plan.name == "SIGNAL", index > 2, plainWords[1].uppercased() == "ON",
+      plainWords[2].uppercased() == "CONDITION"
+    {
+      return normalizedExpression(ArraySlice(Array(word)), collapsingBlanks: false)
+    }
     guard word.allSatisfy({ $0.isLetter || $0.isNumber || "-_:.".contains($0) }) else {
       return word
     }

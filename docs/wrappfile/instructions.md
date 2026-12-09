@@ -1064,8 +1064,8 @@ STAGE download
 END
 ```
 
-- **`<name>` is an instruction's name**: a letter followed by letters, digits
-  and `-`, as the core's are (`LAYER-HINT`), and case-insensitive, as every
+- **`<name>` is an instruction's name**: an ASCII letter followed by ASCII
+  letters, digits and `-`, as the core's are (`LAYER-HINT`), and case-insensitive, as every
   instruction's is.
   - **By convention it's written in lower case here**, and in upper case
     where it's used, as any instruction is.

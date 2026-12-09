@@ -341,15 +341,19 @@ The slot decides how a word is read, never the word:
 ## Names' rules
 
 - **Stage names follow Docker's rule for stage names**: they're
-  case-insensitive (`FROM Prefix` finds `STAGE prefix`), and start with a
-  letter followed by letters, digits, `-`, `_` and `.`. One written all in
+  case-insensitive (`FROM Prefix` finds `STAGE prefix`), and start with an
+  ASCII letter followed by ASCII letters, digits, `-`, `_` and `.`. One written all in
   upper case is warned about, to keep names and instructions apart; a
   plan names it as its `STAGE` writes it.
-- **An instruction's name** is a letter followed by letters, digits and
-  `-`, as the core's are (`LAYER-HINT`), and case-insensitive
+- **An instruction's name** is an ASCII letter followed by ASCII letters,
+  digits and `-`, as the core's are (`LAYER-HINT`), and case-insensitive
   ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
 - **A module's name follows the rule for stage names**, and can't be `app`
   ([modules/overview.md](../modules/overview.md)).
+- **A letter in a name is an ASCII one** (`a` to `z`, `A` to `Z`), and a
+  digit `0` to `9`, so a name reads the same however it's typed or
+  displayed. `wrappa lint` reports a name a `STAGE`, `REGISTER INSTRUCTION`
+  or `USE … AS` defines that breaks its rule (`bad-name`).
 - **A name a module provides is written after the module's and a `::`**,
   as a namespace is in C++ or Rust: `STAGE game FROM wine::macfixes-11.23-build4`,
   `WINE::INSTALL`, `${wine::const.bin}`, `--kind=wine::session`; through a

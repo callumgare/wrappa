@@ -240,6 +240,7 @@ above are implemented:
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
 | `manual-trigger-with-params` | a `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm |
 | `too-deep` | blocks nested more than 64 deep, which wrappa doesn't read |
+| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |
