@@ -190,9 +190,19 @@ public final class FixtureHTTPServer: @unchecked Sendable {
     text += "\r\n"
     var message = Data(text.utf8)
     message.append(response.truncateAfter.map { body.prefix($0) } ?? body)
+    // A cut-off response closes only after a pause: closing at once can reach the client
+    // before it has read what was sent, and URLSession then gives up what it hadn't
+    // passed on, so the client would get less than the response scripted.
+    let pause: DispatchTimeInterval = response.truncateAfter == nil ? .never : .milliseconds(500)
     connection.send(
       content: message,
-      completion: .contentProcessed { _ in connection.cancel() })
+      completion: .contentProcessed { _ in
+        if pause == .never {
+          connection.cancel()
+        } else {
+          DispatchQueue.global().asyncAfter(deadline: .now() + pause) { connection.cancel() }
+        }
+      })
   }
 
   /// A file of the folder's `server/`, or a 404.

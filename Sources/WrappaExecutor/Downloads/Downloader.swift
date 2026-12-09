@@ -20,7 +20,7 @@ package struct Downloader: Sendable {
   package var onWarning: @Sendable (String) -> Void
   /// How many times a 429 or 503 is waited on before the next URL is tried.
   package var waits = 3
-  /// How many times a download cut short is resumed.
+  /// How many times a download cut short is resumed or started again.
   package var resumes = 3
 
   package init(
@@ -177,11 +177,12 @@ package struct Downloader: Sendable {
             resumable = began.resumable
             validator = began.validator
           }
-          guard resumable, pinned || validator != nil, received > 0, resumed < resumes else {
-            throw FetchFailure(reason: reason)
-          }
+          guard resumed < resumes else { throw FetchFailure(reason: reason) }
           resumed += 1
-          offset = received
+          // docs/building/caching.md § "The download cache" - resumed where the server allows it
+          // (and, unpinned, names the file); otherwise, or when nothing had arrived, it
+          // starts again.
+          offset = resumable && (pinned || validator != nil) ? received : 0
         case .restart(let reason):
           guard resumed < resumes else { throw FetchFailure(reason: reason) }
           resumed += 1

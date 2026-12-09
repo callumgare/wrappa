@@ -276,7 +276,8 @@ func checksum(of text: String) -> Checksum {
   }
 
   /// Unpinned, a download is resumed only when the server named the file (an ETag or
-  /// Last-Modified), as no checksum would catch two files spliced together.
+  /// Last-Modified), as no checksum would catch two files spliced together; otherwise
+  /// it starts again.
   @Test(arguments: [true, false])
   func anUnpinnedDownloadIsResumedOnlyWithAValidator(sendsETag: Bool) async throws {
     defer { try? FileManager.default.removeItem(at: root) }
@@ -296,13 +297,14 @@ func checksum(of text: String) -> Checksum {
         "\(server.origin)/big.txt", checksum: nil, mirrors: [], to: target,
         scratch: root.appending(path: "scratch"))
     }
+    _ = try await download()
+    #expect(try String(contentsOf: target, encoding: .utf8) == body)
+    let requests = server.requests
+    #expect(requests.count == 2)
     if sendsETag {
-      _ = try await download()
-      #expect(try String(contentsOf: target, encoding: .utf8) == body)
-      #expect(server.requests.count == 2)
+      #expect(Self.rangeStart(requests.last?.headers["range"]).map { $0 > 0 } == true)
     } else {
-      await #expect(throws: DownloadFailed.self) { _ = try await download() }
-      #expect(server.requests.count == 1)
+      #expect(requests.last?.headers["range"] == nil)
     }
   }
 
