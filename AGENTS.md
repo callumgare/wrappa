@@ -110,6 +110,11 @@ grep.
 
 When a whole `describe` block covers one requirement, cite it once on the block rather than on every test inside it.
 
+An agreed note in [docs/implementation-notes.md](docs/implementation-notes.md)
+may be cited the same way, as it's a decision a test can enforce; cite the
+spec instead wherever it covers the same thing, and never an idea or a
+leaning.
+
 Make sure you only cite a stated requirement. A test for something the docs do not claim needs no reference, and inventing one to fill the slot makes the docs look more prescriptive than they are.
 
 ### Maintenance
