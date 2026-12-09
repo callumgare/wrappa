@@ -65,35 +65,67 @@ package final class Container: Sendable {
 
   /// Sends a signal to every process in the sandbox.
   package func signal(_ signal: Int32) {
-    for pid in members() { kill(pid, signal) }
+    for pid in members() { Darwin.kill(pid, signal) }
   }
 
   /// Waits up to the grace for what's in the sandbox to end by itself, then stops what's
-  /// left.
-  package func settle() async {
+  /// left; cancelling cuts the wait short and stops it at once. Returns what couldn't be
+  /// ended.
+  package func settle() async -> [pid_t] {
     let deadline = Date().addingTimeInterval(Self.grace)
-    while Date() < deadline {
-      if members().isEmpty { return }
+    while Date() < deadline && !Task.isCancelled {
+      if members().isEmpty { return [] }
       await pause(0.2)
     }
-    await stop()
+    return await stop()
   }
 
   /// Stops what's in the sandbox: `SIGTERM`, then `SIGKILL` of what's left after the
-  /// grace, as `STOP` does (docs/wrappfile/instructions.md § "STOP").
-  package func stop() async {
-    guard !members().isEmpty else { return }
+  /// grace, as `STOP` does (docs/wrappfile/instructions.md § "STOP"). Returns what
+  /// couldn't be ended.
+  package func stop() async -> [pid_t] {
+    guard !members().isEmpty else { return [] }
     signal(SIGTERM)
     let deadline = Date().addingTimeInterval(Self.grace)
     while Date() < deadline {
-      if members().isEmpty { return }
+      if members().isEmpty { return [] }
       await pause(0.2)
+    }
+    return await kill()
+  }
+
+  /// Kills what's in the sandbox, so none of it can start another process meanwhile:
+  /// each is stopped (`SIGSTOP`) until a check finds none it hadn't, then all are sent
+  /// `SIGKILL`, then `SIGCONT`, for the kernel to finish them. Returns what's still alive
+  /// a few seconds later: one stuck in the kernel, which no signal ends.
+  package func kill() async -> [pid_t] {
+    var stopped: Set<pid_t> = []
+    for _ in 0..<50 {
+      let found = Set(members()).subtracting(stopped)
+      if found.isEmpty { break }
+      for pid in found { Darwin.kill(pid, SIGSTOP) }
+      stopped.formUnion(found)
     }
     let end = Date().addingTimeInterval(5)
     repeat {
-      signal(SIGKILL)
+      let members = Set(members()).union(stopped)
+      for pid in members { Darwin.kill(pid, SIGKILL) }
+      for pid in members { Darwin.kill(pid, SIGCONT) }
+      stopped = []
       await pause(0.1)
     } while !members().isEmpty && Date() < end
+    return members()
+  }
+
+  /// A warning naming what couldn't be ended, by pid and program.
+  package static func leftMessage(_ pids: [pid_t], of what: String) -> String {
+    let named = pids.map { pid in
+      var buffer = [CChar](repeating: 0, count: 4096)
+      let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
+      return length > 0 ? "\(pid) (\(String(cString: buffer)))" : "\(pid)"
+    }
+    return "\(what) left \(pids.count == 1 ? "a process" : "\(pids.count) processes") "
+      + "that couldn't be ended, still running: \(named.joined(separator: ", "))"
   }
 
   /// Removes the marker and control, once nothing in the sandbox is left.

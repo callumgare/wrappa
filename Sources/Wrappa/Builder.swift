@@ -139,6 +139,15 @@ struct Builder {
         try await provider.file(for: checksum)
       }
     }
+    let onWarning = { @Sendable (message: String) in
+      onEvent(
+        BuildEvent(
+          kind: .warning, build: buildID, time: Date(),
+          fields: [
+            "message": .string(message),
+            "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
+          ]))
+    }
     let downloader = Downloader(
       cache: wrappa.configuration.downloadCache, providers: providers, access: access,
       userAgent: "wrappa/\(Wrappa.version)",
@@ -151,15 +160,7 @@ struct Builder {
               "total": total.map { .number(Double($0)) } ?? .null,
             ]))
       },
-      onWarning: { message in
-        onEvent(
-          BuildEvent(
-            kind: .warning, build: buildID, time: Date(),
-            fields: [
-              "message": .string(message),
-              "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
-            ]))
-      })
+      onWarning: onWarning)
     let containment = work.appending(
       path: "containment/\(step.number)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: containment) }
@@ -167,7 +168,7 @@ struct Builder {
       contents: contents, access: access, temporary: temporary, stages: stages,
       downloader: downloader, session: session,
       place: StepPlace(number: step.number, stage: stage, asName: planned.asName),
-      containment: containment
+      containment: containment, onWarning: onWarning
     ) {
       stream, line in
       lines.append(line)

@@ -12,32 +12,36 @@ package final class StartedProcess: Sendable {
   let container: Container
   /// Its `HOME` and `TMPDIR`, removed once it has ended.
   let temporary: URL
+  /// Hands on a warning: what it left that couldn't be ended.
+  let onWarning: @Sendable (String) -> Void
 
   init(
-    name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL
+    name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL,
+    onWarning: @escaping @Sendable (String) -> Void = { _ in }
   ) {
     self.name = name
     self.stage = stage
     self.process = process
     self.container = container
     self.temporary = temporary
+    self.onWarning = onWarning
   }
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
-  /// everything in its sandbox, then `SIGKILL` of what's left ten seconds later
+  /// everything in its sandbox, then, ten seconds later, `SIGKILL` of what's left
   /// (docs/wrappfile/instructions.md § "STOP"). One that has already ended only has
   /// what it left stopped. Returns how it ended.
   @discardableResult
   package func stop() async -> Int32 {
-    if process.exitStatus == nil { process.signalGroup(SIGTERM) }
+    process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
     let deadline = Date().addingTimeInterval(Container.grace)
     while Date() < deadline {
       if process.exitStatus != nil && container.members().isEmpty { break }
       await pause(0.1)
     }
-    if process.exitStatus == nil { process.signalGroup(SIGKILL) }
-    await container.stop()
+    process.signalGroup(SIGKILL)
+    report(await container.kill())
     let status = await process.exit()
     await finish()
     return status
@@ -47,7 +51,7 @@ package final class StartedProcess: Sendable {
   /// (docs/wrappfile/instructions.md § "WAIT"). Returns how it ended.
   package func wait() async -> Int32 {
     let status = await process.exit()
-    await container.settle()
+    report(await container.settle())
     await finish()
     return status
   }
@@ -55,6 +59,11 @@ package final class StartedProcess: Sendable {
   /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
   func end() {
     ProgramRunner.end(process, container)
+  }
+
+  private func report(_ left: [pid_t]) {
+    guard !left.isEmpty else { return }
+    onWarning(Container.leftMessage(left, of: "the process \(name ?? "started here")"))
   }
 
   private func finish() async {

@@ -23,6 +23,8 @@ package actor BuildStepContext: CoreStepContext {
   /// A folder of the step's that it can't reach, for what finds its processes.
   package let containment: URL
   private let onOutput: @Sendable (OutputStream, String) -> Void
+  /// Hands on a warning about the step: what its processes left that couldn't be ended.
+  private let onWarning: @Sendable (String) -> Void
   private var network = false
   private var reads: [URL] = []
   /// What the programs it uses let it read and run, and the links they were found through.
@@ -35,9 +37,10 @@ package actor BuildStepContext: CoreStepContext {
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
-    containment: URL? = nil,
+    containment: URL? = nil, onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
+    self.onWarning = onWarning
     self.session = session
     self.place = place
     self.containment =
@@ -118,7 +121,7 @@ package actor BuildStepContext: CoreStepContext {
     try await ProgramRunner.run(
       executable, arguments: arguments, environment: environment, workingDirectory: contents,
       sandbox: sandbox(temporary: temporary), containment: containment, timeout: timeout,
-      onOutput: onOutput)
+      onWarning: onWarning, onOutput: onOutput)
   }
 
   /// The step's sandbox (docs/isolation.md § "RUN's sandbox"): the app's whole tree may be
@@ -189,7 +192,7 @@ package actor BuildStepContext: CoreStepContext {
     await session.processes.add(
       StartedProcess(
         name: name, stage: place.stage, process: process, container: container,
-        temporary: processTemporary))
+        temporary: processTemporary, onWarning: onWarning))
   }
 
   /// docs/wrappfile/instructions.md § "STOP" - how it ended fails nothing.

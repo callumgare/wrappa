@@ -143,7 +143,7 @@ problem's line:
   allowed ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs));
 - every program a step uses (a `RUN`'s first word or `--uses`, an
   executable handler's interpreter or `fs-access` program) is found, an `xcrun` stub's with
-  a developer folder ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)),
+  a developer folder, and named bare ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)),
   and a script's interpreter when it's known before the build
   ([building/layers.md § "A script's interpreter"](building/layers.md#a-scripts-interpreter));
 - nothing is used where it can't be, as each context allows
@@ -297,6 +297,7 @@ above are implemented:
 | `accept-license-without-unpack` | an `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)) |
 | `program-not-found` | a program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
 | `needs-command-line-tools` | a program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program |
+| `developer-tool-by-path` | one of Apple's `xcrun` stubs named by its path (`RUN /usr/bin/git …`, `#!/usr/bin/python3`), which can't run in a step's sandbox: named bare, the developer folder's program runs in its place ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
 | `not-alive` | a `STOP` or `WAIT` of a process that isn't alive there: never started, or already stopped or waited for ([wrappfile/processes-and-mounts.md § "Known when planning"](wrappfile/processes-and-mounts.md#known-when-planning)) |
 | `started-twice` | a `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrappfile/instructions.md § "START"](wrappfile/instructions.md#start)) |
 | `alive-at-stage-end` | a warning: a named process still alive at its stage's end, where wrappa stops it, at its `START` ([wrappfile/processes-and-mounts.md § "What ends them"](wrappfile/processes-and-mounts.md#what-ends-them)) |

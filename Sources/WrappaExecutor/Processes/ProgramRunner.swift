@@ -8,10 +8,12 @@ package enum ProgramRunner {
   /// `environment`. Its marker and control files go in `containment`, a folder the step
   /// can't write. Returns its exit status, or 128 plus the signal that ended it; throws
   /// `TimedOut` once it has run for `timeout` seconds, having ended it and all it
-  /// started. Cancelling ends them too.
+  /// started. Cancelling ends them too. What it left that couldn't be ended is handed to
+  /// `onWarning`.
   package static func run(
     _ executable: String, arguments: [String], environment: [String: String],
     workingDirectory: URL, sandbox: SandboxProfile, containment: URL, timeout: Double? = nil,
+    onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) async throws -> Int32 {
     let container = try Container(folder: containment)
@@ -39,11 +41,8 @@ package enum ProgramRunner {
     }
     // The wait after the command isn't counted against its timeout: the timeout is the
     // command's own.
-    if ended.isSet || Task.isCancelled {
-      await container.stop()
-    } else {
-      await container.settle()
-    }
+    let left = ended.isSet || Task.isCancelled ? await container.stop() : await container.settle()
+    if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
     await process.waitForOutput(2)
     if Task.isCancelled { throw CancellationError() }
     if ended.isSet, let timeout { throw TimedOut(seconds: timeout) }
@@ -51,12 +50,13 @@ package enum ProgramRunner {
   }
 
   /// Ends a process and what it started: `SIGTERM` now, `SIGKILL` once the grace has
-  /// passed.
+  /// passed. Neither is sent to its group once it has been reaped, when its pid may be
+  /// another process's (``SpawnedProcess/signalGroup(_:)``).
   static func end(_ process: SpawnedProcess, _ container: Container) {
     process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
     DispatchQueue.global().asyncAfter(deadline: .now() + Container.grace) {
-      if process.exitStatus == nil { process.signalGroup(SIGKILL) }
+      process.signalGroup(SIGKILL)
       container.signal(SIGKILL)
     }
   }

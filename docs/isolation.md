@@ -169,30 +169,54 @@ When the build is planned:
    folder>/usr/bin/`, or else in
    `<developer folder>/Toolchains/XcodeDefault.xctoolchain/usr/bin/`. With
    no developer folder, the plan fails, naming the program and that it
-   needs Xcode's Command Line Tools.
+   needs Xcode's Command Line Tools (`needs-command-line-tools`).
+   - **The stub itself can't run in a step's sandbox**: it reads
+     `/var/db/xcode_select_link` and Xcode's own files, runs `xcodebuild`,
+     and writes a cache outside the step. So the program it hands off to
+     is what runs, found first on the step's `PATH`
+     ([The search path](#the-search-path)).
+   - **So a stub is named bare** (`git`, `#!/usr/bin/env python3`). Named
+     by its path, as a `RUN`'s first word, a `--uses` or a shebang
+     (`/usr/bin/git`, `#!/usr/bin/python3`), it would be the stub that
+     runs, so the plan fails (`developer-tool-by-path`), saying to name it
+     bare.
 5. **One that isn't found fails the plan**, naming it and the step.
 
-A program in macOS's own folders needs nothing more. For each other one,
-and its interpreter, the step may read and run:
+A program in macOS's own folders needs nothing more, unless it was found
+through a link elsewhere (`/opt/homebrew/bin/x` leading to `/bin/zsh`):
+then that link is allowed, and the folder it's in put on the step's `PATH`.
+For each other one, and its interpreter, the step may read and run:
 
-- **the program itself**;
+- **the program itself**, and **each link met on the way to it**
+  (`/opt/homebrew/bin/node`), which the sandbox checks as well as where it
+  leads;
 - **its installation, where it has one wrappa recognises**: a Homebrew keg
   (`/opt/homebrew/Cellar/<name>/<version>/`, or under `/usr/local/Cellar/`),
   a MacPorts or Nix store path (`/opt/local/`, `/nix/store/<hash>-<name>/`),
-  or the folder above a `bin/` that an allowed path covers. A program
+  the folder above a `bin/` that an allowed path covers, or, for one of
+  Apple's developer tools, the developer folder. A program
   elsewhere (`~/bin/tool`, `~/Downloads/x`) is allowed alone: its folder
   isn't, so it never opens the folder it happens to be in, and what else it
   needs there takes an allowed path;
 - **the libraries it loads**, read from its load commands, and theirs, each
-  with its installation as above (Homebrew's `openssl` for its `node`).
+  with its installation as above (Homebrew's `openssl` for its `node`), and
+  the links met on the way to each from the path that names it: Homebrew
+  names a library by its `opt/` link (`/opt/homebrew/opt/pcre2/lib/…`,
+  `opt/pcre2` leading into the Cellar), which is the path the loader
+  opens. `@rpath` is looked up as the loader does: in the library's own
+  rpaths, then in those of what loaded it, up to the program's.
 
 Not what it finds at run time: a Python package in the person's home
-needs an allowed path, as anything there does. A program that compiles as
-it runs (Swift's interpreter) may need its sandbox to allow it; what
-exactly is still to be tried.
+needs an allowed path, as anything there does, and so does a program's
+own settings outside its installation (Homebrew's `git` reads
+`/opt/homebrew/etc/gitconfig` as it starts, and stops when it's refused).
+A program that compiles as it runs (Swift's interpreter) may need its
+sandbox to allow it; what exactly is still to be tried.
 
-`wrappa plan` shows each program a step uses, as resolved, and the JSON
-form has them as the step's `programs`
+`wrappa plan` shows each program a step uses, as resolved, under the step
+(`# uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation
+/opt/homebrew/Cellar/node/23.1.0`, then its interpreter in brackets), and
+the JSON form has them as the step's `programs`
 ([building/planning.md § "Its schema"](building/planning.md#its-schema)). A [layer](glossary.md#layer)'s key
 holds a hash of each, and of each interpreter, so a step run with another
 version is run again ([building/layers.md](building/layers.md)).
@@ -205,14 +229,25 @@ one, its own process's by default. A GUI app started by `launchd` has only
 macOS's folders on its own, so a caller wanting the person's shell's `PATH`
 gives it.
 
-- **Each folder in it covered by an allowed path is kept**, in its order:
-  with `--allow-path /opt/homebrew`, `/opt/homebrew/bin` is on it.
-- **macOS's own folders are always on it** (`/usr/bin`, `/bin`,
-  `/usr/sbin`, `/sbin`), where the search path has them, or at its end.
-- **The folder of each program the step uses is added**, at its end, if it
-  isn't on it already, so the shell finds the program: the folder it was
-  found in on the search path (`/opt/homebrew/bin`), not its real one. Only that program is allowed:
-  another in its folder is still refused, as "Operation not permitted".
+- **It keeps the search path's order**, so the shell finds the same
+  program planning resolved: with `/opt/homebrew/bin` before `/usr/bin`,
+  `RUN git` runs Homebrew's `git` in the step as it's planned, not macOS's.
+  Of the search path's folders, it keeps:
+  - **each covered by an allowed path**: with `--allow-path
+    /opt/homebrew`, `/opt/homebrew/bin` is on it;
+  - **macOS's own** (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`), always;
+    those the search path lacks go at its end;
+  - **the folder of each program the step uses**, and of its interpreter,
+    where the search path has it, so the shell finds the program: the
+    folder it was found in (`/opt/homebrew/bin`), not its real one. Only
+    that program is allowed: another in its folder is still refused, as
+    "Operation not permitted".
+- **An `xcrun` stub's program goes just before the stub**: the developer
+  folder's `usr/bin/` (or its toolchain's) is put just before the folder
+  the stub was found in, so the shell runs the developer folder's program,
+  not the stub ([How one is resolved](#how-one-is-resolved)). Another
+  developer tool there that the step doesn't use is refused, as any
+  program it doesn't use is.
 - **The plan records it, and a layer's key holds it**, so a build with
   another `PATH` is another build.
 
@@ -249,6 +284,9 @@ Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
 - **`/` itself must be readable**, the folder alone, not what's in it, or the
   shell stops before it starts. Its listing must be readable too, not only
   its details.
+- **The folders above what it may reach have their details readable**, not
+  their listings or what else is in them, so a program can work out its
+  own real path (Xcode's `python3` does, as it starts).
 - **`sandbox-exec` is deprecated**, but works on macOS 15, 26 and 27. What
   would replace it if macOS dropped it is open: App Sandbox can't, as its
   entitlements are fixed when a program is signed, not given a profile for

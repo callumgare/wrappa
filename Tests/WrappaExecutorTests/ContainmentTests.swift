@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaTestSupport
 
@@ -49,6 +50,24 @@ import WrappaTestSupport
     #expect(try killTagged(tag).isEmpty)
   }
 
+  /// Cancelling while what a command left is given its grace stops it at once.
+  @Test(.timeLimit(.minutes(1)))
+  func cancellingDuringTheGraceStopsWhatsLeftAtOnce() async throws {
+    let tag = "containment-cancel-\(UUID().uuidString)"
+    defer {
+      _ = try? killTagged(tag)
+      try? FileManager.default.removeItem(at: root)
+    }
+    let running = Task { try await run("./helper --tag=\(tag) daemonize sleep 60s") }
+    // The command has exited, and its daemon is being given its grace.
+    await pause(1.5)
+    let cancelled = Date()
+    running.cancel()
+    _ = await running.result
+    #expect(Date().timeIntervalSince(cancelled) < 5)
+    #expect(try killTagged(tag).isEmpty)
+  }
+
   @Test(.timeLimit(.minutes(1)))
   func aChildThatEndsInTheGraceIsLeftToEnd() async throws {
     defer { try? FileManager.default.removeItem(at: root) }
@@ -71,6 +90,36 @@ import WrappaTestSupport
       _ = try await run("./helper --tag=\(tag) sleep 60s", timeout: 0.5)
     }
     #expect(try killTagged(tag).isEmpty)
+  }
+
+  /// docs/wrappfile/instructions.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
+  /// ten seconds later: one deadline, not one for the process and another for its sandbox.
+  @Test(.timeLimit(.minutes(1)))
+  func stopKillsWhatIgnoresSIGTERMAfterOneGrace() async throws {
+    let marker = "61.\(Int.random(in: 100_000...999_999))"
+    defer {
+      _ = try? runProgram("/usr/bin/pkill", ["-9", "-f", "sleep \(marker)"])
+      try? FileManager.default.removeItem(at: root)
+    }
+    let session = BuildSession(
+      folder: root.appending(path: "session", directoryHint: .isDirectory),
+      searchPath: ProgramResolver.macOSFolders, onProcessOutput: { _, _, _ in })
+    let context = BuildStepContext(
+      contents: tree, access: Access(), temporary: temporary, session: session,
+      place: StepPlace(number: 1, stage: 0, asName: "stubborn")
+    ) { _, _ in }
+    try await context.startProcess(
+      "/bin/sh", arguments: ["-c", "trap '' TERM; /bin/sleep \(marker) & /bin/sleep \(marker)"],
+      environment: ["PATH": "/usr/bin:/bin"])
+    // Started: give the shell a moment to ignore SIGTERM.
+    await pause(0.5)
+    let started = Date()
+    try await context.stopProcess("stubborn")
+    let took = Date().timeIntervalSince(started)
+    #expect(took >= Container.grace - 1)
+    #expect(took < Container.grace + 5)
+    let left = try runProgram("/usr/bin/pgrep", ["-f", "sleep \(marker)"])
+    #expect(left.output.isEmpty)
   }
 
   /// Nothing outside the step is taken for its: not wrappa's own process, nor another

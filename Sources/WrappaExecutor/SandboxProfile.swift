@@ -98,19 +98,37 @@ package struct SandboxProfile: Sendable, Hashable {
         "(allow file-read* file-test-existence process-exec \(reallowed.map(Self.filter).joined(separator: " ")))"
       )
     }
-    if !exact.isEmpty {
-      // A link's own path: its folder resolved, the link itself not followed.
-      let literals = exact.map { url in
-        let folder = Access.realPath(url.deletingLastPathComponent()).path(percentEncoded: false)
-        return
-          "(literal \(Self.quoted((folder as NSString).appendingPathComponent(url.lastPathComponent))))"
-      }
-      lines.append(
-        "(allow file-read* file-test-existence process-exec \(literals.joined(separator: " ")))")
-    }
+    lines += exactRules + metadataRules
     var text = lines.joined(separator: "\n") + "\n"
     if let container { text += container.profileRules }
     return text
+  }
+
+  /// The links a program was found through: each link's own path, its folder resolved,
+  /// the link itself not followed.
+  private var exactRules: [String] {
+    guard !exact.isEmpty else { return [] }
+    let literals = exact.map { url in
+      let folder = Access.realPath(url.deletingLastPathComponent()).path(percentEncoded: false)
+      return
+        "(literal \(Self.quoted((folder as NSString).appendingPathComponent(url.lastPathComponent))))"
+    }
+    return [
+      "(allow file-read* file-test-existence process-exec \(literals.joined(separator: " ")))"
+    ]
+  }
+
+  /// The folders above what it may reach, their details only (not what's in them), so a
+  /// program can work out its own real path (`realpath`, as Xcode's `python3` does).
+  private var metadataRules: [String] {
+    let above = Self.foldersAbove(
+      (readWrite + readOnly).map {
+        (Access.realPath($0).path(percentEncoded: false) as NSString).deletingLastPathComponent
+      } + exact.map { Access.realPath($0.deletingLastPathComponent()).path(percentEncoded: false) })
+    guard !above.isEmpty else { return [] }
+    return [
+      "(allow file-read-metadata \(above.map { "(literal \(Self.quoted($0)))" }.joined(separator: " ")))"
+    ]
   }
 
   /// A path the kernel checks, which is the real path (`/private/var/…`, not
@@ -119,6 +137,24 @@ package struct SandboxProfile: Sendable, Hashable {
     let real = Access.realPath(url).path(percentEncoded: false)
     let trimmed = real.count > 1 && real.hasSuffix("/") ? String(real.dropLast()) : real
     return "(subpath \(quoted(trimmed)))"
+  }
+
+  /// Each folder and every folder above it, but `/`, which is allowed already, in the
+  /// order first met.
+  private static func foldersAbove(_ folders: [String]) -> [String] {
+    var found: [String] = []
+    var seen: Set<String> = []
+    for start in folders {
+      var folder = start.count > 1 && start.hasSuffix("/") ? String(start.dropLast()) : start
+      var chain: [String] = []
+      while folder != "/" && !folder.isEmpty && !seen.contains(folder) {
+        seen.insert(folder)
+        chain.append(folder)
+        folder = (folder as NSString).deletingLastPathComponent
+      }
+      found += chain.reversed()
+    }
+    return found
   }
 
   /// A path as the profile language quotes it.

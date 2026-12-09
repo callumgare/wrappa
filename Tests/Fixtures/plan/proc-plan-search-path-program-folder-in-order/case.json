@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/isolation.md § \"The search path\" - the folder of each program the step uses is kept, where the search path has it, so the shell finds the program planning resolved"
+  ],
+  "about": "A program found in a folder no allowed path covers, before /usr/bin on the search path, keeps its folder's place on the step's PATH, ahead of macOS's folders, so the shell runs the program the plan lists.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["$CASE_DIR/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

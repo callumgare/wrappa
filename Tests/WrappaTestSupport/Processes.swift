@@ -100,3 +100,33 @@ public func killTagged(_ tag: String) throws -> [String] {
   for pid in pids { _ = try? runProgram("/bin/kill", ["-9", pid]) }
   return pids
 }
+
+/// A tool whose libraries are reached as Homebrew's are: `bin/tool` loads `liba` through
+/// a link (`opt/a` → `Cellar/a/1`), and `liba` loads `@rpath/libb.dylib`, found only in
+/// the tool's own rpath. Run, the tool exits 42. Compiled with `xcrun clang`, a developer
+/// tool tests may use.
+public enum LinkedLibraries {
+  public static func make(in root: URL) throws {
+    let made = try runProgram(
+      "/bin/sh",
+      [
+        "-c",
+        """
+        set -e
+        mkdir -p Cellar/a/1/lib Cellar/b/1/lib opt bin
+        ln -s ../Cellar/a/1 opt/a
+        printf 'int b(void){return 40;}' > b.c
+        printf 'int b(void); int a(void){return b()+2;}' > a.c
+        printf 'int a(void); int main(void){return a();}' > m.c
+        xcrun clang -dynamiclib -install_name @rpath/libb.dylib -o Cellar/b/1/lib/libb.dylib b.c
+        xcrun clang -dynamiclib -install_name "$PWD/opt/a/lib/liba.dylib" \
+          -o Cellar/a/1/lib/liba.dylib a.c -LCellar/b/1/lib -lb
+        xcrun clang -o bin/tool m.c -Lopt/a/lib -la -Wl,-rpath,"$PWD/Cellar/b/1/lib"
+        rm a.c b.c m.c
+        """,
+      ], currentDirectory: root)
+    guard made.status == 0 else {
+      throw ProgramFailed(program: "clang", status: made.status, errorOutput: made.errorOutput)
+    }
+  }
+}

@@ -21,7 +21,8 @@ package enum ShellWords {
   /// or when it's worked out by the shell (`$CC`, `` `which cc` ``, a glob).
   package static func firstProgram(_ command: String) -> String? {
     var scanner = WordScanner(Substring(command).drop { " \t\n".contains($0) })
-    guard let first = scanner.rest.first, !"();&|<>".contains(first) else { return nil }
+    // A `#` starting a word starts a comment.
+    guard let first = scanner.rest.first, !"();&|<>#".contains(first) else { return nil }
     scanner.scan()
     let word = scanner.word
     // A word of digits that a redirection follows (`2>x`) is a descriptor.
@@ -77,11 +78,16 @@ private struct WordScanner {
         scanDoubleQuoted()
       case "\\":
         quoted = true
-        if let next = rest.popFirst() { word.append(next) }
+        // A backslash and a newline join two lines; any other character is taken as it is.
+        if let next = rest.popFirst(), next != "\n" { word.append(next) }
       case "$", "`", "*", "?", "[", "~":
         computed = true
         word.append(character)
       case "=" where !quoted && ShellWords.isName(word):
+        assignment = true
+        word.append(character)
+      case "+" where !quoted && rest.first == "=" && ShellWords.isName(word):
+        // `name+=…` appends, an assignment too.
         assignment = true
         word.append(character)
       default:
@@ -90,11 +96,18 @@ private struct WordScanner {
     }
   }
 
-  /// Inside `"…"`: a `\` escapes the next character, and a `$` or backquote is worked out.
+  /// Inside `"…"`: a `\` escapes only `$`, a backquote, `"`, `\` and a newline (which it
+  /// joins to the next line), and is kept before anything else; a `$` or backquote is
+  /// worked out.
   private mutating func scanDoubleQuoted() {
     while let character = rest.popFirst(), character != "\"" {
-      if character == "\\", let next = rest.popFirst() {
-        word.append(next)
+      if character == "\\", let next = rest.first {
+        if "$`\"\\\n".contains(next) {
+          rest.removeFirst()
+          if next != "\n" { word.append(next) }
+        } else {
+          word.append(character)
+        }
         continue
       }
       if character == "$" || character == "`" { computed = true }

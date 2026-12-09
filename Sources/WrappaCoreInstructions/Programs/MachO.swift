@@ -26,7 +26,10 @@ package enum MachO {
       // Java's class files share the magic, with a version where the count is.
       guard count > 0, count < 32 else { return [] }
       let entrySize = wide ? 32 : 20
-      guard let table = read(handle, at: 8, count: count * entrySize) else { return [] }
+      // A file cut short has fewer entries than it says: it's no Mach-O.
+      guard let table = read(handle, at: 8, count: count * entrySize),
+        table.count == count * entrySize
+      else { return [] }
       var slices: [Slice] = []
       for index in 0..<count {
         let base = index * entrySize
@@ -56,7 +59,9 @@ package enum MachO {
 
   /// One 64-bit Mach-O at an offset: its header, then its load commands.
   private static func thin(_ handle: FileHandle, at offset: UInt64) -> Slice? {
-    guard let header = read(handle, at: offset, count: 32), header.count == 32,
+    // An offset past any file there could be, which `offset + 32` would overflow.
+    guard offset < UInt64(Int64.max) - 32, let header = read(handle, at: offset, count: 32),
+      header.count == 32,
       header.uint32(at: 0, bigEndian: false) == 0xfeed_facf
     else { return nil }
     let size = Int(header.uint32(at: 20, bigEndian: false))

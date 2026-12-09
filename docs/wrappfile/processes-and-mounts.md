@@ -150,7 +150,12 @@ names it, and it's stopped with that process
 - **In a build, wrappa finds all of it.** What a step starts stays in its
   sandbox ([isolation.md § "RUN's sandbox"](../isolation.md#runs-sandbox))
   whatever it does to leave its session, and the sandbox is how wrappa
-  finds it.
+  finds it. Its `SIGKILL` can't be outrun by one starting another as it's
+  sent: each is stopped first, then all are killed. One that still won't
+  end (stuck in the kernel, which no signal ends) is reported as a
+  [warning](states-and-signals.md#the-builders-events) naming it, and
+  doesn't fail the step, as its command succeeded and nothing in the
+  Wrappfile could have made it end.
 - **In a launch, it's best effort**, as a launch is unsandboxed: a program
   that detaches itself fully (leaves its session, closes its files and
   clears its environment) may be missed and left running.

@@ -8,13 +8,17 @@ package struct ResolvedProgram: Sendable, Hashable {
   package var name: String
   /// Its real path; a path in the app, from `Contents/`, for one in the tree.
   package var path: String
-  /// Where it was found, before its links were followed, when that's elsewhere.
-  package var foundAt: String?
-  /// The search path's folder it was found in, for a bare name, which the step's `PATH`
-  /// gets so the shell finds it (docs/isolation.md § "The search path").
+  /// The search path's folder the shell finds it in, for a bare name, which the step's
+  /// `PATH` gets (docs/isolation.md § "The search path"): the folder it was found in, or,
+  /// for one of Apple's `xcrun` stubs, the developer folder's that holds what it hands off
+  /// to.
   package var folder: String?
-  /// The installation allowed with it: a Homebrew keg, MacPorts, the Nix store path, or
-  /// the folder above an allowed `bin/`.
+  /// For one of Apple's `xcrun` stubs found by name: the search path's folder the stub is
+  /// in, which ``folder`` goes just before on the step's `PATH`, so the shell runs the
+  /// developer folder's program and never the stub.
+  package var replacesStubIn: String?
+  /// The installation allowed with it: a Homebrew keg, MacPorts, the Nix store path, the
+  /// folder above an allowed `bin/`, or the developer folder, for one of Apple's tools.
   package var installation: String?
   package var interpreter: Interpreter
   /// The libraries it loads that aren't macOS's own, and theirs, each with its
@@ -22,6 +26,10 @@ package struct ResolvedProgram: Sendable, Hashable {
   package var libraries: [Library]
   /// Whether it's in the app's tree.
   package var inTree = false
+  /// The links met on the way to it, outside macOS's own folders (`/opt/homebrew/bin/node`),
+  /// each a path whose folder is real: the sandbox checks the path that's opened as well
+  /// as where it leads, so each is allowed exactly as it is.
+  package var links: [String] = []
 
   package indirect enum Interpreter: Sendable, Hashable {
     /// A Mach-O, or a script whose interpreter is the kernel's to find: none.
@@ -35,6 +43,9 @@ package struct ResolvedProgram: Sendable, Hashable {
   package struct Library: Sendable, Hashable {
     package var path: String
     package var installation: String?
+    /// The links met on the way to it from the path that loads it
+    /// (`/opt/homebrew/opt/pcre2`, a link into the Cellar).
+    package var links: [String] = []
   }
 
   /// As the plan's JSON shows it: `{"name", "path", "interpreter", "installation"}`
@@ -54,16 +65,17 @@ package struct ResolvedProgram: Sendable, Hashable {
 
   /// What the step's sandbox lets it read and run for this program: the program, its
   /// installation, its libraries and theirs, and its interpreter's, as real paths; and,
-  /// in `exact`, the links it was found through.
+  /// in `exact`, the links met on the way to it and to its libraries.
   package var allowed: (paths: [String], exact: [String]) {
     var paths: [String] = []
     var exact: [String] = []
     if !inTree {
       paths.append(path)
-      if let foundAt { exact.append(foundAt) }
+      exact += links
       if let installation { paths.append(installation) }
       for library in libraries {
         paths.append(library.path)
+        exact += library.links
         if let installation = library.installation { paths.append(installation) }
       }
     }
@@ -142,7 +154,7 @@ package struct ProgramResolver: Sendable {
       throw ProgramNotFound(check: "program-not-found", message: "\(written) leaves the app")
     }
     var program = ResolvedProgram(
-      name: written, path: normalized, foundAt: nil, folder: nil, installation: nil,
+      name: written, path: normalized, folder: nil, installation: nil,
       interpreter: .decidedWhenBuilt, libraries: [], inTree: true)
     guard let tree else { return program }
     let file = tree.appending(path: normalized)
@@ -154,22 +166,60 @@ package struct ProgramResolver: Sendable {
   }
 
   /// A file of the Mac's, found: links followed, its stub, installation, libraries and
-  /// interpreter.
+  /// interpreter. Nil for one of macOS's own reached through none of its links but
+  /// macOS's.
   private func resolveFile(
     _ written: String, found: String, folder: String?, withInterpreter: Bool
   ) throws(ProgramNotFound) -> ResolvedProgram? {
-    var real = Access.realPath(URL(fileURLWithPath: found)).path(percentEncoded: false)
+    let real = Access.realPath(URL(fileURLWithPath: found)).path(percentEncoded: false)
+    let links = Self.linksMet(found).filter {
+      !Self.isMacOSOwn($0) && !Self.macOSLinks.contains($0)
+    }
     if Self.isMacOSOwn(real) {
-      guard real.hasPrefix("/usr/bin/"),
+      if real.hasPrefix("/usr/bin/"),
         MachO.links(URL(fileURLWithPath: real), library: Self.xcselect)
-      else { return nil }
-      // One of Apple's xcrun stubs: the developer folder's program is what runs.
-      real = try developerProgram(written, stub: real)
+      {
+        return try resolveStub(
+          written, stub: real, folder: folder, links: links, withInterpreter: withInterpreter)
+      }
+      // One of macOS's own, needing nothing, unless a link elsewhere leads to it
+      // (`/opt/homebrew/bin/x` → `/bin/zsh`): then the link, and its folder on the `PATH`.
+      guard !links.isEmpty else { return nil }
+      return ResolvedProgram(
+        name: written, path: real, folder: folder, installation: nil, interpreter: .none,
+        libraries: [], links: links)
     }
     var program = ResolvedProgram(
-      name: written, path: real, foundAt: found == real ? nil : found, folder: folder,
-      installation: installation(of: real), interpreter: .none, libraries: libraries(of: real),
-      inTree: false)
+      name: written, path: real, folder: folder, installation: installation(of: real),
+      interpreter: .none, libraries: libraries(of: real), links: links)
+    if withInterpreter, let shebang = Shebang.read(URL(fileURLWithPath: real)) {
+      program.interpreter = try interpreter(shebang)
+    }
+    return program
+  }
+
+  /// One of Apple's `xcrun` stubs: it can't run in a step's sandbox (it reads
+  /// `/var/db/xcode_select_link`, Xcode's own files, and writes a cache outside the
+  /// step), so the developer folder's program is run in its place, found first on the
+  /// step's `PATH`. Named by its path, it would be the stub that runs: that fails.
+  private func resolveStub(
+    _ written: String, stub: String, folder: String?, links: [String], withInterpreter: Bool
+  ) throws(ProgramNotFound) -> ResolvedProgram {
+    let name = (stub as NSString).lastPathComponent
+    let (developer, candidate) = try developerProgram(written, stub: stub)
+    guard let folder else {
+      throw ProgramNotFound(
+        check: "developer-tool-by-path",
+        message: "\(written) is one of Apple's xcrun stubs, which can't run in a step's "
+          + "sandbox: name it bare (\(name)), or \(candidate), and the developer folder's "
+          + "\(name) is run")
+    }
+    let real = Access.realPath(URL(fileURLWithPath: candidate)).path(percentEncoded: false)
+    var program = ResolvedProgram(
+      name: written, path: real, folder: (candidate as NSString).deletingLastPathComponent,
+      replacesStubIn: folder, installation: developer, interpreter: .none,
+      libraries: libraries(of: real),
+      links: links + Self.linksMet(candidate).filter { !Self.isMacOSOwn($0) })
     if withInterpreter, let shebang = Shebang.read(URL(fileURLWithPath: real)) {
       program.interpreter = try interpreter(shebang)
     }
@@ -195,7 +245,7 @@ package struct ProgramResolver: Sendable {
           ResolvedProgram(
             name: name,
             path: Access.realPath(URL(fileURLWithPath: path)).path(percentEncoded: false),
-            foundAt: nil, folder: nil, installation: nil, interpreter: .none, libraries: []))
+            folder: nil, installation: nil, interpreter: .none, libraries: []))
       }
       return .program(program)
     }
@@ -205,14 +255,24 @@ package struct ProgramResolver: Sendable {
         check: "program-not-found",
         message: "its interpreter, \(path), isn't a program that's there")
     }
-    guard let program = try resolveFile(path, found: path, folder: nil, withInterpreter: false)
-    else {
+    let resolved: ResolvedProgram?
+    do throws(ProgramNotFound) {
+      resolved = try resolveFile(path, found: path, folder: nil, withInterpreter: false)
+    } catch {
+      guard error.check == "developer-tool-by-path" else { throw error }
+      let name = (path as NSString).lastPathComponent
+      throw ProgramNotFound(
+        check: error.check,
+        message: "its interpreter, \(path), is one of Apple's xcrun stubs, which can't run in "
+          + "a step's sandbox: #!/usr/bin/env \(name) runs the developer folder's \(name)")
+    }
+    guard let resolved else {
       return .program(
         ResolvedProgram(
           name: path, path: Access.realPath(URL(fileURLWithPath: path)).path(percentEncoded: false),
-          foundAt: nil, folder: nil, installation: nil, interpreter: .none, libraries: []))
+          folder: nil, installation: nil, interpreter: .none, libraries: []))
     }
-    return .program(program)
+    return .program(resolved)
   }
 
   /// A bare name on the search path: the first executable file of that name, and the
@@ -226,8 +286,11 @@ package struct ProgramResolver: Sendable {
   }
 
   /// The program an `xcrun` stub hands off to: the one of its name in the developer
-  /// folder's `usr/bin/`, or its default toolchain's.
-  private func developerProgram(_ written: String, stub: String) throws(ProgramNotFound) -> String {
+  /// folder's `usr/bin/`, or its default toolchain's, as found (not followed), with the
+  /// developer folder's real path.
+  private func developerProgram(_ written: String, stub: String) throws(ProgramNotFound) -> (
+    developer: String, program: String
+  ) {
     let name = (stub as NSString).lastPathComponent
     guard let developerFolder else {
       throw ProgramNotFound(
@@ -235,11 +298,12 @@ package struct ProgramResolver: Sendable {
         message: "\(written) is one of Apple's developer tools, which needs Xcode's Command "
           + "Line Tools, and this Mac has none")
     }
+    var developer = Access.realPath(URL(fileURLWithPath: developerFolder)).path(
+      percentEncoded: false)
+    if developer.count > 1 && developer.hasSuffix("/") { developer.removeLast() }
     for folder in ["usr/bin", "Toolchains/XcodeDefault.xctoolchain/usr/bin"] {
-      let candidate = "\(developerFolder)/\(folder)/\(name)"
-      if Self.isExecutableFile(candidate) {
-        return Access.realPath(URL(fileURLWithPath: candidate)).path(percentEncoded: false)
-      }
+      let candidate = "\(developer)/\(folder)/\(name)"
+      if Self.isExecutableFile(candidate) { return (developer, candidate) }
     }
     throw ProgramNotFound(
       check: "needs-command-line-tools",
@@ -264,51 +328,6 @@ package struct ProgramResolver: Sendable {
       if access.allows(URL(fileURLWithPath: above)) { return above }
     }
     return nil
-  }
-
-  /// The libraries a Mach-O loads that aren't macOS's own, and theirs: `@rpath`,
-  /// `@loader_path` and `@executable_path` followed, both slices of a universal binary.
-  private func libraries(of program: String) -> [ResolvedProgram.Library] {
-    let executableFolder = (program as NSString).deletingLastPathComponent
-    var found: [ResolvedProgram.Library] = []
-    var seen: Set<String> = [program]
-    var queue = [program]
-    while let binary = queue.popLast(), seen.count < 2000 {
-      let loaderFolder = (binary as NSString).deletingLastPathComponent
-      for slice in MachO.slices(of: URL(fileURLWithPath: binary)) {
-        let rpaths = slice.rpaths.map {
-          Self.substitute($0, loader: loaderFolder, executable: executableFolder)
-        }
-        for name in slice.libraries {
-          var candidates: [String]
-          if name.hasPrefix("@rpath/") {
-            let rest = name.dropFirst("@rpath/".count)
-            candidates = rpaths.map { "\($0)/\(rest)" }
-          } else {
-            candidates = [Self.substitute(name, loader: loaderFolder, executable: executableFolder)]
-          }
-          candidates = candidates.filter { !Self.isMacOSOwn($0) }
-          guard
-            let path = candidates.first(where: { FileManager.default.fileExists(atPath: $0) })
-          else { continue }
-          let real = Access.realPath(URL(fileURLWithPath: path)).path(percentEncoded: false)
-          guard !Self.isMacOSOwn(real), seen.insert(real).inserted else { continue }
-          found.append(.init(path: real, installation: installation(of: real)))
-          queue.append(real)
-        }
-      }
-    }
-    return found
-  }
-
-  private static func substitute(_ path: String, loader: String, executable: String) -> String {
-    if path.hasPrefix("@loader_path") {
-      return loader + path.dropFirst("@loader_path".count)
-    }
-    if path.hasPrefix("@executable_path") {
-      return executable + path.dropFirst("@executable_path".count)
-    }
-    return path
   }
 
   /// The library every `xcrun` stub links.
@@ -340,26 +359,5 @@ package struct ProgramResolver: Sendable {
     }
     let tools = "/Library/Developer/CommandLineTools"
     return FileManager.default.fileExists(atPath: tools) ? tools : nil
-  }
-
-  /// A step's `PATH`: the search path's folders an allowed path covers, and macOS's own,
-  /// in its order; macOS's it lacks, at its end; then the folder each program the step
-  /// uses was found in, if it isn't on it already (docs/isolation.md § "The search path").
-  package func stepSearchPath(programs: [ResolvedProgram]) -> [String] {
-    var path: [String] = []
-    for folder in searchPath where !path.contains(folder) {
-      if Self.macOSFolders.contains(folder)
-        || (folder.hasPrefix("/") && access.allows(URL(fileURLWithPath: folder)))
-      {
-        path.append(folder)
-      }
-    }
-    for folder in Self.macOSFolders where !path.contains(folder) { path.append(folder) }
-    for program in programs {
-      var folders = [program.folder]
-      if case .program(let interpreter) = program.interpreter { folders.append(interpreter.folder) }
-      for case let folder? in folders where !path.contains(folder) { path.append(folder) }
-    }
-    return path
   }
 }

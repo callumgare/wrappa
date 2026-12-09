@@ -15,6 +15,8 @@ import WrappaTestSupport
     ("'/opt/my tools/x' a", "/opt/my tools/x"),
     ("tool-a && tool-b", "tool-a"),
     ("tool;other", "tool"),
+    // In double quotes, a backslash is kept but before `$`, a backquote, `"`, `\`.
+    ("\"a\\b\" x", "a\\b"), ("\"a\\\"b\" x", "a\"b"),
   ])
   func aPathOrABareNameIsAProgram(command: String, program: String) {
     #expect(ShellWords.firstProgram(command) == program)
@@ -24,10 +26,47 @@ import WrappaTestSupport
     "export GAME_DIR=Resources/game && ./install.sh", "GAME_DIR=x ./install.sh", "set -e; x",
     "if true; then x; fi", "for f in a; do x; done", "( x )", "(sleep 1; x) &", "{ x; }",
     "! x", "exec x", "cd Resources && node build.js", "$CC -o x", "`which cc` x", "2>/dev/null x",
-    "> out x", "", "   ",
+    "> out x", "", "   ", "# a comment", "FOO+=1 x",
   ])
   func anAssignmentBuiltInKeywordOrComputedWordIsNone(command: String) {
     #expect(ShellWords.firstProgram(command) == nil)
+  }
+}
+
+/// The name `env` looks up in a shebang, past its options and their arguments.
+/// @see docs/isolation.md § "How one is resolved"
+@Suite struct EnvShebangTests {
+  @Test(arguments: [
+    "fakepy", "-S fakepy -u", "-Sfakepy -u", "-i fakepy", "-u NAME fakepy", "-uNAME fakepy",
+    "-iu NAME fakepy", "-C /tmp fakepy", "-P /bin fakepy", "-- fakepy", "A=1 fakepy",
+    "-S -u NAME A=1 fakepy x",
+  ])
+  func optionsAndTheirArgumentsAreSkipped(argument: String) {
+    #expect(Shebang(interpreter: "/usr/bin/env", argument: argument).envName == "fakepy")
+  }
+}
+
+/// A file that only looks like a Mach-O is read as none, never trapping.
+@Suite struct MachOTests {
+  @Test func aUniversalBinaryCutShortHasNoSlices() throws {
+    let file = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-macho-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: file) }
+    // Two entries promised, a byte of one there.
+    try Data([0xca, 0xfe, 0xba, 0xbe, 0, 0, 0, 2, 0, 0, 0, 1, 0]).write(to: file)
+    #expect(MachO.slices(of: file).isEmpty)
+  }
+
+  @Test func aSliceOffsetPastAnyFileHasNoSlice() throws {
+    let file = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-macho-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: file) }
+    // A 64-bit table whose one entry's offset is the largest there is.
+    var bytes: [UInt8] = [0xca, 0xfe, 0xba, 0xbf, 0, 0, 0, 1]
+    bytes += [0, 0, 0, 0, 0, 0, 0, 0] + [UInt8](repeating: 0xff, count: 8)
+    bytes += [UInt8](repeating: 0, count: 16)
+    try Data(bytes).write(to: file)
+    #expect(MachO.slices(of: file).isEmpty)
   }
 }
 
@@ -118,10 +157,61 @@ import WrappaTestSupport
       return
     }
     #expect(interpreter.path == "/\(rootPath)/py/bin/fakepy")
-    // The interpreter's folder is on the step's PATH too, for env to find it.
+    // The interpreter's folder is on the step's PATH too, for env to find it, in the
+    // search path's order.
     #expect(
       resolver.stepSearchPath(programs: [program])
-        == ["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/\(rootPath)/tools", "/\(rootPath)/py/bin"])
+        == ["/\(rootPath)/tools", "/\(rootPath)/py/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+  }
+
+  /// docs/isolation.md § "The search path" - a program's folder keeps its place, so the
+  /// shell finds the program planning resolved, not macOS's of the same name.
+  @Test func theStepsPathFindsTheProgramPlanningResolved() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    _ = try script("brew/bin/true", "#!/bin/sh\n")
+    _ = try script("other/bin/x", "#!/bin/sh\n")
+    let resolver = ProgramResolver(
+      searchPath: ["/\(rootPath)/other/bin", "/\(rootPath)/brew/bin", "/usr/bin", "/bin"],
+      access: Access())
+    let program = try #require(try resolver.resolve("true"))
+    #expect(program.path == "/\(rootPath)/brew/bin/true")
+    #expect(
+      resolver.stepSearchPath(programs: [program])
+        == ["/\(rootPath)/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+  }
+
+  /// docs/isolation.md § "How one is resolved" - a link elsewhere to one of macOS's own
+  /// programs is allowed, and its folder put on the step's PATH.
+  @Test func aLinkElsewhereToMacOSsOwnIsAllowed() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    try FileManager.default.createDirectory(
+      at: root.appending(path: "bin"), withIntermediateDirectories: true)
+    try FileManager.default.createSymbolicLink(
+      atPath: "/\(rootPath)/bin/shell", withDestinationPath: "/bin/zsh")
+    let resolver = ProgramResolver(searchPath: ["/\(rootPath)/bin", "/usr/bin"], access: Access())
+    let program = try #require(try resolver.resolve("shell"))
+    #expect(program.path == "/bin/zsh")
+    #expect(program.allowed.exact == ["/\(rootPath)/bin/shell"])
+    #expect(resolver.stepSearchPath(programs: [program]).first == "/\(rootPath)/bin")
+  }
+
+  /// docs/isolation.md § "How one is resolved" - the links met on the way to a file, each
+  /// allowed exactly, links within links included.
+  @Test func theLinksMetAreFound() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    _ = try script("Cellar/pcre/1/lib/libp.dylib", "")
+    try FileManager.default.createDirectory(
+      at: root.appending(path: "opt"), withIntermediateDirectories: true)
+    try FileManager.default.createSymbolicLink(
+      atPath: "/\(rootPath)/opt/pcre", withDestinationPath: "../Cellar/pcre/1")
+    try FileManager.default.createSymbolicLink(
+      atPath: "/\(rootPath)/opt/alias", withDestinationPath: "pcre")
+    #expect(
+      ProgramResolver.linksMet("/\(rootPath)/opt/pcre/lib/libp.dylib") == ["/\(rootPath)/opt/pcre"])
+    #expect(
+      ProgramResolver.linksMet("/\(rootPath)/opt/alias/lib/libp.dylib")
+        == ["/\(rootPath)/opt/alias", "/\(rootPath)/opt/pcre"])
+    #expect(ProgramResolver.linksMet("/\(rootPath)/Cellar/pcre/1/lib/libp.dylib").isEmpty)
   }
 
   @Test func aProgramInTheTreeHasItsInterpreterReadWhenBuilt() throws {
@@ -152,8 +242,22 @@ import WrappaTestSupport
     #expect(!MachO.links(URL(fileURLWithPath: "/bin/ls"), library: "/usr/lib/libxcselect.dylib"))
     _ = try script("Developer/usr/bin/git", "#!/bin/sh\n")
     let tools = ProgramResolver(
-      searchPath: ["/usr/bin"], access: Access(), developerFolder: "/\(rootPath)/Developer")
-    #expect(try tools.resolve("git")?.path == "/\(rootPath)/Developer/usr/bin/git")
+      searchPath: ["/usr/bin", "/bin"], access: Access(),
+      developerFolder: "/\(rootPath)/Developer")
+    let git = try #require(try tools.resolve("git"))
+    #expect(git.path == "/\(rootPath)/Developer/usr/bin/git")
+    #expect(git.installation == "/\(rootPath)/Developer")
+    // The developer folder's program is found before the stub, which can't run in a step's
+    // sandbox.
+    #expect(
+      tools.stepSearchPath(programs: [git])
+        == ["/\(rootPath)/Developer/usr/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+    // Named by its path, it would be the stub that runs.
+    #expect {
+      try tools.resolve("/usr/bin/git")
+    } throws: { error in
+      (error as? ProgramNotFound)?.check == "developer-tool-by-path"
+    }
     let none = ProgramResolver(searchPath: ["/usr/bin"], access: Access(), developerFolder: nil)
     #expect {
       try none.resolve("git")
@@ -184,5 +288,23 @@ import WrappaTestSupport
     let program = try #require(try resolver.resolve("/\(rootPath)/bin/tool"))
     #expect(program.libraries.map(\.path) == ["/\(rootPath)/lib/libf.dylib"])
     #expect(program.allowed.paths.contains("/\(rootPath)/lib/libf.dylib"))
+  }
+
+  /// docs/isolation.md § "How one is resolved" - a library loaded through a link (Homebrew's
+  /// `opt/`) has the link allowed; `@rpath` is looked up in the rpaths of what loaded it,
+  /// up to the executable's, as dyld does.
+  @Test func librariesThroughLinksAndTheirLoadersRpaths() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    do {
+      try LinkedLibraries.make(in: root)
+    } catch {
+      try Test.cancel("can't compile here: \(error)")
+    }
+    let resolver = ProgramResolver(searchPath: [], access: Access())
+    let program = try #require(try resolver.resolve("/\(rootPath)/bin/tool"))
+    #expect(
+      Set(program.libraries.map(\.path))
+        == ["/\(rootPath)/Cellar/a/1/lib/liba.dylib", "/\(rootPath)/Cellar/b/1/lib/libb.dylib"])
+    #expect(program.allowed.exact == ["/\(rootPath)/opt/a"])
   }
 }

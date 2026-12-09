@@ -335,3 +335,31 @@ private struct Files {
     #expect(plan.stages.map(\.name) == ["engine::base"])
   }
 }
+
+/// `wrappa plan`'s text.
+@Suite struct PlanTextTests {
+  /// docs/isolation.md § "How one is resolved" - `wrappa plan` shows each program a step
+  /// uses, as resolved.
+  @Test func thePlanAsTextShowsEachStepsPrograms() async throws {
+    let folder = try temporaryFolder("programs")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let tool = folder.appending(path: "tools/bin/build-site")
+    try FileManager.default.createDirectory(
+      at: tool.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try "#!/bin/sh\n".write(to: tool, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
+    try "APP --default-id=a.b\nRUN build-site --out x\nLAUNCH /usr/bin/true\n".write(
+      to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    let toolsFolder = folder.appending(path: "tools/bin").path(percentEncoded: false)
+    var configuration = Configuration(
+      caches: .isolated(at: folder.appending(path: "caches")),
+      searchPath: .explicit([toolsFolder, "/usr/bin", "/bin"]))
+    configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
+    let plan = try await Wrappa(configuration: configuration).plan(
+      BuildRequest(wrappfile: folder.appending(path: "Wrappfile")))
+    // Its real path, `/private/var/…`.
+    #expect(plan.text.contains("RUN build-site --out x    # Wrappfile:2\n  # uses build-site /"))
+    #expect(
+      plan.text.contains("/tools/bin/build-site, interpreter (/bin/sh)\n"), "\(plan.text)")
+  }
+}

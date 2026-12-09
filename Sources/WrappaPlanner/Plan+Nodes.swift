@@ -63,6 +63,7 @@ extension PlannedStep {
     if let value { head += " = \(Self.conditionText(value))" }
     var lines = [indent + head + place]
     let inner = indent + "  "
+    for program in programs ?? [] { lines.append(inner + "# uses " + Self.programText(program)) }
     if let branches {
       for (index, branch) in branches.enumerated() {
         if index > 0 {
@@ -81,6 +82,21 @@ extension PlannedStep {
           + (keyword == "REPEAT" ? "UNTIL " + (condition.map(Self.conditionText) ?? "") : "END"))
     }
     return lines
+  }
+
+  /// A program a step uses, as `wrappa plan` shows it under the step
+  /// (docs/isolation.md § "How one is resolved"): `node /opt/…/bin/node` (its path alone,
+  /// when it's written as one), then its
+  /// installation and its interpreter, where it has them.
+  static func programText(_ program: ResolvedProgram) -> String {
+    var text = program.name == program.path ? program.path : "\(program.name) \(program.path)"
+    if let installation = program.installation { text += ", installation \(installation)" }
+    switch program.interpreter {
+    case .none: break
+    case .decidedWhenBuilt: text += ", interpreter decided when built"
+    case .program(let interpreter): text += ", interpreter (" + programText(interpreter) + ")"
+    }
+    return text
   }
 
   /// The step as a line of text.

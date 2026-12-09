@@ -25,12 +25,37 @@ package struct Shebang: Sendable, Hashable {
   }
 
   /// The name `env` looks up, for `#!/usr/bin/env python3` (and `env -S python3 -u`):
-  /// its first word that's neither an option nor an assignment.
+  /// its first word that's neither an option, an option's argument, nor an assignment.
+  /// `-u`, `-P`, `-C`, `-L` and `-U` take an argument, joined (`-uNAME`) or the next word;
+  /// `-S`'s string is split into words read as these are; `--` ends the options.
   package var envName: String? {
     guard interpreter == "/usr/bin/env", let argument else { return nil }
-    for word in argument.split(whereSeparator: { $0 == " " || $0 == "\t" }) {
-      if word.hasPrefix("-") || word.contains("=") { continue }
-      return String(word)
+    var words = argument.split(whereSeparator: { $0 == " " || $0 == "\t" }).map(String.init)
+    var optionsEnded = false
+    while !words.isEmpty {
+      let word = words.removeFirst()
+      if !optionsEnded && word == "--" {
+        optionsEnded = true
+        continue
+      }
+      if !optionsEnded && word.hasPrefix("-") {
+        var flags = word.dropFirst()
+        while let flag = flags.popFirst() {
+          if "uPCLU".contains(flag) {
+            // Its argument: the rest of this word, or the next.
+            if flags.isEmpty, !words.isEmpty { words.removeFirst() }
+            break
+          }
+          if flag == "S" {
+            // The rest of this word starts the string, whose words are read in turn.
+            if !flags.isEmpty { words.insert(String(flags), at: 0) }
+            break
+          }
+        }
+        continue
+      }
+      if word.contains("=") { continue }
+      return word
     }
     return nil
   }

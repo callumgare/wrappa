@@ -86,20 +86,26 @@ package final class SpawnedProcess: @unchecked Sendable {
     }
     let child = pid
     Thread.detachNewThread {
-      var raw: Int32 = 0
-      while waitpid(child, &raw, 0) == -1 && errno == EINTR {}
-      // Its exit status, or 128 plus the signal that ended it, as a shell gives it.
-      let signal = raw & 0x7f
-      process.finish(signal == 0 ? (raw >> 8) & 0xff : 128 + signal)
+      // Waited for without reaping it, so its pid isn't freed (and can't be another
+      // process's) until it's reaped under the lock `signalGroup` holds.
+      var info = siginfo_t()
+      while waitid(P_PID, id_t(child), &info, WEXITED | WNOWAIT) == -1 && errno == EINTR {}
+      process.finish()
     }
     return process
   }
 
-  private func finish(_ status: Int32) {
-    let waiting = lock.withLock {
+  /// Reaps it, under the lock, and hands its status to those waiting.
+  private func finish() {
+    let (status, waiting) = lock.withLock {
+      var raw: Int32 = 0
+      while waitpid(pid, &raw, 0) == -1 && errno == EINTR {}
+      // Its exit status, or 128 plus the signal that ended it, as a shell gives it.
+      let signal = raw & 0x7f
+      let status = signal == 0 ? (raw >> 8) & 0xff : 128 + signal
       self.status = status
       defer { waiters = [] }
-      return waiters
+      return (status, waiters)
     }
     for waiter in waiting { waiter.resume(returning: status) }
   }
@@ -119,9 +125,14 @@ package final class SpawnedProcess: @unchecked Sendable {
     }
   }
 
-  /// Sends a signal to its process group, which its ordinary children are in.
+  /// Sends a signal to its process group, which its ordinary children are in, while it
+  /// hasn't been reaped: once it has, its pid may be another process's. What's left of
+  /// its group is in its sandbox, which finds it.
   package func signalGroup(_ signal: Int32) {
-    if killpg(pid, signal) != 0 && exitStatus == nil { kill(pid, signal) }
+    lock.withLock {
+      guard status == nil else { return }
+      if killpg(pid, signal) != 0 { kill(pid, signal) }
+    }
   }
 
   /// Waits, at most `seconds`, until everything holding its output has closed it.

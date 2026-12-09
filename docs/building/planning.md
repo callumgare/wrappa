@@ -14,12 +14,16 @@ Planning works out everything [known when planned](../glossary.md#known-when-pla
 Mac, and the [inputs](../glossary.md#input) it's given), except what a `LAUNCH` [block](../glossary.md#block) leaves for when the [app](../glossary.md#app) runs
 ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)). Every path comes out in full form, an input's path included,
 and each [instruction](../glossary.md#instruction) in upper case. The files the steps read are recorded with the plan, for
-[layers](../glossary.md#layer) to hash. `wrappa plan` prints one, each step with where it was written:
+[layers](../glossary.md#layer) to hash. `wrappa plan` prints one, each step with where it was written, and under
+a step that runs a command the programs it uses
+([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved)):
 
 ```text
 STAGE download
   ADD /Users/me/Downloads/drift Resources/game/    # Wrappfile:7
   ADD /Users/me/drift/assets/drift.icns Resources/drift.icns    # Wrappfile:3 from Wrappfile:8
+  RUN node build.js    # Wrappfile:9
+    # uses node /opt/homebrew/Cellar/node/23.1.0/bin/node, installation /opt/homebrew/Cellar/node/23.1.0
 ```
 
 ## The space it needs
