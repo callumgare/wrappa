@@ -400,6 +400,10 @@ app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it
 ([implementation-notes.md § "The package's layers"](implementation-notes.md#the-packages-layers)).
 
+**It needs macOS 15 or later**, and so does every app it builds, as each
+carries its launcher. The same as Second Chance, so it can depend on
+wrappa without raising its own.
+
 ## Deviations from Second Chance
 
 Each place this API differs from how Second Chance's app drives its builder,
