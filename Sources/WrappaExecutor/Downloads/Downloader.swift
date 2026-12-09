@@ -93,8 +93,13 @@ package struct Downloader: Sendable {
           )
           continue
         }
-        let file = try cache.put(partial, as: checksum, in: root)
-        try place(file, at: target)
+        if let file = try cache.put(partial, as: checksum, in: root) {
+          try place(file, at: target)
+        } else {
+          // One appeared meanwhile: it's kept, and this build uses the copy it checked.
+          defer { try? manager.removeItem(at: partial) }
+          try place(partial, at: target)
+        }
         return checksum
       } catch let failure as FetchFailure {
         try? manager.removeItem(at: partial)
@@ -128,6 +133,11 @@ package struct Downloader: Sendable {
   /// Fetches one URL into a file, waiting on a 429 or 503 as `Retry-After` says and
   /// resuming with `Range` where the connection breaks. Throws `FetchFailure` saying why
   /// it failed.
+  ///
+  /// A resume asks for the same file with `If-Range` (its strong ETag, or its
+  /// Last-Modified) and takes a 206 only when its `Content-Range` starts where the file
+  /// ended; anything else starts again. Unpinned, it's resumed only where the server
+  /// named the file so, as no checksum would catch two files spliced together.
   func fetch(_ url: String, into file: URL, pinned: Bool) async throws {
     guard let parsed = URL(string: url), let host = parsed.host?.lowercased() else {
       throw FetchFailure(reason: "it isn't a URL")
@@ -136,12 +146,15 @@ package struct Downloader: Sendable {
       var waited = 0
       var resumed = 0
       var offset: Int64 = 0
+      // From the response that began the file: whether it can be resumed, and as what.
+      var resumable = false
+      var validator: String?
       FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
       while true {
         try Task.checkCancellation()
         let outcome = try await Transfer.run(
-          parsed, into: file, from: offset, pinned: pinned, access: access,
-          userAgent: userAgent, onProgress: onProgress)
+          parsed, into: file, from: offset, validator: offset > 0 ? validator : nil,
+          pinned: pinned, access: access, userAgent: userAgent, onProgress: onProgress)
         switch outcome {
         case .finished:
           return
@@ -159,12 +172,20 @@ package struct Downloader: Sendable {
             reason:
               "it redirected to \(to), which isn't allowed: allow it (--allow-net-req), or pin the download with --checksum"
           )
-        case .interrupted(let received, let resumable, let reason):
-          guard resumable, received > 0, resumed < resumes else {
+        case .interrupted(let received, let began, let reason):
+          if let began {
+            resumable = began.resumable
+            validator = began.validator
+          }
+          guard resumable, pinned || validator != nil, received > 0, resumed < resumes else {
             throw FetchFailure(reason: reason)
           }
           resumed += 1
           offset = received
+        case .restart(let reason):
+          guard resumed < resumes else { throw FetchFailure(reason: reason) }
+          resumed += 1
+          offset = 0
         }
       }
     }
@@ -188,180 +209,5 @@ package struct DownloadFailed: Error, Sendable, CustomStringConvertible {
   package var description: String {
     "the download failed: "
       + failures.map { "\($0.url): \($0.reason)" }.joined(separator: "; ")
-  }
-}
-
-/// One HTTP request, its body written to a file as it comes.
-final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
-  enum Outcome {
-    case finished
-    case status(Int, retryAfter: Double?)
-    case redirectRefused(String)
-    case interrupted(received: Int64, resumable: Bool, reason: String)
-  }
-
-  private let lock = NSLock()
-  private let url: URL
-  private let file: URL
-  private let offset: Int64
-  private let pinned: Bool
-  private let access: Access
-  private let onProgress: @Sendable (String, Int64, Int64?) -> Void
-  private var handle: FileHandle?
-  private var received: Int64 = 0
-  private var total: Int64?
-  private var resumable = false
-  private var outcome: Outcome?
-  private var refused: String?
-  private var lastProgress = Date.distantPast
-  private var continuation: CheckedContinuation<Outcome, Never>?
-
-  private init(
-    url: URL, file: URL, offset: Int64, pinned: Bool, access: Access,
-    onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
-  ) {
-    self.url = url
-    self.file = file
-    self.offset = offset
-    self.pinned = pinned
-    self.access = access
-    self.onProgress = onProgress
-  }
-
-  static func run(
-    _ url: URL, into file: URL, from offset: Int64, pinned: Bool, access: Access,
-    userAgent: String, onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
-  ) async throws -> Outcome {
-    let transfer = Transfer(
-      url: url, file: file, offset: offset, pinned: pinned, access: access,
-      onProgress: onProgress)
-    let configuration = URLSessionConfiguration.ephemeral
-    configuration.urlCache = nil
-    configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
-    configuration.httpShouldSetCookies = false
-    configuration.timeoutIntervalForRequest = 60
-    let session = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
-    defer { session.finishTasksAndInvalidate() }
-    var request = URLRequest(url: url)
-    request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
-    if offset > 0 { request.setValue("bytes=\(offset)-", forHTTPHeaderField: "Range") }
-    let task = session.dataTask(with: request)
-    return await withTaskCancellationHandler {
-      await withCheckedContinuation { continuation in
-        transfer.lock.withLock { transfer.continuation = continuation }
-        task.resume()
-      }
-    } onCancel: {
-      task.cancel()
-    }
-  }
-
-  func urlSession(
-    _ session: URLSession, task: URLSessionTask,
-    willPerformHTTPRedirection response: HTTPURLResponse,
-    newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void
-  ) {
-    // docs/isolation.md § "When it's checked" - a redirect is a request of its own, unless
-    // the download is pinned, when the checksum alone decides.
-    let to = request.url?.absoluteString ?? ""
-    if pinned || access.allowsRequest(to) {
-      completionHandler(request)
-    } else {
-      lock.withLock { refused = to }
-      completionHandler(nil)
-    }
-  }
-
-  func urlSession(
-    _ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
-    completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
-  ) {
-    let http = response as? HTTPURLResponse
-    let status = http?.statusCode ?? 0
-    let disposition: URLSession.ResponseDisposition = lock.withLock {
-      if let refused {
-        outcome = .redirectRefused(refused)
-        return .cancel
-      }
-      guard (200..<300).contains(status) else {
-        let retryAfter = http?.value(forHTTPHeaderField: "Retry-After").flatMap(Self.seconds)
-        outcome = .status(status, retryAfter: retryAfter)
-        return .cancel
-      }
-      resumable = http?.value(forHTTPHeaderField: "Accept-Ranges")?.lowercased() == "bytes"
-      // A 206 goes on from where it was; a 200 starts again.
-      let start: Int64 = status == 206 && offset > 0 ? offset : 0
-      received = start
-      let length = response.expectedContentLength
-      total = length >= 0 ? start + length : nil
-      do {
-        let handle = try FileHandle(forWritingTo: file)
-        try handle.truncate(atOffset: UInt64(start))
-        try handle.seekToEnd()
-        self.handle = handle
-        return .allow
-      } catch {
-        outcome = .interrupted(received: 0, resumable: false, reason: "\(error)")
-        return .cancel
-      }
-    }
-    completionHandler(disposition)
-  }
-
-  func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-    var progress: (Int64, Int64?)?
-    lock.withLock {
-      do {
-        try handle?.write(contentsOf: data)
-        received += Int64(data.count)
-      } catch {
-        outcome = .interrupted(received: received, resumable: false, reason: "\(error)")
-        dataTask.cancel()
-      }
-      // At most once a second (docs/wrappfile/states-and-signals.md § "The builder's events").
-      if Date().timeIntervalSince(lastProgress) >= 1 {
-        lastProgress = Date()
-        progress = (received, total)
-      }
-    }
-    if let progress { onProgress(url.absoluteString, progress.0, progress.1) }
-  }
-
-  func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
-    let (continuation, outcome): (CheckedContinuation<Outcome, Never>?, Outcome) = lock.withLock {
-      try? handle?.close()
-      handle = nil
-      let result: Outcome
-      if let outcome = self.outcome {
-        result = outcome
-      } else if let refused {
-        result = .redirectRefused(refused)
-      } else if let error {
-        result = .interrupted(
-          received: received, resumable: resumable, reason: error.localizedDescription)
-      } else if let total, received < total {
-        result = .interrupted(
-          received: received, resumable: resumable,
-          reason: "the connection ended after \(received) of \(total) bytes")
-      } else {
-        result = .finished
-      }
-      let continuation = self.continuation
-      self.continuation = nil
-      return (continuation, result)
-    }
-    continuation?.resume(returning: outcome)
-  }
-
-  /// `Retry-After` as seconds: a number of them, or an HTTP date. At most 10 minutes.
-  static func seconds(_ value: String) -> Double? {
-    let trimmed = value.trimmingCharacters(in: .whitespaces)
-    if let seconds = Double(trimmed) { return min(max(seconds, 0), 600) }
-    let formatter = DateFormatter()
-    formatter.locale = Locale(identifier: "en_US_POSIX")
-    formatter.timeZone = TimeZone(identifier: "GMT")
-    formatter.dateFormat = "EEE, dd MMM yyyy HH:mm:ss zzz"
-    guard let date = formatter.date(from: trimmed) else { return nil }
-    return min(max(date.timeIntervalSinceNow, 0), 600)
   }
 }

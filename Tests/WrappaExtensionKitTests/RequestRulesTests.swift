@@ -32,6 +32,18 @@ import Testing
     #expect(!(try #require(RequestURL("https://example.com:8443/a/b/x")).isAtOrBeneath(base)))
   }
 
+  /// An encoded `/` or dot segment is never beneath an allowed URL.
+  @Test func anEncodedSlashOrDotSegmentIsNeverBeneath() throws {
+    let base = try #require(RequestURL("https://example.com/a/"))
+    for url in [
+      "https://example.com/a/..%2Fsecret", "https://example.com/a/%2e%2e/secret",
+      "https://example.com/a/%2E/b", "https://example.com/a/x%2fy",
+    ] {
+      #expect(!(try #require(RequestURL(url)).isAtOrBeneath(base)), "\(url)")
+    }
+    #expect(try #require(RequestURL("https://example.com/a/%62")).isAtOrBeneath(base))
+  }
+
   /// @see docs/wrappfile/instructions.md § "ADD" - a download's name is its URL's last
   /// segment, percent-decoded; one ending in `/` has none.
   @Test func aDownloadsName() {

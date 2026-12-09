@@ -270,12 +270,22 @@ its hash).
   as `_diskimagesiod`, which only root can stop), wedging every later
   attach on the Mac. A stuck `hdiutil attach` gives up after about two
   minutes and lets the disk go. wrappa gives it 150 s.
-- **One attach at a time on the Mac**, across processes, under `flock` on
-  `/tmp/wrappa-disk-image-attach.lock`: three at once have made
-  diskarbitration lose a disk.
+- **One image at a time on the Mac**, across processes, under `flock` on
+  `/tmp/wrappa-disk-image-attach.lock`, held from before the attach until
+  the detach has finished (the copy from the volume included): three
+  attaches at once have made diskarbitration lose a disk, and a detach whose
+  unmount stalls, with an attach in that window, has latched diskarbitration
+  for 120 s. Second Chance's lock covered only the attach, and didn't stop
+  that latch. The lock is opened without following a link and made
+  writable by everyone only by its owner; another image is waited for for
+  30 minutes at most. (A name shared with Second Chance's lock is pending.)
 - **Detaching is always deferred**, each try with a deadline: `hdiutil
   detach`, then `-force`, then `diskutil unmountDisk force` and `diskutil
-  eject`.
+  eject`. An attach given up on at its deadline has any disk `hdiutil info`
+  lists from its image detached too.
+- **A disk image's licence agreement isn't accepted for anyone**: `hdiutil`
+  reads no answer, so its attach fails, saying so where `hdiutil`'s output
+  mentions the agreement. (Not yet tried on such an image.)
 - **The dmg fixture (`build/unpack-dmg`) is skipped by default**: on the
   Mac M3a was built on, disk images couldn't be made or attached reliably
   (diskarbitration stalled on an earlier image), and a test attaching

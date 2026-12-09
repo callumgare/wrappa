@@ -85,6 +85,50 @@ import WrappaTestSupport
     #expect(!FileManager.default.fileExists(atPath: outside.appending(path: "planted.txt").path))
   }
 
+  /// A hard link to an earlier entry that's a symlink links the symlink, never the file
+  /// it leads to, so a file outside <dest> is never linked in.
+  @Test func aHardLinkNeverFollowsASymlinkOut() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let outside = root.appending(path: "outside.txt")
+    try "secret\n".write(to: outside, atomically: true, encoding: .utf8)
+    try make(
+      "ln -s \(outside.path(percentEncoded: false)) evil && ln -P evil copy && "
+        + "bsdtar -cf game.tar evil copy")
+    let message = refusal { _ = try unpackAll("game.tar") }
+    #expect(message?.contains("copy") == true, "\(message ?? "unpacked")")
+  }
+
+  /// A hard link naming no file (`.`) fails cleanly.
+  @Test func aHardLinkNamingNoFileFails() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    try make(
+      "ln Drift/readme.txt Drift/copy.txt && "
+        + "bsdtar -cf game.tar -s ',^Drift/readme.txt$,.,' Drift/readme.txt Drift/copy.txt")
+    let message = refusal { _ = try unpackAll("game.tar") }
+    #expect(message?.contains("Drift/copy.txt") == true, "\(message ?? "unpacked")")
+    let one = refusal {
+      _ = try Unpacker.extract(
+        "Drift/copy.txt", from: source.appending(path: "game.tar"),
+        into: root.appending(path: "one"), temporary: root)
+    }
+    #expect(one?.contains("Drift/copy.txt") == true, "\(one ?? "extracted")")
+  }
+
+  /// A hard link between two files is unpacked as one, and either name can be taken out.
+  @Test func unpacksAndTakesOutAHardLink() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    try make("ln Drift/readme.txt Drift/copy.txt && bsdtar -cf game.tar Drift")
+    let out = try unpackAll("game.tar")
+    for name in ["readme.txt", "copy.txt"] {
+      #expect(
+        try String(contentsOf: out.appending(path: "Drift/\(name)"), encoding: .utf8) == "hi\n")
+      let file = try Unpacker.extract(
+        "Drift/\(name)", from: source.appending(path: "game.tar"),
+        into: root.appending(path: "one-\(name)"), temporary: root)
+      #expect(try String(contentsOf: file, encoding: .utf8) == "hi\n")
+    }
+  }
+
   @Test func keepsALinkAsItIs() throws {
     defer { try? FileManager.default.removeItem(at: root) }
     try make("ln -s readme.txt Drift/latest.txt && bsdtar -cf game.tar Drift")
@@ -113,9 +157,11 @@ import WrappaTestSupport
     #expect(message?.contains("REGISTER UNPACKER") == true)
   }
 
+  /// The refusal carries libarchive's own reason.
   @Test func refusesAFileThatIsntAnArchive() throws {
     defer { try? FileManager.default.removeItem(at: root) }
-    #expect(refusal { _ = try unpackAll("Drift/readme.txt") } != nil)
+    let message = refusal { _ = try unpackAll("Drift/readme.txt") }
+    #expect(message?.contains("libarchive: ") == true, "\(message ?? "unpacked")")
   }
 
   @Test func takesOneFileOut() throws {
@@ -132,6 +178,25 @@ import WrappaTestSupport
           "Drift/missing.txt", from: source.appending(path: "game.zip"),
           into: root.appending(path: "two"), temporary: root)
       } != nil)
+  }
+
+  /// An attach given up on is found by its image's path in `hdiutil info`, to be
+  /// detached.
+  @Test func findsTheDisksAttachedFromAnImage() {
+    let info = """
+      <?xml version="1.0" encoding="UTF-8"?>
+      <plist version="1.0"><dict><key>images</key><array>
+        <dict><key>image-path</key><string>/private/tmp/other.dmg</string>
+          <key>system-entities</key><array><dict><key>dev-entry</key><string>/dev/disk5</string></dict></array></dict>
+        <dict><key>image-path</key><string>/private/tmp/game.dmg</string>
+          <key>system-entities</key><array>
+            <dict><key>dev-entry</key><string>/dev/disk7</string></dict>
+            <dict><key>dev-entry</key><string>/dev/disk7s1</string></dict></array></dict>
+      </array></dict></plist>
+      """
+    #expect(
+      DiskImage.attachedDevices(of: URL(fileURLWithPath: "/private/tmp/game.dmg"), in: info)
+        == ["/dev/disk7"])
   }
 
   /// Recognised by contents: a UDIF image by its `koly` trailer, zstd by its magic.

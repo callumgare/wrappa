@@ -38,7 +38,8 @@ its step runs.
   there, writable by everyone with the sticky bit set (as `/tmp` is), so any
   account can add a file but only the one that added it can remove it. Each
   file is readable by every account. Where the shared folder can't be made or
-  written, or a file in it didn't match its hash, the account's own
+  written, is a link, or can be written by others without the sticky bit, or
+  a file in it didn't match its hash, the account's own
   `~/Library/Caches/wrappa/downloads/` is used instead.
 - **A build looks in the cache before downloading.** A file already there is
   used without touching the network. A [caller](../glossary.md#caller) of
@@ -54,7 +55,10 @@ its step runs.
 - **The hash is checked as a file is added, and again when another account
   uses it.** A file an account added itself is taken to be what its name
   says, so someone who changes one on purpose (to test something) gets what
-  they asked for. One another account added is cloned first, and the clone
+  they asked for, unless it has another name (a hard link, which another
+  account could make) or is in a folder another account owns (which could
+  rename it): then it's checked as another account's is. One another
+  account added is cloned first, and the clone
   hashed and used, so a change its owner makes after the check can't reach
   the build; one that doesn't match is set aside and downloaded again into
   the account's own cache (below), so one account's change, or a copy cut
@@ -67,9 +71,15 @@ its step runs.
   - a file already in place is never replaced: a build that finds one has
     appeared while it downloaded keeps that one and throws its own away;
   - a download in progress holds a lock on its hash, so a second build that
-    needs the same file waits for it rather than downloading it again.
+    needs the same file waits for it rather than downloading it again, for
+    an hour at most.
 
-  An interrupted download is resumed with `Range` where the server allows it.
+  An interrupted download is resumed with `Range` where the server allows it,
+  asking with `If-Range` for the same file (its ETag or Last-Modified), and
+  taking only a part that starts where the download ended; otherwise it
+  starts again. A download that isn't pinned is resumed only where the
+  server names the file so, as no hash would catch two files joined
+  together. Files are asked for as stored (`Accept-Encoding: identity`).
 - **Downloading is polite**: one download at a time from each site, a host (in
   each process using wrappa; two builds run by two processes may each have
   one), a User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,

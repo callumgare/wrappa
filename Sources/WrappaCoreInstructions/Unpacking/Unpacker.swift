@@ -82,20 +82,47 @@ package enum Unpacker {
       }
       return target
     case .other:
+      try extractEntry(wanted, path: path, from: archive, to: target)
+      return target
+    }
+  }
+
+  /// Writes the entry at `wanted` to `target`. A hard link with no data of its own is
+  /// followed to the entry holding its data, read again from the start, as a tar keeps
+  /// a file's data with its first name only.
+  static func extractEntry(_ wanted: [String], path: String, from archive: URL, to target: URL)
+    throws
+  {
+    var looking = wanted
+    var seen: Set<[String]> = []
+    while seen.insert(looking).inserted {
       var found = false
+      var linked: [String]?
       try read(archive) { entry, reader in
-        guard !found, (try? ArchivePath.parts(entry.path, entry: entry.path)) == wanted else {
+        guard !found, (try? ArchivePath.parts(entry.path, entry: entry.path)) == looking else {
           return
         }
-        guard entry.hardlink == nil, entry.type == WRAPPA_AE_IFREG else {
+        found = true
+        if let hardlink = entry.hardlink, entry.size <= 0 {
+          linked = try ArchivePath.parts(hardlink, entry: entry.path)
+          guard linked?.isEmpty == false else {
+            throw Refusal(
+              "the archive's entry \(entry.path) is a hard link to \(hardlink), which names no file"
+            )
+          }
+          return
+        }
+        guard entry.type == WRAPPA_AE_IFREG else {
           throw Refusal("\(path) in \(archive.lastPathComponent) isn't a file")
         }
         try EntryWriter.writeFile(at: target, perm: entry.perm, from: reader, entry: entry.path)
-        found = true
       }
       guard found else { throw Refusal("\(path) isn't in \(archive.lastPathComponent)") }
-      return target
+      guard let linked else { return }
+      looking = linked
     }
+    throw Refusal(
+      "\(path) in \(archive.lastPathComponent) is a hard link that leads back to itself")
   }
 
   static func zstdRefusal(_ archive: URL) -> Refusal {
@@ -111,6 +138,8 @@ package enum Unpacker {
     var perm: mode_t
     var symlink: String?
     var hardlink: String?
+    /// The size of the data stored with it; a hard link's is usually none.
+    var size: Int64 = 0
   }
 
   /// Reads each entry of an archive in turn, first as one of the archive formats, then,
@@ -122,7 +151,7 @@ package enum Unpacker {
       reader = try ArchiveReader(archive, raw: false)
       first = try reader.next()
     } catch let failure as ArchiveReader.Failure where failure.atFirstHeader {
-      try readSingleFile(archive, each)
+      try readSingleFile(archive, notAnArchive: failure.message, each)
       return
     }
     guard var entry = first else { return }
@@ -135,13 +164,15 @@ package enum Unpacker {
 
   /// A single file compressed with gzip, bzip2 or xz unpacks to that one file, named as
   /// the archive is without its `.gz`, `.bz2` or `.xz`.
-  static func readSingleFile(_ archive: URL, _ each: (Entry, ArchiveReader) throws -> Void)
-    throws
-  {
+  /// `notAnArchive` is libarchive's error reading it as an archive, shown when it isn't a
+  /// compressed file either.
+  static func readSingleFile(
+    _ archive: URL, notAnArchive: String, _ each: (Entry, ArchiveReader) throws -> Void
+  ) throws {
     let reader = try? ArchiveReader(archive, raw: true)
     guard let reader, var entry = try? reader.next(), reader.isCompressed else {
       throw Refusal(
-        "\(archive.lastPathComponent) isn't an archive wrappa's own unpackers know: nothing can unpack it"
+        "\(archive.lastPathComponent) isn't an archive wrappa's own unpackers know: nothing can unpack it (libarchive: \(notAnArchive))"
       )
     }
     var name = archive.lastPathComponent
@@ -155,229 +186,4 @@ package enum Unpacker {
     entry.perm = 0o644
     try each(entry, reader)
   }
-}
-
-/// A libarchive reader, open on one file, with the formats and filters wrappa's own
-/// unpackers take (no external programs: no zstd, lz4 or lrzip).
-final class ArchiveReader {
-  let archive: OpaquePointer
-  private var headers = 0
-
-  struct Failure: Error, CustomStringConvertible {
-    var message: String
-    var atFirstHeader: Bool
-    var description: String { message }
-  }
-
-  init(_ file: URL, raw: Bool) throws {
-    guard let archive = archive_read_new() else { throw Refusal("libarchive couldn't start") }
-    self.archive = archive
-    for support in [
-      archive_read_support_filter_gzip, archive_read_support_filter_bzip2,
-      archive_read_support_filter_xz, archive_read_support_filter_lzma,
-      archive_read_support_filter_compress,
-    ] {
-      _ = support(archive)
-    }
-    if raw {
-      _ = archive_read_support_format_raw(archive)
-    } else {
-      for support in [
-        archive_read_support_format_zip, archive_read_support_format_7zip,
-        archive_read_support_format_rar, archive_read_support_format_rar5,
-        archive_read_support_format_cab, archive_read_support_format_tar,
-        archive_read_support_format_cpio, archive_read_support_format_xar,
-        archive_read_support_format_iso9660,
-      ] {
-        _ = support(archive)
-      }
-    }
-    let opened = file.path(percentEncoded: false).withCString {
-      archive_read_open_filename(archive, $0, 1 << 16)
-    }
-    guard opened == WRAPPA_ARCHIVE_OK else {
-      // deinit frees it.
-      let message = errorText
-      throw Failure(
-        message: "\(file.lastPathComponent) can't be read: \(message)", atFirstHeader: true)
-    }
-  }
-
-  deinit {
-    archive_read_free(archive)
-  }
-
-  var errorText: String {
-    archive_error_string(archive).map { String(cString: $0) } ?? "unknown error"
-  }
-
-  /// Whether a filter (a compressor) was found, for the raw format: an uncompressed file
-  /// read raw is just a file, not an archive.
-  var isCompressed: Bool {
-    archive_filter_count(archive) > 1
-      || archive_filter_code(archive, 0) != WRAPPA_ARCHIVE_FILTER_NONE
-  }
-
-  /// The next entry, or nil at the end.
-  func next() throws -> Unpacker.Entry? {
-    var entry: OpaquePointer?
-    let status = archive_read_next_header(archive, &entry)
-    headers += 1
-    if status == WRAPPA_ARCHIVE_EOF { return nil }
-    guard status == WRAPPA_ARCHIVE_OK || status == WRAPPA_ARCHIVE_WARN, let entry else {
-      throw Failure(message: errorText, atFirstHeader: headers == 1)
-    }
-    let path = archive_entry_pathname_utf8(entry) ?? archive_entry_pathname(entry)
-    return Unpacker.Entry(
-      path: path.map { String(cString: $0) } ?? "",
-      type: archive_entry_filetype(entry) & WRAPPA_AE_IFMT,
-      perm: archive_entry_perm(entry) & 0o777,
-      symlink: (archive_entry_symlink_utf8(entry) ?? archive_entry_symlink(entry)).map {
-        String(cString: $0)
-      },
-      hardlink: (archive_entry_hardlink_utf8(entry) ?? archive_entry_hardlink(entry)).map {
-        String(cString: $0)
-      })
-  }
-
-  /// Writes the current entry's data to an open file.
-  func data(into descriptor: Int32) throws {
-    let status = archive_read_data_into_fd(archive, descriptor)
-    guard status == WRAPPA_ARCHIVE_OK || status == WRAPPA_ARCHIVE_WARN else {
-      throw Refusal(errorText)
-    }
-  }
-}
-
-/// Paths in an archive.
-enum ArchivePath {
-  /// An entry's path as its parts, `.` and empty parts taken out. Fails for an absolute
-  /// path or one with `..` in it, naming the entry
-  /// (docs/wrappfile/instructions.md § "ADD" - an entry is never put outside `<dest>`).
-  static func parts(_ path: String, entry: String) throws -> [String] {
-    if path.hasPrefix("/") {
-      throw Refusal(
-        "the archive's entry \(entry) has an absolute path: nothing is unpacked outside <dest>")
-    }
-    let parts = path.split(separator: "/", omittingEmptySubsequences: true).map(String.init)
-    if parts.contains("..") {
-      throw Refusal(
-        "the archive's entry \(entry) has .. in its path: nothing is unpacked outside <dest>")
-    }
-    return parts.filter { $0 != "." }
-  }
-}
-
-/// Writes an archive's entries under a folder, never outside it and never through a link,
-/// as libarchive's `SECURE_NODOTDOT`, `SECURE_NOABSOLUTEPATHS` and `SECURE_SYMLINKS` would.
-final class EntryWriter {
-  let root: URL
-  private var folders: [(path: String, perm: mode_t)] = []
-
-  init(root: URL) throws {
-    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-    self.root = Access.realPath(root)
-  }
-
-  func write(_ entry: Unpacker.Entry, from reader: ArchiveReader) throws {
-    let parts = try ArchivePath.parts(entry.path, entry: entry.path)
-    guard !parts.isEmpty else { return }  // the archive's own top, `./`
-    let parent = try folder(Array(parts.dropLast()), entry: entry.path)
-    let target = parent + "/" + parts.last!
-    if let hardlink = entry.hardlink {
-      let linked = try ArchivePath.parts(hardlink, entry: entry.path)
-      let source = try folder(Array(linked.dropLast()), entry: entry.path) + "/" + linked.last!
-      try clear(target, entry: entry.path)
-      guard link(source, target) == 0 else {
-        throw Refusal("the archive's entry \(entry.path) can't be linked: \(Self.errnoText)")
-      }
-      return
-    }
-    switch entry.type {
-    case WRAPPA_AE_IFDIR:
-      var info = stat()
-      if lstat(target, &info) == 0 {
-        guard info.st_mode & S_IFMT == S_IFDIR else {
-          throw Refusal("the archive's entry \(entry.path) is a folder where something else is")
-        }
-      } else if mkdir(target, 0o755) != 0 {
-        throw Refusal("the archive's entry \(entry.path) can't be made: \(Self.errnoText)")
-      }
-      folders.append((target, entry.perm))
-    case WRAPPA_AE_IFREG:
-      try clear(target, entry: entry.path)
-      try Self.writeFile(
-        at: URL(fileURLWithPath: target), perm: entry.perm, from: reader, entry: entry.path)
-    case WRAPPA_AE_IFLNK:
-      try clear(target, entry: entry.path)
-      // Kept as it is; one leading out of the app fails the build as any does.
-      guard symlink(entry.symlink ?? "", target) == 0 else {
-        throw Refusal("the archive's entry \(entry.path) can't be made: \(Self.errnoText)")
-      }
-    default:
-      throw Refusal(
-        "the archive's entry \(entry.path) is a special file (a FIFO, a socket or a device), which an app can't hold"
-      )
-    }
-  }
-
-  /// Folders' own permissions, set last, deepest first, so a read-only folder doesn't stop
-  /// its contents being written.
-  func finish() throws {
-    for folder in folders.reversed() {
-      chmod(folder.path, folder.perm | S_IRWXU)
-    }
-  }
-
-  /// The folder at parts under the root, made where it's missing; fails if any part is a
-  /// link or a file.
-  private func folder(_ parts: [String], entry: String) throws -> String {
-    var path = root.path(percentEncoded: false)
-    if path.hasSuffix("/") { path.removeLast() }
-    for part in parts {
-      path += "/" + part
-      var info = stat()
-      if lstat(path, &info) == 0 {
-        guard info.st_mode & S_IFMT == S_IFDIR else {
-          throw Refusal(
-            "the archive's entry \(entry) would be written through a link or a file (\(part)): nothing is unpacked outside <dest>"
-          )
-        }
-      } else if mkdir(path, 0o755) != 0 {
-        throw Refusal("the archive's entry \(entry) can't be made: \(Self.errnoText)")
-      }
-    }
-    return path
-  }
-
-  /// Removes a file or link where an entry goes, as a later entry replaces an earlier one;
-  /// never a folder.
-  private func clear(_ path: String, entry: String) throws {
-    var info = stat()
-    guard lstat(path, &info) == 0 else { return }
-    guard info.st_mode & S_IFMT != S_IFDIR else {
-      throw Refusal("the archive's entry \(entry) is a file where a folder is")
-    }
-    unlink(path)
-  }
-
-  /// Writes the reader's current entry to a new file, with its permissions.
-  static func writeFile(at url: URL, perm: mode_t, from reader: ArchiveReader, entry: String)
-    throws
-  {
-    let descriptor = open(
-      url.path(percentEncoded: false), O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW, 0o600)
-    guard descriptor >= 0 else {
-      throw Refusal("the archive's entry \(entry) can't be written: \(errnoText)")
-    }
-    defer { close(descriptor) }
-    do {
-      try reader.data(into: descriptor)
-    } catch {
-      throw Refusal("the archive's entry \(entry) can't be read: \(error)")
-    }
-    fchmod(descriptor, perm & 0o777)
-  }
-
-  static var errnoText: String { String(cString: strerror(errno)) }
 }

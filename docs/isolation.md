@@ -336,6 +336,9 @@ a default port (`:443`, `:80`) dropped, `.` and `..` segments taken out, and
 percent-encoding made consistent. Its scheme, host and port must be the same
 as the allowing URL's, and its path is compared segment by segment, so
 `/a/b1` isn't beneath `/a/b`. A query and fragment are ignored when comparing.
+A URL with a segment holding an encoded `/` (`%2F`), or that's `.` or `..`
+only once decoded (`%2e%2e`), is never beneath an allowed URL, as what a
+server makes of it can't be known; a host allowed alone still allows it.
 
 ### When it's checked
 

@@ -13,15 +13,20 @@ package enum DiskImage {
   /// after which a stuck `hdiutil attach` gives up by itself and lets the disk go.
   static let timeout: TimeInterval = 150
   static let detachTimeout: TimeInterval = 30
+  /// How long another image's attach, copy and detach is waited for.
+  static let lockWait: TimeInterval = 30 * 60
 
   /// Attaches an image, runs `body` with its first volume's folder, and detaches it, even
-  /// when `body` throws.
+  /// when `body` throws, all under the attach lock: a detach whose unmount stalls, with an
+  /// attach in that window, can latch diskarbitration for two minutes.
   static func withAttached<T>(_ image: URL, temporary: URL, _ body: (URL) throws -> T) throws
     -> T
   {
-    let attached = try attach(image, temporary: temporary)
-    defer { detach(attached.device) }
-    return try body(attached.volume)
+    try withAttachLock {
+      let attached = try attach(image, temporary: temporary)
+      defer { detach(attached.device) }
+      return try body(attached.volume)
+    }
   }
 
   struct Attached {
@@ -30,47 +35,105 @@ package enum DiskImage {
     var volume: URL
   }
 
-  /// Attaches an image with `hdiutil`, at most one attach at a time on the Mac.
+  /// Attaches an image with `hdiutil`; the caller holds the attach lock.
   ///
   /// Not `diskutil image attach`: one that's stuck hangs for good, its disk served by
   /// `diskimagesiod` (running as `_diskimagesiod`, which only root can stop), while a
   /// stuck `hdiutil attach` gives up after about two minutes and lets the disk go. And
   /// several attaches at once can make diskarbitration lose a disk, so they're taken in
-  /// turn, across processes, under a lock.
+  /// turn, across processes, under a lock. One given up on has any disk it attached
+  /// detached.
   static func attach(_ image: URL, temporary: URL) throws -> Attached {
     let random = temporary.appending(path: "dmg-\(UUID().uuidString)")
     try FileManager.default.createDirectory(at: random, withIntermediateDirectories: true)
-    let result = try withAttachLock {
-      try SystemProgram.run(
-        "/usr/bin/hdiutil",
-        [
-          "attach", "-readonly", "-nobrowse", "-noautoopen", "-plist", "-mountrandom",
-          random.path(percentEncoded: false), image.path(percentEncoded: false),
-        ],
-        timeout: timeout)
-    }
+    let result = try SystemProgram.run(
+      "/usr/bin/hdiutil",
+      [
+        "attach", "-readonly", "-nobrowse", "-noautoopen", "-plist", "-mountrandom",
+        random.path(percentEncoded: false), image.path(percentEncoded: false),
+      ],
+      timeout: timeout)
     if result.status == 0, let attached = parseHdiutil(result.output) {
       return attached
     }
-    if let device = wholeDevice(in: result.output) { detach(device) }
+    var devices = Set(wholeDevice(in: result.output).map { [$0] } ?? [])
+    if result.timedOut { devices.formUnion(attachedDevices(of: image)) }
+    for device in devices { detach(device) }
+    let said = (result.output + result.errorOutput).lowercased()
+    if said.contains("licen") || said.contains("agree") {
+      throw Refusal(
+        "\(image.lastPathComponent) is a disk image that asks for a licence agreement to be accepted, which wrappa doesn't do for anyone (hdiutil: \(result.summary))"
+      )
+    }
     throw Refusal(
       "\(image.lastPathComponent) is a disk image that couldn't be attached (hdiutil: \(result.summary))"
     )
   }
 
-  /// The lock every attach by wrappa on the Mac takes in turn.
+  /// The whole devices `hdiutil info` lists as attached from an image, by its path.
+  static func attachedDevices(of image: URL) -> [String] {
+    guard
+      let result = try? SystemProgram.run(
+        "/usr/bin/hdiutil", ["info", "-plist"], timeout: detachTimeout),
+      result.status == 0
+    else { return [] }
+    return attachedDevices(of: image, in: result.output)
+  }
+
+  /// `hdiutil info -plist`'s whole devices attached from an image.
+  static func attachedDevices(of image: URL, in output: String) -> [String] {
+    guard
+      let plist = try? PropertyListSerialization.propertyList(
+        from: Data(output.utf8), format: nil) as? [String: Any],
+      let images = plist["images"] as? [[String: Any]]
+    else { return [] }
+    let paths: Set<String> = [
+      image.standardizedFileURL.path(percentEncoded: false),
+      Access.realPath(image).path(percentEncoded: false),
+    ]
+    var devices: [String] = []
+    for entry in images {
+      guard let path = entry["image-path"] as? String,
+        paths.contains(path) || paths.contains(Access.realPath(URL(fileURLWithPath: path)).path),
+        let entities = entry["system-entities"] as? [[String: Any]]
+      else { continue }
+      for device in entities.compactMap({ ($0["dev-entry"] as? String).flatMap(wholeDevice) })
+      where !devices.contains(device) {
+        devices.append(device)
+      }
+    }
+    return devices
+  }
+
+  /// The lock wrappa takes on the Mac from before an attach until its detach has
+  /// finished.
   static let attachLock = "/tmp/wrappa-disk-image-attach.lock"
 
   static func withAttachLock<T>(_ body: () throws -> T) throws -> T {
-    let descriptor = open(attachLock, O_RDWR | O_CREAT | O_CLOEXEC, 0o666)
-    guard descriptor >= 0 else { return try body() }
+    // Never through a link: one planted at the lock's path mustn't have a file elsewhere
+    // made or its mode changed.
+    var descriptor = open(attachLock, O_RDWR | O_CREAT | O_NOFOLLOW | O_CLOEXEC, 0o666)
+    if descriptor < 0 && errno == EACCES {
+      // Another account's, not writable by this one: read-only takes the lock as well.
+      descriptor = open(attachLock, O_RDONLY | O_NOFOLLOW | O_CLOEXEC)
+    }
+    guard descriptor >= 0 else {
+      throw Refusal(
+        "the disk image lock \(attachLock) can't be opened: \(String(cString: strerror(errno)))")
+    }
     defer { close(descriptor) }
-    fchmod(descriptor, 0o666)
-    // Waits for another attach for as long as it may take, and a little more.
-    let deadline = Date().addingTimeInterval(timeout * 2)
+    var info = stat()
+    guard fstat(descriptor, &info) == 0, info.st_mode & S_IFMT == S_IFREG else {
+      throw Refusal("the disk image lock \(attachLock) isn't a file")
+    }
+    // Every account's wrappa takes it; only its owner may make it so.
+    if info.st_uid == geteuid() { fchmod(descriptor, 0o666) }
+    let deadline = Date().addingTimeInterval(lockWait)
     while flock(descriptor, LOCK_EX | LOCK_NB) != 0 {
       guard Date() < deadline else {
-        throw Refusal("another disk image is still being attached: gave up waiting for it")
+        throw Refusal(
+          "another disk image has been attached for over \(Int(lockWait / 60)) minutes: gave up waiting for it"
+        )
       }
       usleep(200_000)
     }

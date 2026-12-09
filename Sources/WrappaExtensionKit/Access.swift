@@ -97,12 +97,16 @@ extension Access {
 /// A URL as it's compared (docs/isolation.md § "How a URL is resolved"): its scheme and
 /// host in lower case, a default port dropped, `.` and `..` segments taken out, and its
 /// segments percent-decoded, so one encoding of a name matches another. A query and
-/// fragment are left out.
+/// fragment are left out. A segment holding an encoded `/`, or that's `.` or `..` only
+/// once decoded, is ambiguous: what a server makes of it can't be known.
 package struct RequestURL: Sendable, Hashable {
   package var scheme: String
   package var host: String
   package var port: Int?
   package var segments: [String]
+  /// Whether a segment holds an encoded `/` (`%2F`) or is an encoded `.` or `..`
+  /// (`%2e%2e`): such a URL is never at or beneath another.
+  package var isAmbiguous = false
 
   /// An `http` or `https` URL, resolved; nil for anything else.
   package init?(_ text: String) {
@@ -119,6 +123,9 @@ package struct RequestURL: Sendable, Hashable {
       .dropFirst()
     {
       let segment = String(raw).removingPercentEncoding ?? String(raw)
+      if segment != raw && (segment.contains("/") || segment == "." || segment == "..") {
+        isAmbiguous = true
+      }
       switch segment {
       case ".": continue
       case "..": if !segments.isEmpty { segments.removeLast() }
@@ -133,7 +140,8 @@ package struct RequestURL: Sendable, Hashable {
   /// Whether it's the same as another, or beneath it, segment by segment: `/a/b1` isn't
   /// beneath `/a/b`.
   package func isAtOrBeneath(_ base: RequestURL) -> Bool {
-    scheme == base.scheme && host == base.host && port == base.port
+    !isAmbiguous && !base.isAmbiguous && scheme == base.scheme && host == base.host
+      && port == base.port
       && segments.count >= base.segments.count
       && Array(segments.prefix(base.segments.count)) == base.segments
   }

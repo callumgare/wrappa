@@ -4,7 +4,8 @@ import Network
 /// A local HTTP/1.1 server for fixture cases that download, so no test reaches the
 /// internet: Network.framework's `NWListener` on 127.0.0.1, on a port of its own.
 ///
-/// It serves a folder's `server/<percent-decoded path>`, with `Range` (`bytes=<n>-`), and
+/// It serves a folder's `server/<percent-decoded path>`, with `Range` (`bytes=<n>-`) and
+/// `If-Range` against the ETag it sends (`"<length>"`), and
 /// scripted routes: each request to a route's path takes the next response in its list,
 /// the last repeating. Every request is logged, in order.
 public final class FixtureHTTPServer: @unchecked Sendable {
@@ -19,11 +20,19 @@ public final class FixtureHTTPServer: @unchecked Sendable {
     /// Sends only this many bytes of the body, though its length says more, then closes
     /// the connection: a download cut short.
     public var truncateAfter: Int?
+    /// Whether a file is sent with an ETag, which a resume's `If-Range` names.
+    public var sendsETag = true
+    /// Answers a `Range` with a 206 of the whole file, from byte 0: a server sending some
+    /// other part of the file than was asked for.
+    public var wrongRange = false
 
     public init(
       status: Int = 200, retryAfter: String? = nil, file: String? = nil, body: String? = nil,
-      location: String? = nil, truncateAfter: Int? = nil
+      location: String? = nil, truncateAfter: Int? = nil, sendsETag: Bool = true,
+      wrongRange: Bool = false
     ) {
+      self.sendsETag = sendsETag
+      self.wrongRange = wrongRange
       self.status = status
       self.retryAfter = retryAfter
       self.file = file
@@ -158,14 +167,19 @@ public final class FixtureHTTPServer: @unchecked Sendable {
     var status = response.status
     var extra: [String] = []
     if response.file != nil, status == 200 {
-      extra.append("Accept-Ranges: bytes")
+      let etag = "\"\(body.count)\""
+      if response.sendsETag { extra.append("ETag: \(etag)") }
       if let range = headers["range"], range.hasPrefix("bytes="),
-        let start = Int(range.dropFirst("bytes=".count).split(separator: "-").first ?? ""),
-        start <= body.count
+        var start = Int(range.dropFirst("bytes=".count).split(separator: "-").first ?? ""),
+        start <= body.count, headers["if-range"].map({ $0 == etag }) ?? true
       {
+        if response.wrongRange { start = 0 }
         extra.append("Content-Range: bytes \(start)-\(body.count - 1)/\(body.count)")
         body = body.subdata(in: start..<body.count)
         status = 206
+      } else {
+        // As some servers do, only a whole file says ranges may be asked for.
+        extra.append("Accept-Ranges: bytes")
       }
     }
     if let retryAfter = response.retryAfter { extra.append("Retry-After: \(retryAfter)") }

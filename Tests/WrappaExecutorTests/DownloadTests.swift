@@ -66,7 +66,8 @@ func checksum(of text: String) -> Checksum {
     #expect(other.writableRoot(for: wrong) == nil, "the only folder holds another's bad file")
   }
 
-  /// A file already in place is never replaced: the partial one is thrown away.
+  /// A file already in place is never replaced; the partial one is left to the caller,
+  /// who checked it, rather than the one there being used unchecked.
   @Test func putNeverReplaces() throws {
     defer { try? FileManager.default.removeItem(at: root) }
     let sum = checksum(of: "drift\n")
@@ -75,9 +76,87 @@ func checksum(of text: String) -> Checksum {
     let downloads = root.appending(path: "downloads")
     let partial = cache.partial(sum, in: downloads)
     try "second\n".write(to: partial, atomically: true, encoding: .utf8)
-    #expect(try cache.put(partial, as: sum, in: downloads) == file)
+    #expect(try cache.put(partial, as: sum, in: downloads) == nil)
     #expect(try String(contentsOf: file, encoding: .utf8) == "first\n")
-    #expect(!FileManager.default.fileExists(atPath: partial.path(percentEncoded: false)))
+    #expect(FileManager.default.fileExists(atPath: partial.path(percentEncoded: false)))
+  }
+
+  /// The account's own file with another name (a hard link another account could make)
+  /// is hashed, not taken as it is.
+  @Test func anOwnFileWithAnotherNameIsHashed() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let sum = checksum(of: "drift\n")
+    let file = try seed("changed\n", as: sum)
+    #expect(link(file.path, root.appending(path: "downloads/elsewhere").path) == 0)
+    #expect(try cache().find(sum, scratch: scratch) == nil)
+  }
+
+  /// A file checked before is hashed again once its change time moves, though its
+  /// modification time was put back.
+  @Test func aCheckedFileChangedSinceIsHashedAgain() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let sum = checksum(of: "drift\n")
+    let file = try seed("drift\n", as: sum)
+    let other = cache(uid: getuid() + 1)
+    #expect(try other.find(sum, scratch: scratch) != nil)
+    var before = stat()
+    #expect(lstat(file.path, &before) == 0)
+    let handle = try FileHandle(forWritingTo: file)
+    try handle.write(contentsOf: Data("dRIFT\n".utf8))
+    try handle.close()
+    var times = [before.st_atimespec, before.st_mtimespec]
+    #expect(utimensat(AT_FDCWD, file.path, &times, 0) == 0)
+    #expect(try other.find(sum, scratch: scratch) == nil)
+  }
+
+  /// A lock is never opened through a link planted in `.locks`, nor its target's mode
+  /// changed.
+  @Test func aLockIsNeverOpenedThroughALink() async throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let sum = checksum(of: "drift\n")
+    let cache = cache()
+    let downloads = try #require(cache.writableRoot(for: sum))
+    let target = root.appending(path: "private.txt")
+    try "mine\n".write(to: target, atomically: true, encoding: .utf8)
+    chmod(target.path, 0o600)
+    try FileManager.default.createSymbolicLink(
+      at: downloads.appending(path: ".locks/\(sum.sha256)"), withDestinationURL: target)
+    await #expect(throws: CacheError.self) { _ = try await cache.lock(sum, in: downloads) }
+    let mode = try FileManager.default.attributesOfItem(atPath: target.path)[.posixPermissions]
+    #expect(mode as? Int == 0o600)
+  }
+
+  /// Waiting for another build's lock has a deadline.
+  @Test func aLockIsWaitedForUntilADeadline() async throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let sum = checksum(of: "drift\n")
+    var cache = cache()
+    cache.lockTimeout = .milliseconds(300)
+    let downloads = try #require(cache.writableRoot(for: sum))
+    let held = try await cache.lock(sum, in: downloads)
+    await #expect(throws: CacheError.self) { _ = try await cache.lock(sum, in: downloads) }
+    withExtendedLifetime(held) {}
+  }
+
+  /// The shared folder isn't used when it's a link, or others can write to it without
+  /// the sticky bit; one another account made is used, its files all checked.
+  @Test func theSharedFolderIsCheckedBeforeItsUsed() throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let manager = FileManager.default
+    let real = root.appending(path: "real", directoryHint: .isDirectory)
+    try manager.createDirectory(at: real, withIntermediateDirectories: true)
+    let linked = root.appending(path: "linked", directoryHint: .isDirectory)
+    try manager.createSymbolicLink(at: linked, withDestinationURL: real)
+    #expect(DownloadCache.trust(linked, uid: getuid()) == .refused)
+    chmod(real.path, 0o777)
+    #expect(DownloadCache.trust(real, uid: getuid()) == .refused)
+    chmod(real.path, 0o1777)
+    #expect(DownloadCache.trust(real, uid: getuid()) == .own)
+    #expect(DownloadCache.trust(real, uid: getuid() + 1) == .othersCanRename)
+
+    let account = root.appending(path: "account", directoryHint: .isDirectory)
+    #expect(DownloadCache.standard(shared: linked, accountCaches: account).roots.count == 1)
+    #expect(DownloadCache.standard(shared: real, accountCaches: account).roots.first == real)
   }
 
   /// A second build that needs the same file waits for the first's lock.
@@ -137,6 +216,85 @@ func checksum(of text: String) -> Checksum {
     let requests = server.requests
     #expect(requests.count == 2)
     #expect(requests.last?.headers["range"] == "bytes=1000000-")
+    // The same file, as the first response named it, and its bytes as stored.
+    #expect(requests.last?.headers["if-range"] == "\"2000000\"")
+    #expect(requests.allSatisfy { $0.headers["accept-encoding"] == "identity" })
+  }
+
+  /// A 206 that doesn't start where the file ended isn't spliced on: the file is fetched
+  /// again from the start.
+  @Test func aPartFromElsewhereStartsAgain() async throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let body = String(repeating: "0123456789", count: 200_000)
+    try body.write(to: root.appending(path: "server/big.txt"), atomically: true, encoding: .utf8)
+    let server = try await FixtureHTTPServer(serving: root)
+    defer { server.stop() }
+    server.setRoutes([
+      "/big.txt": [
+        .init(file: "server/big.txt", truncateAfter: 1_000_000),
+        .init(file: "server/big.txt", wrongRange: true), .init(file: "server/big.txt"),
+      ]
+    ])
+    let target = root.appending(path: "out/big.txt")
+    try await downloader().download(
+      "\(server.origin)/big.txt", checksum: checksum(of: body), mirrors: [], to: target,
+      scratch: root.appending(path: "scratch"))
+    #expect(try String(contentsOf: target, encoding: .utf8) == body)
+    #expect(server.requests.map { $0.headers["range"] } == [nil, "bytes=1000000-", nil])
+  }
+
+  /// Whether a file can be resumed is what the response that began it said: a 206
+  /// without `Accept-Ranges` doesn't stop a second resume.
+  @Test func resumesTwice() async throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let body = String(repeating: "0123456789", count: 200_000)
+    try body.write(to: root.appending(path: "server/big.txt"), atomically: true, encoding: .utf8)
+    let server = try await FixtureHTTPServer(serving: root)
+    defer { server.stop() }
+    server.setRoutes([
+      "/big.txt": [
+        .init(file: "server/big.txt", truncateAfter: 1_000_000),
+        .init(file: "server/big.txt", truncateAfter: 500_000), .init(file: "server/big.txt"),
+      ]
+    ])
+    let target = root.appending(path: "out/big.txt")
+    try await downloader().download(
+      "\(server.origin)/big.txt", checksum: checksum(of: body), mirrors: [], to: target,
+      scratch: root.appending(path: "scratch"))
+    #expect(try String(contentsOf: target, encoding: .utf8) == body)
+    #expect(
+      server.requests.map { $0.headers["range"] } == [nil, "bytes=1000000-", "bytes=1500000-"])
+  }
+
+  /// Unpinned, a download is resumed only when the server named the file (an ETag or
+  /// Last-Modified), as no checksum would catch two files spliced together.
+  @Test(arguments: [true, false])
+  func anUnpinnedDownloadIsResumedOnlyWithAValidator(sendsETag: Bool) async throws {
+    defer { try? FileManager.default.removeItem(at: root) }
+    let body = String(repeating: "0123456789", count: 200_000)
+    try body.write(to: root.appending(path: "server/big.txt"), atomically: true, encoding: .utf8)
+    let server = try await FixtureHTTPServer(serving: root)
+    defer { server.stop() }
+    server.setRoutes([
+      "/big.txt": [
+        .init(file: "server/big.txt", truncateAfter: 1_000_000, sendsETag: sendsETag),
+        .init(file: "server/big.txt", sendsETag: sendsETag),
+      ]
+    ])
+    let target = root.appending(path: "out/big.txt")
+    let download = {
+      try await downloader(Access(requests: ["127.0.0.1"])).download(
+        "\(server.origin)/big.txt", checksum: nil, mirrors: [], to: target,
+        scratch: root.appending(path: "scratch"))
+    }
+    if sendsETag {
+      _ = try await download()
+      #expect(try String(contentsOf: target, encoding: .utf8) == body)
+      #expect(server.requests.count == 2)
+    } else {
+      await #expect(throws: DownloadFailed.self) { _ = try await download() }
+      #expect(server.requests.count == 1)
+    }
   }
 
   /// The User-Agent names wrappa.
