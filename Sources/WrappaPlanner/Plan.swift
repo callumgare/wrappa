@@ -184,21 +184,19 @@ extension Plan {
   /// The plan's JSON form, `wrappa-plan/1` (docs/building/planning.md § "Its schema").
   public var json: JSONValue {
     var stagesJSON: [JSONValue] = []
-    var number = 0
     var unknown: [JSONValue] = []
+    for (offset, run) in runOrder.enumerated() {
+      let stage = stages[run.stage]
+      // Nothing is counted yet, so every step's writes are unknown (M3 estimates).
+      unknown.append([
+        "number": .number(Double(offset + 1)),
+        "stage": stage.name.map(JSONValue.string) ?? .null,
+        "position": .number(Double(run.position + 1)),
+        "of": .number(Double(stage.steps.flatMap(\.runnable).count)),
+        "keyword": .string(run.step.keyword), "at": run.step.atJSON,
+      ])
+    }
     for stage in stages {
-      // A LAYER-HINT's steps are counted as the steps they are.
-      let runnable = stage.steps.flatMap(\.runnable)
-      for (position, step) in runnable.enumerated() {
-        number += 1
-        // Nothing is counted yet, so every step's writes are unknown (M3 estimates).
-        unknown.append([
-          "number": .number(Double(number)),
-          "stage": stage.name.map(JSONValue.string) ?? .null,
-          "position": .number(Double(position + 1)), "of": .number(Double(runnable.count)),
-          "keyword": .string(step.keyword), "at": step.atJSON,
-        ])
-      }
       stagesJSON.append([
         "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
         "steps": .array(stage.steps.map(\.json)),
@@ -290,5 +288,40 @@ extension PlannedApp {
 extension Problem {
   var json: JSONValue {
     ["check": .string(check), "message": .string(message), "at": location?.json ?? .null]
+  }
+}
+
+extension Plan {
+  /// Every step in the order the build runs it, with its stage's place in `stages` and its
+  /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
+  /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
+  /// are (docs/wrappfile/states-and-signals.md § "The run order").
+  public var runOrder: [(stage: Int, position: Int, step: PlannedStep)] {
+    var order: [(stage: Int, position: Int, step: PlannedStep)] = []
+    var done: Set<Int> = []
+    func index(of name: String) -> Int? { stages.firstIndex { $0.name == name } }
+    func visit(_ stage: Int) {
+      guard done.insert(stage).inserted else { return }
+      if case .stage(let parent)? = stages[stage].from, let parent = index(of: parent) {
+        visit(parent)
+      }
+      for (position, step) in stages[stage].steps.flatMap(\.runnable).enumerated() {
+        if let needed = step.stageAddedFrom, let needed = index(of: needed) { visit(needed) }
+        order.append((stage, position, step))
+      }
+    }
+    if let last = stages.indices.last { visit(last) }
+    for stage in stages.indices { visit(stage) }
+    return order
+  }
+}
+
+extension PlannedStep {
+  /// The stage an `ADD stage://<stage>/…` step adds from, by its name in the plan.
+  public var stageAddedFrom: String? {
+    guard keyword == "ADD", let source = arguments.first?.stringValue,
+      source.hasPrefix("stage://")
+    else { return nil }
+    return String(source.dropFirst("stage://".count).prefix { $0 != "/" })
   }
 }

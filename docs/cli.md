@@ -241,7 +241,7 @@ above are implemented:
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
 | `manual-trigger-with-params` | a `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm |
-| `too-deep` | blocks nested more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read |
+| `too-deep` | blocks nested more than 64 deep, modules importing each other more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read |
 | `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |
 | `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |

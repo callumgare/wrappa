@@ -16,7 +16,7 @@ extension Planning {
       return
     }
     let direct = Program.isDirect(syntax)
-    let name = Program.moduleName(of: syntax, file: program.files[module])
+    let name = Program.moduleName(of: syntax)
     if !direct && name == nil {
       // A name AS gives that breaks the rule was reported where it's bound.
       if syntax.asName == nil {

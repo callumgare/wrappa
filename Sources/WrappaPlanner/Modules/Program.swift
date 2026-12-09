@@ -19,11 +19,20 @@ struct LoadedFile {
   /// The module each `USE` in it imports, by the `USE`'s location; a `USE` whose module
   /// couldn't be read has none.
   var imports: [SourceLocation: Int] = [:]
-  /// What its stages and their names are written in front of, as the built Wrappfile
-  /// names them: `""` for that file, `engine::` for a module it imports as `engine`
+  /// What its stages and their names may be written in front of, as the built Wrappfile
+  /// names them, one for each chain of imports: `""` for that file, `engine::` for a module
+  /// it imports as `engine`, `wine::engine::` for one wine imports.
+  var prefixes: [String] = []
+  /// Its bytes' SHA-256, in hex, which every `USE --checksum` of it is checked against.
+  var sha256 = ""
+
+  /// What its stages are shown with: the shortest of its names, the first in order among
+  /// those as short, whatever order its imports were read in
   /// (docs/building/planning.md § "Its schema" - a module's stage through the module's
   /// name as the target's Wrappfile calls it).
-  var prefix: String
+  var prefix: String {
+    prefixes.min { ($0.count, $0) < ($1.count, $1) } ?? ""
+  }
   /// The instructions it registers, and those of the modules it imports, by the names an
   /// importer uses before its own module's name (`INSTALL`, `TOOLS::INSTALL`).
   var instructions: [String: CustomInstruction] = [:]
@@ -44,22 +53,26 @@ struct Program {
   let root: URL
 
   /// Reads the Wrappfile built, at a path whose folder `at.file` is written from, and the
-  /// modules it imports. Nil when the Wrappfile can't be read.
+  /// modules it imports, on a stack deep enough for a chain of them as long as wrappa reads
+  /// (`Binder.deepest`); then the names each module is known by.
   static func load(_ wrappfile: URL, text: String, access: Access) -> Program {
-    var program = Program(access: access, root: wrappfile.deletingLastPathComponent())
-    _ = program.load(
-      Access.realPath(wrappfile), name: wrappfile.lastPathComponent, text: text, isModule: false,
-      prefix: "", stack: [])
-    return program
+    DeepStack.run {
+      var program = Program(access: access, root: wrappfile.deletingLastPathComponent())
+      _ = program.load(
+        Access.realPath(wrappfile), name: wrappfile.lastPathComponent, text: text,
+        isModule: false, stack: [])
+      program.nameModules()
+      return program
+    }
   }
 
   /// Reads one file and what it imports, binding it once they're read. Its index.
   private mutating func load(
-    _ url: URL, name: String, text: String, isModule: Bool, prefix: String, stack: [URL]
+    _ url: URL, name: String, text: String, isModule: Bool, stack: [URL]
   ) -> Int {
     let index = files.count
     let tree = Parser.parse(text, file: name, signatures: Signatures())
-    files.append(LoadedFile(url: url, name: name, tree: tree, isModule: isModule, prefix: prefix))
+    files.append(LoadedFile(url: url, name: name, tree: tree, isModule: isModule))
     var unresolved = false
     var instructions = CustomInstruction.registered(in: tree.nodes)
     for use in Self.uses(in: tree.nodes) {
@@ -69,7 +82,7 @@ struct Program {
       }
       files[index].imports[use.location] = module
       // docs/modules/overview.md § "Its namespace" - an instruction install is WINE::INSTALL.
-      let front = Self.moduleName(of: use, file: files[module]).map { $0.uppercased() + "::" }
+      let front = Self.moduleName(of: use).map { $0.uppercased() + "::" }
       if Self.isDirect(use) || front != nil {
         for (name, instruction) in files[module].instructions {
           instructions[(front ?? "") + name] = instructions[(front ?? "") + name] ?? instruction
@@ -83,64 +96,25 @@ struct Program {
   }
 
   /// The module a `USE` imports: a file, read once whatever names import it, or a core
-  /// module, of which this wrappa has none yet.
+  /// module, of which this wrappa has none yet. Each `USE` is checked: what it may read,
+  /// before anything about the file is looked at, unless it pins it with `--checksum`,
+  /// which every `USE` of the file is checked against.
+  /// See docs/modules/overview.md § "Importing".
   private mutating func importModule(_ use: Node, from importer: Int, stack: [URL]) -> Int? {
-    guard let word = use.firstPlainWord else { return nil }
-    guard let path = word.literal else {
+    guard let word = use.firstPlainWord, let path = filePath(of: word) else { return nil }
+    guard stack.count < Binder.deepest else {
       problems.append(
         Problem(
-          check: "not-yet-supported",
-          message: "a module's path is written out: one worked out from a value isn't read yet",
-          location: word.location))
-      return nil
-    }
-    // docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /; anything
-    // else is a core module's name.
-    guard path.hasPrefix("./") || path.hasPrefix("../") || path.hasPrefix("/") else {
-      let file = path.contains("/") || path.lowercased().hasSuffix(".wrappfile")
-      problems.append(
-        Problem(
-          check: "unknown-module",
-          message: "\(path) is a core module's name, and this wrappa has no core module \(path)"
-            + (file ? ": a module's file is written ./\(path)" : ""),
-          location: word.location))
+          check: "too-deep",
+          message: "modules import each other more than \(Binder.deepest) deep here: wrappa reads "
+            + "no deeper", location: use.location))
       return nil
     }
     let full = URL(fileURLWithPath: HostPath.full(path, folder: files[importer].folder))
-    let real = Access.realPath(full)
-    if stack.contains(real) {
-      problems.append(
-        Problem(
-          check: "module-cycle",
-          message: "\(path) imports itself, through "
-            + (stack.drop { $0 != real }.map(\.lastPathComponent) + [real.lastPathComponent])
-            .joined(separator: " › "), location: use.location))
-      return nil
-    }
-    if let loaded = files.firstIndex(where: { $0.url == real }) { return loaded }
     let shown = full.path(percentEncoded: false)
-    let data: Data
-    do {
-      data = try Data(contentsOf: full)
-    } catch {
-      problems.append(
-        Problem(
-          check: "file-missing", message: "the module \(shown) isn't there",
-          location: word.location))
-      return nil
-    }
-    // docs/modules/overview.md § "Importing" - read only when it's allowed, or pinned.
-    if let checksum = Self.checksum(of: use) {
-      let actual = "sha256:" + FileChecksum.hex(of: data)
-      guard actual.lowercased() == checksum.lowercased() else {
-        problems.append(
-          Problem(
-            check: "checksum-mismatch",
-            message: "the module \(shown) doesn't match its checksum: expected \(checksum), "
-              + "found \(actual)", location: use.location))
-        return nil
-      }
-    } else if !access.allows(full) {
+    let checksum = Self.checksum(of: use)
+    // Not allowed is said the same whether or not the file is there.
+    if checksum == nil && !access.allows(full) {
       problems.append(
         Problem(
           check: "path-not-allowed",
@@ -149,19 +123,73 @@ struct Program {
           location: word.location))
       return nil
     }
-    guard let text = String(data: data, encoding: .utf8) else {
+    let real = Access.realPath(full)
+    if stack.contains(real) {
+      problems.append(
+        Problem(
+          check: "module-cycle",
+          message: "\(path) imports itself, through "
+            + (stack.drop { $0 != real }.map(\.lastPathComponent) + [full.lastPathComponent])
+            .joined(separator: " › "), location: use.location))
+      return nil
+    }
+    let loaded = files.firstIndex { $0.url == real }
+    var data: Data?
+    if loaded == nil {
+      data = try? Data(contentsOf: full)
+      guard data != nil else {
+        problems.append(
+          Problem(
+            check: "file-missing", message: "the module \(shown) isn't there",
+            location: word.location))
+        return nil
+      }
+    }
+    let hash = loaded.map { files[$0].sha256 } ?? FileChecksum.hex(of: data!)
+    if let checksum, "sha256:" + hash != checksum.lowercased() {
+      problems.append(
+        Problem(
+          check: "checksum-mismatch",
+          message: "the module \(shown) doesn't match its checksum: expected \(checksum), "
+            + "found sha256:\(hash)", location: use.location))
+      return nil
+    }
+    if let loaded { return loaded }
+    guard let data, let text = String(data: data, encoding: .utf8) else {
       problems.append(
         Problem(
           check: "file-missing", message: "the module \(shown) isn't text",
           location: word.location))
       return nil
     }
-    let prefix =
-      files[importer].prefix
-      + (Self.isDirect(use) ? "" : (Self.moduleName(of: use, url: real) ?? "?") + "::")
-    return load(
-      real, name: displayName(of: full), text: text, isModule: true, prefix: prefix,
-      stack: stack)
+    let index = load(
+      real, name: displayName(of: full), text: text, isModule: true, stack: stack)
+    files[index].sha256 = hash
+    return index
+  }
+
+  /// The names each module is known by from the Wrappfile built, through each chain of
+  /// `USE`s that imports it (`wine::eng::`, `eng::`), as names nest
+  /// (docs/modules/overview.md § "Its namespace"). A few per module are enough to name it.
+  private mutating func nameModules() {
+    guard !files.isEmpty else { return }
+    files[0].prefixes = [""]
+    var pending = [0]
+    while let file = pending.popLast() {
+      for use in Self.uses(in: files[file].tree.nodes) {
+        guard let module = files[file].imports[use.location] else { continue }
+        let name = Self.moduleName(of: use)
+        guard Self.isDirect(use) || name != nil else { continue }
+        for prefix in files[file].prefixes {
+          let named = prefix + (name.map { $0 + "::" } ?? "")
+          guard !files[module].prefixes.contains(named), files[module].prefixes.count < 16 else {
+            continue
+          }
+          files[module].prefixes.append(named)
+          pending.append(module)
+        }
+      }
+    }
   }
 
   /// A module's path as `at.file` writes it: from the built Wrappfile's folder, or in full
@@ -208,14 +236,12 @@ struct Program {
   /// The name a `USE` gives its module: `AS <name>`, or its file's name without a
   /// `.wrappfile` suffix; nil for one imported `DIRECTLY`, or a file name that makes no
   /// name (docs/modules/overview.md § "Its name").
-  static func moduleName(of use: Node, file: LoadedFile) -> String? {
-    moduleName(of: use, url: file.url)
-  }
-
-  static func moduleName(of use: Node, url: URL) -> String? {
+  /// Its file's name is the path as written, not where a link leads.
+  static func moduleName(of use: Node) -> String? {
     if isDirect(use) { return nil }
     if let name = use.asName { return name.literal?.lowercased() }
-    return fileModuleName(url.lastPathComponent)
+    guard let path = use.firstPlainWord?.literal else { return nil }
+    return fileModuleName(URL(fileURLWithPath: path).lastPathComponent)
   }
 
   /// A file's name as a module's: without a `.wrappfile` suffix, in any case; nil for a
@@ -237,5 +263,33 @@ extension FileChecksum {
     var hasher = SHA256()
     hasher.update(data: data)
     return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+  }
+}
+
+extension Program {
+  /// The path a `USE` names, written out, of a file: a bare name is a core module's
+  /// (docs/modules/overview.md § "Importing").
+  fileprivate mutating func filePath(of word: Word) -> String? {
+    guard let path = word.literal else {
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message: "a module's path is written out: one worked out from a value isn't read yet",
+          location: word.location))
+      return nil
+    }
+    // docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /; anything
+    // else is a core module's name.
+    guard path.hasPrefix("./") || path.hasPrefix("../") || path.hasPrefix("/") else {
+      let file = path.contains("/") || path.lowercased().hasSuffix(".wrappfile")
+      problems.append(
+        Problem(
+          check: "unknown-module",
+          message: "\(path) is a core module's name, and this wrappa has no core module \(path)"
+            + (file ? ": a module's file is written ./\(path)" : ""),
+          location: word.location))
+      return nil
+    }
+    return path
   }
 }

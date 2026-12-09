@@ -69,7 +69,8 @@ public struct Add: WrappaInstruction {
     let contents = try core.stageContents(stage.stage)
     let file = try AppPath.resolve(stage.path, in: contents)
     let real = Access.realPath(file)
-    let tree = Access.realPath(contents.deletingLastPathComponent())
+    // Bounded at the stage's Contents/, as a step's tree is (docs/wrappfile/paths.md § "`stage://`").
+    let tree = Access.realPath(contents)
     guard real.pathComponents.starts(with: tree.pathComponents) else {
       throw Refusal("stage://\(stage.stage)/\(stage.path) leads out of that stage's tree")
     }

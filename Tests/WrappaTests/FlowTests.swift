@@ -18,7 +18,9 @@ struct FlowCase {
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
       try contents.write(to: url, atomically: true, encoding: .utf8)
     }
-    var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
+    var configuration = Configuration(
+      caches: .isolated(at: folder.appending(path: "caches")),
+      resourceFolder: try builtProductsFolder())
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     wrappa = try Wrappa(configuration: configuration)
     request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))

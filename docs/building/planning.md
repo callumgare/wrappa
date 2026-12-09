@@ -157,10 +157,14 @@ there's nothing):
 - **`stages`** are in the run order, a stage another one's step needs
   (`FROM`, `ADD stage://`) before it, as it's built first; each a `name`
   (as its `STAGE` declares it, a module's through the module's name as the
-  target's Wrappfile calls it, `engine::base`; `null` for the default
+  target's Wrappfile calls it, `engine::base`: a module imported through
+  several chains of `USE`s has a name through each (`wine::engine::base`,
+  `engine::base`), any of which `--target` takes, and is shown by the
+  shortest, the first in order among those as short; `null` for the default
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
-  `{"path": "<absolute path>"}`, or `null`), and its `steps`, nodes: what
+  `{"path": "<absolute path>"}`, a link followed to the folder it leads to,
+  or `null`), and its `steps`, nodes: what
   the build runs, in order. What a stage records (`APP`, `LAUNCH`) isn't
   among them, being in `app` and `launch`, nor are its declarations
   (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`,

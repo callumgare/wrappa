@@ -38,7 +38,7 @@ extension Planning {
       brought["stage." + key.name] = NameEntry(
         id: DeclID(module, graph.stages[key]!.node.syntax.location), stage: key)
     }
-    if let name = Program.moduleName(of: syntax, file: program.files[module]) {
+    if let name = Program.moduleName(of: syntax) {
       scope.names[NameKey.module(name)] = NameEntry(id: DeclID(scope.file, syntax.location))
       brought = NameKey.prefixed(brought, name + "::")
     } else if !Program.isDirect(syntax) {

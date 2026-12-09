@@ -64,7 +64,9 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   A module beside the Wrappfile still needs its folder allowed
   (`--allow-path modules/`). A file that doesn't match its `--checksum`
-  fails the plan.
+  fails the plan. Each `USE` is held to this, a second `USE` of a file read
+  already too, and one not allowed fails the same way whether or not the file
+  is there, as nothing about it is looked at before it's allowed.
 - **`USE` has inherited scope**: written at the top level, in a stage or in a
   `REGISTER` block (where it's the using stage's), but never inside an `IF`,
   a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER` can't be, so
@@ -99,7 +101,8 @@ Everything a module defines is the importer's under the module's name:
 
 - **`AS <name>` names it.**
 - **Without `AS`, the name is its file's**, with a `.wrappfile` suffix (in any
-  case) taken off: `modules/wine.wrappfile` is `wine`.
+  case) taken off: `modules/wine.wrappfile` is `wine`. It's the name its path
+  is written with, not that of a file a link there leads to.
 - **A file named just `Wrappfile` must be given a name** with `AS`, or the
   build fails.
 - **A name follows the rule for stage names**

@@ -172,7 +172,9 @@ extension Planning {
           location: location))
       return nil
     }
-    return .path(full)
+    // A link is followed: its folder is what's cloned, never the link.
+    let real = Access.realPath(url).path(percentEncoded: false)
+    return .path(real.count > 1 && real.hasSuffix("/") ? String(real.dropLast()) : real)
   }
 
   /// The stage an `ADD stage://<stage>/…` source names, planned first, as the step adding

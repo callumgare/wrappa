@@ -69,6 +69,7 @@ struct Builder {
     let appName = request.destination?.url.lastPathComponent ?? "\(plan.app.name ?? appID).app"
     let app = try await buildStages(work: work, appName: appName)
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
+    try Self.checkSpecialFiles(in: contents, stage: plan.stages.last?.name ?? "")
     let tree = AppTree(contents: contents)
     try checkLaunchProgram(in: contents)
     let icon = try placeIcon(in: contents, tree: tree)
@@ -115,82 +116,7 @@ struct Builder {
     return destination.url
   }
 
-  /// Builds each stage in the plan's order, each in a tree of its own: empty, a clone of
-  /// the stage it's built `FROM`, or a clone of the folder it's built from
-  /// (docs/wrappfile/instructions.md § "STAGE"). The last is the target, whose tree is the
-  /// app's. Cloning on APFS shares the files' blocks rather than copying them.
-  private func buildStages(work: URL, appName: String) async throws -> URL {
-    let manager = FileManager.default
-    var trees: [String: URL] = [:]
-    var app: URL?
-    var number = 0
-    for (index, stage) in plan.stages.enumerated() {
-      let folder = work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
-      try manager.createDirectory(at: folder, withIntermediateDirectories: true)
-      let built = folder.appending(path: appName, directoryHint: .isDirectory)
-      let contents = built.appending(path: "Contents", directoryHint: .isDirectory)
-      switch stage.from {
-      case .stage(let parent)?:
-        guard let tree = trees[parent] else {
-          throw WrappaError(
-            code: .stepFailed,
-            summary: "the stage \(parent) wasn't built before \(stage.name ?? "")")
-        }
-        try manager.copyItem(at: tree.deletingLastPathComponent(), to: built)
-      case .path(let path)?:
-        try manager.createDirectory(at: built, withIntermediateDirectories: true)
-        try manager.copyItem(at: URL(fileURLWithPath: path), to: contents)
-      case nil:
-        try manager.createDirectory(at: contents, withIntermediateDirectories: true)
-      }
-      try await runSteps(stage, in: contents, work: work, stages: trees, number: &number)
-      if let name = stage.name { trees[name] = contents }
-      app = built
-    }
-    guard let app else {
-      throw WrappaError(code: .stepFailed, summary: "the plan has no stage to build")
-    }
-    return app
-  }
-
-  /// Runs a stage's steps, in the run order, in its tree.
-  private func runSteps(
-    _ stage: PlannedStage, in contents: URL, work: URL, stages: [String: URL], number: inout Int
-  ) async throws {
-    let stageName = stage.name.map(JSONValue.string) ?? .null
-    emit(.stageStarted, ["stage": stageName])
-    // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md § "LAYER-HINT").
-    let runnable = stage.steps.flatMap(\.runnable)
-    for (position, planned) in runnable.enumerated() {
-      number += 1
-      let step = BuildEvent.Step(
-        number: number, stage: stage.name, position: position + 1, of: runnable.count,
-        keyword: planned.keyword, at: planned.at)
-      emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
-      let started = Date()
-      do {
-        try await run(planned, step: step, contents: contents, work: work, stages: stages)
-      } catch {
-        emit(
-          .stepFinished,
-          [
-            "step": step.json, "outcome": "failed",
-            "duration": .number(Date().timeIntervalSince(started)),
-          ])
-        emit(.stageFinished, ["stage": stageName, "outcome": "failed"])
-        throw error
-      }
-      emit(
-        .stepFinished,
-        [
-          "step": step.json, "outcome": "ran",
-          "duration": .number(Date().timeIntervalSince(started)),
-        ])
-    }
-    emit(.stageFinished, ["stage": stageName, "outcome": "built"])
-  }
-
-  private func run(
+  func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL]
   ) async throws {

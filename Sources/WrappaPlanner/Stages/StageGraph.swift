@@ -88,6 +88,8 @@ struct StageInfo {
   /// Its name as the built Wrappfile calls it: a module's through the module's name
   /// (docs/building/planning.md § "Its schema").
   var display: String
+  /// Every name the built Wrappfile can call it by, through each chain of imports.
+  var names: [String] = []
 }
 
 /// Every stage of every file read, by key, in the order written.
@@ -127,7 +129,8 @@ struct StageGraph {
         }
         let from = words.count == 3 && words[1].literal?.uppercased() == "FROM" ? words[2] : nil
         stages[key] = StageInfo(
-          key: key, name: name, node: node, from: from, display: file.prefix + name)
+          key: key, name: name, node: node, from: from, display: file.prefix + name,
+          names: file.prefixes.map { $0 + name })
         order.append(key)
       }
     }
@@ -135,7 +138,9 @@ struct StageGraph {
 
   /// The stage the target names, as the built Wrappfile calls it, in any case.
   func target(_ name: String) -> StageKey? {
-    order.first { stages[$0]!.display.lowercased() == name.lowercased() }
+    order.first { key in
+      stages[key]!.names.contains { $0.lowercased() == name.lowercased() }
+    }
   }
 
   /// The stages of one file another names directly, written out: its `FROM` and its
