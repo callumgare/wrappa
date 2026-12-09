@@ -131,6 +131,8 @@ struct Planning {
   var instances: [Int: ModuleInstance] = [:]
   /// Custom instructions, expansions and launch blocks.
   var flow = FlowState()
+  /// Whether a `REGISTER EDITOR` has been reached, whose options an `EDIT` may take.
+  var editorRegistered = false
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet { scope.readPrefix = expansion.readPrefix }
@@ -327,6 +329,19 @@ struct Planning {
       problems.append(
         Problem(
           check: "refused", message: "\(signature.keyword): \(error)", location: node.location))
+      return
+    }
+    // docs/wrappfile/instructions.md § "EDIT" - an option no editor in the stage takes is
+    // an error. wrappa's own editors are declared on EDIT; a registered one's are planned
+    // from M5, so with none registered, an option EDIT doesn't declare is no editor's.
+    if signature.keyword == "EDIT" && !editorRegistered && !foreign.isEmpty {
+      for option in foreign {
+        problems.append(
+          Problem(
+            check: "unknown-option",
+            message: "EDIT --\(option.name): no editor in the stage takes it",
+            location: option.location))
+      }
       return
     }
     // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is its command

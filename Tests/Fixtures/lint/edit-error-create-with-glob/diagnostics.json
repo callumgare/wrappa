@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "create-with-glob", "at": {"line": 1}},
+  {"check": "wrong-kind", "at": {"line": 4}},
+  {"check": "wrong-kind", "at": {"line": 5}}
+]}

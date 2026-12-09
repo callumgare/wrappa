@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "--create takes a file only: with an --ini glob there's no one file to make, which is found when the build is planned, as the line shows it; a malformed --ini or --plist is the wrong kind.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

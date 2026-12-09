@@ -77,6 +77,10 @@ actor PlanStepContext: CoreStepContext {
     Problem(check: "not-yet-supported", message: "\(what) isn't supported yet", location: at)
   }
 
+  nonisolated func problem(_ check: String, _ message: String) -> any Error {
+    Problem(check: check, message: message, location: at)
+  }
+
   nonisolated func temporaryFolder() throws -> URL {
     throw Refusal("a step's temporary folder is made when it's built")
   }

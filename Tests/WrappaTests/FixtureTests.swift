@@ -84,7 +84,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
 /// off as its part lands.
-let pendingFixtures: [String] = ["dl-", "unpack-", "edit-"]
+let pendingFixtures: [String] = ["dl-", "unpack-"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {
@@ -141,7 +141,11 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
       try await wrappa.build(request)
       #expect(!expectsError, "built, but the case expects it to fail")
       if !expectsError {
-        try check(app, against: fixture.expectedJSON("app.json"), work: work)
+        let described = fixture.file("app.json")
+        if FileManager.default.fileExists(atPath: described.path(percentEncoded: false)) {
+          try check(app, against: fixture.expectedJSON("app.json"), work: work)
+        }
+        try checkFiles(app, fixture: fixture)
       }
     } catch {
       #expect(expectsError, "failed: \(error)")
@@ -162,6 +166,47 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     let difference = JSONSubset.difference(expected: expected, actual: actual)
     #expect(difference == nil, "\(difference!)\napp: \(actual)")
     _ = contents
+  }
+
+  /// The files the case's `expected-files/` holds, byte for byte, and its
+  /// `expected-plists/`, as property lists: the same format and typed contents. Each at
+  /// its path from `Contents/`.
+  func checkFiles(_ app: URL, fixture: FixtureCase) throws {
+    let contents = app.appending(path: "Contents")
+    for (folder, asPlist) in [("expected-files", false), ("expected-plists", true)] {
+      for path in try filesIn(fixture.file(folder)) {
+        let expected = try Data(contentsOf: fixture.file("\(folder)/\(path)"))
+        guard let actual = try? Data(contentsOf: contents.appending(path: path)) else {
+          Issue.record("\(path) isn't in the app")
+          continue
+        }
+        if asPlist {
+          let difference = PlistComparison.difference(expected: expected, actual: actual)
+          #expect(difference == nil, "\(path): \(difference ?? "")")
+        } else {
+          let shown = String(decoding: actual, as: UTF8.self)
+          #expect(
+            actual == expected,
+            "\(path) differs:\nexpected \(Array(expected))\nactual   \(Array(actual))\n\(shown)")
+        }
+      }
+    }
+  }
+
+  /// The files under a folder, each by its path from it; none when it isn't there.
+  func filesIn(_ folder: URL) throws -> [String] {
+    guard
+      let enumerator = FileManager.default.enumerator(
+        at: folder, includingPropertiesForKeys: [.isRegularFileKey])
+    else { return [] }
+    let base = folder.standardizedFileURL.resolvingSymlinksInPath().pathComponents
+    var paths: [String] = []
+    for case let url as URL in enumerator
+    where (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
+      let parts = url.standardizedFileURL.resolvingSymlinksInPath().pathComponents
+      paths.append(parts.dropFirst(base.count).joined(separator: "/"))
+    }
+    return paths.sorted()
   }
 
   func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) throws

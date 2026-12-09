@@ -82,6 +82,10 @@ package actor BuildStepContext: CoreStepContext {
     Refusal("\(what) isn't supported yet")
   }
 
+  package nonisolated func problem(_ check: String, _ message: String) -> any Error {
+    Refusal(message)
+  }
+
   package nonisolated func temporaryFolder() throws -> URL { temporary }
 
   /// docs/wrappfile/paths.md § "`stage://`" - a stage it names is built first.

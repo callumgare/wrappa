@@ -135,10 +135,10 @@ extension Keyword {
       form.openOptions = true
       form.openOptionsUnchecked =
         "an option RUN or START doesn't have is its command runner's, resolved in M3"
-    // docs/wrappfile/instructions.md § "EDIT" - its options are an editor's.
+    // docs/wrappfile/instructions.md § "EDIT" - its options are an editor's: wrappa's own
+    // are declared on it, and the planner checks the rest against the editors registered.
     case "EDIT":
       form.openOptions = true
-      form.openOptionsUnchecked = "an option of an editor a module registers, resolved in M3"
     // docs/wrappfile/instructions.md § "MOUNT" - written as a word, or an object after `=`.
     case "MOUNT":
       form.assignment = .optional

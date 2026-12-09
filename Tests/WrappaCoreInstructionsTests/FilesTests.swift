@@ -93,3 +93,25 @@ import Testing
     #expect(try Add.mode(text) == Int(text, radix: 8))
   }
 }
+
+/// @see docs/isolation.md § "Paths outside the app"
+@Suite struct AppTreeFileTests {
+  @Test func aFileWhoseLinkLeadsOutOfTheAppIsRefused() throws {
+    let root = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-tree-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+    let outside = root.appending(path: "outside.ini")
+    try "x=1".write(to: outside, atomically: true, encoding: .utf8)
+    try FileManager.default.createSymbolicLink(
+      at: contents.appending(path: "out.ini"), withDestinationURL: outside)
+    try "x=1".write(to: contents.appending(path: "in.ini"), atomically: true, encoding: .utf8)
+    try FileManager.default.createSymbolicLink(
+      at: contents.appending(path: "link.ini"),
+      withDestinationURL: contents.appending(path: "in.ini"))
+    let tree = AppTree(contents: contents)
+    #expect(throws: (any Error).self) { try tree.file(contents.appending(path: "out.ini")) }
+    #expect(try tree.file(contents.appending(path: "link.ini")).lastPathComponent == "in.ini")
+  }
+}

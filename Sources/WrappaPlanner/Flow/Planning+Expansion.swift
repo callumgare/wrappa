@@ -24,6 +24,7 @@ extension Planning {
   /// the names its body reads; a program, or another extension point, isn't planned yet.
   mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) {
     let syntax = node.syntax
+    if keyword.name == "REGISTER EDITOR" { editorRegistered = true }
     guard keyword.name == "REGISTER INSTRUCTION", syntax.body != nil else {
       let what =
         keyword.name == "REGISTER INSTRUCTION"

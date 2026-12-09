@@ -160,7 +160,9 @@ private func bound(_ text: String) -> [String] {
       file: "Wrappfile", signatures: Signatures())
     let bound = Binder.bind(tree)
     #expect(bound.problems.isEmpty, "\(bound.problems)")
-    #expect(bound.unchecked.map(\.location.line) == [5, 6, 7])
+    // EDIT's is checked by the planner against the editors registered, so isn't listed
+    // (docs/wrappfile/instructions.md § "EDIT").
+    #expect(bound.unchecked.map(\.location.line) == [5, 7])
   }
 
   /// @see docs/wrappfile/instructions.md § "RETURN"

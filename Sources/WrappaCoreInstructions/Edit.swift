@@ -1,10 +1,11 @@
+import Foundation
 import WrappaExtensionKit
 
 /// `EDIT`: changes settings in `.ini` files or a property list
 /// (docs/wrappfile/instructions.md § "EDIT").
 ///
-/// Declared in full so its uses are checked; its work comes in M3, as do the editors
-/// modules register, whose options it will take.
+/// wrappa's own editors, `--ini` and `--plist`, are declared here; the options of an
+/// editor a module registers come in M5.
 public struct Edit: WrappaInstruction {
   public static let keyword = "EDIT"
 
@@ -17,7 +18,203 @@ public struct Edit: WrappaInstruction {
   public init() {}
 
   public func body(_ step: any StepContext) async throws {
-    throw notYet(step, "EDIT")
+    guard let core = step as? any CoreStepContext else {
+      throw step.refuse("EDIT is wrappa's own")
+    }
+    // docs/wrappfile/instructions.md § "EDIT" - an EDIT uses one editor, and --ini and
+    // --plist have no default target.
+    if !ini.isEmpty && !plist.isEmpty {
+      throw core.problem(
+        "two-editors", "EDIT uses one editor: --ini and --plist are two; give each its own EDIT")
+    }
+    if ini.isEmpty && plist.isEmpty {
+      throw core.problem("missing-option", "EDIT needs an editor's option: --ini or --plist")
+    }
+    guard let target else {
+      throw core.problem(
+        "wrong-argument-count",
+        "EDIT needs its target: --\(ini.isEmpty ? "plist" : "ini") has no default target")
+    }
+    if keysMustExist && ini.isEmpty {
+      throw core.problem("unknown-option", "--keys-must-exist is --ini's, not --plist's")
+    }
+    if target.contains("://") {
+      throw core.notYetSupported("EDIT of \(target)")
+    }
+    let iniSettings = try ini.map { option in
+      guard let setting = IniSetting(option) else {
+        throw core.problem(
+          "wrong-kind", "--ini=\(option): it's written --ini=<section>.<key>=<value>")
+      }
+      return setting
+    }
+    let plistSettings = try plist.map { option in
+      guard let setting = PlistSetting(option) else {
+        throw core.problem(
+          "wrong-kind", "--plist=\(option): it's written --plist=<key>[:<type>]=<value>")
+      }
+      return setting
+    }
+    let glob = !ini.isEmpty && Self.isGlob(target)
+    // docs/wrappfile/instructions.md § "EDIT" - --create with a glob is found when the
+    // build is planned, as the line shows it.
+    if glob && create {
+      throw core.problem(
+        "create-with-glob",
+        "--create makes one file, and \(target) is a pattern: there's no one file to make")
+    }
+
+    try await step.work("edit") {
+      let contents = try step.tree()
+      let tree = AppTree(contents: contents)
+      if plistSettings.isEmpty {
+        for file in try Self.iniFiles(target, glob: glob, create: create, in: contents, tree) {
+          try Self.edit(file, named: Self.shown(file, in: contents), tree) { data in
+            Data(
+              try IniEditor.edit(
+                Array(data), settings: iniSettings, keysMustExist: keysMustExist))
+          }
+        }
+      } else {
+        let file = try Self.file(
+          target, create: create, empty: PlistEditor.empty, in: contents, tree)
+        try Self.edit(file, named: target, tree) { data in
+          try PlistEditor.edit(data, settings: plistSettings)
+        }
+      }
+    }
+  }
+
+  /// Rewrites a file in place, so it keeps its mode, failing with its name.
+  static func edit(_ file: URL, named: String, _ tree: AppTree, _ change: (Data) throws -> Data)
+    throws
+  {
+    let real = try tree.file(file)
+    do {
+      let data = try Data(contentsOf: real)
+      let changed = try change(data)
+      if changed != data { try changed.write(to: real) }
+    } catch let refusal as Refusal {
+      throw Refusal("EDIT \(named): \(refusal.message)")
+    }
+  }
+
+  /// Whether a path is a glob: a `*` or `?` in its last part
+  /// (docs/wrappfile/instructions.md § "EDIT").
+  static func isGlob(_ path: String) -> Bool {
+    let last = path.split(separator: "/").last ?? ""
+    return last.contains("*") || last.contains("?")
+  }
+
+  /// A path in the app as the person wrote it, from `Contents/`.
+  static func shown(_ file: URL, in contents: URL) -> String {
+    let parts = file.standardizedFileURL.pathComponents
+    let base = contents.standardizedFileURL.pathComponents
+    guard parts.starts(with: base) else { return file.path(percentEncoded: false) }
+    return parts.dropFirst(base.count).joined(separator: "/")
+  }
+
+  /// The files an `--ini` target means: the file; every `*.ini` directly in a folder; or
+  /// each file a glob matches (docs/wrappfile/instructions.md § "EDIT").
+  static func iniFiles(
+    _ target: String, glob: Bool, create: Bool, in contents: URL, _ tree: AppTree
+  ) throws -> [URL] {
+    let manager = FileManager.default
+    if glob {
+      let folderPath = (target as NSString).deletingLastPathComponent
+      let pattern = (target as NSString).lastPathComponent
+      let folder = try AppPath.resolve(folderPath.isEmpty ? "." : folderPath, in: contents)
+      let names =
+        (try? manager.contentsOfDirectory(atPath: folder.path(percentEncoded: false))) ?? []
+      let matched = names.sorted().filter { Glob.matches(pattern, $0) }
+        .map { folder.appending(path: $0) }
+        .filter { isFile($0) }
+      guard !matched.isEmpty else {
+        throw Refusal("EDIT \(target): no file matches the pattern \(target)")
+      }
+      return matched
+    }
+    let url = try AppPath.resolve(target, in: contents)
+    var isFolder: ObjCBool = false
+    if manager.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder),
+      isFolder.boolValue
+    {
+      // docs/wrappfile/instructions.md § "EDIT" - --create with a folder fails the step,
+      // as only the tree shows it's one.
+      if create {
+        throw Refusal(
+          "EDIT \(target): --create makes one file, and \(target) is a folder: there's no one file to make"
+        )
+      }
+      let real = Access.realPath(url)
+      let names = try manager.contentsOfDirectory(atPath: real.path(percentEncoded: false))
+      return names.sorted()
+        .filter { ($0 as NSString).pathExtension.lowercased() == "ini" }
+        .map { url.appending(path: $0) }
+        .filter { isFile($0) }
+    }
+    return [try file(target, create: create, empty: Data(), in: contents, tree)]
+  }
+
+  /// The one file a target names; with `--create`, made with `empty` if it isn't there,
+  /// with any folders above it.
+  static func file(
+    _ target: String, create: Bool, empty: Data, in contents: URL, _ tree: AppTree
+  ) throws -> URL {
+    let url = try AppPath.resolve(target, in: contents)
+    let path = url.path(percentEncoded: false)
+    var isFolder: ObjCBool = false
+    if FileManager.default.fileExists(atPath: path, isDirectory: &isFolder) {
+      if isFolder.boolValue {
+        throw Refusal("EDIT \(target): it's a folder, and this editor takes a file")
+      }
+      return url
+    }
+    guard create else {
+      throw Refusal("EDIT \(target): there's no such file (--create makes one)")
+    }
+    // A link to nothing would lead the new file wherever it points.
+    if (try? FileManager.default.attributesOfItem(atPath: path)) != nil {
+      throw Refusal("EDIT \(target): it's a link to nothing, which --create doesn't follow")
+    }
+    try tree.makeFolder(url.deletingLastPathComponent())
+    try empty.write(to: try tree.file(url))
+    return url
+  }
+
+  /// Whether what's at a URL is a file, a link to one included.
+  private static func isFile(_ url: URL) -> Bool {
+    var isFolder: ObjCBool = false
+    return FileManager.default.fileExists(
+      atPath: url.path(percentEncoded: false), isDirectory: &isFolder) && !isFolder.boolValue
+  }
+}
+
+/// A glob's last part: `*` any run of characters, `?` any one, a leading `.` matched only
+/// by a `.`, as a shell does; the rest as written (docs/wrappfile/instructions.md § "EDIT").
+package enum Glob {
+  package static func matches(_ pattern: String, _ name: String) -> Bool {
+    if name.hasPrefix(".") && !pattern.hasPrefix(".") { return false }
+    return matches(Array(pattern), Array(name))
+  }
+
+  private static func matches(_ pattern: [Character], _ name: [Character]) -> Bool {
+    // Positions reached in the name after each pattern character.
+    var reached: Set<Int> = [0]
+    for character in pattern {
+      var next: Set<Int> = []
+      for position in reached {
+        switch character {
+        case "*": next.formUnion(position...name.count)
+        case "?": if position < name.count { next.insert(position + 1) }
+        default:
+          if position < name.count && name[position] == character { next.insert(position + 1) }
+        }
+      }
+      reached = next
+      if reached.isEmpty { return false }
+    }
+    return reached.contains(name.count)
   }
 }
 

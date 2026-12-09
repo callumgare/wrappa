@@ -26,6 +26,22 @@ means the key mustn't be there. `$CASE_DIR` (the case's folder) and `$HOME`
 
 `_runner/` holds the runner's own cases.
 
+## `build/`
+
+A `Wrappfile` and what it reads, and a `case.json` with a `request` as
+`plan/`'s. The case builds the app, then checks it against what's there:
+
+- `app.json`: the built app as a JSON subset: `files` (each with its
+  `mode`), `info-plist`, `launch-json`, `codesign-verify`, and `run`, which
+  runs the app's launcher.
+- `expected-files/<path from Contents>`: a file the app must hold, compared
+  byte for byte.
+- `expected-plists/<path from Contents>`: a property list the app must hold,
+  compared by its format (XML or binary, as the expected file is) and its
+  typed contents: an integer never equals a real, nor a boolean `1`.
+- `error.json`: instead, the build must fail with this error, as a subset
+  (`{"code": "step-failed"}`).
+
 ## `lint/`
 
 A `Wrappfile` (and any modules), a `case.json` with a `request` as `plan/`'s,

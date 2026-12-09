@@ -286,6 +286,8 @@ above are implemented:
 | `path-not-allowed` | a path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)) |
 | `no-app-id` | an app with no id: neither the caller's nor `APP --default-id` |
 | `no-launch` | a target that reaches no `LAUNCH` and has no `APP --executable` |
+| `two-editors` | an `EDIT` with options of two editors (`--ini` and `--plist`), which uses one ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)) |
+| `create-with-glob` | an `EDIT --create` whose `--ini` target is a glob, with no one file to make |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

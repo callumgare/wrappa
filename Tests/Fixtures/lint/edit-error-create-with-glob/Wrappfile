@@ -1,0 +1,6 @@
+EDIT Resources/game/*.ini --create --ini=Video.Width=1280
+EDIT Resources/game/drift.ini --create --ini=Video.Width=1280
+EDIT Resources/game/ --ini=Video.Width=1280
+EDIT Resources/game/drift.ini --ini=Width=1280
+EDIT Info.plist --plist=NSHighResolutionCapable
+LAUNCH /usr/bin/true
