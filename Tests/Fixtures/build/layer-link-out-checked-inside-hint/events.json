@@ -1,0 +1,3 @@
+[
+  {"$inOrder": [{"kind": "step-started", "step": {"number": 1}}], "$only": {"kind": "step-started"}}
+]

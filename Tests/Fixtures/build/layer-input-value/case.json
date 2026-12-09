@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"What a source adds to a key\" - an input's value that isn't a path is in the key as the value",
+    "docs/building/layers.md § \"Build layers\" - a layer is restored only when the step would make it again"
+  ],
+  "about": "The step reading an input runs again when it's given another value, the step before it restored; given the first value again, the layers the first build kept are restored.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"edition": "cd"}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"request": {"inputs": {"edition": "dvd"}}},
+    {"request": {"inputs": {"edition": "cd"}}}
+  ]
+}

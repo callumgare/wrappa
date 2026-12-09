@@ -10,7 +10,10 @@ What a build makes that the next build would make the same is kept as a
   fingerprinted; and for one built from nothing, an empty tree) and its own
   inputs, every one of them, so a layer is restored only when the step would
   make it again:
-  - its text as planned, and the builder's revision for that [instruction](../glossary.md#instruction);
+  - its text as planned (its keyword, options and arguments, every value
+    worked out), but not where it was written (its file, line and `via`)
+    nor its stage's name, so a comment added above it keeps its layer; and
+    the builder's revision for that [instruction](../glossary.md#instruction);
   - each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place beside it, as planned
     ([wrappfile/processes-and-mounts.md § "Layers"](../wrappfile/processes-and-mounts.md#layers));
   - a fingerprint of each [source](../glossary.md#source) it reads from outside the tree
@@ -67,7 +70,7 @@ What a build makes that the next build would make the same is kept as a
   a file one command makes and a later one removes out of every layer. Here,
   steps written apart can share one.
 - **Today, a layer is kept after a step where one is worth it**: at the end of a
-  `LAYER-HINT` [block](../glossary.md#block); at the end of a stage another is built or copied from;
+  `LAYER-HINT` [block](../glossary.md#block), whatever its steps are (`ADD`s alone included); at the end of a stage another is built or copied from;
   and after a `RUN` or an execute step; but not inside a `LAYER-HINT`
   block, and never while a started process is alive or a `MOUNT`'s mount in
   place, when the next is kept at the first point after where nothing is. A code instruction whose steps are all instructions is
@@ -75,12 +78,18 @@ What a build makes that the next build would make the same is kept as a
   `ADD` among them keeps none.
 - **`LAYER-HINT` is a hint, not a promise**: it says its steps are worth one
   layer, kept after the last, and none between them. wrappa follows it
-  unless it has a reason not to, and logs the reason, as a `warning` event
+  unless it has a reason not to, such as a process still alive or a mount
+  still in place at its end (the layer is then kept at the first point
+  after where nothing is), and logs the reason, as a `warning` event at the
+  `LAYER-HINT`
   ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)).
 - **Every layer keeps its key's inputs**, so a miss is explained: the build
-  logs which inputs differ from the layer last used for the same slot: the
+  logs, in the `layers` category
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), which
+  inputs differ, each named (a source by its path, an input by its name),
+  from the layer last used for the same slot: the
   same step of the same build, by the built Wrappfile's real path, the
   target, the stage, and the step's `at` with its `via`
   ([planning.md § "Its schema"](planning.md#its-schema)).

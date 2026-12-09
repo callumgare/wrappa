@@ -1,0 +1,23 @@
+APP --default-id=com.example.layer
+ADD --chmod=755 $HELPER MacOS/helper
+STATE phase = "starting"
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+SIGNAL ended
+  PARAM p --kind=process
+  ON PROCESS p --end
+END
+ON STATE CHANGE phase
+  TRIGGER progress --name=${state.phase}
+END
+RUN mkdir Resources
+TRIGGER progress --name=made
+START --monitor-process=ended MacOS/helper exit 3 AS quitter
+RUN sleep 1
+STOP quitter
+SET phase = "installed"
+RUN echo one > Resources/one.txt
+TRIGGER progress --name=done
+LAUNCH /usr/bin/true

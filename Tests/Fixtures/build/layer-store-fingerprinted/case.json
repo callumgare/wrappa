@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - each store it mounts: a fingerprint of what it holds, as an input's path is fingerprinted, so a step that reads a cache store runs again when it changes",
+    "docs/wrappfile/stores.md § \"Stores\" - a step that reaches a store has the store's identity in its key, and a fingerprint of what it holds"
+  ],
+  "about": "A step mounting a cache store is restored while the store holds what it held, and runs again once a file in it changes.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {"before": {"write": {"$HOME/Library/Caches/com.example.layer/stores/com.example.layer.defaults/contents/drift.ini": "width=800\n", "$HOME/Library/Caches/com.example.layer/stores/com.example.layer.defaults/store.json": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.layer.defaults\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.layer\", \"lock\": null}\n"}}},
+    {},
+    {"before": {"write": {"$HOME/Library/Caches/com.example.layer/stores/com.example.layer.defaults/contents/drift.ini": "width=1024\n"}}}
+  ]
+}

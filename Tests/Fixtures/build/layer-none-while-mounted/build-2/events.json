@@ -1,0 +1,8 @@
+[
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 2}}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 4}}, "outcome": "ran"},
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 5}}, "outcome": "ran"},
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 7}}, "outcome": "ran"}
+  ], "$only": {"kind": "step-finished", "step": {"keyword": "RUN"}}}
+]

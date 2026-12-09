@@ -1,0 +1,3 @@
+[
+  {"$inOrder": [{"category": "layers", "message": {"$matches": "data\\.txt"}}]}
+]

@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"What a source adds to a key\" - a file or folder of the Wrappfile's folder is in the key as its hash: a file's SHA-256",
+    "docs/building/layers.md § \"Build layers\" - so a change anywhere changes every key after it, and none before"
+  ],
+  "about": "A source of the Wrappfile's folder is keyed by its hash: touched, with the same contents, the build is restored entirely; changed, the ADD and the step after it run again.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"before": {"touch": ["data.txt"]}},
+    {"before": {"write": {"data.txt": "v2\n"}}}
+  ]
+}

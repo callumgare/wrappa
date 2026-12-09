@@ -1,0 +1,5 @@
+STORE defaults --retention=cache --key=com.example.layer.defaults
+APP --default-id=com.example.layer
+RUN mkdir Resources
+RUN --mount=type=store,source=defaults,target=defaults/ cp defaults/drift.ini Resources/drift.ini
+LAUNCH /usr/bin/true

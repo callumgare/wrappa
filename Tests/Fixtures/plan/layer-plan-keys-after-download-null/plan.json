@@ -1,0 +1,5 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}},
+  {"keyword": "ADD", "key": null},
+  {"keyword": "RUN", "key": null}
+]}]}

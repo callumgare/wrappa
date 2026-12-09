@@ -1,0 +1,4 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+RUN echo one > Resources/one.txt
+LAUNCH /usr/bin/true

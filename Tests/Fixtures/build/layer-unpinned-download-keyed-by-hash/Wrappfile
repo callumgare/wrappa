@@ -1,0 +1,5 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+ADD $SERVER/notes.txt Resources/notes.txt
+RUN cp Resources/notes.txt Resources/copy.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,6 @@
+APP --default-id=com.example.layer
+LAYER-HINT
+  RUN mkdir -p MacOS && ln -s /bin/sh MacOS/sh
+  RUN rm MacOS/sh
+END
+LAUNCH /usr/bin/true

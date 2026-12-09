@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\" - a LAYER-HINT is never in another LAYER-HINT; a build's end holds what a stage holds but LAYER-HINT"
+  ],
+  "about": "A LAYER-HINT inside another, or in an ON BUILD END, is in the wrong context.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - the end layer is kept with no end steps too, and when the target's last step keeps none (an ADD), so a build restored entirely restores the finished tree"
+  ],
+  "about": "With no end steps and an ADD last, which keeps no layer of its own, the build's end layer still restores the whole build, the ADD included.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {}
+  ]
+}

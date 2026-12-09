@@ -1,0 +1,8 @@
+# The same steps, written lower down.
+APP --default-id=com.example.layer
+
+# Make the folder.
+RUN mkdir Resources
+
+RUN echo one > Resources/one.txt
+LAUNCH /usr/bin/true

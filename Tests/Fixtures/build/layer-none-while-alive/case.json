@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Layers\" - no layer is kept while a process is alive: everything from a START to its STOP is in one layer, kept at the first point after where nothing is alive",
+    "docs/building/layers.md § \"Build layers\" - a layer is kept never while a started process is alive, when the next is kept at the first point after where nothing is"
+  ],
+  "about": "No layer is kept beside a started process: changing the second step beside it runs every step from the START again; the layer kept at the STOP is restored when only the step after it changes, and the process isn't started.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["layer-none-while-alive"]},
+  "builds": [
+    {},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-3"}}}
+  ]
+}

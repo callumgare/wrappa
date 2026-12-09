@@ -1,0 +1,12 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "progress", "data": {"name": "made"}, "replayed": true},
+    {"kind": "trigger", "signal": "progress", "data": {"name": "installed"}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"name": "finished"}, "replayed": false}
+  ], "$only": {"kind": "trigger"}},
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 15}}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 18}}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 21}}, "outcome": "ran"}
+  ], "$only": {"kind": "step-finished", "step": {"keyword": "RUN"}}}
+]

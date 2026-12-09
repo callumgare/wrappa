@@ -1,0 +1,13 @@
+APP --default-id=com.example.layer
+LAYER-HINT
+  RUN echo one
+  LAYER-HINT
+    RUN echo two
+  END
+END
+ON BUILD END
+  LAYER-HINT
+    RUN echo end
+  END
+END
+LAUNCH /usr/bin/true

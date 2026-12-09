@@ -263,7 +263,7 @@ not more sources.
   it adds is copied from the store, so a layer may then hold a stale copy:
   that's the author's to accept
   ([stores.md](stores.md), [building/layers.md](../building/layers.md)).
-  With any other source it's an error.
+  With any other source it's an error (`rebuild-without-store`).
 - **No layer is kept after it**: a download is in the download cache
   already, and the rest is a copy or an unpack, quick to do again
   ([The layer cache](../building/layers.md)).
@@ -1477,11 +1477,13 @@ no further into it ([syntax.md](syntax.md)).
     clone of what it holds rather than the store itself
     ([Stores](stores.md)).
   - **`rebuild-on-contents-change=false`**, on a mount whose source is a
-    store (`store`, or a module's mount type), keys the step on the store
-    without what it holds, so it isn't run again when only the store's
-    contents change (a sign-in whose tokens are refreshed). wrappa reads it
-    before a mount type sees its settings, so no mount type has a setting
-    of that name ([stores.md](stores.md)).
+    store (`store`, a `bind` of a `store://` path, or a module's mount
+    type), keys the step on the store without what it holds, so it isn't
+    run again when only the store's contents change (a sign-in whose tokens
+    are refreshed). wrappa reads it before a mount type sees its settings,
+    so no mount type has a setting of that name ([stores.md](stores.md)).
+    On a `bind` of anything else, or a `fetch`, it's an error
+    (`rebuild-without-store`).
   - **`type=bind,source=<path>,target=<path>`**: a file or folder of the
     Mac's, cloned in: one the build may read
     ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),

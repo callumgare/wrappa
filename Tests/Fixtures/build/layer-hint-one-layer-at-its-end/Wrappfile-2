@@ -1,0 +1,8 @@
+APP --default-id=com.example.layer
+LAYER-HINT
+  RUN mkdir Resources
+  RUN echo one > Resources/one.txt
+  RUN echo TWO > Resources/two.txt
+END
+RUN cat Resources/one.txt Resources/two.txt > Resources/both.txt
+LAUNCH /usr/bin/true

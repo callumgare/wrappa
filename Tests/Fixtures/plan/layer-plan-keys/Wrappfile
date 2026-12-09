@@ -1,0 +1,12 @@
+APP --default-id=com.example.layer
+SIGNAL phase ON MANUAL TRIGGER
+RUN mkdir Resources
+ADD a.txt Resources/a.txt
+TRIGGER phase
+LAYER-HINT
+  RUN echo one > Resources/one.txt
+END
+ON BUILD END
+  RUN echo end > Resources/end.txt
+END
+LAUNCH /usr/bin/true

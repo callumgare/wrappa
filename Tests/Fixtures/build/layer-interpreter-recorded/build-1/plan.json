@@ -1,0 +1,4 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 2}},
+  {"keyword": "RUN", "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}], "key": null, "at": {"line": 3}}
+]}]}

@@ -1,0 +1,8 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "progress", "data": {"name": "made"}, "replayed": false},
+    {"kind": "trigger", "signal": "ended", "data": {"code": 3}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"name": "installed"}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"name": "done"}, "replayed": false}
+  ], "$only": {"kind": "trigger"}}
+]

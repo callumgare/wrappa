@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a stage's first step's parent, for one built FROM <path>, is the folder's fingerprint, as an input's path is fingerprinted",
+    "docs/wrappfile/instructions.md § \"STAGE\" - the clone isn't kept as a layer, as it's on the Mac already; the stage's steps are, their keys starting from the folder's fingerprint, so a change in the folder builds them again"
+  ],
+  "about": "A stage FROM a folder is restored when the folder is as it was, and its steps run again once a file in it is touched, the contents the same.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "update"},
+  "builds": [
+    {},
+    {},
+    {"before": {"touch": ["previous/Resources/log.txt"]}}
+  ]
+}

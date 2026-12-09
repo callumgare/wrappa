@@ -1,0 +1,8 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+MOUNT type=bind,source=assets,target=assets AS assets
+RUN cp assets/a.txt Resources/a.txt
+RUN cp assets/b.txt Resources/b-copy.txt
+UNMOUNT assets
+RUN ls Resources > Resources/listing.txt
+LAUNCH /usr/bin/true

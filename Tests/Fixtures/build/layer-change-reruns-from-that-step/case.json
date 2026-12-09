@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - every step has a key, a hash of its parent's and its own inputs: its text as planned",
+    "docs/building/layers.md § \"Build layers\" - so a change anywhere changes every key after it, and none before",
+    "docs/building/layers.md § \"Build layers\" - a build restores the deepest layer each stage has kept, and runs from the step after it"
+  ],
+  "about": "A step whose text changes runs again, and every step after it, while the steps before it are restored; the stage is built, not restored, as not every step came from a layer.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}
+  ]
+}

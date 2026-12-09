@@ -133,7 +133,9 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   "keyword": "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain
   form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
   build's steps in the run order, from 1, on through the
-  [`ON BUILD END`](instructions.md#on-build-end) steps.
+  [`ON BUILD END`](instructions.md#on-build-end) steps, as planned: a
+  stage the build doesn't build at all (below) keeps its steps' numbers,
+  so a step has the same number whether or not layers were restored.
 - **An end step is named by the stage whose `ON BUILD END` registered it**
   (`null` for a top level's), and positioned among the end steps:
   `position` and `of` count the end steps, in the order they run, not its

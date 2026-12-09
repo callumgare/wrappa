@@ -1,0 +1,7 @@
+APP --default-id=com.example.layer
+LAYER-HINT
+  ADD a.txt Resources/a.txt
+  ADD b.txt Resources/b.txt
+END
+RUN cat Resources/a.txt Resources/b.txt > Resources/all.txt
+LAUNCH /usr/bin/true

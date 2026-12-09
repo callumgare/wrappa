@@ -1,0 +1,9 @@
+APP --default-id=com.example.layer
+ADD --chmod=755 $HELPER MacOS/helper
+RUN mkdir Resources
+START MacOS/helper --tag=layer-none-while-alive sleep 30s AS server
+RUN echo one > Resources/one.txt
+RUN echo TWO > Resources/two.txt
+STOP server
+RUN echo three > Resources/three.txt
+LAUNCH /usr/bin/true

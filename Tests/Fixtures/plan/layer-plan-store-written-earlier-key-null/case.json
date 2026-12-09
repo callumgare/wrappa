@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"What a source adds to a key\" - a store an earlier step of this build writes makes the key of a step that reaches it worked out when the build reaches that step",
+    "docs/building/planning.md § \"Its schema\" - key: its layer key, in hex, or null when it's worked out when built"
+  ],
+  "about": "A step reaching a store that an earlier step of the build mounts, and so may write, has its key null, and so has every step after it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

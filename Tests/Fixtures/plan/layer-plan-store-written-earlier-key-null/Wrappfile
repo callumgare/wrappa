@@ -1,0 +1,7 @@
+STORE downloads --retention=cache --key=com.example.layer.downloads
+APP --default-id=com.example.layer
+RUN mkdir Resources
+RUN --mount=type=store,source=downloads,target=downloads/ echo hi > downloads/hi.txt
+RUN --mount=type=store,source=downloads,target=downloads/ cp downloads/hi.txt Resources/hi.txt
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

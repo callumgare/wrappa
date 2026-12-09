@@ -120,6 +120,45 @@ A case that starts processes may also have:
   with once the case has run, built or not. Any found is killed, so no test
   leaves one behind.
 
+### Builds in sequence
+
+A case that needs more than one build (a layer kept by one and restored by
+the next: the `layer-` cases) has `case.json`'s `builds`, a list, each
+entry building the case again, in order. **M3f teaches the runner this
+format**; until then the `layer-` cases are pending.
+
+- **Every build shares one set of caches**, `.isolated(at:)` in the test's
+  temporary folder (the layer cache and the download cache), and test
+  `Roots`, as [`stores/`](stores/README.md)'s cases have: `$HOME` and
+  `$TMPDIR` are the temporary home's and temporary folder's, so a case
+  gives `mac` without `home`. The case runs in a copy of itself, as one
+  with a `server` does, and the server, if any, serves every build.
+- **Each entry may have**:
+  - `before`, done before that build, in this order: `layers`
+    (`"prune"`: `wrappa.layers.prune(.standard)`; `"remove-all"`:
+    `wrappa.layers.removeAll()`), `copy` (`{"<path>": "<case file>"}`: the
+    case's file copied over the path, such as `{"Wrappfile":
+    "Wrappfile-2"}`), `write` (`{"<path>": "<text>"}`, its folders made, a
+    file already there keeping its mode), and `touch` (`["<path>"]`: the
+    modification time moved 10 seconds later, the contents left as they
+    are). A relative path is in `$CASE_DIR`; placeholders are replaced.
+  - `request`, keys that replace the case's `request`'s for that build
+    only: `inputs`, `target`, `search-path`, `allow-paths`, and `cache`
+    (`"all"` or `"off"`, `BuildRequest.cache`).
+  - `do`: `"build"`, the default, or `"plan"`, which plans the case
+    instead, as a `plan/` case does.
+- **Build *n*, counted from 1, is checked against `build-<n>/`**:
+  `events.json`, `app.json`, `error.json`, `expected-files/`,
+  `expected-plists/` and `requests.json` (the requests made during that
+  build alone), as above; `plan.json`, for a plan; and `log.json`, the
+  entries given to `Configuration.log` during that build, each as
+  `{"level", "category", "message"}`, checked as `events.json` is. A file
+  that isn't there isn't checked. Each build installs into an app of its
+  own, `Out/Built-<n>.app`. `after` is checked once the last has run.
+- **`{"$matches": "<regex>"}`**, anywhere in an expected JSON file (of any
+  area), matches a string the regex finds a match in, such as a layer key
+  in hex: `{"key": {"$matches": "^[0-9a-f]+$"}}`.
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

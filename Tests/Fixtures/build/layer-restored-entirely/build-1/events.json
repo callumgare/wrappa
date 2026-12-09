@@ -1,0 +1,9 @@
+[
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"number": 1}, "outcome": "ran"},
+    {"kind": "step-finished", "step": {"number": 2}, "outcome": "ran"},
+    {"kind": "step-finished", "step": {"number": 3}, "outcome": "ran"}
+  ], "$only": {"kind": "step-finished"}},
+  {"$inOrder": [{"kind": "output", "line": "built"}], "$only": {"kind": "output"}},
+  {"$inOrder": [{"kind": "stage-finished", "outcome": "built"}, {"kind": "build-finished", "outcome": "succeeded"}]}
+]

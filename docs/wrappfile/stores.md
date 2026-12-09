@@ -111,8 +111,8 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
     keeping the identity: a step reaching a store whose changes don't change
     what it writes (a sign-in whose tokens are refreshed, a plugin cache)
     isn't run again each time they change. It's a setting of a store mount
-    (`--mount`, `MOUNT`, and a module's mount type whose source is a
-    store), an option of `ADD store://…`, and part of a handler's `stores`
+    (`--mount`, `MOUNT`, a `bind` of a `store://` path, and a module's
+    mount type whose source is a store), an option of `ADD store://…`, and part of a handler's `stores`
     need (`"rebuild-on-contents-change": false`), for any store a build
     can reach. `true` is the default: a step whose output does depend on
     the store gets stale layers restored without it.

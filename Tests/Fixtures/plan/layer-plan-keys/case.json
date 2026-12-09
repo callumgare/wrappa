@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - in a build's stages, a node is a step as it will run, with key: its layer key, in hex",
+    "docs/building/layers.md § \"Build layers\" - every step has a key",
+    "docs/wrappfile/instructions.md § \"TRIGGER\" - it isn't a step"
+  ],
+  "about": "Every step planned in a build has its layer key in hex, a LAYER-HINT's steps and the end steps included; a TRIGGER, which isn't a step, has none.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

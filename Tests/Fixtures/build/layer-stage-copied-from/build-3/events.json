@@ -1,0 +1,11 @@
+[
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"stage": "base", "position": 1}, "outcome": "ran"}
+  ], "$only": {"kind": "step-finished", "step": {"stage": "base"}}},
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"stage": "game", "position": 1}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"stage": "game", "position": 2}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"stage": "game", "position": 3}, "outcome": "ran"},
+    {"kind": "step-finished", "step": {"stage": "game", "position": 4}, "outcome": "ran"}
+  ], "$only": {"kind": "step-finished", "step": {"stage": "game"}}}
+]

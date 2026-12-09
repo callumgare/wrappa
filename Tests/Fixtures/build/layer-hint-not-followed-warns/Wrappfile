@@ -1,0 +1,10 @@
+APP --default-id=com.example.layer
+ADD --chmod=755 $HELPER MacOS/helper
+LAYER-HINT
+  RUN mkdir Resources
+  START MacOS/helper --tag=layer-hint-not-followed-warns sleep 30s AS server
+END
+RUN echo one > Resources/one.txt
+STOP server
+RUN echo two > Resources/two.txt
+LAUNCH /usr/bin/true

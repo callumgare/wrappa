@@ -133,6 +133,8 @@ problem's line:
   ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app));
 - every `ADD --mirror` is on an `ADD` that gives `--checksum`, of a download
   ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add));
+- every `rebuild-on-contents-change=false` is on an `ADD` or a mount whose
+  source is a store ([building/layers.md](building/layers.md));
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
   path, a command a runner takes) is one it accepts: `lint` asks each, in stages it
   can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a
@@ -295,6 +297,7 @@ above are implemented:
 | `mirror-not-a-download` | an `ADD --mirror` whose source isn't a download |
 | `download-needs-a-name` | an `ADD` of a URL whose path ends in `/`, so names no file, to a destination that ends in `/` too |
 | `unpack-not-a-file` | an `ADD --unpack` whose source is a folder: only a file is unpacked |
+| `rebuild-without-store` | `rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrappfile/stores.md § "Stores"](wrappfile/stores.md#stores)) |
 | `accept-license-without-unpack` | an `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)) |
 | `program-not-found` | a program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)) |
 | `needs-command-line-tools` | a program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program |
@@ -386,7 +389,8 @@ that isn't signed, and the build has changed what it copied in (the
 - **A symlink that leads out of the app fails the build**, as signing
   would refuse it at the end (a Wine prefix's `dosdevices/z:`, pointing at
   `/`, is one). It's checked wherever a layer could be kept: after a step
-  with nothing alive or in place, and at the `STOP`, `WAIT` or `UNMOUNT`
+  with nothing alive or in place (inside a `LAYER-HINT` too, as where
+  layers are kept never changes what a build makes), and at the `STOP`, `WAIT` or `UNMOUNT`
   that ends the last of what was
   ([wrappfile/processes-and-mounts.md § "Layers"](wrappfile/processes-and-mounts.md#layers)).
   So a link that's gone by then passes, as a mount's is: one a process

@@ -1,0 +1,5 @@
+INPUT edition --kind=text
+APP --default-id=com.example.layer
+RUN mkdir Resources
+RUN echo ${input.edition} > Resources/edition.txt
+LAUNCH /usr/bin/true

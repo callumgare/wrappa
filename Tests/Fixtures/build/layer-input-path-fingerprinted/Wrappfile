@@ -1,0 +1,6 @@
+INPUT disc --kind=host-relative-path
+APP --default-id=com.example.layer
+RUN mkdir Resources
+ADD ${input.disc} Resources/disc
+RUN ls Resources/disc > Resources/listing.txt
+LAUNCH /usr/bin/true

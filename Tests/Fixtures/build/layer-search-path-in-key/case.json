@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - every step has a key: a hash of each program a step uses outside macOS and its interpreter, and the step's PATH"
+  ],
+  "about": "A RUN's key holds its PATH: built with another folder on the search path, every step runs again; with the first search path again, the first build's layers are restored.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"request": {"search-path": ["$CASE_DIR/more-bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]}},
+    {}
+  ]
+}

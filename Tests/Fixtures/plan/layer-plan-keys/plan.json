@@ -1,0 +1,7 @@
+{"stages": [{"steps": [
+  {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 3}},
+  {"keyword": "ADD", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 4}},
+  {"keyword": "TRIGGER", "key": {"$absent": true}, "at": {"line": 5}},
+  {"keyword": "LAYER-HINT", "body": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 7}}], "at": {"line": 6}}
+]}],
+ "build-end": {"steps": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 10}}]}}

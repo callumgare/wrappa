@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a build restores the deepest layer each stage has kept, reports the triggers that follow the run order of the steps it covers again, in order, from the plan being built; triggers that follow a process aren't replayed",
+    "docs/execution-model.md § \"What a restored layer replays\"",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - when a layer is restored, the lasting triggers of the steps it covers are reported again, in order, from the plan being built, so a caller hears the data the Wrappfile now gives even when it has changed since the layer was made",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a moment is reported as it happens and never replayed: a step restored from a layer runs nothing, so nothing triggers",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - no step reads a signal, so a TRIGGER written only to be followed changes no cached layer",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - trigger: replayed is true for a lasting trigger reported again for a restored layer"
+  ],
+  "about": "Restored entirely, a build reports the lasting triggers again (a TRIGGER's and a state change's), replayed, with the data the Wrappfile now gives, but not the process's end it never saw; restored up to the STOP, only the triggers before it are replayed, and those after it are reached.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-3"}}}
+  ]
+}

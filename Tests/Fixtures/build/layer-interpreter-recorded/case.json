@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"A script's interpreter\" - only when none of these knows does the step's key wait until the build reaches it",
+    "docs/building/layers.md § \"A script's interpreter\" - what's found is recorded, so the next build with the same key before finds it in the record; the plan shows the interpreter as found, or as decided when built",
+    "docs/building/planning.md § \"Its schema\" - key: its layer key, in hex, or null when it's worked out when built"
+  ],
+  "about": "A script an earlier RUN writes has its interpreter decided when built, and its key null, before the first build; planned after it, the interpreter is found (from the record, or the layer) and the key is known.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {"do": "plan"},
+    {},
+    {"do": "plan"}
+  ]
+}

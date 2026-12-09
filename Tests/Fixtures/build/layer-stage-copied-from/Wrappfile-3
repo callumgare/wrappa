@@ -1,0 +1,11 @@
+APP --default-id=com.example.layer
+STAGE base
+  RUN mkdir Resources && echo base-2 > Resources/base.txt
+END
+STAGE game
+  RUN mkdir Resources
+  RUN echo game-1 > Resources/game.txt
+  ADD stage://base/Resources/base.txt Resources/base.txt
+  RUN cat Resources/game.txt Resources/base.txt > Resources/both.txt
+  LAUNCH /usr/bin/true
+END

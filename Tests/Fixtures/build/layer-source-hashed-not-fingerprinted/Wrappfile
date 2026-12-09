@@ -1,0 +1,5 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+ADD data.txt Resources/data.txt
+RUN cp Resources/data.txt Resources/copy.txt
+LAUNCH /usr/bin/true

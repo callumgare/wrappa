@@ -1,0 +1,4 @@
+APP --default-id=com.example.layer
+RUN mkdir MacOS && printf '#!/bin/sh\nmkdir -p Resources && echo hi > Resources/hi.txt\n' > MacOS/hi && chmod 755 MacOS/hi
+RUN MacOS/hi
+LAUNCH /usr/bin/true

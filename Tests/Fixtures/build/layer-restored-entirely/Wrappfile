@@ -1,0 +1,5 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+RUN echo one > Resources/one.txt
+RUN echo two > Resources/two.txt && echo built
+LAUNCH /usr/bin/true

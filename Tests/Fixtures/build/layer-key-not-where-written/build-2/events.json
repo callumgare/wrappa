@@ -1,0 +1,6 @@
+[
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"number": 1, "at": {"line": 5}}, "outcome": "restored"},
+    {"kind": "step-finished", "step": {"number": 2, "at": {"line": 7}}, "outcome": "restored"}
+  ], "$only": {"kind": "step-finished"}}
+]
