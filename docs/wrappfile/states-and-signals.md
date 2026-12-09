@@ -133,6 +133,11 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   "keyword": "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain
   form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
   build's steps in the run order, from 1.
+- **A restored step is reported as any step is**: each step a restored
+  layer covers has its own `step-started` and `step-finished`, with the
+  outcome `restored`. A stage the build doesn't build at all, as nothing
+  still to run reads it ([building/layers.md](../building/layers.md)), has
+  no events.
 - **A `lock`** is `{"key": "com.example.drift.saves", "shared-by":
   "app-bundle-id", "stores": ["saves"]}`: the lock's key and sharing, which
   say which lock it is ([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)),
@@ -294,7 +299,9 @@ when a [`TRIGGER`](instructions.md) names the signal
   written above the one that sets it, for the same signal.
 
 wrappa looks at each watcher once a second, and reads a `LOG` in order, so no
-line is missed.
+line is missed. A watcher that can tell sooner may trigger sooner:
+`PROCESS <process> --end` for a process wrappa started may trigger as it
+ends.
 
 ### Declaring a signal
 
@@ -335,6 +342,10 @@ END
   watcher's are what it finds, and a `FIELD` says what one is: a regex group
   is text, converted to a number by `FIELD done --kind=number`, or an error
   naming the line when it isn't one.
+- **A watcher's path outside the app is read as any path is**: allowed by
+  an allowed path or an input's path, and checked as an `ADD`'s source is
+  ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
+  so `ON LOG /var/log/install.log …` needs `/var/log/install.log` allowed.
 - **A `MANUAL TRIGGER` signal with `PARAM`s is an error**, as nothing would
   arm it. A `TRIGGER` naming any other signal is an error.
 - **It has inherited scope**, as any declaration, and shares its names with
@@ -523,8 +534,11 @@ RUN --monitor-process=copying wine setup.exe
   | --- | --- |
   | `path`, `dir`, `name` | the program's path on this Mac, its folder and its file name |
   | `stdout`, `stderr` | what it writes to each, as a file |
-  | `output` | both, as a terminal shows them, as a file |
+  | `output` | both, merged in the order wrappa reads them, as a file |
 
+  The program writes to pipes, not a terminal, so one that writes
+  differently to a terminal (colours, progress bars) writes as it would to
+  a file.
   A command runner or code instruction that runs the program itself says
   which program it started
   ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).

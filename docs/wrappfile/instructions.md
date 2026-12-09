@@ -135,7 +135,8 @@ not more sources.
   - **A folder** is hashed as Nix hashes one: its NAR serialisation (the
     folder checksum, below).
   - **A source that doesn't match it fails the step.** A folder is checked as
-    it's added, so what's checked is what's in the tree.
+    it's added: what's hashed is what was added alone, before it's merged
+    into a folder already at `<dest>` and before `--chmod` changes it.
   - **It allows what it pins**: a URL pinned by one may be requested, and a
     path pinned by one read, wherever it is.
   - **Without it, the source must be allowed some other way**: a URL by
@@ -148,7 +149,9 @@ not more sources.
     `ADD` of a URL is, and never kept in the download cache, since nothing
     names it there. Its layer key includes the hash of what was downloaded, so
     a file that changed upstream makes the step, and every step after it,
-    fresh.
+    fresh. The file downloaded while the keys are worked out is the one the
+    step adds, so it's never downloaded twice in one build
+    ([building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
 - **`--mirror=<url>`**, as many as needed, is another URL for the same
   download, tried when the ones before it have failed.
   - **Only with `--checksum`**, as the checksum is what makes another URL
@@ -225,7 +228,9 @@ not more sources.
     - xar (`.xar`, and the archive inside a flat `.pkg`), and ISO 9660 disc
       images (`.iso`);
     - a disk image (`.dmg`), attached read-only and out of sight, copied
-      from, and detached, whatever happens.
+      from, and detached, whatever happens. One with several volumes gives
+      its first; macOS's own hidden files at a volume's top (`.Trashes`,
+      `.fseventsd`, `.Spotlight-V100`, `.DS_Store`) are left out.
 
     zstd (`.zst`, `.tar.zst`) isn't one: macOS's libarchive can unpack it only
     by running a `zstd` program, which macOS doesn't have, so it takes a
@@ -234,6 +239,10 @@ not more sources.
     2026-11-13, with the system's `bsdtar`: tar with each compressor, 7z, zip
     and a self-extracting zip, xar, cpio, ISO 9660, and single gzip, bzip2 and
     xz files; RAR and `.cab` are libarchive's but weren't tried.
+  - **An entry is never put outside `<dest>`**: an entry with an absolute
+    path, or with `..` in its path, fails the step, naming the entry. A
+    symlink is kept as it is, and one leading out of the app fails the
+    build as any does ([cli.md § "Signing"](../cli.md#signing)).
 - **`--rebuild-on-contents-change=false`**, for a source in a store
   (`store://<store>/…`), keys the step on the store without what it holds,
   so the step isn't run again when only the store's contents change. What
@@ -359,6 +368,15 @@ APP --executable=MacOS/second-chance-launcher \
   keeps its other keys, and only the keys `APP` and wrappa set are
   replaced (`CFBundleIdentifier`, `CFBundleName`, `CFBundleIconFile`,
   `CFBundleExecutable` and wrappa's own).
+  - **The other keys a bundle needs are set only when missing**:
+    `CFBundlePackageType` (`APPL`), `CFBundleInfoDictionaryVersion` and
+    `LSMinimumSystemVersion`, which is raised to `15.0` when it's lower, as
+    the launcher needs macOS 15.
+  - **`CFBundleIconName` is removed whenever an icon is given** (by `APP`
+    or the caller), as macOS would show the icon it names, the generic one,
+    in place of `CFBundleIconFile`'s.
+  - **The file keeps its format**: a binary `Info.plist` stays binary, and
+    an XML one XML.
 
 ## BREAK
 
@@ -471,6 +489,15 @@ as the wine module does for Windows' registry
       nothing says what its other bytes mean.
     - **A value that isn't ASCII fails the step** for such a file, as the
       bytes to write it in can't be known.
+  - **A file need not be tidy**:
+    - **A section or key that appears more than once** has every match
+      changed.
+    - **A setting that's missing** is added at the end of the last section
+      that matches.
+    - **A line with no `=` in a section** is kept as it is, and never
+      matches a key.
+    - **Quotes are part of a value**: `Name="Drift"` has the value
+      `"Drift"`, quotes included, and a value given is written as it is.
   - **`--keys-must-exist`**: each setting must already be in the file, or the
     step fails naming those that aren't.
 - **`--plist=<key>[:<type>]=<value>`** sets each top-level key of a
@@ -481,6 +508,11 @@ as the wine module does for Windows' registry
     one that doesn't parse as its type fails the step, and so does a
     `:<type>` that isn't the key's. One of another type (an array, a
     dictionary, a date, data) can't be set.
+  - **A number is read strictly**: an integer key or `:int` takes a whole
+    number only (`1.0` fails the step), and a real key or `:real` takes an
+    integer too (`1` is `1.0`).
+  - **The file's top level must be a dictionary**: one whose top level is
+    anything else fails the step.
   - **A new key is set as its `:<type>` says**:
     `--plist=NSHighResolutionCapable:bool=true` writes `<true/>`. Without
     one, it's a string.

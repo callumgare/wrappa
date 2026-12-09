@@ -70,8 +70,9 @@ its step runs.
     needs the same file waits for it rather than downloading it again.
 
   An interrupted download is resumed with `Range` where the server allows it.
-- **Downloading is polite**: one download at a time from each site, a
-  User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,
+- **Downloading is polite**: one download at a time from each site (in
+  each process using wrappa; two builds run by two processes may each have
+  one), a User-Agent naming wrappa, and waiting as `Retry-After` says on a 429 or 503,
   three times at most, and only then trying the next mirror, if there is
   one.
 - **What's cached is the file as downloaded.** Unpacking it

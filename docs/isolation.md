@@ -132,7 +132,11 @@ the program, so what's run is still written down.
   [command runner](extensions/extension-points.md#register-command-runner)
   rewrote it to, if one did. Only the first word: wrappa doesn't parse the shell,
   so `cd x && node …`, `env A=1 node …` or a pipeline's later commands
-  aren't seen.
+  aren't seen. A first word that names no program is skipped: an
+  assignment (`A=1`), or one of the shell's special built-ins or keywords
+  (`export`, `cd`, `set`, `exec`, `if`, `for`, `(`, `{`, `!`, …). So
+  `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
+  and `--uses` names one it should.
 - **Each a `RUN` names with `--uses`**, for those
   ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)).
 - **An executable handler's own file**, and each program it says it needs
@@ -155,7 +159,11 @@ When the build is planned:
    ([building/layers.md § "A script's interpreter"](building/layers.md#a-scripts-interpreter)).
 4. **One of Apple's `xcrun` stubs** (`/usr/bin/swift`, `/usr/bin/python3`,
    `/usr/bin/git`) hands off to the active developer folder
-   (`xcode-select -p`), so that folder's program is the one resolved. With
+   (`xcode-select -p`), so that folder's program is the one resolved. A
+   stub is an executable in `/usr/bin` that links `libxcselect.dylib`, and
+   the program it hands off to is the one of its name in `<developer
+   folder>/usr/bin/`, or else in
+   `<developer folder>/Toolchains/XcodeDefault.xctoolchain/usr/bin/`. With
    no developer folder, the plan fails, naming the program and that it
    needs Xcode's Command Line Tools.
 5. **One that isn't found fails the plan**, naming it and the step.
@@ -179,7 +187,9 @@ needs an allowed path, as anything there does. A program that compiles as
 it runs (Swift's interpreter) may need its sandbox to allow it; what
 exactly is still to be tried.
 
-`wrappa plan` shows each program a step uses, as resolved. A [layer](glossary.md#layer)'s key
+`wrappa plan` shows each program a step uses, as resolved, and the JSON
+form has them as the step's `programs`
+([building/planning.md § "Its schema"](building/planning.md#its-schema)). A [layer](glossary.md#layer)'s key
 holds a hash of each, and of each interpreter, so a step run with another
 version is run again ([building/layers.md](building/layers.md)).
 

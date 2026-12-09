@@ -53,8 +53,10 @@ it couldn't count listed:
 
 `wrappa plan` prints it last (`needs at least 2.4 GB on Macintosh HD, and
 6.1 GB on Games, and what 3 steps write`); the JSON form has it as
-`space`: its `volumes`, each a `volume`, what it's for (`build` or
-`staging`) and its `at-least` in bytes, and the `unknown` steps.
+`space`: its `volumes`, each a `volume` (its name) and `path` (where it's
+mounted, as two volumes can share a name), what it's for (`build` or
+`staging`) and its `at-least` in bytes, and the `unknown` steps. `lint`
+plans without estimating it.
 
 ## The plan as JSON
 
@@ -125,7 +127,7 @@ there's nothing):
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
   "build-end": { "steps": [ <node>, … ] },
-  "space": { "volumes": [ { "volume": "Macintosh HD", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
+  "space": { "volumes": [ { "volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
   "launch": { "steps": [ <node>, … ] },
   "warnings": [ { "message": "…", "at": <at> } ]
 }
@@ -153,7 +155,14 @@ there's nothing):
   lock, as the lock's `key` and `shared-by` (`null` without one), as the
   launch needs them to make, check and lock.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
-  [The space it needs](#the-space-it-needs) says.
+  [The space it needs](#the-space-it-needs) says. A signal's `triggers`
+  are those that follow the run order, in order, each
+  `{"data": {…}, "after-step": <number>, "at": <at>}`: its data, the
+  `number` of the step it follows (`0` before the first), as the builder's
+  events count steps
+  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
+  and where it's written. A signal whose triggers are known only as the
+  build runs (a watcher's, a code instruction's) has `"triggers": null`.
 - **`stages`** are in the run order, a stage another one's step needs
   (`FROM`, `ADD stage://`) before it, as it's built first; each a `name`
   (as its `STAGE` declares it, a module's through the module's name as the
@@ -247,7 +256,27 @@ there's nothing):
   `execute` at launch unchanged
   ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)).
 - **In a build's stages**, a node is a step as it will run, every value
-  known.
+  known, with what else planning found for it:
+  - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`
+    when it's worked out when built
+    ([layers.md § "What a source adds to a key"](layers.md#what-a-source-adds-to-a-key));
+  - **`programs`**: each program it uses outside macOS
+    ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)),
+    `{"name", "path", "interpreter", "installation"}`: its name as written,
+    its real path, its interpreter (a program in the same shape, `"decided
+    when built"`, or `null` for none) and the installation allowed with it
+    (`null` for none);
+  - **`search-path`**: its `PATH`, a list of folders
+    ([isolation.md § "The search path"](../isolation.md#the-search-path));
+  - **`alive`**: what's alive beside it, newest first, each
+    `{"process": <its AS name, or null>, "at": <at>}` or
+    `{"mount": <its AS name, or null>, "at": <at>}`, `at` where it was
+    started or mounted
+    ([wrappfile/processes-and-mounts.md § "Known when planning"](../wrappfile/processes-and-mounts.md#known-when-planning));
+  - **`unpacker`**, for a step that unpacks: which unpacker does, as the
+    text form names it (`"zstd:2"`), `"wrappa"` for wrappa's own, or `null`
+    with its `candidates` when it's decided when built
+    ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)).
 
 **A value** in a build's steps is a JSON value, as everything there is known
 when planned. In a launch, where some aren't, every value is tagged, so

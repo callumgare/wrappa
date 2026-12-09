@@ -66,7 +66,9 @@ STOP wineserver
 What's alive at each line of a build is known when planning, as every `IF`
 in a build is decided then
 ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
-So the plan shows, for every step, the processes and mounts alive beside it,
+So the plan shows, for every step, the processes and mounts alive beside it
+(in JSON, the step's `alive`,
+[building/planning.md § "Its schema"](../building/planning.md#its-schema)),
 and a `STOP`, `WAIT` or `UNMOUNT` of one not alive there (never started, or
 already ended) fails the plan.
 
@@ -120,6 +122,7 @@ progress:
   ([states-and-signals.md § "`QUIET`: nothing for a while"](states-and-signals.md#quiet-nothing-for-a-while)).
 - **`RUN --timeout=<duration>`** ends the process and fails the step once
   it has run that long in all, progress or not, a duration such as `2h`.
+  It's the command's alone ([A `RUN`'s processes](#a-runs-processes)).
 
 ```dockerfile
 STAGE game FROM wine::macfixes-11.23-build4
@@ -137,7 +140,8 @@ END
 
 A `RUN` is contained: when its command exits, wrappa waits up to ten
 seconds for the rest of what it started to end, then stops what's left, with
-`SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. A program a `RUN` starts
+`SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. That wait
+isn't counted against `--timeout`, which is the command's own. A program a `RUN` starts
 that belongs to a started process instead (Wine's own services, started by
 a Wine program but serving the server) is left: the command runner's work
 names it, and it's stopped with that process

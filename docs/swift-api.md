@@ -221,6 +221,10 @@ build first and ask where to save afterwards.
 - **One a crash left is removed** by the next `Wrappa.init`, or the next
   `wrappa build`: each staging folder holds a [lock](glossary.md#lock) while
   its build or `StagedApp` lives, so one whose lock is free is abandoned.
+  A staging folder beside a destination is found through an index: each
+  build writes the folder's path to
+  `~/Library/Caches/wrappa/staging-index/<build id>`, removed with the
+  folder.
 
 ## Installing
 
@@ -238,7 +242,9 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
 - **An app that's running is refused**, naming its processes: any process
   whose executable is inside the app's bundle, the app's own and one it
   started from inside it (a `wineserver` in `SharedSupport/`) alike. The
-  caller asks the person to quit it.
+  caller asks the person to quit it. Only the person's own processes are
+  seen, as macOS doesn't show another account's executables without root,
+  so an app another account is running isn't refused.
 - **`wrappa.build(_:onEvent:)` with a `destination` installs too**, as
   `wrappa build --out` does.
 

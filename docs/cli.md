@@ -338,8 +338,9 @@ that isn't signed, and the build has changed what it copied in (the
   Gatekeeper refuses it as from an unidentified developer until the person
   allows it.
 - **With `--sign <identity>`** (or the [Swift API](swift-api.md)'s), it's signed with that
-  identity and the hardened runtime, for an app to share. Notarising it is
-  left to whoever shares it.
+  identity and the hardened runtime, and with a secure timestamp
+  (`--timestamp`, which asks Apple's server, so it needs the network), for
+  an app to share. Notarising it is left to whoever shares it.
 - **Either way, with the entitlements the Wrappfile's `APP`s add up to**
   (`APP --entitlement`), and none it doesn't name
   ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
@@ -361,7 +362,8 @@ that isn't signed, and the build has changed what it copied in (the
   then the app, which seals the tree, `launch.json` and
   `Info.plist`. A file in the tree that's already signed is signed again
   with the app's identity, but in an ad hoc build, one already signed ad
-  hoc with the entitlements it would be given is left as it is: signing
+  hoc with exactly the entitlements it would be given (none, when it would
+  be given none) is left as it is: signing
   rewrites a file, so it would stop sharing its blocks with the APFS
   clones of it in other apps and layers (Wine's programs and libraries,
   hundreds of megabytes in each app). A `--sign` build signs it again.
@@ -449,7 +451,7 @@ parser's tree instead and ignores all of it.
 ## wrappa store
 
 ```text
-wrappa store list
+wrappa store list [--format plain|json]
 wrappa store remove <key> (--app <id> | --all-apps | --shared) [--retention keep|cache]
 ```
 
@@ -460,6 +462,19 @@ with its retention, whether it's shared by an app (which) or by key, its
 size, and whether its lock is held. It finds the stores shared by an app
 through the index of apps with stores, never by looking through every
 app's folders ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+`--format json` prints them as one JSON document, every field always
+present:
+
+```json
+{ "format": "wrappa-stores/1",
+  "stores": [ { "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id",
+                "app": "com.example.drift", "size": 52428800, "path": "/Users/me/Library/Application Support/com.example.drift/stores/com.example.drift.saves",
+                "lock": { "held": true, "holder": { "pid": 4182, "kind": "app", "app": "com.example.drift", "since": "…" } } } ] }
+```
+
+`app` is `null` for a store shared by key; `size` is in bytes; `lock` is
+`null` for a store without one, and `holder` is `null` when it isn't held,
+otherwise as the lock's file records it.
 
 `remove` removes one, as
 [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
@@ -495,7 +510,8 @@ wrappa hash <path>
 Prints the checksum `ADD --checksum` takes for a path
 ([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)), ready to
 paste: `sha256:<hash>`, of a file's bytes or a folder's NAR serialisation.
-A symlink in a folder is hashed as a symlink, not followed. It reads only the path it's given, and exits non-zero if it can't
+A symlink in a folder is hashed as a symlink, not followed; the path given,
+if it's a symlink itself, is followed, as an `ADD`'s source is resolved. It reads only the path it's given, and exits non-zero if it can't
 read all of it.
 
 ## wrappa module

@@ -208,6 +208,11 @@ A store's folder holds three things:
   store.json    its recorded declaration
 ```
 
+- **`store.json`** records the declaration, so a program that has only
+  the store (a caller's own launcher) can check and lock it:
+  `{"format": "wrappa-store/1", "key": "<key>", "retention": "keep" | "cache" | "session", "shared-by": "app-bundle-id" | "key", "app": "<app id>" | null, "lock": {"key": "<key>", "shared-by": "app-bundle-id" | "key"} | null}`.
+  `app` is the app id for a store shared by `app-bundle-id`, and `null`
+  otherwise; `lock` is `null` for a store without `--exclusive`.
 - **Nothing a key could be named shares a level with a store's own
   files**, and a step is given `contents/` only, so it can't reach the lock
   or the declaration.
@@ -305,7 +310,9 @@ other way can corrupt a store another is using.
 - **The holder** is a JSON object written over the file's contents once it's
   locked, so whoever is refused can name it:
   `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`.
-  It's only a description. The lock is the `flock`: a file with a holder
+  `kind` is `"build"` for the builder, with `app` the id of the app being
+  built, and `"app"` for a launch; `pid` is always the process holding the
+  open file. It's only a description. The lock is the `flock`: a file with a holder
   written in it and nobody holding the lock is free.
 - **Not `fcntl` locks**: they're released when the process closes *any*
   descriptor of the file, which a library can do without the holder

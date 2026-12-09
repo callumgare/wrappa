@@ -56,7 +56,9 @@ What a build makes that the next build would make the same is kept as a
   ([`ON BUILD END`](../wrappfile/instructions.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end
   steps themselves, so a build restored entirely from the cache doesn't
-  run them again.
+  run them again. It's kept with no end steps too, and when the target's
+  last step keeps none (an `ADD`), so a build restored entirely restores
+  the finished tree.
 - **Where a layer is kept is wrappa's to decide**, for what saves the most
   time and space, and may change from one version of wrappa to the next.
   Which steps share a layer never changes what a build makes, only what a
@@ -73,11 +75,15 @@ What a build makes that the next build would make the same is kept as a
   `ADD` among them keeps none.
 - **`LAYER-HINT` is a hint, not a promise**: it says its steps are worth one
   layer, kept after the last, and none between them. wrappa follows it
-  unless it has a reason not to, and logs the reason.
+  unless it has a reason not to, and logs the reason, as a `warning` event
+  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)).
 - **Every layer keeps its key's inputs**, so a miss is explained: the build
-  logs which inputs differ from the layer last used for the same slot.
+  logs which inputs differ from the layer last used for the same slot: the
+  same step of the same build, by the built Wrappfile's real path, the
+  target, the stage, and the step's `at` with its `via`
+  ([planning.md § "Its schema"](planning.md#its-schema)).
 - **A layer is put in place whole**, under a lock on its key, so none is ever
   taken half made.
 - **Restoring clones** (`clonefile`), which costs nothing until a file
@@ -122,6 +128,10 @@ looking for a layer to restore, below.
   keys from that step on. So a URL whose file changed upstream makes its step
   and every step after it fresh, and one that didn't restores as usual. The
   plan shows such a key as worked out when built.
+- **A store an earlier step of this build writes** makes the key of a step
+  that reaches it worked out when the build reaches that step, as what it
+  holds then is only known then. Fingerprinting a store doesn't take its
+  lock ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
 
 ## A script's interpreter
 
