@@ -38,3 +38,9 @@ and `diagnostics.json`, what `wrappa lint` reports:
 
 Compared as a subset, so arrays are exact: every error is listed, in line
 order, as the report orders them. `warnings` left out isn't compared.
+
+## `fmt/`
+
+An `input.wrappfile` and the `expected.wrappfile` `wrappa fmt` writes from it,
+compared exactly. Formatting `expected.wrappfile` must leave it as it is, and
+neither may give a note.

@@ -123,6 +123,7 @@ extension ParseState {
     if endsAtAS, let (cut, asWord, name) = nameEnding(scan) {
       end = cut
       asName = name
+      asKeyword = asWord.location
       // docs/wrappfile/syntax.md § "A raw command" - lint warns about a lower-case `as`
       // ending a raw command, in case quotes were meant.
       if asWord.text != "AS" {

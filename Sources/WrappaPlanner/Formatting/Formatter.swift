@@ -1,0 +1,358 @@
+import WrappaSyntax
+
+/// A Wrappfile in the one style, and what `wrappa fmt` couldn't place.
+///
+/// See docs/cli.md § "The style".
+public struct FormatResult: Sendable, Equatable {
+  /// The file, formatted.
+  public var text: String
+  /// The lines whose signature fmt couldn't read, which keep the indentation and spacing
+  /// they're written with (`signature-unknown`), by where they are.
+  public var notes: [Problem]
+
+  public init(text: String, notes: [Problem] = []) {
+    self.text = text
+    self.notes = notes
+  }
+}
+
+/// A Wrappfile fmt couldn't read: the parser's problems. A file that doesn't parse isn't
+/// formatted, as what its lines are isn't known.
+package struct FormatFailed: Error, Sendable {
+  package var problems: [Problem]
+}
+
+/// `wrappa fmt`: writes a Wrappfile in the one style from its lossless syntax tree,
+/// never changing what it means (docs/cli.md § "The style",
+/// docs/implementation-notes.md § "The parser and the planner").
+///
+/// It lives beside the keyword table rather than in WrappaSyntax because the style reads
+/// more than a line's shape: a signature's connecting words (`FROM`, `IN`, `DIRECTLY`,
+/// a watcher's), which keywords are steps, and the instructions a file registers.
+package enum Formatter {
+  package static func format(_ text: String, file: String) throws(FormatFailed) -> FormatResult {
+    let signatures = Signatures()
+    let tree = Parser.parse(text, file: file, signatures: signatures)
+    if !tree.problems.isEmpty {
+      throw FormatFailed(problems: tree.problems.map(Problem.init))
+    }
+    var writer = FormatWriter(tree: tree, signatures: signatures)
+    return writer.write()
+  }
+}
+
+/// A body's contents in the order written: its nodes, comment lines and blank lines.
+enum LayoutElement {
+  case node(Node)
+  /// A line that's only a comment, by its row (from 0).
+  case comment(Int)
+  case blank
+
+  var isComment: Bool {
+    if case .comment = self { return true }
+    return false
+  }
+
+  var isBlank: Bool {
+    if case .blank = self { return true }
+    return false
+  }
+
+  /// The node, if it's a `STAGE`.
+  var isStage: Bool {
+    if case .node(let node) = self { return node.keywordWords == ["STAGE"] }
+    return false
+  }
+}
+
+extension Node {
+  /// The keyword's words, upper-cased.
+  var keywordWords: [String] {
+    keyword.split(separator: " ").map { $0.uppercased() }
+  }
+
+  /// The last row (from 0) the node spans, its body and closing line included.
+  var lastRow: Int {
+    var last = lineRange.upperBound - 1
+    if let end = endLocation { last = max(last, end.line - 1) }
+    for branch in branches { last = max(last, branch.lineRange.upperBound - 1) }
+    return last
+  }
+}
+
+/// Writes a parsed file back in the style.
+struct FormatWriter {
+  /// The physical lines, without a carriage return ending one.
+  var lines: [[Character]]
+  let tree: SyntaxTree
+  let signatures: Signatures
+  let custom: [String: CustomInstruction]
+  var notes: [Problem] = []
+  var output: [String] = []
+
+  init(tree: SyntaxTree, signatures: Signatures) {
+    self.tree = tree
+    self.signatures = signatures
+    lines = tree.lines.map { line in
+      var characters = Array(line)
+      if characters.last == "\r" { characters.removeLast() }
+      return characters
+    }
+    custom = CustomInstruction.registered(in: tree.nodes)
+  }
+
+  mutating func write() -> FormatResult {
+    writeAS(in: tree.nodes, context: [])
+    var top = elements(rows: 0..<lines.count, nodes: tree.nodes)
+    top = spacedTopLevel(movingStages(top))
+    render(top, indent: 0, context: [])
+    let text = output.isEmpty ? "" : output.joined(separator: "\n") + "\n"
+    return FormatResult(text: text, notes: notes)
+  }
+
+  // MARK: Layout
+
+  /// A body's elements, from its rows and its nodes.
+  func elements(rows: Range<Int>, nodes: [Node]) -> [LayoutElement] {
+    var result: [LayoutElement] = []
+    var row = rows.lowerBound
+    var next = 0
+    while row < rows.upperBound {
+      if next < nodes.count, nodes[next].lineRange.lowerBound - 1 == row {
+        result.append(.node(nodes[next]))
+        row = nodes[next].lastRow + 1
+        next += 1
+        continue
+      }
+      result.append(lines[row].allSatisfy(\.isBlank) ? .blank : .comment(row))
+      row += 1
+    }
+    return result
+  }
+
+  /// Every stage written below the first top-level step moved above it, in the order
+  /// written, with the comment lines leading into it; the rest keeps its order.
+  ///
+  /// docs/cli.md § "The style" - every stage above the first top-level step.
+  func movingStages(_ elements: [LayoutElement]) -> [LayoutElement] {
+    guard
+      let firstStep = elements.firstIndex(where: { element in
+        if case .node(let node) = element { return isStep(node) }
+        return false
+      })
+    else { return elements }
+    // The step's own leading comments stay with it.
+    var insertAt = firstStep
+    while insertAt > 0, elements[insertAt - 1].isComment { insertAt -= 1 }
+    var moved: [LayoutElement] = []
+    var rest: [LayoutElement] = []
+    var comments: [LayoutElement] = []
+    for element in elements[insertAt...] {
+      if element.isComment {
+        comments.append(element)
+      } else if element.isStage {
+        moved += comments + [element]
+        comments = []
+      } else {
+        rest += comments + [element]
+        comments = []
+      }
+    }
+    return Array(elements[..<insertAt]) + moved + rest + comments
+  }
+
+  /// Whether a top-level node is a step, which stages are moved above: what changes the
+  /// tree or runs a process, an instruction fmt can't see into (a custom or module's), or
+  /// a block holding one.
+  ///
+  /// docs/wrappfile/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
+  /// and START, STOP, WAIT, MOUNT and UNMOUNT.
+  func isStep(_ node: Node) -> Bool {
+    let words = node.keywordWords
+    switch words.first {
+    case "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT": return true
+    case "IF", "FOR", "LAYER-HINT":
+      return (node.body ?? []).contains(where: isStep)
+        || node.branches.contains { $0.body.contains(where: isStep) }
+    default: return KeywordTable.keyword(startingWith: words) == nil
+    }
+  }
+
+  /// The top level's blank lines: one before and after each stage (its leading comments
+  /// before it), none at the file's start or end, and never two in a row.
+  ///
+  /// docs/cli.md § "The style" - one blank line between stages, before the comments
+  /// that lead into a STAGE, and never two blank lines in a row.
+  func spacedTopLevel(_ elements: [LayoutElement]) -> [LayoutElement] {
+    var spaced: [LayoutElement] = []
+    var index = 0
+    while index < elements.count {
+      var end = index
+      while end < elements.count, elements[end].isComment { end += 1 }
+      if end < elements.count, elements[end].isStage {
+        spaced += [.blank] + elements[index...end] + [.blank]
+        index = end + 1
+      } else {
+        spaced.append(elements[index])
+        index += 1
+      }
+    }
+    return collapsedBlanks(spaced)
+  }
+
+  /// Blank lines with none at the start or end, and never two in a row.
+  func collapsedBlanks(_ elements: [LayoutElement]) -> [LayoutElement] {
+    var result: [LayoutElement] = []
+    for element in elements {
+      if element.isBlank && (result.last?.isBlank ?? true) { continue }
+      result.append(element)
+    }
+    while result.last?.isBlank == true { result.removeLast() }
+    return result
+  }
+
+  // MARK: Rendering
+
+  mutating func render(_ elements: [LayoutElement], indent: Int, context: [String]) {
+    for element in elements {
+      switch element {
+      case .blank: output.append("")
+      case .comment(let row):
+        output.append(spaces(indent) + trimmedEnd(lines[row].drop(while: \.isBlank)))
+      case .node(let node): render(node, indent: indent, context: context)
+      }
+    }
+  }
+
+  mutating func render(_ node: Node, indent: Int, context: [String]) {
+    guard isPlaced(node) else {
+      keepAsWritten(node)
+      return
+    }
+    let shape = self.shape(of: node, in: context)
+    let plan = LinePlan(
+      keyword: node.keywordWords, rest: shape.rest, wordsBeforeRest: shape.wordsBeforeRest)
+    writeLine(rows: node.lineRange, indent: indent, plan: plan)
+    guard let body = node.body else { return }
+    let inner = context + [node.keyword.uppercased()]
+    var start = node.lineRange.upperBound
+    var children = body
+    for branch in node.branches {
+      writeBody(rows: start..<(branch.lineRange.lowerBound - 1), nodes: children, indent, inner)
+      let words = branch.keyword.split(separator: " ").map { $0.uppercased() }
+      writeLine(
+        rows: branch.lineRange, indent: indent,
+        plan: LinePlan(keyword: words, rest: branch.expression == nil ? .words : .expression))
+      start = branch.lineRange.upperBound
+      children = branch.body
+    }
+    guard let end = node.endLocation, node.branches.last?.location != end else { return }
+    writeBody(rows: start..<(end.line - 1), nodes: children, indent, inner)
+    writeLine(rows: end.line...end.line, indent: indent, plan: LinePlan(keyword: ["END"]))
+  }
+
+  /// A body's lines, two spaces in from the line that opens it, with no blank line at
+  /// its start or end.
+  ///
+  /// docs/wrappfile/blocks-and-scope.md § "Ending a block" - fmt indents each block's
+  /// body two spaces.
+  mutating func writeBody(rows: Range<Int>, nodes: [Node], _ indent: Int, _ context: [String]) {
+    var body = collapsedBlanks(elements(rows: rows, nodes: nodes))
+    while body.first?.isBlank == true { body.removeFirst() }
+    render(body, indent: indent + 2, context: context)
+  }
+
+  mutating func writeLine(rows: ClosedRange<Int>, indent: Int, plan: LinePlan) {
+    var writer = LineWriter(lines: lines, plan: plan, indent: indent, firstRow: rows.lowerBound - 1)
+    for row in rows { writer.write(row: row - 1) }
+    output += writer.output
+  }
+
+  /// Whether fmt knows the line's signature: a keyword of the language, or an
+  /// instruction the file registers with a block. A program's, or a module's, isn't read
+  /// yet.
+  func isPlaced(_ node: Node) -> Bool {
+    var words = node.keywordWords
+    if words.first == "RETURN" {
+      words = Array(words.dropFirst().drop { $0.hasPrefix("--") })
+      if words.isEmpty { return true }
+    }
+    return KeywordTable.keyword(startingWith: words) != nil
+      || custom[words.first ?? ""]?.slots != nil
+  }
+
+  /// A line fmt can't place keeps its indentation and spacing, its keyword written in
+  /// upper case, and says so.
+  ///
+  /// docs/cli.md § "The style" - where a code instruction's program gave none, fmt keeps
+  /// the file's indentation for it, and says so.
+  mutating func keepAsWritten(_ node: Node) {
+    notes.append(
+      Problem(
+        check: "signature-unknown",
+        message:
+          "\(node.keyword.uppercased())'s signature isn't known, so its line keeps the "
+          + "indentation and spacing it's written with", location: node.location))
+    for row in node.lineRange {
+      var line = lines[row - 1]
+      if row == node.location.line {
+        var column = node.location.column - 1
+        while column < line.count, !line[column].isBlank {
+          line[column] = Character(line[column].uppercased())
+          column += 1
+        }
+      }
+      output.append(String(line))
+    }
+  }
+
+  /// The shape the parser read a node's line by.
+  func shape(of node: Node, in context: [String]) -> LineShape {
+    var words = node.keyword.split(separator: " ").map(String.init)
+    for item in node.items {
+      switch item {
+      case .word(let word): words.append(word.text)
+      case .option(let option):
+        switch option.value {
+        case nil: words.append("--" + option.name)
+        case .word(let word)?: words.append("--\(option.name)=\(word.text)")
+        case .expression(let expression)?: words.append("--\(option.name)=\(expression.text)")
+        }
+      }
+    }
+    if node.assignment != nil { words += ["=", "_"] }
+    return signatures.shape(of: words, in: context) ?? LineShape()
+  }
+
+  /// Writes each `AS` ending a placed line in upper case, where it's written.
+  ///
+  /// docs/wrappfile/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
+  mutating func writeAS(in nodes: [Node], context: [String]) {
+    for node in nodes {
+      if isPlaced(node), let at = node.asKeyword {
+        let (row, column) = (at.line - 1, at.column - 1)
+        if column + 2 <= lines[row].count,
+          String(lines[row][column..<column + 2]).lowercased() == "as"
+        {
+          lines[row].replaceSubrange(column..<column + 2, with: ["A", "S"])
+        }
+      }
+      let inner = context + [node.keyword.uppercased()]
+      writeAS(in: node.body ?? [], context: inner)
+      for branch in node.branches { writeAS(in: branch.body, context: inner) }
+    }
+  }
+}
+
+func spaces(_ count: Int) -> String { String(repeating: " ", count: count) }
+
+/// Text without the blanks ending it.
+func trimmedEnd<C: BidirectionalCollection>(_ characters: C) -> String
+where C.Element == Character {
+  String(characters.reversed().drop(while: \.isBlank).reversed())
+}
+
+extension Character {
+  /// A space or a tab, which split words.
+  var isBlank: Bool { self == " " || self == "\t" }
+}

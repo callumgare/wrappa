@@ -60,6 +60,25 @@ public final class Wrappa: Sendable {
     return try await builder.run()
   }
 
+  /// `wrappa fmt`: a Wrappfile's text in the one style, and the lines it couldn't place
+  /// (docs/cli.md § "The style"). A file that doesn't parse isn't formatted: its problems
+  /// are thrown, as a `WrappaError` with the code `problems`.
+  ///
+  /// - Parameters:
+  ///   - file: the file's name, which the notes' and problems' locations carry.
+  ///   - access: what fmt may read to find a signature: a code instruction's program, or
+  ///     a module the file uses. Until modules and programs are read, their lines are
+  ///     kept as written, with a note.
+  public func format(
+    _ text: String, file: String = "Wrappfile", access: BuildRequest.Access = .init()
+  ) async throws -> FormatResult {
+    do {
+      return try Formatter.format(text, file: file)
+    } catch {
+      throw WrappaError.problems(error.problems)
+    }
+  }
+
   func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {
     if !request.inputs.isEmpty {
       throw WrappaError.problems([

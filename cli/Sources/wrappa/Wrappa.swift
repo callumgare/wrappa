@@ -218,7 +218,7 @@ enum EventText {
   }
 }
 
-struct Fmt: NotImplemented {
+struct Fmt: WrappaRunnable {
   static let configuration = CommandConfiguration(abstract: "Writes Wrappfiles in the one style.")
   @Argument(help: "Files or folders to format.") var paths: [String]
   @Flag(help: "Change nothing; fail if any file isn't formatted.") var check = false
@@ -226,6 +226,82 @@ struct Fmt: NotImplemented {
     name: .customLong("allow-path"),
     help: "A folder or file fmt may read to find a signature. Repeatable.")
   var allowPaths: [String] = []
+
+  /// Formats each file in place, or with `--check` names each that isn't formatted;
+  /// either fails (1) when a file can't be read or parsed, and `--check` when any isn't
+  /// formatted (docs/cli.md § "wrappa fmt").
+  func execute() async throws {
+    let wrappa = try Wrappa()
+    var access = BuildRequest.Access()
+    for path in allowPaths {
+      if path == "*" { access.anyPath = true } else { access.paths.append(absolute(path)) }
+    }
+    var failed = false
+    for (shown, url) in try Self.files(paths) {
+      do {
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let result = try await reportingFailure {
+          try await wrappa.format(text, file: shown, access: access)
+        }
+        for note in result.notes {
+          let place = note.location.map { "\($0.file):\($0.line):\($0.column): " } ?? ""
+          FileHandle.standardError.write(Data("\(place)note: \(note.message)\n".utf8))
+        }
+        guard result.text != text else { continue }
+        if check {
+          print(shown)
+          failed = true
+        } else {
+          try result.text.write(to: url, atomically: true, encoding: .utf8)
+        }
+      } catch is ExitCode {
+        failed = true
+      } catch {
+        FileHandle.standardError.write(
+          Data("error: \(shown): \(error.localizedDescription)\n".utf8))
+        failed = true
+      }
+    }
+    if failed { throw ExitCode(ExitCodes.failed) }
+  }
+
+  /// The files the paths name, each with the path it's shown by: a file as given, and a
+  /// folder searched, with the folders inside it, for files named `Wrappfile` or ending
+  /// in `.wrappfile`, hidden ones left out.
+  static func files(_ paths: [String]) throws -> [(String, URL)] {
+    var files: [(String, URL)] = []
+    let manager = FileManager.default
+    for path in paths {
+      let url = absolute(path)
+      var isFolder: ObjCBool = false
+      guard manager.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder)
+      else {
+        FileHandle.standardError.write(Data("error: \(path): no such file or folder\n".utf8))
+        throw ExitCode(ExitCodes.failed)
+      }
+      guard isFolder.boolValue else {
+        files.append((path, url))
+        continue
+      }
+      let relatives =
+        (manager.enumerator(atPath: url.path(percentEncoded: false))?.allObjects
+        as? [String] ?? []).filter { relative in
+          let name = (relative as NSString).lastPathComponent
+          var isFile: ObjCBool = false
+          return (name == "Wrappfile" || name.hasSuffix(".wrappfile"))
+            && !relative.split(separator: "/").contains { $0.hasPrefix(".") }
+            && manager.fileExists(
+              atPath: url.appending(path: relative).path(percentEncoded: false),
+              isDirectory: &isFile)
+            && !isFile.boolValue
+        }
+      let prefix = path == "." ? "" : path.hasSuffix("/") ? path : path + "/"
+      for relative in relatives.sorted() {
+        files.append((prefix + relative, url.appending(path: relative)))
+      }
+    }
+    return files
+  }
 }
 
 /// A command with subcommands, which needs one: without it, the command line is wrong.

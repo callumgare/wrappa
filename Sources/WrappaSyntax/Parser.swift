@@ -74,6 +74,8 @@ struct ParseState {
   var warnings: [SyntaxProblem] = []
   /// The comment read on the current line, if any.
   var comment: String?
+  /// Where the `AS` before the current line's name is, once one is read.
+  var asKeyword: SourceLocation?
   /// The indentation of the line being read: an unclosed bracket's expression stops at
   /// a line indented no further that starts with a keyword.
   var lineIndent = 0
@@ -208,7 +210,8 @@ extension Node {
     self.init(
       keyword: header.keyword, items: header.items, assignment: header.assignment,
       expression: header.expression, raw: header.raw, asName: header.asName,
-      body: opensBody ? [] : nil, branches: [], location: header.location,
+      asKeyword: header.asKeyword, body: opensBody ? [] : nil, branches: [],
+      location: header.location,
       lineRange: header.lineRange, endLocation: nil, comment: header.comment)
   }
 }

@@ -17,7 +17,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa lint` | `wrappa.lint(_:) async throws -> LintReport` |
 | `wrappa plan` | `wrappa.plan(_:) async throws -> Plan`; `plan.text` is the plain form, `plan.json()` the JSON |
 | `wrappa build --out` | `wrappa.build(_:onEvent:)` with `request.destination`; or `startBuild(_:)`, then `StagedApp.install(at:replacing:)` |
-| `wrappa fmt` | `wrappa.format(_:access:) async throws -> String` |
+| `wrappa fmt` | `wrappa.format(_:file:access:) async throws -> FormatResult`: a file's text in, `result.text` formatted and `result.notes` the lines it couldn't place; a file that doesn't parse throws `.problems` |
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |

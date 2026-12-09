@@ -139,6 +139,7 @@ extension ParseState {
     let shortened = Expression(
       text: scan.trimmed(upTo: asStart.index), location: expression.location)
     let word = Word(pieces: [.text(String(name))], text: String(name), location: nameStart.location)
+    asKeyword = asStart.location
     return (shortened, word)
   }
 }

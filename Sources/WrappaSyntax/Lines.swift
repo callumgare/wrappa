@@ -9,6 +9,7 @@ struct LineHeader {
   var expression: Expression?
   var raw: RawCommand?
   var asName: Word?
+  var asKeyword: SourceLocation?
   var comment: String?
   var lineRange: ClosedRange<Int>
 }
@@ -38,6 +39,7 @@ extension ParseState {
   mutating func readLine(shape: LineShape) -> LineHeader {
     let firstRow = cursor.row
     comment = nil
+    asKeyword = nil
     cursor.skipBlanks()
     lineIndent = cursor.column
     var header = LineHeader(location: cursor.location, lineRange: firstRow + 1...firstRow + 1)
@@ -71,6 +73,7 @@ extension ParseState {
       }
     }
     header.comment = comment
+    header.asKeyword = header.asKeyword ?? asKeyword
     header.lineRange = firstRow + 1...cursor.row + 1
     return header
   }
@@ -105,6 +108,7 @@ extension ParseState {
       case .word(let name) = items[items.count - 1], isName(name.text)
     else { return }
     header.asName = name
+    header.asKeyword = asWord.location
     header.items.removeLast(2)
   }
 

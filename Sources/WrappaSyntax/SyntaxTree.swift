@@ -74,6 +74,9 @@ public struct Node: Sendable, Equatable {
   public var raw: RawCommand?
   /// The name after `AS`, when the line ends with one.
   public var asName: Word?
+  /// Where the `AS` before `asName` is, as written in any case, so `wrappa fmt` can write
+  /// it `AS` (docs/cli.md § "The style").
+  public var asKeyword: SourceLocation?
   /// The body's nodes, or nil when the line opens none.
   public var body: [Node]?
   /// The branches after the first, for a body with closing lines other than `END`: an
