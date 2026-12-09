@@ -53,15 +53,50 @@ above `WrappaRuntime` stay internal.
   ([app-runtime.md § "Another executable"](app-runtime.md#another-executable)).
 - **The launcher ships compiled, in the `Wrappa` product** (*agreed,
   Callum, 2026-11-21*): an app is built on a Mac with no compiler, so a
-  launcher already built is copied into each. wrappa's release builds it, a
-  universal binary from the same commit as the library, as a resource of
-  the product; a caller adds nothing to its own build. The launcher and the
-  library report the same revision, and a build refuses a launcher whose
-  revision isn't its own, so a stale binary can't ship; working on wrappa,
-  a script rebuilds it when its source changes. Each app re-signs it. It
-  holds every core module's launch code, as it's built once for every
-  caller; a core module whose launch code grows large ships it as an
-  executable handler instead, which only the apps using it carry.
+  launcher already built is copied into each. It's a universal binary,
+  checked into the repo as a resource of the product; a caller adds
+  nothing to its own build. The launcher and the library report the same
+  revision, and a build refuses a launcher whose revision isn't its own,
+  so a stale binary can't ship; working on wrappa, a script rebuilds it
+  when its source changes, and wrappa's release checks the checked-in one
+  is current. Each app re-signs it. It holds every core module's launch
+  code, as it's built once for every caller; a core module whose launch
+  code grows large ships it as an executable handler instead, which only
+  the apps using it carry.
+
+  *How, from a spike, 2026-12-09* (reworded above to match: the revision
+  can't be a git commit, as a checked-in binary can't hold the hash of the
+  commit holding it, and nothing has git at run time). Code:
+  `.local/spikes/2026-12-09-launcher-resource/`.
+  - **Where**: `Sources/Wrappa/Resources/wrappa-launcher`, mode 755,
+    declared `.copy`. About 100 KB, as the Swift runtime is the OS's. It
+    keeps its universal slices, mode and ad-hoc signature through SwiftPM.
+  - **The revision is a hash of the launcher's sources** (its target's,
+    its dependencies' and `Package.swift`). The rebuild script writes it
+    into a generated `LauncherRevision` in a small target of its own, builds
+    with `swift build -c release --arch arm64 --arch x86_64` (works with
+    the Command Line Tools alone; path from `--show-bin-path`), and
+    installs the binary with `install -m 755`, as `cp` onto an existing
+    file keeps its old mode. The launcher prints its revision for
+    `--revision`.
+  - **Two tests keep them in step**: the sources' hash equals the recorded
+    revision (catches sources changed without a rebuild), and the bundled
+    binary reports the library's revision (catches a mismatched binary).
+    Both are needed.
+  - **wrappa finds the resource bundle itself**, rather than through
+    `Bundle.module`, which looks only beside the main executable and calls
+    `fatalError` when it's missing. A caller adds nothing to its build,
+    but its packaging must ship `<package>_Wrappa.bundle` beside its
+    binary (or in an app's `Contents/Resources`); wrappa throws a typed
+    error when it can't find it, and takes a path to look in instead.
+  - **A build never needs `lipo`**, a Command Line Tools stub; re-signing
+    uses `/usr/bin/codesign`, which is macOS's own.
+  - **Not chosen**: a build-tool plugin compiling the launcher in the
+    caller's build (its architectures then follow the caller's build
+    flags, so a plain `swift build` makes an arm64-only launcher), and a
+    `binaryTarget` downloaded from a release (it needs a plugin to copy it
+    in, and a checksum updated each release; worth it only if repo size
+    comes to matter).
 
 ## Code instructions
 
