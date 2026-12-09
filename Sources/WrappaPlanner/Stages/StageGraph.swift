@@ -8,11 +8,15 @@ struct DeclID: Hashable {
   var file: Int
   var line: Int
   var column: Int
+  /// For a declaration a custom instruction's body makes, which of its uses made it: each
+  /// use declares its own (docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block").
+  var expansion = 0
 
-  init(_ file: Int, _ location: SourceLocation) {
+  init(_ file: Int, _ location: SourceLocation, expansion: Int = 0) {
     self.file = file
     line = location.line
     column = location.column
+    self.expansion = expansion
   }
 }
 

@@ -68,7 +68,7 @@ extension Keyword {
   /// `LAYER-HINT`, never in an `ON`'s body, a launch or another `LAYER-HINT`.
   static let layerHint = Keyword(
     name: "LAYER-HINT", contexts: ContextKind.build, forms: [KeywordForm(opensBody: true)],
-    body: .plain(.layerHint), milestone: "M3")
+    body: .plain(.layerHint), milestone: "M2d")
 
   /// Where an `ON` is written: never in an `ON`'s body or a build's end; in a `SIGNAL`
   /// block, its one line names the signal's watcher.

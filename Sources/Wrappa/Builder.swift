@@ -159,10 +159,12 @@ struct Builder {
   ) async throws {
     let stageName = stage.name.map(JSONValue.string) ?? .null
     emit(.stageStarted, ["stage": stageName])
-    for (position, planned) in stage.steps.enumerated() {
+    // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md § "LAYER-HINT").
+    let runnable = stage.steps.flatMap(\.runnable)
+    for (position, planned) in runnable.enumerated() {
       number += 1
       let step = BuildEvent.Step(
-        number: number, stage: stage.name, position: position + 1, of: stage.steps.count,
+        number: number, stage: stage.name, position: position + 1, of: runnable.count,
         keyword: planned.keyword, at: planned.at)
       emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
       let started = Date()
@@ -238,8 +240,8 @@ struct Builder {
   /// A build fails when the program in the app its launch runs isn't there once it's
   /// built (docs/wrappfile/instructions.md § "LAUNCH").
   private func checkLaunchProgram(in contents: URL) throws {
-    guard let launch = plan.launch, !launch.program.hasPrefix("/") else { return }
-    let program = Access.realPath(try AppPath.resolve(launch.program, in: contents))
+    guard let path = plan.launch?.program, !path.hasPrefix("/") else { return }
+    let program = Access.realPath(try AppPath.resolve(path, in: contents))
     let values = try? program.resourceValues(forKeys: [.isRegularFileKey])
     guard values?.isRegularFile == true,
       FileManager.default.isExecutableFile(atPath: program.path(percentEncoded: false))
@@ -247,8 +249,8 @@ struct Builder {
       throw WrappaError(
         code: .programMissing,
         summary:
-          "the app's launch runs \(launch.program), which isn't an executable file in the app",
-        path: launch.program)
+          "the app's launch runs \(path), which isn't an executable file in the app",
+        path: path)
     }
   }
 

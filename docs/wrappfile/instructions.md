@@ -1215,6 +1215,8 @@ a started server.
   would be (`RETURN SIGNAL …`, `RETURN START …`,
   `RETURN STORE --retention=cache`). Returning what another instruction
   returns composes: `RETURN WINE::BUSY-SIGNAL --idle-after=10s`.
+  A word naming a handle the body declares is that handle, even where an
+  instruction has the same name (`RETURN server` in `SERVER`'s own body).
 - **What the instruction returns is worked out from its `RETURN`**: from
   the node it returns (`RETURN SIGNAL …` is a signal), the declaration it
   names (`RETURN server`), or the instruction it uses
@@ -1235,6 +1237,8 @@ a started server.
 - **It's the last node of the body, or of each branch of a final `IF`**, so
   it's never an early exit: every path returns one handle, and every branch
   the same kind, checked whether it's taken or not.
+  A final `IF` returning in some branches returns in every one, with an
+  `ELSE` (`missing-return`, [cli.md § "Check ids"](../cli.md#check-ids)).
 - **A returned handle's name in the body is the body's own**, with lexical
   scope ([Lexical scope](blocks-and-scope.md#lexical-scope)). Only the
   caller's `AS` name is declared in the using stage, so an instruction

@@ -445,6 +445,18 @@ END
 What its body records (its `APP`, its `LAUNCH`) belongs to the stage
 using it, and its steps change that stage's tree.
 
+- **An instruction its body uses is found where the instruction is defined**,
+  as a value is, **then where it's used**, as the body is planned as if written
+  there: so two instructions registered one after the other can use each
+  other, and a body using itself, directly or through others, is the error
+  [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)
+  describes, rather than a name not found. `lint` checks such a use where the
+  instruction is used, as it's planned.
+- **A module's instruction declares its names under the module's name**, as
+  the importer names the module's things: `TOOLS::SETUP`, whose body declares
+  `CONST bin`, declares `${tools::const.bin}` in the stage using it
+  ([Finding a name](#finding-a-name)).
+
 #### Returning a handle
 
 A custom instruction can make something for its caller to name, a

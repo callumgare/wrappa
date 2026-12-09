@@ -1,0 +1,116 @@
+import WrappaExtensionKit
+
+extension PlannedStep {
+  /// `at`, with `via`, the custom instructions it was expanded from
+  /// (docs/building/planning.md § "Its schema").
+  var atJSON: JSONValue {
+    var json = at.json.objectValue ?? [:]
+    json["via"] = .array(via.map(JSONValue.string))
+    return .object(json)
+  }
+
+  /// A node in the generic shape every line has; a block's nodes as `body`, or its
+  /// `branches` in its place; a loop's `condition`, or `name` and `list`; what follows `=`
+  /// as `value` (docs/building/planning.md § "Its schema").
+  var json: JSONValue {
+    var json: [String: JSONValue] = [
+      "keyword": .string(keyword),
+      "options": .array(
+        options.map { option in
+          var json: [String: JSONValue] = ["name": .string(option.name)]
+          if let value = option.value { json["value"] = value }
+          return .object(json)
+        }),
+      "arguments": .array(arguments),
+      "as": .null,
+      "at": atJSON,
+    ]
+    if let branches {
+      json["branches"] = .array(
+        branches.map { ["condition": $0.condition ?? .null, "body": .array($0.body.map(\.json))] })
+    } else {
+      json["body"] = body.map { .array($0.map(\.json)) } ?? .null
+    }
+    if let condition { json["condition"] = condition }
+    if let loopName { json["name"] = .string(loopName) }
+    if let list { json["list"] = list }
+    if let value { json["value"] = value }
+    return .object(json)
+  }
+
+  /// The node as lines of text, a block's indented under it, each with where it was
+  /// written.
+  func lines(indent: String) -> [String] {
+    let place = "    # \(at.file):\(at.line)"
+    var head = text
+    if let loopName, let list { head += " \(loopName) IN \(Self.taggedText(list))" }
+    if keyword == "WHILE", let condition { head += " \(Self.taggedText(condition))" }
+    if let value { head += " = \(Self.taggedText(value))" }
+    var lines = [indent + head + place]
+    let inner = indent + "  "
+    if let branches {
+      for (index, branch) in branches.enumerated() {
+        if index > 0 {
+          let condition = branch.condition.map { " IF " + Self.taggedText($0) } ?? ""
+          lines.append(indent + "ELSE" + (keyword == "IF" ? condition : ""))
+        } else if let condition = branch.condition {
+          lines[0] = indent + head + " " + Self.taggedText(condition) + place
+        }
+        for node in branch.body { lines += node.lines(indent: inner) }
+      }
+    }
+    for node in body ?? [] { lines += node.lines(indent: inner) }
+    if body != nil || branches != nil {
+      lines.append(
+        indent
+          + (keyword == "REPEAT" ? "UNTIL " + (condition.map(Self.taggedText) ?? "") : "END"))
+    }
+    return lines
+  }
+
+  /// The step as a line of text.
+  public var text: String {
+    var words = [keyword]
+    for option in options {
+      words.append("--\(option.name)" + (option.value.map { "=" + Self.wordText($0) } ?? ""))
+    }
+    for argument in arguments {
+      if let command = WrappaExtensionKit.RawCommand(json: argument) {
+        words.append((try? command.shellText()) ?? argument.jsonText)
+      } else {
+        words.append(Self.wordText(argument))
+      }
+    }
+    return words.joined(separator: " ")
+  }
+
+  /// A value written as a word: text as it is, quoted if it has a space; anything else
+  /// as JSON.
+  static func wordText(_ value: JSONValue) -> String {
+    guard let text = value.stringValue else { return value.jsonText }
+    if text.isEmpty || text.contains(where: { $0 == " " || $0 == "\t" || $0 == "\"" }) {
+      return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
+    }
+    return text
+  }
+
+  /// A launch's tagged value as text: a value known when planned as a word, one known
+  /// when reached as its expression, in `${…}`.
+  static func taggedText(_ tagged: JSONValue) -> String {
+    tagged["value"].map(wordText) ?? "${\(tagged["expression"]?.jsonText ?? tagged.jsonText)}"
+  }
+}
+
+extension PlannedLaunch {
+  /// In a launch, every value is tagged: `{"value": …}` for one known when planned,
+  /// `{"expression": …}` for one known when reached; a block's states as the build's end
+  /// leaves them (docs/building/planning.md § "Its schema").
+  var json: JSONValue {
+    switch form {
+    case .program(let path, let arguments):
+      return ["program": ["path": .string(path), "arguments": .array(arguments)]]
+    case .steps(let steps, let states):
+      return ["steps": .array(steps.map(\.json)), "states": .object(states)]
+    }
+  }
+}

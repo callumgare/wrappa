@@ -129,6 +129,10 @@ struct Planning {
   var rootParamValues: [String: Evaluated]?
   /// Each module's one instance, by its file.
   var instances: [Int: ModuleInstance] = [:]
+  /// Custom instructions, expansions and launch blocks.
+  var flow = FlowState()
+  /// Where planning is in custom instructions' bodies.
+  var expansion = Expansion()
 
   init(request: PlanningRequest, lint: Bool = false) {
     self.request = request
@@ -188,6 +192,7 @@ struct Planning {
           location: graph.stages[cycle[0]]!.node.syntax.location))
     }
     checkScopes()
+    checkRecursion()
     scope.declaredLines = checked.declaredLines
     checkGivenInputs()
   }
@@ -228,12 +233,14 @@ struct Planning {
       if let result = await planStage(target) {
         app = result.app
         launch = result.launch
+        await planLaunchBlock(endNames: result.names)
       }
       stages = planned
     } else if !problems.contains(where: { $0.check == "nothing-to-build" }) {
       // docs/execution-model.md § "Without one" - the top level is one stage, from an
       // empty tree, its stages planned where it needs them.
       await planTopLevel(hasTree: true)
+      await planLaunchBlock(endNames: scope.names)
       stages = planned + [PlannedStage(name: nil, from: nil, steps: steps)]
     }
     readWarnings()
@@ -340,7 +347,7 @@ struct Planning {
       PlannedStep(
         keyword: signature.keyword,
         options: use.options.map { .init(name: $0.name, value: $0.value) },
-        arguments: use.arguments, at: node.location))
+        arguments: use.arguments, at: node.location, via: expansion.via))
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up

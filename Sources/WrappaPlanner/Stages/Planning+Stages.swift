@@ -29,6 +29,7 @@ struct PlanningPlace {
   var launch: PlannedLaunch?
   var hasTree: Bool
   var stage: StageKey?
+  var expansion: Expansion
 }
 
 // Planning in the run order: the top level, and each stage where the run order reaches it.
@@ -39,7 +40,7 @@ extension Planning {
   var place: PlanningPlace {
     PlanningPlace(
       names: scope.names, params: scope.params, file: scope.file, steps: steps, app: app,
-      launch: launch, hasTree: hasTree, stage: stage)
+      launch: launch, hasTree: hasTree, stage: stage, expansion: expansion)
   }
 
   mutating func enter(_ place: PlanningPlace) {
@@ -51,6 +52,7 @@ extension Planning {
     launch = place.launch
     hasTree = place.hasTree
     stage = place.stage
+    expansion = place.expansion
   }
 
   /// Whether the built Wrappfile's top level is being planned.
@@ -95,7 +97,8 @@ extension Planning {
     var start = PlanningPlace(
       names: key.file == 0 ? topNames : instances[key.file]?.names ?? [:],
       params: key.file == 0 ? rootParams() : instances[key.file]?.values ?? [:],
-      file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key)
+      file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key,
+      expansion: Expansion())
     if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
     enter(start)
     let from = await planFrom(info)

@@ -63,7 +63,7 @@ extension Planning {
     enter(
       PlanningPlace(
         names: [:], params: values, file: module, steps: [], app: AppRecord(), launch: nil,
-        hasTree: false, stage: nil))
+        hasTree: false, stage: nil, expansion: Expansion()))
     await planNodes(program.files[module].bound.nodes)
     let names = scope.names
     instances[module]?.names = names

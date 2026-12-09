@@ -1,0 +1,60 @@
+import WrappaSyntax
+
+/// A custom instruction a Wrappfile registers with a block, as planning found it where it's
+/// defined: its body, and what the body reads, the names and params there
+/// (docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block").
+struct Definition {
+  /// Its name, upper case.
+  var name: String
+  var node: BoundNode
+  /// The file it's written in.
+  var file: Int
+  /// The names where it's defined, its own included.
+  var names: NameTable
+  /// The params the blocks around it have: an outer block's, a module's.
+  var params: [String: Evaluated]
+}
+
+/// Where planning is in custom instructions' bodies: each expansion is planned as if its
+/// body were written where it's used (docs/wrappfile/instructions.md § "REGISTER INSTRUCTION").
+struct Expansion {
+  /// The expansion whose declarations are being made: 0 outside every body.
+  var id = 0
+  /// The instructions the node being planned was expanded from, outermost first
+  /// (docs/building/planning.md § "Its schema" - `via`).
+  var via: [String] = []
+  /// The names where each use being expanded is, outermost first.
+  var useSites: [NameTable] = []
+  /// Where each use being expanded is, outermost first.
+  var uses: [SourceLocation] = []
+  /// The definitions being expanded, so none is expanded inside itself.
+  var expanding: [DeclID] = []
+}
+
+/// A `LAUNCH` block reached by the build, planned once the target is, from the build's end
+/// (docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block").
+struct PendingLaunch {
+  var node: BoundNode
+  var file: Int
+  var params: [String: Evaluated]
+  /// The names at its line, for what a body it's in reads where it's defined.
+  var names: NameTable
+  var expansion: Expansion
+}
+
+/// What `IF`s, loops, custom instructions and launch blocks add to a planning run.
+struct FlowState {
+  /// Each custom instruction registered with a block, by its declaration.
+  var definitions: [DeclID: Definition] = [:]
+  /// How many expansions have been made, for the next one's id.
+  var expansions = 0
+  var pendingLaunches: [PendingLaunch] = []
+  /// Whether a launch's nodes are being planned.
+  var inLaunch = false
+  /// How deep in expansions the launch being planned starts: deeper, a node is reached
+  /// through a custom instruction it uses.
+  var launchDepth = 0
+  /// How deep in a launch's blocks planning is: a launch's own `CONST` at its top is known
+  /// when planned, one in a block when reached.
+  var launchBlocks = 0
+}

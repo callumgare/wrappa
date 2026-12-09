@@ -41,27 +41,11 @@ extension Planning {
       } else if let instruction = keyword.instruction {
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
         await planInstruction(instruction, node)
-      } else if keyword.name == "STAGE" || keyword.name == "PARAM" {
-        // A stage is planned where the run order needs it
-        // (docs/wrappfile/instructions.md § "STAGE"); a file's PARAMs are given on its USE.
-        return
-      } else if keyword.name == "USE" {
-        await planUse(node)
-      } else if keyword.name == "LAUNCH" && node.syntax.body == nil {
-        planLaunch(node.syntax)
       } else {
-        let form = node.syntax.body == nil ? "" : "'s block"
-        problems.append(
-          Problem(
-            check: "not-yet-supported",
-            message: "\(keyword.name)\(form) is planned from \(keyword.milestone)",
-            location: node.syntax.location))
+        await planOther(keyword, node)
       }
     case .custom(let name):
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(name): custom instructions are planned from M2d",
-          location: node.syntax.location))
+      await planUse(of: node, name: name)
     case .unchecked(let name):
       problems.append(
         Problem(
@@ -69,6 +53,32 @@ extension Planning {
           location: node.syntax.location))
     case .unknown:
       return
+    }
+  }
+
+  /// A node of a keyword with no instruction of its own: a block, a `USE`, a `REGISTER`,
+  /// a `LAUNCH`, a `RETURN`.
+  private mutating func planOther(_ keyword: Keyword, _ node: BoundNode) async {
+    switch keyword.name {
+    case "STAGE", "PARAM":
+      // A stage is planned where the run order needs it
+      // (docs/wrappfile/instructions.md § "STAGE"); a PARAM is its signature's.
+      return
+    case "USE": await planUse(node)
+    case "IF": await planIf(node)
+    case "FOR": await planFor(node)
+    case "LAYER-HINT": await planLayerHint(node)
+    case "RETURN": await planReturn(node)
+    case "LAUNCH" where node.syntax.body == nil: planLaunch(node.syntax)
+    case "LAUNCH": recordLaunchBlock(node)
+    case _ where keyword.words[0] == "REGISTER": planRegister(node, keyword)
+    default:
+      let form = node.syntax.body == nil ? "" : "'s block"
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message: "\(keyword.name)\(form) is planned from \(keyword.milestone)",
+          location: node.syntax.location))
     }
   }
 }

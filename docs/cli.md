@@ -221,7 +221,7 @@ above are implemented:
 | `missing-option` | an option the instruction needs, not given |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
-| `wrong-kind` | a value that isn't of its slot's kind |
+| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches' |
 | `unclosed-body` | a body left open at the end of the file, naming the line that opened it |
 | `unexpected-end` | an `END`, or a closing line, with no body open that it closes |
 | `unclosed-quote` | a quote with no closing quote on its line |
@@ -236,7 +236,7 @@ above are implemented:
 | `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
 | `value-in-unsupported-quoting` | a `${…}` in a raw command inside `$'…'`, `$"…"` or backticks, where nothing says how to quote it |
 | `value-in-comment` | a `${…}` in a raw command's shell comment, which a line break in the value would end |
-| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop |
+| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, a node a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`) |
 | `unexpected-assignment` | an ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`) |
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
@@ -264,6 +264,10 @@ above are implemented:
 | `escaped-quote` | a `\"` in an expression's quoted text, where a quote is `""` ([wrappfile/syntax.md § "After `=`"](wrappfile/syntax.md#after-)) |
 | `undeclared-name` | a value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state |
 | `declared-twice` | a name declared where it's declared already ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
+| `declared-in-branch-not-taken` | a value read that's declared only in an `IF` branch the build doesn't take, so has no value ([wrappfile/blocks-and-scope.md § "In an `IF`"](wrappfile/blocks-and-scope.md#in-an-if)) |
+| `recursive-instruction` | a custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)) |
+| `return-not-last` | a `RETURN` that isn't the last node of its body, or of a branch of a final `IF` ([wrappfile/instructions.md § "RETURN"](wrappfile/instructions.md#return)) |
+| `missing-return` | a final `IF` that returns a handle in some branches but not every one, or has no `ELSE`, so some path returns none |
 | `wrong-operand` | an operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted |
 | `divide-by-zero` | a `/` or `%` by zero |
 | `missing-key` | a key an object doesn't have, or a position past a list's end |

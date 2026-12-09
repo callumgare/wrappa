@@ -62,7 +62,8 @@ extension Planning {
       }
     }
     // The last LAUNCH reached wins (docs/wrappfile/instructions.md § "LAUNCH").
-    launch = PlannedLaunch(program: path, arguments: Array(words.dropFirst()), at: node.location)
+    launch = PlannedLaunch(
+      form: .program(path: path, arguments: Array(words.dropFirst())), at: node.location)
   }
 
   /// An option among a LAUNCH's arguments, as the word it was written as, tagged.

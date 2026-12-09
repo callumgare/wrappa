@@ -1,0 +1,6 @@
+STATE mode = "windowed"
+APP --default-id=com.example.block
+RUN true
+LAUNCH
+  RUN echo ${state.mode}
+END

@@ -23,7 +23,7 @@ extension Planning {
           location: node.syntax.location))
       return
     }
-    let id = DeclID(scope.file, node.syntax.location)
+    let id = declID(node.syntax.location)
     switch keyword {
     case "INPUT":
       planInput(name, node.syntax, id: id)
@@ -49,7 +49,7 @@ extension Planning {
   mutating func declareFailed(_ node: BoundNode) {
     guard let name = Self.name(of: node.syntax) else { return }
     let keyword = node.syntax.keyword.uppercased()
-    let id = DeclID(scope.file, node.syntax.location)
+    let id = declID(node.syntax.location)
     switch keyword {
     case "INPUT", "CONST", "STATE":
       let key = NameKey.value([], keyword.lowercased(), name)

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"LAYER-HINT\"",
+    "docs/building/planning.md § \"Its schema\" - a LAYER-HINT is kept as a node with its body, in a build's steps"
+  ],
+  "about": "A LAYER-HINT's steps run in order, as written: the file the first makes, the second removes, and the third's is there.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

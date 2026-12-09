@@ -47,6 +47,12 @@ final class Scope: ValueEnvironment {
   /// For each file, the line each value is first declared on, for saying a name read
   /// above its declaration is declared below.
   var declaredLines: [Int: [String: Int]] = [:]
+  /// The declarations made only in an `IF` branch the build didn't take: they have no value,
+  /// so reading one is an error (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+  var notTaken: Set<DeclID> = []
+  /// How many `TRY` `ELSE`s of a launch the values being read are in, where `${error.…}` is
+  /// read (docs/wrappfile/instructions.md § "TRY").
+  var tryElses = 0
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -64,12 +70,12 @@ final class Scope: ValueEnvironment {
     switch lookup.namespace {
     case "input": return try readInput(lookup, at: location)
     case "const":
-      guard let id = declaration(lookup.modules, "const", lookup.name), let value = consts[id]
-      else { throw undeclared(lookup, at: location) }
+      let id = try declared(lookup, at: location)
+      guard let value = consts[id] else { throw undeclared(lookup, at: location) }
       return value
     case "state":
-      guard let id = declaration(lookup.modules, "state", lookup.name), let state = states[id]
-      else { throw undeclared(lookup, at: location) }
+      let id = try declared(lookup, at: location)
+      guard let state = states[id] else { throw undeclared(lookup, at: location) }
       if inLaunch { return .reached(["read": .string(lookup.base)]) }
       // docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error.
       guard let value = state.value else {
@@ -88,6 +94,8 @@ final class Scope: ValueEnvironment {
         location: location)
     case "platform":
       return try readPlatform(lookup, at: location)
+    case "error":
+      return try readFailure(lookup, at: location)
     case "signal", "process", "store":
       throw Problem(
         check: "not-yet-supported",
@@ -121,9 +129,11 @@ final class Scope: ValueEnvironment {
   private func readInput(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
-    guard let id = declaration(lookup.modules, "input", lookup.name), var slot = inputs[id] else {
+    guard let id = declaration(lookup.modules, "input", lookup.name) else {
       throw undeclared(lookup, at: location)
     }
+    try checkTaken(id, lookup, at: location)
+    guard var slot = inputs[id] else { throw undeclared(lookup, at: location) }
     inputsReached.insert(lookup.name)
     guard let value = slot.value else {
       if lint {
@@ -160,5 +170,47 @@ final class Scope: ValueEnvironment {
     }
     return Problem(
       check: "undeclared-name", message: "\(lookup.base) isn't declared here", location: location)
+  }
+}
+
+extension Scope {
+  /// One declared only in a branch the build didn't take has no value, so reading it is an
+  /// error when the build is planned (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+  func checkTaken(_ id: DeclID, _ lookup: Lookup, at location: SourceLocation) throws(Problem) {
+    guard notTaken.contains(id) else { return }
+    throw Problem(
+      check: "declared-in-branch-not-taken",
+      message: "\(lookup.base) is declared only in a branch of an IF this build doesn't take, "
+        + "on line \(id.line), so it has no value here", location: location)
+  }
+}
+
+extension Scope {
+  /// `${error.…}`, read only in a `TRY`'s `ELSE`, in a launch: its `step`, `exit-code` and
+  /// `message` (docs/wrappfile/instructions.md § "TRY").
+  func readFailure(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
+    guard inLaunch && tryElses > 0 else {
+      throw Problem(
+        check: "undeclared-name",
+        message: "\(lookup.base) is read only in a TRY's ELSE, in a launch", location: location)
+    }
+    guard ["step", "exit-code", "message"].contains(lookup.name) else {
+      throw Problem(
+        check: "undeclared-name",
+        message: "\(lookup.base) isn't part of a failure: there are error.step, error.exit-code "
+          + "and error.message", location: location)
+    }
+    return .reached(["read": .string(lookup.base)])
+  }
+}
+
+extension Scope {
+  /// The declaration a lookup reads, one that has a value here.
+  func declared(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> DeclID {
+    guard let id = declaration(lookup.modules, lookup.namespace, lookup.name) else {
+      throw undeclared(lookup, at: location)
+    }
+    try checkTaken(id, lookup, at: location)
+    return id
   }
 }

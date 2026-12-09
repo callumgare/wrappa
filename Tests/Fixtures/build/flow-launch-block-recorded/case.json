@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - every app keeps it as Contents/Resources/wrappa/launch.json, the launch a block's steps and the states the launch starts from"
+  ],
+  "about": "A LAUNCH block is recorded in the app's launch.json as its planned nodes, its values tagged, with the states at the build's end.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

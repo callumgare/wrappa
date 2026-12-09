@@ -262,3 +262,8 @@ reached, worked out as the launcher reaches it:
 
 So a launch is complete as recorded: the launcher reads no Wrappfile, and
 fills in only what's known when it's reached.
+
+A launch's own `CONST` is filled in where it's read when its value is known
+when planned and it's declared at the launch's top; one declared in a block
+(an `IF`, a `TRY`), which may not run, and a `FOR`'s name, are read as
+`{"read": "const.<name>"}`, the launch running the node that declares them.

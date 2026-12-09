@@ -1,0 +1,288 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// A use being expanded: where planning was before it, and what it's expanding.
+struct ExpansionFrame {
+  var names: NameTable
+  var params: [String: Evaluated]
+  var file: Int
+  var expansion: Expansion
+  var definition: Definition
+  /// The use's name, as written, upper case (`TOOLS::INSTALL`).
+  var name: String
+  var at: SourceLocation
+}
+
+// Custom instructions: registered where they're written, and planned where they're used,
+// as if their bodies were written there.
+// - docs/wrappfile/instructions.md § "REGISTER INSTRUCTION"
+// - docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block"
+// - docs/execution-model.md § "What may be computed when" - custom instructions are macros
+extension Planning {
+  /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
+  /// the names its body reads; a program, or another extension point, isn't planned yet.
+  mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) {
+    let syntax = node.syntax
+    guard keyword.name == "REGISTER INSTRUCTION", syntax.body != nil else {
+      let what =
+        keyword.name == "REGISTER INSTRUCTION"
+        ? "a code instruction's program is asked for its signature from M5"
+        : "\(keyword.name) is planned from \(keyword.milestone)"
+      problems.append(
+        Problem(check: "not-yet-supported", message: what, location: syntax.location))
+      return
+    }
+    guard let name = syntax.firstPlainWord?.literal else { return }
+    let id = declID(syntax.location)
+    let key = NameKey.instruction(name)
+    if let existing = scope.names[key], existing.id != id {
+      // The scope check says so, at the same place.
+      problems.append(
+        Problem(
+          check: "declared-twice",
+          message: "the instruction \(name.uppercased()) is registered already here",
+          location: syntax.location))
+      return
+    }
+    scope.names[key] = NameEntry(id: id)
+    flow.definitions[id] = Definition(
+      name: name.uppercased(), node: node, file: scope.file, names: scope.names,
+      params: scope.params)
+  }
+
+  /// The definition a use names: found where the body it's written in is defined, then
+  /// where that body is used, as it's planned as if written there.
+  func definition(named name: String) -> (DeclID, Definition)? {
+    let key = NameKey.instruction(name)
+    for names in [scope.names] + expansion.useSites.reversed() {
+      if let id = names[key]?.id, let definition = flow.definitions[id] {
+        return (id, definition)
+      }
+    }
+    return nil
+  }
+
+  /// Starts planning a use's body where its instruction is defined: its `PARAM`s given
+  /// by the use's arguments and options, worked out where it's used, or their defaults.
+  /// Nil when there's nothing to expand: an instruction not registered here (reported),
+  /// or one being expanded already, a cycle the check of its `REGISTER`s reports.
+  mutating func beginExpansion(_ node: BoundNode, name: String) -> ExpansionFrame? {
+    guard let (id, definition) = definition(named: name) else {
+      if !Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {
+        problems.append(
+          Problem(
+            check: "undeclared-name",
+            message: "\(name) isn't registered here: an instruction is used below its REGISTER, "
+              + "in the stage that registers it, one built FROM it, or below the top level's",
+            location: node.syntax.location))
+      }
+      return nil
+    }
+    guard !expansion.expanding.contains(id) else { return nil }
+    // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a value from where it's used
+    // reaches the body only as a parameter, worked out there.
+    var given: [String: (Evaluated, SourceLocation)] = [:]
+    for argument in node.arguments {
+      given[argument.slot.name] = (evaluated(argument.value), argument.location)
+    }
+    for option in node.options where option.declared {
+      given[option.name] = (option.value.map { evaluated($0) } ?? .value(true), option.location)
+    }
+    let frame = ExpansionFrame(
+      names: scope.names, params: scope.params, file: scope.file, expansion: expansion,
+      definition: definition, name: name.uppercased(), at: node.syntax.location)
+    flow.expansions += 1
+    scope.names = definition.names
+    scope.file = definition.file
+    scope.params = params(of: definition, given: given)
+    expansion = Expansion(
+      id: flow.expansions, via: frame.expansion.via + [frame.name],
+      useSites: frame.expansion.useSites + [frame.names],
+      uses: frame.expansion.uses + [node.syntax.location],
+      expanding: frame.expansion.expanding + [id])
+    return frame
+  }
+
+  /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
+  /// `bool` option left out without one is `false` (docs/wrappfile/instructions.md
+  /// § "PARAM"). One not given with no default was reported by binding.
+  private mutating func params(
+    of definition: Definition, given: [String: (Evaluated, SourceLocation)]
+  ) -> [String: Evaluated] {
+    var params = definition.params
+    for param in (definition.node.syntax.body ?? []).prefix(while: {
+      $0.keyword.uppercased() == "PARAM"
+    }) {
+      let line = ParamLine(param)
+      guard let name = line.name else { continue }
+      if let kind = line.options["kind"].flatMap({ $0 }),
+        Schema.HandleKind(rawValue: kind.lowercased()) != nil
+      {
+        problems.append(
+          Problem(
+            check: "not-yet-supported",
+            message: "PARAM \(name) --kind=\(kind): a PARAM of a handle's kind is planned from M3",
+            location: param.location))
+        params[name] = .unknown
+        continue
+      }
+      let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)
+      if let (value, at) = given[name] {
+        params[name] = checked(value, schema, "\(definition.name) \(name)", at: at)
+      } else if let defaultValue {
+        params[name] = defaultValue
+      } else {
+        params[name] = schema?.type == "boolean" ? .value(false) : .unknown
+      }
+    }
+    return params
+  }
+
+  /// A bound value worked out where it's written.
+  mutating func evaluated(_ value: BoundValue) -> Evaluated {
+    switch value {
+    case .literal(let value): .value(value)
+    case .word(let word): self.value(of: word)
+    case .expression(let expression): evaluate(expression)
+    }
+  }
+
+  /// Ends a use's expansion: planning goes on where it's used, which now has what the
+  /// body declared, as declarations with inherited scope are made in the stage using it.
+  /// A name the stage has already is declared twice, at the use. A module's instruction
+  /// declares its names under the module's name, as the importer names the module's things.
+  /// See docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block".
+  mutating func endExpansion(_ frame: ExpansionFrame) {
+    let declared = scope.names
+    scope.names = frame.names
+    scope.params = frame.params
+    scope.file = frame.file
+    expansion = frame.expansion
+    let parts = frame.name.components(separatedBy: "::").dropLast()
+    let prefix =
+      frame.definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
+    for (key, entry) in declared.sorted(by: { $0.key < $1.key })
+    where frame.definition.names[key] != entry {
+      let name = prefix + key
+      if let existing = scope.names[name], existing != entry {
+        problems.append(
+          Problem(
+            check: "declared-twice",
+            message: "\(frame.name) declares \(key), which is declared here already: using an "
+              + "instruction declares what its body does, so twice in a stage is twice",
+            location: frame.at))
+        continue
+      }
+      scope.names[name] = entry
+    }
+  }
+
+  /// A custom instruction's use in a build: its body's nodes planned where it's used.
+  mutating func planUse(of node: BoundNode, name: String) async {
+    guard let frame = beginExpansion(node, name: name) else { return }
+    await planNodes(frame.definition.node.body ?? [])
+    endExpansion(frame)
+  }
+
+  /// `RETURN` in a build: one returning what another instruction returns expands it; one
+  /// naming a handle plans nothing; one making a node plans it, from M3.
+  /// See docs/wrappfile/instructions.md § "RETURN".
+  mutating func planReturn(_ node: BoundNode) async {
+    if let use = returnedUse(node) {
+      await planUse(of: use, name: use.syntax.keyword.uppercased())
+    } else if let made = node.returned {
+      problems.append(
+        Problem(
+          check: "not-yet-supported", message: "RETURN \(made.name) is planned from M3",
+          location: node.syntax.location))
+    }
+  }
+
+  /// The use a `RETURN` of another instruction makes, bound as a use of its own.
+  func returnedUse(_ node: BoundNode) -> BoundNode? {
+    guard let syntax = node.returnedUse else { return nil }
+    var use = node
+    use.syntax = syntax
+    use.meaning = .custom(syntax.keyword.uppercased())
+    use.returnedUse = nil
+    use.returned = nil
+    use.body = nil
+    return use
+  }
+
+  /// Checks no custom instruction's body uses itself, directly or through others: a cycle
+  /// is one error, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain
+  /// (docs/execution-model.md § "What may be computed when").
+  mutating func checkRecursion() {
+    for file in program.files {
+      var registers: [(name: String, node: BoundNode)] = []
+      Self.collectRegisters(file.bound.nodes, into: &registers, depth: 0)
+      var uses: [String: Set<String>] = [:]
+      for (name, node) in registers {
+        uses[name, default: []].formUnion(Self.usesIn(node.body ?? [], depth: 0))
+      }
+      var reported: Set<String> = []
+      for (name, node) in registers where !reported.contains(name) {
+        guard let chain = Self.cycle(from: name, uses: uses) else { continue }
+        reported.formUnion(chain)
+        problems.append(
+          Problem(
+            check: "recursive-instruction",
+            message: "the instruction \(name) uses itself, through "
+              + (chain + [name]).joined(separator: " › ")
+              + ": custom instructions are expanded where they're used, so never recursive",
+            location: node.syntax.location))
+      }
+    }
+  }
+
+  /// A file's `REGISTER INSTRUCTION` blocks, in the order written.
+  private static func collectRegisters(
+    _ nodes: [BoundNode], into found: inout [(name: String, node: BoundNode)], depth: Int
+  ) {
+    guard depth <= Binder.deepest else { return }
+    for node in nodes {
+      if case .keyword(let keyword) = node.meaning, keyword.name == "REGISTER INSTRUCTION",
+        node.body != nil, let name = node.syntax.firstPlainWord?.literal
+      {
+        found.append((name.uppercased(), node))
+      }
+      for body in [node.body ?? []] + node.branches {
+        collectRegisters(body, into: &found, depth: depth + 1)
+      }
+    }
+  }
+
+  /// The instructions a body uses, its own file's (a module's through `::` can't use the
+  /// file importing it), not those of the blocks it registers.
+  private static func usesIn(_ nodes: [BoundNode], depth: Int) -> Set<String> {
+    guard depth <= Binder.deepest else { return [] }
+    var found: Set<String> = []
+    for node in nodes {
+      if case .custom(let name) = node.meaning { found.insert(name) }
+      if let use = node.returnedUse { found.insert(use.keyword.uppercased()) }
+      if case .keyword(let keyword) = node.meaning, keyword.words[0] == "REGISTER" { continue }
+      for body in [node.body ?? []] + node.branches {
+        found.formUnion(usesIn(body, depth: depth + 1))
+      }
+    }
+    return found
+  }
+
+  /// A chain of uses from an instruction back to itself, starting with it, or nil.
+  private static func cycle(from start: String, uses: [String: Set<String>]) -> [String]? {
+    var seen: Set<String> = []
+    var path: [String] = [start]
+    func walk(_ name: String) -> Bool {
+      for next in (uses[name] ?? []).sorted() {
+        if next == start { return true }
+        guard uses[next] != nil, seen.insert(next).inserted else { continue }
+        path.append(next)
+        if walk(next) { return true }
+        path.removeLast()
+      }
+      return false
+    }
+    return walk(start) ? path : nil
+  }
+}

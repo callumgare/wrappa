@@ -22,6 +22,12 @@ struct ScopeCheck {
   /// For each file, the lines each value is declared on, for saying one read above its
   /// declaration is declared below.
   var declaredLines: [Int: [String: Int]] = [:]
+  /// Each custom instruction registered with a block: its body, its file, and the names
+  /// and params where it's defined.
+  var definitions: [DeclID: ScopeDefinition] = [:]
+  /// How deep in `REGISTER` blocks the check is: a custom instruction a body uses is
+  /// found where the body is used too, so it's checked when planned.
+  var handlerDepth = 0
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
@@ -191,7 +197,11 @@ extension Planning {
     switch node.meaning {
     case .custom(let name), .unchecked(let name):
       checkReads(syntax, file: file, names: names, params: params)
+      if case .custom = node.meaning {
+        declareUse(name, syntax, file: file, names: &names)
+      }
       if case .custom = node.meaning, names[NameKey.instruction(name)] == nil,
+        checked.handlerDepth == 0,
         !Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: names)
       {
         problems.append(
@@ -222,8 +232,9 @@ extension Planning {
       // A stage is checked on its own; a PARAM is its signature's.
       return
     case "LAUNCH" where syntax.body != nil:
-      // A launch starts from the build's end, and keeps what it declares to itself: planned
-      // in M2d (docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block").
+      // A launch starts from the build's end, and keeps what it declares to itself: it's
+      // checked when the target is planned, from its end
+      // (docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block").
       return
     case "SIGNAL":
       checkReads(syntax, file: file, names: names, params: params)
@@ -240,8 +251,15 @@ extension Planning {
       let own = Set(
         (syntax.body ?? []).prefix { $0.keyword.uppercased() == "PARAM" }
           .compactMap { ParamLine($0).name })
+      let id = DeclID(file, syntax.location)
+      if names[NameKey.instruction(name)]?.id == id {
+        checked.definitions[id] = ScopeDefinition(
+          node: node, file: file, names: names, params: params.union(own))
+      }
+      checked.handlerDepth += 1
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.handlerDepth -= 1
       return
     case _ where keyword.words[0] == "REGISTER":
       // Another extension point's handler: what it's given comes with M3.
@@ -286,6 +304,7 @@ extension Planning {
     }
     checkReads(syntax, file: file, names: names, params: params)
     // docs/modules/overview.md § "Importing" - a module declares no INPUTs.
+    checkHandles(keyword, node, file: file, names: &names, params: params)
     if keyword.name == "INPUT" && program.files[file].isModule {
       problems.append(
         Problem(
@@ -335,4 +354,13 @@ extension Planning {
   static let treeKeywords: Set<String> = [
     "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT",
   ]
+}
+
+/// A custom instruction registered with a block, as the scope check found it: its body, its
+/// file, and the names and params where it's defined.
+struct ScopeDefinition {
+  var node: BoundNode
+  var file: Int
+  var names: NameTable
+  var params: Set<String>
 }

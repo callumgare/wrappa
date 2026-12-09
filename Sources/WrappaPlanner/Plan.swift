@@ -68,7 +68,8 @@ public struct PlannedStage: Sendable {
   }
 }
 
-/// A step as it will run, every value known (docs/building/planning.md § "Its schema").
+/// A node as planned: in a build's stages a step as it will run, every value known; in a
+/// launch, every value tagged (docs/building/planning.md § "Its schema").
 public struct PlannedStep: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
@@ -78,6 +79,20 @@ public struct PlannedStep: Sendable, Hashable {
   public var arguments: [JSONValue]
   /// Where it was written.
   public var at: SourceLocation
+  /// The custom instructions it was expanded from, outermost first; empty for a node
+  /// written where it is.
+  public var via: [String] = []
+  /// A block's nodes: a `LAYER-HINT`'s, or a loop's in a launch.
+  public var body: [PlannedStep]?
+  /// An `IF`'s or a `TRY`'s branches, in a launch.
+  public var branches: [PlannedBranch]?
+  /// A loop's condition (`WHILE`, `UNTIL`), tagged.
+  public var condition: JSONValue?
+  /// A `FOR`'s name, and its list, tagged.
+  public var loopName: String?
+  public var list: JSONValue?
+  /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
+  public var value: JSONValue?
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -89,18 +104,54 @@ public struct PlannedStep: Sendable, Hashable {
     InstructionUse(
       options: options.map { .init(name: $0.name, value: $0.value) }, arguments: arguments)
   }
+
+  /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself
+  /// (docs/wrappfile/instructions.md § "LAYER-HINT").
+  public var runnable: [PlannedStep] {
+    keyword == "LAYER-HINT" ? (body ?? []).flatMap(\.runnable) : [self]
+  }
 }
 
-/// What a `LAUNCH` records: one program and its arguments, in M1
-/// (docs/wrappfile/instructions.md § "LAUNCH").
+/// A branch of an `IF` or a `TRY` in a launch: its condition, tagged, or nil for an `ELSE`
+/// or a `TRY`'s own body.
+public struct PlannedBranch: Sendable, Hashable {
+  public var condition: JSONValue?
+  public var body: [PlannedStep]
+}
+
+/// What a `LAUNCH` records: one program and its arguments, or a block's steps
+/// (docs/wrappfile/instructions.md § "LAUNCH", § "The block form").
 public struct PlannedLaunch: Sendable, Hashable {
-  /// A path in the app, from `Contents/`, or an absolute path of the Mac's.
-  public var program: String
-  /// Its arguments, each tagged as a launch's values are: `{"value": <text>}`, or
-  /// `{"expression": …}` for one worked out when the app is opened
-  /// (docs/building/planning.md § "Its schema").
-  public var arguments: [JSONValue]
+  public enum Form: Sendable, Hashable {
+    /// A path in the app, from `Contents/`, or an absolute path of the Mac's, and its
+    /// arguments, each tagged.
+    case program(path: String, arguments: [JSONValue])
+    /// A block's nodes, and each state the target has at the build's end, which the
+    /// launch starts from.
+    case steps([PlannedStep], states: [String: JSONValue])
+  }
+
+  public var form: Form
   public var at: SourceLocation
+  /// A block not planned yet, by its place in the planning's list: a launch starts from
+  /// the build's end, so it's planned once the target is.
+  package var block: Int?
+
+  /// The program, for one program.
+  public var program: String? {
+    if case .program(let path, _) = form { path } else { nil }
+  }
+
+  /// A program's arguments, each tagged as a launch's values are: `{"value": <text>}`, or
+  /// `{"expression": …}` for one worked out when the app is opened.
+  public var arguments: [JSONValue] {
+    if case .program(_, let arguments) = form { arguments } else { [] }
+  }
+
+  /// A block's nodes.
+  public var steps: [PlannedStep]? {
+    if case .steps(let steps, _) = form { steps } else { nil }
+  }
 }
 
 /// Something wrong with a Wrappfile, or with what it was given: the check that found
@@ -136,21 +187,21 @@ extension Plan {
     var number = 0
     var unknown: [JSONValue] = []
     for stage in stages {
-      var stepsJSON: [JSONValue] = []
-      for (position, step) in stage.steps.enumerated() {
+      // A LAYER-HINT's steps are counted as the steps they are.
+      let runnable = stage.steps.flatMap(\.runnable)
+      for (position, step) in runnable.enumerated() {
         number += 1
-        stepsJSON.append(step.json)
         // Nothing is counted yet, so every step's writes are unknown (M3 estimates).
         unknown.append([
           "number": .number(Double(number)),
           "stage": stage.name.map(JSONValue.string) ?? .null,
-          "position": .number(Double(position + 1)), "of": .number(Double(stage.steps.count)),
-          "keyword": .string(step.keyword), "at": step.at.json,
+          "position": .number(Double(position + 1)), "of": .number(Double(runnable.count)),
+          "keyword": .string(step.keyword), "at": step.atJSON,
         ])
       }
       stagesJSON.append([
         "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
-        "steps": .array(stepsJSON),
+        "steps": .array(stage.steps.map(\.json)),
       ])
     }
     return [
@@ -187,8 +238,8 @@ extension Plan {
     return try encoder.encode(json)
   }
 
-  /// The plan as text, a step a line, each with where it was written
-  /// (docs/building/planning.md).
+  /// The plan as text, a step a line, each with where it was written, a block's nodes
+  /// indented under it (docs/building/planning.md).
   public var text: String {
     var lines: [String] = []
     for stage in stages {
@@ -201,19 +252,25 @@ extension Plan {
         case nil: lines.append("STAGE \(name)")
         }
       }
-      for step in stage.steps {
-        lines.append(indent + step.text + "    # \(step.at.file):\(step.at.line)")
-      }
+      for step in stage.steps { lines += step.lines(indent: indent) }
     }
     if let launch {
-      let arguments = launch.arguments.map { tagged in
-        tagged["value"].map(PlannedStep.wordText) ?? "${\(tagged["expression"]?.jsonText ?? "")}"
-      }.joined(separator: " ")
-      lines.append(
-        "LAUNCH \(launch.program)\(arguments.isEmpty ? "" : " " + arguments)    # \(launch.at.file):\(launch.at.line)"
-      )
+      let place = "    # \(launch.at.file):\(launch.at.line)"
+      switch launch.form {
+      case .program(let path, let arguments):
+        let words = arguments.map(PlannedStep.taggedText).joined(separator: " ")
+        lines.append("LAUNCH \(path)\(words.isEmpty ? "" : " " + words)" + place)
+      case .steps(let steps, _):
+        lines.append("LAUNCH" + place)
+        for step in steps { lines += step.lines(indent: "  ") }
+        lines.append("END")
+      }
     }
-    lines.append("needs at least what \(steps.count) step\(steps.count == 1 ? "" : "s") write")
+    let count = steps.flatMap(\.runnable).count
+    lines.append(
+      count == 0
+        ? "needs no space for steps"
+        : "needs at least what \(count) step\(count == 1 ? "" : "s") write")
     return lines.joined(separator: "\n") + "\n"
   }
 }
@@ -226,62 +283,6 @@ extension PlannedApp {
       "icon": icon.map(JSONValue.string) ?? .null,
       "executable": ["launcher": .string(launcherRevision)],
       "entitlements": .array(entitlements.map(JSONValue.string)),
-    ]
-  }
-}
-
-extension PlannedStep {
-  var json: JSONValue {
-    [
-      "keyword": .string(keyword),
-      "options": .array(
-        options.map { option in
-          var json: [String: JSONValue] = ["name": .string(option.name)]
-          if let value = option.value { json["value"] = value }
-          return .object(json)
-        }),
-      "arguments": .array(arguments),
-      "as": .null,
-      "body": .null,
-      "at": at.json,
-    ]
-  }
-
-  /// The step as a line of text.
-  public var text: String {
-    var words = [keyword]
-    for option in options {
-      words.append("--\(option.name)" + (option.value.map { "=" + Self.wordText($0) } ?? ""))
-    }
-    for argument in arguments {
-      if let command = WrappaExtensionKit.RawCommand(json: argument) {
-        words.append((try? command.shellText()) ?? argument.jsonText)
-      } else {
-        words.append(Self.wordText(argument))
-      }
-    }
-    return words.joined(separator: " ")
-  }
-
-  /// A value written as a word: text as it is, quoted if it has a space; anything else
-  /// as JSON.
-  static func wordText(_ value: JSONValue) -> String {
-    guard let text = value.stringValue else { return value.jsonText }
-    if text.isEmpty || text.contains(where: { $0 == " " || $0 == "\t" || $0 == "\"" }) {
-      return "\"" + text.replacingOccurrences(of: "\"", with: "\"\"") + "\""
-    }
-    return text
-  }
-}
-
-extension PlannedLaunch {
-  /// In a launch, every value is tagged: `{"value": …}` for one known when planned.
-  var json: JSONValue {
-    [
-      "program": [
-        "path": .string(program),
-        "arguments": .array(arguments),
-      ]
     ]
   }
 }

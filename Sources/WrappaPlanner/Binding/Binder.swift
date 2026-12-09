@@ -15,6 +15,9 @@ package struct Binder {
   /// Whether a module the Wrappfile imports wasn't read, so a name with `::` nothing
   /// else has may be one of its instructions, unchecked.
   let usesModules: Bool
+  /// The handles the `REGISTER INSTRUCTION` body being bound declares, by name: a `RETURN`
+  /// naming one returns it, rather than using an instruction of that name.
+  var bodyHandles: [Set<String>] = []
 
   /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
@@ -63,7 +66,8 @@ package struct Binder {
     let before = problems.count
     let words = node.keyword.split(separator: " ").map { $0.uppercased() }
     var bound = BoundNode(
-      syntax: node, meaning: .unknown, returned: nil, context: frame.context, options: [],
+      syntax: node, meaning: .unknown, returned: nil, returnedUse: nil, context: frame.context,
+      options: [],
       arguments: [], form: nil, body: nil, branches: [], isWellFormed: true)
     var bodyRule = BodyRule.none
     var point: String?
@@ -85,9 +89,12 @@ package struct Binder {
       bound.meaning = bindUse(node, in: &frame, into: &bound, checkingContext: true)
     }
     if let body = node.body {
+      if point == "INSTRUCTION" { bodyHandles.append(Self.handleNames(in: body, depth: 0)) }
       bindBody(
         of: node, body, rule: bodyRule, point: point, frame: frame, depth: depth, into: &bound)
+      if point == "INSTRUCTION" { bodyHandles.removeLast() }
     }
+    if point == "INSTRUCTION", let body = bound.body { checkReturns(in: body) }
     bound.isWellFormed = problems.count == before
     return bound
   }
@@ -196,7 +203,8 @@ package struct Binder {
       return
     }
     let name = word.text.uppercased()
-    if custom[name] != nil || (name.contains("::") && usesModules) {
+    let isHandle = word.literal.map { bodyHandles.last?.contains($0) ?? false } ?? false
+    if !isHandle, custom[name] != nil || (name.contains("::") && usesModules) {
       var own = node
       own.items = Array(node.items[..<first])
       (bound.options, _) = bindSlots(
@@ -205,6 +213,7 @@ package struct Binder {
       use.keyword = word.text
       use.items = Array(node.items[(first + 1)...])
       use.location = word.location
+      bound.returnedUse = use
       var frame = Frame(context: .handler)
       _ = bindUse(use, in: &frame, into: &bound, checkingContext: false)
       return
@@ -238,7 +247,8 @@ package struct Binder {
     }
     let use = Keyword(
       name: name, contexts: Keyword.anywhereSteps,
-      forms: [KeywordForm(slots: custom?.slots ?? [], named: true)], milestone: "M2d")
+      forms: [KeywordForm(slots: custom?.slots ?? [], named: custom?.returns ?? true)],
+      milestone: "M2d")
     if checkingContext {
       guard accept(use, node, in: &frame) else { return .custom(name) }
     }
@@ -250,7 +260,7 @@ package struct Binder {
       unchecked.append(UncheckedUse(keyword: node.keyword, reason: reason, location: node.location))
       return .unchecked(name)
     }
-    let form = KeywordForm(slots: slots, named: true)
+    let form = KeywordForm(slots: slots, named: custom?.returns ?? true)
     bound.form = form
     (bound.options, bound.arguments) = bindSlots(node, keyword: use, form: form)
     return .custom(name)

@@ -1,0 +1,7 @@
+APP --default-id=com.example.hint
+LAYER-HINT
+  RUN mkdir -p Resources && touch Resources/temporary.txt
+  RUN rm Resources/temporary.txt
+  RUN mkdir -p MacOS && printf '#!/bin/sh\n' > MacOS/tool && chmod 755 MacOS/tool
+END
+LAUNCH MacOS/tool

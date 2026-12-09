@@ -33,6 +33,9 @@ package struct BoundNode: Sendable {
   package var meaning: Meaning
   /// For `RETURN <a node that makes one>`, the keyword of the node it returns.
   package var returned: Keyword?
+  /// For `RETURN [--kind=<kind>] <INSTRUCTION> …`, the use of the instruction it returns, as a
+  /// node of its own.
+  package var returnedUse: Node?
   /// The context it's written in.
   package var context: ContextKind
   /// Its options as written, each read by its slot where its value is known.

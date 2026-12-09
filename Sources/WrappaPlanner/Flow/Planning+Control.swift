@@ -1,0 +1,163 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+// `IF`, `FOR` and `LAYER-HINT` in a build, planned away into the steps they come to
+// (docs/building/planning.md § "Its schema" - in a build, an IF and a FOR are planned away
+// into the steps they come to; a LAYER-HINT is kept as a node with its body).
+extension Planning {
+  /// A declaration made here: by where it's written, and which use of a custom instruction
+  /// made it, as each use declares its own.
+  func declID(_ location: SourceLocation) -> DeclID {
+    DeclID(scope.file, location, expansion: expansion.id)
+  }
+
+  /// An `IF` decided while planning: only the taken branch's nodes are planned. What's
+  /// declared only in a branch not taken has no value, so reading it is an error; when the
+  /// condition isn't known (`lint` without an input), nothing is planned and what the
+  /// branches declare is unknown.
+  /// See docs/wrappfile/instructions.md § "IF", docs/wrappfile/blocks-and-scope.md
+  /// § "In an `IF`".
+  mutating func planIf(_ node: BoundNode) async {
+    let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
+    let bodies = [node.body ?? []] + node.branches
+    var taken: Int?
+    var decided = true
+    for (index, condition) in conditions.enumerated() {
+      guard let condition else {
+        taken = index
+        break
+      }
+      guard let holds = decide(condition) else {
+        decided = false
+        break
+      }
+      if holds {
+        taken = index
+        break
+      }
+    }
+    if let taken { await planNodes(bodies[taken]) }
+    for (index, body) in bodies.enumerated() where index != taken {
+      markUntaken(body, known: decided)
+    }
+  }
+
+  /// A condition known when planned: true or false; nil when it's unknown or wrong, which
+  /// is reported.
+  mutating func decide(_ condition: Expression) -> Bool? {
+    switch evaluate(condition) {
+    case .value(.bool(let holds)):
+      return holds
+    case .value(let other):
+      problems.append(
+        Problem(
+          check: "wrong-kind",
+          message: "a condition is true or false, not \(other.kindName.withArticle) \(other)",
+          location: condition.location))
+      return nil
+    case .reached:
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message: "a condition known only when reached, in a build", location: condition.location))
+      return nil
+    case .unknown:
+      return nil
+    }
+  }
+
+  /// The values a branch not taken declares: in the stage, with no value, so reading one
+  /// is an error; or unknown, when nothing decided the branch.
+  private mutating func markUntaken(_ nodes: [BoundNode], known: Bool) {
+    for node in nodes {
+      guard case .keyword(let keyword) = node.meaning else { continue }
+      switch keyword.name {
+      case "INPUT", "CONST", "STATE":
+        guard let name = Self.name(of: node.syntax) else { continue }
+        let key = NameKey.value([], keyword.name.lowercased(), name)
+        guard scope.names[key] == nil else { continue }
+        let id = declID(node.syntax.location)
+        scope.names[key] = NameEntry(id: id)
+        if known {
+          scope.notTaken.insert(id)
+        } else {
+          switch keyword.name {
+          case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
+          case "CONST": scope.consts[id] = .unknown
+          default: scope.states[id] = Scope.StateSlot(value: .unknown)
+          }
+        }
+      case "IF", "LAYER-HINT":
+        for body in [node.body ?? []] + node.branches { markUntaken(body, known: known) }
+      default:
+        continue
+      }
+    }
+  }
+
+  /// A `FOR` over a list known when planned, unrolled: its body planned once for each
+  /// item, the item read as `${const.<name>}` until its `END`. A name a `CONST` around it
+  /// already has is declared twice.
+  /// See docs/wrappfile/instructions.md § "FOR", docs/wrappfile/blocks-and-scope.md
+  /// § "In a `FOR`".
+  mutating func planFor(_ node: BoundNode) async {
+    guard let name = node.syntax.firstPlainWord?.literal, let list = node.syntax.expression else {
+      return
+    }
+    let key = NameKey.value([], "const", name)
+    guard scope.names[key] == nil else {
+      problems.append(forClash(name, at: node.syntax.location))
+      return
+    }
+    let items: [JSONValue]
+    switch evaluate(list) {
+    case .value(.array(let known)):
+      items = known
+    case .value(let other):
+      problems.append(
+        Problem(
+          check: "wrong-kind",
+          message: "FOR goes through a list, not \(other.kindName.withArticle) \(other)",
+          location: list.location))
+      return
+    case .reached:
+      problems.append(
+        Problem(
+          check: "not-yet-supported", message: "a list known only when reached, in a build",
+          location: list.location))
+      return
+    case .unknown:
+      return
+    }
+    let id = declID(node.syntax.location)
+    for item in items {
+      scope.names[key] = NameEntry(id: id)
+      scope.consts[id] = .value(item)
+      await planNodes(node.body ?? [])
+    }
+    scope.names[key] = nil
+  }
+
+  func forClash(_ name: String, at location: SourceLocation) -> Problem {
+    Problem(
+      check: "declared-twice",
+      message: "const.\(name) is declared already: a FOR's name is one no CONST around it has, "
+        + "as nothing is shadowed", location: location)
+  }
+
+  /// A `LAYER-HINT`, kept as a node with its body's steps, as its layer is the build's to
+  /// keep; where there's no tree its steps are skipped, and it's dropped
+  /// (docs/wrappfile/instructions.md § "LAYER-HINT").
+  mutating func planLayerHint(_ node: BoundNode) async {
+    let outside = steps
+    steps = []
+    await planNodes(node.body ?? [])
+    let body = steps
+    steps = outside
+    guard hasTree else { return }
+    steps.append(
+      PlannedStep(
+        keyword: "LAYER-HINT", options: [], arguments: [], at: node.syntax.location,
+        via: expansion.via, body: body))
+  }
+}

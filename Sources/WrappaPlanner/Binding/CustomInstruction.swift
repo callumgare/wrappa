@@ -7,6 +7,9 @@ import WrappaSyntax
 struct CustomInstruction {
   /// Its slots, or nil for a program's, not asked for yet.
   var slots: [SlotDeclaration]?
+  /// Whether its body returns a handle, which a use names with `AS`
+  /// (docs/wrappfile/instructions.md § "RETURN"); a program's may.
+  var returns = true
 
   /// Every instruction registered anywhere in a file's nodes, by name in upper case.
   /// Which are in scope where is worked out with scopes (M2c); until then, one registered
@@ -30,7 +33,8 @@ struct CustomInstruction {
         }),
         let text = name.literal
       {
-        found[text.uppercased()] = CustomInstruction(slots: node.body.map(slots(of:)))
+        found[text.uppercased()] = CustomInstruction(
+          slots: node.body.map(slots(of:)), returns: node.body.map { Self.returns(in: $0) } ?? true)
       }
       collect(node.body ?? [], into: &found, depth: depth + 1)
       for branch in node.branches { collect(branch.body, into: &found, depth: depth + 1) }
@@ -60,5 +64,20 @@ struct CustomInstruction {
     guard let name else { return .text }
     if case .schema(let schema) = Kinds.named(name) { return schema }
     return .any
+  }
+}
+
+extension CustomInstruction {
+  /// Whether a body has a `RETURN`, as its last node or in its `IF`s' branches.
+  static func returns(in body: [Node], depth: Int = 0) -> Bool {
+    guard depth <= Binder.deepest else { return false }
+    return body.contains { node in
+      let keyword = node.keyword.uppercased()
+      if keyword == "RETURN" || keyword.hasPrefix("RETURN ") { return true }
+      guard keyword == "IF" else { return false }
+      return ([node.body ?? []] + node.branches.map(\.body)).contains {
+        returns(in: $0, depth: depth + 1)
+      }
+    }
   }
 }
