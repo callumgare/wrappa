@@ -153,7 +153,7 @@ problem's line:
   instruction's block used there, or among an executable handler's steps or
   declared calls; `REPEAT`, `WHILE`, `BREAK` and `TRY` are only where values
   are [known when reached](glossary.md#known-when-reached) (a [launch](glossary.md#launch)), and a `FOR`'s list is known where it's
-  reached; a launch mounts nothing, and `${store.…}` is read only in
+  reached; a launch mounts nothing of wrappa's own mount types, and `${store.…}` is read only in
   a `LAUNCH` block;
 - states and signals are used as
   [wrappfile/states-and-signals.md](wrappfile/states-and-signals.md) allows:
@@ -237,6 +237,9 @@ above are implemented:
 | `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop |
 | `unexpected-assignment` | an ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`) |
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
+| `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
+| `manual-trigger-with-params` | a `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm |
+| `too-deep` | blocks nested more than 64 deep, which wrappa doesn't read |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |
@@ -334,11 +337,14 @@ wrappa fmt <file or folder>… [--check] [--allow-path <path>]…
 
 Writes Wrappfiles in the one style, in place, a folder searched, with the
 folders inside it, for files named `Wrappfile` or ending in `.wrappfile` (a
-module's, [modules/overview.md](modules/overview.md)).
+module's, [modules/overview.md](modules/overview.md)), hidden files and
+folders left out. A file that doesn't parse isn't formatted: its problems are
+printed as `lint` prints them, and fmt fails (1) once it has done the other
+files. A line it can't place is printed as a `note:`, which doesn't fail it.
 
 | Option | Meaning |
 | --- | --- |
-| `--check` | Changes nothing, names each file that isn't formatted, and fails if any isn't |
+| `--check` | Changes nothing, names each file that isn't formatted (a line each, on standard output), and fails if any isn't |
 | `--allow-path <path>` | A folder or file `fmt` may read to find a signature: a code instruction's program, or a module a file uses, outside the paths it's given. As for [`plan`](#wrappa-plan). Repeatable. |
 
 ### The style
@@ -356,23 +362,43 @@ fails on one that isn't:
   ([wrappfile/syntax.md § "Case"](wrappfile/syntax.md#case)). So an `as`
   ending a `START`'s raw command is written `AS`, showing what wrappa reads:
   `START say Save as draft` becomes `START say Save AS draft`
-  ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command));
+  ([wrappfile/syntax.md § "A raw command"](wrappfile/syntax.md#a-raw-command)).
+  An expression is wherever one is written: after `=`, the rest of an `IF`'s
+  line, a `${…}` (in a raw command too) and an option's bracketed value; a
+  word that isn't one keeps its case (`--name=True` may be text), and so do
+  quoted text, an object's key (`{in: 1}`) and a name (`const.in`). A
+  watcher's keyword is an instruction's, so it's upper case too, with the
+  connecting words of wrappa's own watchables (`ON LOG … MATCHES …`);
 - two spaces of indent for each block's body (`STAGE`, `REGISTER`,
   `SIGNAL`, `IF`, `ELSE`, `FOR`, `WHILE`, `REPEAT`, `TRY`, `LAYER-HINT`,
   `LAUNCH`, `ON`), whether a line opens one being read from its signature
   ([wrappfile/syntax.md § "What a signature tells the parser"](wrappfile/syntax.md#what-a-signature-tells-the-parser)):
   where a code instruction's program gave none, `fmt` keeps the file's
-  indentation for it, and says so;
+  indentation for it, and says so. Such a line (a module's instruction too,
+  until modules are read) keeps its spacing as well, as its words may be a
+  raw command, and only its keyword is written in upper case;
 - every stage above the first top-level step, in the order they were
   written, so the top-level steps come last. Everything else at the top level
   keeps its order. As where a stage is written never changes what it does,
   this never changes what anything reads
-  ([The top level](wrappfile/blocks-and-scope.md#the-top-level));
-- a line continued with `\` indented four spaces past its instruction;
-- one space between a line's words, but within a raw command, which is
-  the shell's and kept as written, and before a comment after a line;
+  ([The top level](wrappfile/blocks-and-scope.md#the-top-level)). A step
+  here is what runs a process or changes the tree (`ADD`, `RUN`, `EDIT`,
+  `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), a custom or module's
+  instruction, which may, or an `IF`, `FOR` or `LAYER-HINT` holding one;
+  the comment lines leading into the step (with no blank line between) stay
+  with it, the stages going above them;
+- a line continued with `\` indented four spaces past its instruction, and
+  a comment line between its continued lines with them. A line continuing an
+  expression whose bracket is open keeps the indent it had past the line it
+  continues (a tab counting as two spaces);
+- one space between a line's words, an expression's included (outside quoted
+  text), but within a raw command, which is the shell's and kept as written
+  (but for the blanks ending it, which the shell never gets), a `${…}` and an
+  option's bracketed value, and before a comment after a line;
 - one blank line between stages, before the comments that lead into a
-  `STAGE`, and never two blank lines in a row;
+  `STAGE` and after its `END`, never two blank lines in a row, and none at
+  the start or end of the file or of a body. The file ends with one line
+  break, and each line with `\n`;
 - comments kept where they are, with their text unchanged, and a comment
   after an instruction kept the distance from it it had. A comment line is
   indented as the lines of the body it's in are, and the comment lines

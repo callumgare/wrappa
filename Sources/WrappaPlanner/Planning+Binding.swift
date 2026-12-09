@@ -4,53 +4,45 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 extension Planning {
-  /// A node's options and arguments, each value read by its slot's kind
-  /// (docs/wrappfile/types.md § "A value in a word"), and paths written in full.
-  mutating func bind(_ node: Node, to signature: Signature) -> (
-    InstructionUse, [SourceLocation], [SourceLocation]
-  )? {
+  /// A bound node's use of its instruction: its options and arguments as binding read
+  /// them by their slots' kinds (docs/wrappfile/types.md § "A value in a word"), and paths
+  /// written in full; with each option's and argument's location. Options its signature
+  /// doesn't have (a command runner's, an editor's, a signal's fields) are left out, and
+  /// returned, for the plan to refuse once the instruction has been asked.
+  mutating func use(of bound: BoundNode) -> PlannedUse? {
     var options: [InstructionUse.GivenOption] = []
     var optionLocations: [SourceLocation] = []
     var arguments: [JSONValue] = []
     var argumentLocations: [SourceLocation] = []
-    let argumentSlots = signature.arguments
+    var foreign: [BoundOption] = []
     var failed = false
-    for item in node.items {
-      switch item {
-      case .option(let option):
-        let schema = signature.option(named: option.name)?.schema
-        let itemSchema =
-          signature.option(named: option.name)?.repeats == true ? schema?.items : schema
-        var value: JSONValue?
-        switch option.value {
-        case nil: value = nil
-        case .word(let word):
-          guard let text = textOf(word) else {
-            failed = true
-            continue
-          }
-          value = read(text, as: itemSchema ?? .text)
-        case .expression(let expression):
-          problems.append(notYet("an expression (\(expression.text))", expression.location))
-          failed = true
-          continue
-        }
-        options.append(.init(name: option.name, value: value))
-        optionLocations.append(option.location)
-      case .word(let word):
-        guard let text = textOf(word) else {
-          failed = true
-          continue
-        }
-        let slot =
-          argumentSlots.indices.contains(arguments.count)
-          ? argumentSlots[arguments.count] : argumentSlots.last
-        let schema = slot.map { $0.variadic ? ($0.schema.items ?? .any) : $0.schema } ?? .text
-        arguments.append(fullForm(read(text, as: schema), schema: schema, at: word.location))
-        argumentLocations.append(word.location)
+    for option in bound.options {
+      guard option.declared else {
+        foreign.append(option)
+        continue
       }
+      var value: JSONValue?
+      if let given = option.value {
+        guard let known = known(given) else {
+          failed = true
+          continue
+        }
+        value = known
+      }
+      options.append(.init(name: option.name, value: value))
+      optionLocations.append(option.location)
     }
-    if let raw = node.raw {
+    for argument in bound.arguments {
+      guard let value = known(argument.value) else {
+        failed = true
+        continue
+      }
+      let schema =
+        argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
+      arguments.append(fullForm(value, schema: schema, at: argument.location))
+      argumentLocations.append(argument.location)
+    }
+    if let raw = bound.syntax.raw {
       var parts: [WrappaExtensionKit.RawCommand.Part] = []
       for part in raw.parts {
         switch part {
@@ -63,17 +55,24 @@ extension Planning {
       arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
       argumentLocations.append(raw.location)
     }
-    if let assignment = node.assignment {
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(signature.keyword) takes no = value",
-          location: assignment.location))
-      failed = true
-    }
     if failed { return nil }
-    return (
-      InstructionUse(options: options, arguments: arguments), optionLocations, argumentLocations
-    )
+    return PlannedUse(
+      use: InstructionUse(options: options, arguments: arguments), options: optionLocations,
+      arguments: argumentLocations, foreign: foreign)
+  }
+
+  /// A bound value when it's known; one with a `${…}` in it, or an expression, isn't until
+  /// values come (M2b).
+  mutating func known(_ value: BoundValue) -> JSONValue? {
+    switch value {
+    case .literal(let value): return value
+    case .word(let word):
+      _ = textOf(word)
+      return nil
+    case .expression(let expression):
+      problems.append(notYet("an expression (\(expression.text))", expression.location))
+      return nil
+    }
   }
 
   /// A word's value for a slot: text for a slot of text, or of text with a meaning;
@@ -104,4 +103,15 @@ extension Planning {
       return value
     }
   }
+}
+
+/// A node's use of its instruction, as planning reads it from binding.
+struct PlannedUse {
+  var use: InstructionUse
+  /// Where each option is, in order.
+  var options: [SourceLocation]
+  /// Where each argument is, in order.
+  var arguments: [SourceLocation]
+  /// The options its signature doesn't have, someone else's.
+  var foreign: [BoundOption]
 }

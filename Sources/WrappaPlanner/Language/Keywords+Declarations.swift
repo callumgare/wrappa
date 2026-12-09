@@ -115,7 +115,7 @@ extension Keyword {
   /// that makes one>`, is read as that node (`Signatures.returnShape`).
   static let returnHandle = Keyword(
     name: "RETURN", contexts: [.handler],
-    forms: [KeywordForm(slots: [.option("kind"), .argument("handle")], words: .unchecked)],
+    forms: [KeywordForm(slots: [.option("kind"), .argument("handle")])],
     milestone: "M2d")
 
   /// A code instruction's keyword: its slots and where it's used from its signature
@@ -129,9 +129,20 @@ extension Keyword {
       named: signature.returns != nil)
     switch signature.keyword {
     // docs/wrappfile/syntax.md § "A raw command" - a START's command ends at its AS.
-    case "START": form.rawEndsAtAS = true
+    // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is the runner's.
+    case "START", "RUN":
+      form.rawEndsAtAS = signature.keyword == "START"
+      form.openOptions = true
+      form.openOptionsUnchecked =
+        "an option RUN or START doesn't have is its command runner's, resolved in M3"
+    // docs/wrappfile/instructions.md § "EDIT" - its options are an editor's.
+    case "EDIT":
+      form.openOptions = true
+      form.openOptionsUnchecked = "an option of an editor a module registers, resolved in M3"
     // docs/wrappfile/instructions.md § "MOUNT" - written as a word, or an object after `=`.
-    case "MOUNT": form.assignment = .optional
+    case "MOUNT":
+      form.assignment = .optional
+      form.argumentOrAssignment = true
     // docs/wrappfile/instructions.md § "TRIGGER" - its options are its signal's fields,
     // and it's what a build's ON body holds.
     case "TRIGGER":

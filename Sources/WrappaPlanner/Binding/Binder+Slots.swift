@@ -9,7 +9,7 @@ extension Binder {
   /// A node's options and arguments, read into a form's slots; what doesn't fit is
   /// reported. A value with a `${…}` in it is left to planning, which works it out (M2b).
   mutating func bindSlots(_ node: Node, keyword: Keyword, form: KeywordForm)
-    -> ([BoundOption], [BoundValue])
+    -> ([BoundOption], [BoundArgument])
   {
     let name = node.keyword.uppercased()
     guard checkLine(node, name: name, form: form) else { return ([], []) }
@@ -52,6 +52,15 @@ extension Binder {
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)
     }
+    // docs/wrappfile/instructions.md § "MOUNT" - a word, or an object after `=`.
+    let wordCount = node.items.count { if case .word = $0 { true } else { false } }
+    if form.argumentOrAssignment && (wordCount == 0) == (node.assignment == nil) {
+      report(
+        "wrong-argument-count",
+        "\(name) takes its mount as one word, or as an object after ` = `: one of the two",
+        at: node.location)
+      return false
+    }
     if form.rest == .raw && node.raw == nil {
       report("wrong-argument-count", "\(name) needs a command", at: node.location)
     }
@@ -67,9 +76,15 @@ extension Binder {
       else {
         if !form.openOptions {
           report("unknown-option", "\(name) has no option --\(option.name)", at: option.location)
+        } else if let reason = form.openOptionsUnchecked {
+          unchecked.append(
+            UncheckedUse(
+              keyword: "\(name) --\(option.name)", reason: reason, location: option.location))
         }
         bound.append(
-          BoundOption(name: option.name, value: unchecked(option.value), location: option.location))
+          BoundOption(
+            name: option.name, value: unchecked(option.value), location: option.location,
+            declared: false))
         continue
       }
       if given.contains(option.name) && !slot.repeats {
@@ -80,7 +95,8 @@ extension Binder {
       let schema = slot.repeats ? (slot.schema.items ?? .any) : slot.schema
       bound.append(
         BoundOption(
-          name: option.name, value: read(option, as: schema), location: option.location))
+          name: option.name, value: read(option, as: schema), location: option.location,
+          declared: true))
     }
     for slot in form.slots
     where slot.role == .option && slot.required && !given.contains(slot.name) {
@@ -166,27 +182,41 @@ extension Binder {
       report("wrong-argument-count", "FOR takes a name, then IN and a list", at: node.location)
       return nil
     case .signalLine:
-      if upper.count >= 2 && upper[1] == "ON" { return [words[0]] }
+      // docs/wrappfile/instructions.md § "`ON BUILD END`" - BUILD END isn't a watcher.
+      if upper.count >= 4 && upper[1] == "ON" && upper[2] == "BUILD" && upper[3] == "END" {
+        report("wrong-context", "BUILD END isn't a watcher, so no signal's", at: words[2].location)
+        return nil
+      }
+      if upper.count >= 3 && upper[1] == "ON" { return [words[0]] }
       report(
         "wrong-argument-count", "SIGNAL takes a name, then ON and its watcher, or opens a block",
         at: node.location)
       return nil
     case .use:
-      if upper.count >= 2 && upper.last == "DIRECTLY" { return Array(words.dropLast()) }
-      return words
+      guard upper.count >= 2 && upper.last == "DIRECTLY" else { return words }
+      // docs/wrappfile/instructions.md § "USE" - AS <name> or DIRECTLY, never both.
+      if node.asName != nil {
+        report(
+          "wrong-argument-count", "USE takes AS <name> or DIRECTLY, not both", at: node.location)
+        return nil
+      }
+      return Array(words.dropLast())
     }
   }
 
   /// Arguments, by position.
   private mutating func bindArguments(
     _ words: [Word], node: Node, name: String, form: KeywordForm
-  ) -> [BoundValue] {
-    var bound: [BoundValue] = []
+  ) -> [BoundArgument] {
+    var bound: [BoundArgument] = []
     var index = 0
     for slot in form.slots where slot.role == .argument {
       if slot.variadic {
         let schema = slot.schema.items ?? .any
-        bound += words.dropFirst(index).map { read($0, as: schema, slot: slot.name) }
+        bound += words.dropFirst(index).map {
+          BoundArgument(
+            value: read($0, as: schema, slot: slot.name), slot: slot, location: $0.location)
+        }
         index = words.count
         continue
       }
@@ -196,7 +226,10 @@ extension Binder {
         }
         continue
       }
-      bound.append(read(words[index], as: slot.schema, slot: slot.name))
+      bound.append(
+        BoundArgument(
+          value: read(words[index], as: slot.schema, slot: slot.name), slot: slot,
+          location: words[index].location))
       index += 1
     }
     if index < words.count {

@@ -1,3 +1,7 @@
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaSyntax
+
 /// The body a node is bound in: its context, and what the blocks around it narrow
 /// (docs/wrappfile/blocks-and-scope.md § "Contexts").
 struct Frame {
@@ -10,6 +14,8 @@ struct Frame {
   var point: String?
   /// Whether no node but a `PARAM` has come yet.
   var signatureOpen = true
+  /// In a `SIGNAL` block, whether a `PARAM` has come.
+  var paramsSeen = false
   /// In a `SIGNAL` block, whether its `ON` has come.
   var watcherSeen = false
   /// Inside an `IF`, a loop or a `TRY`, where no `REGISTER` or `USE` is written.
@@ -53,9 +59,9 @@ struct Frame {
   /// - docs/wrappfile/blocks-and-scope.md § "Scope blocks"
   /// - docs/wrappfile/blocks-and-scope.md § "Plain blocks"
   /// - docs/wrappfile/states-and-signals.md § "Declaring a signal"
-  func refusal(of keyword: Keyword, givesOption: (String) -> Bool) -> String? {
+  func refusal(of keyword: Keyword, _ node: Node) -> String? {
     switch keyword.name {
-    case "PARAM": return paramRefusal(givesOption: givesOption)
+    case "PARAM": return paramRefusal(ParamLine(node))
     case "FIELD" where context == .signal && !watcherSeen:
       return "a SIGNAL block's FIELDs come after its ON"
     case _ where keyword.words[0] == "ON" && context == .signal:
@@ -71,19 +77,37 @@ struct Frame {
     return narrowing(of: keyword)
   }
 
-  private func paramRefusal(givesOption: (String) -> Bool) -> String? {
+  private func paramRefusal(_ param: ParamLine) -> String? {
     guard takesParams else {
       return
         "a PARAM is written only first in a REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER "
         + "or SIGNAL block, or at a module's top level"
     }
     if !signatureOpen || watcherSeen { return "a PARAM comes before every other node of its block" }
-    // docs/cli.md § "What it checks" - a runner's PARAMs are only options.
-    if point == "COMMAND-RUNNER" && !givesOption("option") {
-      return "a command runner's PARAMs are options: give it --option"
+    // docs/cli.md § "What it checks" - a runner's PARAMs are only options, and none RUN or
+    // START has; a module's are of no handle's kind, and none named checksum, format or help.
+    if point == "COMMAND-RUNNER" {
+      if !param.options.keys.contains("option") {
+        return "a command runner's PARAMs are options: give it --option"
+      }
+      if let name = param.name, Self.runAndStartOptions.contains(name) {
+        return "a command runner's PARAM can't be named \(name), an option RUN or START has"
+      }
+    }
+    if isFile {
+      if let name = param.name, ["checksum", "format", "help"].contains(name) {
+        return "a module's PARAM can't be named \(name), which USE or wrappa module takes"
+      }
+      if let kind = param.options["kind"].flatMap { $0 }, Schema.HandleKind(rawValue: kind) != nil {
+        return "a module's PARAM is a value, never a handle's kind (\(kind))"
+      }
     }
     return nil
   }
+
+  /// The options `RUN` and `START` have, which a runner's `PARAM`s can't share.
+  static let runAndStartOptions: Set<String> = Set(
+    (Run.signature.options + Start.signature.options).map { $0.name })
 
   /// What the blocks around a node narrow its context by.
   private func narrowing(of keyword: Keyword) -> String? {
@@ -109,8 +133,35 @@ struct Frame {
 
   /// Where a keyword is taken, for a message.
   private static func whereTaken(_ keyword: Keyword) -> String {
-    let places = ContextKind.allCases.filter(keyword.contexts.contains).map(\.rawValue)
+    let isOn = keyword.words[0] == "ON"
+    let places = ContextKind.allCases.filter {
+      keyword.contexts.contains($0) && !(isOn && $0 == .signal)
+    }
+    .map(\.rawValue)
     guard !places.isEmpty else { return "" }
-    return ": it's taken in " + places.joined(separator: ", ")
+    // An ON in a SIGNAL block is only its one watcher line.
+    let watcher =
+      isOn && keyword.contexts.contains(.signal) ? ", and as a SIGNAL block's watcher line" : ""
+    return ": it's taken in " + places.joined(separator: ", ") + watcher
+  }
+}
+
+/// A `PARAM` line's name and options, as written.
+struct ParamLine {
+  var name: String?
+  var options: [String: String?] = [:]
+
+  init(_ node: Node) {
+    for item in node.items {
+      switch item {
+      case .word(let word): name = name ?? word.literal
+      case .option(let option):
+        if case .word(let word)? = option.value {
+          options[option.name] = word.literal
+        } else {
+          options[option.name] = .some(nil)
+        }
+      }
+    }
   }
 }

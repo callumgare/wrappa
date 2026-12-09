@@ -149,3 +149,85 @@ private func bound(_ text: String) -> [String] {
     #expect(bound.unchecked.map(\.location.line) == [2, 4])
   }
 }
+
+/// What the M2a review found.
+@Suite struct ReviewTests {
+  /// @see docs/extensions/extension-points.md § "Its options"
+  @Test func optionsSomeoneElseDeclaresAreUncheckedNotRefused() {
+    let tree = Parser.parse(
+      "REGISTER COMMAND-RUNNER --match=^wine\n  PARAM prefix --option\n  RUN true\nEND\n"
+        + "RUN --prefix=x wine foo\nEDIT x --registry=y\nSTART --opt sleep 1",
+      file: "Wrappfile", signatures: Signatures())
+    let bound = Binder.bind(tree)
+    #expect(bound.problems.isEmpty, "\(bound.problems)")
+    #expect(bound.unchecked.map(\.location.line) == [5, 6, 7])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "RETURN"
+  @Test func aReturnMayUseAnInstructionThatReturnsOne() {
+    let busy =
+      "REGISTER INSTRUCTION busy-signal\n  PARAM idle-after --option --default=5s\n  RETURN SIGNAL\n"
+      + "    ON MANUAL TRIGGER\n  END\nEND\n"
+    #expect(
+      bound(
+        busy + "REGISTER INSTRUCTION b\n  RETURN --kind=signal BUSY-SIGNAL --idle-after=10s\nEND")
+        == [])
+    #expect(
+      bound(busy + "REGISTER INSTRUCTION b\n  RETURN BUSY-SIGNAL --slow\nEND") == [
+        "unknown-option@8"
+      ])
+    #expect(bound("REGISTER INSTRUCTION b\n  RETURN x y\nEND") == ["wrong-argument-count@2"])
+    #expect(bound("REGISTER INSTRUCTION b\n  RETURN --kinds=x y\nEND") == ["unknown-option@2"])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "MOUNT"
+  @Test func aMountIsAWordOrAnObjectNotBothNorNeither() {
+    #expect(bound("MOUNT = {type: \"store\"} AS d") == [])
+    #expect(bound("MOUNT") == ["wrong-argument-count@1"])
+    #expect(bound("MOUNT type=bind = {type: \"bind\"}") == ["wrong-argument-count@1"])
+  }
+
+  /// @see docs/wrappfile/instructions.md § "SIGNAL"
+  @Test func aSignalNamesAWatcherThatCanArmIt() {
+    #expect(bound("SIGNAL s\n  FIELD f\nEND") == ["wrong-context@2", "missing-watcher@1"])
+    #expect(bound("SIGNAL s ON") == ["wrong-argument-count@1"])
+    #expect(bound("SIGNAL s ON BUILD END") == ["wrong-context@1"])
+    #expect(
+      bound("SIGNAL s\n  PARAM p\n  ON MANUAL TRIGGER\nEND") == ["manual-trigger-with-params@3"])
+  }
+
+  /// @see docs/cli.md § "What it checks"
+  @Test func paramsAndUsesTheChecksList() {
+    #expect(
+      bound("PARAM checksum --option\nPARAM p --kind=process") == [
+        "wrong-context@1", "wrong-context@2",
+      ])
+    #expect(
+      bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM network --option\nEND") == [
+        "wrong-context@2"
+      ])
+    #expect(bound("USE ./m.wrappfile DIRECTLY AS m") == ["wrong-argument-count@1"])
+    #expect(bound("REGISTER EDITOR ./e") == ["missing-option@1"])
+  }
+
+  /// @see docs/wrappfile/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
+  @Test func aLoopsBodyMaySet() {
+    #expect(bound("LAUNCH\n  STATE n = 0\n  WHILE true\n    SET n = 1\n  END\nEND") == [])
+    #expect(bound("FOR x IN [1]\n  SET n = 1\nEND") == [])
+  }
+
+  @Test func blocksNestedTooDeepAreRefused() {
+    let text =
+      Array(repeating: "IF a", count: 200).joined(separator: "\n") + "\n"
+      + Array(repeating: "END", count: 200).joined(separator: "\n")
+    #expect(bound(text) == ["too-deep@65"])
+  }
+
+  @Test func anOnsWhereNamesItsWatcherLine() {
+    let tree = Parser.parse(
+      "LAUNCH\n  ON SIGNAL a\n    ON SIGNAL b\n    END\n  END\nEND", file: "W",
+      signatures: Signatures())
+    let message = Binder.bind(tree).problems.first?.message ?? ""
+    #expect(message.contains("as a SIGNAL block's watcher line"))
+  }
+}

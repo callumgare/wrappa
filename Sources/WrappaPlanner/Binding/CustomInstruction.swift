@@ -13,11 +13,15 @@ struct CustomInstruction {
   /// anywhere is known everywhere.
   static func registered(in nodes: [Node]) -> [String: CustomInstruction] {
     var found: [String: CustomInstruction] = [:]
-    collect(nodes, into: &found)
+    collect(nodes, into: &found, depth: 0)
     return found
   }
 
-  private static func collect(_ nodes: [Node], into found: inout [String: CustomInstruction]) {
+  /// It goes no deeper than binding does.
+  private static func collect(
+    _ nodes: [Node], into found: inout [String: CustomInstruction], depth: Int
+  ) {
+    guard depth <= Binder.deepest else { return }
     for node in nodes {
       let words = node.keyword.split(separator: " ").map { $0.uppercased() }
       if words == ["REGISTER", "INSTRUCTION"],
@@ -28,8 +32,8 @@ struct CustomInstruction {
       {
         found[text.uppercased()] = CustomInstruction(slots: node.body.map(slots(of:)))
       }
-      collect(node.body ?? [], into: &found)
-      for branch in node.branches { collect(branch.body, into: &found) }
+      collect(node.body ?? [], into: &found, depth: depth + 1)
+      for branch in node.branches { collect(branch.body, into: &found, depth: depth + 1) }
     }
   }
 
@@ -37,20 +41,10 @@ struct CustomInstruction {
   /// without `--option` an argument, in order; with it an option; required unless it has
   /// a default, or is a `bool` option.
   private static func slots(of body: [Node]) -> [SlotDeclaration] {
-    body.prefix { $0.keyword.uppercased() == "PARAM" }.compactMap { param in
-      var name: String?
-      var options: [String: String?] = [:]
-      for item in param.items {
-        switch item {
-        case .word(let word): name = name ?? word.literal
-        case .option(let option):
-          switch option.value {
-          case .word(let word)?: options[option.name] = word.literal
-          default: options[option.name] = .some(nil)
-          }
-        }
-      }
-      guard let name else { return nil }
+    body.prefix { $0.keyword.uppercased() == "PARAM" }.compactMap { node in
+      let line = ParamLine(node)
+      guard let name = line.name else { return nil }
+      let options = line.options
       let schema = kind(options["kind"].flatMap { $0 })
       let isOption = options["option"].map { $0 == nil || $0 == "true" } ?? false
       let required = options["default"] == nil && !(isOption && schema.type == "boolean")

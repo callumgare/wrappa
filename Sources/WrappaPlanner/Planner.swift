@@ -151,7 +151,7 @@ struct Planning {
     switch node.meaning {
     case .keyword(let keyword):
       if let instruction = keyword.instruction {
-        await planInstruction(instruction, node.syntax)
+        await planInstruction(instruction, node)
       } else if keyword.name == "STAGE" {
         // A stage is built only when it's needed (docs/wrappfile/instructions.md § "STAGE"),
         // and nothing at the top level can need one until stages are planned (M2c): ADD
@@ -259,11 +259,16 @@ struct Planning {
       check: "not-yet-supported", message: "\(what): values come with M2b", location: location)
   }
 
-  mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ node: Node) async {
+  mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
+    async
+  {
+    let node = bound.syntax
     let signature = instruction.signature
-    guard let (use, optionLocations, argumentLocations) = bind(node, to: signature) else {
-      return
-    }
+    guard let planned = use(of: bound) else { return }
+    let (use, optionLocations, argumentLocations) = (
+      planned.use, planned.options, planned.arguments
+    )
+    let foreign = planned.foreign
     let made: any WrappaInstruction
     do {
       made = try instruction.make(use)
@@ -287,6 +292,18 @@ struct Planning {
       problems.append(
         Problem(
           check: "refused", message: "\(signature.keyword): \(error)", location: node.location))
+      return
+    }
+    // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is its command
+    // runner's; EDIT's are its editors'. Neither is planned until M3.
+    if let option = foreign.first {
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message:
+            "\(signature.keyword) --\(option.name): a command runner's, editor's or signal's "
+            + "options are planned from M3",
+          location: option.location))
       return
     }
     if let record = await context.app {

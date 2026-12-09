@@ -63,7 +63,10 @@ extension Keyword {
   static let registerEditor = register(
     "EDITOR",
     [
-      line([.option("option", repeats: true), .option("default-target", .text(.anyPath))]) { _ in
+      line([
+        .option("option", repeats: true, required: true),
+        .option("default-target", .text(.anyPath)),
+      ]) { _ in
         true
       }
     ],

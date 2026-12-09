@@ -1,0 +1,6 @@
+# Everything here is planned in M2a: the lint plans it, as a build would.
+APP --default-id=com.example.hello --name=Hello \
+    --entitlement=com.apple.security.cs.allow-jit
+ADD --chmod=755 hello.sh MacOS/hello
+RUN --network=none chmod 755 MacOS/hello   # the shell's comment
+LAUNCH MacOS/hello --greeting=hi

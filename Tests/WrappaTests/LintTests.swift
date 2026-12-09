@@ -1,0 +1,40 @@
+import Foundation
+import Testing
+
+@testable import Wrappa
+
+/// Lints a Wrappfile of the given text, its problems as `check@line`.
+private func lint(_ text: String) async throws -> [String] {
+  let folder = try temporaryFolder("lint")
+  defer { try? FileManager.default.removeItem(at: folder) }
+  let file = folder.appending(path: "Wrappfile")
+  try text.write(to: file, atomically: true, encoding: .utf8)
+  var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
+  configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
+  var request = BuildRequest(wrappfile: file)
+  request.access.paths = [folder]
+  let report = try await Wrappa(configuration: configuration).lint(request)
+  return report.problems.map { "\($0.check)@\($0.location?.line ?? 0)" }
+}
+
+/// What lint's planning finds, through the bound tree.
+@Suite struct LintPlanningTests {
+  /// @see docs/cli.md § "Check ids" - not-yet-supported, never silently
+  @Test func whatIsntPlannedYetIsSaidSo() async throws {
+    #expect(
+      try await lint("TRIGGER phase --name=z\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
+    #expect(
+      try await lint("MOUNT = {type: \"store\"} AS d\nLAUNCH /usr/bin/true") == [
+        "not-yet-supported@1"
+      ])
+    #expect(try await lint("RUN --prefix=x true\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
+  }
+
+  /// Lint runs on a task's small stack: nothing deep may recurse past the limit.
+  @Test func deepBlocksAreRefusedNotACrash() async throws {
+    let text =
+      Array(repeating: "IF a", count: 200).joined(separator: "\n") + "\n"
+      + Array(repeating: "END", count: 200).joined(separator: "\n") + "\nLAUNCH /usr/bin/true"
+    #expect(try await lint(text) == ["too-deep@65"])
+  }
+}

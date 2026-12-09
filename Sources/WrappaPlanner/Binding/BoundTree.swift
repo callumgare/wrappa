@@ -38,7 +38,9 @@ package struct BoundNode: Sendable {
   /// Its options as written, each read by its slot where its value is known.
   package var options: [BoundOption]
   /// Its arguments, in order, each read by its slot.
-  package var arguments: [BoundValue]
+  package var arguments: [BoundArgument]
+  /// The form its words were read by, when its keyword is known.
+  package var form: KeywordForm?
   /// Its body's nodes, or nil when it opens none.
   package var body: [BoundNode]?
   /// The bodies of its further branches (`ELSE IF`, `ELSE`), in order.
@@ -51,6 +53,16 @@ package struct BoundNode: Sendable {
 package struct BoundOption: Sendable {
   package var name: String
   package var value: BoundValue?
+  package var location: SourceLocation
+  /// Whether its form declares it, rather than taking it for someone else (a command
+  /// runner's, an editor's, a signal's field, a module's param).
+  package var declared: Bool
+}
+
+/// An argument as bound, with the slot it was read into.
+package struct BoundArgument: Sendable {
+  package var value: BoundValue
+  package var slot: SlotDeclaration
   package var location: SourceLocation
 }
 

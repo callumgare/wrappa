@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\"",
+    "docs/wrappfile/blocks-and-scope.md § \"The top level\""
+  ],
+  "about": "A top level of what's planned now, APP, ADD, RUN and a LAUNCH program, is bound and planned with no errors and no warnings.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

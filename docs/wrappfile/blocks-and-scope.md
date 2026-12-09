@@ -78,7 +78,7 @@ context, never on a list of exceptions:
 | a stage | [`STAGE`](instructions.md#stage) | steps, declarations, records (`APP`, `LAUNCH`), processes and mounts (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), `TRIGGER`, `ON`, `USE`, `REGISTER`, and the plain blocks `IF`, `FOR` and `LAYER-HINT` | when planned |
 | a handler | [`REGISTER`](instructions.md#register)'s block form | what a stage holds | where it's used |
 | a build's `ON` body | an `ON` in the top level, a stage or a handler | `TRIGGER`s, and `IF`s around them | when reached |
-| a build's end | [`ON BUILD END`](instructions.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH` and `ON` | when planned |
+| a build's end | [`ON BUILD END`](instructions.md#on-build-end) in the top level, a stage or a handler | what a stage holds but declarations, `APP`, `LAUNCH`, `LAYER-HINT` and `ON` | when planned |
 | a launch | a `LAUNCH` block ([The block form](instructions.md#the-block-form)) | what a launch may run, including `REPEAT … UNTIL`, `WHILE`, `BREAK` and `TRY … ELSE`; never `LAUNCH`, `LAYER-HINT` or `STAGE` | when reached |
 | a launch's `ON` body | an `ON` in a launch | what a launch holds, except `ON` | when reached |
 | a signature | the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level | `PARAM`s, before anything else in the block or file | when planned |

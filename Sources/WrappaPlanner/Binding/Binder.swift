@@ -1,3 +1,4 @@
+import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -13,8 +14,23 @@ package struct Binder {
   /// Whether the Wrappfile imports a module, whose instructions are named with `::`.
   let usesModules: Bool
 
-  /// Binds a parsed Wrappfile.
+  /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
+  /// blocks nested as deep as `deepest`: a task's stack is too small for it.
   package static func bind(_ tree: SyntaxTree) -> BoundTree {
+    let result = BoundBox()
+    let done = DispatchSemaphore(value: 0)
+    let thread = Thread {
+      result.tree = bindHere(tree)
+      done.signal()
+    }
+    thread.stackSize = 64 << 20
+    thread.start()
+    done.wait()
+    return result.tree ?? BoundTree(nodes: [], problems: [], warnings: [], unchecked: [])
+  }
+
+  /// Binds a parsed Wrappfile on the current thread.
+  static func bindHere(_ tree: SyntaxTree) -> BoundTree {
     var binder = Binder(
       custom: CustomInstruction.registered(in: tree.nodes),
       usesModules: tree.nodes.anySatisfies { $0.keyword.uppercased() == "USE" })
@@ -29,16 +45,20 @@ package struct Binder {
     problems.append(Problem(check: check, message: message, location: location))
   }
 
-  mutating func bindBody(_ nodes: [Node], in frame: inout Frame) -> [BoundNode] {
-    nodes.map { bindNode($0, in: &frame) }
+  /// How deep blocks may nest: deeper, the file is refused rather than walked, so
+  /// nothing recurses past it on a task's small stack.
+  static let deepest = 64
+
+  mutating func bindBody(_ nodes: [Node], in frame: inout Frame, depth: Int = 0) -> [BoundNode] {
+    nodes.map { bindNode($0, in: &frame, depth: depth) }
   }
 
-  mutating func bindNode(_ node: Node, in frame: inout Frame) -> BoundNode {
+  mutating func bindNode(_ node: Node, in frame: inout Frame, depth: Int) -> BoundNode {
     let before = problems.count
     let words = node.keyword.split(separator: " ").map { $0.uppercased() }
     var bound = BoundNode(
       syntax: node, meaning: .unknown, returned: nil, context: frame.context, options: [],
-      arguments: [], body: nil, branches: [], isWellFormed: true)
+      arguments: [], form: nil, body: nil, branches: [], isWellFormed: true)
     var bodyRule = BodyRule.none
     var point: String?
     if words.first == "RETURN" {
@@ -49,41 +69,69 @@ package struct Binder {
       bound.meaning = .keyword(keyword)
       if accept(keyword, node, in: &frame) {
         let form = Self.form(of: keyword, node, named: true)
+        bound.form = form
         (bound.options, bound.arguments) = bindSlots(node, keyword: keyword, form: form)
       }
       bodyRule = keyword.body
       point = keyword.words.count == 2 && keyword.words[0] == "REGISTER" ? keyword.words[1] : nil
     } else {
-      bound.meaning = bindUse(node, in: &frame, into: &bound)
+      bound.meaning = bindUse(node, in: &frame, into: &bound, checkingContext: true)
+    }
+    if let body = node.body {
+      bindBody(
+        of: node, body, rule: bodyRule, point: point, frame: frame, depth: depth, into: &bound)
     }
     bound.isWellFormed = problems.count == before
-    if let body = node.body {
-      let child = frame.child(bodyRule, point: point)
-      var first = child
-      bound.body = bindBody(body, in: &first)
-      bound.branches = node.branches.map { branch in
-        var next = child
-        return bindBody(branch.body, in: &next)
-      }
-    }
     return bound
+  }
+
+  /// A node's body and branches, in the frame its keyword opens.
+  private mutating func bindBody(
+    of node: Node, _ body: [Node], rule: BodyRule, point: String?, frame: Frame, depth: Int,
+    into bound: inout BoundNode
+  ) {
+    guard depth < Self.deepest else {
+      report(
+        "too-deep", "Blocks nest more than \(Self.deepest) deep here: wrappa reads no deeper.",
+        at: node.location)
+      bound.body = []
+      return
+    }
+    let child = frame.child(rule, point: point)
+    var first = child
+    bound.body = bindBody(body, in: &first, depth: depth + 1)
+    // docs/wrappfile/instructions.md § "SIGNAL" - the block holds one ON, naming its watcher.
+    if child.context == .signal && !first.watcherSeen {
+      report(
+        "missing-watcher", "A SIGNAL block names its watcher with one ON line.",
+        at: node.location)
+    }
+    bound.branches = node.branches.map { branch in
+      var next = child
+      return bindBody(branch.body, in: &next, depth: depth + 1)
+    }
   }
 
   /// Checks a keyword's node is one its context takes, and moves the frame past it. A
   /// node its context doesn't take isn't counted in its order (a `PARAM` after it is
   /// still first), and its words aren't read, so it's reported once.
   mutating func accept(_ keyword: Keyword, _ node: Node, in frame: inout Frame) -> Bool {
-    let refusal = frame.refusal(of: keyword) { name in
-      node.items.contains {
-        if case .option(let option) = $0 { option.name == name } else { false }
-      }
-    }
+    let refusal = frame.refusal(of: keyword, node)
     if let refusal {
       report("wrong-context", "\(refusal).", at: node.location)
       return false
     }
     if keyword.name != "PARAM" { frame.signatureOpen = false }
-    if frame.context == .signal && keyword.words[0] == "ON" { frame.watcherSeen = true }
+    if frame.context == .signal && keyword.name == "PARAM" { frame.paramsSeen = true }
+    if frame.context == .signal && keyword.words[0] == "ON" {
+      frame.watcherSeen = true
+      // docs/wrappfile/instructions.md § "SIGNAL" - nothing would arm it.
+      if keyword.name == "ON MANUAL TRIGGER" && frame.paramsSeen {
+        report(
+          "manual-trigger-with-params",
+          "A MANUAL TRIGGER signal takes no PARAMs: nothing would arm it.", at: node.location)
+      }
+    }
     return true
   }
 
@@ -101,8 +149,9 @@ package struct Binder {
     return candidates.first { $0.matches(rest) } ?? candidates.first ?? keyword.form(for: rest)
   }
 
-  /// `RETURN`: its own `--kind`, then a handle's name or the node it returns, read as
-  /// that node with its name left out (docs/wrappfile/instructions.md § "RETURN").
+  /// `RETURN`: its own `--kind`, then a handle's name, the node it returns, read as that
+  /// node with its name left out, or a use of an instruction that returns one
+  /// (docs/wrappfile/instructions.md § "RETURN").
   mutating func bindReturn(
     _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundNode
   ) -> BodyRule {
@@ -113,14 +162,11 @@ package struct Binder {
       return KeywordTable.keyword(startingWith: returned)?.body ?? .none
     }
     for option in own where !option.hasPrefix("--KIND=") {
-      report("unknown-option", "RETURN has no option \(option.lowercased())", at: node.location)
+      let name = option.dropFirst(2).prefix { $0 != "=" }.lowercased()
+      report("unknown-option", "RETURN has no option --\(name)", at: node.location)
     }
     guard let keyword = KeywordTable.keyword(startingWith: returned) else {
-      let form = Keyword.returnHandle.forms[0]
-      (bound.options, bound.arguments) = bindSlots(node, keyword: .returnHandle, form: form)
-      if !node.items.contains(where: { if case .word = $0 { true } else { false } }) {
-        report("wrong-argument-count", "RETURN needs what it returns", at: node.location)
-      }
+      returnHandleOrUse(node, into: &bound)
       return .none
     }
     bound.returned = keyword
@@ -128,15 +174,44 @@ package struct Binder {
     if keyword.namesFirst, let name = form.slots.firstIndex(where: { $0.role == .argument }) {
       form.slots.remove(at: name)
     }
+    bound.form = form
     (bound.options, bound.arguments) = bindSlots(node, keyword: keyword, form: form)
     return keyword.body
   }
 
+  /// `RETURN [--kind=<kind>] <handle>`, or `RETURN [--kind=<kind>] <INSTRUCTION> …`, a
+  /// use of a custom or module instruction, its own `--kind` coming before it.
+  private mutating func returnHandleOrUse(_ node: Node, into bound: inout BoundNode) {
+    guard let first = node.items.firstIndex(where: { if case .word = $0 { true } else { false } }),
+      case .word(let word) = node.items[first]
+    else {
+      report("wrong-argument-count", "RETURN needs what it returns", at: node.location)
+      return
+    }
+    let name = word.text.uppercased()
+    if custom[name] != nil || (name.contains("::") && usesModules) {
+      var own = node
+      own.items = Array(node.items[..<first])
+      (bound.options, _) = bindSlots(
+        own, keyword: .returnHandle, form: KeywordForm(slots: [.option("kind")]))
+      var use = node
+      use.keyword = word.text
+      use.items = Array(node.items[(first + 1)...])
+      use.location = word.location
+      var frame = Frame(context: .handler)
+      _ = bindUse(use, in: &frame, into: &bound, checkingContext: false)
+      return
+    }
+    let form = Keyword.returnHandle.forms[0]
+    bound.form = form
+    (bound.options, bound.arguments) = bindSlots(node, keyword: .returnHandle, form: form)
+  }
+
   /// A line whose keyword isn't the language's: a registered instruction's use, one
   /// nothing can check yet, or an unknown keyword.
-  mutating func bindUse(_ node: Node, in frame: inout Frame, into bound: inout BoundNode)
-    -> BoundNode.Meaning
-  {
+  mutating func bindUse(
+    _ node: Node, in frame: inout Frame, into bound: inout BoundNode, checkingContext: Bool
+  ) -> BoundNode.Meaning {
     let name = node.keyword.uppercased()
     if name.hasPrefix("REGISTER ") || name == "REGISTER" {
       report(
@@ -157,7 +232,9 @@ package struct Binder {
     let use = Keyword(
       name: name, contexts: Keyword.anywhereSteps,
       forms: [KeywordForm(slots: custom?.slots ?? [], named: true)], milestone: "M2d")
-    guard accept(use, node, in: &frame) else { return .custom(name) }
+    if checkingContext {
+      guard accept(use, node, in: &frame) else { return .custom(name) }
+    }
     guard let slots = custom?.slots else {
       let reason =
         isModules
@@ -166,18 +243,27 @@ package struct Binder {
       unchecked.append(UncheckedUse(keyword: node.keyword, reason: reason, location: node.location))
       return .unchecked(name)
     }
-    (bound.options, bound.arguments) = bindSlots(
-      node, keyword: use, form: KeywordForm(slots: slots, named: true))
+    let form = KeywordForm(slots: slots, named: true)
+    bound.form = form
+    (bound.options, bound.arguments) = bindSlots(node, keyword: use, form: form)
     return .custom(name)
   }
 }
 
 extension [Node] {
   /// Whether a node here, or in any body or branch below, satisfies a test.
-  func anySatisfies(_ test: (Node) -> Bool) -> Bool {
+  /// It goes no deeper than binding does.
+  func anySatisfies(depth: Int = 0, _ test: (Node) -> Bool) -> Bool {
     contains { node in
-      test(node) || (node.body ?? []).anySatisfies(test)
-        || node.branches.contains { $0.body.anySatisfies(test) }
+      guard !test(node) else { return true }
+      guard depth < Binder.deepest else { return false }
+      return (node.body ?? []).anySatisfies(depth: depth + 1, test)
+        || node.branches.contains { $0.body.anySatisfies(depth: depth + 1, test) }
     }
   }
+}
+
+/// Hands a bound tree back from the thread that bound it.
+private final class BoundBox: @unchecked Sendable {
+  var tree: BoundTree?
 }

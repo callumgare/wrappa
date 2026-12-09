@@ -19,7 +19,7 @@
 | [`REPEAT`](#repeat) (`UNTIL`) | block | Runs its body until a condition holds, at launch. |
 | [`RETURN`](#return) | control | The handle a custom instruction gives the line that uses it. |
 | [`RUN`](#run) | step | Runs a shell command, sandboxed. |
-| [`SET`](#set) | declaration | A new value for a `STATE`. |
+| [`SET`](#set) | change | A new value for a `STATE`. |
 | [`SIGNAL`](#signal) | declaration, or block | Names a signal: its watcher, its parameters and its data. |
 | [`STAGE`](#stage) | block | A stage: a tree to build on, copy from or build. |
 | [`START`](#start) | declaration | Starts a process that runs beside the steps after it. |
@@ -520,7 +520,8 @@ as `${const.<name>}`.
 - **Its name is read as `${const.<name>}`, ending at its `END`.** A name an
   outer `CONST` already has is an error.
 - **Its body may not declare anything** (`CONST`, `STATE`, `SIGNAL`, …), an
-  error, as a declaration there would be made again on each pass.
+  error, as a declaration there would be made again on each pass. It may
+  [`SET`](#set) a state, which changes one rather than declaring it.
 - **At launch, [`BREAK`](#break) leaves it** before its list's end.
 
 ## IF
