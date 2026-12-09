@@ -342,8 +342,9 @@ The slot decides how a word is read, never the word:
 
 - **Stage names follow Docker's rule for stage names**: they're
   case-insensitive (`FROM Prefix` finds `STAGE prefix`), and start with a
-  letter followed by letters, digits, `-`, `_` and `.`. One written in upper
-  case is warned about, to keep names and instructions apart.
+  letter followed by letters, digits, `-`, `_` and `.`. One written all in
+  upper case is warned about, to keep names and instructions apart; a
+  plan names it as its `STAGE` writes it.
 - **An instruction's name** is a letter followed by letters, digits and
   `-`, as the core's are (`LAYER-HINT`), and case-insensitive
   ([instructions.md § "REGISTER INSTRUCTION"](instructions.md#register-instruction)).
