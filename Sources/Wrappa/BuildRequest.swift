@@ -22,6 +22,9 @@ public struct BuildRequest: Sendable {
   /// build fails (`--lock-wait`); 30 minutes by default
   /// (docs/wrappfile/stores.md § "Stores").
   public var lockWait: Duration = .seconds(30 * 60)
+  /// Whether each line a step or started process writes is an `output` event; false
+  /// leaves output out of the events (docs/swift-api.md § "Building").
+  public var outputEvents = true
 
   /// A length of time as `--lock-wait` takes it, in Docker's format (`30s`, `1h30m`), or
   /// nil for text that isn't one (docs/wrappfile/types.md § "Text with a meaning").

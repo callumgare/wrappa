@@ -198,3 +198,50 @@ extension PlannedLaunch {
     }
   }
 }
+
+extension Plan {
+  /// Every step in the order the build runs it, with its stage's place in `stages` and its
+  /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
+  /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
+  /// are (docs/wrappfile/states-and-signals.md § "The run order").
+  public var runOrder: [(stage: Int, position: Int, step: PlannedStep)] {
+    var order: [(stage: Int, position: Int, step: PlannedStep)] = []
+    var done: Set<Int> = []
+    func index(of name: String) -> Int? { stages.firstIndex { $0.name == name } }
+    func visit(_ stage: Int) {
+      guard done.insert(stage).inserted else { return }
+      if case .stage(let parent)? = stages[stage].from, let parent = index(of: parent) {
+        visit(parent)
+      }
+      for (position, step) in stages[stage].steps.flatMap(\.runnable).enumerated() {
+        for needed in step.stagesNeeded {
+          if let needed = index(of: needed) { visit(needed) }
+        }
+        order.append((stage, position, step))
+      }
+    }
+    if let last = stages.indices.last { visit(last) }
+    for stage in stages.indices { visit(stage) }
+    return order
+  }
+}
+
+extension PlannedStep {
+  /// The stage an `ADD stage://<stage>/…` step adds from, by its name in the plan.
+  public var stageAddedFrom: String? {
+    guard keyword == "ADD", let source = arguments.first?.stringValue,
+      source.hasPrefix("stage://")
+    else { return nil }
+    return String(source.dropFirst("stage://".count).prefix { $0 != "/" })
+  }
+
+  /// The stages a step needs built before it: the one an `ADD` adds from, and those its
+  /// mounts clone from, by their names in the plan.
+  public var stagesNeeded: [String] {
+    var names = stageAddedFrom.map { [$0] } ?? []
+    for source in stageSources.values.sorted() {
+      if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
+    }
+    return names
+  }
+}

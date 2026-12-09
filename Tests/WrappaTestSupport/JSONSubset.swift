@@ -22,6 +22,46 @@ public enum JSONSubset {
     public var description: String { "\(path): \(reason)" }
   }
 
+  /// Compares a build's events with an `events.json`: a list of expectations, each
+  /// checked against the whole list on its own (Tests/Fixtures/README.md, under "Events").
+  ///
+  /// - `{"$inOrder": [ … ]}`: each element matches an event as a subset, in that order,
+  ///   with any others between them.
+  /// - `{"$inOrder": [ … ], "$only": <pattern>}`: the events matching the pattern, as a
+  ///   subset, are exactly those listed, in that order.
+  public static func eventsDifference(expected: JSONValue, events: [JSONValue]) -> Difference? {
+    guard case .array(let expectations) = expected else {
+      return Difference(path: "$", reason: "events.json is a list of expectations")
+    }
+    for (index, expectation) in expectations.enumerated() {
+      let path = "$[\(index)]"
+      guard case .object(let object) = expectation, case .array(let inOrder)? = object["$inOrder"]
+      else {
+        return Difference(path: path, reason: "an expectation is {\"$inOrder\": [ … ]}")
+      }
+      if let only = object["$only"] {
+        let matching = events.filter { compare(only, $0, path: "$") == nil }
+        if let difference = compareArrays(inOrder, matching, path: path + ".$inOrder") {
+          return Difference(
+            path: difference.path,
+            reason: difference.reason + "; the events matching $only: \(matching)")
+        }
+        continue
+      }
+      var next = 0
+      for event in events where next < inOrder.count {
+        if compare(inOrder[next], event, path: "$") == nil { next += 1 }
+      }
+      if next < inOrder.count {
+        let after = next == 0 ? "" : ", after the events matching those before it"
+        return Difference(
+          path: "\(path).$inOrder[\(next)]",
+          reason: "no event matches \(inOrder[next])\(after)")
+      }
+    }
+    return nil
+  }
+
   private static let absent: JSONValue = .object(["$absent": .bool(true)])
 
   private static func compare(_ expected: JSONValue, _ actual: JSONValue, path: String)

@@ -21,6 +21,9 @@ public struct Configuration: Sendable {
   package var mac: Mac?
   /// The account's home and the shared download cache, given rather than read: for tests.
   package var roots: Roots = .standard
+  /// How often a build's watchers are looked at, in seconds: once a second
+  /// (docs/wrappfile/states-and-signals.md § "Signals"); tests look more often.
+  package var watchInterval: Double = 1
 
   public init(
     caches: Caches = .standard,

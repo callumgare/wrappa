@@ -43,6 +43,8 @@ package actor BuildStepContext: CoreStepContext {
   var placedOutside: [URL] = []
   /// The locks it holds for reading a store by its path, until it ends.
   var stepLocks: [StoreLockKey] = []
+  /// What the step's processes tell the build's signals; nil where nothing listens.
+  package let signals: (any StepSignals)?
   /// What each download got, by its URL: the hash a download without a checksum adds to
   /// the step's key (docs/building/layers.md § "What a source adds to a key").
   package private(set) var downloaded: [String: Checksum] = [:]
@@ -52,10 +54,12 @@ package actor BuildStepContext: CoreStepContext {
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
     containment: URL? = nil, mounts: BuildMounts? = nil, stores: [String: BuildStore] = [:],
     folder: URL? = nil, stageSources: [String: String] = [:],
+    signals: (any StepSignals)? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
     self.mounts = mounts
+    self.signals = signals
     self.stores = stores
     self.folder = folder
     self.stageSources = stageSources
@@ -137,10 +141,25 @@ package actor BuildStepContext: CoreStepContext {
   package func runProgram(
     _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
   ) async throws -> Int32 {
-    try await ProgramRunner.run(
+    // docs/wrappfile/states-and-signals.md § "Watching a process" - what a signal
+    // armed with it reads of its output is written to files, as a started process's is.
+    var onOutput = self.onOutput
+    var outputFolder: URL?
+    if let signals, signals.keepsOutput {
+      let folder = (session?.folder ?? temporary).appending(
+        path: "processes/\(place.number)", directoryHint: .isDirectory)
+      let files = try ProcessOutputFiles(folder: folder)
+      let forward = onOutput
+      onOutput = { stream, line in
+        files.write(stream, line)
+        forward(stream, line)
+      }
+      outputFolder = folder
+    }
+    return try await ProgramRunner.run(
       executable, arguments: arguments, environment: environment, workingDirectory: contents,
       sandbox: await sandbox(temporary: temporary), containment: containment, timeout: timeout,
-      onWarning: onWarning, onOutput: onOutput)
+      signals: signals, outputFolder: outputFolder, onWarning: onWarning, onOutput: onOutput)
   }
 
   /// The step's sandbox (docs/isolation.md § "RUN's sandbox"): the app's whole tree may be
@@ -216,13 +235,36 @@ package actor BuildStepContext: CoreStepContext {
     // stays locked until the process, which can write it, ends, even once it's unmounted.
     let mounts = self.mounts
     let held = await mounts?.holdLinkedLocks() ?? []
-    await session.processes.add(
-      StartedProcess(
-        name: name, stage: place.stage, process: process, container: container,
-        temporary: processTemporary, onWarning: onWarning,
-        onEnd: {
-          for lock in held { await mounts?.release(lock) }
-        }))
+    let started = StartedProcess(
+      name: name, stage: place.stage, process: process, container: container,
+      temporary: processTemporary, onWarning: onWarning,
+      onEnd: {
+        for lock in held { await mounts?.release(lock) }
+      })
+    await session.processes.add(started)
+    guard let signals else { return }
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what it arms is armed
+    // with it; --ready-when waits for its signal before the next step starts.
+    let monitored = MonitoredProcess(
+      name: name, pid: process.pid, path: executable, folder: folder,
+      exitStatus: { process.exitStatus })
+    await signals.started(monitored)
+    let table = session.processes
+    await signals.stoppable(monitored) {
+      if await table.remove(started) { await started.stop() }
+    }
+    let ready = await withTaskCancellationHandler {
+      await signals.ready(monitored)
+    } onCancel: {
+      started.end()
+    }
+    if Task.isCancelled { throw CancellationError() }
+    guard ready else {
+      if await table.remove(started) { await started.stop() }
+      throw Refusal(
+        "the process ended before its --ready-when signal triggered, with status "
+          + "\(process.exitStatus ?? -1)")
+    }
   }
 
   /// docs/wrappfile/instructions.md § "STOP" - how it ended fails nothing.

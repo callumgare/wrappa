@@ -1,0 +1,233 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+// `TRIGGER` between steps, the triggers that follow the run order, and `SET`'s:
+// - docs/wrappfile/states-and-signals.md § "Its signals"
+// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
+extension Planning {
+  // MARK: TRIGGER
+
+  /// `TRIGGER` between steps: a node among the stage's steps, but no step, its trigger
+  /// reported where the run order reaches it (docs/wrappfile/instructions.md § "TRIGGER").
+  mutating func planTrigger(_ node: BoundNode) {
+    let syntax = node.syntax
+    guard let word = syntax.firstPlainWord, let name = word.literal,
+      let decl = manualSignal(name, at: word.location, line: syntax.location),
+      let data = triggerData(syntax, decl)
+    else { return }
+    var known: [String: JSONValue] = [:]
+    for (field, value) in data { if case .value(let value) = value { known[field] = value } }
+    guard known.count == data.count else { return }
+    steps.append(
+      PlannedStep(
+        keyword: "TRIGGER",
+        options: syntax.items.compactMap { item in
+          guard case .option(let option) = item, let value = known[option.name] else { return nil }
+          return PlannedStep.Option(name: option.name, value: value)
+        },
+        arguments: [.string(name)], at: syntax.location, via: expansion.via))
+    fire(
+      PlannedTrigger(
+        signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,
+        key: decl.key))
+  }
+
+  /// The signal a `TRIGGER` names, which must be a `MANUAL TRIGGER` one.
+  mutating func manualSignal(
+    _ name: String, at location: SourceLocation, line: SourceLocation
+  ) -> SignalDecl? {
+    guard let decl = signalDecl(named: name, at: location) else { return nil }
+    guard decl.watcher == nil else {
+      problems.append(
+        Problem(
+          check: "manual-trigger-only",
+          message: "TRIGGER \(name): \(name)'s watcher isn't MANUAL TRIGGER, so only its watcher "
+            + "triggers it", location: line))
+      return nil
+    }
+    return decl
+  }
+
+  /// A `TRIGGER`'s data: each option one of its signal's fields, of its kind, and every
+  /// field with no default given (docs/wrappfile/instructions.md § "TRIGGER"). Nil when
+  /// something's wrong, which is reported.
+  mutating func triggerData(_ node: Node, _ decl: SignalDecl) -> [String: Evaluated]? {
+    var data: [String: Evaluated] = [:]
+    var good = true
+    for case .option(let option) in node.items {
+      guard let field = decl.fields.first(where: { $0.name == option.name }) else {
+        problems.append(
+          Problem(
+            check: "unknown-option",
+            message: "--\(option.name) isn't a field of \(decl.name)'s data"
+              + (decl.fields.isEmpty
+                ? ": it has none" : ": it has " + decl.fields.map(\.name).joined(separator: ", ")),
+            location: option.location))
+        good = false
+        continue
+      }
+      guard data[field.name] == nil else {
+        problems.append(
+          Problem(
+            check: "repeated-option", message: "--\(option.name) is given twice",
+            location: option.location))
+        good = false
+        continue
+      }
+      let value = optionEvaluated(option, field.schema)
+      if case .value(let known) = value, let problem = field.schema.problem(with: known) {
+        problems.append(
+          Problem(
+            check: "wrong-kind", message: "--\(option.name): \(problem)", location: option.location)
+        )
+        good = false
+        data[field.name] = .unknown
+        continue
+      }
+      if value == .unknown { good = false }
+      data[field.name] = value
+    }
+    for field in decl.fields where data[field.name] == nil {
+      if let value = field.defaultValue {
+        data[field.name] = .value(value)
+      } else {
+        problems.append(
+          Problem(
+            check: "missing-option",
+            message: "TRIGGER \(decl.name) needs --\(field.name): the field has no --default",
+            location: node.location))
+        good = false
+      }
+    }
+    return good ? data : nil
+  }
+
+  /// A trigger that follows the run order: queued, and handled once those before it have
+  /// reached every `ON` listening, never inside another's handling
+  /// (docs/wrappfile/states-and-signals.md § "Signals" - triggers queue).
+  mutating func fire(_ trigger: PlannedTrigger) {
+    signals.queue.append(trigger)
+    drain()
+  }
+
+  /// Handles the triggers queued: each reported, then heard by every `ON` listening to it,
+  /// in the order they're written, what they trigger queued behind it.
+  mutating func drain() {
+    guard !signals.draining else { return }
+    signals.draining = true
+    defer { signals.draining = false }
+    while !signals.queue.isEmpty {
+      let trigger = signals.queue.removeFirst()
+      signals.fired += 1
+      guard signals.fired <= mostTriggers else {
+        problems.append(
+          Problem(
+            check: "too-many-steps",
+            message: "the plan holds more than \(mostTriggers) triggers here: an ON triggers a "
+              + "signal it hears, without end", location: trigger.at))
+        signals.queue = []
+        return
+      }
+      signals.lasting[trigger.key, default: []].append(trigger)
+      signals.pending.append(.trigger(trigger))
+      for listener in signals.active {
+        guard case .signal(let key, _) = listener.hears, key == trigger.key else { continue }
+        runBody(listener, heard: trigger.data)
+      }
+    }
+  }
+
+  /// An `ON`'s body run where the run order reaches what it hears: its `--when`, then its
+  /// `IF`s decided and its `TRIGGER`s queued, with the trigger's data heard.
+  mutating func runBody(_ listener: ActiveListener, heard: JSONValue?) {
+    within(listener.context) { planning in
+      let saved = planning.scope.heard
+      defer { planning.scope.heard = saved }
+      if case .signal(_, let id) = listener.hears, let heard {
+        planning.scope.heard = (id, .value(heard))
+      } else {
+        planning.scope.heard = nil
+      }
+      if let when = Self.option("when", of: listener.node.syntax) {
+        guard case .word(let word)? = when.value, planning.value(of: word) == .value(.bool(true))
+        else { return }
+      }
+      planning.lastingNodes(listener.node.body ?? [])
+    }
+  }
+
+  /// A build's `ON` body's nodes where the run order reaches what it hears: every value
+  /// known, each `IF` decided.
+  mutating func lastingNodes(_ nodes: [BoundNode]) {
+    for node in nodes where node.isWellFormed {
+      switch node.syntax.keyword.uppercased() {
+      case "IF":
+        let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
+        let bodies = [node.body ?? []] + node.branches
+        for (condition, body) in zip(conditions, bodies) {
+          guard let condition else {
+            lastingNodes(body)
+            break
+          }
+          guard let holds = decide(condition) else { break }
+          if holds {
+            lastingNodes(body)
+            break
+          }
+        }
+      case "TRIGGER":
+        guard let word = node.syntax.firstPlainWord, let name = word.literal,
+          let decl = manualSignal(name, at: word.location, line: node.syntax.location),
+          let data = triggerData(node.syntax, decl)
+        else { continue }
+        var known: [String: JSONValue] = [:]
+        for (field, value) in data { if case .value(let value) = value { known[field] = value } }
+        guard known.count == data.count else { continue }
+        signals.queue.append(
+          PlannedTrigger(
+            signal: decl.name, data: .object(known), afterStep: signals.counter,
+            at: node.syntax.location, key: decl.key))
+      default:
+        continue
+      }
+    }
+  }
+
+  static func option(_ name: String, of node: Node) -> OptionItem? {
+    for case .option(let option) in node.items where option.name == name { return option }
+    return nil
+  }
+
+  // MARK: SET
+
+  /// A `SET` reached: each `ON STATE CHANGE` listening to the state runs its body, when the
+  /// value changed, and each `ON CONDITION` whose condition it makes true, before the next
+  /// line (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  mutating func stateSet(_ id: DeclID, from old: Evaluated?) {
+    let new = scope.states[id]?.value
+    signals.draining = true
+    for index in signals.active.indices {
+      let listener = signals.active[index]
+      switch listener.hears {
+      case .stateChange(let state) where state == id:
+        guard case .value? = new, new != old else { continue }
+        runBody(listener, heard: nil)
+      case .condition(let condition, let held):
+        let holds = within(listener.context) { $0.conditionHolds(condition) }
+        signals.active[index].hears = .condition(condition, holds: holds)
+        if holds && !held { runBody(listener, heard: nil) }
+      default:
+        continue
+      }
+    }
+    signals.draining = false
+    drain()
+  }
+
+  /// Whether a condition holds, quietly: one that can't be worked out doesn't.
+  mutating func conditionHolds(_ condition: Expression) -> Bool {
+    let before = problems.count
+    defer { problems.removeSubrange(before...) }
+    return evaluate(condition) == .value(.bool(true))
+  }
+}

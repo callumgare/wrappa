@@ -1,0 +1,178 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// A signal in the plan, which whoever runs the build can follow by its name: its data's
+/// schema, and its triggers that follow the run order
+/// (docs/building/planning.md § "Its schema" - `signals`).
+public struct PlannedSignal: Sendable, Hashable {
+  /// Its name as the target's Wrappfile names it, a module's with its namespace.
+  public var name: String
+  /// Its data's schema: `{"type": "object", "properties": {…}, "required": […]}`.
+  public var schema: JSONValue
+  /// The triggers that follow the run order, in order; nil for a signal whose triggers
+  /// are known only as the build runs (a watcher's).
+  public var triggers: [PlannedTrigger]?
+  /// Which declaration it is: two signals can share a name in sibling stages.
+  package var key: String
+  /// Its watcher; nil for `MANUAL TRIGGER`.
+  package var watcher: PlannedWatcher?
+  /// Each field's kind, for converting what a watcher finds (a regex group is text until
+  /// its `FIELD` says otherwise), and each `FIELD`'s default.
+  package var fieldKinds: [String: JSONValue] = [:]
+  package var fieldDefaults: [String: JSONValue] = [:]
+
+  var json: JSONValue {
+    [
+      "name": .string(name), "schema": schema,
+      "triggers": triggers.map { .array($0.map(\.json)) } ?? .null,
+    ]
+  }
+}
+
+/// A trigger that follows the run order: a `TRIGGER` between steps, or one an `ON` makes
+/// at a `SET` or on hearing one (docs/building/planning.md § "Its schema").
+public struct PlannedTrigger: Sendable, Hashable {
+  /// The signal's name, as `PlannedSignal.name` gives it.
+  public var signal: String
+  /// Its data: every field, defaults filled in.
+  public var data: JSONValue
+  /// The number of the last step the build starts before it's reported, `0` before the
+  /// first: a `TRIGGER` isn't counted among the steps.
+  public var afterStep: Int
+  /// Where the `TRIGGER` that makes it is written.
+  public var at: SourceLocation
+  /// The signal's declaration.
+  package var key: String
+
+  var json: JSONValue {
+    var at = at.json.objectValue ?? [:]
+    at["via"] = []
+    return ["data": data, "after-step": .number(Double(afterStep)), "at": .object(at)]
+  }
+}
+
+/// A watcher as planned: a watchable and its arguments, each a tagged value
+/// (`{"value": …}`, or `{"read": "param.installer.output"}`, worked out where it's armed)
+/// (docs/wrappfile/states-and-signals.md § "Signals").
+package struct PlannedWatcher: Sendable, Hashable {
+  package enum Kind: Sendable, Hashable {
+    /// `LOG <path> MATCHES <regex>` or `CONTAINS <text>`.
+    case log(path: JSONValue, pattern: String, isRegex: Bool)
+    case file(path: JSONValue)
+    case grows(path: JSONValue)
+    case stalled(path: JSONValue, seconds: Double)
+    /// `QUIET <signal>… --for=<duration>`: the signals' declarations.
+    case quiet(signals: [String], seconds: Double)
+    case process(ProcessTarget, event: ProcessEvent)
+  }
+
+  /// Which process a `PROCESS` watches.
+  package enum ProcessTarget: Sendable, Hashable {
+    /// A process handle: `{"read": "param.installer"}` or `{"read": "process.server"}`.
+    case handle(String)
+    /// `--named=<name>`: any process on the Mac with exactly that name.
+    case named(String)
+  }
+
+  package enum ProcessEvent: String, Sendable, Hashable {
+    case start, end, window
+  }
+
+  package var kind: Kind
+  package var at: SourceLocation
+
+  /// Whether it reads the stage's tree: a path in the app.
+  var readsTree: Bool {
+    switch kind {
+    case .log(let path, _, _), .file(let path), .grows(let path), .stalled(let path, _):
+      guard let text = path["value"]?.stringValue else { return false }
+      return !text.hasPrefix("/")
+    case .quiet, .process: return false
+    }
+  }
+}
+
+/// Something the builder does where the run order reaches it, before the step it's
+/// attached to: a trigger that follows the run order, reported there, or a watcher armed.
+package enum PlannedPoint: Sendable, Hashable {
+  case trigger(PlannedTrigger)
+  case arm(PlannedArming)
+}
+
+/// A watcher armed where the run order reaches it: a signal with no parameters, armed by
+/// its declaration, or an `ON`'s watcher written in place, armed from its line
+/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+package struct PlannedArming: Sendable, Hashable {
+  /// The signal's declaration, or the `ON`'s, for one written in place.
+  package var key: String
+  /// Its name, reported with its triggers; nil for an `ON`'s watcher written in place.
+  package var name: String?
+  package var watcher: PlannedWatcher
+  /// Whether it's the top level's, armed for the whole build; otherwise it's disarmed at
+  /// the end of the stage it's armed in.
+  package var wholeBuild: Bool
+  /// The stage whose tree it's armed in, as the plan names it; nil for a top level's.
+  package var stage: String?
+}
+
+/// A signal a step arms or waits for, by its option: `--monitor-process`,
+/// `--ready-when`, `--fail-when` or `--done-when`
+/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+package struct StepSignal: Sendable, Hashable {
+  package enum Role: String, Sendable, Hashable {
+    case monitor = "monitor-process"
+    case ready = "ready-when"
+    case fail = "fail-when"
+    case done = "done-when"
+  }
+
+  package var role: Role
+  package var key: String
+  package var name: String
+  /// Its watcher, its parameter of kind `process` read as `param.<name>`, for a signal
+  /// with parameters, which the step arms; nil for one armed already.
+  package var watcher: PlannedWatcher?
+  /// The parameter given the process.
+  package var processParam: String?
+}
+
+/// An `ON` that hears moments as the build runs: what it listens to, the steps it listens
+/// through, and its body, as tagged values (docs/wrappfile/states-and-signals.md
+/// § "Where `ON` can be written").
+package struct PlannedListener: Sendable, Hashable {
+  /// The signal it listens to: a named signal's declaration, or its own, for a watcher
+  /// written in place.
+  package var key: String
+  /// It hears what happens while the steps numbered after `from`, up to `to`, run.
+  package var from: Int
+  package var to: Int
+  /// `--when`'s condition, tagged.
+  package var when: JSONValue?
+  package var latest: Bool
+  package var body: [ListenerNode]
+  /// The states its body reads, at each step it listens through, by the name it reads
+  /// them as: states are known when planned (docs/wrappfile/states-and-signals.md
+  /// § "Known when planning").
+  package var states: [Int: [String: JSONValue]] = [:]
+  package var at: SourceLocation
+}
+
+/// A node of a build's `ON` body: a `TRIGGER`, or an `IF` around them.
+package indirect enum ListenerNode: Sendable, Hashable {
+  /// A `TRIGGER`: its signal, and each field's value, tagged, defaults filled in.
+  case trigger(key: String, signal: String, fields: [String: JSONValue], at: SourceLocation)
+  /// An `IF`'s branches: each condition tagged, nil for an `ELSE`.
+  case branches([ListenerBranch])
+}
+
+package struct ListenerBranch: Sendable, Hashable {
+  package var condition: JSONValue?
+  package var body: [ListenerNode]
+}
+
+/// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's
+/// in, counted in the order they run (docs/wrappfile/instructions.md § "`ON BUILD END`").
+package struct EndPlace: Sendable, Hashable {
+  package var stage: String?
+  package var body: Int
+}

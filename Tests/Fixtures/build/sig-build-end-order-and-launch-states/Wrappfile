@@ -2,7 +2,7 @@ STATE phase = "start"
 APP --default-id=com.example.sig
 ADD --chmod=755 $HELPER MacOS/helper
 REGISTER INSTRUCTION make-prefix
-  RUN echo prefix >> Resources/order.txt
+  RUN sleep 1 && echo prefix >> Resources/order.txt
   ON BUILD END
     RUN echo pack >> Resources/order.txt
   END

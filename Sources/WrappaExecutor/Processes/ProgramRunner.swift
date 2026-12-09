@@ -13,6 +13,7 @@ package enum ProgramRunner {
   package static func run(
     _ executable: String, arguments: [String], environment: [String: String],
     workingDirectory: URL, sandbox: SandboxProfile, containment: URL, timeout: Double? = nil,
+    signals: (any StepSignals)? = nil, outputFolder: URL? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) async throws -> Int32 {
@@ -26,6 +27,21 @@ package enum ProgramRunner {
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
       environment: environment, workingDirectory: workingDirectory, onOutput: onOutput)
     let ended = Flag()
+    // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - its
+    // --fail-when or --done-when signal ends it.
+    let endedBy = Locked<StepEnding?>(nil)
+    let monitored = MonitoredProcess(
+      name: nil, pid: process.pid, path: executable,
+      folder: outputFolder ?? containment, exitStatus: { process.exitStatus })
+    var ending: Task<Void, Never>?
+    if let signals {
+      await signals.started(monitored)
+      ending = Task {
+        guard let reason = await signals.ending(), process.exitStatus == nil else { return }
+        endedBy.set(reason)
+        end(process, container)
+      }
+    }
     if let timeout {
       DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
         if process.exitStatus == nil {
@@ -39,12 +55,24 @@ package enum ProgramRunner {
     } onCancel: {
       end(process, container)
     }
+    ending?.cancel()
+    let signalled = endedBy.get()
     // The wait after the command isn't counted against its timeout: the timeout is the
     // command's own.
-    let left = ended.isSet || Task.isCancelled ? await container.stop() : await container.settle()
+    let left =
+      ended.isSet || signalled != nil || Task.isCancelled
+      ? await container.stop() : await container.settle()
     if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
     await process.waitForOutput(2)
+    // docs/wrappfile/states-and-signals.md § "Watching a process" - its watchers are
+    // read a last time once it has exited.
+    await signals?.ended(monitored)
     if Task.isCancelled { throw CancellationError() }
+    switch signalled {
+    case .done?: return 0
+    case .failed(let signal)?: throw EndedBySignal(signal: signal)
+    case nil: break
+    }
     if ended.isSet, let timeout { throw TimedOut(seconds: timeout) }
     return status
   }
@@ -70,6 +98,17 @@ package struct TimedOut: Error, CustomStringConvertible {
     let shown = seconds == seconds.rounded() ? "\(Int(seconds))s" : "\(seconds)s"
     return "ran past its --timeout of \(shown), so it was ended"
   }
+}
+
+/// A value set from any thread.
+package final class Locked<Value: Sendable>: @unchecked Sendable {
+  private let lock = NSLock()
+  private var value: Value
+
+  package init(_ value: Value) { self.value = value }
+
+  package func set(_ new: Value) { lock.withLock { value = new } }
+  package func get() -> Value { lock.withLock { value } }
 }
 
 /// A flag set once, from any thread.

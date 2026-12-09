@@ -134,6 +134,11 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
   build's steps in the run order, from 1, on through the
   [`ON BUILD END`](instructions.md#on-build-end) steps.
+- **An end step is named by the stage whose `ON BUILD END` registered it**
+  (`null` for a top level's), and positioned among the end steps:
+  `position` and `of` count the end steps, in the order they run, not its
+  stage's. The end steps have no `stage-started` or `stage-finished` of
+  their own.
 - **A `TRIGGER` isn't counted among the steps**: it has no `step-started`
   or `step-finished`, and no `number`, `position` or `of` counts it. Its
   `trigger` event is reported where the run order reaches it, between the
@@ -595,7 +600,9 @@ an unnamed signal with no parameters, armed from its line
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
   - **It listens from its line to the end of its stage, in the run order**,
     and hears whatever happens in that time, in any stage, as the run order
-    fixes what that is ([The run order](#the-run-order)).
+    fixes what that is ([The run order](#the-run-order)). So no `ON` hears
+    the end steps, which come after the target's last step: not a `SET`
+    among them, nor what they run.
   - **Its body never holds an `ON`**, here or in a launch.
   - **Its watcher may be written in place**
     (`ON LOG "setup.log" MATCHES "(\d+)%"`, triggering a progress signal).
@@ -624,7 +631,8 @@ an unnamed signal with no parameters, armed from its line
     need a tree takes effect there; its `TRIGGER`s need none
     ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
     With a target given, it listens for the whole build, from its line on,
-    though the top level runs before the first stage.
+    though the top level runs before the first stage, until the target's
+    last step, as any `ON` stops before the end steps.
 - **In a `LAUNCH` block, anything a launch may run but an `ON`**
   ([instructions.md § "The block form"](instructions.md#the-block-form)). It
   listens from its line until the launch ends. Its `ON`s don't keep a launch

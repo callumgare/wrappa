@@ -14,6 +14,12 @@ public struct BuildEvent: Sendable {
   /// The step it's about, for a step's events.
   public var step: Step? { fields["step"].flatMap(Step.init(json:)) }
 
+  /// The signal triggered, for a `trigger`: its name as the target's Wrappfile names it.
+  public var signal: String? { kind == .trigger ? fields["signal"]?.stringValue : nil }
+
+  /// A trigger's data: an object of its fields.
+  public var data: JSONValue? { kind == .trigger ? fields["data"] : nil }
+
   /// What happened. Extensible, as the list grows.
   public struct Kind: Sendable, Hashable, RawRepresentable, CustomStringConvertible {
     public var rawValue: String
@@ -27,6 +33,10 @@ public struct BuildEvent: Sendable {
     public static let stepStarted = Kind(rawValue: "step-started")
     public static let stepFinished = Kind(rawValue: "step-finished")
     public static let output = Kind(rawValue: "output")
+    /// A signal is triggered: its name, its data, and whether it's replayed.
+    public static let trigger = Kind(rawValue: "trigger")
+    /// Lines were dropped for a reader that fell behind.
+    public static let outputDropped = Kind(rawValue: "output-dropped")
     public static let downloadProgress = Kind(rawValue: "download-progress")
     public static let warning = Kind(rawValue: "warning")
     public static let signingStarted = Kind(rawValue: "signing-started")

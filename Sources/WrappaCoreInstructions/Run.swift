@@ -22,12 +22,6 @@ public struct Run: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("RUN is wrappa's own")
     }
-    for (option, given) in [
-      ("--monitor-process", !monitorProcess.isEmpty),
-      ("--fail-when", !failWhen.isEmpty), ("--done-when", !doneWhen.isEmpty),
-    ] where given {
-      throw core.notYetSupported("RUN \(option)")
-    }
     let limit = try timeout.map { timeout in
       guard let seconds = DurationText.seconds(timeout), seconds > 0 else {
         throw core.problem(

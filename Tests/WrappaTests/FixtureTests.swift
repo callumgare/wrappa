@@ -20,6 +20,8 @@ func fixtureWrappa(
   // The case's `search-path`, or macOS's own folders, so a case plans the same on every Mac
   // whatever the test's PATH holds.
   configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+  // Watchers looked at more often than a build's once a second, so the cases run quickly.
+  configuration.watchInterval = 0.25
   if case .object(let request)? = fixture.info.request?.replacing(fixture.placeholders),
     case .array(let folders)? = request["search-path"]
   {
@@ -123,7 +125,7 @@ func temporaryFolder(_ name: String) throws -> URL {
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
 /// off as its part lands.
-let pendingFixtures: [String] = ["sig-"]
+let pendingFixtures: [String] = []
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {
@@ -182,8 +184,10 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     request.destination = .init(app)
     let expectsError = FileManager.default.fileExists(
       atPath: fixture.file("error.json").path(percentEncoded: false))
+    let events = EventLog()
+    defer { checkEvents(events.json, fixture: fixture) }
     do {
-      try await wrappa.build(request)
+      try await wrappa.build(request) { events.append($0) }
       #expect(!expectsError, "built, but the case expects it to fail")
       if !expectsError {
         let described = fixture.file("app.json")
@@ -202,6 +206,19 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
       }
     }
     try prepared.checkAfter(caches: caches)
+  }
+
+  /// The build's events as `events.json` expects them, when the case has one
+  /// (Tests/Fixtures/README.md, under "Events").
+  func checkEvents(_ events: [WrappaTestSupport.JSONValue], fixture: FixtureCase) {
+    let file = fixture.file("events.json")
+    guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
+      let expected = try? fixture.expectedJSON("events.json")
+    else { return }
+    let difference = JSONSubset.eventsDifference(expected: expected, events: events)
+    #expect(
+      difference == nil,
+      "\(difference!)\nevents:\n\(events.map { "\($0)" }.joined(separator: "\n"))")
   }
 
   /// The built app as `app.json` describes it: `files` (each with its `mode`),
@@ -335,5 +352,17 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
       found["stderr"] = .string(result.errorOutput)
     }
     return .object(found)
+  }
+}
+
+/// A build's events, as `wrappa build --events json` prints them, gathered as they come.
+final class EventLog: @unchecked Sendable {
+  private let lock = NSLock()
+  private var events: [BuildEvent] = []
+
+  func append(_ event: BuildEvent) { lock.withLock { events.append(event) } }
+
+  var json: [WrappaTestSupport.JSONValue] {
+    lock.withLock { events }.compactMap { try? testJSON($0.json) }
   }
 }

@@ -96,6 +96,13 @@ package actor ProcessTable {
     return alive.remove(at: index)
   }
 
+  /// Takes a process out of the table, if it's still there: for one a signal ends.
+  package func remove(_ process: StartedProcess) -> Bool {
+    guard let index = alive.firstIndex(where: { $0 === process }) else { return false }
+    alive.remove(at: index)
+    return true
+  }
+
   /// Stops what a stage started that's still alive at its end, newest first, each ended
   /// before the next is stopped.
   package func stopStage(_ stage: Int) async {

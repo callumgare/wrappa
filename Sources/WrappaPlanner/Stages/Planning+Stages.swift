@@ -9,6 +9,8 @@ struct StageResult {
   var names: NameTable
   var app: AppRecord
   var launch: PlannedLaunch?
+  var armings: [PlannedArming] = []
+  var endBlocks: [EndBlock] = []
 }
 
 /// A module's one instance in a build: the values its `USE` gave it, and what its top
@@ -31,6 +33,8 @@ struct PlanningPlace {
   var stage: StageKey?
   var expansion: Expansion
   var processes = AliveState()
+  var armings: [PlannedArming] = []
+  var endBlocks: [EndBlock] = []
 }
 
 // Planning in the run order: the top level, and each stage where the run order reaches it.
@@ -42,7 +46,7 @@ extension Planning {
     PlanningPlace(
       names: scope.names, params: scope.params, file: scope.file, steps: steps, app: app,
       launch: launch, hasTree: hasTree, stage: stage, expansion: expansion,
-      processes: processes)
+      processes: processes, armings: armings, endBlocks: endBlocks)
   }
 
   mutating func enter(_ place: PlanningPlace) {
@@ -56,6 +60,8 @@ extension Planning {
     stage = place.stage
     expansion = place.expansion
     processes = place.processes
+    armings = place.armings
+    endBlocks = place.endBlocks
   }
 
   /// Whether the built Wrappfile's top level is being planned.
@@ -107,12 +113,23 @@ extension Planning {
       file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key,
       expansion: Expansion())
     if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
+    // docs/wrappfile/states-and-signals.md § "Its signals" - what the run order reached
+    // before the stage starts is reported before it.
+    let before = signals.pending
+    signals.pending = []
     enter(start)
+    startStageSignals(key)
     let from = await planFrom(info)
     await planNodes(info.node.body ?? [])
     warnAliveAtEnd()
-    let result = StageResult(names: scope.names, app: app, launch: launch)
-    planned.append(PlannedStage(name: info.display, from: from, steps: steps))
+    endListeners(of: key)
+    let result = StageResult(
+      names: scope.names, app: app, launch: launch, armings: armings, endBlocks: endBlocks)
+    var stage = PlannedStage(name: info.display, from: from, steps: steps)
+    stage.before = before
+    stage.after = signals.pending
+    signals.pending = []
+    planned.append(stage)
     enter(outside)
     stageResults[key] = result
     return result
@@ -154,6 +171,7 @@ extension Planning {
     }
     app = parent.app
     launch = parent.launch
+    inheritSignals(parent)
     return .stage(graph.stages[target]!.display)
   }
 

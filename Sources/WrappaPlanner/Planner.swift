@@ -142,6 +142,14 @@ struct Planning {
   var processes = AliveState()
   /// The stores and locks declared, and the stores the build and the launch use.
   var stores = StorePlanning()
+  /// Signals, `ON`s and triggers along the run order.
+  var signals = SignalPlanning()
+  /// The end steps planned.
+  var buildEnd: [PlannedStep] = []
+  /// The watchers armed in the stage being planned, which a stage built `FROM` it arms again.
+  var armings: [PlannedArming] = []
+  /// The `ON BUILD END` blocks the stage being planned has reached, its parent's included.
+  var endBlocks: [EndBlock] = []
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
     didSet { scope.readPrefix = expansion.readPrefix }
@@ -244,9 +252,11 @@ struct Planning {
       await planTopLevel(hasTree: false)
       topNames = scope.names
       topRecords = (app, launch)
+      signals.topEndBlocks = endBlocks
       if let result = await planStage(target) {
         app = result.app
         launch = result.launch
+        buildEnd = await planBuildEnd(result.endBlocks)
         await planLaunchBlock(endNames: result.names)
       }
       stages = planned
@@ -255,8 +265,12 @@ struct Planning {
       // empty tree, its stages planned where it needs them.
       await planTopLevel(hasTree: true)
       warnAliveAtEnd()
+      var top = PlannedStage(name: nil, from: nil, steps: steps)
+      top.after = signals.pending
+      signals.pending = []
+      buildEnd = await planBuildEnd(endBlocks)
       await planLaunchBlock(endNames: scope.names)
-      stages = planned + [PlannedStage(name: nil, from: nil, steps: steps)]
+      stages = planned + [top]
     }
     readWarnings()
     checkReturnedStoreKeys()
@@ -294,7 +308,8 @@ struct Planning {
       inputAccess: Access(
         paths: access.paths.filter { !request.access.paths.contains($0) },
         requests: access.requests.filter { !request.access.requests.contains($0) }),
-      stores: plannedStores)
+      stores: plannedStores, signals: plannedSignals, buildEnd: buildEnd,
+      buildEndAfter: signals.pending, listeners: signals.listeners)
   }
 
   mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
@@ -374,15 +389,10 @@ struct Planning {
       merge(record)
       return
     }
+    // One wrong is reported, and the step still planned, so what follows it isn't.
+    signals.nextStepSignals = stepSignals(signature.keyword, use, at: node.location) ?? []
     await recordStep(
       signature.keyword, use: use, node: node, context: context,
       mounts: (reached, stageSources))
-  }
-}
-
-extension Problem {
-  /// A problem the parser found.
-  init(_ problem: SyntaxProblem) {
-    self.init(check: problem.check, message: problem.message, location: problem.location)
   }
 }

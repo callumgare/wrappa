@@ -56,10 +56,29 @@ public final class Wrappa: Sendable {
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> BuiltApp {
     let plan = try await self.plan(request)
+    let outputEvents = request.outputEvents
     let builder = Builder(
       wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
-      onEvent: onEvent)
+      onEvent: { event in
+        if outputEvents || event.kind != .output { onEvent(event) }
+      })
     return try await builder.run()
+  }
+
+  /// `wrappa build` for a build that outlives the task that started it: its events, read
+  /// by one consumer, its result, and the one way to cancel it
+  /// (docs/swift-api.md § "Building").
+  public func startBuild(_ request: BuildRequest) -> BuildHandle {
+    let buffer = EventBuffer()
+    let started = StartedFlag()
+    let task = Task {
+      defer { buffer.finish() }
+      return try await self.build(request) { event in
+        if event.kind == .stepStarted { started.set() }
+        buffer.append(event)
+      }
+    }
+    return BuildHandle(task: task, events: BuildEvents(buffer: buffer), started: started)
   }
 
   /// `wrappa fmt`: a Wrappfile's text in the one style, and the lines it couldn't place

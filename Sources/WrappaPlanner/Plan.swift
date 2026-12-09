@@ -28,6 +28,16 @@ public struct Plan: Sendable {
   /// The stores the build and the launch use, each once, in the order first declared
   /// (docs/building/planning.md § "Its schema" - `stores`).
   public var stores: [PlannedStore] = []
+  /// The signals whoever runs the build can follow, in the order each was first declared
+  /// along the run order (docs/building/planning.md § "Its schema" - `signals`).
+  public var signals: [PlannedSignal] = []
+  /// The target's `ON BUILD END` steps, in the order they run: last-registered first
+  /// (docs/wrappfile/instructions.md § "`ON BUILD END`").
+  public var buildEnd: [PlannedStep] = []
+  /// What the run order reaches after the last end step: the triggers its `SET`s make.
+  package var buildEndAfter: [PlannedPoint] = []
+  /// The `ON`s that hear moments as the build runs.
+  package var listeners: [PlannedListener] = []
 
   /// Every step, in the run order.
   public var steps: [PlannedStep] { stages.flatMap(\.steps) }
@@ -58,6 +68,10 @@ public struct PlannedStage: Sendable {
   /// tree.
   public var from: From?
   public var steps: [PlannedStep]
+  /// What the run order reaches before the stage starts, and at its end, after its last
+  /// step: triggers reported there, watchers armed.
+  package var before: [PlannedPoint] = []
+  package var after: [PlannedPoint] = []
 
   /// What a stage starts from (docs/wrappfile/instructions.md § "STAGE").
   public enum From: Sendable, Hashable {
@@ -123,6 +137,13 @@ public struct PlannedStep: Sendable, Hashable {
   /// Its mounts' `stage://` sources as written, each as the plan names it, the stage
   /// built first (docs/wrappfile/paths.md § "`stage://`").
   package var stageSources: [String: String] = [:]
+  /// What the run order reaches before the step: triggers reported there, watchers armed
+  /// (docs/wrappfile/states-and-signals.md § "Its signals").
+  package var before: [PlannedPoint] = []
+  /// The signals its options arm or wait for.
+  package var signals: [StepSignal] = []
+  /// For an end step, the stage that registered it and the body it's in.
+  package var end: EndPlace?
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -135,10 +156,15 @@ public struct PlannedStep: Sendable, Hashable {
       options: options.map { .init(name: $0.name, value: $0.value) }, arguments: arguments)
   }
 
-  /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself
-  /// (docs/wrappfile/instructions.md § "LAYER-HINT").
+  /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
+  /// `TRIGGER`, which isn't a step (docs/wrappfile/instructions.md § "LAYER-HINT",
+  /// docs/wrappfile/states-and-signals.md § "The builder's events").
   public var runnable: [PlannedStep] {
-    keyword == "LAYER-HINT" ? (body ?? []).flatMap(\.runnable) : [self]
+    switch keyword {
+    case "LAYER-HINT": (body ?? []).flatMap(\.runnable)
+    case "TRIGGER": []
+    default: [self]
+    }
   }
 }
 
@@ -253,9 +279,9 @@ extension Plan {
       "app": app.json,
       "inputs": .object(inputs),
       "stores": .array(stores.map(\.json)),
-      "signals": [],
+      "signals": .array(signals.map(\.json)),
       "stages": .array(stagesJSON),
-      "build-end": ["steps": []],
+      "build-end": ["steps": .array(buildEnd.map(\.json))],
       "space": ["volumes": [], "unknown": .array(unknown)],
       "launch": launch?.json ?? .null,
       "warnings": .array(warnings.map(\.json)),
@@ -296,6 +322,10 @@ extension Plan {
       }
       for step in stage.steps { lines += step.lines(indent: indent) }
     }
+    if !buildEnd.isEmpty {
+      lines.append("BUILD END")
+      for step in buildEnd { lines += step.lines(indent: "  ") }
+    }
     if let launch {
       let place = "    # \(launch.at.file):\(launch.at.line)"
       switch launch.form {
@@ -333,52 +363,5 @@ extension PlannedApp {
 extension Problem {
   var json: JSONValue {
     ["check": .string(check), "message": .string(message), "at": location?.json ?? .null]
-  }
-}
-
-extension Plan {
-  /// Every step in the order the build runs it, with its stage's place in `stages` and its
-  /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
-  /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
-  /// are (docs/wrappfile/states-and-signals.md § "The run order").
-  public var runOrder: [(stage: Int, position: Int, step: PlannedStep)] {
-    var order: [(stage: Int, position: Int, step: PlannedStep)] = []
-    var done: Set<Int> = []
-    func index(of name: String) -> Int? { stages.firstIndex { $0.name == name } }
-    func visit(_ stage: Int) {
-      guard done.insert(stage).inserted else { return }
-      if case .stage(let parent)? = stages[stage].from, let parent = index(of: parent) {
-        visit(parent)
-      }
-      for (position, step) in stages[stage].steps.flatMap(\.runnable).enumerated() {
-        for needed in step.stagesNeeded {
-          if let needed = index(of: needed) { visit(needed) }
-        }
-        order.append((stage, position, step))
-      }
-    }
-    if let last = stages.indices.last { visit(last) }
-    for stage in stages.indices { visit(stage) }
-    return order
-  }
-}
-
-extension PlannedStep {
-  /// The stage an `ADD stage://<stage>/…` step adds from, by its name in the plan.
-  public var stageAddedFrom: String? {
-    guard keyword == "ADD", let source = arguments.first?.stringValue,
-      source.hasPrefix("stage://")
-    else { return nil }
-    return String(source.dropFirst("stage://".count).prefix { $0 != "/" })
-  }
-
-  /// The stages a step needs built before it: the one an `ADD` adds from, and those its
-  /// mounts clone from, by their names in the plan.
-  public var stagesNeeded: [String] {
-    var names = stageAddedFrom.map { [$0] } ?? []
-    for source in stageSources.values.sorted() {
-      if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
-    }
-    return names
   }
 }

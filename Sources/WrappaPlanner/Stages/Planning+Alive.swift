@@ -14,6 +14,8 @@ struct AliveState {
   /// Whether an `IF` nothing decided came before, so what's alive isn't known (in `lint`,
   /// without an input it reads): nothing's reported as not alive after it.
   var unknown = false
+  /// The signals armed by a started process, by their declarations, while it's alive.
+  var armed: [String: ArmedBy] = [:]
 }
 
 extension Planning {
@@ -23,6 +25,7 @@ extension Planning {
   /// once).
   mutating func track(_ step: inout PlannedStep, asName: String?) {
     step.alive = processes.alive
+    checkArming(step, asName: asName)
     switch step.keyword {
     case "START":
       step.asName = asName
@@ -39,6 +42,7 @@ extension Planning {
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .process && $0.name == name }) {
         processes.alive.remove(at: index)
+        processes.armed = processes.armed.filter { $0.value.process != name }
       } else if !processes.unknown {
         let ended = processes.started.contains(name) ? "it has already ended" : "it wasn't started"
         problems.append(

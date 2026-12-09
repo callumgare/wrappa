@@ -99,4 +99,29 @@ private func fixture(_ path: String) -> URL {
     #expect(kinds.contains("step-started"))
     #expect(kinds.contains("installed"))
   }
+
+  /// @see docs/wrappfile/states-and-signals.md § "The builder's events" - triggers are in
+  /// the one stream `wrappa build --events` prints, each with its signal and data.
+  @Test func printsTriggersAmongTheEvents() throws {
+    let out = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: out) }
+    let ran = try runWrappa(
+      [
+        "build", "Wrappfile", "--target", "game", "--out",
+        out.appending(path: "Game.app").path(percentEncoded: false), "--events", "json",
+      ],
+      in: fixture("build/sig-events-build-stages-and-steps"))
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    let events = ran.output.split(separator: "\n").compactMap { line in
+      try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
+    }
+    let triggers = events.filter { $0["kind"] as? String == "trigger" }
+    #expect(triggers.map { $0["signal"] as? String } == ["phase", "phase"])
+    #expect(
+      triggers.map { ($0["data"] as? [String: Any])?["name"] as? String } == [
+        "installing", "done",
+      ])
+    #expect(triggers.allSatisfy { $0["replayed"] as? Bool == false })
+  }
 }

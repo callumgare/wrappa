@@ -19,12 +19,6 @@ public struct Start: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("START is wrappa's own")
     }
-    for (option, given) in [
-      ("--ready-when", readyWhen != nil), ("--fail-when", !failWhen.isEmpty),
-      ("--monitor-process", !monitorProcess.isEmpty),
-    ] where given {
-      throw core.notYetSupported("START \(option)")
-    }
     if network == "default" {
       try await step.networkAccess()
     }
@@ -90,7 +84,6 @@ public struct Trigger: WrappaInstruction {
 
   public init() {}
 
-  public func body(_ step: any StepContext) async throws {
-    throw notYet(step, "TRIGGER")
-  }
+  /// Nothing to run: the builder reports its trigger where the run order reaches it.
+  public func body(_ step: any StepContext) async throws {}
 }

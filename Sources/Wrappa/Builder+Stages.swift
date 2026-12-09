@@ -39,26 +39,158 @@ extension Builder {
       })
     defer { try? AppTree.removeTree(session.folder) }
     let mounts = makeMounts(roots: roots, appID: appID)
+    let bus = makeBus()
+    await bus.start()
     do {
       try await buildStage(
-        last, work: work, appName: appName, built: built, session: session, mounts: mounts)
+        last, work: work, appName: appName, built: built, session: session, mounts: mounts,
+        bus: bus)
+      try await buildEnd(
+        contents: built.trees[last]!, work: work, built: built, session: session, mounts: mounts,
+        bus: bus)
     } catch {
+      await bus.close()
       await session.processes.stopAll()
       await mounts.removeAll()
       throw error
     }
+    await bus.close()
     await mounts.removeAll()
     return built.trees[last]!.deletingLastPathComponent()
+  }
+
+  /// The build's signals: each named signal's trigger reported as the builder's event
+  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  func makeBus() -> SignalBus {
+    let onEvent = self.onEvent
+    let buildID = self.buildID
+    return SignalBus(
+      plan: plan, interval: wrappa.configuration.watchInterval,
+      report: { signal, data in
+        onEvent(
+          BuildEvent(
+            kind: .trigger, build: buildID, time: Date(),
+            fields: ["signal": .string(signal), "data": data, "replayed": false]))
+      },
+      warn: { message in
+        onEvent(
+          BuildEvent(
+            kind: .warning, build: buildID, time: Date(),
+            fields: ["message": .string(message), "at": .null]))
+      })
+  }
+
+  /// What the run order reaches between steps: a lasting trigger, reported there, and a
+  /// watcher armed, in the tree of the stage it's in
+  /// (docs/wrappfile/states-and-signals.md § "Its signals").
+  func reach(_ points: [PlannedPoint], bus: SignalBus, built: BuiltStages) async {
+    for point in points {
+      switch point {
+      case .trigger(let trigger):
+        emit(
+          .trigger,
+          ["signal": .string(trigger.signal), "data": trigger.data, "replayed": false])
+        await bus.noteLasting(trigger.key, data: trigger.data)
+      case .arm(let arming):
+        let contents = built.inProgress[arming.stage ?? ""] ?? built.inProgress.values.first
+        guard let contents else { continue }
+        await bus.arm(arming, contents: contents)
+      }
+    }
+  }
+
+  /// Runs one step, numbered, between its events; a `START`'s `--fail-when` failing the
+  /// build while it runs ends it, and fails the build naming the signal
+  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+  func runStep(
+    _ planned: PlannedStep, step: BuildEvent.Step, in tree: (stage: Int, contents: URL),
+    work: URL, built: BuiltStages, session: BuildSession, mounts: BuildMounts, bus: SignalBus
+  ) async throws {
+    let (stage, contents) = tree
+    await reach(planned.before, bus: bus, built: built)
+    await bus.stepStarted(step.number)
+    emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
+    let started = Date()
+    func finished(_ outcome: JSONValue) {
+      emit(
+        .stepFinished,
+        [
+          "step": step.json, "outcome": outcome,
+          "duration": .number(Date().timeIntervalSince(started)),
+        ])
+    }
+    let hooks =
+      planned.keyword == "START" || !planned.signals.isEmpty
+      ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
+    let stages = built.byName(plan)
+    let running = Task {
+      try await run(
+        planned, step: step, contents: contents, work: work, stages: stages,
+        session: session, mounts: mounts, stage: stage, signals: hooks)
+    }
+    // A START's --fail-when, triggering while the step runs, cancels it.
+    await bus.running { running.cancel() }
+    do {
+      try await withTaskCancellationHandler {
+        try await running.value
+      } onCancel: {
+        running.cancel()
+      }
+      await bus.running(nil)
+      if let failure = await bus.failure { throw failure }
+    } catch {
+      await bus.running(nil)
+      if let failure = await bus.failure {
+        finished("cancelled")
+        throw WrappaError(
+          code: .stepFailed,
+          summary: "\(failure.step.label) failed: its --fail-when signal \(failure.signal) "
+            + "triggered, so its process was ended", step: failure.step)
+      }
+      finished(error is CancellationError ? "cancelled" : "failed")
+      throw error
+    }
+    await bus.stepFinished(step.number)
+    finished("ran")
+  }
+
+  /// The end steps, once the target's last step has run and what's alive in it has been
+  /// stopped: each numbered on from the target's, in its stage's name, and positioned
+  /// among the end steps, which have no stage events of their own
+  /// (docs/wrappfile/instructions.md § "`ON BUILD END`").
+  func buildEnd(
+    contents: URL, work: URL, built: BuiltStages, session: BuildSession, mounts: BuildMounts,
+    bus: SignalBus
+  ) async throws {
+    let index = plan.stages.count
+    for (position, planned) in plan.buildEnd.enumerated() {
+      built.number += 1
+      let step = BuildEvent.Step(
+        number: built.number, stage: planned.end?.stage, position: position + 1,
+        of: plan.buildEnd.count, keyword: planned.keyword, at: planned.at)
+      try await runStep(
+        planned, step: step, in: (index, contents), work: work, built: built,
+        session: session, mounts: mounts, bus: bus)
+      // A process an end step starts is stopped, and a mount removed, when its body ends.
+      let next = position + 1 < plan.buildEnd.count ? plan.buildEnd[position + 1].end : nil
+      if next?.body != planned.end?.body {
+        await session.processes.stopStage(index)
+        await mounts.removeStage(index)
+      }
+    }
+    await reach(plan.buildEndAfter, bus: bus, built: built)
   }
 
   /// One stage, once, and what it needs first.
   func buildStage(
     _ index: Int, work: URL, appName: String, built: BuiltStages, session: BuildSession,
-    mounts: BuildMounts
+    mounts: BuildMounts, bus: SignalBus
   ) async throws {
     guard built.trees[index] == nil else { return }
     let manager = FileManager.default
     let stage = plan.stages[index]
+    // What the run order reached before the stage starts, its FROM stage's included.
+    await reach(stage.before, bus: bus, built: built)
     let folder = work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
     try manager.createDirectory(at: folder, withIntermediateDirectories: true)
     let app = folder.appending(path: appName, directoryHint: .isDirectory)
@@ -71,7 +203,7 @@ extension Builder {
       }
       try await buildStage(
         parentIndex, work: work, appName: appName, built: built, session: session,
-        mounts: mounts)
+        mounts: mounts, bus: bus)
       let tree = built.trees[parentIndex]!
       try Self.checkSpecialFiles(in: tree, stage: parent)
       try manager.copyItem(at: tree.deletingLastPathComponent(), to: app)
@@ -84,6 +216,8 @@ extension Builder {
       try manager.createDirectory(at: contents, withIntermediateDirectories: true)
     }
     let stageName = stage.name.map(JSONValue.string) ?? .null
+    built.inProgress[stage.name ?? ""] = contents
+    defer { built.inProgress[stage.name ?? ""] = nil }
     emit(.stageStarted, ["stage": stageName])
     // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md § "LAYER-HINT").
     let runnable = stage.steps.flatMap(\.runnable)
@@ -94,39 +228,27 @@ extension Builder {
         }
         try await buildStage(
           neededIndex, work: work, appName: appName, built: built, session: session,
-          mounts: mounts)
+          mounts: mounts, bus: bus)
       }
       built.number += 1
       let step = BuildEvent.Step(
         number: built.number, stage: stage.name, position: position + 1, of: runnable.count,
         keyword: planned.keyword, at: planned.at)
-      emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
-      let started = Date()
       do {
-        try await run(
-          planned, step: step, contents: contents, work: work, stages: built.byName(plan),
-          session: session, mounts: mounts, stage: index)
+        try await runStep(
+          planned, step: step, in: (index, contents), work: work, built: built,
+          session: session, mounts: mounts, bus: bus)
       } catch {
-        emit(
-          .stepFinished,
-          [
-            "step": step.json, "outcome": "failed",
-            "duration": .number(Date().timeIntervalSince(started)),
-          ])
         emit(.stageFinished, ["stage": stageName, "outcome": "failed"])
         throw error
       }
-      emit(
-        .stepFinished,
-        [
-          "step": step.json, "outcome": "ran",
-          "duration": .number(Date().timeIntervalSince(started)),
-        ])
     }
+    await reach(stage.after, bus: bus, built: built)
     // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
     // the end of a stage is stopped, newest first, before a stage built FROM it starts.
     await session.processes.stopStage(index)
     await mounts.removeStage(index)
+    await bus.stageFinished(stage.name)
     emit(.stageFinished, ["stage": stageName, "outcome": "built"])
     built.trees[index] = contents
   }
@@ -210,8 +332,11 @@ extension Builder {
 }
 /// The stages a build has built so far: each tree's `Contents/`, by its place in the plan,
 /// and the steps run so far, to number the next.
-final class BuiltStages {
+final class BuiltStages: @unchecked Sendable {
   var trees: [Int: URL] = [:]
+  /// The trees of the stages being built, by name (empty for the default build's top
+  /// level), where what they arm watches.
+  var inProgress: [String: URL] = [:]
   var number = 0
 
   /// The trees built, by their stages' names, for a step adding from one.

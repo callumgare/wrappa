@@ -26,6 +26,18 @@ struct Builder {
     emit(
       .buildStarted,
       ["format": "wrappa-events/1", "target": plan.target.map(JSONValue.string) ?? .null])
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - the plan's warnings
+    // come right after build-started, before the first stage starts.
+    for warning in plan.warnings {
+      emit(
+        .warning,
+        [
+          "message": .string(warning.message),
+          "at": warning.location.map {
+            ["file": .string($0.file), "line": .number(Double($0.line))]
+          } ?? .null,
+        ])
+    }
     do {
       let app = try await build()
       emit(
@@ -97,9 +109,12 @@ struct Builder {
     }
     try checkLinks(in: app, tree: tree)
     emit(.signingStarted, ["identity": .string(identity)])
-    try Signing.sign(
-      app: app, entitlements: plan.app.entitlements, signing: request.signing,
-      executable: "MacOS/\(executable)")
+    let (entitlements, signing) = (plan.app.entitlements, request.signing)
+    try await Self.offThePool {
+      try Signing.sign(
+        app: app, entitlements: entitlements, signing: signing,
+        executable: "MacOS/\(executable)")
+    }
     emit(.signingFinished, ["identity": .string(identity)])
 
     guard let destination = request.destination else {
@@ -121,7 +136,8 @@ struct Builder {
 
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
-    stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int
+    stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
+    signals: (any StepSignals)? = nil
   ) async throws {
     guard let instruction = CoreInstructions.named(planned.keyword) else {
       throw WrappaError(
@@ -176,7 +192,7 @@ struct Builder {
         BuildStore(key: $0.key, retention: $0.retention, sharedBy: $0.sharedBy, lock: $0.lock)
       },
       folder: planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) },
-      stageSources: planned.stageSources, onWarning: onWarning
+      stageSources: planned.stageSources, signals: signals, onWarning: onWarning
     ) {
       stream, line in
       lines.append(line)
@@ -197,42 +213,11 @@ struct Builder {
         throw error
       }
       await context.finish()
+    } catch let cancelled as CancellationError {
+      // docs/swift-api.md § "Building" - a cancelled build throws CancellationError.
+      throw cancelled
     } catch {
       throw failure(error, step: step, lastLines: lines.lines)
-    }
-  }
-
-  /// What a step's failure fails the build with (docs/swift-api.md § "Failing").
-  private func failure(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
-    -> WrappaError
-  {
-    switch error {
-    case let timedOut as LockTimedOut:
-      // lock-timed-out: the lock, its stores, its holder.
-      let lock =
-        timedOut.location.declaration.lock
-        ?? StoreLockKey(
-          key: timedOut.location.key, sharedBy: timedOut.location.declaration.sharedBy)
-      let stores = plan.stores.filter { $0.lock == lock }.flatMap(\.names).sorted()
-      return WrappaError(
-        code: .lockTimedOut, summary: "\(step.label) failed: \(timedOut)", step: step,
-        lock: .init(lock: lock, stores: stores, holder: timedOut.holder))
-    case let exit as StepExit:
-      return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(exit)", step: step,
-        exitCode: exit.status, lastLines: lastLines)
-    case let error as WrappaError:
-      return error
-    case let failed as DownloadFailed:
-      // Each URL, and why it failed.
-      return WrappaError(
-        code: .downloadFailed, summary: "\(step.label) failed: \(failed)", step: step,
-        lastLines: lastLines,
-        failures: failed.failures.map { .init(url: $0.url, reason: $0.reason) })
-    default:
-      return WrappaError(
-        code: .stepFailed, summary: "\(step.label) failed: \(error)", step: step,
-        lastLines: lastLines)
     }
   }
 
@@ -379,20 +364,4 @@ struct Builder {
     }
     try encoder.encode(plan.launchJSON).write(to: file)
   }
-}
-
-/// The last lines a step wrote, for its failure.
-final class LastLines: @unchecked Sendable {
-  private let lock = NSLock()
-  private var kept: [String] = []
-  static let count = 20
-
-  func append(_ line: String) {
-    lock.withLock {
-      kept.append(line)
-      if kept.count > Self.count { kept.removeFirst(kept.count - Self.count) }
-    }
-  }
-
-  var lines: [String] { lock.withLock { kept } }
 }

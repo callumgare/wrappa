@@ -21,8 +21,6 @@ private func lint(_ text: String) async throws -> [String] {
 @Suite struct LintPlanningTests {
   /// @see docs/cli.md § "Check ids" - not-yet-supported, never silently
   @Test func whatIsntPlannedYetIsSaidSo() async throws {
-    #expect(
-      try await lint("TRIGGER phase --name=z\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
     #expect(try await lint("RUN --prefix=x true\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
   }
 

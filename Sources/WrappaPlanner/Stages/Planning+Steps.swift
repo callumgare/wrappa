@@ -38,6 +38,8 @@ extension Planning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
         planDeclaration(keyword.name, node)
+      } else if keyword.name == "TRIGGER" {
+        planTrigger(node)
       } else if let instruction = keyword.instruction {
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
         await planInstruction(instruction, node)
@@ -73,6 +75,9 @@ extension Planning {
     case "LOCK": planLock(node)
     case "LAUNCH" where node.syntax.body == nil: planLaunch(node.syntax)
     case "LAUNCH": recordLaunchBlock(node)
+    case "SIGNAL": planSignal(node)
+    case "ON BUILD END": recordEndBlock(node)
+    case _ where keyword.words[0] == "ON": planOn(node, keyword)
     case _ where keyword.words[0] == "REGISTER": planRegister(node, keyword)
     default:
       let form = node.syntax.body == nil ? "" : "'s block"
@@ -107,7 +112,15 @@ extension Planning {
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath
+    countStep(&step)
     track(&step, asName: node.asName?.literal)
     steps.append(step)
+  }
+}
+
+extension Problem {
+  /// A problem the parser found.
+  init(_ problem: SyntaxProblem) {
+    self.init(check: problem.check, message: problem.message, location: problem.location)
   }
 }

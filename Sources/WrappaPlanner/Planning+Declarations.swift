@@ -33,6 +33,15 @@ extension Planning {
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.consts[id] = checked(value, schema, "CONST \(name)", at: node.syntax.location)
     case "STATE":
+      // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a state
+      // are never named alike.
+      if isDeclared("signal", name) {
+        problems.append(
+          Problem(
+            check: "signal-and-state-share-name",
+            message: "STATE \(name): a signal is named \(name) here already, and a signal and a "
+              + "state are never named alike", location: node.syntax.location))
+      }
       let value = node.syntax.assignment.map { evaluate($0) }
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.states[id] = Scope.StateSlot(
@@ -104,7 +113,9 @@ extension Planning {
       problems.append(scope.undeclared(lookup, at: node.location))
       return
     }
+    let old = state.value
     scope.states[id]?.value = checked(value, state.schema, "SET \(name)", at: node.location)
+    stateSet(id, from: old)
   }
 
   /// `INPUT`: its kind and default, and its value, given or its default
@@ -221,7 +232,7 @@ extension Planning {
       guard let schema = kindName(option, keyword) else { return nil }
       return schema
     }
-    if keyword == "INPUT" || keyword == "PARAM" { return .text }
+    if keyword == "INPUT" || keyword == "PARAM" || keyword == "FIELD" { return .text }
     guard let value else {
       problems.append(
         Problem(
