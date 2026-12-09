@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
+    "docs/wrappfile/instructions.md § \"The block form\" - it's planned when the app is built: what's known when planned worked out, what's known only when reached left for the app",
+    "docs/wrappfile/instructions.md § \"IF\" - decided when the app reaches it in a LAUNCH block",
+    "docs/execution-model.md § \"When a value is known\" - a launch is recorded in the app as its parts, its IFs kept"
+  ],
+  "about": "An IF in a LAUNCH block isn't decided while planning, even on platform.arch: it's kept with its branches, each condition an expression for the Mac the app is opened on, and an ELSE's null.",
+  "mac": {"arch": "x86_64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

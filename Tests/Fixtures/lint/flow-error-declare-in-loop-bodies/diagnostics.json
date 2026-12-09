@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "wrong-context", "at": {"line": 4}},
+  {"check": "wrong-context", "at": {"line": 10}},
+  {"check": "wrong-context", "at": {"line": 13}}
+]}

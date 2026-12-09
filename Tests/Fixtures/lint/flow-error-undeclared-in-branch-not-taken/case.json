@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - naming or reading something undeclared is an error everywhere, in any branch, whether the build takes it or not"
+  ],
+  "about": "Reading something undeclared is an error in a branch the build doesn't take too.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

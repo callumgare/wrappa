@@ -1,0 +1,6 @@
+APP --default-id=com.example.hello
+IF platform.arch == "x86_64"
+  RUN echo ${const.nope}
+END
+RUN true
+LAUNCH /usr/bin/true

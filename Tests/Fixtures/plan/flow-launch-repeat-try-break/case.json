@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - in a launch every value is tagged: {\"value\": …} for one known when planned, {\"expression\": …} for one known only when reached",
+    "docs/wrappfile/instructions.md § \"The block form\" - it's planned when the app is built: what's known when planned worked out, what's known only when reached left for the app",
+    "docs/wrappfile/instructions.md § \"REPEAT\"",
+    "docs/wrappfile/instructions.md § \"TRY\"",
+    "docs/wrappfile/instructions.md § \"BREAK\"",
+    "docs/building/planning.md § \"Its schema\" - a node whose block has branches (TRY and its ELSE) has branches in its place; a loop has its condition (UNTIL) as condition"
+  ],
+  "about": "A REPEAT in a launch keeps its UNTIL condition as an expression; a TRY keeps its body and ELSE as branches; BREAK is a node; error.message in the ELSE is read when reached.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,17 @@
+REGISTER INSTRUCTION pack
+  PARAM name
+  PARAM compress --option --kind=bool
+  PARAM verify --option --kind=bool --default=true
+  IF param.compress
+    RUN echo compress ${param.name}
+  END
+  IF param.verify
+    RUN echo verify ${param.name}
+  END
+END
+APP --default-id=com.example.hello
+PACK a --compress
+PACK b
+PACK c --compress=false --verify=false
+PACK d --verify
+LAUNCH /usr/bin/true

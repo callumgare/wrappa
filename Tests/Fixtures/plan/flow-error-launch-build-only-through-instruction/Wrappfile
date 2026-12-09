@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION setup
+  ADD default.ini Resources/default.ini
+END
+APP --default-id=com.example.hello
+SETUP
+LAUNCH
+  SETUP
+END

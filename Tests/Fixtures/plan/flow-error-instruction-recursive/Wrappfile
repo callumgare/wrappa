@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION again
+  RUN echo again
+  AGAIN
+END
+APP --default-id=com.example.hello
+AGAIN
+LAUNCH /usr/bin/true

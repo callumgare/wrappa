@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"FOR\" - a name an outer CONST already has is an error",
+    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - a FOR's name follows the same rule: one a CONST around it already has is an error"
+  ],
+  "about": "A FOR's name that a CONST around it already has is an error, as nothing is shadowed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

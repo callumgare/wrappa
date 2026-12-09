@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage",
+    "docs/execution-model.md § \"When a value is known\" - an input is known when planned"
+  ],
+  "about": "An IF on an input is decided while planning from the input given: its ELSE is dropped.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {"edition": "full"}}
+}

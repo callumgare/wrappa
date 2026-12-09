@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"In an `IF`\" - the same name may be declared in each branch of one IF; that isn't declaring it twice"
+  ],
+  "about": "The same name declared in each branch of one IF isn't declared twice, and a CONST in the taken branch is read after the IF.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION greet
+  PARAM who
+  PARAM greeting --option --default=hello
+  RUN echo ${param.greeting} ${param.who}
+END
+APP --default-id=com.example.hello
+GREET world
+GREET moon --greeting=hi
+LAUNCH /usr/bin/true

@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION start-game
+  PARAM mode --option --default=windowed
+  RUN Resources/game/drift --mode=${param.mode} --arch=${platform.arch}
+END
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  START-GAME --mode=full
+END

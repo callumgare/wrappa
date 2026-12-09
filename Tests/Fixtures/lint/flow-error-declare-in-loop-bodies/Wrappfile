@@ -1,0 +1,22 @@
+STATE count = 0
+APP --default-id=com.example.hello
+FOR item IN ["a", "b"]
+  CONST copy = const.item
+  SET count = state.count + 1
+  RUN echo ${const.item}
+END
+LAUNCH
+  WHILE state.count < 3
+    STATE again = true
+  END
+  REPEAT
+    CONST tick = 1
+  UNTIL state.count > 2
+  TRY
+    CONST ok = "yes"
+    RUN echo ${const.ok}
+  ELSE
+    STATE failed = true
+    RUN echo ${state.failed}
+  END
+END

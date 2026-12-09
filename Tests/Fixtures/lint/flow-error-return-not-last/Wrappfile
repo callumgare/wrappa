@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION server
+  START Resources/server/run --port=8123 AS server
+  RETURN server
+  RUN echo started
+END
+APP --default-id=com.example.hello
+SERVER AS api
+STOP api
+LAUNCH /usr/bin/true

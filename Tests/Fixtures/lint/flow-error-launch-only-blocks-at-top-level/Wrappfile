@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+REPEAT
+  RUN echo again
+UNTIL platform.arch == "arm64"
+TRY
+  RUN echo try
+END
+BREAK
+RUN true
+LAUNCH /usr/bin/true

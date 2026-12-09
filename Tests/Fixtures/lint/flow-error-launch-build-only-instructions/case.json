@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"The block form\" - the rest aren't taken there: ADD, every record, the other declarations (STORE, LOCK, INPUT, …)",
+    "docs/wrappfile/blocks-and-scope.md § \"Contexts\" - a build-only step in a launch is an error"
+  ],
+  "about": "A launch doesn't take ADD, a record (APP) or the other declarations (INPUT, STORE): each written in a LAUNCH block is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

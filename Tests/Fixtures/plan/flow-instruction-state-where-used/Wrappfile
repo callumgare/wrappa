@@ -1,0 +1,10 @@
+STATE mode = "a"
+CONST label = "defined"
+REGISTER INSTRUCTION show-mode
+  RUN echo ${const.label} ${state.mode}
+END
+APP --default-id=com.example.hello
+SHOW-MODE
+SET mode = "b"
+SHOW-MODE
+LAUNCH /usr/bin/true

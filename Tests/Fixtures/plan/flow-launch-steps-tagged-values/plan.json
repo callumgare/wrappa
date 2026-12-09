@@ -1,0 +1,11 @@
+{"launch": {"steps": [
+  {"keyword": "RUN", "arguments": [{"command": [
+    {"read": {"value": "Resources/game"}, "quoted": "none"},
+    "/drift --edition=",
+    {"read": {"value": "gold"}, "quoted": "none"},
+    " --mode=\"",
+    {"read": {"expression": {"read": "state.mode"}}, "quoted": "double"},
+    "\" --arch=",
+    {"read": {"expression": {"read": "platform.arch"}}, "quoted": "none"}
+  ]}], "at": {"file": "Wrappfile", "line": 7, "column": 3}}
+]}}

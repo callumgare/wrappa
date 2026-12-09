@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo arm"]}], "at": {"file": "Wrappfile", "line": 3, "column": 3}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo after"]}], "at": {"file": "Wrappfile", "line": 9, "column": 1}}
+]}]}

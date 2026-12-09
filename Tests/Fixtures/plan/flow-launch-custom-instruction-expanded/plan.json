@@ -1,0 +1,8 @@
+{"launch": {"steps": [
+  {"keyword": "RUN", "arguments": [{"command": [
+    "Resources/game/drift --mode=",
+    {"read": {"value": "full"}, "quoted": "none"},
+    " --arch=",
+    {"read": {"expression": {"read": "platform.arch"}}, "quoted": "none"}
+  ]}], "at": {"file": "Wrappfile", "line": 3, "column": 3, "via": ["START-GAME"]}}
+]}}

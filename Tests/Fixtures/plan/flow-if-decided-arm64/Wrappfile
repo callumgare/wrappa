@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+IF platform.arch == "arm64"
+  RUN echo arm
+ELSE IF platform.arch == "x86_64"
+  RUN echo intel
+ELSE
+  RUN echo other
+END
+RUN echo after
+LAUNCH /usr/bin/true

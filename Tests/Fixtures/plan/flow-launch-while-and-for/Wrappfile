@@ -1,0 +1,13 @@
+STATE tries = 0
+STATE discs = ["disc-1", "disc-2"]
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  WHILE state.tries < 3
+    RUN Resources/game/drift
+    BREAK
+  END
+  FOR disc IN state.discs
+    RUN echo ${const.disc}
+  END
+END

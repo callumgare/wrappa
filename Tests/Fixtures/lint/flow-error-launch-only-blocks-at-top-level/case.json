@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"What may be computed when\" - REPEAT … UNTIL, WHILE … END and BREAK are a launch's only; TRY … ELSE … END is a launch's only",
+    "docs/cli.md § \"Check ids\" - wrong-context: a launch-only block in a build, a BREAK outside a loop"
+  ],
+  "about": "REPEAT, TRY and BREAK are a launch's only: each at the top level is an error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

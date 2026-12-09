@@ -1,0 +1,6 @@
+INPUT patches --kind=list --of=text
+APP --default-id=com.example.hello
+FOR patch IN input.patches
+  RUN ./patch.sh "${const.patch}"
+END
+LAUNCH /usr/bin/true

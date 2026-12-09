@@ -1,0 +1,8 @@
+STATE trail = ""
+APP --default-id=com.example.hello
+FOR item IN ["a", "b"]
+  SET trail = "${state.trail}${const.item}"
+  RUN echo ${state.trail}
+END
+RUN echo final ${state.trail}
+LAUNCH /usr/bin/true

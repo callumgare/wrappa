@@ -1,0 +1,12 @@
+REGISTER INSTRUCTION inner
+  PARAM what
+  RUN echo ${param.what}
+END
+REGISTER INSTRUCTION outer
+  PARAM name
+  INNER ${param.name}-inner
+  RUN echo outer ${param.name}
+END
+APP --default-id=com.example.hello
+OUTER drift
+LAUNCH /usr/bin/true

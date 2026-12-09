@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"The block form\" - the last LAUNCH a stage reaches wins, and it replaces a program before it",
+    "docs/building/planning.md § \"Its schema\" - {\"steps\": [ <node>, … ]} for a block"
+  ],
+  "about": "A LAUNCH block after a LAUNCH program replaces it: the plan's launch is the block's steps, with no program.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

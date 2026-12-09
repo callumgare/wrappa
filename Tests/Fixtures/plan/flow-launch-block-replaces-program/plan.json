@@ -1,0 +1,3 @@
+{"launch": {"program": {"$absent": true}, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo hi"]}], "at": {"file": "Wrappfile", "line": 5, "column": 3}}
+]}}

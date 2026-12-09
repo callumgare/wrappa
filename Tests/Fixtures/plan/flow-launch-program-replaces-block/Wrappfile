@@ -1,0 +1,6 @@
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  RUN echo hi
+END
+LAUNCH /usr/bin/true

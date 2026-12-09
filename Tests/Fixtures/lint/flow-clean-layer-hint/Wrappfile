@@ -1,0 +1,8 @@
+APP --default-id=com.example.hello
+LAYER-HINT
+  RUN echo fetch
+  CONST unpacked = "Resources/game"
+  RUN rm -rf ${const.unpacked}/tmp
+END
+RUN echo ${const.unpacked}
+LAUNCH /usr/bin/true

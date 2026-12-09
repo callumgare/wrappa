@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"REGISTER INSTRUCTION\" - one whose body uses itself, directly or through others, is an error"
+  ],
+  "about": "Two custom instructions whose bodies use each other are each recursive, an error whether or not either is used.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

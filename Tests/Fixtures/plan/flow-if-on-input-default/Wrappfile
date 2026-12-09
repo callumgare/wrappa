@@ -1,0 +1,8 @@
+INPUT edition --default=demo
+APP --default-id=com.example.hello
+IF input.edition == "full"
+  RUN echo full
+ELSE
+  RUN echo demo
+END
+LAUNCH /usr/bin/true

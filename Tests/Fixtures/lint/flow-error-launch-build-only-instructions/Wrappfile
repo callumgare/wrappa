@@ -1,0 +1,9 @@
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  ADD default.ini Resources/default.ini
+  APP --name=Other
+  INPUT mode
+  STORE saves
+  RUN Resources/game/drift
+END

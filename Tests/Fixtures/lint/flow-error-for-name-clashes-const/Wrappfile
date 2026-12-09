@@ -1,0 +1,6 @@
+CONST size = "big"
+APP --default-id=com.example.hello
+FOR size IN ["a", "b"]
+  RUN echo ${const.size}
+END
+LAUNCH /usr/bin/true

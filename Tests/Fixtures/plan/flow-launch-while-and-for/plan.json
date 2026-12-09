@@ -1,0 +1,14 @@
+{"launch": {"steps": [
+  {"keyword": "WHILE", "at": {"file": "Wrappfile", "line": 6, "column": 3},
+   "condition": {"expression": {"op": "<", "args": [{"read": "state.tries"}, {"value": 3}]}},
+   "body": [
+     {"keyword": "RUN", "arguments": [{"command": ["Resources/game/drift"]}], "at": {"file": "Wrappfile", "line": 7, "column": 5}},
+     {"keyword": "BREAK", "arguments": [], "at": {"file": "Wrappfile", "line": 8, "column": 5}}
+   ]},
+  {"keyword": "FOR", "at": {"file": "Wrappfile", "line": 10, "column": 3},
+   "name": "disc",
+   "list": {"expression": {"read": "state.discs"}},
+   "body": [
+     {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": {"expression": {"read": "const.disc"}}, "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 11, "column": 5}}
+   ]}
+]}}

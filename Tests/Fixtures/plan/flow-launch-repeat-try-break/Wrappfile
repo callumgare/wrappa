@@ -1,0 +1,13 @@
+STATE launched = false
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  REPEAT
+    TRY
+      RUN Resources/game/drift
+      BREAK
+    ELSE
+      RUN echo "${error.message}"
+    END
+  UNTIL state.launched
+END

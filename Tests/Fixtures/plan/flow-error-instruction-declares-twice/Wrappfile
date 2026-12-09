@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION install-tool
+  CONST tool-bin = "SharedSupport/tool"
+  RUN mkdir -p ${const.tool-bin}
+END
+APP --default-id=com.example.hello
+INSTALL-TOOL
+INSTALL-TOOL
+LAUNCH /usr/bin/true

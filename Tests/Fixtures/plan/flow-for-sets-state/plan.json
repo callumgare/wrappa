@@ -1,0 +1,5 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "a", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "ab", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo final ", {"read": "ab", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 7, "column": 1}}
+]}]}

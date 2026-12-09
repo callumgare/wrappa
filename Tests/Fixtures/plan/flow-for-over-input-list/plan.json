@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["./patch.sh \"", {"read": "taffy-sort", "quoted": "double"}, "\""]}], "at": {"file": "Wrappfile", "line": 4, "column": 3}},
+  {"keyword": "RUN", "arguments": [{"command": ["./patch.sh \"", {"read": "widescreen", "quoted": "double"}, "\""]}], "at": {"file": "Wrappfile", "line": 4, "column": 3}}
+]}]}

@@ -1,0 +1,14 @@
+REGISTER INSTRUCTION greet
+  PARAM who
+  PARAM greeting --option --default=hello
+  PARAM tone --option
+  RUN echo ${param.greeting} ${param.who} ${param.tone}
+END
+APP --default-id=com.example.hello
+GREET world --tone=warm
+GREET --tone=warm
+GREET world extra --tone=warm
+GREET world --tone=warm --volume=loud
+GREET world
+RUN true
+LAUNCH /usr/bin/true

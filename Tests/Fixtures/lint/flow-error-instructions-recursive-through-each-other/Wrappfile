@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION ping
+  PONG
+END
+REGISTER INSTRUCTION pong
+  PING
+END
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/true

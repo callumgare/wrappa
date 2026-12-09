@@ -1,0 +1,5 @@
+{"app": {"id": "com.example.hello", "name": "Tool 2.1"},
+ "stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["mkdir -p ", {"read": "SharedSupport/tool-2.1/bin", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": ["INSTALL-TOOL"]}},
+  {"keyword": "RUN", "arguments": [{"command": [{"read": "SharedSupport/tool-2.1/bin", "quoted": "none"}, "/tool --version"]}], "at": {"file": "Wrappfile", "line": 9, "column": 1}}
+]}]}

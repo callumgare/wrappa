@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"In a `REGISTER` block\" - using it twice in one stage declares its names twice, which is an error",
+    "docs/wrappfile/instructions.md § \"REGISTER INSTRUCTION\" - using one that declares a CONST twice in a stage is an error"
+  ],
+  "about": "A custom instruction whose body declares a CONST, used twice in one stage (here the top level), declares it twice, which fails the plan.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,4 @@
+{"inputs": {"edition": "demo"},
+ "stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo demo"]}], "at": {"file": "Wrappfile", "line": 6, "column": 3}}
+]}]}

@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION show
+  RUN echo ${const.late}
+END
+CONST late = "x"
+APP --default-id=com.example.hello
+SHOW
+RUN echo ${const.late}
+LAUNCH /usr/bin/true

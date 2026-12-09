@@ -1,0 +1,11 @@
+APP --default-id=com.example.hello
+RUN true
+LAUNCH
+  IF platform.arch == "arm64"
+    RUN Resources/arm64/drift
+  ELSE IF platform.arch == "x86_64"
+    RUN Resources/x86_64/drift
+  ELSE
+    RUN echo unsupported
+  END
+END

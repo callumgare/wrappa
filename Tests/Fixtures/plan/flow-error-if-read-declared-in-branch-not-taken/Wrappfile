@@ -1,0 +1,6 @@
+APP --default-id=com.example.hello
+IF platform.arch == "x86_64"
+  CONST wine = "wine-x86"
+END
+RUN echo ${const.wine}
+LAUNCH /usr/bin/true

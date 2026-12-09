@@ -1,0 +1,10 @@
+REGISTER INSTRUCTION install-tool
+  PARAM version --option --default=1.0
+  CONST tool-bin = "SharedSupport/tool-${param.version}/bin"
+  RUN mkdir -p ${const.tool-bin}
+  APP --name="Tool ${param.version}"
+END
+APP --default-id=com.example.hello
+INSTALL-TOOL --version=2.1
+RUN ${const.tool-bin}/tool --version
+LAUNCH /usr/bin/true

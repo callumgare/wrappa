@@ -1,0 +1,7 @@
+APP --default-id=com.example.hello
+FOR size IN ["small", "large"]
+  RUN make-icon ${const.size}
+  RUN echo done
+END
+RUN echo after
+LAUNCH /usr/bin/true
