@@ -118,8 +118,11 @@ extension JSONValue: Codable {
     case .null: try container.encodeNil()
     case .bool(let bool): try container.encode(bool)
     case .number(let number):
-      // A whole number is written without a fraction, as JSON readers expect.
-      if let int = intValue {
+      // A whole number is written without a fraction, as JSON readers expect; one JSON
+      // can't hold (NaN, an infinity) is written as null, never failing what holds it.
+      if !number.isFinite {
+        try container.encodeNil()
+      } else if let int = intValue {
         try container.encode(int)
       } else {
         try container.encode(number)

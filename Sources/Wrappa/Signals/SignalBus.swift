@@ -26,12 +26,19 @@ struct ArmedWatcher {
   var probe: any WatcherProbe
   /// The process whose end disarms it, once read a last time.
   var endsWith: MonitoredProcess?
+  /// The tree its paths in the app are in; nil for a top level's with a target.
+  var contents: URL?
+  /// Where its watcher is written.
+  var at: SourceLocation
 }
 
-/// A `START`'s `--fail-when` signal triggering: the step it fails, and its signal.
-struct StartFailure: Error, Sendable {
-  var signal: String
-  var step: BuildEvent.Step
+/// What the build's signals fail it with, whatever step is running then: a `START`'s
+/// `--fail-when` signal triggering, a trigger whose data doesn't fit its signal, an `ON`
+/// that couldn't run, or triggers without end.
+struct SignalFailure: Error, Sendable {
+  var message: String
+  /// The step it's about: a `START`'s, for its `--fail-when`; nil for the step running.
+  var step: BuildEvent.Step?
 }
 
 /// One build's signals as it runs: its watchers, polled, the triggers they find heard by
@@ -49,24 +56,38 @@ actor SignalBus {
   let quiet: [String: (members: Set<String>, seconds: Double)]
   /// Reports a named signal's trigger, as the builder's event.
   let report: @Sendable (String, JSONValue) -> Void
-  let warn: @Sendable (String) -> Void
+  let warn: @Sendable (String, SourceLocation?) -> Void
   let interval: Double
 
   var armed: [ArmedWatcher] = []
+  /// The watchers of stages that have ended, by their signals, for a stage built `FROM`
+  /// one to carry on with: a signal with no parameters is one signal, never a copy.
+  var parked: [String: (probe: any WatcherProbe, contents: URL?)] = [:]
   var quietSince: [String: Date] = [:]
   var quietFired: Set<String> = []
   /// The number of the step started last: an `ON` hears what happens while the steps it
   /// listens through run.
   var step = 0
   var processes: [String: MonitoredProcess] = [:]
-  var queue: [(key: String, data: JSONValue)] = []
+  /// The triggers waiting, each with the moment it comes from, which the triggers `ON`s
+  /// make on hearing it share.
+  var queue: [Queued] = []
+  var moments = 0
+  /// The moment whose trigger is being handled, which what an `ON` triggers comes from.
+  var current = 0
   var waits: [UUID: Wait] = [:]
   var failHandlers: [UUID: FailHandler] = [:]
-  /// The `START` whose `--fail-when` failed the build.
-  var failure: StartFailure?
+  /// What failed the build, once something has.
+  var failure: SignalFailure?
   var cancelRunning: (@Sendable () -> Void)?
   var polling: Task<Void, Never>?
   var closed = false
+
+  struct Queued {
+    var key: String
+    var data: JSONValue
+    var moment: Int
+  }
 
   struct Wait {
     var keys: Set<String>
@@ -79,12 +100,14 @@ actor SignalBus {
     var key: String
     var signal: String
     var step: BuildEvent.Step
+    /// The process it ends, with which it ends.
+    var process: MonitoredProcess
     var stop: @Sendable () async -> Void
   }
 
   init(
     plan: Plan, interval: Double, report: @escaping @Sendable (String, JSONValue) -> Void,
-    warn: @escaping @Sendable (String) -> Void
+    warn: @escaping @Sendable (String, SourceLocation?) -> Void
   ) {
     var signals: [String: PlannedSignal] = [:]
     var quiet: [String: (members: Set<String>, seconds: Double)] = [:]
@@ -121,6 +144,7 @@ actor SignalBus {
     polling?.cancel()
     polling = nil
     armed = []
+    parked = [:]
     for (id, wait) in waits {
       wait.continuation?.resume(returning: nil)
       waits[id] = nil
@@ -143,10 +167,15 @@ actor SignalBus {
     armed.removeAll { $0.owner == .step(number) }
   }
 
-  /// A stage's end disarms what it armed (§ "Arming a signal" - while that stage is built).
+  /// A stage's end disarms what it armed (§ "Arming a signal" - while that stage is built),
+  /// keeping each watcher for a stage built `FROM` it, which carries on with it.
   func stageFinished(_ name: String?) {
     poll()
-    armed.removeAll { $0.owner == .stage(name ?? "") }
+    let owner = ArmOwner.stage(name ?? "")
+    for watcher in armed where watcher.owner == owner {
+      parked[watcher.key] = (watcher.probe, watcher.contents)
+    }
+    armed.removeAll { $0.owner == owner }
   }
 
   /// A lasting trigger, which the builder reports where the run order reaches it: it
@@ -162,127 +191,90 @@ actor SignalBus {
     if let name = process.name { processes[name] = process }
   }
 
+  /// A started process has ended: what's armed with it is read a last time and disarmed,
+  /// and its `--fail-when` no longer fails the build
+  /// (docs/wrappfile/states-and-signals.md § "Arming a signal" - armed while it's alive).
+  func processEnded(_ process: MonitoredProcess) {
+    guard !closed else { return }
+    poll(finalFor: .process(process.pid))
+    armed.removeAll { $0.owner == .process(process.pid) || $0.endsWith?.pid == process.pid }
+    failHandlers = failHandlers.filter { $0.value.process.pid != process.pid }
+  }
+
   // MARK: Arming
 
   /// A signal with no parameters armed by its declaration, or an `ON`'s watcher written
-  /// in place, in the tree of the stage it's in.
-  func arm(_ arming: PlannedArming, contents: URL) {
+  /// in place, in the tree of the stage it's in; a top level's, with a target, has no
+  /// tree, and never reads one. One armed again in a stage built `FROM` the stage that
+  /// armed it carries on with that stage's watcher, in this tree.
+  func arm(_ arming: PlannedArming, contents: URL?) {
     guard !closed else { return }
     let owner: ArmOwner = arming.wholeBuild ? .build : .stage(arming.stage ?? "")
+    if !arming.wholeBuild, let carried = parked.removeValue(forKey: arming.key) {
+      var probe = carried.probe
+      if let old = carried.contents, let contents { probe.rebase(from: old, to: contents) }
+      armed.append(
+        ArmedWatcher(
+          key: arming.key, owner: owner, probe: probe, contents: contents,
+          at: arming.watcher.at))
+      return
+    }
     add(arming.key, arming.watcher, owner: owner, contents: contents, params: [:])
   }
 
   /// A signal a step arms with its process (`--monitor-process`, and a `--ready-when`,
-  /// `--fail-when` or `--done-when` given one with parameters).
+  /// `--fail-when` or `--done-when` given one with parameters). One a `START` arms ends
+  /// with its process.
   func arm(
-    _ signal: StepSignal, process: MonitoredProcess, owner: ArmOwner, contents: URL
+    _ signal: StepSignal, process: MonitoredProcess, owner: ArmOwner, contents: URL,
+    endsWithProcess: Bool
   ) {
     guard !closed, let watcher = signal.watcher else { return }
     let params = signal.processParam.map { [$0: process] } ?? [:]
     add(
       signal.key, watcher, owner: owner, contents: contents, params: params,
-      endsWith: owner == .process(process.pid) ? process : nil)
+      endsWith: endsWithProcess ? process : nil)
   }
 
   func add(
-    _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL,
+    _ key: String, _ watcher: PlannedWatcher, owner: ArmOwner, contents: URL?,
     params: [String: MonitoredProcess], endsWith: MonitoredProcess? = nil
   ) {
     // QUIET is armed while any of its signals is: it's worked out as they're polled.
     if case .quiet = watcher.kind { return }
     do {
       let probe = try makeProbe(watcher, key: key, contents: contents, params: params)
-      armed.append(ArmedWatcher(key: key, owner: owner, probe: probe, endsWith: endsWith))
+      armed.append(
+        ArmedWatcher(
+          key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,
+          at: watcher.at))
     } catch {
-      warn("a watcher at \(watcher.at.file):\(watcher.at.line) can't watch: \(error)")
+      warn("this watcher can't watch: \(error.message)", watcher.at)
     }
-  }
-
-  // MARK: Waiting
-
-  /// Starts waiting for the next trigger of any of these signals, from now: a trigger
-  /// before `wait` is called is kept for it.
-  func expect(_ keys: Set<String>) -> UUID {
-    let id = UUID()
-    waits[id] = Wait(keys: keys)
-    return id
-  }
-
-  /// The trigger an `expect` waited for: which signal, and its data; nil once cancelled,
-  /// or when the build ends.
-  func wait(_ id: UUID) async -> (key: String, data: JSONValue)? {
-    await withTaskCancellationHandler {
-      await withCheckedContinuation { continuation in
-        // Cancelled before it got here, its cancelling found nothing to end.
-        guard var wait = waits[id], !wait.cancelled, !closed, !Task.isCancelled else {
-          waits[id] = nil
-          continuation.resume(returning: nil)
-          return
-        }
-        if let result = wait.result {
-          waits[id] = nil
-          continuation.resume(returning: result)
-          return
-        }
-        wait.continuation = continuation
-        waits[id] = wait
-      }
-    } onCancel: {
-      Task { await self.cancelWait(id) }
-    }
-  }
-
-  func cancelWait(_ id: UUID) {
-    guard var wait = waits[id] else { return }
-    if let continuation = wait.continuation {
-      waits[id] = nil
-      continuation.resume(returning: nil)
-    } else {
-      wait.cancelled = true
-      waits[id] = wait
-    }
-  }
-
-  /// A `START`'s `--fail-when` signal: once it triggers, the process is ended and the
-  /// build fails, naming it, whatever step is running then
-  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
-  func failOnTrigger(
-    _ key: String, signal: String, step: BuildEvent.Step,
-    stop: @escaping @Sendable () async -> Void
-  ) {
-    failHandlers[UUID()] = FailHandler(key: key, signal: signal, step: step, stop: stop)
-  }
-
-  /// No longer fails the build: its process has ended.
-  func dropFailHandlers(for step: BuildEvent.Step) {
-    failHandlers = failHandlers.filter { $0.value.step != step }
-  }
-
-  /// What cancels the step running, which a `START`'s `--fail-when` does.
-  func running(_ cancel: (@Sendable () -> Void)?) {
-    cancelRunning = cancel
-    if failure != nil { cancel?() }
   }
 
   // MARK: Reading the watchers
 
   /// Reads every watcher armed, then works out each `QUIET`, then hands on what they
-  /// found. The watchers whose process has ended are read a last time and disarmed.
+  /// found. The watchers whose process has ended are read a last time and disarmed, and
+  /// a `START`'s `--fail-when` whose process has ended no longer fails the build.
   func poll(finalFor owner: ArmOwner? = nil) {
     guard !closed else { return }
     let now = Date()
-    var found: [(String, Found)] = []
+    var found: [(String, Found, SourceLocation)] = []
     var ended: [Int] = []
     for index in armed.indices {
-      let processEnded = armed[index].endsWith.map { $0.exitStatus() != nil } ?? false
-      let final = processEnded || armed[index].owner == owner
+      let watcher = armed[index]
+      let processEnded = watcher.endsWith.map { $0.finished() } ?? false
+      var final = processEnded || watcher.owner == owner
+      if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { final = true }
       for data in armed[index].probe.read(now: now, final: final) {
-        found.append((armed[index].key, data))
+        found.append((watcher.key, data, watcher.at))
       }
       if processEnded { ended.append(index) }
     }
     for index in ended.reversed() { armed.remove(at: index) }
-    for (key, data) in found { moment(key, data) }
+    for (key, data, at) in found { moment(key, data, at: at) }
     for (key, quiet) in quiet {
       guard armed.contains(where: { quiet.members.contains($0.key) }) else {
         quietSince[key] = nil
@@ -293,18 +285,47 @@ actor SignalBus {
       quietSince[key] = since
       if !quietFired.contains(key) && now.timeIntervalSince(since) >= quiet.seconds {
         quietFired.insert(key)
-        queue.append((key, [:]))
+        enqueueMoment(key, [:])
       }
     }
     drain()
+    failHandlers = failHandlers.filter { !$0.value.process.finished() }
+  }
+
+  /// A moment a watcher found: queued, the first of what the `ON`s hearing it trigger.
+  func enqueueMoment(_ key: String, _ data: JSONValue) {
+    moments += 1
+    queue.append(Queued(key: key, data: data, moment: moments))
   }
 
   /// Hands on the triggers queued, each to everything waiting for it, then to every `ON`
-  /// listening, before the next.
+  /// listening, before the next. More than the plan's limit of triggers coming from one
+  /// moment, as an `ON` triggering a signal it hears makes, fails the build, naming the
+  /// signals (docs/wrappfile/states-and-signals.md § "Signals" - triggers without end).
   func drain() {
-    while !queue.isEmpty {
-      let (key, data) = queue.removeFirst()
-      deliver(key, data, lasting: false)
+    var counts: [Int: Int] = [:]
+    var looping: [Int: Set<String>] = [:]
+    var head = 0
+    defer { queue = [] }
+    while head < queue.count {
+      let next = queue[head]
+      head += 1
+      let count = (counts[next.moment] ?? 0) + 1
+      counts[next.moment] = count
+      if count > mostTriggers - 100, let name = signals[next.key]?.name {
+        looping[next.moment, default: []].insert(name)
+      }
+      if count > mostTriggers {
+        let names = (looping[next.moment] ?? []).sorted().joined(separator: ", ")
+        fail(
+          SignalFailure(
+            message: "more than \(mostTriggers) triggers came, one after another, from one "
+              + "trigger as the build ran: an ON triggers a signal it hears, without end"
+              + (names.isEmpty ? "" : " (\(names))")))
+        return
+      }
+      current = next.moment
+      deliver(next.key, next.data, lasting: false)
     }
   }
 
@@ -330,10 +351,10 @@ actor SignalBus {
     for (id, handler) in failHandlers where handler.key == key {
       failHandlers[id] = nil
       Task { await handler.stop() }
-      if failure == nil {
-        failure = StartFailure(signal: handler.signal, step: handler.step)
-        cancelRunning?()
-      }
+      fail(
+        SignalFailure(
+          message: "its --fail-when signal \(handler.signal) triggered, so its process was "
+            + "ended", step: handler.step))
     }
     guard !lasting else { return }
     for listener in listeners

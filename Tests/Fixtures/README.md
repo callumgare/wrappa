@@ -102,7 +102,7 @@ A case that starts processes may also have:
   source of an `ADD`), the path of `wrappa-test-helper`, which `swift test`
   builds beside the test bundles (`Tests/WrappaTestHelper/main.c`). A case
   that writes it runs in a copy of itself, as one with a `server` does. It
-  runs `[--tag=<tag>] [--on-term=<file>] <command>`: `sleep <duration>`,
+  runs `[--tag=<tag>] [--on-term=<file>] [--ready=<file>] <command>`: `sleep <duration>`,
   `lines <count> <interval> <file>` (appends `line 1`, `line 2`, … one each
   interval, then exits 0; a count of 0 never ends), `exit <status>`,
   `daemonize <command> …` (a double fork with `setsid`, every file closed,
@@ -111,7 +111,9 @@ A case that starts processes may also have:
   store's lock as wrappa does, writes the holder, prints `held`, and holds
   it until `--for` passes or it's killed: [`stores/`](stores/README.md)).
   `--tag` puts a name in its arguments to find it by; `--on-term` makes `SIGTERM` append the tag and a line break to a file,
-  then exit 143.
+  then exit 143; `--ready` creates a file once that's in place, for a step
+  to wait for (`until [ -e a.ready ]; do sleep 0.05; done`) rather than for a
+  while.
 - `request`'s `search-path`, the folders programs are looked up on
   (`Configuration.searchPath`). Without one, a case is given macOS's own
   (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`), so it plans the same whatever

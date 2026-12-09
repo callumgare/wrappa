@@ -41,7 +41,9 @@ actor StepSignalHooks: StepSignals {
       // A START's --fail-when is armed once what it ends is known.
       case (.fail, true): continue
       }
-      await bus.arm(signal, process: process, owner: owner, contents: contents)
+      // A START's are armed while its process is alive, at most.
+      await bus.arm(
+        signal, process: process, owner: owner, contents: contents, endsWithProcess: isStart)
     }
   }
 
@@ -59,11 +61,12 @@ actor StepSignalHooks: StepSignals {
     return await withTaskGroup(of: Bool.self) { group in
       group.addTask { await bus.wait(readyWait) != nil }
       group.addTask {
-        while process.exitStatus() == nil && !Task.isCancelled {
+        // Until it has ended and its output has all been read, then one last look, as its
+        // signal may have come as it ended.
+        while !process.finished() && !Task.isCancelled {
           try? await Task.sleep(for: .milliseconds(100))
         }
-        // One last look, as its signal may have come as it ended.
-        await bus.poll()
+        if process.finished() { await bus.processEnded(process) }
         return false
       }
       var ready = false
@@ -81,13 +84,20 @@ actor StepSignalHooks: StepSignals {
   func stoppable(_ process: MonitoredProcess, stop: @escaping @Sendable () async -> Void) async {
     for signal in signals where isStart && signal.role == .fail {
       let owner = ArmOwner.once(UUID())
-      await bus.failOnTrigger(signal.key, signal: signal.name, step: step, stop: stop)
-      await bus.arm(signal, process: process, owner: owner, contents: contents)
+      await bus.failOnTrigger(
+        signal.key, signal: signal.name, step: step, process: process, stop: stop)
+      await bus.arm(
+        signal, process: process, owner: owner, contents: contents, endsWithProcess: true)
     }
   }
 
+  /// A `RUN`'s process has ended: its watchers read a last time. What waits for its
+  /// `--fail-when` or `--done-when` hears what that read found, then stops waiting.
   func ended(_ process: MonitoredProcess) async {
     await bus.poll(finalFor: .step(step.number))
-    if let endingWait { await bus.cancelWait(endingWait) }
+  }
+
+  func processEnded(_ process: MonitoredProcess) async {
+    await bus.processEnded(process)
   }
 }

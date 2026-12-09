@@ -8,25 +8,33 @@ import WrappaSyntax
 // hearing them (docs/wrappfile/states-and-signals.md § "Signals").
 extension SignalBus {
   func makeProbe(
-    _ watcher: PlannedWatcher, key: String, contents: URL, params: [String: MonitoredProcess]
-  ) throws -> any WatcherProbe {
-    func path(_ tagged: JSONValue) throws -> (URL, String) {
+    _ watcher: PlannedWatcher, key: String, contents: URL?, params: [String: MonitoredProcess]
+  ) throws(Problem) -> any WatcherProbe {
+    func path(_ tagged: JSONValue) throws(Problem) -> (URL, String) {
       let value = try ReachedValues.evaluate(tagged, at: watcher.at) { name in
         self.resolve(name, params: params, states: [:], data: nil)
       }
       guard let text = value.stringValue else {
         throw Problem(check: "wrong-kind", message: "a path is text, not \(value)", location: nil)
       }
-      let url =
-        text.hasPrefix("/")
-        ? URL(fileURLWithPath: text) : contents.appending(path: text)
-      return (url, text)
+      if text.hasPrefix("/") { return (URL(fileURLWithPath: text), text) }
+      guard let contents else {
+        throw Problem(
+          check: "top-level-watcher-reads-tree",
+          message: "\(text) is in the app, and the top level has no tree with a target",
+          location: watcher.at)
+      }
+      return (contents.appending(path: text), text)
     }
     switch watcher.kind {
     case .log(let file, let pattern, let isRegex):
+      let (url, written) = try path(file)
+      // docs/wrappfile/states-and-signals.md § "Watching a process" - a signal armed with
+      // a process as it starts reads all it writes, its first lines included.
+      let ownOutput = params.values.contains { $0.isOwnOutput(written) }
       return LogProbe(
-        file: try path(file).0, match: isRegex ? .regex(pattern) : .contains(pattern),
-        groups: isRegex ? Self.namedGroups(pattern) : [])
+        file: url, match: isRegex ? .regex(pattern) : .contains(pattern),
+        groups: isRegex ? RegexGroups.names(in: pattern) : [], fromStart: ownOutput)
     case .file(let file):
       let (url, written) = try path(file)
       return FileProbe(file: url, written: written)
@@ -53,51 +61,76 @@ extension SignalBus {
     }
   }
 
-  /// A regex's named groups, in the order written.
-  static func namedGroups(_ pattern: String) -> [String] {
-    guard let finder = try? NSRegularExpression(pattern: #"\(\?<([A-Za-z][A-Za-z0-9]*)>"#) else {
-      return []
+  /// A moment a watcher found: its data, each field of its kind, checked against the
+  /// signal's schema, as a `TRIGGER`'s is when planned. Data that doesn't fit fails the
+  /// build, naming the watcher's line.
+  /// See docs/wrappfile/states-and-signals.md § "Declaring a signal" - a regex group is
+  /// text, converted by its `FIELD`, or an error naming the line when it isn't one.
+  func moment(_ key: String, _ found: Found, at location: SourceLocation) {
+    guard let signal = signals[key] else {
+      // An `ON`'s watcher written in place: its data can't be read.
+      enqueueMoment(key, [:])
+      return
     }
-    return finder.matches(in: pattern, range: NSRange(pattern.startIndex..., in: pattern))
-      .compactMap { Range($0.range(at: 1), in: pattern).map { String(pattern[$0]) } }
-  }
-
-  /// A moment a watcher found: its data, each field of its kind
-  /// (docs/wrappfile/states-and-signals.md § "A trigger's data" - a regex group is text,
-  /// converted to a number by its `FIELD`).
-  func moment(_ key: String, _ found: Found) {
-    let signal = signals[key]
-    var data: [String: JSONValue] = signal?.fieldDefaults ?? [:]
+    var data: [String: JSONValue] = signal.fieldDefaults
     for (field, value) in found {
       switch value {
       case .integer(let number):
         data[field] = .number(Double(number))
       case .text(let text):
-        let kind = signal?.fieldKinds[field]?["type"]?.stringValue
-        if kind == "number" || kind == "integer" {
-          guard let number = Double(text.trimmingCharacters(in: .whitespaces)),
-            kind == "number" || number.rounded() == number
+        let kind = signal.fieldKinds[field]?["type"]?.stringValue
+        switch kind {
+        case "number", "integer":
+          guard let number = Double(text.trimmingCharacters(in: .whitespaces)), number.isFinite
           else {
-            warn(
-              "\(signal?.name ?? "a signal")'s \(field) is \(kind == "integer" ? "an integer" : "a number"), "
-                + "and the line found \(text) for it, so it didn't trigger")
-            return
+            return wrongData(
+              signal, at: location,
+              "\(field) is \(kind == "integer" ? "an integer" : "a number"), and the line found "
+                + "\(JSONValue.string(text)) for it")
           }
           data[field] = .number(number)
-        } else if kind == "boolean" {
+        case "boolean":
+          guard text == "true" || text == "false" else {
+            return wrongData(
+              signal, at: location,
+              "\(field) is true or false, and the line found \(JSONValue.string(text)) for it")
+          }
           data[field] = .bool(text == "true")
-        } else {
+        default:
           data[field] = .string(text)
         }
       }
     }
-    queue.append((key, .object(data)))
+    if let problem = Self.dataProblem(.object(data), of: signal) {
+      return wrongData(signal, at: location, problem)
+    }
+    enqueueMoment(key, .object(data))
+  }
+
+  private func wrongData(_ signal: PlannedSignal, at location: SourceLocation, _ problem: String) {
+    fail(
+      SignalFailure(
+        message: "the watcher at \(location.file):\(location.line) found data that doesn't fit "
+          + "\(signal.name)'s fields: \(problem)"))
+  }
+
+  /// Why a trigger's data doesn't fit its signal's schema (its fields' kinds, `--one-of`,
+  /// the fields with no default), or isn't a value at all (a number that isn't finite).
+  static func dataProblem(_ data: JSONValue, of signal: PlannedSignal) -> String? {
+    for (field, value) in (data.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
+      if let number = value.numberValue, !number.isFinite {
+        return "field \(field): \(number) isn't a number a value can be"
+      }
+    }
+    return Schema(json: signal.schema).problem(with: data)
   }
 
   // MARK: `ON`s
 
   /// An `ON` hearing a moment: its `--when`, then its body's `IF`s decided and its
   /// `TRIGGER`s queued (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// One that can't run (a value of the wrong kind, a `TRIGGER`'s data that doesn't fit its
+  /// signal) fails the build, naming its line, as it would have failed the plan.
   func hear(_ listener: PlannedListener, _ data: JSONValue) {
     let states = listener.states.filter { $0.key <= step }.max { $0.key < $1.key }?.value ?? [:]
     let resolve = { (name: String) in self.resolve(name, params: [:], states: states, data: data) }
@@ -108,7 +141,11 @@ extension SignalBus {
       }
       try run(listener.body, at: listener.at, resolve: resolve)
     } catch {
-      warn("the ON at \(listener.at.file):\(listener.at.line) couldn't run: \(error.message)")
+      let at = error.location ?? listener.at
+      fail(
+        SignalFailure(
+          message: "the ON at \(listener.at.file):\(listener.at.line) couldn't run: "
+            + "\(at.file):\(at.line): \(error.message)"))
     }
   }
 
@@ -117,12 +154,16 @@ extension SignalBus {
   ) throws(Problem) {
     for node in nodes {
       switch node {
-      case .trigger(let key, _, let fields, let at):
+      case .trigger(let key, let name, let fields, let at):
         var data: [String: JSONValue] = [:]
         for (field, tagged) in fields {
           data[field] = try ReachedValues.evaluate(tagged, at: at, resolve: resolve)
         }
-        queue.append((key, .object(data)))
+        // docs/wrappfile/instructions.md § "TRIGGER" - each option of its field's kind.
+        if let signal = signals[key], let problem = Self.dataProblem(.object(data), of: signal) {
+          throw Problem(check: "wrong-kind", message: "TRIGGER \(name): \(problem)", location: at)
+        }
+        queue.append(Queued(key: key, data: .object(data), moment: current))
       case .branches(let branches):
         for branch in branches {
           guard let condition = branch.condition else {

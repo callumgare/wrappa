@@ -235,19 +235,23 @@ package actor BuildStepContext: CoreStepContext {
     // stays locked until the process, which can write it, ends, even once it's unmounted.
     let mounts = self.mounts
     let held = await mounts?.holdLinkedLocks() ?? []
+    let monitored = MonitoredProcess(
+      name: name, pid: process.pid, path: executable, folder: folder,
+      exitStatus: { process.exitStatus }, finished: { process.hasFinished })
+    let signals = self.signals
     let started = StartedProcess(
       name: name, stage: place.stage, process: process, container: container,
       temporary: processTemporary, onWarning: onWarning,
       onEnd: {
         for lock in held { await mounts?.release(lock) }
+        // docs/wrappfile/states-and-signals.md § "Watching a process" - its watchers are
+        // read a last time, and what it armed is disarmed.
+        await signals?.processEnded(monitored)
       })
     await session.processes.add(started)
     guard let signals else { return }
     // docs/wrappfile/states-and-signals.md § "Arming a signal" - what it arms is armed
     // with it; --ready-when waits for its signal before the next step starts.
-    let monitored = MonitoredProcess(
-      name: name, pid: process.pid, path: executable, folder: folder,
-      exitStatus: { process.exitStatus })
     await signals.started(monitored)
     let table = session.processes
     await signals.stoppable(monitored) {

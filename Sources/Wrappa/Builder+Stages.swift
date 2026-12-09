@@ -48,6 +48,7 @@ extension Builder {
       try await buildEnd(
         contents: built.trees[last]!, work: work, built: built, session: session, mounts: mounts,
         bus: bus)
+      try await checkSignals(bus)
     } catch {
       await bus.close()
       await session.processes.stopAll()
@@ -72,12 +73,34 @@ extension Builder {
             kind: .trigger, build: buildID, time: Date(),
             fields: ["signal": .string(signal), "data": data, "replayed": false]))
       },
-      warn: { message in
+      warn: { message, at in
         onEvent(
           BuildEvent(
             kind: .warning, build: buildID, time: Date(),
-            fields: ["message": .string(message), "at": .null]))
+            fields: [
+              "message": .string(message),
+              "at": at.map { ["file": .string($0.file), "line": .number(Double($0.line))] }
+                ?? .null,
+            ]))
       })
+  }
+
+  /// Fails the build if its signals have, while no step was running: a `START`'s
+  /// `--fail-when` triggering between steps, or as a stage's end stops its process
+  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+  func checkSignals(_ bus: SignalBus) async throws {
+    guard let failure = await bus.failure else { return }
+    throw signalError(failure, running: nil)
+  }
+
+  /// What the build fails with when its signals fail it: naming the `START` whose
+  /// `--fail-when` triggered, or else the step running then, if any.
+  func signalError(_ failure: SignalFailure, running: BuildEvent.Step?) -> WrappaError {
+    guard let step = failure.step ?? running else {
+      return WrappaError(code: .stepFailed, summary: failure.message)
+    }
+    return WrappaError(
+      code: .stepFailed, summary: "\(step.label) failed: \(failure.message)", step: step)
   }
 
   /// What the run order reaches between steps: a lasting trigger, reported there, and a
@@ -92,8 +115,10 @@ extension Builder {
           ["signal": .string(trigger.signal), "data": trigger.data, "replayed": false])
         await bus.noteLasting(trigger.key, data: trigger.data)
       case .arm(let arming):
-        let contents = built.inProgress[arming.stage ?? ""] ?? built.inProgress.values.first
-        guard let contents else { continue }
+        // A top level's, with a target, is armed before any stage's tree is made, and
+        // never reads one (docs/wrappfile/states-and-signals.md § "Declaring a signal").
+        let contents = built.inProgress[arming.stage ?? ""]
+        guard contents != nil || arming.wholeBuild else { continue }
         await bus.arm(arming, contents: contents)
       }
     }
@@ -107,7 +132,11 @@ extension Builder {
     work: URL, built: BuiltStages, session: BuildSession, mounts: BuildMounts, bus: SignalBus
   ) async throws {
     let (stage, contents) = tree
+    // docs/swift-api.md § "Building" - a cancelled build throws CancellationError, and
+    // starts no other step.
+    try Task.checkCancellation()
     await reach(planned.before, bus: bus, built: built)
+    try await checkSignals(bus)
     await bus.stepStarted(step.number)
     emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
     let started = Date()
@@ -128,29 +157,30 @@ extension Builder {
         planned, step: step, contents: contents, work: work, stages: stages,
         session: session, mounts: mounts, stage: stage, signals: hooks)
     }
-    // A START's --fail-when, triggering while the step runs, cancels it.
+    // A START's --fail-when, or another failure of the signals, while the step runs
+    // cancels it.
     await bus.running { running.cancel() }
+    var caught: (any Error)?
     do {
       try await withTaskCancellationHandler {
         try await running.value
       } onCancel: {
         running.cancel()
       }
-      await bus.running(nil)
-      if let failure = await bus.failure { throw failure }
     } catch {
-      await bus.running(nil)
-      if let failure = await bus.failure {
-        finished("cancelled")
-        throw WrappaError(
-          code: .stepFailed,
-          summary: "\(failure.step.label) failed: its --fail-when signal \(failure.signal) "
-            + "triggered, so its process was ended", step: failure.step)
-      }
-      finished(error is CancellationError ? "cancelled" : "failed")
-      throw error
+      caught = error
     }
-    await bus.stepFinished(step.number)
+    await bus.running(nil)
+    if caught == nil { await bus.stepFinished(step.number) }
+    if let failure = await bus.failure {
+      // A step that had run before the failure came ran; one it ended was cancelled.
+      finished(caught == nil ? "ran" : "cancelled")
+      throw signalError(failure, running: step)
+    }
+    if let caught {
+      finished(caught is CancellationError ? "cancelled" : "failed")
+      throw caught
+    }
     finished("ran")
   }
 
@@ -164,6 +194,7 @@ extension Builder {
   ) async throws {
     let index = plan.stages.count
     for (position, planned) in plan.buildEnd.enumerated() {
+      try await checkSignals(bus)
       built.number += 1
       let step = BuildEvent.Step(
         number: built.number, stage: planned.end?.stage, position: position + 1,
@@ -219,36 +250,43 @@ extension Builder {
     built.inProgress[stage.name ?? ""] = contents
     defer { built.inProgress[stage.name ?? ""] = nil }
     emit(.stageStarted, ["stage": stageName])
-    // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md § "LAYER-HINT").
-    let runnable = stage.steps.flatMap(\.runnable)
-    for (position, planned) in runnable.enumerated() {
-      for needed in planned.stagesNeeded {
-        guard let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) else {
-          continue
+    do {
+      // A LAYER-HINT runs its body's steps in order (docs/wrappfile/instructions.md
+      // § "LAYER-HINT").
+      let runnable = stage.steps.flatMap(\.runnable)
+      for (position, planned) in runnable.enumerated() {
+        for needed in planned.stagesNeeded {
+          guard let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) else {
+            continue
+          }
+          try await buildStage(
+            neededIndex, work: work, appName: appName, built: built, session: session,
+            mounts: mounts, bus: bus)
         }
-        try await buildStage(
-          neededIndex, work: work, appName: appName, built: built, session: session,
-          mounts: mounts, bus: bus)
-      }
-      built.number += 1
-      let step = BuildEvent.Step(
-        number: built.number, stage: stage.name, position: position + 1, of: runnable.count,
-        keyword: planned.keyword, at: planned.at)
-      do {
+        built.number += 1
+        let step = BuildEvent.Step(
+          number: built.number, stage: stage.name, position: position + 1, of: runnable.count,
+          keyword: planned.keyword, at: planned.at)
         try await runStep(
           planned, step: step, in: (index, contents), work: work, built: built,
           session: session, mounts: mounts, bus: bus)
-      } catch {
-        emit(.stageFinished, ["stage": stageName, "outcome": "failed"])
-        throw error
       }
+      await reach(stage.after, bus: bus, built: built)
+      // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
+      // the end of a stage is stopped, newest first, before a stage built FROM it starts.
+      await session.processes.stopStage(index)
+      await mounts.removeStage(index)
+      await bus.stageFinished(stage.name)
+      try await checkSignals(bus)
+      try Task.checkCancellation()
+    } catch {
+      // docs/wrappfile/states-and-signals.md § "The builder's events" - a stage that
+      // started has its end, failed or cancelled, however it ends.
+      emit(
+        .stageFinished,
+        ["stage": stageName, "outcome": error is CancellationError ? "cancelled" : "failed"])
+      throw error
     }
-    await reach(stage.after, bus: bus, built: built)
-    // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
-    // the end of a stage is stopped, newest first, before a stage built FROM it starts.
-    await session.processes.stopStage(index)
-    await mounts.removeStage(index)
-    await bus.stageFinished(stage.name)
     emit(.stageFinished, ["stage": stageName, "outcome": "built"])
     built.trees[index] = contents
   }
@@ -331,8 +369,9 @@ extension Builder {
 
 }
 /// The stages a build has built so far: each tree's `Contents/`, by its place in the plan,
-/// and the steps run so far, to number the next.
-final class BuiltStages: @unchecked Sendable {
+/// and the steps run so far, to number the next. Only the build's own task uses it, one
+/// step at a time.
+final class BuiltStages {
   var trees: [Int: URL] = [:]
   /// The trees of the stages being built, by name (empty for the default build's top
   /// level), where what they arm watches.

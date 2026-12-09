@@ -115,7 +115,13 @@ progress:
 - **`RUN --done-when=<signal>`** ends it and lets the step succeed: an
   installer that has finished but never exits.
 - **`START --fail-when=<signal>`** ends a started process when the signal
-  triggers, and fails, naming the trigger.
+  triggers, and fails, naming the trigger, whatever step is running then,
+  or none (a trigger its watchers' last read finds as its stage's end stops
+  it). Once the process has ended, its signal no longer fails anything.
+- **A signal found in a `RUN`'s last read**, after its process has exited
+  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
+  ends the step as one found before would: `--fail-when`'s fails it, and
+  `--done-when`'s lets it succeed, whatever its exit status.
 - **Each arms its signal as `--ready-when` does**: one with parameters is
   armed with the process, and one without is armed already
   ([states-and-signals.md § "Arming a signal"](states-and-signals.md#arming-a-signal)).

@@ -1,7 +1,7 @@
 APP --default-id=com.example.proc
 ADD --chmod=755 $HELPER MacOS/helper
 RUN mkdir Resources
-START MacOS/helper --tag=proc-stage-end-older --on-term=Resources/stopped.txt sleep 30s
-START MacOS/helper --tag=proc-stage-end-newer --on-term=Resources/stopped.txt sleep 30s
-RUN sleep 0.5
+START MacOS/helper --tag=proc-stage-end-older --on-term=Resources/stopped.txt --ready=older.ready sleep 30s
+START MacOS/helper --tag=proc-stage-end-newer --on-term=Resources/stopped.txt --ready=newer.ready sleep 30s
+RUN until [ -e older.ready ] && [ -e newer.ready ]; do sleep 0.05; done && rm older.ready newer.ready
 LAUNCH /usr/bin/true

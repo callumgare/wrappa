@@ -19,91 +19,19 @@ package protocol WatcherProbe: Sendable {
   /// Reads what's new; `final` is the last read, after the process it watches has ended,
   /// which takes a line not yet ended by a newline too.
   mutating func read(now: Date, final: Bool) -> [Found]
+  /// Watches the same path in a tree cloned from the one it watched, keeping what it has
+  /// found so far: a signal with no parameters is one signal in every stage built `FROM`
+  /// its own (docs/wrappfile/states-and-signals.md § "Arming a signal").
+  mutating func rebase(from old: URL, to new: URL)
 }
 
-/// `LOG <path> MATCHES "<regex>"` or `CONTAINS "<text>"`: each line written after it's
-/// armed, read in order, so none is missed.
-package struct LogProbe: WatcherProbe {
-  package enum Match: Sendable {
-    case contains(String)
-    case regex(String)
-  }
-
-  let file: URL
-  let match: Match
-  private let regex: NSRegularExpression?
-  private let groups: [String]
-  private var offset: UInt64
-  private var partial = Data()
-
-  /// Armed now: it hears the lines written from here on.
-  package init(file: URL, match: Match, groups: [String] = []) {
-    self.file = file
-    self.match = match
-    if case .regex(let pattern) = match {
-      regex = try? NSRegularExpression(pattern: pattern)
-    } else {
-      regex = nil
-    }
-    self.groups = groups
-    let size =
-      (try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false)))?[
-        .size] as? UInt64
-    offset = size ?? 0
-  }
-
-  package mutating func read(now: Date, final: Bool) -> [Found] {
-    guard let handle = try? FileHandle(forReadingFrom: file) else { return [] }
-    defer { try? handle.close() }
-    let size = (try? handle.seekToEnd()) ?? 0
-    // A file written again from its start is read again from its start.
-    if size < offset {
-      offset = 0
-      partial = Data()
-    }
-    guard size > offset || (final && !partial.isEmpty) else { return [] }
-    try? handle.seek(toOffset: offset)
-    // At most 16 MiB a read, so one read stays bounded; the rest is read next time.
-    let data = (try? handle.read(upToCount: 16 << 20)) ?? Data()
-    offset += UInt64(data.count)
-    partial.append(data)
-    var lines: [String] = []
-    while let newline = partial.firstIndex(of: 0x0A) {
-      lines.append(String(decoding: partial[partial.startIndex..<newline], as: UTF8.self))
-      partial = Data(partial[partial.index(after: newline)...])
-    }
-    if final && !partial.isEmpty {
-      lines.append(String(decoding: partial, as: UTF8.self))
-      partial = Data()
-    }
-    return lines.compactMap(found)
-  }
-
-  private func found(_ line: String) -> Found? {
-    switch match {
-    case .contains(let text):
-      return line.contains(text) ? [:] : nil
-    case .regex:
-      guard let regex,
-        let result = regex.firstMatch(
-          in: line, range: NSRange(line.startIndex..., in: line))
-      else { return nil }
-      var data: Found = [:]
-      for group in groups {
-        let range = result.range(withName: group)
-        guard range.location != NSNotFound, let swiftRange = Range(range, in: line) else {
-          continue
-        }
-        data[group] = .text(String(line[swiftRange]))
-      }
-      return data
-    }
-  }
+extension WatcherProbe {
+  package mutating func rebase(from old: URL, to new: URL) {}
 }
 
 /// `FILE <path>`: triggers once, when the file is there.
 package struct FileProbe: WatcherProbe {
-  let file: URL
+  private(set) var file: URL
   /// The path as the plan writes it, the trigger's `path`.
   let written: String
   private var seen = false
@@ -111,6 +39,10 @@ package struct FileProbe: WatcherProbe {
   package init(file: URL, written: String) {
     self.file = file
     self.written = written
+  }
+
+  package mutating func rebase(from old: URL, to new: URL) {
+    file = Rebasing.path(file, from: old, to: new)
   }
 
   package mutating func read(now: Date, final: Bool) -> [Found] {
@@ -123,24 +55,36 @@ package struct FileProbe: WatcherProbe {
 }
 
 /// `GROWS <path>` and `STALLED <path> --for=<duration>`: a folder's size, in bytes, the
-/// sizes of the files in it.
+/// sizes of the files in it. A folder that takes long to walk (a Wine prefix's
+/// thousands of files) is walked less often, so its watcher takes at most about a fifth
+/// of the time.
 package struct SizeProbe: WatcherProbe {
-  let folder: URL
+  private(set) var folder: URL
   /// For `STALLED`: how long its size must stay the same; nil for `GROWS`.
   let stalledFor: Double?
   private var size: Int64
   private var since: Date
   private var fired = false
+  private var nextWalk: Date
 
   package init(folder: URL, stalledFor: Double? = nil, now: Date = Date()) {
     self.folder = folder
     self.stalledFor = stalledFor
+    let started = Date()
     size = Self.size(of: folder)
+    nextWalk = now.addingTimeInterval(4 * Date().timeIntervalSince(started))
     since = now
   }
 
+  package mutating func rebase(from old: URL, to new: URL) {
+    folder = Rebasing.path(folder, from: old, to: new)
+  }
+
   package mutating func read(now: Date, final: Bool) -> [Found] {
+    guard final || now >= nextWalk else { return [] }
+    let started = Date()
     let current = Self.size(of: folder)
+    nextWalk = now.addingTimeInterval(4 * Date().timeIntervalSince(started))
     let changed = current != size
     size = current
     if changed {
@@ -272,16 +216,27 @@ package struct MonitoredProcess: Sendable {
   package var folder: URL
   /// Its exit status, once it has ended.
   package var exitStatus: @Sendable () -> Int32?
+  /// Whether it has ended and what it wrote has all been read, so its output files are
+  /// whole: what a last read of its watchers waits for.
+  package var finished: @Sendable () -> Bool
 
   package init(
     name: String?, pid: pid_t, path: String, folder: URL,
-    exitStatus: @escaping @Sendable () -> Int32?
+    exitStatus: @escaping @Sendable () -> Int32?,
+    finished: (@Sendable () -> Bool)? = nil
   ) {
     self.name = name
     self.pid = pid
     self.path = path
     self.folder = folder
     self.exitStatus = exitStatus
+    self.finished = finished ?? { exitStatus() != nil }
+  }
+
+  /// Whether a path is one of its own output files, which a watcher armed with it reads
+  /// from the start.
+  package func isOwnOutput(_ path: String) -> Bool {
+    ["stdout", "stderr", "output"].contains { field($0) == path }
   }
 
   /// A field of it: `path`, `dir`, `name`, `stdout`, `stderr`, `output`; nil for another.
@@ -337,4 +292,8 @@ package protocol StepSignals: Sendable {
   /// The step's process has ended: its watchers read a last time, and what it armed
   /// disarmed.
   func ended(_ process: MonitoredProcess) async
+  /// A process a `START` started has ended, however it ended (by itself, `STOP`, `WAIT`,
+  /// its stage's end): its watchers read a last time, then disarmed, and its
+  /// `--fail-when` no longer fails the build.
+  func processEnded(_ process: MonitoredProcess) async
 }

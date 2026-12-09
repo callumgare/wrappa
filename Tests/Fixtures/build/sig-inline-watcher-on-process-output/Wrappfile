@@ -3,12 +3,13 @@ SIGNAL progress
   ON MANUAL TRIGGER
   FIELD percent --kind=number
 END
-START sleep 2 && echo "half way" && sleep 0.5 && echo "all done" AS worker
+START until [ -e Resources/go ]; do sleep 0.05; done && echo "half way" && sleep 0.5 && echo "all done" AS worker
 ON LOG "${process.worker.output}" CONTAINS "half"
   TRIGGER progress --percent=50
 END
 ON LOG "${process.worker.output}" CONTAINS "done"
   TRIGGER progress --percent=100
 END
+RUN mkdir Resources && touch Resources/go
 WAIT worker
 LAUNCH /usr/bin/true

@@ -32,14 +32,15 @@ package enum ProgramRunner {
     let endedBy = Locked<StepEnding?>(nil)
     let monitored = MonitoredProcess(
       name: nil, pid: process.pid, path: executable,
-      folder: outputFolder ?? containment, exitStatus: { process.exitStatus })
+      folder: outputFolder ?? containment, exitStatus: { process.exitStatus },
+      finished: { process.hasFinished })
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
       ending = Task {
-        guard let reason = await signals.ending(), process.exitStatus == nil else { return }
+        guard let reason = await signals.ending() else { return }
         endedBy.set(reason)
-        end(process, container)
+        if process.exitStatus == nil { end(process, container) }
       }
     }
     if let timeout {
@@ -55,18 +56,21 @@ package enum ProgramRunner {
     } onCancel: {
       end(process, container)
     }
-    ending?.cancel()
-    let signalled = endedBy.get()
     // The wait after the command isn't counted against its timeout: the timeout is the
     // command's own.
     let left =
-      ended.isSet || signalled != nil || Task.isCancelled
+      ended.isSet || endedBy.get() != nil || Task.isCancelled
       ? await container.stop() : await container.settle()
     if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
-    await process.waitForOutput(2)
+    await process.waitForOutput(SpawnedProcess.outputGrace)
     // docs/wrappfile/states-and-signals.md § "Watching a process" - its watchers are
-    // read a last time once it has exited.
+    // read a last time once it has exited, and a --fail-when or --done-when signal that
+    // read finds ends the step as one found before it would have
+    // (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
     await signals?.ended(monitored)
+    ending?.cancel()
+    await ending?.value
+    let signalled = endedBy.get()
     if Task.isCancelled { throw CancellationError() }
     switch signalled {
     case .done?: return 0

@@ -65,13 +65,22 @@ public struct BuildEvents: AsyncSequence, Sendable {
 }
 
 /// The events not yet read, for a started build's one consumer.
+///
+/// Each is kept in order, in a queue read from its front; the `output` lines unread are
+/// kept in a queue of their own, oldest first, so the oldest is found at once when one
+/// is dropped. A dropped line leaves a gap, skipped when read, or becomes its source's
+/// `output-dropped` event, so dropping one takes the same time however many are kept.
 final class EventBuffer: @unchecked Sendable {
   /// The most `output` events kept unread.
   static let outputKept = 10_000
 
   private let lock = NSLock()
-  private var events: [BuildEvent] = []
-  private var outputs = 0
+  /// The events, by their place in the build's stream: nil for a dropped line.
+  private var events = Queue<BuildEvent?>()
+  /// Where each unread `output` line is in `events`, oldest first.
+  private var outputs = Queue<Int>()
+  /// Each source's unread `output-dropped` event, where it is in `events`.
+  private var dropped: [JSONValue: Int] = [:]
   private var finished = false
   private var waiter: CheckedContinuation<BuildEvent?, Never>?
   let limit: Int
@@ -86,10 +95,10 @@ final class EventBuffer: @unchecked Sendable {
         self.waiter = nil
         return waiter
       }
-      events.append(event)
+      let place = events.append(event)
       if event.kind == .output {
-        outputs += 1
-        if outputs > limit { dropOldestOutput() }
+        outputs.append(place)
+        if outputs.count > limit { dropOldestOutput() }
       }
       return nil
     }
@@ -99,20 +108,18 @@ final class EventBuffer: @unchecked Sendable {
   /// Drops the oldest unread `output` line, counted in an `output-dropped` event in its
   /// place, one for each source, kept where the first line it counts was.
   private func dropOldestOutput() {
-    guard let index = events.firstIndex(where: { $0.kind == .output }) else { return }
-    let dropped = events[index]
-    outputs -= 1
-    let source = dropped.fields["source"] ?? .null
-    if let marker = events.firstIndex(where: {
-      $0.kind == .outputDropped && $0.fields["source"] == source
-    }) {
-      let count = events[marker].fields["count"]?.intValue ?? 0
-      events[marker].fields["count"] = .number(Double(count + 1))
-      events.remove(at: index)
+    guard let place = outputs.popFirst(), let line = events[place].flatMap({ $0 }) else { return }
+    let source = line.fields["source"] ?? .null
+    if let marker = dropped[source], var counted = events[marker].flatMap({ $0 }) {
+      let count = counted.fields["count"]?.intValue ?? 0
+      counted.fields["count"] = .number(Double(count + 1))
+      events[marker] = counted
+      events[place] = .some(nil)
     } else {
-      events[index] = BuildEvent(
-        kind: .outputDropped, build: dropped.build, time: dropped.time,
+      events[place] = BuildEvent(
+        kind: .outputDropped, build: line.build, time: line.time,
         fields: ["source": source, "count": 1])
+      dropped[source] = place
     }
   }
 
@@ -120,9 +127,15 @@ final class EventBuffer: @unchecked Sendable {
   func next() async -> BuildEvent? {
     await withCheckedContinuation { continuation in
       let ready: BuildEvent?? = lock.withLock {
-        if !events.isEmpty {
-          let event = events.removeFirst()
-          if event.kind == .output { outputs -= 1 }
+        while let (place, entry) = events.popFirstWithPlace() {
+          guard let event = entry else { continue }
+          if event.kind == .output {
+            _ = outputs.popFirst()
+          } else if event.kind == .outputDropped,
+            let source = event.fields["source"], dropped[source] == place
+          {
+            dropped[source] = nil
+          }
           return .some(event)
         }
         if finished { return .some(nil) }
@@ -141,6 +154,55 @@ final class EventBuffer: @unchecked Sendable {
       return waiter
     }
     waiting?.resume(returning: nil)
+  }
+}
+
+/// A first-in, first-out queue, each item numbered by its place from the first ever
+/// added, read from its front and changed in place, each in constant time (amortized).
+struct Queue<Element> {
+  private var items: [Element] = []
+  private var head = 0
+  /// The place of `items[0]`.
+  private var base = 0
+
+  var count: Int { items.count - head }
+
+  /// Adds an item at the back; returns its place.
+  @discardableResult
+  mutating func append(_ item: Element) -> Int {
+    items.append(item)
+    return base + items.count - 1
+  }
+
+  mutating func popFirst() -> Element? {
+    popFirstWithPlace()?.1
+  }
+
+  mutating func popFirstWithPlace() -> (Int, Element)? {
+    guard head < items.count else { return nil }
+    let item = items[head]
+    let place = base + head
+    head += 1
+    // What's been read is let go of once it's most of what's kept.
+    if head >= 1024 && head * 2 >= items.count {
+      items.removeFirst(head)
+      base += head
+      head = 0
+    }
+    return (place, item)
+  }
+
+  /// The item at a place still in the queue; nil for one read already.
+  subscript(place: Int) -> Element? {
+    get {
+      let index = place - base
+      return index >= head && index < items.count ? items[index] : nil
+    }
+    set {
+      let index = place - base
+      guard index >= head && index < items.count, let newValue else { return }
+      items[index] = newValue
+    }
   }
 }
 

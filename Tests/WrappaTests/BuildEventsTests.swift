@@ -6,7 +6,7 @@ import WrappaSyntax
 @testable import Wrappa
 
 /// A Wrappfile built in a folder of its own, its watchers looked at often.
-private func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
+func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
   let folder = try temporaryFolder("events")
   try text.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
   var configuration = Configuration(
@@ -89,6 +89,8 @@ private func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 
   /// @see docs/swift-api.md § "Building" - `build.cancel()` is the only way to cancel a
   /// started build, which throws `CancellationError`
+  /// @see docs/wrappfile/states-and-signals.md § "The builder's events" - stage-finished's
+  /// outcome is cancelled
   @Test func cancellingEndsTheBuild() async throws {
     let (wrappa, request, folder) = try building(
       """
@@ -99,12 +101,15 @@ private func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     defer { try? FileManager.default.removeItem(at: folder) }
     let build = wrappa.startBuild(request)
     var outcome: JSONValue?
+    var stageOutcome: JSONValue?
     for try await event in build.events {
       if event.kind == .stepStarted { build.cancel() }
       if event.kind == .buildFinished { outcome = event.fields["outcome"] }
+      if event.kind == .stageFinished { stageOutcome = event.fields["outcome"] }
     }
     await #expect(throws: CancellationError.self) { try await build.result }
     #expect(outcome == "cancelled")
+    #expect(stageOutcome == "cancelled")
     #expect(build.startedFirstStep)
   }
 }
@@ -152,6 +157,34 @@ private func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     #expect(events.map(\.kind) == [.outputDropped, .outputDropped, .output, .output])
     #expect(events[0].fields["source"] == ["process": "a"])
     #expect(events[1].fields["source"] == ["process": "b"])
+  }
+
+  /// Once its `output-dropped` event has been read, a source's next dropped line has one
+  /// of its own, where that line was.
+  @Test func aDropAfterItsCountWasReadIsCountedAnew() async {
+    let buffer = EventBuffer(limit: 2)
+    for index in 1...3 { buffer.append(output("a\(index)")) }
+    let first = await buffer.next()
+    #expect(first?.kind == .outputDropped)
+    #expect(first?.fields["count"] == 1)
+    buffer.append(output("a4"))
+    let events = await drain(buffer)
+    #expect(events.map(\.kind) == [.outputDropped, .output, .output])
+    #expect(events[0].fields["count"] == 1)
+    #expect(events[1...].map { $0.fields["line"] } == ["a3", "a4"])
+  }
+
+  @Test func manyLinesOverTheLimitAreCountedInOneEvent() async {
+    let buffer = EventBuffer(limit: 100)
+    buffer.append(event(.stepStarted))
+    for index in 1...200_000 { buffer.append(output("line \(index)")) }
+    buffer.append(event(.stepFinished))
+    let events = await drain(buffer)
+    #expect(events.count == 103)
+    #expect(events[1].kind == .outputDropped)
+    #expect(events[1].fields["count"] == 199_900)
+    #expect(events[2].fields["line"] == "line 199901")
+    #expect(events.last?.kind == .stepFinished)
   }
 
   @Test func otherEventsAreNeverDropped() async {

@@ -102,9 +102,10 @@ struct SignalPlanning {
   var topEndBlocks: [EndBlock] = []
 }
 
-/// The most triggers that follow the run order a plan holds: an `ON` triggering a signal
-/// it hears would make them without end.
-let mostTriggers = 50_000
+/// The most triggers that follow the run order a plan holds, and the most that come from
+/// one trigger as a build runs: an `ON` triggering a signal it hears would make them
+/// without end.
+package let mostTriggers = 50_000
 
 /// A `SIGNAL`'s parts as written: its `PARAM`s, its `FIELD`s, its watcher, and whether it's
 /// `MANUAL TRIGGER`.

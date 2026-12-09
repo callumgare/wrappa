@@ -29,7 +29,7 @@ extension Planning {
     fire(
       PlannedTrigger(
         signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,
-        key: decl.key))
+        via: expansion.via, key: decl.key))
   }
 
   /// The signal a `TRIGGER` names, which must be a `MANUAL TRIGGER` one.
@@ -186,7 +186,7 @@ extension Planning {
         signals.queue.append(
           PlannedTrigger(
             signal: decl.name, data: .object(known), afterStep: signals.counter,
-            at: node.syntax.location, key: decl.key))
+            at: node.syntax.location, via: expansion.via, key: decl.key))
       default:
         continue
       }

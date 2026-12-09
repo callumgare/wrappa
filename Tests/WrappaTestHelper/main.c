@@ -1,7 +1,7 @@
 // wrappa-test-helper: the long-running processes the fixtures start, in C so it can fork
 // and links only libSystem. Never shipped. Tests/Fixtures/README.md describes it.
 //
-//   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] <command> [arguments]
+//   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] [--ready=<file>] <command> [arguments]
 //
 //   sleep <duration>                  sleeps (`30s`, `0.5s`, `200ms`)
 //   lines <count> <interval> <file>   appends `line 1`, `line 2`, … to a file, one each
@@ -19,6 +19,8 @@
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
+// --ready creates a file once that's in place (or at once, without --on-term), so a test
+// can wait for it rather than for a while.
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
@@ -31,6 +33,7 @@
 
 static const char *tag = "";
 static const char *onTerm = NULL;
+static const char *ready = NULL;
 
 static void terminated(int signal) {
   (void)signal;
@@ -187,6 +190,17 @@ int main(int count, char **words) {
     if (strncmp(words[first], "--tag=", 6) == 0) tag = words[first] + 6;
     if (strncmp(words[first], "--on-term=", 10) == 0) onTerm = words[first] + 10;
   }
+  for (int index = 1; index < first; index++) {
+    if (strncmp(words[index], "--ready=", 8) == 0) ready = words[index] + 8;
+  }
   if (onTerm != NULL) signal(SIGTERM, terminated);
+  if (ready != NULL) {
+    int file = open(ready, O_WRONLY | O_CREAT, 0644);
+    if (file < 0) {
+      perror(ready);
+      return 1;
+    }
+    close(file);
+  }
   return run(count - first, words + first);
 }

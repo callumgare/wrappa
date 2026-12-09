@@ -2,13 +2,13 @@ STATE phase = "start"
 APP --default-id=com.example.sig
 ADD --chmod=755 $HELPER MacOS/helper
 REGISTER INSTRUCTION make-prefix
-  RUN sleep 1 && echo prefix >> Resources/order.txt
+  RUN until [ -e helper.ready ]; do sleep 0.05; done && rm helper.ready && echo prefix >> Resources/order.txt
   ON BUILD END
     RUN echo pack >> Resources/order.txt
   END
 END
 RUN mkdir Resources
-START MacOS/helper --tag=sig-build-end-order-and-launch-states --on-term=Resources/order.txt sleep 60
+START MacOS/helper --tag=sig-build-end-order-and-launch-states --on-term=Resources/order.txt --ready=helper.ready sleep 60
 MAKE-PREFIX
 ON BUILD END
   RUN echo cleanup ${state.phase} >> Resources/order.txt

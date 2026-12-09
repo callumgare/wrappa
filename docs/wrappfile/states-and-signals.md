@@ -312,15 +312,29 @@ when a [`TRIGGER`](instructions.md) names the signal
 - **Triggers queue**: each is handled by every `ON` listening to it before
   the next. **`--latest`** keeps at most one waiting for its `ON`, the
   newest, for a watcher that triggers faster than its `ON` keeps up.
+- **Triggers without end fail**: an `ON` that triggers a signal it hears,
+  directly or through others, would trigger for ever. More than 50,000
+  triggers that follow the run order fail the plan
+  ([cli.md § "Check ids"](../cli.md#check-ids), `too-many-steps`),
+  and more than 50,000 coming, one after another, from one trigger as a
+  build runs (a moment, and what the `ON`s hearing it trigger, and what
+  those trigger) fail the build, naming the signals, as a step failing
+  does, whatever step is running then. A body that triggers its own signal
+  only while an `IF` holds can stop, so neither is an error before it
+  happens.
 - **For one trigger, its `ON`s run in the order they're written**, each
   finishing before the next starts. So at launch an `ON` that sets states
   another reads comes first, and lint warns when one that reads a state is
   written above the one that sets it, for the same signal.
 
 wrappa looks at each watcher once a second, and reads a `LOG` in order, so no
-line is missed. A watcher that can tell sooner may trigger sooner:
-`PROCESS <process> --end` for a process wrappa started may trigger as it
-ends.
+line is missed. A line ends at a line feed, a carriage return and a line
+feed, or a carriage return alone, as a progress bar redraws its line with
+one; a line longer than 1 MiB is read as lines of that length. A file that
+starts with a UTF-16 byte order mark is read as UTF-16, as a Windows program
+may write its log; any other as UTF-8. A watcher that can tell sooner may
+trigger sooner: `PROCESS <process> --end` for a process wrappa started may
+trigger as it ends.
 
 ### Declaring a signal
 
@@ -360,7 +374,13 @@ END
   `TRIGGER`'s options (`TRIGGER progress --done=3 --total=10`); another
   watcher's are what it finds, and a `FIELD` says what one is: a regex group
   is text, converted to a number by `FIELD done --kind=number`, or an error
-  naming the line when it isn't one.
+  naming the line when it isn't one. As a build runs, that error fails the
+  build, naming the watcher's line, as a step failing does, whatever step is
+  running then; so does any data a watcher finds that doesn't fit the
+  signal's `FIELD`s, as a `TRIGGER`'s wouldn't: text for a `bool` other
+  than `true` or `false`, a number that isn't finite, a value not in its
+  `--one-of`, or a field with no `--default` that an optional group left
+  out.
 - **A watcher's path outside the app is read as any path is**: allowed by
   an allowed path or an input's path, and checked as an `ADD`'s source is
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
@@ -404,7 +424,10 @@ to it once. Unarmed, it can't, until something arms it.
 | a code instruction's execute step, for a signal its `describe` declared | nothing | while the step runs ([A code instruction's signals](#a-code-instructions-signals)) |
 
 - **A signal with no parameters is one signal**: every stage that can see it
-  hears the same triggers, and isn't given a copy.
+  hears the same triggers, and isn't given a copy. A stage built `FROM` the
+  stage it's declared in carries on with its watcher, in its own tree: a
+  `FILE` that has appeared doesn't trigger again, and a `LOG` goes on from
+  the line it had reached.
 - **A signal with parameters is unarmed until something arms it** with its
   arguments, and disarmed when that thing ends. It may be armed again later,
   with other arguments.
@@ -427,6 +450,12 @@ to it once. Unarmed, it can't, until something arms it.
 - **An `ON` only listens**: it hears a signal's triggers from its line on,
   whenever the signal is armed, and never arms it
   ([Where `ON` can be written](#where-on-can-be-written)).
+- **What a `START` arms with its process is armed while the process is
+  alive, at most**: once it ends, however it ends (by itself, at its `STOP`
+  or `WAIT`, at its stage's end), its watchers are read a last time and
+  disarmed, and its `--fail-when` no longer fails the build. A `LOG` armed
+  with a process reads its output from its first line, as it's armed as
+  the process starts.
 - **Parameters are what an arming is given; data is what a trigger finds**
   ([A trigger's data](#a-triggers-data)).
 
@@ -455,6 +484,9 @@ as its work sends them. A `QUIET` has none. Each is a value
   named groups is a lint error, suggesting a `SIGNAL`.
 - **A field is checked when planning**: a regex is known by then, so
   `${signal.copying.flie}` fails the plan.
+- **An `ON`'s `TRIGGER` is checked as the build runs**, as it would be
+  when planned: data that doesn't fit the signal's `FIELD`s, or a value
+  that can't be worked out, fails the build, naming the line.
 - **Data from several signals is brought together in states**, at launch:
   an `ON` for each sets a state, and another reads them.
 

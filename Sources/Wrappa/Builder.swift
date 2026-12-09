@@ -108,6 +108,9 @@ struct Builder {
     case .identity(let name): identity = name
     }
     try checkLinks(in: app, tree: tree)
+    // docs/swift-api.md § "Building" - a cancelled build throws CancellationError, even
+    // once its steps have all run.
+    try Task.checkCancellation()
     emit(.signingStarted, ["identity": .string(identity)])
     let (entitlements, signing) = (plan.app.entitlements, request.signing)
     try await Self.offThePool {
@@ -115,6 +118,7 @@ struct Builder {
         app: app, entitlements: entitlements, signing: signing,
         executable: "MacOS/\(executable)")
     }
+    try Task.checkCancellation()
     emit(.signingFinished, ["identity": .string(identity)])
 
     guard let destination = request.destination else {

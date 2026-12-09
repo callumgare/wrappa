@@ -41,12 +41,14 @@ public struct PlannedTrigger: Sendable, Hashable {
   public var afterStep: Int
   /// Where the `TRIGGER` that makes it is written.
   public var at: SourceLocation
+  /// The custom instructions it was expanded from, outermost first.
+  public var via: [String] = []
   /// The signal's declaration.
   package var key: String
 
   var json: JSONValue {
     var at = at.json.objectValue ?? [:]
-    at["via"] = []
+    at["via"] = .array(via.map(JSONValue.string))
     return ["data": data, "after-step": .number(Double(afterStep)), "at": .object(at)]
   }
 }

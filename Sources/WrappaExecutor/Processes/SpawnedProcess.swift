@@ -14,6 +14,8 @@ package final class SpawnedProcess: @unchecked Sendable {
   package let pid: pid_t
   private let lock = NSLock()
   private var status: Int32?
+  private var exited: Date?
+  private var openOutputs = 2
   private var waiters: [CheckedContinuation<Int32, Never>] = []
   private let readers = DispatchGroup()
 
@@ -81,6 +83,7 @@ package final class SpawnedProcess: @unchecked Sendable {
       Thread.detachNewThread {
         let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         LineReader.read(handle) { onOutput(stream, $0) }
+        process.lock.withLock { process.openOutputs -= 1 }
         process.readers.leave()
       }
     }
@@ -104,6 +107,7 @@ package final class SpawnedProcess: @unchecked Sendable {
       let signal = raw & 0x7f
       let status = signal == 0 ? (raw >> 8) & 0xff : 128 + signal
       self.status = status
+      exited = Date()
       defer { waiters = [] }
       return (status, waiters)
     }
@@ -112,6 +116,19 @@ package final class SpawnedProcess: @unchecked Sendable {
 
   /// Its exit status once it has exited; nil while it runs.
   package var exitStatus: Int32? { lock.withLock { status } }
+
+  /// Whether it has exited and its output has all been read: everything holding its
+  /// output has closed it, or `outputGrace` seconds have passed since it exited, for
+  /// what it left behind holding it (as ``waitForOutput(_:)`` waits).
+  package var hasFinished: Bool {
+    lock.withLock {
+      guard let exited else { return false }
+      return openOutputs == 0 || Date().timeIntervalSince(exited) >= Self.outputGrace
+    }
+  }
+
+  /// How long, once it has exited, its output is waited for.
+  package static let outputGrace = 2.0
 
   /// Waits for it to exit, and returns its status.
   package func exit() async -> Int32 {

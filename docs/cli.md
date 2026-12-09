@@ -271,7 +271,7 @@ above are implemented:
 | `recursive-instruction` | a custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)) |
 | `return-not-last` | a `RETURN` that isn't the last node of its body, or of a branch of a final `IF` ([wrappfile/instructions.md § "RETURN"](wrappfile/instructions.md#return)) |
 | `missing-return` | a final `IF` that returns a handle in some branches but not every one, or has no `ELSE`, so some path returns none |
-| `too-many-steps` | a plan holding more than 50,000 nodes, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes, which wrappa doesn't plan |
+| `too-many-steps` | a plan holding more than 50,000 nodes, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes, which wrappa doesn't plan (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrappfile/states-and-signals.md § "Signals"](wrappfile/states-and-signals.md#signals)) |
 | `wrong-operand` | an operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted |
 | `divide-by-zero` | a `/` or `%` by zero |
 | `missing-key` | a key an object doesn't have, or a position past a list's end |
