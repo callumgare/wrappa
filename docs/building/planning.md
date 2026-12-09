@@ -135,7 +135,8 @@ there's nothing):
   only adds fields, and a reader ignores fields it doesn't know; anything
   else is a new major. The launcher refuses a launch of a major it doesn't
   know, naming it, as a launch read wrongly could do anything.
-- **`target`** is the stage built, or `null` for the default build.
+- **`target`** is the stage built, named as `stages` names it, or `null` for
+  the default build.
 - **`app.executable`** is `{"launcher": "<revision>"}`, wrappa's launcher of
   that revision, or `{"program": "MacOS/…"}` for `APP --executable`.
   **`app.entitlements`** is a set, written sorted. **`app.id`** is `null`

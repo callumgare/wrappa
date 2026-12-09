@@ -8,7 +8,7 @@ private func lint(_ text: String) async throws -> [String] {
   let folder = try temporaryFolder("lint")
   defer { try? FileManager.default.removeItem(at: folder) }
   let file = folder.appending(path: "Wrappfile")
-  try text.write(to: file, atomically: true, encoding: .utf8)
+  try withAStep(text).write(to: file, atomically: true, encoding: .utf8)
   var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
   configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
   var request = BuildRequest(wrappfile: file)
@@ -35,6 +35,8 @@ private func lint(_ text: String) async throws -> [String] {
     let text =
       Array(repeating: "IF a", count: 200).joined(separator: "\n") + "\n"
       + Array(repeating: "END", count: 200).joined(separator: "\n") + "\nLAUNCH /usr/bin/true"
-    #expect(try await lint(text) == ["too-deep@65"])
+    // Each `a` names nothing, which the scope check says too, as it reads every line.
+    let problems = try await lint(text)
+    #expect(problems.filter { $0.hasPrefix("too-deep") } == ["too-deep@65"])
   }
 }

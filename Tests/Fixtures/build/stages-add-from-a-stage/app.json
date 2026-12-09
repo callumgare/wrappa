@@ -1,0 +1,4 @@
+{
+  "files": {"MacOS/show": {"mode": "755"}, "Resources/data/note.txt": {}, "Resources/left-behind.txt": {"$absent": true}},
+  "run": {"exit-status": 0, "marker": "note.txt", "marker-contents": "made-by-tools\n"}
+}

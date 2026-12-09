@@ -14,7 +14,7 @@ private struct Case {
   init(_ text: String, files: [String] = []) throws {
     folder = try temporaryFolder("values")
     let file = folder.appending(path: "Wrappfile")
-    try text.write(to: file, atomically: true, encoding: .utf8)
+    try withAStep(text).write(to: file, atomically: true, encoding: .utf8)
     for name in files {
       let url = folder.appending(path: name)
       try FileManager.default.createDirectory(
@@ -52,6 +52,17 @@ private struct Case {
 private struct Planned {
   var plan: Plan?
   var problems: [String]?
+}
+
+/// A Wrappfile with a top-level step, after its own lines, if it has none: a file with no
+/// top-level steps can't be built without a target
+/// (docs/wrappfile/blocks-and-scope.md § "The top level").
+func withAStep(_ text: String) -> String {
+  let steps = ["ADD ", "RUN ", "EDIT "]
+  let hasOne = text.split(separator: "\n").contains { line in
+    steps.contains { line.uppercased().hasPrefix($0) }
+  }
+  return hasOne ? text : text + "\nRUN true"
 }
 
 /// @see docs/swift-api.md § "Describing a build"

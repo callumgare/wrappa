@@ -44,9 +44,28 @@ public struct PlannedApp: Sendable, Hashable {
 
 /// A stage as planned.
 public struct PlannedStage: Sendable {
-  /// Its name, `nil` for the default build's top level.
+  /// Its name as its `STAGE` declares it, a module's through the module's name as the
+  /// built Wrappfile calls it (`engine::base`); `nil` for the default build's top level.
   public var name: String?
+  /// What it's built `FROM`: another stage, or a folder of the Mac's; `nil` for an empty
+  /// tree.
+  public var from: From?
   public var steps: [PlannedStep]
+
+  /// What a stage starts from (docs/wrappfile/instructions.md § "STAGE").
+  public enum From: Sendable, Hashable {
+    /// Another stage, by its name as `name` gives one.
+    case stage(String)
+    /// A folder of the Mac's, its path in full, cloned as the stage's tree.
+    case path(String)
+
+    var json: JSONValue {
+      switch self {
+      case .stage(let name): ["stage": .string(name)]
+      case .path(let path): ["path": .string(path)]
+      }
+    }
+  }
 }
 
 /// A step as it will run, every value known (docs/building/planning.md § "Its schema").
@@ -130,7 +149,7 @@ extension Plan {
         ])
       }
       stagesJSON.append([
-        "name": stage.name.map(JSONValue.string) ?? .null, "from": .null,
+        "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
         "steps": .array(stepsJSON),
       ])
     }
@@ -174,7 +193,14 @@ extension Plan {
     var lines: [String] = []
     for stage in stages {
       let indent = stage.name == nil ? "" : "  "
-      if let name = stage.name { lines.append("STAGE \(name)") }
+      if let name = stage.name {
+        switch stage.from {
+        case .stage(let parent)?: lines.append("STAGE \(name) FROM \(parent)")
+        case .path(let path)?:
+          lines.append("STAGE \(name) FROM \(PlannedStep.wordText(.string(path)))")
+        case nil: lines.append("STAGE \(name)")
+        }
+      }
       for step in stage.steps {
         lines.append(indent + step.text + "    # \(step.at.file):\(step.at.line)")
       }

@@ -51,7 +51,9 @@ USE <core module> [--<param>=<value>]… [AS <name>]
 - **`<path>` is the module's file, and starts with `./`, `../` or `/`**,
   as a path in Node's `import` does. A relative one is in the importing
   Wrappfile's folder, a module's own folder for a module's `USE`:
-  `USE ./modules/wine.wrappfile`.
+  `USE ./modules/wine.wrappfile`. It's written out, never worked out from a
+  value, as which instructions a line can name never depends on one
+  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **Anything else is a core module's name**
   ([Core modules](#core-modules)): `USE wine`. So is `USE modules/wine.wrappfile`,
   which fails, as there's no core module of that name; the error says a file
@@ -61,7 +63,8 @@ USE <core module> [--<param>=<value>]… [AS <name>]
   build allowed it, `--checksum` pins it, or it's inside an input's path
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   A module beside the Wrappfile still needs its folder allowed
-  (`--allow-path modules/`).
+  (`--allow-path modules/`). A file that doesn't match its `--checksum`
+  fails the plan.
 - **`USE` has inherited scope**: written at the top level, in a stage or in a
   `REGISTER` block (where it's the using stage's), but never inside an `IF`,
   a `FOR`, a `REPEAT`, a `WHILE` or a `TRY`, as a `REGISTER` can't be, so

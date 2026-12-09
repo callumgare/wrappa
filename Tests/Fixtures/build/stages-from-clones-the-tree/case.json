@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"STAGE\" - a stage starts it from that stage's tree",
+    "docs/execution-model.md § \"With a target\""
+  ],
+  "about": "A stage built FROM another starts from a clone of its tree: the target's steps change the clone, and its LAUNCH runs what the stage it's built from added.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "game"}
+}

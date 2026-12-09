@@ -80,4 +80,8 @@ actor PlanStepContext: CoreStepContext {
   nonisolated func temporaryFolder() throws -> URL {
     throw Refusal("a step's temporary folder is made when it's built")
   }
+
+  nonisolated func stageContents(_ stage: String) throws -> URL {
+    throw Refusal("a stage's tree is built after it's planned")
+  }
 }

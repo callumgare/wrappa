@@ -1555,13 +1555,18 @@ END
   above or below it; one that builds on or copies from itself, directly or
   through others, is an error ([Inherited scope](blocks-and-scope.md#inherited-scope)).
 - **Without `FROM`**, the stage starts from an empty tree, and, with a target, from what the top level recorded.
+  A module's stage starts from none of its module's top-level `APP`s and
+  `LAUNCH`es, which are its own default build's
+  ([execution-model.md § "A module's top level"](../execution-model.md#a-modules-top-level)).
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
     module's (`FROM wine::macfixes-11.23-build4`).
   - **A path** names a folder of the Mac's (`FROM /Volumes/Drift/Contents`),
     and starts the stage with a clone of everything in it as its tree,
-    recording nothing and declaring nothing. Nothing in it is special: a
+    recording nothing and declaring nothing: the stage starts from the top
+    level's declarations, and with a target its records, as one without
+    `FROM` does. Nothing in it is special: a
     folder an app was built into, a `launch.json` or an `Info.plist` among
     its files, is copied as any file is, and the stage's own `LAUNCH` and
     `APP` say what the app does. It's read only if it's allowed, as any path

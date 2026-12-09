@@ -10,17 +10,20 @@ package actor BuildStepContext: CoreStepContext {
   package let access: Access
   /// The step's temporary folder, made for it and removed after it.
   package let temporary: URL
+  /// The trees of the stages built before it, their `Contents/` folders, by name.
+  package let stages: [String: URL]
   private let onOutput: @Sendable (OutputStream, String) -> Void
   private var network = false
   private var reads: [URL] = []
 
   package init(
-    contents: URL, access: Access, temporary: URL,
+    contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
     self.contents = contents
     self.access = access
     self.temporary = temporary
+    self.stages = stages
     self.onOutput = onOutput
   }
 
@@ -80,4 +83,12 @@ package actor BuildStepContext: CoreStepContext {
   }
 
   package nonisolated func temporaryFolder() throws -> URL { temporary }
+
+  /// docs/wrappfile/paths.md § "`stage://`" - a stage it names is built first.
+  package nonisolated func stageContents(_ stage: String) throws -> URL {
+    guard let contents = stages[stage] else {
+      throw Refusal("the stage \(stage) hasn't been built before this step")
+    }
+    return contents
+  }
 }

@@ -1,0 +1,11 @@
+APP --default-id=com.example.stages
+ADD stage://tools/MacOS/show MacOS/show
+ADD stage://tools/Resources/data/ Resources/data/
+LAUNCH MacOS/show
+
+STAGE tools
+  RUN mkdir -p MacOS Resources/data && echo made-by-tools > Resources/data/note.txt
+  ADD show.sh MacOS/show
+  RUN chmod 755 MacOS/show
+  RUN echo only-in-tools > Resources/left-behind.txt
+END

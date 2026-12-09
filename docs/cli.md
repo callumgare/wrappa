@@ -244,7 +244,19 @@ above are implemented:
 | `too-deep` | blocks nested more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read |
 | `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |
-| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
+| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
+| `uppercase-name` | a warning: a stage's name written all in upper case, as an instruction is ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
+| `stage-cycle` | a stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
+| `nothing-to-build` | a file with no top-level steps built without a `--target` ([wrappfile/blocks-and-scope.md § "The top level"](wrappfile/blocks-and-scope.md#the-top-level)) |
+| `unknown-target` | a `--target` that names no stage, of the file or, through its name, of a module it imports |
+| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…` ([modules/overview.md § "Importing"](modules/overview.md#importing)) |
+| `module-cycle` | a module that imports itself, directly or through others, at the `USE` that closes the cycle |
+| `module-name-needed` | a module imported without `AS` whose file's name makes no module name (`Wrappfile`, `app.wrappfile`) ([modules/overview.md § "Its name"](modules/overview.md#its-name)) |
+| `input-in-module` | an `INPUT` in a module, which is given values as params instead |
+| `module-values-differ` | two `USE`s of one module giving it different values: in `lint` where they're written out, in a plan where they're worked out, at the second ([modules/overview.md § "Its params"](modules/overview.md#its-params)) |
+| `module-under-two-names` | a warning: a file importing one module under two names |
+| `module-top-level-step` | a warning: a step at a module's top level, which never runs when it's imported |
+| `checksum-mismatch` | a module whose file doesn't match its `USE --checksum` |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |

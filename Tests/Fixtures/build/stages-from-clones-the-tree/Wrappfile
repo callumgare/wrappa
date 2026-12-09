@@ -1,0 +1,13 @@
+APP --default-id=com.example.stages
+RUN echo top-level step, skipped with a target
+
+STAGE base
+  RUN mkdir -p Resources && echo base > Resources/log.txt
+  ADD show.sh MacOS/show
+  RUN chmod 755 MacOS/show
+END
+
+STAGE game FROM base
+  RUN echo game >> Resources/log.txt
+  LAUNCH MacOS/show
+END

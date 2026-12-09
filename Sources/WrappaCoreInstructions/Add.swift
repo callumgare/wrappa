@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// `ADD`: puts a file or folder in the tree (docs/wrappfile/instructions.md § "ADD").
 ///
-/// In M1, from a path of the Mac's only; a download, another stage's path, unpacking and
+/// From a path of the Mac's, or another stage's (`stage://`); a download, unpacking and
 /// mirrors come in M3.
 public struct Add: WrappaInstruction {
   public static let keyword = "ADD"
@@ -25,12 +25,18 @@ public struct Add: WrappaInstruction {
     }
     if !mirrors.isEmpty { throw core.notYetSupported("ADD --mirror") }
     if !unpack.isEmpty { throw core.notYetSupported("ADD --unpack") }
-    if source.contains("://") { throw core.notYetSupported("ADD from \(source)") }
+    let stage = Self.stagePath(source)
+    if stage == nil && source.contains("://") {
+      throw core.notYetSupported("ADD from \(source)")
+    }
     let mode = try chmod.map { try Self.mode($0) }
 
-    let from = try await step.fsAccess(source, checksum: checksum)
+    // docs/wrappfile/instructions.md § "ADD" - a stage's path is always allowed: it's read
+    // from that stage's tree, built first.
+    let read = stage == nil ? try await step.fsAccess(source, checksum: checksum) : nil
     try await step.work("add") {
       let contents = try step.tree()
+      let from = try read ?? Self.stageFile(stage!, in: core)
       let added = try FileCopy.add(from, to: destination, in: contents, mode: mode)
       // What's checked is what's in the tree, not the source read again
       // (docs/wrappfile/instructions.md § "ADD" - a folder is checked as it's added).
@@ -45,6 +51,32 @@ public struct Add: WrappaInstruction {
         throw core.notYetSupported("a folder's checksum (its NAR hash)")
       }
     }
+  }
+
+  /// `stage://<stage>/<path>`'s stage and path, or nil for another source
+  /// (docs/wrappfile/paths.md § "`stage://`" - the stage's name ends at the first `/`).
+  static func stagePath(_ source: String) -> (stage: String, path: String)? {
+    guard source.hasPrefix("stage://") else { return nil }
+    let rest = source.dropFirst("stage://".count)
+    guard let slash = rest.firstIndex(of: "/") else { return (String(rest), "") }
+    return (String(rest[..<slash]), String(rest[rest.index(after: slash)...]))
+  }
+
+  /// The file a stage's path names, in its tree, which it mustn't leave through a link.
+  static func stageFile(_ stage: (stage: String, path: String), in core: any CoreStepContext)
+    throws -> URL
+  {
+    let contents = try core.stageContents(stage.stage)
+    let file = try AppPath.resolve(stage.path, in: contents)
+    let real = Access.realPath(file)
+    let tree = Access.realPath(contents.deletingLastPathComponent())
+    guard real.pathComponents.starts(with: tree.pathComponents) else {
+      throw Refusal("stage://\(stage.stage)/\(stage.path) leads out of that stage's tree")
+    }
+    guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
+      throw Refusal("stage://\(stage.stage)/\(stage.path) isn't in that stage's tree")
+    }
+    return file
   }
 
   /// A mode written in octal, as `--chmod` takes it.

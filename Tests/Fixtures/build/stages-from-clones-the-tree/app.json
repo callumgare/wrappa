@@ -1,0 +1,4 @@
+{
+  "files": {"MacOS/show": {"mode": "755"}, "Resources/log.txt": {}},
+  "run": {"exit-status": 0, "marker": "log.txt", "marker-contents": "base\ngame\n"}
+}

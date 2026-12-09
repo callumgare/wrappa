@@ -91,61 +91,153 @@ struct Planning {
   let request: PlanningRequest
   let signatures = Signatures()
   var problems: [Problem] = []
+  /// The steps of the stage, or top level, being planned.
   var steps: [PlannedStep] = []
+  /// What the stage, or top level, being planned records.
   var app = AppRecord()
   var launch: PlannedLaunch?
+  /// Whether what's being planned has a tree: the steps are skipped where it hasn't
+  /// (docs/execution-model.md § "The top level and the tree").
+  var hasTree = true
+  /// The stage being planned; nil for a file's top level.
+  var stage: StageKey?
   /// What reads as written but may not be what was meant.
   var warnings: [Problem] = []
   /// The values declared so far along the run order.
   let scope: Scope
-  /// Every expression in the file, parsed once; nil for one that doesn't parse.
+  /// Every expression in the files, parsed once; nil for one that doesn't parse.
   var expressions: [ExpressionKey: ValueExpression?] = [:]
-  /// What the whole file declares and reads.
+  /// What the built Wrappfile declares and reads.
   var file = FileValues()
   /// What the build may reach: what the caller allows, and the paths and URLs its inputs
   /// name (docs/wrappfile/input.md § "What it allows").
   var access: Access
+  /// The Wrappfile built and its modules.
+  var program: Program
+  var graph = StageGraph()
+  var checked = ScopeCheck()
+  /// The stages planned, each once, and what they have at their ends.
+  var stageResults: [StageKey: StageResult] = [:]
+  var running: Set<StageKey> = []
+  /// The stages planned, in the order they finish: one another needs first
+  /// (docs/building/planning.md § "Its schema" - `stages`).
+  var planned: [PlannedStage] = []
+  /// The built Wrappfile's top level as it stands where the stage being planned runs.
+  var topNames: NameTable = [:]
+  /// What its top level recorded, which, with a target, every stage starts from.
+  var topRecords: (AppRecord, PlannedLaunch?) = (AppRecord(), nil)
+  var rootParamValues: [String: Evaluated]?
+  /// Each module's one instance, by its file.
+  var instances: [Int: ModuleInstance] = [:]
 
   init(request: PlanningRequest, lint: Bool = false) {
     self.request = request
     access = request.access
     scope = Scope(mac: request.mac, lint: lint)
+    program = Program(access: request.access, root: request.wrappfile.deletingLastPathComponent())
   }
 
   /// The Wrappfile's path as `at.file` gives it: from the folder of the Wrappfile the
   /// build was given (docs/building/planning.md § "Its schema").
   var fileName: String { request.wrappfile.lastPathComponent }
-  var folder: URL { request.wrappfile.deletingLastPathComponent() }
-
-  mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
-    let tree = Parser.parse(text, file: fileName, signatures: signatures)
-    return try await plan(tree: tree, bound: Binder.bind(tree))
+  /// The folder a relative path is in: that of the file whose line is being planned
+  /// (docs/wrappfile/paths.md § "Paths without a scheme").
+  var folder: URL {
+    program.files.indices.contains(scope.file)
+      ? program.files[scope.file].folder : request.wrappfile.deletingLastPathComponent()
   }
 
-  /// Plans a parsed and bound Wrappfile; what parsing and binding found wrong fails it,
-  /// as it fails `lint` (docs/cli.md § "Check ids" - planning reports problems with the
-  /// same ids).
-  mutating func plan(tree: SyntaxTree, bound: BoundTree) async throws(PlanningFailed) -> Plan {
-    if let target = request.target {
+  mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
+    prepare(Program.load(request.wrappfile, text: text, access: request.access))
+    return try await plan()
+  }
+
+  /// Reads what's planned: every file's problems from parsing, binding and reading it,
+  /// every expression parsed, the stages found, and every name's scope checked, every
+  /// stage and branch (docs/cli.md § "What it checks").
+  mutating func prepare(_ program: Program) {
+    // On a deep stack, as the scope check walks blocks nested as deep as binding reads.
+    let start = self
+    self = DeepStack.run {
+      var planning = start
+      planning.prepareHere(program)
+      return planning
+    }
+  }
+
+  private mutating func prepareHere(_ program: Program) {
+    self.program = program
+    for file in program.files {
+      problems += file.tree.problems.map(Problem.init) + file.bound.problems
+      warnings += file.tree.warnings.map(Problem.init) + file.bound.warnings
+    }
+    problems += program.problems
+    for (index, file) in program.files.enumerated() {
+      scope.file = index
+      readFile(file.tree.nodes, recording: index == 0)
+    }
+    scope.file = 0
+    graph = StageGraph(program, problems: &problems, warnings: &warnings)
+    for cycle in graph.cycles() {
+      let names = cycle.map { graph.stages[$0]!.name }
       problems.append(
         Problem(
-          check: "not-yet-supported", message: "--target \(target): stages come with M2c",
+          check: "stage-cycle",
+          message: "the stage \(names[0]) builds on or adds from itself"
+            + (names.count > 1 ? ", through \((names + [names[0]]).joined(separator: " › "))" : ""),
+          location: graph.stages[cycle[0]]!.node.syntax.location))
+    }
+    checkScopes()
+    scope.declaredLines = checked.declaredLines
+    checkGivenInputs()
+  }
+
+  /// Plans what's been read: the target and what it needs, in the run order; what was
+  /// found wrong fails it, as it fails `lint` (docs/cli.md § "Check ids" - planning
+  /// reports problems with the same ids).
+  mutating func plan() async throws(PlanningFailed) -> Plan {
+    var target: StageKey?
+    if let name = request.target {
+      target = graph.target(name)
+      if target == nil {
+        problems.append(
+          Problem(
+            check: "unknown-target",
+            message: "--target \(name) names no stage: "
+              + (graph.order.isEmpty
+                ? "the Wrappfile has none"
+                : "there are "
+                  + graph.order.map { graph.stages[$0]!.display }.joined(separator: ", ")),
+            location: nil))
+      }
+    } else if !Self.hasSteps(program.files[0].bound.nodes) {
+      // docs/wrappfile/blocks-and-scope.md § "The top level" - a file with no top-level
+      // steps can't be built without a target.
+      problems.append(
+        Problem(
+          check: "nothing-to-build",
+          message: "the top level has no steps to build: give a --target, one of its stages",
           location: nil))
     }
-    problems += tree.problems.map(Problem.init) + bound.problems
-    readFile(tree.nodes)
-    checkGivenInputs()
-    // The default build: the top level is one stage, from an empty tree
-    // (docs/execution-model.md § "Without one"). A node binding found wrong is reported
-    // once, by binding.
-    for node in bound.nodes {
-      if node.isWellFormed {
-        await planNode(node)
-      } else {
-        declareFailed(node)
+    var stages: [PlannedStage] = []
+    if let target {
+      // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
+      await planTopLevel(hasTree: false)
+      topNames = scope.names
+      topRecords = (app, launch)
+      if let result = await planStage(target) {
+        app = result.app
+        launch = result.launch
       }
+      stages = planned
+    } else if !problems.contains(where: { $0.check == "nothing-to-build" }) {
+      // docs/execution-model.md § "Without one" - the top level is one stage, from an
+      // empty tree, its stages planned where it needs them.
+      await planTopLevel(hasTree: true)
+      stages = planned + [PlannedStage(name: nil, from: nil, steps: steps)]
     }
     readWarnings()
+    problems = Self.once(problems)
     // docs/cli.md § "What it checks" - without the inputs a target reads, it's checked
     // but not planned.
     if launch == nil && problems.isEmpty && !scope.readsUngiven {
@@ -156,7 +248,7 @@ struct Planning {
           location: nil))
     }
     if !problems.isEmpty {
-      throw PlanningFailed(problems: problems, warnings: warnings)
+      throw PlanningFailed(problems: problems, warnings: Self.once(warnings))
     }
     if request.access.allowsAnyPath {
       // docs/isolation.md § "Allowed paths" - `*` allows any path, with a warning.
@@ -167,127 +259,16 @@ struct Planning {
           location: nil))
     }
     return Plan(
-      target: nil,
+      target: target.map { graph.stages[$0]!.display },
       app: PlannedApp(
         id: request.appID ?? app.defaultID, name: app.name, icon: request.icon ?? app.icon,
         launcherRevision: request.launcherRevision,
         entitlements: Array(Set(app.entitlements)).sorted()),
-      inputs: scope.inputsRead, stages: [PlannedStage(name: nil, steps: steps)],
-      launch: launch, warnings: warnings, wrappa: request.wrappaRevision,
+      inputs: scope.inputsRead, stages: stages,
+      launch: launch, warnings: Self.once(warnings), wrappa: request.wrappaRevision,
       inputAccess: Access(
         paths: access.paths.filter { !request.access.paths.contains($0) },
         requests: access.requests.filter { !request.access.requests.contains($0) }))
-  }
-
-  /// Plans one top-level node. What M2a binds but doesn't plan yet fails the plan, naming
-  /// the part that plans it, never silently.
-  mutating func planNode(_ node: BoundNode) async {
-    switch node.meaning {
-    case .keyword(let keyword):
-      if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
-        planDeclaration(keyword.name, node)
-      } else if let instruction = keyword.instruction {
-        await planInstruction(instruction, node)
-      } else if keyword.name == "STAGE" {
-        // A stage is built only when it's needed (docs/wrappfile/instructions.md § "STAGE"),
-        // and nothing at the top level can need one until stages are planned (M2c): ADD
-        // from stage:// is refused until then.
-        return
-      } else if keyword.name == "LAUNCH" && node.syntax.body == nil {
-        planLaunch(node.syntax)
-      } else {
-        let form = node.syntax.body == nil ? "" : "'s block"
-        problems.append(
-          Problem(
-            check: "not-yet-supported",
-            message: "\(keyword.name)\(form) is planned from \(keyword.milestone)",
-            location: node.syntax.location))
-      }
-    case .custom(let name):
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(name): custom instructions are planned from M2d",
-          location: node.syntax.location))
-    case .unchecked(let name):
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(name) can't be planned yet",
-          location: node.syntax.location))
-    case .unknown:
-      return
-    }
-  }
-
-  /// `LAUNCH <program> [<argument>…]`: its first word the program, the rest its
-  /// arguments, an option-looking word among them as written
-  /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program), each text
-  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). They're read as
-  /// a launch reads them: a state or `${platform.…}` when the app is opened, so tagged as
-  /// an expression (docs/execution-model.md § "When a value is known").
-  mutating func planLaunch(_ node: Node) {
-    scope.inLaunch = true
-    defer { scope.inLaunch = false }
-    var words: [JSONValue] = []
-    var failed = false
-    for item in node.items {
-      var texts: [JSONValue]?
-      switch item {
-      case .word(let word):
-        texts = launchArguments(word)
-      case .option(let option):
-        guard !words.isEmpty || failed else {
-          problems.append(
-            Problem(
-              check: "unknown-option", message: "LAUNCH has no option --\(option.name)",
-              location: option.location))
-          return
-        }
-        texts = launchOption(option)
-      }
-      if let texts { words += texts } else { failed = true }
-    }
-    guard !failed else { return }
-    guard let first = words.first else {
-      problems.append(
-        Problem(
-          check: "wrong-argument-count", message: "LAUNCH needs a program",
-          location: node.location))
-      return
-    }
-    guard case .string(let program)? = first["value"] else {
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message: "LAUNCH's program is read when the app is opened here: a program worked out "
-            + "at launch comes with M4", location: node.location))
-      return
-    }
-    let path: String
-    if program.hasPrefix("/") {
-      path = URL(fileURLWithPath: program).standardizedFileURL.path(percentEncoded: false)
-    } else {
-      do {
-        path = try AppPath.normalize(program)
-      } catch {
-        problems.append(
-          Problem(check: "wrong-kind", message: "\(error)", location: node.location))
-        return
-      }
-    }
-    // The last LAUNCH reached wins (docs/wrappfile/instructions.md § "LAUNCH").
-    launch = PlannedLaunch(program: path, arguments: Array(words.dropFirst()), at: node.location)
-  }
-
-  /// An option among a LAUNCH's arguments, as the word it was written as, tagged.
-  mutating func launchOption(_ option: OptionItem) -> [JSONValue]? {
-    switch option.value {
-    case nil: return [["value": .string("--\(option.name)")]]
-    case .word(let word): return launchArguments(word, prefix: "--\(option.name)=")
-    case .expression(let expression):
-      let prefix = TextPart.text("--\(option.name)=")
-      guard let parsed = parsed(expression) else { return nil }
-      return launchText([prefix, .value(parsed)]).map { [$0] }
-    }
   }
 
   mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
@@ -295,7 +276,20 @@ struct Planning {
   {
     let node = bound.syntax
     let signature = instruction.signature
-    guard let planned = use(of: bound) else { return }
+    // docs/wrappfile/paths.md § "`stage://`" - a stage it adds from is planned first, the
+    // step waiting for it.
+    if signature.keyword == "ADD", let source = bound.arguments.first,
+      case .literal(.string(let path)) = source.value, StagePath.split(path) != nil
+    {
+      guard await stageSource(path, at: source.location) != nil else { return }
+    }
+    guard var planned = use(of: bound) else { return }
+    if signature.keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
+      StagePath.split(path) != nil
+    {
+      guard let written = await stageSource(path, at: planned.arguments[0]) else { return }
+      planned.use.arguments[0] = .string(written)
+    }
     let (use, optionLocations, argumentLocations) = (
       planned.use, planned.options, planned.arguments
     )

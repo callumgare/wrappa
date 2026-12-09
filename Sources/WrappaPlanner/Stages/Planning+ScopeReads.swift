@@ -1,0 +1,109 @@
+import WrappaExtensionKit
+import WrappaSyntax
+
+// The scope check's declarations and reads.
+// - docs/wrappfile/blocks-and-scope.md § "Finding a name"
+// - docs/cli.md § "What it checks"
+extension Planning {
+  /// Declares a name: one what's there already has, for another declaration, is
+  /// declared twice (docs/wrappfile/blocks-and-scope.md § "Finding a name").
+  mutating func declare(
+    _ key: String, file: Int, at location: SourceLocation, names: inout NameTable, what: String
+  ) {
+    let id = DeclID(file, location)
+    if let existing = names[key], existing.id != id {
+      problems.append(
+        Problem(
+          check: "declared-twice",
+          message: "\(what) is declared already, on line \(existing.id.line)"
+            + (existing.id.file == file ? "" : " of \(program.files[existing.id.file].name)")
+            + ": nothing is declared twice in what a stage has, its own, inherited through "
+            + "FROM, or the top level's", location: location))
+      return
+    }
+    names[key] = NameEntry(id: id)
+  }
+
+  /// Checks every value a node reads names something declared above it.
+  mutating func checkReads(_ node: Node, file: Int, names: NameTable, params: Set<String>) {
+    var expressions: [Expression] = []
+    for item in node.items {
+      switch item {
+      case .word(let word):
+        for case .value(let expression) in word.pieces { expressions.append(expression) }
+      case .option(let option):
+        switch option.value {
+        case .word(let word)?:
+          for case .value(let expression) in word.pieces { expressions.append(expression) }
+        case .expression(let expression)?: expressions.append(expression)
+        case nil: break
+        }
+      }
+    }
+    expressions += [node.assignment, node.expression].compactMap { $0 }
+    for case .value(let expression, _) in node.raw?.parts ?? [] { expressions.append(expression) }
+    for expression in expressions { checkReads(expression, names: names, params: params) }
+  }
+
+  /// Checks the names an expression reads: inputs, consts and states, a module's through
+  /// its name, and params. Other namespaces are read where they're planned.
+  mutating func checkReads(_ expression: Expression, names: NameTable, params: Set<String>) {
+    guard let parsed = parsed(expression) else { return }
+    for (lookup, location) in parsed.located {
+      switch lookup.namespace {
+      case "input", "const", "state":
+        if names[NameKey.value(lookup.modules, lookup.namespace, lookup.name)] == nil,
+          !Self.throughUnread(lookup.modules, in: names)
+        {
+          problems.append(undeclared(lookup, file: file(of: location), at: location))
+        }
+      case "param" where lookup.modules.isEmpty:
+        if !params.contains(lookup.name) {
+          problems.append(
+            Problem(
+              check: "undeclared-name",
+              message: "\(lookup.base) isn't a PARAM of the block it's read in, or of its file",
+              location: location))
+        }
+      default:
+        continue
+      }
+    }
+  }
+
+  /// The file a location is in.
+  func file(of location: SourceLocation) -> Int {
+    program.files.firstIndex { $0.name == location.file } ?? 0
+  }
+
+  /// A name read that isn't declared above it: one declared below says so.
+  func undeclared(_ lookup: Lookup, file: Int, at location: SourceLocation) -> Problem {
+    let key = NameKey.value(lookup.modules, lookup.namespace, lookup.name)
+    if let line = checked.declaredLines[file]?[key], line >= location.line {
+      return Problem(
+        check: "undeclared-name",
+        message: "\(lookup.base) is read here, but declared below, on line \(line), or where "
+          + "this stage doesn't see it: a value is read only below its declaration, in the run "
+          + "order", location: location)
+    }
+    return Problem(
+      check: "undeclared-name", message: "\(lookup.base) isn't declared here", location: location)
+  }
+
+  /// The line each `INPUT`, `CONST` and `STATE` of a file is first declared on.
+  static func declarationLines(_ nodes: [Node], depth: Int = 0) -> [String: Int] {
+    guard depth <= Binder.deepest else { return [:] }
+    var lines: [String: Int] = [:]
+    for node in nodes {
+      let keyword = node.keyword.uppercased()
+      if ["INPUT", "CONST", "STATE"].contains(keyword), let name = node.firstPlainWord?.literal {
+        let key = NameKey.value([], keyword.lowercased(), name)
+        lines[key] = min(lines[key] ?? Int.max, node.location.line)
+      }
+      for body in [node.body ?? []] + node.branches.map(\.body) {
+        lines.merge(declarationLines(body, depth: depth + 1)) { min($0, $1) }
+      }
+    }
+    return lines
+  }
+}

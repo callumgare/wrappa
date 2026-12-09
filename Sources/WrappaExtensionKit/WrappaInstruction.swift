@@ -75,6 +75,9 @@ package protocol CoreStepContext: StepContext {
   func notYetSupported(_ what: String) -> any Error
   /// The step's temporary folder, its `HOME` and `TMPDIR`, removed after it.
   func temporaryFolder() throws -> URL
+  /// Another stage's tree, its `Contents/` folder, built before the step that reads it
+  /// (docs/wrappfile/paths.md § "`stage://`"), by its name as the plan writes it.
+  func stageContents(_ stage: String) throws -> URL
 }
 
 /// What one `APP` says of the app: each value it gives, `nil` where it gives none.

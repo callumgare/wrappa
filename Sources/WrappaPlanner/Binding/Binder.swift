@@ -9,22 +9,37 @@ package struct Binder {
   var problems: [Problem] = []
   var warnings: [Problem] = []
   var unchecked: [UncheckedUse] = []
-  /// The instructions the Wrappfile registers, by name in upper case.
+  /// The instructions the Wrappfile registers, by name in upper case, and those of the
+  /// modules it imports, by their names through their modules' (`TOOLS::INSTALL`).
   let custom: [String: CustomInstruction]
-  /// Whether the Wrappfile imports a module, whose instructions are named with `::`.
+  /// Whether a module the Wrappfile imports wasn't read, so a name with `::` nothing
+  /// else has may be one of its instructions, unchecked.
   let usesModules: Bool
 
   /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
+  /// Its modules aren't read: an instruction named with `::` is left unchecked.
   package static func bind(_ tree: SyntaxTree) -> BoundTree {
-    DeepStack.run { bindHere(tree) }
+    bind(
+      tree, instructions: CustomInstruction.registered(in: tree.nodes),
+      unresolvedModules: tree.nodes.anySatisfies { $0.keyword.uppercased() == "USE" })
+  }
+
+  /// Binds a parsed Wrappfile whose modules are read: the instructions it can use, its
+  /// own and its modules', and whether a module couldn't be read.
+  static func bind(
+    _ tree: SyntaxTree, instructions: [String: CustomInstruction], unresolvedModules: Bool
+  ) -> BoundTree {
+    DeepStack.run {
+      bindHere(tree, instructions: instructions, unresolvedModules: unresolvedModules)
+    }
   }
 
   /// Binds a parsed Wrappfile on the current thread.
-  static func bindHere(_ tree: SyntaxTree) -> BoundTree {
-    var binder = Binder(
-      custom: CustomInstruction.registered(in: tree.nodes),
-      usesModules: tree.nodes.anySatisfies { $0.keyword.uppercased() == "USE" })
+  static func bindHere(
+    _ tree: SyntaxTree, instructions: [String: CustomInstruction], unresolvedModules: Bool
+  ) -> BoundTree {
+    var binder = Binder(custom: instructions, usesModules: unresolvedModules)
     var frame = Frame.file
     let nodes = binder.bindBody(tree.nodes, in: &frame)
     return BoundTree(
@@ -230,7 +245,7 @@ package struct Binder {
     guard let slots = custom?.slots else {
       let reason =
         isModules
-        ? "a module's instructions are read with modules, in M2c"
+        ? "its module wasn't read"
         : "its program says its signature, which is asked for in M5"
       unchecked.append(UncheckedUse(keyword: node.keyword, reason: reason, location: node.location))
       return .unchecked(name)

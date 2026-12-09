@@ -39,31 +39,56 @@ extension Planner {
       ])
     }
     var planning = Planning(request: request, lint: true)
-    let tree = Parser.parse(text, file: planning.fileName, signatures: planning.signatures)
-    let bound = Binder.bind(tree)
+    planning.prepare(Program.load(request.wrappfile, text: text, access: request.access))
     var report = LintReport(
-      problems: tree.problems.map(Problem.init) + bound.problems,
-      warnings: tree.warnings.map(Problem.init) + bound.warnings, unchecked: bound.unchecked)
+      problems: planning.problems, warnings: planning.warnings,
+      unchecked: planning.program.files.flatMap(\.bound.unchecked))
     if report.problems.isEmpty {
       do {
-        let plan = try await planning.plan(tree: tree, bound: bound)
-        report.warnings += plan.warnings
+        let plan = try await planning.plan()
+        report.warnings = plan.warnings
       } catch {
-        report.problems += error.problems
-        report.warnings += error.warnings
+        report.problems = error.problems
+        report.warnings = error.warnings
       }
     }
-    report.problems = ordered(report.problems)
-    report.warnings = ordered(report.warnings)
+    report.problems = ordered(
+      Planning.once(report.problems), root: request.wrappfile.lastPathComponent)
+    report.warnings = ordered(
+      Planning.once(report.warnings), root: request.wrappfile.lastPathComponent)
     return report
   }
 
   /// Problems by where they are, those with no place last, each place's in the order found.
-  static func ordered(_ problems: [Problem]) -> [Problem] {
+  /// The built Wrappfile's first, then each module's, by its path.
+  static func ordered(_ problems: [Problem], root: String = "") -> [Problem] {
     problems.enumerated().sorted { left, right in
-      let one = left.element.location.map { ($0.line, $0.column) } ?? (Int.max, Int.max)
-      let other = right.element.location.map { ($0.line, $0.column) } ?? (Int.max, Int.max)
-      return (one.0, one.1, left.offset) < (other.0, other.1, right.offset)
+      let (one, other) = (Place(left.element, root: root), Place(right.element, root: root))
+      if one != other { return one < other }
+      return left.offset < right.offset
     }.map(\.element)
+  }
+}
+
+/// Where a problem is, for ordering: the built Wrappfile, then modules, then nowhere.
+private struct Place: Comparable {
+  var rank: Int
+  var file: String
+  var line: Int
+  var column: Int
+
+  init(_ problem: Problem, root: String) {
+    guard let location = problem.location else {
+      (rank, file, line, column) = (2, "", Int.max, Int.max)
+      return
+    }
+    (rank, file) = (location.file == root ? 0 : 1, location.file)
+    (line, column) = (location.line, location.column)
+  }
+
+  static func < (one: Place, other: Place) -> Bool {
+    if one.rank != other.rank { return one.rank < other.rank }
+    if one.file != other.file { return one.file < other.file }
+    return (one.line, one.column) < (other.line, other.column)
   }
 }

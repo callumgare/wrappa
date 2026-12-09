@@ -3,7 +3,8 @@ import WrappaSyntax
 
 /// The values declared so far along the run order, and what's read of them
 /// (docs/wrappfile/blocks-and-scope.md § "Inherited scope": a declaration is used below
-/// it). Until stages are planned (M2c), it's the top level's.
+/// it). Each value is kept by its declaration, and found through the names the stage being
+/// planned has, so a state is one value along the run order whichever stage names it.
 final class Scope: ValueEnvironment {
   /// An `INPUT` declared: its kind, and its value, given or its default.
   struct InputSlot {
@@ -23,9 +24,16 @@ final class Scope: ValueEnvironment {
   /// Whether it's `lint` planning, which reads an input it isn't given as unknown rather
   /// than failing (docs/cli.md § "What it checks" - checked but not planned).
   let lint: Bool
-  var inputs: [String: InputSlot] = [:]
-  var consts: [String: Evaluated] = [:]
-  var states: [String: StateSlot] = [:]
+  var inputs: [DeclID: InputSlot] = [:]
+  var consts: [DeclID: Evaluated] = [:]
+  var states: [DeclID: StateSlot] = [:]
+  /// The names the stage, or top level, being planned has where it's being planned.
+  var names: NameTable = [:]
+  /// The params of the file being planned: a module's, given on its `USE`
+  /// (docs/modules/overview.md § "Its params").
+  var params: [String: Evaluated] = [:]
+  /// The file whose lines are being planned.
+  var file = 0
   /// The inputs read, each with the value it was read as
   /// (docs/building/planning.md § "Its schema" - `inputs`).
   var inputsRead: [String: JSONValue] = [:]
@@ -36,29 +44,32 @@ final class Scope: ValueEnvironment {
   var inLaunch = false
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
   var readsUngiven = false
-  /// Where each name is declared at the top level of the file (`const.title`), for
-  /// saying a name read above its declaration is declared below.
-  var declaredInFile: [String: SourceLocation] = [:]
+  /// For each file, the line each value is first declared on, for saying a name read
+  /// above its declaration is declared below.
+  var declaredLines: [Int: [String: Int]] = [:]
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
     self.lint = lint
   }
 
+  /// The declaration a value's name stands for here.
+  func declaration(_ modules: [String], _ namespace: String, _ name: String) -> DeclID? {
+    names[NameKey.value(modules, namespace, name)]?.id
+  }
+
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
-    guard lookup.modules.isEmpty else {
-      throw Problem(
-        check: "not-yet-supported",
-        message: "\(lookup.base): a module's values are read with modules, from M2c",
-        location: location)
-    }
+    // Through a module that couldn't be read, which was reported.
+    if let first = lookup.modules.first, names[NameKey.unread(first)] != nil { return .unknown }
     switch lookup.namespace {
     case "input": return try readInput(lookup, at: location)
     case "const":
-      guard let value = consts[lookup.name] else { throw undeclared(lookup, at: location) }
+      guard let id = declaration(lookup.modules, "const", lookup.name), let value = consts[id]
+      else { throw undeclared(lookup, at: location) }
       return value
     case "state":
-      guard let state = states[lookup.name] else { throw undeclared(lookup, at: location) }
+      guard let id = declaration(lookup.modules, "state", lookup.name), let state = states[id]
+      else { throw undeclared(lookup, at: location) }
       if inLaunch { return .reached(["read": .string(lookup.base)]) }
       // docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error.
       guard let value = state.value else {
@@ -67,21 +78,16 @@ final class Scope: ValueEnvironment {
           message: "\(lookup.base) has no value here: nothing has set it yet", location: location)
       }
       return value
+    case "param" where lookup.modules.isEmpty:
+      guard let value = params[lookup.name] else { throw undeclared(lookup, at: location) }
+      return value
+    case _ where !lookup.modules.isEmpty:
+      throw Problem(
+        check: "not-yet-supported",
+        message: "\(lookup.base): a module's \(lookup.namespace)s are read from M3",
+        location: location)
     case "platform":
-      // docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at
-      // launch, the Mac the app is opened on.
-      if inLaunch && ["arch", "macos"].contains(lookup.name) {
-        return .reached(["read": .string(lookup.base)])
-      }
-      switch lookup.name {
-      case "arch": return .value(.string(mac.arch))
-      case "macos": return .value(.string(mac.macos))
-      default:
-        throw Problem(
-          check: "undeclared-name",
-          message: "\(lookup.base) isn't a platform value: there are platform.arch and "
-            + "platform.macos", location: location)
-      }
+      return try readPlatform(lookup, at: location)
     case "signal", "process", "store":
       throw Problem(
         check: "not-yet-supported",
@@ -91,12 +97,33 @@ final class Scope: ValueEnvironment {
     }
   }
 
+  /// docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at
+  /// launch, the Mac the app is opened on.
+  private func readPlatform(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+    -> Evaluated
+  {
+    if inLaunch && ["arch", "macos"].contains(lookup.name) {
+      return .reached(["read": .string(lookup.base)])
+    }
+    switch lookup.name {
+    case "arch": return .value(.string(mac.arch))
+    case "macos": return .value(.string(mac.macos))
+    default:
+      throw Problem(
+        check: "undeclared-name",
+        message: "\(lookup.base) isn't a platform value: there are platform.arch and "
+          + "platform.macos", location: location)
+    }
+  }
+
   /// An input's value; one nothing gives a value fails the plan at the first line that
   /// reads it (docs/wrappfile/input.md § "Giving one").
   private func readInput(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
-    guard var slot = inputs[lookup.name] else { throw undeclared(lookup, at: location) }
+    guard let id = declaration(lookup.modules, "input", lookup.name), var slot = inputs[id] else {
+      throw undeclared(lookup, at: location)
+    }
     inputsReached.insert(lookup.name)
     guard let value = slot.value else {
       if lint {
@@ -105,7 +132,7 @@ final class Scope: ValueEnvironment {
       }
       guard !slot.missingReported else { return .unknown }
       slot.missingReported = true
-      inputs[lookup.name] = slot
+      inputs[id] = slot
       throw Problem(
         check: "missing-input",
         message: "\(lookup.base) is read here, but nothing gives it a value: give it with "
@@ -124,13 +151,14 @@ final class Scope: ValueEnvironment {
         message: "\(lookup.base): \(lookup.namespace) isn't a namespace values are read "
           + "through", location: location)
     }
-    if let below = declaredInFile[lookup.base], below.line > location.line {
+    let key = NameKey.value(lookup.modules, lookup.namespace, lookup.name)
+    if let line = declaredLines[file]?[key], line > location.line {
       return Problem(
         check: "undeclared-name",
-        message: "\(lookup.base) is read here, but declared below, on line \(below.line): a "
+        message: "\(lookup.base) is read here, but declared below, on line \(line): a "
           + "value is read only below its declaration", location: location)
     }
     return Problem(
-      check: "undeclared-name", message: "\(lookup.base) isn't declared", location: location)
+      check: "undeclared-name", message: "\(lookup.base) isn't declared here", location: location)
   }
 }

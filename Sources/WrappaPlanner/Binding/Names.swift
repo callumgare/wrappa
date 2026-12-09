@@ -40,7 +40,13 @@ extension Binder {
     case "USE": defined = node.asName.map { ($0, .stage) }
     default: defined = nil
     }
-    guard let (word, rule) = defined, let name = word.literal, !rule.allows(name) else { return }
+    guard let (word, rule) = defined, let name = word.literal else { return }
+    // docs/wrappfile/syntax.md § "Names' rules" - a module's name can't be app.
+    if keyword.name == "USE" && name.lowercased() == "app" {
+      report("bad-name", "a module can't be named app", at: word.location)
+      return
+    }
+    guard !rule.allows(name) else { return }
     report("bad-name", "`\(name)` isn't a name: a name is \(rule.description)", at: word.location)
   }
 }

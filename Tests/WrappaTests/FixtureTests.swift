@@ -83,8 +83,9 @@ func temporaryFolder(_ name: String) throws -> URL {
 }
 
 /// Cases written for a part of M2 that isn't built yet, by the prefix of their names. Each
-/// is taken off as its part lands.
-let pendingFixtures = ["scope-", "modules-", "flow-"]
+/// is taken off as its part lands: a module's custom instruction is expanded with the
+/// file's own, in M2d.
+let pendingFixtures = ["flow-", "modules-instruction-through-namespace"]
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {

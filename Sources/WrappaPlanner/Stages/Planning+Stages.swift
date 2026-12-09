@@ -1,0 +1,220 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// What a stage has once it's planned: its names, and what it records, which a stage
+/// built `FROM` it starts from (docs/wrappfile/blocks-and-scope.md § "Inherited scope").
+struct StageResult {
+  var names: NameTable
+  var app: AppRecord
+  var launch: PlannedLaunch?
+}
+
+/// A module's one instance in a build: the values its `USE` gave it, and what its top
+/// level declared, run once (docs/modules/overview.md § "Its params").
+struct ModuleInstance {
+  var values: [String: Evaluated]
+  var names: NameTable
+  var at: SourceLocation
+}
+
+/// Where the planning is, put aside while a stage it needs is planned.
+struct PlanningPlace {
+  var names: NameTable
+  var params: [String: Evaluated]
+  var file: Int
+  var steps: [PlannedStep]
+  var app: AppRecord
+  var launch: PlannedLaunch?
+  var hasTree: Bool
+  var stage: StageKey?
+}
+
+// Planning in the run order: the top level, and each stage where the run order reaches it.
+// - docs/execution-model.md § "The phases" - the run order
+// - docs/wrappfile/states-and-signals.md § "The run order"
+// - docs/execution-model.md § "The top level and the tree"
+extension Planning {
+  var place: PlanningPlace {
+    PlanningPlace(
+      names: scope.names, params: scope.params, file: scope.file, steps: steps, app: app,
+      launch: launch, hasTree: hasTree, stage: stage)
+  }
+
+  mutating func enter(_ place: PlanningPlace) {
+    scope.names = place.names
+    scope.params = place.params
+    scope.file = place.file
+    steps = place.steps
+    app = place.app
+    launch = place.launch
+    hasTree = place.hasTree
+    stage = place.stage
+  }
+
+  /// Whether the built Wrappfile's top level is being planned.
+  var atTopLevel: Bool { stage == nil && scope.file == 0 }
+
+  /// Plans the built Wrappfile's top level, with a tree (the default build) or without
+  /// one (a target's, run first).
+  mutating func planTopLevel(hasTree: Bool) async {
+    self.hasTree = hasTree
+    scope.params = rootParams()
+    await planNodes(program.files[0].bound.nodes)
+  }
+
+  /// Plans nodes in order; one binding found wrong is reported once, by binding.
+  mutating func planNodes(_ nodes: [BoundNode]) async {
+    for node in nodes {
+      if node.isWellFormed {
+        await planNode(node)
+      } else {
+        declareFailed(node)
+      }
+    }
+  }
+
+  /// A stage, planned once, where the run order first needs it: what it's built `FROM`
+  /// first, then its body, seeing the top level as it stands where it runs
+  /// (docs/wrappfile/blocks-and-scope.md § "Inherited scope"). Nil for a stage that needs
+  /// itself, which the scope check reports.
+  mutating func planStage(_ key: StageKey) async -> StageResult? {
+    if let done = stageResults[key] { return done }
+    guard let info = graph.stages[key], !running.contains(key) else { return nil }
+    running.insert(key)
+    defer { running.remove(key) }
+    let outside = place
+    if atTopLevel {
+      topNames = scope.names
+      topRecords = (app, launch)
+    }
+    // A stage of the built Wrappfile starts from its top level, and its records with a
+    // target; a module's from its module's top level, whose records are its own default
+    // build's (docs/execution-model.md § "A module's top level").
+    var start = PlanningPlace(
+      names: key.file == 0 ? topNames : instances[key.file]?.names ?? [:],
+      params: key.file == 0 ? rootParams() : instances[key.file]?.values ?? [:],
+      file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key)
+    if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
+    enter(start)
+    let from = await planFrom(info)
+    await planNodes(info.node.body ?? [])
+    let result = StageResult(names: scope.names, app: app, launch: launch)
+    planned.append(PlannedStage(name: info.display, from: from, steps: steps))
+    enter(outside)
+    stageResults[key] = result
+    return result
+  }
+
+  /// What a stage is built `FROM`: another stage, planned first, whose names, records and
+  /// tree it starts from; or a folder of the Mac's, cloned, passing on nothing
+  /// (docs/wrappfile/instructions.md § "STAGE").
+  private mutating func planFrom(_ info: StageInfo) async -> PlannedStage.From? {
+    guard let word = info.from else { return nil }
+    let text: String
+    if let literal = word.literal {
+      text = literal
+    } else {
+      guard case .value(.string(let value)) = value(of: word) else { return nil }
+      // docs/wrappfile/instructions.md § "STAGE" - a value with a / in it is a path; a
+      // value naming a stage is an error.
+      guard value.contains("/") else {
+        problems.append(
+          Problem(
+            check: "wrong-kind",
+            message: "FROM \(value): a value given to FROM is a path, with a / in it, never a "
+              + "stage's name, as which stage passes on what it declares can't hang on a value",
+            location: word.location))
+        return nil
+      }
+      text = value
+    }
+    if text.contains("/") { return fromPath(text, at: word.location) }
+    guard let (target, prefix) = resolveStage(text, file: scope.file, names: scope.names) else {
+      problems.append(undeclaredStage(text, at: word.location))
+      return nil
+    }
+    let here = place
+    guard let parent = await planStage(target) else { return nil }
+    enter(here)
+    for (key, entry) in NameKey.prefixed(parent.names, prefix) where scope.names[key] == nil {
+      scope.names[key] = entry
+    }
+    app = parent.app
+    launch = parent.launch
+    return .stage(graph.stages[target]!.display)
+  }
+
+  /// `FROM <path>`: a folder of the Mac's, in the Wrappfile's folder when relative, read
+  /// only when it's allowed (docs/isolation.md § "Paths outside the app").
+  private mutating func fromPath(_ path: String, at location: SourceLocation) -> PlannedStage.From?
+  {
+    let full = HostPath.full(path, folder: folder)
+    let url = URL(fileURLWithPath: full)
+    guard access.allows(url) else {
+      problems.append(
+        Problem(
+          check: "path-not-allowed",
+          message: "FROM \(full): the folder is outside the app, and nothing allows reading it: "
+            + "allow it (--allow-path), or give it as an input", location: location))
+      return nil
+    }
+    var isFolder: ObjCBool = false
+    guard FileManager.default.fileExists(atPath: full, isDirectory: &isFolder), isFolder.boolValue
+    else {
+      problems.append(
+        Problem(
+          check: "file-missing", message: "FROM \(full): there's no folder there",
+          location: location))
+      return nil
+    }
+    return .path(full)
+  }
+
+  /// The stage an `ADD stage://<stage>/…` source names, planned first, as the step adding
+  /// from it waits for it (docs/wrappfile/paths.md § "`stage://`"); the source as the plan
+  /// writes it: the stage as its `STAGE` declares it, the path in full.
+  mutating func stageSource(_ source: String, at location: SourceLocation) async -> String? {
+    guard let (name, path) = StagePath.split(source) else { return source }
+    guard let (key, _) = resolveStage(name, file: scope.file, names: scope.names) else {
+      problems.append(undeclaredStage(name, at: location))
+      return nil
+    }
+    let normalized: String
+    do {
+      normalized = try AppPath.normalize(path)
+    } catch {
+      problems.append(Problem(check: "wrong-kind", message: "\(error)", location: location))
+      return nil
+    }
+    guard await planStage(key) != nil else { return nil }
+    return "stage://\(graph.stages[key]!.display)/\(normalized)"
+  }
+
+  /// The built Wrappfile's own `PARAM`s, built rather than imported: each its default
+  /// (docs/modules/overview.md § "Its params").
+  mutating func rootParams() -> [String: Evaluated] {
+    if let known = rootParamValues { return known }
+    var values: [String: Evaluated] = [:]
+    for node in program.files[0].tree.nodes.prefix(while: { $0.keyword.uppercased() == "PARAM" }) {
+      let param = ParamLine(node)
+      guard let name = param.name else { continue }
+      let (schema, defaultValue) = kind(of: node, "PARAM", value: nil)
+      if let defaultValue {
+        values[name] = defaultValue
+      } else if schema?.type == "boolean" {
+        values[name] = .value(false)
+      } else {
+        problems.append(
+          Problem(
+            check: "missing-option",
+            message: "PARAM \(name) has no default: a file built rather than imported gives "
+              + "each PARAM its default", location: node.location))
+        values[name] = .unknown
+      }
+    }
+    rootParamValues = values
+    return values
+  }
+}

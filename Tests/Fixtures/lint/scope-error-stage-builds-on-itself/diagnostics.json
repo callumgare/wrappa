@@ -1,4 +1,4 @@
 {"errors": [
   {"check": "stage-cycle", "at": {"line": 5}},
-  {"check": "stage-cycle", "at": {"line": 11}}
+  {"check": "stage-cycle", "at": {"line": 9}}
 ]}

@@ -18,7 +18,7 @@ import WrappaExtensionKit
     try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
     let wrappfile = project.appending(path: "Wrappfile")
     try
-      "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b --name=${input.disc}\nLAUNCH /usr/bin/true"
+      "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b --name=${input.disc}\nRUN true\nLAUNCH /usr/bin/true"
       .write(to: wrappfile, atomically: true, encoding: .utf8)
     let request = PlanningRequest(
       wrappfile: wrappfile, mac: Mac(arch: "arm64", macos: "15.4", home: "/Users/someone"),

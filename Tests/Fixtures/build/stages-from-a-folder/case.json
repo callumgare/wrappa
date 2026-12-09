@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"STAGE\" - a path names a folder of the Mac's, and starts the stage with a clone of everything in it as its tree",
+    "docs/wrappfile/instructions.md § \"STAGE\" - a relative one is in the Wrappfile's folder"
+  ],
+  "about": "A stage built FROM a folder starts from a clone of everything in it: its files and their modes, changed by the stage's steps, the folder itself left as it was.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "update"}
+}

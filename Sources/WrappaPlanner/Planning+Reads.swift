@@ -22,22 +22,19 @@ struct FileValues {
 }
 
 extension Planning {
-  /// Reads the whole file: parses every expression in it, reporting those that don't
-  /// parse and the warnings they give, and notes what it declares and reads.
-  mutating func readFile(_ nodes: [Node]) {
-    readNodes(nodes, topLevel: true, depth: 0)
-    for declaration in file.declarations where declaration.topLevel {
-      let key = "\(declaration.namespace).\(declaration.name)"
-      if scope.declaredInFile[key] == nil { scope.declaredInFile[key] = declaration.location }
-    }
+  /// Reads a whole file: parses every expression in it, reporting those that don't
+  /// parse and the warnings they give, and, for the Wrappfile built, notes what it
+  /// declares and reads (a module's are read through its importers too).
+  mutating func readFile(_ nodes: [Node], recording: Bool = true) {
+    readNodes(nodes, topLevel: true, depth: 0, recording: recording)
   }
 
   /// It goes no deeper than binding does.
-  private mutating func readNodes(_ nodes: [Node], topLevel: Bool, depth: Int) {
+  private mutating func readNodes(_ nodes: [Node], topLevel: Bool, depth: Int, recording: Bool) {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
       let keyword = node.keyword.uppercased()
-      if ["INPUT", "CONST", "STATE"].contains(keyword), let name = Self.name(of: node) {
+      if recording, ["INPUT", "CONST", "STATE"].contains(keyword), let name = Self.name(of: node) {
         let namespace = keyword.lowercased()
         file.declarations.append(
           FileValues.Declaration(
@@ -53,11 +50,11 @@ extension Planning {
         read(expression)
       }
       for case .value(let expression, _) in node.raw?.parts ?? [] { read(expression) }
-      readNodes(node.body ?? [], topLevel: false, depth: depth + 1)
+      readNodes(node.body ?? [], topLevel: false, depth: depth + 1, recording: recording)
       for branch in node.branches {
         readItems(branch.items)
         if let expression = branch.expression { read(expression) }
-        readNodes(branch.body, topLevel: false, depth: depth + 1)
+        readNodes(branch.body, topLevel: false, depth: depth + 1, recording: recording)
       }
     }
   }

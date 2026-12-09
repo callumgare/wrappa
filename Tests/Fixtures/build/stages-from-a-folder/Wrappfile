@@ -1,0 +1,5 @@
+APP --default-id=com.example.update
+STAGE update FROM ./previous
+  RUN echo updated >> Resources/log.txt
+  LAUNCH MacOS/show
+END

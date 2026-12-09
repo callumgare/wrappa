@@ -23,32 +23,45 @@ extension Planning {
           location: node.syntax.location))
       return
     }
+    let id = DeclID(scope.file, node.syntax.location)
     switch keyword {
-    case "INPUT": planInput(name, node.syntax)
+    case "INPUT":
+      planInput(name, node.syntax, id: id)
     case "CONST":
       let value = node.syntax.assignment.map { evaluate($0) } ?? .unknown
       let schema = kind(of: node.syntax, keyword, value: value).schema
-      scope.consts[name] = checked(value, schema, "CONST \(name)", at: node.syntax.location)
+      scope.consts[id] = checked(value, schema, "CONST \(name)", at: node.syntax.location)
     case "STATE":
       let value = node.syntax.assignment.map { evaluate($0) }
       let schema = kind(of: node.syntax, keyword, value: value).schema
-      scope.states[name] = Scope.StateSlot(
+      scope.states[id] = Scope.StateSlot(
         schema: schema,
         value: value.map { checked($0, schema, "STATE \(name)", at: node.syntax.location) })
     default:
       planSet(name, node.syntax)
+      return
     }
+    scope.names[NameKey.value([], namespace, name)] = NameEntry(id: id)
   }
 
   /// A declaration binding found wrong is still made, its value unknown, so what reads it
   /// isn't reported again.
   mutating func declareFailed(_ node: BoundNode) {
     guard let name = Self.name(of: node.syntax) else { return }
-    switch node.syntax.keyword.uppercased() {
-    case "INPUT": scope.inputs[name] = scope.inputs[name] ?? Scope.InputSlot(value: .unknown)
-    case "CONST": scope.consts[name] = scope.consts[name] ?? .unknown
-    case "STATE": scope.states[name] = scope.states[name] ?? Scope.StateSlot(value: .unknown)
-    case "SET": scope.states[name]?.value = .unknown
+    let keyword = node.syntax.keyword.uppercased()
+    let id = DeclID(scope.file, node.syntax.location)
+    switch keyword {
+    case "INPUT", "CONST", "STATE":
+      let key = NameKey.value([], keyword.lowercased(), name)
+      guard scope.names[key] == nil else { return }
+      scope.names[key] = NameEntry(id: id)
+      switch keyword {
+      case "INPUT": scope.inputs[id] = Scope.InputSlot(value: .unknown)
+      case "CONST": scope.consts[id] = .unknown
+      default: scope.states[id] = Scope.StateSlot(value: .unknown)
+      }
+    case "SET":
+      if let state = scope.declaration([], "state", name) { scope.states[state]?.value = .unknown }
     default: break
     }
   }
@@ -60,11 +73,7 @@ extension Planning {
   }
 
   func isDeclared(_ namespace: String, _ name: String) -> Bool {
-    switch namespace {
-    case "input": scope.inputs[name] != nil
-    case "const": scope.consts[name] != nil
-    default: scope.states[name] != nil
-    }
+    scope.declaration([], namespace, name) != nil
   }
 
   /// A value checked against its declaration's kind; one that isn't of it is reported,
@@ -85,26 +94,28 @@ extension Planning {
   /// (docs/wrappfile/instructions.md § "SET").
   mutating func planSet(_ name: String, _ node: Node) {
     let value = node.assignment.map { evaluate($0) } ?? .unknown
-    guard let state = scope.states[name] else {
+    guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {
       let lookup = Lookup(modules: [], namespace: "state", name: name, path: [])
       problems.append(scope.undeclared(lookup, at: node.location))
       return
     }
-    scope.states[name]?.value = checked(value, state.schema, "SET \(name)", at: node.location)
+    scope.states[id]?.value = checked(value, state.schema, "SET \(name)", at: node.location)
   }
 
   /// `INPUT`: its kind and default, and its value, given or its default
   /// (docs/wrappfile/input.md § "Declaring one", § "Its value").
-  mutating func planInput(_ name: String, _ node: Node) {
+  mutating func planInput(_ name: String, _ node: Node, id: DeclID) {
     let (schema, defaultValue) = kind(of: node, "INPUT", value: nil)
     var slot = Scope.InputSlot(schema: schema)
-    if let given = request.inputs[name] {
+    // docs/modules/overview.md § "Importing" - a module declares no INPUTs, which the scope
+    // check reports: one is its default, never given.
+    if let given = request.inputs[name], scope.file == 0 {
       slot.value =
         schema.map { readGiven(given, name: name, schema: $0, at: node.location) } ?? .unknown
     } else {
       slot.value = defaultValue
     }
-    scope.inputs[name] = slot
+    scope.inputs[id] = slot
   }
 }
 
@@ -205,7 +216,7 @@ extension Planning {
       guard let schema = kindName(option, keyword) else { return nil }
       return schema
     }
-    if keyword == "INPUT" { return .text }
+    if keyword == "INPUT" || keyword == "PARAM" { return .text }
     guard let value else {
       problems.append(
         Problem(
@@ -247,8 +258,8 @@ extension Planning {
       problems.append(
         Problem(
           check: "not-yet-supported",
-          message: "--\(option.name)=\(name): a module's kinds come "
-            + "with M2c", location: option.location))
+          message: "--\(option.name)=\(name): a module's kinds come with REGISTER KIND, "
+            + "which isn't planned yet", location: option.location))
       return nil
     case .unknown:
       problems.append(
