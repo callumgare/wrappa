@@ -311,18 +311,23 @@ so the part that must match is one implementation.
 ```swift
 import WrappaRuntime
 
-// by its key, retention and sharing, which the program gives itself
-let saves = try StoreLocation(app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID)
+// by its key, retention, sharing and lock, which the program gives itself
+// (STORE saves --key=com.example.drift.saves --exclusive)
+let saves = try StoreLocation(
+  app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID,
+  lock: StoreLockKey(key: "com.example.drift.saves", sharedBy: .appBundleID))
 // or by its name in the Wrappfile, looked up in the app's launch.json
 let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
-try saves.checkDeclaration()
+try saves.prepare()   // checks store.json, makes the folders and the link to the lock
 let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
 defer { lock.release() }
+try saves.complete()  // holding the lock, makes or checks contents/ and store.json
 ```
 
-- **A store is found by its key, retention and sharing**, or by its name,
-  which reads them from the app's `launch.json`, where the build recorded
-  each store's key as it worked it out
+- **A store is found by its key, retention, sharing and lock** (the
+  lock's key and sharing, or none for a store without `--exclusive`), or
+  by its name, which reads them from the app's `launch.json`, where the
+  build recorded each store's key and lock as it worked them out
   ([building/planning.md](building/planning.md)). Every app has one, an app
   with `APP --executable` included, so a program needn't repeat a key the
   Wrappfile made from an input or a module's param.

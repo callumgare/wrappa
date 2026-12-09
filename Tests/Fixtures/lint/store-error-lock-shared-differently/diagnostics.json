@@ -1,0 +1,3 @@
+{"errors": [
+  {"check": "lock-shared-differently", "at": {"line": 4}}
+]}

@@ -126,8 +126,8 @@ APP --executable=MacOS/second-chance-launcher \
 What the launcher would have done that touches what wrappa's builds share
 is the program's to do the same way:
 
-- **A store is found by its key, retention and sharing**, which the
-  program can give itself, or look up by the store's name in the
+- **A store is found by its key, retention, sharing and lock**, which
+  the program can give itself, or look up by the store's name in the
   Wrappfile (`platform::sign-in`) in what the app records. The record holds
   each store's [store key](glossary.md#store-key) as the build worked it
   out, so a program needn't repeat a key the Wrappfile made from an input

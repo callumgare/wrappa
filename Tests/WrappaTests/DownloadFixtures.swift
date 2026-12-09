@@ -247,9 +247,10 @@ func runWithDeadline(
     }
     usleep(20_000)
   }
-  process.waitUntilExit()
+  let status = waitForExit(process, timeout: .seconds(10))
+  if status == nil { kill(process.processIdentifier, SIGKILL) }
   return DeadlineResult(
-    status: process.terminationStatus,
+    status: status ?? -1,
     output: String(decoding: (try? Data(contentsOf: out)) ?? Data(), as: UTF8.self),
     errorOutput: String(decoding: (try? Data(contentsOf: err)) ?? Data(), as: UTF8.self),
     timedOut: timedOut)

@@ -180,44 +180,114 @@ package enum StoreCatalog {
   }
 
   /// Removes one store's folder: takes its lock without waiting (held, it's left alone),
-  /// renames the folder to a hidden sibling, releases the lock, then deletes what was
-  /// renamed. A store without a lock is removed regardless
+  /// empties its holder, renames the folder to a hidden sibling, releases the lock, then
+  /// deletes what was renamed. A store without a lock is removed regardless
   /// (docs/wrappfile/stores.md § "How a lock is held").
-  package static func removeFolder(_ folder: URL, key: String, app: String?, roots: Roots) throws {
-    let recorded = (try? Data(contentsOf: folder.appending(path: "store.json")))
-      .flatMap { try? StoreDeclaration(jsonText: $0) }
-    let expected = recorded?.lock.flatMap {
-      StoreLocation.lockFile(for: $0, app: recorded?.app ?? app, roots: roots)
-    }
+  ///
+  /// `declaredLock` is the lock's file as a declaration gives it (`.some(nil)`: it has
+  /// none); without a declaration, it's worked out from `store.json`, or failing that from
+  /// the link itself, and the link is checked to lead there either way.
+  package static func removeFolder(
+    _ folder: URL, key: String, app: String?, roots: Roots, declaredLock: URL?? = nil
+  ) throws {
     let link = folder.appending(path: "lock").path(percentEncoded: false)
-    var descriptor: Int32 = -1
     var info = stat()
-    if lstat(link, &info) == 0 {
+    let hasLink = lstat(link, &info) == 0
+    let expected = declaredLock ?? recordedLockFile(folder, app: app, roots: roots)
+    var descriptor: Int32 = -1
+    if hasLink {
+      guard let expected = expected ?? linkedLockFile(link, app: app, roots: roots) else {
+        throw StoreError(
+          .lockElsewhere,
+          "the store \(key)'s lock link, \(link), doesn't lead to a lock's file, so the store is left alone",
+          key: key)
+      }
       descriptor = open(link, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
+      if descriptor >= 0 {
+        try check(descriptor, link: link, expected: expected, folder: folder, key: key)
+      } else if !StoreLocation.vanished(errno) {
+        throw StoreError.posix("couldn't open the lock", link, key: key)
+      }
     } else if let expected {
       descriptor = open(expected.path(percentEncoded: false), O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
-    }
-    // A lock whose file can't be opened (its folder gone) is held by nobody.
-    if descriptor >= 0 {
-      if case .held(let holder) = try StoreLock.attempt(
-        descriptor, link: link, expected: expected, key: key)
-      {
-        throw StoreError(
-          .locked,
-          "the store \(key) at \(folder.path(percentEncoded: false)) is in use, so it's left alone: its lock is held by \(holder?.summary ?? "another")",
-          key: key, holder: holder)
+      if descriptor >= 0 {
+        try check(descriptor, link: link, expected: expected, folder: folder, key: key)
       }
     }
+    // A lock whose file can't be opened (its folder gone) is held by nobody.
     let aside = folder.deletingLastPathComponent()
       .appending(path: ".removing-\(key)-\(UUID().uuidString.prefix(8).lowercased())")
     let renamed = rename(folder.path(percentEncoded: false), aside.path(percentEncoded: false))
     let code = errno
     if descriptor >= 0 { close(descriptor) }
     guard renamed == 0 else {
-      if code == ENOENT { return }
+      if StoreLocation.vanished(code) { return }
       throw StoreError.posix("couldn't remove", folder.path(percentEncoded: false), code: code)
     }
-    try FileManager.default.removeItem(at: aside)
+    try deleteAside(aside, key: key)
+  }
+
+  /// Takes the lock on an open file, checked to be the lock's, and empties its holder;
+  /// held by another, the store is left alone (`locked`, naming the holder).
+  private static func check(
+    _ descriptor: Int32, link: String, expected: URL, folder: URL, key: String
+  ) throws {
+    switch try StoreLock.attempt(descriptor, link: link, expected: expected, key: key) {
+    case .free:
+      StoreLock.clearHolder(descriptor)
+    case .held(let holder):
+      throw StoreError(
+        .locked,
+        "the store \(key) at \(folder.path(percentEncoded: false)) is in use, so it's left alone: its lock is held by \(holder?.summary ?? "another")",
+        key: key, holder: holder)
+    }
+  }
+
+  /// The lock's file `store.json` records, if it records one.
+  private static func recordedLockFile(_ folder: URL, app: String?, roots: Roots) -> URL? {
+    let recorded = (try? Data(contentsOf: folder.appending(path: "store.json")))
+      .flatMap { try? StoreDeclaration(jsonText: $0) }
+    return recorded?.lock.flatMap {
+      StoreLocation.lockFile(for: $0, app: recorded?.app ?? app, roots: roots)
+    }
+  }
+
+  /// The lock's file a link names, for a store with no `store.json`: its last part is the
+  /// lock's key, in wrappa's `locks/` for one shared by key, or the app's own. Nil when
+  /// it names no lock's file.
+  private static func linkedLockFile(_ link: String, app: String?, roots: Roots) -> URL? {
+    guard let text = try? FileManager.default.destinationOfSymbolicLink(atPath: link) else {
+      return nil
+    }
+    let parts = text.split(separator: "/").map(String.init)
+    guard parts.count >= 3, let name = parts.last, StoreKey.problem(name) == nil,
+      parts[parts.count - 2] == "locks"
+    else { return nil }
+    let sharedBy: StoreSharing = parts[parts.count - 3] == "wrappa" ? .key : .appBundleID
+    return StoreLocation.lockFile(
+      for: StoreLockKey(key: name, sharedBy: sharedBy), app: app, roots: roots)
+  }
+
+  /// Deletes a store's folder once renamed aside. A maker that looked its folder up just
+  /// before the rename can still be writing in it, so a folder not yet empty is tried
+  /// again, for up to a second.
+  private static func deleteAside(_ aside: URL, key: String) throws {
+    var lastError: Error?
+    for _ in 0..<100 {
+      do {
+        try FileManager.default.removeItem(at: aside)
+        return
+      } catch {
+        lastError = error
+        var info = stat()
+        if lstat(aside.path(percentEncoded: false), &info) != 0 { return }
+        usleep(10_000)
+      }
+    }
+    throw StoreError(
+      .failed,
+      "couldn't delete \(aside.path(percentEncoded: false)), the store \(key) renamed aside: \(lastError.map { "\($0)" } ?? "")",
+      key: key)
   }
 }
 
@@ -227,6 +297,7 @@ extension StoreLocation {
   /// deleted. Its link goes with it; the lock's file stays. A store that isn't there is
   /// left as it is.
   public func remove() throws {
-    try StoreCatalog.removeFolder(folder, key: key, app: appID, roots: roots)
+    try StoreCatalog.removeFolder(
+      folder, key: key, app: appID, roots: roots, declaredLock: .some(lockFile))
   }
 }

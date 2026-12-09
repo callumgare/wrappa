@@ -1,0 +1,5 @@
+APP --default-id=com.example.own --executable=MacOS/../Resources/own
+APP --executable=MacOS/
+APP --executable=Resources/own
+APP --executable=./MacOS/sub/../own
+RUN /usr/bin/true

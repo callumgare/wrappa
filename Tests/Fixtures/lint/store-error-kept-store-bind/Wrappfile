@@ -1,0 +1,7 @@
+STORE saves --key=com.example.drift.saves
+APP --default-id=com.example.drift
+RUN --mount=type=bind,source=store://saves/slot1.sav,target=slot1.sav /usr/bin/true
+MOUNT type=bind,source=store://saves,target=saves/ AS kept
+UNMOUNT kept
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

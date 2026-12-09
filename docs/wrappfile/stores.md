@@ -40,7 +40,7 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
     about one with no `.`, as these keys are one namespace for every app on
     the Mac: reverse DNS (`com.example.platform.sign-in.alice`) keeps them
     apart.
-  - **It's letters, digits, `.`, `-` and `_`**, and doesn't start with
+  - **It's ASCII letters, digits, `.`, `-` and `_`**, and doesn't start with
     `.`; anything else fails the plan, or `lint` when it's written out.
   - **It's case-insensitive**, and lower-cased for everything on disk
     (folders, lock files, `store.json`), so `Saves` and `saves` are one
@@ -256,6 +256,10 @@ other way can corrupt a store another is using.
   names a [`LOCK`](instructions.md#lock), which takes `--shared-by` and
   `--key` as a store does. A kept store and a cache store with one key are
   locked together: giving them one key asks for it.
+- **A store shared by `key` has a lock shared by `key`**: every app's
+  declaration reaches the one folder and its one link, so the lock can't
+  be each app's own. `--exclusive=<lock>` naming a `LOCK` shared by
+  `app-bundle-id` on such a store fails the plan, and `lint`.
 - **Its file** is in Application Support for every retention:
 
   | Shared by `app-bundle-id` | Shared by `key` |
@@ -306,6 +310,14 @@ other way can corrupt a store another is using.
   the holder starts doesn't inherit it and hold the lock past the holder's
   own end (a `wineserver` that lingers). Within one build or launch, every
   step that needs it shares the one open file.
+- **The locks a step takes at once are taken in their keys' order** (by
+  key, then sharing, `app-bundle-id` first), so two builds whose steps need
+  the same locks never each hold one the other waits for. A `MOUNT` holds
+  its store's lock while later steps take others, which no order can
+  cover: two builds that each keep one store mounted while a later step
+  uses the other's wait for each other until a lock wait ends. Wrappfiles
+  that keep one locked store mounted while a step uses another avoid it by
+  reaching the two in the same order.
 - **To release it, close the file**, or end. The lock's file is never
   removed: a file removed while another opens it would let two holders
   each lock a different file.
@@ -315,11 +327,16 @@ other way can corrupt a store another is using.
   file stays.
 - **The holder** is a JSON object written over the file's contents once it's
   locked, so whoever is refused can name it:
-  `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`.
+  `{"pid": 4182, "kind": "build" | "app", "app": "<app id>", "since": "<ISO 8601 time>"}`,
+  `since` written as RFC 3339 does (`2026-12-01T10:00:00+11:00`).
   `kind` is `"build"` for the builder, with `app` the id of the app being
   built, and `"app"` for a launch; `pid` is always the process holding the
   open file. It's only a description. The lock is the `flock`: a file with a holder
   written in it and nobody holding the lock is free.
+- **Something that takes the lock only for a moment**, to read or remove
+  the store (`wrappa store list` and `remove`), isn't a holder: it empties
+  the file rather than writing one, so a taker refused meanwhile isn't told
+  of a holder that's gone.
 - **Not `fcntl` locks**: they're released when the process closes *any*
   descriptor of the file, which a library can do without the holder
   knowing.

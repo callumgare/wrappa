@@ -50,6 +50,20 @@ func linkText(_ url: URL) -> String? {
   try? FileManager.default.destinationOfSymbolicLink(atPath: url.path(percentEncoded: false))
 }
 
+/// A store's lock's state once it's free, waiting up to a second for it to be. A flock
+/// can outlast its file's close by a few milliseconds while another thread starts a
+/// process (the child has the open file until its exec closes it), and other tests start
+/// processes alongside.
+func stateOnceFree(_ location: StoreLocation) -> LockState? {
+  let deadline = ContinuousClock.now + .seconds(1)
+  var state = StoreLock.state(of: location)
+  while state?.held == true, ContinuousClock.now < deadline {
+    usleep(5_000)
+    state = StoreLock.state(of: location)
+  }
+  return state
+}
+
 /// `wrappa-test-helper hold-lock`, holding a lock in another process until it's stopped.
 final class HeldLock {
   let process = Process()
@@ -77,11 +91,15 @@ final class HeldLock {
     throw HelperFailed()
   }
 
+  /// Kills the helper and waits for it, for at most 10 seconds: one still there fails the
+  /// test rather than hanging it.
   func stop() {
     if process.isRunning {
       kill(process.processIdentifier, SIGKILL)
     }
-    process.waitUntilExit()
+    if waitForExit(process, timeout: .seconds(10)) == nil {
+      Issue.record("wrappa-test-helper \(process.processIdentifier) didn't end when killed")
+    }
   }
 
   deinit { stop() }

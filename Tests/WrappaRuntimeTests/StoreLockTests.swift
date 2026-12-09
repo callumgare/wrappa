@@ -38,7 +38,7 @@ import WrappaTestSupport
     #expect(seen == holder)
     lock.release()
     lock.release()
-    #expect(StoreLock.state(of: location) == LockState(held: false, holder: nil))
+    #expect(stateOnceFree(location) == LockState(held: false, holder: nil))
     guard case .taken(let again) = try StoreLock.tryTake(for: location, holder: .app("x")) else {
       Issue.record("not taken after release")
       return
@@ -141,5 +141,42 @@ import WrappaTestSupport
     #expect(linkText(location.lockLink) == location.lockLinkText)
     #expect(exists(location.contents))
     try location.checkDeclaration()
+  }
+}
+
+/// @see docs/wrappfile/stores.md § "How a lock is held" - the holder
+@Suite(.serialized) struct LockHolderTests {
+  func lockedStore(_ temporary: borrowing TemporaryRoots) throws -> StoreLocation {
+    try temporary.location(
+      key: "dl", lock: StoreLockKey(key: "dl", sharedBy: .appBundleID))
+  }
+
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - since written as RFC 3339 does
+  @Test func sinceIsWrittenAsRFC3339Does() throws {
+    let since = LockHolder.build("com.example.drift").since
+    let pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/
+    #expect(since.wholeMatch(of: pattern) != nil, "\(since)")
+  }
+
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
+  @Test func listingAFreeLockEmptiesAStaleHolder() throws {
+    let temporary = try TemporaryRoots()
+    let location = try lockedStore(temporary)
+    try location.make()
+    let file = try #require(location.lockFile)
+    try Data(LockHolder(pid: 1, kind: .app, app: "gone", since: "").jsonText.utf8).write(to: file)
+    #expect(StoreLock.state(of: location) == LockState(held: false, holder: nil))
+    #expect(try Data(contentsOf: file).isEmpty)
+  }
+
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
+  @Test func removingAStoreEmptiesItsLocksHolder() throws {
+    let temporary = try TemporaryRoots()
+    let location = try lockedStore(temporary)
+    try location.make()
+    let file = try #require(location.lockFile)
+    try Data(LockHolder(pid: 1, kind: .app, app: "gone", since: "").jsonText.utf8).write(to: file)
+    try location.remove()
+    #expect(try Data(contentsOf: file).isEmpty)
   }
 }

@@ -1,0 +1,4 @@
+{
+  "$HOME/Library/Application Support/com.example.store/locks/com.example.store.zeta": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.store/locks/com.example.store.alpha": {"file": {"json": {"kind": "app", "app": "com.example.game2"}}}
+}

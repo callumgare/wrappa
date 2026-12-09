@@ -74,17 +74,7 @@ struct Builder {
     let tree = AppTree(contents: contents)
     try checkLaunchProgram(in: contents)
     let icon = try placeIcon(in: contents, tree: tree)
-    // docs/wrappfile/instructions.md § "APP" - with --executable, its program is the app's
-    // executable, and wrappa's launcher isn't put in the app at all.
-    var executable = Self.launcherName
-    var launcherKeys = ["WrappaLauncherRevision": plan.app.launcherRevision]
-    if let program = plan.app.executable {
-      try checkProgram(program, in: contents, for: "APP --executable")
-      executable = String(program.dropFirst("MacOS/".count))
-      launcherKeys = [:]
-    } else {
-      try placeLauncher(in: contents, tree: tree)
-    }
+    let (executable, launcherKeys, removedKeys) = try placeExecutable(in: contents, tree: tree)
     try writeLaunch(in: contents, tree: tree)
     try InfoPlist.write(
       to: try tree.placeable(contents.appending(path: "Info.plist")),
@@ -98,7 +88,7 @@ struct Builder {
         "CFBundleIconFile": icon.file,
         "WrappaPlanFormat": "wrappa-plan/1",
       ].merging(icon.name.map { ["CFBundleIconName": $0] } ?? [:]) { $1 }
-        .merging(launcherKeys) { $1 })
+        .merging(launcherKeys) { $1 }, removing: removedKeys)
 
     let identity: String
     switch request.signing {
@@ -340,6 +330,29 @@ struct Builder {
       try place(generic.appending(path: file), at: resources.appending(path: file), tree: tree)
     }
     return ("GenericWrappIcon", "GenericWrappIcon")
+  }
+
+  /// The app's executable, its name in `MacOS/`, and the `Info.plist` keys of wrappa's
+  /// launcher to write and to remove (docs/wrappfile/instructions.md § "APP"): with
+  /// `--executable`, its program, and nothing of wrappa's launcher, even in a tree cloned
+  /// from a wrappa-built app (`FROM <path>`); without it, wrappa's launcher.
+  private func placeExecutable(in contents: URL, tree: AppTree) throws -> (
+    executable: String, launcherKeys: [String: String], removedKeys: [String]
+  ) {
+    guard let program = plan.app.executable else {
+      try placeLauncher(in: contents, tree: tree)
+      return (Self.launcherName, ["WrappaLauncherRevision": plan.app.launcherRevision], [])
+    }
+    try checkProgram(program, in: contents, for: "APP --executable")
+    let executable = String(program.dropFirst("MacOS/".count))
+    if executable != Self.launcherName {
+      let launcher = contents.appending(path: "MacOS/\(Self.launcherName)")
+      var info = stat()
+      if lstat(launcher.path(percentEncoded: false), &info) == 0 {
+        try tree.remove(launcher)
+      }
+    }
+    return (executable, [:], ["WrappaLauncherRevision"])
   }
 
   /// wrappa's launcher, written fresh by every build

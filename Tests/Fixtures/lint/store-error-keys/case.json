@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/cli.md § \"What it checks\" - every store and LOCK shared by key, and every store a RETURN STORE returns, gives --key; every key written out is letters, digits, ., - and _, not starting with .; no session store is shared by key",
+    "docs/cli.md § \"What it checks\" - every store and LOCK shared by key, and every store a RETURN STORE returns, gives --key; every key written out is ASCII letters, digits, ., - and _, not starting with .; no session store is shared by key",
     "docs/wrappfile/stores.md § \"Stores\" - shared by key, it's required, and one without fails lint",
     "docs/wrappfile/stores.md § \"A returned store\" - RETURN STORE must give --key, and one without fails lint",
     "docs/wrappfile/instructions.md § \"STORE\" - a session store can't be shared by key",

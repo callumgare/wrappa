@@ -7,10 +7,28 @@ extension StoreLocation {
   /// How many times a step that finds a folder gone (a remove ran meanwhile) is tried.
   static let attempts = 100
 
+  /// Whether a failed call's `errno` means a folder on its path vanished meanwhile: gone
+  /// (`ENOENT`), renamed aside and being deleted (`EINVAL`, as APFS gives for a folder
+  /// being removed), or replaced on the way (`ENOTDIR`). Each is tried again
+  /// (docs/wrappfile/stores.md § "How a lock is held" - trying again if a folder vanishes).
+  static func vanished(_ code: Int32) -> Bool {
+    code == ENOENT || code == EINVAL || code == ENOTDIR
+  }
+
   /// Checks `store.json`, if there's one: it must record this declaration, or the store
   /// was declared otherwise, which is refused, naming both
   /// (docs/wrappfile/stores.md § "Stores").
   public func checkDeclaration() throws {
+    // Another maker may be writing it this moment: an empty or partial one is read again,
+    // for up to a second.
+    for _ in 0..<20 {
+      guard let data = try readDeclaration() else { return }
+      if (try? StoreDeclaration(jsonText: data)) != nil {
+        try compare(recorded: data)
+        return
+      }
+      usleep(50_000)
+    }
     guard let data = try readDeclaration() else { return }
     try compare(recorded: data)
   }
@@ -21,10 +39,14 @@ extension StoreLocation {
       return try Data(contentsOf: declarationFile)
     } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
       return nil
-    } catch let error as NSError
-      where error.domain == NSPOSIXErrorDomain && error.code == Int(ENOENT)
-    {
-      return nil
+    } catch let error as NSError {
+      let posix =
+        error.domain == NSPOSIXErrorDomain
+        ? error : error.userInfo[NSUnderlyingErrorKey] as? NSError
+      if let posix, posix.domain == NSPOSIXErrorDomain, Self.vanished(Int32(posix.code)) {
+        return nil
+      }
+      throw error
     }
   }
 
@@ -62,7 +84,7 @@ extension StoreLocation {
       if symlink(text, lockLink.path(percentEncoded: false)) == 0 || errno == EEXIST {
         return
       }
-      if errno != ENOENT {
+      if !Self.vanished(errno) {
         throw StoreError.posix("couldn't make", lockLink.path(percentEncoded: false), key: key)
       }
     }
@@ -84,7 +106,7 @@ extension StoreLocation {
       }
       let contentsPath = contents.path(percentEncoded: false)
       if mkdir(contentsPath, 0o755) != 0 {
-        if errno == ENOENT { continue }
+        if Self.vanished(errno) { continue }
         guard errno == EEXIST else {
           throw StoreError.posix("couldn't make", contentsPath, key: key)
         }
@@ -94,10 +116,19 @@ extension StoreLocation {
           throw StoreError(.failed, "the store \(key)'s \(contentsPath) isn't a folder", key: key)
         }
       }
-      if try writeDeclaration() { return }
+      // A remove that renamed the folder aside while this was made can leave what was
+      // made in the folder renamed: it's made again where the store is.
+      if try writeDeclaration(), isWhole { return }
     }
     throw StoreError(
       .failed, "the store \(key)'s folder kept vanishing while it was made", key: key)
+  }
+
+  /// Whether the store's folder holds `contents/` and `store.json`, as reached by its path.
+  private var isWhole: Bool {
+    var info = stat()
+    return lstat(contents.path(percentEncoded: false), &info) == 0
+      && lstat(declarationFile.path(percentEncoded: false), &info) == 0
   }
 
   /// Both halves, for a store without a lock, or whose lock is held already.
@@ -119,7 +150,7 @@ extension StoreLocation {
       }
       return true
     }
-    if errno == ENOENT { return false }
+    if Self.vanished(errno) { return false }
     guard errno == EEXIST else { throw StoreError.posix("couldn't write", path, key: key) }
     // Another maker may be writing it this moment: an empty or partial one is read again.
     for _ in 0..<20 {

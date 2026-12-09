@@ -212,10 +212,17 @@ package actor BuildStepContext: CoreStepContext {
       files.write(stream, line)
       onProcessOutput(name, stream, line)
     }
+    // docs/wrappfile/processes-and-mounts.md § "What ends them" - a store a mount links to
+    // stays locked until the process, which can write it, ends, even once it's unmounted.
+    let mounts = self.mounts
+    let held = await mounts?.holdLinkedLocks() ?? []
     await session.processes.add(
       StartedProcess(
         name: name, stage: place.stage, process: process, container: container,
-        temporary: processTemporary, onWarning: onWarning))
+        temporary: processTemporary, onWarning: onWarning,
+        onEnd: {
+          for lock in held { await mounts?.release(lock) }
+        }))
   }
 
   /// docs/wrappfile/instructions.md § "STOP" - how it ended fails nothing.

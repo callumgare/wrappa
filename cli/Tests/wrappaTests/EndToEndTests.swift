@@ -71,8 +71,9 @@ private func fixture(_ path: String) -> URL {
     launched.executableURL = launcher
     launched.environment = ["HOME": out.path(percentEncoded: false)]
     try launched.run()
-    launched.waitUntilExit()
-    #expect(launched.terminationStatus == 0)
+    let status = waitForExit(launched, timeout: .seconds(60))
+    if status == nil { kill(launched.processIdentifier, SIGKILL) }
+    #expect(status == 0)
     let marker = try? String(contentsOf: out.appending(path: "hello.txt"), encoding: .utf8)
     #expect(marker == "--greeting=hi\n")
   }

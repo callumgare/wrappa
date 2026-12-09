@@ -121,8 +121,9 @@ problem's line:
   and no two `USE`s of one module give it different values, where they're
   written out ([modules/overview.md § "Its params"](modules/overview.md#its-params));
 - every store and `LOCK` shared by `key`, and every store a `RETURN STORE`
-  returns, gives `--key`; every key written out is letters, digits, `.`,
-  `-` and `_`, not starting with `.`; no session store is shared by `key`;
+  returns, gives `--key`; every key written out is ASCII letters, digits,
+  `.`, `-` and `_`, not starting with `.`; no session store is shared by
+  `key`, and no store shared by `key` has a lock shared by `app-bundle-id`;
   and two declarations of one store, in one build, declare it the same way
   ([wrappfile/stores.md](wrappfile/stores.md));
 - every store a [mount](glossary.md#mount) names is declared, and an `APP --icon` names an `.icns`
@@ -304,8 +305,9 @@ above are implemented:
 | `run-mount-while-alive` | a warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)) |
 | `kept-store-in-build` | a build step reaching a kept store: a mount of one, or its `store://` path ([wrappfile/stores.md § "Stores"](wrappfile/stores.md#stores)) |
 | `store-key-needed` | a store or `LOCK` shared by key with no `--key`, or a `RETURN STORE` with none ([wrappfile/stores.md § "Stores"](wrappfile/stores.md#stores)) |
-| `bad-store-key` | a store key that isn't letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param |
+| `bad-store-key` | a store key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param |
 | `session-shared-by-key` | a session store shared by key ([wrappfile/instructions.md § "STORE"](wrappfile/instructions.md#store)) |
+| `lock-shared-differently` | a store shared by `key` whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id` ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)) |
 | `store-declared-differently` | two declarations of one store (the same retention, sharing and key) with different locks, naming both |
 | `store-in-two-files` | a warning: two declarations of one store from different files, unless both give `--key` |
 | `store-no-key` | a warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`, naming the key it falls back to |

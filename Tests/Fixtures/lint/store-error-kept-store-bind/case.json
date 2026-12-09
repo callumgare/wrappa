@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"`store://`\" - a store:// path naming a kept store in a build fails the plan, and lint; it's written in a store or bind mount's source=",
+    "docs/wrappfile/stores.md § \"Stores\" - a build never reaches a kept store: no step reads a snapshot of one"
+  ],
+  "about": "A bind mount whose source= is a kept store's store:// path, in a RUN --mount and in a MOUNT, fails lint at each line, as a store mount of it does.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

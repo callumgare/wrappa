@@ -92,6 +92,12 @@ already ended) fails the plan.
   named one, lint warns, as each should end where its author means. A
   process can't outlive its stage: a stage built `FROM` it starts
   from its layers, and a layer never has one alive.
+- **A store a mount links to stays locked while a process started beside
+  the mount is alive.** The process's sandbox lets it write the store for
+  as long as it runs, so an `UNMOUNT` removes the link at once, but the
+  store's lock is let go only when the last such process ends (its `STOP`
+  or `WAIT`, or its stage's end), as it's still using the store
+  ([stores.md § "Stores"](stores.md#stores)).
 - **A failed step, or a cancelled build**, stops everything alive, newest
   first, each as its command runner says, so nothing is left running.
 - **A process that ends by itself before a `WAIT` or `STOP`** isn't an error

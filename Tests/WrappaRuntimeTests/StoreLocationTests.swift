@@ -85,6 +85,7 @@ import WrappaTestSupport
     #expect(session.declaration.lock == StoreLockKey(key: "scratch", sharedBy: .appBundleID))
   }
 
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - a store shared by key has a lock shared by key
   @Test func aStoreSharedByKeyCantHaveALockSharedByApp() throws {
     let temporary = try TemporaryRoots()
     #expect(throws: StoreError.self) {
@@ -93,13 +94,13 @@ import WrappaTestSupport
     }
   }
 
-  /// @see docs/wrappfile/stores.md § "Stores" - it's letters, digits, `.`, `-` and `_`, and doesn't start with `.`
+  /// @see docs/wrappfile/stores.md § "Stores" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
   @Test(arguments: ["com.example.drift.saves", "A_b-9", "x"])
   func aKeyOfAllowedCharactersIsAKey(key: String) {
     #expect(StoreKey.problem(key) == nil)
   }
 
-  /// @see docs/wrappfile/stores.md § "Stores" - it's letters, digits, `.`, `-` and `_`, and doesn't start with `.`
+  /// @see docs/wrappfile/stores.md § "Stores" - it's ASCII letters, digits, `.`, `-` and `_`, and doesn't start with `.`
   @Test(arguments: ["", ".hidden", "a/b", "a b", "café", "a:b", ".."])
   func anyOtherKeyIsRefused(key: String) throws {
     #expect(StoreKey.problem(key) != nil)

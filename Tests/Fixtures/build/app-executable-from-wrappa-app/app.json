@@ -1,0 +1,4 @@
+{
+  "files": {"MacOS/own": {"mode": "755"}, "MacOS/wrappa-launcher": {"$absent": true}},
+  "info-plist": {"CFBundleExecutable": "own", "CFBundleIdentifier": "com.example.own", "WrappaLauncherRevision": {"$absent": true}}
+}

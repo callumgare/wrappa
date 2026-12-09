@@ -37,11 +37,50 @@ public func runProgram(
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  process.waitUntilExit()
+  guard let status = waitForExit(process, timeout: .seconds(600)) else {
+    kill(process.processIdentifier, SIGKILL)
+    _ = waitForExit(process, timeout: .seconds(10))
+    throw ProgramFailed(
+      program: executable, status: -1, errorOutput: "still running after 10 minutes, killed")
+  }
   return ProgramResult(
-    status: process.terminationStatus,
+    status: status,
     output: String(decoding: try Data(contentsOf: outputFile), as: UTF8.self),
     errorOutput: String(decoding: try Data(contentsOf: errorFile), as: UTF8.self))
+}
+
+/// Waits for a started process to end, for at most `timeout`. Tests use this rather than
+/// `Process.waitUntilExit()`, which has blocked for ever in an async test after its
+/// process was killed and reaped, where no time limit could end it; this one fails the
+/// test instead.
+///
+/// - Returns: its termination status (its exit code, or the signal that ended it), `-1`
+///   when it ended without Foundation seeing its status, or nil when it's still running
+///   at the deadline.
+public func waitForExit(_ process: Process, timeout: Duration = .seconds(60)) -> Int32? {
+  let clock = ContinuousClock()
+  let deadline = clock.now + timeout
+  let pid = process.processIdentifier
+  let started = clock.now
+  while clock.now < deadline {
+    if !process.isRunning { return process.terminationStatus }
+    // Foundation learns of an exit from a dispatch source. If it hasn't after a second,
+    // the kernel is asked: an exit Foundation missed is reaped here, and one it reaped
+    // without saying so is gone (ECHILD).
+    if clock.now - started > .seconds(1) {
+      var status: Int32 = 0
+      let reaped = waitpid(pid, &status, WNOHANG)
+      if reaped == pid {
+        let signal = status & 0x7f
+        return signal == 0 ? (status >> 8) & 0xff : signal
+      }
+      if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
+        return process.isRunning ? -1 : process.terminationStatus
+      }
+    }
+    usleep(5_000)
+  }
+  return nil
 }
 
 /// The libraries a binary links, as `otool -L` lists them, for checking that a binary

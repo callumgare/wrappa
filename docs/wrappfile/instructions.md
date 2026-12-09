@@ -341,8 +341,13 @@ APP --executable=MacOS/second-chance-launcher \
   can do what it does
   ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
   - **It's a path in the app's `MacOS/`**, as macOS looks for a bundle's
-    executable only there, and must be an executable file once the app is
-    built, or the build fails.
+    executable only there, once `.` and `..` are taken out
+    (`MacOS/../Resources/x` isn't), and must be an executable file once the
+    app is built, or the build fails.
+  - **The app then holds nothing of wrappa's launcher**: no
+    `MacOS/wrappa-launcher` and no launcher revision in its `Info.plist`,
+    even when its tree was cloned from an app that had them (`FROM <path>`),
+    so nothing reading the app takes it for one wrappa's launcher runs.
   - **A target that has one has no `LAUNCH`**: nothing would run it, so
     both together fail the plan, and `lint`.
   - **Without it, the app's executable is always wrappa's launcher**,
@@ -859,7 +864,10 @@ name when it's shared by `app-bundle-id`, and is required when it's shared
 by `key`. Every `LOCK` and store with the same key and sharing is one lock,
 so a store's own lock (`--exclusive` on its own) and a `LOCK` with the
 store's key are the same lock
-([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)).
+([stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)). A
+store shared by `key` can't name one shared by `app-bundle-id`: it fails
+the plan, and `lint`, as every app's declaration shares the store's one
+link to its lock.
 
 ## MOUNT
 
@@ -1478,8 +1486,11 @@ no further into it ([syntax.md](syntax.md)).
     Mac's, cloned in: one the build may read
     ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
     a relative one in the Wrappfile's folder; another stage's
-    (`stage://<stage>/<path>`); or a path scheme's that resolves to one of
-    these.
+    (`stage://<stage>/<path>`); a cache or session store's
+    (`store://<store>/<path>`), with the store's lock held while the clone
+    is in place, as for a mount of the store
+    ([paths.md § "`store://`"](paths.md#store)); or a path scheme's that
+    resolves to one of these.
   - **`type=<module>::<name>,…`**: a module's
     [mount type](../glossary.md#mount-type), with settings of its own
     (`type=wine::drive,letter=d,source=${input.disc-1}`), registered with
@@ -1818,7 +1829,7 @@ Declares a store, which a launch reaches by its folder, `${store.<name>}`, and s
   lock. It defaults to the store's name when it's shared by
   `app-bundle-id`, with a `lint` warning (renaming the store would leave
   its data behind), and is required when it's shared by `key`. It's
-  letters, digits, `.`, `-` and `_`, case-insensitive, and known when the
+  ASCII letters, digits, `.`, `-` and `_`, case-insensitive, and known when the
   build is planned ([stores.md](stores.md)).
 - **`--exclusive` says one user at a time.** On its own, the store uses
   the lock with its own key, shared as the store is; `--exclusive=<lock>`

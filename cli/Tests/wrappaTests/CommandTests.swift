@@ -46,11 +46,47 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  process.waitUntilExit()
+  guard let status = waitForExit(process, timeout: .seconds(600)) else {
+    kill(process.processIdentifier, SIGKILL)
+    _ = waitForExit(process, timeout: .seconds(10))
+    throw StillRunning(program: "wrappa \(arguments.joined(separator: " "))")
+  }
   return Ran(
-    status: process.terminationStatus,
+    status: status,
     output: String(decoding: try Data(contentsOf: outputFile), as: UTF8.self),
     errorOutput: String(decoding: try Data(contentsOf: errorFile), as: UTF8.self))
+}
+
+/// A program a test ran that didn't end in time, killed.
+struct StillRunning: Error, CustomStringConvertible {
+  var program: String
+  var description: String { "\(program) was still running at its deadline, so it was killed" }
+}
+
+/// Waits for a started process to end, for at most `timeout`, rather than with
+/// `Process.waitUntilExit()`, which has blocked for ever in a test after its process was
+/// reaped. Returns its termination status (`-1` when it ended without Foundation seeing
+/// it), or nil when it's still running at the deadline.
+func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
+  let clock = ContinuousClock()
+  let started = clock.now
+  let pid = process.processIdentifier
+  while clock.now - started < timeout {
+    if !process.isRunning { return process.terminationStatus }
+    if clock.now - started > .seconds(1) {
+      var status: Int32 = 0
+      let reaped = waitpid(pid, &status, WNOHANG)
+      if reaped == pid {
+        let signal = status & 0x7f
+        return signal == 0 ? (status >> 8) & 0xff : signal
+      }
+      if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
+        return process.isRunning ? -1 : process.terminationStatus
+      }
+    }
+    usleep(5_000)
+  }
+  return nil
 }
 
 /// Every command in docs/cli.md exists, and isn't written yet.

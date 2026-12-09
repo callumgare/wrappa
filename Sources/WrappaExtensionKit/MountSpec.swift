@@ -31,11 +31,17 @@ package struct MountSpec: Sendable, Hashable {
     case path(String)
   }
 
-  /// The store a `store` mount's source names, and the path in it: `downloads`, or
-  /// `store://sign-in/config`'s `sign-in` and `config`.
+  /// The store a mount's source names, and the path in it: a `store` mount's `downloads`,
+  /// or `store://sign-in/config`'s `sign-in` and `config`, for a `store` or a `bind`
+  /// mount (docs/wrappfile/paths.md § "`store://`" - written in a store or bind mount's
+  /// `source=`). A `bind`'s source without the scheme is a path of the Mac's.
   package var storeSource: (store: String, path: String)? {
-    guard kind == .store, let source else { return nil }
-    return StorePath.split(source) ?? (source, "")
+    guard let source else { return nil }
+    switch kind {
+    case .store: return StorePath.split(source) ?? (source, "")
+    case .bind: return StorePath.split(source)
+    case .fetch: return nil
+    }
   }
 
   /// A mount read from what's written: a word, its settings split at commas, a setting

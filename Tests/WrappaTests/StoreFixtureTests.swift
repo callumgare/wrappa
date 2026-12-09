@@ -308,9 +308,13 @@ final class FixtureLockHolder: @unchecked Sendable {
     throw CancellationError()
   }
 
+  /// Kills the helper and waits for it, for at most 10 seconds: one still there fails the
+  /// test rather than hanging it.
   func stop() {
     if process.isRunning { kill(process.processIdentifier, SIGKILL) }
-    process.waitUntilExit()
+    if waitForExit(process, timeout: .seconds(10)) == nil {
+      Issue.record("hold-lock \(process.processIdentifier) didn't end when killed")
+    }
   }
 }
 

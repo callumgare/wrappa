@@ -4,8 +4,8 @@ import Foundation
 /// step: the build writes its values into the app's `Info.plist`).
 enum InfoPlist {
   /// Merges keys into `Contents/Info.plist`, given as the real path to write: one the
-  /// tree already has keeps its other keys.
-  static func write(to file: URL, keys: [String: String]) throws {
+  /// tree already has keeps its other keys, but those in `removing`.
+  static func write(to file: URL, keys: [String: String], removing: [String] = []) throws {
     var plist: [String: Any] = [:]
     var format = PropertyListSerialization.PropertyListFormat.xml
     if let data = try? Data(contentsOf: file),
@@ -14,6 +14,7 @@ enum InfoPlist {
     {
       plist = existing
     }
+    for key in removing { plist[key] = nil }
     for (key, value) in keys { plist[key] = value }
     let data = try PropertyListSerialization.data(
       fromPropertyList: plist, format: format, options: 0)

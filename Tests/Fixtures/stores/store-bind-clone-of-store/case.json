@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"`store://`\" - written in a bind mount's source=; a bind mount reads the store",
+    "docs/wrappfile/instructions.md § \"RUN\" - bind is a writable clone, so what the step changes there is thrown away rather than written to the source; a store's (store://<store>/<path>)"
+  ],
+  "about": "A bind mount of a folder in a cache store by its store:// path gives the step a clone of it: the step reads it, and what it changes or adds there never reaches the store, and the mount is gone after.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

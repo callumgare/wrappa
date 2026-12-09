@@ -13,8 +13,16 @@ extension BuildStepContext {
   /// fails removes those placed before it.
   package func placeMounts(_ specs: [MountSpec]) async throws -> [PlacedMount] {
     guard let mounts else { throw Refusal("nothing can be mounted here") }
+    // docs/wrappfile/stores.md § "How a lock is held" - the locks a step takes at once are
+    // taken in their keys' order, so two builds each needing the same ones never each
+    // hold one the other waits for. Each is held here until the mounts hold it too.
+    var early: [StoreLockKey] = []
+    let reached = Set(specs.compactMap { $0.storeSource.flatMap { stores[$0.store] } })
     var placed: [PlacedMount] = []
     do {
+      for store in reached.filter({ $0.lock != nil }).sorted(by: Self.lockOrder) {
+        if let lock = try await mounts.open(store).1 { early.append(lock) }
+      }
       for spec in specs {
         let mount = try await place(spec, name: nil)
         if let outside = mount.outside { placedOutside.append(outside) }
@@ -22,9 +30,18 @@ extension BuildStepContext {
       }
     } catch {
       await removeMounts(placed)
+      for lock in early { await mounts.release(lock) }
       throw error
     }
+    for lock in early { await mounts.release(lock) }
     return placed
+  }
+
+  /// The order locks are taken in: by key, then sharing.
+  static func lockOrder(_ first: BuildStore, _ second: BuildStore) -> Bool {
+    let one = first.lock.map { ($0.key, $0.sharedBy.rawValue) } ?? ("", "")
+    let two = second.lock.map { ($0.key, $0.sharedBy.rawValue) } ?? ("", "")
+    return one < two
   }
 
   /// Removes a step's mounts once it's done, newest first.
@@ -113,11 +130,17 @@ extension BuildStepContext {
     }
     try tree.makeFolder(target.deletingLastPathComponent())
     var mount = MountInPlace(
-      target: target, madeFolders: made, lock: nil, outside: nil, name: name, stage: place.stage)
+      tree: tree, target: target, madeFolders: made, lock: nil, outside: nil, name: name,
+      stage: place.stage)
     do {
       switch spec.kind {
       case .store: try await placeStore(spec, at: target, into: &mount)
-      case .bind: try await placeBind(spec, at: target)
+      case .bind:
+        if spec.storeSource != nil {
+          try await placeStore(spec, at: target, into: &mount, clone: true)
+        } else {
+          try await placeBind(spec, at: target)
+        }
       case .fetch: try await placeFetch(spec, at: target)
       }
     } catch {
@@ -128,22 +151,28 @@ extension BuildStepContext {
   }
 
   /// A store: a link to its `contents/` (or a folder in it), so what the step changes
-  /// there it changes in the store; with `snapshot`, a clone of what it holds, so what
-  /// it changes is thrown away (docs/wrappfile/stores.md § "Stores").
-  private func placeStore(_ spec: MountSpec, at target: URL, into mount: inout MountInPlace)
-    async throws
-  {
+  /// there it changes in the store; with `snapshot`, or for a `bind` of its `store://`
+  /// path, a clone of what it holds, so what it changes is thrown away
+  /// (docs/wrappfile/stores.md § "Stores", docs/wrappfile/instructions.md § "RUN").
+  private func placeStore(
+    _ spec: MountSpec, at target: URL, into mount: inout MountInPlace, clone: Bool = false
+  ) async throws {
     guard let mounts, let (name, path) = spec.storeSource, let store = stores[name] else {
       throw Refusal("the store \(spec.source ?? "") isn't one this step reaches")
     }
     let (location, lock) = try await mounts.open(store)
     mount.lock = lock
     let source = try Self.inStore(path, location: location)
-    if !path.isEmpty {
+    if clone {
+      // A bind reads what's there, as a bind of a path of the Mac's does.
+      guard FileManager.default.fileExists(atPath: source.path(percentEncoded: false)) else {
+        throw Refusal("the mount's source \(spec.source ?? "") isn't there")
+      }
+    } else if !path.isEmpty {
       try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
     }
     let real = Access.realPath(source)
-    if spec.snapshot {
+    if spec.snapshot || clone {
       // Its lock is held while it's in place all the same, as for any mount of the store.
       try FileManager.default.copyItem(at: real, to: target)
     } else {

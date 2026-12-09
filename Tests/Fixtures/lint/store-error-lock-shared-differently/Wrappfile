@@ -1,0 +1,8 @@
+APP --default-id=com.example.drift
+LOCK own --key=com.example.drift.own
+LOCK platform --shared-by=key --key=com.example.platform
+STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-in --exclusive=own
+STORE token --retention=cache --shared-by=key --key=com.example.platform.token --exclusive=platform
+STORE cache --retention=cache --key=com.example.drift.cache --exclusive=platform
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

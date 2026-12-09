@@ -85,7 +85,11 @@ import WrappaTestSupport
         #expect(exists(location.declarationFile))
         #expect(linkText(location.lockLink) == location.lockLinkText)
       }
-      try location.remove()
+      // Both have let go, but a flock can outlast its file's close for a few
+      // milliseconds (seen at 8-12 ms, with no descriptor of it open in any process, while
+      // other tests start processes: a child has the open file until its exec closes
+      // it): tried again briefly.
+      try await removeRetrying(location)
     }
   }
 }
@@ -143,5 +147,47 @@ import WrappaTestSupport
       try StoreCatalog.remove(key: "k", whose: .shared, retention: nil, roots: temporary.roots)
     }
     #expect(notFound.kind == .notFound)
+  }
+}
+
+/// Removes a store, trying again for up to a second while its lock is held.
+func removeRetrying(_ location: StoreLocation) async throws {
+  let start = ContinuousClock.now
+  while true {
+    do {
+      try location.remove()
+      return
+    } catch let error as StoreError where error.kind == .locked {
+      if ContinuousClock.now - start > .seconds(1) { throw error }
+      try await Task.sleep(for: .milliseconds(5))
+    }
+  }
+}
+
+/// @see docs/wrappfile/stores.md § "How a lock is held" - its fstat device and inode must match a stat of the lock's file, worked out from the lock's key and sharing, or taking it fails, naming both
+@Suite struct StoreRemovalLinkTests {
+  /// A store with no store.json (a maker stopped before writing it) whose link leads to
+  /// another file than its lock's is left alone, as one with a store.json is.
+  @Test func aLinkLeadingElsewhereIsRefusedWithoutStoreJSON() throws {
+    let temporary = try TemporaryRoots()
+    let location = try temporary.location(
+      key: "dl", lock: StoreLockKey(key: "dl", sharedBy: .appBundleID))
+    try location.prepare()
+    #expect(!exists(location.declarationFile))
+    // The link leads to a file named as the lock's, in another folder.
+    let elsewhere = temporary.base.appending(path: "elsewhere/locks", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+    FileManager.default.createFile(
+      atPath: elsewhere.appending(path: "dl").path(percentEncoded: false), contents: nil)
+    try FileManager.default.removeItem(at: location.lockLink)
+    try FileManager.default.createSymbolicLink(
+      at: location.lockLink, withDestinationURL: elsewhere.appending(path: "dl"))
+    // Found by its folder, as wrappa store remove finds it, with no declaration to go by.
+    let error = try #require(throws: StoreError.self) {
+      try StoreCatalog.removeFolder(
+        location.folder, key: "dl", app: "com.example.drift", roots: temporary.roots)
+    }
+    #expect(error.kind == .lockElsewhere)
+    #expect(exists(location.folder))
   }
 }

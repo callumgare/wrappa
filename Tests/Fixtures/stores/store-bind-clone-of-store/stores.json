@@ -1,0 +1,5 @@
+{
+  "$HOME/Library/Caches/com.example.store/stores/com.example.store.downloads": {"store": {
+    "contents": {"config/a.txt": {"contents": "original\n"}, "config/b.txt": {"$absent": true}}
+  }}
+}

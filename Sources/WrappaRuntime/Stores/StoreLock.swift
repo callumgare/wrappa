@@ -29,9 +29,9 @@ public struct LockHolder: Codable, Sendable, Hashable {
     LockHolder(pid: getpid(), kind: .app, app: app, since: now())
   }
 
-  /// Now, ISO 8601 with its offset.
+  /// Now, as RFC 3339 writes a time: ISO 8601 with its offset as `+11:00` (or `Z`).
   static func now() -> String {
-    Date().formatted(Date.ISO8601FormatStyle(timeZone: .current))
+    Date().formatted(Date.ISO8601FormatStyle(timeZoneSeparator: .colon, timeZone: .current))
   }
 
   /// `build` or `app`; extensible, so a holder of a kind written later is still read.
@@ -161,12 +161,12 @@ public final class StoreLock: Sendable {
     for _ in 0..<StoreLocation.attempts {
       var info = stat()
       if lstat(link, &info) != 0 {
-        guard errno == ENOENT else { throw StoreError.posix("couldn't read", link) }
+        guard StoreLocation.vanished(errno) else { throw StoreError.posix("couldn't read", link) }
         try location.prepare()
       }
       let descriptor = open(link, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
       if descriptor < 0 {
-        if errno == ENOENT { continue }
+        if StoreLocation.vanished(errno) { continue }
         throw StoreError.posix("couldn't open the lock", link, key: location.key)
       }
       switch try attempt(descriptor, link: link, expected: lockFile, key: location.key) {
@@ -226,10 +226,15 @@ public final class StoreLock: Sendable {
   /// Whether the lock a store's link leads to is held. A link leading nowhere is a lock
   /// nobody holds.
   package static func state(link: URL) -> LockState {
-    let descriptor = open(link.path(percentEncoded: false), O_RDONLY | O_CLOEXEC)
+    let path = link.path(percentEncoded: false)
+    var descriptor = open(path, O_RDWR | O_CLOEXEC)
+    if descriptor < 0 { descriptor = open(path, O_RDONLY | O_CLOEXEC) }
     guard descriptor >= 0 else { return LockState(held: false, holder: nil) }
     defer { close(descriptor) }
     if flock(descriptor, LOCK_SH | LOCK_NB) == 0 {
+      // Nobody holds it, so a holder written in it is stale: it's emptied, so one refused
+      // while this reads it isn't told of a holder that's gone.
+      clearHolder(descriptor)
       flock(descriptor, LOCK_UN)
       return LockState(held: false, holder: nil)
     }
@@ -278,6 +283,13 @@ public final class StoreLock: Sendable {
     let bytes = Array(holder.jsonText.utf8)
     ftruncate(descriptor, 0)
     _ = pwrite(descriptor, bytes, bytes.count, 0)
+  }
+
+  /// Empties the file's holder, for something that takes the lock only briefly, to read
+  /// or remove the store, and isn't a holder to name: one refused meanwhile reads none
+  /// rather than one that's gone (docs/wrappfile/stores.md § "How a lock is held").
+  static func clearHolder(_ descriptor: Int32) {
+    _ = ftruncate(descriptor, 0)
   }
 
   /// The holder an open lock file records.

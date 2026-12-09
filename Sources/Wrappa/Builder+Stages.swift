@@ -157,6 +157,12 @@ extension Builder {
           BuildEvent(
             kind: .lockTaken, build: buildID, time: Date(),
             fields: ["lock": Self.lockJSON(lock, stores: stores)]))
+      },
+      onWarning: { message in
+        onEvent(
+          BuildEvent(
+            kind: .warning, build: buildID, time: Date(),
+            fields: ["message": .string(message), "at": .null]))
       })
   }
 

@@ -228,30 +228,7 @@ extension Planning {
         store.lock = key.map { StoreLockKey(key: $0, sharedBy: sharedBy) }
         store.lockKnown = key != nil
       case .word(let word)?:
-        guard let lockName = word.literal else {
-          problems.append(
-            Problem(
-              check: "wrong-kind", message: "\(what) --exclusive names a LOCK, written bare",
-              location: option.location))
-          store.lockKnown = false
-          break
-        }
-        let parts = lockName.components(separatedBy: "::")
-        guard let lockID = scope.declaration(Array(parts.dropLast()), "lock", parts.last!),
-          let lock = stores.locks[lockID]
-        else {
-          if scope.declaration(Array(parts.dropLast()), "lock", parts.last!) == nil {
-            problems.append(
-              Problem(
-                check: "undeclared-name",
-                message: "\(what) --exclusive=\(lockName): no LOCK \(lockName) is declared here",
-                location: option.location))
-          }
-          store.lockKnown = false
-          break
-        }
-        store.lock = lock
-        store.lockKnown = lock != nil
+        namedLock(word.literal, of: &store, what: what, at: option.location)
       case .expression?:
         problems.append(
           Problem(
@@ -262,6 +239,55 @@ extension Planning {
     }
     stores.declared[id] = store
     checkOneStore(store, id: id)
+  }
+
+  /// `--exclusive=<lock>`: the `LOCK` it names, which must be declared, written bare, and
+  /// shared by key if the store is (docs/wrappfile/instructions.md § "STORE").
+  private mutating func namedLock(
+    _ written: String?, of store: inout DeclaredStore, what: String, at location: SourceLocation
+  ) {
+    guard let lockName = written else {
+      problems.append(
+        Problem(
+          check: "wrong-kind", message: "\(what) --exclusive names a LOCK, written bare",
+          location: location))
+      store.lockKnown = false
+      return
+    }
+    let parts = lockName.components(separatedBy: "::")
+    let lockID = scope.declaration(Array(parts.dropLast()), "lock", parts.last!)
+    guard let lockID, let lock = stores.locks[lockID] else {
+      if lockID == nil {
+        problems.append(
+          Problem(
+            check: "undeclared-name",
+            message: "\(what) --exclusive=\(lockName): no LOCK \(lockName) is declared here",
+            location: location))
+      }
+      store.lockKnown = false
+      return
+    }
+    if store.sharedBy == .key, lock?.sharedBy == .appBundleID {
+      reportLockSharedDifferently(what, lockName, at: location)
+      store.lockKnown = false
+      return
+    }
+    store.lock = lock
+    store.lockKnown = lock != nil
+  }
+
+  /// docs/wrappfile/stores.md § "How a lock is held" - a store shared by key has a lock
+  /// shared by key, as every app's declaration shares its one link.
+  private mutating func reportLockSharedDifferently(
+    _ what: String, _ lockName: String, at location: SourceLocation
+  ) {
+    problems.append(
+      Problem(
+        check: "lock-shared-differently",
+        message: "\(what) is shared by key, so its lock is shared by key too: "
+          + "--exclusive=\(lockName) names a LOCK shared by app-bundle-id, which would be "
+          + "each app's own, but every app's declaration reaches this store's one link",
+        location: location))
   }
 
   /// docs/wrappfile/stores.md § "Stores" - two declarations landing on one folder are one

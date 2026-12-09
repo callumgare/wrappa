@@ -25,7 +25,9 @@ package struct BuildStore: Sendable, Hashable {
 /// A mount in place in a tree: what's at its target, the folders made for it, and the
 /// lock held while it's there.
 package struct MountInPlace: Sendable {
-  /// Its target in the tree.
+  /// The tree it's placed in, which removing it mustn't leave.
+  var tree: AppTree
+  /// Its target in the tree, its real path when placed.
   var target: URL
   /// The folders made above its target, deepest first, removed again if they're empty.
   var madeFolders: [URL]
@@ -54,6 +56,8 @@ package actor BuildMounts {
   package let lockStores: [StoreLockKey: [String]]
   private let onWaiting: @Sendable (StoreLockKey, [String], LockHolder?) -> Void
   private let onTaken: @Sendable (StoreLockKey, [String]) -> Void
+  /// Hands on a warning: a mount whose target now leads out of the tree, left in place.
+  private let onWarning: @Sendable (String) -> Void
   private var opened: [BuildStore: StoreLocation] = [:]
   private var locks: [StoreLockKey: (lock: StoreLock, count: Int)] = [:]
   /// The mounts `MOUNT`s placed, oldest first.
@@ -66,8 +70,10 @@ package actor BuildMounts {
     roots: Roots, appID: String, session: String, lockWait: Duration?,
     lockStores: [StoreLockKey: [String]],
     onWaiting: @escaping @Sendable (StoreLockKey, [String], LockHolder?) -> Void,
-    onTaken: @escaping @Sendable (StoreLockKey, [String]) -> Void
+    onTaken: @escaping @Sendable (StoreLockKey, [String]) -> Void,
+    onWarning: @escaping @Sendable (String) -> Void = { _ in }
   ) {
+    self.onWarning = onWarning
     self.roots = roots
     self.appID = appID
     self.session = session
@@ -170,14 +176,45 @@ package actor BuildMounts {
     (kept + Array(placed.values)).compactMap(\.outside)
   }
 
+  /// One more use of the lock of each store a mount in place links to, for a process
+  /// started now, whose sandbox lets it write there until it ends, however soon the
+  /// mount goes: each is released when the process ends
+  /// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  package func holdLinkedLocks() -> [StoreLockKey] {
+    let linked = (kept + Array(placed.values)).filter { $0.outside != nil }.compactMap(\.lock)
+    for key in linked {
+      if let held = locks[key] { locks[key] = (held.lock, held.count + 1) }
+    }
+    return linked.filter { locks[$0] != nil }
+  }
+
   /// Removes a mount: what's at its target, the folders made for it that are empty, and
   /// its lock (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  ///
+  /// Each path is checked again first, as a step may have changed the tree since: a
+  /// folder above the target replaced by a link leading out of the app
+  /// (`rm -rf dir && ln -s ~/Documents dir`) would otherwise have the removal follow it
+  /// (docs/isolation.md § "The Mac's own system files" - a build never writes outside
+  /// the app). One that no longer leads where it was placed is left, with a warning.
   package func remove(_ mount: MountInPlace) {
-    try? AppTree.removeTree(mount.target)
-    for folder in mount.madeFolders {
+    if Self.stillAt(mount.target, in: mount.tree) {
+      try? AppTree.removeTree(mount.target)
+    } else {
+      onWarning(
+        "the mount at \(mount.target.path(percentEncoded: false)) wasn't removed: a link "
+          + "now on its path leads elsewhere, so removing it could reach outside the app")
+    }
+    for folder in mount.madeFolders where Self.stillAt(folder, in: mount.tree) {
       _ = rmdir(folder.path(percentEncoded: false))
     }
     if let lock = mount.lock { release(lock) }
+  }
+
+  /// Whether a path in the tree still really is where it was when placed: its folder's
+  /// real path the same, and in the app.
+  private static func stillAt(_ path: URL, in tree: AppTree) -> Bool {
+    guard let now = try? tree.placeable(path) else { return false }
+    return now.standardizedFileURL.pathComponents == path.standardizedFileURL.pathComponents
   }
 
   /// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's in place at a

@@ -21,10 +21,18 @@ public struct App: WrappaInstruction {
       throw step.refuse("APP is wrappa's own")
     }
     // docs/wrappfile/instructions.md § "APP" - a path in the app's MacOS/, as macOS looks
-    // for a bundle's executable only there.
-    if let executable, !executable.hasPrefix("MacOS/") || executable == "MacOS/" {
-      throw core.problem(
-        "wrong-kind", "APP --executable=\(executable): the app's executable is in its MacOS/")
+    // for a bundle's executable only there: checked once `.` and `..` are taken out, so
+    // `MacOS/../Resources/x` isn't.
+    var program: String?
+    if let executable {
+      guard let normalized = try? AppPath.normalize(executable), normalized.hasPrefix("MacOS/"),
+        !normalized.hasSuffix("/")
+      else {
+        throw core.problem(
+          "wrong-kind",
+          "APP --executable=\(executable): the app's executable is a file in its MacOS/")
+      }
+      program = normalized
     }
     if iconChecksum != nil { throw core.notYetSupported("APP --icon-checksum") }
     // `wrappa` isn't an id: it would share the folders wrappa keeps stores shared by key in.
@@ -39,7 +47,7 @@ public struct App: WrappaInstruction {
     try await core.recordApp(
       AppRecord(
         defaultID: defaultID, name: name, icon: icon, iconChecksum: iconChecksum,
-        entitlements: entitlements, executable: executable, stores: stores))
+        entitlements: entitlements, executable: program, stores: stores))
   }
 }
 

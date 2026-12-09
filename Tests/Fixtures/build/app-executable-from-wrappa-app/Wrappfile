@@ -1,0 +1,4 @@
+APP --default-id=com.example.own
+STAGE update FROM ./previous
+  APP --executable=MacOS/own
+END

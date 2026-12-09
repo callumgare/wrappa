@@ -14,10 +14,13 @@ package final class StartedProcess: Sendable {
   let temporary: URL
   /// Hands on a warning: what it left that couldn't be ended.
   let onWarning: @Sendable (String) -> Void
+  /// Lets go of what it held while alive: the locks of the stores it could write.
+  let onEnd: @Sendable () async -> Void
 
   init(
     name: String?, stage: Int, process: SpawnedProcess, container: Container, temporary: URL,
-    onWarning: @escaping @Sendable (String) -> Void = { _ in }
+    onWarning: @escaping @Sendable (String) -> Void = { _ in },
+    onEnd: @escaping @Sendable () async -> Void = {}
   ) {
     self.name = name
     self.stage = stage
@@ -25,6 +28,7 @@ package final class StartedProcess: Sendable {
     self.container = container
     self.temporary = temporary
     self.onWarning = onWarning
+    self.onEnd = onEnd
   }
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
@@ -70,6 +74,7 @@ package final class StartedProcess: Sendable {
     await process.waitForOutput(2)
     container.remove()
     try? FileManager.default.removeItem(at: temporary)
+    await onEnd()
   }
 }
 
