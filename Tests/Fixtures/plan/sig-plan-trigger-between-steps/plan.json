@@ -1,0 +1,10 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "TRIGGER", "at": {"file": "Wrappfile", "line": 3}},
+  {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4}},
+  {"keyword": "TRIGGER", "at": {"file": "Wrappfile", "line": 5}},
+  {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 6}}
+]}],
+ "signals": [{"name": "tick", "triggers": [
+   {"data": {}, "after-step": 0, "at": {"file": "Wrappfile", "line": 3}},
+   {"data": {}, "after-step": 1, "at": {"file": "Wrappfile", "line": 5}}
+ ]}]}

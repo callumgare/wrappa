@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - signals are in the order each was first declared; a signal's schema is an object of its fields in the JSON form, required listing the FIELDs with no --default",
+    "docs/building/planning.md § \"Its schema\" - a signal whose triggers are known only as the build runs has triggers null; a MANUAL TRIGGER signal has a list",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a caller can check a signal's shape before anything is built",
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a MATCHES's named group is text, or its FIELD's kind; a TRIGGER's data holds every field, one it doesn't give its default",
+    "docs/wrappfile/types.md § \"The JSON form\""
+  ],
+  "about": "Each signal is listed in the order declared with its data's schema: a MANUAL TRIGGER signal's FIELDs (a default left out of required), a LOG's named groups (one with no FIELD is text), and QUIET's; the watchers' triggers are null, and the manual signal lists only its lasting trigger, its default filled in, not those an ON hearing a moment makes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

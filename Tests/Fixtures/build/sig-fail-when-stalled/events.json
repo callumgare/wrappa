@@ -1,0 +1,7 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "stalled", "replayed": false},
+    {"kind": "step-finished", "step": {"number": 2}, "outcome": "failed"},
+    {"kind": "build-finished", "outcome": "failed"}
+  ]}
+]

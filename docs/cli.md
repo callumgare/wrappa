@@ -313,6 +313,15 @@ above are implemented:
 | `app-store-needs-executable` | an `APP --store` on an `APP` that gives no `--executable` ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)) |
 | `app-store-session` | an `APP --store` naming a session store |
 | `launch-and-executable` | a target that reaches a `LAUNCH` and has an `APP --executable`: nothing would run its launch |
+| `manual-trigger-only` | a `TRIGGER` naming a signal whose watcher isn't `MANUAL TRIGGER` ([wrappfile/instructions.md § "TRIGGER"](wrappfile/instructions.md#trigger)) |
+| `not-a-process-signal` | a `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` given a signal whose parameters don't take the one process it gives (a first of kind `process`, and any after it with defaults), or a `--monitor-process` given a signal with no parameters, which is armed already ([wrappfile/states-and-signals.md § "Arming a signal"](wrappfile/states-and-signals.md#arming-a-signal)) |
+| `armed-twice` | a signal armed where it's armed already, naming both causes |
+| `signal-data-outside-on` | a trigger's data (`${signal.<name>.<field>}`) read anywhere but an `ON` listening to that signal ([wrappfile/states-and-signals.md § "A trigger's data"](wrappfile/states-and-signals.md#a-triggers-data)) |
+| `unknown-field` | a `${signal.<name>.<field>}` of a field the signal's data doesn't have |
+| `unreadable-watcher-data` | an `ON` with its watcher written in place whose watcher finds data (`LOG … MATCHES` with named groups), which can't be read: a `SIGNAL` can |
+| `top-level-watcher-reads-tree` | a signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrappfile/states-and-signals.md § "Declaring a signal"](wrappfile/states-and-signals.md#declaring-a-signal)) |
+| `signal-and-state-share-name` | a signal and a state named alike where both can be named |
+| `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET` ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known)) |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

@@ -271,7 +271,7 @@ A failure is a `WrappaError`:
 | `code` | When | Also has |
 | --- | --- | --- |
 | `problems` | `lint` or `plan` found errors in the Wrappfile, or in what it was given | the problems, with their locations |
-| `step-failed` | a step failed | the step, its exit code, the last lines of its output |
+| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step) | the step, its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
 | `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
 | `download-failed` | a download failed, or didn't match its checksum, at every URL it has | `failures`: each URL tried, in order, and why it failed |
 | `no-space` | the disk filled | the volume |

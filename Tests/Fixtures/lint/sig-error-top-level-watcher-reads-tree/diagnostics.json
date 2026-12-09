@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "top-level-watcher-reads-tree", "at": {"line": 2}},
+  {"check": "top-level-watcher-reads-tree", "at": {"line": 5}}
+]}

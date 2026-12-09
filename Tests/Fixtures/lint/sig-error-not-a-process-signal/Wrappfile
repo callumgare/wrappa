@@ -1,0 +1,24 @@
+APP --default-id=com.example.sig
+SIGNAL done ON MANUAL TRIGGER
+SIGNAL by-path
+  PARAM path --kind=text
+  ON FILE "${param.path}"
+END
+SIGNAL two-processes
+  PARAM a --kind=process
+  PARAM b --kind=process
+  ON PROCESS a --end
+END
+SIGNAL process-then-default
+  PARAM a --kind=process
+  PARAM wait --default=1s
+  ON PROCESS a --end
+END
+RUN --monitor-process=done /usr/bin/true
+RUN --monitor-process=by-path /usr/bin/true
+RUN --fail-when=two-processes /usr/bin/true
+RUN --monitor-process=process-then-default /usr/bin/true
+RUN --done-when=done /usr/bin/true
+START --ready-when=by-path /bin/sleep 1 AS server
+STOP server
+LAUNCH /usr/bin/true

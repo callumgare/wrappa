@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"START\" - --fail-when ends the process when the signal is triggered, and fails the build, naming the trigger; it arms its signal for as long as the process runs",
+    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - START --fail-when ends a started process when the signal triggers, and fails, naming the trigger",
+    "docs/swift-api.md § \"Failing\" - step-failed: a started process ended by its START --fail-when signal, naming the signal"
+  ],
+  "about": "A started process whose --fail-when signal triggers while the next step runs is ended, and the build fails, naming the signal; nothing is left running.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["sig-start-fail-when"]}
+}

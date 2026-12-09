@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - FILE triggers when the file appears",
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a FILE's path is text, the path it watches as a plan writes a path: in the app, from its Contents/",
+    "docs/wrappfile/instructions.md § \"SIGNAL\" - with no PARAMs, it's armed from its declaration; one declared in a stage watches that stage's tree"
+  ],
+  "about": "A FILE signal declared in a stage triggers once when a step makes the file, its data the path as the Wrappfile wrote it, from Contents/.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

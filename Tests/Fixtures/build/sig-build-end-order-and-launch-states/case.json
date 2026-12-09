@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"`ON BUILD END`\" - they run last-registered first, as Swift's and Go's defer do",
+    "docs/wrappfile/instructions.md § \"`ON BUILD END`\" - when: after what's still alive at the target's end is stopped, and before the app is signed",
+    "docs/wrappfile/instructions.md § \"`ON BUILD END`\" - it may change states: a LAUNCH starts from after the last, so it sees the states they leave",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - number counts the build's steps in the run order, on through the ON BUILD END steps",
+    "docs/building/planning.md § \"Its schema\" - launch's states hold each state the target has at the build's end"
+  ],
+  "about": "The process still alive at the target's end is stopped first, then the Wrappfile's end step runs before the custom instruction's (registered earlier), reading the state the stage left and setting another, which the recorded launch starts from; the end steps are numbered on from the stage's and come before signing.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "after": {"not-running": ["sig-build-end-order-and-launch-states"]}
+}

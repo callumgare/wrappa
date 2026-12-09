@@ -1,0 +1,8 @@
+[
+  {"$inOrder": [
+    {"kind": "build-started"},
+    {"kind": "warning", "at": {"file": "Wrappfile", "line": 2}},
+    {"kind": "stage-started"},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]}
+]

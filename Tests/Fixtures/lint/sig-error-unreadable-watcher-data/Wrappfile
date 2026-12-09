@@ -1,0 +1,17 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD percent --kind=number
+END
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir Resources && touch Resources/setup.log
+  ON LOG "Resources/setup.log" MATCHES "(?<percent>\d+)%"
+    TRIGGER progress --percent=50
+  END
+  ON LOG "Resources/setup.log" MATCHES "(\d+)%"
+    TRIGGER progress --percent=50
+  END
+  RUN /usr/bin/true
+END

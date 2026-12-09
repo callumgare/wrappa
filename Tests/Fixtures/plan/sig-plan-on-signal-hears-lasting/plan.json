@@ -1,0 +1,11 @@
+{"signals": [
+  {"name": "stepped", "triggers": [
+    {"data": {"n": 1}, "after-step": 1, "at": {"file": "Wrappfile", "line": 19}},
+    {"data": {"n": 2}, "after-step": 2, "at": {"file": "Wrappfile", "line": 21}},
+    {"data": {"n": 3}, "after-step": 2, "at": {"file": "Wrappfile", "line": 22}}
+  ]},
+  {"name": "milestone", "triggers": [
+    {"data": {"n": 2, "big": false}, "after-step": 2, "at": {"file": "Wrappfile", "line": 15}},
+    {"data": {"n": 3, "big": true}, "after-step": 2, "at": {"file": "Wrappfile", "line": 13}}
+  ]}
+]}

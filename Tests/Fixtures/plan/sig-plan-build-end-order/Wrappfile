@@ -1,0 +1,33 @@
+APP --default-id=com.example.sig
+REGISTER INSTRUCTION make-prefix
+  RUN /usr/bin/true
+  ON BUILD END
+    RUN echo pack
+  END
+END
+ON BUILD END
+  RUN echo top-level
+END
+LAUNCH /usr/bin/true
+
+STAGE tools
+  RUN mkdir -p bin && touch bin/tool
+  ON BUILD END
+    RUN echo tools
+  END
+END
+
+STAGE base
+  RUN /usr/bin/true
+  ON BUILD END
+    RUN echo base
+  END
+END
+
+STAGE game FROM base
+  MAKE-PREFIX
+  ADD stage://tools/bin/tool Resources/
+  ON BUILD END
+    RUN echo cleanup
+  END
+END

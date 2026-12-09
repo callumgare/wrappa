@@ -1,0 +1,11 @@
+APP --default-id=com.example.sig
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL broken
+  PARAM server --kind=process
+  ON LOG "Resources/server.log" CONTAINS "line 2"
+END
+RUN mkdir Resources && touch Resources/server.log
+START --fail-when=broken MacOS/helper --tag=sig-start-fail-when lines 0 0.3s Resources/server.log AS server
+RUN sleep 5
+STOP server
+LAUNCH /usr/bin/true

@@ -1,0 +1,15 @@
+APP --default-id=com.example.sig
+STATE log = "none"
+SIGNAL server-log
+  ON MANUAL TRIGGER
+  FIELD path --kind=text
+END
+START /bin/sleep 5 AS server
+RUN echo ${process.server.output}
+SET log = "${process.server.output}"
+ON LOG "${process.server.output}" CONTAINS "ready"
+  TRIGGER server-log --path=${process.server.output}
+END
+RUN echo ${state.log}
+STOP server
+LAUNCH /usr/bin/true

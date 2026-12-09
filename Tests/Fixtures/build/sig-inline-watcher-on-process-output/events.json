@@ -1,0 +1,10 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 50}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}, "replayed": false}
+  ], "$only": {"kind": "trigger"}},
+  {"$inOrder": [
+    {"kind": "trigger", "data": {"percent": 100}},
+    {"kind": "step-finished", "step": {"keyword": "WAIT"}, "outcome": "ran"}
+  ]}
+]

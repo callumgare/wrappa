@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - ON STATE CHANGE runs its body at the SET, before the next line, so it reads the value that SET gave",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a trigger from a state changing is reported at the SET that does it",
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - a SET to the value it already has isn't a change",
+    "docs/wrappfile/instructions.md § \"SET\" - a caller isn't told of it: a Wrappfile publishes a state it wants followed with an ON STATE CHANGE that triggers a signal"
+  ],
+  "about": "A state's changes are followed through the signal its ON STATE CHANGE triggers, each reported where its SET is, between the steps around it, with the value it set; the SET to the same value reports nothing.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

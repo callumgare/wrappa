@@ -1,0 +1,10 @@
+APP --default-id=com.example.sig
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL ended
+  PARAM p --kind=process
+  ON PROCESS p --end
+END
+START --monitor-process=ended MacOS/helper exit 3 AS quitter
+RUN sleep 1
+STOP quitter
+LAUNCH /usr/bin/true

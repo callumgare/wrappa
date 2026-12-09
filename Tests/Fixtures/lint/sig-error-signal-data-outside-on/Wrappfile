@@ -1,0 +1,17 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL other ON MANUAL TRIGGER
+RUN echo ${signal.progress.done}
+ON SIGNAL other
+  TRIGGER progress --done=${signal.progress.done}
+END
+ON SIGNAL progress
+  IF signal.progress.done > 1
+    TRIGGER other
+  END
+END
+TRIGGER progress --done=${signal.progress.done}
+LAUNCH /usr/bin/true

@@ -1,0 +1,7 @@
+APP --default-id=com.example.sig
+SIGNAL tick ON MANUAL TRIGGER
+TRIGGER tick
+RUN /usr/bin/true
+TRIGGER tick
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

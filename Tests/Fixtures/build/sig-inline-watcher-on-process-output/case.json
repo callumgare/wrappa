@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a process started with AS has its fields read as ${process.<name>.…}, output both streams as a file, known once it has started",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - its watcher may be written in place, triggering a progress signal",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - an ON with its watcher written in place is unnamed: its own triggers aren't reported, only the signals its body triggers",
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a started process's WAIT waits until its watchers have been read a last time and its ONs are done"
+  ],
+  "about": "ONs with LOG watchers written in place on a started process's output trigger a progress signal as its lines come; only progress's triggers are reported, both before its WAIT finishes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

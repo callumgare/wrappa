@@ -1,0 +1,14 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD percent --kind=number
+END
+START sleep 0.5 && echo "half way" && sleep 0.5 && echo "all done" AS worker
+ON LOG "${process.worker.output}" CONTAINS "half"
+  TRIGGER progress --percent=50
+END
+ON LOG "${process.worker.output}" CONTAINS "done"
+  TRIGGER progress --percent=100
+END
+WAIT worker
+LAUNCH /usr/bin/true

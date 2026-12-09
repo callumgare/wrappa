@@ -1,0 +1,12 @@
+APP --default-id=com.example.sig
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" CONTAINS "Copying"
+END
+START --monitor-process=copying /bin/sleep 5 AS first
+RUN --monitor-process=copying /usr/bin/true
+STOP first
+RUN --monitor-process=copying /usr/bin/true
+START --fail-when=copying /bin/sleep 5 AS second
+STOP second
+LAUNCH /usr/bin/true

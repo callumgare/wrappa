@@ -1,0 +1,24 @@
+APP --default-id=com.example.sig
+SIGNAL phase
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+TRIGGER phase --name=top-level
+LAUNCH /usr/bin/true
+
+STAGE base
+  TRIGGER phase --name=base
+  RUN /usr/bin/true
+END
+
+STAGE builder
+  RUN mkdir -p some && touch some/file
+  TRIGGER phase --name=builder
+END
+
+STAGE main FROM base
+  RUN /usr/bin/true
+  TRIGGER phase --name=main-before-add
+  ADD stage://builder/some/file Resources/
+  TRIGGER phase --name=main-end
+END

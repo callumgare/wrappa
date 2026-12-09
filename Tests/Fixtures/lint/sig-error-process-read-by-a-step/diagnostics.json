@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "known-when-reached", "at": {"line": 8}},
+  {"check": "known-when-reached", "at": {"line": 9}}
+]}

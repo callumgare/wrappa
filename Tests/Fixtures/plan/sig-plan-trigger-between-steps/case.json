@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a TRIGGER between steps is among a stage's steps, though the builder's events don't number it",
+    "docs/building/planning.md § \"Its schema\" - after-step is the number of the last step started before it, 0 before the first",
+    "docs/wrappfile/instructions.md § \"TRIGGER\" - it may be written between steps in a build"
+  ],
+  "about": "TRIGGERs between steps are nodes among the stage's steps, and the signal's triggers count only the RUNs before each: 0, then 1. A signal with no fields has empty data.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

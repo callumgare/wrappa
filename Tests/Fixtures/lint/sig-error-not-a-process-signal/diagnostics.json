@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "not-a-process-signal", "at": {"line": 17}},
+  {"check": "not-a-process-signal", "at": {"line": 18}},
+  {"check": "not-a-process-signal", "at": {"line": 19}},
+  {"check": "not-a-process-signal", "at": {"line": 22}}
+]}

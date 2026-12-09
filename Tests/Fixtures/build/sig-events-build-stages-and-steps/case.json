@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - build-started (format wrappa-events/1, target), stage-started and stage-finished, step-started and step-finished, signing, installed, build-finished; a step is its number, stage, position, of, keyword and at",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a TRIGGER isn't counted among the steps: it has no step events, and its trigger is reported between the events of the steps around it",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it, before the line after it",
+    "docs/swift-api.md § \"Building\" - the events are the builder's, in one stream, in order"
+  ],
+  "about": "A build of a stage FROM another reports each stage and step in order, the steps numbered across the build and positioned in their stage, TRIGGERs not counted, each trigger with its data where the run order reaches it, then signing, installing and the build's end.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

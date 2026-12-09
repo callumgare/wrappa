@@ -1,0 +1,14 @@
+APP --default-id=com.example.sig
+SIGNAL done ON FILE "Resources/done.flag"
+SIGNAL hosts-changed ON LOG "/etc/hosts" CONTAINS "example"
+SIGNAL seen ON MANUAL TRIGGER
+ON FILE "Resources/other.flag"
+  TRIGGER seen
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+
+STAGE game
+  SIGNAL in-stage ON FILE "Resources/done.flag"
+  RUN /usr/bin/true
+END

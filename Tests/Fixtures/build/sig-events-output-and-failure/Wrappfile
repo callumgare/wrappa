@@ -1,0 +1,7 @@
+APP --default-id=com.example.sig
+START echo from-the-process AS talker
+RUN echo to-stdout && echo to-stderr >&2
+WAIT talker
+RUN exit 4
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"TRIGGER\" - its data is given as options, one for each of the signal's FIELDs, checked against its kind; one with no --default must be given",
+    "docs/wrappfile/types.md § \"A value in a word\" - a word with no ${…}, given to a slot whose kind isn't text, is read as JSON, and is an error if it doesn't parse as the slot's kind",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A TRIGGER leaving out a field with no default, giving a number field text, or giving an option that's no field of the signal is an error; one leaving out a field with a default isn't.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

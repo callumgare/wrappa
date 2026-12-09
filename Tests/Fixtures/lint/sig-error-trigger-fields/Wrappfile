@@ -1,0 +1,12 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+  FIELD phase --default=copying
+END
+TRIGGER progress
+TRIGGER progress --done=abc
+TRIGGER progress --done=1 --flie=x
+TRIGGER progress --done=2
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

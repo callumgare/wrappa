@@ -1,0 +1,60 @@
+APP --default-id=com.example.sig
+STATE phase = "starting"
+SIGNAL copying
+  PARAM installer --kind=process
+  PARAM tries --kind=number --default=1
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+)"
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+SIGNAL phase-changed
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+SIGNAL up
+  PARAM server --kind=process
+  ON LOG "${param.server.output}" CONTAINS "ready"
+END
+SIGNAL ended
+  PARAM p --kind=process
+  ON PROCESS p --end
+END
+SIGNAL steam-running ON PROCESS --named="Steam" --start
+SIGNAL stuck ON QUIET copying --for=10m
+ON SIGNAL copying --latest --when=${signal.copying.total > 0}
+  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+END
+ON STATE CHANGE phase
+  TRIGGER phase-changed --name=${state.phase}
+END
+ON CONDITION state.phase == "installing"
+  TRIGGER phase-changed --name=install-began
+END
+ON SIGNAL ended
+  IF signal.ended.code != 0
+    TRIGGER phase-changed --name="exited ${signal.ended.code}"
+  END
+END
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir -p Resources/work
+  SIGNAL stalled ON STALLED "Resources/work" --for=10m
+  SET phase = "installing"
+  START --ready-when=up --monitor-process=ended /bin/sleep 5 AS server
+  RUN --monitor-process=copying --fail-when=stuck --fail-when=stalled --timeout=2h /usr/bin/true
+  STOP server
+  START --monitor-process=copying /bin/sleep 5 AS again
+  WAIT again
+  RUN --done-when=steam-running /usr/bin/true
+  TRIGGER progress --done=1 --total=1
+  ON BUILD END
+    SET phase = "packed"
+    RUN /usr/bin/true
+  END
+END

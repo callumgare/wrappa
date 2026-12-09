@@ -1,0 +1,12 @@
+APP --default-id=com.example.sig
+SIGNAL installed
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" CONTAINS "done"
+END
+SIGNAL stuck ON QUIET installed --for=1m
+SIGNAL phase ON MANUAL TRIGGER
+TRIGGER installed
+TRIGGER stuck
+TRIGGER phase
+RUN --monitor-process=installed /usr/bin/true
+LAUNCH /usr/bin/true

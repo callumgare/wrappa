@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - arming a signal while it's armed is an error, naming both causes",
+    "docs/wrappfile/instructions.md § \"SIGNAL\" - arming it while it's armed is an error naming both causes",
+    "docs/cli.md § \"What it checks\" - no signal is armed while it's already armed, where the plan shows it"
+  ],
+  "about": "A signal armed by a started process's --monitor-process is armed again by a second START, in an IF branch this Mac takes, while the first is alive: the plan fails at the second, naming both processes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

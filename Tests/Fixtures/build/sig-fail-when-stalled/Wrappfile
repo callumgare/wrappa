@@ -1,0 +1,8 @@
+APP --default-id=com.example.sig
+LAUNCH /usr/bin/true
+
+STAGE game
+  RUN mkdir -p Resources/work
+  SIGNAL stalled ON STALLED "Resources/work" --for=2s
+  RUN --fail-when=stalled --timeout=60s echo data > Resources/work/a && exec sleep 30
+END

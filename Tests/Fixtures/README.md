@@ -46,6 +46,24 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
   names. `plan/`'s `error.json` takes it too. A `download-failed` error has
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`).
 
+### Events
+
+A case may also have `events.json`, checked against the build's events as
+`wrappa build --events json` prints them (a list of objects, each with its
+`kind`), whether the build succeeds or fails. It's a list of expectations,
+each checked against the whole list of events on its own:
+
+- `{"$inOrder": [ … ]}`: each element matches an event as a subset, in
+  that order, with any others between them.
+- `{"$inOrder": [ … ], "$only": <pattern>}`: the events matching
+  `<pattern>` (as a subset) are exactly those listed, in that order: none
+  more, none fewer.
+
+```json
+[{"$inOrder": [{"kind": "step-finished", "step": {"number": 1}}, {"kind": "trigger", "signal": "phase"}]},
+ {"$inOrder": [{"kind": "trigger", "data": {"name": "a"}}], "$only": {"kind": "trigger"}}]
+```
+
 ### Downloads and archives
 
 A case that downloads or unpacks may also have (a `plan/` or `lint/` case

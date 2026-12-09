@@ -1,0 +1,23 @@
+APP --default-id=com.example.sig
+SIGNAL stepped
+  ON MANUAL TRIGGER
+  FIELD n --kind=number
+END
+SIGNAL milestone
+  ON MANUAL TRIGGER
+  FIELD n --kind=number
+  FIELD big --kind=bool
+END
+ON SIGNAL stepped --when=${signal.stepped.n > 1}
+  IF signal.stepped.n >= 3
+    TRIGGER milestone --n=${signal.stepped.n} --big=true
+  ELSE
+    TRIGGER milestone --n=${signal.stepped.n} --big=false
+  END
+END
+RUN /usr/bin/true
+TRIGGER stepped --n=1
+RUN /usr/bin/true
+TRIGGER stepped --n=2
+TRIGGER stepped --n=3
+LAUNCH /usr/bin/true

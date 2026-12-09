@@ -1,0 +1,18 @@
+APP --default-id=com.example.sig
+STATE phase = "a"
+SIGNAL done ON MANUAL TRIGGER
+ON STATE CHANGE phase
+  SET phase = "b"
+END
+ON BUILD END
+  STATE late = 1
+  APP --name=Late
+  ON SIGNAL done
+  END
+  RUN echo ${state.phase}
+END
+LAUNCH
+  ON BUILD END
+    RUN /usr/bin/true
+  END
+END

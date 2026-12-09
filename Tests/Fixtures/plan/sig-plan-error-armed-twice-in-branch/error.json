@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"check": "armed-twice", "at": {"line": 8}}], "message-contains": ["installer-a", "installer-b"]}

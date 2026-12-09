@@ -1,0 +1,28 @@
+APP --default-id=com.example.sig
+STATE foo = "top"
+SIGNAL foo-changed
+  ON MANUAL TRIGGER
+  FIELD by --kind=text
+  FIELD value --kind=text
+END
+LAUNCH /usr/bin/true
+
+STAGE base
+  ON STATE CHANGE foo
+    TRIGGER foo-changed --by=base --value=${state.foo}
+  END
+  SET foo = "base"
+END
+
+STAGE builder
+  RUN mkdir -p some && touch some/file
+  SET foo = "builder"
+END
+
+STAGE main FROM base
+  ON STATE CHANGE foo
+    TRIGGER foo-changed --by=main --value=${state.foo}
+  END
+  ADD stage://builder/some/file Resources/
+  SET foo = "main"
+END

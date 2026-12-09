@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"`QUIET`: nothing for a while\" - it triggers once that long passes with no trigger of any of the signals it names; each trigger restarts the count; it has no data",
+    "docs/wrappfile/instructions.md § \"RUN\" - --fail-when ends the process when the signal is triggered and fails the step, naming the trigger",
+    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - where progress shows in several ways, QUIET over the signals watching each does the same"
+  ],
+  "about": "A command that writes a log line and a file, then hangs, is ended when neither its log nor its folder has changed for two seconds, well before its timeout, failing the step and naming the QUIET signal.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

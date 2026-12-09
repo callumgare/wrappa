@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Declaring a signal\" - a signal with no parameters declared at the top level whose watcher reads the tree is an error, whether or not a target is given; so is a top-level ON with its watcher written in place that reads the tree",
+    "docs/execution-model.md § \"A signal at the top level\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "At the top level, a FILE signal and an ON FILE written in place, each reading the tree, are errors even in the default build, which has a tree there; a LOG of an allowed file outside the app, and a FILE signal in a stage, aren't.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["/etc/hosts"], "inputs": {}}
+}

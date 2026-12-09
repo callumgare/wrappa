@@ -1,0 +1,16 @@
+APP --default-id=com.example.sig
+SIGNAL phase
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+LAUNCH /usr/bin/true
+
+STAGE base
+  RUN mkdir Resources
+END
+
+STAGE game FROM base
+  TRIGGER phase --name=installing
+  RUN echo installing > Resources/a.txt
+  TRIGGER phase --name=done
+END

@@ -1,0 +1,11 @@
+APP --default-id=com.example.sig
+STATE phase = "starting"
+SIGNAL phase ON MANUAL TRIGGER
+SIGNAL mode ON MANUAL TRIGGER
+RUN echo ${state.phase}
+LAUNCH /usr/bin/true
+
+STAGE game
+  STATE mode = "windowed"
+  RUN echo ${state.mode}
+END

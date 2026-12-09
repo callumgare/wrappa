@@ -160,14 +160,26 @@ there's nothing):
   launch needs them to make, check and lock. They're in the order each was
   first declared along the run order, and an entry's `names` are sorted.
 - **`signals`**, **`space`** and **`warnings`** are as above, and
-  [The space it needs](#the-space-it-needs) says. A signal's `triggers`
+  [The space it needs](#the-space-it-needs) says. **`signals`** are in the
+  order each was first declared along the run order, each its `name`, its
+  `schema` and its `triggers`; an `ON`'s watcher written in place is
+  unnamed, and isn't among them. A signal's `schema` is
+  `{"type": "object", "properties": {…}, "required": […]}`: each field of
+  its data in the JSON form, its `FIELD`s' and its watcher's own
+  ([wrappfile/states-and-signals.md § "A trigger's data"](../wrappfile/states-and-signals.md#a-triggers-data)),
+  and in `required`, in the order they're declared, the `FIELD`s with no
+  `--default`. A signal's `triggers`
   are those that follow the run order, in order, each
   `{"data": {…}, "after-step": <number>, "at": <at>}`: its data, the
-  `number` of the step it follows (`0` before the first), as the builder's
-  events count steps
+  `number` of the last step the build starts before it's reported (`0`
+  before the first), as the builder's events count steps, a `TRIGGER`
+  not being one
   ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
-  and where it's written. A signal whose triggers are known only as the
-  build runs (a watcher's, a code instruction's) has `"triggers": null`.
+  and where the `TRIGGER` that makes it is written (in an `ON`'s body, the
+  body's line). A signal whose triggers are known only as the
+  build runs (a watcher's, a code instruction's) has `"triggers": null`;
+  a `MANUAL TRIGGER` signal has a list, empty if only `ON`s hearing
+  moments trigger it.
 - **`stages`** are in the run order, a stage another one's step needs
   (`FROM`, `ADD stage://`) before it, as it's built first; each a `name`
   (as its `STAGE` declares it, a module's through the module's name as the
@@ -185,7 +197,8 @@ there's nothing):
   `REGISTER`), whose values are already in the steps that read them.
   What starts, stops or waits for a process, and what places or removes a
   mount (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), are steps, as is a
-  `TRIGGER` between steps. A step's `alive` lists what's alive as it
+  `TRIGGER` between steps, though the builder's events don't number it
+  among the build's steps. A step's `alive` lists what's alive as it
   starts, not its own `RUN --mount`, which is the step's. An
   `IF` decided while planning, a `FOR`, and a custom instruction are
   there as the steps they come to, each step's `via` naming the custom
@@ -193,7 +206,8 @@ there's nothing):
 - **`build-end`** is the target's
   [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) steps, in the
   order they'll run (last-registered first), each with where it was
-  written; `{"steps": []}` with none. In text, they're under `BUILD END`,
+  written, nodes as a stage's are (a `SET` among them isn't one, its value
+  being in the steps that read it); `{"steps": []}` with none. In text, they're under `BUILD END`,
   after the last stage.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`

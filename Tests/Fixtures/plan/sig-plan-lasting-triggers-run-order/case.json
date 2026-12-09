@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a signal's triggers are those that follow the run order, in order, each its data, the number of the last step started before it (0 before the first) and where its TRIGGER is written",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a trigger that follows the run order is reported when the build reaches it",
+    "docs/wrappfile/states-and-signals.md § \"The run order\" - a stage it adds from runs at the step that adds from it",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a TRIGGER isn't counted among the steps"
+  ],
+  "about": "With a target, the top level's TRIGGER comes first (no step before it), then base's, then main's up to its ADD, builder's (run at that ADD), and the rest of main's, each with the number of the last step started before it, TRIGGERs not counted.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "main"}
+}

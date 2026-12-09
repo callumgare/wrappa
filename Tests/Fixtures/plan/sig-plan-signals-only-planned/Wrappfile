@@ -1,0 +1,19 @@
+APP --default-id=com.example.sig
+SIGNAL everywhere ON MANUAL TRIGGER
+IF platform.arch == "x86_64"
+  SIGNAL intel-only ON MANUAL TRIGGER
+END
+LAUNCH /usr/bin/true
+
+STAGE unused
+  SIGNAL unused-signal ON MANUAL TRIGGER
+  RUN /usr/bin/true
+END
+
+STAGE game
+  SIGNAL game-signal ON MANUAL TRIGGER
+  ON LOG "Resources/install.log" CONTAINS "done"
+    TRIGGER game-signal
+  END
+  RUN mkdir Resources && touch Resources/install.log
+END

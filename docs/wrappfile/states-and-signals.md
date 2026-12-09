@@ -121,7 +121,7 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 | `lock-waiting` | a lock is taken by another, and the step waits | `lock` (below), `holder` (as the lock file records it, [stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)) |
 | `lock-taken` | the lock it waited for is its | `lock` |
 | `download-progress` | a download goes on, at most once a second for each | `url`, `received` (bytes), `total` (bytes, or `null` when the server doesn't say) |
-| `output` | a step or started process writes a line | `source` (a `step`, or a `process`: its `AS` name), `stream` (`stdout` or `stderr`), `line` |
+| `output` | a step or started process writes a line | `source` (`{"step": <step>}`, or `{"process": <its AS name, or null>}`), `stream` (`stdout` or `stderr`), `line` |
 | `output-dropped` | lines were dropped for a reader that fell behind ([swift-api.md § "Building"](../swift-api.md#building)) | `source`, `count` |
 | `warning` | something worth knowing that isn't an error (a hint not followed, an input given that isn't read) | `message`, `at` (where in a Wrappfile, if anywhere) |
 | `signing-started`, `signing-finished` | the app is signed | `identity` (`ad hoc`, or the identity's name) |
@@ -132,7 +132,15 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 - **A `step`** is `{"number": 5, "stage": "game", "position": 3, "of": 7,
   "keyword": "RUN", "at": {"file": "Wrappfile", "line": 12}}`, as the plain
   form writes it: `#5 [game 3/7] RUN ./install.sh`. `number` counts the
-  build's steps in the run order, from 1.
+  build's steps in the run order, from 1, on through the
+  [`ON BUILD END`](instructions.md#on-build-end) steps.
+- **A `TRIGGER` isn't counted among the steps**: it has no `step-started`
+  or `step-finished`, and no `number`, `position` or `of` counts it. Its
+  `trigger` event is reported where the run order reaches it, between the
+  events of the steps around it.
+- **The plan's warnings** (an input given that the target never reads) are
+  reported as `warning` events right after `build-started`, before the
+  first stage starts.
 - **A restored step is reported as any step is**: each step a restored
   layer covers has its own `step-started` and `step-finished`, with the
   outcome `restored`. A stage the build doesn't build at all, as nothing
@@ -158,10 +166,14 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   signal in an `IF` branch not taken, or in a stage the target doesn't need,
   isn't in the plan, so a caller can check before the build starts that it
   has the signals it needs ([building/planning.md](../building/planning.md)).
+  An `ON` with its watcher written in place is an unnamed signal, so it has
+  no name to follow: it isn't in the plan, and its own triggers aren't
+  reported, only the signals its body triggers.
 - **A trigger that follows the run order is reported when the build reaches
   it**, before the line after it: a [`TRIGGER`](instructions.md) between
   steps, and one from a state changing or a condition becoming true, at the
-  `SET` that does it. It's *lasting*: when a
+  `SET` that does it, and one an `ON SIGNAL`'s body triggers on hearing a
+  lasting trigger, right after the trigger it heard. It's *lasting*: when a
   layer is restored, the lasting triggers of the steps it covers are
   reported again, in order, from the plan being built, not from the layer,
   so a caller hears the same whether the build ran or was restored, and
@@ -358,8 +370,9 @@ END
   watcher reads the tree (a `FILE` path in it) is an error, whether or not a
   target is given, as the same Wrappfile can be built either way
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-  One with parameters is armed by a step in a stage, and watches that
-  stage's tree.
+  So is a top-level `ON` with its watcher written in place that reads the
+  tree, being an unnamed signal with no parameters armed there. One with
+  parameters is armed by a step in a stage, and watches that stage's tree.
 - **A custom instruction can return one**, which the caller names with `AS`
   (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`), so a module's
   signal can be made as many times as it's needed
@@ -417,6 +430,15 @@ Each trigger carries what its watcher found: a `MATCHES`'s named groups, a
 `MANUAL TRIGGER`'s fields as its `TRIGGER` gives them, a code instruction's
 as its work sends them. A `QUIET` has none. Each is a value
 ([types.md](types.md)).
+
+- **A watcher's own fields have kinds of their own**: a `FILE`'s `path` is
+  text, the path it watches as a plan writes a path (in the app, from its
+  `Contents/`, as `Resources/done.flag`; outside it, in full); a `GROWS`'s
+  `size` an integer, the folder's size in bytes; a `PROCESS … --end`'s
+  `code` an integer, its exit status. A `MATCHES`'s named group is text, or
+  its `FIELD`'s kind.
+- **A `TRIGGER`'s data holds every field**: one it doesn't give has its
+  `FIELD`'s `--default`.
 
 - **Only a named signal's data can be read**, as
   `${signal.<name>.<field>}` (`${wine::signal.<name>.<field>}` for a module's),
@@ -593,7 +615,10 @@ an unnamed signal with no parameters, armed from its line
   - **`ON CONDITION <expression>` runs its body at the `SET` that makes its
     condition true**, before the next line, in the same way, so that
     trigger too is the same in every build of the target, and is replayed
-    from a restored layer.
+    from a restored layer. Making it true is a `SET` after which it's true
+    when it was false before: one already true at the `ON`'s line doesn't
+    trigger there, nor at a `SET` that leaves it true, only once a `SET`
+    has made it false and another true again.
 
   - **At the top level**, an `ON` is allowed and listens, as what doesn't
     need a tree takes effect there; its `TRIGGER`s need none

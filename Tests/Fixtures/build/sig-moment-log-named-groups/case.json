@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - RUN --monitor-process arms the signal with the process the step runs; its output is read through the parameter",
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - each trigger carries a MATCHES's named groups, converted by FIELD --kind=number",
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - wrappa reads a LOG in order, so no line is missed",
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a step ends only once its signals' ONs are done: after the process exits, wrappa reads each watcher a last time",
+    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a trigger that follows a process is a moment, reported as it happens, as is what an ON triggers on hearing one"
+  ],
+  "about": "Each line of the step's output matching the regex triggers the signal with its named groups as numbers, the line that doesn't match triggers nothing, and the ON listening triggers a progress signal from that data; the last line, written as the process exits, is still read, and every trigger comes before the step finishes.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

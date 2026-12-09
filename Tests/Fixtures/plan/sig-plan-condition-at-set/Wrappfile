@@ -1,0 +1,13 @@
+APP --default-id=com.example.sig
+STATE copied = 3
+SIGNAL enough ON MANUAL TRIGGER
+ON CONDITION state.copied >= 2
+  TRIGGER enough
+END
+RUN /usr/bin/true
+SET copied = 4
+SET copied = 1
+RUN /usr/bin/true
+SET copied = 2
+SET copied = 5
+LAUNCH /usr/bin/true

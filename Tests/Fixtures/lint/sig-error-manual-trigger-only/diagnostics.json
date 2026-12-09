@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "manual-trigger-only", "at": {"line": 8}},
+  {"check": "manual-trigger-only", "at": {"line": 9}}
+]}

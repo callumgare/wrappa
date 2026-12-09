@@ -1,0 +1,5 @@
+{"build-end": {"steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "built", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 8}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "packed", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 5}}
+]},
+ "launch": {"states": {"phase": "packed"}}}

@@ -1,0 +1,20 @@
+APP --default-id=com.example.sig
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+  FIELD total --kind=number --min=1
+  FIELD phase --one-of=copying,patching --default=copying
+END
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+) of (?<total>\d+): (?<file>.*)"
+  FIELD done --kind=number
+  FIELD total --kind=number
+END
+SIGNAL stuck ON QUIET copying --for=10m
+ON SIGNAL copying
+  TRIGGER progress --done=${signal.copying.done} --total=${signal.copying.total}
+END
+RUN --monitor-process=copying /usr/bin/true
+TRIGGER progress --done=3 --total=12
+LAUNCH /usr/bin/true

@@ -1,0 +1,15 @@
+STATE phase = "start"
+APP --default-id=com.example.sig
+ON BUILD END
+  SET phase = "packed"
+  RUN echo ${state.phase}
+END
+ON BUILD END
+  RUN echo ${state.phase}
+  SET phase = "cleaned"
+END
+RUN /usr/bin/true
+SET phase = "built"
+LAUNCH
+  RUN echo ${state.phase}
+END

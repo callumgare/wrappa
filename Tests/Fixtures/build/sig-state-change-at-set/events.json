@@ -1,0 +1,14 @@
+[
+  {"$inOrder": [
+    {"kind": "step-finished", "step": {"number": 1}},
+    {"kind": "trigger", "signal": "phase-changed", "data": {"name": "installing"}, "replayed": false},
+    {"kind": "step-started", "step": {"number": 2}},
+    {"kind": "step-finished", "step": {"number": 2}},
+    {"kind": "trigger", "signal": "phase-changed", "data": {"name": "done"}, "replayed": false},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]},
+  {"$inOrder": [
+    {"kind": "trigger", "data": {"name": "installing"}},
+    {"kind": "trigger", "data": {"name": "done"}}
+  ], "$only": {"kind": "trigger"}}
+]

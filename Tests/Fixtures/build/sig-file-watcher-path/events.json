@@ -1,0 +1,10 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "appeared", "data": {"path": "Resources/done.flag"}, "replayed": false}
+  ], "$only": {"kind": "trigger"}},
+  {"$inOrder": [
+    {"kind": "step-started", "step": {"number": 2}},
+    {"kind": "trigger", "signal": "appeared"},
+    {"kind": "step-finished", "step": {"number": 2}}
+  ]}
+]

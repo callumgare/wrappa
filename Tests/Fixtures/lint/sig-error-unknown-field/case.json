@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a field is checked when planning: a regex is known by then, so ${signal.copying.flie} fails the plan; a QUIET has none",
+    "docs/cli.md § \"What it checks\" - each field read is one its watcher gives",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A field a LOG's regex doesn't name, any field of a QUIET signal, and a field a MANUAL TRIGGER signal doesn't declare are errors; a named group with no FIELD is read as text.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - only a named signal's data can be read, and only in an ON listening to that signal; read anywhere else, it fails the plan",
+    "docs/wrappfile/instructions.md § \"ON\" - a named signal's data is read in it if it listens to that signal",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A trigger's data read by a step, by a TRIGGER between steps, or in an ON listening to another signal is an error; read in an ON listening to its signal, it isn't.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

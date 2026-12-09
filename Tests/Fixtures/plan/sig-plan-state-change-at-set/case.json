@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - ON STATE CHANGE runs its body at the SET, before the next line, so it reads the value that SET gave",
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - a SET to the value it already has isn't a change",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - an ON listens from its line",
+    "docs/building/planning.md § \"Its schema\" - a trigger's at is where the TRIGGER that makes it is written, in an ON's body the body's line"
+  ],
+  "about": "An ON STATE CHANGE's body triggers at each SET that changes the state after the ON's line, reading the new value: not at a SET above it, nor at a SET to the same value.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,4 @@
+{"errors": [
+  {"check": "signal-and-state-share-name", "at": {"line": 3}},
+  {"check": "signal-and-state-share-name", "at": {"line": 9}}
+]}

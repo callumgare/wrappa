@@ -1,0 +1,18 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "copying", "data": {"done": 1, "total": 4}, "replayed": false},
+    {"kind": "trigger", "signal": "copying", "data": {"done": 2, "total": 4}, "replayed": false},
+    {"kind": "trigger", "signal": "copying", "data": {"done": 4, "total": 4}, "replayed": false}
+  ], "$only": {"kind": "trigger", "signal": "copying"}},
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 25}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 50}, "replayed": false},
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}, "replayed": false}
+  ], "$only": {"kind": "trigger", "signal": "progress"}},
+  {"$inOrder": [
+    {"kind": "step-started", "step": {"number": 1}},
+    {"kind": "trigger", "signal": "progress", "data": {"percent": 100}},
+    {"kind": "step-finished", "step": {"number": 1}, "outcome": "ran"},
+    {"kind": "step-started", "step": {"number": 2}}
+  ]}
+]

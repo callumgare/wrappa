@@ -1,0 +1,11 @@
+[
+  {"$inOrder": [
+    {"kind": "step-started", "step": {"number": 2}},
+    {"kind": "trigger", "signal": "logged", "replayed": false},
+    {"kind": "trigger", "signal": "stuck", "replayed": false},
+    {"kind": "step-finished", "step": {"number": 2}, "outcome": "failed"},
+    {"kind": "stage-finished", "stage": "game", "outcome": "failed"},
+    {"kind": "build-finished", "outcome": "failed"}
+  ]},
+  {"$inOrder": [{"kind": "trigger", "signal": "stuck"}], "$only": {"kind": "trigger", "signal": "stuck"}}
+]

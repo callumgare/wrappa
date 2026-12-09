@@ -1,0 +1,4 @@
+APP --default-id=com.example.sig
+INPUT edition --default=standard
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
