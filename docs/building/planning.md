@@ -174,9 +174,11 @@ there's nothing):
   after the last stage.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
-  (its arguments tagged values, as everything in a launch is, below)
-  for one program, `{"steps": [ <node>, … ]}` for a block, or `null` for an
-  app with `APP --executable`, which records none. Every app keeps it as
+  for one program, its arguments tagged values, as everything in a launch
+  is (below); `{"steps": [ <node>, … ], "states": {"<name>": <value>, …}}`
+  for a block, `states` holding each state the target has at the build's
+  end, with its value there, which the launch starts from; or `null` for
+  an app with `APP --executable`, which records none. Every app keeps it as
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
   launcher reads. An app with `APP --executable` has one too, with
@@ -205,19 +207,28 @@ there's nothing):
   it was written: its `file`, the Wrappfile's path from the folder of the
   Wrappfile the build was given (`Wrappfile`, `modules/steam.wrappfile`),
   and its `line` and `column`, counted from 1; `via` the custom
-  instructions it was expanded from, outermost first.
+  instructions it was expanded from, outermost first, `[]` for a node
+  written where it is (one an `IF` or `FOR` came to included). **`value`**
+  is what follows `=`, for a node that has one (a launch's `CONST`,
+  `STATE` and `SET`, a `MOUNT = {…}`), or absent.
 - **`body`** is a block's nodes, or `null`. A node whose block has
   branches (`IF`, `ELSE IF`, `ELSE`; `TRY` and its `ELSE`) has
   `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its
   place. A loop has its condition (`WHILE`, `UNTIL`) or its name and list
-  (`FOR`) as `"condition"`, `"name"` and `"list"`.
+  (`FOR`) as `"condition"`, `"name"` and `"list"`. In a build, an `IF` and
+  a `FOR` are planned away into the steps they come to; in a launch they're
+  kept, even when what they read is known when planned (then a tagged
+  `{"value": …}`). A `LAYER-HINT` is kept as a node with its `body`, in a
+  build's steps, as its layer is the build's to keep.
 - **A raw command** (`RUN`'s, `START`'s) is one argument,
   `{"command": [ <part>, … ]}`: each part a piece of text as written (`$$`
   already a `$`, and a continued line joined to the one before it by one
   space, the `\` and the line's indent taken out), or
   `{"read": <value>, "quoted": "none" | "double" | "single"}`, a `${…}` and
   where it stood in the shell's quotes (in a build's steps, `read` is the
-  value it worked out to; in a launch, a tagged value, below), each run
+  value it worked out to, of its own kind, so a number is a number; in a
+  launch, a tagged value, below, the command itself staying
+  `{"command": […]}`), each run
   of text between two of them one part, so whoever runs it quotes it as
   [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)
   says.

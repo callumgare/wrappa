@@ -314,7 +314,10 @@ set before it *ran*, so:
 - **A launch starts from the build's end**: with everything the target has at
   its end, and each state at its value there, as if the block were written
   after the target's last line. A `LAUNCH` block in a stage the target is
-  built `FROM` reads the target's values, not those at the `LAUNCH` line.
+  built `FROM` reads the target's values, not those at the `LAUNCH` line,
+  and a launch may read what's declared below its `LAUNCH` line: the rule
+  against reading from below is the build's
+  ([The top level](#the-top-level)), not the launch's.
 - **What it declares is the launch's own** (it may declare a `CONST`,
   `STATE` or `SIGNAL`), read below it in the launch. The build never sees
   it, and a stage built `FROM` this one doesn't inherit it.

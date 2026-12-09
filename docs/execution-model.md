@@ -154,7 +154,9 @@ limited is *when*, to keep three properties:
   planning. A build ends a step on a signal with `RUN --fail-when=` or
   `--done-when=` instead ([wrappfile/instructions.md](wrappfile/instructions.md)).
 - **Custom instructions are macros**, expanded while planning, and never
-  recursive, directly or through others.
+  recursive, directly or through others: a cycle is one error, at the
+  first `REGISTER INSTRUCTION` of it in the file, naming the chain, as a
+  stage's is.
 - **User functions that return a value are left out for now**, not
   forbidden: a function returning a value is a second kind of callable, to
   take on when a Wrappfile needs one. There are no built-in functions yet
