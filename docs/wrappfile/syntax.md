@@ -239,7 +239,18 @@ taken out, and the command's trailing spaces are dropped.
   says how to write it. So is a `${…}` straight after a `\`
   (`RUN wine C:\Games\${const.exe}`), as the shell would read the `\` and
   the value's quoting together; quote the `\` instead
-  (`'C:\Games\'${const.exe}`). A number or a boolean is written as JSON writes
+  (`'C:\Games\'${const.exe}`).
+
+  A value may stand outside quotes, inside `'…'` or `"…"`, and inside a
+  `$(…)` or `$((…))`, which starts afresh outside quotes wherever it's
+  written, so `"$(echo ${input.x})"` is quoted as outside quotes. Inside
+  `$'…'`, `$"…"` or backticks, and in a shell comment (a word starting
+  with `#`, outside quotes), it's an error, as nothing says how to quote
+  it there, or a line break in it would end the comment. A heredoc
+  (`<<`) has no lines of its own in a raw command, which is one line,
+  so a value beside one is read as anywhere else on the line.
+
+  A number or a boolean is written as JSON writes
   it. To have the shell read a value as shell syntax, which is rarely
   wanted, pass it through a variable the command sets
   (`RUN env FLAGS=${const.flags-text} sh -c 'make $$FLAGS'`).

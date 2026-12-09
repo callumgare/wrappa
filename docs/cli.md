@@ -234,6 +234,8 @@ above are implemented:
 | `escaped-value` | a `${…}` straight after a `\` in a raw command, which the shell would read together |
 | `words-after-closing` | an `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`) |
 | `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
+| `value-in-unsupported-quoting` | a `${…}` in a raw command inside `$'…'`, `$"…"` or backticks, where nothing says how to quote it |
+| `value-in-comment` | a `${…}` in a raw command's shell comment, which a line break in the value would end |
 | `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop |
 | `unexpected-assignment` | an ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`) |
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |

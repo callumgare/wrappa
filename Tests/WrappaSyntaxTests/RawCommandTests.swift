@@ -125,3 +125,41 @@ import WrappaSyntax
     #expect(parsed.asName == nil)
   }
 }
+
+/// @see docs/wrappfile/syntax.md § "A raw command"
+@Suite struct ShellContextTests {
+  @Test func aCommandSubstitutionIsUnquotedEvenInsideDoubleQuotes() {
+    #expect(rawText(node(#"RUN echo "$(echo ${input.x})""#)) == #"echo "$(echo {input.x|none})""#)
+    #expect(
+      rawText(node(#"RUN echo "$(echo "${a}") ${b}" $((1 + ${c})) '$(${d})'"#))
+        == #"echo "$(echo "{a|double}") {b|double}" $((1 + {c|none})) '$({d|single})'"#)
+  }
+
+  @Test func aValueInBackticksIsAnError() {
+    let tree = parse(#"RUN echo "`echo ${input.x}`""#)
+    #expect(tree.problems.map(\.check) == ["value-in-unsupported-quoting"])
+    #expect(tree.problems[0].location == location(1, 17))
+  }
+
+  @Test func aValueInAShellCommentIsAnError() {
+    let tree = parse("RUN echo hi # ${input.x}\nRUN echo a#${b}; #${c}")
+    #expect(tree.problems.map(\.check) == ["value-in-comment", "value-in-comment"])
+    #expect(tree.problems.map(\.location) == [location(1, 15), location(2, 19)])
+  }
+
+  @Test func aValueInAnsiCOrLocalizedQuotesIsAnError() {
+    let tree = parse(#"RUN echo $'a ${input.x} b' $"${y}""#)
+    #expect(
+      tree.problems.map(\.check) == [
+        "value-in-unsupported-quoting", "value-in-unsupported-quoting",
+      ])
+  }
+
+  @Test func anEscapedDollarOpensNothing() {
+    #expect(rawText(node(#"RUN echo \$'a' ${x}"#)) == #"echo \$'a' {x|none}"#)
+  }
+
+  @Test func aHeredocOnItsOneLineIsAnOrdinaryContext() {
+    #expect(rawText(node("RUN cat <<EOF ${x}")) == "cat <<EOF {x|none}")
+  }
+}

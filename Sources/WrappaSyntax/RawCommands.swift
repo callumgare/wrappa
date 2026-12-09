@@ -4,16 +4,46 @@
 /// in, and its values.
 struct RawScan {
   enum Element {
-    /// A character, the shell's quotes it was read in, and whether a `\` escaped it.
-    case character(Character, quoting: ShellQuoting, escaped: Bool)
+    /// A character, whether it's outside every quote and substitution, and whether a `\`
+    /// escaped it.
+    case character(Character, outer: Bool, escaped: Bool)
     /// `$$`, a `$` for the shell.
     case dollar
     case value(Expression, quoting: ShellQuoting)
   }
 
+  /// A context the shell reads a character in.
+  ///
+  /// See docs/wrappfile/syntax.md § "A raw command" - the shell contexts a value may
+  /// stand in.
+  enum Context: Equatable {
+    /// Outside quotes, at the top or inside `$(…)` or `$((…))`, with the `(`s still open
+    /// in it.
+    case unquoted(parentheses: Int)
+    case single
+    case double
+    /// `$'…'`, whose `\` escapes are the shell's.
+    case ansiC
+    /// `$"…"`, translated by the shell.
+    case localized
+    /// `` `…` ``, whose quoting rules the shell leaves undefined for what's inside.
+    case backtick
+    /// A shell comment, to the end of the command.
+    case comment
+
+    /// Whether a line can't continue inside it: it's a quote.
+    var isQuote: Bool {
+      switch self {
+      case .single, .double, .ansiC, .localized: true
+      default: false
+      }
+    }
+  }
+
   var elements: [Element] = []
-  var quoting = ShellQuoting.none
-  /// Where the shell's open quote is, inside one.
+  /// The contexts open, the outermost first: never empty.
+  var contexts: [Context] = [.unquoted(parentheses: 0)]
+  /// Where the shell's innermost open quote is, inside one.
   var quoteLocation: SourceLocation?
   /// Whether the last character was a `\` the shell reads as escaping the next.
   var escaped = false
@@ -21,36 +51,90 @@ struct RawScan {
   /// location: for finding a `START`'s `AS <name>`.
   var wordStarts: [(index: Int, location: SourceLocation)] = []
 
+  var context: Context { contexts[contexts.count - 1] }
+  /// Whether the scan is outside every quote, substitution and comment.
+  var atOuter: Bool { contexts.count == 1 }
+  var inQuote: Bool { context.isQuote }
+
   var atWordBoundary: Bool {
     guard let last = elements.last else { return true }
-    if case .character(let character, quoting: .none, escaped: false) = last {
+    if case .character(let character, outer: true, escaped: false) = last {
       return character.isBlank
     }
     return false
   }
 
-  /// Follows the shell's quotes past one character.
+  /// Whether a `#` here starts a shell comment: it starts a word, outside quotes.
+  var atCommentStart: Bool {
+    guard case .unquoted = context, !escaped else { return false }
+    guard let last = elements.last else { return true }
+    switch last {
+    case .character(let character, _, escaped: false):
+      return character.isBlank || ";&|()".contains(character)
+    default: return false
+    }
+  }
+
+  /// Follows the shell's quotes, substitutions and comments past one character, given
+  /// the one after it.
   mutating func follow(_ character: Character, at location: SourceLocation) {
     if escaped {
       escaped = false
       return
     }
-    switch (quoting, character) {
-    case (.none, "\\"), (.double, "\\"): escaped = true
-    case (.none, "'"):
-      quoting = .single
-      quoteLocation = location
-    case (.none, "\""):
-      quoting = .double
-      quoteLocation = location
-    case (.single, "'"), (.double, "\""): quoting = .none
+    switch context {
+    case .unquoted(let parentheses): followUnquoted(character, parentheses, at: location)
+    case .single: if character == "'" { contexts.removeLast() }
+    case .ansiC:
+      if character == "\\" { escaped = true } else if character == "'" { contexts.removeLast() }
+    case .double, .localized:
+      switch character {
+      case "\\": escaped = true
+      case "\"": contexts.removeLast()
+      case "`": contexts.append(.backtick)
+      default: break
+      }
+    case .backtick: followBacktick(character, at: location)
+    case .comment: break
+    }
+  }
+
+  private mutating func followUnquoted(
+    _ character: Character, _ parentheses: Int, at location: SourceLocation
+  ) {
+    switch character {
+    case "\\": escaped = true
+    case "'": open(.single, at: location)
+    case "\"": open(.double, at: location)
+    case "`": contexts.append(.backtick)
+    case "(": contexts[contexts.count - 1] = .unquoted(parentheses: parentheses + 1)
+    case ")" where parentheses > 0:
+      contexts[contexts.count - 1] = .unquoted(parentheses: parentheses - 1)
+    case ")" where contexts.count > 1: contexts.removeLast()
     default: break
     }
   }
 
+  private mutating func followBacktick(_ character: Character, at location: SourceLocation) {
+    switch character {
+    case "\\": escaped = true
+    case "`": contexts.removeLast()
+    case "'": open(.single, at: location)
+    case "\"": open(.double, at: location)
+    default: break
+    }
+  }
+
+  mutating func open(_ context: Context, at location: SourceLocation) {
+    contexts.append(context)
+    if context.isQuote { quoteLocation = location }
+  }
+
   /// Drops the blanks ending the command; a blank a `\` escapes is the shell's.
   mutating func trimBlanks() {
-    while case .character(let character, _, escaped: false)? = elements.last, character.isBlank {
+    while case .character(let character, _, escaped: false)? = elements.last,
+      character.isBlank
+    {
       elements.removeLast()
     }
   }
@@ -59,7 +143,7 @@ struct RawScan {
   func plainText(_ range: Range<Int>) -> String? {
     var text = ""
     for element in elements[range] {
-      guard case .character(let character, quoting: .none, escaped: false) = element else {
+      guard case .character(let character, outer: true, escaped: false) = element else {
         return nil
       }
       text.append(character)
@@ -93,19 +177,22 @@ extension ParseState {
     let location = cursor.location
     var scan = RawScan()
     while let character = cursor.current {
-      if cursor.atContinuation && !scan.escaped && scan.quoting != .none {
+      if cursor.atContinuation && !scan.escaped && scan.inQuote {
         reportUnclosedShellQuote(scan)
         cursor.skipContinuedLines()
         break
       }
       if cursor.atContinuation && !scan.escaped {
         scan.trimBlanks()
-        scan.elements.append(.character(" ", quoting: .none, escaped: false))
+        scan.elements.append(.character(" ", outer: scan.atOuter, escaped: false))
         guard cursor.continueLine() else { break }
         cursor.skipBlanks()
         continue
       }
-      if scan.quoting == .none && !character.isBlank && scan.atWordBoundary {
+      if character == "#" && scan.atCommentStart {
+        scan.contexts.append(.comment)
+      }
+      if scan.atOuter && !character.isBlank && scan.atWordBoundary {
         scan.wordStarts.append((scan.elements.count, cursor.location))
       }
       if character == "$" {
@@ -113,7 +200,7 @@ extension ParseState {
         continue
       }
       scan.elements.append(
-        .character(character, quoting: scan.quoting, escaped: scan.escaped))
+        .character(character, outer: scan.atOuter, escaped: scan.escaped))
       scan.follow(character, at: cursor.location)
       cursor.advance()
     }
@@ -141,11 +228,13 @@ extension ParseState {
     return (parts.isEmpty ? nil : RawCommand(parts: parts, location: location), asName)
   }
 
-  /// A `$` in a raw command: `$$` is a `$`, `${…}` a value, and anything else the shell's.
+  /// A `$` in a raw command: `$$` is a `$`, `${…}` a value, and anything else the
+  /// shell's, whose `$(`, `$'` and `$"` open contexts of their own.
   private mutating func scanRawDollar(into scan: inout RawScan) {
     let escaped = scan.escaped
     scan.escaped = false
-    switch cursor.peek() {
+    let next = cursor.peek()
+    switch next {
     case "$":
       scan.elements.append(.dollar)
       cursor.advance(by: 2)
@@ -157,12 +246,63 @@ extension ParseState {
             + "`\\` instead, as in 'C:\\Games\\'${…}, or use a command runner that reads "
             + "paths its own way.", at: cursor.location)
       }
-      let quoting = scan.quoting
+      let location = cursor.location
+      let quoting = valueQuoting(in: scan.context, at: location)
       scan.elements.append(.value(scanValue(), quoting: quoting))
+    case "(", "'", "\"":
+      scan.elements.append(.character("$", outer: scan.atOuter, escaped: escaped))
+      cursor.advance()
+      if !escaped { openDollarContext(next, into: &scan) }
     default:
-      scan.elements.append(.character("$", quoting: scan.quoting, escaped: escaped))
+      scan.elements.append(.character("$", outer: scan.atOuter, escaped: escaped))
       cursor.advance()
     }
+  }
+
+  /// After a `$`: `$(` (and `$((`) opens an unquoted context of its own, in quotes or
+  /// out, and `$'` and `$"` open their quotes, outside quotes.
+  private mutating func openDollarContext(_ next: Character?, into scan: inout RawScan) {
+    let location = cursor.location
+    switch (scan.context, next) {
+    case (.single, _), (.ansiC, _), (.comment, _): return
+    case (_, "("):
+      scan.elements.append(.character("(", outer: scan.atOuter, escaped: false))
+      cursor.advance()
+      scan.contexts.append(.unquoted(parentheses: 0))
+    case (.unquoted, "'"):
+      scan.elements.append(.character("'", outer: scan.atOuter, escaped: false))
+      cursor.advance()
+      scan.open(.ansiC, at: location)
+    case (.unquoted, "\""):
+      scan.elements.append(.character("\"", outer: scan.atOuter, escaped: false))
+      cursor.advance()
+      scan.open(.localized, at: location)
+    default: return
+    }
+  }
+
+  /// How a `${…}` is quoted for the shell where it stands, or a problem where nothing
+  /// says how. See docs/wrappfile/syntax.md § "A raw command".
+  private mutating func valueQuoting(
+    in context: RawScan.Context, at location: SourceLocation
+  ) -> ShellQuoting {
+    switch context {
+    case .unquoted: return .none
+    case .single: return .single
+    case .double: return .double
+    case .comment:
+      report(
+        "value-in-comment",
+        "This value is in a shell comment, which a line break in it would end. Move it out "
+          + "of the comment, or take it out.", at: location)
+    case .ansiC, .localized, .backtick:
+      report(
+        "value-in-unsupported-quoting",
+        "A value can't be read into `$'…'`, `$\"…\"` or `` `…` ``, as nothing says how to "
+          + "quote it there. Write it outside them, or use `$(…)` for a command's output.",
+        at: location)
+    }
+    return .none
   }
 
   /// A lone `\` ending the line inside the shell's quotes, or escaped by a `\`: the
