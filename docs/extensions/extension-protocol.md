@@ -436,7 +436,9 @@ What wrappa does with the path depends on its scheme:
   which must be its own there, or the download fails: not a link, nor a
   file with another name (a hard link), at its top or inside a folder,
   where a link is kept as a link, as `ADD` copies one (clarified
-  2026-12-10). A file is then checked and kept as any download is; a
+  2026-12-10). wrappa moves it out of the handler's reach before checking
+  that, so nothing the handler left running can change it between the check
+  and wrappa taking it (clarified 2026-12-11). A file is then checked and kept as any download is; a
   folder is checked by its folder checksum, as `ADD` checks one, and isn't
   kept in the download cache, which holds files, so it's downloaded again
   each time a step reads it

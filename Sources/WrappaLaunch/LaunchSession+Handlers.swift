@@ -306,9 +306,15 @@ extension LaunchSession {
       throw ExecuteFailed(
         "the path scheme \(scheme) answered download of \(url) with no file or folder")
     }
-    let written = URL(fileURLWithPath: path)
-    try HandlerOutput.check(written, in: folder, by: scheme, url: url)
-    try FileManager.default.moveItem(at: written, to: file)
+    // docs/extensions/extension-protocol.md § "Resolving" - taken out of the handler's
+    // folder first, then checked as its own, so nothing it left running changes it in
+    // between.
+    let aside = (sessionFolder?.folder ?? settings.roots.temporary).appending(
+      path: "taken", directoryHint: .isDirectory)
+    let taken = try HandlerOutput.take(
+      URL(fileURLWithPath: path), in: folder, aside: aside, by: scheme, url: url)
+    defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
+    try FileManager.default.moveItem(at: taken, to: file)
   }
 }
 

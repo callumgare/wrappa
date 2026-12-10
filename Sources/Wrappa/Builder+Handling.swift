@@ -23,6 +23,12 @@ struct HandlingPlace: Sendable {
   func filled(_ text: String) -> String {
     text.replacingOccurrences(of: PlannedHandling.stepTemp, with: stepTemp)
   }
+
+  /// Where a handler's download is taken to before it's checked: in the build's work
+  /// folder, outside every sandbox's reach (not a step's tree or temporary folder).
+  var aside: URL {
+    execute.work.appending(path: "taken/\(execute.step.number)", directoryHint: .isDirectory)
+  }
 }
 
 // What registered handlers do of a step as it's built: a path scheme's download, written
@@ -96,8 +102,10 @@ extension Builder {
       try FileManager.default.createDirectory(
         at: written.deletingLastPathComponent(), withIntermediateDirectories: true)
       try await runHandling(handling, at: place)
-      try HandlerOutput.check(written, in: place.temporary, by: handling.by, url: url)
-      try FileManager.default.moveItem(at: written, to: file)
+      let taken = try HandlerOutput.take(
+        written, in: place.temporary, aside: place.aside, by: handling.by, url: url)
+      defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
+      try FileManager.default.moveItem(at: taken, to: file)
       return
     }
     try Self.checkUnchanged(implementation.program, sha256: handling.handler?.sha256)
@@ -121,9 +129,12 @@ extension Builder {
         "the path scheme \(handling.by) answered download of \(url) with no file or folder: "
           + "\(answer.jsonText)")
     }
-    let written = URL(fileURLWithPath: path)
-    try HandlerOutput.check(written, in: folder, by: handling.by, url: url)
-    try FileManager.default.moveItem(at: written, to: file)
+    // docs/extensions/extension-protocol.md § "Resolving" - taken out of the handler's
+    // reach, then checked as its own, so nothing it left running changes it in between.
+    let taken = try HandlerOutput.take(
+      URL(fileURLWithPath: path), in: folder, aside: place.aside, by: handling.by, url: url)
+    defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
+    try FileManager.default.moveItem(at: taken, to: file)
   }
 
   /// A path scheme's program's `download`, part of the step: under the step's sandbox,
