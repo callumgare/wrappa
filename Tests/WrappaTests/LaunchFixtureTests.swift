@@ -13,7 +13,8 @@ import WrappaTestSupport
 
   @Test(.timeLimit(.minutes(10)), arguments: try readyFixtures(in: "launch"))
   func launchesAsTheSpecSays(fixture original: FixtureCase) async throws {
-    let run = try LaunchFixtureRun(original, server: try await LaunchFixtureRun.server(for: original))
+    let run = try LaunchFixtureRun(
+      original, server: try await LaunchFixtureRun.server(for: original))
     defer { run.cleanUp() }
     guard let app = try await run.makeApp() else { return }
     try run.prepare()

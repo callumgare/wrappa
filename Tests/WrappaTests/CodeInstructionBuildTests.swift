@@ -64,7 +64,9 @@
       let left = leftovers(of: folder)
       killLeftovers(of: folder)
       #expect(left.isEmpty, "the handler was still running once the build was cancelled: \(left)")
-      #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Out/Built.app").path(percentEncoded: false)))
+      #expect(
+        !FileManager.default.fileExists(
+          atPath: folder.appending(path: "Out/Built.app").path(percentEncoded: false)))
     }
   }
 #endif

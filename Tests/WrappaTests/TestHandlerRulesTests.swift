@@ -135,7 +135,8 @@ import WrappaTestSupport
       try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
       try JSONValue(text: #"{"←": {"type": "hello"}}"#),
       try JSONValue(text: #"{"→": {"type": "request", "id": "e1", "action": "execute"}}"#),
-      try JSONValue(text: #"{"←": {"type": "request", "id": {"$capture": "c"}, "action": "call"}}"#),
+      try JSONValue(
+        text: #"{"←": {"type": "request", "id": {"$capture": "c"}, "action": "call"}}"#),
       try JSONValue(
         text: #"{"→": {"type": "response", "id": {"$ref": "c"}, "error": "not declared"}}"#),
       try JSONValue(
