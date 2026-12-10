@@ -135,6 +135,17 @@ package actor LaunchSession {
         "this app records no launch: it runs another executable (APP --executable), and "
           + "wrappa's launcher was run in its place")
     }
+    // docs/app-runtime.md § "Before the first step" - the session, then the stores the
+    // launch reads, made or checked and locked, whatever the launch's form; both end
+    // with the launch.
+    let session = try openSessionFolder()
+    defer { session.remove() }
+    guard
+      let stores = try await LaunchStores.open(
+        document.stores, app: settings.app.id, roots: settings.roots, session: session.id,
+        log: log, quitting: { await self.isQuitting })
+    else { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
+    defer { stores.release() }
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
@@ -153,6 +164,19 @@ package actor LaunchSession {
     } catch {
       throw LaunchFailure(
         "can't make \(folder.path(percentEncoded: false)): \(error.localizedDescription)")
+    }
+  }
+
+  /// Whether the person has quit.
+  var isQuitting: Bool { quitSignal != nil }
+
+  /// docs/wrappfile/stores.md § "Where each lives" - the launch's session folder, named by
+  /// its id, the app's abandoned ones removed first.
+  private func openSessionFolder() throws(LaunchFailure) -> LaunchSessionFolder {
+    do {
+      return try LaunchSessionFolder(app: settings.app.id, roots: settings.roots, id: settings.id)
+    } catch {
+      throw LaunchFailure("can't make the launch's session folder: \(error)")
     }
   }
 
@@ -239,16 +263,6 @@ package actor LaunchSession {
       return try ValueText.text(of: value, at: at)
     } catch {
       throw LaunchFailure("the program's argument \(number) can't be worked out: \(error.message)")
-    }
-  }
-
-  /// What a launch's value reads, known when the app is opened: the Mac it's opened on
-  /// (docs/wrappfile/value-expressions.md § "The Mac").
-  private static func read(_ name: String) -> JSONValue? {
-    switch name {
-    case "platform.arch": .string(HostMac.arch)
-    case "platform.macos": .string(HostMac.macos)
-    default: nil
     }
   }
 
@@ -358,23 +372,5 @@ package actor LaunchSession {
     if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true) }
     await ui.showError(failure, log: log?.file)
     return LaunchOutcome(exitStatus: failure.exitCode ?? 1, failure: failure)
-  }
-
-  /// How a program ended, for the log and the error window.
-  static func ending(of program: SpawnedProcess, status: Int32) -> String {
-    if let signal = program.endingSignal {
-      return "was ended by signal \(signal) (\(name(of: signal)))"
-    }
-    return "exited with status \(status)"
-  }
-
-  /// A signal's name: `SIGTERM`.
-  static func name(of signal: Int32) -> String {
-    let names: [Int32: String] = [
-      SIGHUP: "SIGHUP", SIGINT: "SIGINT", SIGQUIT: "SIGQUIT", SIGABRT: "SIGABRT",
-      SIGKILL: "SIGKILL", SIGBUS: "SIGBUS", SIGSEGV: "SIGSEGV", SIGPIPE: "SIGPIPE",
-      SIGALRM: "SIGALRM", SIGTERM: "SIGTERM",
-    ]
-    return names[signal] ?? "signal \(signal)"
   }
 }

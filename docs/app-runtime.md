@@ -142,8 +142,12 @@ Before it starts the program, or a block's first step, the launcher:
   ([The person's files](#the-persons-files)).
 - **Makes or checks each store the launch reads, and takes their locks**,
   all of them, before anything starts
-  ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)). A
-  store declared otherwise than it was made fails the launch, naming both.
+  ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)):
+  each `launch.json` marks `launch: true`, whatever the launch's form, one
+  program included, though a one-program `LAUNCH` the planner plans never
+  reads one. A store declared otherwise than it was made fails the launch,
+  naming the store's key and both declarations (what its `store.json`
+  records, and what the launch declares).
   A lock another holds is waited for without end, the loading window staying
   up and the log naming the holder; nothing on screen says what it's
   waiting for.

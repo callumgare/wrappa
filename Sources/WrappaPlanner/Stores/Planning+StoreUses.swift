@@ -105,12 +105,14 @@ extension Planning {
     }
   }
 
-  /// The stores a launch reads (`${store.…}`), recorded as used.
+  /// The stores a launch reads (`${store.…}`), recorded as used, and as the launch's
+  /// (docs/building/planning.md § "Its schema" - `stores[].launch`).
   mutating func recordStoresRead() {
     for (id, written) in scope.storesRead {
       guard let store = stores.declared[id] else { continue }
       if let folder = store.folder, store.lockKnown {
         stores.used[folder, default: []].insert(written)
+        stores.readByLaunch.insert(folder)
       }
     }
     scope.storesRead = []

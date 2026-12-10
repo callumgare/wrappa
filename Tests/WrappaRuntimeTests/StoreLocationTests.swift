@@ -120,6 +120,33 @@ import WrappaTestSupport
     let recorded = try String(contentsOf: location.declarationFile, encoding: .utf8)
     #expect(recorded.contains("\"key\": \"com.example.saves\""))
   }
+
+  /// A home given by its real path, `/private/var/…`: the store's folder exists once
+  /// made and its lock's file doesn't yet, and the link is worked out from the paths as
+  /// given, not from which of them exist, so it still leads to the lock.
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - the link is relative, so it survives the home folder being renamed or moved
+  @Test func aLockLinkFromAPrivateVarHomeLeadsToItsLock() throws {
+    let temporary = try TemporaryRoots()
+    let real = try #require(realpath(temporary.roots.home.path(percentEncoded: false), nil))
+    defer { free(real) }
+    var roots = temporary.roots
+    roots.home = URL(fileURLWithPath: String(cString: real), isDirectory: true)
+    try #require(roots.home.path(percentEncoded: false).hasPrefix("/private/"))
+    let location = try StoreLocation(
+      app: "com.example.drift", key: "dl", retention: .cache, sharedBy: .appBundleID,
+      lock: StoreLockKey(key: "dl", sharedBy: .appBundleID), roots: roots, session: nil)
+    try location.prepare()
+    #expect(location.lockLinkText == "../../../../Application Support/com.example.drift/locks/dl")
+    guard
+      case .taken(let lock) = try StoreLock.tryTake(
+        for: location, holder: .build("com.example.drift"))
+    else {
+      Issue.record("the lock wasn't taken")
+      return
+    }
+    lock.release()
+    try location.complete()
+  }
 }
 
 /// @see docs/wrappfile/stores.md § "Where each lives" - store.json records the declaration

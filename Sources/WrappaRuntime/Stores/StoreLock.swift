@@ -6,12 +6,14 @@ import Synchronization
 public struct LockHolder: Codable, Sendable, Hashable {
   /// The process holding the open file.
   public var pid: Int32
+  /// A build or an app running.
   public var kind: Kind
   /// The app being built, for a build; the app running, for a launch.
   public var app: String
   /// When it was taken, ISO 8601, as written.
   public var since: String
 
+  /// A holder as written in a lock's file.
   public init(pid: Int32, kind: Kind, app: String, since: String) {
     self.pid = pid
     self.kind = kind
@@ -47,7 +49,9 @@ public struct LockHolder: Codable, Sendable, Hashable {
     }
     public var description: String { rawValue }
 
+    /// The builder, building an app.
     public static let build = Kind(rawValue: "build")
+    /// A launch, the app running.
     public static let app = Kind(rawValue: "app")
   }
 
@@ -75,10 +79,12 @@ public struct LockHolder: Codable, Sendable, Hashable {
 
 /// Whether a lock is held, and by whom, read without keeping it.
 public struct LockState: Sendable, Hashable {
+  /// Whether it's held.
   public var held: Bool
   /// As the lock's file records it; nil when it isn't held, or records none.
   public var holder: LockHolder?
 
+  /// A lock's state, as read.
   public init(held: Bool, holder: LockHolder?) {
     self.held = held
     self.holder = holder
@@ -91,6 +97,7 @@ public struct LockTimedOut: Error, Sendable, CustomStringConvertible {
   public var holder: LockHolder?
   /// The store whose lock it is.
   public var location: StoreLocation
+  /// How long it was waited for.
   public var wait: Duration
 
   public var description: String {

@@ -184,7 +184,13 @@ END
   a cache store a build keeps never holds up rebuilding the app while it
   runs.
 - **A store declared otherwise fails the launch**, naming both
-  declarations, before anything starts.
+  declarations, before anything starts: the error names the store's key,
+  what its `store.json` records and what the launch declares. The launcher
+  checks every store the launch reads before it takes any lock.
+- **This is whatever the launch's form**: the launcher makes, checks and
+  locks each store `launch.json` marks, before a one-program launch's
+  program as before a block's first step, though the planner marks none
+  for a one-program `LAUNCH`, which reads no store.
 - **Their locks are taken before the first step, all of them**, in their
   keys' order ([How a lock is held](#how-a-lock-is-held)), and held until
   the launch ends, being released before the launcher exits. A lock another
@@ -228,6 +234,9 @@ runs.
 - **One a launch couldn't remove** (the launcher was killed, or the Mac
   lost power) is removed by the app's next launch, which removes each
   session folder whose `session.lock` no one holds before it makes its own.
+  One with no `session.lock` is removed too, as nothing holds a lock that
+  isn't there: a launch's own folder appears under its name only once its
+  lock is held.
 
 A store's folder holds three things:
 
@@ -315,7 +324,9 @@ other way can corrupt a store another is using.
     process's own, and isn't shared with a kept or cache store of the same
     key. With `--exclusive=<lock>`, it links to that lock as any store
     does.
-- **To make or open a store**: make the lock's folder, then the store's
+- **To make or open a store**: check a `store.json` that's already there
+  first, so a store declared otherwise is refused before anything is added
+  to it (no link); then make the lock's folder, then the store's
   folder and its link, trying again if a folder vanishes (`ENOENT`) while
   a remove runs; a maker that finds the link already made (`EEXIST`) uses
   it. Take the lock (below), then make or check `contents/` and
@@ -341,8 +352,10 @@ other way can corrupt a store another is using.
   step that needs it shares the one open file.
 - **The locks a step takes at once are taken in their keys' order**, as
   are a launch's before its first step (by
-  key, then sharing, `app-bundle-id` first), so two builds whose steps need
-  the same locks never each hold one the other waits for. A `MOUNT` holds
+  key, then sharing, `app-bundle-id` first), one at a time: each is waited
+  for until it's taken before the next is tried, so two builds whose steps
+  need the same locks never each hold one the other waits for. Two stores
+  with the same lock share the one open file, so it's taken once. A `MOUNT` holds
   its store's lock while later steps take others, which no order can
   cover: two builds that each keep one store mounted while a later step
   uses the other's wait for each other until a lock wait ends. Wrappfiles
@@ -350,7 +363,9 @@ other way can corrupt a store another is using.
   reaching the two in the same order.
 - **To release it, close the file**, or end. The lock's file is never
   removed: a file removed while another opens it would let two holders
-  each lock a different file.
+  each lock a different file. The holder written in it stays until the
+  next holder writes over it, or something taking it for a moment empties
+  it (below): with nobody holding the lock, it names the last holder.
 - **To remove a store**: take its lock, rename the store's folder aside
   (to a hidden sibling, `.removing-<key>-<random>`, which is atomic), release
   the lock, then delete what was renamed. Its link goes with it; the lock's

@@ -33,7 +33,7 @@ struct TemporaryRoots: ~Copyable {
   ) throws -> StoreLocation {
     try StoreLocation(
       app: app, key: key, retention: retention, sharedBy: sharedBy, lock: lock, roots: roots,
-      session: session)
+      session: session.map(SessionOwner.build))
   }
 }
 

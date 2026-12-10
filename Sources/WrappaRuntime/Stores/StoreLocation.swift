@@ -50,10 +50,11 @@ public struct StoreLocation: Sendable, Hashable {
       roots: .standard, session: nil)
   }
 
-  /// A store found from given roots; a build's session store is in its `session`'s folder.
+  /// A store found from given roots; a session store is in its `session`'s folder, a
+  /// build's in wrappa's, a launch's in the app's.
   package init(
     app: String, key: String, retention: StoreRetention, sharedBy: StoreSharing,
-    lock: StoreLockKey?, roots: Roots, session: String?
+    lock: StoreLockKey?, roots: Roots, session: SessionOwner?
   ) throws {
     if let problem = StoreKey.problem(key) {
       throw StoreError(.invalid, problem, key: key)
@@ -77,12 +78,10 @@ public struct StoreLocation: Sendable, Hashable {
     case (.cache, .key):
       folder = roots.caches.appending(path: "wrappa/stores").appending(path: key)
     case (.session, .appBundleID):
-      guard let session, !session.isEmpty, !session.contains("/"), !session.hasPrefix(".")
-      else {
+      guard let session, let sessionFolder = session.folder(app: app, roots: roots) else {
         throw StoreError(.invalid, "the session store \(key) needs its session", key: key)
       }
-      folder = roots.temporary.appending(path: "wrappa/sessions").appending(path: session)
-        .appending(path: "stores").appending(path: key)
+      folder = sessionFolder.appending(path: "stores").appending(path: key)
     case (.session, .key):
       throw StoreError(.invalid, "the session store \(key) can't be shared by key", key: key)
     }
@@ -100,7 +99,8 @@ public struct StoreLocation: Sendable, Hashable {
     }
     self.declaration = StoreDeclaration(
       key: key, retention: retention, sharedBy: sharedBy,
-      app: sharedBy == .appBundleID && retention != .session ? app : nil, lock: lock)
+      app: Self.recordedApp(app, sharedBy: sharedBy, retention: retention, session: session),
+      lock: lock)
     self.appID = app
     self.folder = folder
     self.roots = roots
@@ -150,16 +150,74 @@ public struct StoreLocation: Sendable, Hashable {
     }
   }
 
-  /// The path from a folder to a file, through their nearest common folder.
+  /// The path from a folder to a file, through their nearest common folder. Both are
+  /// read as written, `.` and `..` resolved by their text alone: `standardizedFileURL`
+  /// drops a leading `/private` only from a path that exists, so a store's folder made
+  /// before its lock's file would lose it and the file wouldn't, and the link from a
+  /// `/private/var/…` home would climb one folder short.
   package static func relativePath(from folder: URL, to file: URL) -> String {
-    let from = folder.standardizedFileURL.pathComponents
-    let to = file.standardizedFileURL.pathComponents
+    let from = lexicalComponents(folder)
+    let to = lexicalComponents(file)
     var common = 0
     while common < from.count, common < to.count, from[common] == to[common] {
       common += 1
     }
     return (Array(repeating: "..", count: from.count - common) + to[common...])
       .joined(separator: "/")
+  }
+
+  /// A path's components with `.` and `..` resolved by their text, never by the disk.
+  static func lexicalComponents(_ url: URL) -> [String] {
+    var components: [String] = []
+    for component in url.pathComponents {
+      switch component {
+      case ".": continue
+      case "..": if components.count > 1 { components.removeLast() }
+      default: components.append(component)
+      }
+    }
+    return components
+  }
+
+  /// The app id a store's `store.json` records: the app's, for a store shared by it that
+  /// isn't a build's session store, which has no app id
+  /// (docs/wrappfile/stores.md § "Where each lives").
+  static func recordedApp(
+    _ app: String, sharedBy: StoreSharing, retention: StoreRetention, session: SessionOwner?
+  ) -> String? {
+    guard sharedBy == .appBundleID else { return nil }
+    if retention == .session, case .launch? = session { return app }
+    return retention == .session ? nil : app
+  }
+}
+
+/// Whose session a session store belongs to: a build's, in wrappa's own temporary folder,
+/// or a launch's, in the app's (docs/wrappfile/stores.md § "Where each lives").
+package enum SessionOwner: Sendable, Hashable {
+  /// A build, by its id.
+  case build(String)
+  /// A launch, by its session's id, a UUID.
+  case launch(String)
+
+  /// The session's id.
+  package var id: String {
+    switch self {
+    case .build(let id), .launch(let id): id
+    }
+  }
+
+  /// The session's folder, `$TMPDIR/wrappa/sessions/<id>/` for a build's and
+  /// `$TMPDIR/<app id>/sessions/<id>/` for a launch's; nil for an id that can't name a
+  /// folder.
+  package func folder(app: String, roots: Roots) -> URL? {
+    guard !id.isEmpty, !id.contains("/"), !id.hasPrefix(".") else { return nil }
+    let owner =
+      switch self {
+      case .build: "wrappa"
+      case .launch: app
+      }
+    return roots.temporary.appending(path: owner).appending(path: "sessions")
+      .appending(path: id, directoryHint: .isDirectory)
   }
 }
 

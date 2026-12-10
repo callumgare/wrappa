@@ -23,8 +23,10 @@ public enum StoreSharing: String, Codable, Sendable, Hashable, CaseIterable {
 public struct StoreLockKey: Codable, Sendable, Hashable {
   /// The lock's key, lower-cased.
   public var key: String
+  /// Who shares the lock: one for each app, or one for every app that names its key.
   public var sharedBy: StoreSharing
 
+  /// A lock by its key, lower-cased here, and its sharing.
   public init(key: String, sharedBy: StoreSharing) {
     self.key = StoreKey.onDisk(key)
     self.sharedBy = sharedBy
@@ -51,7 +53,9 @@ public struct StoreDeclaration: Codable, Sendable, Hashable {
 
   /// The store's key, lower-cased.
   public var key: String
+  /// How long the store is kept.
   public var retention: StoreRetention
+  /// Who shares the store.
   public var sharedBy: StoreSharing
   /// The app's id for a store shared by `app-bundle-id`; nil for one shared by `key`, and
   /// for a build's session store.
@@ -59,6 +63,7 @@ public struct StoreDeclaration: Codable, Sendable, Hashable {
   /// The store's lock, or nil without `--exclusive`.
   public var lock: StoreLockKey?
 
+  /// A declaration, its key lower-cased.
   public init(
     key: String, retention: StoreRetention, sharedBy: StoreSharing, app: String?,
     lock: StoreLockKey?

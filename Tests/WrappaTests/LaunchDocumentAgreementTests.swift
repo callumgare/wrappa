@@ -39,6 +39,7 @@ func expectLaunchReadersAgree(_ plan: Plan, _ name: String) throws {
     #expect(store.lock?.key == planned.lock?.key, "\(name): a store's lock")
     #expect(
       store.lock?.sharedBy == planned.lock?.sharedBy.rawValue, "\(name): a store's lock's sharing")
+    #expect(store.launch == planned.launch, "\(name): whether the launch reads a store")
   }
   #expect(document.app.id == decoded.app.id, "\(name): the app's id")
   #expect(document.app.name == decoded.app.name, "\(name): the app's name")

@@ -123,7 +123,16 @@ extension Planning {
     case "WHILE", "REPEAT": return await [launchLoop(node, keyword.name)].compactMap { $0 }
     case "BREAK": return [launchNodeShell(node, "BREAK")]
     case "CONST", "STATE", "SET": return [launchDeclaration(node, keyword.name)].compactMap { $0 }
-    case "RUN": return [launchStep(node, keyword.name)].compactMap { $0 }
+    case "RUN":
+      guard launchMountsAllowed(node, keyword.name) else { return [] }
+      return [launchStep(node, keyword.name)].compactMap { $0 }
+    case "MOUNT":
+      guard launchMountsAllowed(node, keyword.name) else { return [] }
+      problems.append(
+        Problem(
+          check: "not-yet-supported", message: "MOUNT in a launch is planned from M5",
+          location: syntax.location))
+      return []
     case "RETURN":
       if let use = returnedUse(node) {
         return await launchUse(use, name: use.syntax.keyword.uppercased())

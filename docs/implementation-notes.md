@@ -665,8 +665,8 @@ started no earlier than the launcher. One is the launch's when, best first:
 A launch's wait for what its program left ends when two looks in a row,
 100 ms apart, find nothing, as a process that's forking may be between
 its parent and its child. The plan's inherited marker descriptor
-(`PROC_PIDLISTFDS`) waits for M4c, which makes the launch's session folder
-it would be open on. The program's output and error output are the log's
+(`PROC_PIDLISTFDS`) waits for M4e, with the rest of a launch's processes;
+the launch's session folder it would be open on is made from M4c. The program's output and error output are the log's
 descriptor itself, opened to append, not a pipe the launcher relays, so
 they're in the log as written whatever becomes of the launcher.
 
