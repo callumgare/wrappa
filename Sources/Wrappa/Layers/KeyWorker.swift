@@ -291,6 +291,10 @@ final class KeyWorker {
     -> PlannedStep
   {
     var step = step
+    if let inner = step.codeSteps {
+      step.codeSteps = inner.map { fill($0, keys, &position) }
+      return step
+    }
     switch step.keyword {
     case "LAYER-HINT":
       step.body = step.body?.map { fill($0, keys, &position) }

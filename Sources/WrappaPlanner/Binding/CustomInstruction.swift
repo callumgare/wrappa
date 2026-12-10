@@ -14,21 +14,36 @@ struct CustomInstruction {
   var mode: Mode?
   /// Its body, as written.
   var body: [Node] = []
+  /// A code instruction's registration: its program and the signature it gave; nil for
+  /// a block's (docs/extensions/executable-handlers.md § "Code instructions").
+  var code: CodeRegistration?
 
   /// Every instruction registered anywhere in a file's nodes, by name in upper case.
   /// Which are in scope where is worked out with scopes (M2c); until then, one registered
   /// anywhere is known everywhere.
-  static func registered(in nodes: [Node]) -> [String: CustomInstruction] {
+  static func registered(
+    in nodes: [Node], code: (Node) -> CodeRegistration? = { _ in nil }
+  ) -> [String: CustomInstruction] {
     var found: [String: CustomInstruction] = [:]
-    collect(nodes, into: &found, depth: 0)
-    let modes = modes(of: found.mapValues(\.body))
-    for name in found.keys { found[name]?.mode = modes[name] }
+    collect(nodes, into: &found, depth: 0, code: code)
+    let modes = modes(of: found.filter { $0.value.code == nil }.mapValues(\.body))
+    for name in found.keys {
+      if let signature = found[name]?.code?.signature {
+        // docs/extensions/extension-protocol.md § "Signatures" - `used-in` says where it
+        // may be written: build, launch or both.
+        found[name]?.mode =
+          signature.usedIn == [.build] ? .build : signature.usedIn == [.launch] ? .launch : nil
+      } else {
+        found[name]?.mode = modes[name]
+      }
+    }
     return found
   }
 
   /// It goes no deeper than binding does.
   private static func collect(
-    _ nodes: [Node], into found: inout [String: CustomInstruction], depth: Int
+    _ nodes: [Node], into found: inout [String: CustomInstruction], depth: Int,
+    code: (Node) -> CodeRegistration?
   ) {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
@@ -39,12 +54,21 @@ struct CustomInstruction {
         }),
         let text = name.literal
       {
-        found[text.uppercased()] = CustomInstruction(
-          slots: node.body.map(slots(of:)), returns: node.body.map { Self.returns(in: $0) } ?? true,
-          body: node.body ?? [])
+        if node.body == nil, let registration = code(node) {
+          let signature = registration.signature
+          found[text.uppercased()] = CustomInstruction(
+            slots: signature?.slots, returns: signature.map { $0.returns != nil } ?? true,
+            code: registration)
+        } else {
+          found[text.uppercased()] = CustomInstruction(
+            slots: node.body.map(slots(of:)),
+            returns: node.body.map { Self.returns(in: $0) } ?? true, body: node.body ?? [])
+        }
       }
-      collect(node.body ?? [], into: &found, depth: depth + 1)
-      for branch in node.branches { collect(branch.body, into: &found, depth: depth + 1) }
+      collect(node.body ?? [], into: &found, depth: depth + 1, code: code)
+      for branch in node.branches {
+        collect(branch.body, into: &found, depth: depth + 1, code: code)
+      }
     }
   }
 

@@ -60,7 +60,7 @@ extension Planning {
       guard let decl = signals.decls[key] else { return nil }
       return PlannedSignal(
         name: decl.name, schema: decl.schema,
-        triggers: decl.watcher == nil ? signals.lasting[key] ?? [] : nil, key: key,
+        triggers: decl.watcher == nil && !decl.byCode ? signals.lasting[key] ?? [] : nil, key: key,
         watcher: decl.planned, fieldKinds: decl.fieldKinds, fieldDefaults: decl.fieldDefaults)
     }
   }

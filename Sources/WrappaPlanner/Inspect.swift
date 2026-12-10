@@ -65,7 +65,7 @@ extension Planner {
     var given = request
     given.inputs = [:]
     given.target = nil
-    let program = Program.load(request.wrappfile, text: text, access: request.access)
+    let program = await Program.load(request.wrappfile, text: text, request: request)
     var base = Planning(request: given, lint: true)
     base.prepare(program)
     if !base.problems.isEmpty {

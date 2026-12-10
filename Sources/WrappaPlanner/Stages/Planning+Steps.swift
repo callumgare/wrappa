@@ -49,6 +49,14 @@ extension Planning {
     case .custom(let name):
       await planUse(of: node, name: name)
     case .unchecked(let name):
+      // A code instruction's: one with no signature fails here; one whose REGISTER failed
+      // isn't reported again (docs/extensions/extension-points.md § "REGISTER").
+      if definition(named: name) != nil {
+        if let definition = codeDefinition(named: name) {
+          await planCodeUse(node, definition: definition)
+        }
+        return
+      }
       problems.append(
         Problem(
           check: "not-yet-supported", message: "\(name) can't be planned yet",

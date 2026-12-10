@@ -78,6 +78,10 @@ it:
 - **Its closing lines other than `END`**: `ELSE` and `ELSE IF` for `IF`,
   `UNTIL` for `REPEAT`.
 
+A code instruction's signature opens no body and has no raw rest in v1:
+its use is one line of words
+([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)).
+
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and
 says so, and `wrappa lint` reports the uses as unchecked rather than wrong

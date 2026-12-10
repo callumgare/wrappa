@@ -174,6 +174,15 @@ let plan = try await wrappa.plan(request)
   and never made by a caller. A decoded plan has what the JSON holds but
   a step's `programs`, which aren't read back, and is for reading, not
   building; the JSON doesn't record where the `LAUNCH` is written.
+- **`format(_:file:access:)`** is `wrappa fmt`. `file` is the file's path,
+  absolute or from the current folder, as the CLI shows it: the notes'
+  locations carry it as given, and a relative `REGISTER INSTRUCTION` or
+  `USE` path in the text is read from its folder. Before formatting, it
+  reads what `access` allows: the modules the file uses and its code
+  instructions' signatures, each program asked once, so their lines are
+  placed by them; a line whose signature it still can't read keeps its
+  spacing, with a `signature-unknown` note
+  ([cli.md § "The style"](cli.md#the-style)).
 - **A signal's schema** is the JSON form of its `FIELD`s, for a caller to
   check against the shape it expects before building; the order its
   triggers arrive in isn't promised

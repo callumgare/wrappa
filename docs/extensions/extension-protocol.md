@@ -162,7 +162,9 @@ Every message is an object with a `type`.
     (in a `LAUNCH` block, planned when the app is built). A handler refuses
     a use it can't do there
     ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
-  - **`stage`**, and **`folder`**: the folder a relative path of the Mac's
+  - **`stage`**: the stage the use is planned in, by its name, or `null`
+    at the top level and in a launch.
+  - **`folder`**: the folder a relative path of the Mac's
     is in, that of the file the use is written in (the Wrappfile's, or a
     module's), whoever registered the handler. A relative path of the
     Mac's in the steps and calls it answers with is read from there too,
@@ -170,10 +172,14 @@ Every message is an object with a `type`.
     it's from the tree's `Contents/`, as everywhere.
   - **`platform`**: the Mac's facts, as `${platform.…}` gives them.
   - **`states`**: the states as they stand at that step.
-  - **`alive`**: the processes started and alive at that step, each its
-    `as` (the name `AS` gave it, if any), its `command`, and whether this
-    handler runs it, and the mounts in place, each its `target`
+  - **`alive`**: a list, in the order they were started or mounted, of
+    the processes started and alive at that step, each its `as` (the name
+    `AS` gave it, or `null`), its `command`, and `by-this-handler`, whether
+    a use of this instruction started it, and of the mounts in place, each
+    its `as` and its `target`
     ([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
+    `platform`, `states` and `alive` are sent in a build's `plan` phase
+    only: a launch's are known only when it's reached.
     A runner uses it to allow what a step needs to reach a process it runs.
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
@@ -310,11 +316,17 @@ program, the one place it's written, before any of its uses is checked:
   answers which of its steps makes it ([The actions](#the-actions)).
 - **wrappa checks every use against it** before sending `describe`: each
   option's name, the number of arguments, each value known without
-  planning against its schema. `describe` checks the rest.
+  planning against its schema. A use that fails that check isn't sent
+  `describe`. `describe` checks the rest.
+- **A code instruction takes no body** in v1: its signature has no field
+  for one, nor for a raw rest of the line, so its use is one line of
+  words ([wrappfile/syntax.md § "What a signature tells the parser"](../wrappfile/syntax.md#what-a-signature-tells-the-parser)).
 - **With no answer** (the program is missing, or built for another kind of
   Mac, or answers with an `error`), `wrappa fmt` falls back to the file's
   indentation and says so, and `lint` reports the uses as unchecked rather
-  than wrong.
+  than wrong; the `REGISTER` line itself doesn't fail for it, and a plan
+  reaching one of its uses fails there, with why. A path the build may
+  not read fails the `REGISTER` line, as any path does.
 
 ### The `lint` phase
 
@@ -343,7 +355,8 @@ found even where no plan reaches.
 - **The answer is a check's, not steps**:
   - nothing: it found nothing wrong;
   - `error`: what's wrong, shown at the use's line, failing `lint`;
-  - `warnings`: a list of strings, shown, not failing it;
+  - `warnings`: a list of strings, shown at the use's line as
+    `handler-warning`, not failing it;
   - `unchecked: true`: it can't check this use without planning, or doesn't
     support the phase. `lint` lists the uses that went unchecked, and
     doesn't fail.

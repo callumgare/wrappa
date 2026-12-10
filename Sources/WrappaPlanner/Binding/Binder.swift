@@ -257,10 +257,18 @@ package struct Binder {
         at: node.location)
       return .unknown
     }
+    // docs/extensions/extension-protocol.md § "Signatures" - a code instruction's
+    // `used-in` expands to the contexts it may be written in: build to the top level, a
+    // stage and a handler, launch to a launch.
+    let contexts: Set<ContextKind> =
+      switch custom?.mode {
+      case .launch?: ContextKind.launches.union([.handler])
+      case .build? where custom?.code != nil: ContextKind.buildSteps.union([.handler])
+      default: Keyword.anywhereSteps
+      }
     let use = Keyword(
       name: name,
-      contexts: custom?.mode == .launch
-        ? ContextKind.launches.union([.handler]) : Keyword.anywhereSteps,
+      contexts: contexts,
       forms: [KeywordForm(slots: custom?.slots ?? [], named: custom?.returns ?? true)],
       milestone: "M2d")
     if checkingContext {
@@ -268,9 +276,11 @@ package struct Binder {
     }
     guard let slots = custom?.slots else {
       let reason =
-        isModules
-        ? "its module wasn't read"
-        : "its program says its signature, which is asked for in M5"
+        switch custom?.code {
+        case .failed?: "its REGISTER failed"
+        case .unsigned(_, let problem)?: "its program gave no signature: \(problem.message)"
+        default: isModules ? "its module wasn't read" : "its program gave no signature"
+        }
       unchecked.append(UncheckedUse(keyword: node.keyword, reason: reason, location: node.location))
       return .unchecked(name)
     }

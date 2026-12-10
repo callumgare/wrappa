@@ -111,6 +111,23 @@ private struct PlanReader {
 
   func step(_ value: JSONValue) throws -> PlannedStep {
     let (at, via) = try location(value["at"])
+    if let input = value["execute"] {
+      // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
+      // the last of its via.
+      var step = PlannedStep(
+        keyword: via.last ?? "", options: [], arguments: [], at: at, via: via)
+      step.execute = PlannedExecute(
+        input: input, label: value["label"]?.stringValue, needs: value["needs"] ?? [:],
+        calls: try array(value["calls"], "calls").map(self.step),
+        process: value["process"]?.boolValue ?? false, ready: value["ready"]?.boolValue ?? false,
+        stop: value["stop"].flatMap { $0 == .null ? nil : $0 },
+        unknowns: try array(value["unknowns"], "unknowns"))
+      if let key = value["key"] {
+        step.keyed = true
+        step.key = key.stringValue
+      }
+      return step
+    }
     var step = PlannedStep(
       keyword: try string(value["keyword"], "keyword"),
       options: try array(value["options"], "options").map {
@@ -132,6 +149,14 @@ private struct PlanReader {
     step.list = value["list"]
     step.value = value["value"]
     step.unpacker = value["unpacker"]?.stringValue
+    if let handler = value["handler"], handler != .null {
+      step.handler = PlannedHandler(
+        program: try string(handler["program"], "a handler's program"),
+        sha256: try string(handler["sha256"], "a handler's sha256"))
+    }
+    if let inner = value["steps"], inner != .null {
+      step.codeSteps = try array(inner, "steps").map(self.step)
+    }
     step.asName = value["as"]?.stringValue
     if let key = value["key"] {
       step.keyed = true

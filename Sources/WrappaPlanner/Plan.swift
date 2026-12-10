@@ -167,6 +167,13 @@ public struct PlannedStep: Sendable, Hashable {
   package var signals: [StepSignal] = []
   /// For an end step, the stage that registered it and the body it's in.
   package var end: EndPlace?
+  /// A code instruction's use, not expanded: its program, as the app holds it, and its
+  /// steps (docs/building/planning.md § "Its schema" - a code instruction's use).
+  public var handler: PlannedHandler?
+  public var codeSteps: [PlannedStep]?
+  /// An execute step of a code instruction's use: what it asks the handler to do
+  /// (docs/extensions/extension-protocol.md § "Steps").
+  public var execute: PlannedExecute?
 
   public struct Option: Sendable, Hashable {
     public var name: String
@@ -188,7 +195,9 @@ public struct PlannedStep: Sendable, Hashable {
   /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place
   /// their mounts but aren't steps.
   package var executed: [PlannedStep] {
-    switch keyword {
+    if let codeSteps { return codeSteps.flatMap(\.executed) }
+    if execute != nil { return [self] }
+    return switch keyword {
     case "LAYER-HINT": (body ?? []).flatMap(\.executed)
     case "TRIGGER": []
     default: [self]
@@ -196,42 +205,12 @@ public struct PlannedStep: Sendable, Hashable {
   }
 
   /// Whether it's a step: numbered, with its own events and layer key. A `MOUNT` isn't
-  /// (docs/wrappfile/instructions.md § "MOUNT").
-  package var isStep: Bool { !["MOUNT", "TRIGGER", "LAYER-HINT"].contains(keyword) }
-}
-
-/// A process or mount alive beside a step: its `AS` name, or nil for an unnamed one, and
-/// where it was started or mounted.
-public struct AliveEntry: Sendable, Hashable {
-  public enum Kind: String, Sendable, Hashable {
-    case process, mount
+  /// (docs/wrappfile/instructions.md § "MOUNT"), nor a code instruction's use, whose
+  /// steps are.
+  package var isStep: Bool {
+    if execute != nil { return true }
+    return codeSteps == nil && !["MOUNT", "TRIGGER", "LAYER-HINT"].contains(keyword)
   }
-
-  public var kind: Kind
-  public var name: String?
-  public var at: SourceLocation
-  /// The custom instructions its line was expanded from.
-  public var via: [String] = []
-  /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
-  /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
-  package var node: JSONValue = .null
-
-  package init(
-    kind: Kind, name: String?, at: SourceLocation, via: [String] = [], node: JSONValue = .null
-  ) {
-    self.kind = kind
-    self.name = name
-    self.at = at
-    self.via = via
-    self.node = node
-  }
-}
-
-/// A branch of an `IF` or a `TRY` in a launch: its condition, tagged, or nil for an `ELSE`
-/// or a `TRY`'s own body.
-public struct PlannedBranch: Sendable, Hashable {
-  public var condition: JSONValue?
-  public var body: [PlannedStep]
 }
 
 /// What a `LAUNCH` records: one program and its arguments, or a block's steps

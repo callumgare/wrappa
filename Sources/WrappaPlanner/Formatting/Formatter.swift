@@ -31,13 +31,30 @@ package struct FormatFailed: Error, Sendable {
 /// a watcher's), which keywords are steps, and the instructions a file registers.
 package enum Formatter {
   package static func format(_ text: String, file: String) throws(FormatFailed) -> FormatResult {
+    try format(text, file: file, instructions: [:])
+  }
+
+  static func format(
+    _ text: String, file: String, instructions: [String: CustomInstruction]
+  ) throws(FormatFailed) -> FormatResult {
     let signatures = Signatures()
     let tree = Parser.parse(text, file: file, signatures: signatures)
     if !tree.problems.isEmpty {
       throw FormatFailed(problems: tree.problems.map(Problem.init))
     }
-    var writer = FormatWriter(tree: tree, signatures: signatures)
+    var writer = FormatWriter(tree: tree, signatures: signatures, instructions: instructions)
     return writer.write()
+  }
+
+  /// Formats a file at a path, after reading what the request lets it: the modules it
+  /// uses and its code instructions' signatures, so their lines are placed by them
+  /// (docs/cli.md § "The style" - a module's instruction keeps its spacing until modules
+  /// are read; a code instruction's program is asked for its signature).
+  package static func format(_ text: String, file: String, request: PlanningRequest)
+    async throws(FormatFailed) -> FormatResult
+  {
+    let program = await Program.load(request.wrappfile, text: text, request: request)
+    return try format(text, file: file, instructions: program.files.first?.instructions ?? [:])
   }
 }
 
@@ -90,7 +107,7 @@ struct FormatWriter {
   var notes: [Problem] = []
   var output: [String] = []
 
-  init(tree: SyntaxTree, signatures: Signatures) {
+  init(tree: SyntaxTree, signatures: Signatures, instructions: [String: CustomInstruction] = [:]) {
     self.tree = tree
     self.signatures = signatures
     lines = tree.lines.map { line in
@@ -98,7 +115,7 @@ struct FormatWriter {
       if characters.last == "\r" { characters.removeLast() }
       return characters
     }
-    custom = CustomInstruction.registered(in: tree.nodes)
+    custom = CustomInstruction.registered(in: tree.nodes).merging(instructions) { _, read in read }
   }
 
   mutating func write() -> FormatResult {

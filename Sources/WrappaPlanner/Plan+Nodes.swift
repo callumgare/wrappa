@@ -7,7 +7,17 @@ extension PlannedStep {
   /// as its checksum is in the key (docs/building/layers.md § "Build layers",
   /// docs/building/planning.md § "The plan as JSON").
   package var keyNode: JSONValue {
-    [
+    // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
+    // covers what it was planned with: its input, needs and calls.
+    if let execute {
+      return [
+        "execute": execute.input, "needs": execute.needs,
+        "calls": .array(execute.calls.map(\.keyNode)), "process": .bool(execute.process),
+        "ready": .bool(execute.ready), "stop": execute.stop ?? .null,
+        "handler": handler?.json ?? .null,
+      ]
+    }
+    return [
       "keyword": .string(keyword),
       "options": .array(
         options.filter { $0.name != "mirror" }.map { option in
@@ -31,6 +41,7 @@ extension PlannedStep {
   /// `branches` in its place; a loop's `condition`, or `name` and `list`; what follows `=`
   /// as `value` (docs/building/planning.md § "Its schema").
   var json: JSONValue {
+    if let execute { return executeJSON(execute) }
     var json: [String: JSONValue] = [
       "keyword": .string(keyword),
       "options": .array(
@@ -54,6 +65,8 @@ extension PlannedStep {
     if let list { json["list"] = list }
     if let value { json["value"] = value }
     if let unpacker { json["unpacker"] = .string(unpacker) }
+    if let handler { json["handler"] = handler.json }
+    if let codeSteps { json["steps"] = .array(codeSteps.map(\.json)) }
     if keyed {
       json["key"] = key.map(JSONValue.string) ?? .null
     } else if keyWorkedOutWhenBuilt {
@@ -77,9 +90,23 @@ extension PlannedStep {
     return .object(json)
   }
 
+  /// An execute step's JSON (docs/building/planning.md § "Its schema"): its input, label,
+  /// needs, calls, whether it's the process, `ready`, `stop`, its unknowns, its key (null
+  /// when it's worked out when built, and always in a launch) and where it is.
+  private func executeJSON(_ execute: PlannedExecute) -> JSONValue {
+    [
+      "execute": execute.input, "label": execute.label.map(JSONValue.string) ?? .null,
+      "needs": execute.needs, "calls": .array(execute.calls.map(\.json)),
+      "process": .bool(execute.process), "ready": .bool(execute.ready),
+      "stop": execute.stop ?? .null, "unknowns": .array(execute.unknowns),
+      "key": key.map(JSONValue.string) ?? .null, "at": atJSON,
+    ]
+  }
+
   /// The node as lines of text, a block's indented under it, each with where it was
   /// written.
   func lines(indent: String) -> [String] {
+    if execute != nil || codeSteps != nil { return codeLines(indent: indent) }
     let place = "    # \(at.file):\(at.line)"
     var head = text
     if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
@@ -106,6 +133,37 @@ extension PlannedStep {
           + (keyword == "REPEAT" ? "UNTIL " + (condition.map(Self.conditionText) ?? "") : "END"))
     }
     return lines
+  }
+
+  /// A code instruction's use, its steps under it each after `› `, and an execute step's
+  /// calls under it (docs/extensions/executable-handlers.md § "When the build is planned").
+  private func codeLines(indent: String) -> [String] {
+    guard let execute else {
+      var lines = [indent + text + "    # \(at.file):\(at.line)"]
+      for step in codeSteps ?? [] {
+        lines += step.lines(indent: indent + "  ").map { line in
+          step.execute != nil ? line : Self.marked(line, indent: indent + "  ")
+        }
+      }
+      return lines
+    }
+    var head = indent + "› " + (via.last?.lowercased() ?? keyword.lowercased())
+    if let label = execute.label { head += ": " + label }
+    var lines = [head]
+    for call in execute.calls {
+      lines += call.lines(indent: indent + "  ").map { Self.marked($0, indent: indent + "  ") }
+    }
+    return lines
+  }
+
+  /// A step's line marked `› ` after its indent, its place left off.
+  private static func marked(_ line: String, indent: String) -> String {
+    guard line.hasPrefix(indent) else { return line }
+    var rest = String(line.dropFirst(indent.count))
+    if let place = rest.range(of: "    # ", options: .backwards) {
+      rest = String(rest[..<place.lowerBound])
+    }
+    return indent + "› " + rest
   }
 
   /// A program a step uses, as `wrappa plan` shows it under the step

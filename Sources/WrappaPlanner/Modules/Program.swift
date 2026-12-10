@@ -51,13 +51,19 @@ struct Program {
   var problems: [Problem] = []
   let access: Access
   let root: URL
+  /// The code instructions' registrations the pre-pass read, which binding reads their
+  /// signatures from.
+  var code = CodeSignatures()
 
   /// Reads the Wrappfile built, at a path whose folder `at.file` is written from, and the
   /// modules it imports, on a stack deep enough for a chain of them as long as wrappa reads
   /// (`Binder.deepest`); then the names each module is known by.
-  static func load(_ wrappfile: URL, text: String, access: Access) -> Program {
+  static func load(
+    _ wrappfile: URL, text: String, access: Access, code: CodeSignatures = CodeSignatures()
+  ) -> Program {
     DeepStack.run {
       var program = Program(access: access, root: wrappfile.deletingLastPathComponent())
+      program.code = code
       _ = program.load(
         Access.realPath(wrappfile), name: wrappfile.lastPathComponent, text: text,
         isModule: false, stack: [])
@@ -74,7 +80,10 @@ struct Program {
     let tree = Parser.parse(text, file: name, signatures: Signatures())
     files.append(LoadedFile(url: url, name: name, tree: tree, isModule: isModule))
     var unresolved = false
-    var instructions = CustomInstruction.registered(in: tree.nodes)
+    let code = self.code
+    var instructions = CustomInstruction.registered(in: tree.nodes) { register in
+      code.registration(in: url, at: register.location)
+    }
     for use in Self.uses(in: tree.nodes) {
       guard let module = importModule(use, from: index, stack: stack + [url]) else {
         unresolved = true

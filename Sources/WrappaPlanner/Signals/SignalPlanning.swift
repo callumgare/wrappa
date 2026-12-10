@@ -22,6 +22,20 @@ struct SignalDecl {
   /// Its line, and its `ON` line's in a block, for a launch's `SIGNAL` node.
   var at: SourceLocation
   var onAt: SourceLocation?
+  /// Whether a code instruction's use declared it, whose triggers are known only as the
+  /// build runs (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+  var byCode = false
+}
+
+/// An `ON SIGNAL` naming a signal no declaration makes, in a build with code
+/// instructions: held until a use declares it, or the plan is done
+/// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+struct HeldOn {
+  var listener: ActiveListener
+  var name: String
+  var at: SourceLocation
+  /// The steps started before its line.
+  var counter: Int
 }
 
 struct SignalParam {
@@ -105,6 +119,11 @@ struct SignalPlanning {
   var nextStepSignals: [StepSignal] = []
   /// The top level's end blocks and armings, which a target's stages start from.
   var topEndBlocks: [EndBlock] = []
+  /// The signals code instructions' uses declared, by the name the build reads them by:
+  /// their declarations and schemas.
+  var byCode: [String: (key: String, schema: JSONValue)] = [:]
+  /// The `ON SIGNAL`s held until a use declares their signal.
+  var held: [HeldOn] = []
 }
 
 /// The most triggers that follow the run order a plan holds, and the most that come from

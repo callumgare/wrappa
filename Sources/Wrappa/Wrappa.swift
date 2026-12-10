@@ -72,13 +72,15 @@ public final class Wrappa: Sendable {
   /// (docs/swift-api.md § "Checking and planning", docs/cli.md § "What it checks").
   /// Problems are in the report, not thrown.
   public func lint(_ request: BuildRequest) async throws -> LintReport {
-    let planning: PlanningRequest
-    do {
-      planning = try planningRequest(request)
-    } catch let error as WrappaError {
-      return LintReport(problems: error.problems)
+    try await handlers.operation { asking in
+      let planning: PlanningRequest
+      do {
+        planning = try planningRequest(request, handlers: asking)
+      } catch let error as WrappaError {
+        return LintReport(problems: error.problems)
+      }
+      return await Planner.lint(planning)
     }
-    return await Planner.lint(planning)
   }
 
   /// What a Wrappfile offers, needing no inputs: its targets, its inputs and the targets
@@ -90,11 +92,13 @@ public final class Wrappa: Sendable {
   {
     var request = BuildRequest(wrappfile: wrappfile)
     request.access = access
-    let planning = try planningRequest(request)
-    do {
-      return try await Planner.inspect(planning)
-    } catch {
-      throw WrappaError.problems(error.problems)
+    return try await handlers.operation { asking in
+      let planning = try planningRequest(request, handlers: asking)
+      do {
+        return try await Planner.inspect(planning)
+      } catch let error as PlanningFailed {
+        throw WrappaError.problems(error.problems)
+      }
     }
   }
 
@@ -131,11 +135,13 @@ public final class Wrappa: Sendable {
 
   /// The plan, its steps' layer keys not worked out yet.
   func planWithoutKeys(_ request: BuildRequest) async throws -> Plan {
-    let planning = try planningRequest(request)
-    do {
-      return try await Planner.plan(planning)
-    } catch {
-      throw WrappaError.problems(error.problems)
+    try await handlers.operation { asking in
+      let planning = try planningRequest(request, handlers: asking)
+      do {
+        return try await Planner.plan(planning)
+      } catch let error as PlanningFailed {
+        throw WrappaError.problems(error.problems)
+      }
     }
   }
 
@@ -147,6 +153,7 @@ public final class Wrappa: Sendable {
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> StagedApp {
     let plan = try await planWithoutKeys(request)
+    try Self.refuseCodeInstructions(in: plan)
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.
     defer { if request.cache == .all { pruneInBackground() } }
@@ -187,10 +194,44 @@ public final class Wrappa: Sendable {
   public func format(
     _ text: String, file: String = "Wrappfile", access: BuildRequest.Access = .init()
   ) async throws -> FormatResult {
+    // docs/swift-api.md § "Checking and planning" - a relative path is from the current folder; the
+    // file's folder is where a relative REGISTER or USE path is read from.
+    let url = URL(fileURLWithPath: file).standardizedFileURL
+    var request = BuildRequest(wrappfile: url)
+    request.access = access
+    let planning = try planningRequest(request)
     do {
-      return try Formatter.format(text, file: file)
-    } catch {
+      return try await handlers.operation { asking in
+        var planning = planning
+        planning.handlers = asking
+        return try await Formatter.format(text, file: file, request: planning)
+      }
+    } catch let error as FormatFailed {
       throw WrappaError.problems(error.problems)
+    }
+  }
+
+  /// A code instruction's use is planned, but not yet run, in a build or a launch: the
+  /// build stops before it starts, at the first use (`not-yet-supported`).
+  static func refuseCodeInstructions(in plan: Plan) throws {
+    func firstUse(_ steps: [PlannedStep]) -> PlannedStep? {
+      for step in steps {
+        if step.handler != nil || step.execute != nil { return step }
+        if let found = firstUse((step.body ?? []) + (step.branches ?? []).flatMap(\.body)) {
+          return found
+        }
+      }
+      return nil
+    }
+    var steps = plan.stages.flatMap(\.steps) + plan.buildEnd
+    if case .steps(let launch, _)? = plan.launch?.form { steps += launch }
+    if let use = firstUse(steps) {
+      throw WrappaError.problems([
+        Problem(
+          check: "not-yet-supported",
+          message: "\(use.via.last ?? use.keyword) can't be built yet: code instructions are "
+            + "planned, not yet run", location: use.at)
+      ])
     }
   }
 
@@ -233,8 +274,10 @@ public final class Wrappa: Sendable {
       readsLayers: !building || request.cache == .all, fetch: fetch)
   }
 
-  func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {
-    PlanningRequest(
+  func planningRequest(_ request: BuildRequest, handlers asking: (any HandlerAsking)? = nil)
+    throws -> PlanningRequest
+  {
+    var planning = PlanningRequest(
       wrappfile: request.wrappfile.standardizedFileURL, target: request.target,
       access: Access(
         paths: request.access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
@@ -245,6 +288,9 @@ public final class Wrappa: Sendable {
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
       wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
       searchPath: configuration.searchPath.folders)
+    planning.handlers = asking
+    planning.handlerCopies = handlers.copies
+    return planning
   }
 }
 

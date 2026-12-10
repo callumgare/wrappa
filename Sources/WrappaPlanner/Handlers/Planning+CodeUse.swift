@@ -1,0 +1,378 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// What a code instruction's use sends its handler: its options and arguments, a value
+/// only the launch knows marked `{"unknown": "<source text>"}`, each such text's
+/// expression, and whether it's run as a process; and the same as its node in the plan
+/// shows them.
+struct CodeUseValues {
+  var options: [JSONValue] = []
+  var arguments: [JSONValue] = []
+  var shownOptions: [PlannedStep.Option] = []
+  var shownArguments: [JSONValue] = []
+  var unknowns: [String: JSONValue] = [:]
+  var process = false
+}
+
+/// The instructions a code instruction's step or call may be, besides custom instructions
+/// in its scope (docs/extensions/executable-handlers.md § "What it may call").
+let codeStepInstructions: Set<String> = [
+  "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT", "TRIGGER", "APP",
+]
+
+// A code instruction's use, planned: its handler asked for its steps, each planned where
+// the use is (docs/extensions/executable-handlers.md § "When the build is planned").
+extension Planning {
+  /// The code instruction a use names, if it's one: its definition, which a `REGISTER`
+  /// that failed has none of.
+  func codeDefinition(named name: String) -> Definition? {
+    guard case .some(.some(let (_, definition))) = definition(named: name),
+      definition.code != nil
+    else { return nil }
+    return definition
+  }
+
+  /// A code instruction's use: in a build, its steps are added to the stage's, under its
+  /// node unless they're all instructions (then expanded); in a launch, its nodes are
+  /// returned.
+  @discardableResult
+  mutating func planCodeUse(_ node: BoundNode, definition: Definition) async -> [PlannedStep] {
+    let at = node.syntax.location
+    let useName = node.syntax.keyword.uppercased()
+    guard case .signed(let implementation, let signature)? = definition.code else {
+      if case .unsigned(_, let why)? = definition.code {
+        problems.append(
+          Problem(
+            check: why.check,
+            message: "\(useName) can't be planned: its program gave no signature: \(why.message)",
+            location: at))
+      }
+      return []
+    }
+    guard var values = codeUseValues(node, signature: signature) else { return [] }
+    // docs/extensions/extension-protocol.md § "The `lint` phase" - lint without the inputs
+    // asked the use already, with what it couldn't know marked.
+    guard
+      let answer = await describe(
+        node, definition: definition, implementation: implementation, values: values)
+    else { return [] }
+    let handler = PlannedHandler(
+      program: "Resources/wrappa/handlers/\(Self.hex(implementation))/"
+        + implementation.program.lastPathComponent,
+      sha256: Self.hex(implementation))
+    guard case .array(let answered)? = answer["steps"] else {
+      refuse(useName, "its handler answered with no steps", at: at)
+      return []
+    }
+    let returned = checkedReturns(answer, signature: signature, steps: answered.count, at: at)
+    let before = steps.count
+    let problemsBefore = problems.count
+    let outside = expansion
+    expansion.via.append(useName)
+    expansion.uses.append(at)
+    var launchSteps: [PlannedStep] = []
+    var executes: [PlannedExecute] = []
+    for (index, step) in answered.enumerated() {
+      if step["execute"] != nil {
+        guard
+          var planned = await executeStep(
+            step, useName: useName, handler: handler, values: &values, definition: definition)
+        else { continue }
+        executes.append(planned.execute!)
+        if flow.inLaunch {
+          launchSteps.append(planned)
+        } else {
+          countStep(&planned)
+          track(&planned, asName: nil)
+          steps.append(planned)
+        }
+      } else if let bound = codeStep(
+        step, index: index, of: useName, definition: definition,
+        asName: returned == index ? node.syntax.asName?.literal : nil)
+      {
+        if flow.inLaunch {
+          launchSteps += await launchNode(bound)
+        } else {
+          await planNode(bound)
+        }
+      }
+    }
+    expansion = outside
+    placeProblems(from: problemsBefore, at: at, useName: useName)
+    checkProcessStep(values: values, executes: executes, useName: useName, at: at)
+    applySets(answer["sets"], definition: definition, useName: useName, at: at)
+    declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
+    guard !executes.isEmpty else { return launchSteps }
+    // docs/building/planning.md § "Its schema" - a use with an execute step is a node of
+    // its own, naming its program, its steps under it.
+    var use = PlannedStep(
+      keyword: useName, options: values.shownOptions, arguments: values.shownArguments, at: at,
+      via: expansion.via)
+    use.handler = handler
+    if flow.inLaunch {
+      use.codeSteps = launchSteps
+      return [use]
+    }
+    use.codeSteps = Array(steps[before...])
+    steps.removeSubrange(before...)
+    steps.append(use)
+    return []
+  }
+
+  /// The problems a use's steps found, each at the use, naming it: a step's place is the
+  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Steps").
+  mutating func placeProblems(from start: Int, at location: SourceLocation, useName: String) {
+    for index in problems.indices.dropFirst(start) {
+      guard let found = problems[index].location, found.file == location.file,
+        found.line == location.line
+      else { continue }
+      problems[index].location = location
+      if !problems[index].message.contains(useName) {
+        problems[index].message = "\(useName)'s step: " + problems[index].message
+      }
+    }
+  }
+
+  /// The use's options and arguments as sent, each worked out where the use is, a path
+  /// written in full; a value only a launch knows marked unknown. Nil when one isn't
+  /// known (lint without the inputs, or a value whose problem was reported).
+  mutating func codeUseValues(_ node: BoundNode, signature: CodeSignature) -> CodeUseValues? {
+    var values = CodeUseValues()
+    let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
+    for option in node.options where option.declared {
+      // docs/extensions/extension-protocol.md § "The actions" - the options wrappa handles
+      // aren't among them: a use run as a process is given `process` instead.
+      if wrappas.contains(option.name) {
+        if option.name == "monitor-process" { values.process = true }
+        continue
+      }
+      guard let given = option.value else {
+        values.options.append(["name": .string(option.name)])
+        values.shownOptions.append(.init(name: option.name, value: nil))
+        continue
+      }
+      let slot = signature.slots.first { $0.role == .option && $0.name == option.name }
+      let schema = slot.map { $0.repeats ? ($0.schema.items ?? .any) : $0.schema } ?? .any
+      guard
+        let (sent, shown) = codeValue(
+          given, schema: schema, slot: "--\(option.name)", at: option.location, &values)
+      else { return nil }
+      values.options.append(["name": .string(option.name), "value": sent])
+      values.shownOptions.append(.init(name: option.name, value: shown))
+    }
+    for argument in node.arguments {
+      let schema =
+        argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
+      guard
+        let (sent, shown) = codeValue(
+          argument.value, schema: schema, slot: argument.slot.name, at: argument.location,
+          &values)
+      else { return nil }
+      values.arguments.append(sent)
+      values.shownArguments.append(shown)
+    }
+    return values
+  }
+
+  /// A value as sent, and as the plan shows it: in a launch, tagged.
+  private mutating func codeValue(
+    _ value: BoundValue, schema: Schema, slot: String, at location: SourceLocation,
+    _ values: inout CodeUseValues
+  ) -> (JSONValue, JSONValue)? {
+    let worked = resolved(evaluated(value), schema, at: location)
+    switch worked {
+    case .value(let known):
+      if let problem = schema.problem(with: known) {
+        problems.append(
+          Problem(check: "wrong-kind", message: "\(slot): \(problem)", location: location))
+        return nil
+      }
+      return (known, flow.inLaunch ? ["value": known] : known)
+    case .reached(let expression) where flow.inLaunch:
+      // docs/extensions/extension-protocol.md § "At launch" - a value only the launch knows
+      // is marked unknown, and the plan records its expression.
+      let text = Self.sourceText(value)
+      values.unknowns[text] = expression
+      return (["unknown": .string(text)], ["expression": expression])
+    case .reached:
+      _ = known(worked, schema: schema, slot: slot, at: location)
+      return nil
+    case .unknown:
+      return nil
+    }
+  }
+
+  /// A value as written, `${…}` kept: what an unknown's marker holds.
+  static func sourceText(_ value: BoundValue) -> String {
+    switch value {
+    case .literal(let value): value.stringValue ?? value.jsonText
+    case .expression(let expression): expression.text
+    case .word(let word):
+      word.pieces.map { piece in
+        switch piece {
+        case .text(let text): text
+        case .value(let expression): "${\(expression.text)}"
+        }
+      }.joined()
+    }
+  }
+
+  /// `describe` in `plan`, its `context` what this step has
+  /// (docs/extensions/extension-protocol.md § "The actions"). Its failure is reported at
+  /// the use.
+  private mutating func describe(
+    _ node: BoundNode, definition: Definition, implementation: HandlerImplementation,
+    values: CodeUseValues
+  ) async -> JSONValue? {
+    let at = node.syntax.location
+    let useName = node.syntax.keyword.uppercased()
+    var context: [String: JSONValue] = [
+      "used-in": flow.inLaunch ? "launch" : "build",
+      "stage": flow.inLaunch ? .null : stage.map { .string(graph.stages[$0]!.display) } ?? .null,
+      "folder": .string(Self.folderText(folder)),
+    ]
+    // A launch's platform, states and processes are known only when it's opened.
+    if !flow.inLaunch {
+      context["platform"] = [
+        "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
+      ]
+      context["states"] = .object(codeStates(definition))
+      context["alive"] = .array(codeAlive(useName))
+    }
+    var properties: [String: JSONValue] = [
+      "instruction": .string(useName), "options": .array(values.options),
+      "arguments": .array(values.arguments), "context": .object(context),
+    ]
+    if values.process { properties["process"] = ["started-by": "instruction"] }
+    return await ask(
+      implementation, action: "describe", phase: .plan, name: definition.name,
+      properties: properties, useName: useName, at: at)
+  }
+
+  /// Asks a handler, a failure reported at the use.
+  mutating func ask(
+    _ implementation: HandlerImplementation, action: String, phase: ProtocolPhase, name: String,
+    properties: [String: JSONValue], useName: String, at location: SourceLocation
+  ) async -> JSONValue? {
+    guard let handlers = request.handlers else {
+      problems.append(
+        Problem(
+          check: "handler-failed",
+          message: "\(useName): nothing asks executable handlers here", location: location))
+      return nil
+    }
+    do {
+      return try await handlers.ask(
+        implementation, provider: .instruction, action: action, phase: phase, name: name,
+        properties: properties)
+    } catch let failure as HandlerFailure {
+      problems.append(Problem(check: failure.check, message: failure.message, location: location))
+    } catch {
+      problems.append(
+        Problem(
+          check: "handler-failed",
+          message: "\(useName): the handler \(implementation.shown) couldn't be asked: \(error)",
+          location: location))
+    }
+    return nil
+  }
+
+  /// A folder's path, without a trailing `/`.
+  static func folderText(_ folder: URL) -> String {
+    let path = folder.path(percentEncoded: false)
+    return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+  }
+
+  /// The states as they stand, named as where the handler was registered: a module's own
+  /// by their short names, the Wrappfile's as it names them
+  /// (docs/extensions/executable-handlers.md § "When the build is planned").
+  func codeStates(_ definition: Definition) -> [String: JSONValue] {
+    let isModule =
+      program.files.indices.contains(definition.file)
+      && program.files[definition.file].isModule
+    let names = isModule ? instances[definition.file]?.names ?? [:] : scope.names
+    var states: [String: JSONValue] = [:]
+    for (key, entry) in names {
+      guard let name = Self.stateName(key), !(isModule && name.contains("::")) else { continue }
+      if case .value(let value)? = scope.states[entry.id]?.value { states[name] = value }
+    }
+    return states
+  }
+
+  /// What's alive beside the use: each process its `as`, its command, and whether this
+  /// handler runs it (`by-this-handler`), and each mount its `target`.
+  func codeAlive(_ useName: String) -> [JSONValue] {
+    processes.alive.map { entry in
+      let argument = entry.node["arguments"]?.arrayValue?.first ?? .null
+      let name = entry.name.map(JSONValue.string) ?? .null
+      switch entry.kind {
+      case .process:
+        return [
+          "as": name, "command": argument, "by-this-handler": .bool(entry.via.contains(useName)),
+        ]
+      case .mount:
+        return ["as": name, "target": argument["target"] ?? argument]
+      }
+    }
+  }
+
+  /// `returns`: given when, and only when, the signature returns a handle, the place of a
+  /// step in `steps` (docs/extensions/extension-protocol.md § "The actions").
+  private mutating func checkedReturns(
+    _ answer: JSONValue, signature: CodeSignature, steps count: Int, at location: SourceLocation
+  ) -> Int? {
+    let given = answer["returns"]
+    guard signature.returns != nil else {
+      if let given, given != .null {
+        problems.append(
+          Problem(
+            check: "refused",
+            message: "its handler answered returns, but its signature returns no handle",
+            location: location))
+      }
+      return nil
+    }
+    guard let index = given?.intValue, index >= 0, index < count else {
+      problems.append(
+        Problem(
+          check: "refused",
+          message: "its signature returns a handle, so its answer says which of its \(count) "
+            + "steps makes it, with returns", location: location))
+      return nil
+    }
+    return index
+  }
+
+  /// `sets`: each state's new value, as a `SET` after the use's steps, a module's handler
+  /// naming its module's states by their short names
+  /// (docs/extensions/extension-protocol.md § "The actions").
+  private mutating func applySets(
+    _ sets: JSONValue?, definition: Definition, useName: String, at location: SourceLocation
+  ) {
+    guard let sets = sets?.objectValue else { return }
+    let isModule =
+      program.files.indices.contains(definition.file)
+      && program.files[definition.file].isModule
+    for (name, value) in sets.sorted(by: { $0.key < $1.key }) {
+      let parts = name.components(separatedBy: "::")
+      let id: DeclID? =
+        isModule
+        ? instances[definition.file]?.names[NameKey.value([], "state", name)]?.id
+        : scope.declaration(Array(parts.dropLast()), "state", parts.last!)
+      guard let id, let state = scope.states[id] else {
+        problems.append(
+          Problem(
+            check: "undeclared-name",
+            message: "\(useName) sets the state \(name), which isn't declared where it's used",
+            location: location))
+        continue
+      }
+      let old = state.value
+      scope.states[id]?.value = checked(
+        .value(value), state.schema, "\(useName) sets \(name)", at: location)
+      stateSet(id, from: old)
+    }
+  }
+}

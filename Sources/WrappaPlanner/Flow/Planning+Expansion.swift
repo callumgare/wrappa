@@ -23,17 +23,21 @@ struct ExpansionFrame {
 // - docs/execution-model.md § "What may be computed when" - custom instructions are macros
 extension Planning {
   /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
-  /// the names its body reads; a program, or another extension point, isn't planned yet.
+  /// the names its body reads, a program's as a code instruction; another extension point
+  /// isn't planned yet.
   mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) {
     let syntax = node.syntax
     if keyword.name == "REGISTER EDITOR" { editorRegistered = true }
-    guard keyword.name == "REGISTER INSTRUCTION", syntax.body != nil else {
-      let what =
-        keyword.name == "REGISTER INSTRUCTION"
-        ? "a code instruction's program is asked for its signature from M5"
-        : "\(keyword.name) is planned from \(keyword.milestone)"
+    if keyword.name == "REGISTER INSTRUCTION", syntax.body == nil {
+      planCodeRegister(node)
+      return
+    }
+    guard keyword.name == "REGISTER INSTRUCTION" else {
       problems.append(
-        Problem(check: "not-yet-supported", message: what, location: syntax.location))
+        Problem(
+          check: "not-yet-supported",
+          message: "\(keyword.name) is planned from \(keyword.milestone)",
+          location: syntax.location))
       return
     }
     if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }
@@ -257,6 +261,10 @@ extension Planning {
 
   /// A custom instruction's use in a build: its body's nodes planned where it's used.
   mutating func planUse(of node: BoundNode, name: String) async {
+    if let definition = codeDefinition(named: name) {
+      await planCodeUse(node, definition: definition)
+      return
+    }
     guard let frame = beginExpansion(node, name: name) else { return }
     await planNodes(frame.definition.node.body ?? [])
     endExpansion(frame)

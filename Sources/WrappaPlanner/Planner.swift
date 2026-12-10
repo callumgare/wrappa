@@ -29,6 +29,13 @@ package struct PlanningRequest: Sendable {
   /// The search path a step's programs are looked up on, and its `PATH` worked out from
   /// (docs/isolation.md § "The search path").
   package var searchPath: [String]
+  /// What executable handlers are asked through: their signatures, their uses' steps
+  /// (docs/extensions/executable-handlers.md § "When it's asked"). Nil asks none: each
+  /// code instruction's uses are unchecked.
+  package var handlers: (any HandlerAsking)?
+  /// Where a pinned handler is copied, and run from
+  /// (docs/extensions/executable-handlers.md § "Registering one").
+  package var handlerCopies: HandlerCopies?
 
   package init(
     wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
@@ -108,6 +115,9 @@ struct Planning {
   var stage: StageKey?
   /// What reads as written but may not be what was meant.
   var warnings: [Problem] = []
+  /// What lint couldn't check: a code instruction's use its handler couldn't check, a
+  /// read of a signal only a use lint couldn't plan may declare.
+  var unchecked: [UncheckedUse] = []
   /// The values declared so far along the run order.
   let scope: Scope
   /// Every expression in the files, parsed once; nil for one that doesn't parse.
@@ -173,7 +183,8 @@ struct Planning {
   }
 
   mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
-    prepare(Program.load(request.wrappfile, text: text, access: request.access))
+    let program = await Program.load(request.wrappfile, text: text, request: request)
+    prepare(program)
     return try await plan()
   }
 
@@ -223,29 +234,7 @@ struct Planning {
   /// found wrong fails it, as it fails `lint` (docs/cli.md § "Check ids" - planning
   /// reports problems with the same ids).
   mutating func plan() async throws(PlanningFailed) -> Plan {
-    var target: StageKey?
-    if let name = request.target {
-      target = graph.target(name)
-      if target == nil {
-        problems.append(
-          Problem(
-            check: "unknown-target",
-            message: "--target \(name) names no stage: "
-              + (graph.order.isEmpty
-                ? "the Wrappfile has none"
-                : "there are "
-                  + graph.order.map { graph.stages[$0]!.display }.joined(separator: ", ")),
-            location: nil))
-      }
-    } else if !Self.hasSteps(program.files[0].bound.nodes) {
-      // docs/wrappfile/blocks-and-scope.md § "The top level" - a file with no top-level
-      // steps can't be built without a target.
-      problems.append(
-        Problem(
-          check: "nothing-to-build",
-          message: "the top level has no steps to build: give a --target, one of its stages",
-          location: nil))
-    }
+    let target = resolvedTarget()
     var stages: [PlannedStage] = []
     if let target {
       // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
@@ -272,6 +261,7 @@ struct Planning {
       await planLaunchBlock(endNames: scope.names)
       stages = planned + [top]
     }
+    endHeldSignals()
     readWarnings()
     checkReturnedStoreKeys()
     problems = Self.once(problems)

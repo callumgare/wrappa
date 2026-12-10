@@ -39,7 +39,9 @@ extension Planner {
       ])
     }
     var planning = Planning(request: request, lint: true)
-    planning.prepare(Program.load(request.wrappfile, text: text, access: request.access))
+    let program = await Program.load(request.wrappfile, text: text, request: request)
+    planning.prepare(program)
+    await planning.lintCodeUses()
     var report = LintReport(
       problems: planning.problems, warnings: planning.warnings,
       unchecked: planning.program.files.flatMap(\.bound.unchecked))
@@ -52,6 +54,7 @@ extension Planner {
         report.warnings = error.warnings
       }
     }
+    report.unchecked += planning.unchecked
     report.problems = ordered(
       Planning.once(report.problems), root: request.wrappfile.lastPathComponent)
     report.warnings = ordered(

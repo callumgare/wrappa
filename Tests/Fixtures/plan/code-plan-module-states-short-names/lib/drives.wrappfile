@@ -1,2 +1,2 @@
-STATE drives = []
+STATE drives --kind=list --of=text = []
 REGISTER INSTRUCTION add-drive bin/drives

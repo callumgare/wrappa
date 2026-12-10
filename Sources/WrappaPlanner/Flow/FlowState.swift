@@ -13,6 +13,8 @@ struct Definition {
   var names: NameTable
   /// The params the blocks around it have: an outer block's, a module's.
   var params: [String: Evaluated]
+  /// A code instruction's registration; nil for a block's.
+  var code: CodeRegistration?
 }
 
 /// Where planning is in custom instructions' bodies: each expansion is planned as if its

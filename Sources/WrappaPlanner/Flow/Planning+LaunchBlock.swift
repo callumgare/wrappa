@@ -102,6 +102,13 @@ extension Planning {
     case .unknown:
       return []
     case .unchecked(let name):
+      if let found = definition(named: name) {
+        if let definition = codeDefinition(named: name) {
+          return await planCodeUse(node, definition: definition)
+        }
+        _ = found
+        return []
+      }
       problems.append(
         Problem(
           check: "not-yet-supported", message: "\(name) can't be planned yet",
@@ -175,6 +182,9 @@ extension Planning {
   }
 
   mutating func launchUse(_ node: BoundNode, name: String) async -> [PlannedStep] {
+    if let definition = codeDefinition(named: name) {
+      return await planCodeUse(node, definition: definition)
+    }
     guard let frame = beginExpansion(node, name: name) else { return [] }
     let steps = await launchNodes(frame.definition.node.body ?? [])
     endExpansion(frame)

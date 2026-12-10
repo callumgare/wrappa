@@ -12,8 +12,9 @@ extension Planning {
       hears: .inline, node: node, owner: stage, context: signalContext)
     switch keyword.name {
     case "ON SIGNAL":
-      guard let word = syntax.firstPlainWord, let name = word.literal,
-        let decl = signalDecl(named: name, at: word.location)
+      guard let word = syntax.firstPlainWord, let name = word.literal else { return }
+      if holdForCode(listener, name: name, at: word.location) { return }
+      guard let decl = signalDecl(named: name, at: word.location)
       else { return }
       listener.hears = .signal(key: decl.key, id: decl.id)
       record(&listener, key: decl.key, heard: decl.id)
