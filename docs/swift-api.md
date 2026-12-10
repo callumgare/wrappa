@@ -141,7 +141,12 @@ let plan = try await wrappa.plan(request)
   each; whether one does can hang on an `IF` only a plan decides), and its
   [signals](glossary.md#signal), each with its data's schema. Binding reads
   modules and asks code instructions for their signatures, so it takes
-  `access`.
+  `access`. It gives an `Inspection`: `targets` (`nil` for the default
+  build, when the top level has steps, then the Wrappfile's own stages);
+  `inputs`, each with its kind as a schema, its default and `readBy`, the
+  targets that reach it when each is planned as `lint` plans, with no
+  inputs; and `signals`, each with its schema. A Wrappfile that doesn't
+  parse or bind throws its problems.
 - **`lint`** is `wrappa lint`: its problems, each with a `SourceLocation`
   (file, line, column, and the chain through custom instructions), its
   warnings, and the uses no handler could check without planning

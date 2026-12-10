@@ -42,6 +42,23 @@ public final class Wrappa: Sendable {
     return await Planner.lint(planning)
   }
 
+  /// What a Wrappfile offers, needing no inputs: its targets, its inputs and the targets
+  /// that may read each, and its signals with their data's schemas
+  /// (docs/swift-api.md § "Checking and planning"). Binding reads modules and asks code
+  /// instructions for their signatures, so it takes `access`.
+  public func inspect(_ wrappfile: URL, access: BuildRequest.Access = .init()) async throws
+    -> Inspection
+  {
+    var request = BuildRequest(wrappfile: wrappfile)
+    request.access = access
+    let planning = try planningRequest(request)
+    do {
+      return try await Planner.inspect(planning)
+    } catch {
+      throw WrappaError.problems(error.problems)
+    }
+  }
+
   /// `wrappa plan`: what building a target would run, and what it records
   /// (docs/building/planning.md). Problems are thrown, as a `WrappaError` with the code
   /// `problems`.
