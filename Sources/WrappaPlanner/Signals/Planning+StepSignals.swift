@@ -7,7 +7,7 @@ extension Planning {
   /// The signals a step's options name, each checked: one given a process must take one,
   /// first, any parameters after it with defaults. Nil when one's wrong, which is reported.
   mutating func stepSignals(_ keyword: String, _ use: InstructionUse, at location: SourceLocation)
-    -> [StepSignal]?
+    async -> [StepSignal]?
   {
     guard keyword == "RUN" || keyword == "START" else { return [] }
     var result: [StepSignal] = []
@@ -43,7 +43,7 @@ extension Planning {
         good = false
         continue
       }
-      guard let watcher = armedWatcher(decl) else {
+      guard let watcher = await armedWatcher(decl) else {
         good = false
         continue
       }

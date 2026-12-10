@@ -18,6 +18,18 @@ extension SignalBus {
       guard let text = value.stringValue else {
         throw Problem(check: "wrong-kind", message: "a path is text, not \(value)", location: nil)
       }
+      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a watcher's path known
+      // only when reached isn't resolved through a scheme, nor read as a relative path.
+      if let range = text.range(of: "://"),
+        case let scheme = text[..<range.lowerBound], !scheme.isEmpty,
+        scheme.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "-+.".contains($0)) })
+      {
+        throw Problem(
+          check: "wrong-kind",
+          message: "\(text) is a path with a scheme (\(scheme)://), which a watcher's path known "
+            + "only when reached isn't resolved through: write it where it's known when planned",
+          location: watcher.at)
+      }
       if text.hasPrefix("/") { return (URL(fileURLWithPath: text), text) }
       guard let contents else {
         throw Problem(

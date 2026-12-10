@@ -20,7 +20,7 @@ extension Planning {
       guard launchMountsAllowed(node, keyword.name) else { return [] }
       return [launchStart(node)].compactMap { $0 }
     case "STOP", "WAIT": return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
-    case "SIGNAL": return [launchSignal(node)].compactMap { $0 }
+    case "SIGNAL": return [await launchSignal(node)].compactMap { $0 }
     case "ON SIGNAL", "ON STATE CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
       return await [launchOn(node, keyword)].compactMap { $0 }
     case "TRIGGER": return [launchTrigger(node)].compactMap { $0 }
@@ -91,9 +91,9 @@ extension Planning {
   /// `SIGNAL` in a launch: declared as anywhere, but the launch's own, armed afresh when
   /// the launch reaches it, so not among the plan's `signals`; planned as a node the
   /// launcher reads (docs/building/planning.md § "Its schema").
-  mutating func launchSignal(_ node: BoundNode) -> PlannedStep? {
+  mutating func launchSignal(_ node: BoundNode) async -> PlannedStep? {
     let id = declID(node.syntax.location)
-    planSignal(node)
+    await planSignal(node)
     let key = Self.signalKey(id)
     guard let decl = signals.decls[key] else { return nil }
     flow.launchSignalKeys.insert(key)
@@ -189,7 +189,9 @@ extension Planning {
 
   /// What a launch's `ON` listens to, and the signal it hears, if it's one; nil when it's
   /// wrong, which is reported.
-  mutating func launchListens(_ node: BoundNode, _ keyword: Keyword) -> (JSONValue, DeclID?)? {
+  mutating func launchListens(_ node: BoundNode, _ keyword: Keyword) async
+    -> (JSONValue, DeclID?)?
+  {
     let syntax = node.syntax
     var listens: JSONValue
     var heard: DeclID?
@@ -231,7 +233,7 @@ extension Planning {
       else { return nil }
       let allowed = scope.reachedAllowed
       scope.reachedAllowed = true
-      let planned = watcher(written, WatcherScope())
+      let planned = await watcher(written, WatcherScope())
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
       // docs/wrappfile/states-and-signals.md § "A trigger's data" - an inline watcher's
@@ -257,7 +259,7 @@ extension Planning {
   mutating func launchOn(_ node: BoundNode, _ keyword: Keyword) async -> PlannedStep? {
     let syntax = node.syntax
     if let held = holdLaunchOn(node, keyword) { return held }
-    guard let (listens, heard) = launchListens(node, keyword) else { return nil }
+    guard let (listens, heard) = await launchListens(node, keyword) else { return nil }
     let saved = scope.heard
     scope.heard = heard.map { ($0, .reached([:])) }
     defer { scope.heard = saved }

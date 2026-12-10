@@ -1,0 +1,6 @@
+REGISTER PATH-SCHEME flags --match=^ --to=Resources/flags/
+REGISTER PATH-SCHEME web --match=^ --to=https://example.com/files/
+REGISTER INSTRUCTION place bin/place
+APP --default-id=com.example.code
+PLACE --into=flags://a.txt --near=flags://b.txt --disc=/Volumes/Drift web://c.txt
+LAUNCH /usr/bin/true

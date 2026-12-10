@@ -1,0 +1,10 @@
+REGISTER PATH-SCHEME flags --match=^ --to=Resources/
+APP --default-id=com.example.scheme-launch-watcher
+RUN true
+LAUNCH
+  STATE flag = ""
+  SET flag = "flags://done.flag"
+  ON FILE ${state.flag}
+    RUN true
+  END
+END

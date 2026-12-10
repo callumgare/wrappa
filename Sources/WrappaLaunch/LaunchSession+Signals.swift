@@ -79,6 +79,15 @@ extension LaunchSession {
         }
         return (inside.isEmpty ? folder : folder.appending(path: inside), text)
       }
+      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a watcher's path known
+      // only when reached isn't resolved through a scheme, nor read as a relative path.
+      if let scheme = Self.schemeName(of: text) {
+        throw failure(
+          node,
+          "\(text) is a path with a scheme (\(scheme)://), which a watcher's path known only "
+            + "when a launch reaches it isn't resolved through: write it where it's known "
+            + "when planned")
+      }
       if text.hasPrefix("/") { return (URL(fileURLWithPath: text), text) }
       return (settings.app.contents.appending(path: text), text)
     }

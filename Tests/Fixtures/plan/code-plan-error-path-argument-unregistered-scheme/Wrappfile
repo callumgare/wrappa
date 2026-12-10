@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION place bin/place
+APP --default-id=com.example.code
+PLACE --into=nowhere://a.txt data/c.txt
+PLACE --into=Resources/a.txt nowhere://c.txt
+LAUNCH /usr/bin/true

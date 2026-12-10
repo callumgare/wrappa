@@ -1,0 +1,2 @@
+[{"when": {"action": "signature", "name": "PLACE"}, "answer": {"signature": {"options": {"type": "object", "properties": {"into": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "additionalProperties": false}, "arguments": {"type": "array", "prefixItems": [{"type": "string", "format": "wrappa:host-relative-path"}], "minItems": 1, "maxItems": 1}, "used-in": ["build"]}}},
+ {"when": {"action": "describe"}, "answer": {"steps": []}, "times": 0}]

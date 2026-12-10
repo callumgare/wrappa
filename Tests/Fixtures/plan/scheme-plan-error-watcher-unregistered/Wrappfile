@@ -1,0 +1,10 @@
+APP --default-id=com.example.scheme
+SIGNAL done ON FILE nowhere://x/done.flag
+SIGNAL grew ON GROWS nowhere://x/log.txt
+SIGNAL logged ON LOG nowhere://x/log.txt CONTAINS "ready"
+RUN /usr/bin/true
+LAUNCH
+  ON STALLED nowhere://x/log.txt --for=5s
+    RUN /usr/bin/true
+  END
+END

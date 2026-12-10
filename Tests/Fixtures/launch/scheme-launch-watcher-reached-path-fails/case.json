@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - in v1, a launch resolves only EDIT's file when it's reached; a watcher's path with a scheme known only when reached fails the step, never watched as a relative path",
+    "docs/wrappfile/paths.md § \"Paths with a scheme\" - foo://x is never read as a relative path"
+  ],
+  "about": "A launch's FILE watcher reads a state set to flags://done.flag, known only when reached: a watcher's path isn't resolved at launch, so the step fails when it's armed, naming the path, rather than watching Contents/flags:/done.flag.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}
