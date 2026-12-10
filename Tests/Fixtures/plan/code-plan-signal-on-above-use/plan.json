@@ -1,0 +1,4 @@
+{"signals": [
+  {"name": "progress", "triggers": []},
+  {"name": "installed", "schema": {"type": "object", "properties": {"count": {"type": "integer"}}}, "triggers": null}
+]}

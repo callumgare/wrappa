@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION serve bin/server
+APP --default-id=com.example.code
+SERVE AS api
+RUN /usr/bin/true
+STOP api
+LAUNCH /usr/bin/true

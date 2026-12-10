@@ -1,0 +1,5 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["mkdir -p Resources/drift"]}], "handler": {"$absent": true}, "steps": {"$absent": true}, "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["touch Resources/drift/made"]}], "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo done"]}], "at": {"file": "Wrappfile", "line": 4, "column": 1, "via": []}}
+]}]}

@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION install-fonts $HANDLER
+APP --default-id=com.example.code
+STAGE game
+  INSTALL-FONTS --fonts=["arial", "times"] --verbose SharedSupport/fonts/
+END
+ADD stage://game/SharedSupport/fonts/ SharedSupport/fonts/
+LAUNCH /usr/bin/true

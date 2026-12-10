@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION say-hello tools/say-hello
+APP --default-id=com.example.code
+SAY-HELLO
+LAUNCH /usr/bin/true

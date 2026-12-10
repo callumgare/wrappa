@@ -3,8 +3,10 @@
 // builds it beside the test bundles, as it does wrappa-test-helper.
 //
 //   wrappa-test-handler replay <transcript>   plays a transcript (Replay.swift)
-//   wrappa-test-handler                       plays `<its own path>.replay.jsonl` if
-//                                             there is one; otherwise serves its kit
+//   wrappa-test-handler rules <rules>         answers by rules (Rules.swift)
+//   wrappa-test-handler                       plays `<its own path>.replay.jsonl`, or
+//                                             answers by `<its own path>.rules.json`, if
+//                                             either is there; otherwise serves its kit
 //                                             types (Tests/WrappaTestHandlerTypes) as one
 //                                             program
 //
@@ -15,26 +17,42 @@ import WrappaTestHandlerTypes
 let descriptor = ProcessInfo.processInfo.environment["WRAPPA_PROTOCOL_FD"].flatMap(Int32.init) ?? 3
 let arguments = CommandLine.arguments
 
-/// The transcript to play, if any: given, or beside the program (a copy a fixture made).
-func transcript() -> URL? {
-  if arguments.count == 3, arguments[1] == "replay" {
-    return URL(fileURLWithPath: arguments[2])
-  }
+/// This program's path, as it was started (a copy, or a link, a fixture made).
+func executablePath() -> String? {
   var size = UInt32(PATH_MAX)
   var path = [CChar](repeating: 0, count: Int(size))
   guard _NSGetExecutablePath(&path, &size) == 0 else { return nil }
-  let executable = String(
-    decoding: path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
-  let beside = URL(fileURLWithPath: executable + ".replay.jsonl")
+  return String(decoding: path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+}
+
+/// A file given as `<mode> <file>`, or beside the program as `<its path><suffix>`.
+func file(mode: String, suffix: String) -> URL? {
+  if arguments.count == 3, arguments[1] == mode {
+    return URL(fileURLWithPath: arguments[2])
+  }
+  guard let executable = executablePath() else { return nil }
+  let beside = URL(fileURLWithPath: executable + suffix)
   return FileManager.default.fileExists(atPath: beside.path(percentEncoded: false)) ? beside : nil
 }
 
-if let transcript = transcript() {
+if let transcript = file(mode: "replay", suffix: ".replay.jsonl") {
   do {
     var replay = try Replay(transcript: transcript, channel: Channel(descriptor: descriptor))
     exit(replay.run())
   } catch {
     Replay.log("replay: can't read \(transcript.path(percentEncoded: false)): \(error)")
+    exit(2)
+  }
+}
+
+if let rules = file(mode: "rules", suffix: ".rules.json") {
+  let program = URL(fileURLWithPath: executablePath() ?? "wrappa-test-handler").lastPathComponent
+  do {
+    let answering = try Rules(
+      file: rules, channel: Channel(descriptor: descriptor), program: program)
+    exit(answering.run())
+  } catch {
+    Replay.log("rules: can't read \(rules.path(percentEncoded: false)): \(error)")
     exit(2)
   }
 }

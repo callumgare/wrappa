@@ -1,0 +1,9 @@
+INPUT level --kind=number
+REGISTER INSTRUCTION patch bin/patcher
+APP --default-id=com.example.code
+STATE mode = "plain"
+STAGE game
+  PATCH --level=${input.level}
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

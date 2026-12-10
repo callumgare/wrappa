@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"As a process\" - one that answers otherwise than with one execute step marked as the process fails the plan, naming the use",
+    "docs/extensions/executable-handlers.md § \"Code instructions\" - --monitor-process on a use without one execute step marked as the process fails the plan"
+  ],
+  "about": "A use run as a process whose describe answers two execute steps, neither marked process, fails the plan at the use.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/installer": "rules.json"}
+}

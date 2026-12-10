@@ -1,0 +1,5 @@
+[{"when": {"action": "signature", "name": "INSTALL-FONTS"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"fonts": {"type": "array", "items": {"type": "string"}}, "verbose": {"type": "boolean", "default": false}}, "required": ["fonts"], "additionalProperties": false},
+                           "arguments": {"type": "array", "prefixItems": [{"type": "string", "format": "wrappa:wrapp-relative-path"}], "minItems": 1, "maxItems": 1},
+                           "used-in": ["build"]}},
+  "times": 1}]

@@ -1,0 +1,6 @@
+use ./modules/fonts.wrappfile
+
+stage game
+    fonts::install    arial
+  run echo done
+end

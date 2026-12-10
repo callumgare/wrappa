@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN-INSTALLER",
+   "steps": [{"execute": {"run": "setup"}, "label": "run the installer", "process": true, "at": {"file": "Wrappfile", "line": 8, "via": ["RUN-INSTALLER"]}}]}
+]}]}

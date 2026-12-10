@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo choosing"]}], "at": {"file": "Wrappfile", "line": 4, "via": ["CHOOSE-MODE"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "patched", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 5, "via": []}}
+]}]}

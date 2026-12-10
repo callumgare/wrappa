@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/cli.md § \"What it checks\" - every use of an executable handler is one it accepts; where it plans, every executable handler's steps, needs, calls and downloads pass the checks the same written out would, and what it needs is allowed",
+    "docs/wrappfile/types.md § \"Booleans given bare\""
+  ],
+  "about": "A use of the kit's INSTALL-FONTS with a list option and a bool given bare, its catalogue request allowed, is accepted when linted and when its target is planned: no errors.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HANDLER"], "allow-net-reqs": ["https://fonts.example.com/catalogue.json"], "inputs": {}}
+}

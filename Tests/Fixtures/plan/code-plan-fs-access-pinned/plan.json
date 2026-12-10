@@ -1,0 +1,6 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "READ-TABLE",
+   "steps": [{"execute": {"table": "hosts"}, "label": "read the table",
+              "needs": {"fs-access": [{"path": "/etc/hosts", "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"}]},
+              "calls": [], "process": false}]}
+]}]}

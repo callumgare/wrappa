@@ -14,15 +14,34 @@ import WrappaTestSupport
     let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
-    let wrappa = try fixtureWrappa(fixture, caches: caches)
+    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
+    // Wrappfile"), checked once lint is done and its handlers ended.
+    let handlers = HandlerUses(prepared: prepared)
+    try handlers.place()
+    let wrappa = try fixtureWrappa(fixture, caches: caches, log: { handlers.log.append($0) })
     let report = try await wrappa.lint(fixtureRequest(fixture))
+    await wrappa.endHandlers()
     let actual = WrappaTestSupport.JSONValue.object([
       "errors": .array(report.problems.map(Self.diagnostic)),
       "warnings": .array(report.warnings.map(Self.diagnostic)),
+      "unchecked": .array(report.unchecked.map(Self.diagnostic)),
     ])
     let difference = JSONSubset.difference(
       expected: try fixture.expectedJSON("diagnostics.json"), actual: actual)
     #expect(difference == nil, "\(difference!)\nlint: \(actual)")
+    if handlers.any { try handlers.check() }
+  }
+
+  /// A use lint couldn't check, as `diagnostics.json`'s `unchecked` states it: its
+  /// keyword, why, and where.
+  static func diagnostic(_ use: UncheckedUse) -> WrappaTestSupport.JSONValue {
+    .object([
+      "keyword": .string(use.keyword), "reason": .string(use.reason),
+      "at": .object([
+        "file": .string(use.location.file), "line": .number(Double(use.location.line)),
+        "column": .number(Double(use.location.column)),
+      ]),
+    ])
   }
 
   /// A problem as `diagnostics.json` states it: its check, and where.

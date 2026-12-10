@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION patch bin/missing
+
+STAGE game
+    PATCH   --level=2    Resources/game
+  RUN echo done
+END

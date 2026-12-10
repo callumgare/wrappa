@@ -1,0 +1,6 @@
+[{"when": {"action": "signature", "name": "FIT-RESOLUTION"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"file": {"type": "string"}}, "required": ["file"], "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["launch"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "FIT-RESOLUTION",
+           "options": [{"name": "file", "value": {"unknown": "${store.settings}/drift.ini"}}],
+           "context": {"used-in": "launch"}},
+  "answer": {"steps": [{"execute": {"file": {"unknown": "${store.settings}/drift.ini"}}, "label": "fit resolution", "needs": {}, "calls": []}]}}]

@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code
+INSTALL-FONTS --size=small
+INSTALL-FONTS --size=large
+LAUNCH /usr/bin/true

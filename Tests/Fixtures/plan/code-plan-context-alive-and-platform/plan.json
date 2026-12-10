@@ -1,0 +1,5 @@
+{"stages": [{"name": "game", "steps": [
+  {"keyword": "START"},
+  {"keyword": "RUN", "arguments": [{"command": ["echo checked"]}], "at": {"file": "Wrappfile", "line": 5, "via": ["CHECK-SERVER"]}},
+  {"keyword": "STOP"}
+]}, {"name": null}]}

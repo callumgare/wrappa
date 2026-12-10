@@ -1,0 +1,5 @@
+[{"when": {"action": "signature", "name": "SETUP-SAVES"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build", "launch"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "SETUP-SAVES", "context": {"used-in": "launch"}},
+  "answer": {"steps": [{"execute": {"saves": "set up"}, "label": "set up saves", "needs": {},
+                        "calls": [{"instruction": "ADD", "options": [], "arguments": ["defaults.ini", "Resources/defaults.ini"]}]}]}}]

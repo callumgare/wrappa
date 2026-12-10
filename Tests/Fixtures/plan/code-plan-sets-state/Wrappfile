@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION choose-mode bin/modes
+STATE mode = "plain"
+APP --default-id=com.example.code
+CHOOSE-MODE
+RUN echo ${state.mode}
+LAUNCH /usr/bin/true

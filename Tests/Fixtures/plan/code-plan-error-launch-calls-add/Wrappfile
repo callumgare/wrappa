@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION setup-saves bin/saves
+APP --default-id=com.example.code
+RUN /usr/bin/true
+LAUNCH
+  SETUP-SAVES
+  RUN /usr/bin/true
+END

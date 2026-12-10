@@ -1,0 +1,3 @@
+[{"when": {"action": "signature", "name": "PATCH"}, "answer": {"signature": {"options": {"type": "object", "properties": {"level": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "lint"}, "answer": {"warnings": ["patch level 1 is the oldest; level 3 fixes the saves"]}},
+ {"when": {"action": "describe", "phase": "plan"}, "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo patched"]}]}}]

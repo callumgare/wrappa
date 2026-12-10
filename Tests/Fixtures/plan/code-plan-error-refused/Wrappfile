@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION patch bin/patcher
+APP --default-id=com.example.code
+RUN echo before
+PATCH --level=9
+LAUNCH /usr/bin/true

@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "wrong-context", "at": {"file": "Wrappfile", "line": 5}}],
+ "message-contains": ["SETUP-SAVES", "ADD"]}

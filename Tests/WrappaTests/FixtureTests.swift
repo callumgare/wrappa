@@ -147,7 +147,11 @@ func temporaryFolder(_ name: String) throws -> URL {
     let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
-    let wrappa = try fixtureWrappa(fixture, caches: caches)
+    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
+    // Wrappfile"), checked once the plan is done and its handlers ended.
+    let handlers = HandlerUses(prepared: prepared)
+    try handlers.place()
+    let wrappa = try fixtureWrappa(fixture, caches: caches, log: { handlers.log.append($0) })
     let expectsError = FileManager.default.fileExists(
       atPath: fixture.file("error.json").path(percentEncoded: false))
     do {
@@ -173,6 +177,8 @@ func temporaryFolder(_ name: String) throws -> URL {
         try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
+    await wrappa.endHandlers()
+    if handlers.any { try handlers.check() }
   }
 }
 

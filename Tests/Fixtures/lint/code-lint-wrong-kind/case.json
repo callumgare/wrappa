@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"When it's linted\" - wrappa checks the use against the instruction's signature first: each value's kind",
+    "docs/extensions/extension-protocol.md § \"Signatures\" - options are schemas in the schema language's JSON form; wrappa checks each value known without planning against its schema",
+    "docs/cli.md § \"Check ids\" - wrong-kind: a value that isn't of its slot's kind"
+  ],
+  "about": "A value of the wrong kind for a code instruction's option (text where its signature says integer) is wrong-kind at the use's line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/patcher": "rules.json"}
+}

@@ -1,0 +1,4 @@
+USE ./lib/fonts.wrappfile
+APP --default-id=com.example.code
+FONTS::INSTALL
+LAUNCH /usr/bin/true

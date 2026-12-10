@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "signal-schemas-differ", "at": {"file": "Wrappfile", "line": 4}}],
+ "message-contains": ["installed"]}

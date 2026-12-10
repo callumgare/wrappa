@@ -346,13 +346,18 @@ pending.
     started with no arguments (`wrappa-test-handler replay <transcript>`
     plays one given). So a registered path is the program itself, as no
     `REGISTER` passes arguments.
-  - **its kit mode** (no transcript beside it) serves the kit types in
-    `KitProgram.swift` as one `WrappaHandlerProgram`.
-  - `$HANDLER`, in a Wrappfile or `case.json`, is replaced by its path, as
-    `$HELPER` is; a case that writes it runs in a copy of itself, and its
-    `allow-paths` must cover it. (For the cases that register it in a
-    Wrappfile, which M5b on add, with the `lint`, `plan`, `build`, `launch`
-    and `tool` values of `do` that run one as those areas do.)
+  - **its rules mode** answers each request by rules, whatever came before
+    it: a case's `case.json` `rules`, `{"bin/fonts": "rules.json"}`, places
+    the program at that path in the case's copy, the rules beside it as
+    `bin/fonts.rules.json` (`wrappa-test-handler rules <file>` reads one
+    given). Under "Handlers in a Wrappfile", below.
+  - **its kit mode** (no transcript or rules beside it) serves the kit types
+    in `Tests/WrappaTestHandlerTypes/KitTypes.swift` as one
+    `WrappaHandlerProgram`.
+  - `$HANDLER`, in a Wrappfile, a `.wrappfile` or a `.json` file of the
+    case's, is replaced by its path, as `$HELPER` is; a case that writes it
+    runs in a copy of itself, and its `allow-paths` must cover it. A
+    Wrappfile registering `$HANDLER` registers its kit mode.
 - **`/bin/sh` scripts** in a case's folder, using nothing but the shell, so
   a handler is shown to work on a Mac without Xcode's tools. No case's
   handler is run by `python3`, `swift` or anything else the developer
@@ -460,6 +465,52 @@ test's holding empty `tree/` and `temp/`, is replaced in it.
 - **`exit-status`**: as a program, once the exchange is played, it must
   exit with this (`"0"`, or `"signal <n>"`).
 
+## Handlers in a Wrappfile
+
+A `plan/`, `lint/` or `fmt/` case whose Wrappfile registers an executable
+handler (M5b's `code-*` cases): a code instruction's program, asked by the
+planner as it would be by a person's build. One with `$HANDLER`, `replay` or
+`rules` runs in a copy of itself (as one with a `server` does), so
+`$CASE_DIR` is the copy; one whose handler is a script of its own is used
+where it is. Its handler is one of:
+
+- **the test handler's kit mode**, registered as `$HANDLER`
+  (`REGISTER INSTRUCTION install-fonts $HANDLER`), its `allow-paths`
+  holding `$HANDLER`: the kit's `INSTALL-FONTS` answering as the kit does;
+- **its rules mode**, at a path `case.json`'s `rules` names, its answers
+  scripted per request;
+- **a `/bin/sh` script** of the case's (`tools/<name>`), which answers by
+  the request's action, as the `handlers/` scripts do.
+
+A rules file is a JSON list, each rule `{"when": <pattern>, "answer":
+<the response's own properties>, "stderr"?: "<line>", "times"?: <n>}`. A
+request is answered by the first rule whose `when` it matches as a subset
+(`$any`, `$absent`, `$matches`), `type` and `id` added to `answer`, and the
+program writes `rules: <program> rule <n>` (counted from 1) to standard
+error; one no rule matches is answered with an `error`, after `rules:
+<program> no rule for <request>`. `hello` is answered with
+`wrappa-extension/1`. As each request is answered on its own, a case holds
+however wrappa shares processes between requests
+([extension-protocol.md § "Processes"](../../docs/extensions/extension-protocol.md#processes)),
+and a `when` is how a case checks what wrappa sent: a request that doesn't
+match fails the plan with the `error`. `context.folder` is matched with
+`$matches` on the copy's name (`"/<case>/?$"`), as the copy's path isn't
+known when the case is written.
+
+Checked once the case has run, and the `Wrappa`'s handlers are ended:
+
+- the case's expected file (`plan.json`, `error.json`, `diagnostics.json`,
+  `expected.wrappfile`), as the area says;
+- **`log.json`**, if there is one: the entries given to
+  `Configuration.log`, as `handlers/` checks them (a handler's standard
+  error is a line each in the `handlers` category);
+- for a replay, `replay: done` and no `replay: mismatch`; for rules, no
+  `no rule for`, and each rule with `times` matched exactly that many times
+  across every process, from the log (`"times": 1` on a `signature` rule
+  says it was asked once, `"times": 0` that it never was);
+- **no process is left** running from the case's copy, for a case run in one
+  (any found is killed).
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold
@@ -488,10 +539,20 @@ and `diagnostics.json`, what `wrappa lint` reports:
 ```
 
 Compared as a subset, so arrays are exact: every error is listed, in line
-order, as the report orders them. `warnings` left out isn't compared.
+order, as the report orders them. `warnings` left out isn't compared, nor is
+`unchecked`, the uses lint couldn't check (`LintReport.unchecked`), each
+`{"keyword", "reason", "at"}`. A case whose Wrappfile registers a handler is
+under "Handlers in a Wrappfile", above.
 
 ## `fmt/`
 
 An `input.wrappfile` and the `expected.wrappfile` `wrappa fmt` writes from it,
 compared exactly. Formatting `expected.wrappfile` must leave it as it is, and
-neither may give a note.
+neither may give a note, unless the case has `notes.json`: the notes both
+give, as a subset (`[{"check": "signature-unknown", "at": {"line": 4}}]`).
+
+A case with a `request` (its `allow-paths`, as `--allow-path` gives them)
+runs in a copy of itself, its handlers placed as under "Handlers in a
+Wrappfile", above, and is formatted as the file at its path in the copy
+(`format(_:file:access:)` given the full path as `file`), so a relative
+path in it, a module's or a program's, is read from the copy.

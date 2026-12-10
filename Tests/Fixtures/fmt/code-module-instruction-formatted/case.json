@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\" - a module's instruction keeps its spacing until modules are read; once read, its line is formatted by its signature",
+    "docs/cli.md § \"wrappa fmt\" - --allow-path: a module a file uses, outside the paths it's given"
+  ],
+  "about": "fmt reads the module a file uses, so the module's instruction is formatted by its signature: one space between its words, the body's indent, its keyword with its namespace in upper case.",
+  "request": {"allow-paths": ["$CASE_DIR"]}
+}

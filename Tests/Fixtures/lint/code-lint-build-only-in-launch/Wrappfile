@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION install-fonts $HANDLER
+APP --default-id=com.example.code
+RUN /usr/bin/true
+LAUNCH
+  INSTALL-FONTS --fonts=["arial"] SharedSupport/fonts/
+  RUN /usr/bin/true
+END

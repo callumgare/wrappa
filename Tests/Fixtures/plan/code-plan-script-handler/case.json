@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\" - a script is fine: an executable file with a shebang is run by its interpreter",
+    "docs/extensions/executable-handlers.md § \"When the build is planned\" - one whose steps are all instructions is expanded into them"
+  ],
+  "about": "A code instruction written as a /bin/sh script, nothing but the shell, gives its signature and its steps, and its use is planned into them.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

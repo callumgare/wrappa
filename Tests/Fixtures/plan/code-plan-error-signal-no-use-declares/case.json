@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - a signal name nothing in any Wrappfile declares, in a file that registers a code instruction itself, is held until the stage's uses are planned: plan then fails at the read if no use declared it"
+  ],
+  "about": "An ON SIGNAL naming a signal (misspelt) that no declaration makes and no use's describe declares fails the plan at the ON, once the uses are planned.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/fonts": "rules.json"}
+}

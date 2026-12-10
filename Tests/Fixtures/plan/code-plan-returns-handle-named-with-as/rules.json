@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "SERVE"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"], "returns": {"wrappa:handle": "process"}}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "SERVE"},
+  "answer": {"steps": [{"instruction": "START", "options": [], "arguments": ["/bin/sleep 30"]}], "returns": 0}}]

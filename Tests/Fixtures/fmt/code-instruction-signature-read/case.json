@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\" - whether a line opens a body is read from its signature; a code instruction's program is asked for one, under --allow-path",
+    "docs/extensions/executable-handlers.md § \"When it's asked\" - a code instruction's signature is asked once, in advance, so lint, fmt and the plan read it without asking about each use",
+    "docs/wrappfile/syntax.md § \"What a signature tells the parser\""
+  ],
+  "about": "fmt asks a code instruction's program for its signature (once), so its use is formatted as any instruction is: one space between its words, its keyword in upper case, the body's indent, and the line after it at the stage's indent (it opens no body).",
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "rules": {
+    "bin/fonts": "rules.json"
+  }
+}

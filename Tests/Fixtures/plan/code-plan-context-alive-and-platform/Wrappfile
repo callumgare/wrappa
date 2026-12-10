@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION check-server bin/checker
+APP --default-id=com.example.code
+STAGE game
+  START /bin/sleep 30 AS server
+  CHECK-SERVER
+  STOP server
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

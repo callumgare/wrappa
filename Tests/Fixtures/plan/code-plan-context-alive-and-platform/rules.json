@@ -1,0 +1,7 @@
+[{"when": {"action": "signature", "name": "CHECK-SERVER"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "CHECK-SERVER",
+           "context": {"used-in": "build", "stage": "game",
+                       "platform": {"arch": "arm64", "macos": "15.4"},
+                       "alive": [{"as": "server", "command": {"$any": true}}]}},
+  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo checked"]}]}}]

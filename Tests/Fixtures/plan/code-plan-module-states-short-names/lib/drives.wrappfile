@@ -1,0 +1,2 @@
+STATE drives = []
+REGISTER INSTRUCTION add-drive bin/drives

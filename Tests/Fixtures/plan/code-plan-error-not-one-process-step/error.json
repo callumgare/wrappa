@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "not-one-process-step", "at": {"file": "Wrappfile", "line": 8}}],
+ "message-contains": ["RUN-INSTALLER"]}

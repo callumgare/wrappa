@@ -1,0 +1,12 @@
+INPUT edition
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+ON SIGNAL installed
+  TRIGGER progress --done=1
+END
+INSTALL-FONTS --edition=${input.edition}
+LAUNCH /usr/bin/true

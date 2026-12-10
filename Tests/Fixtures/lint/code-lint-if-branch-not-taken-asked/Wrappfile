@@ -1,0 +1,8 @@
+INPUT edition --default=cd
+REGISTER INSTRUCTION install-fonts $HANDLER
+APP --default-id=com.example.code
+IF input.edition == "gold"
+  INSTALL-FONTS --fonts=["comic-sans"] SharedSupport/fonts/
+END
+RUN echo ${input.edition}
+LAUNCH /usr/bin/true

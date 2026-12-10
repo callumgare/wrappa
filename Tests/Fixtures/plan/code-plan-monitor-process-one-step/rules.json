@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "RUN-INSTALLER"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "RUN-INSTALLER", "options": [], "process": {"started-by": "instruction"}},
+  "answer": {"steps": [{"execute": {"run": "setup"}, "label": "run the installer", "needs": {}, "calls": [], "process": true}]}}]

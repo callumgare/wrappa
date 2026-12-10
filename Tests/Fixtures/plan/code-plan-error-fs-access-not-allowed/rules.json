@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "READ-TABLE"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "READ-TABLE"},
+  "answer": {"steps": [{"execute": {"table": "hosts"}, "label": "read the table", "needs": {"fs-access": [{"path": "/etc/hosts"}]}}]}}]

@@ -1,0 +1,1 @@
+{"errors": [{"check": "path-not-allowed", "at": {"file": "Wrappfile", "line": 1}}], "unchecked": [{"keyword": "PATCH", "at": {"file": "Wrappfile", "line": 3}}]}

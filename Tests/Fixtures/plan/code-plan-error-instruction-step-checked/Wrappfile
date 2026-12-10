@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION copy-hosts bin/hosts
+APP --default-id=com.example.code
+RUN echo before
+COPY-HOSTS
+LAUNCH /usr/bin/true

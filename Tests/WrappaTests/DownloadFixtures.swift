@@ -16,7 +16,11 @@ import WrappaTestSupport
 /// - a case that writes `$HELPER` (in its Wrappfile or `case.json`) is copied too, the
 ///   path of `wrappa-test-helper`, as `swift test` built it, put in its place, and `$RUN`
 ///   replaced by an id of this run's, so the helper's tags (`--tag=<name>-$RUN`) are this
-///   run's alone: another checkout testing at the same time never kills them.
+///   run's alone: another checkout testing at the same time never kills them;
+/// - a case that writes `$HANDLER` (in a Wrappfile, a `.wrappfile` or `case.json`), or
+///   whose `case.json` has `replay` or `rules`, is copied too, `$HANDLER` replaced by the
+///   path of `wrappa-test-handler` (Tests/Fixtures/README.md, under "Handlers in a
+///   Wrappfile"); the runner places the replays and rules in the copy.
 ///
 /// Any other case is used where it is.
 final class PreparedFixture: @unchecked Sendable {
@@ -53,10 +57,14 @@ final class PreparedFixture: @unchecked Sendable {
     let hasScript = manager.fileExists(atPath: script.path(percentEncoded: false))
     let wantsServer = info["server"] != nil
     // Builds in sequence change the case's files between builds, so run in a copy.
-    let wantsCopy = info["builds"] != nil || copying
-    let wantsHelper = [original.file("Wrappfile"), original.file("case.json")].contains {
-      guard let text = try? String(contentsOf: $0, encoding: .utf8) else { return false }
-      return text.contains("$HELPER") || text.contains("$RUN")
+    // So does a case whose handlers are placed in its copy.
+    let wantsCopy =
+      info["builds"] != nil || copying || info["replay"] != nil || info["rules"] != nil
+    let texts = try textFiles(in: original.folder).compactMap {
+      try? String(contentsOf: original.folder.appending(path: $0), encoding: .utf8)
+    }
+    let wantsHelper = texts.contains {
+      $0.contains("$HELPER") || $0.contains("$RUN") || $0.contains("$HANDLER")
     }
     guard hasScript || wantsServer || wantsHelper || wantsCopy else {
       return PreparedFixture(fixture: original, server: nil, copy: nil, info: info)
@@ -83,11 +91,13 @@ final class PreparedFixture: @unchecked Sendable {
       }
       if wantsHelper {
         let helper = try builtProductsFolder().appending(path: "wrappa-test-helper")
+        let handler = try builtProductsFolder().appending(path: "wrappa-test-handler")
         let run = String(UUID().uuidString.prefix(8)).lowercased()
         for name in try filesToReplace(in: copy) {
           let file = copy.appending(path: name)
           let text = try String(contentsOf: file, encoding: .utf8)
           try text.replacingOccurrences(of: "$HELPER", with: helper.path(percentEncoded: false))
+            .replacingOccurrences(of: "$HANDLER", with: handler.path(percentEncoded: false))
             .replacingOccurrences(of: "$RUN", with: run)
             .write(to: file, atomically: true, encoding: .utf8)
         }
@@ -123,12 +133,18 @@ final class PreparedFixture: @unchecked Sendable {
 
   /// The case's text files a `$SERVER` or `$HELPER` may be written in.
   private static func filesToReplace(in folder: URL) throws -> [String] {
+    try textFiles(in: folder)
+  }
+
+  /// The case's text files a placeholder may be written in: its Wrappfile, its JSON
+  /// files (but a server's), the Wrappfiles a sequence copies over the Wrappfile
+  /// (`Wrappfile-2`, …), and its modules and fmt's files (`.wrappfile`).
+  private static func textFiles(in folder: URL) throws -> [String] {
     var names = ["Wrappfile"]
     let enumerator = FileManager.default.enumerator(atPath: folder.path(percentEncoded: false))
     while let name = enumerator?.nextObject() as? String {
       if name.hasSuffix(".json") && !name.hasPrefix("server/") { names.append(name) }
-      // The Wrappfiles a sequence copies over the Wrappfile: Wrappfile-2, …
-      if name.hasPrefix("Wrappfile-") { names.append(name) }
+      if name.hasPrefix("Wrappfile-") || name.hasSuffix(".wrappfile") { names.append(name) }
     }
     return names.filter {
       FileManager.default.fileExists(atPath: folder.appending(path: $0).path(percentEncoded: false))

@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION install
+  PARAM name
+  RUN echo ${param.name}
+END

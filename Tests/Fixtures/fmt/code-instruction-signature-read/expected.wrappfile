@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+
+STAGE game
+  INSTALL-FONTS --fonts=["arial", "times"] --verbose SharedSupport/fonts/
+  RUN echo done
+END

@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION run-installer bin/installer
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+)"
+  FIELD done --kind=number
+END
+APP --default-id=com.example.code
+RUN-INSTALLER --monitor-process=copying
+LAUNCH /usr/bin/true

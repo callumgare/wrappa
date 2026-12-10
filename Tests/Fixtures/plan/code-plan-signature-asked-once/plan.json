@@ -1,0 +1,4 @@
+{"stages": [
+  {"name": "game", "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4, "via": ["PATCH"]}}]},
+  {"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 7, "via": ["PATCH"]}}]}
+]}

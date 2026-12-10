@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION patch tools/patcher
+APP --default-id=com.example.code
+RUN echo before
+PATCH
+LAUNCH /usr/bin/true

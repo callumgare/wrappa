@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION patch bin/patcher
+APP --default-id=com.example.code
+STAGE game
+  PATCH --level=1
+END
+ADD stage://game/Resources/ Resources/
+PATCH --level=2
+LAUNCH /usr/bin/true

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"In a launch\" - every step and call must be usable in a launch: one to a build-only instruction (ADD) fails the plan, naming the chain",
+    "docs/extensions/executable-handlers.md § \"Where it can be used\" - used where it can't be, by another code instruction's step or call, it fails the lint or the plan, the error naming the chain that reached it"
+  ],
+  "about": "A code instruction usable in both, used in a LAUNCH block, whose execute step declares a call to ADD (build-only) fails the plan at the use, naming ADD.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/saves": "rules.json"}
+}

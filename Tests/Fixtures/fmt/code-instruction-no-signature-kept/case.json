@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"The style\" - where a code instruction's program gave none, fmt keeps the file's indentation for it, and says so; such a line keeps its spacing as well, and only its keyword is written in upper case",
+    "docs/extensions/executable-handlers.md § \"Its signature\" - with no answer (the program is missing), fmt falls back to the file's indentation and says so"
+  ],
+  "about": "A code instruction whose program is missing gives no signature: its line keeps its indentation and spacing, only its keyword upper-cased, with a note.",
+  "request": {"allow-paths": ["$CASE_DIR"]}
+}

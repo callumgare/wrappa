@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION make-dirs bin/dirs
+APP --default-id=com.example.code
+MAKE-DIRS --name=drift
+RUN echo done
+LAUNCH /usr/bin/true

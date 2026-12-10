@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER\" - a path the build may not read fails the REGISTER's line; its uses aren't reported again",
+    "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read only when allowed, pinned by --checksum, or inside an input's path"
+  ],
+  "about": "A REGISTER INSTRUCTION of a program outside what the build may read fails the plan at the REGISTER's line alone, its two uses not reported, and the program is never asked.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "rules": {"bin/patcher": "rules.json"}
+}

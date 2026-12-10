@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Its signature\" - with no answer, lint reports the instruction's uses as unchecked rather than wrong",
+    "docs/extensions/extension-protocol.md § \"Signatures\" - with no answer (the program answers with an error), lint reports the uses as unchecked rather than wrong",
+    "docs/wrappfile/syntax.md § \"What a signature tells the parser\" - where a signature can't be had, wrappa lint reports the uses as unchecked rather than wrong"
+  ],
+  "about": "A program that answers its signature with an error leaves its use unchecked, not wrong, whatever it's given; linting the target other, which doesn't use it, finds no error.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "other"}
+}

@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION patch tools/patcher
+APP --default-id=com.example.code
+STAGE game
+  PATCH --level=2 extra words
+END
+STAGE other
+  RUN echo other
+END
+LAUNCH /usr/bin/true

@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "PATCH"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"level": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "name": "PATCH", "options": [{"name": "level", "value": 9}]},
+  "answer": {"error": "there's no patch level 9"}}]

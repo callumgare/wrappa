@@ -1,0 +1,11 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+ON SIGNAL instaled
+  TRIGGER progress --done=1
+END
+INSTALL-FONTS
+LAUNCH /usr/bin/true
