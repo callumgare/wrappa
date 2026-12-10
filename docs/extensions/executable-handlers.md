@@ -57,7 +57,10 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   An interpreter that isn't part of macOS is the author's choice
   ([goals-and-principles.md § "Works on a standard macOS install"](../goals-and-principles.md#works-on-a-standard-macos-install));
   a Mac without it fails the plan, naming it.
-- **The path is read as `USE`'s is**: a relative one is in the Wrappfile's
+- **The path is read as `USE`'s is**: written out, never worked out from a
+  value, and so is a code instruction's name, as its signature is asked
+  before the Wrappfile runs (one with `${…}` fails its line,
+  `not-written-out`); a relative one is in the Wrappfile's
   folder (a module's own, in a module), and it's read only when allowed,
   pinned by `--checksum`, or inside an input's path
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).

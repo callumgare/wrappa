@@ -8,14 +8,21 @@ extension Planning {
   /// Whether any file registers a code instruction, whose uses may declare signals.
   var hasCodeInstructions: Bool { !program.code.registrations.isEmpty }
 
-  /// An `ON SIGNAL` of a name no declaration makes is held, in a build with code
-  /// instructions, until a use declares it; true when it's held.
+  /// An `ON SIGNAL` of a name no declaration makes is held until a use declares it, when a
+  /// code instruction's use could: one read through a module that registers a code
+  /// instruction, or, for a name alone, in a file that registers one itself, and that no
+  /// `SIGNAL` in the file declares. True when it's held.
+  /// docs/wrappfile/states-and-signals.md § "A code instruction's signals"
   mutating func holdForCode(_ listener: ActiveListener, name: String, at location: SourceLocation)
     -> Bool
   {
     let parts = name.components(separatedBy: "::")
+    let modules = Array(parts.dropLast())
     guard hasCodeInstructions,
-      scope.names[NameKey.value(Array(parts.dropLast()), "signal", parts.last!)] == nil
+      scope.names[NameKey.value(modules, "signal", parts.last!)] == nil,
+      registersCode(through: modules),
+      !modules.isEmpty
+        || !Self.declaresSignal(parts.last!, in: program.files[scope.file].tree.nodes)
     else { return false }
     if let declared = signals.byCode[name.lowercased()] {
       // Declared already by a use above it, in another stage: the same signal.
@@ -26,6 +33,31 @@ extension Planning {
     signals.held.append(
       HeldOn(listener: listener, name: name, at: location, counter: signals.counter))
     return true
+  }
+
+  /// Whether the file being planned registers a code instruction, or brings one through
+  /// the modules named (`steam`, or `a::b` for one `a` imports), its own.
+  private func registersCode(through modules: [String]) -> Bool {
+    let prefix = modules.map { $0.uppercased() + "::" }.joined()
+    return program.files[scope.file].instructions.contains { name, instruction in
+      instruction.code != nil && name.hasPrefix(prefix)
+        && !name.dropFirst(prefix.count).contains("::")
+    }
+  }
+
+  /// Whether a `SIGNAL` anywhere in nodes declares a name, above or below.
+  private static func declaresSignal(_ name: String, in nodes: [Node], depth: Int = 0) -> Bool {
+    guard depth <= Binder.deepest else { return false }
+    return nodes.contains { node in
+      if node.keyword.uppercased() == "SIGNAL",
+        node.firstPlainWord?.literal?.lowercased() == name.lowercased()
+      {
+        return true
+      }
+      return ([node.body ?? []] + node.branches.map(\.body)).contains {
+        declaresSignal(name, in: $0, depth: depth + 1)
+      }
+    }
   }
 
   /// The signals a use's `describe` answer declares, each its data's schema, named

@@ -1,0 +1,5 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "TEMPLATE",
+   "steps": [{"execute": {"placeholder": {"unknown": "player name"}}, "label": "write template",
+              "stop": {"unknown": "never"}, "unknowns": []}]}
+]}]}

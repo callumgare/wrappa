@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "INSTALL-FONTS"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "INSTALL-FONTS"},
+  "answer": {"steps": [{"execute": {"fonts": []}, "label": "install fonts", "needs": {}, "calls": []}]}}]

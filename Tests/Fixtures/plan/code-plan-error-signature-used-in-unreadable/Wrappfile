@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION patch bin/patcher
+APP --default-id=com.example.code
+PATCH
+LAUNCH /usr/bin/true

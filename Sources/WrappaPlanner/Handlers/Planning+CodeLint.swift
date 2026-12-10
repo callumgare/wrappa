@@ -38,8 +38,17 @@ extension Planning {
             node, file: file, place, implementation: implementation, signature: signature)
         }
       case .keyword(let keyword):
-        if keyword.name == "STAGE" { inner.stage = node.syntax.firstPlainWord?.literal }
-        if keyword.name == "LAUNCH" { inner.inLaunch = true }
+        // docs/extensions/extension-protocol.md § "The actions" - context.stage is the
+        // stage by its name as a plan sends it, a module's through its namespace, and null
+        // in a launch.
+        if keyword.name == "STAGE", let name = node.syntax.firstPlainWord?.literal {
+          inner.stage =
+            graph.stages[StageKey(file: file, name: name.lowercased())]?.display ?? name
+        }
+        if keyword.name == "LAUNCH" {
+          inner.inLaunch = true
+          inner.stage = nil
+        }
       default:
         break
       }

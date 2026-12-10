@@ -118,10 +118,13 @@ final class HandlerHost: Sendable {
     _ implementation: HandlerImplementation, provider: Provider, action: String,
     phase: ProtocolPhase, name: String?, properties: [String: JSONValue], in pool: HandlerPool
   ) async throws -> JSONValue {
-    let key = SignatureKey(
-      implementation: implementation.checksum ?? implementation.program.path(percentEncoded: false),
-      provider: provider, name: name)
-    if action == "signature", let cached = signatures.withLock({ $0[key] }) {
+    // docs/extensions/extension-protocol.md § "Signatures" - cached against the
+    // implementation's checksum, so it's asked again when the program changes. One given
+    // with no checksum (in-process, or in tests) can't say it hasn't, so it isn't cached.
+    let key = implementation.checksum.map {
+      SignatureKey(implementation: $0, provider: provider, name: name)
+    }
+    if action == "signature", let key, let cached = signatures.withLock({ $0[key] }) {
       return cached
     }
     log(.debug, "\(implementation.shown): sending \(action), \(name ?? provider.rawValue)")
@@ -148,7 +151,7 @@ final class HandlerHost: Sendable {
       }
       throw HandlerFailure("refused", message)
     }
-    if action == "signature" { signatures.withLock { $0[key] = answer.response } }
+    if action == "signature", let key { signatures.withLock { $0[key] = answer.response } }
     return answer.response
   }
 }

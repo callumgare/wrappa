@@ -1,0 +1,5 @@
+[{"when": {"action": "signature", "name": "TEMPLATE"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "TEMPLATE", "context": {"used-in": "build"}},
+  "answer": {"steps": [{"execute": {"placeholder": {"unknown": "player name"}}, "label": "write template",
+                        "needs": {}, "stop": {"unknown": "never"}}]}}]

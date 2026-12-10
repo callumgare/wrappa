@@ -1,0 +1,6 @@
+STORE downloads --retention=cache --key=com.example.code.downloads
+STORE scratch --retention=session
+REGISTER INSTRUCTION fetch-assets bin/assets
+APP --default-id=com.example.code
+FETCH-ASSETS
+LAUNCH /usr/bin/true

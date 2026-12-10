@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - stores: in a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names",
+    "docs/building/planning.md § \"Its schema\" - a store's launch is true when the launch reads it: a ${store.…}, a store:// path, or a handler's stores need, in the launch"
+  ],
+  "about": "A launch-only use's execute step needs a kept store's folder, which a launch may reach: the plan holds the store, with launch true, so the launcher makes and locks it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/sync": "rules.json"}
+}

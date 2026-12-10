@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "SYNC-SAVES"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["launch"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "SYNC-SAVES", "context": {"used-in": "launch"}},
+  "answer": {"steps": [{"execute": {"sync": true}, "label": "sync saves", "needs": {"mounts": [{"type": "store", "source": "saves", "target": "Resources/saves"}]}}]}}]

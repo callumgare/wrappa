@@ -1,0 +1,5 @@
+CONST tools = "bin"
+REGISTER INSTRUCTION patch ${const.tools}/patcher
+APP --default-id=com.example.code
+PATCH
+LAUNCH /usr/bin/true

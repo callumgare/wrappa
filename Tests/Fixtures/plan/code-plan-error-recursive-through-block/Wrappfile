@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION outer bin/outer
+REGISTER INSTRUCTION inner
+  OUTER
+END
+APP --default-id=com.example.code
+OUTER
+LAUNCH /usr/bin/true

@@ -192,7 +192,10 @@ Every message is an object with a `type`.
   written. `${…}` is already substituted in both.
 - **`sets`**, from an instruction's `describe` in `plan`, is the new values
   of states, as if a `SET` for each were written after its steps: each a
-  state declared where it's used.
+  state declared where it's used, by its name alone. A module's state
+  (`steam::mode`) is set only by its own module's handlers, as a `SET`
+  can't change one
+  ([wrappfile/states-and-signals.md § "States"](../wrappfile/states-and-signals.md#states)).
 - **`returns`**, from an instruction's `describe` in `plan`, is the step
   whose [handle](../glossary.md#handle) the use returns, by its position in
   `steps`, counting from 0: `"returns": 0`. It's given when, and only when,
@@ -234,6 +237,12 @@ Every message is an object with a `type`.
   a custom instruction in the handler's scope, so a use can make a process
   or a mount and return it
   ([executable-handlers.md § "What it may call"](executable-handlers.md#what-it-may-call)).
+  Its options' and arguments' values keep their JSON kinds, whatever the
+  slot: the text `"123"` stays text, where a word `123` would be read as a
+  number ([wrappfile/types.md § "A value in a word"](../wrappfile/types.md#a-value-in-a-word)).
+  One that uses the instruction it's a step of, directly or through others,
+  fails the plan, as a custom instruction that uses itself does
+  ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **An execute step** gives:
   - **`execute`**: the input wrappa will send the same provider's `execute`
     (any JSON). A step has no name: a handler with several kinds of work
@@ -310,7 +319,9 @@ program, the one place it's written, before any of its uses is checked:
   wrappa expands it to the [contexts](../glossary.md#context) the
   instruction may be written in: `build` to the top level, a stage and a
   handler, `launch` to a launch. A use anywhere else fails `lint`, naming
-  the chain that reached it.
+  the chain that reached it. Left out, it's `["build"]`; anything but a
+  list of one or both makes the signature unreadable, as no answer does
+  (below), never somewhere it may be used.
 - **`returns`**, if it returns a handle, is that handle's kind, as a schema:
   `"returns": { "wrappa:handle": "process" }`. Each use's `describe` then
   answers which of its steps makes it ([The actions](#the-actions)).
@@ -772,9 +783,19 @@ word.
 | `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, beneath an input's URL, or pinned by its `checksum` |
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download paths it can't list when it's planned, each checked as it's asked for ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
-| `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared, a `bind` source allowed, a `fetch` pinned |
+| `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
 | `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrappfile/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrappfile/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
 
+- **Each need is written as the table says, or the plan fails**
+  (`refused`): each a list of objects (`unlisted-downloads` `true` or
+  `false`), each object with its fields as text (a `program` or a `path`
+  for `fs-access`, a `path` for `downloads` and `stores`, a `url` for
+  `network-access`), and a `checksum` written as `ADD --checksum`'s is,
+  `sha256:<hex>`. An `fs-access` item giving both a `program` and a `path`
+  has both checked, and its `path` is a file of the Mac's: one with a
+  scheme is a `downloads` or `network-access` need. A store a `mounts` or `stores`
+  need names is found where the use is, as a `RUN`'s mount there would
+  find it.
 - **`granted`**, in `execute` and `download`, is its needs as checked, which
   its sandbox allows: a program's path as found, a mount's folder, a
   store's folder.
@@ -905,7 +926,9 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   reaches the step, so the handler's work sees `"Resources/game/settings/drift.ini"`
   where it planned with `{ "unknown": "${state.settings-file}" }`. Its
   steps, needs and calls were fixed when it was planned, and can't depend on
-  it; a step or call holding an unknown fails the plan.
+  it; a step or call holding an unknown fails the plan. Only a launch's use
+  is sent unknowns: in a build every value is known, and an object of that
+  shape in a step is the handler's own data, kept as it is.
 - **The plan records what each unknown reads**, as the launcher reads no
   Wrappfile: each execute step's `unknowns` pair the source text with its
   expression, in the plan's own form

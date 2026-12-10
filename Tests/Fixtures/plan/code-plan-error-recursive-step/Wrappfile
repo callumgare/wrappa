@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION loop bin/loop
+APP --default-id=com.example.code
+LOOP
+LAUNCH /usr/bin/true

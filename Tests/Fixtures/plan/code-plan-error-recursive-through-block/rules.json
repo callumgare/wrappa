@@ -1,0 +1,5 @@
+[{"when": {"action": "signature", "name": "OUTER"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "OUTER"},
+  "answer": {"steps": [{"instruction": "INNER", "options": [], "arguments": []}]},
+  "times": 1}]

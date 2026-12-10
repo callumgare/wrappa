@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Steps\" - an instruction step is planned by wrappa as if written in the Wrappfile, as one line"
+  ],
+  "about": "A step whose RUN command holds a \\r\\n, and an ADD whose source holds a lone \\r, can't be one line: each is refused at the use, rather than read as two lines.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/patcher": "rules.json"}
+}
