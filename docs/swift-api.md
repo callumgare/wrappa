@@ -153,8 +153,12 @@ let plan = try await wrappa.plan(request)
   build, when the top level has steps, then the Wrappfile's own stages);
   `inputs`, each with its kind as a schema, its default and `readBy`, the
   targets that reach it when each is planned as `lint` plans, with no
-  inputs; and `signals`, each with its schema. A Wrappfile that doesn't
-  parse or bind throws its problems.
+  inputs; `signals`, each with its schema; and `unplanned`, each target
+  that couldn't be planned so, with the problems that stopped it, so a
+  caller knows its signals may be missing. Its inputs are every `INPUT`
+  the Wrappfile declares: at its top level, in its stages, in their plain
+  blocks, and in its `REGISTER` blocks. A Wrappfile that doesn't parse or
+  bind throws its problems.
 - **`lint`** is `wrappa lint`: its problems, each with a `SourceLocation`
   (file, line, column, and the chain through custom instructions), its
   warnings, and the uses no handler could check without planning

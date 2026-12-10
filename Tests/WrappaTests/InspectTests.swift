@@ -45,6 +45,63 @@ import WrappaTestSupport
         actual: schema) == nil, "\(schema)")
   }
 
+  /// docs/wrappfile/blocks-and-scope.md § "Plain blocks" - what's declared in a plain
+  /// block belongs to the stage, or top level, around it; docs/wrappfile/input.md
+  /// § "Declaring one" - an input declared in a REGISTER block is given by whoever runs
+  /// the build.
+  @Test func findsInputsDeclaredInPlainBlocksAndRegisterBlocks() async throws {
+    let (wrappa, request, folder) = try building(
+      """
+      APP --default-id=com.example.inspect
+      LAUNCH /usr/bin/true
+      REGISTER INSTRUCTION SETUP
+        INPUT language --default=en
+        RUN echo ${input.language}
+      END
+
+      STAGE game
+        IF true
+          INPUT edition --default=cd
+        ELSE
+          INPUT region --default=eu
+        END
+        LAYER-HINT
+          INPUT disc --default=one
+          RUN echo ${input.disc}
+        END
+        SETUP
+      END
+      """)
+    defer { FixtureTree.remove(folder) }
+    let found = try await wrappa.inspect(request.wrappfile)
+    #expect(found.inputs.map(\.name) == ["language", "edition", "region", "disc"])
+    #expect(found.inputs.first { $0.name == "disc" }?.readBy == ["game"])
+    #expect(found.unplanned.isEmpty, "\(found.unplanned)")
+  }
+
+  /// docs/swift-api.md § "Checking and planning" - each target is planned as lint plans
+  /// it, with no inputs; one that can't be is recorded with its problems, not dropped.
+  @Test func aTargetThatCantBePlannedIsRecorded() async throws {
+    let (wrappa, request, folder) = try building(
+      """
+      APP --default-id=com.example.inspect
+      LAUNCH /usr/bin/true
+
+      STAGE fine
+        RUN true
+      END
+
+      STAGE broken
+        ADD not-there.txt Resources/not-there.txt
+      END
+      """)
+    defer { FixtureTree.remove(folder) }
+    let found = try await wrappa.inspect(request.wrappfile)
+    #expect(found.targets == ["fine", "broken"])
+    #expect(found.unplanned.map(\.target) == ["broken"])
+    #expect(found.unplanned.first?.problems.isEmpty == false)
+  }
+
   @Test func theDefaultBuildIsATargetWhenTheTopLevelHasSteps() async throws {
     let (wrappa, request, folder) = try building(
       """

@@ -14,6 +14,10 @@ public struct Inspection: Sendable, Hashable {
   /// Each signal the targets declare, by name, with its data's schema, in the order first
   /// planned.
   public var signals: [Signal]
+  /// Each target that couldn't be planned without its inputs, and the problems that
+  /// stopped it, in the order of `targets`: its signals aren't in `signals`, and its
+  /// inputs are those it reached before it stopped.
+  public var unplanned: [Unplanned] = []
 
   /// An input: its name, its kind as a schema, its default, and the targets that may read
   /// it (planning without inputs, where an `IF` only a plan decides may still not).
@@ -22,6 +26,12 @@ public struct Inspection: Sendable, Hashable {
     public var kind: JSONValue?
     public var defaultValue: JSONValue?
     public var readBy: [String?]
+  }
+
+  /// A target that couldn't be planned without its inputs, and why.
+  public struct Unplanned: Sendable, Hashable {
+    public var target: String?
+    public var problems: [Problem]
   }
 
   /// A signal, and its data's schema, as the plan gives it.
@@ -65,32 +75,42 @@ extension Planner {
     targets += base.graph.order.filter { $0.file == 0 }.map { base.graph.stages[$0]!.display }
     var inputs = base.declaredInputs()
     var signals: [Inspection.Signal] = []
+    var unplanned: [Inspection.Unplanned] = []
     for target in targets {
       var one = given
       one.target = target
       var planning = Planning(request: one, lint: true)
       planning.prepare(program)
-      if let plan = try? await planning.plan() {
+      do {
+        let plan = try await planning.plan()
         for signal in plan.signals where !signals.contains(where: { $0.name == signal.name }) {
           signals.append(.init(name: signal.name, schema: signal.schema))
         }
+      } catch {
+        // Recorded, not dropped, so a caller knows the target's signals may be missing.
+        unplanned.append(.init(target: target, problems: error.problems))
       }
       for index in inputs.indices where planning.scope.inputsReached.contains(inputs[index].name) {
         inputs[index].readBy.append(target)
       }
     }
-    return Inspection(targets: targets, inputs: inputs, signals: signals)
+    return Inspection(targets: targets, inputs: inputs, signals: signals, unplanned: unplanned)
   }
 }
 
 extension Planning {
-  /// The `INPUT`s the built Wrappfile declares, at its top level and in its stages, each
-  /// once, with its kind and default.
+  /// The `INPUT`s the built Wrappfile declares, each once, with its kind and default,
+  /// in the order written: at its top level, in its stages, in the plain blocks of
+  /// either (an `IF`'s branches, a `LAYER-HINT`), and in its `REGISTER` blocks, where
+  /// it's declared in the stage using it (docs/wrappfile/input.md § "Declaring one").
   mutating func declaredInputs() -> [Inspection.Input] {
     var found: [Inspection.Input] = []
-    var nodes = program.files[0].tree.nodes
-    nodes += nodes.filter { $0.keyword.uppercased() == "STAGE" }.flatMap { $0.body ?? [] }
-    for node in nodes where node.keyword.uppercased() == "INPUT" {
+    func walk(_ nodes: [Node]) -> [Node] {
+      nodes.flatMap { node in
+        [node] + walk(node.body ?? []) + node.branches.flatMap { walk($0.body) }
+      }
+    }
+    for node in walk(program.files[0].tree.nodes) where node.keyword.uppercased() == "INPUT" {
       guard let name = Self.name(of: node), !found.contains(where: { $0.name == name }) else {
         continue
       }
