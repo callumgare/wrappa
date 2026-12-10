@@ -65,6 +65,25 @@ extension Planning {
               message: "\(lookup.base) isn't a PARAM of the block it's read in, or of its file",
               location: location))
         }
+      case "handler" where lookup.modules.isEmpty:
+        // docs/extensions/extension-points.md § "REGISTER" - only in an `UNPACKER`'s,
+        // `PATH-SCHEME`'s or `COMMAND-RUNNER`'s block, each its own fields.
+        guard let fields = checked.handlerFields else {
+          problems.append(
+            Problem(
+              check: "undeclared-name",
+              message: "\(lookup.base) is read only in the block of a REGISTER UNPACKER, "
+                + "PATH-SCHEME or COMMAND-RUNNER, which gives it", location: location))
+          continue
+        }
+        if !fields.contains(lookup.name) {
+          problems.append(
+            Problem(
+              check: "undeclared-name",
+              message: "\(lookup.base) isn't given here: this block's handler is given "
+                + fields.sorted().map { "${handler.\($0)}" }.joined(separator: ", "),
+              location: location))
+        }
       default:
         continue
       }

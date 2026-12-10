@@ -82,13 +82,15 @@ extension Access {
   /// caller's to know.
   package func allowsRequest(_ url: String) -> Bool {
     if allowsAnyRequest { return true }
-    guard let resolved = RequestURL(url) else { return false }
+    // A registered path scheme's handler may need another scheme's URL (`ftp://…`),
+    // compared as an http one is (docs/isolation.md § "How a URL is resolved").
+    guard let resolved = RequestURL(url, anyScheme: true) else { return false }
     return requests.contains { allowed in
       if !allowed.contains("://") {
         // A host alone allows every https and http URL on it, on any port.
-        return resolved.host == allowed.lowercased()
+        return ["http", "https"].contains(resolved.scheme) && resolved.host == allowed.lowercased()
       }
-      guard let base = RequestURL(allowed) else { return false }
+      guard let base = RequestURL(allowed, anyScheme: true) else { return false }
       return resolved.isAtOrBeneath(base)
     }
   }
@@ -108,10 +110,12 @@ package struct RequestURL: Sendable, Hashable {
   /// (`%2e%2e`): such a URL is never at or beneath another.
   package var isAmbiguous = false
 
-  /// An `http` or `https` URL, resolved; nil for anything else.
-  package init?(_ text: String) {
+  /// An `http` or `https` URL, resolved; nil for anything else, or, with `anyScheme`,
+  /// for anything without a host.
+  package init?(_ text: String, anyScheme: Bool = false) {
     guard let components = URLComponents(string: text),
-      let scheme = components.scheme?.lowercased(), ["http", "https"].contains(scheme),
+      let scheme = components.scheme?.lowercased(),
+      anyScheme || ["http", "https"].contains(scheme),
       let host = components.host?.lowercased(), !host.isEmpty
     else { return nil }
     self.scheme = scheme

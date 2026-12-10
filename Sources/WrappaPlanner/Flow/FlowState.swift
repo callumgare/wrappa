@@ -87,6 +87,14 @@ struct FlowState {
   /// each planned once its signal is declared, by its placeholder's id.
   var heldLaunchOns: [HeldLaunchOn] = []
   var plannedLaunchOns: [Int: PlannedStep] = [:]
+  /// Each `REGISTER UNPACKER` and `REGISTER PATH-SCHEME` reached, by the order it was
+  /// reached in, and how many have been (docs/extensions/extension-points.md § "Which one
+  /// is used" - newest first).
+  var registrations: [Int: Registration] = [:]
+  var registrationCount = 0
+  /// The downloads registered schemes do for the use being planned, for its step's
+  /// `handled-by`.
+  var handlings: [PlannedHandling] = []
 }
 
 /// An `ON SIGNAL` in a launch held for a code instruction's use to declare its signal: its

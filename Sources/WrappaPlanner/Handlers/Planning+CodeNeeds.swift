@@ -304,23 +304,28 @@ extension Planning {
       checked.stores[name] = store
       return item
     }
-    guard spec.kind == .bind, let source = spec.source else { return item }
+    guard spec.kind == .bind, var source = spec.source else { return item }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a bind's source may be
+    // a registered scheme's, resolved as a RUN's is, the plan recording what it resolved to
+    // (clarified 2026-12-10).
+    if source.contains("://") {
+      guard let resolved = await resolvedPath(source, use: .source, at: location) else {
+        return nil
+      }
+      guard resolved.download == nil else {
+        problems.append(
+          Problem(
+            check: "wrong-kind",
+            message: "\(useName)'s mounts need a bind of \(source), which its scheme downloads: "
+              + "a download is mounted with type=fetch", location: location))
+        return nil
+      }
+      source = resolved.path
+    }
     if StagePath.split(source) != nil {
       guard let written = await stageSource(source, at: location) else { return nil }
       checked.stageSources[written] = written
       return item.setting("source", .string(written))
-    }
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a bind's source may be
-    // a registered scheme's full form, resolved by its handler, which a build doesn't do
-    // yet (M5d): never read as a path of the Mac's.
-    guard !source.contains("://") else {
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message: "\(useName)'s mounts need a bind of \(source): a source with a scheme "
-            + "other than stage:// and store:// is resolved by its path scheme's handler, "
-            + "which isn't built yet", location: location))
-      return nil
     }
     guard let full = hostPathAllowed(source, item: [:], useName: useName, at: location) else {
       return nil

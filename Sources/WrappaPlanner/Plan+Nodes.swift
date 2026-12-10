@@ -69,6 +69,11 @@ extension PlannedStep {
     if let list { json["list"] = list }
     if let value { json["value"] = value }
     if let unpacker { json["unpacker"] = .string(unpacker) }
+    if let candidates {
+      json["unpacker"] = .null
+      json["candidates"] = .array(candidates.map { .string($0.by) })
+    }
+    if !handledBy.isEmpty { json["handled-by"] = .array(handledBy.map(\.json)) }
     if let handler { json["handler"] = handler.json }
     if let codeSteps { json["steps"] = .array(codeSteps.map(\.json)) }
     if keyed {
@@ -120,6 +125,17 @@ extension PlannedStep {
     if let value { head += " = \(Self.conditionText(value))" }
     var lines = [indent + head + place]
     let inner = indent + "  "
+    // docs/extensions/extension-points.md § "Which one is used" - which handler handles
+    // the step, or the candidates when that's decided when built.
+    for handling in handledBy {
+      let what = handling.point == .unpacker ? "unpacked" : "downloaded"
+      lines.append(inner + "# \(what) by \(handling.by)")
+    }
+    if let candidates {
+      lines.append(
+        inner + "# unpacked by: decided when built, of "
+          + candidates.map(\.by).joined(separator: ", "))
+    }
     for program in programs ?? [] { lines.append(inner + "# uses " + Self.programText(program)) }
     if let branches {
       for (index, branch) in branches.enumerated() {

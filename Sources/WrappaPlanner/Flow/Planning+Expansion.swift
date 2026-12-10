@@ -25,9 +25,13 @@ extension Planning {
   /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
   /// the names its body reads, a program's as a code instruction; another extension point
   /// isn't planned yet.
-  mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) {
+  mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
     if keyword.name == "REGISTER EDITOR" { editorRegistered = true }
+    if ["REGISTER UNPACKER", "REGISTER PATH-SCHEME"].contains(keyword.name) {
+      await planHandlerRegister(node, keyword)
+      return
+    }
     if keyword.name == "REGISTER INSTRUCTION", syntax.body == nil {
       planCodeRegister(node)
       return

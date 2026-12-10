@@ -70,6 +70,12 @@ enum NameKey {
   /// again.
   static func unread(_ name: String) -> String { "unread." + name.lowercased() }
 
+  /// Whether a name is global, never under a module's name: a path scheme's
+  /// (`scheme.wine`), and the registrations an unpacker or scheme is found by.
+  static func isGlobal(_ key: String) -> Bool {
+    key.hasPrefix("scheme.") || key.hasPrefix("handler.")
+  }
+
   /// What a module brings, under its name: each key with `<name>::` in front.
   static func prefixed(_ names: NameTable, _ prefix: String) -> NameTable {
     guard !prefix.isEmpty else { return names }

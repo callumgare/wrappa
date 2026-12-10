@@ -31,6 +31,21 @@ extension Planning {
     }
     checkParams(of: module, given: syntax, file: file)
     var brought = exports(of: module)
+    // docs/extensions/extension-points.md § "Its name and forms" - a scheme's name is
+    // global: one the importer has already is declared twice.
+    for (key, entry) in brought where NameKey.isGlobal(key) {
+      if let existing = names[key], existing.id != entry.id {
+        problems.append(
+          Problem(
+            check: "declared-twice",
+            message: "\(program.files[module].name) registers the path scheme "
+              + "\(key.dropFirst("scheme.".count)):// too, which is declared once in what a "
+              + "stage has", location: syntax.location))
+      } else {
+        names[key] = entry
+      }
+    }
+    brought = brought.filter { !NameKey.isGlobal($0.key) }
     if let name {
       // docs/modules/overview.md § "Its name" - two imports of a file may not share a name.
       declare(

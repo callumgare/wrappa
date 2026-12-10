@@ -9,7 +9,7 @@ extension Planning {
   /// written in full; with each option's and argument's location. Options its signature
   /// doesn't have (a command runner's, an editor's, a signal's fields) are left out, and
   /// returned, for the plan to refuse once the instruction has been asked.
-  mutating func use(of bound: BoundNode) -> PlannedUse? {
+  mutating func use(of bound: BoundNode) async -> PlannedUse? {
     var options: [InstructionUse.GivenOption] = []
     var optionLocations: [SourceLocation] = []
     var arguments: [JSONValue] = []
@@ -32,6 +32,15 @@ extension Planning {
           continue
         }
         value = known
+        // docs/wrappfile/paths.md § "Where a path can have a scheme" - a mirror is read
+        // from, as the URL it mirrors is.
+        if let text = known.stringValue, [.url, .hostRelativePath].contains(schema.meaning) {
+          guard let resolved = await schemePath(text, use: .source, at: option.location) else {
+            failed = true
+            continue
+          }
+          value = .string(resolved)
+        }
       }
       options.append(.init(name: option.name, value: value))
       optionLocations.append(option.location)
@@ -46,7 +55,18 @@ extension Planning {
         failed = true
         continue
       }
-      arguments.append(fullForm(value, schema: schema, at: argument.location))
+      var written = value
+      if let text = value.stringValue,
+        let use: PathUse = schema.meaning == .wrappRelativePath
+          ? .app : schema.meaning == .hostRelativePath ? .source : nil
+      {
+        guard let resolved = await schemePath(text, use: use, at: argument.location) else {
+          failed = true
+          continue
+        }
+        written = .string(resolved)
+      }
+      arguments.append(fullForm(written, schema: schema, at: argument.location))
       argumentLocations.append(argument.location)
     }
     if let raw = bound.syntax.raw {
@@ -61,6 +81,18 @@ extension Planning {
     return PlannedUse(
       use: InstructionUse(options: options, arguments: arguments), options: optionLocations,
       arguments: argumentLocations, foreign: foreign)
+  }
+
+  /// A path a registered scheme may claim, resolved; a download one does recorded for the
+  /// step (docs/extensions/extension-points.md § "Resolving"). Nil when resolving fails,
+  /// which is reported.
+  mutating func schemePath(_ text: String, use: PathUse, at location: SourceLocation) async
+    -> String?
+  {
+    guard mayResolve(text, use: use) else { return text }
+    guard let resolved = await resolvedPath(text, use: use, at: location) else { return nil }
+    if let download = resolved.download { flow.handlings.append(download) }
+    return resolved.path
   }
 
   /// Paths written in full (docs/building/planning.md - "Every path comes out in full

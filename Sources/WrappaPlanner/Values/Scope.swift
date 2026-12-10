@@ -85,6 +85,10 @@ final class Scope: ValueEnvironment {
   /// While a build's `ON` body heard as the build runs is planned: the states it reads,
   /// each read when it's reached, by the name it's read as; nil otherwise.
   var stateReads: [String: DeclID]?
+  /// What a registered handler's block is given, `${handler.…}`, while its steps are
+  /// planned where it's used; nil elsewhere (docs/extensions/extension-points.md
+  /// § "REGISTER" - what the handler is given has lexical scope).
+  var handler: [String: JSONValue]?
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -110,6 +114,9 @@ final class Scope: ValueEnvironment {
     case "param" where lookup.modules.isEmpty:
       guard let value = params[lookup.name] else { throw undeclared(lookup, at: location) }
       return value
+    case "handler" where lookup.modules.isEmpty:
+      guard let value = handler?[lookup.name] else { throw undeclared(lookup, at: location) }
+      return .value(value)
     case "store":
       return try readStore(lookup, at: location)
     case _ where !lookup.modules.isEmpty:

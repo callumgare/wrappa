@@ -23,7 +23,15 @@ actor PlanStepContext: CoreStepContext {
   private(set) var programs: [ResolvedProgram]?
   private(set) var searchPath: [String]?
 
-  init(request: PlanningRequest, access: Access, folder: URL, at: SourceLocation) {
+  /// The paths and URLs registered schemes download for the step, not wrappa
+  /// (docs/extensions/extension-points.md § "Downloading").
+  let handledDownloads: Set<String>
+
+  init(
+    request: PlanningRequest, access: Access, folder: URL, at: SourceLocation,
+    handledDownloads: Set<String> = []
+  ) {
+    self.handledDownloads = handledDownloads
     self.request = request
     self.access = access
     self.folder = folder
@@ -65,7 +73,8 @@ actor PlanStepContext: CoreStepContext {
   func requestAccess(_ url: String, pinned: Bool) async throws {
     if pinned { return }
     unpinnedDownload = true
-    if !access.allowsRequest(url) {
+    // A registered scheme's handler makes the request, allowed by what it said it needs.
+    if !handledDownloads.contains(url) && !access.allowsRequest(url) {
       throw Problem(
         check: "request-not-allowed",
         message:
@@ -147,6 +156,10 @@ actor PlanStepContext: CoreStepContext {
 
   nonisolated func waitForProcess(_ name: String) async throws -> Int32 {
     throw Refusal("a process is waited for from a step's work, which isn't done when it's planned")
+  }
+
+  nonisolated func downloadedByHandler(_ url: String) -> Bool {
+    handledDownloads.contains(url)
   }
 
   nonisolated func temporaryFolder() throws -> URL {

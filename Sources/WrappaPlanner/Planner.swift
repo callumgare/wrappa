@@ -323,6 +323,7 @@ struct Planning {
   {
     let node = bound.syntax
     let signature = instruction.signature
+    flow.handlings = []
     // docs/wrappfile/paths.md § "`stage://`" - a stage it adds from is planned first, the
     // step waiting for it.
     if signature.keyword == "ADD", let source = bound.arguments.first,
@@ -330,7 +331,17 @@ struct Planning {
     {
       guard await stageSource(path, at: source.location) != nil else { return }
     }
-    guard var planned = use(of: bound) else { return }
+    guard var planned = await use(of: bound) else { return }
+    // A registered scheme's path that resolves to another stage's: planned first, as one
+    // written there is.
+    if signature.keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
+      StagePath.split(path) != nil,
+      !(bound.arguments.first.map {
+        if case .literal(.string(path)) = $0.value { true } else { false }
+      } ?? false)
+    {
+      guard await stageSource(path, at: node.location) != nil else { return }
+    }
     guard let stageSources = await planMounts(signature.keyword, &planned, node: node) else {
       return
     }
@@ -358,7 +369,8 @@ struct Planning {
     }
     if signature.keyword == "APP" { checkAppStores(use, at: node.location) }
     let context = PlanStepContext(
-      request: request, access: access, folder: folder, at: node.location)
+      request: request, access: access, folder: folder, at: node.location,
+      handledDownloads: Set(flow.handlings.compactMap(\.url)))
     do {
       try await made.body(context)
     } catch let problem as Problem {

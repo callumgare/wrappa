@@ -28,6 +28,9 @@ struct ScopeCheck {
   /// How deep in `REGISTER` blocks the check is: a custom instruction a body uses is
   /// found where the body is used too, so it's checked when planned.
   var handlerDepth = 0
+  /// What `${handler.…}` gives in the `REGISTER` block being checked; nil outside one
+  /// that gives it (docs/extensions/extension-points.md § "REGISTER").
+  var handlerFields: Set<String>?
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
@@ -257,9 +260,26 @@ extension Planning {
           node: node, file: file, names: names, params: params.union(own))
       }
       checked.handlerDepth += 1
+      let fields = checked.handlerFields
+      checked.handlerFields = nil
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.handlerFields = fields
       checked.handlerDepth -= 1
+      return
+    case "REGISTER PATH-SCHEME", "REGISTER UNPACKER":
+      checkReads(syntax, file: file, names: names, params: params)
+      checkRegistration(keyword, node, file: file, names: &names)
+      guard let body = node.body else { return }
+      // docs/extensions/extension-points.md § "REGISTER" - `${handler.…}` is the block's
+      // own, each extension point's fields.
+      var inner = names
+      let fields = checked.handlerFields
+      checked.handlerFields = Registration.fields(keyword.name)
+      checked.handlerDepth += 1
+      checkBody(body, file: file, names: &inner, params: params, topLevel: false)
+      checked.handlerDepth -= 1
+      checked.handlerFields = fields
       return
     case _ where keyword.words[0] == "REGISTER":
       // Another extension point's handler: what it's given comes with M3.

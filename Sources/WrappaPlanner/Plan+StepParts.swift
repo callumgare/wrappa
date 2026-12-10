@@ -145,3 +145,92 @@ public struct PlannedBranch: Sendable, Hashable {
   public var condition: JSONValue?
   public var body: [PlannedStep]
 }
+
+/// A registered handler that does part of a step, besides its own instruction: an
+/// unpacker that unpacks what it adds, or a path scheme that downloads what it reads
+/// (docs/building/planning.md § "Its schema" - `handled-by`).
+public struct PlannedHandling: Sendable, Hashable {
+  public enum Point: String, Sendable, Hashable {
+    case unpacker
+    case pathScheme = "path-scheme"
+  }
+
+  public var point: Point
+  /// The registration, named as the text form names it (`zstd:2`, `Wrappfile:4`).
+  public var by: String
+  /// Its program, as the app would hold it; nil for a block.
+  public var handler: PlannedHandler?
+  /// The steps it takes part with, as its block or its `describe` gave them, part of this
+  /// step. Their paths in the step's temporary folder start `/<step-temp>`, filled in when
+  /// it runs (docs/building/planning.md § "Its schema" - `handled-by`).
+  public var steps: [PlannedStep]
+  /// A path scheme's download: the path in full, and what its handler said it needs.
+  package var url: String?
+  package var needs: JSONValue?
+  /// A block's download: where its steps write the file, in the step's temporary folder.
+  package var destination: String?
+  /// An unpacker's: which `--unpack` it unpacks, from 0, and whether it unpacks into the
+  /// step's own destination (the last, whole), or into a temporary folder.
+  package var level: Int?
+  package var intoDestination = false
+
+  package init(point: Point, by: String, handler: PlannedHandler?, steps: [PlannedStep]) {
+    self.point = point
+    self.by = by
+    self.handler = handler
+    self.steps = steps
+  }
+
+  var json: JSONValue {
+    var json: [String: JSONValue] = [
+      "point": .string(point.rawValue), "by": .string(by),
+      "handler": handler?.json ?? .null, "steps": .array(steps.map(\.json)),
+    ]
+    if let needs, needs != [:] { json["needs"] = needs }
+    if let url { json["url"] = .string(url) }
+    if let destination { json["destination"] = .string(destination) }
+    if let level {
+      json["level"] = .number(Double(level))
+      json["into-destination"] = .bool(intoDestination)
+    }
+    return .object(json)
+  }
+
+  /// The text a step's temporary folder stands as in a plan: its real path is known only
+  /// when the step runs.
+  package static let stepTemp = "/<step-temp>"
+}
+
+/// An unpacker that could unpack a step's archive, when which one does is decided only
+/// when it's built: how it matches, and what it does if it's chosen
+/// (docs/extensions/extension-points.md § "Which one is used").
+public struct UnpackCandidate: Sendable, Hashable {
+  public var by: String
+  package var extensions: [String]
+  package var magic: [[UInt8]]
+  package var handler: PlannedHandler?
+  /// A block's steps, planned for each level it could unpack, and what its checks found,
+  /// which fail the step only if it's chosen.
+  package var steps: [Int: [PlannedStep]] = [:]
+  package var problems: [Int: [String]] = [:]
+
+  package init(by: String, extensions: [String], magic: [[UInt8]], handler: PlannedHandler?) {
+    self.by = by
+    self.extensions = extensions
+    self.magic = magic
+    self.handler = handler
+  }
+
+  /// Whether it's matched by name or first bytes, not asked.
+  package var hasMatchers: Bool { !extensions.isEmpty || !magic.isEmpty }
+
+  /// Whether a name ends with one of its extensions, ignoring case.
+  package func matches(name: String) -> Bool {
+    extensions.contains { name.lowercased().hasSuffix($0.lowercased()) }
+  }
+
+  /// Whether a file's first bytes are one of its magics.
+  package func matches(firstBytes: [UInt8]) -> Bool {
+    magic.contains { !$0.isEmpty && firstBytes.starts(with: $0) }
+  }
+}

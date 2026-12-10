@@ -38,6 +38,11 @@ extension Planning {
       brought["stage." + key.name] = NameEntry(
         id: DeclID(module, graph.stages[key]!.node.syntax.location), stage: key)
     }
+    // docs/extensions/extension-points.md § "Its name and forms" - a scheme's name is
+    // global, and so are the unpackers and schemes a module registers: never under its name.
+    let global = brought.filter { NameKey.isGlobal($0.key) }
+    for (key, entry) in global where scope.names[key] == nil { scope.names[key] = entry }
+    brought = brought.filter { !NameKey.isGlobal($0.key) }
     if let name = Program.moduleName(of: syntax) {
       scope.names[NameKey.module(name)] = NameEntry(id: DeclID(scope.file, syntax.location))
       brought = NameKey.prefixed(brought, name + "::")

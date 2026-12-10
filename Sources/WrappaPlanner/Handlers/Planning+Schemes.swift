@@ -1,0 +1,333 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// How a path is used, as a path scheme's `resolve` is told
+/// (docs/extensions/extension-protocol.md § "Resolving").
+enum PathUse: String {
+  /// A path in the app: written to, read in place or started.
+  case app
+  /// Where something is read from, outside the step's tree.
+  case source
+}
+
+/// A path written with a registered scheme, resolved: what it means where it was written,
+/// and, for one its scheme downloads, which registration does.
+struct ResolvedPath {
+  var path: String
+  var download: PlannedHandling?
+}
+
+/// One step of resolving: a path to resolve in turn, one that's done, or a download.
+private enum Resolution {
+  case next(String)
+  case done(String)
+  case download(PlannedHandling)
+  case passOn
+}
+
+// A registered path scheme's paths, resolved while planning, so the plan shows what they
+// mean (docs/extensions/extension-points.md § "Resolving").
+// - docs/wrappfile/paths.md § "Where a path can have a scheme"
+// - docs/extensions/extension-protocol.md § "Resolving"
+extension Planning {
+  /// A path's scheme as written, `name` in `name://…`; nil for one without.
+  static func schemeName(of text: String) -> String? {
+    guard let range = text.range(of: "://") else { return nil }
+    let name = text[..<range.lowerBound]
+    guard !name.isEmpty,
+      name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "-+.".contains($0)) })
+    else { return nil }
+    return String(name)
+  }
+
+  /// Whether a path is one a registered scheme may resolve where it's used: written with a
+  /// scheme other than wrappa's `stage` and `store`, or, for a path in the app, one a
+  /// visible scheme's short form claims.
+  func mayResolve(_ text: String, use: PathUse) -> Bool {
+    if let name = Self.schemeName(of: text)?.lowercased() {
+      if Registration.reserved.contains(name) { return false }
+      if Registration.stacking.contains(name) {
+        return visibleRegistrations(.pathScheme).contains { $0.scheme == name }
+      }
+      return true
+    }
+    guard use == .app else { return false }
+    return visibleRegistrations(.pathScheme).contains { Self.claims($0, text) }
+  }
+
+  /// A path resolved through the schemes that claim it, to a path as if written in its
+  /// place; nil when that fails, which is reported. A path no scheme claims is returned
+  /// as it is (docs/extensions/extension-points.md § "Resolving").
+  mutating func resolvedPath(_ text: String, use: PathUse, at location: SourceLocation) async
+    -> ResolvedPath?
+  {
+    var chain = [text]
+    var current = text
+    var declarative = false
+    while true {
+      let step: Resolution?
+      if let name = Self.schemeName(of: current) {
+        step = await resolveFull(current, scheme: name.lowercased(), use: use, at: location)
+      } else if use == .app && chain.count == 1 {
+        step = await resolveShort(current, at: location)
+      } else {
+        step = .done(current)
+      }
+      guard let step else { return nil }
+      switch step {
+      case .passOn, .done:
+        var path = current
+        if case .done(let done) = step { path = done }
+        return finished(
+          path, use: use, from: text, declarative: declarative && path != text, at: location)
+      case .download(let handling):
+        // docs/extensions/extension-points.md § "Downloading" - only read, never written.
+        guard use == .source else {
+          problems.append(
+            Problem(
+              check: "wrong-kind",
+              message: "\(text) is \(handling.by)'s to download, so it's only read: it's "
+                + "taken where something is read from, not as a path in the app",
+              location: location))
+          return nil
+        }
+        return ResolvedPath(path: current, download: handling)
+      case .next(let next):
+        declarative = true
+        guard !chain.contains(next) else {
+          problems.append(
+            Problem(
+              check: "handler-cycle",
+              message: "\(text) resolves back to a path it has already seen: "
+                + (chain + [next]).joined(separator: " › "), location: location))
+          return nil
+        }
+        chain.append(next)
+        current = next
+        if Self.schemeName(of: next) == nil {
+          return finished(next, use: use, from: text, declarative: true, at: location)
+        }
+      }
+    }
+  }
+
+  /// Whether a scheme's short form claims a path written without one.
+  private static func claims(_ registration: Registration, _ text: String) -> Bool {
+    guard let short = registration.short else { return false }
+    let range = NSRange(text.startIndex..., in: text)
+    return short.firstMatch(in: text, options: [.anchored], range: range) != nil
+  }
+
+  /// A path written without a scheme, where a path in the app is taken: the newest scheme
+  /// whose short form claims it, or the next if that one's handler says it isn't its own
+  /// (docs/extensions/extension-points.md § "Its name and forms").
+  private mutating func resolveShort(_ text: String, at location: SourceLocation) async
+    -> Resolution?
+  {
+    for registration in visibleRegistrations(.pathScheme) where Self.claims(registration, text) {
+      let full = "\(registration.scheme!)://\(text)"
+      guard let step = await resolve(full, with: registration, use: .app, at: location) else {
+        return nil
+      }
+      if case .passOn = step { continue }
+      return step
+    }
+    return .done(text)
+  }
+
+  /// A path written in full: its scheme's registration, newest first for `http` and
+  /// `https`, which fall through to wrappa's own; another scheme nothing registers fails
+  /// the plan, never read as a relative path (clarified 2026-12-10).
+  private mutating func resolveFull(
+    _ text: String, scheme: String, use: PathUse, at location: SourceLocation
+  ) async -> Resolution? {
+    if Registration.reserved.contains(scheme) { return .done(text) }
+    let registered = visibleRegistrations(.pathScheme).filter { $0.scheme == scheme }
+    if Registration.stacking.contains(scheme) {
+      for registration in registered {
+        guard let step = await resolve(text, with: registration, use: use, at: location) else {
+          return nil
+        }
+        if case .passOn = step { continue }
+        return step
+      }
+      return .done(text)
+    }
+    guard let registration = registered.first else {
+      problems.append(
+        Problem(
+          check: "undeclared-name",
+          message: "\(text): nothing registers the path scheme \(scheme):// here; a path with "
+            + "a scheme is that scheme's, registered above it with REGISTER PATH-SCHEME",
+          location: location))
+      return nil
+    }
+    guard let step = await resolve(text, with: registration, use: use, at: location) else {
+      return nil
+    }
+    if case .passOn = step {
+      problems.append(
+        Problem(
+          check: "scheme-no-match",
+          message:
+            "\(text) isn't the path scheme \(scheme)'s own, its handler (\(registration.by)) "
+            + "says", location: location))
+      return nil
+    }
+    return step
+  }
+
+  /// One registration's part: declaratively, with `--match` and `--to`; a block, which
+  /// resolves each path to itself; or its program, asked.
+  private mutating func resolve(
+    _ full: String, with registration: Registration, use: PathUse, at location: SourceLocation
+  ) async -> Resolution? {
+    let scheme = registration.scheme!
+    if let match = registration.match, let to = registration.to {
+      let own = String(full.dropFirst(scheme.count + 3))
+      let range = NSRange(own.startIndex..., in: own)
+      guard let found = match.firstMatch(in: own, options: [.anchored], range: range),
+        let matched = Range(found.range, in: own)
+      else {
+        if Registration.stacking.contains(scheme) { return .passOn }
+        problems.append(
+          Problem(
+            check: "scheme-no-match",
+            message: "\(full) doesn't match the path scheme \(scheme)'s --match "
+              + "(\(match.pattern)), registered at \(registration.by)", location: location))
+        return nil
+      }
+      var replaced = ""
+      var previous: Character?
+      for character in to {
+        if previous == "$", let digit = character.wholeNumberValue {
+          replaced.removeLast()
+          if let group = Range(found.range(at: digit), in: own) { replaced += own[group] }
+        } else {
+          replaced.append(character)
+        }
+        previous = character
+      }
+      var rest = String(own[matched.upperBound...])
+      if let separator = registration.separator, separator != "/" {
+        rest = rest.replacingOccurrences(of: separator, with: "/")
+      }
+      return .next(replaced + rest)
+    }
+    guard let implementation = registration.implementation else {
+      // docs/extensions/extension-points.md § "Resolving" - a block can't resolve: each
+      // path is its own, to download.
+      return .download(await blockDownload(full, registration: registration))
+    }
+    guard
+      let answer = await ask(
+        implementation, provider: .pathScheme, action: "resolve",
+        phase: scope.lint ? .lint : .plan, name: scheme,
+        properties: [
+          "path": .string(full), "use": .string(use.rawValue),
+          "context": .object(resolveContext(registration)),
+        ], useName: "the path scheme \(scheme) (\(registration.by))", at: location)
+    else { return nil }
+    guard let answered = answer["path"], answered != .null else { return .passOn }
+    guard let path = answered.stringValue, !path.isEmpty else {
+      problems.append(
+        Problem(
+          check: "refused",
+          message: "the path scheme \(scheme) (\(registration.by)) answered \(full) with a path "
+            + "that isn't text: \(answered.jsonText)", location: location))
+      return nil
+    }
+    guard path == full else { return Self.schemeName(of: path) == nil ? .done(path) : .next(path) }
+    // docs/extensions/extension-protocol.md § "Resolving" - its own, to download, with what
+    // the download needs, allowed as any request wrappa makes is, pinned or not
+    // (clarified 2026-12-10).
+    var handling = PlannedHandling(
+      point: .pathScheme, by: registration.by,
+      handler: Self.plannedHandler(implementation), steps: [])
+    handling.url = full
+    if let needs = answer["needs"], needs != .null {
+      guard
+        let checked = await checkedNeeds(
+          needs, useName: "the path scheme \(scheme) (\(registration.by))", at: location)
+      else { return nil }
+      handling.needs = checked.json
+    }
+    return .download(handling)
+  }
+
+  /// A block scheme's download, its steps planned where the path is read, given
+  /// `${handler.…}` (docs/extensions/extension-points.md § "Downloading").
+  private mutating func blockDownload(_ full: String, registration: Registration) async
+    -> PlannedHandling
+  {
+    let scheme = registration.scheme!
+    let name = RequestURL.name(of: full) ?? "download"
+    let destination = "\(PlannedHandling.stepTemp)/\(scheme)-download/\(name)"
+    let (made, found) = await plannedBlock(
+      registration,
+      values: [
+        "action": "download", "path": .string(String(full.dropFirst(scheme.count + 3))),
+        "url": .string(full), "destination": .string(destination),
+      ])
+    problems += found
+    var handling = PlannedHandling(
+      point: .pathScheme, by: registration.by, handler: nil, steps: made)
+    handling.url = full
+    handling.destination = destination
+    return handling
+  }
+
+  /// A resolved path as if written where the original was: in the app, normalized, and
+  /// checked not to leave it; of the Mac's, in full from the file's folder.
+  private mutating func finished(
+    _ path: String, use: PathUse, from text: String, declarative: Bool,
+    at location: SourceLocation
+  ) -> ResolvedPath? {
+    if Self.schemeName(of: path) != nil || path == text { return ResolvedPath(path: path) }
+    switch use {
+    case .app:
+      do {
+        return ResolvedPath(path: try AppPath.normalize(path))
+      } catch {
+        problems.append(
+          Problem(
+            check: "wrong-kind", message: "\(text) resolves to \(path): \(error)",
+            location: location))
+        return nil
+      }
+    case .source:
+      // docs/extensions/extension-points.md § "Resolving" - `--to` giving a path with no
+      // scheme gives a path in the app, so the scheme is taken only where one is.
+      if declarative {
+        problems.append(
+          Problem(
+            check: "wrong-kind",
+            message: "\(text) resolves to \(path), a path in the app, which is taken only "
+              + "where a path in the app is, not where something is read from",
+            location: location))
+        return nil
+      }
+      return ResolvedPath(path: HostPath.full(path, folder: folder))
+    }
+  }
+
+  /// What `resolve` may depend on, in the plan's phase: where it's used, and the states and
+  /// what's alive as they stand (docs/extensions/extension-protocol.md § "The actions").
+  func resolveContext(_ registration: Registration) -> [String: JSONValue] {
+    var context: [String: JSONValue] = [
+      "used-in": flow.inLaunch ? "launch" : "build",
+      "stage": flow.inLaunch ? .null : stage.map { .string(graph.stages[$0]!.display) } ?? .null,
+      "folder": .string(Self.folderText(folder)),
+    ]
+    if !flow.inLaunch {
+      context["platform"] = [
+        "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
+      ]
+      context["states"] = .object(codeStates(file: registration.file))
+      context["alive"] = .array(codeAlive(""))
+    }
+    return context
+  }
+}

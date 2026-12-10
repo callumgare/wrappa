@@ -29,7 +29,9 @@ public struct Add: WrappaInstruction {
       throw step.refuse("ADD is wrappa's own")
     }
     let stage = Self.stagePath(source)
-    let download = Self.isDownload(source)
+    // docs/extensions/extension-points.md § "Downloading" - a registered scheme's path
+    // that resolves to its own is downloaded by its handler, then wrappa's, as a URL's is.
+    let download = Self.isDownload(source) || core.downloadedByHandler(source)
     // docs/wrappfile/paths.md § "`store://`" - ADD reads a store's file; which store, and
     // that a build may reach it, is the planner's.
     let store = StorePath.split(source)

@@ -121,8 +121,14 @@ public struct PlannedStep: Sendable, Hashable {
   public var list: JSONValue?
   /// What follows `=`, tagged: a launch's `CONST`, `STATE` and `SET`.
   public var value: JSONValue?
-  /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own.
+  /// For a step that unpacks, which unpacker does: `wrappa` for wrappa's own; nil, with
+  /// `candidates`, when it's decided when built (docs/building/planning.md § "Its schema").
   public var unpacker: String?
+  /// The unpackers that could, newest first, when which does is decided when built.
+  public var candidates: [UnpackCandidate]?
+  /// The registered handlers that do part of it (docs/building/planning.md § "Its
+  /// schema" - `handled-by`).
+  public var handledBy: [PlannedHandling] = []
   /// Whether its layer key is worked out only when it's built: a download no checksum
   /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false

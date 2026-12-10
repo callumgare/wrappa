@@ -249,8 +249,9 @@ extension Planning {
 
   /// Asks a handler, a failure reported at the use.
   mutating func ask(
-    _ implementation: HandlerImplementation, action: String, phase: ProtocolPhase, name: String,
-    properties: [String: JSONValue], useName: String, at location: SourceLocation
+    _ implementation: HandlerImplementation, provider: Provider = .instruction, action: String,
+    phase: ProtocolPhase, name: String?, properties: [String: JSONValue], useName: String,
+    at location: SourceLocation
   ) async -> JSONValue? {
     guard let handlers = request.handlers else {
       problems.append(
@@ -261,7 +262,7 @@ extension Planning {
     }
     do {
       return try await handlers.ask(
-        implementation, provider: .instruction, action: action, phase: phase, name: name,
+        implementation, provider: provider, action: action, phase: phase, name: name,
         properties: properties)
     } catch let failure as HandlerFailure {
       problems.append(Problem(check: failure.check, message: failure.message, location: location))
@@ -285,10 +286,13 @@ extension Planning {
   /// by their short names, the Wrappfile's as it names them
   /// (docs/extensions/executable-handlers.md § "When the build is planned").
   func codeStates(_ definition: Definition) -> [String: JSONValue] {
-    let isModule =
-      program.files.indices.contains(definition.file)
-      && program.files[definition.file].isModule
-    let names = isModule ? instances[definition.file]?.names ?? [:] : scope.names
+    codeStates(file: definition.file)
+  }
+
+  /// The states as they stand, named as in the file a handler was registered in.
+  func codeStates(file: Int) -> [String: JSONValue] {
+    let isModule = program.files.indices.contains(file) && program.files[file].isModule
+    let names = isModule ? instances[file]?.names ?? [:] : scope.names
     var states: [String: JSONValue] = [:]
     for (key, entry) in names {
       guard let name = Self.stateName(key), !(isModule && name.contains("::")) else { continue }

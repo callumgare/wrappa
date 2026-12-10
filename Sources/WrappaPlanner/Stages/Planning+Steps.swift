@@ -89,7 +89,7 @@ extension Planning {
     case "SIGNAL": planSignal(node)
     case "ON BUILD END": recordEndBlock(node)
     case _ where keyword.words[0] == "ON": planOn(node, keyword)
-    case _ where keyword.words[0] == "REGISTER": planRegister(node, keyword)
+    case _ where keyword.words[0] == "REGISTER": await planRegister(node, keyword)
     default:
       let form = node.syntax.body == nil ? "" : "'s block"
       problems.append(
@@ -117,6 +117,10 @@ extension Planning {
       if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
     }
+    // docs/extensions/extension-points.md § "Which one is used" - the registrations that
+    // download what it reads.
+    step.handledBy = flow.handlings
+    flow.handlings = []
     if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
     step.stores = mounts.stores
     step.stageSources = mounts.stages

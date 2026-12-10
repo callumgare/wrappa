@@ -178,9 +178,12 @@ func temporaryFolder(_ name: String) throws -> URL {
         // a recorded one: read back from its JSON, it has the same JSON, but for what a
         // step's programs resolved to, which a decoded plan leaves out.
         let decoded = try JSONDecoder().decode(Plan.self, from: plan.jsonData())
+        let readBack = try testJSON(decoded.json).removingKey("programs")
+        let written = actual.removingKey("programs")
+        let changed = JSONSubset.difference(expected: written, actual: readBack)
         #expect(
-          try testJSON(decoded.json).removingKey("programs") == actual.removingKey("programs"),
-          "a plan read back from its JSON differs")
+          readBack == written,
+          "a plan read back from its JSON differs: \(changed.map { "\($0)" } ?? "")")
         try expectLaunchReadersAgree(plan, fixture.name)
       }
     } catch {

@@ -167,6 +167,34 @@ package protocol CoreStepContext: StepContext {
   /// store's lock held for the step (docs/wrappfile/paths.md § "`store://`"). Only from
   /// the work.
   func storeFile(_ store: String, path: String) async throws -> URL
+  /// Whether a registered path scheme's handler downloads a path or URL the step reads.
+  func downloadedByHandler(_ url: String) -> Bool
+  /// One level of `ADD --unpack`, unpacked by the registered unpacker that handles it.
+  func unpackWithHandler(_ archive: URL, level: Int, path: String?, temporary: URL) async throws
+    -> UnpackedByHandler?
+}
+
+extension CoreStepContext {
+  /// Whether a registered path scheme's handler downloads a path or URL the step reads,
+  /// rather than wrappa (docs/extensions/extension-points.md § "Downloading").
+  package func downloadedByHandler(_ url: String) -> Bool { false }
+
+  /// Unpacks one level of `ADD --unpack` with the registered unpacker that handles it, if
+  /// one does: the file or folder it unpacked to, or ``UnpackedByHandler/intoDestination``
+  /// for the last, whole level, which it unpacked into the step's destination itself; nil
+  /// for wrappa's own (docs/extensions/extension-points.md § "REGISTER UNPACKER").
+  package func unpackWithHandler(
+    _ archive: URL, level: Int, path: String?, temporary: URL
+  ) async throws -> UnpackedByHandler? { nil }
+}
+
+/// What a registered unpacker did with a level.
+package enum UnpackedByHandler: Sendable {
+  /// It unpacked the archive into a folder, from which the level's file, or all of it, is
+  /// taken.
+  case at(URL)
+  /// It unpacked all of it into the step's destination, which needs nothing more.
+  case intoDestination
 }
 
 /// A mount placed in the tree, for removing it.

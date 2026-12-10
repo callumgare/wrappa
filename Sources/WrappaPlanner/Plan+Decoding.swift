@@ -127,6 +127,13 @@ private struct PlanReader {
         let nodes = fields.removeValue(forKey: "nodes")?.numberValue ?? 1
         return DeclaredCall(call: .object(fields), nodes: Int(nodes))
       }
+      // The stages its needs read, built before it, as when planned.
+      let needs = value["needs"] ?? [:]
+      for path in (needs["mounts"]?.arrayValue ?? []).compactMap({ $0["source"]?.stringValue })
+        + (needs["downloads"]?.arrayValue ?? []).compactMap({ $0["path"]?.stringValue })
+      where StagePath.split(path) != nil {
+        step.stageSources[path] = path
+      }
       step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
       for (own, signal) in value["signals"]?.objectValue ?? [:] {
         let name = try string(signal["name"], "a signal's name")
@@ -164,6 +171,30 @@ private struct PlanReader {
       step.handler = PlannedHandler(
         program: try string(handler["program"], "a handler's program"),
         sha256: try string(handler["sha256"], "a handler's sha256"))
+    }
+    if let candidates = value["candidates"] {
+      step.candidates = try array(candidates, "candidates").map {
+        UnpackCandidate(
+          by: try string($0, "a candidate"), extensions: [], magic: [], handler: nil)
+      }
+    }
+    step.handledBy = try array(value["handled-by"] ?? [], "handled-by").map { handling in
+      guard let point = PlannedHandling.Point(rawValue: try string(handling["point"], "point"))
+      else { throw error("handled-by's point is unpacker or path-scheme") }
+      let handler: JSONValue? = handling["handler"] == .null ? nil : handling["handler"]
+      var made = PlannedHandling(
+        point: point, by: try string(handling["by"], "handled-by's by"),
+        handler: try handler.map {
+          PlannedHandler(
+            program: try string($0["program"], "a handler's program"),
+            sha256: try string($0["sha256"], "a handler's sha256"))
+        }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+      made.url = handling["url"]?.stringValue
+      made.needs = handling["needs"]
+      made.destination = handling["destination"]?.stringValue
+      made.level = handling["level"]?.intValue
+      made.intoDestination = handling["into-destination"]?.boolValue ?? false
+      return made
     }
     if let inner = value["steps"], inner != .null {
       // docs/building/planning.md § "Its schema" - the use names its implementation, which
