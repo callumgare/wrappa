@@ -18,6 +18,8 @@ package actor ExecuteResponder: HandlerResponder {
   /// How a trigger reaches the signals: the signal's name, as the handler gives it, and
   /// its data, checked already.
   package typealias Trigger = @Sendable (String, JSONValue) async throws -> Void
+  /// How a mount type's place step has a path it sent set aside, once it's checked.
+  package typealias SetAside = @Sendable (String) async throws -> Void
 
   let rules: ExecuteRules
   let runCall: CallRunner
@@ -41,6 +43,8 @@ package actor ExecuteResponder: HandlerResponder {
   /// - docs/extensions/extension-protocol.md § "`ready`: the process is ready"
   /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
   private var hooks = ProcessHooks()
+  /// Only a place step of a type that replaces its target may ask for set-aside.
+  private var setAside: SetAside?
 
   package init(
     rules: ExecuteRules, named: String, runCall: @escaping CallRunner,
@@ -57,6 +61,11 @@ package actor ExecuteResponder: HandlerResponder {
   /// another.
   package func hook(_ hooks: ProcessHooks) {
     self.hooks = hooks
+  }
+
+  /// Lets a place step of a mount type that replaces its target ask for set-aside.
+  package func allowSetAside(_ setAside: @escaping SetAside) {
+    self.setAside = setAside
   }
 
   package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
@@ -81,6 +90,7 @@ package actor ExecuteResponder: HandlerResponder {
       case "started": return try await started(request.properties)
       case "ready": return try await ready()
       case "belongs-to": return try await belongsTo(request.properties)
+      case "set-aside": return try await setAsideRequested(request.properties)
       default:
         throw refuse("asked for \(request.action), which wrappa answers no execute step")
       }
@@ -92,6 +102,23 @@ package actor ExecuteResponder: HandlerResponder {
       // what it may not read (a file's hash).
       throw refuse("\(error)", answered: (error as? AnsweredToHandler)?.forHandler)
     }
+  }
+
+  /// Answered once the path is free; from any other step, an error that fails the step.
+  /// See docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside".
+  private func setAsideRequested(_ properties: [String: JSONValue]) async throws
+    -> [String: JSONValue]
+  {
+    guard let setAside else {
+      throw refuse(
+        "\(named) asked for set-aside, which only a place step of a mount type that replaces "
+          + "its target may")
+    }
+    guard let path = properties["path"]?.stringValue, path.hasPrefix("/") else {
+      throw refuse("\(named) asked for set-aside with no absolute path")
+    }
+    try await setAside(path)
+    return ["ok": true]
   }
 
   /// What failed the step, once its work has answered: each request refused, the calls it

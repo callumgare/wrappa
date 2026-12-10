@@ -58,9 +58,16 @@ extension Planning {
     case "MOUNT":
       step.asName = asName
       if let asName { processes.mounted.insert(asName) }
-      processes.alive.insert(
-        AliveEntry(
-          kind: .mount, name: asName, at: step.at, via: step.via, node: step.keyNode), at: 0)
+      var entry = AliveEntry(
+        kind: .mount, name: asName, at: step.at, via: step.via, node: step.keyNode)
+      // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - what it writes, which
+      // a mount placed beside it mustn't.
+      if let typed = step.handledBy.first(where: { $0.point == .mountType }) {
+        entry.writes = typed.writes
+      } else if let value = step.arguments.first, let spec = try? MountSpec.parse(value) {
+        entry.writes = Self.ownWrites(spec)
+      }
+      processes.alive.insert(entry, at: 0)
     case "UNMOUNT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {

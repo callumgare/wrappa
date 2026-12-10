@@ -44,6 +44,7 @@ extension Planner {
     await planning.lintCodeUses()
     await planning.lintRunners()
     await planning.lintEditors()
+    await planning.lintMountTypes()
     var report = LintReport(
       problems: planning.problems, warnings: planning.warnings,
       unchecked: planning.program.files.flatMap(\.bound.unchecked))

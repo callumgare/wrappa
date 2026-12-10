@@ -130,6 +130,9 @@ public struct AliveEntry: Sendable, Hashable {
   /// For a process a command runner runs itself, the runner, named as `handled-by` names
   /// it: a runner is told which of what's alive it runs.
   package var runBy: String?
+  /// For a mount, the paths in the app it writes: a mount type's `writes`, or the target
+  /// of one of wrappa's own (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
+  package var writes: [String] = []
   /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
   /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
@@ -208,6 +211,10 @@ public struct PlannedHandling: Sendable, Hashable {
   public var typeName: String?
   public var replacesTarget = false
   public var mountName: String?
+  /// A mount type's `target` setting, a path in the app, which at build must not exist
+  /// unless the type replaces its target (docs/extensions/extension-points.md
+  /// § "REGISTER MOUNT-TYPE").
+  public var mountTarget: String?
 
   /// Every step it takes part with: a mount type's place and remove steps, any other's
   /// steps.
@@ -234,6 +241,7 @@ public struct PlannedHandling: Sendable, Hashable {
       json["replaces-target"] = .bool(replacesTarget)
       if let typeName { json["name"] = .string(typeName) }
       if let mountName { json["as"] = .string(mountName) }
+      if let mountTarget { json["target"] = .string(mountTarget) }
     } else {
       json["steps"] = .array(steps.map(\.json))
     }

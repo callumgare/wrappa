@@ -78,6 +78,17 @@ extension Builder {
     _ planned: PlannedStep, instruction: (any WrappaInstruction.Type)?,
     context: BuildStepContext, at place: HandlingPlace
   ) throws -> () async throws -> Void {
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a mount of a
+    // registered type is placed around its step, or is its MOUNT.
+    let types = planned.handledBy.filter { $0.point == .mountType }
+    if !types.isEmpty {
+      if planned.keyword == "MOUNT" {
+        return { try await self.keepTypeMount(types[0], at: place) }
+      }
+      let inner = try stepBody(
+        Self.withoutTypeMounts(planned), instruction: instruction, context: context, at: place)
+      return { try await self.withTypeMounts(types, at: place, inner) }
+    }
     if let runner = Self.commandRunner(of: planned) {
       return { try await self.runCommandRunner(planned, runner, at: place) }
     }

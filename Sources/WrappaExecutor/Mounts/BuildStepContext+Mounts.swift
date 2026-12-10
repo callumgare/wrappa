@@ -66,6 +66,10 @@ extension BuildStepContext {
 
   /// docs/wrappfile/instructions.md § "UNMOUNT" - removes the mount, waiting for nothing.
   package func unmount(_ name: String) async throws {
+    if let typed = await mounts?.take(keptType: name) {
+      try await typed.remove()
+      return
+    }
     guard let mount = await mounts?.take(kept: name) else {
       throw Refusal("no mount named \(name) is in place here")
     }

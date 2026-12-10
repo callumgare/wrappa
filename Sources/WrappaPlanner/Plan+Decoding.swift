@@ -143,6 +143,7 @@ private struct PlanReader {
       made.typeName = handling["name"]?.stringValue
       made.replacesTarget = handling["replaces-target"]?.boolValue ?? false
       made.mountName = handling["as"]?.stringValue
+      made.mountTarget = handling["target"]?.stringValue
       // docs/extensions/extension-protocol.md § "The actions" - an execute step a
       // registration answered is sent as its provider, with no name, and run by its program;
       // a mount type's with the type's name.
