@@ -5,6 +5,6 @@ STAGE game
   ADD --chmod=755 $HELPER MacOS/helper
   RUN mkdir Resources && touch Resources/install.log
   SIGNAL installed ON LOG "Resources/install.log" CONTAINS "line 3"
-  RUN --done-when=installed MacOS/helper --tag=sig-done-when-installer-never-exits lines 0 0.2s Resources/install.log
+  RUN --done-when=installed MacOS/helper --tag=sig-done-when-installer-never-exits-$RUN lines 0 0.2s Resources/install.log
   RUN grep -qx "line 3" Resources/install.log && echo finished > Resources/verdict.txt
 END

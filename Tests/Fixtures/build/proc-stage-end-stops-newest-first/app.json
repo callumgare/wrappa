@@ -1,1 +1,1 @@
-{"files": {"Resources/stopped.txt": {"contents": "proc-stage-end-newer\nproc-stage-end-older\n"}}}
+{"files": {"Resources/stopped.txt": {"contents": "proc-stage-end-newer-$RUN\nproc-stage-end-older-$RUN\n"}}}

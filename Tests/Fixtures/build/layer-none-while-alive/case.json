@@ -6,7 +6,7 @@
   "about": "No layer is kept beside a started process: changing the second step beside it runs every step from the START again; the layer kept at the STOP is restored when only the step after it changes, and the process isn't started.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["layer-none-while-alive"]},
+  "after": {"not-running": ["layer-none-while-alive-$RUN"]},
   "builds": [
     {},
     {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}},

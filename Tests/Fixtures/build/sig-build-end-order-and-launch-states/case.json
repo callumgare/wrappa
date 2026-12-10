@@ -9,5 +9,5 @@
   "about": "The process still alive at the target's end is stopped first, then the Wrappfile's end step runs before the custom instruction's (registered earlier), reading the state the stage left and setting another, which the recorded launch starts from; the end steps are numbered on from the stage's and come before signing.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["sig-build-end-order-and-launch-states"]}
+  "after": {"not-running": ["sig-build-end-order-and-launch-states-$RUN"]}
 }

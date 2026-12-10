@@ -107,13 +107,18 @@ A case that starts processes may also have:
   interval, then exits 0; a count of 0 never ends), `exit <status>`,
   `daemonize <command> …` (a double fork with `setsid`, every file closed,
   then the command), and
-  `hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>]` (takes a
+  `hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]` (takes a
   store's lock as wrappa does, writes the holder, prints `held`, and holds
-  it until `--for` passes or it's killed: [`stores/`](stores/README.md)).
+  it until `--for` passes, an `--until` file exists, or it's killed:
+  [`stores/`](stores/README.md)).
   `--tag` puts a name in its arguments to find it by; `--on-term` makes `SIGTERM` append the tag and a line break to a file,
   then exit 143; `--ready` creates a file once that's in place, for a step
   to wait for (`until [ -e a.ready ]; do sleep 0.05; done`) rather than for a
   while.
+- `$RUN`, replaced wherever `$HELPER` is by an id of the run's own. A tag
+  is written `--tag=<name>-$RUN` (and so in `not-running` and any expected
+  file the tag ends up in), so it's this run's alone: another checkout
+  testing at the same time never finds, or kills, its processes.
 - `request`'s `search-path`, the folders programs are looked up on
   (`Configuration.searchPath`). Without one, a case is given macOS's own
   (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`), so it plans the same whatever

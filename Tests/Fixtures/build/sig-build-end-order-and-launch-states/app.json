@@ -1,2 +1,2 @@
-{"files": {"Resources/order.txt": {"contents": "prefix\nsig-build-end-order-and-launch-states\ncleanup built\npack\n"}},
+{"files": {"Resources/order.txt": {"contents": "prefix\nsig-build-end-order-and-launch-states-$RUN\ncleanup built\npack\n"}},
  "launch-json": {"launch": {"states": {"phase": "cleaned"}}}}

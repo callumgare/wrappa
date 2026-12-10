@@ -8,7 +8,7 @@ REGISTER INSTRUCTION make-prefix
   END
 END
 RUN mkdir Resources
-START MacOS/helper --tag=sig-build-end-order-and-launch-states --on-term=Resources/order.txt --ready=helper.ready sleep 60
+START MacOS/helper --tag=sig-build-end-order-and-launch-states-$RUN --on-term=Resources/order.txt --ready=helper.ready sleep 60
 MAKE-PREFIX
 ON BUILD END
   RUN echo cleanup ${state.phase} >> Resources/order.txt

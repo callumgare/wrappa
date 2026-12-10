@@ -14,7 +14,9 @@ import WrappaTestSupport
 ///   its `server.routes` scripted.
 ///
 /// - a case that writes `$HELPER` (in its Wrappfile or `case.json`) is copied too, the
-///   path of `wrappa-test-helper`, as `swift test` built it, put in its place.
+///   path of `wrappa-test-helper`, as `swift test` built it, put in its place, and `$RUN`
+///   replaced by an id of this run's, so the helper's tags (`--tag=<name>-$RUN`) are this
+///   run's alone: another checkout testing at the same time never kills them.
 ///
 /// Any other case is used where it is.
 final class PreparedFixture: @unchecked Sendable {
@@ -50,7 +52,8 @@ final class PreparedFixture: @unchecked Sendable {
     // Builds in sequence change the case's files between builds, so run in a copy.
     let wantsCopy = info["builds"] != nil
     let wantsHelper = [original.file("Wrappfile"), original.file("case.json")].contains {
-      (try? String(contentsOf: $0, encoding: .utf8))?.contains("$HELPER") == true
+      guard let text = try? String(contentsOf: $0, encoding: .utf8) else { return false }
+      return text.contains("$HELPER") || text.contains("$RUN")
     }
     guard hasScript || wantsServer || wantsHelper || wantsCopy else {
       return PreparedFixture(fixture: original, server: nil, copy: nil, info: info)
@@ -77,10 +80,12 @@ final class PreparedFixture: @unchecked Sendable {
       }
       if wantsHelper {
         let helper = try builtProductsFolder().appending(path: "wrappa-test-helper")
+        let run = String(UUID().uuidString.prefix(8)).lowercased()
         for name in try filesToReplace(in: copy) {
           let file = copy.appending(path: name)
           let text = try String(contentsOf: file, encoding: .utf8)
           try text.replacingOccurrences(of: "$HELPER", with: helper.path(percentEncoded: false))
+            .replacingOccurrences(of: "$RUN", with: run)
             .write(to: file, atomically: true, encoding: .utf8)
         }
       }

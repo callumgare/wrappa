@@ -5,5 +5,5 @@
   "about": "An unnamed process started in a stage is stopped at that stage's end, before a stage built FROM it runs: there its file no longer grows.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
-  "after": {"not-running": ["proc-stage-end-before-from"]}
+  "after": {"not-running": ["proc-stage-end-before-from-$RUN"]}
 }

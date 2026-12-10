@@ -7,5 +7,5 @@
   "about": "A started process whose --fail-when signal triggers while the next step runs is ended, and the build fails, naming the signal; nothing is left running.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["sig-start-fail-when"]}
+  "after": {"not-running": ["sig-start-fail-when-$RUN"]}
 }

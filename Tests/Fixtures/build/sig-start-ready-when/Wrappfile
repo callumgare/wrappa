@@ -5,7 +5,7 @@ SIGNAL up
   ON LOG "Resources/server.log" CONTAINS "line 3"
 END
 RUN mkdir Resources && touch Resources/server.log
-START --ready-when=up MacOS/helper --tag=sig-start-ready-when lines 0 0.3s Resources/server.log AS server
+START --ready-when=up MacOS/helper --tag=sig-start-ready-when-$RUN lines 0 0.3s Resources/server.log AS server
 RUN grep -qx "line 3" Resources/server.log && echo waited > Resources/verdict.txt
 STOP server
 LAUNCH /usr/bin/true

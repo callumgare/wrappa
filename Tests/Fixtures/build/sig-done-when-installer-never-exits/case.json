@@ -6,5 +6,5 @@
   "about": "An installer that never exits is ended once the log it writes shows it's finished: the step succeeds, the next step runs, and the installer isn't left running.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "target": "game", "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["sig-done-when-installer-never-exits"]}
+  "after": {"not-running": ["sig-done-when-installer-never-exits-$RUN"]}
 }

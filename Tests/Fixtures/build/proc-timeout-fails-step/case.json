@@ -6,5 +6,5 @@
   "about": "A command still running at its --timeout is ended and fails the step, and isn't left running.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["proc-timeout-fails-step"]}
+  "after": {"not-running": ["proc-timeout-fails-step-$RUN"]}
 }

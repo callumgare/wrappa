@@ -6,5 +6,5 @@
   "about": "Two unnamed processes alive at the stage's end are stopped there, the newer first, each ending before the next is stopped (each records its SIGTERM in the tree), so the app is built from the tree after both.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["proc-stage-end-older", "proc-stage-end-newer"]}
+  "after": {"not-running": ["proc-stage-end-older-$RUN", "proc-stage-end-newer-$RUN"]}
 }

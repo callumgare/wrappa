@@ -6,7 +6,7 @@
   "about": "A LAYER-HINT ending with a process alive isn't followed: the build warns at the LAYER-HINT, and keeps the layer at the STOP instead, which the second build restores.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["layer-hint-not-followed-warns"]},
+  "after": {"not-running": ["layer-hint-not-followed-warns-$RUN"]},
   "builds": [
     {},
     {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}

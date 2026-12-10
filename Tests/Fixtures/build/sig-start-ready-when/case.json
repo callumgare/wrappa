@@ -6,5 +6,5 @@
   "about": "A START given --ready-when waits until its signal triggers (the third line of the server's log) before the next step runs, which finds that line already written.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$HELPER"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
-  "after": {"not-running": ["sig-start-ready-when"]}
+  "after": {"not-running": ["sig-start-ready-when-$RUN"]}
 }
