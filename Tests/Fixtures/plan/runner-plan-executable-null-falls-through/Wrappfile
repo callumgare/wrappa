@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^hello\b --to=/bin/echo
+REGISTER COMMAND-RUNNER bin/every
+APP --default-id=com.example.runner
+RUN hello world
+RUN /bin/echo plain
+LAUNCH /usr/bin/true

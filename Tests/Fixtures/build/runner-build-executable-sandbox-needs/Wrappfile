@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-sandbox
+RUN wine setup.exe
+LAUNCH /usr/bin/true

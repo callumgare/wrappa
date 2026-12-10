@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"As a process\" - a command a runner runs itself in a START is a process; its work says which program it started; for a START, it can say when the process is ready, and how to stop it gracefully",
+    "docs/extensions/extension-protocol.md § \"Stopping a started process\" - when a STARTed process is to be stopped (its STOP, the end of its stage or launch), wrappa sends stop to the handler, if the process's step gave a stop input, while its execute is still running",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a command runner's execute and stop are sent in build or launch",
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - the same instructions"
+  ],
+  "about": "In a LAUNCH block, a START the wine runner runs as a process: at launch its execute starts the program, sends started and, after writing a marker, ready, so the next RUN sees the marker; STOP sends stop in the launch phase, whose work ends the program.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-launch-server-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

@@ -1,0 +1,2 @@
+[{"when": {"action": "resolve", "phase": "plan", "command": "wine setup.exe"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine setup.exe", "options": [{"name": "colour", "value": "red"}]}, "answer": {"error": "wine takes no option --colour"}, "times": 1}]

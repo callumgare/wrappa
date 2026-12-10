@@ -1,0 +1,7 @@
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  RUN echo ${param.display-mode} > /dev/null
+END
+APP --default-id=com.example.runner
+RUN --colour=red wine setup.exe
+LAUNCH /usr/bin/true

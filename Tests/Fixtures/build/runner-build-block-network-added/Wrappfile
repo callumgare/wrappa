@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^fetch\s
+  RUN mkdir -p Resources && /usr/bin/curl --silent --fail --max-time 20 --output Resources/ping.txt "${handler.rest}"
+END
+APP --default-id=com.example.runner-build-network
+RUN --network=default fetch $SERVER/ping.txt
+LAUNCH /usr/bin/true

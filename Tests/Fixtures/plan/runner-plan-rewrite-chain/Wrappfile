@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^python3\b --to=/bin/echo
+REGISTER COMMAND-RUNNER --match=^py\b --to=python3
+APP --default-id=com.example.runner
+RUN py tools/convert.py
+LAUNCH /usr/bin/true

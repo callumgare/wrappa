@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - an UNPACKER or COMMAND-RUNNER registers no name; they're tried newest first, and the first that matches is used: the stage's own above the step, then up its FROM chain, then the top level's, the last written first, then wrappa's own",
+    "docs/extensions/extension-points.md § \"Which one is used\" - which registrations a step can use is decided while planning: those above it; one registered below a step never applies to it, even later in the same stage",
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - runners are asked newest first, as unpackers are, and the first that takes the command is used"
+  ],
+  "about": "Four runners take tool: two modules' at the top level, base's and game's. base's step above its own REGISTER takes the top level's last-written module (beta); game's first step takes base's through FROM; its step below game's own REGISTER takes game's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "game"
+  }
+}

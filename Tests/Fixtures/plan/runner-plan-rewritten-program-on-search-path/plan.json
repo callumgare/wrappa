@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["greeter world"]}], "rewritten-by": ["Wrappfile:1"], "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}]}]}

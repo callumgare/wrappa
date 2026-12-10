@@ -1,0 +1,11 @@
+APP --default-id=com.example.runner
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  RUN echo ${param.display-mode} > /dev/null
+END
+REGISTER COMMAND-RUNNER --match=^python3\b --to=/bin/echo
+RUN --display-mode=640x480 wine setup.exe
+RUN --colour=red wine setup.exe
+RUN --display-mode=640x480 echo hi
+RUN --display-mode=640x480 python3 tools/convert.py
+LAUNCH /usr/bin/true

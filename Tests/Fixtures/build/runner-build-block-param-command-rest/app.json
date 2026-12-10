@@ -1,0 +1,1 @@
+{"files": {"Resources/wine/modes.txt": {"contents": "640x480\nnative\n"}, "Resources/wine/commands.txt": {"contents": "wine setup.exe /s|setup.exe /s\nwine patch.exe|patch.exe\n"}}}

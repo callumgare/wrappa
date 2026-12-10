@@ -1,0 +1,1 @@
+{"stages": [{"name": "base", "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo beta zero"]}], "rewritten-by": ["beta:1"]}]}, {"name": "game", "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo base one"]}], "rewritten-by": ["Wrappfile:7"]}, {"keyword": "RUN", "arguments": [{"command": ["/bin/echo game two"]}], "rewritten-by": ["Wrappfile:12"]}]}]}

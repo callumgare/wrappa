@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its options\" - they go to the runner that runs the command itself; a declarative runner (--match and --to) only rewrites, so it has none; one given to a command no runner runs itself fails the plan"
+  ],
+  "about": "A declarative runner rewrites win to /bin/echo, which no runner runs itself, so --display-mode, passed on with the rewrite, is no runner's: the plan fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

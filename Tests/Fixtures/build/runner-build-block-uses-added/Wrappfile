@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^greet\s
+  RUN mkdir -p Resources && cd Resources && greeter "${handler.rest}" > greeting.txt
+END
+APP --default-id=com.example.runner-build-uses
+RUN --uses=greeter greet world
+LAUNCH /usr/bin/true

@@ -1,0 +1,10 @@
+APP --default-id=com.example.runner
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  RUN echo "${handler.command}" "${handler.rest}" ${param.display-mode} > /dev/null
+  RUN echo ${handler.destination}
+  RUN echo ${handler.url}
+END
+RUN echo ${handler.command}
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

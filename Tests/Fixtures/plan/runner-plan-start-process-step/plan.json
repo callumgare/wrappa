@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "START", "as": "wineserver", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"execute": {"serve": "wineserver"}, "label": "wine server", "process": true, "ready": true, "stop": {"server": "wineserver"}}]}]}, {"keyword": "RUN"}, {"keyword": "STOP"}]}]}

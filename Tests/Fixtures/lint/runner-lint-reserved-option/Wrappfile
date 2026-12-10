@@ -1,0 +1,13 @@
+APP --default-id=com.example.runner
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  PARAM network --option --default=none
+  PARAM ready-when --option --default=never
+  RUN echo ${param.display-mode} ${handler.rest} > /dev/null
+END
+REGISTER COMMAND-RUNNER --match=^dosbox\s
+  PARAM config
+  RUN echo ${handler.rest} > /dev/null
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

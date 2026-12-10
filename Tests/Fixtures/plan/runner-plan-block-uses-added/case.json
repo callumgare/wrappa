@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - a block's steps: the RUN's options apply to them; its --uses and --network are added to each RUN's own",
+    "docs/isolation.md § \"Which programs\" - each program a RUN names with --uses"
+  ],
+  "about": "A RUN's --uses=greeter is added to each of the block runner's RUN steps, whose first words (mkdir, cd) name no program of their own, so each uses greeter.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "$CASE_DIR/tools",
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

@@ -1,0 +1,1 @@
+{"errors": [{"check": "unknown-option", "message": {"$matches": "colour[\\s\\S]*Wrappfile:2|Wrappfile:2[\\s\\S]*colour"}, "at": {"line": 8}}, {"check": "unknown-option", "message": {"$matches": "display-mode"}, "at": {"line": 9}}, {"check": "unknown-option", "message": {"$matches": "display-mode"}, "at": {"line": 10}}]}

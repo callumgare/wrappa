@@ -1,0 +1,8 @@
+STATE script = "tools/first.py"
+REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
+APP --default-id=com.example.runner-launch-python
+ADD --chmod=755 python3.sh Resources/python/bin/python3
+LAUNCH
+  SET script = "tools/convert.py"
+  RUN python3 ${state.script}
+END

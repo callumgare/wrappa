@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^greet\b --to=greeter
+APP --default-id=com.example.runner
+RUN greet world
+LAUNCH /usr/bin/true

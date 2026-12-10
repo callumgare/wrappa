@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^install\s
+  RUN mkdir -p Resources && cp "${handler.rest}" Resources/first.iss
+  RUN cp "${handler.rest}" Resources/second.iss
+END
+APP --default-id=com.example.runner-build-mount
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss install setup.iss
+RUN test ! -e setup.iss && echo gone > Resources/after.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,1 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine-runner

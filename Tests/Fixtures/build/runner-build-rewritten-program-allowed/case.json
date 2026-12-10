@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the program wrappa allows is the first word of the command that runs, after any rewrite",
+    "docs/isolation.md § \"Which programs\" - a RUN's first word, in the command a command runner rewrote it to, if one did"
+  ],
+  "about": "greet is rewritten to greeter, in a search-path folder nothing allows: as the rewritten command's first word, it's allowed, and runs.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "search-path": [
+      "$CASE_DIR/tools",
+      "/usr/bin",
+      "/bin",
+      "/usr/sbin",
+      "/sbin"
+    ]
+  }
+}

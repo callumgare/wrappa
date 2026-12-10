@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^wine\s tools/wine
+APP --default-id=com.example.runner-build-layer
+RUN mkdir -p Resources
+RUN wine setup.exe
+LAUNCH /usr/bin/true

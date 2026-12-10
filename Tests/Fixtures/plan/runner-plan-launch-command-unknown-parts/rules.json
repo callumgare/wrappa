@@ -1,0 +1,2 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": ["wine ", {"unknown": "${state.exe}"}], "context": {"used-in": "launch", "stage": null, "states": {"$absent": true}, "platform": {"$absent": true}, "alive": {"$absent": true}}}, "answer": {"command": ["Resources/wine/bin/wine ", {"unknown": "${state.exe}"}]}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "wine --version", "context": {"used-in": "launch"}}, "answer": {"command": "Resources/wine/bin/wine --version"}, "times": 1}]

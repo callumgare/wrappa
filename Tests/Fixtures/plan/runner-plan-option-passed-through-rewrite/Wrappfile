@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  RUN printf '%s\n' "${param.display-mode} ${handler.command}" > Resources/ran.txt
+END
+REGISTER COMMAND-RUNNER --match=^win\b --to=wine
+APP --default-id=com.example.runner
+RUN --display-mode=640x480 win setup.exe
+LAUNCH /usr/bin/true

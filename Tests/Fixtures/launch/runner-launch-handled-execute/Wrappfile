@@ -1,0 +1,8 @@
+STATE exe = "drift.exe"
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-handled
+RUN /usr/bin/true
+LAUNCH
+  SET exe = "setup.exe"
+  RUN wine ${state.exe}
+END

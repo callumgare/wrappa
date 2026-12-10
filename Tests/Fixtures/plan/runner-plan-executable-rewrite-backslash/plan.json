@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "RUN", "arguments": [{"command": ["SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"]}], "rewritten-by": ["wine:1"], "handled-by": {"$absent": true}, "programs": [{"name": "SharedSupport/wine/bin/wine"}]}, {"keyword": "RUN", "arguments": [{"command": ["echo not wine"]}], "rewritten-by": {"$absent": true}}]}]}

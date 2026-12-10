@@ -1,0 +1,1 @@
+{"stages": [{"name": "game", "steps": [{"keyword": "MOUNT"}, {"keyword": "START"}, {"keyword": "START", "handled-by": [{"point": "command-runner"}]}, {"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"execute": {"install": "setup.exe"}}]}]}, {"keyword": "STOP"}, {"keyword": "STOP"}, {"keyword": "UNMOUNT"}]}, {"name": null}]}

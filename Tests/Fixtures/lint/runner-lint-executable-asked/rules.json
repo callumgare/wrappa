@@ -1,0 +1,7 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "lint", "name": {"$absent": true}, "command": "wine bad.exe", "context": {"used-in": "build", "stage": "game", "folder": {"$matches": "/runner-lint-executable-asked/?$"}, "states": {"$absent": true}, "platform": {"$absent": true}}}, "answer": {"handle": true}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "describe", "phase": "lint", "command": "wine bad.exe", "options": [], "context": {"used-in": "build", "stage": "game"}}, "answer": {"error": "bad.exe isn't a Windows program I know"}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve", "phase": "lint", "command": "wine good.exe"}, "answer": {"handle": true}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "describe", "phase": "lint", "command": "wine good.exe", "options": [{"name": "display-mode", "value": "640x480"}]}, "answer": {}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve", "phase": "lint", "command": "wine warn.exe"}, "answer": {"handle": true}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "describe", "phase": "lint", "command": "wine warn.exe", "options": []}, "answer": {"warnings": ["warn.exe may ask for its disc"]}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve"}, "answer": {"command": null}, "times": 0}]

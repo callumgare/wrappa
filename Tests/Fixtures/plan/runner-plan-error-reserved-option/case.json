@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its options\" - a runner can't declare an option RUN or START has, and registering one that does is an error"
+  ],
+  "about": "A runner block declaring --uses, an option RUN has, fails the plan at its PARAM, though no command uses the runner.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,8 @@
+APP --default-id=com.example.runner
+REGISTER COMMAND-RUNNER --match=^(wine --to=/bin/echo
+REGISTER COMMAND-RUNNER --match=^run-(\w+)\b --to=/bin/$$2
+REGISTER COMMAND-RUNNER
+  RUN echo ${handler.command} > /dev/null
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

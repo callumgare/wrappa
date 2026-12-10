@@ -1,0 +1,1 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "wine \"C:\\setup.exe\" /S"}, "answer": {"command": "SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"}}]

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the program wrappa allows is the first word of the command that runs, after any rewrite",
+    "docs/isolation.md § \"Which programs\" - a RUN's first word, in the command a command runner rewrote it to, if one did",
+    "docs/cli.md § \"Check ids\" - program-not-found: a program a step uses that isn't found"
+  ],
+  "about": "python3 is rewritten to python9, which isn't on the search path: the program the RUN uses is the rewritten command's first word, so the plan fails naming python9.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

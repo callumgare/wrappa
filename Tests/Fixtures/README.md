@@ -126,7 +126,8 @@ A case that starts processes may also have:
   `--tag` puts a name in its arguments to find it by; `--on-term` makes `SIGTERM` append the tag and a line break to a file,
   then exit 143; `--ready` creates a file once that's in place, for a step
   to wait for (`until [ -e a.ready ]; do sleep 0.05; done`) rather than for a
-  while.
+  while. The file holds the process's id and a line break (a daemon's own,
+  with `daemonize`), so a handler's work can say which program it started.
 - `$RUN`, replaced wherever `$HELPER` is by an id of the run's own. A tag
   is written `--tag=<name>-$RUN` (and so in `not-running` and any expected
   file the tag ends up in), so it's this run's alone: another checkout
@@ -543,19 +544,28 @@ step's work does (`Tests/WrappaTestHandler/RulesWork.swift`), each step one
 of:
 
 - `{"request": {…}, "expect"?: <pattern>, "as"?: "<NAME>"}`: one of the
-  handler's own requests (`call`, `download`, `trigger`, …; `type` and an
-  `id` added), its response matched against `expect` as a subset. With
+  handler's own requests (`call`, `download`, `trigger`, `started`,
+  `ready`, `belongs-to`, …; `type` and an `id` added), filled in as an
+  answer is, its response matched against `expect` as a subset. With
   `as`, the response's `path` (or the whole response, as JSON) is given to
-  the scripts after it as the variable `NAME`.
+  the scripts after it as the variable `NAME`. `{"$number": "${NAME}"}`,
+  in a request or an answer, is the number a variable holds:
+  `{"action": "started", "path": "$HELPER", "pid": {"$number": "${SERVER}"}}`.
 - `{"send": {…}}`: one of the handler's own requests, sent as `request`'s
   is, but not waited for: the work goes on, and may answer with it
   unanswered; a response that comes later is logged and ignored.
-- `{"sh": "<script>"}`: run with `/bin/sh -c`, its output and error the
-  handler's standard error, which must exit 0. It's given `TREE`, `TEMP` and
+- `{"sh": "<script>", "as"?: "<NAME>"}`: run with `/bin/sh -c`, its output
+  and error the handler's standard error, which must exit 0; with `as`, its
+  output is kept as the variable `NAME` instead, a line break at its end
+  taken off (a process it started in the background, with its own output
+  sent elsewhere: `"$HELPER" --ready="$TEMP/s.ready" sleep 300 >/dev/null
+  2>&1 & until [ -s "$TEMP/s.ready" ]; do sleep 0.05; done; cat
+  "$TEMP/s.ready"`). It's given `TREE`, `TEMP` and
   `INPUT` (the request's, `INPUT` as JSON), `INPUT_<NAME>` for each of the
   input's top-level text properties (`file` as `INPUT_FILE`),
-  `REQUEST_<NAME>` for each of the request's own top-level text properties
-  (`REQUEST_PATH`, `REQUEST_TEMP`, `REQUEST_SOURCE`), `SCRIPT_PATH` (the
+  `REQUEST_<NAME>` for each of the request's own top-level text and
+  whole-number properties (`REQUEST_PATH`, `REQUEST_TEMP`, `REQUEST_SOURCE`,
+  a `stop`'s `REQUEST_PID`), `SCRIPT_PATH` (the
   rules script's own path) and each `as`. A script that
   shows something is refused (a read its sandbox doesn't allow) tests it
   itself: `if cat … 2>/dev/null; then exit 1; fi`.
@@ -565,6 +575,12 @@ of:
 
 A step that fails stops the work, writes `rules: <program> rule <n> failed:
 <why>` to standard error, and answers the request with an `error`.
+
+A `plan/`, `lint/` or `build/` case's `case.json` may give
+**`handler-time-limit`**, seconds, as a `handlers/` case does: its handlers'
+time limits, `hello`'s, the asking actions' and a `stop`'s minute, are
+shortened to it, so a case can show what happens when one passes without
+waiting a minute.
 
 ### What's checked
 

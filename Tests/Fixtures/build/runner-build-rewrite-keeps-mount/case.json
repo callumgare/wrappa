@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - a rewritten command is run instead by the same RUN with the same options",
+    "docs/wrappfile/instructions.md § \"RUN\" - a command runner may rewrite its command"
+  ],
+  "about": "A rewritten command is run by the same RUN, its bind mount in place.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

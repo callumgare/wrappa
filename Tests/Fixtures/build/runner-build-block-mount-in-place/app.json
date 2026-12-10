@@ -1,0 +1,1 @@
+{"files": {"Resources/first.iss": {"contents": "[Setup]\nSilent=1\n"}, "Resources/second.iss": {"contents": "[Setup]\nSilent=1\n"}, "Resources/after.txt": {"contents": "gone\n"}, "setup.iss": {"$absent": true}}}

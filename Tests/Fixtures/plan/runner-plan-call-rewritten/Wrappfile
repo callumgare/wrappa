@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
+REGISTER INSTRUCTION convert bin/convert
+APP --default-id=com.example.runner
+ADD --chmod=755 python3.sh Resources/python/bin/python3
+CONVERT
+LAUNCH /usr/bin/true

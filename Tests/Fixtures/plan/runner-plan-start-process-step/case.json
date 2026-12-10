@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - a START's command a runner handles itself is a process its handler runs, which, for a START, can say when it's ready and how to stop it",
+    "docs/extensions/executable-handlers.md § \"As a process\" - it's told so when it's planned, with the name a START gives it with AS, and answers with one execute step marked as the process",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a use run as a process is given process, {started-by: START, as: <name>}, instead of the options wrappa handles (AS among them)",
+    "docs/extensions/extension-protocol.md § \"Steps\" - an execute step gives process, ready for a START whose work will send ready, and stop, the input wrappa sends the handler's stop",
+    "docs/wrappfile/processes-and-mounts.md § \"Command runners\" - a command runner that takes a START's command runs it as it would a RUN's, one of its steps marked as the process"
+  ],
+  "about": "A START whose command the wine runner handles is described as a process (started-by START, as wineserver), AS not among its options; its one execute step, marked process, with ready and stop, is planned under the START's handled-by.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

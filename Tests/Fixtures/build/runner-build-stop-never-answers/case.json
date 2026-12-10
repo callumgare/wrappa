@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Stopping a started process\" - wrappa ends what's left if it fails: an error, or no answer within its time (a minute), and then SIGTERM and SIGKILL as for a process it stops itself",
+    "docs/extensions/executable-handlers.md § \"As a process\" - wrappa ends what's left only if that fails"
+  ],
+  "about": "A runner whose stop never answers: once its time has passed (shortened here by handler-time-limit), wrappa ends the process itself with SIGTERM, and the STOP and the build go on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-server-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  },
+  "handler-time-limit": 10
+}

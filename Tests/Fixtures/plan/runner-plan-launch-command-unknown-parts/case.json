@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Running a command\" - in a LAUNCH block, a command that reads a value only the launch knows is sent as a list of its parts, in order: text, and {\"unknown\": \"<its source text>\"} for each such value; a command answer may be such a list too, keeping each unknown, and the launcher fills them in; every other command is text",
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - in a LAUNCH block, a command reading a value only the launch knows is asked about with that value as written (${state.exe}), and a rewrite keeps it so, filled in when the app reaches the step",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a command runner's answer for a RUN in a LAUNCH block was planned when the app was built; a value only the launch knows is marked unknown in the command",
+    "docs/building/planning.md § \"Its schema\" - in a launch, a RUN node has programs, each program its command uses, a path in the app written from Contents/",
+    "docs/building/planning.md § \"Its schema\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
+  ],
+  "about": "In a LAUNCH block, a command reading a state is sent to the runner as parts, the state marked unknown, with used-in launch and nothing only a launch knows; its rewrite, a list keeping the unknown, is planned with the state's read in place, to be filled in when reached. A command reading nothing only a launch knows is sent as text.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

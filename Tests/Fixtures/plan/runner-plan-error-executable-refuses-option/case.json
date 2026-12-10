@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Command runners\" - options RUN doesn't have are its own, which it checks as a code instruction does, refusing one it doesn't take",
+    "docs/cli.md § \"Check ids\" - refused: an executable handler answered a request with an error, shown with its own message"
+  ],
+  "about": "An executable runner handling a command refuses --colour, an option it doesn't take, in its describe: the plan fails at the RUN with its message.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

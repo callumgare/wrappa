@@ -1,0 +1,13 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner
+STAGE game
+  MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+  START /bin/sleep 30 AS sleeper
+  START wine server AS wineserver
+  RUN wine setup.exe
+  STOP wineserver
+  STOP sleeper
+  UNMOUNT answers
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

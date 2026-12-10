@@ -1,0 +1,1 @@
+{"errors": [{"check": "refused", "message": {"$matches": "isn't a Windows program I know"}, "at": {"line": 6}}], "warnings": [{"check": "handler-warning", "message": {"$matches": "may ask for its disc"}, "at": {"line": 8}}]}

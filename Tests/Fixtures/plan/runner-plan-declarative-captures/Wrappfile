@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^run-(\w+)\b --to=Resources/bin/$$1
+REGISTER COMMAND-RUNNER --match=^true$$ --to=/usr/bin/true
+APP --default-id=com.example.runner
+RUN mkdir -p Resources/bin && printf '#!/bin/sh\n' > Resources/bin/convert && chmod 755 Resources/bin/convert
+RUN run-convert a.ini b.ini
+RUN true
+RUN true && echo done
+LAUNCH /usr/bin/true

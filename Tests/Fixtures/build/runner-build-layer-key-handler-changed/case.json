@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - every step's key holds the implementation of every executable handler it uses (the command runner that handles it): the hash of its executable"
+  ],
+  "about": "A RUN whose command a /bin/sh runner rewrites is restored by the second build, and run again by the third, after the runner's file changed by a comment alone, though it rewrites the command the same way.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "builds": [
+    {},
+    {},
+    {
+      "before": {
+        "copy": {
+          "tools/wine": "tools/wine-2"
+        }
+      }
+    }
+  ]
+}

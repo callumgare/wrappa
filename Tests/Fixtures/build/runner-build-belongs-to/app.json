@@ -1,0 +1,1 @@
+{"files": {"Resources/child-alive.txt": {"contents": "alive\n"}, "Resources/after-stop.txt": {"contents": "runner-child-$RUN\n"}}}

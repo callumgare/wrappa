@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - $1 to $9 in what --to reaches are the groups --match captured; the Wrappfile's own $ rules come first: $$ is a literal $, so a capture is written $$1, and a regular expression's $ (its end) $$, in --match as in --to",
+    "docs/extensions/extension-points.md § \"Its forms\" - --match is a regular expression the command must match from its start, and --to replaces what it matched, the rest of the command kept as written"
+  ],
+  "about": "A runner capturing the program's name (run-(\\w+)) rewrites run-convert to Resources/bin/convert, keeping the rest; one anchored at the end with $$ rewrites the command true alone, not true && echo done.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

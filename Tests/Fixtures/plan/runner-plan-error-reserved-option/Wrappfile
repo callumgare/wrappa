@@ -1,0 +1,7 @@
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM uses --option --default=wine
+  RUN echo ${handler.rest} > /dev/null
+END
+APP --default-id=com.example.runner
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

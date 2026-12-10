@@ -1,0 +1,2 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "name": {"$absent": true}, "command": "wine \"C:\\setup.exe\" /S", "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/runner-plan-executable-rewrite-backslash/?$"}}}, "answer": {"command": "SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve"}, "answer": {"command": null}, "times": 0}]

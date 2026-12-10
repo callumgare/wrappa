@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the bundled python example: RUN python3 tools/convert.py data.ini runs Resources/python/bin/python3 tools/convert.py data.ini",
+    "docs/extensions/extension-points.md § \"Its forms\" - --to replaces what --match matched, the rest of the command kept as written",
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the program wrappa allows is the first word of the command that runs, after any rewrite"
+  ],
+  "about": "A module's declarative runner rewrites python3 to the app's own python (a stand-in script added at that path), which runs with the rest of the command and writes what it was given.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

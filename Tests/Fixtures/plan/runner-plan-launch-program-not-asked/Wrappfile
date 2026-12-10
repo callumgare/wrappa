@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^/usr/bin/true\b --to=/usr/bin/false
+APP --default-id=com.example.runner
+RUN /bin/echo built
+LAUNCH /usr/bin/true --flag

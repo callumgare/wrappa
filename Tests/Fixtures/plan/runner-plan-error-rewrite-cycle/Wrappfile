@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^ping\b --to=pong
+REGISTER COMMAND-RUNNER --match=^pong\b --to=ping
+APP --default-id=com.example.runner
+RUN ping example.com
+LAUNCH /usr/bin/true

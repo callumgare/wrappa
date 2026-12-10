@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-execute
+RUN --display-mode=640x480 wine --until-window "C:\Drift\drift.exe"
+LAUNCH /usr/bin/true

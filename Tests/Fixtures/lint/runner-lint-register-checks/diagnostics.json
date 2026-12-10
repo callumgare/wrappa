@@ -1,0 +1,1 @@
+{"errors": [{"check": "bad-pattern", "at": {"line": 2}}, {"check": "bad-capture", "at": {"line": 3}}, {"check": "missing-option", "at": {"line": 4}}]}

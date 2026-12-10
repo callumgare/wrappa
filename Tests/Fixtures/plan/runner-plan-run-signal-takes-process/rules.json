@@ -1,0 +1,4 @@
+[{"when": {"action": "resolve", "phase": "plan", "command": "wine setup.exe"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine setup.exe", "options": [], "process": {"started-by": "RUN", "as": {"$absent": true}}}, "answer": {"steps": [{"execute": {"install": "setup.exe"}, "label": "install", "needs": {}, "calls": [], "process": true}]}, "times": 1},
+ {"when": {"action": "resolve", "phase": "plan", "command": "wine patch.exe"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine patch.exe", "options": [{"name": "network", "value": "default"}], "process": {"$absent": true}}, "answer": {"steps": [{"execute": {"install": "patch.exe"}, "label": "patch", "needs": {}, "calls": []}]}, "times": 1}]

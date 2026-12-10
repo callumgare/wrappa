@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - LAUNCH <program> isn't asked: a program a runner should start is started by a LAUNCH block's RUN"
+  ],
+  "about": "A runner that would take /usr/bin/true doesn't rewrite a one-program LAUNCH's program, which isn't a command.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

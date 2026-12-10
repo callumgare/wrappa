@@ -1,0 +1,1 @@
+{"launch": {"steps": [{"keyword": "RUN", "arguments": [{"command": ["Resources/python/bin/python3 ", {"read": {"expression": {"read": "state.script"}}, "quoted": "none"}]}], "rewritten-by": ["Wrappfile:2"], "programs": [{"name": "Resources/python/bin/python3", "path": "Resources/python/bin/python3"}]}]}}

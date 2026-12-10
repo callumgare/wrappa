@@ -31,8 +31,9 @@
 // --on-quit makes SIGTERM, SIGINT and SIGHUP each append `<tag> TERM` (or INT, HUP) and a
 // line break to a file, then exit 128 + the signal's number.
 // --ready creates a file once that's in place (or at once, without --on-term), so a test
-// can wait for it rather than for a while. With daemonize, the daemon creates it, once it
-// has left its session.
+// can wait for it rather than for a while; it holds the process's id and a line break.
+// With daemonize, the daemon creates it, once it has left its session, so it holds the
+// daemon's id.
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
@@ -75,14 +76,25 @@ static void quitting(int signal) {
   _exit(128 + signal);
 }
 
+// The file holds the process's id and a line break, written to a file beside it and moved
+// into place, so a test that finds it there reads the whole of it.
 static int makeReady(void) {
   if (ready == NULL) return 0;
-  int file = open(ready, O_WRONLY | O_CREAT, 0644);
+  char partial[1100];
+  snprintf(partial, sizeof partial, "%s.partial", ready);
+  int file = open(partial, O_WRONLY | O_CREAT | O_TRUNC, 0644);
   if (file < 0) {
+    perror(partial);
+    return 1;
+  }
+  char text[32];
+  int length = snprintf(text, sizeof text, "%d\n", (int)getpid());
+  write(file, text, (size_t)length);
+  close(file);
+  if (rename(partial, ready) != 0) {
     perror(ready);
     return 1;
   }
-  close(file);
   return 0;
 }
 

@@ -1,0 +1,3 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "hello world"}, "answer": {"command": null}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "/bin/echo world"}, "answer": {"command": null}, "times": 1},
+ {"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "/bin/echo plain"}, "answer": {"command": null}, "times": 1}]

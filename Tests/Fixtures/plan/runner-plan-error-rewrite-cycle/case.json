@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - a chain of rewrites that comes back to a command it has already seen is an error, naming the chain",
+    "docs/cli.md § \"Check ids\" - handler-cycle, a chain that comes back to what it has already seen, naming the chain"
+  ],
+  "about": "ping is rewritten to pong, and pong back to ping: the plan fails at the RUN (handler-cycle), naming the commands of the chain.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"check": "unknown-option", "at": {"file": "Wrappfile", "line": 6}}], "message-contains": ["colour", "Wrappfile:1"]}

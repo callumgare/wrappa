@@ -1,0 +1,7 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-start
+START wine server AS wineserver
+RUN cat Resources/ready-marker.txt > Resources/seen-marker.txt
+STOP wineserver
+RUN cat Resources/server-term.txt > Resources/after-stop.txt
+LAUNCH /usr/bin/true

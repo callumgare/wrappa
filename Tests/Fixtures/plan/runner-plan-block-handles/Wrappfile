@@ -1,0 +1,9 @@
+REGISTER COMMAND-RUNNER --match=^wine\s
+  PARAM display-mode --option --default=native
+  RUN mkdir -p Resources && printf '%s\n' "${param.display-mode}" > Resources/mode.txt
+  RUN printf '%s\n' "${handler.rest}" > Resources/rest.txt
+END
+APP --default-id=com.example.runner
+RUN --display-mode=640x480 wine setup.exe /s
+RUN wine patch.exe
+LAUNCH /usr/bin/true

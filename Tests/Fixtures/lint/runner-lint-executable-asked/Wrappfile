@@ -1,0 +1,11 @@
+INPUT level --kind=number
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner
+STAGE game
+  RUN mkdir -p Resources && echo ${input.level} > Resources/level.txt
+  RUN wine bad.exe
+  RUN --display-mode=640x480 wine good.exe
+  RUN wine warn.exe
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH /usr/bin/true

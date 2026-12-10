@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^show\b --to=cp
+APP --default-id=com.example.runner-build-rewrite-mount
+RUN mkdir -p Resources
+RUN --mount=type=bind,source=assets/setup.iss,target=setup.iss show setup.iss Resources/seen.iss
+LAUNCH /usr/bin/true

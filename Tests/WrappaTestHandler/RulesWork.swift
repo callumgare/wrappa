@@ -6,15 +6,19 @@ import WrappaExtensionKit
 /// work"). Each step is an object, one of:
 ///
 /// - `{"request": {…}, "expect"?: <pattern>, "as"?: "<NAME>"}`: sends its own request
-///   (`call`, `download`, `trigger`, `started`, `ready`, …: `type` and an `id` added) and
-///   waits for wrappa's response, which must match `expect` as a subset (`$any`,
-///   `$absent`, `$matches`). With `as`, the response's `path` (or the whole response, as
-///   JSON, without one) is given to the scripts after it as the variable `NAME`.
+///   (`call`, `download`, `trigger`, `started`, `ready`, …: `type` and an `id` added),
+///   filled in as an answer is (below), and waits for wrappa's response, which must match
+///   `expect` as a subset (`$any`, `$absent`, `$matches`). With `as`, the response's `path`
+///   (or the whole response, as JSON, without one) is given to the scripts after it as the
+///   variable `NAME`.
 /// - `{"send": {…}}`: sends its own request as `request` does, but doesn't wait for its
 ///   response: the work goes on, and may answer with it unanswered. A response read later
 ///   is logged and otherwise ignored.
-/// - `{"sh": "<script>"}`: runs `/bin/sh -c <script>`, its output and error written to
-///   this program's standard error, which must exit 0. It's given, besides this
+/// - `{"sh": "<script>", "as"?: "<NAME>"}`: runs `/bin/sh -c <script>`, its error written
+///   to this program's standard error, which must exit 0; its output too, or, with `as`,
+///   kept as the variable `NAME`, a line break at its end taken off (a process id it
+///   started, `echo $!`, for a `started` request's `{"$number": "${NAME}"}`). It's given,
+///   besides this
 ///   program's environment, `TREE`, `TEMP` and `INPUT` (the request's, `INPUT` as JSON),
 ///   `INPUT_<NAME>` for each of the input's top-level properties that's text (`file` as
 ///   `INPUT_FILE`, `-` as `_`), `REQUEST_<NAME>` for each of the request's own top-level
@@ -45,18 +49,36 @@ struct RulesWork {
     self.variables = Self.requestVariables(request)
   }
 
-  /// `REQUEST_<NAME>` for each of a request's top-level properties that's text, `-` as `_`.
+  /// `REQUEST_<NAME>` for each of a request's top-level properties that's text or a whole
+  /// number (`stop`'s `pid` as `REQUEST_PID`), `-` as `_`.
   static func requestVariables(_ request: JSONValue) -> [String: String] {
     var variables: [String: String] = [:]
-    for case (let key, .string(let value)) in request.objectValue ?? [:] {
-      variables["REQUEST_" + key.uppercased().replacingOccurrences(of: "-", with: "_")] = value
+    for (key, value) in request.objectValue ?? [:] {
+      let name = "REQUEST_" + key.uppercased().replacingOccurrences(of: "-", with: "_")
+      switch value {
+      case .string(let text): variables[name] = text
+      case .number(let number) where number == number.rounded():
+        variables[name] = String(Int(number))
+      default: break
+      }
     }
     return variables
   }
 
-  /// A rule's answer with each `${NAME}` in its strings, of a variable it has (upper case,
-  /// digits and `_`), replaced by its value; any other `${…}` is left as written.
+  /// A rule's answer, or a request its work sends, with each `${NAME}` in its strings, of a
+  /// variable it has (upper case, digits and `_`), replaced by its value; any other `${…}`
+  /// is left as written. An object `{"$number": "<text>"}` is the number its text is once
+  /// filled in (`{"$number": "${PID}"}`), or the text itself if it isn't one.
   static func filling(_ answer: JSONValue, from variables: [String: String]) -> JSONValue {
+    if case .object(let object) = answer, object.count == 1,
+      case .string(let written)? = object["$number"]
+    {
+      guard case .string(let text) = filling(.string(written), from: variables) else {
+        return answer
+      }
+      let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+      return Double(trimmed).map { .number($0) } ?? .string(text)
+    }
     switch answer {
     case .string(let text):
       guard text.contains("${") else { return answer }
@@ -95,12 +117,16 @@ struct RulesWork {
         }
       } else if case .object(let own)? = step["send"] {
         sent += 1
-        var message = own
+        var message = Self.filling(.object(own), from: variables).objectValue ?? own
         message["type"] = "request"
         message["id"] = .string("\(program)-own-\(sent)")
         channel.writeLine(JSONValue.object(message).jsonText)
       } else if case .string(let script)? = step["sh"] {
-        if let why = run(script) { return .failed("do \(number): \(why)") }
+        let name = step["as"]?.stringValue
+        switch run(script, keepingOutput: name != nil) {
+        case .failure(let why): return .failed("do \(number): \(why.text)")
+        case .success(let output): if let name { variables[name] = output }
+        }
       } else if case .string(let line)? = step["stderr"] {
         Replay.log(line)
       } else if step["hang"] != nil {
@@ -121,7 +147,7 @@ struct RulesWork {
   ) -> String? {
     sent += 1
     let id = "\(program)-own-\(sent)"
-    var message = own
+    var message = Self.filling(.object(own), from: variables).objectValue ?? own
     message["type"] = "request"
     message["id"] = .string(id)
     channel.writeLine(JSONValue.object(message).jsonText)
@@ -149,8 +175,14 @@ struct RulesWork {
     }
   }
 
-  /// Runs a script with `/bin/sh`, its output and error to standard error.
-  private func run(_ script: String) -> String? {
+  /// Why a script failed.
+  struct ScriptFailure: Error {
+    let text: String
+  }
+
+  /// Runs a script with `/bin/sh`, its error to standard error, and its output too, or,
+  /// `keepingOutput`, returned with a line break at its end taken off.
+  private func run(_ script: String, keepingOutput: Bool) -> Result<String, ScriptFailure> {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/bin/sh")
     process.arguments = ["-c", script]
@@ -168,17 +200,24 @@ struct RulesWork {
     environment.merge(variables) { $1 }
     process.environment = environment
     process.standardInput = FileHandle.nullDevice
-    process.standardOutput = FileHandle.standardError
+    let output = Pipe()
+    process.standardOutput = keepingOutput ? output : FileHandle.standardError
     process.standardError = FileHandle.standardError
     do {
       try process.run()
     } catch {
-      return "couldn't start /bin/sh: \(error)"
+      return .failure(ScriptFailure(text: "couldn't start /bin/sh: \(error)"))
     }
+    // Read until the end, which comes once the script and anything holding its output
+    // have closed it: a program it starts in the background sends its output elsewhere.
+    let kept = keepingOutput ? output.fileHandleForReading.readDataToEndOfFile() : Data()
     process.waitUntilExit()
     guard process.terminationReason == .exit, process.terminationStatus == 0 else {
-      return "the script exited \(process.terminationStatus): \(script)"
+      return .failure(
+        ScriptFailure(text: "the script exited \(process.terminationStatus): \(script)"))
     }
-    return nil
+    var text = String(decoding: kept, as: UTF8.self)
+    if text.hasSuffix("\n") { text.removeLast() }
+    return .success(text)
   }
 }

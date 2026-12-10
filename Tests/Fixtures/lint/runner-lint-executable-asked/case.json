@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - wrappa lint sends describe (an instruction's or a command runner's) and resolve in the lint phase for every use it finds, in stages it can't plan; context has only used-in, stage and folder",
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - the answer is a check's: error fails lint at the use's line; warnings are shown at the use's line as handler-warning",
+    "docs/extensions/executable-handlers.md § \"When it's asked\" - COMMAND-RUNNER at lint: is this command yours, and is it right?",
+    "docs/extensions/executable-handlers.md § \"Command runners\" - options RUN doesn't have are its own, which it checks as a code instruction does",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a command runner's resolve is sent for each RUN's command its --match matches; describe for a command it answered handle: true for; an unnamed point's request carries no name",
+    "docs/cli.md § \"What it checks\" - every use of an executable handler (a command a runner takes) is one it accepts: lint asks each, in stages it can't plan"
+  ],
+  "about": "Without the input its target reads, lint can't plan, but still asks the wine runner about each command in the stage, in the lint phase: the one it refuses fails at its line (refused), the one it warns about is a handler-warning, and the one given --display-mode, an option of the runner's own that it accepts, passes.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"As a process\" - it answers with one execute step marked as the process; one that answers otherwise fails the plan, naming the use, as only one step can be the process",
+    "docs/cli.md § \"Check ids\" - not-one-process-step"
+  ],
+  "about": "A runner asked for a START's process answers with two execute steps, neither marked the process: the plan fails at the START.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

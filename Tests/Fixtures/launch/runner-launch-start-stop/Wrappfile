@@ -1,0 +1,9 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-start
+RUN /usr/bin/true
+LAUNCH
+  START wine server AS wineserver
+  RUN cat "$HOME/ready-marker.txt" > "$HOME/seen-marker.txt"
+  STOP wineserver
+  RUN cat "$HOME/server-term.txt" > "$HOME/after-stop.txt"
+END

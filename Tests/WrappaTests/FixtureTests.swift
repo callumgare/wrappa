@@ -9,7 +9,8 @@ import WrappaTestSupport
 /// A `Wrappa` for a fixture case: caches of its own, roots (home, shared downloads,
 /// temporary folder) beside them unless given, the Mac the case gives, and the resource
 /// bundle the build made. `request` is the case's `request`, placeholders replaced, when
-/// the caller has replaced them itself.
+/// the caller has replaced them itself. `case.json`'s `handler-time-limit` (seconds)
+/// shortens its handlers' time limits, `stop`'s minute included (Tests/Fixtures/README.md).
 func fixtureWrappa(
   _ fixture: FixtureCase, caches: URL, downloadProviders: [any DownloadProvider] = [],
   roots: Roots? = nil, request: WrappaTestSupport.JSONValue? = nil,
@@ -35,7 +36,12 @@ func fixtureWrappa(
     configuration.searchPath = .explicit(
       folders.compactMap { if case .string(let folder) = $0 { folder } else { nil } })
   }
-  return try Wrappa(configuration: configuration)
+  let wrappa = try Wrappa(configuration: configuration)
+  let info = try? WrappaTestSupport.JSONValue(data: Data(contentsOf: fixture.file("case.json")))
+  if let seconds = info?["handler-time-limit"]?.numberValue {
+    return try wrappa.withHandlerTimeLimit(.seconds(seconds))
+  }
+  return wrappa
 }
 
 /// The build a fixture case asks for, from its `case.json`'s `request`: its `app-id`,

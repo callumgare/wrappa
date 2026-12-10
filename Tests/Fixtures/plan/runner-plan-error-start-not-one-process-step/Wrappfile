@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner
+START wine server AS wineserver
+STOP wineserver
+LAUNCH /usr/bin/true

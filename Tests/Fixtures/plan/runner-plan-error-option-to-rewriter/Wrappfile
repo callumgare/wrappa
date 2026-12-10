@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^win\b --to=/bin/echo
+APP --default-id=com.example.runner
+RUN --display-mode=640x480 win setup.exe
+LAUNCH /usr/bin/true

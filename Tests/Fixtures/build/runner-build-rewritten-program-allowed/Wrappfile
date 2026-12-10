@@ -1,0 +1,5 @@
+REGISTER COMMAND-RUNNER --match=^greet\b --to=greeter
+APP --default-id=com.example.runner-build-rewritten
+RUN mkdir -p Resources
+RUN greet world > Resources/greeting.txt
+LAUNCH /usr/bin/true

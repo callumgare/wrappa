@@ -1,0 +1,1 @@
+{"errors": [{"check": "reserved-option", "at": {"line": 4}}, {"check": "reserved-option", "at": {"line": 5}}, {"check": "wrong-context", "at": {"line": 9}}]}

@@ -1,0 +1,7 @@
+STATE script = "tools/convert.py"
+REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
+APP --default-id=com.example.runner
+RUN /usr/bin/true
+LAUNCH
+  RUN python3 ${state.script}
+END

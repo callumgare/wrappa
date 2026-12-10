@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo world"]}], "rewritten-by": ["Wrappfile:1"], "handled-by": {"$absent": true}}, {"keyword": "RUN", "arguments": [{"command": ["/bin/echo plain"]}], "rewritten-by": {"$absent": true}, "handled-by": {"$absent": true}}]}]}

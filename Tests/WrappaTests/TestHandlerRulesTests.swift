@@ -186,6 +186,49 @@ import WrappaTestSupport
     #expect(handler.waitForExit() == "0")
   }
 
+  /// A script's output, kept with `as`, fills a later request's `{"$number": "${NAME}"}`
+  /// as a number, and a request's whole-number property is a script's `REQUEST_<NAME>`:
+  /// what a process step's `started` and a `stop` need.
+  @Test func aScriptsOutputFillsANumberAndARequestsNumberIsAVariable() throws {
+    let folder = try temporaryFolder("rules-script")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let temp = folder.appending(path: "temp")
+    try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+    var tempPath = temp.path(percentEncoded: false)
+    if tempPath.hasSuffix("/") { tempPath.removeLast() }
+    let rules = folder.appending(path: "rules.json")
+    try #"""
+    [{"when": {"action": "execute"},
+      "do": [{"sh": "echo 4182", "as": "PID"},
+             {"request": {"action": "started", "path": "/bin/x", "pid": {"$number": "${PID}"}}, "expect": {"ok": true}}],
+      "answer": {}},
+     {"when": {"action": "stop"},
+      "do": [{"sh": "printf '%s' \"$REQUEST_PID\" > \"$TEMP_FOLDER/pid.txt\""}],
+      "answer": {}}]
+    """#.replacingOccurrences(of: "$TEMP_FOLDER", with: tempPath)
+      .write(to: rules, atomically: true, encoding: .utf8)
+    let script = folder.appending(path: "wine")
+    try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
+    let handler = try HandlerDriver(program: script.path(percentEncoded: false))
+    let played = try handler.play([
+      try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
+      try JSONValue(text: #"{"←": {"type": "hello"}}"#),
+      try JSONValue(text: #"{"→": {"type": "request", "id": "e1", "action": "execute"}}"#),
+      try JSONValue(
+        text:
+          #"{"←": {"type": "request", "id": {"$capture": "s"}, "action": "started", "path": "/bin/x", "pid": 4182}}"#
+      ),
+      try JSONValue(text: #"{"→": {"type": "response", "id": {"$ref": "s"}, "ok": true}}"#),
+      try JSONValue(text: #"{"←": {"type": "response", "id": "e1", "error": {"$absent": true}}}"#),
+      try JSONValue(text: #"{"→": {"type": "request", "id": "x1", "action": "stop", "pid": 77}}"#),
+      try JSONValue(text: #"{"←": {"type": "response", "id": "x1", "error": {"$absent": true}}}"#),
+      try JSONValue(text: #"{"→end": true}"#),
+    ])
+    #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
+    #expect(handler.waitForExit() == "0")
+    #expect((try? String(contentsOf: temp.appending(path: "pid.txt"), encoding: .utf8)) == "77")
+  }
+
   /// Every rules file the cases place is a list of rules, each with `when` and `answer`,
   /// and nothing else but `stderr`, `times` and `do`, each of whose steps is one it knows.
   @Test func everyRulesFileIsReadable() throws {

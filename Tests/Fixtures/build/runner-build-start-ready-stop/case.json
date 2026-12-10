@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - a START's command a runner handles itself is a process its handler runs, which says which program it started, and can say when it's ready and how to stop it",
+    "docs/extensions/executable-handlers.md § \"As a process\" - its work says which program it started, its path and process id; for a START, it can say when the process is ready, and how to stop it gracefully: the step gives what wrappa sends when it's to be stopped, and the handler stops it then",
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - sent once, by an execute step marked process, as soon as it has started the program",
+    "docs/extensions/extension-protocol.md § \"`ready`: the process is ready\" - sent once, by a START's execute step that declared ready, after started, when the process is ready, so the START moves on",
+    "docs/extensions/extension-protocol.md § \"Stopping a started process\" - when a STARTed process is to be stopped (its STOP), wrappa sends stop to the handler, with the step's stop input and the pid, while its execute is still running; it answers once the process has ended, and the execute then ends as the process did",
+    "docs/wrappfile/instructions.md § \"STOP\" - it stops it as its command runner says",
+    "docs/wrappfile/processes-and-mounts.md § \"Command runners\" - how to stop it gracefully, which every STOP asks for first"
+  ],
+  "about": "A START the wine runner runs as a process: its work starts the test helper, says so (started, with its path and pid), writes a marker a second later and only then sends ready, so the next RUN sees it; STOP sends the runner stop with the step's input and the pid, and the stop's work ends the helper (its SIGTERM recorded in the tree), after which the execute answers.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-server-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

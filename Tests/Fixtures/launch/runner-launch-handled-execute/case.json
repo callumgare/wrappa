@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Command runners\" - a command that runs in a LAUNCH block runs as any launch step does",
+    "docs/extensions/executable-handlers.md § \"When it's asked\" - COMMAND-RUNNER at launch: do this step's work",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - it isn't planned again; a value only the launch knows reaches its work, not its plan; the build puts it in the app",
+    "docs/extensions/extension-protocol.md § \"At launch\" - the launcher sends execute for each execute step, wherever the planned input holds an unknown replacing it with the value as it stands when the app reaches the step; tree is the app's Contents/"
+  ],
+  "about": "A LAUNCH block's command the wine runner handles itself is planned when built, the state it reads unknown; at launch the app's copy of the runner is sent execute in the launch phase, the state filled in as the launch set it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

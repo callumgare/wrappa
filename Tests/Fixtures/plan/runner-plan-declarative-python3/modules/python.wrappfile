@@ -1,0 +1,1 @@
+REGISTER COMMAND-RUNNER --match=^python3\b --to=Resources/python/bin/python3
