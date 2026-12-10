@@ -331,15 +331,6 @@ extension Planning {
   }
 }
 
-extension JSONValue {
-  /// An object with one field set.
-  package func setting(_ key: String, _ value: JSONValue) -> JSONValue {
-    var fields = objectValue ?? [:]
-    fields[key] = value
-    return .object(fields)
-  }
-}
-
 extension Binder {
   /// One line a code instruction's answer gives, bound as a line of a `REGISTER
   /// INSTRUCTION` block's body is: what binding found wrong with it, and the node.

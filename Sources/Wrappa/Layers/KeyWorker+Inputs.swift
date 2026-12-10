@@ -66,58 +66,6 @@ extension KeyWorker {
     return (inputs, resolved)
   }
 
-  /// What a node reads beside its tree, as its key holds it: its sources (an `ADD`'s, its
-  /// mounts' and needs', what a command may read) and the stores it reaches. Nil when one
-  /// isn't known yet.
-  func reads(_ node: PlannedStep, written: Set<String>, contents: URL?) async
-    -> (sources: [JSONValue], stores: [JSONValue])?
-  {
-    var sources: [JSONValue] = []
-    var stores: [JSONValue] = []
-    // Its store uses: the store's name as written, and whether its fingerprint is in.
-    var storeUses: [String: Bool] = [:]
-    if node.keyword == "ADD" {
-      guard let source = node.arguments.first?.stringValue,
-        let found = await addSource(source, node, contents: contents, uses: &storeUses)
-      else { return nil }
-      if let found { sources.append(found) }
-    }
-    guard let beside = mountAndNeedSources(node, uses: &storeUses) else { return nil }
-    sources += beside
-    for (name, fingerprinted) in storeUses.sorted(by: { $0.key < $1.key }) {
-      guard let store = node.stores[name],
-        let entry = storeInput(
-          store, name: name, fingerprinted: fingerprinted, written: written, contents: contents)
-      else { return nil }
-      stores.append(entry)
-    }
-    sources += pathsReadByCommand(node)
-    return (sources, stores)
-  }
-
-  /// An execute step's calls in its key, each as its own node's key would hold what it
-  /// reads: its sources, its stores, its programs and its search path. A call's unpinned
-  /// download is fetched while looking for a layer, as an `ADD` step's is, and the call
-  /// adds that file. Nil when one isn't known yet.
-  func callInputs(
-    _ calls: [PlannedStep], before parent: String, index: Int, position: Int,
-    written: Set<String>, contents: URL?
-  ) async -> [JSONValue]? {
-    var found: [JSONValue] = []
-    for call in calls {
-      guard let (sources, stores) = await reads(call, written: written, contents: contents),
-        let (programs, _) = programInputs(
-          call, before: parent, index: index, position: position, contents: contents)
-      else { return nil }
-      found.append([
-        "sources": .array(sources), "stores": .array(stores), "programs": .array(programs),
-        "path": call.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
-        "unpacker": call.unpacker.map(JSONValue.string) ?? .null,
-      ])
-    }
-    return found
-  }
-
   /// What's alive beside a node, as its key holds it: each process's node, and each
   /// mount's description; nil when a mount's isn't known yet.
   func aliveInputs(_ node: PlannedStep) -> [JSONValue]? {
