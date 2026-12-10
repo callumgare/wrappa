@@ -94,7 +94,7 @@ package actor BuildMounts {
     } else {
       location = try StoreLocation(
         app: appID, key: store.key, retention: store.retention, sharedBy: store.sharedBy,
-        lock: store.lock, roots: roots, session: session)
+        lock: store.lock, roots: roots, session: .build(session))
     }
     try location.prepare()
     var held: StoreLockKey?

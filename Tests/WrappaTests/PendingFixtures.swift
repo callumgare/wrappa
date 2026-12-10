@@ -14,8 +14,6 @@ let pendingFixtures: [String] = [
   "stores/store-launch-lock-waits-for-holder", "stores/store-launch-locks-in-key-order",
   "stores/store-launch-not-read-not-made", "stores/store-launch-session-store-made-then-gone",
   "stores/store-launch-wrapp-settings-beside-stores",
-  "plan/store-plan-launch-false-app-store-only", "plan/store-plan-launch-marks-read-stores",
-  "plan/launch-mount-type-not-at-launch", "lint/launch-mount-type-not-at-launch",
   // M4c and M4d: a LAUNCH block's steps run, reading a store.
   "stores/store-launch-module-store-by-name", "stores/store-launch-seeded-by-block-step",
 ]

@@ -237,7 +237,7 @@ extension KeyWorker {
     guard let appID = plan.app.id,
       let location = try? StoreLocation(
         app: appID, key: store.key, retention: store.retention, sharedBy: store.sharedBy,
-        lock: store.lock, roots: roots, session: session)
+        lock: store.lock, roots: roots, session: session.map(SessionOwner.build))
     else { return nil }
     if store.retention == .session {
       // Made by this build, so its times are new each build: what it holds is hashed,

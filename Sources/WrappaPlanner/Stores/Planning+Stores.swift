@@ -13,6 +13,10 @@ public struct PlannedStore: Sendable, Hashable {
   public var sharedBy: StoreSharing
   /// Its lock, as the lock's key and sharing; nil without one.
   public var lock: StoreLockKey?
+  /// Whether the launch reads it, so the launcher makes, checks and locks it; false for
+  /// one only the build uses or only `APP --store` names
+  /// (docs/building/planning.md § "Its schema" - `stores[].launch`).
+  public var launch: Bool = false
 
   var json: JSONValue {
     [
@@ -20,6 +24,7 @@ public struct PlannedStore: Sendable, Hashable {
       "retention": .string(retention.rawValue), "shared-by": .string(sharedBy.rawValue),
       "lock": lock.map { ["key": .string($0.key), "shared-by": .string($0.sharedBy.rawValue)] }
         ?? .null,
+      "launch": .bool(launch),
     ]
   }
 
@@ -65,6 +70,8 @@ struct StorePlanning {
   var byFolder: [StoreFolder: DeclID] = [:]
   /// The stores used, by folder: the names they're used under.
   var used: [StoreFolder: Set<String>] = [:]
+  /// The stores the launch reads (docs/wrappfile/stores.md § "At launch").
+  var readByLaunch: Set<StoreFolder> = []
   var next = 0
   /// A store a custom instruction's body returns, by the expansion returning it.
   var returned: [Int: NameEntry] = [:]
@@ -378,7 +385,8 @@ extension Planning {
           first.order,
           PlannedStore(
             names: names.sorted(), key: folder.key, retention: folder.retention,
-            sharedBy: folder.sharedBy, lock: first.lock)
+            sharedBy: folder.sharedBy, lock: first.lock,
+            launch: stores.readByLaunch.contains(folder))
         ))
     }
     return found.sorted { $0.order < $1.order }.map(\.store)

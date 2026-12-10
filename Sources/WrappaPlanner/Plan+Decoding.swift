@@ -190,7 +190,7 @@ private struct PlanReader {
     return PlannedStore(
       names: try array(value["names"], "names").compactMap(\.stringValue),
       key: try string(value["key"], "a store's key"), retention: retention,
-      sharedBy: sharedBy, lock: lock)
+      sharedBy: sharedBy, lock: lock, launch: value["launch"]?.boolValue ?? false)
   }
 
   func signal(_ value: JSONValue) throws -> PlannedSignal {
