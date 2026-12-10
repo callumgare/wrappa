@@ -1,0 +1,9 @@
+# Screen Slots (a login of its own for GUI checks): what a run sends there. The launcher's
+# GUI checks are built on this Mac first, as the CLI's packages are here:
+#   Scripts/check-launcher-gui --build-to=.local/gui-check
+# then run in a slot with: Scripts/check-launcher-gui --in-slot --prebuilt=.local/gui-check
+send:
+  - Scripts/check-launcher-gui
+  - .local/gui-check/apps/
+  - .local/gui-check/bin/
+remove-on-release: true

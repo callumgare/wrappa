@@ -14,6 +14,13 @@
 #   --only   runs only these apps' checks: window, exits, detached, exits-after-window,
 #            ignores-term
 #
+#   Scripts/check-launcher-gui --build-to=<folder>   (anywhere: it opens nothing)
+#   Scripts/check-launcher-gui --in-slot --prebuilt=<folder> […]
+#
+#   --build-to  only builds the tools and the apps into the folder, then stops, so they
+#               can be built where the CLI's packages are and sent to a slot
+#   --prebuilt  runs the checks on a folder --build-to made, building nothing (kept)
+#
 # It builds the CLI (debug, with WRAPPA_TEST_ROOT, so nothing reaches the login's
 # ~/Library but the apps' own logs), the apps in Tests/LauncherGUI/ with it, and two
 # helpers from there with swiftc: the program the apps launch, and a probe that reads
@@ -33,8 +40,12 @@ in_slot=false
 hold=3
 keep=false
 only=()
+build_to=""
+prebuilt=""
 for argument in "$@"; do
   case $argument in
+    --build-to=*) build_to=${argument#--build-to=} ;;
+    --prebuilt=*) prebuilt=${${argument#--prebuilt=}:A} ;;
     --in-slot) in_slot=true ;;
     --hold=*) hold=${argument#--hold=} ;;
     --keep) keep=true ;;
@@ -42,7 +53,7 @@ for argument in "$@"; do
     *) print -u2 "check-launcher-gui: unknown argument $argument"; exit 2 ;;
   esac
 done
-if ! $in_slot; then
+if [[ -z $build_to ]] && ! $in_slot; then
   print -u2 "check-launcher-gui: run it only in a login of its own (a Screen Slots slot),"
   print -u2 "with --in-slot: it opens apps and moves the front from app to app."
   exit 2
@@ -67,7 +78,13 @@ wait_until() {
   return 1
 }
 
-work=$(mktemp -d -t wrappa-gui-check)
+if [[ -n $build_to ]]; then
+  mkdir -p $build_to && work=${build_to:A} && keep=true
+elif [[ -n $prebuilt ]]; then
+  work=$prebuilt && keep=true && mkdir -p $work/ui
+else
+  work=$(mktemp -d -t wrappa-gui-check)
+fi
 print "Working in $work"
 cleanup() {
   # Whatever an app left running is ended, so the slot is left as it was.
@@ -82,21 +99,29 @@ typeset -A app_ids
 trap cleanup EXIT
 
 # The tools.
-print "Building the CLI and the helpers…"
-if ! Scripts/rebuild-launcher --check >/dev/null 2>&1; then
-  print -u2 "check-launcher-gui: the checked-in launcher is stale: run Scripts/rebuild-launcher"
-  exit 2
+if [[ -z $prebuilt ]]; then
+  print "Building the CLI and the helpers…"
+  if ! Scripts/rebuild-launcher --check >/dev/null 2>&1; then
+    print -u2 "check-launcher-gui: the checked-in launcher is stale: run Scripts/rebuild-launcher"
+    exit 2
+  fi
+  (cd cli && swift build -q) || exit 2
+  wrappa="$(cd cli && swift build --show-bin-path)/wrappa"
+  mkdir -p $work/bin $work/apps $work/source $work/ui
+  xcrun swiftc -O Tests/LauncherGUI/window-program.swift -o $work/bin/window-program || exit 2
+  xcrun swiftc -O Tests/LauncherGUI/probe.swift -o $work/bin/probe || exit 2
 fi
-(cd cli && swift build -q) || exit 2
-wrappa="$(cd cli && swift build --show-bin-path)/wrappa"
-mkdir -p $work/bin $work/apps $work/source $work/ui
-xcrun swiftc -O Tests/LauncherGUI/window-program.swift -o $work/bin/window-program || exit 2
-xcrun swiftc -O Tests/LauncherGUI/probe.swift -o $work/bin/probe || exit 2
 probe() { $work/bin/probe "$@" }
 
 # The apps.
 build_app() {
   local name=$1
+  if [[ -n $prebuilt ]]; then
+    app_ids[$name]=dev.wrappa.gui-check.$name
+    [[ -d $work/apps/$name.app ]] || { fail "$name: the app was built (--prebuilt)"; return 1 }
+    return 0
+  fi
+  rm -rf $work/source/$name $work/apps/$name.app
   cp -R Tests/LauncherGUI/$name $work/source/$name
   cp $work/bin/window-program $work/source/$name/window-program
   (cd $work/source/$name && WRAPPA_TEST_ROOT=$work/root $wrappa build Wrappfile \
@@ -264,6 +289,15 @@ check_ignores_term() {
   wait_until 5 gone $launcher && pass "ignores-term: the app quits" \
     || fail "ignores-term: the app quits"
 }
+
+if [[ -n $build_to ]]; then
+  for name in window exits detached exits-after-window ignores-term; do
+    wanted $name && build_app $name
+  done
+  trap - EXIT
+  print "Built into $work ($failures failed)"
+  exit $failures
+fi
 
 wanted window && check_window
 wanted exits && check_exits
