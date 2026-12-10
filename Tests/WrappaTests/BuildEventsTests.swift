@@ -197,47 +197,15 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 }
 
 /// @see docs/execution-model.md § "When a value is known" - a value known only when reached
-/// is worked out as the build runs, with the operators planning uses
+/// is worked out as the build runs, with the operators planning uses (TaggedValuesTests
+/// cover them), a problem reported as planning reports one
 @Suite struct ReachedValuesTests {
-  private let at = SourceLocation(file: "Wrappfile", line: 1, column: 1)
-
-  private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) throws
-    -> JSONValue
-  {
-    try ReachedValues.evaluate(tagged, at: at) { reads[$0] }
-  }
-
-  @Test func operatorsWorkAsPlanningsDo() throws {
-    let percent: JSONValue = [
-      "op": "/",
-      "args": [
-        ["op": "*", "args": [["read": "signal.copying.done"], ["value": 100]]],
-        ["read": "signal.copying.total"],
-      ],
-    ]
-    #expect(
-      try evaluate(percent, ["signal.copying.done": 1, "signal.copying.total": 4]) == 25)
-    #expect(try evaluate(["op": "NOT", "args": [["value": false]]]) == true)
-    #expect(try evaluate(["op": "-", "args": [["value": 3]]]) == -3)
-    #expect(try evaluate(["op": ">", "args": [["read": "x"], ["value": 1]]], ["x": 2]) == true)
-  }
-
-  @Test func textAndIndexesAreWorkedOut() throws {
-    let text: JSONValue = ["text": ["exited ", ["read": "signal.ended.code"]]]
-    #expect(try evaluate(text, ["signal.ended.code": 3]) == "exited 3")
-    let index: JSONValue = ["index": ["read": "state.list"], "key": ["value": 1]]
-    #expect(try evaluate(index, ["state.list": ["a", "b"]]) == "b")
-  }
-
-  @Test func aReadWithNoValueIsAProblem() {
-    #expect(throws: Problem.self) { try evaluate(["read": "signal.missing"]) }
-  }
-
-  @Test func aWrongOperandIsTheProblemPlanningGives() {
+  @Test func aProblemIsReportedWhereItsLineIs() {
+    let at = SourceLocation(file: "Wrappfile", line: 4, column: 2)
     #expect {
-      try evaluate(["op": "+", "args": [["value": 1], ["value": "a"]]])
+      try ReachedValues.evaluate(["read": "signal.missing"], at: at) { _ in nil }
     } throws: { error in
-      (error as? Problem)?.check == "wrong-operand"
+      (error as? Problem)?.check == "known-when-reached" && (error as? Problem)?.location == at
     }
   }
 }

@@ -8,9 +8,10 @@ extension Planning {
   /// `LAUNCH <program> [<argument>…]`: its first word the program, the rest its
   /// arguments, an option-looking word among them as written
   /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program), each text
-  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). They're read as
-  /// a launch reads them: a state or `${platform.…}` when the app is opened, so tagged as
-  /// an expression (docs/execution-model.md § "When a value is known").
+  /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). It's planned at
+  /// the build's end: a state is read at its value there, and `${platform.…}` when the
+  /// app is opened, so tagged as an expression (docs/execution-model.md § "When a value
+  /// is known").
   mutating func planLaunch(_ node: Node) {
     scope.inLaunch = true
     defer { scope.inLaunch = false }
@@ -41,12 +42,15 @@ extension Planning {
           location: node.location))
       return
     }
+    // docs/building/planning.md § "Its schema" - one program's path is known when
+    // planned: a launch that works its program out is a block.
     guard case .string(let program)? = first["value"] else {
       problems.append(
         Problem(
-          check: "not-yet-supported",
-          message: "LAUNCH's program is read when the app is opened here: a program worked out "
-            + "at launch comes with M4", location: node.location))
+          check: "known-when-reached",
+          message: "LAUNCH's program is worked out when the app is opened here, so it isn't "
+            + "known when planned: a launch that works its program out is a LAUNCH block",
+          location: node.location))
       return
     }
     let path: String

@@ -1,5 +1,6 @@
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 // A `LAUNCH` block, planned when the app is built into the nodes the app runs: what's
 // known when planned worked out, what's known only when reached kept as an expression,
@@ -8,8 +9,8 @@ import WrappaSyntax
 // - docs/building/planning.md § "Its schema"
 // - docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block"
 extension Planning {
-  /// A `LAUNCH` block reached: the launch, the last reached winning, planned once the
-  /// target is, as a launch starts from the build's end.
+  /// A `LAUNCH` reached, a block or one program: the launch, the last reached winning,
+  /// planned once the target is, as a launch starts from the build's end.
   mutating func recordLaunchBlock(_ node: BoundNode) {
     flow.pendingLaunches.append(
       PendingLaunch(
@@ -26,6 +27,10 @@ extension Planning {
   mutating func planLaunchBlock(endNames: NameTable) async {
     guard var recorded = launch, let index = recorded.block else { return }
     let pending = flow.pendingLaunches[index]
+    guard pending.node.syntax.body != nil else {
+      planLaunchProgram(pending)
+      return
+    }
     var states: [String: JSONValue] = [:]
     for (key, entry) in endNames {
       guard let name = Self.stateName(key), case .value(let value)? = scope.states[entry.id]?.value
@@ -50,6 +55,23 @@ extension Planning {
     recorded.form = .steps(steps, states: states)
     recorded.block = nil
     launch = recorded
+  }
+
+  /// A one-program `LAUNCH`, read where it's written, but with each state at its value
+  /// at the build's end (docs/wrappfile/states-and-signals.md § "Known when planning").
+  mutating func planLaunchProgram(_ pending: PendingLaunch) {
+    let outside = place
+    scope.names = pending.names
+    scope.params = pending.params
+    scope.file = pending.file
+    expansion = pending.expansion
+    scope.statesAtBuildEnd = true
+    launch = nil
+    planLaunch(pending.node.syntax)
+    scope.statesAtBuildEnd = false
+    let planned = launch
+    enter(outside)
+    launch = planned
   }
 
   /// A state's name in `states`, from its key: `mode`, a module's `engine::mode`.

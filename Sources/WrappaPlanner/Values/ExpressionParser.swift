@@ -1,5 +1,6 @@
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 /// Parses an expression by value-expressions.md's grammar
 /// (docs/wrappfile/value-expressions.md § "Expressions"):

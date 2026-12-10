@@ -1,5 +1,6 @@
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 /// An expression, parsed: what a `${…}` holds, and what follows ` = ` or makes an `IF`'s
 /// condition (docs/wrappfile/value-expressions.md § "Expressions").
@@ -70,26 +71,6 @@ package struct Lookup: Sendable, Hashable, CustomStringConvertible {
   }
 
   package var description: String { base }
-}
-
-/// The operators between two operands, as the tagged JSON names them.
-/// See docs/wrappfile/value-expressions.md § "Expressions".
-package enum BinaryOperator: String, Sendable, Hashable, CaseIterable {
-  case or = "OR"
-  case and = "AND"
-  case equal = "=="
-  case notEqual = "!="
-  case less = "<"
-  case lessOrEqual = "<="
-  case greater = ">"
-  case greaterOrEqual = ">="
-  case isIn = "IN"
-  case has = "HAS"
-  case add = "+"
-  case subtract = "-"
-  case multiply = "*"
-  case divide = "/"
-  case remainder = "%"
 }
 
 extension ValueExpression {

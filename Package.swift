@@ -23,11 +23,15 @@ let package = Package(
     // wrappa's own instructions that do work, written against WrappaExtensionKit.
     .target(
       name: "WrappaCoreInstructions", dependencies: ["WrappaExtensionKit", "CWrappaSystem"]),
+    // What both the planner and the launcher compute: operators, values written as text,
+    // and the tagged expressions a plan keeps for a value known only when reached.
+    .target(name: "WrappaValues", dependencies: ["WrappaExtensionKit"]),
     // Binding, values, scopes, checks and the plan.
     .target(
       name: "WrappaPlanner",
       dependencies: [
         "WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaRuntime",
+        "WrappaValues",
       ]),
     // Stores' folders, declarations and locks: what running an app must share with builds.
     .target(name: "WrappaRuntime"),
@@ -44,7 +48,7 @@ let package = Package(
       name: "Wrappa",
       dependencies: [
         "WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaPlanner",
-        "WrappaRuntime", "WrappaExecutor", "WrappaLauncherRevision",
+        "WrappaRuntime", "WrappaExecutor", "WrappaLauncherRevision", "WrappaValues",
       ],
       // The launcher, built universal by Scripts/rebuild-launcher and checked in:
       // docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
@@ -68,7 +72,10 @@ let package = Package(
     .testTarget(
       name: "WrappaCoreInstructionsTests",
       dependencies: ["WrappaCoreInstructions", "WrappaTestSupport"]),
-    .testTarget(name: "WrappaPlannerTests", dependencies: ["WrappaPlanner", "WrappaTestSupport"]),
+    .testTarget(
+      name: "WrappaPlannerTests",
+      dependencies: ["WrappaPlanner", "WrappaValues", "WrappaTestSupport"]),
+    .testTarget(name: "WrappaValuesTests", dependencies: ["WrappaValues", "WrappaTestSupport"]),
     .testTarget(name: "WrappaRuntimeTests", dependencies: ["WrappaRuntime", "WrappaTestSupport"]),
     .testTarget(
       name: "WrappaExecutorTests", dependencies: ["WrappaExecutor", "WrappaTestSupport"]),

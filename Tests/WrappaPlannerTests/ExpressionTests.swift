@@ -1,6 +1,7 @@
 import Testing
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 @testable import WrappaPlanner
 
@@ -244,6 +245,12 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
         == ["index": ["read": "state.mode"], "key": ["value": "a"]])
   }
 
+  @Test func anObjectKeepsItsKeys() throws {
+    #expect(
+      try tagged("{\"a\": state.mode, \"b\": 1}")
+        == ["object": ["a": ["read": "state.mode"], "b": ["value": 1]]])
+  }
+
   @Test func whatsKnownIsWorkedOutBesideIt() throws {
     #expect(
       try tagged("state.mode == 1 + 2")
@@ -265,4 +272,63 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(throws: Problem.self) { try Evaluator.text(of: [1], at: start) }
     #expect(throws: Problem.self) { try Evaluator.text(of: ["a": 1], at: start) }
   }
+}
+
+/// A value known only when reached, worked out by the launcher (or a build's signals) with
+/// `TaggedValues`, comes to what planning works out when it's known.
+///
+/// @see docs/execution-model.md § "When a value is known"
+@Suite struct BothEvaluatorsAgreeTests {
+  static let reads: [String: JSONValue] = [
+    "state.n": 3, "state.mode": "fast", "state.list": ["a", "b", "c"],
+    "state.on": true, "state.object": ["k": 2], "platform.arch": "arm64",
+  ]
+
+  static let expressions = [
+    "state.n + 1", "state.n * 2 - 1", "state.n / 2", "state.n % 2", "-state.n",
+    "state.n > 2 AND state.on", "NOT state.on OR state.n == 3", "state.mode != \"slow\"",
+    "\"b\" IN state.list", "state.list HAS \"z\"", "state.mode HAS \"as\"",
+    "\"k\" IN state.object", "state.list[1]", "state.object.k", "state.object[\"k\"] + 1",
+    "\"${platform.arch}-${state.n}\"", "[state.n, state.mode]", "{\"x\": state.n}",
+    "state.list + [\"d\"]", "state.mode + \"er\"",
+  ]
+
+  static let failing = [
+    "state.n + state.mode", "state.list[7]", "state.object.missing", "state.n / 0",
+    "NOT state.n", "\"${state.list}\"",
+  ]
+
+  @Test(arguments: expressions + failing)
+  func whatsReachedComesToWhatsPlanned(_ text: String) throws {
+    let expression = try parse(text)
+    let planned: Outcome
+    do {
+      guard case .value(let value) = try Evaluator(Values(Self.reads)).evaluate(expression)
+      else {
+        Issue.record("\(text) isn't known when every read is")
+        return
+      }
+      planned = .value(value)
+    } catch {
+      planned = .failure(error.check)
+    }
+    let environment = Values([:], reached: Set(Self.reads.keys))
+    guard case .reached(let tagged) = try Evaluator(environment).evaluate(expression) else {
+      Issue.record("\(text) isn't an expression when its reads are known only when reached")
+      return
+    }
+    let reached: Outcome
+    do {
+      reached = .value(try TaggedValues.evaluate(tagged, at: start.plan) { Self.reads[$0] })
+    } catch {
+      reached = .failure(error.check)
+    }
+    #expect(reached == planned, "\(text): \(tagged)")
+  }
+}
+
+/// What an expression came to: a value, or the check that refused it.
+private enum Outcome: Equatable {
+  case value(JSONValue)
+  case failure(String)
 }

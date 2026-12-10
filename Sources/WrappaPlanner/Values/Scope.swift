@@ -42,6 +42,10 @@ final class Scope: ValueEnvironment {
   /// Whether a launch's values are being read, where a state and `${platform.…}` are
   /// known only when the app is opened (docs/execution-model.md § "When a value is known").
   var inLaunch = false
+  /// Whether a one-program launch is being read, planned at the build's end: a state is
+  /// read at its value there, known when planned
+  /// (docs/wrappfile/states-and-signals.md § "Known when planning").
+  var statesAtBuildEnd = false
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
   var readsUngiven = false
   /// For each file, the line each value is first declared on, for saying a name read
@@ -132,7 +136,9 @@ final class Scope: ValueEnvironment {
   {
     let id = try declared(lookup, at: location)
     guard let state = states[id] else { throw undeclared(lookup, at: location) }
-    if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
+    if inLaunch && !statesAtBuildEnd {
+      return .reached(["read": .string(readPrefix + lookup.base)])
+    }
     if stateReads != nil {
       stateReads?[lookup.base] = id
       return .reached(["read": .string(lookup.base)])

@@ -11,8 +11,7 @@ let pendingFixtures: [String] = [
   "launch/program-missing-on-the-mac", "launch/program-not-executable",
   "launch/quit-kills-what-ignores-sigterm", "launch/quit-reaches-daemon", "launch/quit-sighup",
   "launch/quit-sigint", "launch/quit-sigterm", "launch/waits-for-what-it-started",
-  "launch/wrapp-settings-made", "plan/launch-program-path-reads-platform",
-  "plan/launch-program-path-reads-state", "lint/launch-program-path-reads-platform",
+  "launch/wrapp-settings-made",
 ]
 
 /// The cases in an area that the code is expected to pass now.

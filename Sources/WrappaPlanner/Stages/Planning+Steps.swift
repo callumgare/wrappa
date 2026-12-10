@@ -73,7 +73,6 @@ extension Planning {
     case "RETURN": await planReturn(node)
     case "STORE": planStore(node)
     case "LOCK": planLock(node)
-    case "LAUNCH" where node.syntax.body == nil: planLaunch(node.syntax)
     case "LAUNCH": recordLaunchBlock(node)
     case "SIGNAL": planSignal(node)
     case "ON BUILD END": recordEndBlock(node)

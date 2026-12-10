@@ -1,5 +1,6 @@
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 // `RETURN` in a custom instruction's body: where it's written, and what it returns.
 // docs/wrappfile/instructions.md § "RETURN"
