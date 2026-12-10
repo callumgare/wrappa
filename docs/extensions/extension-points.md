@@ -216,7 +216,9 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 `unpack=true` ([RUN](../wrappfile/instructions.md#run)).
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
-  it, ignoring case: `.tar.zst`.
+  it, ignoring case: `.tar.zst`. The name is the one the source is written
+  with, even when that's a link to a file named otherwise (clarified
+  2026-12-11).
 - **`--magic=<hex>`** matches an archive whose first bytes are these:
   `28b52ffd`.
 - **A block needs at least one**, and matches an archive if any of them

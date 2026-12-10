@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - --extension matches the name the source is written with, even when that's a link to a file named otherwise",
+    "docs/extensions/extension-points.md § \"Which one is used\" - chosen when built, an unpacker is chosen before its step starts where the archive can be had then (another stage's)"
+  ],
+  "about": "Another stage's a.pak, a link to real-blob in that stage, read before the step starts (a newer --magic unpacker leaves the choice to build time): it's matched by its own name, so the .pak unpacker is chosen, not by the name of the file it links to.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

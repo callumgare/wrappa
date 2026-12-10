@@ -1,0 +1,13 @@
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}" && echo pak > "${handler.destination}/by.txt"
+END
+REGISTER UNPACKER --magic=28b52ffd
+  RUN mkdir -p "${handler.destination}" && echo magic > "${handler.destination}/by.txt"
+END
+APP --default-id=com.example.unpacker-build
+ADD --unpack stage://blobs/Resources/a.pak Resources/out/
+LAUNCH /usr/bin/true
+
+STAGE blobs
+  RUN mkdir -p Resources && echo blob > Resources/real-blob && ln -s real-blob Resources/a.pak
+END
