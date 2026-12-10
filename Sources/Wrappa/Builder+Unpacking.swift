@@ -68,10 +68,10 @@ extension Builder {
   /// program says it's its own; nil for wrappa's own. A chosen block's checks, kept from
   /// planning, fail the step now; a chosen program is asked `describe`.
   func decide(
-    _ planned: PlannedStep, level: Int, archive: URL, stepTemp: String,
+    _ planned: PlannedStep, level: Int, archive: URL, named: String? = nil, stepTemp: String,
     at location: SourceLocation
   ) async throws -> PlannedHandling? {
-    let name = archive.lastPathComponent
+    let name = named ?? archive.lastPathComponent
     let firstBytes = UnpackerMatching.firstBytes(of: archive) ?? []
     for candidate in planned.candidates ?? [] where candidate.levels.contains(level) {
       if candidate.by == "wrappa" { return nil }
@@ -197,6 +197,7 @@ extension Builder {
       path: "tmp/\(step.number)-decide", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: scratch) }
     let archive: URL
+    var named: String?
     if Add.isDownload(source) {
       if checksum == nil {
         guard let fetched = built.keys.fetched[source] else { return planned }
@@ -221,7 +222,10 @@ extension Builder {
       guard real.pathComponents.starts(with: Access.realPath(tree).pathComponents) else {
         return planned
       }
+      // docs/extensions/extension-points.md § "REGISTER UNPACKER" - matched by the name
+      // it's written with, not the name of the file a link leads to.
       archive = real
+      named = found.lastPathComponent
     } else if source.hasPrefix("/") && StorePath.split(source) == nil {
       archive = URL(fileURLWithPath: source)
       // docs/extensions/extension-protocol.md § "The planning sandbox" - one only its
@@ -238,7 +242,7 @@ extension Builder {
     var decided = planned
     let stepTemp = work.appending(path: "tmp/\(step.number)").path(percentEncoded: false)
     if let handling = try await decide(
-      planned, level: 0, archive: archive, stepTemp: stepTemp, at: step.at)
+      planned, level: 0, archive: archive, named: named, stepTemp: stepTemp, at: step.at)
     {
       decided.handledBy.append(handling)
     }

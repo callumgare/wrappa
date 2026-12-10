@@ -53,7 +53,7 @@ extension Planning {
 
   /// `SIGNAL`: its parameters, watcher and fields, its data's schema, and, for one with no
   /// parameters, its watcher armed from here (docs/wrappfile/instructions.md § "SIGNAL").
-  mutating func planSignal(_ node: BoundNode) {
+  mutating func planSignal(_ node: BoundNode) async {
     let syntax = node.syntax
     guard let name = syntax.firstPlainWord?.literal else { return }
     if isDeclared("signal", name) {
@@ -89,7 +89,7 @@ extension Planning {
     // check it, and find its own fields, for one with.
     var own: [(String, Schema)] = []
     if let written {
-      if let planned = armedWatcher(decl, written: written) {
+      if let planned = await armedWatcher(decl, written: written) {
         decl.planned = planned
         own = Self.ownFields(planned)
         // docs/wrappfile/states-and-signals.md § "Declaring a signal" - one armed at the
@@ -167,7 +167,9 @@ extension Planning {
 
   /// A signal's watcher worked out where it's armed: with its parameter of kind `process`
   /// read as `param.<name>`, known as the step runs, and the others their defaults.
-  mutating func armedWatcher(_ decl: SignalDecl, written: WatcherWords? = nil) -> PlannedWatcher? {
+  mutating func armedWatcher(_ decl: SignalDecl, written: WatcherWords? = nil) async
+    -> PlannedWatcher?
+  {
     guard let written = written ?? decl.watcher else { return nil }
     var params = decl.context.params
     var processParams: Set<String> = []
@@ -179,14 +181,17 @@ extension Planning {
         param.isProcess || param.value == nil
         ? .reached(["read": .string("param.\(param.name)")]) : param.value!
     }
-    var context = decl.context
-    context.params = params
-    return within(context) { planning in
-      let allowed = planning.scope.reachedAllowed
-      planning.scope.reachedAllowed = true
-      defer { planning.scope.reachedAllowed = allowed }
-      return planning.watcher(written, WatcherScope(processParams: processParams))
-    }
+    // As `within` does, with names and params as they are where it was written: its path
+    // may be resolved, which is asked.
+    let saved = (scope.names, scope.params, scope.file, expansion, scope.reachedAllowed)
+    scope.names = decl.context.names
+    scope.params = params
+    scope.file = decl.context.file
+    expansion = decl.context.expansion
+    scope.reachedAllowed = true
+    let planned = await watcher(written, WatcherScope(processParams: processParams))
+    (scope.names, scope.params, scope.file, expansion, scope.reachedAllowed) = saved
+    return planned
   }
 
   mutating func signalParam(_ node: Node) -> SignalParam {

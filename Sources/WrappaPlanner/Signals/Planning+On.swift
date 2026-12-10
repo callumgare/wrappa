@@ -6,7 +6,7 @@ import WrappaValues
 extension Planning {
   /// An `ON` reached: it listens from here to its stage's end
   /// (docs/wrappfile/instructions.md § "ON").
-  mutating func planOn(_ node: BoundNode, _ keyword: Keyword) {
+  mutating func planOn(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
     var listener = ActiveListener(
       hears: .inline, node: node, owner: stage, context: signalContext)
@@ -45,7 +45,7 @@ extension Planning {
             + "a state, a condition or a watcher", location: syntax.location))
       return
     default:
-      guard planInlineWatcher(&listener) else { return }
+      guard await planInlineWatcher(&listener) else { return }
     }
     signals.active.append(listener)
   }
@@ -53,17 +53,15 @@ extension Planning {
   /// An `ON` with its watcher written in place: an unnamed signal with no parameters,
   /// armed from its line, whose data can't be read
   /// (docs/wrappfile/states-and-signals.md § "Arming a signal").
-  mutating func planInlineWatcher(_ listener: inout ActiveListener) -> Bool {
+  mutating func planInlineWatcher(_ listener: inout ActiveListener) async -> Bool {
     let syntax = listener.node.syntax
     guard
       let written = WatcherWords(syntax.items, at: syntax.location, ownOptions: ["when", "latest"])
     else { return false }
-    let planned: PlannedWatcher? = {
-      let allowed = scope.reachedAllowed
-      scope.reachedAllowed = true
-      defer { scope.reachedAllowed = allowed }
-      return watcher(written, WatcherScope())
-    }()
+    let allowed = scope.reachedAllowed
+    scope.reachedAllowed = true
+    let planned = await watcher(written, WatcherScope())
+    scope.reachedAllowed = allowed
     guard let planned else { return false }
     // docs/wrappfile/states-and-signals.md § "A trigger's data" - an inline watcher's data
     // can't be read, so one that finds some is an error, suggesting a SIGNAL.

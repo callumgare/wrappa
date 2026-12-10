@@ -52,7 +52,9 @@ struct WatcherScope {
 // - docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"
 extension Planning {
   /// A watcher's words worked out: nil when they're wrong, which is reported.
-  mutating func watcher(_ written: WatcherWords, _ watcherScope: WatcherScope) -> PlannedWatcher? {
+  mutating func watcher(_ written: WatcherWords, _ watcherScope: WatcherScope) async
+    -> PlannedWatcher?
+  {
     func wrong(_ check: String, _ message: String, at location: SourceLocation? = nil)
       -> PlannedWatcher?
     {
@@ -81,10 +83,10 @@ extension Planning {
       guard words(3, "LOG <path> MATCHES \"<regex>\", or LOG <path> CONTAINS \"<text>\"") else {
         return nil
       }
-      return logWatcher(written)
+      return await logWatcher(written)
     case "FILE", "GROWS", "STALLED":
       guard words(1, "\(written.watchable) <path>") else { return nil }
-      guard let path = watchedPath(written.words[0]) else { return nil }
+      guard let path = await watchedPath(written.words[0]) else { return nil }
       switch written.watchable {
       case "FILE": return PlannedWatcher(kind: .file(path: path), at: written.at)
       case "GROWS": return PlannedWatcher(kind: .grows(path: path), at: written.at)
@@ -105,7 +107,7 @@ extension Planning {
   }
 
   /// `LOG <path> MATCHES "<regex>"` or `LOG <path> CONTAINS "<text>"`.
-  private mutating func logWatcher(_ written: WatcherWords) -> PlannedWatcher? {
+  private mutating func logWatcher(_ written: WatcherWords) async -> PlannedWatcher? {
     let how = (written.words[1].literal ?? "").uppercased()
     guard how == "MATCHES" || how == "CONTAINS" else {
       problems.append(
@@ -115,7 +117,7 @@ extension Planning {
           location: written.words[1].location))
       return nil
     }
-    guard let path = watchedPath(written.words[0]),
+    guard let path = await watchedPath(written.words[0]),
       case .value(.string(let pattern)) = value(of: written.words[2])
     else { return nil }
     if how == "MATCHES" && (try? NSRegularExpression(pattern: pattern)) == nil {
@@ -236,8 +238,18 @@ extension Planning {
   /// outside it in full, read only when it's allowed, as an `ADD`'s source is
   /// (docs/wrappfile/states-and-signals.md § "Declaring a signal"); or one known only
   /// where it's armed (a process's output).
-  private mutating func watchedPath(_ word: Word) -> JSONValue? {
-    switch value(of: word) {
+  private mutating func watchedPath(_ word: Word) async -> JSONValue? {
+    var worked = value(of: word)
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - one known when planned
+    // resolved through the schemes visible here, as a path in the app or the Mac's; one
+    // with a scheme nothing registers fails the plan, never watched as a relative path.
+    if case .value(.string(let written)) = worked {
+      guard
+        let path = await valuePath(written, use: .app, anywhere: true, at: word.location)
+      else { return nil }
+      worked = .value(.string(path))
+    }
+    switch worked {
     case .unknown:
       return nil
     case .reached(let expression):

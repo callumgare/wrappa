@@ -431,12 +431,21 @@ What wrappa does with the path depends on its scheme:
   `download`, so not when the file is taken from the download cache
   instead (clarified 2026-12-10). A `mounts` need fails the plan (`refused`): a
   download is given no tree to mount into, only `temp` (clarified
-  2026-12-10).
+  2026-12-10). Nor are its calls given one, so whether the file came from
+  the download cache never changes the step's tree: in a build, each runs
+  in a tree of its own, empty, which it must leave so. A call to an
+  instruction that always writes the tree (`ADD`, `EDIT`, `APP`, `MOUNT`)
+  fails the plan (`refused`); one that writes it anyway, as a `RUN` whose
+  command does, fails the step. The handler's own process can't write the
+  step's tree either, and a block's download steps run in a tree of their
+  own as its calls do (clarified 2026-12-11).
 - **Its `download`** answers the **file or folder** it wrote in `temp`,
   which must be its own there, or the download fails: not a link, nor a
   file with another name (a hard link), at its top or inside a folder,
   where a link is kept as a link, as `ADD` copies one (clarified
-  2026-12-10). A file is then checked and kept as any download is; a
+  2026-12-10). wrappa moves it out of the handler's reach before checking
+  that, so nothing the handler left running can change it between the check
+  and wrappa taking it (clarified 2026-12-11). A file is then checked and kept as any download is; a
   folder is checked by its folder checksum, as `ADD` checks one, and isn't
   kept in the download cache, which holds files, so it's downloaded again
   each time a step reads it
@@ -865,7 +874,7 @@ word.
 | Need | Is | Allowed when |
 | --- | --- | --- |
 | `fs-access` | Files of the Mac's, outside the app, to read and run. Either `{ "path", "checksum"? }`, a file or folder; or `{ "program" }`, a program by path or by name on the search path, for wrappa to find what it needs: the program, its interpreter, their installations and the libraries they load ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)) | A `path`: the [rules for a path outside the app](../isolation.md#paths-outside-the-app), an allowed path, inside an input's path, or pinned by its `checksum`. A `program`: always, as a `RUN`'s `--uses` is |
-| `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, beneath an input's URL, or pinned by its `checksum` |
+| `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, or beneath an input's URL. A `checksum` doesn't allow it, as wrappa never sees what the handler fetches, so can't check it (clarified 2026-12-11) |
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
@@ -1085,7 +1094,10 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   launch's work declared in a scheme the scheme's program resolved to its
   own when the build was planned. The app holds that program too, and the
   plan names it in the execute step's `handled-by`; what it writes is then
-  the launch's, checked and cached as any download is.
+  the launch's, checked and cached as any download is. The needs its
+  `resolve` answered are granted as planned, as a build grants them: its
+  declared calls are run, and its declared `downloads` fetched as a
+  launch's own (clarified 2026-12-11).
 - **A failed step fails the launch**: an `error` shows the error window with
   its text, if no window of the launch has appeared yet (after one, it's
   logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),

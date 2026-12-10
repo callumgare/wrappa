@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The actions\" - a path scheme's download is sent path, temp and granted, and no tree",
+    "docs/extensions/extension-protocol.md § \"Resolving\" - a download is given no tree, only temp"
+  ],
+  "about": "The ftp scheme's download, sent no tree, finds the step's tree beside its temporary folder and tries to write it: its sandbox refuses, as a download has no tree, so it writes only what it answers.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "ftp://files.example.com/drift/"
+    ]
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  }
+}

@@ -86,9 +86,9 @@ extension Planning {
       // replaces; the one that wins is planned at the build's end.
       if node.syntax.body == nil { _ = await planLaunch(node.syntax, when: .atItsLine) }
       recordLaunchBlock(node)
-    case "SIGNAL": planSignal(node)
+    case "SIGNAL": await planSignal(node)
     case "ON BUILD END": recordEndBlock(node)
-    case _ where keyword.words[0] == "ON": planOn(node, keyword)
+    case _ where keyword.words[0] == "ON": await planOn(node, keyword)
     case _ where keyword.words[0] == "REGISTER": await planRegister(node, keyword)
     default:
       let form = node.syntax.body == nil ? "" : "'s block"

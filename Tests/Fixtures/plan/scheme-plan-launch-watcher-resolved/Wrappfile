@@ -1,0 +1,9 @@
+STORE flags --retention=cache --key=com.example.scheme-plan-launch-watcher.flags
+REGISTER PATH-SCHEME flag --match=^(.*)$$ --to=store://flags/$$1
+APP --default-id=com.example.scheme-plan-launch-watcher
+RUN /usr/bin/true
+LAUNCH
+  ON FILE flag://done.flag
+    RUN /usr/bin/true
+  END
+END

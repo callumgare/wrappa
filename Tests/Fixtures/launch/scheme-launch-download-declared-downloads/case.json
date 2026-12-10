@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - the response also gives the download's needs and calls, as an execute step's are",
+    "docs/extensions/extension-protocol.md § \"At launch\" - a path scheme's download is sent in launch, its needs granted as planned: a download it declared is fetched as a launch's own"
+  ],
+  "about": "The ftp scheme's resolve declares a pinned download of its own for its download; sent download at launch, it asks for it, is answered with the file, checked and kept in the Mac's download cache, and writes the patch the launch step is given.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/h": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

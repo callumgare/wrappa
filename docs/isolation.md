@@ -335,7 +335,10 @@ The URLs it declares (`network-access`) are checked against
 [the rules for a request wrappa makes](#requests-wrappa-makes) when the build
 is planned, and again as its step is given them, so its network is turned on
 only for needs that were checked (an unpacker's steps a `describe` answers as
-the build runs are checked then; clarified 2026-12-10), as are the paths it declares it may have wrappa download
+the build runs are checked then; clarified 2026-12-10). Each must be
+allowed, or beneath an input's URL: a checksum on one doesn't allow it, as
+wrappa never sees what the handler fetches itself, so can't check it
+(clarified 2026-12-11). So are the paths it declares it may have wrappa download
 (`downloads`), which wrappa downloads for it on request. One that declares
 `unlisted-downloads` may also have wrappa download paths it couldn't list,
 each checked against the same rules when it's asked for, so its own process

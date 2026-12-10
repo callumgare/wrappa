@@ -167,7 +167,15 @@ extension LaunchSession {
       downloader.handlers[url] = { file in
         try await self.schemeDownload(
           url, program: program, handling: handling, into: file, temp: temp,
-          environment: environment)
+          environment: environment,
+          fetch: { path, checksum in
+            // Its own declared downloads, fetched as the step's are, through the same
+            // schemes.
+            let downloader = await self.schemeDownloader(
+              json, temp: temp, environment: environment)
+            return try await Self.fetch(
+              path, checksum: checksum, into: temp, downloader: downloader)
+          })
       }
     }
     return downloader
@@ -291,12 +299,14 @@ extension LaunchSession {
 extension LaunchSession {
   /// A registered scheme's download at launch: the app's copy of its program sent
   /// `download` in the launch phase, with a temporary folder of its own, its needs granted
-  /// as planned and its declared calls run as a launch's are; the file or folder it
+  /// as planned, its declared calls run and its declared downloads fetched as a launch's
+  /// are; the file or folder it
   /// answers, which must be its own in that folder, moved to where wrappa takes it from.
   /// docs/extensions/extension-protocol.md § "A path scheme that downloads"
   func schemeDownload(
     _ url: String, program: URL, handling: JSONValue, into file: URL, temp: URL,
-    environment: [String: String]
+    environment: [String: String],
+    fetch: @escaping @Sendable (String, String?) async throws -> URL
   ) async throws {
     let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
     let folder = temp.appending(
@@ -318,23 +328,32 @@ extension LaunchSession {
       responder: ExecuteResponder(
         rules: ExecuteRules(
           calls: declared.map { .object(($0.objectValue ?? [:]).filter { $0.key != "nodes" }) },
-          downloads: [], unlistedDownloads: false, signals: [:], process: false, ready: false),
+          downloads: needs["downloads"]?.arrayValue ?? [], unlistedDownloads: false,
+          signals: [:], process: false, ready: false),
         named: "the path scheme \(scheme)",
         runCall: { index in
           let nodes =
             offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
           return await self.runCall(nodes)
         },
-        fetch: { path, _, _ in throw ExecuteFailed("\(path) wasn't declared as a download") },
+        // docs/extensions/extension-protocol.md § "At launch" - its declared downloads
+        // fetched as a launch's own, as the build fetches them.
+        fetch: { path, checksum, _ in try await fetch(path, checksum) },
         trigger: { _, _ in }),
       output: { _, _ in })
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
       throw ExecuteFailed(
         "the path scheme \(scheme) answered download of \(url) with no file or folder")
     }
-    let written = URL(fileURLWithPath: path)
-    try HandlerOutput.check(written, in: folder, by: scheme, url: url)
-    try FileManager.default.moveItem(at: written, to: file)
+    // docs/extensions/extension-protocol.md § "Resolving" - taken out of the handler's
+    // folder first, then checked as its own, so nothing it left running changes it in
+    // between.
+    let aside = (sessionFolder?.folder ?? settings.roots.temporary).appending(
+      path: "taken", directoryHint: .isDirectory)
+    let taken = try HandlerOutput.take(
+      URL(fileURLWithPath: path), in: folder, aside: aside, by: scheme, url: url)
+    defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
+    try FileManager.default.moveItem(at: taken, to: file)
   }
 }
 

@@ -183,8 +183,14 @@ extension Planning {
       malformedNeed(useName, "a network-access need is {\"url\", \"checksum\"?}", at: location)
       return nil
     }
-    guard item["checksum"] != nil || access.allowsRequest(url) else {
-      problems.append(requestNotAllowed(url, useName: useName, at: location))
+    // docs/extensions/extension-protocol.md § "What it needs" - a checksum on it allows
+    // nothing, as wrappa never sees what the work fetches.
+    guard access.allowsRequest(url) else {
+      problems.append(
+        Problem(
+          check: "request-not-allowed",
+          message: "\(useName)'s work needs to reach \(url) itself, which nothing allows: "
+            + "allow it (--allow-net-req)", location: location))
       return nil
     }
     return item

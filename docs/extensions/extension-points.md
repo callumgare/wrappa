@@ -146,7 +146,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   planning too when it's a file of the Mac's, an input's or another stage's,
   or a download already in the
   [download cache](../building/caching.md#the-download-cache). Otherwise
-  it's read when the build fetches it, and the handler is chosen then.
+  it's read when the build fetches it, and the handler is chosen then. A
+  file of the Mac's that only its checksum pins is read while planning
+  (its first bytes, or by `match`) only once the checksum verifies; one
+  that doesn't is left to the build, which fails it (clarified 2026-12-11).
 - **The plan shows which handler handles each step**, or, where that's
   decided while building, `decided when built` and the candidates, newest
   first (`zstd:2, wrappa`). The build's output
@@ -216,7 +219,9 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 `unpack=true` ([RUN](../wrappfile/instructions.md#run)).
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
-  it, ignoring case: `.tar.zst`.
+  it, ignoring case: `.tar.zst`. The name is the one the source is written
+  with, even when that's a link to a file named otherwise (clarified
+  2026-12-11).
 - **`--magic=<hex>`** matches an archive whose first bytes are these:
   `28b52ffd`.
 - **A block needs at least one**, and matches an archive if any of them
@@ -383,7 +388,12 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   a path in the step's temporary folder to write the file or folder to. Its
   steps are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
-  and grants, and keep no layer.
+  and grants, and keep no layer. Unlike an unpacker's, they're given no
+  tree, as no download is: they run in a tree of their own, empty, and a
+  step that leaves something there fails the step, so whether the file came
+  from the download cache never changes the step's tree (clarified
+  2026-12-11;
+  [extension-protocol.md § "Resolving"](extension-protocol.md#resolving)).
 - **An executable handler downloads the paths it resolves to its own
   scheme**, saying when it resolves them what it will reach and call
   ([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).

@@ -1,0 +1,6 @@
+REGISTER UNPACKER --magic=28b52ffd
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.unpacker
+ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --unpack data.bin Resources/data/
+LAUNCH /usr/bin/true

@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
+    "docs/wrappfile/types.md § \"Text with a meaning\" - some text names something, and is checked, and resolved, where it's given"
+  ],
+  "about": "A code instruction's options and arguments of a path's kinds, written with registered schemes, are resolved before its handler is asked: a wrapp-relative-path and an any-path through flags:// to paths in the app (an any-path of the Mac's kept as it is), and a host-relative-path through web:// to a URL. describe is sent the resolved paths.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/place": "rules.json"
+  }
+}

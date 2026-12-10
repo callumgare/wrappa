@@ -498,7 +498,7 @@ it only with `--network=default`
 | --- | --- | --- |
 | `fs-access` with a `path`: a file or folder of the Mac's | read and run it | The rules for a path outside the app: allowed, inside an input's path, or pinned by a checksum it gives, checked before the step. Its sandbox allows nothing else. |
 | `fs-access` with a `program`: a path, or a name on the search path | run it: wrappa finds and allows its interpreter, installation and libraries | Always, as a `RUN`'s `--uses` |
-| `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, beneath an input's URL, or pinned. Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
+| `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, or beneath an input's URL; a checksum on it doesn't allow it, as wrappa never sees what it fetches (clarified 2026-12-11). Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
 | `downloads`: a path in a scheme that downloads | have wrappa download it, on request | As for an `ADD` of the path |
 | `unlisted-downloads` | have wrappa download paths it couldn't list when planned, on request, in a build | Each as for an `ADD` of the path, checked when it's asked for |
 | A mount | have a store, a file or a download placed in its tree, in a build | As for a `RUN`'s `--mount` |

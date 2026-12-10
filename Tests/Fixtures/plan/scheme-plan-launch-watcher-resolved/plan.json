@@ -1,0 +1,4 @@
+{"launch": {"steps": [
+  {"keyword": "ON", "listens": {"watcher": {"watchable": "FILE", "path": {"value": "store://flags/done.flag"}}}}
+]},
+ "stores": [{"names": ["flags"], "launch": true}]}

@@ -1,0 +1,18 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "flags://done\\.flag.*scheme"
+          }
+        }
+      ],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ]
+}

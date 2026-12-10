@@ -1,0 +1,1 @@
+{"code": "step-failed", "step": {"keyword": "ADD", "at": {"line": 3}}, "message-contains": ["$SERVER/secret.txt", "--allow-net-req"]}

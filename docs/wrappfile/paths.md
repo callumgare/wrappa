@@ -65,7 +65,13 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   path in the app (`ADD`'s destination, `EDIT`'s file, a mount's target, the
   program `LAUNCH` starts, and the rest), and where something is
   read from (`ADD`'s source, a `bind` or `fetch` mount's source,
-  `APP --icon`).
+  `APP --icon`). That includes a watcher's path (`FILE`, `LOG`, `GROWS`,
+  `STALLED`), as a path in the app or the Mac's, and a code instruction's
+  options and arguments of a path's kind, resolved before its handler is
+  asked: a `wrapp-relative-path` as a path in the app, a
+  `host-relative-path` as where something is read from, an `any-path` as
+  either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning);
+  clarified 2026-12-11).
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
@@ -83,7 +89,9 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   a store named only by a value never becomes the launch's
   ([`store://`](#store)). In v1, that's `EDIT`'s file, the slot of a
   `LAUNCH` block that takes a path in the app and reads one known when
-  reached (clarified 2026-12-10).
+  reached (clarified 2026-12-10). Any other path known only when reached
+  (a watcher's, read from a state) isn't resolved: one with a scheme fails
+  the step, as it's never read as a relative path (clarified 2026-12-11).
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)

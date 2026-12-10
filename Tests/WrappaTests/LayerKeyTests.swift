@@ -362,4 +362,30 @@ import WrappaTestSupport
       misses.contains { $0.message.contains("the input disc") },
       "\(misses.map(\.message))")
   }
+
+  /// The same project in another folder plans an ADD that unpacks with a program as a
+  /// candidate to the same key: the context it would be asked in names its folder as the
+  /// Wrappfile's, not where that is on the Mac.
+  /// @see docs/building/layers.md § "Build layers" - an ADD that unpacks holds every
+  /// registered unpacker that could unpack each level, a program by the context it's
+  /// asked in, its folder from the Wrappfile's
+  @Test func anUnpackingAddsKeyIsTheSameForTheProjectElsewhere() async throws {
+    var keys: [String] = []
+    for name in ["unpack-here", "unpack-there"] {
+      let bench = try Bench(name)
+      defer { bench.remove() }
+      try bench.write(
+        """
+        REGISTER UNPACKER tools/unpack
+        APP --default-id=com.example.elsewhere
+        ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --unpack https://example.com/data.cab Resources/data/
+        LAUNCH /usr/bin/true
+        """, to: "Wrappfile")
+      try bench.write("#!/bin/sh\nexit 1\n", to: "tools/unpack")
+      chmod(bench.project.appending(path: "tools/unpack").path(percentEncoded: false), 0o755)
+      let found = try await bench.keys(bench.request())
+      keys.append(try #require(found[3].flatMap { $0 == "none" ? nil : $0 }))
+    }
+    #expect(keys[0] == keys[1], "the project's folder is in the key")
+  }
 }

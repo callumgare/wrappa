@@ -56,7 +56,7 @@ extension Planning {
       }
       return []
     }
-    guard var values = codeUseValues(node, signature: signature) else { return [] }
+    guard var values = await codeUseValues(node, signature: signature) else { return [] }
     // docs/extensions/extension-protocol.md § "The `lint` phase" - lint without the inputs
     // asked the use already, with what it couldn't know marked.
     guard
@@ -134,7 +134,9 @@ extension Planning {
   /// The use's options and arguments as sent, each worked out where the use is, a path
   /// written in full; a value only a launch knows marked unknown. Nil when one isn't
   /// known (lint without the inputs, or a value whose problem was reported).
-  mutating func codeUseValues(_ node: BoundNode, signature: CodeSignature) -> CodeUseValues? {
+  mutating func codeUseValues(_ node: BoundNode, signature: CodeSignature) async
+    -> CodeUseValues?
+  {
     var values = CodeUseValues()
     let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
     for option in node.options where option.declared {
@@ -152,7 +154,7 @@ extension Planning {
       let slot = signature.slots.first { $0.role == .option && $0.name == option.name }
       let schema = slot.map { $0.repeats ? ($0.schema.items ?? .any) : $0.schema } ?? .any
       guard
-        let (sent, shown) = codeValue(
+        let (sent, shown) = await codeValue(
           given, schema: schema, slot: "--\(option.name)", at: option.location, &values)
       else { return nil }
       values.options.append(["name": .string(option.name), "value": sent])
@@ -162,7 +164,7 @@ extension Planning {
       let schema =
         argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
       guard
-        let (sent, shown) = codeValue(
+        let (sent, shown) = await codeValue(
           argument.value, schema: schema, slot: argument.slot.name, at: argument.location,
           &values)
       else { return nil }
@@ -176,8 +178,18 @@ extension Planning {
   private mutating func codeValue(
     _ value: BoundValue, schema: Schema, slot: String, at location: SourceLocation,
     _ values: inout CodeUseValues
-  ) -> (JSONValue, JSONValue)? {
-    let worked = resolved(evaluated(value), schema, at: location)
+  ) async -> (JSONValue, JSONValue)? {
+    var given = evaluated(value)
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path's kind resolved
+    // through the schemes visible here before it's written in full, never read as a
+    // relative path named `foo:`.
+    if case .value(let known) = given {
+      guard let schemed = await schemesResolved(known, schema: schema, at: location) else {
+        return nil
+      }
+      given = .value(schemed)
+    }
+    let worked = resolved(given, schema, at: location)
     switch worked {
     case .value(let known):
       if let problem = schema.problem(with: known) {

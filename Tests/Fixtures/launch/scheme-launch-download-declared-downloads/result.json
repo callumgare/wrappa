@@ -1,0 +1,1 @@
+{"exit-status": 0, "files": {"$HOME/patch.txt": {"type": "file", "contents": "a patch for the launch\n"}, "$WORK/shared-downloads/d489f84e2615a3f9262f675e15e22f0edb780accd4e1db27841c2bacf699e782": {"type": "file"}}}

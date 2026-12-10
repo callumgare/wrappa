@@ -64,9 +64,11 @@ extension Planning {
   /// A path resolved through the schemes that claim it, to a path as if written in its
   /// place; nil when that fails, which is reported. A path no scheme claims is returned
   /// as it is (docs/extensions/extension-points.md § "Resolving").
-  mutating func resolvedPath(_ text: String, use: PathUse, at location: SourceLocation) async
-    -> ResolvedPath?
-  {
+  /// `anywhere`, for a slot that takes a path in the app or of the Mac's (an `any-path`, a
+  /// watcher's), keeps one resolved to an absolute path as the Mac's.
+  mutating func resolvedPath(
+    _ text: String, use: PathUse, anywhere: Bool = false, at location: SourceLocation
+  ) async -> ResolvedPath? {
     var chain = [text]
     var current = text
     var declarative = false
@@ -85,7 +87,8 @@ extension Planning {
         var path = current
         if case .done(let done) = step { path = done }
         return finished(
-          path, use: use, from: text, declarative: declarative && path != text, at: location)
+          path, use: use, from: text, declarative: declarative && path != text,
+          anywhere: anywhere, at: location)
       case .download(let handling):
         // docs/extensions/extension-points.md § "Downloading" - only read, never written.
         guard use == .source else {
@@ -122,7 +125,8 @@ extension Planning {
         chain.append(next)
         current = next
         if Self.schemeName(of: next) == nil {
-          return finished(next, use: use, from: text, declarative: true, at: location)
+          return finished(
+            next, use: use, from: text, declarative: true, anywhere: anywhere, at: location)
         }
       }
     }
@@ -264,6 +268,10 @@ extension Planning {
       at: location)
   }
 
+  /// The instructions that always write a build step's tree, which a download's call
+  /// can't be.
+  static let writesTree: Set<String> = ["ADD", "EDIT", "APP", "MOUNT"]
+
   /// A path a program answered as its own: its download, with what it needs and the
   /// calls it makes.
   private mutating func ownDownload(
@@ -307,40 +315,34 @@ extension Planning {
           params: registration.params))
       expansion = outside
       guard let made else { return nil }
+      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree,
+      // nor are its calls: one that always writes the tree fails the plan; another that
+      // writes it fails the step.
+      if !flow.inLaunch,
+        let writes = made.calls.flatMap(\.executed).first(where: {
+          Self.writesTree.contains($0.keyword)
+        })
+      {
+        refuse(
+          useName,
+          "its download calls \(writes.keyword), which writes the tree, but a download is "
+            + "given no tree, nor are its calls: what it writes goes in its temporary folder",
+          at: location)
+        return nil
+      }
       (handling.calls, handling.declared) = made
     }
     return .download(handling)
   }
 
-  /// A block scheme's download, its steps planned where the path is read, given
-  /// `${handler.…}` (docs/extensions/extension-points.md § "Downloading").
-  private mutating func blockDownload(_ full: String, registration: Registration) async
-    -> PlannedHandling
-  {
-    let scheme = registration.scheme!
-    let name = RequestURL.name(of: full) ?? "download"
-    let destination = "\(PlannedHandling.stepTemp)/\(scheme)-download/\(name)"
-    let (made, found) = await plannedBlock(
-      registration,
-      values: [
-        "action": "download", "path": .string(String(full.dropFirst(scheme.count + 3))),
-        "url": .string(full), "destination": .string(destination),
-      ])
-    problems += found
-    var handling = PlannedHandling(
-      point: .pathScheme, by: registration.by, handler: nil, steps: made)
-    handling.url = full
-    handling.destination = destination
-    return handling
-  }
-
   /// A resolved path as if written where the original was: in the app, normalized, and
   /// checked not to leave it; of the Mac's, in full from the file's folder.
   private mutating func finished(
-    _ path: String, use: PathUse, from text: String, declarative: Bool,
+    _ path: String, use: PathUse, from text: String, declarative: Bool, anywhere: Bool,
     at location: SourceLocation
   ) -> ResolvedPath? {
     if Self.schemeName(of: path) != nil || path == text { return ResolvedPath(path: path) }
+    if anywhere && path.hasPrefix("/") { return ResolvedPath(path: path) }
     switch use {
     case .app:
       do {

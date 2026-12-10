@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - a network-access URL is allowed only as a request wrappa makes is; a checksum on it doesn't allow it, as wrappa never sees what the handler fetches"
+  ],
+  "about": "An unpacker chosen only when built answers describe with an execute step needing network access to a URL nothing allows, pinned by a checksum: the checksum doesn't allow it, so the step fails before its work runs, and the server is never asked for it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "$SERVER/data.cab"
+    ]
+  },
+  "rules-script": {
+    "bin/cab": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

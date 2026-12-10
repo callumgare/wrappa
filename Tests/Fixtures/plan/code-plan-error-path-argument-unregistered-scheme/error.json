@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 3}}, {"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 4}}], "message-contains": ["nowhere://a.txt", "nowhere://c.txt"]}
