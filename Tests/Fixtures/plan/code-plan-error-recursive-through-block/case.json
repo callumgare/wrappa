@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"What may be computed when\" - custom instructions are never recursive, directly or through others; a cycle through a code instruction's steps is found as it's planned, failing the plan at the use that closes it, naming the chain"
+  ],
+  "about": "A code instruction's step uses a block instruction whose body uses the code instruction again: the plan fails where the body's use closes the cycle, naming OUTER › INNER › OUTER, and the handler is asked once.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/outer": "rules.json"}
+}

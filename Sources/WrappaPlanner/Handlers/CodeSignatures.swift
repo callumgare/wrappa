@@ -118,8 +118,15 @@ struct CodeSignature: Sendable {
           required: false, variadic: true))
     }
     self.slots = slots
-    let places = (signature["used-in"]?.arrayValue ?? ["build"]).compactMap {
+    // docs/extensions/extension-protocol.md § "Signatures" - used-in says build, launch or
+    // both; anything else is the handler's mistake, never read as somewhere it may be used.
+    let written = signature["used-in"] ?? ["build"]
+    let places = (written.arrayValue ?? []).compactMap {
       $0.stringValue.flatMap(Use.init(rawValue:))
+    }
+    guard !places.isEmpty, places.count == written.arrayValue?.count else {
+      throw SignatureUnreadable(
+        "its used-in is a list of build and launch, one or both, not \(written.jsonText)")
     }
     usedIn = Set(places)
     returns = signature["returns"].map(Schema.init(json:))
@@ -204,9 +211,22 @@ extension Program {
     -> (CodeRegistration, Problem?)
   {
     let words = node.items.compactMap { if case .word(let word) = $0 { word } else { nil } }
-    guard words.count == 2, let name = words[0].literal, let path = words[1].literal else {
-      return (.failed, nil)
+    guard words.count == 2 else { return (.failed, nil) }
+    // docs/extensions/executable-handlers.md § "Registering one" - the path is read as
+    // `USE`'s is, written out, never worked out from a value, as the signature is known
+    // without running the Wrappfile; and so is the name its uses are bound by.
+    for (word, what) in [(words[0], "its name"), (words[1], "its handler's path")]
+    where word.literal == nil {
+      return (
+        .failed,
+        Problem(
+          check: "not-written-out",
+          message: "REGISTER INSTRUCTION's \(what) is written out, never worked out from a "
+            + "value: its signature is asked before the Wrappfile runs",
+          location: word.location)
+      )
     }
+    guard let name = words[0].literal, let path = words[1].literal else { return (.failed, nil) }
     let implementation: HandlerImplementation
     do {
       implementation = try HandlerImplementation.read(

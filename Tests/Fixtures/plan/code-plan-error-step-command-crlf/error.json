@@ -1,0 +1,4 @@
+{"code": "problems",
+ "problems": [{"check": "refused", "at": {"file": "Wrappfile", "line": 3}},
+              {"check": "refused", "at": {"file": "Wrappfile", "line": 4}}],
+ "message-contains": ["its command is one line", "a value is one line"]}

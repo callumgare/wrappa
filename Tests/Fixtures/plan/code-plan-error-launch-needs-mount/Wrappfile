@@ -1,0 +1,8 @@
+STORE saves --key=com.example.code.saves
+REGISTER INSTRUCTION sync-saves bin/sync
+APP --default-id=com.example.code
+RUN /usr/bin/true
+LAUNCH
+  SYNC-SAVES
+  RUN /usr/bin/true
+END

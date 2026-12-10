@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read as USE's is: written out, never worked out from a value, and so is a code instruction's name; one with ${…} fails its line, not-written-out"
+  ],
+  "about": "A REGISTER INSTRUCTION whose handler's path is worked out from a CONST fails at its own line, rather than its uses vanishing from the plan.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

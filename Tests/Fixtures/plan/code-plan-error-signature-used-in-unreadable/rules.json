@@ -1,0 +1,2 @@
+[{"when": {"action": "signature", "name": "PATCH"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["biuld"]}}}]

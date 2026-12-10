@@ -25,22 +25,28 @@ let codeStepInstructions: Set<String> = [
 // A code instruction's use, planned: its handler asked for its steps, each planned where
 // the use is (docs/extensions/executable-handlers.md § "When the build is planned").
 extension Planning {
-  /// The code instruction a use names, if it's one: its definition, which a `REGISTER`
-  /// that failed has none of.
-  func codeDefinition(named name: String) -> Definition? {
-    guard case .some(.some(let (_, definition))) = definition(named: name),
+  /// The code instruction a use names, if it's one: its declaration and definition,
+  /// which a `REGISTER` that failed has none of.
+  func codeDefinition(named name: String) -> (id: DeclID, definition: Definition)? {
+    guard case .some(.some(let (id, definition))) = definition(named: name),
       definition.code != nil
     else { return nil }
-    return definition
+    return (id, definition)
   }
 
   /// A code instruction's use: in a build, its steps are added to the stage's, under its
   /// node unless they're all instructions (then expanded); in a launch, its nodes are
   /// returned.
   @discardableResult
-  mutating func planCodeUse(_ node: BoundNode, definition: Definition) async -> [PlannedStep] {
+  mutating func planCodeUse(_ node: BoundNode, code: (id: DeclID, definition: Definition)) async
+    -> [PlannedStep]
+  {
+    let (id, definition) = code
     let at = node.syntax.location
     let useName = node.syntax.keyword.uppercased()
+    // docs/execution-model.md § "What may be computed when" - never recursive: a use
+    // inside its own steps, directly or through others, is a cycle.
+    if reportCycle(through: id, useName: useName, at: at) { return [] }
     guard case .signed(let implementation, let signature)? = definition.code else {
       if case .unsigned(_, let why)? = definition.code {
         problems.append(
@@ -72,6 +78,8 @@ extension Planning {
     let outside = expansion
     expansion.via.append(useName)
     expansion.uses.append(at)
+    expansion.expanding.append(id)
+    expansion.code.insert(id)
     var launchSteps: [PlannedStep] = []
     var executes: [PlannedExecute] = []
     for (index, step) in answered.enumerated() {
@@ -356,16 +364,24 @@ extension Planning {
       program.files.indices.contains(definition.file)
       && program.files[definition.file].isModule
     for (name, value) in sets.sorted(by: { $0.key < $1.key }) {
-      let parts = name.components(separatedBy: "::")
+      // docs/wrappfile/states-and-signals.md § "States" - a module's states are its own,
+      // which a SET elsewhere can't change, so a handler sets a state by its name alone: a
+      // module's handler its own module's, the Wrappfile's one declared where it's used
+      // (docs/extensions/extension-protocol.md § "The actions" - sets).
       let id: DeclID? =
-        isModule
-        ? instances[definition.file]?.names[NameKey.value([], "state", name)]?.id
-        : scope.declaration(Array(parts.dropLast()), "state", parts.last!)
+        name.contains("::")
+        ? nil
+        : isModule
+          ? instances[definition.file]?.names[NameKey.value([], "state", name)]?.id
+          : scope.declaration([], "state", name)
       guard let id, let state = scope.states[id] else {
         problems.append(
           Problem(
             check: "undeclared-name",
-            message: "\(useName) sets the state \(name), which isn't declared where it's used",
+            message: name.contains("::")
+              ? "\(useName) sets the state \(name), a module's, which only that module's own "
+                + "handlers set, naming it by its name alone"
+              : "\(useName) sets the state \(name), which isn't declared where it's used",
             location: location))
         continue
       }

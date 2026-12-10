@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "123"}, " ", {"read": "="}, " ", {"read": "true"}]}], "at": {"file": "Wrappfile", "line": 5, "via": ["CHOOSE", "SHOW"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "{\"a\": \"$x}\"}"}, " ", {"read": 42}, " ", {"read": "=x"}]}], "at": {"file": "Wrappfile", "line": 5, "via": ["CHOOSE", "SHOW"]}}
+]}]}

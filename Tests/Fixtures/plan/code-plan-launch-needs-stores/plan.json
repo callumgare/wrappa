@@ -1,0 +1,8 @@
+{"stores": [{"names": ["saves"], "retention": "keep", "launch": true}],
+ "launch": {"steps": [
+  {"keyword": "SYNC-SAVES",
+   "steps": [{"execute": {"sync": true}, "label": "sync saves",
+              "needs": {"stores": [{"path": "store://saves/", "write": true}]},
+              "unknowns": [], "key": null}]},
+  {"keyword": "RUN"}
+ ]}}

@@ -90,7 +90,10 @@ extension Planning {
       }
       return nil
     }
-    guard let (id, definition) = found, !expansion.expanding.contains(id) else { return nil }
+    guard let (id, definition) = found else { return nil }
+    if reportCycle(through: id, useName: name.uppercased(), at: node.syntax.location) {
+      return nil
+    }
     // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a value from where it's used
     // reaches the body only as a parameter, worked out there; a path in it is resolved
     // there too (docs/wrappfile/paths.md § "Paths without a scheme").
@@ -126,7 +129,7 @@ extension Planning {
       id: flow.expansions, via: frame.expansion.via + [frame.name],
       useSites: frame.expansion.useSites + [frame.names],
       uses: frame.expansion.uses + [node.syntax.location],
-      expanding: frame.expansion.expanding + [id],
+      expanding: frame.expansion.expanding + [id], code: frame.expansion.code,
       readPrefix: frame.expansion.readPrefix + prefix)
     return frame
   }
@@ -261,8 +264,8 @@ extension Planning {
 
   /// A custom instruction's use in a build: its body's nodes planned where it's used.
   mutating func planUse(of node: BoundNode, name: String) async {
-    if let definition = codeDefinition(named: name) {
-      await planCodeUse(node, definition: definition)
+    if let code = codeDefinition(named: name) {
+      await planCodeUse(node, code: code)
       return
     }
     guard let frame = beginExpansion(node, name: name) else { return }

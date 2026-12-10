@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION template bin/template
+APP --default-id=com.example.code
+TEMPLATE
+LAUNCH /usr/bin/true

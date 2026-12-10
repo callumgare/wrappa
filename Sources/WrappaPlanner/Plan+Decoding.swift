@@ -155,7 +155,13 @@ private struct PlanReader {
         sha256: try string(handler["sha256"], "a handler's sha256"))
     }
     if let inner = value["steps"], inner != .null {
-      step.codeSteps = try array(inner, "steps").map(self.step)
+      // docs/building/planning.md § "Its schema" - the use names its implementation, which
+      // each execute step under it runs, so a step's key covers it as when planned.
+      step.codeSteps = try array(inner, "steps").map(self.step).map { inner in
+        var inner = inner
+        if inner.execute != nil { inner.handler = step.handler }
+        return inner
+      }
     }
     step.asName = value["as"]?.stringValue
     if let key = value["key"] {

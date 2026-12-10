@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 4}}],
+ "message-contains": ["modes::mode"]}

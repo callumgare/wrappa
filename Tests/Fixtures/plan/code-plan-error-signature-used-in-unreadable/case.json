@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Signatures\" - used-in says build, launch or both; anything but a list of one or both makes the signature unreadable, as no answer does, never somewhere it may be used; a plan reaching a use of one with no answer fails there, with why"
+  ],
+  "about": "A signature whose used-in is [\"biuld\"] can't be read: the plan reaching its use fails there, saying why, rather than the instruction being usable everywhere.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/patcher": "rules.json"}
+}

@@ -21,7 +21,9 @@ extension Planning {
       refuse(useName, "its step \(index + 1) is neither an instruction nor an execute step", at: at)
       return nil
     }
-    if let text = Self.firstUnknown(in: step) {
+    // docs/extensions/extension-protocol.md § "At launch" - a step or call holding an
+    // unknown fails the plan; only a launch's use is sent one.
+    if flow.inLaunch, let text = Self.firstUnknown(in: step) {
       problems.append(
         Problem(
           check: "known-when-reached",
@@ -125,7 +127,8 @@ extension Planning {
       guard arguments.count == 1, let command = arguments[0].stringValue else {
         throw LineUnwritable(message: "\(instruction) takes one argument, its command, as text")
       }
-      guard !command.contains("\n"), !command.trimmingCharacters(in: .whitespaces).isEmpty else {
+      guard !Self.breaksLine(command), !command.trimmingCharacters(in: .whitespaces).isEmpty
+      else {
         throw LineUnwritable(message: "its command is one line, not empty")
       }
       words.append(command.replacingOccurrences(of: "$", with: "$$"))
@@ -136,16 +139,31 @@ extension Planning {
     return words.joined(separator: " ")
   }
 
+  /// Whether text holds a line break, `\r` or `\n`: a `\r\n` is one `Character`, so it's
+  /// looked for among the scalars.
+  static func breaksLine(_ text: String) -> Bool {
+    text.unicodeScalars.contains { $0 == "\n" || $0 == "\r" }
+  }
+
   /// A value as one word: text bare where it can be, quoted otherwise; anything else as
   /// its JSON, quoted.
+  ///
+  /// Text that would read as JSON (`123`, `true`, `[1]`, `"a"`) is written as an
+  /// expression, `${"123"}`, which keeps it text: a word with no `${…}` given to a slot
+  /// whose kind isn't text is read as JSON, quoted or not
+  /// (docs/wrappfile/types.md § "A value in a word").
   static func word(_ value: JSONValue) throws(LineUnwritable) -> String {
     let text: String
     switch value {
     case .string(let string):
-      if string.contains("\n") { throw LineUnwritable(message: "a value is one line") }
+      if breaksLine(string) { throw LineUnwritable(message: "a value is one line") }
+      if (try? JSONValue(json: string)) != nil { return "${" + quoted(string) + "}" }
+      // A `=` alone is what comes before an expression, and a word starting with one may
+      // be read as one written without its space.
       let plain =
         !string.isEmpty && !string.hasPrefix("--") && !string.hasPrefix("#")
-        && !["[", "{"].contains(string.first) && string.uppercased() != "AS"
+        && !string.hasPrefix("=") && !["[", "{"].contains(string.first)
+        && string.uppercased() != "AS"
         && !string.contains(where: { " \t\"$\\".contains($0) })
       if plain { return string }
       text = string
@@ -154,7 +172,12 @@ extension Planning {
     case .array, .object:
       text = value.jsonText
     }
-    return "\""
+    return quoted(text)
+  }
+
+  /// Text quoted as a word or an expression quotes it: a `"` doubled, a `$` written `$$`.
+  static func quoted(_ text: String) -> String {
+    "\""
       + text.replacingOccurrences(of: "\"", with: "\"\"")
       .replacingOccurrences(of: "$", with: "$$") + "\""
   }
@@ -170,21 +193,23 @@ extension Planning {
   ) async -> PlannedStep? {
     let at = expansion.uses.last!
     let needs = step["needs"] ?? [:]
-    guard needs.objectValue != nil else {
-      refuse(useName, "an execute step's needs are an object", at: at)
-      return nil
-    }
-    for (name, value) in [("needs", needs), ("stop", step["stop"] ?? .null)] {
-      if let text = Self.firstUnknown(in: value) {
-        problems.append(
-          Problem(
-            check: "known-when-reached",
-            message: "\(useName)'s execute step's \(name) holds \(text), which is known only when "
-              + "the launch reaches it: only its input may hold it", location: at))
-        return nil
+    // docs/extensions/extension-protocol.md § "At launch" - only a launch's use is sent
+    // unknowns, so only there is one in its needs or stop a value it can't have.
+    if flow.inLaunch {
+      for (name, value) in [("needs", needs), ("stop", step["stop"] ?? .null)] {
+        if let text = Self.firstUnknown(in: value) {
+          problems.append(
+            Problem(
+              check: "known-when-reached",
+              message: "\(useName)'s execute step's \(name) holds \(text), which is known only "
+                + "when the launch reaches it: only its input may hold it", location: at))
+          return nil
+        }
       }
     }
-    guard let checkedNeeds = checkedNeeds(needs, useName: useName, at: at) else { return nil }
+    guard let checkedNeeds = await checkedNeeds(needs, useName: useName, at: at) else {
+      return nil
+    }
     var calls: [PlannedStep] = []
     for (index, call) in (step["calls"]?.arrayValue ?? []).enumerated() {
       guard
@@ -193,8 +218,10 @@ extension Planning {
       calls += made
     }
     let input = step["execute"] ?? .null
+    // docs/building/planning.md § "Its schema" - unknowns are a launch's: `[]` in a build,
+    // where every value is known, and an object that looks like one is the handler's own.
     var recorded: [JSONValue] = []
-    for text in Self.unknowns(in: input)
+    for text in flow.inLaunch ? Self.unknowns(in: input) : []
     where !recorded.contains(where: { $0["unknown"] == .string(text) }) {
       guard let expression = values.unknowns[text] else {
         problems.append(
@@ -210,9 +237,11 @@ extension Planning {
       keyword: useName, options: [], arguments: [], at: at, via: expansion.via)
     planned.handler = handler
     planned.execute = PlannedExecute(
-      input: input, label: step["label"]?.stringValue, needs: checkedNeeds, calls: calls,
-      process: step["process"]?.boolValue ?? false, ready: step["ready"]?.boolValue ?? false,
+      input: input, label: step["label"]?.stringValue, needs: checkedNeeds.json,
+      calls: calls, process: step["process"]?.boolValue ?? false,
+      ready: step["ready"]?.boolValue ?? false,
       stop: step["stop"].flatMap { $0 == .null ? nil : $0 }, unknowns: recorded)
+    planned.stores = checkedNeeds.stores
     return planned
   }
 
@@ -234,110 +263,6 @@ extension Planning {
     let made = steps
     (steps, signals, processes) = saved
     return problems.count == problemsBefore ? made : nil
-  }
-
-  /// One file or program an execute step's work needs, its path written in full; nil
-  /// when it isn't allowed, which is reported.
-  private mutating func neededItem(
-    _ item: JSONValue, kind: String, useName: String, at location: SourceLocation
-  ) -> JSONValue? {
-    var item = item
-    var failed = false
-    if let program = item["program"]?.stringValue, kind == "fs-access" {
-      do {
-        _ = try ProgramResolver(searchPath: request.searchPath, access: access).resolve(
-          program)
-      } catch {
-        problems.append(
-          Problem(
-            check: error.check, message: "\(useName)'s work needs \(error.message)",
-            location: location))
-        failed = true
-      }
-    } else if let path = item["path"]?.stringValue {
-      let pinned = item["checksum"]?.stringValue != nil
-      if path.contains("://") {
-        if !pinned && !access.allowsRequest(path) {
-          problems.append(requestNotAllowed(path, useName: useName, at: location))
-          failed = true
-        }
-      } else {
-        let full = HostPath.full(path, folder: folder)
-        item = item.setting("path", .string(full))
-        if !pinned && !access.allows(URL(fileURLWithPath: full)) {
-          problems.append(
-            Problem(
-              check: "path-not-allowed",
-              message: "\(useName)'s work needs to read \(full), which is outside the app, "
-                + "and nothing allows reading it: allow its folder (--allow-path), or pin "
-                + "it with its checksum", location: location))
-          failed = true
-        }
-      }
-    }
-    return failed ? nil : item
-  }
-
-  /// An execute step's needs, each allowed as the build's rules allow it, a relative path
-  /// of the Mac's written in full from the use's folder
-  /// (docs/extensions/extension-protocol.md § "What it needs").
-  private mutating func checkedNeeds(
-    _ needs: JSONValue, useName: String, at location: SourceLocation
-  )
-    -> JSONValue?
-  {
-    var checked = needs.objectValue ?? [:]
-    var failed = false
-    for (kind, value) in (needs.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
-      switch kind {
-      case "fs-access", "downloads":
-        var items: [JSONValue] = []
-        for item in value.arrayValue ?? [] {
-          guard let made = neededItem(item, kind: kind, useName: useName, at: location) else {
-            failed = true
-            items.append(item)
-            continue
-          }
-          items.append(made)
-        }
-        checked[kind] = .array(items)
-      case "network-access":
-        for item in value.arrayValue ?? [] {
-          guard let url = item["url"]?.stringValue else { continue }
-          if item["checksum"]?.stringValue == nil && !access.allowsRequest(url) {
-            problems.append(requestNotAllowed(url, useName: useName, at: location))
-            failed = true
-          }
-        }
-      case "unlisted-downloads":
-        // docs/extensions/extension-protocol.md § "What it needs" - a build only.
-        if flow.inLaunch && value != false {
-          problems.append(
-            Problem(
-              check: "unlisted-downloads-at-launch",
-              message: "\(useName)'s work needs unlisted-downloads, which only a build has: a "
-                + "launch has no layer cache to keep what it fetched, and may be offline; list "
-                + "each download", location: location))
-          failed = true
-        }
-      case "mounts", "stores":
-        continue
-      default:
-        refuse(
-          useName, "its execute step needs \(kind), which isn't a need wrappa knows", at: location)
-        failed = true
-      }
-    }
-    return failed ? nil : .object(checked)
-  }
-
-  private func requestNotAllowed(_ url: String, useName: String, at location: SourceLocation)
-    -> Problem
-  {
-    Problem(
-      check: "request-not-allowed",
-      message: "\(useName)'s work needs to reach \(url), which nothing allows: allow it "
-        + "(--allow-net-req), or pin it with its checksum", location: location)
   }
 }
 

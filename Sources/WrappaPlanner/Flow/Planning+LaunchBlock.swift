@@ -103,8 +103,8 @@ extension Planning {
       return []
     case .unchecked(let name):
       if let found = definition(named: name) {
-        if let definition = codeDefinition(named: name) {
-          return await planCodeUse(node, definition: definition)
+        if let code = codeDefinition(named: name) {
+          return await planCodeUse(node, code: code)
         }
         _ = found
         return []
@@ -182,8 +182,8 @@ extension Planning {
   }
 
   mutating func launchUse(_ node: BoundNode, name: String) async -> [PlannedStep] {
-    if let definition = codeDefinition(named: name) {
-      return await planCodeUse(node, definition: definition)
+    if let code = codeDefinition(named: name) {
+      return await planCodeUse(node, code: code)
     }
     guard let frame = beginExpansion(node, name: name) else { return [] }
     let steps = await launchNodes(frame.definition.node.body ?? [])

@@ -1,0 +1,3 @@
+[{"when": {"action": "signature", "name": "INSTALL"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"edition": {"type": "string"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "lint"}, "answer": {}}]

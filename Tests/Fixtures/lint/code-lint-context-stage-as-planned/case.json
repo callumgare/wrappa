@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - context has only what's known without planning: used-in, stage and folder",
+    "docs/extensions/extension-protocol.md § \"The actions\" - context.stage is the stage the use is planned in, by its name, or null at the top level and in a launch"
+  ],
+  "about": "lint tells a module's use in the module's stage its stage as the plan does, tools::base, and a use in a LAUNCH block that it has none, null, as the plan then does too: each request matches a rule only with that context.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"lib/bin/check": "rules.json"}
+}

@@ -1,0 +1,9 @@
+STORE saves --key=com.example.code.saves
+REGISTER INSTRUCTION backup bin/backup
+APP --default-id=com.example.code
+BACKUP --case=1
+BACKUP --case=2
+BACKUP --case=3
+BACKUP --case=4
+BACKUP --case=5
+LAUNCH /usr/bin/true

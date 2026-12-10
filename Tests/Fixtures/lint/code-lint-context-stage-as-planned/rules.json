@@ -1,0 +1,10 @@
+[{"when": {"action": "signature", "name": "CHECK"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build", "launch"]}}},
+ {"when": {"action": "describe", "phase": "lint", "name": "CHECK", "context": {"used-in": "build", "stage": "tools::base"}},
+  "answer": {}, "times": 1},
+ {"when": {"action": "describe", "phase": "lint", "name": "CHECK", "context": {"used-in": "launch", "stage": null}},
+  "answer": {}, "times": 1},
+ {"when": {"action": "describe", "phase": "plan", "name": "CHECK", "context": {"used-in": "build", "stage": "tools::base"}},
+  "answer": {"steps": []}, "times": 1},
+ {"when": {"action": "describe", "phase": "plan", "name": "CHECK", "context": {"used-in": "launch", "stage": null}},
+  "answer": {"steps": []}, "times": 1}]

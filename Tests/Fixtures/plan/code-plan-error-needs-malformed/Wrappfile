@@ -1,0 +1,10 @@
+REGISTER INSTRUCTION patch bin/patcher
+APP --default-id=com.example.code
+PATCH --case=1
+PATCH --case=2
+PATCH --case=3
+PATCH --case=4
+PATCH --case=5
+PATCH --case=6
+PATCH --case=7
+LAUNCH /usr/bin/true

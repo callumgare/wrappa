@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - only a signal name nothing in any Wrappfile declares is held until the uses are planned; one a SIGNAL declares is read as any declared name is"
+  ],
+  "about": "In a file registering a code instruction, an ON SIGNAL above the SIGNAL declaring its name isn't held for a use to declare: it's reported as a name read above its declaration, as in a file with none, not as a signal nothing declares.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/fonts": "rules.json"}
+}

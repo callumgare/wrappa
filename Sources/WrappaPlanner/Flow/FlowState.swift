@@ -31,6 +31,9 @@ struct Expansion {
   var uses: [SourceLocation] = []
   /// The definitions being expanded, so none is expanded inside itself.
   var expanding: [DeclID] = []
+  /// Those of them that are code instructions, whose steps are known only once their
+  /// handlers answer, so a cycle through one is found while planning.
+  var code: Set<DeclID> = []
   /// What a name read in the body is written in front of in the launch: the module names
   /// the bodies being expanded are reached through, as the launch names their things.
   var readPrefix = ""

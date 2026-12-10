@@ -1,0 +1,9 @@
+{"code": "problems",
+ "problems": [
+   {"check": "kept-store-in-build", "at": {"file": "Wrappfile", "line": 4}},
+   {"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 5}},
+   {"check": "path-not-allowed", "at": {"file": "Wrappfile", "line": 6}},
+   {"check": "wrong-kind", "at": {"file": "Wrappfile", "line": 7}},
+   {"check": "kept-store-in-build", "at": {"file": "Wrappfile", "line": 8}}
+ ],
+ "message-contains": ["nothere", "/etc", "sha256="]}

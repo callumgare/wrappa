@@ -52,8 +52,8 @@ extension Planning {
       // A code instruction's: one with no signature fails here; one whose REGISTER failed
       // isn't reported again (docs/extensions/extension-points.md § "REGISTER").
       if definition(named: name) != nil {
-        if let definition = codeDefinition(named: name) {
-          await planCodeUse(node, definition: definition)
+        if let code = codeDefinition(named: name) {
+          await planCodeUse(node, code: code)
         }
         return
       }

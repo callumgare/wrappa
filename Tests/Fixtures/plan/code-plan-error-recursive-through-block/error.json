@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "recursive-instruction", "at": {"file": "Wrappfile", "line": 3}}],
+ "message-contains": ["OUTER › INNER › OUTER"]}

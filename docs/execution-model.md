@@ -158,7 +158,10 @@ limited is *when*, to keep three properties:
 - **Custom instructions are macros**, expanded while planning, and never
   recursive, directly or through others: a cycle is one error, at the
   first `REGISTER INSTRUCTION` of it in the file, naming the chain, as a
-  stage's is.
+  stage's is. A code instruction's steps are known only once its handler
+  answers, so a cycle through one (its step using it again, directly or
+  through others) is found as it's planned: the plan fails at the use that
+  closes it, naming the chain.
 - **User functions that return a value are left out for now**, not
   forbidden: a function returning a value is a second kind of callable, to
   take on when a Wrappfile needs one. There are no built-in functions yet

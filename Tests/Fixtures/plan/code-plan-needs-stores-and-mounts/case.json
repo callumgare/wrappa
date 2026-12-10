@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - mounts as a RUN's mount, a store declared; stores, in a build, a cache or session store; wrappa shows them all in wrappa plan, a relative path of the Mac's written in full from the use's folder",
+    "docs/building/planning.md § \"Its schema\" - stores are those the build uses, each once"
+  ],
+  "about": "A build use's execute step needs a cache store's folder, a session store mounted, and a bind of the case's own data folder: each is allowed, the stores are the plan's, and the bind's relative source is written in full.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/assets": "rules.json"}
+}
