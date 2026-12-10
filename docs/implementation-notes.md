@@ -265,8 +265,7 @@ its hash).
 
 *Leaning. Claude, 2026-11-14.* *Taken up by the M3 plan, 2026-12-09
 (autonomous run)*: its part M3a decides it
-(`.local/plans/in-progress/2026-12-09-m3-building.md`, moving to
-`docs/historical-plans/` when it's done).
+([historical-plans/2026-12-09-m3-building.md](historical-plans/2026-12-09-m3-building.md)).
 
 - **NAR is written by wrappa itself**, not by running Nix: it's a short
   format ([Nix Archive (NAR) format](https://nix.dev/manual/nix/latest/protocols/nix-archive)).
@@ -368,7 +367,7 @@ spec asks for that macOS makes hard, to weigh when each is planned.
   *Taken up by the M3 plan, 2026-12-09 (autonomous run)*: its part M3c
   decides containment in a build, with `sandbox_check`, and M4 the
   fallbacks for a launch
-  (`.local/plans/in-progress/2026-12-09-m3-building.md`).
+  ([historical-plans/2026-12-09-m3-building.md](historical-plans/2026-12-09-m3-building.md)).
   *Leaning, from a spike, 2026-12-04 (macOS 27.2):*
   - **Sandboxed, the sandbox finds them.** Each step's profile denies
     reading a marker file of its own and allows a control file beside it.
