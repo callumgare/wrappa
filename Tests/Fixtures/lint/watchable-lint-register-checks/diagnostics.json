@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "declared-twice", "at": {"line": 1}},
+  {"check": "declared-twice", "at": {"line": 2}},
+  {"check": "declared-twice", "at": {"line": 4}}
+]}

@@ -1,0 +1,4 @@
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-build-failed
+RUN --mount=type=marker,target=Resources/marker.txt,text=placed cat Resources/marker.txt && exit 3
+LAUNCH /usr/bin/true

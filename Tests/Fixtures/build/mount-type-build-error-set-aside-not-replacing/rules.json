@@ -1,0 +1,10 @@
+[{"when": {"action": "signature", "name": "swap"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "swap", "settings": {"target": "Resources/saves"}},
+  "answer": {"place": [{"execute": {"swap": "Resources/saves"}, "label": "swap saves", "needs": {}}],
+             "remove": [{"execute": {"unswap": "Resources/saves"}, "needs": {}}],
+             "writes": ["Resources/saves"]}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "build", "input": {"swap": "Resources/saves"}},
+  "do": [{"request": {"action": "set-aside", "path": "${REQUEST_TREE}/Resources/saves"}, "expect": {"error": {"$any": true}}}],
+  "answer": {}, "times": 1},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "build", "input": {"unswap": "Resources/saves"}},
+  "do": [{"sh": "rm -rf \"$TREE/Resources/saves\""}], "answer": {}, "times": 1}]

@@ -255,10 +255,10 @@ import WrappaTestSupport
               for case .object(let step) in steps {
                 #expect(
                   step.keys.contains {
-                    ["request", "send", "sh", "stderr", "hang", "exit"].contains($0)
+                    ["request", "send", "await", "sh", "stderr", "hang", "exit"].contains($0)
                   }
                     && Set(step.keys).isSubset(of: [
-                      "request", "send", "expect", "as", "sh", "stderr", "hang", "exit",
+                      "request", "send", "await", "expect", "as", "sh", "stderr", "hang", "exit",
                     ]), "\(fixture.name): \(step)")
               }
             }

@@ -1,0 +1,4 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN"},
+  {"keyword": "EDIT", "arguments": ["SharedSupport/prefix"], "handled-by": [{"point": "editor", "by": "reg:2", "steps": [{"execute": {"prefix": "SharedSupport/prefix", "set": "drift.mode=fast"}}]}], "at": {"file": "Wrappfile", "line": 4}}
+]}]}

@@ -1,0 +1,8 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-alive
+RUN mkdir -p Resources && touch Resources/user.reg
+EDIT Resources/user.reg --registry=a=1
+START /bin/sleep 300 AS server
+EDIT Resources/user.reg --registry=b=2
+STOP server
+LAUNCH /usr/bin/true

@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - each thing it finds it sends as a trigger, the watch request's id as watch, and wrappa answers each; unwatch ends it: the handler answers the unwatch, then the watch",
+    "docs/extensions/extension-protocol.md § \"The actions\" - watch: nothing, once wrappa has sent unwatch; unwatch: watch, the watch request's id"
+  ],
+  "about": "A watch, as wrappa holds one: sent watch, it sends two triggers, each answered ok before the next; once the driver disarms after the second, wrappa sends unwatch naming the watch's id; the handler answers the unwatch, then the watch, and wrappa ends the process.",
+  "do": "watch",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "register": {"path": "bin/handler"},
+  "replay": {"bin/handler": "transcript.jsonl"},
+  "request": {"allow-paths": ["$CASE_DIR"]},
+  "watch": {"provider": "watchable", "phase": "build", "name": "PORT-OPEN", "arguments": [8123], "context": {"used-in": "build", "stage": "default", "folder": "$CASE_DIR"}},
+  "fields": {"type": "object", "properties": {"port": {"type": "integer"}}},
+  "needs": {},
+  "unwatch-after-triggers": 2
+}

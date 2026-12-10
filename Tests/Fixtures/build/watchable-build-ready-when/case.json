@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - START --ready-when arms the signal with the started process until its first trigger",
+    "docs/extensions/extension-protocol.md § \"Watching\" - unwatch ends it: wrappa sends it when the signal is disarmed (its first trigger for --ready-when)",
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - written with its arguments, it's a watcher: after an ON, or as a SIGNAL's one line ON"
+  ],
+  "about": "A START given --ready-when=up, a signal watched by a registered watchable: the START waits for the watcher's trigger, a second after it's watched, before the next step runs; the trigger disarms the signal, so unwatch is sent and answered, once.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "after": {"not-running": ["watchable-build-ready-when-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

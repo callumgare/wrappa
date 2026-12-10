@@ -1,0 +1,10 @@
+USE ./modules/net.wrappfile
+APP --default-id=com.example.watchable-launch-on-heard
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL up ON NET::PORT-OPEN 8123
+  ON SIGNAL up
+    RUN echo "heard ${signal.up.port}" > "$HOME/heard.txt"
+  END
+  RUN until [ -e "$HOME/heard.txt" ]; do sleep 0.05; done
+END

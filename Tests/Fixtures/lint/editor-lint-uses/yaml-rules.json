@@ -1,0 +1,3 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "lint", "target": "Resources/a.yml", "options": [{"name": "yaml", "value": "bad"}]}, "answer": {"error": "--yaml=bad isn't <key>=<value>"}, "times": 1},
+ {"when": {"provider": "editor", "action": "describe", "phase": "lint", "target": {"unknown": "${input.file}"}, "options": [{"name": "yaml", "value": "a.b=2"}], "create": true, "context": {"used-in": "build", "stage": null}}, "answer": {"unchecked": true}, "times": 1},
+ {"when": {"action": "describe"}, "answer": {}}]

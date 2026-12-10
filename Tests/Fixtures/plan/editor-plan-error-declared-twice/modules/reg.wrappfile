@@ -1,0 +1,1 @@
+REGISTER EDITOR --option=registry --option=registry-remove bin/reg

@@ -1,0 +1,3 @@
+[{"$inOrder": [{"kind": "trigger", "signal": "port-up", "data": {"port": 8123}}, {"kind": "trigger", "signal": "heard", "data": {"port": 8123}}]},
+ {"$inOrder": [{"kind": "trigger", "signal": "port-up"}], "$only": {"kind": "trigger", "signal": "port-up"}},
+ {"$inOrder": [{"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 15}}, "outcome": "ran"}]}]

@@ -1,0 +1,9 @@
+[{"when": {"action": "signature", "name": "drive"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"letter": {"type": "string"}, "source": {"type": "string", "format": "wrappa:host-relative-path"}}, "required": ["letter", "source"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "settings": {"letter": "d", "source": "$CASE_DIR/disc"}},
+  "answer": {"place": [{"execute": {"step": "place-1"}, "needs": {"mounts": [{"type": "bind", "source": "$CASE_DIR/disc", "target": "SharedSupport/.drives/d"}]}},
+                       {"execute": {"step": "place-2"}, "needs": {}}],
+             "remove": [{"execute": {"step": "remove-1"}, "needs": {}},
+                        {"execute": {"step": "remove-2"}, "needs": {}}],
+             "writes": ["SharedSupport/prefix/dosdevices/d:"]}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "build", "input": {"step": {"$matches": "^(place|remove)-[12]$"}}},
+  "do": [{"sh": "[ -f \"$TREE/SharedSupport/.drives/d/label.txt\" ] || { echo \"$INPUT_STEP: the drive's mount isn't in place\" >&2; exit 1; }"}], "answer": {}, "times": 4}]

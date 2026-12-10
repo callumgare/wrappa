@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - each name is registered, so one another editor in the stage already has is an error; its names aren't namespaced through a module, so a module's editor and the importing file's registering one name collide, declared-twice at the registration that comes second"
+  ],
+  "about": "A module's editor takes --registry, and the Wrappfile registers an editor of --registry too: editor options aren't namespaced, so the Wrappfile's registration fails the plan with declared-twice.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/reg": "rules.json", "modules/bin/reg": "rules.json"}
+}

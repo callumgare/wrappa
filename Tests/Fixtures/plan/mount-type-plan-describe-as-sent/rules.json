@@ -1,0 +1,13 @@
+[{"when": {"provider": "mount-type", "action": "signature", "phase": "lint", "name": "drive"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"letter": {"type": "string"}, "cdrom": {"type": "boolean"}, "label": {"type": "string"}, "source": {"type": "array", "items": {"type": "string", "format": "wrappa:host-relative-path"}}}, "required": ["letter", "source"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "drive",
+           "settings": {"type": {"$absent": true}, "letter": "d", "cdrom": true, "label": "DISC_ONE", "source": ["$CASE_DIR/discs/disc-1"]},
+           "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/mount-type-plan-describe-as-sent/?$"}, "platform": {"arch": "arm64", "macos": "15.4"}, "alive": []}},
+  "answer": {"place": [{"execute": {"place": "d"}, "label": "drive D:", "needs": {"mounts": [{"type": "bind", "source": "$CASE_DIR/discs/disc-1", "target": "SharedSupport/.drives/d"}]}}],
+             "remove": [{"execute": {"remove": "d"}, "needs": {}}],
+             "writes": ["SharedSupport/prefix/dosdevices/d:", "SharedSupport/prefix/system.reg"]}, "times": 1},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "drive",
+           "settings": {"letter": "e", "source": ["$CASE_DIR/discs/disc-1", "$CASE_DIR/discs/disc-2"]}},
+  "answer": {"place": [{"execute": {"place": "e"}, "needs": {}}], "remove": [{"execute": {"remove": "e"}, "needs": {}}], "writes": ["SharedSupport/prefix/dosdevices/e:"]}, "times": 1},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "drive",
+           "settings": {"letter": "f", "source": ["$CASE_DIR/discs/disc-2"]}},
+  "answer": {"place": [{"execute": {"place": "f"}, "needs": {}}], "remove": [{"execute": {"remove": "f"}, "needs": {}}], "writes": ["SharedSupport/prefix/dosdevices/f:"]}, "times": 1}]

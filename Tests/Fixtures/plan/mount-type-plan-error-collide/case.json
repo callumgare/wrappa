@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - two mounts writing the same path collide, which fails the plan: a type says where it writes; two --mounts of one RUN are in place at once; it's mounts-collide, at the line that places the second",
+    "docs/extensions/extension-protocol.md § \"Mount types\" - writes is every path in the tree its steps change, for wrappa to refuse two mounts that collide",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "Two drives mounted for one RUN both write the prefix's system.reg: the plan fails with mounts-collide at the RUN's line, naming the path.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/drive": "rules.json"}
+}

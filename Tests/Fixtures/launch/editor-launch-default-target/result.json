@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "ended before it opened a window: its launch.s steps all ran"}}], "$only": {"kind": "error-shown"}}],
+  "files": {
+    "$HOME/Library/Application Support/com.example.editor-launch-default/stores/com.example.editor-launch-default.prefix/contents/user.reg": {"type": "file", "contents": "drift.mode=fast\n"}
+  }
+}

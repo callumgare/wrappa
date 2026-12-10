@@ -1,0 +1,2 @@
+[{"when": {"provider": "watchable", "action": "signature"}, "answer": {"signature": {"arguments": {"type": "array", "maxItems": 0}, "fields": {"type": "object", "properties": {}}, "needs": {}}}},
+ {"when": {"action": "watch"}, "answer": {}, "times": 0}]

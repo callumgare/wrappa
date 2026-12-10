@@ -1,0 +1,5 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-refused
+RUN mkdir -p Resources && touch Resources/user.reg
+EDIT Resources/user.reg --registry=no-equals-sign
+LAUNCH /usr/bin/true

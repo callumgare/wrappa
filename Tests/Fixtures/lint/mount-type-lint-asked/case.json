@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - lint sends a mount type's describe in the lint phase for every use it finds; what isn't known yet is marked {\"unknown\": …}; context has only used-in, stage and folder; error fails lint at the use's line; unchecked: true is listed",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a mount type's describe, in lint, answers a check's answer",
+    "docs/extensions/extension-protocol.md § \"Mount types\" - settings in describe are the mount's, type aside, each resolved by its kind; a setting whose schema is an array is a list however many times it's given"
+  ],
+  "about": "Without the input one mount's source reads, lint can't plan, but asks the drive type about each mount in the lint phase: one it refuses fails at its line (refused), and the one whose source is {\"unknown\": \"${input.disc}\"} (a list of one, as its schema is a list) is answered unchecked, and listed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/drive": "rules.json"}
+}

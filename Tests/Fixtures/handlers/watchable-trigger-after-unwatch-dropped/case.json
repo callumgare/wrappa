@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - a trigger sent after unwatch is dropped: it's answered {\"ok\": true}, so a handler waiting for its answer goes on to answer the unwatch, but the signal isn't triggered"
+  ],
+  "about": "A trigger sent after wrappa's unwatch, before the handler answers it: wrappa answers it ok, so the handler goes on, but drops it; the watch ends with the one trigger before the unwatch.",
+  "do": "watch",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "register": {"path": "bin/handler"},
+  "replay": {"bin/handler": "transcript.jsonl"},
+  "request": {"allow-paths": ["$CASE_DIR"]},
+  "watch": {"provider": "watchable", "phase": "build", "name": "PORT-OPEN", "arguments": [8123], "context": {"used-in": "build", "stage": "default", "folder": "$CASE_DIR"}},
+  "fields": {"type": "object", "properties": {"port": {"type": "integer"}}},
+  "needs": {},
+  "unwatch-after-triggers": 1
+}

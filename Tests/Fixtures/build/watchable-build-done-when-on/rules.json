@@ -1,0 +1,8 @@
+[{"when": {"provider": "watchable", "action": "signature", "phase": "lint", "name": "PORT-OPEN"}, "answer": {"signature": {"arguments": {"type": "array", "prefixItems": [{"type": "integer"}], "minItems": 1, "maxItems": 1}, "fields": {"type": "object", "properties": {"port": {"type": "integer"}}}, "needs": {}}}},
+ {"when": {"provider": "watchable", "action": "watch", "phase": "build", "name": "PORT-OPEN", "arguments": [8123],
+           "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/watchable-build-done-when-on/?$"}, "platform": {"$absent": true}, "states": {"$absent": true}, "alive": {"$absent": true}},
+           "process": {"pid": {"$any": true}, "path": {"$any": true}}},
+  "do": [{"request": {"action": "trigger", "watch": "${REQUEST_ID}", "data": {"port": 8123}}, "expect": {"ok": true}},
+         {"await": {"provider": "watchable", "action": "unwatch", "watch": "${REQUEST_ID}"}}],
+  "answer": {}, "times": 1},
+ {"when": {"provider": "watchable", "action": "unwatch", "phase": "build", "name": "PORT-OPEN", "watch": {"$any": true}}, "answer": {}, "times": 1}]

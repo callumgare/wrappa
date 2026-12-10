@@ -1,0 +1,2 @@
+[{"when": {"action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"action": "describe", "phase": "plan"}, "answer": {"place": [{"execute": {"write": "Resources/marker.txt"}, "needs": {}}], "remove": [{"execute": {"remove": "Resources/marker.txt"}, "needs": {}}], "writes": ["Resources/marker.txt", "../../outside.txt"]}, "times": 1}]

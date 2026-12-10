@@ -1,0 +1,7 @@
+REGISTER WATCHABLE LOG bin/watch
+REGISTER WATCHABLE build bin/watch
+REGISTER WATCHABLE PORT-OPEN bin/watch
+REGISTER WATCHABLE port-open bin/watch
+APP --default-id=com.example.watchable-register
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

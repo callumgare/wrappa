@@ -1,0 +1,6 @@
+[{"when": {"provider": "watchable", "action": "signature", "phase": "lint", "name": "PORT-OPEN"}, "answer": {"signature": {"arguments": {"type": "array", "prefixItems": [{"type": "integer"}], "minItems": 1, "maxItems": 1}, "fields": {"type": "object", "properties": {"port": {"type": "integer"}}}, "needs": {}}}},
+ {"when": {"provider": "watchable", "action": "watch", "phase": "launch", "name": "PORT-OPEN", "arguments": [8123], "context": {"used-in": "launch"}},
+  "do": [{"request": {"action": "trigger", "watch": "${REQUEST_ID}", "data": {"port": 8123}}, "expect": {"ok": true}},
+         {"await": {"action": "unwatch", "watch": "${REQUEST_ID}"}}],
+  "answer": {}, "times": 1},
+ {"when": {"provider": "watchable", "action": "unwatch", "phase": "launch"}, "answer": {}, "times": 1}]

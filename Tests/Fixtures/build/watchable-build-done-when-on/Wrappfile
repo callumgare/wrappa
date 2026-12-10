@@ -1,0 +1,16 @@
+USE ./modules/net.wrappfile
+APP --default-id=com.example.watchable-build-done-when-on
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL port-up
+  PARAM server --kind=process
+  ON NET::PORT-OPEN 8123
+END
+SIGNAL heard
+  ON MANUAL TRIGGER
+  FIELD port --kind=number
+END
+ON SIGNAL port-up
+  TRIGGER heard --port=${signal.port-up.port}
+END
+RUN --done-when=port-up MacOS/helper --tag=watchable-build-done-when-on-$RUN sleep 300
+LAUNCH /usr/bin/true

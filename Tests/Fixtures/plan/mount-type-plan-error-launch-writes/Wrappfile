@@ -1,0 +1,7 @@
+STORE saves --key=com.example.mount-type-launch-writes.saves
+REGISTER MOUNT-TYPE swap bin/swap
+APP --default-id=com.example.mount-type-launch-writes
+RUN /usr/bin/true
+LAUNCH
+  RUN --mount=type=swap,folder=${store.saves}/config /usr/bin/true
+END

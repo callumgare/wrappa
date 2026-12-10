@@ -1,0 +1,7 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN"},
+  {"keyword": "EDIT", "at": {"line": 4}, "handled-by": [{"point": "editor", "steps": [{"execute": {"file": "Resources/user.reg", "set": "a=1"}, "calls": []}]}]},
+  {"keyword": "START"},
+  {"keyword": "EDIT", "at": {"line": 6}, "alive": [{"process": "server"}], "handled-by": [{"point": "editor", "steps": [{"execute": {"file": "Resources/user.reg", "set": "b=2", "through": "server"}, "calls": [{"keyword": "RUN"}]}]}]},
+  {"keyword": "STOP"}
+]}]}

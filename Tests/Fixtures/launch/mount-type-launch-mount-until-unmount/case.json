@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"The block form\" - a mount in it is of a module's mount type usable at launch, by a RUN's --mount or a MOUNT, lasting until its step ends, its UNMOUNT, or the launch's end",
+    "docs/wrappfile/instructions.md § \"MOUNT\" - in a launch, only a mount of a type usable there, whose target is outside the app; it lasts until its UNMOUNT or the launch's end",
+    "docs/extensions/executable-handlers.md § \"Mount types\" - its steps' work is done as a code instruction's is, unsandboxed at launch; the steps that place it run at its MOUNT, those that remove it at its UNMOUNT",
+    "docs/extensions/extension-protocol.md § \"Mount types\" - in a launch, a setting known only when reached is {\"unknown\": …}, carried in its steps' input and filled in when the step runs",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a mount type's execute in the launch phase is sent context.alive as it is when the request is sent"
+  ],
+  "about": "In a LAUNCH block, a MOUNT of a launch-usable type is placed by its place step (sent the store file filled in, and context.alive holding the started server), which the next RUN sees, and removed at its UNMOUNT by its remove step, so the RUN after finds it gone.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

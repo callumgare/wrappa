@@ -1,0 +1,6 @@
+USE ./modules/net.wrappfile
+APP --default-id=com.example.watchable-needs
+SIGNAL up ON NET::PORT-OPEN 8123
+SIGNAL prefs ON NET::PREFS-CHANGED
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

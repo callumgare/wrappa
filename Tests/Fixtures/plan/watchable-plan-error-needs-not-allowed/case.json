@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - what its watching needs, its signature's needs, is checked when the build is planned, at each watcher of it the plan reaches: a path the build may not read is path-not-allowed, a URL it may not request request-not-allowed",
+    "docs/extensions/extension-protocol.md § \"Watching\" - the needs its watching has, checked when the build is planned, as an execute step's are",
+    "docs/extensions/extension-protocol.md § \"What it needs\" - network-access is allowed by the rules for a request wrappa makes; an fs-access path by the rules for a path outside the app",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "Two registered watchables whose signatures need what this build doesn't allow, a request to localhost and a preferences file of the Mac's: the plan fails at each watcher's line, request-not-allowed and path-not-allowed, and nothing is watched.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

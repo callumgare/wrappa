@@ -1,0 +1,4 @@
+[{"when": {"provider": "mount-type", "action": "signature", "phase": "lint", "name": "drive"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"letter": {"type": "string"}, "cdrom": {"type": "boolean"}, "label": {"type": "string"}, "source": {"type": "array", "items": {"type": "string", "format": "wrappa:host-relative-path"}}}, "required": ["letter", "source"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "lint", "name": "drive", "settings": {"letter": "e", "cdrom": true, "source": ["$CASE_DIR/discs/disc-1", "$CASE_DIR/discs/disc-2"]}}, "answer": {}, "times": 1},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "settings": {"letter": "e"}}, "answer": {"place": [], "remove": [], "writes": []}},
+ {"when": {"provider": "mount-type", "action": "describe"}, "answer": {}, "times": 0}]

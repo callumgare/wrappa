@@ -1,0 +1,9 @@
+[{"when": {"provider": "mount-type", "action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"file": {"type": "string"}}, "required": ["file"], "additionalProperties": false}, "used-in": ["launch"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "settings": {"file": {"unknown": "${store.saves}/marker.txt"}}, "context": {"used-in": "launch"}},
+  "answer": {"place": [{"execute": {"do": "place", "file": {"unknown": "${store.saves}/marker.txt"}}, "label": "place the marker", "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "remove": [{"execute": {"do": "remove", "file": {"unknown": "${store.saves}/marker.txt"}}, "label": "remove the marker", "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "writes": []}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "name": "marker", "input": {"do": "place", "file": {"$matches": "/contents/marker\\.txt$"}}, "context": {"alive": [{"as": "server", "by-this-handler": false}]}},
+  "do": [{"sh": "echo placed > \"$INPUT_FILE\""}], "answer": {}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "name": "marker", "input": {"do": "remove", "file": {"$matches": "/contents/marker\\.txt$"}}},
+  "do": [{"sh": "rm -f \"$INPUT_FILE\""}], "answer": {}}]

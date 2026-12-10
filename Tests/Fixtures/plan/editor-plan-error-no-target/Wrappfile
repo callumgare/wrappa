@@ -1,0 +1,5 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-no-target
+RUN /usr/bin/true
+EDIT --registry=drift.mode=fast
+LAUNCH /usr/bin/true

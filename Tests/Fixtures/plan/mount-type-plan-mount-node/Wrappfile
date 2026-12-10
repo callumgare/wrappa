@@ -1,0 +1,8 @@
+USE ./modules/drives.wrappfile
+APP --default-id=com.example.mount-type-node
+MOUNT type=drives::drive,letter=d,source=discs/disc-1 AS d
+RUN /usr/bin/true
+UNMOUNT d
+MOUNT type=drives::drive,letter=d,source=discs/disc-2 AS d2
+UNMOUNT d2
+LAUNCH /usr/bin/true

@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - one that doesn't answer unwatch within its time (a minute) is ended as a process wrappa stops is, with a warning in the log, failing nothing, as the signal is disarmed already",
+    "docs/extensions/extension-protocol.md § \"Processes\" - stop and unwatch have their own time limits"
+  ],
+  "about": "A registered watchable that triggers, then never answers the unwatch its signal's disarming sends: once its time has passed (shortened by handler-time-limit), its process is ended with a warning in the log, and the RUN and the build succeed.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "after": {"not-running": ["watchable-build-unwatch-never-answered-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"},
+  "handler-time-limit": 10
+}

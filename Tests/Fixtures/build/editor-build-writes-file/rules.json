@@ -1,0 +1,4 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan", "target": "Resources/user.reg", "context": {"alive": []}},
+  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "set": "drift.mode=fast"}, "label": "write user.reg", "needs": {}, "calls": []}]}},
+ {"when": {"provider": "editor", "action": "execute", "phase": "build", "name": {"$absent": true}, "input": {"file": "Resources/user.reg", "set": "drift.mode=fast"}},
+  "do": [{"sh": "printf '%s\\n' \"$INPUT_SET\" >> \"$TREE/$INPUT_FILE\""}], "answer": {}, "times": 1}]

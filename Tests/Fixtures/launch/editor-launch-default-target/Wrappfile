@@ -1,0 +1,7 @@
+STORE prefix --key=com.example.editor-launch-default.prefix
+REGISTER EDITOR --option=registry --default-target=SharedSupport/prefix bin/reg
+APP --default-id=com.example.editor-launch-default
+RUN mkdir -p SharedSupport/prefix
+LAUNCH
+  EDIT --registry=drift.mode=fast
+END

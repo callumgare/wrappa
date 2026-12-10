@@ -1,0 +1,7 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-build-alive
+RUN mkdir -p Resources && printf 'REGEDIT4\n' > Resources/user.reg
+START /bin/sleep 300 AS server
+EDIT Resources/user.reg --registry=drift.mode=fast
+STOP server
+LAUNCH /usr/bin/true

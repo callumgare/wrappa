@@ -1,0 +1,2 @@
+[{"when": {"action": "signature"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string"}}, "additionalProperties": false}, "used-in": ["launch"], "replaces-target": false}}},
+ {"when": {"action": "describe"}, "answer": {}, "times": 0}]

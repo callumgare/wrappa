@@ -1,0 +1,1 @@
+[{"$inOrder": [{"level": "warning", "message": {"$matches": "unwatch"}}]}]

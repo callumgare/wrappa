@@ -1,0 +1,6 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan", "target": "Resources/user.reg", "context": {"alive": [{"as": "server", "by-this-handler": false}]}},
+  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "through": "server"}, "label": "regedit through the server", "needs": {},
+                        "calls": [{"instruction": "RUN", "options": [], "arguments": ["printf '%s\\n' 'drift.mode=fast (through regedit)' >> Resources/user.reg"]}]}]}},
+ {"when": {"provider": "editor", "action": "execute", "phase": "build", "input": {"through": "server"}},
+  "do": [{"request": {"action": "call", "instruction": "RUN", "options": [], "arguments": ["printf '%s\\n' 'drift.mode=fast (through regedit)' >> Resources/user.reg"]}, "expect": {"ok": true}}],
+  "answer": {}, "times": 1}]

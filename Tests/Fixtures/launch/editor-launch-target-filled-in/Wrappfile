@@ -1,0 +1,7 @@
+STORE saves --key=com.example.editor-launch-target.saves
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-launch-target
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.saves}/user.reg --registry=drift.mode=fast --create
+END

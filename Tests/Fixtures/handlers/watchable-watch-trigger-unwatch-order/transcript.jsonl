@@ -1,0 +1,11 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "w"}, "provider": "watchable", "action": "watch", "name": "PORT-OPEN", "arguments": [8123], "context": {"used-in": "build"}}}
+{"←": {"type": "request", "id": "t1", "action": "trigger", "watch": {"$ref": "w"}, "data": {"port": 8123}}}
+{"→": {"type": "response", "id": "t1", "ok": true}}
+{"←": {"type": "request", "id": "t2", "action": "trigger", "watch": {"$ref": "w"}, "data": {"port": 8124}}}
+{"→": {"type": "response", "id": "t2", "ok": true}}
+{"→": {"type": "request", "id": {"$capture": "u"}, "action": "unwatch", "watch": {"$ref": "w"}}}
+{"←": {"type": "response", "id": {"$ref": "u"}}}
+{"←": {"type": "response", "id": {"$ref": "w"}}}
+{"→end": true}

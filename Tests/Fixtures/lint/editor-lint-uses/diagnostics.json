@@ -1,0 +1,7 @@
+{"errors": [
+  {"check": "unknown-option", "at": {"line": 3}},
+  {"check": "wrong-argument-count", "at": {"line": 7}},
+  {"check": "two-editors", "at": {"line": 8}},
+  {"check": "refused", "message": {"$matches": "isn't <key>=<value>"}, "at": {"line": 10}}
+],
+ "unchecked": [{"keyword": "EDIT", "at": {"file": "Wrappfile", "line": 11}}]}

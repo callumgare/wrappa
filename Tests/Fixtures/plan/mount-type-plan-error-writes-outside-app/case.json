@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Mount types\" - writes is every path in the tree its steps change; a path that leaves the app fails the plan (refused)",
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - wrappa's rules hold on what it does"
+  ],
+  "about": "A mount type answering that its steps write a path that leaves the app (../../outside.txt) fails the plan (refused) at the RUN's line, naming it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

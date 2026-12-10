@@ -1,0 +1,3 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan"},
+  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "set": "drift.mode=fast"}, "label": "write user.reg", "needs": {}, "calls": []}]}},
+ {"when": {"provider": "editor", "action": "execute", "phase": "build"}, "answer": {"error": "the registry hive is locked"}, "times": 1}]

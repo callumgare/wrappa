@@ -1,0 +1,3 @@
+[{"when": {"provider": "watchable", "action": "signature", "name": "PORT-OPEN"}, "answer": {"signature": {"arguments": {"type": "array", "prefixItems": [{"type": "integer"}], "minItems": 1, "maxItems": 1}, "fields": {"type": "object", "properties": {"port": {"type": "integer"}}}, "needs": {"network-access": [{"url": "http://localhost:8123/"}]}}}},
+ {"when": {"provider": "watchable", "action": "signature", "name": "PREFS-CHANGED"}, "answer": {"signature": {"arguments": {"type": "array", "maxItems": 0}, "fields": {"type": "object", "properties": {}}, "needs": {"fs-access": [{"path": "/Library/Preferences/com.example.watchable-needs.plist"}]}}}},
+ {"when": {"action": "watch"}, "answer": {}, "times": 0}]

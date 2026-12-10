@@ -1,0 +1,5 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-two
+RUN mkdir -p Resources && touch Resources/user.reg
+EDIT Resources/user.reg --registry=drift.mode=fast --ini=Video.Width=1280
+LAUNCH /usr/bin/true

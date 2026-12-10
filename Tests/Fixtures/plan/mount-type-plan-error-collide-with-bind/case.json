@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - two mounts collide when both are in place at once (a MOUNT in place beside a RUN's --mount) and a path one writes is the same as one the other writes, or inside it; what wrappa's own write is their target; it's mounts-collide, at the line that places the second",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A bind MOUNT's target is SharedSupport/shared, and while it's in place a RUN mounts a drive whose type writes SharedSupport/shared/f.lnk, inside that target: the plan fails with mounts-collide at the RUN's line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/drive": "rules.json"}
+}

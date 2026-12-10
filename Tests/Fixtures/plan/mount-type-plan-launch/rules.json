@@ -1,0 +1,6 @@
+[{"when": {"provider": "mount-type", "action": "signature", "phase": "lint", "name": "swap"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"folder": {"type": "string"}}, "required": ["folder"], "additionalProperties": false}, "used-in": ["launch"], "replaces-target": true}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "swap", "settings": {"folder": {"unknown": "${store.saves}/config"}},
+           "context": {"used-in": "launch", "stage": null, "alive": {"$absent": true}, "platform": {"$absent": true}}},
+  "answer": {"place": [{"execute": {"swap": {"unknown": "${store.saves}/config"}}, "label": "swap config in", "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "remove": [{"execute": {"unswap": {"unknown": "${store.saves}/config"}}, "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "writes": []}, "times": 1}]

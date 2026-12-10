@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`set-aside`: moving a target's contents aside\" - sent by a mount type's place step, for a type whose signature has replaces-target, with the path its target resolved to; wrappa moves what's at the path aside and puts it back once the mount's last remove step has run; it's answered once the path is free",
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a type may replace its target, saying so in its signature: its target may then exist, unlike any other mount's; wrappa puts it back when the mount is removed",
+    "docs/extensions/executable-handlers.md § \"Mount types\" - one that replaces its target asks wrappa, as it's placed, to set the path its target resolved to aside, and wrappa puts it back after its remove steps",
+    "docs/wrappfile/instructions.md § \"RUN\" - the one exception is a module's mount type that replaces its target: wrappa sets what's there aside while the mount is in place"
+  ],
+  "about": "A type that replaces its target mounts over Resources/saves, which exists: its place step asks wrappa to set the folder aside, finds the path free and puts its own folder there, which the command reads; its remove step deletes it, and wrappa puts the original folder back.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/swap": "rules.json"}
+}

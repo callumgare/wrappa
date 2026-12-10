@@ -1,0 +1,1 @@
+[{"$inOrder": [{"kind": "trigger", "signal": "port-up", "data": {"port": 8123}}], "$only": {"kind": "trigger"}}]

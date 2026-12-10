@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - a trigger whose data doesn't match its fields is answered with an error, and fails the step that armed the signal; a signal is disarmed, and unwatch sent, however what armed it ends, a failure included"
+  ],
+  "about": "A trigger whose data doesn't match the signal's fields (port as text): wrappa answers it with an error, never triggers with it, and the watch fails, naming the field; wrappa then sends unwatch, which the handler answers, then the watch.",
+  "do": "watch",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "register": {"path": "bin/handler"},
+  "replay": {"bin/handler": "transcript.jsonl"},
+  "request": {"allow-paths": ["$CASE_DIR"]},
+  "watch": {"provider": "watchable", "phase": "build", "name": "PORT-OPEN", "arguments": [8123], "context": {"used-in": "build", "stage": "default", "folder": "$CASE_DIR"}},
+  "fields": {"type": "object", "properties": {"port": {"type": "integer"}}},
+  "needs": {}
+}

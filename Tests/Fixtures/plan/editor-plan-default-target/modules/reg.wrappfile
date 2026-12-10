@@ -1,0 +1,2 @@
+CONST prefix = "SharedSupport/prefix"
+REGISTER EDITOR --option=registry --default-target=${const.prefix} bin/reg

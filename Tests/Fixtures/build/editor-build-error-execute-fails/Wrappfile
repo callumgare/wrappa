@@ -1,0 +1,5 @@
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-build-fails
+RUN mkdir -p Resources && printf 'REGEDIT4\n' > Resources/user.reg
+EDIT Resources/user.reg --registry=drift.mode=fast
+LAUNCH /usr/bin/true

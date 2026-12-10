@@ -1,0 +1,13 @@
+USE ./modules/drives.wrappfile
+REGISTER MOUNT-TYPE bind bin/own
+REGISTER MOUNT-TYPE swap bin/own
+REGISTER MOUNT-TYPE swap bin/own
+REGISTER MOUNT-TYPE keyed bin/keyed
+APP --default-id=com.example.mount-type-register
+RUN /usr/bin/true
+STAGE game
+  RUN --mount=type=swap,target=Resources/x /usr/bin/true
+END
+LAUNCH
+  RUN --mount=type=drives::drive,letter=d,source=discs/disc-1 /usr/bin/true
+END

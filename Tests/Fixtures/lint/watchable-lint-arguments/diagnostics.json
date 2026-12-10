@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "wrong-argument-count", "at": {"line": 4}},
+  {"check": "wrong-kind", "at": {"line": 5}},
+  {"check": "unknown-option", "at": {"line": 6}},
+  {"check": "unknown-instruction", "at": {"line": 7}}
+]}

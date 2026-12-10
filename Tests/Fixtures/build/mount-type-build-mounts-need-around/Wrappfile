@@ -1,0 +1,4 @@
+REGISTER MOUNT-TYPE drive bin/drive
+APP --default-id=com.example.mount-type-build-around
+RUN --mount=type=drive,letter=d,source=disc mkdir -p Resources && cat SharedSupport/.drives/d/label.txt > Resources/seen.txt
+LAUNCH /usr/bin/true

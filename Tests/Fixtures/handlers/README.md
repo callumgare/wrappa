@@ -41,6 +41,20 @@ line of `exchange.jsonl` to `wrappa-test-handler`'s kit types and matching
 each `←` line, over descriptor 3 and in-process. The types are described at
 the top of `Tests/WrappaTestHandler/KitProgram.swift`.
 
+## Watching (`"do": "watch"`, `watchable-*`)
+
+M5f's. wrappa's side of a watch, below the planner and the build: the
+case's handler is read from its `register` path, then sent one `watch`
+as a build arming a signal would send it, its triggers checked against
+the case's `fields`, and the signal disarmed (`unwatch` sent) after
+`unwatch-after-triggers` of them, or once a trigger fails.
+
+| Cases | What they show |
+| --- | --- |
+| `watchable-watch-trigger-unwatch-order` | `watch`, each `trigger` answered, `unwatch` naming the watch, then the unwatch's response before the watch's |
+| `watchable-trigger-after-unwatch-dropped` | a trigger after `unwatch` answered `ok` but dropped |
+| `watchable-trigger-bad-data` | a trigger that doesn't match `fields` answered with an error, failing the watch, which is still sent `unwatch` |
+
 ## Scripts
 
 The `/bin/sh` handlers use nothing but the shell (`read -r line <&3`,

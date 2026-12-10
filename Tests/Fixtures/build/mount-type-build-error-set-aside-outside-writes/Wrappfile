@@ -1,0 +1,5 @@
+REGISTER MOUNT-TYPE swap bin/swap
+APP --default-id=com.example.mount-type-aside-outside
+RUN mkdir -p Resources/saves Resources/other && echo original > Resources/other/original.txt
+RUN --mount=type=swap,target=Resources/saves /usr/bin/true
+LAUNCH /usr/bin/true

@@ -1,0 +1,5 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan", "options": [{"name": "registry", "value": "a=1"}], "context": {"alive": []}},
+  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "set": "a=1"}, "label": "write user.reg", "needs": {}, "calls": []}]}, "times": 1},
+ {"when": {"provider": "editor", "action": "describe", "phase": "plan", "options": [{"name": "registry", "value": "b=2"}], "context": {"alive": [{"as": "server", "command": {"$any": true}, "by-this-handler": false}]}},
+  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "set": "b=2", "through": "server"}, "label": "regedit through the server", "needs": {},
+                        "calls": [{"instruction": "RUN", "options": [], "arguments": ["printf '%s\\n' b=2 >> Resources/user.reg"]}]}]}, "times": 1}]

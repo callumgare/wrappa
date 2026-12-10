@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - <keyword> registers a name, as an INSTRUCTION does, declared once in what a stage has; case means nothing; wrappa's own watchables are registered before anything and can't be replaced, BUILD reserved too: registering one of them, or one the stage has already, is declared-twice",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "Registering a watchable named LOG (wrappa's own), build (reserved, whatever its case), or port-open after PORT-OPEN is each declared-twice at its line; the first PORT-OPEN is fine.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/watch": "rules.json"}
+}

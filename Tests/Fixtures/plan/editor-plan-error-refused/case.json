@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Editors\" - it checks what follows each option's =, as a code instruction checks its options, and refuses what it can't read, in lint as in plan",
+    "docs/cli.md § \"Check ids\" - refused: an executable handler answered a request with an error, shown with its own message"
+  ],
+  "about": "An editor answering describe with an error fails the plan at the EDIT's line (refused), showing its message.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/reg": "rules.json"}
+}

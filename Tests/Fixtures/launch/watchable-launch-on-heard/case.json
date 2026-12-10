@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - its handler is what wrappa runs to make a watcher work: while its signal is armed, it looks, and each thing it finds is a trigger",
+    "docs/extensions/extension-protocol.md § \"Watching\" - watch runs for as long as the signal is armed; each thing it finds it sends as a trigger, and the signal is triggered with it; unwatch ends it when the signal is disarmed",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a watchable is sent watch in the build or launch phase, each time a signal whose watcher it is is armed, and unwatch when it is disarmed"
+  ],
+  "about": "In a LAUNCH block, a SIGNAL watched by a module's PORT-OPEN is watched in the launch phase: its trigger runs the ON's RUN with the trigger's port, which the launch's last RUN waits for; as the launch ends the signal is disarmed and unwatch is sent and answered.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

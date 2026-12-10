@@ -1,0 +1,4 @@
+[{"when": {"provider": "editor", "action": "describe", "phase": "plan", "target": {"unknown": "${store.saves}/user.reg"}, "options": [{"name": "registry", "value": "drift.mode=fast"}], "create": true, "context": {"used-in": "launch", "stage": null}},
+  "answer": {"steps": [{"execute": {"file": {"unknown": "${store.saves}/user.reg"}, "set": "drift.mode=fast"}, "label": "write user.reg", "needs": {}, "calls": []}]}},
+ {"when": {"provider": "editor", "action": "execute", "phase": "launch", "input": {"file": {"$matches": "/stores/com\\.example\\.editor-launch-target\\.saves/contents/user\\.reg$"}, "set": "drift.mode=fast"}, "context": {"alive": []}},
+  "do": [{"sh": "printf '%s\\n' \"$INPUT_SET\" >> \"$INPUT_FILE\""}], "answer": {}}]

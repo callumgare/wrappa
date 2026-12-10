@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - each name is registered, as an instruction's is, so one another editor in the stage already has, or one of EDIT's own (--create), is an error; names aren't namespaced through a module, so a module's and the importing file's collide; EDIT's own and wrappa's editors' (--create, --ini, --keys-must-exist, --plist) are registered before anything",
+    "docs/extensions/extension-points.md § \"Which one is used\" - an EDITOR registers the names of its options, declared once in what a stage has; registering a name the stage already has is an error, as declaring a CONST twice is",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "An editor's --option names are registered names: one of EDIT's own (create), of wrappa's own editors (plist, keys-must-exist), one the imported module's editor has (registry), and one the file registered a line above (toml) are each declared-twice, at the registration that comes second; toml's first registration is fine.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/ed": "rules.json", "modules/bin/reg": "rules.json"}
+}

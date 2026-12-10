@@ -1,0 +1,8 @@
+STORE saves --key=com.example.mount-type-launch-aside.saves
+REGISTER MOUNT-TYPE swap bin/swap
+APP --default-id=com.example.mount-type-launch-aside
+RUN /usr/bin/true
+LAUNCH
+  RUN mkdir -p "${store.saves}/config" && echo original > "${store.saves}/config/original.txt"
+  RUN --mount=type=swap,folder=${store.saves}/config cat "${store.saves}/config/swapped.txt" > "$HOME/seen.txt" && exit 3
+END

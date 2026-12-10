@@ -1,0 +1,2 @@
+[{"when": {"provider": "mount-type", "action": "signature", "phase": "lint", "name": "drive"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"letter": {"type": "string"}, "cdrom": {"type": "boolean"}, "label": {"type": "string"}, "source": {"type": "array", "items": {"type": "string", "format": "wrappa:host-relative-path"}}}, "required": ["letter", "source"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"action": "describe"}, "answer": {}, "times": 0}]

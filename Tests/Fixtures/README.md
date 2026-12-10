@@ -425,6 +425,26 @@ answers that message (a request, or `hello`) with an `error` naming the
 mismatch, and exits 3. Once the transcript is played, it waits for wrappa
 to close its end, and any message before that is a mismatch.
 
+### Watching (`"do": "watch"`)
+
+M5f's: wrappa's side of a watch, below the build, a `handlers/` case
+whose handler is read and run as under "Asking a handler" (`register`,
+`replay`, `request`, `handler-time-limit`). `case.json`'s own keys:
+
+- **`watch`**: the `watch` request's properties (`provider`, `phase`,
+  `name`, `arguments`, `context`, and `process` if any), sent once, as a
+  build arming a signal would send it (`$CASE_DIR` replaced).
+- **`fields`**: the signal's fields' schema, each trigger's `data` is
+  checked against; **`needs`**, the watchable's signature's.
+- **`unwatch-after-triggers`**: the signal is disarmed, `unwatch` sent,
+  once this many triggers were answered `ok`; without it, once a trigger
+  fails.
+
+Checked once the watch has ended and its process too: **`watch-result.json`**,
+`{"triggers": [<each trigger's data that triggered the signal, in
+order>], "error": null | <the watch's failure, as answers.json's error,
+with message-contains>}`; `log.json`; the replay; no process left.
+
 ### Asking a handler (`"do": "ask"`)
 
 wrappa's side of the transport, below the planner: the case's handler is
@@ -579,6 +599,13 @@ of:
   rules script's own path) and each `as`. A script that
   shows something is refused (a read its sandbox doesn't allow) tests it
   itself: `if cat … 2>/dev/null; then exit 1; fi`.
+- `{"await": <pattern>}` (M5f's): waits for wrappa's next request to this
+  process, which must match the pattern as a subset (filled in as a
+  request is, so `{"action": "unwatch", "watch": "${REQUEST_ID}"}` names
+  the request being worked on), answers it by the rules, as any request
+  is (a rule for it counts), then goes on with the work: how a `watch`
+  rule waits for its `unwatch` before answering, as the protocol has a
+  watch answer only after its unwatch is answered.
 - `{"stderr": "<line>"}`; `{"hang": true}`: nothing more until wrappa closes
   its end, or a signal ends it; `{"exit": <status>}`: exits, the request
   unanswered.
@@ -590,7 +617,13 @@ A `plan/`, `lint/` or `build/` case's `case.json` may give
 **`handler-time-limit`**, seconds, as a `handlers/` case does: its handlers'
 time limits, `hello`'s, the asking actions' and a `stop`'s minute, are
 shortened to it, so a case can show what happens when one passes without
-waiting a minute.
+waiting a minute. M5f's: an `unwatch`'s minute is shortened to it too
+(`build/watchable-build-unwatch-never-answered`).
+
+M5f's watch cases (`build/watchable-*`, `launch/watchable-*`) count a
+`watch` rule's `times` from the `handlers` log, where a watch's standard
+error goes in a build (at launch, the launch's log), as it isn't a step's
+work.
 
 ### What's checked
 

@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - a watcher's fields are its watchable's to give, so lint checks every ${signal.<name>.<field>} read of its data before anything runs: its data's fields are its signature's fields, so a read of any other is unknown-field",
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a field is checked when planning",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A signal watched by a module's PORT-OPEN has the field its signature's fields give: ${signal.up.port} is read in an ON, and ${signal.up.prt} fails lint at its line with unknown-field.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - in a launch, a SIGNAL node's ON has its watcher as the launcher reads it: a registered watchable's as {\"watchable\": \"NET::PORT-OPEN\", \"handler\": <its implementation>, \"arguments\": [<value>, …], \"fields\": <its signature's fields>}; an ON with its watcher written in place listens to it in the SIGNAL node's form",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - the build puts the handler in the app, copied by its SHA-256",
+    "docs/extensions/extension-protocol.md § \"Watching\" - at launch, it watches unsandboxed"
+  ],
+  "about": "In a LAUNCH block, a SIGNAL watched by a module's watchable, and an ON with one written in place, are recorded for the launcher with the watchable's name as written, its program as the app holds it, its arguments tagged and its signature's fields, so the launcher can watch and check triggers without the Wrappfile.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

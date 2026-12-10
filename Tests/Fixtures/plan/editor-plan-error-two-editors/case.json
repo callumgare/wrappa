@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - an EDIT given options of two editors is an error, as --ini and --plist together are (two-editors)",
+    "docs/wrappfile/instructions.md § \"EDIT\" - an EDIT uses one editor",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "An EDIT given a registered editor's option and --ini fails the plan with two-editors, and the editor is never asked.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/reg": "rules.json"}
+}

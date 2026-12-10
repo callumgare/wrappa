@@ -1,0 +1,4 @@
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-build
+RUN --mount=type=marker,target=Resources/marker.txt,text=placed mkdir -p Resources/out && cat Resources/marker.txt > Resources/out/seen.txt
+LAUNCH /usr/bin/true

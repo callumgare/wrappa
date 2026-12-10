@@ -1,0 +1,11 @@
+{"launch": {"steps": [
+  {"keyword": "MOUNT", "as": "config", "handled-by": [{"point": "mount-type", "by": "Wrappfile:2",
+     "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/swap$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}},
+     "place": [{"execute": {"swap": {"unknown": "${store.saves}/config"}}, "label": "swap config in",
+                "unknowns": [{"unknown": "${store.saves}/config", "expression": {"text": [{"read": "store.saves"}, "/config"]}}]}],
+     "remove": [{"execute": {"unswap": {"unknown": "${store.saves}/config"}},
+                 "unknowns": [{"unknown": "${store.saves}/config", "expression": {"text": [{"read": "store.saves"}, "/config"]}}]}]}]},
+  {"keyword": "RUN"},
+  {"keyword": "UNMOUNT", "handled-by": {"$absent": true}}
+]},
+ "stores": [{"names": ["saves"], "launch": true}]}

@@ -1,0 +1,12 @@
+[{"when": {"provider": "mount-type", "action": "signature", "name": "swap"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"folder": {"type": "string"}}, "required": ["folder"], "additionalProperties": false}, "used-in": ["launch"], "replaces-target": true}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "settings": {"folder": {"unknown": "${store.saves}/config"}}, "context": {"used-in": "launch"}},
+  "answer": {"place": [{"execute": {"do": "swap", "folder": {"unknown": "${store.saves}/config"}}, "label": "swap config in", "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "remove": [{"execute": {"do": "unswap", "folder": {"unknown": "${store.saves}/config"}}, "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "writes": []}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "swap"}},
+  "do": [{"sh": "printf %s \"$INPUT_FOLDER\"", "as": "FOLDER"},
+         {"request": {"action": "set-aside", "path": "${FOLDER}"}, "expect": {"ok": true}},
+         {"sh": "[ ! -e \"$FOLDER\" ] && mkdir \"$FOLDER\" && echo swapped > \"$FOLDER/swapped.txt\""}],
+  "answer": {}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "unswap"}},
+  "do": [{"sh": "rm -rf \"$INPUT_FOLDER\""}], "answer": {}}]

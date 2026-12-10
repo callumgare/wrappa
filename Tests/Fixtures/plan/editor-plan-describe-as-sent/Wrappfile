@@ -1,0 +1,5 @@
+REGISTER EDITOR --option=registry --option=registry-flush bin/reg
+APP --default-id=com.example.editor-plan
+RUN mkdir -p Resources && touch Resources/user.reg
+EDIT Resources/../Resources/user.reg --registry=a=1 --registry-flush --registry=c=3 --create
+LAUNCH /usr/bin/true

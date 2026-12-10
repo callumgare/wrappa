@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - a trigger sent after unwatch is dropped: it's answered {\"ok\": true}, so a handler waiting for its answer goes on to answer the unwatch, but the signal isn't triggered"
+  ],
+  "about": "A watchable that sends a second trigger after its unwatch: the trigger is answered ok, so the handler goes on, but dropped: the signal is triggered once, by the first, and the build succeeds.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "after": {"not-running": ["watchable-build-trigger-after-unwatch-dropped-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

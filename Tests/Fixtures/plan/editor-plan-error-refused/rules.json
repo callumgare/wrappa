@@ -1,0 +1,1 @@
+[{"when": {"action": "describe", "phase": "plan"}, "answer": {"error": "--registry=no-equals-sign isn't <key>=<value>"}, "times": 1}]
