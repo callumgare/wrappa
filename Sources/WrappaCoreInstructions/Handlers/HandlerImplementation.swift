@@ -47,6 +47,16 @@ package struct HandlerImplementation: Sendable, Hashable {
     self.pathFolders = pathFolders
   }
 
+  /// The same, asked with a file its planning sandbox reads besides: an unpacker's `match`
+  /// reads the archive it's given, wherever that is (a file pinned only by its checksum,
+  /// one in a step's temporary folder), docs/extensions/extension-protocol.md § "The
+  /// planning sandbox".
+  package func reading(_ file: URL) -> HandlerImplementation {
+    var implementation = self
+    implementation.reads.append(file)
+    return implementation
+  }
+
   /// A program at a path, run as it is, reading only itself.
   package static func executable(_ url: URL) -> HandlerImplementation {
     HandlerImplementation(

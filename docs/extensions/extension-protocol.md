@@ -928,7 +928,12 @@ own temporary folder, which is its `HOME` and `TMPDIR`, and its working
 folder. It may run macOS's own programs (`/usr/bin/curl`, `/bin/sh`), as
 reading and running them reaches nothing beyond what's above: without the
 network, `curl` fails as any program would. A file it can only reach by
-pinning is out of its reach until it's built.
+pinning is out of its reach until it's built, but for the archive a
+`match` is given: that's read wherever it is (a file of the Mac's only its
+checksum pins, a download in the step's temporary folder when built), and
+one only a checksum pins is given only once wrappa has checked it, while
+planning or before its step starts; one that doesn't match is left for its
+step, which fails it (clarified 2026-12-10).
 
 ## Processes
 

@@ -47,6 +47,14 @@ extension Planning {
       if StagePath.split(source) == nil && StorePath.split(source) == nil {
         file = URL(fileURLWithPath: source)
         firstBytes = file.flatMap(UnpackerMatching.firstBytes(of:))
+        // docs/extensions/extension-protocol.md § "The planning sandbox" - a file only
+        // its checksum pins is given to match only once the checksum is checked; one
+        // that doesn't match is left to the build, which fails it.
+        if let given = file, !access.allows(given),
+          checksum.map({ (try? FileChecksum.verify(given, matches: $0)) == nil }) ?? true
+        {
+          file = nil
+        }
       }
     }
     var chosen: [String] = []
@@ -208,7 +216,8 @@ extension Planning {
       guard let implementation = registration.implementation, let file else { continue }
       guard
         let answer = await ask(
-          implementation, provider: .unpacker, action: "match", phase: .plan, name: nil,
+          implementation.reading(file), provider: .unpacker, action: "match", phase: .plan,
+          name: nil,
           properties: ["file": .string(file.path(percentEncoded: false)), "name": .string(name)],
           useName: "the unpacker \(registration.by)", at: location)
       else { return nil }

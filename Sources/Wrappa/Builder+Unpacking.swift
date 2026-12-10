@@ -82,8 +82,10 @@ extension Builder {
         let implementation = candidate.handler?
           .implementation
       {
+        // docs/extensions/extension-protocol.md § "The planning sandbox" - match reads
+        // the archive it's given, here in the step's temporary folder.
         let answer = try await ask(
-          implementation, action: "match",
+          implementation.reading(archive), action: "match",
           properties: [
             "file": .string(archive.path(percentEncoded: false)), "name": .string(name),
           ], by: candidate.by)
@@ -203,9 +205,24 @@ extension Builder {
       }
     } else if let (stage, inside) = StagePath.split(source) {
       guard let tree = built.byName(plan)[stage] else { return planned }
-      archive = try AppPath.resolve(inside, in: tree)
+      let found = try AppPath.resolve(inside, in: tree)
+      // Read as that stage's file only: a link in its tree leading out of it is left to
+      // the step, which refuses it, never read with wrappa's own access.
+      let real = Access.realPath(found)
+      guard real.pathComponents.starts(with: Access.realPath(tree).pathComponents) else {
+        return planned
+      }
+      archive = real
     } else if source.hasPrefix("/") && StorePath.split(source) == nil {
       archive = URL(fileURLWithPath: source)
+      // docs/extensions/extension-protocol.md § "The planning sandbox" - one only its
+      // checksum pins is given to match once that's checked; else the step decides, as
+      // it fails the checksum first.
+      if !(try stepAccess()).allows(archive),
+        checksum.map({ (try? FileChecksum.verify(archive, matches: $0)) == nil }) ?? true
+      {
+        return planned
+      }
     } else {
       return planned
     }
