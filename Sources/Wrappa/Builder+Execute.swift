@@ -101,9 +101,10 @@ extension Builder {
         "the handler \(program.path(percentEncoded: false)) can't be read: \(error)")
     }
     guard found.description == "sha256:\(expected)" else {
-      throw ExecuteFailed(
+      let changed =
         "the handler \(program.path(percentEncoded: false)) changed since the build was "
-          + "planned: it was sha256:\(expected), and is \(found)")
+        + "planned: it was sha256:\(expected)"
+      throw ExecuteFailed(changed + ", and is \(found)", forHandler: changed)
     }
   }
 
@@ -132,14 +133,28 @@ extension Builder {
           do {
             try FileChecksum.verify(url, matches: checksum)
           } catch {
-            throw ExecuteFailed("its needed \(path) doesn't match its checksum: \(error)")
+            throw ExecuteFailed("its needed \(path): ", error)
           }
         }
       }
       fsAccess.append(item)
     }
     if needs["fs-access"] != nil { granted["fs-access"] = .array(fsAccess) }
-    made.network = !(needs["network-access"]?.arrayValue ?? []).isEmpty
+    // docs/isolation.md § "When it's checked" - each URL checked again as it's granted,
+    // allowed or pinned as planning checked it, whoever's needs they are: the sandbox
+    // can only give it the whole network, so nothing unchecked turns that on.
+    let access = await context.access
+    let network = needs["network-access"]?.arrayValue ?? []
+    for item in network {
+      guard let url = item["url"]?.stringValue,
+        item["checksum"] != nil || access.allowsRequest(url)
+      else {
+        throw ExecuteFailed(
+          "its work needs network access to \(item["url"]?.stringValue ?? item.jsonText), "
+            + "which nothing allows (--allow-net-req), and no checksum pins it")
+      }
+    }
+    made.network = !network.isEmpty
     var mounts: [JSONValue] = []
     for item in needs["mounts"]?.arrayValue ?? [] {
       let spec: MountSpec
@@ -245,9 +260,7 @@ extension Builder {
         try FileChecksum.verify(real, matches: checksum)
       } catch {
         // The hash found is wrappa's own to show, never the handler's to learn.
-        throw WithheldFromHandler(
-          "\(path) doesn't match its checksum: \(error)",
-          forHandler: "\(path) doesn't match its checksum \(checksum)")
+        throw ExecuteFailed("\(path): ", error)
       }
     }
     let folder = try context.temporaryFolder().appending(
@@ -279,7 +292,9 @@ extension Builder {
       }
       return ["ok": true]
     } catch {
-      let summary = (error as? WrappaError)?.summary ?? "\(error)"
+      // docs/extensions/extension-protocol.md § "`download`: getting a file" - never what
+      // the handler may not learn (a file's hash).
+      let summary = (error as? WrappaError)?.toldToHandler ?? toldToHandler(error)
       let log = (error as? WrappaError)?.lastLines ?? lines.lines
       return [
         "ok": false, "error": .string(summary), "log": .array(log.map(JSONValue.string)),

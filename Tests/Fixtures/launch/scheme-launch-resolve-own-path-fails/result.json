@@ -1,0 +1,18 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "to download"
+          }
+        }
+      ],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ]
+}

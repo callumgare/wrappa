@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - a folder is checked by its folder checksum, as ADD checks one, and isn't kept in the download cache, which holds files, so it's downloaded again each time a step reads it",
+    "docs/building/caching.md § \"The download cache\" - a folder a handler downloads isn't kept"
+  ],
+  "about": "The ftp scheme's download writes a folder, which the ADD pins by its folder checksum: it's checked and added, and isn't kept in the download cache; a second build, with the cache as the first left it and its layers removed, asks the handler again.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "layers": "remove-all"
+      }
+    }
+  ]
+}

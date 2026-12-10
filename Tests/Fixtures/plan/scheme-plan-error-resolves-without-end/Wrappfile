@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME grow bin/grow
+APP --default-id=com.example.scheme
+ADD grow://x Resources/
+LAUNCH /usr/bin/true

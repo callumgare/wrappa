@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - a launch's path read from a state its ON sets, known only when reached, is resolved by a registered scheme when it's reached",
+    "docs/extensions/extension-protocol.md § \"At launch\" - a path scheme's resolve is sent in launch for a path only a launch knows, one read from a state a launch's ON sets",
+    "docs/extensions/extension-protocol.md § \"Resolving\" - it answers with a path as if written where the original was; another scheme's resolves in turn"
+  ],
+  "about": "A launch sets a state to cfg://<arch>.ini, then to prog://b.ini, and an EDIT after each edits the file the state names. cfg is declarative (--to=store://saves/$1), so the launcher resolves it itself; prog is a program, whose app copy the launcher sends resolve in the launch phase, with the path, its use (app) and its context (used-in launch), answering store://saves/b.ini. Each file is edited in the store.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/prog": "rules.json"
+  }
+}

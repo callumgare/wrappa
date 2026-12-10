@@ -48,22 +48,34 @@ extension LaunchSession {
   /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
   /// left, it's looked for again sooner at first, as most of what a command leaves is
   /// ending with it.
-  /// With `untilTheEnd`, a quit or a failure beside the steps ends the wait too.
+  /// With `untilTheEnd`, a quit or a failure beside the steps ends the wait too; with
+  /// `untilCancelled`, its task's being cancelled (a call cancelled), whose caller ends
+  /// what's left. Without, a cancelled task still waits, and never spins: a sleep it can't
+  /// take is taken on a task of its own.
   func waitForWhatItStarted(
-    started programs: [SpawnedProcess], step: Int? = nil, untilTheEnd: Bool = false
+    started programs: [SpawnedProcess], step: Int? = nil, untilTheEnd: Bool = false,
+    untilCancelled: Bool = false
   ) async {
     var confirming = false
     var said = false
     var pause = 20
+    func pausing(_ milliseconds: Int) async {
+      if Task.isCancelled {
+        await Task { try? await Task.sleep(for: .milliseconds(milliseconds)) }.value
+      } else {
+        try? await Task.sleep(for: .milliseconds(milliseconds))
+      }
+    }
     while true {
       if untilTheEnd && (quitSignal != nil || sideFailure != nil) { return }
+      if untilCancelled && Task.isCancelled { return }
       let left = processes.members(
         step: step, roots: programs.map(\.pid),
         exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
       if left.isEmpty {
         if confirming { return }
         confirming = true
-        try? await Task.sleep(for: .milliseconds(10))
+        await pausing(10)
         continue
       }
       confirming = false
@@ -75,7 +87,7 @@ extension LaunchSession {
         log?.line(
           "waiting for what it started: pid \(left.map(String.init).joined(separator: ", "))")
       }
-      try? await Task.sleep(for: .milliseconds(pause))
+      await pausing(pause)
       pause = min(pause * 2, 250)
     }
   }

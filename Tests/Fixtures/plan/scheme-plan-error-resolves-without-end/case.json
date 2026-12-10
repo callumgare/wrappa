@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - a chain that goes through more than 64 paths without ending, as a program answering a new path each time would, is an error (handler-cycle)"
+  ],
+  "about": "The grow scheme's program answers each path with a longer one in its own scheme (grow://x, grow://xx, …), never the same twice: the plan fails at the ADD with handler-cycle instead of asking forever.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/grow": "rules.json"
+  }
+}

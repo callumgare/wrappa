@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - its download answers the file or folder it wrote in temp; inside a folder a link is kept as a link, as ADD copies one",
+    "docs/extensions/extension-points.md § \"Downloading\" - what a handler downloads may be a file or a folder"
+  ],
+  "about": "The ftp scheme's download writes a folder, with a subfolder and a link, and answers it; the ADD adds its contents as it would a folder of the Mac's, the link kept as a link.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "ftp://files.example.com/drift/"
+    ]
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  }
+}

@@ -365,9 +365,10 @@ there's nothing):
   and `steps` those its `describe` answered, part of this step. A mount
   type's has `place` and `remove` in place of `steps`. An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
-  null` and `candidates` say which could, and the step's `key` is `null`
-  until the archive is read. Once it's in the download cache, a plan reads
-  it and decides. A step no registered handler takes part in has none. A
+  null` and `candidates` say which could. Its `key` is known all the same,
+  as a step's key holds the unpackers that could unpack it, not which one
+  does ([building/layers.md § "Build layers"](layers.md#build-layers)).
+  Once it's in the download cache, a plan reads it and decides. A step no registered handler takes part in has none. A
   field added within `wrappa-plan/1`.
 
   A path scheme's entry is only for a download it makes, and has `url`,
@@ -428,8 +429,17 @@ there's nothing):
   tagged value, and `--latest` are among its `options`, and its `body` is
   its nodes. **A `TRIGGER` node** has its signal's name as its argument and
   each field of its data as an option, tagged, defaults filled in. **A
-  `STOP` or `WAIT` node** has the process's name as its argument. These
-  are fields added within `wrappa-plan/1`.
+  `STOP` or `WAIT` node** has the process's name as its argument. **An
+  `EDIT` node whose file is known only when reached** has
+  `"path-schemes"`, the path schemes visible where it's written, newest
+  first, which the launcher resolves its file through: each
+  `{"scheme", "by", "short"}` (`short`, its short form's pattern, or
+  `null`) with `"match"`, `"to"` and `"separator"` for a declarative one,
+  `"handler"` (its program as the app holds it, as a code instruction's)
+  and `"context"` (what its `resolve` is sent) for a program, or
+  `"block": true` for a block, which can't resolve
+  ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+  These are fields added within `wrappa-plan/1`.
 - **In a build's stages**, a node is a step as it will run, every value
   known, with what else planning found for it:
   - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`

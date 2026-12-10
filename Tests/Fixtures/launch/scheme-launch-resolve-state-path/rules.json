@@ -1,0 +1,1 @@
+[{"when": {"provider": "path-scheme", "action": "resolve", "phase": "launch", "name": "prog", "path": "prog://b.ini", "use": "app", "context": {"used-in": "launch"}}, "answer": {"path": "store://saves/b.ini"}, "times": 1}]

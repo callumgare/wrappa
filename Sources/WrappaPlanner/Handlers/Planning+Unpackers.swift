@@ -47,10 +47,19 @@ extension Planning {
       if StagePath.split(source) == nil && StorePath.split(source) == nil {
         file = URL(fileURLWithPath: source)
         firstBytes = file.flatMap(UnpackerMatching.firstBytes(of:))
+        // docs/extensions/extension-protocol.md § "The planning sandbox" - a file only
+        // its checksum pins is given to match only once the checksum is checked; one
+        // that doesn't match is left to the build, which fails it.
+        if let given = file, !access.allows(given),
+          checksum.map({ (try? FileChecksum.verify(given, matches: $0)) == nil }) ?? true
+        {
+          file = nil
+        }
       }
     }
     var chosen: [String] = []
     var undecided = false
+    var keyed: [JSONValue] = []
     for (level, path) in levels.enumerated() {
       if level > 0 {
         // An archive inside another is read only once that's unpacked, when built.
@@ -63,6 +72,7 @@ extension Planning {
         "destination": .string(
           whole ? destination : "\(PlannedHandling.stepTemp)/unpacked-\(level)"),
       ]
+      keyed.append(await unpackKeyLevel(registered, name: name, values: values))
       guard
         let choice = await choose(
           registered, name: name, firstBytes: firstBytes, file: file, at: location)
@@ -86,11 +96,12 @@ extension Planning {
         await addCandidates(registrations, level: level, values: values, to: &step)
       }
     }
-    // docs/building/planning.md § "Its schema" - decided when built: no unpacker yet, and
-    // no key until the archive is read.
+    // docs/building/layers.md § "Build layers" - keyed on the unpackers that could, not
+    // on which does, so it's the same key whether that's decided now or when built.
+    step.unpackKey = .array(keyed)
+    // docs/building/planning.md § "Its schema" - decided when built: no unpacker yet.
     if undecided {
       step.unpacker = nil
-      step.keyWorkedOutWhenBuilt = true
     } else {
       step.unpacker = chosen.last { $0 != "wrappa" } ?? "wrappa"
     }
@@ -120,6 +131,7 @@ extension Planning {
         candidate.problems[level] = found.map(\.message)
       } else {
         candidate.folder = Self.folderText(folder)
+        candidate.context = .object(unpackContext(registration))
       }
       candidates.removeAll { $0.by == registration.by }
       candidates.append(candidate)
@@ -208,7 +220,8 @@ extension Planning {
       guard let implementation = registration.implementation, let file else { continue }
       guard
         let answer = await ask(
-          implementation, provider: .unpacker, action: "match", phase: .plan, name: nil,
+          implementation.reading(file), provider: .unpacker, action: "match", phase: .plan,
+          name: nil,
           properties: ["file": .string(file.path(percentEncoded: false)), "name": .string(name)],
           useName: "the unpacker \(registration.by)", at: location)
       else { return nil }
@@ -229,20 +242,12 @@ extension Planning {
       return PlannedHandling(point: .unpacker, by: registration.by, handler: nil, steps: made)
     }
     let useName = "the unpacker \(registration.by)"
-    var context: [String: JSONValue] = [
-      "used-in": "build",
-      "stage": stage.map { .string(graph.stages[$0]!.display) } ?? .null,
-      "folder": .string(Self.folderText(folder)),
-      "platform": ["arch": .string(request.mac.arch), "macos": .string(request.mac.macos)],
-      "states": .object(codeStates(file: registration.file)),
-    ]
-    context["alive"] = .array(codeAlive(""))
     guard
       let answer = await ask(
         implementation, provider: .unpacker, action: "describe", phase: phase, name: nil,
         properties: [
           "source": values["source"] ?? .null, "destination": values["destination"] ?? .null,
-          "context": .object(context),
+          "context": .object(unpackContext(registration)),
         ], useName: useName, at: location)
     else { return nil }
     guard case .array(let answered)? = answer["steps"] else {
@@ -255,6 +260,50 @@ extension Planning {
         answered, registration: registration, handler: handler, useName: useName, at: location)
     else { return nil }
     return PlannedHandling(point: .unpacker, by: registration.by, handler: handler, steps: made)
+  }
+
+  /// An unpacker's `describe` context: where the step is, and the states and what's alive
+  /// as they stand (docs/extensions/extension-protocol.md § "The actions").
+  func unpackContext(_ registration: Registration) -> [String: JSONValue] {
+    [
+      "used-in": "build",
+      "stage": stage.map { .string(graph.stages[$0]!.display) } ?? .null,
+      "folder": .string(Self.folderText(folder)),
+      "platform": ["arch": .string(request.mac.arch), "macos": .string(request.mac.macos)],
+      "states": .object(codeStates(file: registration.file)),
+      "alive": .array(codeAlive("")),
+    ]
+  }
+
+  /// One level's part in its step's layer key: every unpacker that could unpack it, newest
+  /// first (one matching by its first bytes, one asked, one whose extension its name ends
+  /// with), each by how it matches and what it does if chosen: a program by its hash and
+  /// the context it's asked in, a block by its steps. Which one does follows from those
+  /// and the archive, which the key holds already, so it's the same key whether that's
+  /// decided while planning or when built (docs/building/layers.md § "Build layers").
+  private mutating func unpackKeyLevel(
+    _ registrations: [Registration], name: String, values: [String: JSONValue]
+  ) async -> JSONValue {
+    var unpackers: [JSONValue] = []
+    for registration in registrations
+    where !registration.magic.isEmpty || registration.extensions.isEmpty
+      || UnpackerMatching.matches(name: name, extensions: registration.extensions)
+    {
+      var entry: [String: JSONValue] = [
+        "extensions": .array(registration.extensions.map(JSONValue.string)),
+        "magic": .array(
+          registration.magic.map { .string($0.map { String(format: "%02x", $0) }.joined()) }),
+      ]
+      if let implementation = registration.implementation {
+        entry["handler"] = Self.plannedHandler(implementation).json
+        entry["context"] = .object(unpackContext(registration))
+      } else {
+        let (made, _) = await plannedBlock(registration, values: values)
+        entry["steps"] = .array(made.map(\.keyNode))
+      }
+      unpackers.append(.object(entry))
+    }
+    return ["values": .object(values), "unpackers": .array(unpackers)]
   }
 
   /// A handler's answered steps, planned as a code instruction's are, as if written at

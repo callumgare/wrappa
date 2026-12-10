@@ -132,6 +132,11 @@ public struct PlannedStep: Sendable, Hashable {
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.
   package var resolvedBy: [String] = []
+  /// For a step registered unpackers could unpack: each level's unpackers that could, as
+  /// its layer key holds them in place of which one does, so the key is the same whether
+  /// that's chosen while planning or when built; not in a plan's JSON
+  /// (docs/building/layers.md § "Build layers").
+  package var unpackKey: JSONValue?
   /// Whether its layer key is worked out only when it's built: a download no checksum
   /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false
@@ -157,6 +162,10 @@ public struct PlannedStep: Sendable, Hashable {
   /// In a launch, what only some nodes have, by its field: an `ON`'s `listens`, a
   /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "Its schema").
   package var launchFields: [String: JSONValue] = [:]
+  /// In a launch, the programs of the path schemes its `path-schemes` names, which the
+  /// app holds, as it does the handlers of `handled-by`
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  package var launchHandlers: [PlannedHandler] = []
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
   /// docs/building/planning.md § "Its schema".

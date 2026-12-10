@@ -48,6 +48,8 @@ extension Planning {
         return nil
       }
       checked.handlings.append(handling)
+      checked.stores.merge(handling.stores) { first, _ in first }
+      checked.stageSources.merge(handling.stageSources) { first, _ in first }
       return item
     }
     if path.contains("://") {

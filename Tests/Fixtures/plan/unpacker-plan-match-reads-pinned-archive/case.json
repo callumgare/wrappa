@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The planning sandbox\" - while it answers match, the process may read the archive it's given",
+    "docs/extensions/executable-handlers.md § \"Unpackers\" - without --extension or --magic, it's asked whether each archive is its own, given the file, when the archive can be read"
+  ],
+  "about": "An archive of the Mac's outside every allowed path, pinned by its checksum alone: the unpacker's program, asked match while planning, reads the file it's given (its first bytes, MSCF) in the planning sandbox, and is chosen.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR/bin"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/cab": "rules.json"
+  }
+}

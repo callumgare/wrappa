@@ -1,0 +1,4 @@
+REGISTER UNPACKER bin/cab
+APP --default-id=com.example.unpacker
+ADD --checksum=sha256:79f978f77d09f4edff1c77f07495c02cc569a2b33fbf0130704cee91f8856e5b --unpack archives/data.cab Resources/data/
+LAUNCH /usr/bin/true

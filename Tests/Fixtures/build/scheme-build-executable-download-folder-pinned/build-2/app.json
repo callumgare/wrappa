@@ -1,0 +1,1 @@
+{"files": {"Resources/pack/a.txt": {"contents": "a\n"}, "Resources/pack/sub/b.txt": {"contents": "b\n"}, "Resources/pack/link": {"link": "a.txt"}}}

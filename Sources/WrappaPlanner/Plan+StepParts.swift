@@ -179,6 +179,14 @@ public struct PlannedHandling: Sendable, Hashable {
   /// step's own destination (the last, whole), or into a temporary folder.
   package var level: Int?
   package var intoDestination = false
+  /// A path scheme's program's download: the calls its `resolve` answered, planned, and
+  /// each as declared, which its `download`'s calls are compared with and run from, as an
+  /// execute step's are (docs/extensions/extension-protocol.md § "Resolving").
+  public var calls: [PlannedStep] = []
+  public var declared: [DeclaredCall] = []
+  /// The stores and stages its needs reach, which its step gets as its own.
+  package var stores: [String: PlannedStore] = [:]
+  package var stageSources: [String: String] = [:]
 
   package init(point: Point, by: String, handler: PlannedHandler?, steps: [PlannedStep]) {
     self.point = point
@@ -199,6 +207,10 @@ public struct PlannedHandling: Sendable, Hashable {
     if let level {
       json["level"] = .number(Double(level))
       json["into-destination"] = .bool(intoDestination)
+    }
+    if !declared.isEmpty {
+      json["calls"] = .array(calls.map(\.json))
+      json["declared"] = .array(declared.map(\.json))
     }
     return .object(json)
   }
@@ -226,6 +238,9 @@ public struct UnpackCandidate: Sendable, Hashable {
   /// chosen, and the folder its use's relative paths are in.
   package var values: [Int: [String: JSONValue]] = [:]
   package var folder: String?
+  /// A program's `describe` context as the plan would send it, sent the same when it's
+  /// chosen, so it answers as it would have while planning.
+  package var context: JSONValue?
 
   package init(by: String, extensions: [String], magic: [[UInt8]], handler: PlannedHandler?) {
     self.by = by
@@ -274,68 +289,5 @@ extension PlannedStep {
       step.execute = execute
     }
     return step
-  }
-}
-
-extension PlannedHandling {
-  /// Its part in its step's layer key: what it runs and does, but not where it was
-  /// registered (docs/building/layers.md § "Build layers").
-  package var keyJSON: JSONValue {
-    var json = self.json.objectValue ?? [:]
-    json["by"] = nil
-    json["steps"] = .array(steps.map(\.keyNode))
-    return .object(json)
-  }
-
-  /// An unpacker's execute steps, as its program's `describe` answered them while the
-  /// step was built: only execute steps, each run as a code instruction's is, part of the
-  /// step (docs/extensions/executable-handlers.md § "Unpackers").
-  package static func answeredWhenBuilt(
-    _ answered: [JSONValue], handler: PlannedHandler, at location: SourceLocation
-  ) throws(HandlerAnswerProblem) -> [PlannedStep] {
-    try answered.map { (answer) throws(HandlerAnswerProblem) -> PlannedStep in
-      guard let input = answer["execute"] else {
-        throw HandlerAnswerProblem(
-          "its describe, asked as the step was built, answered a step that isn't an execute "
-            + "step: \(answer.jsonText)")
-      }
-      let needs = answer["needs"].flatMap { $0 == .null ? nil : $0 } ?? [:]
-      for key in needs.objectValue?.keys.sorted() ?? []
-      where !["fs-access", "network-access"].contains(key) {
-        throw HandlerAnswerProblem(
-          "its describe, asked as the step was built, answered a step needing \(key), which "
-            + "only fs-access and network-access may be then")
-      }
-      var step = PlannedStep(keyword: "", options: [], arguments: [], at: location, via: [])
-      step.execute = PlannedExecute(
-        input: input, label: answer["label"]?.stringValue, needs: needs, calls: [],
-        process: false, ready: false, stop: nil, unknowns: [])
-      step.execute?.provider = .unpacker
-      step.handler = handler
-      return step
-    }
-  }
-}
-
-/// A handler's answer that can't be used.
-package struct HandlerAnswerProblem: Error, Sendable, CustomStringConvertible {
-  package var description: String
-
-  package init(_ description: String) {
-    self.description = description
-  }
-}
-
-extension UnpackCandidate {
-  /// Its part in its step's layer key: how it matches, and what it does at each level.
-  package var keyJSON: JSONValue {
-    [
-      "extensions": .array(extensions.map(JSONValue.string)),
-      "magic": .array(magic.map { .string($0.map { String(format: "%02x", $0) }.joined()) }),
-      "handler": handler?.json ?? .null,
-      "steps": .object(
-        Dictionary(
-          uniqueKeysWithValues: steps.map { ("\($0.key)", .array($0.value.map(\.keyNode))) })),
-    ]
   }
 }

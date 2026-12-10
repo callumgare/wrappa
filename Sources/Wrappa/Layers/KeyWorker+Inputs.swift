@@ -21,7 +21,7 @@ extension KeyWorker {
     let node = keys.nodes[position]
     // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided when
     // built: its key is worked out once the archive is read.
-    if node.candidates != nil && contents == nil { return (nil, nil) }
+    if node.candidates != nil && node.unpackKey == nil && contents == nil { return (nil, nil) }
     let written = writtenBefore[index]?[position] ?? []
     guard let (sources, stores) = await reads(node, written: written, contents: contents) else {
       return (nil, nil)
@@ -53,30 +53,30 @@ extension KeyWorker {
       "stores": .array(stores),
       "programs": .array(programs),
       "path": node.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
-      "unpacker": node.unpacker.map(JSONValue.string) ?? .null,
+      "unpacker": node.unpackKey == nil ? node.unpacker.map(JSONValue.string) ?? .null : .null,
       "session": ownSession,
     ]
     // docs/building/layers.md § "Build layers" - the registered handlers that take part
     // in it, or resolve what it reads, each by its program's SHA-256 or its block's steps.
-    if !node.handledBy.isEmpty {
-      inputs = inputs.setting("handled-by", .array(node.handledBy.map(\.keyJSON)))
+    // An ADD's unpackers by those that could, whichever was chosen, and when.
+    let handledBy = node.handledBy.filter { node.unpackKey == nil || $0.point != .unpacker }
+    if !handledBy.isEmpty {
+      inputs = inputs.setting("handled-by", .array(handledBy.map(\.keyJSON)))
     }
-    if let candidates = node.candidates {
+    if let unpackKey = node.unpackKey {
+      inputs = inputs.setting("unpacking", unpackKey)
+    } else if let candidates = node.candidates {
       inputs = inputs.setting("candidates", .array(candidates.map(\.keyJSON)))
     }
     if !node.resolvedBy.isEmpty {
       inputs = inputs.setting("resolved-by", .array(node.resolvedBy.map(JSONValue.string)))
     }
-    // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
-    // covers its calls: what each reads beside the tree, as its own key would hold it.
-    if let calls = node.execute?.calls {
-      guard
-        let found = await callInputs(
-          calls, before: parent, index: index, position: position, written: written,
-          contents: contents)
-      else { return (nil, nil) }
-      inputs = inputs.setting("calls", .array(found))
-    }
+    guard
+      let calls = await everyCallInputs(
+        node, before: parent, index: index, position: position, written: written,
+        contents: contents)
+    else { return (nil, nil) }
+    for (key, value) in calls { inputs = inputs.setting(key, value) }
     return (inputs, resolved)
   }
 

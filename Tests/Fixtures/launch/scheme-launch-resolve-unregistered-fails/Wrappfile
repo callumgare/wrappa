@@ -1,0 +1,9 @@
+STORE saves --key=com.example.scheme-launch-unregistered.saves
+APP --default-id=com.example.scheme-launch-unregistered
+RUN true
+LAUNCH
+  STATE file = ""
+  EDIT store://saves/seed.ini --create --ini=Video.Width=1
+  SET file = "nope://a.ini"
+  EDIT ${state.file} --create --ini=Video.Width=1280
+END

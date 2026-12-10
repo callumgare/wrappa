@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - the response also gives the download's calls, as an execute step's are; they're planned, compared and run as an execute step's are, part of the step that reads the path",
+    "docs/extensions/extension-protocol.md § \"At launch\" - a declared download is fetched as a launch's own; it's downloaded by its scheme's handler, sent download in the launch phase"
+  ],
+  "about": "The ftp scheme's resolve declares a RUN call for its download, which, sent download at launch, makes it: the RUN runs as planned, then the file it wrote is checked and given to the launch step.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/h": "rules.json"
+  }
+}

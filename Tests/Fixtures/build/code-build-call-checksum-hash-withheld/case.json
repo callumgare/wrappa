@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - a checksum that doesn't match is never answered with the hash found, so a handler can't learn a file's hash by asking with a wrong one",
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - the response is ok: true, or ok: false with the call's error and log"
+  ],
+  "about": "A handler declares two calls that read a file of the Mac's only a wrong checksum pins: an ADD, and another code instruction whose work downloads it. Both fail, and each is answered ok: false with an error saying it doesn't match, never holding the file's real hash; the handler carries on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR/bin",
+      "$CASE_DIR/tools"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/outer": "rules.json"
+  }
+}

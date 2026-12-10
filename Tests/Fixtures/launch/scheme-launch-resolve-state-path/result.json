@@ -1,0 +1,13 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Application Support/com.example.scheme-launch-resolve/stores/com.example.scheme-launch-resolve.saves/contents/$MAC_ARCH.ini": {
+      "type": "file",
+      "contents": "[Video]\nWidth=1280\n"
+    },
+    "$HOME/Library/Application Support/com.example.scheme-launch-resolve/stores/com.example.scheme-launch-resolve.saves/contents/b.ini": {
+      "type": "file",
+      "contents": "[Video]\nWidth=800\n"
+    }
+  }
+}

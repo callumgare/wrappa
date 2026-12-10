@@ -24,7 +24,7 @@ extension Planning {
     case "ON SIGNAL", "ON STATE CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
       return await [launchOn(node, keyword)].compactMap { $0 }
     case "TRIGGER": return [launchTrigger(node)].compactMap { $0 }
-    case "EDIT": return [launchEdit(node)].compactMap { $0 }
+    case "EDIT": return await [launchEdit(node)].compactMap { $0 }
     default: return nil
     }
   }

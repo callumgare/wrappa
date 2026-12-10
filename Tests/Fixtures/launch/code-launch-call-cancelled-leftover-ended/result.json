@@ -1,0 +1,23 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "unanswered"
+          }
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/started": {
+      "type": "file"
+    },
+    "$HOME/finished.txt": {
+      "$absent": true
+    }
+  }
+}

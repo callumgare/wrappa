@@ -17,7 +17,7 @@
     ],
     "inputs": {}
   },
-  "replay": {
-    "bin/cab": "transcript.jsonl"
+  "rules-script": {
+    "bin/cab": "rules.json"
   }
 }

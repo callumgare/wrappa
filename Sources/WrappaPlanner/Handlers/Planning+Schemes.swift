@@ -32,6 +32,10 @@ private enum Resolution {
 // - docs/wrappfile/paths.md § "Where a path can have a scheme"
 // - docs/extensions/extension-protocol.md § "Resolving"
 extension Planning {
+  /// How many paths a path may resolve through before it's taken for a chain that never
+  /// ends, as 64 is how deep wrappa reads nesting (docs/cli.md § "Check ids" - `too-deep`).
+  static let resolvingLimit = 64
+
   /// A path's scheme as written, `name` in `name://…`; nil for one without.
   static func schemeName(of text: String) -> String? {
     guard let range = text.range(of: "://") else { return nil }
@@ -102,6 +106,17 @@ extension Planning {
               check: "handler-cycle",
               message: "\(text) resolves back to a path it has already seen: "
                 + (chain + [next]).joined(separator: " › "), location: location))
+          return nil
+        }
+        // docs/extensions/extension-points.md § "Resolving" - a chain that never comes
+        // back, but never ends (a program answering a new path each time), is one too.
+        guard chain.count < Self.resolvingLimit else {
+          problems.append(
+            Problem(
+              check: "handler-cycle",
+              message: "\(text) resolves through more than \(Self.resolvingLimit) paths "
+                + "without ending: " + (chain.prefix(3) + ["…", next]).joined(separator: " › "),
+              location: location))
           return nil
         }
         chain.append(next)
@@ -244,6 +259,18 @@ extension Planning {
       return nil
     }
     guard path == full else { return Self.schemeName(of: path) == nil ? .done(path) : .next(path) }
+    return await ownDownload(
+      full, answer: answer, registration: registration, implementation: implementation,
+      at: location)
+  }
+
+  /// A path a program answered as its own: its download, with what it needs and the
+  /// calls it makes.
+  private mutating func ownDownload(
+    _ full: String, answer: JSONValue, registration: Registration,
+    implementation: HandlerImplementation, at location: SourceLocation
+  ) async -> Resolution? {
+    let scheme = registration.scheme!
     // docs/extensions/extension-protocol.md § "Resolving" - its own, to download, with what
     // the download needs, allowed as any request wrappa makes is, pinned or not
     // (clarified 2026-12-10).
@@ -251,12 +278,36 @@ extension Planning {
       point: .pathScheme, by: registration.by,
       handler: Self.plannedHandler(implementation), steps: [])
     handling.url = full
+    let useName = "the path scheme \(scheme) (\(registration.by))"
     if let needs = answer["needs"], needs != .null {
-      guard
-        let checked = await checkedNeeds(
-          needs, useName: "the path scheme \(scheme) (\(registration.by))", at: location)
-      else { return nil }
+      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no
+      // tree, only its temporary folder, so it has nothing to mount into.
+      if let mounts = needs["mounts"], mounts != [] {
+        refuse(
+          useName,
+          "its download needs mounts, but a download is given no tree to mount into: only "
+            + "its temporary folder, where it writes what it downloads", at: location)
+        return nil
+      }
+      guard let checked = await checkedNeeds(needs, useName: useName, at: location) else {
+        return nil
+      }
       handling.needs = checked.json
+      handling.stores = checked.stores
+      handling.stageSources = checked.stageSources
+    }
+    // Its calls, planned as an execute step's are, as if written where the path is read.
+    if let calls = answer["calls"]?.arrayValue, !calls.isEmpty {
+      let outside = expansion
+      expansion.uses.append(location)
+      let made = await plannedCalls(
+        calls, useName: useName,
+        definition: Definition(
+          name: "", node: registration.node, file: registration.file, names: scope.names,
+          params: registration.params))
+      expansion = outside
+      guard let made else { return nil }
+      (handling.calls, handling.declared) = made
     }
     return .download(handling)
   }

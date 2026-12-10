@@ -35,7 +35,13 @@ What a build makes that the next build would make the same is kept as a
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
     declared calls. A registered handler that's a block is in the key as its
     steps are, planned. A path scheme counts whether it downloads what the
-    step reads or only resolves its path (clarified 2026-12-10);
+    step reads or only resolves its path (clarified 2026-12-10). An `ADD`
+    that unpacks holds every registered unpacker that could unpack each
+    level, newest first, rather than which one does: which follows from
+    them and the archive, which the key holds already, so the key is the
+    same whether it's chosen while planning or when built, and a layer kept
+    by a build that chose it when built is restored by one that chose it
+    while planning (clarified 2026-12-10);
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
     kept one, [wrappfile/stores.md](../wrappfile/stores.md)):

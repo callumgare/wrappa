@@ -1,0 +1,233 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+
+/// A path only a launch knows, read from a value worked out when reached, resolved through
+/// the path schemes visible where it's written, as the plan resolves one it knows: by
+/// `--match` and `--to`, or by the app's copy of a scheme's program, sent `resolve` in the
+/// `launch` phase. A scheme nothing registers fails the step, as it fails a plan; so does
+/// a path that's a scheme's own, to download, as a launch downloads only what its work
+/// declared when the app was built.
+/// - docs/wrappfile/paths.md § "Where a path can have a scheme"
+/// - docs/extensions/extension-protocol.md § "At launch"
+/// - docs/extensions/extension-points.md § "Resolving"
+extension LaunchSession {
+  /// How many paths a path may resolve through, as when planned
+  /// (docs/extensions/extension-protocol.md § "Resolving").
+  static let resolvingLimit = 64
+
+  private enum Resolution {
+    case passOn
+    case done(String)
+    case next(String)
+  }
+
+  /// A path in the app (`use` `app`) or read from (`source`), resolved through `node`'s
+  /// `path-schemes`; as it is when it has no scheme and none claims it.
+  func resolvedPath(_ text: String, use: String, at node: LaunchNode) async throws(LaunchFailure)
+    -> String
+  {
+    let schemes = node.json["path-schemes"]?.arrayValue ?? []
+    var chain = [text]
+    var current = text
+    while true {
+      let step: Resolution
+      if let name = Self.schemeName(of: current)?.lowercased() {
+        step = try await resolveFull(current, scheme: name, use: use, schemes, at: node)
+      } else if use == "app" && chain.count == 1 {
+        step = try await resolveShort(current, schemes, at: node)
+      } else {
+        step = .done(current)
+      }
+      switch step {
+      case .passOn: return current
+      case .done(let path): return try finished(path, from: text, use: use, at: node)
+      case .next(let next):
+        guard !chain.contains(next), chain.count < Self.resolvingLimit else {
+          throw failure(
+            node,
+            "\(text) resolves without ending, through "
+              + (chain.prefix(3) + ["…", next]).joined(separator: " › "))
+        }
+        chain.append(next)
+        current = next
+        if Self.schemeName(of: next) == nil {
+          return try finished(next, from: text, use: use, at: node)
+        }
+      }
+    }
+  }
+
+  /// A path's scheme as written, `name` in `name://…`; nil for one without.
+  static func schemeName(of text: String) -> String? {
+    guard let range = text.range(of: "://") else { return nil }
+    let name = text[..<range.lowerBound]
+    guard !name.isEmpty,
+      name.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || "-+.".contains($0)) })
+    else { return nil }
+    return String(name)
+  }
+
+  /// A path resolved to one in the app, normalized; one with a scheme or of the Mac's as it
+  /// is.
+  private func finished(_ path: String, from text: String, use: String, at node: LaunchNode)
+    throws(LaunchFailure) -> String
+  {
+    guard use == "app", Self.schemeName(of: path) == nil, !path.hasPrefix("/"), path != text
+    else { return path }
+    do {
+      return try AppPath.normalize(path)
+    } catch {
+      throw failure(node, "\(text) resolves to \(path): \(error)")
+    }
+  }
+
+  private func resolveFull(
+    _ text: String, scheme: String, use: String, _ schemes: [JSONValue], at node: LaunchNode
+  ) async throws(LaunchFailure) -> Resolution {
+    if ["stage", "store"].contains(scheme) { return .done(text) }
+    let registered = schemes.filter { $0["scheme"]?.stringValue == scheme }
+    if ["http", "https"].contains(scheme) {
+      for registration in registered {
+        let step = try await resolve(text, with: registration, use: use, at: node)
+        if case .passOn = step { continue }
+        return step
+      }
+      return .done(text)
+    }
+    guard let registration = registered.first else {
+      throw failure(
+        node,
+        "\(text): nothing registers the path scheme \(scheme):// where it's written, so it "
+          + "can't be resolved")
+    }
+    let step = try await resolve(text, with: registration, use: use, at: node)
+    if case .passOn = step {
+      throw failure(
+        node,
+        "\(text) isn't the path scheme \(scheme)'s own, its handler "
+          + "(\(registration["by"]?.stringValue ?? scheme)) says")
+    }
+    return step
+  }
+
+  private func resolveShort(_ text: String, _ schemes: [JSONValue], at node: LaunchNode)
+    async throws(LaunchFailure) -> Resolution
+  {
+    for registration in schemes {
+      guard let pattern = registration["short"]?.stringValue,
+        let short = try? NSRegularExpression(pattern: pattern),
+        short.firstMatch(
+          in: text, options: [.anchored], range: NSRange(text.startIndex..., in: text)) != nil,
+        let scheme = registration["scheme"]?.stringValue
+      else { continue }
+      let step = try await resolve(
+        "\(scheme)://\(text)", with: registration, use: "app", at: node)
+      if case .passOn = step { continue }
+      return step
+    }
+    return .done(text)
+  }
+
+  /// One registration's part: by `--match` and `--to`, or its program asked; a block
+  /// can't resolve, as each path is its own, to download.
+  private func resolve(
+    _ full: String, with registration: JSONValue, use: String, at node: LaunchNode
+  ) async throws(LaunchFailure) -> Resolution {
+    let scheme = registration["scheme"]?.stringValue ?? ""
+    let by = registration["by"]?.stringValue ?? scheme
+    if let pattern = registration["match"]?.stringValue, let to = registration["to"]?.stringValue {
+      return try declarative(full, scheme: scheme, pattern: pattern, to: to, registration, node)
+    }
+    guard let handler = registration["handler"]?["program"]?.stringValue else {
+      throw failure(
+        node,
+        "\(full) is the path scheme \(scheme)'s (\(by)) to download, but a launch downloads "
+          + "only what its work declared when the app was built")
+    }
+    let answer = try await askResolve(
+      full, scheme: scheme, program: handler, use: use,
+      context: registration["context"] ?? [:], at: node)
+    guard let answered = answer["path"], answered != .null else { return .passOn }
+    guard let path = answered.stringValue, !path.isEmpty else {
+      throw failure(
+        node,
+        "the path scheme \(scheme) (\(by)) answered \(full) with a path that isn't text: "
+          + answered.jsonText)
+    }
+    guard path == full else { return Self.schemeName(of: path) == nil ? .done(path) : .next(path) }
+    throw failure(
+      node,
+      "\(full) is the path scheme \(scheme)'s (\(by)) to download, but a launch downloads "
+        + "only what its work declared when the app was built")
+  }
+
+  private func declarative(
+    _ full: String, scheme: String, pattern: String, to: String, _ registration: JSONValue,
+    _ node: LaunchNode
+  ) throws(LaunchFailure) -> Resolution {
+    let own = String(full.dropFirst(scheme.count + 3))
+    guard let match = try? NSRegularExpression(pattern: pattern),
+      let found = match.firstMatch(
+        in: own, options: [.anchored], range: NSRange(own.startIndex..., in: own)),
+      let matched = Range(found.range, in: own)
+    else {
+      if ["http", "https"].contains(scheme) { return .passOn }
+      throw failure(node, "\(full) doesn't match the path scheme \(scheme)'s --match (\(pattern))")
+    }
+    var replaced = ""
+    var previous: Character?
+    for character in to {
+      if previous == "$", let digit = character.wholeNumberValue {
+        replaced.removeLast()
+        if let group = Range(found.range(at: digit), in: own) { replaced += own[group] }
+      } else {
+        replaced.append(character)
+      }
+      previous = character
+    }
+    var rest = String(own[matched.upperBound...])
+    if let separator = registration["separator"]?.stringValue, separator != "/" {
+      rest = rest.replacingOccurrences(of: separator, with: "/")
+    }
+    return .next(replaced + rest)
+  }
+
+  /// The app's copy of a scheme's program, sent `resolve` in the `launch` phase, as a
+  /// launch runs a handler: unsandboxed, its output to the launch's log.
+  private func askResolve(
+    _ full: String, scheme: String, program: String, use: String, context: JSONValue,
+    at node: LaunchNode
+  ) async throws(LaunchFailure) -> JSONValue {
+    let executable = settings.app.contents.appending(path: program)
+    let root = sessionFolder?.folder ?? settings.roots.temporary
+    let named = "the path scheme \(scheme)"
+    let log = self.log
+    do {
+      try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+      let process = try await HandlerProcess.start(
+        implementation: .executable(executable), sandbox: nil,
+        environment: settings.environment, log: { log?.line("\(named): \($0)") },
+        temporaryRoot: root)
+      let answer: HandlerAnswer
+      do {
+        answer = try await process.send(
+          provider: .pathScheme, action: "resolve", phase: .launch, name: scheme,
+          properties: ["path": .string(full), "use": .string(use), "context": context])
+      } catch {
+        await process.end()
+        throw error
+      }
+      await process.end()
+      if let error = answer.error {
+        throw failure(node, "\(named) can't resolve \(full): \(error)")
+      }
+      return answer.response
+    } catch let failed as LaunchFailure {
+      throw failed
+    } catch {
+      throw failure(node, "\(named) can't resolve \(full): \(error)")
+    }
+  }
+}

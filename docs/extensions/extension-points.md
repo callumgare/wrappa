@@ -165,9 +165,11 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   or another stage's), so `step-started` names it. An archive inside
   another, or one a registered scheme downloads, is read only as the step
   unpacks it, so the one chosen for it then isn't named there. A program
-  chosen then is asked `describe` in the `build` phase, and may answer only
-  execute steps, needing only `fs-access` and `network-access`; anything
-  else fails the step. (Clarified 2026-12-10.)
+  chosen then is asked `describe` in the `build` phase, its `context` as the plan would have sent it, and may answer only
+  execute steps, needing only `fs-access` and `network-access`, each
+  checked as a plan checks it (a path allowed or pinned, a URL allowed as a
+  request wrappa makes or pinned); anything else fails the step.
+  (Clarified 2026-12-10.)
 
 ## REGISTER INSTRUCTION
 
@@ -378,8 +380,7 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   `${handler.action}` `download`, `${handler.path}` (the scheme's own path,
   `files.example.com/drift/patch.zip`), `${handler.url}` (the path in full,
   `ftp://files.example.com/drift/patch.zip`), and `${handler.destination}`,
-  a path in the step's temporary folder to write the file to (a file, as a
-  download is checked and cached as one; clarified 2026-12-10). Its
+  a path in the step's temporary folder to write the file or folder to. Its
   steps are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
   and grants, and keep no layer.
@@ -390,7 +391,10 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`, kept in the
   [download cache](../building/caching.md#the-download-cache) when it's
   pinned, and unpacked if asked. It's named by its path's last segment, as
-  a URL's download is (`patch.zip`).
+  a URL's download is (`patch.zip`). A folder is checked by its folder
+  checksum, as `ADD` checks one, and never kept in the download cache,
+  which holds files: it's downloaded again each time (clarified
+  2026-12-10).
 - **A handler that fails to download, or writes a file that doesn't match
   the checksum, fails the download as a server would**: `download-failed`,
   with the scheme's path as the failure's `url` and the handler's error as

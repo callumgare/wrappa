@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION inner tools/inner
+REGISTER INSTRUCTION outer bin/outer
+APP --default-id=com.example.code-build-call-checksum-hash-withheld
+OUTER
+LAUNCH /usr/bin/true

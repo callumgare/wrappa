@@ -417,18 +417,30 @@ What wrappa does with the path depends on its scheme:
   folder, or absolute), held to the rules for one.
 - **Another scheme's**: that scheme resolves it in turn (`gog://…` →
   `https://…`). A chain that comes back to a path it has already seen is an
-  error, naming the chain.
+  error, naming the chain (`handler-cycle`), and so is one that goes
+  through more than 64 paths without ending, as a program answering a new
+  path each time would (clarified 2026-12-10).
 - **Its own**: it's the scheme's to download, so only for `source`. The
   response also gives the download's **`needs`** and **`calls`**, as an
   execute step's are, so `lint` and the plan see them. Its `network-access`
   need is allowed as any request wrappa makes is, even when the path read
   is pinned by a checksum: the checksum pins the file, not where the
-  handler goes for it (clarified 2026-12-10). **v1.x**: a download's
-  `calls`; in v1 a `call` from its `download` is answered `ok: false`.
-- **Its `download`** answers the **file** it wrote in `temp`, which must
-  be a file of its own there, not a link or a folder, or the download
-  fails: a download is checked against a checksum and kept in the download
-  cache, which hold files (clarified 2026-12-10).
+  handler goes for it (clarified 2026-12-10). Its `calls` are planned,
+  compared and run as an execute step's are, part of the step that reads
+  the path, and in its key; they're made only when the handler is sent
+  `download`, so not when the file is taken from the download cache
+  instead (clarified 2026-12-10). A `mounts` need fails the plan (`refused`): a
+  download is given no tree to mount into, only `temp` (clarified
+  2026-12-10).
+- **Its `download`** answers the **file or folder** it wrote in `temp`,
+  which must be its own there, or the download fails: not a link, nor a
+  file with another name (a hard link), at its top or inside a folder,
+  where a link is kept as a link, as `ADD` copies one (clarified
+  2026-12-10). A file is then checked and kept as any download is; a
+  folder is checked by its folder checksum, as `ADD` checks one, and isn't
+  kept in the download cache, which holds files, so it's downloaded again
+  each time a step reads it
+  ([building/caching.md § "The download cache"](../building/caching.md#the-download-cache)).
 
 ### Running a command
 
@@ -792,7 +804,11 @@ a code instruction's work
     `error` that never holds the hash found**, declared or not, so a
     handler can't learn a file's hash by asking for it with a wrong one;
     the step's failure, wrappa's own, still shows it (clarified
-    2026-12-10).
+    2026-12-10). Nor does anything else a handler is answered: a call
+    whose instruction failed a checksum (an `ADD --checksum`, or another
+    code instruction's download) is answered an `error` without it, and
+    its `log` is its commands' lines, never wrappa's own text
+    (clarified 2026-12-10).
   - **The step's key doesn't cover it**, as it couldn't be known when the
     step was keyed. The step is cached on what it was planned with, as a
     `RUN` that downloads is cached on its text
@@ -928,7 +944,12 @@ own temporary folder, which is its `HOME` and `TMPDIR`, and its working
 folder. It may run macOS's own programs (`/usr/bin/curl`, `/bin/sh`), as
 reading and running them reaches nothing beyond what's above: without the
 network, `curl` fails as any program would. A file it can only reach by
-pinning is out of its reach until it's built.
+pinning is out of its reach until it's built, but for the archive a
+`match` is given: that's read wherever it is (a file of the Mac's only its
+checksum pins, a download in the step's temporary folder when built), and
+one only a checksum pins is given only once wrappa has checked it, while
+planning or before its step starts; one that doesn't match is left for its
+step, which fails it (clarified 2026-12-10).
 
 ## Processes
 
@@ -1035,8 +1056,18 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers
-  signals.) **v1.x**: wrappa v1 resolves no such path, so never sends it
-  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme)).
+  signals.) The app's copy of its program is asked, as for `download`, a
+  process of its own for the one request, with the `context` the plan
+  would have sent there (`used-in` `launch`, its `folder`); the plan
+  records the schemes visible where the path is written in the node's
+  `path-schemes`
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  and the launcher resolves through them as the plan does: `--match` and
+  `--to` itself, a chain in turn, an endless one an error. An answer that's
+  the scheme's own fails the step, as a launch downloads only what its work
+  declared
+  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
+  clarified 2026-12-10).
 - **A path scheme's `download`** is sent in `launch` for a download a
   launch's work declared in a scheme the scheme's program resolved to its
   own when the build was planned. The app holds that program too, and the

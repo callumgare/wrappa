@@ -29,12 +29,13 @@ extension Builder {
       for step in steps {
         // docs/extensions/executable-handlers.md § "In a launch" - a scheme's program that
         // downloads what a launch's work declared is in the app too.
-        for handler in [step.handler] + step.handledBy.map(\.handler) {
+        // A scheme's program that resolves a path only the launch knows is too.
+        for handler in [step.handler] + step.handledBy.map(\.handler) + step.launchHandlers {
           if let handler, handler.implementation != nil { handlers[handler.program] = handler }
         }
         collect(
           (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
-            + (step.execute?.calls ?? []))
+            + (step.execute?.calls ?? []) + step.handledBy.flatMap(\.calls))
       }
     }
     collect(steps)

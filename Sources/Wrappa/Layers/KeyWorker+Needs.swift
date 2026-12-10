@@ -37,6 +37,38 @@ extension KeyWorker {
     return (sources, stores)
   }
 
+  /// What a node's calls add to its key: an execute step's (`calls`), and a scheme's
+  /// download's (`handled-by-calls`). Nil when one isn't known yet.
+  func everyCallInputs(
+    _ node: PlannedStep, before parent: String, index: Int, position: Int,
+    written: Set<String>, contents: URL?
+  ) async -> [String: JSONValue]? {
+    var inputs: [String: JSONValue] = [:]
+    // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
+    // covers its calls: what each reads beside the tree, as its own key would hold it.
+    if let calls = node.execute?.calls {
+      guard
+        let found = await callInputs(
+          calls, before: parent, index: index, position: position, written: written,
+          contents: contents)
+      else { return nil }
+      inputs["calls"] = .array(found)
+    }
+    // docs/extensions/extension-protocol.md § "Resolving" - a scheme's download's calls,
+    // as an execute step's are.
+    var handlingCalls: [JSONValue] = []
+    for handling in node.handledBy where !handling.calls.isEmpty {
+      guard
+        let found = await callInputs(
+          handling.calls, before: parent, index: index, position: position, written: written,
+          contents: contents)
+      else { return nil }
+      handlingCalls.append(.array(found))
+    }
+    if !handlingCalls.isEmpty { inputs["handled-by-calls"] = .array(handlingCalls) }
+    return inputs
+  }
+
   /// An execute step's calls in its key, each as its own node's key would hold what it
   /// reads: its sources, its stores, its programs and its search path. A call's unpinned
   /// download is fetched while looking for a layer, as an `ADD` step's is, and the call

@@ -1,0 +1,3 @@
+[{"when": {"provider": "unpacker", "action": "match", "phase": "build", "name": "data.cab"}, "do": [{"sh": "head -c 4 \"$REQUEST_FILE\" | grep -q MSCF"}], "answer": {"matches": true}, "times": 1},
+ {"when": {"provider": "unpacker", "action": "describe", "phase": "build"}, "answer": {"steps": [{"execute": {"cab": "${REQUEST_SOURCE}", "to": "${REQUEST_DESTINATION}"}, "label": "extract cab", "needs": {}}]}, "times": 1},
+ {"when": {"provider": "unpacker", "action": "execute", "phase": "build"}, "do": [{"sh": "mkdir -p \"$TREE/$INPUT_TO\" && cp \"$INPUT_CAB\" \"$TREE/$INPUT_TO/unpacked.txt\""}], "answer": {}, "times": 1}]

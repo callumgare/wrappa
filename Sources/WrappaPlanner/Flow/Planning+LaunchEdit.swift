@@ -14,7 +14,7 @@ extension Planning {
   /// a `store://` path: one in the app (`launch-writes-app`) or on the Mac
   /// (`launch-edit-outside-stores`); one known when reached is checked as it's reached
   /// (docs/wrappfile/instructions.md § "EDIT").
-  mutating func launchEdit(_ node: BoundNode) -> PlannedStep? {
+  mutating func launchEdit(_ node: BoundNode) async -> PlannedStep? {
     let syntax = node.syntax
     guard let options = launchOptions(node) else { return nil }
     var arguments: [JSONValue] = []
@@ -45,7 +45,7 @@ extension Planning {
           location: syntax.location))
       return nil
     }
-    guard let target = arguments.first else {
+    guard var target = arguments.first else {
       problems.append(
         Problem(
           check: "wrong-argument-count",
@@ -53,8 +53,20 @@ extension Planning {
             + "default target", location: syntax.location))
       return nil
     }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - its file is a path in
+    // the app, which a registered scheme may resolve: when planned, or, read from a value
+    // known only when reached, by the launcher.
+    if let known = target["value"]?.stringValue, mayResolve(known, use: .app) {
+      guard let resolved = await resolvedPath(known, use: .app, at: syntax.location) else {
+        return nil
+      }
+      target = ["value": .string(resolved.path)]
+      arguments[0] = target
+    }
+    var schemes: [PlannedPathScheme] = []
     if let reached = target["expression"] {
       guard markReachedStore(reached, at: syntax.location) else { return nil }
+      schemes = launchPathSchemes()
     }
     if let known = target["value"]?.stringValue,
       !checkLaunchEditTarget(known, names: names, at: syntax.location)
@@ -64,6 +76,10 @@ extension Planning {
     var step = launchNodeShell(node, "EDIT")
     step.options = options
     step.arguments = arguments
+    if !schemes.isEmpty {
+      step.launchFields["path-schemes"] = .array(schemes.map(\.json))
+      step.launchHandlers = schemes.compactMap(\.handler)
+    }
     return step
   }
 

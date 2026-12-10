@@ -78,6 +78,8 @@ package actor ExecuteResponder: HandlerResponder {
   /// The action of the request being answered, but a trigger.
   private var inFlight: String?
   private var violations: [String] = []
+  /// Each of `violations` as the handler was answered: what it may not learn left out.
+  private var violationsTold: [String] = []
   private var fetched: [String: URL] = [:]
   private var startedSent = false
   private var readySent = false
@@ -145,7 +147,13 @@ package actor ExecuteResponder: HandlerResponder {
 
   private func refuse(_ message: String, answered: String? = nil) -> HandlerRequestRefused {
     violations.append(message)
+    violationsTold.append(answered ?? message)
     return HandlerRequestRefused(description: answered ?? message)
+  }
+
+  /// What failed the step, as a handler may be told it: each refusal as it was answered.
+  package func failuresTold() -> [String] {
+    violationsTold + failures().dropFirst(violations.count)
   }
 
   /// docs/extensions/extension-protocol.md § "`call`: running an instruction" - the next
@@ -265,12 +273,28 @@ package actor ExecuteResponder: HandlerResponder {
 
 /// An execute step's work failed: its handler's `error`, what it asked that wasn't
 /// allowed, or a call it never made.
-package struct ExecuteFailed: Error, Sendable, CustomStringConvertible {
+/// What a handler is told of it is its own: less, where wrappa's text holds what it may
+/// not learn (a file's hash).
+package struct ExecuteFailed: AnsweredToHandler, Sendable, CustomStringConvertible {
   package var description: String
+  private var told: String?
 
   package init(_ description: String) {
     self.description = description
   }
+
+  package init(_ description: String, forHandler: String) {
+    self.description = description
+    told = forHandler
+  }
+
+  /// Another error's failure, after a prefix, both its texts kept.
+  package init(_ prefix: String, _ error: any Error) {
+    description = prefix + "\(error)"
+    told = prefix + toldToHandler(error)
+  }
+
+  package var forHandler: String { told ?? description }
 }
 
 /// One execute step's work: a fresh process of its handler, under `sandbox` (none at
@@ -352,14 +376,21 @@ package enum ExecuteWork {
     let unanswered = answer.unansweredWhenRead
     await process.end()
     var failures = await responder.failures()
+    var told = await responder.failuresTold()
+    var more: [String] = []
     if !unanswered.isEmpty {
-      failures.append(
+      more.append(
         "the handler answered execute with its "
           + unanswered.map { "\($0)" }.joined(separator: ", ")
           + " unanswered, which was cancelled: it answers only once its own requests are")
     }
-    if let error = answer.error { failures.append(error) }
-    if !failures.isEmpty { throw ExecuteFailed(failures.joined(separator: "; ")) }
+    if let error = answer.error { more.append(error) }
+    failures += more
+    told += more
+    if !failures.isEmpty {
+      throw ExecuteFailed(
+        failures.joined(separator: "; "), forHandler: told.joined(separator: "; "))
+    }
     return answer.response
   }
 }

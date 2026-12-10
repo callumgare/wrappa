@@ -1,0 +1,10 @@
+STORE saves --key=com.example.scheme-plan-launch-edit.saves
+REGISTER PATH-SCHEME cfg --match=^(.*)$$ --to=store://saves/$$1
+REGISTER PATH-SCHEME prog bin/prog
+APP --default-id=com.example.scheme-plan-launch-edit
+RUN /usr/bin/true
+LAUNCH
+  STATE file = "prog://b.ini"
+  EDIT cfg://a.ini --create --ini=Video.Width=1280
+  EDIT ${state.file} --create --ini=Video.Width=800
+END

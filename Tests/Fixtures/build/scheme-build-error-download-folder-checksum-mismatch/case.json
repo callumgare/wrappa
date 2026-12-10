@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - a folder is checked by its folder checksum, as ADD checks one"
+  ],
+  "about": "The ftp scheme's download writes a folder whose folder checksum isn't the ADD's: the build fails at the ADD, naming the checksum it found.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  }
+}

@@ -1,0 +1,13 @@
+STORE saves --key=com.example.scheme-launch-resolve.saves
+REGISTER PATH-SCHEME cfg --match=^(.*)$$ --to=store://saves/$$1
+REGISTER PATH-SCHEME prog bin/prog
+APP --default-id=com.example.scheme-launch-resolve
+RUN true
+LAUNCH
+  STATE file = ""
+  EDIT store://saves/seed.ini --create --ini=Video.Width=1
+  SET file = "cfg://${platform.arch}.ini"
+  EDIT ${state.file} --create --ini=Video.Width=1280
+  SET file = "prog://b.ini"
+  EDIT ${state.file} --create --ini=Video.Width=800
+END

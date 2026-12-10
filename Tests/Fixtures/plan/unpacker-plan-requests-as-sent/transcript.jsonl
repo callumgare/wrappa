@@ -1,6 +1,0 @@
-{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
-{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
-{"→": {"type": "request", "id": {"$capture": "m"}, "provider": "unpacker", "action": "match", "phase": "plan", "file": {"$matches": "^/.*/data\\.cab$"}, "name": "data.cab"}}
-{"←": {"type": "response", "id": {"$ref": "m"}, "matches": true}}
-{"→": {"type": "request", "id": {"$capture": "d"}, "provider": "unpacker", "action": "describe", "phase": "plan", "name": {"$absent": true}, "source": {"$matches": "^/.*/data\\.cab$"}, "destination": "Resources/data/", "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/unpacker-plan-requests-as-sent/?$"}}}}
-{"←": {"type": "response", "id": {"$ref": "d"}, "steps": [{"instruction": "RUN", "options": [], "arguments": ["mkdir -p Resources/data"]}]}}
