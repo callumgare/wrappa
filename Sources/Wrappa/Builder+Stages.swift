@@ -181,7 +181,7 @@ extension Builder {
       try await self.run(
         planned, step: step, contents: contents, work: run.work, stages: stages,
         session: run.session, mounts: run.mounts, stage: stage, signals: hooks,
-        prefetched: prefetched)
+        prefetched: prefetched, bus: bus)
     }
     // A START's --fail-when, or another failure of the signals, while the step runs
     // cancels it.
@@ -337,7 +337,7 @@ extension Builder {
       try await self.run(
         planned, step: step, contents: tree.contents, work: run.work,
         stages: built.byName(plan), session: run.session, mounts: run.mounts,
-        stage: tree.stage, prefetched: [:])
+        stage: tree.stage, prefetched: [:], bus: run.bus)
     } catch var error as WrappaError {
       error.summary =
         "\(planned.keyword) (\(planned.at.file):\(planned.at.line)) failed: "

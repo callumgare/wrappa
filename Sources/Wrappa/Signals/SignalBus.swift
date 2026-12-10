@@ -254,6 +254,14 @@ actor SignalBus {
     for id in endedBefore { failHandlers[id] = nil }
   }
 
+  /// A code instruction's execute step triggered a signal its use declared, its data
+  /// checked: a moment, as a watcher's trigger is, reported and heard at once
+  /// (docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal").
+  func codeTriggered(_ key: String, _ data: JSONValue) {
+    enqueueMoment(key, data)
+    drain()
+  }
+
   /// A moment a watcher found: queued, the first of what the `ON`s hearing it trigger.
   func enqueueMoment(_ key: String, _ data: JSONValue) {
     moments += 1

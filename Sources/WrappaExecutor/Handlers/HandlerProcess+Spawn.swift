@@ -10,7 +10,7 @@ extension HandlerProcess {
   static func spawn(
     _ implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
-    temporaryRoot: URL
+    output onOutput: (@Sendable (OutputStream, String) -> Void)? = nil, temporaryRoot: URL
   ) throws -> HandlerProcess {
     let temporary = temporaryRoot.appending(
       path: "wrappa-handler-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -22,11 +22,17 @@ extension HandlerProcess {
     }
     let program = implementation.program.path(percentEncoded: false)
     var arguments = [program]
-    if sandbox == .planning {
+    switch sandbox {
+    case .planning?:
       let profile = SandboxProfile(
         readWrite: [temporary], readOnly: implementation.reads, network: false,
         exact: implementation.exact)
       arguments = ["/usr/bin/sandbox-exec", "-p", profile.text, program]
+    case .step(var profile)?:
+      profile.readWrite.append(temporary)
+      arguments = ["/usr/bin/sandbox-exec", "-p", profile.text, program]
+    case nil:
+      break
     }
     var variables = [
       "PATH": (implementation.pathFolders + ProgramResolver.macOSFolders)
@@ -70,6 +76,7 @@ extension HandlerProcess {
     let process = HandlerProcess(
       pid: pid, socket: pair[0], implementation: implementation, temporary: temporary,
       log: log)
+    process.output = onOutput
     process.startReading(output: output[0], errors: errors[0])
     return process
   }

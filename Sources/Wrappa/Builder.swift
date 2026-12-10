@@ -141,6 +141,7 @@ struct Builder {
     let icon = try placeIcon(in: contents, tree: tree, stages: stages)
     let (executable, launcherKeys, removedKeys) = try placeExecutable(in: contents, tree: tree)
     try writeLaunch(in: contents, tree: tree)
+    try placeHandlers(in: contents, tree: tree)
     // docs/wrappfile/instructions.md § "APP" - only APP's keys and wrappa's own are
     // replaced; CFBundleIconName is removed whenever an icon is given.
     try InfoPlist.merge(
@@ -179,16 +180,20 @@ struct Builder {
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
-    signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:]
+    signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
+    bus: SignalBus? = nil, lines given: LastLines? = nil, call: Int? = nil
   ) async throws {
-    guard let instruction = CoreInstructions.named(planned.keyword) else {
+    let instruction = CoreInstructions.named(planned.keyword)
+    guard instruction != nil || planned.execute != nil else {
       throw WrappaError(
         code: .stepFailed, summary: "\(step.label): no instruction \(planned.keyword)", step: step)
     }
-    let temporary = work.appending(path: "tmp/\(step.number)", directoryHint: .isDirectory)
+    // A call an execute step makes is part of its step, with a temporary folder of its own.
+    let place = call.map { "\(step.number)-call-\($0)" } ?? "\(step.number)"
+    let temporary = work.appending(path: "tmp/\(place)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
     defer { try? FileManager.default.removeItem(at: temporary) }
-    let lines = LastLines()
+    let lines = given ?? LastLines()
     let onEvent = self.onEvent
     let buildID = self.buildID
     // docs/wrappfile/input.md § "What it allows" - what an input names may be reached.
@@ -206,7 +211,7 @@ struct Builder {
     }
     let downloader = makeDownloader(access: access, at: step.at)
     let containment = work.appending(
-      path: "containment/\(step.number)", directoryHint: .isDirectory)
+      path: "containment/\(place)", directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: containment) }
     let context = BuildStepContext(
       contents: contents, access: access, temporary: temporary, stages: stages,
@@ -231,7 +236,20 @@ struct Builder {
           ]))
     }
     do {
-      let made = try instruction.make(planned.use)
+      if let execute = planned.execute {
+        do {
+          try await runExecute(
+            planned, execute, context: context, step: step, contents: contents, work: work,
+            stages: stages, session: session, mounts: mounts, stage: stage, bus: bus,
+            lines: lines)
+        } catch {
+          await context.finish()
+          throw error
+        }
+        await context.finish()
+        return
+      }
+      let made = try instruction!.make(planned.use)
       do {
         try await made.body(context)
       } catch {
@@ -371,6 +389,32 @@ struct Builder {
     try FileManager.default.setAttributes(
       [.posixPermissions: 0o755],
       ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
+  }
+
+  /// Each handler a launch uses, copied into the app once, by the SHA-256 of the one file
+  /// that runs, keeping its name, mode 755, where the launch's `handler` names it
+  /// (docs/extensions/executable-handlers.md § "In a launch").
+  private func placeHandlers(in contents: URL, tree: AppTree) throws {
+    guard case .steps(let steps, _)? = plan.launch?.form else { return }
+    var handlers: [String: PlannedHandler] = [:]
+    func collect(_ steps: [PlannedStep]) {
+      for step in steps {
+        if let handler = step.handler, handler.implementation != nil {
+          handlers[handler.program] = handler
+        }
+        collect(
+          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
+            + (step.execute?.calls ?? []))
+      }
+    }
+    collect(steps)
+    for (path, handler) in handlers.sorted(by: { $0.key < $1.key }) {
+      let target = contents.appending(path: path)
+      try place(handler.implementation!.program, at: target, tree: tree)
+      try FileManager.default.setAttributes(
+        [.posixPermissions: 0o755],
+        ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
+    }
   }
 
   /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").

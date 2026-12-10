@@ -13,12 +13,17 @@ extension HandlerProcess {
   }
 
   /// A line it wrote to its standard output or error: logged, and kept among its last.
-  func outputLine(_ line: String) {
-    lock.withLock {
+  func outputLine(_ line: String, stream: OutputStream = .stderr) {
+    let output = lock.withLock {
       lines.append(line)
       if lines.count > Self.lastLineCount { lines.removeFirst(lines.count - Self.lastLineCount) }
+      return self.output
     }
-    log(line)
+    if let output {
+      output(stream, line)
+    } else {
+      log(line)
+    }
   }
 
   /// A line it sent on descriptor 3. One wrappa doesn't understand, or at the wrong time,
@@ -234,7 +239,9 @@ private struct Reader {
 
   /// Reads both pipes until they're empty.
   private mutating func drainOutput() {
-    for line in Self.drain(&output, into: &outputLines) { process.outputLine(line) }
+    for line in Self.drain(&output, into: &outputLines) {
+      process.outputLine(line, stream: .stdout)
+    }
     for line in Self.drain(&errors, into: &errorLines) { process.outputLine(line) }
   }
 
@@ -308,7 +315,8 @@ private struct Reader {
 
   /// A last line with no line break, once nothing more comes.
   private mutating func flush() {
-    for line in outputLines.finish() + errorLines.finish() { process.outputLine(line) }
+    for line in outputLines.finish() { process.outputLine(line, stream: .stdout) }
+    for line in errorLines.finish() { process.outputLine(line) }
     for descriptor in [output, errors] where descriptor >= 0 { close(descriptor) }
   }
 

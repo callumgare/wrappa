@@ -153,7 +153,6 @@ public final class Wrappa: Sendable {
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
   ) async throws -> StagedApp {
     let plan = try await planWithoutKeys(request)
-    try Self.refuseCodeInstructions(in: plan)
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.
     defer { if request.cache == .all { pruneInBackground() } }
@@ -208,30 +207,6 @@ public final class Wrappa: Sendable {
       }
     } catch let error as FormatFailed {
       throw WrappaError.problems(error.problems)
-    }
-  }
-
-  /// A code instruction's use is planned, but not yet run, in a build or a launch: the
-  /// build stops before it starts, at the first use (`not-yet-supported`).
-  static func refuseCodeInstructions(in plan: Plan) throws {
-    func firstUse(_ steps: [PlannedStep]) -> PlannedStep? {
-      for step in steps {
-        if step.handler != nil || step.execute != nil { return step }
-        if let found = firstUse((step.body ?? []) + (step.branches ?? []).flatMap(\.body)) {
-          return found
-        }
-      }
-      return nil
-    }
-    var steps = plan.stages.flatMap(\.steps) + plan.buildEnd
-    if case .steps(let launch, _)? = plan.launch?.form { steps += launch }
-    if let use = firstUse(steps) {
-      throw WrappaError.problems([
-        Problem(
-          check: "not-yet-supported",
-          message: "\(use.via.last ?? use.keyword) can't be built yet: code instructions are "
-            + "planned, not yet run", location: use.at)
-      ])
     }
   }
 

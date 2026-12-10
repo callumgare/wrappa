@@ -64,10 +64,12 @@ extension Planning {
       let answer = await describe(
         node, definition: definition, implementation: implementation, values: values)
     else { return [] }
+    // docs/extensions/executable-handlers.md § "In a launch" - the app's copy is named by
+    // the SHA-256 of the one file that runs: an artifact bundle's variant, not the bundle.
+    let runs = Self.programHex(implementation)
     let handler = PlannedHandler(
-      program: "Resources/wrappa/handlers/\(Self.hex(implementation))/"
-        + implementation.program.lastPathComponent,
-      sha256: Self.hex(implementation))
+      program: "Resources/wrappa/handlers/\(runs)/" + implementation.program.lastPathComponent,
+      sha256: runs, implementation: implementation)
     guard case .array(let answered)? = answer["steps"] else {
       refuse(useName, "its handler answered with no steps", at: at)
       return []
@@ -112,6 +114,19 @@ extension Planning {
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
     applySets(answer["sets"], definition: definition, useName: useName, at: at)
     declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
+    // docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal" -
+    // each execute step may trigger the signals its use declared, by the handler's names.
+    let declaredSignals = codeSignalRefs(
+      answer["signals"], definition: definition, useName: useName)
+    if !declaredSignals.isEmpty {
+      for index in launchSteps.indices where launchSteps[index].execute != nil {
+        launchSteps[index].execute?.signals = declaredSignals
+      }
+      for index in steps.indices.dropFirst(before) where steps[index].execute != nil {
+        steps[index].execute?.signals = declaredSignals
+      }
+    }
+    await planHeldLaunchOns()
     guard !executes.isEmpty else { return launchSteps }
     // docs/building/planning.md § "Its schema" - a use with an execute step is a node of
     // its own, naming its program, its steps under it.

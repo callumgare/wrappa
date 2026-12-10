@@ -99,6 +99,8 @@ extension PlannedStep {
       "needs": execute.needs, "calls": .array(execute.calls.map(\.json)),
       "process": .bool(execute.process), "ready": .bool(execute.ready),
       "stop": execute.stop ?? .null, "unknowns": .array(execute.unknowns),
+      "name": .string(execute.name), "declared": .array(execute.declared.map(\.json)),
+      "signals": .object(execute.signals.mapValues(\.json)),
       "key": key.map(JSONValue.string) ?? .null, "at": atJSON,
     ]
   }

@@ -27,10 +27,13 @@ package actor BuildStepContext: CoreStepContext {
   /// Hands on a warning about the step: what its processes left that couldn't be ended.
   private let onWarning: @Sendable (String) -> Void
   private var network = false
-  private var reads: [URL] = []
+  var reads: [URL] = []
   /// What the programs it uses let it read and run, and the links they were found through.
-  private var programPaths: [URL] = []
-  private var programLinks: [URL] = []
+  var programPaths: [URL] = []
+  var programLinks: [URL] = []
+  /// The store folders an execute step's `stores` needs reach, to write and to read.
+  var grantedWrites: [URL] = []
+  var grantedReads: [URL] = []
   /// What the build's steps share of stores and mounts; nil where nothing's mounted.
   package let mounts: BuildMounts?
   /// The stores the step reaches, by the name it writes each under.

@@ -20,6 +20,12 @@ error are its log, kept with the step's output, and, for a use run as a
 process, are the process's `stdout` and `stderr`, and so its `output`, as a
 `RUN`'s output is. Standard input is empty.
 
+- **While it works** (an execute step), each line it writes is one of the
+  step's `output` events, its `stream` `stdout` or `stderr` as it wrote it
+  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
+  and among the step's last lines a failure shows; at launch, it's the
+  launch's log, as a `RUN`'s output is.
+
 - **While it's only asked** (`signature`, `describe`, `match`, `resolve`),
   there's no step to keep its log with: what it writes goes to wrappa's
   log, in the `handlers` category
@@ -721,7 +727,9 @@ a code instruction's work
   to `ADD`'s, a `RUN` in `RUN`'s sandbox, not the handler's. It's part of
   the handler's step, and shows under it in the build's report.
 - **The response** is `ok: true`, or `ok: false` with the call's `error` and
-  `log`. The handler may carry on after a failure or fail itself.
+  `log`: `error` the call's failure as a build reports a step's, and `log`
+  a list of the last lines it wrote. The handler may carry on after a
+  failure or fail itself.
 
 ### `download`: getting a file
 
@@ -744,8 +752,9 @@ a code instruction's work
   ```
 
   - **It's checked when it's asked for**, against the same rules as a
-    declared one, so one the build doesn't allow fails the step then, rather
-    than the plan.
+    declared one, so one the build doesn't allow fails the step then
+    (`step-failed`, naming the path), rather than the plan, and is never
+    fetched.
   - **The request may carry a `checksum`**, which pins it, as a declared
     download's does: it's checked, it's kept in the download cache, and the
     pin allows the request.
@@ -798,7 +807,11 @@ word.
   find it.
 - **`granted`**, in `execute` and `download`, is its needs as checked, which
   its sandbox allows: a program's path as found, a mount's folder, a
-  store's folder.
+  store's folder. Each need is as the plan records it (a relative path made
+  absolute), with what was found added: an `fs-access` `program`'s
+  `found`, its path on this Mac; a mount's and a `stores` need's `folder`,
+  the folder in the tree or the store the work reaches. `tree` and `temp`
+  are absolute paths with no trailing `/`.
 - **A store a `stores` need names is used as a mount of it is**: locked
   while the work runs, and in a build, its identity and a fingerprint of
   what it holds in the step's key, the fingerprint left out when

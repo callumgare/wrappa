@@ -241,3 +241,50 @@ extension MountSpec {
     return (String(rest[..<slash]), String(rest[rest.index(after: slash)...]))
   }
 }
+
+// What an execute step's work reaches: its needs granted, and the sandbox they make
+// (docs/isolation.md § "Executable handlers' sandbox").
+extension BuildStepContext {
+  /// A `stores` need: the store opened and locked until the step ends, and the folder in
+  /// its `contents/` the work reaches (docs/extensions/extension-protocol.md § "What it
+  /// needs" - locked while the work runs).
+  package func storeFolder(_ name: String, path: String, write: Bool) async throws -> URL {
+    guard let mounts, let store = stores[name] else {
+      throw Refusal("the store \(name) isn't one this step reaches")
+    }
+    let (location, lock) = try await mounts.open(store)
+    if let lock { stepLocks.append(lock) }
+    let folder = try Self.inStore(path, location: location)
+    if write {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      grantedWrites.append(folder)
+    } else {
+      grantedReads.append(folder)
+    }
+    return folder
+  }
+
+  /// A program an `fs-access` need names, found as a `RUN`'s `--uses` is: its path as
+  /// found, and the step's search path with it.
+  package func neededProgram(_ name: String) async throws -> (path: String, searchPath: [String]) {
+    let searchPath = try await usePrograms([name])
+    let resolver = ProgramResolver(
+      searchPath: session?.searchPath ?? ProgramResolver.macOSFolders, access: access,
+      tree: contents)
+    let path = (try? resolver.resolve(name))??.path ?? name
+    return (path, searchPath)
+  }
+
+  /// The sandbox an execute step's handler runs in: its tree and temporary folder to
+  /// write, with what its mounts and `stores` needs let it write; its own implementation,
+  /// the paths and programs its needs name and the stores it reads, to read and run; the
+  /// network only with `network-access`. Never what the build may read but it didn't say
+  /// it needs (docs/isolation.md § "Executable handlers' sandbox").
+  package func handlerSandbox(own: [URL], exact: [URL], network: Bool) async -> SandboxProfile {
+    let outside = placedOutside + (await mounts?.outside ?? [])
+    return SandboxProfile(
+      readWrite: [contents.deletingLastPathComponent(), temporary] + outside + grantedWrites,
+      readOnly: own + reads + programPaths + grantedReads, network: network,
+      exact: exact + programLinks)
+  }
+}

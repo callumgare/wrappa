@@ -211,11 +211,20 @@ extension Planning {
       return nil
     }
     var calls: [PlannedStep] = []
+    var declared: [DeclaredCall] = []
     for (index, call) in (step["calls"]?.arrayValue ?? []).enumerated() {
       guard
         let made = await plannedCall(call, index: index, useName: useName, definition: definition)
       else { return nil }
       calls += made
+      // docs/extensions/extension-protocol.md § "`call`: running an instruction" - a call
+      // is compared with the call as declared, not as planned.
+      declared.append(
+        DeclaredCall(
+          call: [
+            "instruction": call["instruction"] ?? .null, "options": call["options"] ?? [],
+            "arguments": call["arguments"] ?? [],
+          ], nodes: made.count))
     }
     let input = step["execute"] ?? .null
     // docs/building/planning.md § "Its schema" - unknowns are a launch's: `[]` in a build,
@@ -241,6 +250,8 @@ extension Planning {
       calls: calls, process: step["process"]?.boolValue ?? false,
       ready: step["ready"]?.boolValue ?? false,
       stop: step["stop"].flatMap { $0 == .null ? nil : $0 }, unknowns: recorded)
+    planned.execute?.declared = declared
+    planned.execute?.name = definition.name
     planned.stores = checkedNeeds.stores
     return planned
   }
@@ -268,7 +279,7 @@ extension Planning {
 
 extension JSONValue {
   /// An object with one field set.
-  func setting(_ key: String, _ value: JSONValue) -> JSONValue {
+  package func setting(_ key: String, _ value: JSONValue) -> JSONValue {
     var fields = objectValue ?? [:]
     fields[key] = value
     return .object(fields)
@@ -307,6 +318,18 @@ extension Planning {
   /// The hex of an implementation's SHA-256.
   static func hex(_ implementation: HandlerImplementation) -> String {
     (implementation.checksum ?? "").replacingOccurrences(of: "sha256:", with: "")
+  }
+
+  /// The hex of the SHA-256 of the one file that runs: the registered file's own, or an
+  /// artifact bundle's variant's.
+  static func programHex(_ implementation: HandlerImplementation) -> String {
+    let registered = URL(fileURLWithPath: implementation.shown).standardizedFileURL
+    if registered.pathExtension != "artifactbundle",
+      implementation.checksum != nil
+    {
+      return hex(implementation)
+    }
+    return (try? Checksum.ofSynchronously(implementation.program))?.sha256 ?? hex(implementation)
   }
 
   mutating func refuse(_ useName: String, _ message: String, at location: SourceLocation) {

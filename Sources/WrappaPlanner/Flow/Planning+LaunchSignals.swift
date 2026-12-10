@@ -256,6 +256,7 @@ extension Planning {
   /// (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
   mutating func launchOn(_ node: BoundNode, _ keyword: Keyword) async -> PlannedStep? {
     let syntax = node.syntax
+    if let held = holdLaunchOn(node, keyword) { return held }
     guard let (listens, heard) = launchListens(node, keyword) else { return nil }
     let saved = scope.heard
     scope.heard = heard.map { ($0, .reached([:])) }

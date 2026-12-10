@@ -20,6 +20,10 @@ package struct HandlerImplementation: Sendable, Hashable {
   /// of it), its interpreter's installation, the libraries they load, and what the build
   /// may read (docs/extensions/extension-protocol.md § "The planning sandbox").
   package var reads: [URL]
+  /// What of `reads` is its own: itself, its interpreter's installation and the libraries
+  /// they load, but not what the build may read. An execute step's sandbox allows only
+  /// these and its needs (docs/isolation.md § "Executable handlers' sandbox").
+  package var own: [URL]
   /// Links met on the way to it or its interpreter, allowed exactly as they are.
   package var exact: [URL]
   /// The folders its `PATH` starts with: where its interpreter was found by `env`.
@@ -33,6 +37,7 @@ package struct HandlerImplementation: Sendable, Hashable {
     self.shown = shown
     self.checksum = checksum
     self.reads = reads
+    self.own = reads
     self.exact = exact
     self.pathFolders = pathFolders
   }
@@ -106,9 +111,10 @@ extension HandlerImplementation {
     var program = full
     var reads = access.paths.contains("*") ? [URL(fileURLWithPath: "/")] : []
     reads += access.paths.filter { $0 != "*" }.map { URL(fileURLWithPath: $0) }
+    var own: [URL] = []
     if isFolder.boolValue {
       program = try bundleProgram(full, shown: shown, arch: arch)
-      reads.append(full)
+      own.append(full)
     }
     guard ProgramResolver.isExecutableFile(program.path(percentEncoded: false)) else {
       throw HandlerFailure(
@@ -123,11 +129,21 @@ extension HandlerImplementation {
       let check = error.check == "program-not-found" ? error.check : "handler-unusable"
       throw HandlerFailure(check, "the handler \(shown): \(error.message)")
     }
+    own.append(program)
     var implementation = HandlerImplementation(
-      program: program, shown: shown, checksum: found.description, reads: reads + [program])
+      program: program, shown: shown, checksum: found.description, reads: reads + own)
+    implementation.own = own
     if let resolved {
       let allowed = resolved.allowed
       implementation.reads += allowed.paths.map { URL(fileURLWithPath: $0) }
+      // docs/isolation.md § "Executable handlers' sandbox" - its own file, the libraries it
+      // loads and its interpreter's installation, but not the folder it's in: what's
+      // beside a handler is the build's to allow, not its own.
+      var own = [resolved.path] + resolved.libraries.map(\.path)
+      if case .program(let interpreter) = resolved.interpreter {
+        own += interpreter.allowed.paths
+      }
+      implementation.own += own.map { URL(fileURLWithPath: $0) }
       implementation.exact += allowed.exact.map { URL(fileURLWithPath: $0) }
       if case .program(let interpreter) = resolved.interpreter, let folder = interpreter.folder {
         implementation.pathFolders.append(folder)

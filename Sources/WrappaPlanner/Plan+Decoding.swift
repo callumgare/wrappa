@@ -122,6 +122,17 @@ private struct PlanReader {
         process: value["process"]?.boolValue ?? false, ready: value["ready"]?.boolValue ?? false,
         stop: value["stop"].flatMap { $0 == .null ? nil : $0 },
         unknowns: try array(value["unknowns"], "unknowns"))
+      step.execute?.declared = try array(value["declared"] ?? [], "declared").map { call in
+        var fields = call.objectValue ?? [:]
+        let nodes = fields.removeValue(forKey: "nodes")?.numberValue ?? 1
+        return DeclaredCall(call: .object(fields), nodes: Int(nodes))
+      }
+      step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
+      for (own, signal) in value["signals"]?.objectValue ?? [:] {
+        let name = try string(signal["name"], "a signal's name")
+        step.execute?.signals[own] = CodeSignal(
+          name: name, key: name, schema: signal["schema"] ?? ["type": "object"])
+      }
       if let key = value["key"] {
         step.keyed = true
         step.key = key.stringValue

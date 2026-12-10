@@ -51,7 +51,9 @@ extension Planning {
     flow.launchStarted = []
     flow.launchSignalKeys = []
     flow.launchOutside = []
-    let steps = await launchNodes(pending.node.body ?? [])
+    flow.heldLaunchOns = []
+    flow.plannedLaunchOns = [:]
+    let steps = placeHeldLaunchOns(await launchNodes(pending.node.body ?? []))
     scope.inLaunch = false
     flow.inLaunch = false
     enter(outside)

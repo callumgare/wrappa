@@ -1,0 +1,199 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaPlanner
+import WrappaRuntime
+
+// A code instruction's execute step, built: its handler asked to do its work in the
+// stage's tree, sandboxed to what it said it needs, its calls, downloads and triggers
+// answered as it goes (docs/extensions/executable-handlers.md § "When it's built").
+extension Builder {
+  func runExecute(
+    _ planned: PlannedStep, _ execute: PlannedExecute, context: BuildStepContext,
+    step: BuildEvent.Step, contents: URL, work: URL, stages: [String: URL],
+    session: BuildSession, mounts: BuildMounts, stage: Int, bus: SignalBus?, lines: LastLines
+  ) async throws {
+    guard let implementation = planned.handler?.implementation else {
+      throw WrappaError(
+        code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
+    }
+    try Task.checkCancellation()
+    let temporary = try context.temporaryFolder()
+    let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
+    var placed: [PlacedMount] = []
+    if !needs.mounts.isEmpty { placed = try await context.placeMounts(needs.mounts) }
+    let sandbox = await context.handlerSandbox(
+      own: implementation.own, exact: implementation.exact, network: needs.network)
+    let searchPath = try await context.usePrograms([])
+    let environment = [
+      "PATH": (implementation.pathFolders + needs.searchPath + searchPath)
+        .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        .joined(separator: ":"),
+      "LANG": "en_US.UTF-8",
+    ]
+    let access = await context.access
+    let rules = ExecuteRules(
+      calls: execute.declared.map(\.call),
+      downloads: execute.needs["downloads"]?.arrayValue ?? [],
+      unlistedDownloads: execute.needs["unlisted-downloads"]?.boolValue ?? false,
+      signals: execute.signals.mapValues(\.schema), process: execute.process,
+      ready: execute.ready)
+    let keys = execute.signals.mapValues(\.key)
+    let offsets = execute.declared.reduce(into: [0]) { $0.append($0.last! + $1.nodes) }
+    let responder = ExecuteResponder(
+      rules: rules, named: step.label,
+      runCall: { index in
+        await self.runCall(
+          Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, step: step,
+          contents: contents, work: work, stages: stages, session: session, mounts: mounts,
+          stage: stage, bus: bus)
+      },
+      fetch: { path, checksum, declared in
+        try await Self.fetch(
+          path, checksum: checksum, declared: declared, access: access, context: context)
+      },
+      trigger: { signal, data in
+        guard let key = keys[signal] else { return }
+        await bus?.codeTriggered(key, data)
+      })
+    let onEvent = self.onEvent
+    let buildID = self.buildID
+    do {
+      try await ExecuteWork.run(
+        implementation, name: execute.name, phase: .build, input: execute.input, tree: contents,
+        temp: temporary, granted: granted, sandbox: sandbox, environment: environment,
+        responder: responder,
+        output: { stream, line in
+          lines.append(line)
+          onEvent(
+            BuildEvent(
+              kind: .output, build: buildID, time: Date(),
+              fields: [
+                "source": ["step": step.json], "stream": .string(stream.rawValue),
+                "line": .string(line),
+              ]))
+        }, helloTimeLimit: wrappa.handlers.limits.hello)
+    } catch {
+      await context.removeMounts(placed)
+      throw error
+    }
+    await context.removeMounts(placed)
+  }
+
+  /// What an execute step's needs grant, as its `execute` is told (its needs as checked: a
+  /// program's path as found, a mount's target, a store's folder), and what they make of
+  /// its sandbox: each path read checked again, and its checksum before the step starts
+  /// (docs/extensions/extension-protocol.md § "What it needs").
+  private func grant(_ needs: JSONValue, context: BuildStepContext, contents: URL)
+    async throws -> (
+      JSONValue, GrantedNeeds
+    )
+  {
+    var granted = needs.objectValue ?? [:]
+    var made = GrantedNeeds()
+    var fsAccess: [JSONValue] = []
+    for item in needs["fs-access"]?.arrayValue ?? [] {
+      var item = item
+      if let program = item["program"]?.stringValue {
+        let (path, searchPath) = try await context.neededProgram(program)
+        made.searchPath += searchPath
+        item = item.setting("found", .string(path))
+      }
+      if let path = item["path"]?.stringValue {
+        let url = try await context.fsAccess(path, checksum: item["checksum"]?.stringValue)
+        if let checksum = item["checksum"]?.stringValue {
+          do {
+            try FileChecksum.verify(url, matches: checksum)
+          } catch {
+            throw ExecuteFailed("its needed \(path) doesn't match its checksum: \(error)")
+          }
+        }
+      }
+      fsAccess.append(item)
+    }
+    if needs["fs-access"] != nil { granted["fs-access"] = .array(fsAccess) }
+    made.network = !(needs["network-access"]?.arrayValue ?? []).isEmpty
+    var mounts: [JSONValue] = []
+    for item in needs["mounts"]?.arrayValue ?? [] {
+      let spec: MountSpec
+      do {
+        spec = try MountSpec.parse(item)
+      } catch {
+        throw ExecuteFailed("its mounts need: \(error.message)")
+      }
+      made.mounts.append(spec)
+      let target = contents.appending(path: try AppPath.normalize(spec.target))
+      mounts.append(item.setting("folder", .string(target.path(percentEncoded: false))))
+    }
+    if needs["mounts"] != nil { granted["mounts"] = .array(mounts) }
+    var stores: [JSONValue] = []
+    for item in needs["stores"]?.arrayValue ?? [] {
+      guard let path = item["path"]?.stringValue, let (name, inside) = StorePath.split(path),
+        let normalized = StorePath.normalize(inside)
+      else { throw ExecuteFailed("its stores need \(item.jsonText) isn't a store's path") }
+      let folder = try await context.storeFolder(
+        name, path: normalized, write: item["write"]?.boolValue ?? false)
+      stores.append(item.setting("folder", .string(folder.path(percentEncoded: false))))
+    }
+    if needs["stores"] != nil { granted["stores"] = .array(stores) }
+    return (.object(granted), made)
+  }
+
+  /// A download the work asks for, as an `ADD` of its path: one it didn't list checked
+  /// against the build's rules now (allowed, or pinned by the checksum it gives), then
+  /// downloaded into its temporary folder, a pinned one through the download cache
+  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  static func fetch(
+    _ path: String, checksum: String?, declared: Bool, access: Access,
+    context: BuildStepContext
+  ) async throws -> URL {
+    let lower = path.lowercased()
+    guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
+      throw ExecuteFailed(
+        "\(path) can't be downloaded: only http and https paths can be, until registered "
+          + "path schemes are")
+    }
+    if !declared && checksum == nil && !access.allowsRequest(path) {
+      throw ExecuteFailed(
+        "\(path) isn't allowed: nothing allows the request (--allow-net-req), and no "
+          + "checksum pins it")
+    }
+    let name = URL(string: path)?.lastPathComponent ?? "download"
+    return try await context.download(
+      path, checksum: checksum, mirrors: [], name: name.isEmpty || name == "/" ? "download" : name)
+  }
+
+  /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
+  /// `ok: false` with its error and its last lines
+  /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+  func runCall(
+    _ nodes: [PlannedStep], index: Int, step: BuildEvent.Step, contents: URL, work: URL,
+    stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
+    bus: SignalBus?
+  ) async -> [String: JSONValue] {
+    let lines = LastLines()
+    do {
+      for node in nodes {
+        try await run(
+          node, step: step, contents: contents, work: work, stages: stages, session: session,
+          mounts: mounts, stage: stage, bus: bus, lines: lines, call: index)
+      }
+      return ["ok": true]
+    } catch {
+      let summary = (error as? WrappaError)?.summary ?? "\(error)"
+      let log = (error as? WrappaError)?.lastLines ?? lines.lines
+      return [
+        "ok": false, "error": .string(summary), "log": .array(log.map(JSONValue.string)),
+      ]
+    }
+  }
+}
+
+/// What an execute step's needs make of its work: its mounts, its network, the search path
+/// its programs add.
+struct GrantedNeeds {
+  var mounts: [MountSpec] = []
+  var network = false
+  var searchPath: [String] = []
+}

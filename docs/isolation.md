@@ -316,7 +316,14 @@ its `fs-access`. It may:
   stores its mounts link to;
 - **read** its own implementation, the Mac's own system files, and each path
   it said it needs, once [the rules above](#paths-outside-the-app) allow it
-  (a checksum it gives is checked before the step);
+  (a checksum it gives is checked before the step). Its own implementation
+  is its file (a bundle, all of it), the libraries it loads, and its
+  shebang's interpreter with that interpreter's installation, but not the
+  folder it's in: a file beside it, even one the build may read, is out of
+  its reach unless it says it needs it;
+- **read and run** the programs its `fs-access` names, each with its
+  installation and libraries, as a `RUN`'s `--uses` are, and **write** the
+  stores its `stores` need lets it write, read the others;
 - **reach the network** only when it declares `network-access`, and then
   all of it, as a `RUN` with `--network=default` does
   ([Programs' own requests](#programs-own-requests));

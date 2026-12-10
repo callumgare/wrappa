@@ -1,0 +1,268 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+
+/// What an execute step's work may ask of wrappa, as its use was planned: its calls as
+/// declared, its downloads, whether it may ask for downloads it didn't list, its use's
+/// signals by the handler's own names, and whether it's the process a use runs as one
+/// (docs/extensions/extension-protocol.md § "The handler's requests").
+package struct ExecuteRules: Sendable {
+  /// Each call as its `describe` declared it: `instruction`, `options`, `arguments`.
+  package var calls: [JSONValue]
+  /// Each declared download: `path`, and `checksum` where it's pinned.
+  package var downloads: [JSONValue]
+  package var unlistedDownloads: Bool
+  /// Each signal it may trigger, by the handler's name, its data's schema.
+  package var signals: [String: JSONValue]
+  package var process: Bool
+  package var ready: Bool
+
+  package init(
+    calls: [JSONValue], downloads: [JSONValue], unlistedDownloads: Bool,
+    signals: [String: JSONValue], process: Bool, ready: Bool
+  ) {
+    self.calls = calls
+    self.downloads = downloads
+    self.unlistedDownloads = unlistedDownloads
+    self.signals = signals
+    self.process = process
+    self.ready = ready
+  }
+
+  /// A call as a line shows it, for a failure to name: its instruction, options and
+  /// arguments, text as it is.
+  package static func shown(_ call: JSONValue) -> String {
+    var words = [call["instruction"]?.stringValue ?? call["instruction"]?.jsonText ?? "?"]
+    for option in call["options"]?.arrayValue ?? [] {
+      let name = option["name"]?.stringValue ?? "?"
+      if let value = option["value"] {
+        words.append("--\(name)=\(value.stringValue ?? value.jsonText)")
+      } else {
+        words.append("--\(name)")
+      }
+    }
+    for argument in call["arguments"]?.arrayValue ?? [] {
+      words.append(argument.stringValue ?? argument.jsonText)
+    }
+    return words.joined(separator: " ")
+  }
+}
+
+/// Answers an execute step's own requests while its work runs: each `call` the next one
+/// declared, each `download` one declared (or any, with `unlisted-downloads`), each
+/// `trigger` a signal its use declared with data that fits it, `started` and `ready` as
+/// its step declared them. Anything else is answered with an `error`, and fails the step
+/// once its work ends, whatever the handler answers
+/// (docs/extensions/extension-protocol.md § "The handler's requests").
+package actor ExecuteResponder: HandlerResponder {
+  /// How a declared call is run: by its position among the declared, giving the
+  /// response's properties (`ok`, and on a failure `error` and `log`).
+  package typealias CallRunner = @Sendable (Int) async -> [String: JSONValue]
+  /// How a download is fetched: its path, its checksum, and whether it was declared (one
+  /// that wasn't is checked against the build's rules first), giving the file.
+  package typealias Fetcher = @Sendable (String, String?, Bool) async throws -> URL
+  /// How a trigger reaches the signals: the signal's name, as the handler gives it, and
+  /// its data, checked already.
+  package typealias Trigger = @Sendable (String, JSONValue) async throws -> Void
+
+  let rules: ExecuteRules
+  let runCall: CallRunner
+  let fetch: Fetcher
+  let trigger: Trigger
+  /// Who it answers for, as failures name it.
+  let named: String
+  private var nextCall = 0
+  private var violations: [String] = []
+  private var fetched: [String: URL] = [:]
+  private var startedSent = false
+  private var readySent = false
+
+  package init(
+    rules: ExecuteRules, named: String, runCall: @escaping CallRunner,
+    fetch: @escaping Fetcher, trigger: @escaping Trigger
+  ) {
+    self.rules = rules
+    self.named = named
+    self.runCall = runCall
+    self.fetch = fetch
+    self.trigger = trigger
+  }
+
+  package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
+    do {
+      switch request.action {
+      case "call": return try await call(request.properties)
+      case "download": return try await download(request.properties)
+      case "trigger": return try await triggered(request.properties)
+      case "started": return try started(request.properties)
+      case "ready": return try ready()
+      default:
+        throw refuse("asked for \(request.action), which wrappa answers no execute step")
+      }
+    } catch let refused as HandlerRequestRefused {
+      throw refused
+    } catch {
+      // A download or a trigger that failed: answered with an error, and the step fails.
+      throw refuse("\(error)")
+    }
+  }
+
+  /// What failed the step, once its work has answered: each request refused, the calls it
+  /// declared and never made, and a process step that never said what it started.
+  package func failures() -> [String] {
+    var found = violations
+    if nextCall < rules.calls.count {
+      let missing = rules.calls[nextCall...].map(ExecuteRules.shown)
+      found.append(
+        "\(named) answered without making the call\(missing.count == 1 ? "" : "s") it "
+          + "declared: " + missing.joined(separator: "; "))
+    }
+    if rules.process && !startedSent {
+      found.append("\(named) answered without sending started, though it's the process")
+    }
+    return found
+  }
+
+  private func refuse(_ message: String) -> HandlerRequestRefused {
+    violations.append(message)
+    return HandlerRequestRefused(description: message)
+  }
+
+  /// docs/extensions/extension-protocol.md § "`call`: running an instruction" - the next
+  /// one declared, equal as JSON, and run as planned.
+  private func call(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
+    let asked: JSONValue = [
+      "instruction": properties["instruction"] ?? .null,
+      "options": properties["options"] ?? [], "arguments": properties["arguments"] ?? [],
+    ]
+    guard nextCall < rules.calls.count else {
+      throw refuse(
+        "\(named) called \(ExecuteRules.shown(asked)), but declared no more calls"
+          + (rules.calls.isEmpty
+            ? ""
+            : ": it declared " + rules.calls.map(ExecuteRules.shown).joined(separator: "; ")))
+    }
+    let expected = rules.calls[nextCall]
+    guard expected == asked else {
+      throw refuse(
+        "\(named) called \(ExecuteRules.shown(asked)), which isn't the call it declared next: "
+          + ExecuteRules.shown(expected))
+    }
+    let index = nextCall
+    nextCall += 1
+    return await runCall(index)
+  }
+
+  /// docs/extensions/extension-protocol.md § "`download`: getting a file" - one declared,
+  /// or any with `unlisted-downloads`; asked for twice, downloaded once.
+  private func download(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
+    guard let path = properties["path"]?.stringValue, !path.isEmpty else {
+      throw refuse("\(named) asked for a download with no path")
+    }
+    if let got = fetched[path] { return ["path": .string(got.path(percentEncoded: false))] }
+    let declared = rules.downloads.first { $0["path"]?.stringValue == path }
+    guard declared != nil || rules.unlistedDownloads else {
+      let listed = rules.downloads.compactMap { $0["path"]?.stringValue }
+      throw refuse(
+        "\(named) asked for \(path), which it didn't declare"
+          + (listed.isEmpty ? "" : ": it declared " + listed.joined(separator: ", ")))
+    }
+    let checksum =
+      declared?["checksum"]?.stringValue ?? properties["checksum"]?.stringValue
+    let got = try await fetch(path, checksum, declared != nil)
+    fetched[path] = got
+    return ["path": .string(got.path(percentEncoded: false))]
+  }
+
+  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal".
+  private func triggered(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
+    guard let signal = properties["signal"]?.stringValue, let schema = rules.signals[signal]
+    else {
+      let name = properties["signal"]?.stringValue ?? "no signal"
+      throw refuse(
+        "\(named) triggered \(name), a signal its use didn't declare"
+          + (rules.signals.isEmpty
+            ? "" : ": it declared " + rules.signals.keys.sorted().joined(separator: ", ")))
+    }
+    let data = properties["data"] ?? [:]
+    if let problem = SignalWatchers<Int, Int>.problem(data, schema: schema) {
+      throw refuse("\(named) triggered \(signal) with data that doesn't fit it: \(problem)")
+    }
+    try await trigger(signal, data)
+    return ["ok": true]
+  }
+
+  /// docs/extensions/extension-protocol.md § "`started`: the process's program".
+  private func started(_ properties: [String: JSONValue]) throws -> [String: JSONValue] {
+    guard rules.process else {
+      throw refuse("\(named) sent started from a step that isn't the process")
+    }
+    guard !startedSent else { throw refuse("\(named) sent started twice") }
+    guard properties["path"]?.stringValue != nil, properties["pid"]?.numberValue != nil else {
+      throw refuse("\(named) sent started without its program's path and pid")
+    }
+    startedSent = true
+    return ["ok": true]
+  }
+
+  /// docs/extensions/extension-protocol.md § "`ready`: the process is ready".
+  private func ready() throws -> [String: JSONValue] {
+    guard rules.ready else { throw refuse("\(named) sent ready, which its step didn't declare") }
+    guard startedSent else { throw refuse("\(named) sent ready before started") }
+    guard !readySent else { throw refuse("\(named) sent ready twice") }
+    readySent = true
+    return ["ok": true]
+  }
+}
+
+/// An execute step's work failed: its handler's `error`, what it asked that wasn't
+/// allowed, or a call it never made.
+package struct ExecuteFailed: Error, Sendable, CustomStringConvertible {
+  package var description: String
+
+  package init(_ description: String) {
+    self.description = description
+  }
+}
+
+/// One execute step's work: a fresh process of its handler, under `sandbox` (none at
+/// launch), sent `execute` with its input, tree, temporary folder and needs as granted,
+/// its own requests answered by `responder` meanwhile; ended once it answers, and when
+/// the step is cancelled (docs/extensions/extension-protocol.md § "Processes").
+package enum ExecuteWork {
+  /// A folder's path as a handler is given it: without a trailing `/`.
+  static func plain(_ url: URL) -> String {
+    let path = url.path(percentEncoded: false)
+    return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+  }
+
+  package static func run(
+    _ implementation: HandlerImplementation, name: String, phase: ProtocolPhase,
+    input: JSONValue, tree: URL, temp: URL, granted: JSONValue, sandbox: SandboxProfile?,
+    environment: [String: String], responder: ExecuteResponder,
+    output: @escaping @Sendable (OutputStream, String) -> Void,
+    log: @escaping @Sendable (String) -> Void = { _ in },
+    helloTimeLimit: Duration = .seconds(10)
+  ) async throws {
+    let process = try await HandlerProcess.start(
+      implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
+      environment: environment, log: log, output: output, temporaryRoot: temp,
+      helloTimeLimit: helloTimeLimit)
+    let answer: HandlerAnswer
+    do {
+      answer = try await process.send(
+        provider: .instruction, action: "execute", phase: phase, name: name,
+        properties: [
+          "input": input, "tree": .string(plain(tree)), "temp": .string(plain(temp)),
+          "granted": granted,
+        ], responder: responder)
+    } catch {
+      await process.end()
+      throw error
+    }
+    await process.end()
+    var failures = await responder.failures()
+    if let error = answer.error { failures.append(error) }
+    if !failures.isEmpty { throw ExecuteFailed(failures.joined(separator: "; ")) }
+  }
+}

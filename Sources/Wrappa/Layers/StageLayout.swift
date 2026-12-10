@@ -48,9 +48,13 @@ struct StageLayout {
       case "TRIGGER":
         continue
       default:
-        nodes.append(step)
-        inHint.append(false)
-        hintEnds.append(nil)
+        // A code instruction's use runs its steps, each a node of its own
+        // (docs/extensions/executable-handlers.md § "When it's built").
+        for node in step.codeSteps == nil ? [step] : step.executed {
+          nodes.append(node)
+          inHint.append(false)
+          hintEnds.append(nil)
+        }
       }
     }
     self.nodes = nodes

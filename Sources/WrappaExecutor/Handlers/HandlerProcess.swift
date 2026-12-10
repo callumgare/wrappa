@@ -20,6 +20,9 @@ package enum HandlerExit: Sendable, Hashable, CustomStringConvertible {
 /// (docs/extensions/extension-protocol.md § "The planning sandbox").
 package enum HandlerSandbox: Sendable, Hashable {
   case planning
+  /// An execute step's, made from its needs (docs/isolation.md § "Executable handlers'
+  /// sandbox"): its process's own temporary folder is written as well.
+  case step(SandboxProfile)
 }
 
 /// The request a handler couldn't be sent, as it had exited or closed its end: it's
@@ -55,6 +58,9 @@ package final class HandlerProcess: @unchecked Sendable {
   package let implementation: HandlerImplementation
   let temporary: URL
   let log: @Sendable (String) -> Void
+  /// Where its output goes while it works, by stream, in place of `log`: a step's output
+  /// (docs/extensions/executable-handlers.md § "When it's built").
+  var output: (@Sendable (OutputStream, String) -> Void)?
   let lock = NSLock()
   /// Guards the socket's descriptor, so it's never closed under a read or a write.
   let socketLock = NSLock()
@@ -130,12 +136,13 @@ package final class HandlerProcess: @unchecked Sendable {
   package static func start(
     implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
+    output: (@Sendable (OutputStream, String) -> Void)? = nil,
     temporaryRoot: URL = FileManager.default.temporaryDirectory,
     helloTimeLimit: Duration = .seconds(10)
   ) async throws -> HandlerProcess {
     try Task.checkCancellation()
     let process = try spawn(
-      implementation, sandbox: sandbox, environment: environment, log: log,
+      implementation, sandbox: sandbox, environment: environment, log: log, output: output,
       temporaryRoot: temporaryRoot)
     do {
       try await process.greet(within: helloTimeLimit)

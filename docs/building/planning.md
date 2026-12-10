@@ -329,10 +329,19 @@ there's nothing):
   - **an execute step** is `{"execute": <its input>, "label": <text or
     null>, "needs": {…}, "calls": [ <node>, … ], "process": <bool>,
     "ready": <bool>, "stop": <its input or null>, "unknowns": [ … ],
-    "key": <its layer key, null in a launch>, "at": <at>}`: its needs as
+    "name": <the name its instruction was registered under>, "declared": [
+    {"instruction", "options", "arguments", "nodes"}, … ], "signals": {
+    <the handler's name>: {"name", "schema"}, … }, "key": <its layer key,
+    null in a launch>, "at": <at>}`: its needs as
     declared
     ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
-    and its calls each a node, fully planned;
+    and its calls each a node, fully planned. `declared` is each call as
+    its `describe` declared it, which the handler's `call` is compared with,
+    and `nodes` how many of `calls`' nodes it was planned into (one, or a
+    custom instruction's several); `signals` is the signals its use
+    declared, by the handler's names, each as the plan names it and its
+    data's schema, which its `trigger`s are checked against
+    ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests));
   - **`unknowns`**, in a launch, pair each `{"unknown": "<source text>"}`
     its `input` holds with the value it stands for:
     `[{"unknown": "${store.settings}/drift.ini", "expression": <expression>}]`,

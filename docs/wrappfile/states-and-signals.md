@@ -141,6 +141,12 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   [`ON BUILD END`](instructions.md#on-build-end) steps, as planned: a
   stage the build doesn't build at all (below) keeps its steps' numbers,
   so a step has the same number whether or not layers were restored.
+- **A code instruction's execute step** is a step of its own, its
+  `keyword` its use's instruction as the use's line names it
+  (`INSTALL-FONTS`, `FONTS::INSTALL`), and its `at` the use's line. The
+  calls its work makes are part of it, with no events of their own: their
+  output is the step's
+  ([extensions/executable-handlers.md § "When it's built"](../extensions/executable-handlers.md#when-its-built)).
 - **A step a handler takes part in** (an unpacker, a path scheme's
   download, a command runner, an editor, a mount type) has, in
   `step-started`, **`handled-by`**: the names of those handlers as

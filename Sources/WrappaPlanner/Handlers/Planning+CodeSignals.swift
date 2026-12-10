@@ -37,7 +37,7 @@ extension Planning {
 
   /// Whether the file being planned registers a code instruction, or brings one through
   /// the modules named (`steam`, or `a::b` for one `a` imports), its own.
-  private func registersCode(through modules: [String]) -> Bool {
+  func registersCode(through modules: [String]) -> Bool {
     let prefix = modules.map { $0.uppercased() + "::" }.joined()
     return program.files[scope.file].instructions.contains { name, instruction in
       instruction.code != nil && name.hasPrefix(prefix)
@@ -46,7 +46,7 @@ extension Planning {
   }
 
   /// Whether a `SIGNAL` anywhere in nodes declares a name, above or below.
-  private static func declaresSignal(_ name: String, in nodes: [Node], depth: Int = 0) -> Bool {
+  static func declaresSignal(_ name: String, in nodes: [Node], depth: Int = 0) -> Bool {
     guard depth <= Binder.deepest else { return false }
     return nodes.contains { node in
       if node.keyword.uppercased() == "SIGNAL",
@@ -110,6 +110,9 @@ extension Planning {
       decl.byCode = true
       signals.decls[key] = decl
       if !flow.inLaunch, !signals.order.contains(key) { signals.order.append(key) }
+      // docs/wrappfile/states-and-signals.md § "A code instruction's signals" - in a launch,
+      // it's declared before the launch's first step, so an ON above the use hears it.
+      if flow.inLaunch, !flow.launchOutside.contains(key) { flow.launchOutside.append(key) }
       scope.names[NameKey.value(modules, "signal", own)] = NameEntry(id: id)
       scope.signalFields[id] = fields.keys.sorted()
       signals.byCode[name] = (key, schema)
@@ -133,6 +136,107 @@ extension Planning {
     listener.hears = .signal(key: key, id: decl.id)
     record(&listener, key: key, heard: decl.id)
     signals.active.append(listener)
+  }
+
+  /// The signals a use's answer declared, by the handler's own names: each as the plan
+  /// names it, which declaration it is, and its schema.
+  func codeSignalRefs(_ declared: JSONValue?, definition: Definition, useName: String)
+    -> [String: CodeSignal]
+  {
+    guard let declared = declared?.objectValue else { return [:] }
+    let parts = useName.components(separatedBy: "::").dropLast()
+    let modules = definition.file == scope.file ? [] : parts.map { $0.lowercased() }
+    var refs: [String: CodeSignal] = [:]
+    for own in declared.keys {
+      let name = (modules.map { $0 + "::" }.joined() + own).lowercased()
+      guard let (key, schema) = signals.byCode[name], let decl = signals.decls[key] else {
+        continue
+      }
+      refs[own] = CodeSignal(name: decl.name, key: key, schema: schema)
+    }
+    return refs
+  }
+
+  /// A launch's `ON SIGNAL` of a name no declaration makes, that a code instruction's use
+  /// below may declare: held, and a placeholder put where it's written, replaced once the
+  /// use declares it (docs/wrappfile/states-and-signals.md § "A code instruction's
+  /// signals" - checked once the uses are planned, a launch's included).
+  mutating func holdLaunchOn(_ node: BoundNode, _ keyword: Keyword) -> PlannedStep? {
+    guard keyword.name == "ON SIGNAL", hasCodeInstructions,
+      let word = node.syntax.firstPlainWord, let name = word.literal
+    else { return nil }
+    let parts = name.components(separatedBy: "::")
+    let modules = Array(parts.dropLast())
+    guard scope.names[NameKey.value(modules, "signal", parts.last!)] == nil,
+      registersCode(through: modules),
+      !modules.isEmpty
+        || !Self.declaresSignal(parts.last!, in: program.files[scope.file].tree.nodes)
+    else { return nil }
+    let id = flow.heldLaunchOns.count + flow.plannedLaunchOns.count + 1
+    flow.heldLaunchOns.append(
+      HeldLaunchOn(node: node, keyword: keyword, name: name, names: scope.names, id: id))
+    var placeholder = launchNodeShell(node, "ON")
+    placeholder.launchFields["held-on"] = .number(Double(id))
+    return placeholder
+  }
+
+  /// The launch's `ON`s held for a signal a use has now declared, planned with the names
+  /// they could read where they're written, and the signal.
+  mutating func planHeldLaunchOns() async {
+    guard flow.inLaunch, !flow.heldLaunchOns.isEmpty else { return }
+    var still: [HeldLaunchOn] = []
+    for held in flow.heldLaunchOns {
+      let parts = held.name.components(separatedBy: "::")
+      let key = NameKey.value(Array(parts.dropLast()), "signal", parts.last!)
+      guard let entry = scope.names[key] else {
+        still.append(held)
+        continue
+      }
+      let current = scope.names
+      scope.names = held.names
+      scope.names[key] = entry
+      if let planned = await launchOn(held.node, held.keyword) {
+        flow.plannedLaunchOns[held.id] = planned
+      } else {
+        flow.plannedLaunchOns[held.id] = PlannedStep(
+          keyword: "", options: [], arguments: [], at: held.node.syntax.location)
+      }
+      scope.names = current
+    }
+    flow.heldLaunchOns = still
+  }
+
+  /// Puts each held `ON` in its placeholder's place, once the launch is planned; one still
+  /// held names a signal nothing declared.
+  mutating func placeHeldLaunchOns(_ steps: [PlannedStep]) -> [PlannedStep] {
+    for held in flow.heldLaunchOns {
+      problems.append(
+        Problem(
+          check: "undeclared-name",
+          message: "no signal \(held.name) is declared: neither a SIGNAL nor a code "
+            + "instruction's use declares one",
+          location: held.node.syntax.firstPlainWord?.location
+            ?? held.node.syntax.location))
+    }
+    flow.heldLaunchOns = []
+    let planned = flow.plannedLaunchOns
+    flow.plannedLaunchOns = [:]
+    func place(_ steps: [PlannedStep]) -> [PlannedStep] {
+      steps.compactMap { step in
+        if let id = step.launchFields["held-on"]?.numberValue {
+          guard let on = planned[Int(id)], !on.keyword.isEmpty else { return nil }
+          return on
+        }
+        var step = step
+        step.body = step.body.map(place)
+        step.branches = step.branches?.map {
+          PlannedBranch(condition: $0.condition, body: place($0.body))
+        }
+        step.codeSteps = step.codeSteps.map(place)
+        return step
+      }
+    }
+    return place(steps)
   }
 
   /// The `ON`s still held once the plan is done name a signal nothing declared: an error
