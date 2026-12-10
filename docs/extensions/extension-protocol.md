@@ -1056,8 +1056,18 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers
-  signals.) **v1.x**: wrappa v1 resolves no such path, so never sends it
-  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme)).
+  signals.) The app's copy of its program is asked, as for `download`, a
+  process of its own for the one request, with the `context` the plan
+  would have sent there (`used-in` `launch`, its `folder`); the plan
+  records the schemes visible where the path is written in the node's
+  `path-schemes`
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  and the launcher resolves through them as the plan does: `--match` and
+  `--to` itself, a chain in turn, an endless one an error. An answer that's
+  the scheme's own fails the step, as a launch downloads only what its work
+  declared
+  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
+  clarified 2026-12-10).
 - **A path scheme's `download`** is sent in `launch` for a download a
   launch's work declared in a scheme the scheme's program resolved to its
   own when the build was planned. The app holds that program too, and the

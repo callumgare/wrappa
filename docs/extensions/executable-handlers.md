@@ -601,8 +601,9 @@ instruction's steps run when the app is opened, by the app's launcher.
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 - **A path scheme's** handler may be asked to resolve a path only a launch
   knows (one read from a state an `ON` sets, which only a launch's `ON`
-  can: in a build, every state is known when planned; v1.x, as v1 resolves
-  none), and to download what a launch's work declared in its scheme.
+  can: in a build, every state is known when planned), and to download
+  what a launch's work declared in its scheme; the app holds its program
+  for either.
 - **A command runner's** answer for a `RUN` in a `LAUNCH` block was planned
   when the app was built; a value only the launch knows is marked unknown
   in the command, and filled in when the app reaches the step.

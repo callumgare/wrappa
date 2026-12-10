@@ -69,12 +69,21 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
-- **In v1, only where it's known when planned.** A launch's path read from
-  a state its `ON` sets, known only when reached, isn't resolved by a
-  registered scheme: it's used as written, and `resolve` is never sent in
-  the `launch` phase
+- **When planned, or, for a path only a launch knows, when reached.** A
+  launch's path read from a state its `ON` sets, known only when reached,
+  is resolved when the launch reaches it, through the schemes visible where
+  it's written, as the plan resolves one it knows: a `--match` and `--to`
+  by the launcher, a program by the app's copy of it, sent `resolve` in the
+  `launch` phase
   ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
-  Resolving one at launch is v1.x. (Clarified 2026-12-10.)
+  A scheme nothing registers there fails the step, as it fails a plan; so
+  does a path a scheme answers as its own, to download, as a launch
+  downloads only what its work declared when the app was built; and a
+  `store://` path it resolves to names a store the launch already uses, as
+  a store named only by a value never becomes the launch's
+  ([`store://`](#store)). In v1, that's `EDIT`'s file, the slot of a
+  `LAUNCH` block that takes a path in the app and reads one known when
+  reached (clarified 2026-12-10).
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)

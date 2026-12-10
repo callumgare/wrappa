@@ -162,6 +162,10 @@ public struct PlannedStep: Sendable, Hashable {
   /// In a launch, what only some nodes have, by its field: an `ON`'s `listens`, a
   /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "Its schema").
   package var launchFields: [String: JSONValue] = [:]
+  /// In a launch, the programs of the path schemes its `path-schemes` names, which the
+  /// app holds, as it does the handlers of `handled-by`
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  package var launchHandlers: [PlannedHandler] = []
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
   /// docs/building/planning.md § "Its schema".

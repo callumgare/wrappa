@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"At launch\" - the launcher answers only declared downloads; a path scheme's download is sent in launch only for a download a launch's work declared",
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - a launch's path read from a state, known only when reached, is resolved by a registered scheme when it's reached"
+  ],
+  "about": "A launch's EDIT reads a state set to prog://a.ini, which the scheme's program answers as its own, to download: a launch downloads only what its work declared when the app was built, so the step fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/prog": "rules.json"
+  }
+}

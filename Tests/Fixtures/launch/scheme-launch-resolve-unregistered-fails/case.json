@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - a launch's path read from a state, known only when reached, is resolved by a registered scheme when it's reached",
+    "docs/wrappfile/paths.md § \"Paths with a scheme\" - a scheme no registration names fails, wherever its path is written: foo://x is never read as a relative path"
+  ],
+  "about": "A launch's EDIT reads a state set to nope://a.ini, a scheme nothing registers: the step fails when it's reached, naming the scheme, and nothing is edited.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

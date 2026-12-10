@@ -8,11 +8,16 @@ import WrappaValues
 /// (docs/wrappfile/instructions.md § "EDIT"). A target worked out only when reached that
 /// isn't in a store fails the step, as no command failed.
 extension LaunchSession {
-  func edit(_ node: LaunchNode) throws(LaunchFailure) {
+  func edit(_ node: LaunchNode) async throws(LaunchFailure) {
     guard let tagged = node.arguments.first else { throw failure(node, "it has no target") }
     let given = try value(tagged, at: node)
-    guard let target = given.stringValue else {
+    guard var target = given.stringValue else {
       throw failure(node, "its target is a path, not \(given.kindName.withArticle)")
+    }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a target only the
+    // launch knows, resolved through the schemes visible where it's written.
+    if tagged["expression"] != nil {
+      target = try await resolvedPath(target, use: "app", at: node)
     }
     let (folder, path) = try storePlace(target, node)
     func texts(_ name: String) throws(LaunchFailure) -> [String] {

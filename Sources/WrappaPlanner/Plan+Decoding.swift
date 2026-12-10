@@ -251,7 +251,7 @@ private struct PlanReader {
     var step = try step(value)
     step.launchPrograms = value["programs"]?.arrayValue
     step.schema = value["schema"]
-    for field in ["listens", "watcher"] {
+    for field in ["listens", "watcher", "path-schemes"] {
       if let given = value[field] { step.launchFields[field] = given }
     }
     if let body = value["body"], body != .null {

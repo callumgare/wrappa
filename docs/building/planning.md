@@ -429,8 +429,17 @@ there's nothing):
   tagged value, and `--latest` are among its `options`, and its `body` is
   its nodes. **A `TRIGGER` node** has its signal's name as its argument and
   each field of its data as an option, tagged, defaults filled in. **A
-  `STOP` or `WAIT` node** has the process's name as its argument. These
-  are fields added within `wrappa-plan/1`.
+  `STOP` or `WAIT` node** has the process's name as its argument. **An
+  `EDIT` node whose file is known only when reached** has
+  `"path-schemes"`, the path schemes visible where it's written, newest
+  first, which the launcher resolves its file through: each
+  `{"scheme", "by", "short"}` (`short`, its short form's pattern, or
+  `null`) with `"match"`, `"to"` and `"separator"` for a declarative one,
+  `"handler"` (its program as the app holds it, as a code instruction's)
+  and `"context"` (what its `resolve` is sent) for a program, or
+  `"block": true` for a block, which can't resolve
+  ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+  These are fields added within `wrappa-plan/1`.
 - **In a build's stages**, a node is a step as it will run, every value
   known, with what else planning found for it:
   - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`

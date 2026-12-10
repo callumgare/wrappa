@@ -1,0 +1,9 @@
+{"launch": {"steps": [
+  {"keyword": "STATE"},
+  {"keyword": "EDIT", "arguments": [{"value": "store://saves/a.ini"}], "path-schemes": {"$absent": true}},
+  {"keyword": "EDIT", "arguments": [{"expression": {"read": "state.file"}}], "path-schemes": [
+    {"scheme": "prog", "by": "Wrappfile:3", "short": null, "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/prog$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}, "context": {"used-in": "launch"}},
+    {"scheme": "cfg", "by": "Wrappfile:2", "short": null, "match": "^(.*)$", "to": "store://saves/$1"}
+  ]}
+]},
+ "stores": [{"names": ["saves"], "launch": true}]}

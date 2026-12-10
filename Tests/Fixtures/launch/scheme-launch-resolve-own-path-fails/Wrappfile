@@ -1,0 +1,10 @@
+STORE saves --key=com.example.scheme-launch-program-own.saves
+REGISTER PATH-SCHEME prog bin/prog
+APP --default-id=com.example.scheme-launch-program-own
+RUN true
+LAUNCH
+  STATE file = ""
+  EDIT store://saves/seed.ini --create --ini=Video.Width=1
+  SET file = "prog://a.ini"
+  EDIT ${state.file} --create --ini=Video.Width=1280
+END

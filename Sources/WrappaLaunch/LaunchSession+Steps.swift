@@ -98,7 +98,7 @@ extension LaunchSession {
   /// Runs one node. Each kind a launch's planner can't plan yet fails as one this
   /// launcher can't run.
   func run(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
-    if try runInPlace(node) { return .next }
+    if try await runInPlace(node) { return .next }
     switch node.keyword {
     case "RUN": return try await runCommand(node)
     case "IF": return try await runIf(node)
@@ -117,13 +117,13 @@ extension LaunchSession {
 
   /// Runs a node that's done as soon as it's reached, which the launch goes on from:
   /// false for any other.
-  private func runInPlace(_ node: LaunchNode) throws(LaunchFailure) -> Bool {
+  private func runInPlace(_ node: LaunchNode) async throws(LaunchFailure) -> Bool {
     switch node.keyword {
     case "CONST", "STATE", "SET": try declare(node)
     case "SIGNAL": try declareSignal(node)
     case "ON": try listen(node)
     case "TRIGGER": try trigger(node)
-    case "EDIT": try edit(node)
+    case "EDIT": try await edit(node)
     default: return false
     }
     return true

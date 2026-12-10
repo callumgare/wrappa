@@ -1,0 +1,26 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "nothing registers the path scheme nope://"
+          }
+        }
+      ],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/Library/Application Support/com.example.scheme-launch-unregistered/stores/com.example.scheme-launch-unregistered.saves/contents/a.ini": {
+      "$absent": true
+    },
+    "$APP/Contents/a.ini": {
+      "$absent": true
+    }
+  }
+}
