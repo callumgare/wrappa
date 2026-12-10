@@ -52,6 +52,25 @@ import WrappaTestSupport
       implementation: .executable(script), sandbox: nil, environment: [:], log: log)
   }
 
+  /// @see docs/extensions/executable-handlers.md § "Registering one" - the file that
+  /// runs is hashed again each time a process of it starts: one that isn't the file it
+  /// was read as doesn't run
+  @Test func aHandlerChangedSinceItWasReadDoesntStart() async throws {
+    let (folder, script) = try Self.handler("echo started >> \"$marks\"\n")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var implementation = HandlerImplementation.executable(script)
+    implementation.runs = try Checksum.ofSynchronously(script).description
+    try "#!/bin/sh\necho changed >> \"${0%/*}/marks\"\n".write(
+      to: script, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    await #expect(throws: HandlerFailure.self) {
+      try await HandlerProcess.start(
+        implementation: implementation, sandbox: nil, environment: [:], log: { _ in })
+    }
+    #expect(Self.marks(in: folder).isEmpty)
+  }
+
   /// @see docs/implementation-notes.md § "A handler's socket" - the handler's exit ends
   /// it, not end-of-file
   @Test func endsAtItsExitWhileAGrandchildHoldsDescriptor3() async throws {

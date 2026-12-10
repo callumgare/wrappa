@@ -28,6 +28,11 @@ package struct HandlerImplementation: Sendable, Hashable {
   package var exact: [URL]
   /// The folders its `PATH` starts with: where its interpreter was found by `env`.
   package var pathFolders: [String]
+  /// `sha256:<hex>` of the one file that runs, as it was read: checked again each time a
+  /// process of it starts, so an unpinned one changed since doesn't run
+  /// (docs/extensions/executable-handlers.md § "Registering one"). Nil for one given
+  /// straight (in tests, and a launch's copy in the app).
+  package var runs: String?
 
   package init(
     program: URL, shown: String, checksum: String?, reads: [URL], exact: [URL] = [],
@@ -133,6 +138,15 @@ extension HandlerImplementation {
     var implementation = HandlerImplementation(
       program: program, shown: shown, checksum: found.description, reads: reads + own)
     implementation.own = own
+    if isFolder.boolValue {
+      do {
+        implementation.runs = try Checksum.ofSynchronously(program).description
+      } catch {
+        throw HandlerFailure("file-missing", "the handler \(shown) can't be read: \(error)")
+      }
+    } else {
+      implementation.runs = found.description
+    }
     if let resolved {
       let allowed = resolved.allowed
       implementation.reads += allowed.paths.map { URL(fileURLWithPath: $0) }

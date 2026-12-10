@@ -29,7 +29,11 @@ extension HandlerProcess {
   /// A line it sent on descriptor 3. One wrappa doesn't understand, or at the wrong time,
   /// breaks the protocol:
   /// docs/extensions/extension-protocol.md § "Requests and responses"
-  func protocolLine(_ line: String) {
+  ///
+  /// `unwritten` holds the handler's own requests whose responses weren't yet being
+  /// written when the bytes holding this line were read, by their keys; a request in the
+  /// line is added. A response to wrappa's request is sent with them unanswered.
+  func protocolLine(_ line: String, unwritten: inout [Int: String]) {
     guard lock.withLock({ broken == nil }) else { return }
     let message: HandlerMessage
     do {
@@ -51,12 +55,8 @@ extension HandlerProcess {
       }
       waiter.resume(returning: reply)
     case .response(let response):
-      let (waiting, unanswered) = lock.withLock {
-        (
-          pending[response.id].map { $0.outcome == nil } ?? false,
-          answering.sorted { $0.key < $1.key }.map(\.value.action)
-        )
-      }
+      let waiting = lock.withLock { pending[response.id].map { $0.outcome == nil } ?? false }
+      let unanswered = unwritten.sorted { $0.key < $1.key }.map(\.value)
       guard waiting else {
         breakProtocol(
           "answered a request wrappa didn't send, \(Self.shown(response.id)): \(Self.shown(line))")
@@ -77,12 +77,14 @@ extension HandlerProcess {
       }
       // Kept until its response is about to be written, so one still being answered when
       // the handler answers wrappa's request can be found, cancelled and waited for.
-      lock.withLock {
+      let key = lock.withLock {
         let key = nextAnswering
         nextAnswering += 1
         let task = Task { await answer(request, with: responder, key: key) }
         answering[key] = (request.action, task)
+        return key
       }
+      unwritten[key] = request.action
     }
   }
 
@@ -310,6 +312,12 @@ private struct Reader {
     guard socketOpen else { return }
     var chunk = [UInt8](repeating: 0, count: 65536)
     while true {
+      // docs/extensions/extension-protocol.md § "The handler's requests" - whether a
+      // response was sent with one of its own requests unanswered is decided by what
+      // wrappa hadn't begun to write before reading it, not by how soon it's answered.
+      var unwritten = process.lock.withLock {
+        process.answering.mapValues(\.action)
+      }
       let (count, error, descriptor) = process.socketLock.withLock {
         () -> (Int, Int32, Int32) in
         guard process.socket >= 0 else { return (0, 0, -1) }
@@ -319,7 +327,7 @@ private struct Reader {
       if count > 0 {
         do {
           for line in try protocolLines.append(Array(chunk[..<count])) {
-            process.protocolLine(line)
+            process.protocolLine(line, unwritten: &unwritten)
           }
         } catch {
           process.breakProtocol("sent \(error)")

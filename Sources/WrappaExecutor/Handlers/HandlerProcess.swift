@@ -151,6 +151,7 @@ package final class HandlerProcess: @unchecked Sendable {
     helloTimeLimit: Duration = .seconds(10)
   ) async throws -> HandlerProcess {
     try Task.checkCancellation()
+    try checkUnchanged(implementation)
     let process = try spawn(
       implementation, sandbox: sandbox, environment: environment, log: log, output: output,
       temporaryRoot: temporaryRoot)
@@ -161,6 +162,25 @@ package final class HandlerProcess: @unchecked Sendable {
       throw error
     }
     return process
+  }
+
+  /// The file a handler runs as must be the file it was read as: an unpinned one is run
+  /// where it's registered, which can change between planning and building, whatever
+  /// asks it (docs/extensions/executable-handlers.md § "Registering one").
+  static func checkUnchanged(_ implementation: HandlerImplementation) throws {
+    guard let expected = implementation.runs else { return }
+    let program = implementation.program.path(percentEncoded: false)
+    let found: Checksum
+    do {
+      found = try Checksum.ofSynchronously(implementation.program)
+    } catch {
+      throw HandlerFailure("handler-failed", "the handler \(program) can't be read: \(error)")
+    }
+    guard found.description == expected else {
+      throw HandlerFailure(
+        "handler-failed",
+        "the handler \(program) changed since it was read: it was \(expected), and is \(found)")
+    }
   }
 
   private func greet(within limit: Duration) async throws {

@@ -75,10 +75,13 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   out of it (an absolute one, or one whose `..`s climb out, its own links
   followed) is refused, `handler-unusable`, as what it leads to isn't
   pinned. An unpinned one runs from its path, so the file that runs is
-  hashed again as a build runs it and as it's copied into the app for a
-  launch ([In a launch](#in-a-launch)): one that isn't the file the build
-  was planned with fails the step that would run it, or the build, for the
-  app's copy (`step-failed`), naming it. Like every check in isolation,
+  hashed again each time a process of it starts, whatever it's asked (an
+  instruction's `execute`, a path scheme's `resolve` or `download`, an
+  unpacker's `match`, `describe` or `execute`), and as it's copied into the
+  app for a launch ([In a launch](#in-a-launch)): one that isn't the file
+  the build was planned with fails the step that would run it, or the
+  build, for the app's copy (`step-failed`), naming it (every process, not
+  only an execute step's: clarified 2026-12-10). Like every check in isolation,
   this guards against accidents: a file changed between its hash and its
   run isn't caught.
 - **A core module's** names a Swift package in the module's own folder,
