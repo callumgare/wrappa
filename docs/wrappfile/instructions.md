@@ -1490,7 +1490,10 @@ no further into it ([syntax.md](syntax.md)).
   trigger is waited for.
 - **`--timeout=<duration>`** ends the process and fails the step when it
   has run for that long, a [duration](types.md#text-with-a-meaning)
-  (`--timeout=30m`). For a step that's stopped
+  (`--timeout=30m`). The failure isn't the command's own: in a launch, a
+  `TRY`'s `ELSE` reads `${error.exit-code}` as `null`, and outside a `TRY`
+  the launcher exits 1
+  ([app-runtime.md § "When a launch ends"](../app-runtime.md#when-a-launch-ends)). For a step that's stopped
   making progress, rather than one that's taken too long in all, a signal
   watching with `STALLED` (or `QUIET`, for progress other signals report) is given to `--fail-when`
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)):

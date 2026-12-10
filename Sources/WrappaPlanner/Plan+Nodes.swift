@@ -60,6 +60,8 @@ extension PlannedStep {
       json["key"] = .null
     }
     if let programs { json["programs"] = .array(programs.map(\.json)) }
+    if let launchPrograms { json["programs"] = .array(launchPrograms) }
+    if let schema { json["schema"] = schema }
     if let searchPath { json["search-path"] = .array(searchPath.map(JSONValue.string)) }
     if let alive {
       json["alive"] = .array(

@@ -1,3 +1,4 @@
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -45,6 +46,9 @@ extension Planning {
     let value = syntax.assignment.map { evaluate($0) }
     if value == .unknown { return nil }
     let location = syntax.location
+    // docs/building/planning.md § "Its schema" - the kind a value set when reached is
+    // checked against, as the launcher can't read the declaration.
+    var declaredSchema: Schema?
     if keyword == "SET" {
       guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {
         let lookup = Lookup(modules: [], namespace: "state", name: name, path: [])
@@ -54,6 +58,7 @@ extension Planning {
       if let value, checked(value, state.schema, "SET \(name)", at: location) == .unknown {
         return nil
       }
+      declaredSchema = state.schema
     } else {
       if declaresInLoop(keyword, at: location) { return nil }
       let namespace = keyword.lowercased()
@@ -69,6 +74,7 @@ extension Planning {
       if let value, checked(value, schema, "\(keyword) \(name)", at: location) == .unknown {
         return nil
       }
+      declaredSchema = schema
       let id = declID(location)
       scope.names[NameKey.value([], namespace, name)] = NameEntry(id: id)
       if keyword == "CONST" {
@@ -84,6 +90,7 @@ extension Planning {
       at: location,
       via: expansion.via)
     planned.value = value.flatMap { tagged($0) }
+    planned.schema = declaredSchema?.json
     return planned
   }
 
@@ -96,13 +103,40 @@ extension Planning {
       guard let value = launchValue(argument.value) else { return nil }
       arguments.append(value)
     }
+    var parts: [WrappaExtensionKit.RawCommand.Part]?
     if let raw = node.syntax.raw {
-      guard let parts = launchRawParts(raw) else { return nil }
+      parts = launchRawParts(raw)
+      guard let parts else { return nil }
       arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
     }
-    return PlannedStep(
+    var planned = PlannedStep(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
+    if keyword == "RUN" {
+      planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
+    }
+    return planned
+  }
+
+  /// The programs a launch's command uses, as written: its first word and its `--uses`,
+  /// by a build's rule (docs/building/planning.md § "Its schema" - a launch's `programs`).
+  /// A first word or `--uses` that reads a value known only when reached isn't known
+  /// here: the launcher works it out, and looks for it, when it reaches the step.
+  static func launchPrograms(
+    _ parts: [WrappaExtensionKit.RawCommand.Part], options: [PlannedStep.Option]
+  ) -> [WrittenProgram] {
+    // A value known only when reached stands as a character no command holds, quoted where
+    // it stands, so a first word holding it is seen to be unknown.
+    let unknown = "\u{1}"
+    let known = parts.map { part -> WrappaExtensionKit.RawCommand.Part in
+      guard case .value(let tagged, let quoting) = part else { return part }
+      return .value(tagged["value"] ?? .string(unknown), quoting: quoting)
+    }
+    let command = try? WrappaExtensionKit.RawCommand(parts: known).shellText()
+    let uses = options.filter { $0.name == "uses" }.compactMap { $0.value?["value"]?.stringValue }
+    return WrittenProgram.used(command: command, uses: uses).filter {
+      !$0.name.contains(unknown)
+    }
   }
 
   /// A raw command's parts in a launch: each `${…}` tagged, one known when planned checked

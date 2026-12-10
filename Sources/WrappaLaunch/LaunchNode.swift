@@ -1,0 +1,77 @@
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaValues
+
+/// A node of a `LAUNCH` block, as `launch.json` records it, in the generic shape every
+/// line has: its `keyword`, `options`, `arguments`, `as`, `value`, a block's `body` or
+/// `branches`, a loop's `condition`, or `name` and `list`, and `at`
+/// (docs/building/planning.md § "Its schema"). The launcher reads no Wrappfile: this is
+/// all it has of a step.
+struct LaunchNode: Sendable {
+  let json: JSONValue
+
+  init(_ json: JSONValue) {
+    self.json = json
+  }
+
+  var keyword: String { json["keyword"]?.stringValue ?? "" }
+
+  /// Where it's written.
+  var at: PlanLocation { PlanLocation(json: json["at"]) }
+
+  /// `<keyword> at <file>:<line>`, as the log and the error window name a step.
+  var named: String { "\(keyword) at \(at.step)" }
+
+  var arguments: [JSONValue] { json["arguments"]?.arrayValue ?? [] }
+
+  /// Each option written with this name's value, tagged, in order.
+  func options(_ name: String) -> [JSONValue] {
+    (json["options"]?.arrayValue ?? []).compactMap { option in
+      option["name"]?.stringValue == name ? option["value"] : nil
+    }
+  }
+
+  /// A block's nodes; none for a node without.
+  var body: [LaunchNode] { (json["body"]?.arrayValue ?? []).map(LaunchNode.init) }
+
+  /// An `IF`'s or `TRY`'s branches, each its condition (nil for an `ELSE`, and for both of
+  /// a `TRY`'s) and its nodes.
+  var branches: [(condition: JSONValue?, body: [LaunchNode])] {
+    (json["branches"]?.arrayValue ?? []).map { branch in
+      let condition = branch["condition"].flatMap { $0 == .null ? nil : $0 }
+      return (condition, (branch["body"]?.arrayValue ?? []).map(LaunchNode.init))
+    }
+  }
+
+  /// A loop's condition (`WHILE`'s, `REPEAT`'s `UNTIL`), tagged.
+  var condition: JSONValue? { json["condition"] }
+
+  /// A `FOR`'s name, with the module names it's read through.
+  var loopName: String? { json["name"]?.stringValue }
+
+  /// A `FOR`'s list, tagged.
+  var list: JSONValue? { json["list"] }
+
+  /// What follows `=`, tagged: a `CONST`'s, `STATE`'s or `SET`'s.
+  var value: JSONValue? { json["value"] }
+
+  /// The name a `CONST`, `STATE` or `SET` declares or sets, with the module names it's read
+  /// through (`mode`, `engine::mode`).
+  var declaredName: String? { arguments.first?["value"]?.stringValue }
+
+  /// The kind a value set when reached is checked against; nil for any value.
+  var schema: Schema? {
+    guard let json = json["schema"], json != .null else { return nil }
+    return Schema(json: json)
+  }
+
+  /// A `RUN`'s programs as planned, each as written.
+  var programs: [WrittenProgram] {
+    (json["programs"]?.arrayValue ?? []).compactMap(WrittenProgram.init(json:))
+  }
+
+  /// A raw command's parts, each `${…}` tagged; nil for a node without one.
+  var command: [JSONValue]? {
+    arguments.lazy.compactMap { $0["command"]?.arrayValue }.first
+  }
+}

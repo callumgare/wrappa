@@ -142,6 +142,13 @@ public struct PlannedStep: Sendable, Hashable {
   package var programs: [ResolvedProgram]?
   /// A step running a command: its `PATH` (docs/isolation.md § "The search path").
   public var searchPath: [String]?
+  /// In a launch, a `RUN`'s programs as written, each `{"name", "path"}`, which the
+  /// launcher looks for when the app is opened (docs/building/planning.md § "Its schema").
+  package var launchPrograms: [JSONValue]?
+  /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
+  /// checks a value worked out when reached against:
+  /// docs/building/planning.md § "Its schema".
+  package var schema: JSONValue?
   /// The stores the step reaches, by the name it writes each under: its store mounts' and
   /// its `store://` paths' (docs/wrappfile/stores.md § "Stores").
   package var stores: [String: PlannedStore] = [:]

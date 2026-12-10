@@ -152,15 +152,20 @@ Before it starts the program, or a block's first step, the launcher:
   up and the log naming the holder; nothing on screen says what it's
   waiting for.
 - **Checks the programs the launch is sure to use**, for a block: each
-  program a `RUN` or `START` uses outside the app (its first word, its
-  `--uses`, and a script's interpreter, read from the script's first line
-  as the app is opened), reached whatever happens, outside every `IF`,
+  program a `RUN` or `START` uses (its first word and its `--uses`, as its
+  node's `programs` record them), and, for a script, the interpreter its
+  first line names, read as the app is opened, a script in the app
+  included, as its interpreter is the Mac's (`#!/usr/bin/env python3`
+  looks for `python3`); each reached whatever happens, outside every `IF`,
   `TRY`, loop and `ON`. One that isn't on this Mac, or can't be run, fails
-  the launch, naming it, as the Mac that opens an app may not be the one
+  the launch, naming it and the step that uses it, as the Mac that opens an app may not be the one
   that built it. A bare name is looked for on the launcher's own `PATH`.
   The others are checked as they're reached, failing that step as a program
   that can't be run does, so one in an `IF` that isn't taken never fails
-  the launch, and one in a `TRY` can be handled.
+  the launch, and one in a `TRY` can be handled (`${error.exit-code}` is
+  `null`, as no command ran). So is a first word or `--uses` that reads a
+  value known only when reached, which the launcher works out, and looks
+  for, as it reaches the step.
 
 ### The launch's processes
 
@@ -197,7 +202,9 @@ Before it starts the program, or a block's first step, the launcher:
 - **The error window** is an alert in the loading window's place, shown
   when the launch ends before any window appeared, by a failure or not. It
   says what happened: the program and its exit status or the signal that
-  ended it, or the step that failed, by its line, with its message, or the
+  ended it, or the step that failed, by its keyword and its line, as
+  `${error.step}` gives it (`RUN at Wrappfile:12 failed: its command
+  exited with status 3`), with its message, or the
   launcher's own message (a launch it can't read, a store refused, a
   program missing), or, for a launch that succeeded, that the app ended
   before it opened a window. Its buttons are **Show Log**, which shows the
@@ -243,7 +250,7 @@ failed, then lets them go.
 | one program, ended by itself | the program's: its exit status, or 128 + n when signal n ended it |
 | a block whose steps all ran | 0 |
 | a block whose step failed, outside a `TRY` | the failed command's status, 128 + n for a signal |
-| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, an `EDIT` that failed | 1 |
+| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, a value that can't be worked out or isn't of its kind, a step its `--timeout` ended, an `EDIT` that failed | 1 |
 
 A quit while the error window is up only dismisses it: the launch had
 already ended, so its status stays what the table says for how it ended,
@@ -272,7 +279,8 @@ Every launch keeps its log in
 - **It holds the launcher's own lines**, each starting `[wrappa] ` and the
   time, in local time to the millisecond (`[wrappa] 2026-12-10 14:30:05.123
   quit (SIGTERM): …`): the launch starting, each store made or checked, a wait for a lock
-  and its holder, each step starting and ending with its line, each
+  and its holder, each step starting and ending, named by its keyword and
+  line (`RUN at Wrappfile:12 started`), each
   trigger, each failure, a quit, and the exit status.
 - **And everything the launch's processes write**, to their standard
   output and error, as they write it.

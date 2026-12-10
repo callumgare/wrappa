@@ -1,0 +1,200 @@
+import Foundation
+import Testing
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaTestSupport
+import WrappaValues
+
+@testable import WrappaLaunch
+
+/// A block's `launch.json`, written by hand: its steps, and the states it starts from.
+func blockLaunch(_ steps: [String], states: String = "{}") -> String {
+  """
+  {"format": "wrappa-plan/1", "launch": {"steps": [\(steps.joined(separator: ",\n"))],
+   "states": \(states), "signals": []}, "stores": [], "app": {}}
+  """
+}
+
+/// A planned `RUN` at `line`, its command's parts as JSON.
+func runNode(_ parts: String, line: Int) -> String {
+  """
+  {"keyword": "RUN", "options": [], "arguments": [{"command": [\(parts)]}], "as": null,
+   "body": null, "at": {"file": "Wrappfile", "line": \(line), "column": 3, "via": []},
+   "programs": []}
+  """
+}
+
+/// A `${…}` read into a command, known when reached.
+func readPart(_ name: String, quoted: String = "none") -> String {
+  #"{"read": {"expression": {"read": "\#(name)"}}, "quoted": "\#(quoted)"}"#
+}
+
+/// @see docs/wrappfile/instructions.md § "The block form"
+@Suite struct LaunchStepsTests {
+  /// @see docs/app-runtime.md § "Launching" - one that fails after its window appeared is
+  /// logged and shows nothing
+  /// @see docs/app-runtime.md § "When a launch ends" - a block whose step failed, outside a
+  /// TRY: the failed command's status
+  @Test(.timeLimit(.minutes(1)))
+  func aStepThatFailsAfterAWindowAppearedShowsNothing() async throws {
+    let app = try SessionApp(
+      launchJSON: blockLaunch([
+        runNode(#""sleep 1; exit 3""#, line: 4), runNode(#""touch after""#, line: 5),
+      ]))
+    defer { app.remove() }
+    let windows = TestWindows()
+    var settings = app.settings
+    settings.windows = windows
+    settings.windowPoll = .milliseconds(20)
+    let session = LaunchSession(settings, ui: app.ui)
+    let running = Task { await session.run() }
+    let deadline = Date().addingTimeInterval(10)
+    var program: pid_t?
+    while program == nil, Date() < deadline {
+      program = await session.programs.first
+      try await Task.sleep(for: .milliseconds(10))
+    }
+    windows.show([ScreenWindow(owner: try #require(program))])
+    let outcome = await running.value
+    #expect(outcome.exitStatus == 3)
+    #expect(outcome.failure?.step?.line == 4)
+    let kinds = app.ui.recorded.compactMap { $0["kind"]?.stringValue }
+    #expect(kinds == ["loading-shown", "window-appeared", "finished"])
+    #expect(
+      !FileManager.default.fileExists(
+        atPath: app.contents.appending(path: "after").path(percentEncoded: false)))
+  }
+
+  /// @see docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
+  @Test(.timeLimit(.minutes(1)))
+  func aTryInAnElseReadsItsOwnFailure() async throws {
+    let app = try SessionApp(launchJSON: nil)
+    defer { app.remove() }
+    let out = app.folder.appending(path: "out").path(percentEncoded: false)
+    let inner = """
+      {"keyword": "TRY", "options": [], "arguments": [], "as": null,
+       "at": {"file": "Wrappfile", "line": 7, "column": 5, "via": []}, "branches": [
+        {"condition": null, "body": [\(runNode(#""exit 5""#, line: 8))]},
+        {"condition": null, "body": [\(runNode(#""echo inner ", \#(readPart("error.exit-code")), " >> \#(out)""#, line: 10))]}
+      ]}
+      """
+    let outer = """
+      {"keyword": "TRY", "options": [], "arguments": [], "as": null,
+       "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": []}, "branches": [
+        {"condition": null, "body": [\(runNode(#""exit 4""#, line: 5))]},
+        {"condition": null, "body": [\(inner),
+          \(runNode(#""echo outer ", \#(readPart("error.exit-code")), " >> \#(out)""#, line: 12))]}
+      ]}
+      """
+    try Data(blockLaunch([outer]).utf8).write(
+      to: app.contents.appending(path: "Resources/wrappa/launch.json"))
+    let outcome = await app.run()
+    #expect(outcome.exitStatus == 0)
+    #expect(try String(contentsOfFile: out, encoding: .utf8) == "inner 5\nouter 4\n")
+  }
+
+  /// @see docs/wrappfile/syntax.md § "A raw command" - a list, empty or not, with anything
+  /// else in its word is an error
+  @Test(.timeLimit(.minutes(1)))
+  func aListGluedToAWordFailsTheStepWhenReached() async throws {
+    let app = try SessionApp(
+      launchJSON: blockLaunch(
+        [runNode(#""echo x", \#(readPart("state.flags"))"#, line: 4)],
+        states: #"{"flags": ["a", "b"]}"#))
+    defer { app.remove() }
+    let outcome = await app.run()
+    #expect(outcome.exitStatus == 1)
+    #expect(outcome.failure?.message.contains("a list is one word") == true)
+    #expect(outcome.failure?.message.contains("RUN at Wrappfile:4") == true)
+  }
+
+  /// @see docs/app-runtime.md § "Quitting" - in a block, no later step runs
+  @Test(.timeLimit(.minutes(1)))
+  func aLoopThatStartsNothingCanStillBeQuit() async throws {
+    let set = """
+      {"keyword": "SET", "options": [], "arguments": [{"value": "n"}], "as": null, "body": null,
+       "value": {"expression": {"op": "+", "args": [{"read": "state.n"}, {"value": 1}]}},
+       "at": {"file": "Wrappfile", "line": 5, "column": 5, "via": []}}
+      """
+    let loop = """
+      {"keyword": "WHILE", "options": [], "arguments": [], "as": null,
+       "condition": {"value": true}, "body": [\(set)],
+       "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": []}}
+      """
+    let app = try SessionApp(launchJSON: blockLaunch([loop], states: #"{"n": 0}"#))
+    defer { app.remove() }
+    let session = LaunchSession(app.settings, ui: app.ui)
+    let running = Task { await session.run() }
+    try await Task.sleep(for: .milliseconds(200))
+    await session.quit(signal: SIGTERM)
+    let outcome = await running.value
+    #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
+  }
+}
+
+/// What a launch's values read, by name.
+@Suite struct LaunchScopeTests {
+  @Test func aReadIsKeptUnderItsNameWithItsModules() {
+    #expect(LaunchScope.split(read: "state.mode")! == ("state", "mode"))
+    #expect(LaunchScope.split(read: "engine::state.mode")! == ("state", "engine::mode"))
+    #expect(LaunchScope.split(read: "a::b::const.x")! == ("const", "a::b::x"))
+    #expect(LaunchScope.split(read: "nothing") == nil)
+  }
+
+  /// @see docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
+  @Test func theFailureIsReadByItsFields() {
+    var scope = LaunchScope(states: ["mode": "a"])
+    #expect(scope.resolve("error.step") == nil)
+    scope.failures.append(
+      LaunchFailure("it failed", step: PlanLocation(file: "Wrappfile", line: 12, column: 3)))
+    #expect(scope.resolve("error.step") == "Wrappfile:12")
+    #expect(scope.resolve("error.exit-code") == .null)
+    #expect(scope.resolve("error.message") == "it failed")
+    #expect(scope.resolve("state.mode") == "a")
+  }
+}
+
+/// docs/app-runtime.md § "Before the first step" - the programs a launch uses are looked
+/// for on the Mac that opens the app.
+@Suite struct LaunchProgramsTests {
+  @Test func aBareNameIsLookedForOnTheLaunchersPATH() throws {
+    let finder = LaunchPrograms(
+      contents: URL(fileURLWithPath: "/nonexistent"), environment: ["PATH": "/nowhere:/bin"])
+    try finder.check(WrittenProgram("sh"))
+    #expect(throws: LaunchFailure.self) {
+      try finder.check(WrittenProgram("wrappa-no-such-program"))
+    }
+  }
+
+  /// @see docs/app-runtime.md § "Before the first step" - a script's interpreter, read
+  /// from the script's first line as the app is opened
+  @Test func aScriptInTheAppHasItsInterpreterLookedFor() throws {
+    let folder = try testFolder("programs")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let tools = folder.appending(path: "MacOS", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: tools, withIntermediateDirectories: true)
+    let scripts = [
+      "fine": "#!/bin/sh\n", "missing": "#!/nonexistent/interpreter\n",
+      "env-missing": "#!/usr/bin/env wrappa-no-such-interpreter\n",
+      "env-fine": "#!/usr/bin/env sh\n",
+    ]
+    for (name, text) in scripts {
+      let file = tools.appending(path: name)
+      try Data(text.utf8).write(to: file)
+      chmod(file.path(percentEncoded: false), 0o755)
+    }
+    let finder = LaunchPrograms(contents: folder, environment: ["PATH": "/usr/bin:/bin"])
+    try finder.check(WrittenProgram("MacOS/fine"))
+    try finder.check(WrittenProgram("./MacOS/env-fine"))
+    for name in ["MacOS/missing", "MacOS/env-missing"] {
+      do {
+        try finder.check(WrittenProgram(name))
+        Issue.record("\(name)'s interpreter was found")
+      } catch {
+        #expect(error.message.contains("interpreter"))
+      }
+    }
+    #expect(throws: LaunchFailure.self) { try finder.check(WrittenProgram("MacOS/none")) }
+  }
+}

@@ -136,7 +136,12 @@ the program, so what's run is still written down.
   assignment (`A=1`), one of the shell's special built-ins or keywords
   (`export`, `set`, `exec`, `if`, `for`, `(`, `{`, `!`, …), or a built-in
   the shell runs itself though macOS has a program of its name (`cd`,
-  `read`, `wait`, `command`, …). A word the shell works out (`$CC`, a
+  `read`, `wait`, `command`, …), whose program on macOS is only a script
+  that runs the built-in. One the shell also has built in, but that macOS
+  has as a program of its own (`echo`, `test`, `printf`, `true`,
+  `false`, `kill`, `pwd`), is a program, found as one (`/bin/echo`), though
+  the shell runs its own: so a launch's `RUN echo …` records `echo`, which
+  every Mac has. A word the shell works out (`$CC`, a
   glob) names none wrappa can know either. So
   `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
   and `--uses` names one it should.

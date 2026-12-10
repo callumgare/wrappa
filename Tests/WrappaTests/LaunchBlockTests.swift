@@ -120,4 +120,52 @@ import WrappaExtensionKit
     #expect(text.contains("    RUN echo arm    # Wrappfile:5"))
     #expect(text.contains("  ELSE\n"))
   }
+
+  /// @see docs/building/planning.md § "Its schema" - in a launch, a CONST, STATE or SET
+  /// node has schema: the kind its value is checked against when reached
+  @Test func itsDeclarationsRecordTheKindTheLauncherChecks() async throws {
+    let flow = try FlowCase(
+      """
+      STATE mode --one-of=alpha,beta = "alpha"
+      APP --default-id=a.b
+      RUN true
+      LAUNCH
+        STATE count = 0
+        SET mode = platform.arch
+        SET count = state.count + 1
+      END
+      """)
+    defer { flow.remove() }
+    let steps = try #require(try await flow.plan().plan?.launch?.steps)
+    let mode = try #require(steps[1].schema)
+    #expect(Schema(json: mode).problem(with: "beta") == nil)
+    #expect(Schema(json: mode).problem(with: "gamma") != nil)
+    let count = try #require(steps[0].schema)
+    #expect(Schema(json: count).problem(with: "two") != nil)
+    #expect(steps[2].schema == count)
+  }
+
+  /// @see docs/building/planning.md § "Its schema" - a first word that reads a value known
+  /// only when reached isn't among a launch's programs: the launcher looks for it when it
+  /// reaches the step
+  @Test func aFirstWordKnownOnlyWhenReachedIsNotAmongItsPrograms() async throws {
+    let flow = try FlowCase(
+      """
+      CONST game = "Resources/game"
+      STATE tool = "MacOS/tool"
+      APP --default-id=a.b
+      RUN true
+      LAUNCH
+        RUN ${state.tool} --x
+        RUN ${const.game}/drift
+        RUN --uses=${state.tool} echo
+      END
+      """)
+    defer { flow.remove() }
+    let steps = try #require(try await flow.plan().plan?.launch?.steps)
+    #expect(steps[0].launchPrograms == [])
+    #expect(
+      steps[1].launchPrograms == [["name": "Resources/game/drift", "path": "Resources/game/drift"]])
+    #expect(steps[2].launchPrograms == [["name": "echo", "path": .null]])
+  }
 }

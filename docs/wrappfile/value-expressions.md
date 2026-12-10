@@ -177,10 +177,14 @@ In a `TRY`'s `ELSE`, `${error.<field>}` reads the failure that ran it
 | Field | Is |
 | --- | --- |
 | `step` | the line that failed, as text, `<file>:<line>` (`Wrappfile:12`), the file as a plan's `at` names it |
-| `exit-code` | the failed command's exit status, an integer, 128 + n when signal n ended it; `null` for a failure that isn't a command's (a program missing, an `EDIT` that failed) |
+| `exit-code` | the failed command's exit status, an integer, 128 + n when signal n ended it; `null` for a failure that isn't a command's (a program missing, a value that can't be worked out, a step its `--timeout` ended, an `EDIT` that failed) |
 | `message` | wrappa's description of the failure, as text |
 
-A quit isn't a failure, and never runs an `ELSE`.
+A quit isn't a failure, and never runs an `ELSE`. An `${error.…}` read
+anywhere but a `TRY`'s `ELSE` (in its body, after it, or in a launch with
+no `TRY`) reads a name that isn't declared there, `undeclared-name`, as
+any name read outside its scope is. In a `TRY` inside an `ELSE`, the inner
+`ELSE` reads its own failure.
 
 ## A trigger's data
 

@@ -150,6 +150,25 @@ private struct PlanReader {
     return step
   }
 
+  /// A launch's node: a step's, with what only a launch's has, its `RUN`'s programs as
+  /// written and its declarations' schemas, its blocks' nodes read the same way.
+  func launchStep(_ value: JSONValue) throws -> PlannedStep {
+    var step = try step(value)
+    step.launchPrograms = value["programs"]?.arrayValue
+    step.schema = value["schema"]
+    if let body = value["body"], body != .null {
+      step.body = try array(body, "body").map(launchStep)
+    }
+    if let branches = value["branches"] {
+      step.branches = try array(branches, "branches").map {
+        PlannedBranch(
+          condition: $0["condition"].flatMap { $0 == .null ? nil : $0 },
+          body: try array($0["body"], "body").map(launchStep))
+      }
+    }
+    return step
+  }
+
   func launch(_ value: JSONValue) throws -> PlannedLaunch {
     // The JSON doesn't record where the LAUNCH is written.
     let at = SourceLocation(file: "", line: 0, column: 0)
@@ -162,7 +181,7 @@ private struct PlanReader {
     if let steps = value["steps"] {
       return PlannedLaunch(
         form: .steps(
-          try array(steps, "the launch's steps").map(step),
+          try array(steps, "the launch's steps").map(launchStep),
           states: value["states"]?.objectValue ?? [:]), at: at)
     }
     throw error("the launch is neither a program nor steps")

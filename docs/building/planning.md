@@ -327,11 +327,24 @@ there's nothing):
   and its `--uses`,
   [isolation.md § "Which programs"](../isolation.md#which-programs)), as
   written, each `{"name", "path"}`: its name as written, and its path, a
-  path in the app or an absolute one, or `null` for a bare name, which the
-  launcher looks for on its own `PATH` when the app is opened. A script's
+  path in the app written as a one-program `LAUNCH`'s is, from `Contents/`
+  with `.` and `..` taken out (`MacOS/tool`), an absolute one, or `null`
+  for a bare name, which the
+  launcher looks for on its own `PATH` when the app is opened; `[]` for a
+  command whose first word names no program. A `${…}` known when planned
+  is read into the first word first, so `RUN ${const.game}/drift` uses
+  `Resources/game/drift`; a first word or `--uses` that reads a value known
+  only when reached isn't among them, and the launcher works it out, and
+  looks for it, when it reaches the step. A script's
   interpreter isn't among them, as it's read from the script on the Mac
   that opens the app
   ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
+- **In a launch, a `CONST`, `STATE` or `SET` node has `schema`**: the
+  kind of the constant or state it declares or sets, as a schema
+  ([wrappfile/types.md](../wrappfile/types.md)), which the launcher checks
+  the value it works out when reached against, failing the step naming the
+  value; absent for one of any kind. It's a field added within
+  `wrappa-plan/1`.
 - **In a build's stages**, a node is a step as it will run, every value
   known, with what else planning found for it:
   - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`

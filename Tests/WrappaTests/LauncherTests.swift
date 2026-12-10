@@ -186,14 +186,14 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
   }
 
-  /// LAUNCH blocks come with M4d.
-  @Test func aLaunchOfStepsIsNotYetSupported() throws {
+  /// @see docs/app-runtime.md § "When a launch ends" - a block whose steps all ran: 0
+  @Test func aLaunchOfNoStepsEndsWithZero() throws {
     let app = try FakeApp(
       launchJSON: #"{"format": "wrappa-plan/1", "launch": {"steps": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try app.run()
-    #expect(result.status == 1)
-    #expect(app.errorShown()?.contains("LAUNCH block") == true)
+    #expect(result.status == 0)
+    #expect(app.errorShown()?.contains("ended before it opened a window") == true)
   }
 
   @Test func anAppWithNoLaunchFails() throws {

@@ -254,8 +254,9 @@ taken out, and the command's trailing spaces are dropped.
   (`<<`) has no lines of its own in a raw command, which is one line,
   so a value beside one is read as anywhere else on the line.
 
-  A number or a boolean is written as JSON writes
-  it. To have the shell read a value as shell syntax, which is rarely
+  A number, a boolean or `null` is written as JSON writes
+  it, so `RUN echo ${error.exit-code}` prints `null` for a failure that
+  isn't a command's. To have the shell read a value as shell syntax, which is rarely
   wanted, pass it through a variable the command sets
   (`RUN env FLAGS=${const.flags-text} sh -c 'make $$FLAGS'`).
 - **Quotes in it reach the shell**, which removes them, as a shell's quotes

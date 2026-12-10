@@ -58,7 +58,10 @@ let package = Package(
     // its UI is asked to show (docs/app-runtime.md § "Launching").
     .target(
       name: "WrappaLaunch",
-      dependencies: ["WrappaExecutor", "WrappaRuntime", "WrappaExtensionKit", "WrappaValues"]),
+      dependencies: [
+        "WrappaExecutor", "WrappaRuntime", "WrappaCoreInstructions", "WrappaExtensionKit",
+        "WrappaValues",
+      ]),
     // The launcher every app carries: no parser, no planner.
     .executableTarget(
       name: "wrappa-launcher",

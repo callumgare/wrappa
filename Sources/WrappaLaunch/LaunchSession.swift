@@ -41,26 +41,34 @@ package struct LaunchSettings: Sendable {
 /// It tells its UI what to show, and never calls AppKit itself.
 package actor LaunchSession {
   package let settings: LaunchSettings
-  private let ui: any LaunchUI
-  private let processes: LaunchProcesses
-  private var log: LaunchLog?
+  let ui: any LaunchUI
+  let processes: LaunchProcesses
+  var log: LaunchLog?
   /// The signal the launcher was sent to quit, once it has been.
-  private var quitSignal: Int32?
+  var quitSignal: Int32?
   /// Whether a quit's wait is over, so what's left is killed.
-  private var killing = false
+  var killing = false
   /// The programs the launch started itself, each in a session of its own.
-  private var started: [SpawnedProcess] = []
+  var started: [SpawnedProcess] = []
   /// The launch's windows on screen, when there's a window source.
   private var windows: LaunchWindows?
   /// Whether a window of the launch has appeared: after it, the launch's end shows no
   /// error window.
-  private var windowSeen = false
+  var windowSeen = false
   /// Reading the windows until the first of the launch's appears.
-  private var watching: Task<Void, Never>?
+  var watching: Task<Void, Never>?
   /// The launch's session folder and the stores it locked, held until the launch has
   /// ended, its error window dismissed included, whichever way it failed.
   private var sessionFolder: LaunchSessionFolder?
-  private var stores: LaunchStores?
+  /// What a block's values read as it runs:
+  /// docs/execution-model.md § "When a value is known".
+  var scope = LaunchScope(states: [:])
+  /// How many steps of the block have started a command, the last one's number naming it
+  /// in `WRAPPA_LAUNCH`.
+  var stepsStarted = 0
+  /// The steps whose `--timeout` ended them, by number.
+  var timedOut: Set<Int> = []
+  var stores: LaunchStores?
 
   package init(_ settings: LaunchSettings, ui: any LaunchUI) {
     self.settings = settings
@@ -160,8 +168,8 @@ package actor LaunchSession {
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
-    case .steps:
-      throw LaunchFailure("this launcher can't run a LAUNCH block yet")
+    case .steps(let steps, let states, _):
+      return try await runSteps(steps, states: states)
     }
   }
 
@@ -242,50 +250,13 @@ package actor LaunchSession {
     return LaunchOutcome(exitStatus: status, failure: status == 0 ? nil : report)
   }
 
-  /// The program's file: at its place under `Contents/`, or its absolute path, checked to
-  /// be there and runnable (docs/app-runtime.md § "Launching").
-  private func checkedProgram(_ path: String) throws(LaunchFailure) -> URL {
-    let outside = path.hasPrefix("/")
-    let executable =
-      outside ? URL(fileURLWithPath: path) : settings.app.contents.appending(path: path)
-    let file = executable.path(percentEncoded: false)
-    var isFolder: ObjCBool = false
-    guard FileManager.default.fileExists(atPath: file, isDirectory: &isFolder) else {
-      throw LaunchFailure(
-        "the program \(path) isn't \(outside ? "on this Mac" : "in the app"), so it can't be run")
-    }
-    guard !isFolder.boolValue, access(file, X_OK) == 0 else {
-      throw LaunchFailure("the program \(path) can't be run: it isn't an executable file")
-    }
-    return executable
-  }
-
-  /// An argument as text: a value written as text, or an expression worked out on this
-  /// Mac (docs/wrappfile/instructions.md § "LAUNCH").
-  private func text(of argument: JSONValue, number: Int) throws(LaunchFailure) -> String {
-    let at = PlanLocation(file: "launch.json", line: 0, column: 0)
-    do throws(ValueProblem) {
-      let value: JSONValue
-      if let known = argument["value"] {
-        value = known
-      } else if let expression = argument["expression"] {
-        value = try TaggedValues.evaluate(expression, at: at) { Self.read($0) }
-      } else {
-        throw ValueProblem(check: "wrong-kind", message: "it isn't a tagged value", at: at)
-      }
-      return try ValueText.text(of: value, at: at)
-    } catch {
-      throw LaunchFailure("the program's argument \(number) can't be worked out: \(error.message)")
-    }
-  }
-
   // MARK: Windows
 
   /// docs/app-runtime.md § "Launching", step 1 and 4 - the loading window stays up until
   /// the launch's first window appears, however far down its owner is. The windows are
   /// read every 100 ms from the first program's start until then
   /// (docs/implementation-notes.md § "The launcher's windows").
-  private func watchForTheFirstWindow() {
+  func watchForTheFirstWindow() {
     guard windows != nil, watching == nil, !windowSeen else { return }
     let poll = settings.windowPoll
     watching = Task { await self.readWindows(every: poll) }
@@ -314,12 +285,12 @@ package actor LaunchSession {
   }
 
   /// The programs the launch started, and those of them that have exited and been reaped.
-  private func rootsAndExited() -> (roots: [pid_t], exited: Set<pid_t>) {
+  func rootsAndExited() -> (roots: [pid_t], exited: Set<pid_t>) {
     (started.map(\.pid), Set(started.filter { $0.exitStatus != nil }.map(\.pid)))
   }
 
   /// The launcher's environment, plus `WRAPPA_LAUNCH` naming the launch and the step.
-  private func environment(step: Int) -> [String: String] {
+  func environment(step: Int) -> [String: String] {
     var environment = settings.environment
     environment[LaunchProcesses.variable] = processes.marker(step: step)
     return environment
@@ -331,12 +302,12 @@ package actor LaunchSession {
   /// when its command and everything it started have ended. Nothing is stopped: what's
   /// left is ended only by a quit. Two looks in a row finding nothing end the wait, as a
   /// process that's forking may be between its parent and its child.
-  private func waitForWhatItStarted(started programs: [SpawnedProcess]) async {
+  func waitForWhatItStarted(started programs: [SpawnedProcess], step: Int? = nil) async {
     var empty = 0
     var said = false
     while empty < 2 {
       let left = processes.members(
-        roots: programs.map(\.pid),
+        step: step, roots: programs.map(\.pid),
         exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
       if left.isEmpty {
         empty += 1
@@ -354,7 +325,7 @@ package actor LaunchSession {
   }
 
   /// Sends `signal` to every process of the launch.
-  private func end(with signal: Int32) {
+  func end(with signal: Int32) {
     for program in started { program.signalGroup(signal) }
     LaunchProcesses.signal(membersNow(), signal)
   }
@@ -392,7 +363,7 @@ package actor LaunchSession {
   /// The person quit before the error window could be shown, their quit not yet reaching
   /// the session: it's a quit all the same, as it would have been a moment earlier
   /// (docs/app-runtime.md § "When a launch ends" - quit by the person, 0).
-  private func quitBeforeTheErrorWindow(_ failure: LaunchFailure?) -> LaunchOutcome {
+  func quitBeforeTheErrorWindow(_ failure: LaunchFailure?) -> LaunchOutcome {
     log?.line("quit before the error window was shown")
     return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true)
   }
