@@ -138,10 +138,9 @@ extension LaunchSession {
         let scheme = handling["handler"]?["program"]?.stringValue
       else { continue }
       let program = settings.app.contents.appending(path: scheme)
-      let needs = handling["needs"] ?? [:]
       downloader.handlers[url] = { file in
-        try await Self.schemeDownload(
-          url, program: program, needs: needs, into: file, temp: temp,
+        try await self.schemeDownload(
+          url, program: program, handling: handling, into: file, temp: temp,
           environment: environment)
       }
     }
@@ -209,7 +208,7 @@ extension LaunchSession {
   /// A declared call, run as the launch runs its instruction: answered `ok`, or `ok:
   /// false` with its failure.
   /// docs/extensions/extension-protocol.md § "`call`: running an instruction"
-  private func runCall(_ nodes: [JSONValue]) async -> [String: JSONValue] {
+  func runCall(_ nodes: [JSONValue]) async -> [String: JSONValue] {
     let lines = CallLines()
     let failed: LaunchFailure? = await Self.$callLines.withValue(lines) {
       do throws(LaunchFailure) {
@@ -265,46 +264,50 @@ extension LaunchSession {
 
 extension LaunchSession {
   /// A registered scheme's download at launch: the app's copy of its program sent
-  /// `download` in the launch phase, with a temporary folder of its own; the file it
-  /// answers, which must be a file in that folder, moved to where wrappa takes it from.
+  /// `download` in the launch phase, with a temporary folder of its own, its needs granted
+  /// as planned and its declared calls run as a launch's are; the file or folder it
+  /// answers, which must be its own in that folder, moved to where wrappa takes it from.
   /// docs/extensions/extension-protocol.md § "A path scheme that downloads"
-  static func schemeDownload(
-    _ url: String, program: URL, needs: JSONValue, into file: URL, temp: URL,
+  func schemeDownload(
+    _ url: String, program: URL, handling: JSONValue, into file: URL, temp: URL,
     environment: [String: String]
   ) async throws {
     let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
     let folder = temp.appending(
       path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let needs = handling["needs"] ?? [:]
     var request = ExecuteRequest(
       name: scheme, phase: .launch, input: .null, tree: temp, temp: folder, granted: needs)
     request.provider = .pathScheme
     request.action = "download"
     request.path = url
+    let declared = handling["declared"]?.arrayValue ?? []
+    let calls = handling["calls"]?.arrayValue ?? []
+    let offsets = declared.reduce(into: [0]) {
+      $0.append($0.last! + Int($1["nodes"]?.numberValue ?? 1))
+    }
     let answer = try await ExecuteWork.run(
       .executable(program), request: request, sandbox: nil, environment: environment,
       responder: ExecuteResponder(
         rules: ExecuteRules(
-          calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
-          ready: false),
+          calls: declared.map { .object(($0.objectValue ?? [:]).filter { $0.key != "nodes" }) },
+          downloads: [], unlistedDownloads: false, signals: [:], process: false, ready: false),
         named: "the path scheme \(scheme)",
-        runCall: { _ in ["ok": false, "error": "it declared no calls"] },
+        runCall: { index in
+          let nodes =
+            offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
+          return await self.runCall(nodes)
+        },
         fetch: { path, _, _ in throw ExecuteFailed("\(path) wasn't declared as a download") },
         trigger: { _, _ in }),
       output: { _, _ in })
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
-      throw ExecuteFailed("the path scheme \(scheme) answered download of \(url) with no file")
+      throw ExecuteFailed(
+        "the path scheme \(scheme) answered download of \(url) with no file or folder")
     }
     let written = URL(fileURLWithPath: path)
-    let real = Access.realPath(written).pathComponents
-    let inside = Access.realPath(folder).pathComponents
-    let values = try? written.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-    guard real.starts(with: inside), real.count > inside.count, values?.isRegularFile == true,
-      values?.isSymbolicLink != true
-    else {
-      throw ExecuteFailed(
-        "the path scheme \(scheme) didn't write \(url) as a file in its temporary folder")
-    }
+    try HandlerOutput.check(written, in: folder, by: scheme, url: url)
     try FileManager.default.moveItem(at: written, to: file)
   }
 }

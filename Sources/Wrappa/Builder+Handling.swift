@@ -80,9 +80,10 @@ extension Builder {
 
   // MARK: Path schemes
 
-  /// A registered scheme's download: its block's steps, writing the file where it's given,
-  /// or its program's `download`, answering the file it wrote in its temporary folder;
-  /// either a file in the step's temporary folder, moved to where wrappa takes it from.
+  /// A registered scheme's download: its block's steps, writing the file or folder where
+  /// it's given, or its program's `download`, answering the file or folder it wrote in its
+  /// temporary folder; either checked as its own, then moved to where wrappa takes it from
+  /// (docs/extensions/extension-points.md § "Downloading").
   func schemeDownload(_ handling: PlannedHandling, into file: URL, at place: HandlingPlace)
     async throws
   {
@@ -95,7 +96,7 @@ extension Builder {
       try FileManager.default.createDirectory(
         at: written.deletingLastPathComponent(), withIntermediateDirectories: true)
       try await runHandling(handling, at: place)
-      try Self.handlerFile(written, in: place.temporary, by: handling.by, url: url)
+      try HandlerOutput.check(written, in: place.temporary, by: handling.by, url: url)
       try FileManager.default.moveItem(at: written, to: file)
       return
     }
@@ -104,83 +105,66 @@ extension Builder {
     let folder = place.temporary.appending(
       path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    let needs = handling.needs ?? [:]
-    let access = await place.context.access
-    // docs/extensions/extension-protocol.md § "Resolving" - the download's network-access
-    // need is allowed as any request is, pinned or not (clarified 2026-12-10).
-    for item in needs["network-access"]?.arrayValue ?? [] {
-      guard let allowed = item["url"]?.stringValue, access.allowsRequest(allowed) else {
-        throw ExecuteFailed(
-          "the path scheme \(handling.by) needs network access to "
-            + "\(item["url"]?.stringValue ?? item.jsonText), which nothing allows "
-            + "(--allow-net-req)")
-      }
-    }
+    var request = ExecuteRequest(
+      name: scheme, phase: .build, input: .null, tree: place.execute.contents, temp: folder,
+      granted: [:])
+    request.provider = .pathScheme
+    request.action = "download"
+    request.path = url
+    // docs/extensions/extension-protocol.md § "Resolving" - its needs and calls, as an
+    // execute step's are: its network-access allowed as any request is, pinned or not.
     let answer = try await work(
-      implementation,
-      request: {
-        var request = ExecuteRequest(
-          name: scheme, phase: .build, input: .null, tree: place.execute.contents,
-          temp: folder, granted: [:])
-        request.provider = .pathScheme
-        request.action = "download"
-        request.path = url
-        return request
-      }(), needs: needs, named: "the path scheme \(handling.by)", at: place)
+      implementation, request: request, handling: handling,
+      named: "the path scheme \(handling.by)", at: place)
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
       throw ExecuteFailed(
-        "the path scheme \(handling.by) answered download of \(url) with no file: "
+        "the path scheme \(handling.by) answered download of \(url) with no file or folder: "
           + "\(answer.jsonText)")
     }
     let written = URL(fileURLWithPath: path)
-    try Self.handlerFile(written, in: folder, by: handling.by, url: url)
+    try HandlerOutput.check(written, in: folder, by: handling.by, url: url)
     try FileManager.default.moveItem(at: written, to: file)
   }
 
-  /// A file a handler wrote: a file of its own, not a link or a folder, inside the
-  /// folder it was given, never leading out of it.
-  static func handlerFile(_ file: URL, in folder: URL, by: String, url: String) throws {
-    let real = Access.realPath(file)
-    guard real.pathComponents.starts(with: Access.realPath(folder).pathComponents),
-      real.pathComponents.count > Access.realPath(folder).pathComponents.count
-    else {
-      throw ExecuteFailed(
-        "the path scheme \(by) wrote \(url) at \(file.path(percentEncoded: false)), outside "
-          + "its temporary folder")
-    }
-    let values = try? file.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
-    guard values?.isRegularFile == true, values?.isSymbolicLink != true else {
-      throw ExecuteFailed(
-        "the path scheme \(by) didn't write \(url) as a file at "
-          + file.path(percentEncoded: false))
-    }
-  }
-
-  /// A handler program's work, part of the step: under the step's sandbox, granted what
-  /// it needs (only `fs-access` and `network-access`), answering nothing it asks for.
+  /// A path scheme's program's `download`, part of the step: under the step's sandbox,
+  /// granted what its `resolve` said it needs, each checked again, its declared calls run
+  /// as planned and its declared downloads fetched, as an execute step's are; it has no
+  /// signals, nor is it a process (docs/extensions/extension-protocol.md § "Resolving").
   func work(
-    _ implementation: HandlerImplementation, request: ExecuteRequest, needs: JSONValue,
+    _ implementation: HandlerImplementation, request: ExecuteRequest, handling: PlannedHandling,
     named: String, at place: HandlingPlace
   ) async throws -> JSONValue {
-    let (granted, made) = try await grant(
-      needs, context: place.context, contents: place.execute.contents)
+    let needs = handling.needs ?? [:]
+    let context = place.context
+    let (granted, made) = try await grant(needs, context: context, contents: place.execute.contents)
     var request = request
     request.granted = granted
-    let sandbox = await place.context.handlerSandbox(
+    let sandbox = await context.handlerSandbox(
       own: implementation.own, exact: implementation.exact, network: made.network)
-    let searchPath = try await place.context.usePrograms([])
+    let searchPath = try await context.usePrograms([])
     let environment = [
       "PATH": (implementation.pathFolders + made.searchPath + searchPath)
         .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         .joined(separator: ":"),
       "LANG": "en_US.UTF-8",
     ]
+    let access = await context.access
+    let (calls, declared) = (handling.calls, handling.declared)
+    let offsets = declared.reduce(into: [0]) { $0.append($0.last! + $1.nodes) }
+    let execute = place.execute
     let responder = ExecuteResponder(
       rules: ExecuteRules(
-        calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
-        ready: false),
-      named: named, runCall: { _ in ["ok": false, "error": "it declared no calls"] },
-      fetch: { path, _, _ in throw ExecuteFailed("\(path) wasn't declared as a download") },
+        calls: declared.map(\.call), downloads: needs["downloads"]?.arrayValue ?? [],
+        unlistedDownloads: false, signals: [:], process: false, ready: false),
+      named: named,
+      runCall: { index in
+        await self.runCall(
+          Array(calls[offsets[index]..<offsets[index + 1]]), index: index, at: execute)
+      },
+      fetch: { path, checksum, declared in
+        try await Self.fetch(
+          path, checksum: checksum, declared: declared, access: access, context: context)
+      },
       trigger: { _, _ in })
     let (step, onEvent, buildID, lines) = (place.execute.step, onEvent, buildID, place.lines)
     return try await ExecuteWork.run(

@@ -1,0 +1,1 @@
+{"exit-status": 0, "files": {"$HOME/called.txt": {"type": "file", "contents": "called\n"}, "$HOME/patch.txt": {"type": "file", "contents": "a patch from ftp\n"}}}

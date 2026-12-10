@@ -131,6 +131,11 @@ extension Planning {
     if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
     step.stores = mounts.stores
     step.stageSources = mounts.stages
+    // What a scheme's download needs, its step's too.
+    for handling in step.handledBy {
+      step.stores.merge(handling.stores) { first, _ in first }
+      step.stageSources.merge(handling.stageSources) { first, _ in first }
+    }
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath

@@ -92,6 +92,9 @@ package struct Downloader: Sendable {
         throw DownloadFailed(failures: [.init(url: url, reason: failure.reason)])
       }
       try manager.moveItem(at: partial, to: target)
+      // docs/extensions/extension-points.md § "Downloading" - a handler's download may be
+      // a folder, checked by its folder checksum.
+      if Self.isFolder(target) { return try NAR.checksum(of: target) }
       chmod(target.path(percentEncoded: false), 0o644)
       return try Checksum.ofFile(target)
     }
@@ -114,6 +117,23 @@ package struct Downloader: Sendable {
       let partial = cache.partial(checksum, in: root)
       do {
         try await fetch(candidate, into: partial, pinned: true)
+        // docs/extensions/extension-points.md § "Downloading" - a folder a handler
+        // downloaded is checked by its folder checksum, as ADD checks one, and isn't kept
+        // in the download cache, which holds files: it's got again each time.
+        if Self.isFolder(partial) {
+          let got = try NAR.checksum(of: partial)
+          guard got == checksum else {
+            try? manager.removeItem(at: partial)
+            failures.append(
+              .init(
+                url: candidate,
+                reason: "it doesn't match the checksum: it's \(got), not \(checksum)",
+                answered: "it doesn't match the checksum \(checksum)"))
+            continue
+          }
+          try manager.moveItem(at: partial, to: target)
+          return checksum
+        }
         let got = try Checksum.ofFile(partial)
         guard got == checksum else {
           try? manager.removeItem(at: partial)
@@ -140,6 +160,12 @@ package struct Downloader: Sendable {
       }
     }
     throw DownloadFailed(failures: failures)
+  }
+
+  /// Whether what's at a path is a folder, its own (not a link to one).
+  static func isFolder(_ url: URL) -> Bool {
+    let values = try? url.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey])
+    return values?.isDirectory == true && values?.isSymbolicLink != true
   }
 
   /// A file a provider gives that matches, or one in the cache.

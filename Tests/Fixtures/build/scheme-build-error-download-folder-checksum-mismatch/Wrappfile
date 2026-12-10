@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME ftp bin/ftp
+APP --default-id=com.example.scheme-build
+ADD --checksum=sha256:1111111111111111111111111111111111111111111111111111111111111111 ftp://files.example.com/drift/pack Resources/pack/
+LAUNCH /usr/bin/true

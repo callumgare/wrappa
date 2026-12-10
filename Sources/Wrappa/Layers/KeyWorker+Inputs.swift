@@ -71,16 +71,12 @@ extension KeyWorker {
     if !node.resolvedBy.isEmpty {
       inputs = inputs.setting("resolved-by", .array(node.resolvedBy.map(JSONValue.string)))
     }
-    // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
-    // covers its calls: what each reads beside the tree, as its own key would hold it.
-    if let calls = node.execute?.calls {
-      guard
-        let found = await callInputs(
-          calls, before: parent, index: index, position: position, written: written,
-          contents: contents)
-      else { return (nil, nil) }
-      inputs = inputs.setting("calls", .array(found))
-    }
+    guard
+      let calls = await everyCallInputs(
+        node, before: parent, index: index, position: position, written: written,
+        contents: contents)
+    else { return (nil, nil) }
+    for (key, value) in calls { inputs = inputs.setting(key, value) }
     return (inputs, resolved)
   }
 

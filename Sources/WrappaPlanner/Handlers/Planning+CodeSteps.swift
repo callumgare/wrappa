@@ -261,22 +261,10 @@ extension Planning {
     guard let checkedNeeds = await checkedNeeds(needs, useName: useName, at: at) else {
       return nil
     }
-    var calls: [PlannedStep] = []
-    var declared: [DeclaredCall] = []
-    for (index, call) in (step["calls"]?.arrayValue ?? []).enumerated() {
-      guard
-        let made = await plannedCall(call, index: index, useName: useName, definition: definition)
-      else { return nil }
-      calls += made
-      // docs/extensions/extension-protocol.md § "`call`: running an instruction" - a call
-      // is compared with the call as declared, not as planned.
-      declared.append(
-        DeclaredCall(
-          call: [
-            "instruction": call["instruction"] ?? .null, "options": call["options"] ?? [],
-            "arguments": call["arguments"] ?? [],
-          ], nodes: made.count))
-    }
+    guard
+      let (calls, declared) = await plannedCalls(
+        step["calls"]?.arrayValue ?? [], useName: useName, definition: definition)
+    else { return nil }
     let input = step["execute"] ?? .null
     // docs/building/planning.md § "Its schema" - unknowns are a launch's: `[]` in a build,
     // where every value is known, and an object that looks like one is the handler's own.
@@ -311,9 +299,33 @@ extension Planning {
     return planned
   }
 
+  /// Declared calls, each planned in order, and as declared: nil when one can't be, which
+  /// is reported.
+  mutating func plannedCalls(_ given: [JSONValue], useName: String, definition: Definition)
+    async -> (calls: [PlannedStep], declared: [DeclaredCall])?
+  {
+    var calls: [PlannedStep] = []
+    var declared: [DeclaredCall] = []
+    for (index, call) in given.enumerated() {
+      guard
+        let made = await plannedCall(call, index: index, useName: useName, definition: definition)
+      else { return nil }
+      calls += made
+      // docs/extensions/extension-protocol.md § "`call`: running an instruction" - a call
+      // is compared with the call as declared, not as planned.
+      declared.append(
+        DeclaredCall(
+          call: [
+            "instruction": call["instruction"] ?? .null, "options": call["options"] ?? [],
+            "arguments": call["arguments"] ?? [],
+          ], nodes: made.count))
+    }
+    return (calls, declared)
+  }
+
   /// A call, planned as if written at the use but not a step: its nodes, kept apart from
   /// the stage's, and nothing it does to what's alive or the run order kept.
-  private mutating func plannedCall(
+  mutating func plannedCall(
     _ call: JSONValue, index: Int, useName: String, definition: Definition
   ) async -> [PlannedStep]? {
     let problemsBefore = problems.count
@@ -342,53 +354,5 @@ extension Binder {
     var frame = Frame(context: .handler)
     let bound = binder.bindNode(node, in: &frame, depth: 0)
     return (bound, binder.problems)
-  }
-}
-
-extension Planning {
-  /// docs/extensions/executable-handlers.md § "As a process" - one execute step marked as
-  /// the process, or the plan fails.
-  mutating func checkProcessStep(
-    values: CodeUseValues, executes: [PlannedExecute], useName: String, at: SourceLocation
-  ) {
-    guard values.process && (executes.count != 1 || !executes[0].process) else { return }
-    problems.append(
-      Problem(
-        check: "not-one-process-step",
-        message: "\(useName) is run as a process (--monitor-process), so it answers with one "
-          + "execute step marked as the process: it answered with \(executes.count) execute "
-          + "step\(executes.count == 1 ? "" : "s"), \(executes.count { $0.process }) marked",
-        location: at))
-  }
-
-  /// A use's handler as the plan names it, the app's copy, by the file that runs' SHA-256.
-  /// docs/extensions/executable-handlers.md § "In a launch"
-  static func plannedHandler(_ implementation: HandlerImplementation) -> PlannedHandler {
-    let runs = programHex(implementation)
-    return PlannedHandler(
-      program: "Resources/wrappa/handlers/\(runs)/" + implementation.program.lastPathComponent,
-      sha256: runs, implementation: implementation)
-  }
-
-  /// The hex of an implementation's SHA-256.
-  static func hex(_ implementation: HandlerImplementation) -> String {
-    (implementation.checksum ?? "").replacingOccurrences(of: "sha256:", with: "")
-  }
-
-  /// The hex of the SHA-256 of the one file that runs: the registered file's own, or an
-  /// artifact bundle's variant's.
-  static func programHex(_ implementation: HandlerImplementation) -> String {
-    let registered = URL(fileURLWithPath: implementation.shown).standardizedFileURL
-    if registered.pathExtension != "artifactbundle",
-      implementation.checksum != nil
-    {
-      return hex(implementation)
-    }
-    return (try? Checksum.ofSynchronously(implementation.program))?.sha256 ?? hex(implementation)
-  }
-
-  mutating func refuse(_ useName: String, _ message: String, at location: SourceLocation) {
-    problems.append(
-      Problem(check: "refused", message: "\(useName): \(message)", location: location))
   }
 }

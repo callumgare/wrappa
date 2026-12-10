@@ -128,6 +128,13 @@ private struct PlanReader {
       made.source = handling["source"]?.stringValue
       made.level = handling["level"]?.intValue
       made.intoDestination = handling["into-destination"]?.boolValue ?? false
+      made.calls = try array(handling["calls"] ?? [], "handled-by's calls").map(self.step)
+      made.declared = try array(handling["declared"] ?? [], "handled-by's declared").map {
+        call in
+        var fields = call.objectValue ?? [:]
+        let nodes = fields.removeValue(forKey: "nodes")?.numberValue ?? 1
+        return DeclaredCall(call: .object(fields), nodes: Int(nodes))
+      }
       return made
     }
   }

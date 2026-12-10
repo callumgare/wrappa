@@ -1,0 +1,1 @@
+[{"when": {"provider": "path-scheme", "action": "resolve", "name": "grow"}, "answer": {"path": "${REQUEST_PATH}x"}}]

@@ -355,7 +355,7 @@ extension PlannedStep {
     }
     // An execute step's calls are part of it: the stages they read are built before it.
     // A use's, a call's, are its steps'.
-    for call in (execute?.calls ?? []) + (codeSteps ?? []) {
+    for call in (execute?.calls ?? []) + (codeSteps ?? []) + handledBy.flatMap(\.calls) {
       for stage in call.stagesNeeded where !names.contains(stage) { names.append(stage) }
     }
     return names

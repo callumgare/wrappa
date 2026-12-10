@@ -25,7 +25,11 @@ all that's needed to find it again. An `ADD` of a URL without `--checksum` isn't
 cached: nothing names it before it's downloaded, so it's downloaded on every
 build, as the build works out its step's [layer](../glossary.md#layer) key
 ([layers.md § "What a source adds to a key"](layers.md#what-a-source-adds-to-a-key)),
-and the step adds that file.
+and the step adds that file. It holds files only: a folder a registered
+[path scheme](../glossary.md#path-scheme)'s handler downloads, pinned by its
+folder checksum, is checked and used but never kept, so it's downloaded each
+time a step reads it (clarified 2026-12-10;
+[extensions/extension-points.md § "Downloading"](../extensions/extension-points.md#downloading)).
 
 - **Downloads are kept by their hash**, in
   `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once

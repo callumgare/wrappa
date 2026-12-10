@@ -417,18 +417,30 @@ What wrappa does with the path depends on its scheme:
   folder, or absolute), held to the rules for one.
 - **Another scheme's**: that scheme resolves it in turn (`gog://…` →
   `https://…`). A chain that comes back to a path it has already seen is an
-  error, naming the chain.
+  error, naming the chain (`handler-cycle`), and so is one that goes
+  through more than 64 paths without ending, as a program answering a new
+  path each time would (clarified 2026-12-10).
 - **Its own**: it's the scheme's to download, so only for `source`. The
   response also gives the download's **`needs`** and **`calls`**, as an
   execute step's are, so `lint` and the plan see them. Its `network-access`
   need is allowed as any request wrappa makes is, even when the path read
   is pinned by a checksum: the checksum pins the file, not where the
-  handler goes for it (clarified 2026-12-10). **v1.x**: a download's
-  `calls`; in v1 a `call` from its `download` is answered `ok: false`.
-- **Its `download`** answers the **file** it wrote in `temp`, which must
-  be a file of its own there, not a link or a folder, or the download
-  fails: a download is checked against a checksum and kept in the download
-  cache, which hold files (clarified 2026-12-10).
+  handler goes for it (clarified 2026-12-10). Its `calls` are planned,
+  compared and run as an execute step's are, part of the step that reads
+  the path, and in its key; they're made only when the handler is sent
+  `download`, so not when the file is taken from the download cache
+  instead (clarified 2026-12-10). A `mounts` need fails the plan (`refused`): a
+  download is given no tree to mount into, only `temp` (clarified
+  2026-12-10).
+- **Its `download`** answers the **file or folder** it wrote in `temp`,
+  which must be its own there, or the download fails: not a link, nor a
+  file with another name (a hard link), at its top or inside a folder,
+  where a link is kept as a link, as `ADD` copies one (clarified
+  2026-12-10). A file is then checked and kept as any download is; a
+  folder is checked by its folder checksum, as `ADD` checks one, and isn't
+  kept in the download cache, which holds files, so it's downloaded again
+  each time a step reads it
+  ([building/caching.md § "The download cache"](../building/caching.md#the-download-cache)).
 
 ### Running a command
 

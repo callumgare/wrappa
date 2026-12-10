@@ -341,7 +341,7 @@ An executable handler can do two things for a path scheme
   or an error. It's asked while planning, while linting for a path that's
   written out, and while launching for a path only a launch knows.
 - **Download** a path it resolved to its own scheme, when a build or launch
-  reads it: it writes the file into its temporary folder, and
+  reads it: it writes the file or folder into its temporary folder, and
   wrappa takes it from there, as for an `https://` URL. What it will reach
   and call is said when it resolves the path, so `lint` and the plan see
   it.

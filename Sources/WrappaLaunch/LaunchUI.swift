@@ -15,8 +15,8 @@ package struct LaunchFailure: Error, Sendable, Equatable, CustomStringConvertibl
   /// isn't a command's.
   package var exitCode: Int32?
   /// Its message as a handler is told it, when that's less: what it may not learn (a
-  /// file's hash) left out (docs/extensions/extension-protocol.md § "`download`: getting a
-  /// file").
+  /// file's hash) left out.
+  /// docs/extensions/extension-protocol.md § "`download`: getting a file"
   package var forHandler: String?
 
   package init(_ message: String, step: PlanLocation? = nil, exitCode: Int32? = nil) {

@@ -25,8 +25,8 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   /// For `no-space`: the volume, by its name.
   public var volume: String?
   /// Its summary as a handler is told it, when that's less: what it may not learn (a
-  /// file's hash) left out (docs/extensions/extension-protocol.md § "`download`: getting a
-  /// file"). Nil when it's the summary.
+  /// file's hash) left out. Nil when it's the summary.
+  /// docs/extensions/extension-protocol.md § "`download`: getting a file"
   package var forHandler: String?
 
   /// A process running from inside an app.
