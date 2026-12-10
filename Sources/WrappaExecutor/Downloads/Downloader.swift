@@ -268,20 +268,3 @@ extension DownloadFailed: AnsweredToHandler {
       + failures.map { "\($0.url): \($0.answered ?? $0.reason)" }.joined(separator: "; ")
   }
 }
-
-/// A failure whose text a handler is answered with is less than wrappa's own: what would
-/// tell it what it may not read, such as a file's hash, left out
-/// (docs/extensions/extension-protocol.md § "`download`: getting a file").
-package protocol AnsweredToHandler: Error {
-  var forHandler: String { get }
-}
-
-/// A failure told one way to wrappa's own log and events, and another to a handler.
-package struct WithheldFromHandler: AnsweredToHandler, CustomStringConvertible {
-  package var description: String
-  package var forHandler: String
-
-  package init(_ description: String, forHandler: String) {
-    (self.description, self.forHandler) = (description, forHandler)
-  }
-}

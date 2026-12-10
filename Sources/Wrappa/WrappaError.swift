@@ -24,6 +24,10 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var foundBundleID: String?
   /// For `no-space`: the volume, by its name.
   public var volume: String?
+  /// Its summary as a handler is told it, when that's less: what it may not learn (a
+  /// file's hash) left out (docs/extensions/extension-protocol.md § "`download`: getting a
+  /// file"). Nil when it's the summary.
+  package var forHandler: String?
 
   /// A process running from inside an app.
   public struct RunningProcess: Sendable, Hashable {
@@ -51,6 +55,9 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     self.path = path
     self.failures = failures
   }
+
+  /// The summary as a handler may be told it.
+  package var toldToHandler: String { forHandler ?? summary }
 
   /// One URL of a download that failed, and why.
   public struct DownloadFailure: Sendable, Hashable {

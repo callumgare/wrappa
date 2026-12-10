@@ -22,11 +22,43 @@ package enum FileChecksum {
     let actual =
       isFolder.boolValue ? try NAR.checksum(of: path) : try Checksum.ofFile(path)
     guard actual.description == expected.lowercased() else {
-      throw Refusal(
-        "\(path.path(percentEncoded: false)) doesn't match its checksum: expected \(expected), found \(actual)"
-      )
+      throw ChecksumMismatch(
+        what: path.path(percentEncoded: false), expected: expected, found: actual.description)
     }
   }
+}
+
+/// A file or folder that doesn't match its checksum: the hash found is carried apart from
+/// the text a handler is told, so it never reaches one, as asking with a wrong checksum
+/// would otherwise tell it a file's hash
+/// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+package struct ChecksumMismatch: AnsweredToHandler, Sendable, CustomStringConvertible {
+  package var what: String
+  package var expected: String
+  package var found: String
+
+  package init(what: String, expected: String, found: String) {
+    (self.what, self.expected, self.found) = (what, expected, found)
+  }
+
+  package var description: String {
+    "\(what) doesn't match its checksum: expected \(expected), found \(found)"
+  }
+
+  package var forHandler: String { "\(what) doesn't match its checksum \(expected)" }
+}
+
+/// A failure whose text a handler is answered with is less than wrappa's own: what would
+/// tell it what it may not read, such as a file's hash, left out
+/// (docs/extensions/extension-protocol.md § "`download`: getting a file"). Whatever wraps
+/// one keeps both texts, so the hash-bearing one never reaches a handler.
+package protocol AnsweredToHandler: Error {
+  var forHandler: String { get }
+}
+
+/// The text a handler is told of any error: less, where it carries what it may not learn.
+package func toldToHandler(_ error: any Error) -> String {
+  (error as? any AnsweredToHandler)?.forHandler ?? "\(error)"
 }
 
 /// The app being built, as the place every write must stay in: the build never writes

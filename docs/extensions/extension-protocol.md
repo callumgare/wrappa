@@ -792,7 +792,11 @@ a code instruction's work
     `error` that never holds the hash found**, declared or not, so a
     handler can't learn a file's hash by asking for it with a wrong one;
     the step's failure, wrappa's own, still shows it (clarified
-    2026-12-10).
+    2026-12-10). Nor does anything else a handler is answered: a call
+    whose instruction failed a checksum (an `ADD --checksum`, or another
+    code instruction's download) is answered an `error` without it, and
+    its `log` is its commands' lines, never wrappa's own text
+    (clarified 2026-12-10).
   - **The step's key doesn't cover it**, as it couldn't be known when the
     step was keyed. The step is cached on what it was planned with, as a
     `RUN` that downloads is cached on its text

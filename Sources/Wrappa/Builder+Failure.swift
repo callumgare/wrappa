@@ -11,6 +11,18 @@ extension Builder {
   func failure(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
     -> WrappaError
   {
+    var failed = wrapped(error, step: step, lastLines: lastLines)
+    // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
+    // handler may not learn (a file's hash) is kept apart, for a call's answer.
+    if failed.forHandler == nil, let answered = error as? any AnsweredToHandler {
+      failed.forHandler = "\(step.label) failed: \(answered.forHandler)"
+    }
+    return failed
+  }
+
+  private func wrapped(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
+    -> WrappaError
+  {
     switch error {
     case let timedOut as LockTimedOut:
       // lock-timed-out: the lock, its stores, its holder.

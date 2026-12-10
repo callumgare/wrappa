@@ -1,0 +1,7 @@
+[{"when": {"action": "signature"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "OUTER", "context": {"used-in": "build"}}, "answer": {"steps": [{"execute": {}, "label": "outer work", "needs": {}, "calls": [{"instruction": "ADD", "options": [{"name": "checksum", "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"}], "arguments": ["$CASE_DIR/secret/key.txt", "Resources/key.txt"]}, {"instruction": "INNER", "options": [], "arguments": []}]}]}},
+ {"when": {"action": "execute", "phase": "build", "name": "OUTER"}, "do": [
+   {"request": {"action": "call", "instruction": "ADD", "options": [{"name": "checksum", "value": "sha256:0000000000000000000000000000000000000000000000000000000000000000"}], "arguments": ["$CASE_DIR/secret/key.txt", "Resources/key.txt"]}, "expect": {"ok": false, "error": {"$matches": "match"}}, "as": "ADDED"},
+   {"request": {"action": "call", "instruction": "INNER", "options": [], "arguments": []}, "expect": {"ok": false, "error": {"$matches": "match"}}, "as": "INNER"},
+   {"sh": "for answer in \"$ADDED\" \"$INNER\"; do case $answer in *df13d23d23b3fba761f63aa334d494dcf6c46817f3a30d6df2e03f1484d78622*) echo \"told the hash: $answer\" >&2; exit 1 ;; esac; done"},
+   {"sh": "mkdir -p \"$TREE/Resources\" && echo carried-on > \"$TREE/Resources/carried-on.txt\""}], "answer": {}, "times": 1}]

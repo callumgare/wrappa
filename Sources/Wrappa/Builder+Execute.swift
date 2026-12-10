@@ -101,9 +101,10 @@ extension Builder {
         "the handler \(program.path(percentEncoded: false)) can't be read: \(error)")
     }
     guard found.description == "sha256:\(expected)" else {
-      throw ExecuteFailed(
+      let changed =
         "the handler \(program.path(percentEncoded: false)) changed since the build was "
-          + "planned: it was sha256:\(expected), and is \(found)")
+        + "planned: it was sha256:\(expected)"
+      throw ExecuteFailed(changed + ", and is \(found)", forHandler: changed)
     }
   }
 
@@ -132,7 +133,7 @@ extension Builder {
           do {
             try FileChecksum.verify(url, matches: checksum)
           } catch {
-            throw ExecuteFailed("its needed \(path) doesn't match its checksum: \(error)")
+            throw ExecuteFailed("its needed \(path): ", error)
           }
         }
       }
@@ -259,9 +260,7 @@ extension Builder {
         try FileChecksum.verify(real, matches: checksum)
       } catch {
         // The hash found is wrappa's own to show, never the handler's to learn.
-        throw WithheldFromHandler(
-          "\(path) doesn't match its checksum: \(error)",
-          forHandler: "\(path) doesn't match its checksum \(checksum)")
+        throw ExecuteFailed("\(path): ", error)
       }
     }
     let folder = try context.temporaryFolder().appending(
@@ -293,7 +292,9 @@ extension Builder {
       }
       return ["ok": true]
     } catch {
-      let summary = (error as? WrappaError)?.summary ?? "\(error)"
+      // docs/extensions/extension-protocol.md § "`download`: getting a file" - never what
+      // the handler may not learn (a file's hash).
+      let summary = (error as? WrappaError)?.toldToHandler ?? toldToHandler(error)
       let log = (error as? WrappaError)?.lastLines ?? lines.lines
       return [
         "ok": false, "error": .string(summary), "log": .array(log.map(JSONValue.string)),

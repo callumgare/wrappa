@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/carried-on.txt": {
+      "contents": "carried-on\n"
+    },
+    "Resources/key.txt": {
+      "$absent": true
+    }
+  }
+}

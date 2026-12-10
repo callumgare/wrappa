@@ -111,7 +111,13 @@ extension LaunchSession {
       }
     } catch {
       if quitSignal != nil { return }
-      throw failure(node, "\(error)")
+      var failed = failure(node, "\(error)")
+      // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
+      // handler may not learn (a file's hash) kept apart, for a call's answer.
+      if error is any AnsweredToHandler {
+        failed.forHandler = failure(node, toldToHandler(error)).message
+      }
+      throw failed
     }
     log?.line("\(named) ended: its handler's work is done")
   }
@@ -217,7 +223,7 @@ extension LaunchSession {
     }
     guard let failed else { return ["ok": true] }
     return [
-      "ok": false, "error": .string(failed.message),
+      "ok": false, "error": .string(failed.forHandler ?? failed.message),
       "log": .array(lines.lines.map(JSONValue.string)),
     ]
   }

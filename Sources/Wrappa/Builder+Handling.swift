@@ -49,10 +49,12 @@ extension Builder {
         } catch let cancelled as CancellationError {
           throw cancelled
         } catch let failed as WrappaError {
-          // The handler's own text, not the step's label again.
+          // The handler's own text, not the step's label again; what a handler may not
+          // learn kept apart.
+          let label = "\(place.execute.step.label) failed: "
           throw ExecuteFailed(
-            failed.summary.replacingOccurrences(
-              of: "\(place.execute.step.label) failed: ", with: ""))
+            failed.summary.replacingOccurrences(of: label, with: ""),
+            forHandler: failed.toldToHandler.replacingOccurrences(of: label, with: ""))
         }
       }
     }
