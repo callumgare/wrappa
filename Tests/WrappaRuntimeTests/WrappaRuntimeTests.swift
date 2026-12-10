@@ -50,12 +50,12 @@ func linkText(_ url: URL) -> String? {
   try? FileManager.default.destinationOfSymbolicLink(atPath: url.path(percentEncoded: false))
 }
 
-/// A store's lock's state once it's free, waiting up to a second for it to be. A flock
+/// A store's lock's state once it's free, waiting up to ten seconds for it to be. A flock
 /// can outlast its file's close by a few milliseconds while another thread starts a
 /// process (the child has the open file until its exec closes it), and other tests start
 /// processes alongside.
 func stateOnceFree(_ location: StoreLocation) -> LockState? {
-  let deadline = ContinuousClock.now + .seconds(1)
+  let deadline = ContinuousClock.now + .seconds(10)
   var state = StoreLock.state(of: location)
   while state?.held == true, ContinuousClock.now < deadline {
     usleep(5_000)
@@ -80,7 +80,8 @@ final class HeldLock {
     process.standardOutput = try FileHandle(forWritingTo: output)
     process.standardInput = FileHandle.nullDevice
     try process.run()
-    let deadline = Date().addingTimeInterval(10)
+    // Only a backstop: a loaded Mac can take seconds to start it.
+    let deadline = Date().addingTimeInterval(60)
     while Date() < deadline {
       if (try? String(contentsOf: output, encoding: .utf8))?.hasPrefix("held\n") == true {
         return

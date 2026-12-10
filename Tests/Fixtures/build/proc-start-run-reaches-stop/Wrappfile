@@ -2,7 +2,7 @@ APP --default-id=com.example.proc
 ADD --chmod=755 $HELPER MacOS/helper
 RUN mkdir Resources
 START MacOS/helper --tag=proc-start-run-reaches-stop-$RUN --on-term=Resources/stopped.txt lines 0 0.1s Resources/ticks.txt AS ticker
-RUN n=0; until [ -s Resources/ticks.txt ] || [ $n -ge 200 ]; do sleep 0.05; n=$((n+1)); done; [ -s Resources/ticks.txt ] && cp Resources/ticks.txt Resources/seen.txt
+RUN --timeout=120s until [ -s Resources/ticks.txt ]; do sleep 0.05; done; cp Resources/ticks.txt Resources/seen.txt
 STOP ticker
 RUN grep -qx proc-start-run-reaches-stop-$RUN Resources/stopped.txt && a=$(wc -l < Resources/ticks.txt) && sleep 1 && b=$(wc -l < Resources/ticks.txt) && [ $a -eq $b ] && echo stopped > Resources/verdict.txt
 LAUNCH /usr/bin/true

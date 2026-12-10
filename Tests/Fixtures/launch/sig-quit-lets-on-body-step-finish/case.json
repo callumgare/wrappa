@@ -5,7 +5,7 @@
     "docs/app-runtime.md § \"Quitting\" - in a block, no later step runs",
     "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no error window is shown, and the launcher exits with 0 once everything has ended"
   ],
-  "about": "SIGTERM to the launcher while an ON body's RUN has five seconds left: the main step gets SIGTERM, but the body's step isn't signalled and finishes; the body's next step and the launch's next step never run; no error window, exit 0.",
+  "about": "SIGTERM to the launcher while an ON body's RUN is waiting for the quit to reach the main step (its SIGTERM recorded): the main step gets SIGTERM, but the body's step isn't signalled (its trap would record it) and finishes once it sees the quit, so it finishes after the quit whatever the load; the body's next step and the launch's next step never run; no error window, exit 0.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "quit": {"signal": "TERM", "when-file": "$HOME/body.ready"},

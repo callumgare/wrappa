@@ -106,7 +106,9 @@ private func makeApp(at app: URL, id: String) throws {
       _ = try? killTagged(tag)
     }
     var found: [WrappaError.RunningProcess] = []
-    for _ in 0..<200 where found.isEmpty {
+    // Only a backstop: a loaded Mac can take seconds to start it.
+    let deadline = Date().addingTimeInterval(60)
+    while found.isEmpty, Date() < deadline {
       found = Installing.processes(inside: app)
       if found.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
     }
@@ -148,7 +150,9 @@ private func makeApp(at app: URL, id: String) throws {
       _ = try? killTagged(tag)
     }
     var found: [WrappaError.RunningProcess] = []
-    for _ in 0..<200 where found.isEmpty {
+    // Only a backstop: a loaded Mac can take seconds to start it.
+    let deadline = Date().addingTimeInterval(60)
+    while found.isEmpty, Date() < deadline {
       found = Installing.processes(inside: app)
       if found.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
     }
@@ -157,6 +161,44 @@ private func makeApp(at app: URL, id: String) throws {
     #expect {
       try Installing.checkNotRunning(app)
     } throws: { ($0 as? WrappaError)?.code == .appRunning }
+  }
+
+  /// docs/swift-api.md § "Installing" - a script running from inside the app is found
+  /// however soon it's looked for: also while `/bin/sh` is starting the shell it stands
+  /// for, when macOS can't read the process's arguments for a moment (`EIO`), which had
+  /// let a check that looked then take the app as not running.
+  @Test func aScriptIsFoundWhileItsShellStarts() async throws {
+    let folder = try temporaryFolder("install")
+    defer { FixtureTree.remove(folder) }
+    let script = folder.appending(path: "Drift.app/Contents/MacOS/launch")
+    try FileManager.default.createDirectory(
+      at: script.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("#!/bin/sh\n\"$1\" --tag=\"$2\" sleep 300 &\nwait\n".utf8).write(to: script)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    let tag = "installing-shell-start-\(UUID().uuidString)"
+    defer { _ = try? killTagged(tag) }
+    let expected = "Drift.app/Contents/MacOS/launch"
+    // The moment is a few milliseconds after the script starts: each start is looked at
+    // as closely as it can be for a while, a few times over.
+    for _ in 0..<8 {
+      let process = Process()
+      process.executableURL = script
+      process.arguments = [try testHelper().path(percentEncoded: false), tag]
+      try process.run()
+      let pid = process.processIdentifier
+      var seen = false
+      var missed = 0
+      let until = Date().addingTimeInterval(0.3)
+      while Date() < until {
+        let found = Installing.scriptArgument(of: pid)?.hasSuffix(expected) == true
+        if found { seen = true } else if seen { missed += 1 }
+      }
+      kill(pid, SIGKILL)
+      _ = await awaitExit(process, timeout: .seconds(10))
+      #expect(seen)
+      #expect(missed == 0, "the running script was missed \(missed) times once found")
+    }
   }
 
   /// docs/swift-api.md § "Failing" - no-space: the disk filled, naming the volume.

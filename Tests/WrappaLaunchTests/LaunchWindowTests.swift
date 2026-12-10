@@ -44,7 +44,7 @@ struct WindowedLaunch {
 
   /// The program, once it has started.
   func program() async throws -> pid_t {
-    let deadline = Date().addingTimeInterval(10)
+    let deadline = Date().addingTimeInterval(60)
     while Date() < deadline {
       if let pid = await session.programs.first { return pid }
       try await Task.sleep(for: .milliseconds(10))
@@ -54,7 +54,7 @@ struct WindowedLaunch {
 
   /// Waits until the UI was asked to do `kind`, or a while has passed.
   func waitFor(_ kind: String) async throws {
-    let deadline = Date().addingTimeInterval(10)
+    let deadline = Date().addingTimeInterval(60)
     while !kinds.contains(kind), Date() < deadline {
       try await Task.sleep(for: .milliseconds(10))
     }
@@ -145,7 +145,7 @@ struct WindowedLaunch {
     // The background sleep, started after the shell (which becomes the last sleep). It's
     // the shell's first child, so while the shell has exactly one, that's it: the short
     // sleep is a second child for a moment, and pgrep's order isn't to be relied on.
-    let deadline = Date().addingTimeInterval(10)
+    let deadline = Date().addingTimeInterval(60)
     var newer: pid_t?
     while newer == nil, Date() < deadline {
       let children = try runProgram("/usr/bin/pgrep", ["-P", String(program)]).output

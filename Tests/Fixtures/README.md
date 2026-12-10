@@ -271,7 +271,10 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   --record-ui=<file>`, with only `HOME` (`$WORK/home`), `TMPDIR`
   (`$WORK/tmp/`) and `PATH=/usr/bin:/bin:/usr/sbin:/sbin` in its
   environment, as launchd gives an app, plus `case.json`'s `environment`
-  (`{"NAME": "value"}`). It's killed, and the case failed, after 60 s.
+  (`{"NAME": "value"}`). It's killed, and the case failed, after 120 s.
+  As many launchers run at once as the Mac has cores; the other cases wait
+  their turn (without holding a thread), so a loaded Mac isn't asked to run
+  every case at once.
   `--headless` runs the launch with no `NSApplication`: no Dock icon, and
   no window ever appears, so every launch that ends by itself ends before
   any window. `--record-ui` appends one JSON object a line for each thing
@@ -297,7 +300,8 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   - `quit`: `{"signal": "TERM", "when-file": "$HOME/ready"}`, the signal
     (`TERM`, `INT`, `HUP` or `KILL`) sent to the launcher once the file
     exists (a helper's `--ready`, or a script's `touch`), failing the case
-    if it doesn't within 30 s;
+    if it doesn't within 60 s (a backstop: a case waits for a file, never
+    for a while);
   - `quit-grace`: seconds, given as `WRAPPA_TEST_QUIT_GRACE`, which a
     debug launcher reads in place of a quit's ten seconds before SIGKILL;
   - `after`: `not-running` tags, as `build/`'s (any found killed), and

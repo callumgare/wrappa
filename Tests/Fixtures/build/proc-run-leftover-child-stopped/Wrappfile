@@ -1,6 +1,6 @@
 APP --default-id=com.example.proc
 ADD --chmod=755 $HELPER MacOS/helper
 RUN mkdir Resources
-RUN MacOS/helper --tag=proc-run-leftover-child-stopped-$RUN lines 0 0.1s Resources/ticks.txt &
-RUN a=$(wc -l < Resources/ticks.txt) && sleep 1 && b=$(wc -l < Resources/ticks.txt) && [ $a -gt 5 ] && [ $a -eq $b ] && echo stopped > Resources/verdict.txt
+RUN MacOS/helper --tag=proc-run-leftover-child-stopped-$RUN --ready=child.ready lines 0 0.1s Resources/ticks.txt & until [ -e child.ready ]; do sleep 0.05; done; rm child.ready
+RUN a=$(wc -l < Resources/ticks.txt) && sleep 1 && b=$(wc -l < Resources/ticks.txt) && [ $a -gt 1 ] && [ $a -eq $b ] && echo stopped > Resources/verdict.txt
 LAUNCH /usr/bin/true

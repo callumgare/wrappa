@@ -325,7 +325,8 @@ final class FixtureLockHolder: @unchecked Sendable {
     process.standardOutput = try FileHandle(forWritingTo: output)
     process.standardInput = FileHandle.nullDevice
     try process.run()
-    let deadline = Date().addingTimeInterval(10)
+    // Only a backstop: a loaded Mac can take seconds to start it.
+    let deadline = Date().addingTimeInterval(60)
     while Date() < deadline {
       if (try? String(contentsOf: output, encoding: .utf8))?.hasPrefix("held\n") == true {
         return

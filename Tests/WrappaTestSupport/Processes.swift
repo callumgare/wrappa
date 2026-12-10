@@ -60,25 +60,47 @@ public func runProgram(
 public func waitForExit(_ process: Process, timeout: Duration = .seconds(60)) -> Int32? {
   let clock = ContinuousClock()
   let deadline = clock.now + timeout
-  let pid = process.processIdentifier
   let started = clock.now
   while clock.now < deadline {
-    if !process.isRunning { return process.terminationStatus }
-    // Foundation learns of an exit from a dispatch source. If it hasn't after a second,
-    // the kernel is asked: an exit Foundation missed is reaped here, and one it reaped
-    // without saying so is gone (ECHILD).
-    if clock.now - started > .seconds(1) {
-      var status: Int32 = 0
-      let reaped = waitpid(pid, &status, WNOHANG)
-      if reaped == pid {
-        let signal = status & 0x7f
-        return signal == 0 ? (status >> 8) & 0xff : signal
-      }
-      if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
-        return process.isRunning ? -1 : process.terminationStatus
-      }
-    }
+    if let status = exitStatus(of: process, lookedForSince: started) { return status }
     usleep(5_000)
+  }
+  return nil
+}
+
+/// ``waitForExit(_:timeout:)`` for an async test whose process runs for a while (a
+/// launcher run to its end): it waits without holding one of the cooperative pool's
+/// threads, so the other tests running meanwhile (their timers, and the builder's own)
+/// aren't starved of them, as they were with many launches each blocking a thread.
+public func awaitExit(_ process: Process, timeout: Duration = .seconds(60)) async -> Int32? {
+  let clock = ContinuousClock()
+  let deadline = clock.now + timeout
+  let started = clock.now
+  while clock.now < deadline {
+    if let status = exitStatus(of: process, lookedForSince: started) { return status }
+    try? await Task.sleep(for: .milliseconds(5))
+  }
+  return nil
+}
+
+/// How a process ended, or nil while it's running.
+private func exitStatus(of process: Process, lookedForSince started: ContinuousClock.Instant)
+  -> Int32?
+{
+  if !process.isRunning { return process.terminationStatus }
+  // Foundation learns of an exit from a dispatch source. If it hasn't after a second,
+  // the kernel is asked: an exit Foundation missed is reaped here, and one it reaped
+  // without saying so is gone (ECHILD).
+  guard ContinuousClock.now - started > .seconds(1) else { return nil }
+  let pid = process.processIdentifier
+  var status: Int32 = 0
+  let reaped = waitpid(pid, &status, WNOHANG)
+  if reaped == pid {
+    let signal = status & 0x7f
+    return signal == 0 ? (status >> 8) & 0xff : signal
+  }
+  if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
+    return process.isRunning ? -1 : process.terminationStatus
   }
   return nil
 }
@@ -167,5 +189,31 @@ public enum LinkedLibraries {
     guard made.status == 0 else {
       throw ProgramFailed(program: "clang", status: made.status, errorOutput: made.errorOutput)
     }
+  }
+}
+
+/// Lets at most a number of tasks into a stretch of work at once, the rest waiting their
+/// turn without holding a thread: for running many processes (launchers run to their end)
+/// no faster than the Mac can, so one's time limits aren't spent waiting on the others'.
+public actor RunLimiter {
+  private var free: Int
+  private var waiting: [CheckedContinuation<Void, Never>] = []
+
+  public init(_ count: Int) {
+    free = max(count, 1)
+  }
+
+  /// Waits for room, and takes it.
+  public func enter() async {
+    if free > 0 {
+      free -= 1
+    } else {
+      await withCheckedContinuation { waiting.append($0) }
+    }
+  }
+
+  /// Gives room taken back, to the next waiting if any.
+  public func leave() {
+    if waiting.isEmpty { free += 1 } else { waiting.removeFirst().resume() }
   }
 }

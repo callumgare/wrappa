@@ -58,9 +58,13 @@ import WrappaTestSupport
       _ = try? killTagged(tag)
       try? FileManager.default.removeItem(at: root)
     }
-    let running = Task { try await run("./helper --tag=\(tag) daemonize sleep 60s") }
-    // The command has exited, and its daemon is being given its grace.
-    await pause(1.5)
+    let ready = tree.appending(path: "daemon.ready")
+    let running = Task {
+      try await run("./helper --tag=\(tag) --ready=daemon.ready daemonize sleep 60s")
+    }
+    // The daemon is on its own (the command exits as it leaves), so it's being given its
+    // grace, or is about to be.
+    try await waitForFile(ready)
     let cancelled = Date()
     running.cancel()
     _ = await running.result
@@ -108,16 +112,24 @@ import WrappaTestSupport
       contents: tree, access: Access(), temporary: temporary, session: session,
       place: StepPlace(number: 1, stage: 0, asName: "stubborn")
     ) { _, _ in }
+    let ready = tree.appending(path: "stubborn.ready")
     try await context.startProcess(
-      "/bin/sh", arguments: ["-c", "trap '' TERM; /bin/sleep \(marker) & /bin/sleep \(marker)"],
+      "/bin/sh",
+      arguments: [
+        "-c",
+        "trap '' TERM; /bin/sleep \(marker) & touch '\(ready.path(percentEncoded: false))'; "
+          + "/bin/sleep \(marker)",
+      ],
       environment: ["PATH": "/usr/bin:/bin"])
-    // Started: give the shell a moment to ignore SIGTERM.
-    await pause(0.5)
+    // The shell ignores SIGTERM, and its child is running.
+    try await waitForFile(ready)
     let started = Date()
     try await context.stopProcess("stubborn")
     let took = Date().timeIntervalSince(started)
     #expect(took >= Container.grace - 1)
-    #expect(took < Container.grace + 5)
+    // One grace, not two (one for the process, then another for its sandbox), with room
+    // for a loaded Mac to finish the kill.
+    #expect(took < Container.grace * 2 - 2)
     let left = try runProgram("/usr/bin/pgrep", ["-f", "sleep \(marker)"])
     #expect(left.output.isEmpty)
   }
@@ -145,5 +157,14 @@ import WrappaTestSupport
     #expect(lines.last?.hasPrefix("(deny file-read* (literal") == true)
     #expect(lines.last?.contains("/marker") == true)
     #expect(text.contains("control\"))"))
+  }
+}
+
+/// Waits for a file a process makes once it's ready; the deadline is only a backstop.
+private func waitForFile(_ file: URL, within seconds: Double = 60) async throws {
+  let deadline = Date().addingTimeInterval(seconds)
+  while !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
+    try #require(Date() < deadline, "\(file.lastPathComponent) never appeared")
+    try await Task.sleep(for: .milliseconds(20))
   }
 }

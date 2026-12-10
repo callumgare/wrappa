@@ -1,6 +1,6 @@
 APP --default-id=com.example.links
 RUN mkdir -p MacOS && printf '#!/bin/sh\n' > MacOS/hello && chmod 755 MacOS/hello
-START sleep 30 AS holder
+START sleep 300 AS holder
 RUN ln -s /tmp Resources
 ADD data.txt Resources/wrappa-escape-test.txt
 STOP holder

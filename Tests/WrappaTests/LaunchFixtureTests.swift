@@ -9,13 +9,26 @@ import WrappaTestSupport
 /// what it showed, wrote and left (Tests/Fixtures/README.md, under "`launch/`"; each case
 /// cites its requirement).
 @Suite struct LaunchFixtureTests {
-  @Test(.timeLimit(.minutes(3)), arguments: try readyFixtures(in: "launch"))
+  static let launches = RunLimiter(ProcessInfo.processInfo.activeProcessorCount)
+
+  @Test(.timeLimit(.minutes(10)), arguments: try readyFixtures(in: "launch"))
   func launchesAsTheSpecSays(fixture original: FixtureCase) async throws {
     let run = try LaunchFixtureRun(original)
     defer { run.cleanUp() }
     guard let app = try await run.makeApp() else { return }
     try run.prepare()
-    let result = try await run.launch(app)
+    // As many launchers at once as the Mac has cores: run all at once, a loaded Mac
+    // took more than the time a case gives a step to get ready.
+    // The time limit counts the wait for a turn too.
+    await Self.launches.enter()
+    let result: LaunchResult
+    do {
+      result = try await run.launch(app)
+    } catch {
+      await Self.launches.leave()
+      throw error
+    }
+    await Self.launches.leave()
     try run.check(result, app: app)
   }
 }
@@ -225,11 +238,11 @@ extension LaunchFixtureRun {
     process.standardError = try FileHandle(forWritingTo: errors)
     try process.run()
     try await quitWhenAsked(process)
-    let status = waitForExit(process, timeout: .seconds(60))
+    let status = await awaitExit(process, timeout: .seconds(120))
     if status == nil {
       kill(process.processIdentifier, SIGKILL)
-      _ = waitForExit(process, timeout: .seconds(10))
-      Issue.record("the launcher was still running after 60 s, and was killed")
+      _ = await awaitExit(process, timeout: .seconds(10))
+      Issue.record("the launcher was still running after 120 s, and was killed")
     }
     let exitStatus: WrappaTestSupport.JSONValue =
       process.isRunning || process.terminationReason == .exit
@@ -267,7 +280,8 @@ extension LaunchFixtureRun {
     else { return }
     let signals = ["TERM": SIGTERM, "INT": SIGINT, "HUP": SIGHUP, "KILL": SIGKILL]
     let signal = try #require(signals[name], "quit's signal is TERM, INT, HUP or KILL")
-    let deadline = Date().addingTimeInterval(30)
+    // Only a backstop: the case's step makes the file as soon as it can.
+    let deadline = Date().addingTimeInterval(60)
     while !FileManager.default.fileExists(atPath: place(path).path(percentEncoded: false)) {
       guard process.isRunning else {
         Issue.record("the launcher exited before \(path) appeared, so wasn't sent SIG\(name)")

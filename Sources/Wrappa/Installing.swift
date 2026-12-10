@@ -119,15 +119,8 @@ enum Installing {
   /// absolute path, from `KERN_PROCARGS2`: the script an interpreter runs. Nil for
   /// another account's process, which can't be read.
   static func scriptArgument(of pid: pid_t) -> String? {
-    var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
-    var size = 0
-    guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
-      return nil
-    }
-    var bytes = [UInt8](repeating: 0, count: size)
-    guard sysctl(&name, 3, &bytes, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
-      return nil
-    }
+    guard let bytes = arguments(of: pid) else { return nil }
+    let size = bytes.count
     // argc, then the executable's path, the NULs padding it, then argv's strings.
     let argc = bytes.withUnsafeBytes { Int($0.loadUnaligned(as: Int32.self)) }
     var at = MemoryLayout<Int32>.size
@@ -144,6 +137,51 @@ enum Installing {
       first.hasPrefix("/")
     else { return nil }
     return first
+  }
+
+  /// A process's `KERN_PROCARGS2`: argc, its executable's path, then its arguments. Nil
+  /// for another account's process, or one that has gone. While a process execs
+  /// (`/bin/sh` does, starting the shell it stands for, as a script inside the app
+  /// starts), macOS answers `EIO` for a moment, then `EINVAL`, as for a process that can't
+  /// be read, and may give arguments not yet written: so each is asked again, for up to
+  /// two seconds, rather than taken as a process that isn't the app's; `EINVAL` only for
+  /// one of this account's that's alive.
+  static func arguments(of pid: pid_t) -> [UInt8]? {
+    var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+    let deadline = Date().addingTimeInterval(2)
+    while true {
+      var size = 0
+      if sysctl(&name, 3, nil, &size, nil, 0) == 0 {
+        guard size > MemoryLayout<Int32>.size else { return nil }
+        var bytes = [UInt8](repeating: 0, count: size)
+        if sysctl(&name, 3, &bytes, &size, nil, 0) == 0 {
+          guard size > MemoryLayout<Int32>.size else { return nil }
+          // Its executable's path comes first, never empty but while it execs, when what
+          // follows argc can still be all NULs.
+          if bytes[MemoryLayout<Int32>.size] != 0 { return Array(bytes.prefix(size)) }
+          guard Date() < deadline else { return nil }
+          usleep(1_000)
+          continue
+        }
+      }
+      let failure = errno
+      // ENOMEM: its arguments grew between asking their size and reading them, as they
+      // do when it execs meanwhile.
+      guard
+        failure == EIO || failure == ENOMEM || (failure == EINVAL && isOwnAndAlive(pid)),
+        Date() < deadline
+      else { return nil }
+      usleep(1_000)
+    }
+  }
+
+  /// Whether a process is this account's, and not a zombie (whose arguments are gone).
+  private static func isOwnAndAlive(_ pid: pid_t) -> Bool {
+    var info = proc_bsdinfo()
+    let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+    guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size else { return false }
+    // SZOMB, from sys/proc.h: ended, waiting to be reaped.
+    return info.pbi_uid == getuid() && info.pbi_status != 5
   }
 
   /// Fails with `app-running` when a process runs from inside what's at the destination.
