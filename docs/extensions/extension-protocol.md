@@ -810,7 +810,9 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   every state is known when planned, as a build's `ON` only triggers
   signals.)
 - **A failed step fails the launch**: an `error` shows the error window with
-  its text, and the steps after it, the game included, don't run.
+  its text, if no window of the launch has appeared yet (after one, it's
+  logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),
+  and the steps after it, the game included, don't run.
 
 ## Examples
 

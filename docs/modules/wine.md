@@ -290,11 +290,14 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   A caller's own launcher adds its own variables and in-process plugins
   through `WineKit` (`WINEMAC_PLUGINS`, with `plugin-hook`); the module
   adds none.
-- **It waits its programs out itself**, before its step ends, as a `RUN`'s
+- **In a build, it waits its programs out itself**, before its step ends, as a build's `RUN`'s
   leftovers get only ten seconds
   ([processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
   with a limit, then ends what's left, found by its working folder (an
-  installer hands off to a child). Beside a started server it waits until
+  installer hands off to a child). At launch, a step already waits for
+  everything its program started, with no limit, so it ends nothing early
+  there
+  ([processes-and-mounts.md § "In a `LAUNCH` block"](../wrappfile/processes-and-mounts.md#in-a-launch-block)). Beside a started server it waits until
   only Wine's own system programs are left (`services`, `winedevice`,
   `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`), as `wineserver -w`
   would wait for the server itself, which a `--persistent` one never ends.

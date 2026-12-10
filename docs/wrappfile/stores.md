@@ -125,7 +125,8 @@ STORE sign-in --retention=cache --shared-by=key --key=com.example.platform.sign-
   Wrappfile's name for a `LOCK`, so `--exclusive` and an
   `--exclusive=<lock>` whose `LOCK` has the store's own key and sharing are
   the same declaration.
-- **A build's session stores are removed when it ends.**
+- **A build's session stores are removed when it ends**, and a launch's
+  when it ends, however it ends ([Where each lives](#where-each-lives)).
 
 ## A returned store
 
@@ -176,8 +177,20 @@ END
 - **A store a launch reads is the launch's**, whether by `${store.…}`, a
   `store://` path, or a handler's `stores` need: before its first step, the
   launcher makes each one that doesn't exist yet, empty, and checks the
-  declaration of each that does. A store's lock (`--exclusive`) is held from
-  the first step until the launch ends.
+  declaration of each that does. The plan marks these
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
+  `stores[].launch`), and **only these are the launch's**: a store only the
+  build uses is neither made, checked nor locked when the app is opened, so
+  a cache store a build keeps never holds up rebuilding the app while it
+  runs.
+- **A store declared otherwise fails the launch**, naming both
+  declarations, before anything starts.
+- **Their locks are taken before the first step, all of them**, in their
+  keys' order ([How a lock is held](#how-a-lock-is-held)), and held until
+  the launch ends, being released before the launcher exits. A lock another
+  holds is waited for without end, each refusal named with its holder in
+  the launch's log, while the loading window stays up
+  ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
 - **A launch seeds a store itself**, with a step, from what the build put
   in the app: a build never reaches a kept store, and one it could reach
   would be on the Mac that built the app, which needn't be the one it's
@@ -200,6 +213,21 @@ only one shared by key is in wrappa's:
 `<session>` is the build's or launch's own. A build belongs to wrappa, so its
 session stores are in wrappa's folder; a launch is the app running, so its
 are in the app's.
+
+**A launch's [session](../glossary.md#session)** is named by a new UUID
+each time the app is opened. Its folder, `$TMPDIR/<app id>/sessions/<session>/`,
+holds its session stores under `stores/`, and beside them what else lasts
+only as long as the launch: its processes' output files
+(`${process.<name>.stdout}` and the rest,
+[states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)),
+and `session.lock`, which the launcher holds with `flock` while the launch
+runs.
+
+- **It's removed when the launch ends**, however it ends: by itself, by a
+  failure, or by a quit.
+- **One a launch couldn't remove** (the launcher was killed, or the Mac
+  lost power) is removed by the app's next launch, which removes each
+  session folder whose `session.lock` no one holds before it makes its own.
 
 A store's folder holds three things:
 
@@ -303,14 +331,16 @@ other way can corrupt a store another is using.
   elsewhere (`~/Library/Caches` a symlink to another volume) would
   otherwise make a second file, and a second holder. Then
   `flock(fd, LOCK_EX | LOCK_NB)`. Taken, write the holder (below) into it.
-  Refused, read the holder, report it (one of the builder's events), and
+  Refused, read the holder, report it (one of the builder's events, or a
+  line in a launch's log), and
   try again each second, until the lock wait ends: a build's 30 minutes, or
   what `--lock-wait` says; a launch's never.
 - **To hold it, keep the file open**, with close-on-exec set, so a program
   the holder starts doesn't inherit it and hold the lock past the holder's
   own end (a `wineserver` that lingers). Within one build or launch, every
   step that needs it shares the one open file.
-- **The locks a step takes at once are taken in their keys' order** (by
+- **The locks a step takes at once are taken in their keys' order**, as
+  are a launch's before its first step (by
   key, then sharing, `app-bundle-id` first), so two builds whose steps need
   the same locks never each hold one the other waits for. A `MOUNT` holds
   its store's lock while later steps take others, which no order can

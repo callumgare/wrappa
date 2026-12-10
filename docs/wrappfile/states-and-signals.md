@@ -82,9 +82,14 @@ For a state:
   `SET dir = "${state.dir}/${input.edition}"` is fine. One that reads
   something known only later fails the plan
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
-- **What the build records into the app needs known values too**: a `LAUNCH`'s
-  program and its arguments.
-- **At launch, a `SET` in an `ON` body makes its state known only when
+- **A one-program `LAUNCH` is recorded with what's known when planned**,
+  a state read at its value at the build's end. Its program's path must be
+  known when planned, or the plan fails (`known-when-reached`), as a
+  launch that works its program out is a block. Its arguments may read
+  `${platform.…}` too, worked out on the Mac the app is opened on; anything
+  else they read must be known when planned
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
+- **In a `LAUNCH` block, a `SET` in an `ON` body makes its state known only when
   reached**, from the `ON`'s line on, as when it runs and what it sets
   depend on what happens while the app runs. What reads it is left for the
   launch to work out.
@@ -314,7 +319,7 @@ when a [`TRIGGER`](instructions.md) names the signal
 - **Triggers queue**: each is handled by every `ON` listening to it before
   the next. **`--latest`** keeps at most one waiting for its `ON`, the
   newest, for a watcher that triggers faster than its `ON` keeps up.
-- **Triggers without end fail**: an `ON` that triggers a signal it hears,
+- **Triggers without end fail a build**: an `ON` that triggers a signal it hears,
   directly or through others, would trigger for ever. More than 50,000
   triggers that follow the run order fail the plan
   ([cli.md § "Check ids"](../cli.md#check-ids), `too-many-steps`),
@@ -323,7 +328,9 @@ when a [`TRIGGER`](instructions.md) names the signal
   those trigger) fail the build, naming the signals, as a step failing
   does, whatever step is running then. A body that triggers its own signal
   only while an `IF` holds can stop, so neither is an error before it
-  happens.
+  happens. **Neither limit applies to a launch**: an `ON STATE CHANGE` that
+  sets its own state may loop there for as long as it's written to, and a
+  guard for a launch is [not decided yet](#not-decided-yet).
 - **For one trigger, its `ON`s run in the order they're written**, each
   finishing before the next starts. So at launch an `ON` that sets states
   another reads comes first, and lint warns when one that reads a state is
@@ -601,7 +608,9 @@ RUN --monitor-process=copying wine setup.exe
 
   The program writes to pipes, not a terminal, so one that writes
   differently to a terminal (colours, progress bars) writes as it would to
-  a file.
+  a file. At launch, the files are in the launch's session folder, removed
+  when it ends, and what the process writes goes to the launch's log as
+  well ([stores.md § "Where each lives"](stores.md#where-each-lives)).
   A command runner or code instruction that runs the program itself says
   which program it started
   ([extensions/executable-handlers.md § "As a process"](../extensions/executable-handlers.md#as-a-process)).
@@ -671,9 +680,27 @@ an unnamed signal with no parameters, armed from its line
     last step, as any `ON` stops before the end steps.
 - **In a `LAUNCH` block, anything a launch may run but an `ON`**
   ([instructions.md § "The block form"](instructions.md#the-block-form)). It
-  listens from its line until the launch ends. Its `ON`s don't keep a launch
-  running: when the launch ends, a body that's running finishes, and the
-  triggers still waiting are dropped.
+  listens from its line until the launch ends.
+  - **Its bodies run beside the launch's steps**, as triggers come, one
+    trigger at a time as the queue says ([Signals](#signals)): a step of
+    the launch and a step of a body may run at once.
+  - **A `SET` in a body takes effect at once**, for whatever reads the
+    state next, a step of the launch or another body.
+  - **A step that fails in a body fails the launch**, unless it's in a
+    `TRY` in the body, as any step does
+    ([app-runtime.md § "Launching"](../app-runtime.md#launching)).
+  - **Its `ON`s don't keep a launch running**: when the launch ends by
+    itself, a body that's running finishes, and the triggers still waiting
+    are dropped. When the person quits, a body's running step is given ten
+    seconds to finish, then stopped, and nothing after it in the body runs
+    ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)).
+  - **A signal declared outside the launch** (at the top level, in a
+    stage, or in a module) **is the launch's own when the launch names it**
+    (`ON SIGNAL`, `--monitor-process` and the like, `TRIGGER`): the build
+    records its declaration with the launch
+    ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
+    `launch.signals`), one with no parameters is armed afresh as the launch
+    starts, and nothing the build triggered reaches it.
   - **`ON STATE CHANGE <state>`'s body** hands it no data: it reads
     `${state.<name>}`, the value where the body is reached, not the previous
     one. A body that sets the state it listens to is allowed, and loops if
@@ -703,7 +730,8 @@ Left out for now, and possible later:
   name.
 - **A guard that stops a launch when a loop looks endless**: many triggers,
   with nothing else happening, as an `ON STATE CHANGE` that sets its own
-  state can make.
+  state can make. A build's limits on triggers ([Signals](#signals)) aren't
+  a launch's.
 
 A value read from a file is left out for now, while building and at launch.
 While building it would be Nix's import from derivation, a build feeding its

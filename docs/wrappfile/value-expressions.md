@@ -17,8 +17,8 @@ where it comes from: `${const.install-dir}` in a word, or
 | `signal.<name>.<field>` | in an `ON` listening to the signal, its [trigger](../glossary.md#trigger)'s data ([A trigger's data](#a-triggers-data)) | [`SIGNAL`](instructions.md#signal) |
 | `process.<name>.<field>` | a process started with `AS`, once it has started: `path`, `dir`, `name`, `stdout`, `stderr`, `output` ([Watching a process](states-and-signals.md#watching-a-process)) | [`START … AS <name>`](instructions.md#start) |
 | `store.<name>` | in a `LAUNCH` block, a store's folder on the Mac the app is opened on ([Stores § "At launch"](stores.md#at-launch)) | [`STORE`](instructions.md#store) |
-| `error.<field>` | in a `TRY`'s `ELSE`, the failure: `step` (the line that failed), `exit-code` (a command's) and `message` (wrappa's description) | `TRY` ([instructions.md](instructions.md)) |
-| `platform.arch`, `platform.macos` | the Mac: in a build, the one building; in a launch, the one the app is opened on, which may not be the one that built it | the core |
+| `error.<field>` | in a `TRY`'s `ELSE`, the failure ([The failure a `TRY` reads](#the-failure-a-try-reads)) | `TRY` ([instructions.md](instructions.md)) |
+| `platform.arch`, `platform.macos` | the Mac: in a build, the one building; in a launch, the one the app is opened on, which may not be the one that built it ([The Mac](#the-mac)) | the core |
 
 A module's are read through its name: `${wine::const.bin}`
 ([modules/overview.md](../modules/overview.md)).
@@ -157,6 +157,30 @@ it (`too-deep`).
   numbers only; `/` may give a fraction (`7 / 2` is `3.5`), and `%` is the
   remainder. Dividing by zero is an error.
 - **There are no functions yet.**
+
+## The Mac
+
+`${platform.…}` reads the Mac, in a build and a launch alike:
+
+- **`platform.arch`** is the Mac's architecture, `"arm64"` or `"x86_64"`:
+  the Mac's own, not the process's, so an Apple silicon Mac is `"arm64"`
+  even to a program running under Rosetta, as a launcher run with "Open
+  using Rosetta" is.
+- **`platform.macos`** is the version of macOS, as text,
+  `"<major>.<minor>"` (`"26.2"`), its patch left out.
+
+## The failure a `TRY` reads
+
+In a `TRY`'s `ELSE`, `${error.<field>}` reads the failure that ran it
+([instructions.md § "TRY"](instructions.md#try)):
+
+| Field | Is |
+| --- | --- |
+| `step` | the line that failed, as text, `<file>:<line>` (`Wrappfile:12`), the file as a plan's `at` names it |
+| `exit-code` | the failed command's exit status, an integer, 128 + n when signal n ended it; `null` for a failure that isn't a command's (a program missing, an `EDIT` that failed) |
+| `message` | wrappa's description of the failure, as text |
+
+A quit isn't a failure, and never runs an `ELSE`.
 
 ## A trigger's data
 

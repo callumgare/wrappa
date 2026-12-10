@@ -137,7 +137,7 @@ there's nothing):
     "entitlements": ["com.apple.security.cs.allow-unsigned-executable-memory"]
   },
   "inputs": { "disc-1": "/Users/me/Drift/disc-1" },
-  "stores": [ { "names": ["saves"], "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.drift.saves", "shared-by": "app-bundle-id" } } ],
+  "stores": [ { "names": ["saves"], "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.drift.saves", "shared-by": "app-bundle-id" }, "launch": true } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
   "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
   "build-end": { "steps": [ <node>, … ] },
@@ -167,8 +167,21 @@ there's nothing):
   [store key](../glossary.md#store-key), lower-cased, as worked out when
   planned; its retention; its sharing (`app-bundle-id` or `key`); and its
   lock, as the lock's `key` and `shared-by` (`null` without one), as the
-  launch needs them to make, check and lock. They're in the order each was
+  launch needs them to make, check and lock; and **`launch`**, `true` when
+  the launch reads the store (a `${store.…}`, a `store://` path, or a
+  handler's `stores` need, in the launch), and `false` for one only the
+  build uses or only `APP --store` names. The launcher makes, checks and
+  locks only those with `launch: true`
+  ([wrappfile/stores.md § "At launch"](../wrappfile/stores.md#at-launch)).
+  They're in the order each was
   first declared along the run order, and an entry's `names` are sorted.
+  - **A read finds its store by name**: `{"read": "store.<name>"}` finds
+    the entry whose `names` hold `<name>`, and
+    `{"read": "<modules>::store.<name>"}` (`platform::store.sign-in`) the
+    one whose `names` hold `<modules>::<name>` (`platform::sign-in`). A
+    `store://<store>/…` path's store is named the same way, and so is the
+    name `WrappaRuntime`'s `StoreLocation(app:named:)` takes
+    ([swift-api.md § "WrappaRuntime"](../swift-api.md#wrapparuntime)).
 - **`signals`**, **`space`** and **`warnings`** are as above, and
   [The space it needs](#the-space-it-needs) says. **`signals`** are in the
   order each was first declared along the run order, each its `name`, its
@@ -223,10 +236,29 @@ there's nothing):
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, its arguments tagged values, as everything in a launch
-  is (below); `{"steps": [ <node>, … ], "states": {"<name>": <value>, …}}`
-  for a block, `states` holding each state the target has at the build's
-  end, with its value there, which the launch starts from; or `null` for
-  an app with `APP --executable`, which records none. Every app keeps it as
+  is (below); `{"steps": [ <node>, … ], "states": {"<name>": <value>, …}, "signals": [ <node>, … ]}`
+  for a block; or `null` for
+  an app with `APP --executable`, which records none.
+  - **One program's path is known when planned**, a path in the app or an
+    absolute one, never an expression: a path worked out when the app is
+    opened (one reading `${platform.…}`) fails the plan
+    (`known-when-reached`), as a launch that works its program out is a
+    block. **Its arguments** are known when planned too, but for those that
+    read `${platform.…}`, which is the Mac the app is opened on, and are
+    recorded as expressions. A state, in either, is read at its value at
+    the build's end, recorded as a `{"value": …}`
+    ([wrappfile/states-and-signals.md § "Known when planning"](../wrappfile/states-and-signals.md#known-when-planning)).
+  - **A block's `states`** hold each state the target has at the build's
+    end, with its value there, which the launch starts from.
+  - **A block's `signals`** are the `SIGNAL`s declared outside the launch
+    that it names (in an `ON SIGNAL`, a `--monitor-process` and the like,
+    or a `TRIGGER`): a top-level one, a stage's, or a module's, each as a
+    planned `SIGNAL` node, its `ON` line and `FIELD`s in its `body`, so the
+    launch can watch it without reading the Wrappfile. They're in the
+    order each was first named in the launch; `[]` with none. Each is the
+    launch's own: one with no parameters is armed afresh as the launch
+    starts, and nothing the build triggered reaches it
+    ([wrappfile/states-and-signals.md § "Where `ON` can be written"](../wrappfile/states-and-signals.md#where-on-can-be-written)). Every app keeps it as
   `Contents/Resources/wrappa/launch.json`: `{"format": "wrappa-plan/1",
   "launch": …, "stores": [ … ], "app": { … }}`, the parts of the plan the
   launcher reads. An app with `APP --executable` has one too, with
@@ -290,6 +322,16 @@ there's nothing):
   its `input`, needs and calls as its `describe` answered them, sent to its
   `execute` at launch unchanged
   ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)).
+- **In a launch, a `RUN` or `START` node has `programs`**: each program
+  its command uses, found by a build's rule (its first word,
+  and its `--uses`,
+  [isolation.md § "Which programs"](../isolation.md#which-programs)), as
+  written, each `{"name", "path"}`: its name as written, and its path, a
+  path in the app or an absolute one, or `null` for a bare name, which the
+  launcher looks for on its own `PATH` when the app is opened. A script's
+  interpreter isn't among them, as it's read from the script on the Mac
+  that opens the app
+  ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
 - **In a build's stages**, a node is a step as it will run, every value
   known, with what else planning found for it:
   - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`

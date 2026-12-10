@@ -408,6 +408,11 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   [`APP --store`](wrappfile/instructions.md#app). Any other name fails,
   saying so, though the store may exist; a program that needs it names it
   on `APP`, or finds it by its key.
+- **A name is written as the Wrappfile names the store**: `saves` for one
+  of its own, and through a module's namespace for a module's
+  (`wine::prefix-data`, `platform::sign-in`), matched against the names
+  `launch.json` records
+  ([building/planning.md § "Its schema"](building/planning.md#its-schema)).
 - **Making a store, and taking its lock**, follow
   [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
   exactly: the order, the link to the lock's file, and the check that the

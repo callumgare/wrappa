@@ -578,6 +578,29 @@ as the wine module does for Windows' registry
   failing the step for a folder, which only the tree does.
 - **A read-only file is edited all the same**, made writable for the
   write and its mode put back, as a `RUN` as root could edit it.
+- **In a `LAUNCH` block, it edits a file in one of the launch's stores**,
+  as the app is never written to once built
+  ([The block form](#the-block-form)):
+
+  ```dockerfile
+  STORE saves --key=com.example.drift.saves
+  LAUNCH
+    RUN [ -e "${store.saves}/drift.ini" ] || cp Resources/game/default.ini "${store.saves}/drift.ini"
+    EDIT ${store.saves}/drift.ini --ini=Video.Fullscreen=1
+    RUN Resources/game/drift --config="${store.saves}/drift.ini"
+  END
+  ```
+
+  - **A target known when planned fails the plan**: a path in the app
+    (`launch-writes-app`), or an absolute path on the Mac
+    (`launch-edit-outside-stores`), as neither can be in a store, whose
+    folder is known only when the app is opened.
+  - **A target known when reached** (`${store.saves}/drift.ini`,
+    `store://saves/drift.ini`) must be inside the folder (`contents/`) of
+    one of the launch's stores when it's reached, a folder's or a glob's
+    matches included, or the step fails, naming it.
+  - **An editor's default target** (a module's, when the `EDIT` names
+    none) is the editor's to place, as its module says.
 
 ## FOR
 
@@ -686,6 +709,13 @@ in the Dockerfile: it depends on where the build put the program.
   its text (`3` is the text `3`), a value read alone that's a number or a
   boolean is written as JSON writes it, a list is one argument for each
   item, and an object is an error.
+- **What it reads is known when planned**, but for `${platform.…}` in an
+  argument, worked out on the Mac the app is opened on. A state, in its
+  program or its arguments, is read at its value at the build's end. Its
+  program's path reading anything known only when reached
+  (`LAUNCH Resources/${platform.arch}/drift`) fails the plan
+  (`known-when-reached`), as a launch that works its program out is a block
+  ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)).
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
   absolute path, a program of the [host](../glossary.md#host)'s**
   (`LAUNCH /usr/bin/env WINEPREFIX=… MacOS/tool`), started by the app's
@@ -734,7 +764,10 @@ in the Dockerfile: it depends on where the build put the program.
   the build writes it into the app, as `Resources/wrappa/launch.json`, which
   the launcher reads ([building/planning.md § "Its schema"](../building/planning.md#its-schema),
   [app-runtime.md](../app-runtime.md)). A launch records its format, so the
-  app can tell one recorded before an option it reads.
+  app can tell one recorded before an option it reads. A launch the
+  launcher can't read, or of a format's major it doesn't know, fails, shown
+  in the error window and the log, and the launcher exits with 1
+  ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
 
 ### The block form
 
@@ -755,7 +788,7 @@ in the app, the first time only.
 
 - **Its body is the launch context**, the instructions whose signatures take
   it: `RUN`, `START`, `STOP` and `WAIT`, `EDIT` (of a file in a store,
-  `${store.<name>}/…`, as the app isn't written to), code instructions that
+  `${store.<name>}/…`, as the app isn't written to: [EDIT](#edit)), code instructions that
   can be used in a launch
   ([extensions/executable-handlers.md § "Where it can be used"](../extensions/executable-handlers.md#where-it-can-be-used)),
   `SET`, `ON`, `TRIGGER`, `TRY`, the loops (`FOR`, `REPEAT`, `WHILE` and
@@ -812,16 +845,25 @@ in the app, the first time only.
   it `START`s runs beside the steps after it, until its `STOP` or the
   launch's end ([processes-and-mounts.md § "In a `LAUNCH` block"](processes-and-mounts.md#in-a-launch-block)).
 - **The launch is all of them**: the loading window waits for the first
-  window any of its steps opens, or a started process opens, quitting the
+  window any of its steps opens, or a started process or an `ON` body's
+  step opens, quitting the
   app ends the step running and every started process, and the launch ends
-  when its last step does.
-- **Its `ON`s react as the app runs**
+  when its last step does
+  ([app-runtime.md § "Launching"](../app-runtime.md#launching)).
+- **Its `ON`s react as the app runs**, their bodies beside its steps
   ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)),
-  but don't keep it running: when the launch ends, an `ON` body that's
-  running finishes, and the triggers still waiting are dropped.
+  but don't keep it running: when the launch ends by itself, an `ON` body that's
+  running finishes, and the triggers still waiting are dropped. A quit
+  gives a body's running step ten seconds to finish
+  ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)).
 - **A `RUN` in it starts in the app's `Contents/`**, so its paths mean what
   they do when the app is built, and runs with the launcher's environment, as
-  the program does. It must not write to the app, which is never written to
+  the program does, plus `WRAPPA_LAUNCH`
+  ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
+  It ends when its command and everything the command started have ended:
+  what's left when the command exits isn't stopped after ten seconds, as in
+  a build, but waited for
+  ([processes-and-mounts.md § "In a `LAUNCH` block"](processes-and-mounts.md#in-a-launch-block)). It must not write to the app, which is never written to
   once built: a step writes to a store, through its folder,
   `${store.<name>}`.
 - **A mount in it is of a module's mount type usable at launch**, by a
@@ -1015,7 +1057,11 @@ RUN --monitor-process=installed wine setup.exe
 - **Its body never holds an `ON`**, in a build or a launch
   ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
 - **In a `LAUNCH` block, its body may hold anything the launch may run** but an `ON`,
-  and it listens until the launch ends. An `ON` whose body sets the state it
+  and it listens until the launch ends. Its body runs beside the launch's
+  steps, a `SET` in it taking effect at once, and a step that fails in it
+  fails the launch unless it's in a `TRY`
+  ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)).
+  An `ON` whose body sets the state it
   listens to is allowed, and loops if written to: an `ON` hears its own
   body's changes.
 - **In a [`SIGNAL`](#signal) block, `ON <watcher>` is one line**, with no body
@@ -1419,10 +1465,12 @@ no further into it ([syntax.md](syntax.md)).
   when it holds a space, and a list is one argument for each item
   ([syntax.md § "A raw command"](syntax.md#a-raw-command)).
 - **A non-zero exit fails the step**, as for any step.
-- **Its processes are its own**: when its command exits, wrappa waits up to
+- **Its processes are its own**: in a build, when its command exits, wrappa waits up to
   ten seconds for the rest of what it started to end, then stops what's
   left as [`STOP`](#stop) does, so nothing it starts outlives the step. A process that should is
   [`START`](#start)ed ([processes-and-mounts.md](processes-and-mounts.md)).
+  In a launch, the step waits for all of it to end instead, with no limit
+  ([processes-and-mounts.md § "In a `LAUNCH` block"](processes-and-mounts.md#in-a-launch-block)).
 - **`--monitor-process=<signal>`**, as many as needed, arms a signal with
   parameters for as long as the step runs, giving it one argument, the
   process the step runs, of kind `process`. Its parameters must take that:
@@ -1908,8 +1956,12 @@ its `ELSE` runs, in place of the launch failing.
   A build ends a step early with `RUN --fail-when` or `--done-when`
   ([RUN](#run)).
 - **`ELSE` reads the failure as `${error.<field>}`**, readable only there:
-  `step` (the line that failed), `exit-code` (a command's) and `message`
-  (wrappa's description) ([value-expressions.md](value-expressions.md)).
+  `step` (the line that failed, `Wrappfile:12`), `exit-code` (a command's
+  exit status, or `null` for a failure that isn't a command's) and `message`
+  (wrappa's description)
+  ([value-expressions.md § "The failure a `TRY` reads"](value-expressions.md#the-failure-a-try-reads)).
+- **A quit isn't a failure**: the person quitting never runs an `ELSE`
+  ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)).
 - **`ELSE` may be left out**, ignoring a failure.
 - **Its body and its `ELSE` may declare**, unlike a loop's, as each runs at
   most once.

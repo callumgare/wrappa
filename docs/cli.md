@@ -157,7 +157,8 @@ problem's line:
   instruction's block used there, or among an executable handler's steps or
   declared calls; `REPEAT`, `WHILE`, `BREAK` and `TRY` are only where values
   are [known when reached](glossary.md#known-when-reached) (a [launch](glossary.md#launch)), and a `FOR`'s list is known where it's
-  reached; a launch mounts nothing of wrappa's own mount types, and `${store.…}` is read only in
+  reached; a launch mounts nothing of wrappa's own mount types, and
+  `EDIT`s no file known when planned (in the app, or the Mac's), and `${store.…}` is read only in
   a `LAUNCH` block;
 - states and signals are used as
   [wrappfile/states-and-signals.md](wrappfile/states-and-signals.md) allows:
@@ -177,8 +178,8 @@ problem's line:
   started twice; no signal is armed while it's already armed, where the plan
   shows it, the error naming both causes
   ([wrappfile/states-and-signals.md § "Arming a signal"](wrappfile/states-and-signals.md#arming-a-signal));
-  no launch names a process the build started, or mounts
-  anything; and no signal and state share a name;
+  no launch names a process the build started; and no signal and state
+  share a name;
 - the target (the top level, without `--target`) has something to build, and
   plans, for either kind of Mac, with the inputs `lint` is given,
   and reaches a `LAUNCH` or has an `APP --executable`, never both, so a
@@ -327,7 +328,10 @@ above are implemented:
 | `unreadable-watcher-data` | an `ON` with its watcher written in place whose watcher finds data (`LOG … MATCHES` with named groups), which can't be read: a `SIGNAL` can |
 | `top-level-watcher-reads-tree` | a signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrappfile/states-and-signals.md § "Declaring a signal"](wrappfile/states-and-signals.md#declaring-a-signal)) |
 | `signal-and-state-share-name` | a signal and a state named alike where both can be named |
-| `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET` ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known)) |
+| `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}` ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)) |
+| `mount-type-not-at-launch` | a mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT` or `RUN --mount`, each of which places something in the signed app ([wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form)) |
+| `launch-writes-app` | an `EDIT` in a launch of a path in the app, which is never written to once built ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)) |
+| `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

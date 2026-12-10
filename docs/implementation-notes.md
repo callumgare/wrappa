@@ -484,6 +484,17 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   still has its owner's pid and name, bounds, layer, alpha and number;
   only `kCGWindowName` (the title) is left out. The window was seen
   within one poll of being ordered front (about 40 ms).
+- **Agreed, Callum, 2026-12-10: the responsible pid is used**, with the
+  fallbacks below kept. It's found with `dlsym`, and a missing symbol is
+  skipped with no error. It's trusted only when the launcher is
+  responsible for itself (`responsible(getpid()) == getpid()`, as when
+  LaunchServices opened it): run from a terminal or a test, every process
+  is the terminal's, so a match would mean nothing. It identifies the
+  launch, not a step, so it serves the window's owner, quitting and the
+  launch's end; what one step started (to wait for it,
+  [wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"](wrappfile/processes-and-mounts.md#in-a-launch-block))
+  is found by the step's own `WRAPPA_LAUNCH` value, its session and its
+  parent chain. It's never needed for correctness, only for reach.
 - **Whose window it is**, best first:
   - **the responsible pid** (`responsibility_get_pid_responsible_for_pid`,
     in `/usr/lib/system/libquarantine.dylib`): every process descended
@@ -654,6 +665,10 @@ that ever proves too little.
 
 *Idea. Callum and Claude, 2026-12-06.* From
 [the store sharing plan](historical-plans/2026-12-06-store-sharing-and-module-params.md).
+*Parked for v1 by Callum, 2026-12-10*: v1.x at the earliest. Until then
+the loading window stays up through the wait, and the wait and its holder
+go to the launch's log
+([app-runtime.md § "Before the first step"](app-runtime.md#before-the-first-step)).
 
 - **What happens now**: a launch that needs a store whose
   [lock](glossary.md#lock) another app holds waits until the lock is freed

@@ -91,7 +91,7 @@ specified yet.)
 | A value… | Is worked out | Such as |
 | --- | --- | --- |
 | **[known when planned](glossary.md#known-when-planned)** | once, while planning | an input, a `CONST`, a custom instruction's `PARAM`, `${platform.…}` and a state in a build: every argument of a build's step, an `IF` in a stage |
-| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state at launch, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
+| **[known when reached](glossary.md#known-when-reached)** | once, when the line reading it is reached: during a build, in an `ON`'s body, or in a launch | a trigger's data (`${signal.…}`), a started process's fields, a store's folder at launch, a state in a `LAUNCH` block, `${platform.…}` at launch (the Mac the app is opened on), a failure's `${error.…}` |
 
 - **An expression is known when the last of what it reads is known**: one
   reading an input and a trigger's data is known when reached.
@@ -102,8 +102,10 @@ specified yet.)
   it so.
 - **A state in a build is known when planned.** Its `SET`s are in the run
   order, and a build's `ON` can't `SET` one, so a state is a plain variable
-  there. At launch, a state is read as it stands when the line reading it is
-  reached.
+  there. In a `LAUNCH` block, a state is read as it stands when the line
+  reading it is reached; a one-program `LAUNCH` reads it at its value at the
+  build's end
+  ([wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)).
 - **An `IF` is decided when its context's values are known**: while
   planning, so a branch a build doesn't take is dropped from the plan; or
   when it's reached, in a launch or an `ON`'s body. It's one `IF`, with

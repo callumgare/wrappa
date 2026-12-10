@@ -150,7 +150,7 @@ END
 
 ## A `RUN`'s processes
 
-A `RUN` is contained: when its command exits, wrappa waits up to ten
+In a build, a `RUN` is contained: when its command exits, wrappa waits up to ten
 seconds for the rest of what it started to end, then stops what's left, with
 `SIGTERM`, then `SIGKILL` ten seconds later, as a `STOP` does. That wait
 isn't counted against `--timeout`, which is the command's own. A program a `RUN` starts
@@ -168,9 +168,11 @@ names it, and it's stopped with that process
   [warning](states-and-signals.md#the-builders-events) naming it, and
   doesn't fail the step, as its command succeeded and nothing in the
   Wrappfile could have made it end.
-- **In a launch, it's best effort**, as a launch is unsandboxed: a program
+- **In a launch, finding it is best effort**, as a launch is unsandboxed: a program
   that detaches itself fully (leaves its session, closes its files and
-  clears its environment) may be missed and left running.
+  clears its environment) may be missed and left running. And what's left
+  isn't stopped after ten seconds, but waited for
+  ([In a `LAUNCH` block](#in-a-launch-block)).
 
 ## In a `LAUNCH` block
 
@@ -191,9 +193,32 @@ END
 - **What's alive at a line is known only as the launch runs**, as an `IF`
   there is decided then. A `STOP` of a process that isn't alive does
   nothing.
+- **A `RUN` ends when its command and everything it started have ended**,
+  unlike a build's: nothing is stopped ten seconds after the command exits.
+  At launch, a program often starts the real one and exits (a game's own
+  launcher, a script that leaves the game running in the background,
+  Steam's stub), and stopping what it left would end the game. So the step
+  waits for it, and the launch's next step starts only once it has gone.
+  - **Its exit status is its command's**: a command that exits 0 and leaves
+    the game running succeeds once the game ends, and one that fails is a
+    failed step once what it started has ended too.
+  - **What a `RUN` leaves running by accident is waited for too.** A
+    process meant to run beside the steps after it is started with
+    [`START`](instructions.md#start) instead, and one that belongs to a
+    started process (a command runner's `belongs-to`) is left to it, as in
+    a build.
+  - **A step ended early is ended whole**: its `--timeout`, counted
+    against its command alone as in a build, a `--fail-when` or a
+    `--done-when` ends its command and what the command started, with
+    `SIGTERM`, then `SIGKILL` ten seconds later.
+  - **The one program of a one-program `LAUNCH` is the same**: the launch
+    ends when it and everything it started have ended
+    ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
 - **What's alive when the launch ends is stopped or removed**, newest
   first: when its last step ends, when a step fails, and when the person
-  quits. An unnamed process or mount lasts until then.
+  quits. An unnamed process or mount lasts until then. Anything else of
+  the launch's that the launcher finds still running then is stopped with
+  them.
 
 ## Command runners
 
