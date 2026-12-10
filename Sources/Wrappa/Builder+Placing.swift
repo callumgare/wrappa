@@ -1,0 +1,61 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaPlanner
+import WrappaRuntime
+
+// What a build places in the app beside its tree: the launcher, the handlers a launch
+// uses, and the launch itself.
+extension Builder {
+  /// wrappa's launcher, written fresh by every build
+  /// (docs/wrappfile/instructions.md § "APP" - without `--executable`).
+  func placeLauncher(in contents: URL, tree: AppTree) throws {
+    let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
+    let target = contents.appending(path: "MacOS/\(Self.launcherName)")
+    try place(launcher, at: target, tree: tree)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
+  }
+
+  /// Each handler a launch uses, copied into the app once, by the SHA-256 of the one file
+  /// that runs, keeping its name, mode 755, where the launch's `handler` names it
+  /// (docs/extensions/executable-handlers.md § "In a launch").
+  func placeHandlers(in contents: URL, tree: AppTree) throws {
+    guard case .steps(let steps, _)? = plan.launch?.form else { return }
+    var handlers: [String: PlannedHandler] = [:]
+    func collect(_ steps: [PlannedStep]) {
+      for step in steps {
+        if let handler = step.handler, handler.implementation != nil {
+          handlers[handler.program] = handler
+        }
+        collect(
+          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
+            + (step.execute?.calls ?? []))
+      }
+    }
+    collect(steps)
+    for (path, handler) in handlers.sorted(by: { $0.key < $1.key }) {
+      let target = contents.appending(path: path)
+      try place(handler.implementation!.program, at: target, tree: tree)
+      try FileManager.default.setAttributes(
+        [.posixPermissions: 0o755],
+        ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
+    }
+  }
+
+  /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").
+  func writeLaunch(in contents: URL, tree: AppTree) throws {
+    let folder = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
+    try tree.makeFolder(folder)
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    let file = try tree.placeable(folder.appending(path: "launch.json"))
+    if (try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))) != nil
+    {
+      try tree.remove(file)
+    }
+    try encoder.encode(plan.launchJSON).write(to: file)
+  }
+}

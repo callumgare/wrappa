@@ -229,6 +229,25 @@ package struct ExecuteFailed: Error, Sendable, CustomStringConvertible {
 /// launch), sent `execute` with its input, tree, temporary folder and needs as granted,
 /// its own requests answered by `responder` meanwhile; ended once it answers, and when
 /// the step is cancelled (docs/extensions/extension-protocol.md § "Processes").
+/// What an execute step's `execute` request sends: the instruction's name, the phase, the
+/// planned input, the tree and temporary folder, and what its needs granted.
+package struct ExecuteRequest: Sendable {
+  package var name: String
+  package var phase: ProtocolPhase
+  package var input: JSONValue
+  package var tree: URL
+  package var temp: URL
+  package var granted: JSONValue
+
+  package init(
+    name: String, phase: ProtocolPhase, input: JSONValue, tree: URL, temp: URL,
+    granted: JSONValue
+  ) {
+    (self.name, self.phase, self.input) = (name, phase, input)
+    (self.tree, self.temp, self.granted) = (tree, temp, granted)
+  }
+}
+
 package enum ExecuteWork {
   /// A folder's path as a handler is given it: without a trailing `/`.
   static func plain(_ url: URL) -> String {
@@ -237,8 +256,7 @@ package enum ExecuteWork {
   }
 
   package static func run(
-    _ implementation: HandlerImplementation, name: String, phase: ProtocolPhase,
-    input: JSONValue, tree: URL, temp: URL, granted: JSONValue, sandbox: SandboxProfile?,
+    _ implementation: HandlerImplementation, request: ExecuteRequest, sandbox: SandboxProfile?,
     environment: [String: String], responder: ExecuteResponder,
     output: @escaping @Sendable (OutputStream, String) -> Void,
     log: @escaping @Sendable (String) -> Void = { _ in },
@@ -246,15 +264,15 @@ package enum ExecuteWork {
   ) async throws {
     let process = try await HandlerProcess.start(
       implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
-      environment: environment, log: log, output: output, temporaryRoot: temp,
+      environment: environment, log: log, output: output, temporaryRoot: request.temp,
       helloTimeLimit: helloTimeLimit)
     let answer: HandlerAnswer
     do {
       answer = try await process.send(
-        provider: .instruction, action: "execute", phase: phase, name: name,
+        provider: .instruction, action: "execute", phase: request.phase, name: request.name,
         properties: [
-          "input": input, "tree": .string(plain(tree)), "temp": .string(plain(temp)),
-          "granted": granted,
+          "input": request.input, "tree": .string(plain(request.tree)),
+          "temp": .string(plain(request.temp)), "granted": request.granted,
         ], responder: responder)
     } catch {
       await process.end()

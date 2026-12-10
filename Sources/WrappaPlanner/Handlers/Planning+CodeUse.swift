@@ -41,8 +41,7 @@ extension Planning {
   mutating func planCodeUse(_ node: BoundNode, code: (id: DeclID, definition: Definition)) async
     -> [PlannedStep]
   {
-    let (id, definition) = code
-    let at = node.syntax.location
+    let (id, definition, at) = (code.id, code.definition, node.syntax.location)
     let useName = node.syntax.keyword.uppercased()
     // docs/execution-model.md § "What may be computed when" - never recursive: a use
     // inside its own steps, directly or through others, is a cycle.
@@ -66,10 +65,7 @@ extension Planning {
     else { return [] }
     // docs/extensions/executable-handlers.md § "In a launch" - the app's copy is named by
     // the SHA-256 of the one file that runs: an artifact bundle's variant, not the bundle.
-    let runs = Self.programHex(implementation)
-    let handler = PlannedHandler(
-      program: "Resources/wrappa/handlers/\(runs)/" + implementation.program.lastPathComponent,
-      sha256: runs, implementation: implementation)
+    let handler = Self.plannedHandler(implementation)
     guard case .array(let answered)? = answer["steps"] else {
       refuse(useName, "its handler answered with no steps", at: at)
       return []
@@ -114,18 +110,9 @@ extension Planning {
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
     applySets(answer["sets"], definition: definition, useName: useName, at: at)
     declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
-    // docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal" -
-    // each execute step may trigger the signals its use declared, by the handler's names.
-    let declaredSignals = codeSignalRefs(
-      answer["signals"], definition: definition, useName: useName)
-    if !declaredSignals.isEmpty {
-      for index in launchSteps.indices where launchSteps[index].execute != nil {
-        launchSteps[index].execute?.signals = declaredSignals
-      }
-      for index in steps.indices.dropFirst(before) where steps[index].execute != nil {
-        steps[index].execute?.signals = declaredSignals
-      }
-    }
+    attachCodeSignals(
+      answer["signals"], definition: definition, useName: useName, launchSteps: &launchSteps,
+      from: before)
     await planHeldLaunchOns()
     guard !executes.isEmpty else { return launchSteps }
     // docs/building/planning.md § "Its schema" - a use with an execute step is a node of
@@ -142,20 +129,6 @@ extension Planning {
     steps.removeSubrange(before...)
     steps.append(use)
     return []
-  }
-
-  /// The problems a use's steps found, each at the use, naming it: a step's place is the
-  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Steps").
-  mutating func placeProblems(from start: Int, at location: SourceLocation, useName: String) {
-    for index in problems.indices.dropFirst(start) {
-      guard let found = problems[index].location, found.file == location.file,
-        found.line == location.line
-      else { continue }
-      problems[index].location = location
-      if !problems[index].message.contains(useName) {
-        problems[index].message = "\(useName)'s step: " + problems[index].message
-      }
-    }
   }
 
   /// The use's options and arguments as sent, each worked out where the use is, a path

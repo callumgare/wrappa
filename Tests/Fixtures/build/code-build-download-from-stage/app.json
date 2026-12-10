@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Resources/table.txt": {
+      "contents": "built in tools\n"
+    },
+    "Resources/from-mount.txt": {
+      "contents": "built in tools\n"
+    },
+    "Resources/bound.txt": {
+      "$absent": true
+    }
+  }
+}

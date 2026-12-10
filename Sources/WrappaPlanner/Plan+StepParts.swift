@@ -60,8 +60,8 @@ public struct PlannedExecute: Sendable, Hashable {
   /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
   public var declared: [DeclaredCall] = []
   /// The signals its use declared, which its work may trigger, by the handler's own
-  /// names (docs/extensions/extension-protocol.md § "`trigger`: a code instruction's
-  /// signal").
+  /// names.
+  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal"
   public var signals: [String: CodeSignal] = [:]
   /// The name its instruction was registered under, which its `execute` request carries.
   public var name = ""

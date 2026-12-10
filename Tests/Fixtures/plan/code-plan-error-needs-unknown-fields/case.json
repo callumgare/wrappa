@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - each need is written as the table says, or the plan fails (refused): each object with its fields, and no field it doesn't have"
+  ],
+  "about": "Needs whose objects have a field the protocol doesn't give them (an fs-access write, a downloads url, a network-access path, a stores writable) each fail the plan, so nothing wrappa didn't check reaches the step's sandbox; needs with only their own fields plan.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/patcher": "rules.json"}
+}

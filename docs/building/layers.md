@@ -17,7 +17,10 @@ What a build makes that the next build would make the same is kept as a
   - each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place beside it, as planned
     ([wrappfile/processes-and-mounts.md § "Layers"](../wrappfile/processes-and-mounts.md#layers));
   - a fingerprint of each [source](../glossary.md#source) it reads from outside the tree
-    ([What a source adds to a key](#what-a-source-adds-to-a-key));
+    ([What a source adds to a key](#what-a-source-adds-to-a-key)), an
+    execute step's included: each `fs-access` path, each `downloads` path
+    but a URL it didn't pin (in its needs, as a `RUN`'s request is in its
+    command), and its mounts' sources;
   - the key of a stage it copies from;
   - the implementation of every [executable handler](../glossary.md#executable-handler) it uses (a
     [code instruction](../glossary.md#code-instruction), or the [command runner](../glossary.md#command-runner), [editor](../glossary.md#editor), [path scheme](../glossary.md#path-scheme) or

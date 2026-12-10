@@ -245,7 +245,15 @@ Every message is an object with a `type`.
   ([executable-handlers.md § "What it may call"](executable-handlers.md#what-it-may-call)).
   Its options' and arguments' values keep their JSON kinds, whatever the
   slot: the text `"123"` stays text, where a word `123` would be read as a
-  number ([wrappfile/types.md § "A value in a word"](../wrappfile/types.md#a-value-in-a-word)).
+  number ([wrappfile/types.md § "A value in a word"](../wrappfile/types.md#a-value-in-a-word)),
+  and the number `3` or the list `["a"]` stays a number or a list, so a
+  slot of text given one fails the plan as it would in the Wrappfile.
+  A `RUN`'s or `START`'s command is run exactly as given, or the step is
+  refused (`refused`): one a Wrappfile line wouldn't hand on as it is
+  ([wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)),
+  as it starts with what reads as an option (`--network=host …`), ends with
+  what reads as a name (`… AS server`) or with a `\`, or starts or ends with
+  a blank, isn't one a line can write.
   One that uses the instruction it's a step of, directly or through others,
   fails the plan, as a custom instruction that uses itself does
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
@@ -799,12 +807,23 @@ word.
   (`refused`): each a list of objects (`unlisted-downloads` `true` or
   `false`), each object with its fields as text (a `program` or a `path`
   for `fs-access`, a `path` for `downloads` and `stores`, a `url` for
-  `network-access`), and a `checksum` written as `ADD --checksum`'s is,
-  `sha256:<hex>`. An `fs-access` item giving both a `program` and a `path`
+  `network-access`), no field the table doesn't give it (a mount's
+  settings are a `RUN`'s mount's, each checked as there), and a `checksum`
+  written as `ADD --checksum`'s is, `sha256:<hex>`. An `fs-access` item giving both a `program` and a `path`
   has both checked, and its `path` is a file of the Mac's: one with a
   scheme is a `downloads` or `network-access` need. A store a `mounts` or `stores`
   need names is found where the use is, as a `RUN`'s mount there would
   find it.
+- **A `downloads` or `mounts` need is checked as its `ADD` or `RUN` mount
+  would be**: a `stage://` path has its stage planned, and built before the
+  step (a download of one is answered with a copy in the handler's `temp`;
+  a launch has none to fetch, so it fails the plan there); a `bind` of a
+  path of the Mac's that isn't there fails the plan (`file-missing`); a
+  mount's `target` is a path in the app and a `store://` source's path stays
+  in its store, or the plan fails (`refused`). A `bind` source with a
+  module's scheme (`wine://C:/x`) fails the plan as not yet supported
+  (`not-yet-supported`) until registered path schemes resolve it: it's never
+  read as a relative path of the Mac's.
 - **`granted`**, in `execute` and `download`, is its needs as checked, which
   its sandbox allows: a program's path as found, a mount's folder, a
   store's folder. Each need is as the plan records it (a relative path made

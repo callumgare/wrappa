@@ -1,0 +1,3 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "a b"}, " ", {"read": 1}, " ", {"read": "$x \"q\""}, " ", {"read": true}, " ", {"read": true}]}], "at": {"file": "Wrappfile", "line": 4, "via": ["CHOOSE", "SHOW"]}}
+]}]}

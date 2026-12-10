@@ -1,0 +1,8 @@
+{"code": "problems",
+ "problems": [
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 4}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 5}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 6}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 7}}
+ ],
+ "message-contains": ["a fs-access need has no field write", "a downloads need has no field url", "a network-access need has no field path", "a stores need has no field writable"]}

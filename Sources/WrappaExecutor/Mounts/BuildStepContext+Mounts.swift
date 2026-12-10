@@ -246,8 +246,8 @@ extension MountSpec {
 // (docs/isolation.md § "Executable handlers' sandbox").
 extension BuildStepContext {
   /// A `stores` need: the store opened and locked until the step ends, and the folder in
-  /// its `contents/` the work reaches (docs/extensions/extension-protocol.md § "What it
-  /// needs" - locked while the work runs).
+  /// its `contents/` the work reaches.
+  /// docs/extensions/extension-protocol.md § "What it needs" - locked while the work runs
   package func storeFolder(_ name: String, path: String, write: Bool) async throws -> URL {
     guard let mounts, let store = stores[name] else {
       throw Refusal("the store \(name) isn't one this step reaches")

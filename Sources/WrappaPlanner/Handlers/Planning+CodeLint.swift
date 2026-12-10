@@ -140,3 +140,19 @@ private final class NothingKnown: ValueEnvironment {
     .unknown
   }
 }
+
+extension Planning {
+  /// The problems a use's steps found, each at the use, naming it: a step's place is the
+  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Steps").
+  mutating func placeProblems(from start: Int, at location: SourceLocation, useName: String) {
+    for index in problems.indices.dropFirst(start) {
+      guard let found = problems[index].location, found.file == location.file,
+        found.line == location.line
+      else { continue }
+      problems[index].location = location
+      if !problems[index].message.contains(useName) {
+        problems[index].message = "\(useName)'s step: " + problems[index].message
+      }
+    }
+  }
+}

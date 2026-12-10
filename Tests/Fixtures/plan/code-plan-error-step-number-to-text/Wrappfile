@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION show
+  PARAM v --option
+  RUN echo ${param.v}
+END
+REGISTER INSTRUCTION choose bin/choose
+APP --default-id=com.example.code
+CHOOSE --case=1
+CHOOSE --case=2
+LAUNCH /usr/bin/true

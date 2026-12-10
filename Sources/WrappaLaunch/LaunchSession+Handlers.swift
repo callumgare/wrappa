@@ -96,9 +96,11 @@ extension LaunchSession {
     log?.line("\(named) started its handler, \(program)")
     let work = Task {
       try await ExecuteWork.run(
-        .executable(executable), name: json["name"]?.stringValue ?? node.keyword,
-        phase: .launch, input: input, tree: settings.app.contents, temp: temp,
-        granted: needs, sandbox: nil, environment: environment(step: number),
+        .executable(executable),
+        request: ExecuteRequest(
+          name: json["name"]?.stringValue ?? node.keyword, phase: .launch, input: input,
+          tree: settings.app.contents, temp: temp, granted: needs), sandbox: nil,
+        environment: environment(step: number),
         responder: responder, output: { _, line in log?.line("\(named): \(line)") })
     }
     handlerWork[number] = work
@@ -143,8 +145,8 @@ extension LaunchSession {
   }
 
   /// A declared call, run as the launch runs its instruction: answered `ok`, or `ok:
-  /// false` with its failure (docs/extensions/extension-protocol.md § "`call`: running an
-  /// instruction").
+  /// false` with its failure.
+  /// docs/extensions/extension-protocol.md § "`call`: running an instruction"
   private func runCall(_ nodes: [JSONValue]) async -> [String: JSONValue] {
     do throws(LaunchFailure) {
       for json in nodes {

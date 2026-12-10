@@ -33,10 +33,8 @@ extension KeyWorker {
     default:
       break
     }
-    for mount in Self.mounts(of: node) {
-      guard let found = mountSource(mount, node, uses: &storeUses) else { return (nil, nil) }
-      if let found { sources.append(found) }
-    }
+    guard let beside = mountAndNeedSources(node, uses: &storeUses) else { return (nil, nil) }
+    sources += beside
     for (name, fingerprinted) in storeUses.sorted(by: { $0.key < $1.key }) {
       guard let store = node.stores[name],
         let entry = storeInput(
@@ -202,7 +200,7 @@ extension KeyWorker {
         let store = node.stores[name]
       else { return false }
       return store.retention == .session
-    }
+    } || Self.writtenByNeed(node).contains { node.stores[$0]?.retention == .session }
   }
 
   /// Whether a path is an input's, or in one.
@@ -337,6 +335,9 @@ extension KeyWorker {
         found.insert(Self.identity(store))
       }
     }
+    for name in Self.writtenByNeed(node) {
+      if let store = node.stores[name] { found.insert(Self.identity(store)) }
+    }
     return found
   }
 
@@ -373,7 +374,8 @@ extension KeyWorker {
     switch node.keyword {
     case "RUN", "START": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
     case "MOUNT": values = Array(node.arguments.prefix(1))
-    default: break
+    // An execute step's `mounts` need, placed as a `RUN`'s mounts are.
+    default: values = node.execute?.needs["mounts"]?.arrayValue ?? []
     }
     return values.compactMap { try? MountSpec.parse($0) }
   }

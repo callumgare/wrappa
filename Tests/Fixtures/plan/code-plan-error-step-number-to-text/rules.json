@@ -1,0 +1,6 @@
+[{"when": {"action": "signature", "name": "CHOOSE"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"case": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 1}]},
+  "answer": {"steps": [{"instruction": "SHOW", "options": [{"name": "v", "value": 3}], "arguments": []}]}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 2}]},
+  "answer": {"steps": [{"instruction": "SHOW", "options": [{"name": "v", "value": ["a"]}], "arguments": []}]}}]

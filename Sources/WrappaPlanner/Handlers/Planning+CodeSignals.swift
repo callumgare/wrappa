@@ -159,8 +159,9 @@ extension Planning {
 
   /// A launch's `ON SIGNAL` of a name no declaration makes, that a code instruction's use
   /// below may declare: held, and a placeholder put where it's written, replaced once the
-  /// use declares it (docs/wrappfile/states-and-signals.md § "A code instruction's
-  /// signals" - checked once the uses are planned, a launch's included).
+  /// use declares it.
+  /// docs/wrappfile/states-and-signals.md § "A code instruction's signals" - checked once
+  /// the uses are planned, a launch's included
   mutating func holdLaunchOn(_ node: BoundNode, _ keyword: Keyword) -> PlannedStep? {
     guard keyword.name == "ON SIGNAL", hasCodeInstructions,
       let word = node.syntax.firstPlainWord, let name = word.literal
@@ -260,5 +261,23 @@ extension Planning {
       }
     }
     signals.held = []
+  }
+
+  /// Each execute step of a use, in a launch's steps or the stage's from `before`, given
+  /// the signals the use declared.
+  /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal" -
+  /// each execute step may trigger the signals its use declared, by the handler's names
+  mutating func attachCodeSignals(
+    _ signals: JSONValue?, definition: Definition, useName: String,
+    launchSteps: inout [PlannedStep], from before: Int
+  ) {
+    let declared = codeSignalRefs(signals, definition: definition, useName: useName)
+    guard !declared.isEmpty else { return }
+    for index in launchSteps.indices where launchSteps[index].execute != nil {
+      launchSteps[index].execute?.signals = declared
+    }
+    for index in steps.indices.dropFirst(before) where steps[index].execute != nil {
+      steps[index].execute?.signals = declared
+    }
   }
 }

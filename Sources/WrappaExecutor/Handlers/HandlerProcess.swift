@@ -20,8 +20,9 @@ package enum HandlerExit: Sendable, Hashable, CustomStringConvertible {
 /// (docs/extensions/extension-protocol.md § "The planning sandbox").
 package enum HandlerSandbox: Sendable, Hashable {
   case planning
-  /// An execute step's, made from its needs (docs/isolation.md § "Executable handlers'
-  /// sandbox"): its process's own temporary folder is written as well.
+  /// An execute step's, made from its needs: its process's own temporary folder is
+  /// written as well.
+  /// docs/isolation.md § "Executable handlers' sandbox"
   case step(SandboxProfile)
 }
 

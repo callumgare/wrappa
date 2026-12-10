@@ -239,9 +239,10 @@ struct Builder {
       if let execute = planned.execute {
         do {
           try await runExecute(
-            planned, execute, context: context, step: step, contents: contents, work: work,
-            stages: stages, session: session, mounts: mounts, stage: stage, bus: bus,
-            lines: lines)
+            planned, execute, context: context,
+            at: ExecutePlace(
+              step: step, contents: contents, work: work, stages: stages, session: session,
+              mounts: mounts, stage: stage, bus: bus), lines: lines)
         } catch {
           await context.finish()
           throw error
@@ -288,7 +289,7 @@ struct Builder {
   }
 
   /// Puts a file of wrappa's in the app, replacing a file there, never writing outside it.
-  private func place(_ source: URL, at target: URL, tree: AppTree) throws {
+  func place(_ source: URL, at target: URL, tree: AppTree) throws {
     try tree.makeFolder(target.deletingLastPathComponent())
     let place = try tree.placeable(target)
     if (try? FileManager.default.attributesOfItem(atPath: place.path(percentEncoded: false))) != nil
@@ -378,56 +379,5 @@ struct Builder {
       }
     }
     return (executable, [:], ["WrappaLauncherRevision"])
-  }
-
-  /// wrappa's launcher, written fresh by every build
-  /// (docs/wrappfile/instructions.md § "APP" - without `--executable`).
-  private func placeLauncher(in contents: URL, tree: AppTree) throws {
-    let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
-    let target = contents.appending(path: "MacOS/\(Self.launcherName)")
-    try place(launcher, at: target, tree: tree)
-    try FileManager.default.setAttributes(
-      [.posixPermissions: 0o755],
-      ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
-  }
-
-  /// Each handler a launch uses, copied into the app once, by the SHA-256 of the one file
-  /// that runs, keeping its name, mode 755, where the launch's `handler` names it
-  /// (docs/extensions/executable-handlers.md § "In a launch").
-  private func placeHandlers(in contents: URL, tree: AppTree) throws {
-    guard case .steps(let steps, _)? = plan.launch?.form else { return }
-    var handlers: [String: PlannedHandler] = [:]
-    func collect(_ steps: [PlannedStep]) {
-      for step in steps {
-        if let handler = step.handler, handler.implementation != nil {
-          handlers[handler.program] = handler
-        }
-        collect(
-          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
-            + (step.execute?.calls ?? []))
-      }
-    }
-    collect(steps)
-    for (path, handler) in handlers.sorted(by: { $0.key < $1.key }) {
-      let target = contents.appending(path: path)
-      try place(handler.implementation!.program, at: target, tree: tree)
-      try FileManager.default.setAttributes(
-        [.posixPermissions: 0o755],
-        ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))
-    }
-  }
-
-  /// The launch, as `Resources/wrappa/launch.json` (docs/building/planning.md § "Its schema").
-  private func writeLaunch(in contents: URL, tree: AppTree) throws {
-    let folder = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
-    try tree.makeFolder(folder)
-    let encoder = JSONEncoder()
-    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
-    let file = try tree.placeable(folder.appending(path: "launch.json"))
-    if (try? FileManager.default.attributesOfItem(atPath: file.path(percentEncoded: false))) != nil
-    {
-      try tree.remove(file)
-    }
-    try encoder.encode(plan.launchJSON).write(to: file)
   }
 }

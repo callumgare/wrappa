@@ -8,6 +8,9 @@ import WrappaSyntax
 struct CheckedNeeds {
   var json: JSONValue
   var stores: [String: PlannedStore] = [:]
+  /// Its `stage://` paths, a download's or a bind mount's source, each as the plan names
+  /// it: their stages are built before the step, as an `ADD`'s is.
+  var stageSources: [String: String] = [:]
 }
 
 // What an execute step's work needs, each need checked against the isolation rules when
@@ -36,7 +39,7 @@ extension Planning {
         var made: [JSONValue] = []
         for item in items {
           if let one = await neededItem(
-            item, kind: kind, useName: useName, at: location, stores: &checked.stores)
+            item, kind: kind, useName: useName, at: location, checked: &checked)
           {
             made.append(one)
           } else {
@@ -75,17 +78,38 @@ extension Planning {
   /// protocol says, which is reported.
   private mutating func neededItem(
     _ item: JSONValue, kind: String, useName: String, at location: SourceLocation,
-    stores: inout [String: PlannedStore]
+    checked: inout CheckedNeeds
   ) async -> JSONValue? {
+    // docs/extensions/extension-protocol.md § "What it needs" - each object with its
+    // fields: one it doesn't have is refused, so nothing unchecked reaches its sandbox. A
+    // mount's settings are checked as a `RUN`'s mount's are.
+    if let fields = Self.needFields[kind],
+      let unknown = item.objectValue?.keys.sorted().first(where: { !fields.contains($0) })
+    {
+      malformedNeed(
+        useName,
+        "a \(kind) need has no field \(unknown): its fields are "
+          + fields.sorted().joined(separator: ", "), at: location)
+      return nil
+    }
     guard checksumReadable(item, kind: kind, useName: useName, at: location) else { return nil }
     switch kind {
     case "fs-access": return fsAccess(item, useName: useName, at: location)
-    case "downloads": return download(item, useName: useName, at: location)
+    case "downloads": return await download(item, useName: useName, at: location, checked: &checked)
     case "network-access": return networkAccess(item, useName: useName, at: location)
-    case "mounts": return await mount(item, useName: useName, at: location, stores: &stores)
-    default: return storeNeed(item, useName: useName, at: location, stores: &stores)
+    case "mounts": return await mount(item, useName: useName, at: location, checked: &checked)
+    default: return storeNeed(item, useName: useName, at: location, stores: &checked.stores)
     }
   }
+
+  /// The fields each need's objects may have, but a mount's, whose settings are a
+  /// `RUN`'s mount's.
+  static let needFields: [String: Set<String>] = [
+    "fs-access": ["path", "checksum", "program"],
+    "downloads": ["path", "checksum"],
+    "network-access": ["url", "checksum"],
+    "stores": ["path", "write", "rebuild-on-contents-change"],
+  ]
 
   /// A `checksum`, where one is given, is `sha256:<hex>`, as `ADD --checksum` is: a
   /// file's SHA-256, a folder's folder checksum
@@ -148,13 +172,25 @@ extension Planning {
     return failed ? nil : item
   }
 
-  /// `downloads`: a path wrappa downloads, allowed as an `ADD` of it is.
-  private mutating func download(_ item: JSONValue, useName: String, at location: SourceLocation)
-    -> JSONValue?
-  {
+  /// `downloads`: a path wrappa downloads, allowed as an `ADD` of it is: another stage's
+  /// path (`stage://`) has its stage planned, and built before the step.
+  private mutating func download(
+    _ item: JSONValue, useName: String, at location: SourceLocation, checked: inout CheckedNeeds
+  ) async -> JSONValue? {
     guard let path = item["path"]?.stringValue, !path.isEmpty else {
       malformedNeed(useName, "a downloads need is {\"path\", \"checksum\"?}", at: location)
       return nil
+    }
+    if StagePath.split(path) != nil {
+      if flow.inLaunch {
+        malformedNeed(
+          useName, "a launch's downloads are fetched, not \(path): no stage is built then",
+          at: location)
+        return nil
+      }
+      guard let written = await stageSource(path, at: location) else { return nil }
+      checked.stageSources[written] = written
+      return item.setting("path", .string(written))
     }
     if path.contains("://") {
       guard item["checksum"] != nil || access.allowsRequest(path) else {
@@ -207,8 +243,7 @@ extension Planning {
   /// a launch, wrappa's own mounts place something in the signed app, so none is taken
   /// (docs/wrappfile/instructions.md § "The block form").
   private mutating func mount(
-    _ item: JSONValue, useName: String, at location: SourceLocation,
-    stores: inout [String: PlannedStore]
+    _ item: JSONValue, useName: String, at location: SourceLocation, checked: inout CheckedNeeds
   ) async -> JSONValue? {
     if flow.inLaunch {
       let type = Self.mountType(item) ?? "?"
@@ -241,17 +276,53 @@ extension Planning {
             + "writes", location: location))
       return nil
     }
-    if let (name, _) = spec.storeSource {
+    // Where it's placed, and what of a store it reaches, are checked as the step that
+    // places it checks them: a path in the app, and a path in the store's folder.
+    let target = try? AppPath.normalize(spec.target)
+    let trimmed = target.map { $0.hasSuffix("/") ? String($0.dropLast()) : $0 }
+    guard let trimmed, !trimmed.isEmpty, trimmed != ".." else {
+      malformedNeed(
+        useName, "a mount's target is a path in the app, not \(spec.target)", at: location)
+      return nil
+    }
+    if let (name, inside) = spec.storeSource {
+      guard StorePath.normalize(inside) != nil else {
+        malformedNeed(
+          useName, "a mount's source \(spec.source ?? "") leads out of its store", at: location)
+        return nil
+      }
       guard let store = buildStore(name, at: location) else { return nil }
-      stores[name] = store
+      checked.stores[name] = store
       return item
     }
     guard spec.kind == .bind, let source = spec.source else { return item }
     if StagePath.split(source) != nil {
       guard let written = await stageSource(source, at: location) else { return nil }
+      checked.stageSources[written] = written
       return item.setting("source", .string(written))
     }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a bind's source may be
+    // a registered scheme's full form, resolved by its handler, which a build doesn't do
+    // yet (M5d): never read as a path of the Mac's.
+    guard !source.contains("://") else {
+      problems.append(
+        Problem(
+          check: "not-yet-supported",
+          message: "\(useName)'s mounts need a bind of \(source): a source with a scheme "
+            + "other than stage:// and store:// is resolved by its path scheme's handler, "
+            + "which isn't built yet", location: location))
+      return nil
+    }
     guard let full = hostPathAllowed(source, item: [:], useName: useName, at: location) else {
+      return nil
+    }
+    // docs/wrappfile/instructions.md § "RUN" - a bind's source is checked as an `ADD`'s
+    // is: there, when the build is planned.
+    guard FileManager.default.fileExists(atPath: full) else {
+      problems.append(
+        Problem(
+          check: "file-missing",
+          message: "\(useName)'s mounts need: \(full) isn't there", location: location))
       return nil
     }
     return item.setting("source", .string(full))

@@ -1,0 +1,12 @@
+[{"when": {"action": "signature", "name": "PATCH"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {"case": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 1}]},
+  "answer": {"steps": [{"execute": {"n": 1}, "needs": {"fs-access": [{"path": "data", "write": true}]}}]}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 2}]},
+  "answer": {"steps": [{"execute": {"n": 2}, "needs": {"downloads": [{"path": "https://example.com/a.zip", "checksum": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "url": "https://example.com/b.zip"}]}}]}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 3}]},
+  "answer": {"steps": [{"execute": {"n": 3}, "needs": {"network-access": [{"url": "https://example.com/", "checksum": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "path": "/etc"}]}}]}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 4}]},
+  "answer": {"steps": [{"execute": {"n": 4}, "needs": {"stores": [{"path": "store://cache/", "writable": true}]}}]}},
+ {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 5}]},
+  "answer": {"steps": [{"execute": {"n": 5}, "needs": {"fs-access": [{"path": "data"}], "stores": [{"path": "store://cache/", "write": true, "rebuild-on-contents-change": false}]}}]}}]

@@ -1,0 +1,4 @@
+[{"when": {"action": "signature", "name": "CHOOSE"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "CHOOSE"},
+  "answer": {"steps": [{"instruction": "SHOW", "options": [{"name": "v", "value": ["a b", 1, {"k": "$x \"q\""}]}], "arguments": [{"n": null, "t": true}]}]}}]

@@ -1,0 +1,7 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+STAGE tools
+  RUN mkdir -p Resources && echo "built in tools" > Resources/table.txt
+END
+APP --default-id=com.example.code-build-download-from-stage
+INSTALL-FONTS
+LAUNCH /usr/bin/true

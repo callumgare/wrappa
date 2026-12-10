@@ -65,6 +65,14 @@ extension Planning {
       refuse(useName, "its step \(line) can't be read: \(why)", at: at)
       return nil
     }
+    if ["RUN", "START"].contains(instruction),
+      let why = Self.commandMisread(
+        tree.nodes[0], command: step["arguments"]?.arrayValue?.first?.stringValue ?? "",
+        options: step["options"]?.arrayValue?.count ?? 0, asName: asName)
+    {
+      refuse(useName, "its step \(instruction)'s command can't be written as it is: \(why)", at: at)
+      return nil
+    }
     let (bound, found) = Binder.bindStep(
       tree.nodes[0], instructions: program.files[scope.file].instructions)
     problems += found
@@ -139,6 +147,33 @@ extension Planning {
     return words.joined(separator: " ")
   }
 
+  /// Why a `RUN`'s or `START`'s command, written as a line, isn't read back as exactly
+  /// the command the handler gave: a leading `--…` read as an option, a last `AS <name>`
+  /// as a name, a last `\` as a continued line, or blanks at either end, which a raw
+  /// command drops (docs/wrappfile/syntax.md § "A raw command"). `nil` when it is.
+  static func commandMisread(
+    _ node: Node, command: String, options: Int, asName: String?
+  ) -> String? {
+    let blanks = CharacterSet(charactersIn: " \t")
+    if command.trimmingCharacters(in: blanks) != command {
+      return "it starts or ends with a blank, which a command's line drops"
+    }
+    if command.hasSuffix("\\") {
+      return "it ends with a \\, which would continue its line"
+    }
+    let read = (node.raw?.parts ?? []).map { part -> String in
+      if case .text(let text) = part { return text }
+      return "\u{0}"
+    }.joined()
+    if node.items.count != options {
+      return "it starts with what reads as an option, \(command.split(separator: " ")[0])"
+    }
+    if node.asName?.text != asName {
+      return "it ends with what reads as a name, AS \(node.asName?.text ?? "")"
+    }
+    return read == command ? nil : "it's read back as \(read)"
+  }
+
   /// Whether text holds a line break, `\r` or `\n`: a `\r\n` is one `Character`, so it's
   /// looked for among the scalars.
   static func breaksLine(_ text: String) -> Bool {
@@ -146,33 +181,49 @@ extension Planning {
   }
 
   /// A value as one word: text bare where it can be, quoted otherwise; anything else as
-  /// its JSON, quoted.
+  /// an expression of its value, `${3}`, `${["a", 1]}`, which keeps its kind.
   ///
   /// Text that would read as JSON (`123`, `true`, `[1]`, `"a"`) is written as an
-  /// expression, `${"123"}`, which keeps it text: a word with no `${…}` given to a slot
-  /// whose kind isn't text is read as JSON, quoted or not
-  /// (docs/wrappfile/types.md § "A value in a word").
+  /// expression, `${"123"}`, which keeps it text, and a number, list or object is never
+  /// written bare or quoted, which a slot of text would read as text: a word that's
+  /// exactly one `${…}` keeps its value's kind
+  /// (docs/wrappfile/value-expressions.md § "Values" - a word that's exactly one `${…}`
+  /// keeps its value's kind; docs/wrappfile/types.md § "A value in a word").
   static func word(_ value: JSONValue) throws(LineUnwritable) -> String {
-    let text: String
+    guard case .string(let string) = value else { return "${" + (try expression(value)) + "}" }
+    if breaksLine(string) { throw LineUnwritable(message: "a value is one line") }
+    if (try? JSONValue(json: string)) != nil { return "${" + quoted(string) + "}" }
+    // A `=` alone is what comes before an expression, and a word starting with one may
+    // be read as one written without its space.
+    let plain =
+      !string.isEmpty && !string.hasPrefix("--") && !string.hasPrefix("#")
+      && !string.hasPrefix("=") && !["[", "{"].contains(string.first)
+      && string.uppercased() != "AS"
+      && !string.contains(where: { " \t\"$\\".contains($0) })
+    return plain ? string : quoted(string)
+  }
+
+  /// A value as an expression that's exactly it: text quoted, a list's items and an
+  /// object's keys and values in turn (docs/wrappfile/value-expressions.md § "Values").
+  static func expression(_ value: JSONValue) throws(LineUnwritable) -> String {
     switch value {
     case .string(let string):
       if breaksLine(string) { throw LineUnwritable(message: "a value is one line") }
-      if (try? JSONValue(json: string)) != nil { return "${" + quoted(string) + "}" }
-      // A `=` alone is what comes before an expression, and a word starting with one may
-      // be read as one written without its space.
-      let plain =
-        !string.isEmpty && !string.hasPrefix("--") && !string.hasPrefix("#")
-        && !string.hasPrefix("=") && !["[", "{"].contains(string.first)
-        && string.uppercased() != "AS"
-        && !string.contains(where: { " \t\"$\\".contains($0) })
-      if plain { return string }
-      text = string
+      return quoted(string)
     case .number, .bool, .null:
       return value.jsonText
-    case .array, .object:
-      text = value.jsonText
+    case .array(let items):
+      var written: [String] = []
+      for item in items { written.append(try expression(item)) }
+      return "[" + written.joined(separator: ", ") + "]"
+    case .object(let fields):
+      var written: [String] = []
+      for key in fields.keys.sorted() {
+        if breaksLine(key) { throw LineUnwritable(message: "a key is one line") }
+        written.append(quoted(key) + ": " + (try expression(fields[key]!)))
+      }
+      return "{" + written.joined(separator: ", ") + "}"
     }
-    return quoted(text)
   }
 
   /// Text quoted as a word or an expression quotes it: a `"` doubled, a `$` written `$$`.
@@ -253,6 +304,7 @@ extension Planning {
     planned.execute?.declared = declared
     planned.execute?.name = definition.name
     planned.stores = checkedNeeds.stores
+    planned.stageSources = checkedNeeds.stageSources
     return planned
   }
 
@@ -313,6 +365,15 @@ extension Planning {
           + "execute step marked as the process: it answered with \(executes.count) execute "
           + "step\(executes.count == 1 ? "" : "s"), \(executes.count { $0.process }) marked",
         location: at))
+  }
+
+  /// A use's handler as the plan names it, the app's copy, by the file that runs' SHA-256.
+  /// docs/extensions/executable-handlers.md § "In a launch"
+  static func plannedHandler(_ implementation: HandlerImplementation) -> PlannedHandler {
+    let runs = programHex(implementation)
+    return PlannedHandler(
+      program: "Resources/wrappa/handlers/\(runs)/" + implementation.program.lastPathComponent,
+      sha256: runs, implementation: implementation)
   }
 
   /// The hex of an implementation's SHA-256.

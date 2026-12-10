@@ -98,6 +98,7 @@ extension LaunchSession {
   /// Runs one node. Each kind a launch's planner can't plan yet fails as one this
   /// launcher can't run.
   func run(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+    if try runInPlace(node) { return .next }
     switch node.keyword {
     case "RUN": return try await runCommand(node)
     case "IF": return try await runIf(node)
@@ -105,28 +106,27 @@ extension LaunchSession {
     case "WHILE", "REPEAT": return try await runLoop(node)
     case "FOR": return try await runFor(node)
     case "BREAK": return .breaking
-    case "CONST", "STATE", "SET":
-      try declare(node)
-      return .next
     case "START": return try await start(node)
     case "STOP": return await stop(node)
     case "WAIT": return try await waitFor(node)
-    case "SIGNAL":
-      try declareSignal(node)
-      return .next
-    case "ON":
-      try listen(node)
-      return .next
-    case "TRIGGER":
-      try trigger(node)
-      return .next
-    case "EDIT":
-      try edit(node)
-      return .next
     default:
       if Self.isCode(node) { return try await runCodeUse(node) }
       throw failure(node, "\(node.keyword) can't be run at launch by this launcher")
     }
+  }
+
+  /// Runs a node that's done as soon as it's reached, which the launch goes on from:
+  /// false for any other.
+  private func runInPlace(_ node: LaunchNode) throws(LaunchFailure) -> Bool {
+    switch node.keyword {
+    case "CONST", "STATE", "SET": try declare(node)
+    case "SIGNAL": try declareSignal(node)
+    case "ON": try listen(node)
+    case "TRIGGER": try trigger(node)
+    case "EDIT": try edit(node)
+    default: return false
+    }
+    return true
   }
 
   /// docs/wrappfile/instructions.md § "IF" - the first branch whose condition holds, or

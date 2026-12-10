@@ -11,9 +11,9 @@ import WrappaRuntime
 extension Builder {
   func runExecute(
     _ planned: PlannedStep, _ execute: PlannedExecute, context: BuildStepContext,
-    step: BuildEvent.Step, contents: URL, work: URL, stages: [String: URL],
-    session: BuildSession, mounts: BuildMounts, stage: Int, bus: SignalBus?, lines: LastLines
+    at place: ExecutePlace, lines: LastLines
   ) async throws {
+    let (step, contents, bus) = (place.step, place.contents, place.bus)
     guard let implementation = planned.handler?.implementation else {
       throw WrappaError(
         code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
@@ -45,9 +45,7 @@ extension Builder {
       rules: rules, named: step.label,
       runCall: { index in
         await self.runCall(
-          Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, step: step,
-          contents: contents, work: work, stages: stages, session: session, mounts: mounts,
-          stage: stage, bus: bus)
+          Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, at: place)
       },
       fetch: { path, checksum, declared in
         try await Self.fetch(
@@ -61,8 +59,10 @@ extension Builder {
     let buildID = self.buildID
     do {
       try await ExecuteWork.run(
-        implementation, name: execute.name, phase: .build, input: execute.input, tree: contents,
-        temp: temporary, granted: granted, sandbox: sandbox, environment: environment,
+        implementation,
+        request: ExecuteRequest(
+          name: execute.name, phase: .build, input: execute.input, tree: contents,
+          temp: temporary, granted: granted), sandbox: sandbox, environment: environment,
         responder: responder,
         output: { stream, line in
           lines.append(line)
@@ -149,6 +149,26 @@ extension Builder {
     context: BuildStepContext
   ) async throws -> URL {
     let lower = path.lowercased()
+    // docs/extensions/extension-protocol.md § "What it needs" - a downloads need is
+    // allowed as an `ADD` of its path: another stage's file, built before the step, is
+    // cloned into the work's temporary folder, so what the work does to it stays there.
+    if let (stage, inside) = StagePath.split(path) {
+      guard declared else {
+        throw ExecuteFailed("\(path) is another stage's, which only a declared download reaches")
+      }
+      let tree = try context.stageContents(stage)
+      let file = try AppPath.resolve(inside, in: tree)
+      guard Access.realPath(file).pathComponents.starts(with: Access.realPath(tree).pathComponents),
+        FileManager.default.fileExists(atPath: file.path(percentEncoded: false))
+      else { throw ExecuteFailed("\(path) isn't in the stage \(stage)'s tree") }
+      let folder = try context.temporaryFolder().appending(
+        path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let copy = folder.appending(
+        path: file.lastPathComponent.isEmpty ? "download" : file.lastPathComponent)
+      try FileManager.default.copyItem(at: Access.realPath(file), to: copy)
+      return copy
+    }
     guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
       throw ExecuteFailed(
         "\(path) can't be downloaded: only http and https paths can be, until registered "
@@ -167,17 +187,16 @@ extension Builder {
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
   /// `ok: false` with its error and its last lines
   /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
-  func runCall(
-    _ nodes: [PlannedStep], index: Int, step: BuildEvent.Step, contents: URL, work: URL,
-    stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
-    bus: SignalBus?
-  ) async -> [String: JSONValue] {
+  func runCall(_ nodes: [PlannedStep], index: Int, at place: ExecutePlace) async -> [String:
+    JSONValue]
+  {
     let lines = LastLines()
     do {
       for node in nodes {
         try await run(
-          node, step: step, contents: contents, work: work, stages: stages, session: session,
-          mounts: mounts, stage: stage, bus: bus, lines: lines, call: index)
+          node, step: place.step, contents: place.contents, work: place.work,
+          stages: place.stages, session: place.session, mounts: place.mounts,
+          stage: place.stage, bus: place.bus, lines: lines, call: index)
       }
       return ["ok": true]
     } catch {
@@ -188,6 +207,19 @@ extension Builder {
       ]
     }
   }
+}
+
+/// Where an execute step runs in its build: what `Builder.run` was given for it, which its
+/// calls are run with.
+struct ExecutePlace {
+  var step: BuildEvent.Step
+  var contents: URL
+  var work: URL
+  var stages: [String: URL]
+  var session: BuildSession
+  var mounts: BuildMounts
+  var stage: Int
+  var bus: SignalBus?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

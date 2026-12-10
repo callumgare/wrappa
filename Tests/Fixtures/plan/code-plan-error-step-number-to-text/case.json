@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Steps\" - an instruction step is planned as if written in the Wrappfile; its options' and arguments' values keep their JSON kinds, whatever the slot: the text \"123\" stays text"
+  ],
+  "about": "A code instruction's step gives a text slot the number 3, then the list [\"a\"]: each keeps its kind, so each fails the plan as a value not of its slot's kind would written in the Wrappfile, rather than being read as the text 3 or [\"a\"].",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/choose": "rules.json"}
+}
