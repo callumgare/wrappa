@@ -127,6 +127,13 @@ extension Planning {
       arguments.append(WrappaExtensionKit.RawCommand(parts: parts!).json)
     }
     guard checkLaunchStepSignals(keyword, options, at: node.syntax.location) else { return nil }
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a RUN's mount of a
+    // registered type is its type's place and remove steps, around it.
+    var typed: [TypeMount] = []
+    if keyword == "RUN" {
+      guard let found = await planTypeMounts("RUN", node) else { return nil }
+      typed = found
+    }
     var planned = PlannedStep(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
@@ -139,6 +146,7 @@ extension Planning {
         planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
       }
     }
+    planned.handledBy = typed.map(\.handling) + planned.handledBy
     return planned
   }
 

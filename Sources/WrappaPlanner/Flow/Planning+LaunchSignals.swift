@@ -19,7 +19,8 @@ extension Planning {
     case "START":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
       return [await launchStart(node)].compactMap { $0 }
-    case "STOP", "WAIT": return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
+    case "STOP", "WAIT", "UNMOUNT":
+      return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
     case "SIGNAL": return [await launchSignal(node)].compactMap { $0 }
     case "ON SIGNAL", "ON STATE CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
       return await [launchOn(node, keyword)].compactMap { $0 }
@@ -41,8 +42,8 @@ extension Planning {
     return step
   }
 
-  /// `STOP` or `WAIT` in a launch: the process it names, which it's given only if it's
-  /// alive when reached; a `STOP` of one that isn't does nothing.
+  /// `STOP`, `WAIT` or `UNMOUNT` in a launch: the process or mount it names, which it's
+  /// given only if it's alive when reached; one that isn't does nothing.
   mutating func launchProcessEnd(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
     guard let name = node.syntax.firstPlainWord?.literal else { return nil }
     var step = launchNodeShell(node, keyword)

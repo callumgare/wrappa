@@ -138,11 +138,7 @@ extension Planning {
     case "CONST", "STATE", "SET": return [launchDeclaration(node, keyword.name)].compactMap { $0 }
     case "MOUNT":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "MOUNT in a launch is planned from M5",
-          location: syntax.location))
-      return []
+      return [await launchMount(node)].compactMap { $0 }
     case "RETURN":
       if let use = returnedUse(node) {
         return await launchUse(use, name: use.syntax.keyword.uppercased())

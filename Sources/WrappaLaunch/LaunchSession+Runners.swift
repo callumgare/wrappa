@@ -86,19 +86,28 @@ extension LaunchSession {
   /// each its `as`, its command and whether this runner runs it; `belongs-to`'s `process`
   /// indexes this, as it was when sent, whatever has ended since
   /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
-  func aliveContext(by: String) -> ([AliveProcess], JSONValue) {
+  /// With `mounts`, for an editor's or a mount type's, the mounts of registered types in
+  /// place too, each its `as` and `target`, among the processes in the order placed.
+  func aliveContext(by: String, mounts: Bool = false) -> ([AliveProcess], JSONValue) {
     let snapshot = alive
-    let entries: [JSONValue] = snapshot.map { entry in
+    let processes: [(step: Int, entry: JSONValue)] = snapshot.map { entry in
       let argument = entry.node.arguments.first ?? .null
       let command =
         RawCommand(json: argument).flatMap { try? $0.shellText() }.map(JSONValue.string)
         ?? argument
       let ours = Self.commandRunner(of: entry.node)?["by"]?.stringValue == by
-      return [
-        "as": entry.name.map(JSONValue.string) ?? .null, "command": command,
-        "by-this-handler": .bool(ours),
-      ]
+      return (
+        entry.step,
+        [
+          "as": entry.name.map(JSONValue.string) ?? .null, "command": command,
+          "by-this-handler": .bool(ours),
+        ]
+      )
     }
+    let all = mounts ? processes + mountsAlive() : processes
+    let entries = all.enumerated().sorted {
+      ($0.element.step, $0.offset) < ($1.element.step, $1.offset)
+    }.map(\.element.entry)
     return (snapshot, ["used-in": "launch", "alive": .array(entries)])
   }
 

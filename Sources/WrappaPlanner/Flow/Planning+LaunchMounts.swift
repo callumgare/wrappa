@@ -2,33 +2,28 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A mount in a launch: wrappa's own types place something in the signed app, so they
-// fail the plan there; a module's type usable at launch is planned from M5.
+// fail the plan there; a registered type usable at launch is planned as its type's place
+// and remove steps.
 // - docs/wrappfile/instructions.md § "The block form"
 // - docs/wrappfile/stores.md § "At launch"
+// - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
 extension Planning {
   /// wrappa's own mount types, none of which is taken in a launch.
   static let ownMountTypes: Set<String> = ["store", "bind", "fetch"]
 
   /// Whether a launch's `RUN` or `MOUNT` may be planned for its mounts: false, reported,
-  /// when one is of wrappa's own types (`mount-type-not-at-launch`), isn't a mount at all
-  /// (`wrong-kind`), or, for now, is of a module's type or known only when reached
-  /// (`not-yet-supported`).
+  /// when one is of wrappa's own types (`mount-type-not-at-launch`), or isn't a mount of
+  /// a type written where it's planned (`wrong-kind`). One of a registered type is checked
+  /// against its type as it's planned.
   mutating func launchMountsAllowed(_ node: BoundNode, _ keyword: String) -> Bool {
-    var values: [BoundValue] = []
-    switch keyword {
-    case "RUN":
-      values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
-    case "MOUNT":
-      if let first = node.arguments.first {
-        values = [first.value]
-      } else if let assignment = node.syntax.assignment {
-        values = [.expression(assignment)]
+    for value in Self.mountValues(node, keyword) {
+      let problem: (check: String, message: String)?
+      if let type = writtenMount(value, .launch)?.type {
+        problem = Self.ownMountTypes.contains(type) ? Self.ownTypeAtLaunch(type, keyword) : nil
+      } else {
+        problem = Self.launchMountProblem(evaluated(value), keyword)
       }
-    default:
-      return true
-    }
-    for value in values {
-      guard let problem = Self.launchMountProblem(evaluated(value), keyword) else { continue }
+      guard let problem else { continue }
       problems.append(
         Problem(check: problem.check, message: problem.message, location: node.syntax.location))
       return false
@@ -36,11 +31,40 @@ extension Planning {
     return true
   }
 
-  /// What's wrong with a mount in a launch, as written: one of wrappa's own types
-  /// (`mount-type-not-at-launch`); a module's, named `<module>::<type>`, or one known
-  /// only when reached (`not-yet-supported`, for now); or one that's no mount at all,
-  /// as a build's would be (`wrong-kind`, with `MountSpec`'s message). Nil for a value
-  /// not known, whose own problem, if any, is reported elsewhere.
+  /// A `MOUNT` in a launch: its type's place and remove steps, kept until its `UNMOUNT`
+  /// or the launch's end (docs/wrappfile/instructions.md § "MOUNT").
+  mutating func launchMount(_ node: BoundNode) async -> PlannedStep? {
+    guard let typed = await planTypeMounts("MOUNT", node) else { return nil }
+    guard let mount = typed.first else {
+      problems.append(
+        Problem(
+          check: "wrong-kind",
+          message: "MOUNT in a launch is of a registered mount type usable at launch, "
+            + "type=<type>", location: node.syntax.location))
+      return nil
+    }
+    var step = launchNodeShell(node, "MOUNT")
+    step.asName = node.syntax.asName?.literal
+    step.handledBy = [mount.handling]
+    return step
+  }
+
+  /// A mount of wrappa's own type in a launch.
+  static func ownTypeAtLaunch(_ type: String, _ keyword: String) -> (
+    check: String, message: String
+  ) {
+    (
+      "mount-type-not-at-launch",
+      "\(keyword) of a type=\(type) mount in a launch: wrappa's own mounts place "
+        + "something in the app, which is signed and never written to once built; a "
+        + "launch reaches a store through its folder, ${store.<name>}"
+    )
+  }
+
+  /// What's wrong with a mount in a launch with no type of its own written: one known
+  /// only when reached, whose type can't be checked (`wrong-kind`); or one that's no
+  /// mount at all, as a build's would be (`wrong-kind`, with `MountSpec`'s message). Nil
+  /// for a value not known, whose own problem, if any, is reported elsewhere.
   static func launchMountProblem(_ value: Evaluated, _ keyword: String) -> (
     check: String, message: String
   )? {
@@ -50,33 +74,16 @@ extension Planning {
       return nil
     case .reached:
       return (
-        "not-yet-supported",
-        "a mount in a launch known only when it's reached is planned from M5, with a "
-          + "module's mount types"
+        "wrong-kind",
+        "a mount in a launch is written with its type, type=<type>, known when the app is "
+          + "built: one known only when it's reached can't be checked against its type"
       )
     case .value(let value):
       written = value
     }
     if let type = mountType(written) {
-      if ownMountTypes.contains(type) {
-        return (
-          "mount-type-not-at-launch",
-          "\(keyword) of a type=\(type) mount in a launch: wrappa's own mounts place "
-            + "something in the app, which is signed and never written to once built; a "
-            + "launch reaches a store through its folder, ${store.<name>}"
-        )
-      }
-      if type.contains("::") {
-        return (
-          "not-yet-supported",
-          "a mount of a module's type (type=\(type)) in a launch is planned from M5"
-        )
-      }
-      return (
-        "wrong-kind",
-        "type=\(type) isn't a mount type: a launch takes only a module's, "
-          + "type=<module>::<type>"
-      )
+      if ownMountTypes.contains(type) { return ownTypeAtLaunch(type, keyword) }
+      return nil
     }
     // No type: read as a build reads one, for its message.
     do {

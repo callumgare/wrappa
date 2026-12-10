@@ -5,8 +5,7 @@ import WrappaTestSupport
 /// `<area>/<name>`. Each is taken off as its part lands.
 let pendingFixtures: [String] = [
   // M5f
-  "launch/mount-type-", "plan/mount-type-plan-launch", "plan/mount-type-plan-error-launch-writes",
-  "watchable-",
+  "watchable-"
 ]
 
 /// The cases in an area that the code is expected to pass now.

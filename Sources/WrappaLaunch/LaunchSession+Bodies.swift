@@ -107,8 +107,18 @@ extension LaunchSession {
     signals.ended = true
     signals.polling?.cancel()
     signals.polling = nil
-    while let entry = alive.popLast() {
-      await stopProcess(entry)
+    // docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - what's alive is
+    // stopped or removed, newest first, each ended before the next.
+    while !alive.isEmpty || !mounted.isEmpty {
+      if let mount = mounted.last, mount.step > (alive.last?.step ?? -1) {
+        mounted.removeLast()
+        if let failed = await removeTypeMount(mount, at: LaunchNode(["keyword": "MOUNT"])) {
+          log?.line("removing a mount at the launch's end failed: \(failed.message)")
+          if failure == nil, quitSignal == nil { fail(failed) }
+        }
+        continue
+      }
+      await stopProcess(alive.removeLast())
     }
     signals.watchers.close()
   }

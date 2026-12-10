@@ -97,7 +97,7 @@ extension LaunchSession {
   func executeWork(
     _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil,
     context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil,
-    provider: Provider? = nil
+    provider: Provider? = nil, providerName: String = "", asides: SetAsides? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
     guard let program = handler["program"]?.stringValue else {
       throw failure(node, "its handler isn't in the app")
@@ -142,10 +142,16 @@ extension LaunchSession {
     // execute step is sent as the runner's.
     if hooks != nil { request.provider = .commandRunner }
     // docs/extensions/extension-protocol.md § "The actions" - an editor's is sent as the
-    // editor's, with no name.
+    // editor's, with no name; a mount type's as the type's, by its name.
     if let provider {
       request.provider = provider
-      request.name = ""
+      request.name = providerName
+    }
+    var setAside: ExecuteResponder.SetAside?
+    if let asides {
+      let writable = Self.writableFolders(granted)
+      let app = settings.app.contents.deletingLastPathComponent()
+      setAside = { path in try await Self.setAside(path, writable: writable, app: app, asides) }
     }
     request.context = context
     let log = self.log
@@ -153,8 +159,9 @@ extension LaunchSession {
     let environment = environment(step: number)
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let handed { sparing = { Set(handed.handedMembers()) } }
-    return Task { [request, sparing] in
+    return Task { [request, sparing, setAside] in
       if let hooks { await responder.hook(hooks) }
+      if let setAside { await responder.allowSetAside(setAside) }
       _ = try await ExecuteWork.run(
         .executable(executable), request: request, sandbox: nil, environment: environment,
         responder: responder, output: { _, line in log?.line("\(named): \(line)") },

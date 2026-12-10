@@ -77,6 +77,9 @@ package actor LaunchSession {
   /// The processes `START` started, oldest first, until their `STOP`, their `WAIT` or the
   /// launch's end; and each named one, by its name, whose fields are read after it ends.
   var alive: [AliveProcess] = []
+  /// The mounts of registered types a `MOUNT` placed, oldest first, until their `UNMOUNT`
+  /// or the launch's end.
+  var mounted: [LaunchTypeMount] = []
   var startedByName: [String: MonitoredProcess] = [:]
   /// The commands of the steps running now, the main steps' and a body's, by number,
   /// which a signal, or the launch's failure, ends.
