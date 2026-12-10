@@ -117,6 +117,13 @@ struct StoreFixtureRun {
           "--tag=\(fixture.name)", "hold-lock", file, "--kind=\(kind)", "--app=\(app)",
         ]
         if case .string(let duration)? = hold["for"] { arguments.append("--for=\(duration)") }
+        if case .string(let event)? = hold["until"] {
+          guard event == "lock-waiting" else {
+            Issue.record("before.json: a hold-lock's until is only ever lock-waiting")
+            continue
+          }
+          arguments.append("--until=\(releaseFile.path(percentEncoded: false))")
+        }
         holders.append(
           try FixtureLockHolder(helper: placeholders["$HELPER"]!, arguments: arguments, work: work)
         )
@@ -127,6 +134,10 @@ struct StoreFixtureRun {
     }
     return holders
   }
+
+  /// The file whose creation lets go the hold-locks held `until` `lock-waiting`: the build
+  /// makes it at its first `lock-waiting` event, so the wait is seen whatever the load.
+  var releaseFile: URL { work.appending(path: "release-on-lock-waiting") }
 
   /// `wrappa store <arguments>`, through the library calls the CLI makes, parsed as the
   /// CLI parses them: its exit code (0, 1 a failure, 2 a wrong command line) and output.
@@ -251,7 +262,13 @@ struct StoreFixtureRun {
     let events = Mutex<[BuildEvent]>([])
     let expectedError = try expected("error.json")
     do {
-      try await wrappa.build(request) { event in events.withLock { $0.append(event) } }
+      let release = releaseFile.path(percentEncoded: false)
+      try await wrappa.build(request) { event in
+        events.withLock { $0.append(event) }
+        if (try? testJSON(event.json))?["kind"] == .string("lock-waiting") {
+          FileManager.default.createFile(atPath: release, contents: nil)
+        }
+      }
       #expect(expectedError == nil, "built, but the case expects it to fail")
       if expectedError == nil, let described = try expected("app.json") {
         try BuildFixtureTests().check(app, against: described, work: work)

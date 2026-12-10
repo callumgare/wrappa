@@ -18,13 +18,16 @@ Before the command:
   `{"contents": "<text>"}` (parents made), `{"link": "<target>"}` (a
   symlink, written as given) or `{"folder": true}`.
 - **`before.json`** `"hold-locks"`: for each
-  `{"file", "kind", "app", "for"?}`, the runner starts
-  `$HELPER --tag=<case name> hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>]`
+  `{"file", "kind", "app", "for"?, "until"?}`, the runner starts
+  `$HELPER --tag=<case name> hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]`
   and waits for its first stdout line, `held`. The helper opens `<file>`
   (following links), takes `flock(LOCK_EX)`, writes the holder
   `{"pid": <its own pid>, "kind", "app", "since": <now, ISO 8601>}` over the
   file's contents, prints `held`, then holds the lock until `--for` has
-  passed (it then closes the file and exits) or it's killed. Without `for`
+  passed or the `--until` file exists (it then closes the file and exits) or
+  it's killed. `"until": "lock-waiting"` lets go when the build reports its
+  first `lock-waiting` event (the runner then makes the file), so a case about
+  waiting sees the wait however loaded the Mac is. Without `for` or `until`
   it's held until the runner stops it, after the checks below.
 
 After the command, while the hold-locks still hold:

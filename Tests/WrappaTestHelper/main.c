@@ -10,12 +10,13 @@
 //   daemonize <command> …             leaves its session and its files (a double fork
 //                                     with setsid, every file closed), then runs the
 //                                     command; the first process exits 0 at once
-//   hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>]
+//   hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]
 //                                     opens the file (following links, made if missing,
 //                                     0644), takes flock(LOCK_EX), writes the holder
 //                                     {"pid", "kind", "app", "since"} over its contents,
-//                                     prints `held`, then holds it until --for passes
-//                                     (then exits 0) or it's killed
+//                                     prints `held`, then holds it until --for passes,
+//                                     the --until file exists (then exits 0) or it's
+//                                     killed
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
@@ -106,6 +107,7 @@ static int holdLock(int count, char **words) {
   const char *kind = NULL;
   const char *app = NULL;
   double duration = -1;
+  const char *until = NULL;
   for (int index = 2; index < count; index++) {
     if (strncmp(words[index], "--kind=", 7) == 0) {
       kind = words[index] + 7;
@@ -113,6 +115,8 @@ static int holdLock(int count, char **words) {
       app = words[index] + 6;
     } else if (strncmp(words[index], "--for=", 6) == 0) {
       duration = seconds(words[index] + 6);
+    } else if (strncmp(words[index], "--until=", 8) == 0) {
+      until = words[index] + 8;
     } else {
       fprintf(stderr, "wrappa-test-helper: hold-lock: unknown option: %s\n", words[index]);
       return 2;
@@ -150,6 +154,11 @@ static int holdLock(int count, char **words) {
   pwrite(file, holder, (size_t)written, 0);
   printf("held\n");
   fflush(stdout);
+  if (until != NULL) {
+    while (access(until, F_OK) != 0) pause_for(0.02);
+    close(file);
+    return 0;
+  }
   if (duration >= 0) {
     pause_for(duration);
     close(file);
