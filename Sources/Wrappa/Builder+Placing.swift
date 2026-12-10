@@ -39,6 +39,12 @@ extension Builder {
     for (path, handler) in handlers.sorted(by: { $0.key < $1.key }) {
       let target = contents.appending(path: path)
       try place(handler.implementation!.program, at: target, tree: tree)
+      // The copy is what the launch runs: checked to be the file that was planned.
+      do {
+        try Self.checkUnchanged(try tree.placeable(target), sha256: handler.sha256)
+      } catch let failed as ExecuteFailed {
+        throw WrappaError(code: .stepFailed, summary: failed.description, step: nil)
+      }
       try FileManager.default.setAttributes(
         [.posixPermissions: 0o755],
         ofItemAtPath: try tree.placeable(target).path(percentEncoded: false))

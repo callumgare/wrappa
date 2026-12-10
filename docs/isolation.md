@@ -320,7 +320,9 @@ its `fs-access`. It may:
   is its file (a bundle, all of it), the libraries it loads, and its
   shebang's interpreter with that interpreter's installation, but not the
   folder it's in: a file beside it, even one the build may read, is out of
-  its reach unless it says it needs it;
+  its reach unless it says it needs it. A `bind` mount's source is copied
+  into its tree by wrappa before it starts, so it reads the copy; the
+  source itself is out of its reach unless it says it needs it too;
 - **read and run** the programs its `fs-access` names, each with its
   installation and libraries, as a `RUN`'s `--uses` are, and **write** the
   stores its `stores` need lets it write, read the others;

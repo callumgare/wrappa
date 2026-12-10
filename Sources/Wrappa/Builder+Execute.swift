@@ -19,6 +19,7 @@ extension Builder {
         code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
     }
     try Task.checkCancellation()
+    try Self.checkUnchanged(implementation.program, sha256: planned.handler?.sha256)
     let temporary = try context.temporaryFolder()
     let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
     var placed: [PlacedMount] = []
@@ -79,6 +80,26 @@ extension Builder {
       throw error
     }
     await context.removeMounts(placed)
+  }
+
+  /// The file a handler runs as, hashed as it's run or copied: it must be the file the
+  /// build was planned with, its SHA-256 the plan's. A pinned one runs from its checked
+  /// copy, which can't change; an unpinned one is read where it's registered, which can
+  /// (docs/extensions/executable-handlers.md § "Registering one").
+  static func checkUnchanged(_ program: URL, sha256 expected: String?) throws {
+    guard let expected else { return }
+    let found: Checksum
+    do {
+      found = try Checksum.ofSynchronously(program)
+    } catch {
+      throw ExecuteFailed(
+        "the handler \(program.path(percentEncoded: false)) can't be read: \(error)")
+    }
+    guard found.description == "sha256:\(expected)" else {
+      throw ExecuteFailed(
+        "the handler \(program.path(percentEncoded: false)) changed since the build was "
+          + "planned: it was sha256:\(expected), and is \(found)")
+    }
   }
 
   /// What an execute step's needs grant, as its `execute` is told (its needs as checked: a

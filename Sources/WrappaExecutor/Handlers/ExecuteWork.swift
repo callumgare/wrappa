@@ -265,7 +265,7 @@ package struct ExecuteRequest: Sendable {
 
 package enum ExecuteWork {
   /// A folder's path as a handler is given it: without a trailing `/`.
-  static func plain(_ url: URL) -> String {
+  package static func plain(_ url: URL) -> String {
     let path = url.path(percentEncoded: false)
     return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
   }

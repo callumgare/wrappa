@@ -842,7 +842,9 @@ word.
   absolute), with what was found added: an `fs-access` `program`'s
   `found`, its path on this Mac; a mount's and a `stores` need's `folder`,
   the folder in the tree or the store the work reaches. `tree` and `temp`
-  are absolute paths with no trailing `/`.
+  are absolute paths with no trailing `/`. At launch, with no sandbox and
+  no program looked for, only a `stores` need's `folder` is added
+  ([At launch](#at-launch)).
 - **A store a `stores` need names is used as a mount of it is**: locked
   while the work runs, and in a build, its identity and a fingerprint of
   what it holds in the step's key, the fingerprint left out when
@@ -991,9 +993,11 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **`tree` is the app's `Contents/`**, which the handler must not write to;
   it writes to a store through the store's folder, given in its input.
 - **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):
-  `granted` is still what it declared when the app was built, and the
-  launcher still answers only declared calls and downloads (a launch can't
-  declare `unlisted-downloads`).
+  `granted` is still what it declared when the app was built, as the plan
+  recorded it, with what only the launch knows added as in a build: each
+  `stores` need's `folder`, in the store as the launch opened it (made, for
+  one it writes). The launcher still answers only declared calls and
+  downloads (a launch can't declare `unlisted-downloads`).
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers

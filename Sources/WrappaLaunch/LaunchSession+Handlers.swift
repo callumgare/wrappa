@@ -61,6 +61,7 @@ extension LaunchSession {
     defer { try? FileManager.default.removeItem(at: temp) }
     let json = node.json
     let needs = json["needs"] ?? [:]
+    let granted = try granted(needs, at: node)
     let names = (json["signals"]?.objectValue ?? [:]).compactMapValues { $0["name"]?.stringValue }
     let declared = json["declared"]?.arrayValue ?? []
     let calls = json["calls"]?.arrayValue ?? []
@@ -99,7 +100,7 @@ extension LaunchSession {
         .executable(executable),
         request: ExecuteRequest(
           name: json["name"]?.stringValue ?? node.keyword, phase: .launch, input: input,
-          tree: settings.app.contents, temp: temp, granted: needs), sandbox: nil,
+          tree: settings.app.contents, temp: temp, granted: granted), sandbox: nil,
         environment: environment(step: number),
         responder: responder, output: { _, line in log?.line("\(named): \(line)") })
     }
@@ -116,6 +117,38 @@ extension LaunchSession {
       throw failure(node, "\(error)")
     }
     log?.line("\(named) ended: its handler's work is done")
+  }
+
+  /// What its needs grant, as its `execute` is told: its needs as the plan recorded them,
+  /// each `stores` need with its `folder`, in the store as the launch opened it (made, for
+  /// one it writes), as a build grants one
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  private func granted(_ needs: JSONValue, at node: LaunchNode) throws(LaunchFailure)
+    -> JSONValue
+  {
+    guard var granted = needs.objectValue, let items = needs["stores"]?.arrayValue else {
+      return needs
+    }
+    var stores: [JSONValue] = []
+    for item in items {
+      guard let path = item["path"]?.stringValue, let (name, rest) = StorePath.split(path),
+        let inside = StorePath.normalize(rest)
+      else { throw failure(node, "its stores need \(item.jsonText) isn't a store's path") }
+      let contents = try storeFolder(name, path: path, at: node)
+      let folder = inside.isEmpty ? contents : contents.appending(path: inside)
+      if item["write"]?.boolValue == true {
+        do {
+          try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        } catch {
+          throw failure(node, "its store's folder \(path) can't be made: \(error)")
+        }
+      }
+      var fields = item.objectValue ?? [:]
+      fields["folder"] = .string(ExecuteWork.plain(folder))
+      stores.append(.object(fields))
+    }
+    granted["stores"] = .array(stores)
+    return .object(granted)
   }
 
   /// Its input, every `{"unknown": <text>}` in it, at any depth, replaced by the value of
@@ -148,14 +181,22 @@ extension LaunchSession {
   /// false` with its failure.
   /// docs/extensions/extension-protocol.md § "`call`: running an instruction"
   private func runCall(_ nodes: [JSONValue]) async -> [String: JSONValue] {
-    do throws(LaunchFailure) {
-      for json in nodes {
-        _ = try await run(LaunchNode(json))
+    let lines = CallLines()
+    let failed: LaunchFailure? = await Self.$callLines.withValue(lines) {
+      do throws(LaunchFailure) {
+        for json in nodes {
+          _ = try await run(LaunchNode(json))
+        }
+        return nil
+      } catch {
+        return error
       }
-      return ["ok": true]
-    } catch {
-      return ["ok": false, "error": .string(error.message), "log": []]
     }
+    guard let failed else { return ["ok": true] }
+    return [
+      "ok": false, "error": .string(failed.message),
+      "log": .array(lines.lines.map(JSONValue.string)),
+    ]
   }
 
   /// A trigger of its use's signal, data checked already: heard as any trigger is.
@@ -189,6 +230,23 @@ extension LaunchSession {
       scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory))
     return target
   }
+}
+
+/// The last lines a call's commands wrote, for its failure's `log`, as a build keeps a
+/// step's (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+final class CallLines: @unchecked Sendable {
+  private let lock = NSLock()
+  private var kept: [String] = []
+  static let count = 20
+
+  func append(_ line: String) {
+    lock.withLock {
+      kept.append(line)
+      if kept.count > Self.count { kept.removeFirst(kept.count - Self.count) }
+    }
+  }
+
+  var lines: [String] { lock.withLock { kept } }
 }
 
 extension LaunchNode {
