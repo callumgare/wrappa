@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…}, a store:// path, or a handler's stores need, in the launch), and false for one only the build uses",
+    "docs/wrappfile/stores.md § \"At launch\" - a store a launch reads is the launch's, whether by ${store.…}, a store:// path, or a handler's stores need",
+    "docs/wrappfile/paths.md § \"`store://`\" - its store is known when planned: wherever the path is written, the plan treats the store as used; a launch may name any store"
+  ],
+  "about": "Stores a LAUNCH block reaches only through store:// paths, a kept store an EDIT names and a cache store a FILE watcher names, are marked launch: true; a cache store only a build step mounts is launch: false.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

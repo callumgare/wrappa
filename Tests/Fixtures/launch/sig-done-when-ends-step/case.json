@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when=<signal> ends it and lets the step succeed: an installer that has finished but never exits",
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - a step ended early is ended whole: a --done-when ends its command and what the command started, with SIGTERM"
+  ],
+  "about": "A launch RUN whose program writes lines for ever is ended with SIGTERM once its output shows line 3, and the step succeeds: the next step runs, the launcher exits 0, and nothing is left running.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["installer-$RUN"]}
+}

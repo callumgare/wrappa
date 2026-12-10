@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/stopped.txt": {"type": "file", "contents": "newer-$RUN\nolder-$RUN\n"}
+  }
+}

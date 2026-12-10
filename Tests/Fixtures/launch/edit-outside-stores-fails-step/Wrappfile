@@ -1,0 +1,8 @@
+STORE saves --key=com.example.launch-edit-outside-stores.saves
+APP --default-id=com.example.launch-edit-outside-stores
+RUN true
+LAUNCH
+  RUN touch "${store.saves}/drift.ini"
+  EDIT $HOME/${platform.arch}.ini --ini=Video.Width=1280
+  RUN touch "$HOME/after.txt"
+END

@@ -1,0 +1,14 @@
+APP --default-id=com.example.launch-sig-monitor-process-reads-output
+RUN true
+LAUNCH
+  SIGNAL said
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" MATCHES "^hello (?<who>[a-z]+)$$"
+    FIELD who --kind=text
+  END
+  ON SIGNAL said
+    RUN echo ${signal.said.who} >> "$HOME/said.txt"
+  END
+  RUN --monitor-process=said echo "hello world"
+  RUN cp "$HOME/said.txt" "$HOME/seen.txt"
+END

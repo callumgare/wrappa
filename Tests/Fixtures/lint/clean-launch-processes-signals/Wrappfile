@@ -1,0 +1,39 @@
+STORE saves --key=com.example.drift.saves
+SIGNAL tick
+  ON MANUAL TRIGGER
+  FIELD n --kind=number
+END
+APP --default-id=com.example.drift
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL said
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "ready"
+  END
+  SIGNAL finished
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "done"
+  END
+  STATE phase = "starting"
+  ON SIGNAL tick --when=${signal.tick.n >= 2} --latest
+    SET phase = "ticked"
+    TRY
+      RUN echo ${signal.tick.n}
+    END
+  END
+  ON STATE CHANGE phase
+    RUN echo ${state.phase}
+  END
+  START --monitor-process=said /bin/sleep 5 AS server
+  ON LOG "${process.server.output}" CONTAINS "ready"
+    TRIGGER tick --n=2
+  END
+  RUN --done-when=finished /usr/bin/true
+  EDIT ${store.saves}/drift.ini --ini=Video.Width=1280 --create
+  EDIT store://saves/drift.ini --ini=Video.Height=960
+  STOP server
+  STOP server
+  START /bin/sleep 5 AS writer
+  WAIT writer
+  START /bin/sleep 5
+END

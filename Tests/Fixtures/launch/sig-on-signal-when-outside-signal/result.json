@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/ticks.txt": {"type": "file", "contents": "2\n3\n"}
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/seen.ini": {"type": "file", "contents": "[Video]\nFullscreen=1\nWidth=1280\n[Sound]\nVolume=7\n"},
+    "$HOME/Library/Application Support/com.example.launch-edit-ini-in-store/stores/com.example.launch-edit-ini-in-store.saves/contents/drift.ini": {"type": "file", "contents": "[Video]\nFullscreen=1\nWidth=1280\n[Sound]\nVolume=7\n"},
+    "$APP/Contents/Resources/default.ini": {"type": "file", "contents": "[Video]\nFullscreen=0\n"}
+  }
+}

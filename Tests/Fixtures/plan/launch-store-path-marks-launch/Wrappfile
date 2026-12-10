@@ -1,0 +1,11 @@
+STORE saves --key=com.example.launch-store-path.saves
+STORE flags --retention=cache --key=com.example.launch-store-path.flags
+STORE scratch --retention=cache --key=com.example.launch-store-path.scratch
+APP --default-id=com.example.launch-store-path
+RUN --mount=type=store,source=scratch,target=scratch/ /usr/bin/true
+LAUNCH
+  EDIT store://saves/drift.ini --ini=Video.Width=1280
+  ON FILE store://flags/done.flag
+    RUN /usr/bin/true
+  END
+END

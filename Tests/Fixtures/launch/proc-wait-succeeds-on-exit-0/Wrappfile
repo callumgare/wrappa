@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-proc-wait-succeeds-on-exit-0
+RUN true
+LAUNCH
+  START $HELPER --tag=writer-$RUN lines 3 0.2s $HOME/lines.txt AS writer
+  WAIT writer
+  RUN cp "$HOME/lines.txt" "$HOME/seen.txt"
+END

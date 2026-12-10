@@ -1,0 +1,14 @@
+APP --default-id=com.example.launch-signal-nodes
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL said
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "ready"
+  END
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go --latest
+    RUN /usr/bin/true
+  END
+  RUN --monitor-process=said /usr/bin/true
+  TRIGGER go
+END

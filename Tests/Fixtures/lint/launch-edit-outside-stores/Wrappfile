@@ -1,0 +1,5 @@
+APP --default-id=com.example.drift
+RUN /usr/bin/true
+LAUNCH
+  EDIT /var/empty/wrappa-fixture/drift.ini --ini=Video.Width=1280
+END

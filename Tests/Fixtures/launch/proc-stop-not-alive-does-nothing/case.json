@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive at a line is known only as the launch runs, as an IF there is decided then; a STOP of a process that isn't alive does nothing",
+    "docs/wrappfile/instructions.md § \"STOP\" - in a LAUNCH block, a STOP of a process not alive there does nothing"
+  ],
+  "about": "A process stopped in an IF that's taken on this Mac is stopped again after the IF: the second STOP finds nothing alive and does nothing, so the launch goes on to its next step and exits 0, the process having had one SIGTERM.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["server-$RUN"]}
+}

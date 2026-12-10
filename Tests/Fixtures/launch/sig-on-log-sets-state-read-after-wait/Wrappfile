@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-sig-on-log-sets-state-read-after-wait
+RUN true
+LAUNCH
+  STATE seen = "nothing"
+  START until [ -e "$HOME/go" ]; do sleep 0.05; done; echo starting; echo "ready 42"; echo finished AS writer
+  ON LOG "${process.writer.output}" MATCHES "^ready [0-9]+$$"
+    SET seen = "ready"
+  END
+  RUN touch "$HOME/go"
+  WAIT writer
+  RUN echo ${state.seen} > "$HOME/seen.txt"
+END

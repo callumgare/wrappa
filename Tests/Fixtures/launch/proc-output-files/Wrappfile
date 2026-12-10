@@ -1,0 +1,8 @@
+APP --default-id=com.example.launch-proc-output-files
+RUN true
+LAUNCH
+  START echo hello && echo oops >&2 AS talker
+  WAIT talker
+  RUN cp "${process.talker.stdout}" "$HOME/stdout.txt" && cp "${process.talker.stderr}" "$HOME/stderr.txt" && cp "${process.talker.output}" "$HOME/output.txt"
+  RUN printf '%s\n' "${process.talker.stdout}" > "$HOME/where.txt"
+END

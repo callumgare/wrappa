@@ -1,0 +1,6 @@
+STORE saves --key=com.example.launch-edit-node.saves
+APP --default-id=com.example.launch-edit-node
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.saves}/drift.ini --ini=Video.Width=1280
+END

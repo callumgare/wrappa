@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: an absolute path on the Mac (launch-edit-outside-stores), as it can't be in a store",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "An EDIT in a LAUNCH block of an absolute path on the Mac, known when planned, is a lint error, launch-edit-outside-stores, at its line.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

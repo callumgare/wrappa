@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/phases.txt": {"type": "file", "contents": "loading\nplaying\n"}
+  }
+}

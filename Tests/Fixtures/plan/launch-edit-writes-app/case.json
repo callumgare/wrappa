@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: a path in the app (launch-writes-app)",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "An EDIT of a path in the app, known when planned, in a LAUNCH block fails the plan with launch-writes-app at its line, as the app is never written to once built.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}

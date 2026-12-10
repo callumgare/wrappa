@@ -1,0 +1,5 @@
+{"stores": [
+  {"names": ["saves"], "key": "com.example.launch-store-path.saves", "launch": true},
+  {"names": ["flags"], "key": "com.example.launch-store-path.flags", "launch": true},
+  {"names": ["scratch"], "key": "com.example.launch-store-path.scratch", "launch": false}
+]}

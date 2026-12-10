@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - in a block, no later step runs, and the started processes and mounts still alive are stopped and removed, newest first, as at any launch's end",
+    "docs/app-runtime.md § \"Quitting\" - a quit sends the signal the launcher was given to every process of the launch",
+    "docs/wrappfile/instructions.md § \"The block form\" - quitting the app ends the step running and every started process"
+  ],
+  "about": "SIGTERM to the launcher while a started process runs beside a step: both get SIGTERM, the step after never runs, no error window is shown, and the launcher exits 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "quit": {"signal": "TERM", "when-file": "$HOME/main.ready"},
+  "after": {"not-running": ["bg-$RUN", "main-$RUN"]}
+}

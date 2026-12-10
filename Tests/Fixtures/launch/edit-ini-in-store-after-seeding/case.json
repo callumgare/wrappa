@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, it edits a file in one of the launch's stores; a target known when reached (${store.saves}/drift.ini, store://saves/drift.ini) must be inside the folder (contents/) of one of the launch's stores",
+    "docs/wrappfile/stores.md § \"At launch\" - a launch seeds a store itself, with a step, from what the build put in the app",
+    "docs/wrappfile/instructions.md § \"EDIT\" - --ini changes each setting in its section, or adds it at the section's end, adding the section at the file's end if it has none"
+  ],
+  "about": "A launch seeds a kept store's drift.ini from the app's default, then EDITs it through ${store.saves} and through store://saves: the setting is changed, a missing one added to its section, a missing section added at the end, and the app's own default left as it was.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, it edits a file in one of the launch's stores",
+    "docs/wrappfile/instructions.md § \"EDIT\" - --create makes the file if it isn't there, and any folders above it: an XML property list holding an empty dictionary",
+    "docs/wrappfile/instructions.md § \"EDIT\" - a new key is set as its :<type> says; without one, it's a string"
+  ],
+  "about": "A launch EDIT --plist … --create makes a property list, and the folder above it, in a kept store's folder, with an integer key and a string key, which the next step reads back.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

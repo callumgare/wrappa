@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/volume.txt": {"type": "file", "contents": {"$matches": "^7\n?$"}},
+    "$HOME/name.txt": {"type": "file", "contents": {"$matches": "^Drift\n?$"}}
+  }
+}

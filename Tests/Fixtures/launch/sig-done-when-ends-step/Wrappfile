@@ -1,0 +1,10 @@
+APP --default-id=com.example.launch-sig-done-when-ends-step
+RUN true
+LAUNCH
+  SIGNAL finished
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "line 3"
+  END
+  RUN --done-when=finished $HELPER --tag=installer-$RUN --on-quit=$HOME/ended.txt lines 0 0.1s /dev/stdout
+  RUN touch "$HOME/after.txt"
+END

@@ -1,0 +1,16 @@
+APP --default-id=com.example.launch-sig-on-process-end-code
+RUN true
+LAUNCH
+  SIGNAL ended
+    PARAM p --kind=process
+    ON PROCESS p --end
+  END
+  ON SIGNAL ended
+    RUN echo ${signal.ended.code} >> "$HOME/code.txt"
+  END
+  START --monitor-process=ended $HELPER exit 3 AS quitter
+  TRY
+    WAIT quitter
+  END
+  RUN cp "$HOME/code.txt" "$HOME/seen.txt"
+END

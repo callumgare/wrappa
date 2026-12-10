@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/seen.txt": {"type": "file", "contents": "world\n"}
+  }
+}

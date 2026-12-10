@@ -1,0 +1,7 @@
+STORE saves --key=com.example.launch-edit-plist-in-store.saves
+APP --default-id=com.example.launch-edit-plist-in-store
+RUN true
+LAUNCH
+  EDIT ${store.saves}/prefs/settings.plist --plist=Volume:int=7 --plist=Name=Drift --create
+  RUN /usr/bin/plutil -extract Volume raw -o - "${store.saves}/prefs/settings.plist" > "$HOME/volume.txt" && /usr/bin/plutil -extract Name raw -o - "${store.saves}/prefs/settings.plist" > "$HOME/name.txt"
+END

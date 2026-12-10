@@ -1,0 +1,9 @@
+STORE saves --key=com.example.launch-edit-ini-in-store.saves
+APP --default-id=com.example.launch-edit-ini-in-store
+ADD default.ini Resources/default.ini
+LAUNCH
+  RUN [ -e "${store.saves}/drift.ini" ] || cp Resources/default.ini "${store.saves}/drift.ini"
+  EDIT ${store.saves}/drift.ini --ini=Video.Fullscreen=1 --ini=Video.Width=1280
+  EDIT store://saves/drift.ini --ini=Sound.Volume=7
+  RUN cp "${store.saves}/drift.ini" "$HOME/seen.ini"
+END

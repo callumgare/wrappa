@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-proc-quit-stops-started
+RUN true
+LAUNCH
+  START $HELPER --tag=bg-$RUN --ready=$HOME/bg.ready --on-quit=$HOME/bg-quit.txt sleep 300 AS bg
+  RUN until [ -e "$HOME/bg.ready" ]; do sleep 0.05; done; $HELPER --tag=main-$RUN --ready=$HOME/main.ready --on-quit=$HOME/main-quit.txt sleep 300
+  RUN touch "$HOME/after.txt"
+END

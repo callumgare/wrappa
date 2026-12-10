@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed, newest first: when its last step ends; an unnamed process lasts until then",
+    "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0"
+  ],
+  "about": "Two processes STARTed in a launch, one named and left without a STOP, one unnamed, are both still alive when its last step ends: they're stopped then, the newer first, each recording its SIGTERM, and the launcher exits 0 with neither left running.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["older-$RUN", "newer-$RUN"]}
+}

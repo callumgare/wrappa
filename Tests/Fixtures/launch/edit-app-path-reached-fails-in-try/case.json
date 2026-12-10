@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, it edits a file in one of the launch's stores, as the app is never written to once built; a target known when reached must be inside one of the launch's stores when it's reached, or the step fails",
+    "docs/wrappfile/value-expressions.md § \"The failure a `TRY` reads\"",
+    "docs/wrappfile/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}"
+  ],
+  "about": "A launch EDIT of a path in the app worked out only when reached fails its step, inside a TRY: the app's file is left as built, and the ELSE reads error.step as Wrappfile:5 and error.exit-code as null, as no command failed.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

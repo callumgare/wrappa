@@ -1,0 +1,16 @@
+APP --default-id=com.example.launch-sig-on-signal-when-outside-signal
+SIGNAL tick
+  ON MANUAL TRIGGER
+  FIELD n --kind=number
+END
+RUN true
+TRIGGER tick --n=5
+LAUNCH
+  ON SIGNAL tick --when=${signal.tick.n >= 2}
+    RUN echo ${signal.tick.n} >> "$HOME/ticks.txt"
+  END
+  TRIGGER tick --n=1
+  TRIGGER tick --n=2
+  TRIGGER tick --n=3
+  RUN until grep -qx 3 "$HOME/ticks.txt" 2>/dev/null; do sleep 0.05; done
+END

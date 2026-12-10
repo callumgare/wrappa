@@ -1,0 +1,7 @@
+STORE flags --key=com.example.store-launch-store-path.flags --exclusive
+APP --default-id=com.example.store-launch-store-path
+RUN true
+LAUNCH
+  EDIT store://flags/settings.ini --ini=Video.Fullscreen=1 --create
+  RUN if /usr/bin/lockf -k -t 0 "$HOME/Library/Application Support/com.example.store-launch-store-path/locks/com.example.store-launch-store-path.flags" /usr/bin/true; then echo free; else echo held; fi > "$HOME/lock-status.txt"
+END

@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-sig-on-body-step-fails-launch
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN exit 5
+  END
+  TRIGGER go
+  RUN $HELPER --tag=main-$RUN sleep 300
+  RUN touch "$HOME/after.txt"
+END

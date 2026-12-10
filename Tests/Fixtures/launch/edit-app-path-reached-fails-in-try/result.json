@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/error.txt": {"type": "file", "contents": "Wrappfile:5|null\n"},
+    "$APP/Contents/Resources/$MAC_ARCH.ini": {"type": "file", "contents": "[Video]\nWidth=640\n"}
+  }
+}

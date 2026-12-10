@@ -1,0 +1,14 @@
+{
+  "exit-status": 1,
+  "files": {
+    "$HOME/$MAC_ARCH.ini": {"type": "file", "contents": "[Video]\nWidth=640\n"},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "message": {"$matches": "EDIT at Wrappfile:6"}},
+      {"kind": "finished", "exit-status": 1}
+    ]}
+  ]
+}

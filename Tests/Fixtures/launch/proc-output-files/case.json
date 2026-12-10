@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a process started with AS has its fields read as ${process.<name>.…}: stdout and stderr, what it writes to each, as a file; output, both, merged",
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - at launch, the files are in the launch's session folder, and what the process writes goes to the launch's log as well",
+    "docs/wrappfile/stores.md § \"Where each lives\" - a launch's session folder, $TMPDIR/<app id>/sessions/<session>/, holds its processes' output files"
+  ],
+  "about": "A started process's stdout, stderr and merged output are files a later step reads through ${process.talker.…}, kept in the launch's session folder, and what it wrote is in the launch's log too.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-proc-wait-fails-launch
+RUN true
+LAUNCH
+  START $HELPER exit 3 AS quitter
+  WAIT quitter
+  RUN touch "$HOME/after.txt"
+END

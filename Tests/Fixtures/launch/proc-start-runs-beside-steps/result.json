@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/seen.txt": {"type": "file", "contents": {"$matches": "^line 1\n"}},
+    "$HOME/stopped-seen.txt": {"type": "file", "contents": "ticker-$RUN\n"}
+  }
+}

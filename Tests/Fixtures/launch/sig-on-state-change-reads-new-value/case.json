@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - ON STATE CHANGE <state>'s body hands it no data: it reads ${state.<name>}, the value where the body is reached",
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - STATE CHANGE triggers when the state's value changes: a SET to the value it already has isn't a change",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - in a LAUNCH block, its bodies run beside the launch's steps, as triggers come"
+  ],
+  "about": "An ON STATE CHANGE in a launch runs its body at each SET that changes the state, reading the new value; the SET to the value the state already has runs nothing, so the body ran twice, for loading and playing.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

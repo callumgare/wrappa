@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-proc-nodes
+RUN /usr/bin/true
+LAUNCH
+  START /bin/sleep 5 AS server
+  RUN /usr/bin/true
+  STOP server
+  STOP server
+  START /bin/sleep 5 AS writer
+  WAIT writer
+  START /bin/sleep 5
+END

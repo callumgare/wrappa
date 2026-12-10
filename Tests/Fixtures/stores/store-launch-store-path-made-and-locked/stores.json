@@ -1,0 +1,6 @@
+{
+  "$HOME/Library/Application Support/com.example.store-launch-store-path/stores/com.example.store-launch-store-path.flags": {"store": {
+    "contents": {"settings.ini": {"contents": "[Video]\nFullscreen=1\n"}},
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-store-path.flags", "retention": "keep", "shared-by": "app-bundle-id", "app": "com.example.store-launch-store-path", "lock": {"key": "com.example.store-launch-store-path.flags", "shared-by": "app-bundle-id"}}
+  }}
+}

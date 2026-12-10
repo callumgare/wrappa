@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-proc-alive-at-end-stopped-newest-first
+RUN true
+LAUNCH
+  START $HELPER --tag=older-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/older.ready sleep 300 AS older
+  START $HELPER --tag=newer-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/newer.ready sleep 300
+  RUN until [ -e "$HOME/older.ready" ] && [ -e "$HOME/newer.ready" ]; do sleep 0.05; done
+END

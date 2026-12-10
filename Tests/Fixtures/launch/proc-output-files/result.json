@@ -1,0 +1,13 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/stdout.txt": {"type": "file", "contents": "hello\n"},
+    "$HOME/stderr.txt": {"type": "file", "contents": "oops\n"},
+    "$HOME/output.txt": {"type": "file", "contents": {"$matches": "^(hello\noops\n|oops\nhello\n)$"}},
+    "$HOME/where.txt": {"type": "file", "contents": {"$matches": "^$TMPDIR/com\\.example\\.launch-proc-output-files/sessions/[^/]+/"}}
+  },
+  "log": [
+    {"$inOrder": ["hello"]},
+    {"$inOrder": ["oops"]}
+  ]
+}

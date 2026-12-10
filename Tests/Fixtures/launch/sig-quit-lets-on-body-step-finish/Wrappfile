@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-sig-quit-lets-on-body-step-finish
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN until [ -e "$HOME/main.ready" ]; do sleep 0.05; done; $HELPER --tag=body-$RUN --ready=$HOME/body.ready --on-quit=$HOME/body-quit.txt sleep 2 && echo finished >> "$HOME/body.txt"
+    RUN echo next >> "$HOME/body.txt"
+  END
+  TRIGGER go
+  RUN $HELPER --tag=main-$RUN --ready=$HOME/main.ready --on-quit=$HOME/main-quit.txt sleep 300
+  RUN touch "$HOME/after.txt"
+END

@@ -1,0 +1,7 @@
+STORE saves --key=com.example.drift.saves
+APP --default-id=com.example.drift
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.saves}/drift.ini --ini=Video.Width=1280
+  EDIT Resources/drift.ini --ini=Video.Width=1280
+END

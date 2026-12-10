@@ -1,0 +1,5 @@
+{
+  "files": {
+    "$HOME/lock-status.txt": {"type": "file", "contents": "held\n"}
+  }
+}

@@ -1,0 +1,5 @@
+APP --default-id=com.example.launch-edit-writes-app
+RUN /usr/bin/true
+LAUNCH
+  EDIT Resources/drift.ini --ini=Video.Width=1280
+END

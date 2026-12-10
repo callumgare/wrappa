@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/stopped.txt": {"type": "file", "contents": "server-$RUN\n"},
+    "$HOME/after.txt": {"type": "file", "contents": "after\n"}
+  }
+}

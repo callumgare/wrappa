@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - in a LAUNCH block, its body may hold anything a launch may run but an ON; a SET in a body takes effect at once, for whatever reads the state next",
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a started process's WAIT waits until its watchers have been read a last time and every ON body running is done",
+    "docs/wrappfile/states-and-signals.md § \"Signals\" - LOG <path> MATCHES \"<regex>\" triggers when a line written to the file after the ON began listening matches"
+  ],
+  "about": "An ON LOG … MATCHES on a started process's output, written in a launch, SETs a state when the process writes a matching line; once WAIT has returned, the next step reads the state's new value.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,9 @@
+APP --default-id=com.example.launch-edit-app-path-reached
+ADD drift.ini Resources/$MAC_ARCH.ini
+LAUNCH
+  TRY
+    EDIT Resources/${platform.arch}.ini --ini=Video.Width=1280
+  ELSE
+    RUN printf '%s|%s\n' "${error.step}" "${error.exit-code}" > "$HOME/error.txt"
+  END
+END

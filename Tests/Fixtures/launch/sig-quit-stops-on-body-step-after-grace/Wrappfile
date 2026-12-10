@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-sig-quit-stops-on-body-step-after-grace
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN $HELPER --tag=body-$RUN --ready=$HOME/body.ready --on-quit=$HOME/body-quit.txt sleep 300 && echo finished >> "$HOME/body.txt"
+    RUN echo next >> "$HOME/body.txt"
+  END
+  TRIGGER go
+  RUN until [ -e "$HOME/body.ready" ]; do sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
+END

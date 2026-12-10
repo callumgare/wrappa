@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-sig-start-fail-when-fails-launch
+RUN true
+LAUNCH
+  SIGNAL broke
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "line 2"
+  END
+  START --fail-when=broke $HELPER --tag=server-$RUN lines 0 0.2s /dev/stdout AS server
+  RUN $HELPER --tag=main-$RUN sleep 300
+  RUN touch "$HOME/after.txt"
+END

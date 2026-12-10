@@ -1,0 +1,13 @@
+{
+  "exit-status": 3,
+  "files": {
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "message": {"$matches": "WAIT at Wrappfile:5"}},
+      {"kind": "finished", "exit-status": 3}
+    ]}
+  ]
+}

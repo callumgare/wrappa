@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - an ON body's step that's running is given ten seconds to finish, then stopped the same way: SIGTERM, then SIGKILL ten seconds later; nothing after it in the body runs",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - when the person quits, a body's running step is given ten seconds to finish, then stopped, and nothing after it in the body runs",
+    "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no error window is shown, and the launcher exits with 0 once everything has ended"
+  ],
+  "about": "SIGTERM to the launcher while an ON body's RUN would sleep for 300 s: ten seconds later, the body's step is stopped with SIGTERM, nothing after it in the body runs, no error window is shown, and the launcher exits 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "quit": {"signal": "TERM", "when-file": "$HOME/quit-now"},
+  "after": {"not-running": ["body-$RUN"]}
+}

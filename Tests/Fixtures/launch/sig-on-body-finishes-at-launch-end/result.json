@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/body.txt": {"type": "file", "contents": "finished\n"},
+    "$HOME/body-quit.txt": {"$absent": true}
+  }
+}

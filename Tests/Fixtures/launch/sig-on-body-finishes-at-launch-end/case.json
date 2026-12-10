@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running: when the launch ends by itself, a body that's running finishes, and the triggers still waiting are dropped",
+    "docs/app-runtime.md § \"Launching\" - its ONs react while it runs, beside its steps, but don't keep it running",
+    "docs/wrappfile/instructions.md § \"The block form\" - when the launch ends by itself, an ON body that's running finishes, and the triggers still waiting are dropped"
+  ],
+  "about": "Two triggers queue for an ON whose body takes three seconds; the launch's last step ends as the first body starts. That body is left to finish (it isn't signalled), and the second trigger, still waiting, is dropped, so the body ran once.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["body-$RUN"]}
+}
