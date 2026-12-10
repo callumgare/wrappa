@@ -250,7 +250,8 @@ extension Builder {
         try await run(
           node, step: place.step, contents: place.contents, work: place.work,
           stages: place.stages, session: place.session, mounts: place.mounts,
-          stage: place.stage, bus: place.bus, lines: lines, call: index)
+          stage: place.stage, prefetched: place.prefetched, bus: place.bus, lines: lines,
+          call: index)
       }
       return ["ok": true]
     } catch {
@@ -274,6 +275,9 @@ struct ExecutePlace {
   var mounts: BuildMounts
   var stage: Int
   var bus: SignalBus?
+  /// Its calls' downloads no checksum pins, fetched while looking for its layer, which
+  /// each call adds (docs/building/layers.md § "What a source adds to a key").
+  var prefetched: [String: Result<Prefetched, any Error>] = [:]
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

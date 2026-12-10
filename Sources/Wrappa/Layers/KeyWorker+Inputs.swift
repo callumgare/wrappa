@@ -20,29 +20,9 @@ extension KeyWorker {
     guard let keys = stages[index] else { return (nil, nil) }
     let node = keys.nodes[position]
     let written = writtenBefore[index]?[position] ?? []
-    var sources: [JSONValue] = []
-    var stores: [JSONValue] = []
-    // Its store uses: the store's name as written, and whether its fingerprint is in.
-    var storeUses: [String: Bool] = [:]
-    switch node.keyword {
-    case "ADD":
-      guard let source = node.arguments.first?.stringValue,
-        let found = await addSource(source, node, contents: contents, uses: &storeUses)
-      else { return (nil, nil) }
-      if let found { sources.append(found) }
-    default:
-      break
+    guard let (sources, stores) = await reads(node, written: written, contents: contents) else {
+      return (nil, nil)
     }
-    guard let beside = mountAndNeedSources(node, uses: &storeUses) else { return (nil, nil) }
-    sources += beside
-    for (name, fingerprinted) in storeUses.sorted(by: { $0.key < $1.key }) {
-      guard let store = node.stores[name],
-        let entry = storeInput(
-          store, name: name, fingerprinted: fingerprinted, written: written, contents: contents)
-      else { return (nil, nil) }
-      stores.append(entry)
-    }
-    sources += pathsReadByCommand(node)
     // A store new with each build that the node can write: the step never restored.
     var ownSession: JSONValue = .null
     if writesSessionStore(node) {
@@ -61,7 +41,7 @@ extension KeyWorker {
       let (programs, resolved) = programInputs(
         node, before: parent, index: index, position: position, contents: contents)
     else { return (nil, nil) }
-    let inputs: JSONValue = [
+    var inputs: JSONValue = [
       "parent": .string(parent),
       "node": node.keyNode,
       "revision": .string(BuilderRevision.value),
@@ -73,7 +53,69 @@ extension KeyWorker {
       "unpacker": node.unpacker.map(JSONValue.string) ?? .null,
       "session": ownSession,
     ]
+    // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
+    // covers its calls: what each reads beside the tree, as its own key would hold it.
+    if let calls = node.execute?.calls {
+      guard
+        let found = await callInputs(
+          calls, before: parent, index: index, position: position, written: written,
+          contents: contents)
+      else { return (nil, nil) }
+      inputs = inputs.setting("calls", .array(found))
+    }
     return (inputs, resolved)
+  }
+
+  /// What a node reads beside its tree, as its key holds it: its sources (an `ADD`'s, its
+  /// mounts' and needs', what a command may read) and the stores it reaches. Nil when one
+  /// isn't known yet.
+  func reads(_ node: PlannedStep, written: Set<String>, contents: URL?) async
+    -> (sources: [JSONValue], stores: [JSONValue])?
+  {
+    var sources: [JSONValue] = []
+    var stores: [JSONValue] = []
+    // Its store uses: the store's name as written, and whether its fingerprint is in.
+    var storeUses: [String: Bool] = [:]
+    if node.keyword == "ADD" {
+      guard let source = node.arguments.first?.stringValue,
+        let found = await addSource(source, node, contents: contents, uses: &storeUses)
+      else { return nil }
+      if let found { sources.append(found) }
+    }
+    guard let beside = mountAndNeedSources(node, uses: &storeUses) else { return nil }
+    sources += beside
+    for (name, fingerprinted) in storeUses.sorted(by: { $0.key < $1.key }) {
+      guard let store = node.stores[name],
+        let entry = storeInput(
+          store, name: name, fingerprinted: fingerprinted, written: written, contents: contents)
+      else { return nil }
+      stores.append(entry)
+    }
+    sources += pathsReadByCommand(node)
+    return (sources, stores)
+  }
+
+  /// An execute step's calls in its key, each as its own node's key would hold what it
+  /// reads: its sources, its stores, its programs and its search path. A call's unpinned
+  /// download is fetched while looking for a layer, as an `ADD` step's is, and the call
+  /// adds that file. Nil when one isn't known yet.
+  func callInputs(
+    _ calls: [PlannedStep], before parent: String, index: Int, position: Int,
+    written: Set<String>, contents: URL?
+  ) async -> [JSONValue]? {
+    var found: [JSONValue] = []
+    for call in calls {
+      guard let (sources, stores) = await reads(call, written: written, contents: contents),
+        let (programs, _) = programInputs(
+          call, before: parent, index: index, position: position, contents: contents)
+      else { return nil }
+      found.append([
+        "sources": .array(sources), "stores": .array(stores), "programs": .array(programs),
+        "path": call.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
+        "unpacker": call.unpacker.map(JSONValue.string) ?? .null,
+      ])
+    }
+    return found
   }
 
   /// What's alive beside a node, as its key holds it: each process's node, and each
@@ -201,6 +243,8 @@ extension KeyWorker {
       else { return false }
       return store.retention == .session
     } || Self.writtenByNeed(node).contains { node.stores[$0]?.retention == .session }
+      // A call that writes one is part of the step.
+      || (node.execute?.calls ?? []).contains { writesSessionStore($0) }
   }
 
   /// Whether a path is an input's, or in one.
@@ -338,6 +382,8 @@ extension KeyWorker {
     for name in Self.writtenByNeed(node) {
       if let store = node.stores[name] { found.insert(Self.identity(store)) }
     }
+    // What an execute step's calls write, as they're part of it.
+    for call in node.execute?.calls ?? [] { found.formUnion(writable(call)) }
     return found
   }
 

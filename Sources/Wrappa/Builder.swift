@@ -242,7 +242,7 @@ struct Builder {
             planned, execute, context: context,
             at: ExecutePlace(
               step: step, contents: contents, work: work, stages: stages, session: session,
-              mounts: mounts, stage: stage, bus: bus), lines: lines)
+              mounts: mounts, stage: stage, bus: bus, prefetched: prefetched), lines: lines)
         } catch {
           await context.finish()
           throw error
