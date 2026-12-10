@@ -213,9 +213,11 @@ extension HandlerProcess {
       if signal == SIGTERM && terminatedAt == nil { terminatedAt = .now }
       kill(pid, signal)
       // What it handed to a started process is left: its group, which may hold some of
-      // it, is signalled one by one instead.
-      if sparingNow().isEmpty { kill(-pid, signal) }
-      for member in sessionMembers() { kill(member, signal) }
+      // it, is signalled one by one instead. What's spared is looked for once a signal,
+      // as finding it reads every process.
+      let spared = sparingNow()
+      if spared.isEmpty { kill(-pid, signal) }
+      for member in sessionMembers(sparing: spared) { kill(member, signal) }
     }
   }
 
@@ -258,18 +260,22 @@ extension HandlerProcess {
 
   /// The processes of its session but itself: alive, this account's, and not zombies.
   /// Only meaningful while it's unreaped.
-  func sessionMembers() -> [pid_t] {
+  /// What's spared is looked for only when the session has some (`given` nil), or is the
+  /// one given.
+  func sessionMembers(sparing given: Set<pid_t>? = nil) -> [pid_t] {
     var count = proc_listallpids(nil, 0)
     guard count > 0 else { return [] }
     count += 64
     var pids = [pid_t](repeating: 0, count: Int(count))
     let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
     guard found > 0 else { return [] }
-    let spared = sparingNow()
-    return pids.prefix(Int(found)).filter { member in
-      member > 1 && member != pid && getsid(member) == pid && !spared.contains(member)
+    let members = pids.prefix(Int(found)).filter { member in
+      member > 1 && member != pid && getsid(member) == pid
         && ProcessTableScan.facts(of: member) != nil
     }
+    guard !members.isEmpty else { return [] }
+    let spared = given ?? sparingNow()
+    return members.filter { !spared.contains($0) }
   }
 }
 

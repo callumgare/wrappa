@@ -36,8 +36,11 @@ package struct LaunchProcesses: Sendable {
   let launcherStarted: Double?
   /// The responsible-pid lookup, kept only when it can be trusted.
   package let responsible: ResponsibleProcess?
-  /// The buffer `isMember` reads a process's environment into, kept between calls: it's
-  /// `KERN_ARGMAX` bytes, and a window's owner is looked at every 100 ms.
+  /// The buffer a process's environment is read into, kept between calls: it's
+  /// `KERN_ARGMAX` bytes, and a window's owner is looked at every 100 ms; with each
+  /// process's `WRAPPA_LAUNCH` as it was read, by its pid and start, as the whole table is
+  /// read every 250 ms while something's handed over, and again and again as a handler's
+  /// session is ended.
   private let arguments = ProcessTableScan.SharedArguments()
 
   package init(
@@ -66,7 +69,7 @@ package struct LaunchProcesses: Sendable {
   {
     members(
       step: step, roots: roots, exited: exited,
-      in: ProcessTableScan.all(since: launcherStarted))
+      in: ProcessTableScan.all(since: launcherStarted, arguments: arguments))
   }
 
   /// `members`, from a list of processes given rather than read: for tests.
@@ -92,7 +95,7 @@ package struct LaunchProcesses: Sendable {
     if let launcherStarted, let started = process.started, started < launcherStarted {
       return false
     }
-    process.marker = arguments.environment(of: pid, named: Self.variable)
+    process.marker = arguments.marker(of: pid, started: process.started)
     let test = Membership(
       launch: self, step: step, roots: roots, exited: exited,
       isAlive: { kill($0, 0) == 0 || errno == EPERM },
@@ -241,7 +244,7 @@ package struct ProcessFacts: Sendable, Hashable {
 /// needed (at a step's end and a quit), as it costs a little for each process.
 enum ProcessTableScan {
   /// The account's processes alive now, but zombies, started no earlier than `since`.
-  static func all(since: Double?) -> [ProcessFacts] {
+  static func all(since: Double?, arguments: SharedArguments) -> [ProcessFacts] {
     var count = proc_listallpids(nil, 0)
     guard count > 0 else { return [] }
     // Room for processes started since it was counted.
@@ -249,13 +252,14 @@ enum ProcessTableScan {
     var pids = [pid_t](repeating: 0, count: Int(count))
     let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
     guard found > 0 else { return [] }
-    var buffer = Arguments()
-    return pids.prefix(Int(found)).compactMap { pid in
+    let table: [ProcessFacts] = pids.prefix(Int(found)).compactMap { pid in
       guard var facts = facts(of: pid) else { return nil }
       if let since, let started = facts.started, started < since { return nil }
-      facts.marker = buffer.environment(of: pid, named: LaunchProcesses.variable)
+      facts.marker = arguments.marker(of: pid, started: facts.started)
       return facts
     }
+    arguments.forget(allBut: table)
+    return table
   }
 
   /// One process's parent, session and start, if it's alive, this account's and not a
@@ -282,16 +286,36 @@ enum ProcessTableScan {
     return String(decoding: path.prefix(Int(length)), as: UTF8.self)
   }
 
-  /// `Arguments`, shared by the calls of a `LaunchProcesses`, one at a time.
+  /// `Arguments`, shared by the calls of a `LaunchProcesses`, one at a time, and each
+  /// process's `WRAPPA_LAUNCH` once read: the environment it was started with, read again
+  /// only for a process with a pid and start not seen before.
   final class SharedArguments: @unchecked Sendable {
+    private struct Seen: Hashable {
+      var pid: pid_t
+      var started: Double
+    }
+
     private let lock = NSLock()
     private var buffer: Arguments?
+    private var markers: [Seen: String?] = [:]
 
-    func environment(of pid: pid_t, named variable: String) -> String? {
+    /// A process's `WRAPPA_LAUNCH`; nil without one.
+    func marker(of pid: pid_t, started: Double?) -> String? {
       lock.withLock {
+        let seen = started.map { Seen(pid: pid, started: $0) }
+        if let seen, let found = markers[seen] { return found }
         if buffer == nil { buffer = Arguments() }
-        return buffer?.environment(of: pid, named: variable)
+        let read = buffer?.environment(of: pid, named: LaunchProcesses.variable)
+        if let seen { markers[seen] = .some(read) }
+        return read
       }
+    }
+
+    /// Forgets what's been read of processes not in `table`, the whole table alive now.
+    func forget(allBut table: [ProcessFacts]) {
+      let alive = Set(
+        table.compactMap { facts in facts.started.map { Seen(pid: facts.pid, started: $0) } })
+      lock.withLock { markers = markers.filter { alive.contains($0.key) } }
     }
   }
 

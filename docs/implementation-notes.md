@@ -892,6 +892,14 @@ as wrappa, unsandboxed, later signals them.
   it isn't being stopped, so a refused `belongs-to` leaves its pids the
   `RUN`'s, ended by its clean-up, never held by no one (*M5e's second
   review, 2026-12-11*).
+- **Looking every 250 ms costs little** (*M5e's second review,
+  2026-12-11*): a launch remembers each process's `WRAPPA_LAUNCH` by its
+  pid and start, so a scan reads the environment (`KERN_PROCARGS2`) only of
+  processes it hasn't seen, into one buffer kept between scans; what's
+  handed over, which ending a handler's session spares, is looked for once
+  for each signal, and only when the session has someone left. A process
+  that replaces itself with an empty environment after it was first seen
+  keeps the marker it was seen with.
 - **A handled `RUN`'s `--timeout` never signals what it handed over**: at
   launch, what each step handed is taken before its work is cancelled,
   and its own processes get `SIGTERM` and the full grace (the timer isn't
