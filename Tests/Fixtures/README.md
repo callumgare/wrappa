@@ -48,7 +48,7 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
 - `error.json`: instead, the build must fail with this error, as a subset
   (`{"code": "step-failed"}`). `"message-contains": ["…"]` lists texts its
   message, or one of its problems', must hold: what the spec says a failure
-  names. `plan/`'s `error.json` takes it too. A `download-failed` error has
+  names; `"message-lacks"`, texts none of them may hold. `plan/`'s `error.json` takes it too. A `download-failed` error has
   `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
   failed step's error has `step`, as the builder's events name one
   (`{"keyword": "RUN", "at": {"line": 4}}`), `null` for a failure that isn't a

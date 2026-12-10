@@ -1,0 +1,14 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "data/secret.txt"
+  ],
+  "message-lacks": [
+    "rules: "
+  ]
+}

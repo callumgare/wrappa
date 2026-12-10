@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - the request may carry a checksum, which pins it: it's checked"
+  ],
+  "about": "A step that declared unlisted-downloads asks for a URL with a checksum it doesn't match: the handler is answered with an error that never holds the hash found, so a handler can't learn a file's hash by asking for it, while the step's failure, wrappa's own, does.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

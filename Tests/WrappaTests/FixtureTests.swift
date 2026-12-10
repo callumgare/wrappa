@@ -108,13 +108,18 @@ func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
 }
 
 /// An error as `error.json` describes it: a subset of `errorJSON`, and with
-/// `message-contains`, each text found in its message or one of its problems'.
+/// `message-contains`, each text found in its message or one of its problems', and
+/// `message-lacks`, each text found in none of them.
 func expectError(_ error: Error, as expected: WrappaTestSupport.JSONValue) {
   var expected = expected
   var texts: [String] = []
+  var lacks: [String] = []
   if case .object(var object) = expected {
     if case .array(let wanted)? = object.removeValue(forKey: "message-contains") {
       texts = wanted.compactMap { if case .string(let text) = $0 { text } else { nil } }
+    }
+    if case .array(let unwanted)? = object.removeValue(forKey: "message-lacks") {
+      lacks = unwanted.compactMap { if case .string(let text) = $0 { text } else { nil } }
     }
     expected = .object(object)
   }
@@ -126,6 +131,9 @@ func expectError(_ error: Error, as expected: WrappaTestSupport.JSONValue) {
     + ((error as? WrappaError)?.problems.map(\.message) ?? [])
   for text in texts {
     #expect(messages.contains { $0.contains(text) }, "no message has \(text): \(messages)")
+  }
+  for text in lacks {
+    #expect(!messages.contains { $0.contains(text) }, "a message has \(text): \(messages)")
   }
 }
 

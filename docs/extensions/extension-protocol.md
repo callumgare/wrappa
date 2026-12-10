@@ -757,9 +757,13 @@ a code instruction's work
 - **The path is one of its declared `downloads`**, in any scheme that
   downloads: `https://…`, or a registered one's (`ftp://…`). wrappa resolves
   it, as anywhere else, and downloads it with that scheme's handler.
-- **Or, for a build step that declared `unlisted-downloads`, any path.** This
+- **Or, for a build step that declared `unlisted-downloads`, any URL.** This
   is for work that only finds out what it needs as it goes, such as a
-  script it runs that fetches its own files:
+  script it runs that fetches its own files. A URL is an `http` or `https`
+  one, or a registered scheme's; a file of the Mac's, or another stage's
+  (`stage://…`), is only ever downloaded as declared, whatever checksum the
+  request carries (clarified 2026-12-10, as a handler's own checksum would
+  otherwise let it read any file):
 
   ```json
   ← { "type": "request", "id": "d2", "action": "download",
@@ -774,6 +778,11 @@ a code instruction's work
   - **The request may carry a `checksum`**, which pins it, as a declared
     download's does: it's checked, it's kept in the download cache, and the
     pin allows the request.
+  - **A download that doesn't match its checksum is answered with an
+    `error` that never holds the hash found**, declared or not, so a
+    handler can't learn a file's hash by asking for it with a wrong one;
+    the step's failure, wrappa's own, still shows it (clarified
+    2026-12-10).
   - **The step's key doesn't cover it**, as it couldn't be known when the
     step was keyed. The step is cached on what it was planned with, as a
     `RUN` that downloads is cached on its text
@@ -819,7 +828,7 @@ word.
 | `fs-access` | Files of the Mac's, outside the app, to read and run. Either `{ "path", "checksum"? }`, a file or folder; or `{ "program" }`, a program by path or by name on the search path, for wrappa to find what it needs: the program, its interpreter, their installations and the libraries they load ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)) | A `path`: the [rules for a path outside the app](../isolation.md#paths-outside-the-app), an allowed path, inside an input's path, or pinned by its `checksum`. A `program`: always, as a `RUN`'s `--uses` is |
 | `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, beneath an input's URL, or pinned by its `checksum` |
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
-| `unlisted-downloads` | `true`: it may also ask wrappa to download paths it can't list when it's planned, each checked as it's asked for ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
+| `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
 | `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrappfile/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrappfile/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
 

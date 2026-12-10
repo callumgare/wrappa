@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code-build-checksum-withheld
+INSTALL-FONTS
+LAUNCH /usr/bin/true

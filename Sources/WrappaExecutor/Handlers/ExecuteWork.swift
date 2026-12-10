@@ -120,8 +120,10 @@ package actor ExecuteResponder: HandlerResponder {
     } catch let refused as HandlerRequestRefused {
       throw refused
     } catch {
-      // A download or a trigger that failed: answered with an error, and the step fails.
-      throw refuse("\(error)")
+      // A download or a trigger that failed: answered with an error, and the step fails,
+      // its failure as wrappa's own; the handler is told less where that would tell it
+      // what it may not read (a file's hash).
+      throw refuse("\(error)", answered: (error as? AnsweredToHandler)?.forHandler)
     }
   }
 
@@ -141,9 +143,9 @@ package actor ExecuteResponder: HandlerResponder {
     return found
   }
 
-  private func refuse(_ message: String) -> HandlerRequestRefused {
+  private func refuse(_ message: String, answered: String? = nil) -> HandlerRequestRefused {
     violations.append(message)
-    return HandlerRequestRefused(description: message)
+    return HandlerRequestRefused(description: answered ?? message)
   }
 
   /// docs/extensions/extension-protocol.md § "`call`: running an instruction" - the next
@@ -185,6 +187,14 @@ package actor ExecuteResponder: HandlerResponder {
       guard let listed = $0["path"]?.stringValue else { return false }
       return listed == path || listed == full
     }
+    // docs/extensions/extension-protocol.md § "What it needs" - unlisted-downloads are
+    // URLs (http, https, a registered scheme's), never a file of the Mac's or another
+    // stage's, which only a declared download reaches.
+    if declared == nil && rules.unlistedDownloads && !Self.isURL(path) {
+      throw refuse(
+        "\(named) asked for \(path), which it didn't declare: a file of the Mac's, or "
+          + "another stage's, is only downloaded as declared, never as an unlisted download")
+    }
     guard declared != nil || rules.unlistedDownloads else {
       let listed = rules.downloads.compactMap { $0["path"]?.stringValue }
       throw refuse(
@@ -196,6 +206,13 @@ package actor ExecuteResponder: HandlerResponder {
     let got = try await fetch(declared?["path"]?.stringValue ?? full, checksum, declared != nil)
     fetched[path] = got
     return ["path": .string(got.path(percentEncoded: false))]
+  }
+
+  /// Whether a path is a URL an unlisted download may be: any with a scheme but a stage's
+  /// or a store's.
+  static func isURL(_ path: String) -> Bool {
+    let lower = path.lowercased()
+    return path.contains("://") && !lower.hasPrefix("stage://") && !lower.hasPrefix("store://")
   }
 
   /// A path as a download is fetched by: one of the Mac's written in full from the use's

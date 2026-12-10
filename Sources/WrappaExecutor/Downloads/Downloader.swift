@@ -114,8 +114,8 @@ package struct Downloader: Sendable {
           try? manager.removeItem(at: partial)
           failures.append(
             .init(
-              url: candidate, reason: "it doesn't match the checksum: it's \(got), not \(checksum)")
-          )
+              url: candidate, reason: "it doesn't match the checksum: it's \(got), not \(checksum)",
+              answered: "it doesn't match the checksum \(checksum)"))
           continue
         }
         if let file = try cache.put(partial, as: checksum, in: root) {
@@ -228,6 +228,13 @@ package struct DownloadFailed: Error, Sendable, CustomStringConvertible {
   package struct Failure: Sendable, Hashable {
     package var url: String
     package var reason: String
+    /// Its reason as a handler is told it, where that's less: a checksum's mismatch
+    /// without the hash found.
+    package var answered: String?
+
+    package init(url: String, reason: String, answered: String? = nil) {
+      (self.url, self.reason, self.answered) = (url, reason, answered)
+    }
   }
 
   package var failures: [Failure]
@@ -235,5 +242,29 @@ package struct DownloadFailed: Error, Sendable, CustomStringConvertible {
   package var description: String {
     "the download failed: "
       + failures.map { "\($0.url): \($0.reason)" }.joined(separator: "; ")
+  }
+}
+
+extension DownloadFailed: AnsweredToHandler {
+  package var forHandler: String {
+    "the download failed: "
+      + failures.map { "\($0.url): \($0.answered ?? $0.reason)" }.joined(separator: "; ")
+  }
+}
+
+/// A failure whose text a handler is answered with is less than wrappa's own: what would
+/// tell it what it may not read, such as a file's hash, left out
+/// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+package protocol AnsweredToHandler: Error {
+  var forHandler: String { get }
+}
+
+/// A failure told one way to wrappa's own log and events, and another to a handler.
+package struct WithheldFromHandler: AnsweredToHandler, CustomStringConvertible {
+  package var description: String
+  package var forHandler: String
+
+  package init(_ description: String, forHandler: String) {
+    (self.description, self.forHandler) = (description, forHandler)
   }
 }

@@ -192,6 +192,10 @@ extension Builder {
       return copy
     }
     if !path.contains("://") {
+      // Only as declared: a handler's own checksum never pins a file of the Mac's.
+      guard declared else {
+        throw ExecuteFailed("\(path) is a file of the Mac's, which only a declared download reaches")
+      }
       return try await copy(path, checksum: checksum, context: context)
     }
     guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
@@ -225,7 +229,10 @@ extension Builder {
       do {
         try FileChecksum.verify(real, matches: checksum)
       } catch {
-        throw ExecuteFailed("\(path) doesn't match its checksum: \(error)")
+        // The hash found is wrappa's own to show, never the handler's to learn.
+        throw WithheldFromHandler(
+          "\(path) doesn't match its checksum: \(error)",
+          forHandler: "\(path) doesn't match its checksum \(checksum)")
       }
     }
     let folder = try context.temporaryFolder().appending(
