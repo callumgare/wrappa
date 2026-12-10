@@ -29,10 +29,12 @@ only what runs a [launch](glossary.md#launch), not the parser or planner:
 ```text
 WrappaSyntax    the parser                                ┐
 WrappaPlanner   values, IF, scopes, checks, the plan      ├─ the builder (the CLI, the library's build API)
+WrappaValues    operators, tagged expressions             ┤
 WrappaExecutor  RUN's sandbox, mounts,                    ┤
                 running executable handlers (both ways)   ├─ the launcher, in every app
 WrappaRuntime   stores' folders, declarations, locks      ┤  (public: a caller's own launcher links it too)
-core modules' instruction code                            ┘
+core modules' instruction code                            ┤
+WrappaLaunch    a launch's logic, no AppKit               ┘
 core modules' Wrappfiles, embedded                        ── the builder only
 ```
 
@@ -41,7 +43,12 @@ core modules' Wrappfiles, embedded                        ── the builder onl
 above `WrappaRuntime` stay internal.
 
 - **The [launcher](glossary.md#launcher) links `WrappaExecutor` and [core modules](glossary.md#core-module)' [instruction](glossary.md#instruction) code
-  only.** It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
+  only**, with `WrappaLaunch` (its logic, with no AppKit, so it's tested
+  in-process with fakes) and `WrappaValues` (what the planner and the
+  launcher both compute, so a value known when reached comes to what
+  planning would have worked out; it carries its own place in a Wrappfile,
+  not the syntax tree's) (*agreed, M4 plan D2 and D3, 2026-12-10*). AppKit
+  stays in the launcher's own target. It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
   ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)),
   fills in what's known only at launch (the person's home, the [stores](glossary.md#store)'
   folders) and runs it.
@@ -572,7 +579,8 @@ flag is something an app does: LaunchServices never passes them, and the
 spec doesn't mention them.
 
 - **`--headless`** runs the launch with no `NSApplication`, on
-  `dispatchMain()`: no Dock icon, no window. No window source is used, so
+  `dispatchMain()`: no Dock icon, no window. (Until M4b brings the
+  windows, the launcher runs this way without the flag too.) No window source is used, so
   no window of the launch ever appears, and a launch that ends by itself
   always ends before one (it gets the error window, recorded). What
   depends on windows is tested with fakes, and by hand.
@@ -587,6 +595,36 @@ spec doesn't mention them.
   seconds before SIGKILL, so a test of it runs quickly.
 - The `launch/` fixtures run the launcher this way
   ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md)).
+
+## Finding a launch's processes
+
+*Agreed, 2026-12-10, for M4 (the M4 plan's D5, as M4a built it)*: how the
+[launcher](glossary.md#launcher) finds what a launch started, to wait for
+it and to quit it
+([app-runtime.md § "The launch's processes"](app-runtime.md#the-launchs-processes)).
+`LaunchProcesses`, in `WrappaExecutor/Containment/`, reads the process
+table only when it's needed (at the program's end, while it waits for what
+the program left, and at a quit), and keeps this account's processes
+started no earlier than the launcher. One is the launch's when, best first:
+
+- **the responsible pid** is the launcher's, where that can be trusted
+  ([The launcher's windows](#the-launchers-windows)); for the whole launch
+  only, never a step;
+- **its `WRAPPA_LAUNCH`** (`<launch id>:<step>`, the one program being
+  step 1), read from the environment it was started with
+  (`KERN_PROCARGS2`), names the launch, or the step;
+- **its session** is one a program of the launch was started in: each is
+  started with `POSIX_SPAWN_SETSID`;
+- **a parent**, as far up as the table knows, is such a program, or for the
+  whole launch the launcher.
+
+A launch's wait for what its program left ends when two looks in a row,
+100 ms apart, find nothing, as a process that's forking may be between
+its parent and its child. The plan's inherited marker descriptor
+(`PROC_PIDLISTFDS`) waits for M4c, which makes the launch's session folder
+it would be open on. The program's output and error output are the log's
+descriptor itself, opened to append, not a pipe the launcher relays, so
+they're in the log as written whatever becomes of the launcher.
 
 ## The parser and the planner
 

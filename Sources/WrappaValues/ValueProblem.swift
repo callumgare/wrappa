@@ -29,8 +29,8 @@ package struct PlanLocation: Sendable, Hashable, CustomStringConvertible {
   package var description: String { "\(file):\(line):\(column)" }
 }
 
-/// A value that couldn't be worked out: the check that found it (docs/cli.md § "Check
-/// ids"), a message, and where. Planning reports it as its own problem; a launch fails
+/// A value that couldn't be worked out: the check that found it
+/// (docs/cli.md § "Check ids"), a message, and where. Planning reports it as its own problem; a launch fails
 /// the step that read it.
 package struct ValueProblem: Error, Sendable, Hashable, CustomStringConvertible {
   package var check: String

@@ -11,10 +11,40 @@ import WrappaTestSupport
   @Test func theLauncherCarriesNoParserOrPlanner() throws {
     let package = try Self.package.get()
     let closure = package.closure(of: "wrappa-launcher")
-    #expect(closure.contains("WrappaExecutor"))
+    #expect(
+      closure == [
+        "wrappa-launcher", "WrappaLaunch", "WrappaExecutor", "WrappaCoreInstructions",
+        "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
+        "WrappaLauncherRevision",
+      ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
     #expect(!closure.contains("Wrappa"))
+  }
+
+  /// What the planner and the launcher both compute needs neither the parser nor the
+  /// planner: it carries its own place in a Wrappfile.
+  @Test func theValuesNeedOnlyTheExtensionKit() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "WrappaValues") == ["WrappaValues", "WrappaExtensionKit"])
+  }
+
+  /// AppKit stays in the launcher's own target: the launch's logic, what runs steps and the
+  /// values beside them never import it, so they're tested without windows.
+  @Test func onlyTheLauncherTargetMayUseAppKit() throws {
+    let package = try Self.package.get()
+    for target in ["WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime"] {
+      let folder = Repo.root.appending(path: try #require(package.paths[target]))
+      for file in try swiftFiles(in: folder) {
+        let text = try String(contentsOf: file, encoding: .utf8)
+        // Cocoa and SwiftUI bring AppKit with them.
+        for framework in ["AppKit", "Cocoa", "SwiftUI"] {
+          #expect(
+            !text.contains("import \(framework)"),
+            "\(target)'s \(file.lastPathComponent) imports \(framework)")
+        }
+      }
+    }
   }
 
   /// `CWrappaSystem` declares macOS's own C libraries and depends on nothing; the

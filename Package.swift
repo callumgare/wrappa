@@ -54,10 +54,15 @@ let package = Package(
       // docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
       resources: [.copy("Resources/wrappa-launcher"), .copy("Resources/GenericWrappIcon")]
     ),
+    // A launch's logic, with no AppKit: reading launch.json, running it, its log, what
+    // its UI is asked to show (docs/app-runtime.md § "Launching").
+    .target(
+      name: "WrappaLaunch",
+      dependencies: ["WrappaExecutor", "WrappaRuntime", "WrappaExtensionKit", "WrappaValues"]),
     // The launcher every app carries: no parser, no planner.
     .executableTarget(
       name: "wrappa-launcher",
-      dependencies: ["WrappaExecutor", "WrappaRuntime", "WrappaLauncherRevision"]
+      dependencies: ["WrappaLaunch", "WrappaLauncherRevision"]
     ),
 
     // Shared by the test targets only; never a product.
@@ -79,7 +84,9 @@ let package = Package(
     .testTarget(name: "WrappaRuntimeTests", dependencies: ["WrappaRuntime", "WrappaTestSupport"]),
     .testTarget(
       name: "WrappaExecutorTests", dependencies: ["WrappaExecutor", "WrappaTestSupport"]),
-    .testTarget(name: "WrappaTests", dependencies: ["Wrappa", "WrappaTestSupport"]),
+    .testTarget(name: "WrappaLaunchTests", dependencies: ["WrappaLaunch", "WrappaTestSupport"]),
+    .testTarget(
+      name: "WrappaTests", dependencies: ["Wrappa", "WrappaLaunch", "WrappaTestSupport"]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]

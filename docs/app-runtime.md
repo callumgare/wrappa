@@ -9,7 +9,9 @@ decision to. The [Wrappfile](glossary.md#wrappfile) [instructions](glossary.md#i
 [wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch), [§ "APP"](wrappfile/instructions.md#app) and
 [§ "Stores"](wrappfile/stores.md).
 
-> **Status: draft spec, nothing implemented yet.** A launch is a program the
+> **Status: draft spec, partly implemented.** A one-program launch runs as
+> this page says, but without its windows or stores yet; a `LAUNCH` block
+> isn't run yet. A launch is a program the
 > app carries (`LAUNCH MacOS/tool`), or a `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
 > start programs of their own and run [code instructions](glossary.md#code-instruction). What Second
 > Chance's engines add at runtime (a Wine desktop, Steam, a save warning) is
@@ -256,7 +258,8 @@ Every launch keeps its log in
   (`launch-20261210-143005.log`), with `-2`, `-3` and so on added for a
   second launch that starts within the same second.
 - **It holds the launcher's own lines**, each starting `[wrappa] ` and the
-  time: the launch starting, each store made or checked, a wait for a lock
+  time, in local time to the millisecond (`[wrappa] 2026-12-10 14:30:05.123
+  quit (SIGTERM): …`): the launch starting, each store made or checked, a wait for a lock
   and its holder, each step starting and ending with its line, each
   trigger, each failure, a quit, and the exit status.
 - **And everything the launch's processes write**, to their standard

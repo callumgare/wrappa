@@ -16,6 +16,8 @@ resource=Sources/Wrappa/Resources/wrappa-launcher
 source_folders=(
   Sources/wrappa-launcher
   Sources/WrappaLauncherRevision
+  Sources/WrappaLaunch
+  Sources/WrappaValues
   Sources/WrappaExecutor
   Sources/WrappaRuntime
   Sources/WrappaExtensionKit

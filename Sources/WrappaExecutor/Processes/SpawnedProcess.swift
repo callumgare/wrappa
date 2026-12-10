@@ -14,6 +14,7 @@ package final class SpawnedProcess: @unchecked Sendable {
   package let pid: pid_t
   private let lock = NSLock()
   private var status: Int32?
+  private var signal: Int32?
   private var exited: Date?
   private var openOutputs = 2
   private var waiters: [CheckedContinuation<Int32, Never>] = []
@@ -38,13 +39,62 @@ package final class SpawnedProcess: @unchecked Sendable {
       throw SpawnError(code: errno, program: executable)
     }
     for descriptor in output + errorOutput { _ = fcntl(descriptor, F_SETFD, FD_CLOEXEC) }
+    defer {
+      close(output[1])
+      close(errorOutput[1])
+    }
+    let pid: pid_t
+    do {
+      pid = try start(
+        executable, arguments: arguments, environment: environment,
+        workingDirectory: workingDirectory, output: output[1], errorOutput: errorOutput[1])
+    } catch {
+      close(output[0])
+      close(errorOutput[0])
+      throw error
+    }
+    let process = SpawnedProcess(pid: pid)
+    for (descriptor, stream) in [(output[0], OutputStream.stdout), (errorOutput[0], .stderr)] {
+      process.readers.enter()
+      Thread.detachNewThread {
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
+        LineReader.read(handle) { onOutput(stream, $0) }
+        process.lock.withLock { process.openOutputs -= 1 }
+        process.readers.leave()
+      }
+    }
+    process.watchExit()
+    return process
+  }
 
+  /// Starts a program as `spawn` does, but with its output and error output both written
+  /// straight to `output`, a file it shares: a launch's log, which holds what it writes
+  /// as written (docs/app-runtime.md § "Logs").
+  package static func spawn(
+    _ executable: String, arguments: [String], environment: [String: String],
+    workingDirectory: URL, output: Int32
+  ) throws -> SpawnedProcess {
+    let pid = try start(
+      executable, arguments: arguments, environment: environment,
+      workingDirectory: workingDirectory, output: output, errorOutput: output)
+    let process = SpawnedProcess(pid: pid)
+    process.openOutputs = 0
+    process.watchExit()
+    return process
+  }
+
+  /// Starts it in a session of its own, its input `/dev/null` and its outputs the
+  /// descriptors given, every signal at its default and none blocked.
+  private static func start(
+    _ executable: String, arguments: [String], environment: [String: String],
+    workingDirectory: URL, output: Int32, errorOutput: Int32
+  ) throws -> pid_t {
     var actions: posix_spawn_file_actions_t?
     posix_spawn_file_actions_init(&actions)
     defer { posix_spawn_file_actions_destroy(&actions) }
     posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
-    posix_spawn_file_actions_adddup2(&actions, output[1], 1)
-    posix_spawn_file_actions_adddup2(&actions, errorOutput[1], 2)
+    posix_spawn_file_actions_adddup2(&actions, output, 1)
+    posix_spawn_file_actions_adddup2(&actions, errorOutput, 2)
     posix_spawn_file_actions_addchdir_np(&actions, workingDirectory.path(percentEncoded: false))
 
     var attributes: posix_spawnattr_t?
@@ -70,32 +120,21 @@ package final class SpawnedProcess: @unchecked Sendable {
     }
     var pid: pid_t = 0
     let result = posix_spawn(&pid, executable, &actions, &attributes, argv, envp)
-    close(output[1])
-    close(errorOutput[1])
-    guard result == 0 else {
-      close(output[0])
-      close(errorOutput[0])
-      throw SpawnError(code: result, program: executable)
-    }
-    let process = SpawnedProcess(pid: pid)
-    for (descriptor, stream) in [(output[0], OutputStream.stdout), (errorOutput[0], .stderr)] {
-      process.readers.enter()
-      Thread.detachNewThread {
-        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
-        LineReader.read(handle) { onOutput(stream, $0) }
-        process.lock.withLock { process.openOutputs -= 1 }
-        process.readers.leave()
-      }
-    }
+    guard result == 0 else { throw SpawnError(code: result, program: executable) }
+    return pid
+  }
+
+  /// Waits for it on a thread of its own, not the caller's, so a launcher's main thread
+  /// stays free for its run loop.
+  private func watchExit() {
     let child = pid
     Thread.detachNewThread {
       // Waited for without reaping it, so its pid isn't freed (and can't be another
       // process's) until it's reaped under the lock `signalGroup` holds.
       var info = siginfo_t()
       while waitid(P_PID, id_t(child), &info, WEXITED | WNOWAIT) == -1 && errno == EINTR {}
-      process.finish()
+      self.finish()
     }
-    return process
   }
 
   /// Reaps it, under the lock, and hands its status to those waiting.
@@ -107,6 +146,7 @@ package final class SpawnedProcess: @unchecked Sendable {
       let signal = raw & 0x7f
       let status = signal == 0 ? (raw >> 8) & 0xff : 128 + signal
       self.status = status
+      self.signal = signal == 0 ? nil : signal
       exited = Date()
       defer { waiters = [] }
       return (status, waiters)
@@ -116,6 +156,10 @@ package final class SpawnedProcess: @unchecked Sendable {
 
   /// Its exit status once it has exited; nil while it runs.
   package var exitStatus: Int32? { lock.withLock { status } }
+
+  /// The signal that ended it, once it has ended by one; nil while it runs, or when it
+  /// exited by itself.
+  package var endingSignal: Int32? { lock.withLock { signal } }
 
   /// Whether it has exited and its output has all been read: everything holding its
   /// output has closed it, or `outputGrace` seconds have passed since it exited, for

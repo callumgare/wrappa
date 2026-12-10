@@ -4,7 +4,8 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// A fake app around a copy of the bundled launcher, in a temporary folder of its own.
+/// A fake app around a copy of the debug-built launcher (or the bundled one), in a
+/// temporary folder of its own, run headless with a home of its own.
 struct FakeApp {
   /// The temporary folder holding the app and anything a test puts beside it.
   let folder: URL
@@ -15,8 +16,12 @@ struct FakeApp {
 
   var launcher: URL { contents.appending(path: "MacOS/wrappa-launcher") }
 
-  /// Makes `X.app` with `launch.json` as given and a launcher copied from the bundle.
-  init(launchJSON: String) throws {
+  /// Where its UI's requests are recorded, one JSON object a line.
+  var uiRecord: URL { folder.appending(path: "ui.jsonl") }
+
+  /// Makes `X.app` with `launch.json` as given and a launcher: the one `swift test` built,
+  /// or the one the `Wrappa` product bundles.
+  init(launchJSON: String, bundled: Bool = false) throws {
     folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-launcher-test-\(UUID().uuidString)", directoryHint: .isDirectory)
     contents = folder.appending(path: "X.app/Contents", directoryHint: .isDirectory)
@@ -26,7 +31,12 @@ struct FakeApp {
       at: contents.appending(path: "MacOS"), withIntermediateDirectories: true)
     try manager.createDirectory(
       at: contents.appending(path: "Resources/wrappa"), withIntermediateDirectories: true)
-    try manager.copyItem(at: try bundledLauncher(), to: launcher)
+    try manager.createDirectory(
+      at: folder.appending(path: "home"), withIntermediateDirectories: true)
+    try manager.copyItem(
+      at: bundled
+        ? try bundledLauncher() : try builtProductsFolder().appending(path: "wrappa-launcher"),
+      to: launcher)
     try Data(launchJSON.utf8).write(
       to: contents.appending(path: "Resources/wrappa/launch.json"))
   }
@@ -43,16 +53,37 @@ struct FakeApp {
     try writeScript(body, at: contents.appending(path: "MacOS/tool"))
   }
 
-  /// The environment the launcher is run with: its own, plus where to record.
+  /// The environment the launcher is run with: a home and temporary folder of its own,
+  /// as launchd gives an app, plus where to record.
   var environment: [String: String] {
-    var environment = ProcessInfo.processInfo.environment
-    environment["RECORD"] = record.path(percentEncoded: false)
-    return environment
+    [
+      "HOME": folder.appending(path: "home").path(percentEncoded: false),
+      "TMPDIR": folder.path(percentEncoded: false), "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+      "RECORD": record.path(percentEncoded: false),
+    ]
+  }
+
+  /// How it's run: headless, recording its UI
+  /// (docs/implementation-notes.md § "Running the launcher headless").
+  var arguments: [String] {
+    ["--headless", "--record-ui=\(uiRecord.path(percentEncoded: false))"]
   }
 
   /// Runs the launcher to its end.
   func run() throws -> ProgramResult {
-    try runProgram(launcher.path(percentEncoded: false), [], environment: environment)
+    try runProgram(launcher.path(percentEncoded: false), arguments, environment: environment)
+  }
+
+  /// The error window's message, if it was shown.
+  func errorShown() -> String? {
+    let lines = String(decoding: (try? Data(contentsOf: uiRecord)) ?? Data(), as: UTF8.self)
+    for line in lines.split(separator: "\n") {
+      guard let json = try? WrappaTestSupport.JSONValue(text: String(line)),
+        json["kind"] == .string("error-shown"), case .string(let message)? = json["message"]
+      else { continue }
+      return message
+    }
+    return nil
   }
 
   /// What the tool recorded, line by line.
@@ -80,7 +111,7 @@ func launchJSON(path: String, arguments: String = "[]", format: String = "wrappa
 /// Records its working folder and its arguments, one a line.
 let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >> "$RECORD"; done"#
 
-/// The launcher starts the launch's program and waits for it.
+/// The launcher starts the launch's program and waits for it, run headless.
 ///
 /// @see docs/app-runtime.md § "Launching"
 @Suite struct LauncherTests {
@@ -132,8 +163,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.hasPrefix("wrappa-launcher: error: "))
-    #expect(result.errorOutput.contains("MacOS/nowhere"))
+    #expect(app.errorShown()?.contains("MacOS/nowhere") == true)
   }
 
   @Test func anAbsolutePathNotOnThisMacFailsTheLaunchNamingIt() throws {
@@ -141,7 +171,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.contains("/nonexistent/wrappa/tool"))
+    #expect(app.errorShown()?.contains("/nonexistent/wrappa/tool") == true)
   }
 
   /// @see docs/building/planning.md § "Its schema" - the launcher refuses a launch of a
@@ -152,17 +182,18 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     try app.writeTool(recordingTool)
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.contains("wrappa-plan/2"))
+    #expect(app.errorShown()?.contains("wrappa-plan/2") == true)
     #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
   }
 
+  /// LAUNCH blocks come with M4d.
   @Test func aLaunchOfStepsIsNotYetSupported() throws {
     let app = try FakeApp(
       launchJSON: #"{"format": "wrappa-plan/1", "launch": {"steps": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.contains("LAUNCH blocks come with M4"))
+    #expect(app.errorShown()?.contains("LAUNCH block") == true)
   }
 
   @Test func anAppWithNoLaunchFails() throws {
@@ -171,10 +202,26 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.contains("this app has no launch"))
+    #expect(app.errorShown()?.contains("records no launch") == true)
   }
 
-  @Test func anExpressionArgumentIsNotYetSupported() throws {
+  /// @see docs/building/planning.md § "Its schema" - one program's arguments that read
+  /// `${platform.…}` are expressions, worked out on the Mac the app is opened on
+  @Test func anExpressionArgumentIsWorkedOutOnThisMac() throws {
+    let app = try FakeApp(
+      launchJSON: launchJSON(
+        path: "MacOS/tool",
+        arguments: #"[{"expression": {"text": ["v", {"read": "platform.macos"}]}}]"#))
+    defer { app.remove() }
+    try app.writeTool(recordingTool)
+    let result = try app.run()
+    #expect(result.status == 0, "\(result.errorOutput)")
+    let version = ProcessInfo.processInfo.operatingSystemVersion
+    #expect(try app.recorded().last == "v\(version.majorVersion).\(version.minorVersion)")
+  }
+
+  /// A one-program launch reads nothing else when it's opened.
+  @Test func anArgumentReadingWhatALaunchDoesntHaveFailsTheLaunch() throws {
     let app = try FakeApp(
       launchJSON: launchJSON(
         path: "MacOS/tool", arguments: #"[{"expression": {"read": "state.mode"}}]"#))
@@ -182,7 +229,8 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
     try app.writeTool(recordingTool)
     let result = try app.run()
     #expect(result.status == 1)
-    #expect(result.errorOutput.contains("not supported yet"))
+    #expect(app.errorShown()?.contains("state.mode") == true)
+    #expect(!FileManager.default.fileExists(atPath: app.record.path(percentEncoded: false)))
   }
 
   /// Quitting the app (a SIGTERM to the launcher) terminates the program, and is a quit,
@@ -200,6 +248,7 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
       """#)
     let process = Process()
     process.executableURL = app.launcher
+    process.arguments = app.arguments
     process.environment = app.environment
     process.standardInput = FileHandle.nullDevice
     process.standardOutput = FileHandle.nullDevice

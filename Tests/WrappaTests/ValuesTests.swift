@@ -365,19 +365,21 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/execution-model.md § "When a value is known" - known when reached: a state at
-/// launch, `${platform.…}` at launch
+/// A one-program launch reads `${platform.…}` when the app is opened, and a state at its
+/// value at the build's end.
+///
+/// @see docs/execution-model.md § "When a value is known"
+/// @see docs/wrappfile/states-and-signals.md § "Known when planning"
 @Suite struct LaunchReadsWhenReachedTests {
-  @Test func aStateAndThePlatformAreReadWhenTheAppIsOpened() async throws {
+  @Test func thePlatformIsReadWhenTheAppIsOpenedAndAStateAtTheBuildsEnd() async throws {
     let test = try Case(
       "STATE s = \"a\"\nAPP --default-id=a.b\nLAUNCH /usr/bin/printf ${platform.arch} ${state.s} "
-        + "x-${state.s}")
+        + "x-${state.s}\nSET s = \"b\"")
     defer { test.remove() }
     let arguments = try await test.plan().plan?.launch?.arguments
     #expect(
       arguments == [
-        ["expression": ["read": "platform.arch"]], ["expression": ["read": "state.s"]],
-        ["expression": ["text": ["x-", ["read": "state.s"]]]],
+        ["expression": ["read": "platform.arch"]], ["value": "b"], ["value": "x-b"],
       ])
   }
 }

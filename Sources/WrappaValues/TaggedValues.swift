@@ -14,34 +14,12 @@ package enum TaggedValues {
   ) throws(ValueProblem) -> JSONValue {
     if let value = tagged["value"] { return value }
     if let name = tagged["read"]?.stringValue {
-      if let value = resolve(name) { return value }
-      // A read with fields after its name (`state.settings.mode`) is its name's value,
-      // indexed as brackets are.
-      let (base, fields) = split(name)
-      guard !fields.isEmpty, var value = resolve(base) else {
-        throw ValueProblem(
-          check: "known-when-reached", message: "\(name) has no value here", at: location)
-      }
-      var reading = base
-      for field in fields {
-        value = try Operators.index(value, .string(field), at: location, reading: reading)
-        reading += "." + field
-      }
-      return value
+      return try read(name, at: location, resolve: resolve)
     }
     if let name = tagged["op"]?.stringValue, let args = tagged["args"]?.arrayValue {
       var values: [JSONValue] = []
       for arg in args { values.append(try evaluate(arg, at: location, resolve: resolve)) }
-      switch (name, values.count) {
-      case ("NOT", 1): return try Operators.not(values[0], at: location)
-      case ("-", 1): return try Operators.negate(values[0], at: location)
-      default:
-        guard let binary = BinaryOperator(rawValue: name), values.count == 2 else {
-          throw ValueProblem(
-            check: "wrong-operand", message: "\(name) isn't an operator", at: location)
-        }
-        return try Operators.apply(binary, values[0], values[1], at: location)
-      }
+      return try operate(name, values, at: location)
     }
     if let pieces = tagged["text"]?.arrayValue {
       var text = ""
@@ -76,6 +54,41 @@ package enum TaggedValues {
     throw ValueProblem(
       check: "wrong-operand", message: "a value the plan doesn't say how to work out: \(tagged)",
       at: location)
+  }
+
+  /// A read: its value, or, for a read with fields after its name
+  /// (`state.settings.mode`), its name's value indexed as brackets are.
+  private static func read(
+    _ name: String, at location: PlanLocation, resolve: (String) -> JSONValue?
+  ) throws(ValueProblem) -> JSONValue {
+    if let value = resolve(name) { return value }
+    let (base, fields) = split(name)
+    guard !fields.isEmpty, var value = resolve(base) else {
+      throw ValueProblem(
+        check: "known-when-reached", message: "\(name) has no value here", at: location)
+    }
+    var reading = base
+    for field in fields {
+      value = try Operators.index(value, .string(field), at: location, reading: reading)
+      reading += "." + field
+    }
+    return value
+  }
+
+  /// An operator applied to its operands, worked out.
+  private static func operate(_ name: String, _ values: [JSONValue], at location: PlanLocation)
+    throws(ValueProblem) -> JSONValue
+  {
+    switch (name, values.count) {
+    case ("NOT", 1): return try Operators.not(values[0], at: location)
+    case ("-", 1): return try Operators.negate(values[0], at: location)
+    default:
+      guard let binary = BinaryOperator(rawValue: name), values.count == 2 else {
+        throw ValueProblem(
+          check: "wrong-operand", message: "\(name) isn't an operator", at: location)
+      }
+      return try Operators.apply(binary, values[0], values[1], at: location)
+    }
   }
 
   /// A read's name, `[<module>::…]<namespace>.<name>`, and the fields after it.

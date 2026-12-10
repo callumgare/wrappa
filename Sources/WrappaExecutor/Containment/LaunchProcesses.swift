@@ -1,0 +1,240 @@
+import Darwin
+import Foundation
+
+/// The processes of a launch, found as best the launcher can, as a launch is unsandboxed
+/// (docs/app-runtime.md § "The launch's processes"): what it started, to wait for it at a
+/// step's end and to end it when the person quits. Best first:
+///
+/// - **the responsible pid**, which every process an app opened through LaunchServices
+///   starts keeps, however far down; trusted only when the launcher is responsible for
+///   itself, and only for the whole launch, not a step;
+/// - **`WRAPPA_LAUNCH`** in its environment (`<launch>:<step>`), which it keeps unless it
+///   clears its environment;
+/// - **its session**: each program the launch starts is in a session of its own, which
+///   its ordinary children stay in;
+/// - **its parent chain**, which a process that's been reparented loses.
+///
+/// See docs/implementation-notes.md § "The launcher's windows" (the responsible pid,
+/// agreed) and docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" (a fully
+/// detached process may be missed).
+package struct LaunchProcesses: Sendable {
+  /// The variable each process the launch starts is given, naming the launch and its
+  /// step (docs/app-runtime.md § "The launch's processes").
+  package static let variable = "WRAPPA_LAUNCH"
+
+  /// The launch's id, a new UUID for each launch.
+  package let launch: String
+  /// The launcher's own pid, never one of the launch's processes.
+  package let launcher: pid_t
+  /// When the launcher started: a process older than it can't be the launch's.
+  let launcherStarted: Double?
+  /// The responsible-pid lookup, kept only when it can be trusted.
+  package let responsible: ResponsibleProcess?
+
+  package init(
+    launch: String, launcher: pid_t = getpid(),
+    responsible: ResponsibleProcess? = ResponsibleProcess.find()
+  ) {
+    self.launch = launch
+    self.launcher = launcher
+    launcherStarted = ProcessTableScan.facts(of: launcher)?.started
+    self.responsible = responsible.flatMap { $0.isTrusted(for: launcher) ? $0 : nil }
+  }
+
+  /// `WRAPPA_LAUNCH`'s value for what a step starts: `<launch>:<step>`, the one program
+  /// of a one-program launch being step 1. It's wrappa's own, to be passed on and not
+  /// read.
+  package func marker(step: Int) -> String { "\(launch):\(step)" }
+
+  /// The launch's processes alive now (`step` nil), or one step's: those `roots` (the
+  /// processes the step started itself, each in a session of its own) and what they
+  /// started. The launcher is never among them.
+  package func members(step: Int? = nil, roots: [pid_t] = []) -> [pid_t] {
+    members(step: step, roots: roots, in: ProcessTableScan.all(since: launcherStarted))
+  }
+
+  /// `members`, from a list of processes given rather than read: for tests.
+  package func members(step: Int?, roots: [pid_t], in table: [ProcessFacts]) -> [pid_t] {
+    let parents = Dictionary(table.map { ($0.pid, $0.parent) }, uniquingKeysWith: { one, _ in one })
+    let rootSet = Set(roots)
+    let launchPrefix = launch + ":"
+    return table.compactMap { process in
+      guard process.pid != launcher, process.pid > 1 else { return nil }
+      if step == nil, let responsible, responsible.responsible(for: process.pid) == launcher {
+        return process.pid
+      }
+      if let marker = process.marker {
+        if step.map({ marker == self.marker(step: $0) }) ?? marker.hasPrefix(launchPrefix) {
+          return process.pid
+        }
+      }
+      if rootSet.contains(process.pid) || rootSet.contains(process.session) {
+        return process.pid
+      }
+      // Up its parents, as far as they're known, to a root, or the launcher for the
+      // whole launch.
+      var parent = process.parent
+      for _ in 0..<64 where parent > 1 {
+        if rootSet.contains(parent) || (step == nil && parent == launcher) { return process.pid }
+        guard let next = parents[parent] else { break }
+        parent = next
+      }
+      return nil
+    }
+  }
+
+  /// Sends a signal to each.
+  package static func signal(_ pids: [pid_t], _ signal: Int32) {
+    for pid in pids { kill(pid, signal) }
+  }
+}
+
+/// What the launcher reads of a process to tell whether it's the launch's.
+package struct ProcessFacts: Sendable, Hashable {
+  package var pid: pid_t
+  package var parent: pid_t
+  package var session: pid_t
+  /// Its `WRAPPA_LAUNCH`, as it was started with it; nil without one, or when it can't be
+  /// read.
+  package var marker: String?
+  /// When it started, in seconds since 1970.
+  var started: Double?
+
+  package init(pid: pid_t, parent: pid_t, session: pid_t, marker: String?) {
+    self.pid = pid
+    self.parent = parent
+    self.session = session
+    self.marker = marker
+  }
+}
+
+/// Reading the process table: this account's processes, their parents and sessions, and
+/// their environments' `WRAPPA_LAUNCH` (`KERN_PROCARGS2`). It's read only when it's
+/// needed (at a step's end and a quit), as it costs a little for each process.
+enum ProcessTableScan {
+  /// The account's processes alive now, but zombies, started no earlier than `since`.
+  static func all(since: Double?) -> [ProcessFacts] {
+    var count = proc_listallpids(nil, 0)
+    guard count > 0 else { return [] }
+    // Room for processes started since it was counted.
+    count += 64
+    var pids = [pid_t](repeating: 0, count: Int(count))
+    let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+    guard found > 0 else { return [] }
+    var buffer = Arguments()
+    return pids.prefix(Int(found)).compactMap { pid in
+      guard var facts = facts(of: pid) else { return nil }
+      if let since, let started = facts.started, started < since { return nil }
+      facts.marker = buffer.environment(of: pid, named: LaunchProcesses.variable)
+      return facts
+    }
+  }
+
+  /// One process's parent, session and start, if it's alive, this account's and not a
+  /// zombie.
+  static func facts(of pid: pid_t) -> ProcessFacts? {
+    var info = proc_bsdinfo()
+    let size = Int32(MemoryLayout<proc_bsdinfo>.size)
+    guard proc_pidinfo(pid, PROC_PIDTBSDINFO, 0, &info, size) == size,
+      info.pbi_uid == getuid(),
+      // SZOMB, from sys/proc.h: ended, waiting to be reaped.
+      info.pbi_status != 5
+    else { return nil }
+    var facts = ProcessFacts(
+      pid: pid, parent: pid_t(info.pbi_ppid), session: getsid(pid), marker: nil)
+    facts.started = Double(info.pbi_start_tvsec) + Double(info.pbi_start_tvusec) / 1_000_000
+    return facts
+  }
+
+  /// A buffer for `KERN_PROCARGS2`, read again for each process.
+  struct Arguments {
+    private var bytes: [UInt8]
+
+    init() {
+      var size = MemoryLayout<Int32>.size
+      var maximum: Int32 = 0
+      var name: [Int32] = [CTL_KERN, KERN_ARGMAX]
+      if sysctl(&name, 2, &maximum, &size, nil, 0) != 0 || maximum <= 0 { maximum = 1 << 20 }
+      bytes = [UInt8](repeating: 0, count: Int(maximum))
+    }
+
+    /// A variable from the environment the process was started with; nil if it has none
+    /// or it can't be read.
+    mutating func environment(of pid: pid_t, named variable: String) -> String? {
+      var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+      var size = bytes.count
+      let read = bytes.withUnsafeMutableBytes { raw in
+        sysctl(&name, 3, raw.baseAddress, &size, nil, 0)
+      }
+      guard read == 0, size > MemoryLayout<Int32>.size else { return nil }
+      return Self.variable(variable, in: bytes[..<size])
+    }
+
+    /// `KERN_PROCARGS2`'s layout: `argc`, the executable's path, padding, `argc`
+    /// arguments, then the environment, each string ending in a 0.
+    static func variable(_ variable: String, in bytes: ArraySlice<UInt8>) -> String? {
+      guard bytes.count > 4 else { return nil }
+      let start = bytes.startIndex
+      let count = Int(
+        UInt32(bytes[start]) | UInt32(bytes[start + 1]) << 8 | UInt32(bytes[start + 2]) << 16
+          | UInt32(bytes[start + 3]) << 24)
+      var index = start + 4
+      func skipString() {
+        while index < bytes.endIndex && bytes[index] != 0 { index += 1 }
+      }
+      func skipZeros() {
+        while index < bytes.endIndex && bytes[index] == 0 { index += 1 }
+      }
+      skipString()
+      skipZeros()
+      for _ in 0..<count {
+        skipString()
+        index += 1
+      }
+      let prefix = Array((variable + "=").utf8)
+      while index < bytes.endIndex && bytes[index] != 0 {
+        let begin = index
+        skipString()
+        let entry = bytes[begin..<index]
+        if entry.starts(with: prefix) {
+          return String(decoding: entry.dropFirst(prefix.count), as: UTF8.self)
+        }
+        index += 1
+      }
+      return nil
+    }
+  }
+}
+
+/// The process macOS holds responsible for another: for every process an app opened
+/// through LaunchServices starts, however far down, the app. It's private SPI
+/// (`responsibility_get_pid_responsible_for_pid`, in libquarantine, which libSystem
+/// loads), found with `dlsym`, so a macOS without it is skipped, with no error
+/// (docs/implementation-notes.md § "The launcher's windows").
+package struct ResponsibleProcess: Sendable {
+  package static let symbol = "responsibility_get_pid_responsible_for_pid"
+
+  private let lookup: @Sendable (pid_t) -> pid_t
+
+  package init(lookup: @escaping @Sendable (pid_t) -> pid_t) {
+    self.lookup = lookup
+  }
+
+  /// The SPI, if this macOS has it.
+  package static func find(symbol: String = symbol) -> ResponsibleProcess? {
+    // RTLD_DEFAULT: every image loaded, libSystem's included.
+    guard let address = dlsym(UnsafeMutableRawPointer(bitPattern: -2), symbol) else {
+      return nil
+    }
+    typealias Function = @convention(c) (pid_t) -> pid_t
+    let function = unsafeBitCast(address, to: Function.self)
+    return ResponsibleProcess { function($0) }
+  }
+
+  package func responsible(for pid: pid_t) -> pid_t { lookup(pid) }
+
+  /// Whether a match means anything: only when the launcher is responsible for itself,
+  /// as it is when LaunchServices opened it. Run from a terminal or a test, every
+  /// process is the terminal's.
+  package func isTrusted(for launcher: pid_t) -> Bool { lookup(launcher) == launcher }
+}

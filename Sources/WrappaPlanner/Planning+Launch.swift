@@ -10,8 +10,8 @@ extension Planning {
   /// (docs/wrappfile/syntax.md § "Options" - before a LAUNCH's program), each text
   /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). It's planned at
   /// the build's end: a state is read at its value there, and `${platform.…}` when the
-  /// app is opened, so tagged as an expression (docs/execution-model.md § "When a value
-  /// is known").
+  /// app is opened, so tagged as an expression:
+  /// docs/execution-model.md § "When a value is known".
   mutating func planLaunch(_ node: Node) {
     scope.inLaunch = true
     defer { scope.inLaunch = false }

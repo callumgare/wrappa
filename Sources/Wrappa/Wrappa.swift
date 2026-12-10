@@ -4,6 +4,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaLauncherRevision
 @_exported import WrappaPlanner
+import WrappaValues
 
 @_exported import struct WrappaCoreInstructions.Checksum
 @_exported import struct WrappaCoreInstructions.ChecksumError
@@ -252,16 +253,12 @@ extension BuildRequest.InputValue {
 }
 
 extension Mac {
-  /// The Mac wrappa is running on.
+  /// The Mac wrappa is running on: its own architecture, not this process's, so a build
+  /// under Rosetta on Apple silicon still reads `arm64`
+  /// (docs/wrappfile/value-expressions.md § "The Mac").
   static var this: Mac {
-    #if arch(arm64)
-      let arch = "arm64"
-    #else
-      let arch = "x86_64"
-    #endif
-    let version = ProcessInfo.processInfo.operatingSystemVersion
-    return Mac(
-      arch: arch, macos: "\(version.majorVersion).\(version.minorVersion)",
+    Mac(
+      arch: HostMac.arch, macos: HostMac.macos,
       home: FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false))
   }
 }

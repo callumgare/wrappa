@@ -165,6 +165,7 @@ func temporaryFolder(_ name: String) throws -> URL {
         #expect(
           try testJSON(decoded.json).removingKey("programs") == actual.removingKey("programs"),
           "a plan read back from its JSON differs")
+        try expectLaunchReadersAgree(plan, fixture.name)
       }
     } catch {
       #expect(expectsError, "failed: \(error)")
@@ -346,33 +347,6 @@ func temporaryFolder(_ name: String) throws -> URL {
       }
     }
     return .object(description)
-  }
-
-  /// Runs the app's launcher directly, with `HOME` a folder of its own, and reads the
-  /// marker its program wrote there.
-  func runApp(_ contents: URL, run: [String: WrappaTestSupport.JSONValue], work: URL) throws
-    -> WrappaTestSupport.JSONValue
-  {
-    let home = work.appending(path: "home", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
-    let result = try runProgram(
-      contents.appending(path: "MacOS/wrappa-launcher").path(percentEncoded: false), [],
-      environment: ["HOME": home.path(percentEncoded: false), "PATH": "/usr/bin:/bin"])
-    var found: [String: WrappaTestSupport.JSONValue] = [
-      "exit-status": .number(Double(result.status))
-    ]
-    if case .string(let marker)? = run["marker"] {
-      found["marker"] = .string(marker)
-      if let text = try? String(
-        contentsOf: home.appending(path: marker), encoding: .utf8)
-      {
-        found["marker-contents"] = .string(text)
-      }
-    }
-    if result.status != 0 {
-      found["stderr"] = .string(result.errorOutput)
-    }
-    return .object(found)
   }
 }
 

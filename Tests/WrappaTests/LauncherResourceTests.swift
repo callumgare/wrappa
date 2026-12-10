@@ -70,6 +70,19 @@ func bundledLauncher() throws -> URL {
     }
   }
 
+  /// The launcher the product ships runs a launch, as the debug-built one the other
+  /// tests run does: a smoke test, so a stale or broken bundled binary can't hide behind
+  /// the debug one.
+  @Test func theBundledLauncherRunsALaunchHeadless() throws {
+    let app = try FakeApp(launchJSON: launchJSON(path: "MacOS/tool"), bundled: true)
+    defer { app.remove() }
+    try app.writeTool(#"echo ran > "$RECORD"; exit 3"#)
+    let result = try app.run()
+    #expect(result.status == 3, "\(result.errorOutput)")
+    #expect(try app.recorded() == ["ran"])
+    #expect(app.errorShown()?.contains("status 3") == true)
+  }
+
   /// The bundled binary keeps the mode `.copy` was given it, so a build can copy it in.
   @Test func theBundledLauncherIsExecutable() throws {
     let launcher = try bundledLauncher()
