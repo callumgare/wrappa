@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [{"name": "fonts", "value": ["arial"]}], "arguments": ["SharedSupport/fonts/"], "context": {"used-in": "launch", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "d1", "error": {"$matches": "only be used in a build"}, "steps": {"$absent": true}}}

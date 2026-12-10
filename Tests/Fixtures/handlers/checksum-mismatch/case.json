@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\""
+  ],
+  "about": "A handler whose file doesn't match its --checksum fails, and isn't run.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts",
+    "checksum": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

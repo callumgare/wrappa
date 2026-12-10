@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint", "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [{"name": "fonts", "value": {"unknown": "${input.fonts}"}}], "arguments": ["SharedSupport/fonts/"], "context": {"used-in": "build", "stage": "game", "folder": "$WORK"}}}
+{"←": {"type": "response", "id": "k1", "unchecked": true, "error": {"$absent": true}, "steps": {"$absent": true}}}

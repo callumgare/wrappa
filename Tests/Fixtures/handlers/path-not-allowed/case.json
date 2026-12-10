@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\"",
+    "docs/isolation.md § \"Paths outside the app\""
+  ],
+  "about": "A handler at a path the build may not read, neither allowed nor pinned, fails, and isn't run.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts"
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

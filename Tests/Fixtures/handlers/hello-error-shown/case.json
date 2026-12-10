@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The handshake\""
+  ],
+  "about": "A handler that can't speak any version wrappa offers answers hello with an error, and the ask fails showing its text.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

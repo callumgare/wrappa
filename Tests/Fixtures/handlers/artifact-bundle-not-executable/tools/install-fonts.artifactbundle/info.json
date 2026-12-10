@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0",
+  "artifacts": {
+    "install-fonts": {
+      "type": "staticLibrary",
+      "version": "1.0.0",
+      "variants": [
+        {
+          "path": "install-fonts/arm64/install-fonts",
+          "supportedTriples": [
+            "arm64-apple-macosx"
+          ]
+        }
+      ]
+    }
+  }
+}

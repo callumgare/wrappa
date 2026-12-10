@@ -73,6 +73,18 @@ let package = Package(
     // The long-running processes process fixtures start (Tests/Fixtures/README.md); never
     // a product. `swift test` builds it beside the test bundles.
     .executableTarget(name: "wrappa-test-helper", path: "Tests/WrappaTestHelper"),
+    // The kit types the handler fixtures' kit cases drive, linked by the test handler and,
+    // for the in-process transport, by the tests; never a product.
+    .target(
+      name: "WrappaTestHandlerTypes", dependencies: ["WrappaExtensionKit"],
+      path: "Tests/WrappaTestHandlerTypes"),
+    // The executable handler the handler fixtures register and drive: a transcript's
+    // replay, and the kit types as one program (Tests/Fixtures/README.md, under
+    // `handlers/`); never a product. `swift test` builds it beside the test bundles.
+    .executableTarget(
+      name: "wrappa-test-handler",
+      dependencies: ["WrappaExtensionKit", "WrappaTestHandlerTypes"],
+      path: "Tests/WrappaTestHandler"),
 
     .testTarget(name: "WrappaSyntaxTests", dependencies: ["WrappaSyntax", "WrappaTestSupport"]),
     .testTarget(
@@ -89,7 +101,8 @@ let package = Package(
       name: "WrappaExecutorTests", dependencies: ["WrappaExecutor", "WrappaTestSupport"]),
     .testTarget(name: "WrappaLaunchTests", dependencies: ["WrappaLaunch", "WrappaTestSupport"]),
     .testTarget(
-      name: "WrappaTests", dependencies: ["Wrappa", "WrappaLaunch", "WrappaTestSupport"]),
+      name: "WrappaTests",
+      dependencies: ["Wrappa", "WrappaLaunch", "WrappaTestSupport", "WrappaTestHandlerTypes"]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]

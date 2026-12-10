@@ -322,6 +322,140 @@ cases: `--on-quit=<file>` makes SIGTERM, SIGINT and SIGHUP each append
 and with `daemonize`, `--ready`'s file is made by the daemon, once it has
 left its session.
 
+## `handlers/`
+
+Executable handlers and the protocol
+([extension-protocol.md](../../docs/extensions/extension-protocol.md)), as
+recorded exchanges: what wrappa sends, what a scripted handler answers, and
+what wrappa concludes. [`handlers/README.md`](handlers/README.md) maps the
+cases. **M5a teaches the runner this format**; until then its cases are
+pending.
+
+### The handlers
+
+- **`wrappa-test-handler`** (`Tests/WrappaTestHandler/`, Swift, test-only,
+  never a product), which `swift test` builds beside the test helper:
+  - **its replay mode** plays a transcript, below. A case's `case.json`
+    `replay`, `{"bin/handler": "transcript.jsonl"}`, has the runner copy
+    the program to that path in the case's copy, and the transcript beside
+    it as `bin/handler.replay.jsonl`, which the program plays when it's
+    started with no arguments (`wrappa-test-handler replay <transcript>`
+    plays one given). So a registered path is the program itself, as no
+    `REGISTER` passes arguments.
+  - **its kit mode** (no transcript beside it) serves the kit types in
+    `KitProgram.swift` as one `WrappaHandlerProgram`.
+  - `$HANDLER`, in a Wrappfile or `case.json`, is replaced by its path, as
+    `$HELPER` is; a case that writes it runs in a copy of itself, and its
+    `allow-paths` must cover it. (For the cases that register it in a
+    Wrappfile, which M5b on add, with the `lint`, `plan`, `build`, `launch`
+    and `tool` values of `do` that run one as those areas do.)
+- **`/bin/sh` scripts** in a case's folder, using nothing but the shell, so
+  a handler is shown to work on a Mac without Xcode's tools. No case's
+  handler is run by `python3`, `swift` or anything else the developer
+  tools bring.
+
+### Transcripts
+
+A transcript is JSON lines, each one object, played in order by the replay
+handler:
+
+- `{"→": <pattern>}`: wrappa must send a message matching the pattern, as a
+  subset (the rules above: `$absent`, `$matches`, and `{"$any": true}`,
+  anything present). `{"$capture": "<k>"}` matches anything present and
+  keeps it; `{"$ref": "<k>"}` matches what was kept. With `"or-end": true`,
+  wrappa may close its end here instead, which ends the replay as done (a
+  process wrappa had no more for).
+- `{"←": <message>}`: sent as one line, each `{"$ref": "<k>"}` replaced by
+  what was kept (the id wrappa gave a request).
+- `{"←raw": "<text>"}`: sent as written, then a line break: a line that
+  isn't JSON.
+- `{"stdout": "<text>"}`, `{"stderr": "<text>"}`: a line written there.
+- `{"→end": true}`: wrappa must close its end of descriptor 3 here.
+- `{"none-within": <seconds>}`: wrappa must send nothing for that long.
+  The one wait a transcript has, to show something isn't sent, never to
+  wait for something to happen.
+- `{"hang": true}`: nothing more is read or sent until the process is
+  ended (a signal at its default ends it).
+- `{"exit": <status>}`: exits at once.
+
+Once the last `→` (or `→end`) line has matched, before what follows it is
+played, the replay writes `replay: done` to standard error. When wrappa
+sends something else, it writes `replay: mismatch at line <n>: <why>`,
+answers that message (a request, or `hello`) with an `error` naming the
+mismatch, and exits 3. Once the transcript is played, it waits for wrappa
+to close its end, and any message before that is a mismatch.
+
+### Asking a handler (`"do": "ask"`)
+
+wrappa's side of the transport, below the planner: the case's handler is
+read as a `REGISTER` line reads it, and asked what a plan would ask it, in
+the planning sandbox, through what the planner asks through (so signatures
+are cached as a plan's are). Every case runs in a copy of itself, as one
+with a `server` does (`$CASE_DIR` is the copy), in `mac` (given without
+`home`). `case.json`'s keys:
+
+- **`register`**: `{"path": "<from the case's folder>", "checksum":
+  "sha256:…"}`, a `REGISTER`'s path and `--checksum`, the case's folder the
+  registering file's.
+- **`replay`**, above; **`request`**'s `allow-paths`, `allow-net-reqs` and
+  `search-path`, as `plan/`'s; **`server`**, as under "Downloads and
+  archives" (`$SERVER` is replaced in the case's `.json` files, so a script
+  reads its URL from one).
+- **`asks`**: a list, each sent in order once the last is answered:
+  `{"send": {"provider", "action", "phase", "name"?, …the action's
+  properties}}`, with `before`, done first: `{"copy": {"<path>": "<case
+  file>"}}` (the case's file copied over the path, its modification time
+  moved on as `touch` moves it), and `{"handler-gone": true}` (wait until
+  no process runs from the case's copy, so a handler that exits between
+  requests has exited before the next is sent, rather than racing it).
+  `"new-wrappa": true` asks through another `Wrappa`, with the same
+  configuration. **`asks-at-once`**: `true` sends them all at once instead.
+- **`handler-time-limit`**: seconds, given to the `Wrappa` in place of the
+  time limits on `hello` and the asking actions, as a debug build's
+  `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (implementation-notes.md § "Code
+  instructions").
+- **`beside`**: `{"<name>": "<text>"}`, files written in the folder that
+  holds the case's copy, which is outside what the build may read.
+- **`after`**'s `absent`, paths that mustn't be there.
+
+Checked once every ask is answered and wrappa has ended its handlers' processes
+(as a finished plan does):
+
+- **`answers.json`**, a list, one entry an ask: `{"response": <the
+  handler's response message, as a subset>}`, or `{"error": …}`, the ask's
+  failure as `error.json` states one (`{"code": "problems", "problems":
+  [{"check": "handler-failed"}]}`), with `message-contains` and
+  `message-lacks`, texts its message (or a problem's) must and mustn't hold.
+- **`log.json`**: the entries given to `Configuration.log`, each
+  `{"level", "category", "message"}`, checked as `events.json` is. A
+  handler's standard output and error while it's asked are each a line in
+  the `handlers` category.
+- **`requests.json`**: every request the case's server got.
+- **The replay**: for a case with `replay`, the `handlers` log must hold
+  `replay: done` and no `replay: mismatch`.
+- **No process is left**: none whose arguments hold the case's copy's path
+  may be running. Any found is killed, and the case fails.
+
+### Kit cases (`"do": "kit"`, `kit-*`)
+
+`WrappaExtensionKit`'s side: `exchange.jsonl`, lines as a transcript's,
+where the test driver plays wrappa: it sends each `→` line (`{"$ref":
+"<k>"}` replaced; `{"→raw": "<text>"}` sends text as written; `{"→end":
+true}` closes its end) and matches each `←` line the handler sends, as a
+subset, `{"$capture": "<k>"}` keeping a value. `$WORK`, a folder of the
+test's holding empty `tree/` and `temp/`, is replaced in it.
+
+- **`transports`**: `["program", "in-process"]` unless it says otherwise.
+  As a **program**, the exchange is played with `wrappa-test-handler` in
+  kit mode, started as wrappa starts a handler (descriptor 3, unsandboxed:
+  `HandlerDriver`). **In-process**, it's played with the kit's
+  `HandlerServer` serving the same types directly, the driver answering the
+  handler's own requests, `hello` given to its handshake: the same lines
+  must match either way (implementation-notes.md § "Code instructions":
+  both transports, one answer).
+- **`exit-status`**: as a program, once the exchange is played, it must
+  exit with this (`"0"`, or `"signal <n>"`).
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

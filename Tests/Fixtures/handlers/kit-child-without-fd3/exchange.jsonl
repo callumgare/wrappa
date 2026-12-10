@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "CHILD-FD3", "instruction": "CHILD-FD3", "options": [], "arguments": [], "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "d1", "error": "fd 3 in a child: closed"}}

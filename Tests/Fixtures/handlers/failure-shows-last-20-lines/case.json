@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/swift-api.md § \"Configuring\""
+  ],
+  "about": "Everything a handler writes while it's asked is logged in the handlers category, and a request it fails is reported with the last 20 lines it wrote.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

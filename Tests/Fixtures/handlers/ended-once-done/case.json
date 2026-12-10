@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\""
+  ],
+  "about": "Once wrappa has no more for a process it closes its end of descriptor 3, then ends with SIGTERM one that doesn't exit: none is left running.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

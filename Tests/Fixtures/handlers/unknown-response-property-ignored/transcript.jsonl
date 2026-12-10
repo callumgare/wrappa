@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "g"}, "provider": "instruction", "action": "signature", "phase": "lint", "name": "INSTALL-FONTS"}}
+{"←": {"type": "response", "id": {"$ref": "g"}, "signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}, "colour": "blue"}}

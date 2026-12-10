@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Where it can be used\"",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+  ],
+  "about": "A use planned where the type can't be used (a build-only instruction in a launch) is refused, saying where it can be.",
+  "do": "kit"
+}

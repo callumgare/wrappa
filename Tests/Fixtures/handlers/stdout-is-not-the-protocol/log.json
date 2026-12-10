@@ -1,0 +1,12 @@
+[
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "cabextract: extracting data1.cab"
+        }
+      }
+    ]
+  }
+]

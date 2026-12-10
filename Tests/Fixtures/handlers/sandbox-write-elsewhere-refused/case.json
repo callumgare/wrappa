@@ -1,0 +1,34 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+  ],
+  "about": "While asked, a handler writes nothing outside its own temporary folder, even where the build may read: it reports what it couldn't do, and nothing is written.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ],
+  "after": {
+    "absent": [
+      "$CASE_DIR/written.txt"
+    ]
+  }
+}

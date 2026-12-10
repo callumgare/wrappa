@@ -1,0 +1,40 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\""
+  ],
+  "about": "A handler that exits between requests fails nothing: the next request is sent to a fresh process.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "GREET"
+      },
+      "before": {
+        "handler-gone": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "g"}, "provider": "instruction", "action": "signature", "phase": "lint", "name": "INSTALL-FONT"}}
+{"←": {"type": "response", "id": {"$ref": "g"}, "error": "this program serves no instruction INSTALL-FONT"}}

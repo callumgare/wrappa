@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\"",
+    "docs/isolation.md § \"Paths outside the app\""
+  ],
+  "about": "A handler pinned by --checksum (its file's SHA-256) needs no allowing.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts",
+    "checksum": "sha256:428dd82851825613e9f5bea5e99d378f54a7bb31d1fbee6486f0f490e195406b"
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

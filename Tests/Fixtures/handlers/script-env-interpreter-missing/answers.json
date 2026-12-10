@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "program-not-found"
+        }
+      ],
+      "message-contains": [
+        "wrappa-no-such-interpreter"
+      ]
+    }
+  }
+]

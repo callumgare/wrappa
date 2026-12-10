@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Signatures\"",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\"",
+    "docs/extensions/executable-handlers.md § \"Where it can be used\""
+  ],
+  "about": "A type usable only in a launch says so in its signature's used-in.",
+  "do": "kit"
+}

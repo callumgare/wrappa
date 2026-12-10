@@ -1,0 +1,33 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "A line that isn't JSON fails the ask, naming it.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

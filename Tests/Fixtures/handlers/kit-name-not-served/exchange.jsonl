@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "g1", "provider": "instruction", "action": "signature", "phase": "lint", "name": "INSTALL-FONT"}}
+{"←": {"type": "response", "id": "g1", "error": {"$any": true}, "signature": {"$absent": true}}}

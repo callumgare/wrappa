@@ -1,0 +1,12 @@
+[
+  {
+    "response": {
+      "variant": "arm64",
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  }
+]

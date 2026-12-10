@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+  ],
+  "about": "While asked, a handler can't read a file outside what the build may read, so it reports what it couldn't do.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ],
+  "beside": {
+    "secret.txt": "the person's own notes\n"
+  }
+}

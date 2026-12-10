@@ -1,0 +1,54 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Signatures\"",
+    "docs/extensions/extension-protocol.md § \"The actions\""
+  ],
+  "about": "A signature is asked once for each implementation and name: asked again, wrappa answers from its cache.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "GREET"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "GREET"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\""
+  ],
+  "about": "Two asks made at once never reach one process together: a process is sent a request only once it has answered the last (a second process for the second is as good).",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "GREET"
+      }
+    }
+  ],
+  "asks-at-once": true
+}

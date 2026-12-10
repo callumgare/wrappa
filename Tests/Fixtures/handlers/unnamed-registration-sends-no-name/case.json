@@ -1,0 +1,43 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "A request to an editor, which registers no name, carries none.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "editor",
+        "action": "describe",
+        "phase": "plan",
+        "target": "Resources/drift.cfg",
+        "options": [
+          {
+            "name": "set",
+            "value": "fullscreen=1"
+          }
+        ],
+        "create": false,
+        "context": {
+          "used-in": "build",
+          "folder": "$CASE_DIR"
+        }
+      }
+    }
+  ]
+}

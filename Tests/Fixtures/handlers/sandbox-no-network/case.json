@@ -1,0 +1,38 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The planning sandbox\""
+  ],
+  "about": "While asked, a handler has no network: a request to a local server never reaches it, and the handler reports what it couldn't do.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ],
+  "server": {
+    "routes": {
+      "/catalogue.json": [
+        {
+          "body": "arial times"
+        }
+      ]
+    }
+  }
+}

@@ -11,6 +11,11 @@ import WrappaTestSupport
     #expect(try difference(#"{"a": 1}"#, #"{"a": 1, "b": 2}"#) == nil)
   }
 
+  @Test func anyMatchesWhateverIsThere() throws {
+    #expect(try difference(#"{"a": {"$any": true}}"#, #"{"a": [1, {"b": null}]}"#) == nil)
+    #expect(try difference(#"{"a": {"$any": true}}"#, #"{"b": 1}"#)?.path == "$.a")
+  }
+
   @Test func failsOnAMissingKey() throws {
     let found = try difference(#"{"a": 1, "b": 2}"#, #"{"a": 1}"#)
     #expect(found?.path == "$.b")

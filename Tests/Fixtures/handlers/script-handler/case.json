@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\"",
+    "docs/extensions/extension-protocol.md § \"Messages\""
+  ],
+  "about": "A /bin/sh script is a handler: run by its interpreter, it reads and writes descriptor 3 with nothing but the shell.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

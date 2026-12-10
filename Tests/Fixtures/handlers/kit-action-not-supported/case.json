@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "An action the provider doesn't have is answered with an error.",
+  "do": "kit"
+}

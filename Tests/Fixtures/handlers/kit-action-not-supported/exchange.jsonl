@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "x1", "provider": "instruction", "action": "frobnicate", "phase": "plan", "name": "INSTALL-FONTS"}}
+{"←": {"type": "response", "id": "x1", "error": {"$any": true}}}

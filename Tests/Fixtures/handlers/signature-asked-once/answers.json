@@ -1,0 +1,38 @@
+[
+  {
+    "response": {
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  },
+  {
+    "response": {
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  },
+  {
+    "response": {
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  },
+  {
+    "response": {
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  }
+]

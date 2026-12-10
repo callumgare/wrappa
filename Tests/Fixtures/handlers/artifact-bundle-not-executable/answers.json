@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "handler-unusable"
+        }
+      ],
+      "message-contains": [
+        "install-fonts.artifactbundle"
+      ]
+    }
+  }
+]

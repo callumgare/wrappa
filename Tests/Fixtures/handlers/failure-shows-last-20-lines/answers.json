@@ -1,0 +1,20 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "refused"
+        }
+      ],
+      "message-contains": [
+        "it went wrong",
+        "out-06",
+        "out-25"
+      ],
+      "message-lacks": [
+        "out-05"
+      ]
+    }
+  }
+]

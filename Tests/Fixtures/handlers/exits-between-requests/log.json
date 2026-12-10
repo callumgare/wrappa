@@ -1,0 +1,23 @@
+[
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "handler started"
+        }
+      },
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "handler started"
+        }
+      }
+    ],
+    "$only": {
+      "message": {
+        "$matches": "handler started"
+      }
+    }
+  }
+]

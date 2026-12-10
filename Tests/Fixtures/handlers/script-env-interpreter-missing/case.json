@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\""
+  ],
+  "about": "A script whose shebang names an interpreter by name, through /usr/bin/env, that's on no folder of the search path fails, naming it.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

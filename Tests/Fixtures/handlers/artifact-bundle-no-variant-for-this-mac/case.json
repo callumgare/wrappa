@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Registering one\""
+  ],
+  "about": "An artifact bundle with no variant for this Mac's triple fails, naming it.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "tools/install-fonts.artifactbundle"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

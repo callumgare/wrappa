@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "e"}, "provider": "editor", "action": "describe", "phase": "plan", "name": {"$absent": true}, "target": "Resources/drift.cfg"}}
+{"←": {"type": "response", "id": {"$ref": "e"}, "steps": []}}

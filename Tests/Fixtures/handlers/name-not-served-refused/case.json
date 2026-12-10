@@ -1,0 +1,33 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\"",
+    "docs/extensions/executable-handlers.md § \"Registering one\""
+  ],
+  "about": "A program asked for a name it doesn't serve answers with an error, and the registration fails where it's first asked, showing it.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONT"
+      }
+    }
+  ]
+}

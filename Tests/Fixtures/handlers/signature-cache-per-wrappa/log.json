@@ -1,0 +1,23 @@
+[
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "asked signature for INSTALL-FONTS"
+        }
+      },
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "asked signature for INSTALL-FONTS"
+        }
+      }
+    ],
+    "$only": {
+      "message": {
+        "$matches": "asked signature for INSTALL-FONTS"
+      }
+    }
+  }
+]

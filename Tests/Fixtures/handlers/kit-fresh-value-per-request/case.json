@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\"",
+    "docs/extensions/extension-protocol.md § \"Processes\""
+  ],
+  "about": "Each request is answered with a fresh value of the type: an option given in one request isn't carried into the next.",
+  "do": "kit"
+}

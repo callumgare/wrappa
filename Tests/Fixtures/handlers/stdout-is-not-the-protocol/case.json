@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/swift-api.md § \"Configuring\""
+  ],
+  "about": "What a handler prints on standard output while it's asked goes to wrappa's log, in the handlers category, never to the protocol.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

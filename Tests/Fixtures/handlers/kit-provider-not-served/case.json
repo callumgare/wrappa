@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "A request to a provider none of the program's types serves is answered with an error.",
+  "do": "kit"
+}

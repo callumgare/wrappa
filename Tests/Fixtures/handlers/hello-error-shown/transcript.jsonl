@@ -1,0 +1,2 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "error": "this handler needs wrappa-extension/3"}}

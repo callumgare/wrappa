@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\"",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+  ],
+  "about": "A program asked for a name none of its types serves answers with an error.",
+  "do": "kit"
+}

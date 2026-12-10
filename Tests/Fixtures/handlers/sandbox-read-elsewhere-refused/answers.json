@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "refused"
+        }
+      ],
+      "message-contains": [
+        "could not read secret.txt"
+      ]
+    }
+  }
+]

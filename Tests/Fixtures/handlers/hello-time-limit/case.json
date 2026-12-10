@@ -1,0 +1,35 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\"",
+    "docs/extensions/extension-protocol.md § \"Messages\"",
+    "docs/implementation-notes.md § \"Code instructions\""
+  ],
+  "about": "A handler that never answers hello is ended once its time limit passes (shortened to a second for the test), and the ask fails naming the handler and hello, with what it wrote.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ],
+  "handler-time-limit": 1
+}

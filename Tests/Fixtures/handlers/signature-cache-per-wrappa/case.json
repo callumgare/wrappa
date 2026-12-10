@@ -1,0 +1,38 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Signatures\""
+  ],
+  "about": "The signature cache lives as long as the Wrappa that asked: another Wrappa asks again.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    },
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      },
+      "new-wrappa": true
+    }
+  ]
+}

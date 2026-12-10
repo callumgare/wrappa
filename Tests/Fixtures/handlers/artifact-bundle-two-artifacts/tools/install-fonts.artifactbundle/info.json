@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "1.0",
+  "artifacts": {
+    "install-fonts": {
+      "type": "executable",
+      "version": "1.0.0",
+      "variants": [
+        {
+          "path": "install-fonts/arm64/install-fonts",
+          "supportedTriples": [
+            "arm64-apple-macosx"
+          ]
+        }
+      ]
+    },
+    "list-fonts": {
+      "type": "executable",
+      "version": "1.0.0",
+      "variants": [
+        {
+          "path": "list-fonts/arm64/list-fonts",
+          "supportedTriples": [
+            "arm64-apple-macosx"
+          ]
+        }
+      ]
+    }
+  }
+}

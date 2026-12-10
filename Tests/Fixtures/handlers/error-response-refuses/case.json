@@ -1,0 +1,47 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "A response with error refuses the request, its text shown.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "describe",
+        "phase": "plan",
+        "name": "INSTALL-FONTS",
+        "instruction": "INSTALL-FONTS",
+        "options": [
+          {
+            "name": "fonts",
+            "value": [
+              "zapf"
+            ]
+          }
+        ],
+        "arguments": [],
+        "context": {
+          "used-in": "build",
+          "stage": "game",
+          "folder": "$CASE_DIR"
+        }
+      }
+    }
+  ]
+}

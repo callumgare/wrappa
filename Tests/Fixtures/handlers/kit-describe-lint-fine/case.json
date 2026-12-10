@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\"",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+  ],
+  "about": "Linted, a use the body finds nothing wrong with is answered with nothing: no error, no steps, not unchecked.",
+  "do": "kit"
+}

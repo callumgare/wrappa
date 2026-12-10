@@ -1,0 +1,7 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "a"}, "action": "signature"}}
+{"none-within": 0.5}
+{"←": {"type": "response", "id": {"$ref": "a"}, "signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}}
+{"→": {"type": "request", "id": {"$capture": "b"}, "action": "signature"}, "or-end": true}
+{"←": {"type": "response", "id": {"$ref": "b"}, "signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}}

@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "g1", "provider": "instruction", "action": "signature", "phase": "lint", "name": "GREET"}}
+{"←": {"type": "response", "id": "g1", "signature": {"options": {"type": "object", "properties": {"name": {"type": "string", "default": "world"}}, "required": [], "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["launch"]}}}

@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "handler-failed"
+        }
+      ],
+      "message-contains": [
+        "nobody-asked"
+      ]
+    }
+  }
+]

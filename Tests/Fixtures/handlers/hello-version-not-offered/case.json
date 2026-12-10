@@ -1,0 +1,33 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The handshake\"",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "A handler that chooses a version wrappa didn't offer fails the ask, naming the version.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\"",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\""
+  ],
+  "about": "Linted, a body that reads an option whose value only a plan knows ends the check, answering unchecked.",
+  "do": "kit"
+}

@@ -1,0 +1,12 @@
+[
+  {
+    "response": {
+      "type": "response",
+      "signature": {
+        "used-in": [
+          "build"
+        ]
+      }
+    }
+  }
+]

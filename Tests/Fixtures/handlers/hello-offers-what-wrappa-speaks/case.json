@@ -1,0 +1,33 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The handshake\"",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\""
+  ],
+  "about": "wrappa's first message is hello, offering the one version it speaks, then each request carries its id, provider, action, phase and the registration's name.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "bin/handler"
+  },
+  "replay": {
+    "bin/handler": "transcript.jsonl"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/9"]}}
+{"←": {"type": "hello", "error": {"$any": true}, "protocol": {"$absent": true}}}

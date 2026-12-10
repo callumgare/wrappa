@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\"",
+    "docs/extensions/extension-protocol.md § \"Messages\""
+  ],
+  "about": "A handler that exits with a request unanswered fails it, reported with what it wrote.",
+  "do": "ask",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "register": {
+    "path": "handler.sh"
+  },
+  "request": {
+    "allow-paths": [
+      "$CASE_DIR"
+    ]
+  },
+  "asks": [
+    {
+      "send": {
+        "provider": "instruction",
+        "action": "signature",
+        "phase": "lint",
+        "name": "INSTALL-FONTS"
+      }
+    }
+  ]
+}

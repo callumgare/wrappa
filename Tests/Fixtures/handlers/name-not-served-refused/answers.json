@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "refused"
+        }
+      ],
+      "message-contains": [
+        "serves no instruction INSTALL-FONT"
+      ]
+    }
+  }
+]

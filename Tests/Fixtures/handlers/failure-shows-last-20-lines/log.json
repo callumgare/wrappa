@@ -1,0 +1,18 @@
+[
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "out-01"
+        }
+      },
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "out-25"
+        }
+      }
+    ]
+  }
+]

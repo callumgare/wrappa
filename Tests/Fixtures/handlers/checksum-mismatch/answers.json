@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "checksum-mismatch"
+        }
+      ],
+      "message-contains": [
+        "tools/install-fonts"
+      ]
+    }
+  }
+]

@@ -1,0 +1,32 @@
+[
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "asked signature for INSTALL-FONTS"
+        }
+      }
+    ],
+    "$only": {
+      "message": {
+        "$matches": "asked signature for INSTALL-FONTS"
+      }
+    }
+  },
+  {
+    "$inOrder": [
+      {
+        "category": "handlers",
+        "message": {
+          "$matches": "asked signature for GREET"
+        }
+      }
+    ],
+    "$only": {
+      "message": {
+        "$matches": "asked signature for GREET"
+      }
+    }
+  }
+]

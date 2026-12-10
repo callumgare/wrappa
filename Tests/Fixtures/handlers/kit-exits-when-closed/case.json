@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\""
+  ],
+  "about": "A kit program waits for its next request once it has answered one, and exits when wrappa closes its end of descriptor 3.",
+  "do": "kit",
+  "transports": [
+    "program"
+  ],
+  "exit-status": "0"
+}

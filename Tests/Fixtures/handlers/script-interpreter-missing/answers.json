@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "program-not-found"
+        }
+      ],
+      "message-contains": [
+        "/usr/local/bin/wrappa-no-such-interpreter"
+      ]
+    }
+  }
+]

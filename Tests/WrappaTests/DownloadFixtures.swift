@@ -42,7 +42,10 @@ final class PreparedFixture: @unchecked Sendable {
     var description: String
   }
 
-  static func prepare(_ original: FixtureCase) async throws -> PreparedFixture {
+  /// `copying` copies any case, as the `handlers/` cases always run in a copy.
+  static func prepare(_ original: FixtureCase, copying: Bool = false) async throws
+    -> PreparedFixture
+  {
     let manager = FileManager.default
     let info = try WrappaTestSupport.JSONValue(
       data: Data(contentsOf: original.file("case.json")))
@@ -50,7 +53,7 @@ final class PreparedFixture: @unchecked Sendable {
     let hasScript = manager.fileExists(atPath: script.path(percentEncoded: false))
     let wantsServer = info["server"] != nil
     // Builds in sequence change the case's files between builds, so run in a copy.
-    let wantsCopy = info["builds"] != nil
+    let wantsCopy = info["builds"] != nil || copying
     let wantsHelper = [original.file("Wrappfile"), original.file("case.json")].contains {
       guard let text = try? String(contentsOf: $0, encoding: .utf8) else { return false }
       return text.contains("$HELPER") || text.contains("$RUN")
@@ -261,7 +264,7 @@ func runWithDeadline(
 }
 
 /// Prepares a case, or skips it, saying why, when this Mac can't make what it needs.
-func prepared(_ fixture: FixtureCase) async throws -> PreparedFixture {
+func prepared(_ fixture: FixtureCase, copying: Bool = false) async throws -> PreparedFixture {
   if fixture.name == "unpack-dmg" {
     // Making the image and attaching it stall the whole Mac's disk image service where
     // it's stuck, as it was on the Mac this was written on (macOS 27.2), so the case is
@@ -271,7 +274,7 @@ func prepared(_ fixture: FixtureCase) async throws -> PreparedFixture {
     )
   }
   do {
-    return try await PreparedFixture.prepare(fixture)
+    return try await PreparedFixture.prepare(fixture, copying: copying)
   } catch let unavailable as PreparedFixture.Unavailable where fixture.name == "unpack-dmg" {
     // hdiutil can't make or attach images on a Mac whose disk image service is stuck
     // (seen on macOS 27.2: "Resource temporarily unavailable"), which isn't wrappa's to fix.

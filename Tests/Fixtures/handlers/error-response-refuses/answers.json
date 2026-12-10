@@ -1,0 +1,15 @@
+[
+  {
+    "error": {
+      "code": "problems",
+      "problems": [
+        {
+          "check": "refused"
+        }
+      ],
+      "message-contains": [
+        "the catalogue has no font called zapf"
+      ]
+    }
+  }
+]
