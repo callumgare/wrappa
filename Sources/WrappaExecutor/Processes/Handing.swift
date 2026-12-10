@@ -7,8 +7,8 @@ import Foundation
 /// and by a process group or session of their own (one no other of the step's processes
 /// was in when they were handed over), so a child that outlives its parent is still
 /// found. Each time it's asked, what it finds is remembered, so a child seen once stays
-/// found though its parent ends (docs/implementation-notes.md § "Programs a handler
-/// names").
+/// found though its parent ends.
+/// - docs/implementation-notes.md § "Programs a handler names"
 package struct Lineages<Key: Hashable & Sendable>: Sendable {
   private struct Lineage: Sendable {
     var known: Set<ProcessIdentity> = []
@@ -126,9 +126,9 @@ package struct Lineages<Key: Hashable & Sendable>: Sendable {
 /// process's share, and once the step is sealed (its own has ended), all that's left of
 /// it, as nothing else of it is left by then. What no lineage finds once it's sealed
 /// (a child that left its session through a parent that ended before it was ever looked
-/// at) is each process's, as it can only have come from what was handed over
-/// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's
-/// programs", docs/implementation-notes.md § "Programs a handler names").
+/// at) is each process's, as it can only have come from what was handed over.
+/// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+/// - docs/implementation-notes.md § "Programs a handler names"
 package final class Handing: Sendable {
   private struct State {
     var lineages = Lineages<ObjectIdentifier>()
