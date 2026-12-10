@@ -31,7 +31,9 @@ process, are the process's `stdout` and `stderr`, and so its `output`, as a
   as a message it doesn't understand, and fail the step. A child inherits
   descriptor 3 too, but a program doesn't write to it unless told to.
 - **A handler should close it in what it starts**, as WrappaExtensionKit
-  does, though wrappa doesn't rely on that.
+  does, though wrappa doesn't rely on that: a script starts a program with
+  `3>&-`, and a handler's end is its exit, not the descriptor closing,
+  which a program it started may hold open.
 
 Every message is an object with a `type`.
 

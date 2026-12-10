@@ -141,6 +141,12 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   [`ON BUILD END`](instructions.md#on-build-end) steps, as planned: a
   stage the build doesn't build at all (below) keeps its steps' numbers,
   so a step has the same number whether or not layers were restored.
+- **A step a handler takes part in** (an unpacker, a path scheme's
+  download, a command runner, an editor, a mount type) has, in
+  `step-started`, **`handled-by`**: the names of those handlers as
+  [extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)
+  writes them (`["zstd:2"]`), which the plain form shows after the step as
+  `# unpacked by zstd:2`. A step no handler takes part in has none.
 - **An end step is named by the stage whose `ON BUILD END` registered it**
   (`null` for a top level's), and positioned among the end steps:
   `position` and `of` count the end steps, in the order they run, not its

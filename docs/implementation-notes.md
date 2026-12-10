@@ -212,6 +212,33 @@ What's here is how they might be built.
   match), and for a build, one per sandbox profile, reused while the steps'
   needs are the same.
 
+## A handler's socket
+
+*Agreed; found by a spike, 2026-12-10 (`.local/spikes/2026-12-10-handler-fd3/`).*
+A `socketpair` end handed to a handler as descriptor 3 (`posix_spawn`'s
+`adddup2`) works both ways under `sandbox-exec`, with wrappa's step profile
+and the planning profile, for a Swift program and `/bin/sh` and `/bin/zsh`
+scripts, with no extra sandbox rules: 1 MiB messages, and both sides
+writing at once.
+
+- **The handler's exit ends it, not end-of-file.** A handler's children
+  inherit descriptor 3 unless it closes it in them, and wrappa can't stop
+  that (the descriptor has to survive the handler's own `exec`). A
+  grandchild holding it delays end-of-file until it exits. So when the
+  handler exits (`waitpid`, or a process dispatch source), wrappa reads
+  what's buffered, `shutdown(SHUT_RDWR)`s its own end and ignores anything
+  later; the step's containment ends the grandchild.
+- **wrappa's end** is made close-on-exec with `fcntl` straight after
+  `socketpair` (macOS has no `SOCK_CLOEXEC`) and has `SO_NOSIGPIPE`, so
+  writing to an exited handler is `EPIPE`, not a signal.
+- **The handler is spawned with `POSIX_SPAWN_SETSIGDEF`**, as steps are, so
+  one writing after wrappa has closed gets `SIGPIPE` rather than inheriting
+  wrappa's ignored one.
+- **One reader thread for each process.** The socket's buffer is 8 KiB, so
+  wrappa always reads while it writes.
+- **The kit sets `FD_CLOEXEC` on descriptor 3 at startup**, and a script
+  starts its children with `3>&-` ([extension-protocol.md](extensions/extension-protocol.md) says so).
+
 ## The compiled forms
 
 *Leaning. Callum and Claude, 2026-11-14.* Two forms, as they're made at
