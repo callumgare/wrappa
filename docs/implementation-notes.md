@@ -290,8 +290,28 @@ writing at once.
     `endHandlers` and, as a backstop, when the `Wrappa` is let go of. The
     launcher's pool lives as long as its launch.
   - **A pinned handler runs from a checked copy** in a private folder
-    (`$TMPDIR/wrappa-handlers-<uuid>`, 0700, copies read-only), one for each
-    `Wrappa`, kept by checksum and removed with it.
+    (`$TMPDIR/wrappa-handlers-<pid>-<uuid>`, 0700, copies read-only), one for each
+    `Wrappa`, kept by checksum and name (`<hex>/<name>`) and removed with it,
+    once its hooks' pool has closed.
+- **After M5a's second review (*agreed, 2026-12-10*)**:
+  - **A copy is made in a folder of its own**, checked, then moved into
+    place with `renamex_np(RENAME_EXCL)`, so two operations copying one
+    handler at once both succeed (the first's copy is kept), and only then
+    made read-only (a folder needs write permission to be moved). No lock
+    is held while it's hashed.
+  - **A folder left by a wrappa that crashed** is removed by the next copy
+    made in the same parent: one of this account's, a real folder, last
+    changed over a day ago, whose pid is no process. One whose pid is
+    alive, even another program's, is left.
+  - **Waiting for a handler's exit is on an event the reader thread
+    signals**, never a sleep: a sleep in a cancelled task returns at once,
+    so ending a handler from one (a time limit, a cancelled `hello`) spun
+    for the whole close wait.
+  - **Closing a pool returns once nothing is starting or ending**, a
+    process that was starting as it closed included.
+  - **A request is marked written under the process's lock, with the write
+    that finishes it**, so its exit, seen at any moment, finds it wholly
+    written (it fails) or not (it goes to another process).
 - **One server, two transports** (*agreed, M5 plan D5, 2026-12-10*): the
   kit's `HandlerServer` answers a request from kit types; its
   `HandlerConnection` turns lines into requests and responses, driven by

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaExtensionKit
 import WrappaTestSupport
 
 // How long a `Wrappa`'s handler processes live: an operation's pool is closed as the
@@ -97,6 +98,54 @@ import WrappaTestSupport
     wrappa = nil
     #expect(await Self.eventually { !Self.isAlive(pid) })
     #expect(!FileManager.default.fileExists(atPath: copies.path(percentEncoded: false)))
+  }
+
+  // M5a's second review: the copies pinned handlers run from were removed as the
+  // `Wrappa` was let go of, while its handlers were still being ended.
+  @Test func aPinnedHandlersCopyIsRemovedOnlyOnceItsProcessHasEnded() async throws {
+    let folder = try temporaryFolder("handler-host")
+    defer { FixtureTree.remove(folder) }
+    let script = folder.appending(path: "handler.sh")
+    // A moment to exit once its end closes, so a copy removed under it is seen.
+    try
+      (#"""
+    #!/bin/sh
+    printf 'pid %s\n' $$ >&2
+    read -r hello <&3
+    printf '%s\n' '{"type":"hello","protocol":"wrappa-extension/1"}' >&3
+    while read -r line <&3; do
+      rest=${line#*\"id\"}; rest=${rest#*\"}; id=${rest%%\"*}
+      printf '{"type":"response","id":"%s","signature":{}}\n' "$id" >&3
+    done
+    /bin/sleep 1
+
+    """#).write(to: script, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    let pids = Pids()
+    var wrappa: Wrappa? = try Self.wrappa(pids)
+    // The test holds no reference to the copies: the `Wrappa` is their only owner.
+    let (copiesFolder, implementation) = try { () throws -> (URL, HandlerImplementation) in
+      let copies = try #require(wrappa?.handlers.copies)
+      return (
+        copies.folder,
+        try HandlerImplementation.read(
+          path: script.path(percentEncoded: false),
+          checksum: try Checksum.ofSynchronously(script).description, folder: folder,
+          access: WrappaExtensionKit.Access(), arch: "arm64", searchPath: [], copies: copies)
+      )
+    }()
+    _ = try await wrappa?.handlerAsking.ask(
+      implementation, provider: "instruction", action: "signature", phase: "lint",
+      name: "INSTALL-FONTS", properties: [:])
+    let pid = try #require(await Self.pid(pids))
+    wrappa = nil
+    #expect(
+      await Self.eventually {
+        !FileManager.default.fileExists(atPath: copiesFolder.path(percentEncoded: false))
+      })
+    // Its process had ended by the time its copy was removed.
+    #expect(!Self.isAlive(pid))
   }
 }
 

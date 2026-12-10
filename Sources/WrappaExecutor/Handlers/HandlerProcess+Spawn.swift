@@ -119,17 +119,28 @@ extension HandlerProcess {
 
   /// Writes a line, whole, waiting while the socket's buffer is full: on its writer
   /// queue, never a caller's thread. Throws ``HandlerNotRunning`` once either end is
-  /// closed or the handler has gone (`EPIPE`).
-  func write(_ line: String) throws {
+  /// closed or the handler has gone (`EPIPE`). The request `marking` is marked written
+  /// under the same lock as the write that finishes it, so its exit, seen at any moment,
+  /// finds it either wholly written or not
+  /// (docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// requests fails nothing).
+  func write(_ line: String, marking id: String? = nil) throws {
     let bytes = Array((line + "\n").utf8)
     var written = 0
     while written < bytes.count {
+      // The socket's lock, then the process's: nothing takes them the other way round.
       let (count, error, descriptor) = socketLock.withLock { () -> (Int, Int32, Int32) in
         guard socket >= 0 else { return (-1, EBADF, -1) }
-        let count = bytes[written...].withUnsafeBytes {
-          Darwin.write(socket, $0.baseAddress, $0.count)
+        return lock.withLock {
+          let count = bytes[written...].withUnsafeBytes {
+            Darwin.write(socket, $0.baseAddress, $0.count)
+          }
+          let error = errno
+          if let id, count >= 0, written + count == bytes.count {
+            pending[id]?.written = true
+          }
+          return (count, error, socket)
         }
-        return (count, errno, socket)
       }
       if count >= 0 {
         written += count
@@ -176,14 +187,10 @@ extension HandlerProcess {
     return await finished
   }
 
-  /// Its exit, if it comes within a time.
+  /// Its exit, if it comes within a time: waited for, not polled, so a cancelled task
+  /// ending it waits too, rather than spinning.
   private func exited(within limit: Duration) async -> HandlerExit? {
-    let deadline = ContinuousClock.now + limit
-    while ContinuousClock.now < deadline {
-      if let exit = lock.withLock({ exitedWith }) { return exit }
-      // Waiting for the reader thread to see it exit, not for something to happen.
-      try? await Task.sleep(for: .milliseconds(10))
-    }
+    _ = await exitEvent.wait(upTo: limit)
     return lock.withLock { exitedWith }
   }
 

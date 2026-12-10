@@ -68,6 +68,9 @@ package final class HandlerProcess: @unchecked Sendable {
   var exitedWith: HandlerExit?
   /// Its exit, once it's reaped and what's left of its session ended.
   var finishedWith: HandlerExit?
+  /// Signalled once `exitedWith` is set, and once `finishedWith` is.
+  let exitEvent = OneTimeEvent()
+  let finishEvent = OneTimeEvent()
   /// Its end of descriptor 3 is closed: nothing more comes, and nothing can be sent.
   var peerClosed = false
   /// How it broke the protocol, if it has: what any later request fails with.
@@ -264,12 +267,8 @@ package final class HandlerProcess: @unchecked Sendable {
           continuation.resume(with: early)
           return
         }
-        enqueue(line) { [weak self] written in
-          if written {
-            self?.lock.withLock { self?.pending[id]?.written = true }
-          } else {
-            self?.resolve(id, with: .failure(HandlerNotRunning()))
-          }
+        enqueue(line, marking: id) { [weak self] written in
+          if !written { self?.resolve(id, with: .failure(HandlerNotRunning())) }
         }
       }
     } onCancel: {
@@ -321,9 +320,12 @@ package final class HandlerProcess: @unchecked Sendable {
   }
 
   /// Writes a line on its writer queue, then tells `done` whether all of it was written.
-  func enqueue(_ line: String, done: @escaping @Sendable (Bool) -> Void) {
+  /// The request `marking` is marked written as its last byte is.
+  func enqueue(
+    _ line: String, marking id: String? = nil, done: @escaping @Sendable (Bool) -> Void
+  ) {
     writer.async { [self] in
-      done((try? write(line)) != nil)
+      done((try? write(line, marking: id)) != nil)
     }
   }
 
@@ -348,25 +350,20 @@ package final class HandlerProcess: @unchecked Sendable {
       && ProcessTableScan.facts(of: pid) != nil
   }
 
-  /// How it ended, once it has.
+  /// How it ended, once it has. Waited for even in a cancelled task.
   package var ended: HandlerExit {
     get async {
-      while true {
-        if let exit = lock.withLock({ exitedWith }) { return exit }
-        // Waiting for the reader thread to see it exit, not for something to happen.
-        try? await Task.sleep(for: .milliseconds(10))
-      }
+      await exitEvent.wait()
+      return lock.withLock { exitedWith ?? .exited(0) }
     }
   }
 
-  /// How it ended, once it's reaped and what's left of its session has ended too.
+  /// How it ended, once it's reaped and what's left of its session has ended too. Waited
+  /// for even in a cancelled task.
   package var finished: HandlerExit {
     get async {
-      while true {
-        if let exit = lock.withLock({ finishedWith }) { return exit }
-        // Waiting for the reader thread to finish, not for something to happen.
-        try? await Task.sleep(for: .milliseconds(10))
-      }
+      await finishEvent.wait()
+      return lock.withLock { finishedWith ?? .exited(0) }
     }
   }
 

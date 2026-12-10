@@ -112,6 +112,7 @@ extension HandlerProcess {
       exitedWith = exit
       responder = nil
     }
+    exitEvent.signal()
     failPending { action in
       self.failure("exited (\(exit)) with its \(action) request unanswered")
     }
@@ -122,6 +123,7 @@ extension HandlerProcess {
   func finish() {
     lock.withLock { finishedWith = exitedWith }
     try? FileManager.default.removeItem(at: temporary)
+    finishEvent.signal()
   }
 
   /// A line as a message shows it: its first 200 characters.

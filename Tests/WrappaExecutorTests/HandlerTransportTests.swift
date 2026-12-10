@@ -193,8 +193,10 @@ import WrappaTestSupport
     let asking = Task { try await Self.ask(pool, script) }
     let reached = await waitUntil(.seconds(60)) { gate.isWaiting ? true : nil }
     #expect(reached == true)
-    await pool.close()
+    // Closing waits for the process still starting (HandlerEndingTests).
+    let closing = Task { await pool.close() }
     gate.open()
+    await closing.value
     let outcome = await finishing(within: .seconds(60)) { try await asking.value }
     guard case .failure(let error)? = outcome else {
       Issue.record("expected the ask to fail, got \(String(describing: outcome))")
@@ -202,11 +204,10 @@ import WrappaTestSupport
     }
     #expect(error is CancellationError)
     let pid = try #require(await Self.recordedPid(folder.appending(path: "pid")))
-    let gone = await waitUntil(.seconds(60)) { Self.isAlive(pid) ? nil : true }
-    #expect(gone == true)
+    // Gone, and forgotten, by the time closing returned.
+    #expect(!Self.isAlive(pid))
+    #expect(await pool.liveCount == 0)
     await #expect(throws: CancellationError.self) { _ = try await Self.ask(pool, script) }
-    let forgotten = await waitUntil(.seconds(60)) { await pool.liveCount == 0 ? true : nil }
-    #expect(forgotten == true)
   }
 
   /// @see docs/extensions/extension-protocol.md § "Processes" - one that exits between

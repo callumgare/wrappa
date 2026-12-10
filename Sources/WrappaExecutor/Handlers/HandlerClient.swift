@@ -104,6 +104,10 @@ package actor HandlerPool {
   private var live: [ObjectIdentifier: HandlerProcess] = [:]
   /// Those it's ending, until they've ended: closing waits for them too.
   private var ending: [ObjectIdentifier: Task<Void, Never>] = [:]
+  /// How many it's starting: one started as it closes is ended before closing returns.
+  private var starting = 0
+  /// Closing, waiting until nothing is starting or ending.
+  private var closing: [CheckedContinuation<Void, Never>] = []
   private var closed = false
 
   package init(timeLimit: Duration? = nil, start: @escaping Starter) {
@@ -161,9 +165,14 @@ package actor HandlerPool {
       idle[key] = waiting.isEmpty ? nil : waiting
       return process
     }
+    starting += 1
+    defer {
+      starting -= 1
+      settle()
+    }
     let process = try await start(key.implementation, key.sandbox)
     // Closed while it started (an actor's call can be interleaved at an await): it's
-    // ended at once, not left running.
+    // ended at once, not left running, and closing waits for it.
     live[ObjectIdentifier(process)] = process
     guard !closed else {
       retire(process)
@@ -193,14 +202,25 @@ package actor HandlerPool {
 
   private func forget(_ id: ObjectIdentifier) {
     ending[id] = nil
+    settle()
+  }
+
+  /// Lets closing return once nothing is starting or ending.
+  private func settle() {
+    guard starting == 0, ending.isEmpty, !closing.isEmpty else { return }
+    let waiting = closing
+    closing = []
+    for waiter in waiting { waiter.resume() }
   }
 
   /// Ends every process it started, as its operation ends, and starts no more: a request
-  /// after it throws `CancellationError`.
+  /// after it throws `CancellationError`. Returns once every one has ended, one that was
+  /// starting as it closed included.
   package func close() async {
     closed = true
     idle = [:]
     for process in live.values { retire(process) }
-    for task in Array(ending.values) { await task.value }
+    guard starting > 0 || !ending.isEmpty else { return }
+    await withCheckedContinuation { closing.append($0) }
   }
 }

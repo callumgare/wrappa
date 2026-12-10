@@ -67,7 +67,11 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   checked against `--checksum`, and the copy is what runs, so a file
   swapped at the path after it's checked never runs. So a pinned script
   can't reach files beside it through its own path; a bundle is copied
-  whole.
+  whole, its symlinks as links (the folder checksum hashes a link's
+  target, not what it leads to). A pinned bundle with a symlink leading
+  out of it (an absolute one, or one whose `..`s climb out, its own links
+  followed) is refused, `handler-unusable`, as what it leads to isn't
+  pinned.
 - **A core module's** names a Swift package in the module's own folder,
   compiled when wrappa itself is, and part of it
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).

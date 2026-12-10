@@ -55,9 +55,14 @@ final class HandlerHost: Sendable {
   }
 
   deinit {
-    // A backstop: a `Wrappa` let go of with its hooks' processes still running.
+    // A backstop: a `Wrappa` let go of with its hooks' processes still running. The copies
+    // they run from are removed once they've ended, not under them.
     if let pool = hooks.withLock({ $0 }) {
-      Task { await pool.close() }
+      let copies = copies
+      Task {
+        await pool.close()
+        withExtendedLifetime(copies) {}
+      }
     }
   }
 
