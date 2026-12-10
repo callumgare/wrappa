@@ -41,7 +41,11 @@ What a build makes that the next build would make the same is kept as a
     them and the archive, which the key holds already, so the key is the
     same whether it's chosen while planning or when built, and a layer kept
     by a build that chose it when built is restored by one that chose it
-    while planning (clarified 2026-12-10);
+    while planning (clarified 2026-12-10). A program among them is in the
+    key with the context it's asked in, its folder written from the
+    Wrappfile's folder (`.`, `modules/zstd`), in full only when it's
+    outside it, so the same project in another folder keeps its layers
+    (clarified 2026-12-11);
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
     kept one, [wrappfile/stores.md](../wrappfile/stores.md)):

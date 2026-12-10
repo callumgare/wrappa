@@ -276,6 +276,16 @@ extension Planning {
     ]
   }
 
+  /// A folder as a layer key holds it: from the Wrappfile's folder (`.` for that one), or
+  /// in full when it's outside it (docs/building/layers.md § "Build layers").
+  static func keyedFolder(_ folder: URL, root wrappfile: URL) -> String {
+    let inside = folder.standardizedFileURL.pathComponents
+    let top = wrappfile.deletingLastPathComponent().standardizedFileURL.pathComponents
+    guard inside.starts(with: top) else { return folderText(folder) }
+    let rest = inside.dropFirst(top.count)
+    return rest.isEmpty ? "." : rest.joined(separator: "/")
+  }
+
   /// One level's part in its step's layer key: every unpacker that could unpack it, newest
   /// first (one matching by its first bytes, one asked, one whose extension its name ends
   /// with), each by how it matches and what it does if chosen: a program by its hash and
@@ -297,7 +307,10 @@ extension Planning {
       ]
       if let implementation = registration.implementation {
         entry["handler"] = Self.plannedHandler(implementation).json
-        entry["context"] = .object(unpackContext(registration))
+        // Its folder from the Wrappfile's, so the same project elsewhere keeps its layers.
+        var context = unpackContext(registration)
+        context["folder"] = .string(Self.keyedFolder(folder, root: request.wrappfile))
+        entry["context"] = .object(context)
       } else {
         let (made, _) = await plannedBlock(registration, values: values)
         entry["steps"] = .array(made.map(\.keyNode))
