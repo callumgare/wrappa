@@ -266,7 +266,8 @@ execute step asks the handler to do its work in the stage's tree.
   runs nothing, so its triggers aren't replayed
   ([extension-protocol.md § "`trigger`: a code instruction's signal"](extension-protocol.md#trigger-a-code-instructions-signal)).
 - **It downloads what it declared when it wants it**, in any order, or not at
-  all: a path in any scheme that downloads (`https://…`, `ftp://…`). wrappa
+  all: a path in any scheme that downloads (`https://…`, `ftp://…`), another
+  stage's file, or a file or folder of the Mac's, given as a copy. wrappa
   downloads it as an `ADD` of the path would, into the step's temporary
   folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
   A step that only finds out what it needs as it goes declares

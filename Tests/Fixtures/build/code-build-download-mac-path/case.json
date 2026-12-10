@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - a downloads need is allowed as an ADD of its path",
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - wrappa handles it as an ADD of the path; a path of the Mac's is asked for as declared, and answered with a copy of the file or folder in the handler's temp",
+    "docs/building/layers.md § \"Build layers\" - a fingerprint of each source it reads from outside the tree"
+  ],
+  "about": "An execute step declares downloads of a file and a folder of the Mac's, relative to the use's folder. It asks for each as it declared it and is answered with a copy in its temp, the original out of its sandbox's reach. The second build, after the file changed, runs the step again, as its key covers what it downloads.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "write": {
+          "data/table.txt": "second\n"
+        }
+      }
+    }
+  ]
+}

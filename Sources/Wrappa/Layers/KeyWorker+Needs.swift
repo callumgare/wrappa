@@ -52,7 +52,7 @@ extension KeyWorker {
           found.append(["download": .string(path), "checksum": .string(checksum)])
         }
       } else {
-        guard let source = macSource(path, checksum: checksum) else { return nil }
+        guard let source = macSource(path, checksum: checksum, modes: true) else { return nil }
         found.append(source)
       }
     }

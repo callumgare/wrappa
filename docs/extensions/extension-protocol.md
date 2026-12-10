@@ -789,6 +789,14 @@ a code instruction's work
   [download cache](../building/caching.md#the-download-cache), and the
   request must be one the build allows
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
+- **A path of the Mac's is a download too**, read as an `ADD` reads it,
+  in a build only. The handler asks for it as it declared it (`data/table.txt`,
+  relative to the use's folder, or written in full, as `granted` has it), and
+  wrappa checks it again as it's read (allowed, or pinned by its checksum,
+  which is checked), then answers with a copy of the file, or of the folder,
+  in the handler's `temp`, as for another stage's file. The source itself
+  stays out of the handler's sandbox, and the step's key covers it as an
+  `ADD`'s covers its source.
 - **The response** is the `path` of the file or folder, in the handler's
   `temp`, or an `error`: the download failed, or its checksum didn't match.
   A downloaded file is named as an `ADD` names a download, the last segment
@@ -829,7 +837,9 @@ word.
 - **A `downloads` or `mounts` need is checked as its `ADD` or `RUN` mount
   would be**: a `stage://` path has its stage planned, and built before the
   step (a download of one is answered with a copy in the handler's `temp`;
-  a launch has none to fetch, so it fails the plan there); a `bind` of a
+  a launch has none to fetch, so it fails the plan there); a download of a
+  path of the Mac's is checked as an `ADD` of it, allowed or pinned, and
+  fails the plan in a launch, where `ADD` isn't taken; a `bind` of a
   path of the Mac's that isn't there fails the plan (`file-missing`); a
   mount's `target` is a path in the app and a `store://` source's path stays
   in its store, or the plan fails (`refused`). A `bind` source with a

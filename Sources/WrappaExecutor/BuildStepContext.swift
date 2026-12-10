@@ -102,7 +102,7 @@ package actor BuildStepContext: CoreStepContext {
   /// A path of the Mac's, checked again as `fsAccess` checks it, but not given to the
   /// step's sandbox: what wrappa reads for it, such as a bind mount's source, which the
   /// step reads only as the copy in its tree.
-  func allowedRead(_ path: String, checksum: String?) throws -> URL {
+  package func allowedRead(_ path: String, checksum: String?) throws -> URL {
     let url = URL(fileURLWithPath: path)
     if checksum == nil && !access.allows(url) {
       throw Refusal("\(path) is outside the app, and nothing allows reading it")

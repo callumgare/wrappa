@@ -34,12 +34,13 @@ extension Builder {
       "LANG": "en_US.UTF-8",
     ]
     let access = await context.access
-    let rules = ExecuteRules(
+    var rules = ExecuteRules(
       calls: execute.declared.map(\.call),
       downloads: execute.needs["downloads"]?.arrayValue ?? [],
       unlistedDownloads: execute.needs["unlisted-downloads"]?.boolValue ?? false,
       signals: execute.signals.mapValues(\.schema), process: execute.process,
       ready: execute.ready)
+    rules.folder = planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) }
     let keys = execute.signals.mapValues(\.key)
     let offsets = execute.declared.reduce(into: [0]) { $0.append($0.last! + $1.nodes) }
     let responder = ExecuteResponder(
@@ -190,6 +191,9 @@ extension Builder {
       try FileManager.default.copyItem(at: Access.realPath(file), to: copy)
       return copy
     }
+    if !path.contains("://") {
+      return try await copy(path, checksum: checksum, context: context)
+    }
     guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
       throw ExecuteFailed(
         "\(path) can't be downloaded: only http and https paths can be, until registered "
@@ -202,6 +206,36 @@ extension Builder {
     }
     return try await context.download(
       path, checksum: checksum, mirrors: [], name: Downloader.name(of: path))
+  }
+
+  /// A download of a file or folder of the Mac's, by its path written in full, as an `ADD`
+  /// of it reads it: checked again as it's read (allowed, or pinned by its checksum, which
+  /// is checked), then copied into the work's temporary folder, so the work reads the copy
+  /// and what it does to it stays there; the source itself stays out of its sandbox
+  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  static func copy(_ path: String, checksum: String?, context: BuildStepContext) async throws
+    -> URL
+  {
+    let source = try await context.allowedRead(path, checksum: checksum)
+    let real = Access.realPath(source)
+    guard FileManager.default.fileExists(atPath: real.path(percentEncoded: false)) else {
+      throw ExecuteFailed("\(path) isn't there to download")
+    }
+    if let checksum {
+      do {
+        try FileChecksum.verify(real, matches: checksum)
+      } catch {
+        throw ExecuteFailed("\(path) doesn't match its checksum: \(error)")
+      }
+    }
+    let folder = try context.temporaryFolder().appending(
+      path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let name = source.lastPathComponent
+    let copy = try Downloader.target(
+      named: name.isEmpty || name == "/" ? "download" : name, in: folder)
+    try FileManager.default.copyItem(at: real, to: copy)
+    return copy
   }
 
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or

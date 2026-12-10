@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - a downloads need is allowed as an ADD of its path; a path of the Mac's is the building Mac's, and ADD is build-only, so in a launch it fails the plan"
+  ],
+  "about": "A launch use whose execute step declares a download of a file of the Mac's fails the plan at the use, as an ADD of it would in a launch.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules": {"bin/fit": "rules.json"}
+}

@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/table.txt": {
+      "contents": "first\n"
+    },
+    "Resources/fonts/regular.ttf": {
+      "contents": "regular\n"
+    }
+  }
+}

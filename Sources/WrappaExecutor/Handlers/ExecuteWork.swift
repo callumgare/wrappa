@@ -12,6 +12,9 @@ package struct ExecuteRules: Sendable {
   /// Each declared download: `path`, and `checksum` where it's pinned.
   package var downloads: [JSONValue]
   package var unlistedDownloads: Bool
+  /// The use's folder, which a relative path of the Mac's it asks to download is in, as
+  /// its declared ones were; nil where none is (a launch's).
+  package var folder: URL?
   /// Each signal it may trigger, by the handler's name, its data's schema.
   package var signals: [String: JSONValue]
   package var process: Bool
@@ -175,7 +178,13 @@ package actor ExecuteResponder: HandlerResponder {
       throw refuse("\(named) asked for a download with no path")
     }
     if let got = fetched[path] { return ["path": .string(got.path(percentEncoded: false))] }
-    let declared = rules.downloads.first { $0["path"]?.stringValue == path }
+    // A path of the Mac's is compared written in full from the use's folder, as the plan
+    // records its declared ones (docs/extensions/extension-protocol.md § "What it needs").
+    let full = Self.full(path, folder: rules.folder)
+    let declared = rules.downloads.first {
+      guard let listed = $0["path"]?.stringValue else { return false }
+      return listed == path || listed == full
+    }
     guard declared != nil || rules.unlistedDownloads else {
       let listed = rules.downloads.compactMap { $0["path"]?.stringValue }
       throw refuse(
@@ -184,9 +193,16 @@ package actor ExecuteResponder: HandlerResponder {
     }
     let checksum =
       declared?["checksum"]?.stringValue ?? properties["checksum"]?.stringValue
-    let got = try await fetch(path, checksum, declared != nil)
+    let got = try await fetch(declared?["path"]?.stringValue ?? full, checksum, declared != nil)
     fetched[path] = got
     return ["path": .string(got.path(percentEncoded: false))]
+  }
+
+  /// A path as a download is fetched by: one of the Mac's written in full from the use's
+  /// folder, any other as it is.
+  static func full(_ path: String, folder: URL?) -> String {
+    guard let folder, !path.contains("://") else { return path }
+    return HostPath.full(path, folder: folder)
   }
 
   /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal".
