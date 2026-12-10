@@ -126,8 +126,8 @@ public struct PlannedStep: Sendable, Hashable {
   public var unpacker: String?
   /// The unpackers that could, newest first, when which does is decided when built.
   public var candidates: [UnpackCandidate]?
-  /// The registered handlers that do part of it (docs/building/planning.md § "Its
-  /// schema" - `handled-by`).
+  /// The registered handlers that do part of it.
+  /// docs/building/planning.md § "Its schema" - `handled-by`
   public var handledBy: [PlannedHandling] = []
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.

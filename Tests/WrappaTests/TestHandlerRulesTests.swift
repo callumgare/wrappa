@@ -211,9 +211,11 @@ import WrappaTestSupport
             if case .array(let steps)? = rule["do"] {
               for case .object(let step) in steps {
                 #expect(
-                  step.keys.contains { ["request", "sh", "stderr", "hang", "exit"].contains($0) }
+                  step.keys.contains {
+                    ["request", "send", "sh", "stderr", "hang", "exit"].contains($0)
+                  }
                     && Set(step.keys).isSubset(of: [
-                      "request", "expect", "as", "sh", "stderr", "hang", "exit",
+                      "request", "send", "expect", "as", "sh", "stderr", "hang", "exit",
                     ]), "\(fixture.name): \(step)")
               }
             }
