@@ -199,6 +199,15 @@ extension Planning {
       }
       return item
     }
+    if flow.inLaunch {
+      // docs/extensions/extension-protocol.md § "What it needs" - as an ADD of its path,
+      // which is build-only: a file of the Mac's is the building Mac's.
+      malformedNeed(
+        useName,
+        "a launch's downloads are fetched, not \(path): a file of the Mac's is read as an "
+          + "ADD reads it, which only a build does", at: location)
+      return nil
+    }
     guard let full = hostPathAllowed(path, item: item, useName: useName, at: location) else {
       return nil
     }

@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a step that writes a session store is never restored, whatever its options: the store is new with each build, so what the step wrote there is only there if it runs; every key after it is new with each build too",
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - a call is part of the handler's step"
+  ],
+  "about": "An execute step whose declared RUN call writes a session store runs again on every build, as the RUN written out would, and so does the step after it that reads what it wrote: the second build doesn't fail.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "builds": [
+    {},
+    {}
+  ]
+}

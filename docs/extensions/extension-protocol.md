@@ -619,6 +619,14 @@ a code instruction's work
   `watch`, but a `watch`'s `unwatch` ([Watching](#watching)).
   A code instruction's `trigger` is the exception: it may be sent while
   another request waits for its answer, as progress goes on during a call.
+  Any other sent while one waits is answered with an `error`, and fails the
+  step.
+- **It answers only once its own requests are answered.** One still
+  waiting when it answers its `execute` fails the step, and is cancelled:
+  a call's instruction is stopped as an interrupted build stops a step, and
+  ended before the step is, so nothing it asked for runs after its step. A
+  step that's cancelled (`wrappa build` interrupted, a launch quit) cancels
+  its requests the same way.
 - **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
   as if written in the Wrappfile, the step's layer key covers them, and a
   launch, which isn't planned again, knows what it may be asked. Which ones
@@ -781,8 +789,20 @@ a code instruction's work
   [download cache](../building/caching.md#the-download-cache), and the
   request must be one the build allows
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
+- **A path of the Mac's is a download too**, read as an `ADD` reads it,
+  in a build only. The handler asks for it as it declared it (`data/table.txt`,
+  relative to the use's folder, or written in full, as `granted` has it), and
+  wrappa checks it again as it's read (allowed, or pinned by its checksum,
+  which is checked), then answers with a copy of the file, or of the folder,
+  in the handler's `temp`, as for another stage's file. The source itself
+  stays out of the handler's sandbox, and the step's key covers it as an
+  `ADD`'s covers its source.
 - **The response** is the `path` of the file or folder, in the handler's
   `temp`, or an `error`: the download failed, or its checksum didn't match.
+  A downloaded file is named as an `ADD` names a download, the last segment
+  of its URL's path, percent-decoded, or `download` when that gives no name
+  a file can have (none, `.`, `..`, or one holding `/`), so a URL never
+  leads the file out of `temp`.
 
 ## What it needs
 
@@ -817,7 +837,9 @@ word.
 - **A `downloads` or `mounts` need is checked as its `ADD` or `RUN` mount
   would be**: a `stage://` path has its stage planned, and built before the
   step (a download of one is answered with a copy in the handler's `temp`;
-  a launch has none to fetch, so it fails the plan there); a `bind` of a
+  a launch has none to fetch, so it fails the plan there); a download of a
+  path of the Mac's is checked as an `ADD` of it, allowed or pinned, and
+  fails the plan in a launch, where `ADD` isn't taken; a `bind` of a
   path of the Mac's that isn't there fails the plan (`file-missing`); a
   mount's `target` is a path in the app and a `store://` source's path stays
   in its store, or the plan fails (`refused`). A `bind` source with a
@@ -830,7 +852,9 @@ word.
   absolute), with what was found added: an `fs-access` `program`'s
   `found`, its path on this Mac; a mount's and a `stores` need's `folder`,
   the folder in the tree or the store the work reaches. `tree` and `temp`
-  are absolute paths with no trailing `/`.
+  are absolute paths with no trailing `/`. At launch, with no sandbox and
+  no program looked for, only a `stores` need's `folder` is added
+  ([At launch](#at-launch)).
 - **A store a `stores` need names is used as a mount of it is**: locked
   while the work runs, and in a build, its identity and a fingerprint of
   what it holds in the step's key, the fingerprint left out when
@@ -979,9 +1003,11 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **`tree` is the app's `Contents/`**, which the handler must not write to;
   it writes to a store through the store's folder, given in its input.
 - **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):
-  `granted` is still what it declared when the app was built, and the
-  launcher still answers only declared calls and downloads (a launch can't
-  declare `unlisted-downloads`).
+  `granted` is still what it declared when the app was built, as the plan
+  recorded it, with what only the launch knows added as in a build: each
+  `stores` need's `folder`, in the store as the launch opened it (made, for
+  one it writes). The launcher still answers only declared calls and
+  downloads (a launch can't declare `unlisted-downloads`).
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers

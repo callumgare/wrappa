@@ -12,6 +12,9 @@ package struct ExecuteRules: Sendable {
   /// Each declared download: `path`, and `checksum` where it's pinned.
   package var downloads: [JSONValue]
   package var unlistedDownloads: Bool
+  /// The use's folder, which a relative path of the Mac's it asks to download is in, as
+  /// its declared ones were; nil where none is (a launch's).
+  package var folder: URL?
   /// Each signal it may trigger, by the handler's name, its data's schema.
   package var signals: [String: JSONValue]
   package var process: Bool
@@ -72,6 +75,8 @@ package actor ExecuteResponder: HandlerResponder {
   /// Who it answers for, as failures name it.
   let named: String
   private var nextCall = 0
+  /// The action of the request being answered, but a trigger.
+  private var inFlight: String?
   private var violations: [String] = []
   private var fetched: [String: URL] = [:]
   private var startedSent = false
@@ -89,6 +94,19 @@ package actor ExecuteResponder: HandlerResponder {
   }
 
   package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
+    // docs/extensions/extension-protocol.md § "The handler's requests" - one at a time,
+    // but a trigger, which may come while another waits for its answer. Checked and
+    // taken before anything is awaited, as the actor takes requests in turn.
+    let exclusive = request.action != "trigger"
+    if exclusive {
+      if let waiting = inFlight {
+        throw refuse(
+          "\(named) sent \(request.action) while its \(waiting) waited for its answer: a "
+            + "handler sends one request at a time, but a trigger")
+      }
+      inFlight = request.action
+    }
+    defer { if exclusive { inFlight = nil } }
     do {
       switch request.action {
       case "call": return try await call(request.properties)
@@ -160,7 +178,13 @@ package actor ExecuteResponder: HandlerResponder {
       throw refuse("\(named) asked for a download with no path")
     }
     if let got = fetched[path] { return ["path": .string(got.path(percentEncoded: false))] }
-    let declared = rules.downloads.first { $0["path"]?.stringValue == path }
+    // A path of the Mac's is compared written in full from the use's folder, as the plan
+    // records its declared ones (docs/extensions/extension-protocol.md § "What it needs").
+    let full = Self.full(path, folder: rules.folder)
+    let declared = rules.downloads.first {
+      guard let listed = $0["path"]?.stringValue else { return false }
+      return listed == path || listed == full
+    }
     guard declared != nil || rules.unlistedDownloads else {
       let listed = rules.downloads.compactMap { $0["path"]?.stringValue }
       throw refuse(
@@ -169,9 +193,16 @@ package actor ExecuteResponder: HandlerResponder {
     }
     let checksum =
       declared?["checksum"]?.stringValue ?? properties["checksum"]?.stringValue
-    let got = try await fetch(path, checksum, declared != nil)
+    let got = try await fetch(declared?["path"]?.stringValue ?? full, checksum, declared != nil)
     fetched[path] = got
     return ["path": .string(got.path(percentEncoded: false))]
+  }
+
+  /// A path as a download is fetched by: one of the Mac's written in full from the use's
+  /// folder, any other as it is.
+  static func full(_ path: String, folder: URL?) -> String {
+    guard let folder, !path.contains("://") else { return path }
+    return HostPath.full(path, folder: folder)
   }
 
   /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal".
@@ -250,7 +281,7 @@ package struct ExecuteRequest: Sendable {
 
 package enum ExecuteWork {
   /// A folder's path as a handler is given it: without a trailing `/`.
-  static func plain(_ url: URL) -> String {
+  package static func plain(_ url: URL) -> String {
     let path = url.path(percentEncoded: false)
     return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
   }
@@ -275,11 +306,23 @@ package enum ExecuteWork {
           "temp": .string(plain(request.temp)), "granted": request.granted,
         ], responder: responder)
     } catch {
+      // Ending it cancels what it asked for and waits for it: a build interrupted, or
+      // work that failed, leaves no call running.
       await process.end()
       throw error
     }
+    // docs/extensions/extension-protocol.md § "The handler's requests" - it answers once
+    // its own requests are answered; one still being answered fails the step, and is
+    // cancelled, and ended, before the step is.
+    let unanswered = process.unanswered
     await process.end()
     var failures = await responder.failures()
+    if !unanswered.isEmpty {
+      failures.append(
+        "the handler answered execute with its "
+          + unanswered.map { "\($0)" }.joined(separator: ", ")
+          + " unanswered, which was cancelled: it answers only once its own requests are")
+    }
     if let error = answer.error { failures.append(error) }
     if !failures.isEmpty { throw ExecuteFailed(failures.joined(separator: "; ")) }
   }

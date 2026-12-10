@@ -74,7 +74,13 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   target, not what it leads to). A pinned bundle with a symlink leading
   out of it (an absolute one, or one whose `..`s climb out, its own links
   followed) is refused, `handler-unusable`, as what it leads to isn't
-  pinned.
+  pinned. An unpinned one runs from its path, so the file that runs is
+  hashed again as a build runs it and as it's copied into the app for a
+  launch ([In a launch](#in-a-launch)): one that isn't the file the build
+  was planned with fails the step that would run it, or the build, for the
+  app's copy (`step-failed`), naming it. Like every check in isolation,
+  this guards against accidents: a file changed between its hash and its
+  run isn't caught.
 - **A core module's** names a Swift package in the module's own folder,
   compiled when wrappa itself is, and part of it
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
@@ -260,7 +266,8 @@ execute step asks the handler to do its work in the stage's tree.
   runs nothing, so its triggers aren't replayed
   ([extension-protocol.md § "`trigger`: a code instruction's signal"](extension-protocol.md#trigger-a-code-instructions-signal)).
 - **It downloads what it declared when it wants it**, in any order, or not at
-  all: a path in any scheme that downloads (`https://…`, `ftp://…`). wrappa
+  all: a path in any scheme that downloads (`https://…`, `ftp://…`), another
+  stage's file, or a file or folder of the Mac's, given as a copy. wrappa
   downloads it as an `ADD` of the path would, into the step's temporary
   folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
   A step that only finds out what it needs as it goes declares

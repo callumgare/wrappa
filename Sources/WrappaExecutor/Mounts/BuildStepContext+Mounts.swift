@@ -199,7 +199,9 @@ extension BuildStepContext {
       from = file
     } else {
       let full = HostPath.full(source, folder: folder ?? contents)
-      from = try await fsAccess(full, checksum: nil)
+      // Copied by wrappa: the step reads the copy, never the source.
+      // docs/isolation.md § "Executable handlers' sandbox"
+      from = try allowedRead(full, checksum: nil)
     }
     let real = Access.realPath(from)
     guard FileManager.default.fileExists(atPath: real.path(percentEncoded: false)) else {

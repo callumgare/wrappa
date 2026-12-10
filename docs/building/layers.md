@@ -21,6 +21,13 @@ What a build makes that the next build would make the same is kept as a
     execute step's included: each `fs-access` path, each `downloads` path
     but a URL it didn't pin (in its needs, as a `RUN`'s request is in its
     command), and its mounts' sources;
+  - for an execute step, each of its declared calls' own inputs, as the
+    call written out as a step would have them: its sources (an `ADD`'s file,
+    a call's unpinned download fetched while looking for the layer, which
+    the call then adds, its mounts' sources, what a command may read), the
+    stores it reaches and the programs it uses. A call that writes a store
+    counts as the step writing it, so one that writes a session store means
+    the step is never restored;
   - the key of a stage it copies from;
   - the implementation of every [executable handler](../glossary.md#executable-handler) it uses (a
     [code instruction](../glossary.md#code-instruction), or the [command runner](../glossary.md#command-runner), [editor](../glossary.md#editor), [path scheme](../glossary.md#path-scheme) or

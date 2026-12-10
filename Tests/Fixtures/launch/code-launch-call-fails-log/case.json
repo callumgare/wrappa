@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - the response is ok: false with the call's error and log, a list of the last lines it wrote; the handler may carry on after a failure",
+    "docs/app-runtime.md § \"Logs\""
+  ],
+  "about": "At launch, a declared RUN call that fails is answered ok: false with its error and the lines it wrote, which still reach the launch's log; the handler carries on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  }
+}

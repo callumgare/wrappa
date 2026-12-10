@@ -1,0 +1,8 @@
+{
+  "files": {
+    "Resources/from-mount.txt": {
+      "contents": "bound\n"
+    },
+    "Resources/bound.txt": {"$absent": true}
+  }
+}

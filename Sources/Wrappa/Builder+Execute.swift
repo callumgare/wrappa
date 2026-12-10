@@ -19,6 +19,7 @@ extension Builder {
         code: .stepFailed, summary: "\(step.label) failed: its handler wasn't read", step: step)
     }
     try Task.checkCancellation()
+    try Self.checkUnchanged(implementation.program, sha256: planned.handler?.sha256)
     let temporary = try context.temporaryFolder()
     let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
     var placed: [PlacedMount] = []
@@ -33,12 +34,13 @@ extension Builder {
       "LANG": "en_US.UTF-8",
     ]
     let access = await context.access
-    let rules = ExecuteRules(
+    var rules = ExecuteRules(
       calls: execute.declared.map(\.call),
       downloads: execute.needs["downloads"]?.arrayValue ?? [],
       unlistedDownloads: execute.needs["unlisted-downloads"]?.boolValue ?? false,
       signals: execute.signals.mapValues(\.schema), process: execute.process,
       ready: execute.ready)
+    rules.folder = planned.folder.map { URL(fileURLWithPath: $0, isDirectory: true) }
     let keys = execute.signals.mapValues(\.key)
     let offsets = execute.declared.reduce(into: [0]) { $0.append($0.last! + $1.nodes) }
     let responder = ExecuteResponder(
@@ -79,6 +81,26 @@ extension Builder {
       throw error
     }
     await context.removeMounts(placed)
+  }
+
+  /// The file a handler runs as, hashed as it's run or copied: it must be the file the
+  /// build was planned with, its SHA-256 the plan's. A pinned one runs from its checked
+  /// copy, which can't change; an unpinned one is read where it's registered, which can
+  /// (docs/extensions/executable-handlers.md § "Registering one").
+  static func checkUnchanged(_ program: URL, sha256 expected: String?) throws {
+    guard let expected else { return }
+    let found: Checksum
+    do {
+      found = try Checksum.ofSynchronously(program)
+    } catch {
+      throw ExecuteFailed(
+        "the handler \(program.path(percentEncoded: false)) can't be read: \(error)")
+    }
+    guard found.description == "sha256:\(expected)" else {
+      throw ExecuteFailed(
+        "the handler \(program.path(percentEncoded: false)) changed since the build was "
+          + "planned: it was sha256:\(expected), and is \(found)")
+    }
   }
 
   /// What an execute step's needs grant, as its `execute` is told (its needs as checked: a
@@ -169,6 +191,9 @@ extension Builder {
       try FileManager.default.copyItem(at: Access.realPath(file), to: copy)
       return copy
     }
+    if !path.contains("://") {
+      return try await copy(path, checksum: checksum, context: context)
+    }
     guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
       throw ExecuteFailed(
         "\(path) can't be downloaded: only http and https paths can be, until registered "
@@ -179,9 +204,38 @@ extension Builder {
         "\(path) isn't allowed: nothing allows the request (--allow-net-req), and no "
           + "checksum pins it")
     }
-    let name = URL(string: path)?.lastPathComponent ?? "download"
     return try await context.download(
-      path, checksum: checksum, mirrors: [], name: name.isEmpty || name == "/" ? "download" : name)
+      path, checksum: checksum, mirrors: [], name: Downloader.name(of: path))
+  }
+
+  /// A download of a file or folder of the Mac's, by its path written in full, as an `ADD`
+  /// of it reads it: checked again as it's read (allowed, or pinned by its checksum, which
+  /// is checked), then copied into the work's temporary folder, so the work reads the copy
+  /// and what it does to it stays there; the source itself stays out of its sandbox
+  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  static func copy(_ path: String, checksum: String?, context: BuildStepContext) async throws
+    -> URL
+  {
+    let source = try await context.allowedRead(path, checksum: checksum)
+    let real = Access.realPath(source)
+    guard FileManager.default.fileExists(atPath: real.path(percentEncoded: false)) else {
+      throw ExecuteFailed("\(path) isn't there to download")
+    }
+    if let checksum {
+      do {
+        try FileChecksum.verify(real, matches: checksum)
+      } catch {
+        throw ExecuteFailed("\(path) doesn't match its checksum: \(error)")
+      }
+    }
+    let folder = try context.temporaryFolder().appending(
+      path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let name = source.lastPathComponent
+    let copy = try Downloader.target(
+      named: name.isEmpty || name == "/" ? "download" : name, in: folder)
+    try FileManager.default.copyItem(at: real, to: copy)
+    return copy
   }
 
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
@@ -196,7 +250,8 @@ extension Builder {
         try await run(
           node, step: place.step, contents: place.contents, work: place.work,
           stages: place.stages, session: place.session, mounts: place.mounts,
-          stage: place.stage, bus: place.bus, lines: lines, call: index)
+          stage: place.stage, prefetched: place.prefetched, bus: place.bus, lines: lines,
+          call: index)
       }
       return ["ok": true]
     } catch {
@@ -220,6 +275,9 @@ struct ExecutePlace {
   var mounts: BuildMounts
   var stage: Int
   var bus: SignalBus?
+  /// Its calls' downloads no checksum pins, fetched while looking for its layer, which
+  /// each call adds (docs/building/layers.md § "What a source adds to a key").
+  var prefetched: [String: Result<Prefetched, any Error>] = [:]
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

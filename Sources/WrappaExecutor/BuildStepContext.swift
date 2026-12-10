@@ -94,11 +94,19 @@ package actor BuildStepContext: CoreStepContext {
   /// Checked again as it's read, as a link can change between planning and the step
   /// (docs/isolation.md § "When it's checked").
   package func fsAccess(_ path: String, checksum: String?) async throws -> URL {
+    let url = try allowedRead(path, checksum: checksum)
+    reads.append(url)
+    return url
+  }
+
+  /// A path of the Mac's, checked again as `fsAccess` checks it, but not given to the
+  /// step's sandbox: what wrappa reads for it, such as a bind mount's source, which the
+  /// step reads only as the copy in its tree.
+  package func allowedRead(_ path: String, checksum: String?) throws -> URL {
     let url = URL(fileURLWithPath: path)
     if checksum == nil && !access.allows(url) {
       throw Refusal("\(path) is outside the app, and nothing allows reading it")
     }
-    reads.append(url)
     return url
   }
 
@@ -122,7 +130,7 @@ package actor BuildStepContext: CoreStepContext {
     }
     let folder = temporary.appending(
       path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
-    let target = folder.appending(path: name)
+    let target = try Downloader.target(named: name, in: folder)
     if pinned == nil, let result = prefetched[url] {
       let fetched = try result.get()
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

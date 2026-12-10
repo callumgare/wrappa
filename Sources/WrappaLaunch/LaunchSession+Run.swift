@@ -23,9 +23,21 @@ extension LaunchSession {
     let process: SpawnedProcess
     if options.isEmpty {
       do {
-        process = try SpawnedProcess.spawn(
-          "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
-          workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
+        if let lines = Self.callLines {
+          // A code instruction's call: its lines kept for its failure's `log` too.
+          let log = self.log
+          process = try SpawnedProcess.spawn(
+            "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+            workingDirectory: settings.app.contents
+          ) { _, line in
+            log?.output(line)
+            lines.append(line)
+          }
+        } else {
+          process = try SpawnedProcess.spawn(
+            "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+            workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
+        }
       } catch {
         throw failure(node, "its command can't be started: \(error)")
       }

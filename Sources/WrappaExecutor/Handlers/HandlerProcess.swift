@@ -72,6 +72,10 @@ package final class HandlerProcess: @unchecked Sendable {
   var pending: [String: Pending] = [:]
   var hello: HelloState = .before(nil)
   var responder: (any HandlerResponder)?
+  /// The handler's own requests being answered, by the order they came in: each one's
+  /// action, and the task answering it, until its response is about to be written.
+  var answering: [Int: (action: String, task: Task<Void, Never>)] = [:]
+  var nextAnswering = 0
   var exitedWith: HandlerExit?
   /// Its exit, once it's reaped and what's left of its session ended.
   var finishedWith: HandlerExit?

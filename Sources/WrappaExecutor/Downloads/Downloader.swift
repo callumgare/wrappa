@@ -37,6 +37,31 @@ package struct Downloader: Sendable {
     self.onWarning = onWarning
   }
 
+  /// The name a handler's download is given in its temporary folder: the URL's, as an
+  /// `ADD` names a download, or `download` when it gives none that can be a file's name
+  /// (none at all, `.`, `..`, or one holding `/` once percent-decoded)
+  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  package static func name(of url: String) -> String {
+    RequestURL.name(of: url) ?? "download"
+  }
+
+  /// A file named `name` directly in `folder`: refused unless it's one name, which can't
+  /// lead out of the folder, so a download is never written anywhere else.
+  package static func target(named name: String, in folder: URL) throws -> URL {
+    guard !name.isEmpty, name != ".", name != "..", !name.contains("/") else {
+      throw Refusal("\(name) can't be a downloaded file's name")
+    }
+    let target = folder.appending(path: name)
+    func plain(_ url: URL) -> String {
+      let path = url.standardizedFileURL.path(percentEncoded: false)
+      return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
+    }
+    guard plain(target.deletingLastPathComponent()) == plain(folder) else {
+      throw Refusal("\(name) can't be a downloaded file's name")
+    }
+    return target
+  }
+
   /// Downloads a URL into `target` (a file that mustn't exist yet), and returns the
   /// checksum of what it got.
   ///

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Executable handlers' sandbox\" - a bind mount's source is copied into its tree before it starts; the source itself is out of its reach unless it says it needs it"
+  ],
+  "about": "An execute step whose mounts need binds data/source.txt reads the copy in its tree, but its sandbox refuses the source itself, which only its fs-access could grant; the mount is removed after the step.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  }
+}

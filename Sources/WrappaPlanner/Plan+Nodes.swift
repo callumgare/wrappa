@@ -329,6 +329,10 @@ extension PlannedStep {
     for source in stageSources.values.sorted() {
       if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
     }
+    // An execute step's calls are part of it: the stages they read are built before it.
+    for call in execute?.calls ?? [] {
+      for stage in call.stagesNeeded where !names.contains(stage) { names.append(stage) }
+    }
     return names
   }
 }

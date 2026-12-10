@@ -14,3 +14,12 @@ package protocol HandlerAsking: Sendable {
     phase: ProtocolPhase, name: String?, properties: [String: JSONValue]
   ) async throws -> JSONValue
 }
+
+extension JSONValue {
+  /// An object with one field set.
+  package func setting(_ key: String, _ value: JSONValue) -> JSONValue {
+    var fields = objectValue ?? [:]
+    fields[key] = value
+    return .object(fields)
+  }
+}

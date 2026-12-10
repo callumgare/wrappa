@@ -124,6 +124,7 @@ extension LaunchSession {
     do {
       let files = try ProcessOutputFiles(folder: folder)
       let log = self.log
+      let callLines = Self.callLines
       // Held until what's armed with it is armed: its callers resume it.
       process = try SpawnedProcess.spawn(
         "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
@@ -131,6 +132,7 @@ extension LaunchSession {
       ) { stream, line in
         files.write(stream, line)
         log?.output(line)
+        callLines?.append(line)
       }
     } catch {
       throw failure(node, "its command can't be started: \(error)")

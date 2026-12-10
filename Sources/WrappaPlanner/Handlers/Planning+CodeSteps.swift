@@ -305,6 +305,8 @@ extension Planning {
     planned.execute?.name = definition.name
     planned.stores = checkedNeeds.stores
     planned.stageSources = checkedNeeds.stageSources
+    // The use's folder, which a relative path of the Mac's its work asks to download is in.
+    planned.folder = folder.path(percentEncoded: false)
     return planned
   }
 
@@ -326,15 +328,6 @@ extension Planning {
     let made = steps
     (steps, signals, processes) = saved
     return problems.count == problemsBefore ? made : nil
-  }
-}
-
-extension JSONValue {
-  /// An object with one field set.
-  package func setting(_ key: String, _ value: JSONValue) -> JSONValue {
-    var fields = objectValue ?? [:]
-    fields[key] = value
-    return .object(fields)
   }
 }
 

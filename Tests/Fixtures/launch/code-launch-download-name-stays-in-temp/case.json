@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - the response is the path of the file or folder, in the handler's temp; named as an ADD names a download, or download when its URL gives no name it can use"
+  ],
+  "about": "At launch, a declared download whose last segment percent-decodes to ../../../escaped.txt is named download, in the handler's temp, never written where the decoded name would lead.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  },
+  "server": {
+    "routes": {
+      "/x/..%2F..%2F..%2Fescaped.txt": [{"body": "escaped\n"}]
+    }
+  }
+}

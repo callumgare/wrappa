@@ -69,6 +69,9 @@ package actor LaunchSession {
   var bodyFrame = LaunchFrame()
   /// What runs: the main steps (0), or an `ON`'s body (1), beside them.
   @TaskLocal static var strand = 0
+  /// While a code instruction's call runs: where its commands' last lines are kept, for
+  /// a failure's `log`.
+  @TaskLocal static var callLines: CallLines?
   /// The launch's signals, `ON`s and triggers as it runs.
   var signals = LaunchSignalState()
   /// The processes `START` started, oldest first, until their `STOP`, their `WAIT` or the
