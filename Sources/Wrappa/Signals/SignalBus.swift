@@ -6,7 +6,7 @@ import WrappaSyntax
 
 /// What arms a watcher, and so what disarms it
 /// (docs/wrappfile/states-and-signals.md § "Arming a signal").
-enum ArmOwner: Hashable {
+enum ArmOwner: Hashable, Sendable {
   /// A top-level signal's, or `ON`'s: the whole build.
   case build
   /// A stage's: until its end, by its name (empty for the default build's top level).
@@ -19,18 +19,8 @@ enum ArmOwner: Hashable {
   case once(UUID)
 }
 
-/// A watcher armed: the signal it triggers, by its declaration, and what it reads.
-struct ArmedWatcher {
-  var key: String
-  var owner: ArmOwner
-  var probe: any WatcherProbe
-  /// The process whose end disarms it, once read a last time.
-  var endsWith: MonitoredProcess?
-  /// The tree its paths in the app are in; nil for a top level's with a target.
-  var contents: URL?
-  /// Where its watcher is written.
-  var at: SourceLocation
-}
+/// A watcher armed in a build, by what armed it and where it's written.
+typealias BuildWatcher = ArmedWatcher<ArmOwner, SourceLocation>
 
 /// What the build's signals fail it with, whatever step is running then: a `START`'s
 /// `--fail-when` signal triggering, a trigger whose data doesn't fit its signal, an `ON`
@@ -52,19 +42,17 @@ struct SignalFailure: Error, Sendable {
 actor SignalBus {
   let signals: [String: PlannedSignal]
   let listeners: [PlannedListener]
-  /// Each `QUIET` signal's: the signals it listens to, and how long it waits.
-  let quiet: [String: (members: Set<String>, seconds: Double)]
   /// Reports a named signal's trigger, as the builder's event.
   let report: @Sendable (String, JSONValue) -> Void
   let warn: @Sendable (String, SourceLocation?) -> Void
   let interval: Double
 
-  var armed: [ArmedWatcher] = []
+  /// The watchers armed, each `QUIET`, and the steps waiting for a trigger: what a build
+  /// shares with a launch.
+  var watchers: SignalWatchers<ArmOwner, SourceLocation>
   /// The watchers of stages that have ended, by their signals, for a stage built `FROM`
   /// one to carry on with: a signal with no parameters is one signal, never a copy.
   var parked: [String: (probe: any WatcherProbe, contents: URL?)] = [:]
-  var quietSince: [String: Date] = [:]
-  var quietFired: Set<String> = []
   /// The number of the step started last: an `ON` hears what happens while the steps it
   /// listens through run.
   var step = 0
@@ -75,7 +63,6 @@ actor SignalBus {
   var moments = 0
   /// The moment whose trigger is being handled, which what an `ON` triggers comes from.
   var current = 0
-  var waits: [UUID: Wait] = [:]
   var failHandlers: [UUID: FailHandler] = [:]
   /// What failed the build, once something has.
   var failure: SignalFailure?
@@ -87,13 +74,6 @@ actor SignalBus {
     var key: String
     var data: JSONValue
     var moment: Int
-  }
-
-  struct Wait {
-    var keys: Set<String>
-    var result: (key: String, data: JSONValue)?
-    var continuation: CheckedContinuation<(key: String, data: JSONValue)?, Never>?
-    var cancelled = false
   }
 
   struct FailHandler {
@@ -118,7 +98,7 @@ actor SignalBus {
       }
     }
     self.signals = signals
-    self.quiet = quiet
+    watchers = SignalWatchers(quiet: quiet)
     listeners = plan.listeners
     self.report = report
     self.warn = warn
@@ -143,12 +123,8 @@ actor SignalBus {
     closed = true
     polling?.cancel()
     polling = nil
-    armed = []
+    watchers.close()
     parked = [:]
-    for (id, wait) in waits {
-      wait.continuation?.resume(returning: nil)
-      waits[id] = nil
-    }
     failHandlers = [:]
     cancelRunning = nil
   }
@@ -164,7 +140,7 @@ actor SignalBus {
   /// its signals' `ON`s are done).
   func stepFinished(_ number: Int) {
     poll(finalFor: .step(number))
-    armed.removeAll { $0.owner == .step(number) }
+    watchers.disarm { $0.owner == .step(number) }
   }
 
   /// A stage's end disarms what it armed (§ "Arming a signal" - while that stage is built),
@@ -172,10 +148,10 @@ actor SignalBus {
   func stageFinished(_ name: String?) {
     poll()
     let owner = ArmOwner.stage(name ?? "")
-    for watcher in armed where watcher.owner == owner {
+    for watcher in watchers.armed where watcher.owner == owner {
       parked[watcher.key] = (watcher.probe, watcher.contents)
     }
-    armed.removeAll { $0.owner == owner }
+    watchers.disarm { $0.owner == owner }
   }
 
   /// A lasting trigger, which the builder reports where the run order reaches it: it
@@ -197,7 +173,7 @@ actor SignalBus {
   func processEnded(_ process: MonitoredProcess) {
     guard !closed else { return }
     poll(finalFor: .process(process.pid))
-    armed.removeAll { $0.owner == .process(process.pid) || $0.endsWith?.pid == process.pid }
+    watchers.disarm { $0.owner == .process(process.pid) || $0.endsWith?.pid == process.pid }
     failHandlers = failHandlers.filter { $0.value.process.pid != process.pid }
   }
 
@@ -213,8 +189,8 @@ actor SignalBus {
     if !arming.wholeBuild, let carried = parked.removeValue(forKey: arming.key) {
       var probe = carried.probe
       if let old = carried.contents, let contents { probe.rebase(from: old, to: contents) }
-      armed.append(
-        ArmedWatcher(
+      watchers.add(
+        BuildWatcher(
           key: arming.key, owner: owner, probe: probe, contents: contents,
           at: arming.watcher.at))
       return
@@ -244,8 +220,8 @@ actor SignalBus {
     if case .quiet = watcher.kind { return }
     do {
       let probe = try makeProbe(watcher, key: key, contents: contents, params: params)
-      armed.append(
-        ArmedWatcher(
+      watchers.add(
+        BuildWatcher(
           key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,
           at: watcher.at))
     } catch {
@@ -260,34 +236,16 @@ actor SignalBus {
   /// a `START`'s `--fail-when` whose process has ended no longer fails the build.
   func poll(finalFor owner: ArmOwner? = nil) {
     guard !closed else { return }
-    let now = Date()
-    var found: [(String, Found, SourceLocation)] = []
-    var ended: [Int] = []
-    for index in armed.indices {
-      let watcher = armed[index]
-      let processEnded = watcher.endsWith.map { $0.finished() } ?? false
-      var final = processEnded || watcher.owner == owner
-      if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { final = true }
-      for data in armed[index].probe.read(now: now, final: final) {
-        found.append((watcher.key, data, watcher.at))
-      }
-      if processEnded { ended.append(index) }
+    let read = watchers.read { watcher in
+      if watcher.owner == owner { return true }
+      if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { return true }
+      return false
+    } firstOnly: { watcher in
+      // --ready-when and --fail-when arm it until its first trigger.
+      if case .once = watcher.owner { true } else { false }
     }
-    for index in ended.reversed() { armed.remove(at: index) }
-    for (key, data, at) in found { moment(key, data, at: at) }
-    for (key, quiet) in quiet {
-      guard armed.contains(where: { quiet.members.contains($0.key) }) else {
-        quietSince[key] = nil
-        quietFired.remove(key)
-        continue
-      }
-      let since = quietSince[key] ?? now
-      quietSince[key] = since
-      if !quietFired.contains(key) && now.timeIntervalSince(since) >= quiet.seconds {
-        quietFired.insert(key)
-        enqueueMoment(key, [:])
-      }
-    }
+    for (key, data, at) in read.found { moment(key, data, at: at) }
+    for key in read.quiet { enqueueMoment(key, [:]) }
     drain()
     failHandlers = failHandlers.filter { !$0.value.process.finished() }
   }
@@ -332,22 +290,10 @@ actor SignalBus {
   func deliver(_ key: String, _ data: JSONValue, lasting: Bool) {
     if !lasting, let signal = signals[key] { report(signal.name, data) }
     // docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while" - each
-    // trigger of one of its signals restarts the count.
-    let now = Date()
-    for (quietKey, quiet) in quiet where quiet.members.contains(key) {
-      quietSince[quietKey] = now
-      quietFired.remove(quietKey)
-    }
-    for (id, wait) in waits where wait.keys.contains(key) && wait.result == nil {
-      if let continuation = wait.continuation {
-        waits[id] = nil
-        continuation.resume(returning: (key, data))
-      } else {
-        waits[id]?.result = (key, data)
-      }
-    }
+    // trigger of one of its signals restarts the count; and each wait for it ends.
+    watchers.heard(key, data)
     // --ready-when and --fail-when arm it until its first trigger.
-    armed.removeAll { if case .once = $0.owner { $0.key == key } else { false } }
+    watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
     for (id, handler) in failHandlers where handler.key == key {
       failHandlers[id] = nil
       Task { await handler.stop() }

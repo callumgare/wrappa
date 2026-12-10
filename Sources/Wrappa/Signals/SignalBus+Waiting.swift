@@ -9,9 +9,7 @@ extension SignalBus {
   /// Starts waiting for the next trigger of any of these signals, from now: a trigger
   /// before `wait` is called is kept for it.
   func expect(_ keys: Set<String>) -> UUID {
-    let id = UUID()
-    waits[id] = Wait(keys: keys)
-    return id
+    watchers.expect(keys)
   }
 
   /// The trigger an `expect` waited for: which signal, and its data; nil once cancelled
@@ -19,24 +17,7 @@ extension SignalBus {
   func wait(_ id: UUID) async -> (key: String, data: JSONValue)? {
     await withTaskCancellationHandler {
       await withCheckedContinuation { continuation in
-        guard var wait = waits[id] else {
-          continuation.resume(returning: nil)
-          return
-        }
-        // A trigger that came before it was waited for is kept, even once cancelled.
-        if let result = wait.result {
-          waits[id] = nil
-          continuation.resume(returning: result)
-          return
-        }
-        // Cancelled before it got here, its cancelling found nothing to end.
-        guard !wait.cancelled, !closed, !Task.isCancelled else {
-          waits[id] = nil
-          continuation.resume(returning: nil)
-          return
-        }
-        wait.continuation = continuation
-        waits[id] = wait
+        watchers.park(id, closed: closed, continuation)
       }
     } onCancel: {
       Task { await self.cancelWait(id) }
@@ -44,14 +25,7 @@ extension SignalBus {
   }
 
   func cancelWait(_ id: UUID) {
-    guard var wait = waits[id] else { return }
-    if let continuation = wait.continuation {
-      waits[id] = nil
-      continuation.resume(returning: nil)
-    } else {
-      wait.cancelled = true
-      waits[id] = wait
-    }
+    watchers.cancelWait(id)
   }
 
   /// A `START`'s `--fail-when` signal: once it triggers, while its process is alive, the

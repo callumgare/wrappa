@@ -72,39 +72,12 @@ extension SignalBus {
       enqueueMoment(key, [:])
       return
     }
-    var data: [String: JSONValue] = signal.fieldDefaults
-    for (field, value) in found {
-      switch value {
-      case .integer(let number):
-        data[field] = .number(Double(number))
-      case .text(let text):
-        let kind = signal.fieldKinds[field]?["type"]?.stringValue
-        switch kind {
-        case "number", "integer":
-          guard let number = Double(text.trimmingCharacters(in: .whitespaces)), number.isFinite
-          else {
-            return wrongData(
-              signal, at: location,
-              "\(field) is \(kind == "integer" ? "an integer" : "a number"), and the line found "
-                + "\(JSONValue.string(text)) for it")
-          }
-          data[field] = .number(number)
-        case "boolean":
-          guard text == "true" || text == "false" else {
-            return wrongData(
-              signal, at: location,
-              "\(field) is true or false, and the line found \(JSONValue.string(text)) for it")
-          }
-          data[field] = .bool(text == "true")
-        default:
-          data[field] = .string(text)
-        }
-      }
+    switch SignalWatchers<ArmOwner, SourceLocation>.data(
+      found, kinds: signal.fieldKinds, defaults: signal.fieldDefaults, schema: signal.schema)
+    {
+    case .success(let data): enqueueMoment(key, data)
+    case .failure(let mismatch): wrongData(signal, at: location, mismatch.message)
     }
-    if let problem = Self.dataProblem(.object(data), of: signal) {
-      return wrongData(signal, at: location, problem)
-    }
-    enqueueMoment(key, .object(data))
   }
 
   private func wrongData(_ signal: PlannedSignal, at location: SourceLocation, _ problem: String) {
@@ -117,12 +90,7 @@ extension SignalBus {
   /// Why a trigger's data doesn't fit its signal's schema (its fields' kinds, `--one-of`,
   /// the fields with no default), or isn't a value at all (a number that isn't finite).
   static func dataProblem(_ data: JSONValue, of signal: PlannedSignal) -> String? {
-    for (field, value) in (data.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
-      if let number = value.numberValue, !number.isFinite {
-        return "field \(field): \(number) isn't a number a value can be"
-      }
-    }
-    return Schema(json: signal.schema).problem(with: data)
+    SignalWatchers<ArmOwner, SourceLocation>.problem(data, schema: signal.schema)
   }
 
   // MARK: `ON`s

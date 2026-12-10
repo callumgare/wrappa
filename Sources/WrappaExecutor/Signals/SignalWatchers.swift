@@ -1,0 +1,250 @@
+import Foundation
+import WrappaExtensionKit
+
+/// A watcher armed: the signal it triggers, by its key, what armed it (`Owner`, which
+/// says what disarms it), what it reads, and where it's written (`Place`), as a build or a
+/// launch names it (docs/wrappfile/states-and-signals.md § "Arming a signal").
+package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
+  package var key: String
+  package var owner: Owner
+  package var probe: any WatcherProbe
+  /// The process whose end disarms it, once read a last time.
+  package var endsWith: MonitoredProcess?
+  /// The tree its paths in the app are in; nil for one with none.
+  package var contents: URL?
+  /// Where its watcher is written.
+  package var at: Place
+
+  package init(
+    key: String, owner: Owner, probe: any WatcherProbe, endsWith: MonitoredProcess? = nil,
+    contents: URL? = nil, at: Place
+  ) {
+    self.key = key
+    self.owner = owner
+    self.probe = probe
+    self.endsWith = endsWith
+    self.contents = contents
+    self.at = at
+  }
+}
+
+/// What a build's and a launch's signals share: the watchers armed, read each time
+/// they're polled, each `QUIET` worked out from the signals it listens to, the steps
+/// waiting for a trigger, and a watcher's data converted by its signal's fields
+/// (docs/wrappfile/states-and-signals.md § "Signals"). It's a value, held by each one's
+/// bus (an actor), which decides what a trigger reaches: a build's `ON`s are worked out
+/// at once, a launch's run their bodies beside its steps.
+package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
+  package typealias Watcher = ArmedWatcher<Owner, Place>
+  package typealias Heard = (key: String, data: JSONValue)
+
+  package var armed: [Watcher] = []
+  /// Each `QUIET` signal's: the signals it listens to, and how long it waits.
+  package let quiet: [String: (members: Set<String>, seconds: Double)]
+  private var quietSince: [String: Date] = [:]
+  private var quietFired: Set<String> = []
+  private var waits: [UUID: Wait] = [:]
+
+  private struct Wait: Sendable {
+    var keys: Set<String>
+    var result: Heard?
+    var continuation: CheckedContinuation<Heard?, Never>?
+    var cancelled = false
+  }
+
+  /// What one read of the watchers found: each watcher's moments, in the order armed, then
+  /// each `QUIET` that has had its quiet spell.
+  package struct Read {
+    package var found: [(key: String, data: Found, at: Place)] = []
+    package var quiet: [String] = []
+  }
+
+  package init(quiet: [String: (members: Set<String>, seconds: Double)] = [:]) {
+    self.quiet = quiet
+  }
+
+  package mutating func add(_ watcher: Watcher) {
+    armed.append(watcher)
+  }
+
+  /// Disarms every watcher `which` picks.
+  package mutating func disarm(where which: (Watcher) -> Bool) {
+    armed.removeAll(where: which)
+  }
+
+  /// Reads every watcher armed, a last time for each `isFinal` picks and each whose
+  /// process has ended, which are then disarmed; then works out each `QUIET`, armed while
+  /// any of its signals is, once a quiet spell.
+  /// docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"
+  ///
+  /// A watcher `firstOnly` picks (one armed until its first trigger) gives no more than its
+  /// first moment, however many a read finds.
+  package mutating func read(
+    now: Date = Date(), isFinal: (Watcher) -> Bool, firstOnly: (Watcher) -> Bool = { _ in false }
+  ) -> Read {
+    var read = Read()
+    var ended: [Int] = []
+    for index in armed.indices {
+      let watcher = armed[index]
+      let processEnded = watcher.endsWith.map { $0.finished() } ?? false
+      let final = processEnded || isFinal(watcher)
+      var moments = armed[index].probe.read(now: now, final: final)
+      if firstOnly(watcher) { moments = Array(moments.prefix(1)) }
+      for data in moments {
+        read.found.append((watcher.key, data, watcher.at))
+      }
+      if processEnded { ended.append(index) }
+    }
+    for index in ended.reversed() { armed.remove(at: index) }
+    for (key, quiet) in quiet {
+      guard armed.contains(where: { quiet.members.contains($0.key) }) else {
+        quietSince[key] = nil
+        quietFired.remove(key)
+        continue
+      }
+      let since = quietSince[key] ?? now
+      quietSince[key] = since
+      if !quietFired.contains(key) && now.timeIntervalSince(since) >= quiet.seconds {
+        quietFired.insert(key)
+        read.quiet.append(key)
+      }
+    }
+    return read
+  }
+
+  /// A signal triggered: each `QUIET` listening to it starts counting again, and each
+  /// wait for it ends with it.
+  /// docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while" - each trigger of one of its signals restarts the count
+  package mutating func heard(_ key: String, _ data: JSONValue, now: Date = Date()) {
+    for (quietKey, quiet) in quiet where quiet.members.contains(key) {
+      quietSince[quietKey] = now
+      quietFired.remove(quietKey)
+    }
+    for (id, wait) in waits where wait.keys.contains(key) && wait.result == nil {
+      if let continuation = wait.continuation {
+        waits[id] = nil
+        continuation.resume(returning: (key, data))
+      } else {
+        waits[id]?.result = (key, data)
+      }
+    }
+  }
+
+  // MARK: Waiting for a trigger
+
+  /// Starts waiting for the next trigger of any of these signals, from now: a trigger
+  /// before it's waited for is kept for it.
+  package mutating func expect(_ keys: Set<String>) -> UUID {
+    let id = UUID()
+    waits[id] = Wait(keys: keys)
+    return id
+  }
+
+  /// Waits for what `expect` started, with the continuation given: resumed at once with a
+  /// trigger already kept, or nil when it was cancelled or `closed`.
+  package mutating func park(
+    _ id: UUID, closed: Bool, _ continuation: CheckedContinuation<Heard?, Never>
+  ) {
+    guard var wait = waits[id] else {
+      continuation.resume(returning: nil)
+      return
+    }
+    // A trigger that came before it was waited for is kept, even once cancelled.
+    if let result = wait.result {
+      waits[id] = nil
+      continuation.resume(returning: result)
+      return
+    }
+    // Cancelled before it got here, its cancelling found nothing to end.
+    guard !wait.cancelled, !closed, !Task.isCancelled else {
+      waits[id] = nil
+      continuation.resume(returning: nil)
+      return
+    }
+    wait.continuation = continuation
+    waits[id] = wait
+  }
+
+  package mutating func cancelWait(_ id: UUID) {
+    guard var wait = waits[id] else { return }
+    if let continuation = wait.continuation {
+      waits[id] = nil
+      continuation.resume(returning: nil)
+    } else {
+      wait.cancelled = true
+      waits[id] = wait
+    }
+  }
+
+  /// Nothing's watched, and nothing waits any longer.
+  package mutating func close() {
+    armed = []
+    for (id, wait) in waits {
+      wait.continuation?.resume(returning: nil)
+      waits[id] = nil
+    }
+  }
+
+  // MARK: Data
+
+  /// A watcher's moment as its signal's data: each field converted to its `FIELD`'s kind
+  /// (a regex group is text until a `FIELD` says otherwise), each default filled in, and
+  /// the whole checked against the signal's schema; or why it doesn't fit
+  /// (docs/wrappfile/states-and-signals.md § "Declaring a signal").
+  package static func data(
+    _ found: Found, kinds: [String: JSONValue], defaults: [String: JSONValue], schema: JSONValue
+  ) -> Result<JSONValue, DataMismatch> {
+    var data: [String: JSONValue] = defaults
+    for (field, value) in found {
+      switch value {
+      case .integer(let number):
+        data[field] = .number(Double(number))
+      case .text(let text):
+        let kind = kinds[field]?["type"]?.stringValue
+        switch kind {
+        case "number", "integer":
+          guard let number = Double(text.trimmingCharacters(in: .whitespaces)), number.isFinite
+          else {
+            return .failure(
+              DataMismatch(
+                "\(field) is \(kind == "integer" ? "an integer" : "a number"), and the line "
+                  + "found \(JSONValue.string(text)) for it"))
+          }
+          data[field] = .number(number)
+        case "boolean":
+          guard text == "true" || text == "false" else {
+            return .failure(
+              DataMismatch(
+                "\(field) is true or false, and the line found \(JSONValue.string(text)) for it"
+              ))
+          }
+          data[field] = .bool(text == "true")
+        default:
+          data[field] = .string(text)
+        }
+      }
+    }
+    if let problem = problem(.object(data), schema: schema) {
+      return .failure(DataMismatch(problem))
+    }
+    return .success(.object(data))
+  }
+
+  /// Why a trigger's data doesn't fit its signal's schema (its fields' kinds, `--one-of`,
+  /// the fields with no default), or isn't a value at all (a number that isn't finite).
+  package static func problem(_ data: JSONValue, schema: JSONValue) -> String? {
+    for (field, value) in (data.objectValue ?? [:]).sorted(by: { $0.key < $1.key }) {
+      if let number = value.numberValue, !number.isFinite {
+        return "field \(field): \(number) isn't a number a value can be"
+      }
+    }
+    return Schema(json: schema).problem(with: data)
+  }
+}
+
+/// Why a watcher's data doesn't fit its signal's fields.
+package struct DataMismatch: Error, Sendable {
+  package var message: String
+
+  package init(_ message: String) { self.message = message }
+}
