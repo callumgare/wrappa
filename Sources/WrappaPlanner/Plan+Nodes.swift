@@ -17,6 +17,10 @@ extension PlannedStep {
         "handler": handler?.json ?? .null,
       ]
     }
+    // A code instruction's use, a call's: its steps, each as its key holds it.
+    if let codeSteps {
+      return ["keyword": .string(keyword), "steps": .array(codeSteps.map(\.keyNode))]
+    }
     return [
       "keyword": .string(keyword),
       "options": .array(
@@ -330,7 +334,8 @@ extension PlannedStep {
       if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
     }
     // An execute step's calls are part of it: the stages they read are built before it.
-    for call in execute?.calls ?? [] {
+    // A use's, a call's, are its steps'.
+    for call in (execute?.calls ?? []) + (codeSteps ?? []) {
       for stage in call.stagesNeeded where !names.contains(stage) { names.append(stage) }
     }
     return names

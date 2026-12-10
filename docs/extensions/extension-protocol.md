@@ -622,7 +622,9 @@ a code instruction's work
   Any other sent while one waits is answered with an `error`, and fails the
   step.
 - **It answers only once its own requests are answered.** One still
-  waiting when it answers its `execute` fails the step, and is cancelled:
+  waiting when it answers its `execute` (one whose response wrappa hadn't
+  begun to write when it read the answer, however soon it's answered after;
+  clarified 2026-12-10) fails the step, and is cancelled:
   a call's instruction is stopped as an interrupted build stops a step, and
   ended before the step is, so nothing it asked for runs after its step. A
   step that's cancelled (`wrappa build` interrupted, a launch quit) cancels

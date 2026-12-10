@@ -36,6 +36,11 @@ package struct HandlerNotRunning: Error, Sendable {}
 package struct HandlerAnswer: Sendable {
   package var response: JSONValue
   package var lastLines: [String]
+  /// The actions of the handler's own requests whose responses weren't yet written when
+  /// this answer was read, in the order they came: decided then, under the lock, so it
+  /// doesn't depend on how soon they're answered after
+  /// (docs/extensions/extension-protocol.md § "The handler's requests").
+  package var unansweredWhenRead: [String] = []
 
   /// The response's `error`, if it refuses or fails the request.
   package var error: String? {

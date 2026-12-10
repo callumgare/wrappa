@@ -127,6 +127,28 @@ import WrappaTestSupport
     #expect(Self.message(outcome)?.contains("call unanswered") == true)
   }
 
+  /// @see docs/extensions/extension-protocol.md § "The handler's requests" - one still
+  /// waiting when it answers its execute fails the step
+  ///
+  /// Decided as its answer is read: a call whose response wasn't yet written then fails
+  /// the step, however quickly it's answered after, so the outcome doesn't depend on
+  /// timing.
+  @Test func answeringBeforeAQuickCallIsWrittenAlwaysFailsTheStep() async throws {
+    for _ in 0..<10 {
+      let (folder, outcome) = try await Self.run(
+        #"""
+        read -r execute <&3
+        rest=${execute#*\"id\"}; rest=${rest#*\"}; id=${rest%%\"*}
+        printf '\#(Self.callLine)\n{"type":"response","id":"%s"}\n' c1 "$id" >&3
+        while read -r line <&3; do :; done
+
+        """#, calls: 1
+      ) { _ in ["ok": true] }
+      defer { try? FileManager.default.removeItem(at: folder) }
+      #expect(Self.message(outcome)?.contains("call unanswered") == true)
+    }
+  }
+
   /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process
   /// when its step is cancelled; what it was asked to run for the step is cancelled
   /// with it

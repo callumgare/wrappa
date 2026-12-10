@@ -1,0 +1,7 @@
+STORE settings --key=com.example.code-launch-handler-link.settings
+REGISTER INSTRUCTION fit-resolution bin/link
+APP --default-id=com.example.code-launch-handler-link
+RUN /usr/bin/true
+LAUNCH
+  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+END

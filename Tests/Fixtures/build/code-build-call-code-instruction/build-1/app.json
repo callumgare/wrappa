@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/inner.txt": {
+      "contents": "inner\n"
+    },
+    "Resources/outer.txt": {
+      "contents": "inner\n"
+    }
+  }
+}

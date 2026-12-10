@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\"",
+    "docs/extensions/executable-handlers.md § \"When it's built\" - its key covers its implementation: the hash of its executable or bundle"
+  ],
+  "about": "An execute step declares a call to another code instruction in its scope: the call runs that instruction's own execute step, as part of the outer step, which is answered ok and reads what it wrote. The second build, with the inner handler changed by a comment alone, runs the outer step again, as its key covers its calls' handlers too.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/outer": "rules.json"
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "copy": {
+          "tools/inner": "tools/inner-2"
+        }
+      }
+    }
+  ]
+}

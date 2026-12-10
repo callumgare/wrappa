@@ -181,14 +181,15 @@ struct Builder {
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
-    bus: SignalBus? = nil, lines given: LastLines? = nil, call: Int? = nil
+    bus: SignalBus? = nil, lines given: LastLines? = nil, call: String? = nil
   ) async throws {
     let instruction = CoreInstructions.named(planned.keyword)
     guard instruction != nil || planned.execute != nil else {
       throw WrappaError(
         code: .stepFailed, summary: "\(step.label): no instruction \(planned.keyword)", step: step)
     }
-    // A call an execute step makes is part of its step, with a temporary folder of its own.
+    // A call an execute step makes is part of its step, with a temporary folder of its own:
+    // a call's call, by the path of its indexes (`0-1`).
     let place = call.map { "\(step.number)-call-\($0)" } ?? "\(step.number)"
     let temporary = work.appending(path: "tmp/\(place)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
@@ -242,7 +243,8 @@ struct Builder {
             planned, execute, context: context,
             at: ExecutePlace(
               step: step, contents: contents, work: work, stages: stages, session: session,
-              mounts: mounts, stage: stage, bus: bus, prefetched: prefetched), lines: lines)
+              mounts: mounts, stage: stage, bus: bus, prefetched: prefetched, call: call),
+            lines: lines)
         } catch {
           await context.finish()
           throw error

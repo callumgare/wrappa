@@ -331,7 +331,7 @@ package enum ExecuteWork {
     // docs/extensions/extension-protocol.md § "The handler's requests" - it answers once
     // its own requests are answered; one still being answered fails the step, and is
     // cancelled, and ended, before the step is.
-    let unanswered = process.unanswered
+    let unanswered = answer.unansweredWhenRead
     await process.end()
     var failures = await responder.failures()
     if !unanswered.isEmpty {

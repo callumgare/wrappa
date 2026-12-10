@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION inner tools/inner
+REGISTER INSTRUCTION outer bin/outer
+APP --default-id=com.example.code-build-call-code-instruction
+OUTER
+LAUNCH /usr/bin/true

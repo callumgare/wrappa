@@ -254,12 +254,14 @@ extension Builder {
   {
     let lines = LastLines()
     do {
-      for node in nodes {
+      // A call to another code instruction runs its execute steps, each with its own
+      // handler and calls, part of this step.
+      for node in nodes.flatMap(\.executed) {
         try await run(
           node, step: place.step, contents: place.contents, work: place.work,
           stages: place.stages, session: place.session, mounts: place.mounts,
           stage: place.stage, prefetched: place.prefetched, bus: place.bus, lines: lines,
-          call: index)
+          call: place.call.map { "\($0)-\(index)" } ?? "\(index)")
       }
       return ["ok": true]
     } catch {
@@ -286,6 +288,8 @@ struct ExecutePlace {
   /// Its calls' downloads no checksum pins, fetched while looking for its layer, which
   /// each call adds (docs/building/layers.md § "What a source adds to a key").
   var prefetched: [String: Result<Prefetched, any Error>] = [:]
+  /// The call it's part of, when it's a call's own execute step: its indexes' path.
+  var call: String?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

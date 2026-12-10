@@ -46,16 +46,26 @@ extension KeyWorker {
     written: Set<String>, contents: URL?
   ) async -> [JSONValue]? {
     var found: [JSONValue] = []
-    for call in calls {
+    // A call to another code instruction: each of its execute steps, and its own calls.
+    for call in calls.flatMap(\.executed) {
       guard let (sources, stores) = await reads(call, written: written, contents: contents),
         let (programs, _) = programInputs(
           call, before: parent, index: index, position: position, contents: contents)
       else { return nil }
-      found.append([
+      var entry: JSONValue = [
         "sources": .array(sources), "stores": .array(stores), "programs": .array(programs),
         "path": call.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
         "unpacker": call.unpacker.map(JSONValue.string) ?? .null,
-      ])
+      ]
+      if let inner = call.execute?.calls {
+        guard
+          let nested = await callInputs(
+            inner, before: parent, index: index, position: position, written: written,
+            contents: contents)
+        else { return nil }
+        entry = entry.setting("calls", .array(nested))
+      }
+      found.append(entry)
     }
     return found
   }

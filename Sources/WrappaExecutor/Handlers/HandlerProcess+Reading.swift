@@ -51,7 +51,12 @@ extension HandlerProcess {
       }
       waiter.resume(returning: reply)
     case .response(let response):
-      let waiting = lock.withLock { pending[response.id].map { $0.outcome == nil } ?? false }
+      let (waiting, unanswered) = lock.withLock {
+        (
+          pending[response.id].map { $0.outcome == nil } ?? false,
+          answering.sorted { $0.key < $1.key }.map(\.value.action)
+        )
+      }
       guard waiting else {
         breakProtocol(
           "answered a request wrappa didn't send, \(Self.shown(response.id)): \(Self.shown(line))")
@@ -60,7 +65,9 @@ extension HandlerProcess {
       resolve(
         response.id,
         with: .success(
-          HandlerAnswer(response: HandlerMessage.response(response).json, lastLines: lastLines)))
+          HandlerAnswer(
+            response: HandlerMessage.response(response).json, lastLines: lastLines,
+            unansweredWhenRead: unanswered)))
     case .request(let request):
       guard let responder = lock.withLock({ responder }) else {
         breakProtocol(
@@ -90,15 +97,17 @@ extension HandlerProcess {
     } catch {
       response = .error(request.id, "\(error)")
     }
-    lock.withLock { answering[key] = nil }
-    if Task.isCancelled { return }
-    enqueue(HandlerMessage.response(response).line) { _ in }
-  }
-
-  /// The actions of the handler's own requests still being answered, in the order they
-  /// came.
-  package var unanswered: [String] {
-    lock.withLock { answering.sorted { $0.key < $1.key }.map(\.value.action) }
+    if Task.isCancelled {
+      lock.withLock { answering[key] = nil }
+      return
+    }
+    // Still unanswered until its response is about to be written: an answer the handler
+    // sends before then was sent without it.
+    let line = HandlerMessage.response(response).line
+    writer.async { [self] in
+      lock.withLock { answering[key] = nil }
+      _ = try? write(line, marking: nil)
+    }
   }
 
   /// Cancels every one of the handler's own requests still being answered, and waits

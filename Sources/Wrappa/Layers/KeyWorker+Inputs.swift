@@ -192,7 +192,7 @@ extension KeyWorker {
       return store.retention == .session
     } || Self.writtenByNeed(node).contains { node.stores[$0]?.retention == .session }
       // A call that writes one is part of the step.
-      || (node.execute?.calls ?? []).contains { writesSessionStore($0) }
+      || (node.execute?.calls ?? []).flatMap(\.executed).contains { writesSessionStore($0) }
   }
 
   /// Whether a path is an input's, or in one.
@@ -331,7 +331,9 @@ extension KeyWorker {
       if let store = node.stores[name] { found.insert(Self.identity(store)) }
     }
     // What an execute step's calls write, as they're part of it.
-    for call in node.execute?.calls ?? [] { found.formUnion(writable(call)) }
+    for call in (node.execute?.calls ?? []).flatMap(\.executed) {
+      found.formUnion(writable(call))
+    }
     return found
   }
 

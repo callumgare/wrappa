@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"In a launch\""
+  ],
+  "about": "A handler registered through a symbolic link, used at launch: the build copies the file the link points to, the bytes it hashed, into the app, and the launch runs it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  }
+}
