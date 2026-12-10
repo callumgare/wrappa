@@ -201,19 +201,8 @@ struct Builder {
     let lines = given ?? LastLines()
     let onEvent = self.onEvent
     let buildID = self.buildID
-    // docs/wrappfile/input.md § "What it allows" - what an input names may be reached.
-    var access = try wrappa.planningRequest(request).access
-    access.paths += plan.inputAccess.paths
-    access.requests += plan.inputAccess.requests
-    let onWarning = { @Sendable (message: String) in
-      onEvent(
-        BuildEvent(
-          kind: .warning, build: buildID, time: Date(),
-          fields: [
-            "message": .string(message),
-            "at": ["file": .string(step.at.file), "line": .number(Double(step.at.line))],
-          ]))
-    }
+    let access = try stepAccess()
+    let onWarning = warning(at: step.at)
     let downloader = makeDownloader(access: access, at: step.at)
     let containment = work.appending(
       path: "containment/\(place)" + (shared == nil ? "" : "-\(UUID().uuidString)"),

@@ -76,26 +76,7 @@ extension LaunchSession {
       signals: (json["signals"]?.objectValue ?? [:]).mapValues { $0["schema"] ?? [:] },
       process: json["process"]?.boolValue ?? false, ready: json["ready"]?.boolValue ?? false)
     let named = node.named
-    var downloader = Downloader(
-      cache: .standard(
-        shared: settings.roots.sharedDownloads, accountCaches: settings.roots.accountCaches),
-      access: Access(paths: [], requests: ["*"]), userAgent: "wrappa-launcher")
-    // docs/extensions/extension-protocol.md § "At launch" - a download a registered
-    // scheme's program makes is sent to the app's copy of it, in the launch phase; what it
-    // writes is then the launch's, checked and kept as any download is.
-    for handling in json["handled-by"]?.arrayValue ?? [] {
-      guard handling["point"] == "path-scheme", let url = handling["url"]?.stringValue,
-        let scheme = handling["handler"]?["program"]?.stringValue
-      else { continue }
-      let program = settings.app.contents.appending(path: scheme)
-      let needs = handling["needs"] ?? [:]
-      let environment = environment(step: number)
-      downloader.handlers[url] = { file in
-        try await Self.schemeDownload(
-          url, program: program, needs: needs, into: file, temp: temp,
-          environment: environment)
-      }
-    }
+    let downloader = schemeDownloader(json, temp: temp, environment: environment(step: number))
     let responder = ExecuteResponder(
       rules: rules, named: named,
       runCall: { index in
@@ -133,6 +114,32 @@ extension LaunchSession {
       throw failure(node, "\(error)")
     }
     log?.line("\(named) ended: its handler's work is done")
+  }
+
+  /// The downloader a launch's work's declared downloads are fetched with: into the Mac's
+  /// download cache, a registered scheme's sent to the app's copy of its program, in the
+  /// `launch` phase, then checked and kept as any download is
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  private func schemeDownloader(_ json: JSONValue, temp: URL, environment: [String: String])
+    -> Downloader
+  {
+    var downloader = Downloader(
+      cache: .standard(
+        shared: settings.roots.sharedDownloads, accountCaches: settings.roots.accountCaches),
+      access: Access(paths: [], requests: ["*"]), userAgent: "wrappa-launcher")
+    for handling in json["handled-by"]?.arrayValue ?? [] {
+      guard handling["point"] == "path-scheme", let url = handling["url"]?.stringValue,
+        let scheme = handling["handler"]?["program"]?.stringValue
+      else { continue }
+      let program = settings.app.contents.appending(path: scheme)
+      let needs = handling["needs"] ?? [:]
+      downloader.handlers[url] = { file in
+        try await Self.schemeDownload(
+          url, program: program, needs: needs, into: file, temp: temp,
+          environment: environment)
+      }
+    }
+    return downloader
   }
 
   /// What its needs grant, as its `execute` is told: its needs as the plan recorded them,

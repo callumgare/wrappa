@@ -111,12 +111,13 @@ final class Scope: ValueEnvironment {
       return value
     case "state":
       return try readState(lookup, at: location)
-    case "param" where lookup.modules.isEmpty:
-      guard let value = params[lookup.name] else { throw undeclared(lookup, at: location) }
+    case "param" where lookup.modules.isEmpty, "handler" where lookup.modules.isEmpty:
+      // A block's own values: its params, or `${handler.…}` in a REGISTER's block.
+      let value =
+        lookup.namespace == "param"
+        ? params[lookup.name] : handler?[lookup.name].map(Evaluated.value)
+      guard let value else { throw undeclared(lookup, at: location) }
       return value
-    case "handler" where lookup.modules.isEmpty:
-      guard let value = handler?[lookup.name] else { throw undeclared(lookup, at: location) }
-      return .value(value)
     case "store":
       return try readStore(lookup, at: location)
     case _ where !lookup.modules.isEmpty:

@@ -128,10 +128,8 @@ struct Registration {
       }
     }
     for option in ["short", "match"] {
-      for text in options[option] ?? [] {
-        if pattern(text) == nil {
-          found.append(("bad-pattern", "--\(option)=\(text) isn't a regular expression"))
-        }
+      for text in options[option] ?? [] where pattern(text) == nil {
+        found.append(("bad-pattern", "--\(option)=\(text) isn't a regular expression"))
       }
     }
     // docs/extensions/extension-points.md § "Resolving" - a `$` and digit naming no group

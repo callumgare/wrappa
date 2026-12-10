@@ -83,34 +83,7 @@ extension Planning {
         chosen.append(registration.by)
       case .undecided(let registrations):
         undecided = true
-        var candidates = step.candidates ?? []
-        for registration in registrations {
-          var candidate =
-            candidates.first { $0.by == registration.by }
-            ?? UnpackCandidate(
-              by: registration.by, extensions: registration.extensions,
-              magic: registration.magic,
-              handler: registration.implementation.map(Self.plannedHandler))
-          candidate.levels.insert(level)
-          // A block's steps are planned now, its checks kept for if it's chosen.
-          candidate.values[level] = values
-          if registration.isBlock {
-            let (made, found) = await plannedBlock(registration, values: values)
-            candidate.steps[level] = made
-            candidate.problems[level] = found.map(\.message)
-          } else {
-            candidate.folder = Self.folderText(folder)
-          }
-          candidates.removeAll { $0.by == registration.by }
-          candidates.append(candidate)
-        }
-        if !candidates.contains(where: { $0.by == "wrappa" }) {
-          candidates.append(
-            UnpackCandidate(by: "wrappa", extensions: [], magic: [], handler: nil))
-        }
-        // wrappa's own is always last.
-        candidates.sort { ($0.by == "wrappa" ? 1 : 0) < ($1.by == "wrappa" ? 1 : 0) }
-        step.candidates = candidates
+        await addCandidates(registrations, level: level, values: values, to: &step)
       }
     }
     // docs/building/planning.md § "Its schema" - decided when built: no unpacker yet, and
@@ -121,6 +94,43 @@ extension Planning {
     } else {
       step.unpacker = chosen.last { $0 != "wrappa" } ?? "wrappa"
     }
+  }
+
+  /// The registrations that could unpack a level decided when built, added to the step's
+  /// candidates, newest first and wrappa's own last: a block's steps planned now, its
+  /// checks kept for if it's chosen.
+  private mutating func addCandidates(
+    _ registrations: [Registration], level: Int, values: [String: JSONValue],
+    to step: inout PlannedStep
+  ) async {
+    var candidates = step.candidates ?? []
+    for registration in registrations {
+      var candidate =
+        candidates.first { $0.by == registration.by }
+        ?? UnpackCandidate(
+          by: registration.by, extensions: registration.extensions,
+          magic: registration.magic,
+          handler: registration.implementation.map(Self.plannedHandler))
+      candidate.levels.insert(level)
+      // A block's steps are planned now, its checks kept for if it's chosen.
+      candidate.values[level] = values
+      if registration.isBlock {
+        let (made, found) = await plannedBlock(registration, values: values)
+        candidate.steps[level] = made
+        candidate.problems[level] = found.map(\.message)
+      } else {
+        candidate.folder = Self.folderText(folder)
+      }
+      candidates.removeAll { $0.by == registration.by }
+      candidates.append(candidate)
+    }
+    if !candidates.contains(where: { $0.by == "wrappa" }) {
+      candidates.append(
+        UnpackCandidate(by: "wrappa", extensions: [], magic: [], handler: nil))
+    }
+    // wrappa's own is always last.
+    candidates.sort { ($0.by == "wrappa" ? 1 : 0) < ($1.by == "wrappa" ? 1 : 0) }
+    step.candidates = candidates
   }
 
   /// A `RUN`'s `fetch` mounts with `unpack`: each archive's registered unpacker, chosen

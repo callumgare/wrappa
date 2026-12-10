@@ -22,25 +22,7 @@ extension LaunchSession {
     let step = stepsStarted
     let process: SpawnedProcess
     if options.isEmpty {
-      do {
-        if let lines = Self.callLines {
-          // A code instruction's call: its lines kept for its failure's `log` too.
-          let log = self.log
-          process = try SpawnedProcess.spawn(
-            "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
-            workingDirectory: settings.app.contents
-          ) { _, line in
-            log?.output(line)
-            lines.append(line)
-          }
-        } else {
-          process = try SpawnedProcess.spawn(
-            "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
-            workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
-        }
-      } catch {
-        throw failure(node, "its command can't be started: \(error)")
-      }
+      process = try spawnPlain(node, command: command, step: step)
       running[step] = process
     } else {
       let monitored: MonitoredProcess
@@ -91,6 +73,14 @@ extension LaunchSession {
     if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
     let ended = Self.ending(of: process, status: status)
     log?.line("\(node.named) ended: its command \(ended)")
+    return try outcome(node, step: step, status: status, ended: ended, timeout: timeout)
+  }
+
+  /// What a `RUN`'s step comes to once its command has ended: the next step, a quit, or
+  /// its failure.
+  private func outcome(
+    _ node: LaunchNode, step: Int, status: Int32, ended: String, timeout: Double?
+  ) throws(LaunchFailure) -> Flow {
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
     // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - --done-when
@@ -105,6 +95,30 @@ extension LaunchSession {
     }
     guard status == 0 else { throw failure(node, "its command \(ended)", exitCode: status) }
     return .next
+  }
+
+  /// A `RUN`'s command, started with no signal armed with it: its output to the launch's
+  /// log, and a code instruction's call's kept for its failure's `log` too.
+  private func spawnPlain(_ node: LaunchNode, command: String, step: Int)
+    throws(LaunchFailure) -> SpawnedProcess
+  {
+    do {
+      if let lines = Self.callLines {
+        let log = self.log
+        return try SpawnedProcess.spawn(
+          "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+          workingDirectory: settings.app.contents
+        ) { _, line in
+          log?.output(line)
+          lines.append(line)
+        }
+      }
+      return try SpawnedProcess.spawn(
+        "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+        workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
+    } catch {
+      throw failure(node, "its command can't be started: \(error)")
+    }
   }
 
   /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a step ended early

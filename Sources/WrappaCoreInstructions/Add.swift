@@ -40,26 +40,7 @@ public struct Add: WrappaInstruction {
       throw core.notYetSupported("ADD from \(source)")
     }
     let levels = try unpackLevels(core)
-    // docs/wrappfile/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
-    if acceptLicense && levels.isEmpty {
-      throw core.problem(
-        "accept-license-without-unpack",
-        "ADD --accept-license needs --unpack: only a disk image being unpacked has a licence agreement to accept"
-      )
-    }
-    // docs/wrappfile/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
-    // for a download.
-    if !mirrors.isEmpty {
-      if checksum == nil {
-        throw core.problem(
-          "mirror-without-checksum",
-          "ADD --mirror needs --checksum: the checksum is what makes another URL safe")
-      }
-      if !download {
-        throw core.problem(
-          "mirror-not-a-download", "ADD --mirror is for a download, and \(source) isn't one")
-      }
-    }
+    try checkOptions(core, levels: levels, download: download)
     let mode = try chmod.map { try Self.mode($0) }
     var downloadName = "download"
     if download {
@@ -116,24 +97,61 @@ public struct Add: WrappaInstruction {
           throw core.problem(
             "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
         }
-        // docs/extensions/extension-points.md § "REGISTER UNPACKER" - each level is a
-        // registered unpacker's, which unpacks all of it, or wrappa's own.
-        for (index, level) in levels.enumerated() {
-          switch try await core.unpackWithHandler(
-            from, level: index, path: level, temporary: temporary, mount: nil)
-          {
-          case .intoDestination?:
-            // The last level, whole: its handler unpacked it into the destination itself.
-            return
-          case .at(let folder)?:
-            from = try level.map { try Self.inUnpacked($0, folder: folder) } ?? folder
-          case nil:
-            from = try Self.unpack(
-              from, levels: [level], temporary: temporary, acceptLicense: acceptLicense)
-          }
-        }
+        guard
+          let unpacked = try await unpacked(
+            from, levels: levels, core: core, temporary: temporary)
+        else { return }
+        from = unpacked
       }
       try FileCopy.add(from, to: destination, in: contents, mode: mode)
+    }
+  }
+
+  /// Each level unpacked in turn, by the registered unpacker that handles it or wrappa's
+  /// own; nil when the last, whole, was unpacked into the destination by its handler
+  /// (docs/extensions/extension-points.md § "REGISTER UNPACKER" - it unpacks all of it).
+  func unpacked(
+    _ archive: URL, levels: [String?], core: any CoreStepContext, temporary: URL
+  ) async throws -> URL? {
+    var from = archive
+    for (index, level) in levels.enumerated() {
+      switch try await core.unpackWithHandler(
+        from, level: index, path: level, temporary: temporary, mount: nil)
+      {
+      case .intoDestination?:
+        return nil
+      case .at(let folder)?:
+        from = try level.map { try Self.inUnpacked($0, folder: folder) } ?? folder
+      case nil:
+        from = try Self.unpack(
+          from, levels: [level], temporary: temporary, acceptLicense: acceptLicense)
+      }
+    }
+    return from
+  }
+
+  /// The options that go only with others: `--accept-license` with `--unpack`, `--mirror`
+  /// with `--checksum` and a download.
+  func checkOptions(_ core: any CoreStepContext, levels: [String?], download: Bool) throws {
+    // docs/wrappfile/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
+    if acceptLicense && levels.isEmpty {
+      throw core.problem(
+        "accept-license-without-unpack",
+        "ADD --accept-license needs --unpack: only a disk image being unpacked has a licence agreement to accept"
+      )
+    }
+    // docs/wrappfile/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
+    // for a download.
+    if !mirrors.isEmpty {
+      if checksum == nil {
+        throw core.problem(
+          "mirror-without-checksum",
+          "ADD --mirror needs --checksum: the checksum is what makes another URL safe")
+      }
+      if !download {
+        throw core.problem(
+          "mirror-not-a-download", "ADD --mirror is for a download, and \(source) isn't one")
+      }
     }
   }
 

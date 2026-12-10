@@ -132,43 +132,51 @@ private struct PlanReader {
     }
   }
 
+  /// An execute step: its use's keyword is the last of its via
+  /// (docs/building/planning.md § "Its schema").
+  func executeStep(_ value: JSONValue, input: JSONValue, at: SourceLocation, via: [String])
+    throws -> PlannedStep
+  {
+    // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
+    // the last of its via.
+    var step = PlannedStep(
+      keyword: via.last ?? "", options: [], arguments: [], at: at, via: via)
+    step.execute = PlannedExecute(
+      input: input, label: value["label"]?.stringValue, needs: value["needs"] ?? [:],
+      calls: try array(value["calls"], "calls").map(self.step),
+      process: value["process"]?.boolValue ?? false, ready: value["ready"]?.boolValue ?? false,
+      stop: value["stop"].flatMap { $0 == .null ? nil : $0 },
+      unknowns: try array(value["unknowns"], "unknowns"))
+    step.execute?.declared = try array(value["declared"] ?? [], "declared").map { call in
+      var fields = call.objectValue ?? [:]
+      let nodes = fields.removeValue(forKey: "nodes")?.numberValue ?? 1
+      return DeclaredCall(call: .object(fields), nodes: Int(nodes))
+    }
+    // The stages its needs read, built before it, as when planned.
+    let needs = value["needs"] ?? [:]
+    for path in (needs["mounts"]?.arrayValue ?? []).compactMap({ $0["source"]?.stringValue })
+      + (needs["downloads"]?.arrayValue ?? []).compactMap({ $0["path"]?.stringValue })
+    where StagePath.split(path) != nil {
+      step.stageSources[path] = path
+    }
+    step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
+    step.handledBy = try handlings(value)
+    for (own, signal) in value["signals"]?.objectValue ?? [:] {
+      let name = try string(signal["name"], "a signal's name")
+      step.execute?.signals[own] = CodeSignal(
+        name: name, key: name, schema: signal["schema"] ?? ["type": "object"])
+    }
+    if let key = value["key"] {
+      step.keyed = true
+      step.key = key.stringValue
+    }
+    return step
+  }
+
   func step(_ value: JSONValue) throws -> PlannedStep {
     let (at, via) = try location(value["at"])
     if let input = value["execute"] {
-      // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
-      // the last of its via.
-      var step = PlannedStep(
-        keyword: via.last ?? "", options: [], arguments: [], at: at, via: via)
-      step.execute = PlannedExecute(
-        input: input, label: value["label"]?.stringValue, needs: value["needs"] ?? [:],
-        calls: try array(value["calls"], "calls").map(self.step),
-        process: value["process"]?.boolValue ?? false, ready: value["ready"]?.boolValue ?? false,
-        stop: value["stop"].flatMap { $0 == .null ? nil : $0 },
-        unknowns: try array(value["unknowns"], "unknowns"))
-      step.execute?.declared = try array(value["declared"] ?? [], "declared").map { call in
-        var fields = call.objectValue ?? [:]
-        let nodes = fields.removeValue(forKey: "nodes")?.numberValue ?? 1
-        return DeclaredCall(call: .object(fields), nodes: Int(nodes))
-      }
-      // The stages its needs read, built before it, as when planned.
-      let needs = value["needs"] ?? [:]
-      for path in (needs["mounts"]?.arrayValue ?? []).compactMap({ $0["source"]?.stringValue })
-        + (needs["downloads"]?.arrayValue ?? []).compactMap({ $0["path"]?.stringValue })
-      where StagePath.split(path) != nil {
-        step.stageSources[path] = path
-      }
-      step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
-      step.handledBy = try handlings(value)
-      for (own, signal) in value["signals"]?.objectValue ?? [:] {
-        let name = try string(signal["name"], "a signal's name")
-        step.execute?.signals[own] = CodeSignal(
-          name: name, key: name, schema: signal["schema"] ?? ["type": "object"])
-      }
-      if let key = value["key"] {
-        step.keyed = true
-        step.key = key.stringValue
-      }
-      return step
+      return try executeStep(value, input: input, at: at, via: via)
     }
     var step = PlannedStep(
       keyword: try string(value["keyword"], "keyword"),
