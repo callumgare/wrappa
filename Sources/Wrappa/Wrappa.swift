@@ -265,6 +265,20 @@ public final class Wrappa: Sendable {
       searchPath: configuration.searchPath.folders)
     planning.handlers = asking
     planning.handlerCopies = handlers.copies
+    let cache = configuration.downloadCache
+    let scratch = configuration.cachesFolder.appending(path: "tmp")
+    planning.cachedFirstBytes = { text in
+      guard let checksum = Checksum(text),
+        let file = try? cache.find(checksum, scratch: scratch)
+      else { return nil }
+      // A clone made to check another account's file is the build's own, removed.
+      defer {
+        if file.path(percentEncoded: false).hasPrefix(scratch.path(percentEncoded: false)) {
+          try? FileManager.default.removeItem(at: file)
+        }
+      }
+      return UnpackerMatching.firstBytes(of: file)
+    }
     return planning
   }
 }

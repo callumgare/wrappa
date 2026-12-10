@@ -36,6 +36,10 @@ package struct PlanningRequest: Sendable {
   /// Where a pinned handler is copied, and run from
   /// (docs/extensions/executable-handlers.md § "Registering one").
   package var handlerCopies: HandlerCopies?
+  /// The first bytes of a download already in the download cache, by its checksum, so an
+  /// unpacker that matches by them is chosen while planning
+  /// (docs/extensions/extension-points.md § "Which one is used"); nil when it isn't there.
+  package var cachedFirstBytes: (@Sendable (String) -> [UInt8]?)?
 
   package init(
     wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,

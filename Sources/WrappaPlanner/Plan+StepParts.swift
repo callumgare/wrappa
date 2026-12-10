@@ -213,6 +213,12 @@ public struct UnpackCandidate: Sendable, Hashable {
   /// which fail the step only if it's chosen.
   package var steps: [Int: [PlannedStep]] = [:]
   package var problems: [Int: [String]] = [:]
+  /// The levels of the step's `--unpack` it's a candidate for, from 0.
+  package var levels: Set<Int> = []
+  /// A program's `${handler.…}`-like values for each level, sent with `describe` when it's
+  /// chosen, and the folder its use's relative paths are in.
+  package var values: [Int: [String: JSONValue]] = [:]
+  package var folder: String?
 
   package init(by: String, extensions: [String], magic: [[UInt8]], handler: PlannedHandler?) {
     self.by = by
@@ -226,11 +232,11 @@ public struct UnpackCandidate: Sendable, Hashable {
 
   /// Whether a name ends with one of its extensions, ignoring case.
   package func matches(name: String) -> Bool {
-    extensions.contains { name.lowercased().hasSuffix($0.lowercased()) }
+    UnpackerMatching.matches(name: name, extensions: extensions)
   }
 
   /// Whether a file's first bytes are one of its magics.
   package func matches(firstBytes: [UInt8]) -> Bool {
-    magic.contains { !$0.isEmpty && firstBytes.starts(with: $0) }
+    UnpackerMatching.matches(firstBytes: firstBytes, magic: magic)
   }
 }

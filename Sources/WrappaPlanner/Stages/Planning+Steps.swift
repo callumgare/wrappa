@@ -111,15 +111,19 @@ extension Planning {
       options: use.options.map { .init(name: $0.name, value: $0.value) },
       arguments: use.arguments, at: node.location, via: expansion.via)
     if keyword == "ADD" {
-      // docs/building/planning.md § "Its schema" - which unpacker unpacks: wrappa's own,
-      // as no other can be registered yet (M5); and a download no checksum pins has its
-      // key worked out when built, from what it got.
-      if use.options.contains(where: { $0.name == "unpack" }) { step.unpacker = "wrappa" }
+      // docs/building/planning.md § "Its schema" - a download no checksum pins has its
+      // key worked out when built, from what it got; and which unpacker unpacks it
+      // (docs/extensions/extension-points.md § "Which one is used").
       step.keyWorkedOutWhenBuilt = await context.unpinnedDownload
+      step.handledBy = flow.handlings
+      flow.handlings = []
+      if use.options.contains(where: { $0.name == "unpack" }) {
+        await planUnpacking(&step, use: use, at: node.location)
+      }
     }
     // docs/extensions/extension-points.md § "Which one is used" - the registrations that
     // download what it reads.
-    step.handledBy = flow.handlings
+    step.handledBy += flow.handlings
     flow.handlings = []
     if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
     step.stores = mounts.stores

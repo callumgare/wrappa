@@ -19,6 +19,9 @@ extension KeyWorker {
   {
     guard let keys = stages[index] else { return (nil, nil) }
     let node = keys.nodes[position]
+    // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided when
+    // built: its key is worked out once the archive is read.
+    if node.candidates != nil && contents == nil { return (nil, nil) }
     let written = writtenBefore[index]?[position] ?? []
     guard let (sources, stores) = await reads(node, written: written, contents: contents) else {
       return (nil, nil)

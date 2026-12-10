@@ -19,7 +19,7 @@ public struct Add: WrappaInstruction {
   public init() {}
 
   /// Whether a source is a download wrappa makes itself: `http` or `https`.
-  static func isDownload(_ source: String) -> Bool {
+  package static func isDownload(_ source: String) -> Bool {
     let lower = source.lowercased()
     return lower.hasPrefix("http://") || lower.hasPrefix("https://")
   }
