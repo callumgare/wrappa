@@ -56,19 +56,24 @@ extension LaunchSession {
     // docs/extensions/extension-protocol.md § "The handler's requests" - a call that's
     // cancelled (its handler answered first) has its command ended whole, as a quit ends
     // a launch's processes, before its step fails.
+    // So is what its command left running once it has exited: the wait for it ends at
+    // the cancel, and it's ended whole, as a quit ends it, before the step fails.
     let status = await withTaskCancellationHandler {
-      await process.exit()
+      let status = await process.exit()
+      await waitForWhatItStarted(started: [process], step: step, untilCancelled: true)
+      return status
     } onCancel: {
       Task { await self.endWhole(process, step: step) }
     }
     if Task.isCancelled {
       timer?.cancel()
       endWhole(process, step: step)
+      // Waited for, uncancelled, as a quit waits: TERM, then KILL after the grace.
+      await Task { await self.waitForWhatItStarted(started: [process], step: step) }.value
       if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
       log?.line("\(node.named) was cancelled: its command was ended")
       throw failure(node, "it was cancelled, so its command was ended")
     }
-    await waitForWhatItStarted(started: [process], step: step)
     timer?.cancel()
     if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
     let ended = Self.ending(of: process, status: status)
