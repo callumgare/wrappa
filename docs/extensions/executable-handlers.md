@@ -606,7 +606,12 @@ instruction's steps run when the app is opened, by the app's launcher.
   for either.
 - **A command runner's** answer for a `RUN` in a `LAUNCH` block was planned
   when the app was built; a value only the launch knows is marked unknown
-  in the command, and filled in when the app reaches the step.
+  in the command, and filled in when the app reaches the step. A command
+  it runs itself is run by the app's copy of its program, sent `execute`
+  in the `launch` phase; a `START`'s is started, ready and stopped as at
+  build, its `stop` sent in the `launch` phase too, and what a `RUN`'s work
+  hands a started process with `belongs-to` is left to that process, which
+  the `RUN` doesn't wait for (clarified 2026-12-11).
 
 ## WrappaExtensionKit
 

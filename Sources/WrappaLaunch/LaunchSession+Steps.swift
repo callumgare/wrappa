@@ -99,6 +99,9 @@ extension LaunchSession {
   /// launcher can't run.
   func run(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     if try await runInPlace(node) { return .next }
+    if let handling = Self.commandRunner(of: node) {
+      return try await runHandled(node, by: handling)
+    }
     switch node.keyword {
     case "RUN": return try await runCommand(node)
     case "IF": return try await runIf(node)

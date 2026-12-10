@@ -31,6 +31,31 @@ extension LaunchSession {
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
     watchForTheFirstWindow()
+    let ready = try armStart(options, pid: process.pid, monitored: monitored, at: node)
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+    // armed before it runs anything.
+    process.resume()
+    Task {
+      _ = await process.exit()
+      await process.waitForOutput(SpawnedProcess.outputGrace)
+      self.processEnded(process.pid)
+    }
+    if let ready {
+      try await waitUntilReady(node, ready) {
+        _ = await process.exit()
+        await process.waitForOutput(SpawnedProcess.outputGrace)
+      }
+    }
+    return quitSignal != nil ? .quit : .next
+  }
+
+  /// Arms what a `START`'s options name with its process: `--monitor-process` while it's
+  /// alive, `--fail-when` and `--ready-when` until their first trigger; the
+  /// `--ready-when` to wait for, if any.
+  func armStart(
+    _ options: [(String, LaunchSignalDecl)], pid: pid_t, monitored: MonitoredProcess,
+    at node: LaunchNode
+  ) throws(LaunchFailure) -> (id: UUID, signal: String)? {
     var ready: (id: UUID, signal: String)?
     for (role, decl) in options {
       let params = decl.processParam.map { [$0: monitored] } ?? [:]
@@ -38,7 +63,7 @@ extension LaunchSession {
       case "monitor-process":
         if let watcher = decl.watcher {
           try arm(
-            decl.key, watcher, owner: .process(process.pid), params: params, endsWith: monitored,
+            decl.key, watcher, owner: .process(pid), params: params, endsWith: monitored,
             at: node)
         }
       case "fail-when":
@@ -47,8 +72,7 @@ extension LaunchSession {
           try arm(
             decl.key, watcher, owner: .once(id), params: params, endsWith: monitored, at: node)
         }
-        signals.failWhens[id] = FailWhen(
-          key: decl.key, signal: decl.name, node: node, pid: process.pid)
+        signals.failWhens[id] = FailWhen(key: decl.key, signal: decl.name, node: node, pid: pid)
       case "ready-when":
         let id = signals.watchers.expect([decl.key])
         if decl.processParam != nil, let watcher = decl.watcher {
@@ -59,27 +83,18 @@ extension LaunchSession {
       default: continue
       }
     }
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
-    // armed before it runs anything.
-    process.resume()
-    Task {
-      _ = await process.exit()
-      await process.waitForOutput(SpawnedProcess.outputGrace)
-      self.processEnded(process.pid)
-    }
-    if let ready { return try await waitUntilReady(node, process, ready) }
-    return .next
+    return ready
   }
 
   /// docs/wrappfile/instructions.md § "START" - `--ready-when`: the step ends at its
   /// signal's first trigger; one whose process ends first fails.
-  private func waitUntilReady(
-    _ node: LaunchNode, _ process: SpawnedProcess, _ ready: (id: UUID, signal: String)
-  ) async throws(LaunchFailure) -> Flow {
+  func waitUntilReady(
+    _ node: LaunchNode, _ ready: (id: UUID, signal: String),
+    ended: @escaping @Sendable () async -> Void
+  ) async throws(LaunchFailure) {
     let id = ready.id
     let ender = Task {
-      _ = await process.exit()
-      await process.waitForOutput(SpawnedProcess.outputGrace)
+      await ended()
       self.poll()
       self.cancelWait(id)
     }
@@ -88,7 +103,7 @@ extension LaunchSession {
         id, closed: signals.ended || quitSignal != nil || sideFailure != nil, continuation)
     }
     ender.cancel()
-    if quitSignal != nil { return .quit }
+    if quitSignal != nil { return }
     if let sideFailure { throw sideFailure }
     guard heard != nil else {
       throw failure(
@@ -96,14 +111,13 @@ extension LaunchSession {
         "its process ended before its --ready-when signal \(ready.signal) "
           + "triggered")
     }
-    return .next
   }
 
   func cancelWait(_ id: UUID) { signals.watchers.cancelWait(id) }
 
   /// A started process has ended, and what it wrote has been read: its watchers are read
   /// a last time, and its `--fail-when` no longer fails the launch.
-  private func processEnded(_ pid: pid_t) {
+  func processEnded(_ pid: pid_t) {
     poll(final: .process(pid))
     signals.watchers.disarm { $0.owner == .process(pid) || $0.endsWith?.pid == pid }
     signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
@@ -208,22 +222,28 @@ extension LaunchSession {
       log?.line("\(node.named): \(name ?? "the process") isn't alive, so it does nothing")
       return quitSignal != nil ? .quit : .next
     }
-    while entry.process.exitStatus == nil, quitSignal == nil, sideFailure == nil {
+    let process = entry.process
+    while process?.exitStatus == nil && entry.runner?.hasEnded != true, quitSignal == nil,
+      sideFailure == nil
+    {
       try? await Task.sleep(for: .milliseconds(20))
     }
     if quitSignal == nil, sideFailure == nil {
-      await waitForWhatItStarted(started: [entry.process], step: entry.step, untilTheEnd: true)
+      await waitForWhatItStarted(
+        started: process.map { [$0] } ?? [], step: entry.step, untilTheEnd: true)
     }
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
-    alive.removeAll { $0.process === entry.process }
-    let status = entry.process.exitStatus ?? 1
-    await entry.process.waitForOutput(SpawnedProcess.outputGrace)
-    poll(final: .process(entry.process.pid))
+    alive.removeAll { $0.pid == entry.pid && $0.step == entry.step }
+    let status = await entry.runner?.wait() ?? process?.exitStatus ?? 1
+    await process?.waitForOutput(SpawnedProcess.outputGrace)
+    poll(final: .process(entry.pid))
     await waitForBodies(of: entry.signals)
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
-    let ended = Self.ending(of: entry.process, status: status)
+    let ended =
+      process.map { Self.ending(of: $0, status: status) }
+      ?? (status == 0 ? "ended" : "ended: \(entry.runner?.failure ?? "its runner's work failed")")
     log?.line("\(node.named): \(entry.name ?? "its process") \(ended)")
     guard status == 0 else {
       throw failure(node, "its process \(entry.name ?? "") \(ended)", exitCode: status)
@@ -246,22 +266,25 @@ extension LaunchSession {
   /// Stops a started process: SIGTERM, then SIGKILL after the grace, and waits for it and
   /// what it started to end.
   func stopProcess(_ entry: AliveProcess) async {
+    guard let process = entry.process else {
+      if let runner = entry.runner { await stopRunner(entry, runner) }
+      return
+    }
     var killer: Task<Void, Never>?
-    if entry.process.exitStatus == nil {
-      log?.line("stopping \(entry.name ?? "the process") (pid \(entry.process.pid))")
-      signalWhole(entry.process, step: entry.step, SIGTERM)
+    if process.exitStatus == nil {
+      log?.line("stopping \(entry.name ?? "the process") (pid \(process.pid))")
+      signalWhole(process, step: entry.step, SIGTERM)
       let grace = settings.quitGrace
-      let process = entry.process
       let step = entry.step
       killer = Task {
         do { try await Task.sleep(for: .seconds(grace)) } catch { return }
         self.signalWhole(process, step: step, SIGKILL)
       }
     }
-    _ = await entry.process.exit()
-    await waitForWhatItStarted(started: [entry.process], step: entry.step)
+    _ = await process.exit()
+    await waitForWhatItStarted(started: [process], step: entry.step)
     killer?.cancel()
-    await entry.process.waitForOutput(SpawnedProcess.outputGrace)
-    poll(final: .process(entry.process.pid))
+    await process.waitForOutput(SpawnedProcess.outputGrace)
+    poll(final: .process(process.pid))
   }
 }

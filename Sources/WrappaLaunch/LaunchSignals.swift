@@ -142,16 +142,36 @@ struct LaunchSignalState: Sendable {
   var failWhens: [UUID: FailWhen] = [:]
 }
 
-/// A process a `START` started, alive until its `STOP`, its `WAIT`, or the launch's end.
+/// A process a `START` started, alive until its `STOP`, its `WAIT`, or the launch's end:
+/// its command, or the program a command runner's work started.
 struct AliveProcess: Sendable {
   var name: String?
-  var process: SpawnedProcess
+  var process: SpawnedProcess?
+  /// For a `START` a command runner runs itself, its process.
+  var runner: RunnerProcess?
+  var pid: pid_t
   var step: Int
   var monitored: MonitoredProcess
   var node: LaunchNode
   /// The signals its `START`'s options name, whose `ON`s' bodies its `STOP` or `WAIT`
   /// waits for.
   var signals: Set<String> = []
+
+  init(
+    name: String?, process: SpawnedProcess, step: Int, monitored: MonitoredProcess,
+    node: LaunchNode, signals: Set<String>
+  ) {
+    (self.name, self.process, self.pid, self.step) = (name, process, process.pid, step)
+    (self.monitored, self.node, self.signals) = (monitored, node, signals)
+  }
+
+  init(
+    name: String?, runner: RunnerProcess, pid: pid_t, step: Int, monitored: MonitoredProcess,
+    node: LaunchNode, signals: Set<String>
+  ) {
+    (self.name, self.runner, self.pid, self.step) = (name, runner, pid, step)
+    (self.monitored, self.node, self.signals) = (monitored, node, signals)
+  }
 }
 
 /// The frame of what the main steps, or an `ON`'s body, run: its constants and `FOR`

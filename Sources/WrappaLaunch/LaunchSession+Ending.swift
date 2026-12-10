@@ -54,7 +54,7 @@ extension LaunchSession {
   /// take is taken on a task of its own.
   func waitForWhatItStarted(
     started programs: [SpawnedProcess], step: Int? = nil, untilTheEnd: Bool = false,
-    untilCancelled: Bool = false
+    untilCancelled: Bool = false, leaving: Set<pid_t> = []
   ) async {
     var confirming = false
     var said = false
@@ -69,9 +69,12 @@ extension LaunchSession {
     while true {
       if untilTheEnd && (quitSignal != nil || sideFailure != nil) { return }
       if untilCancelled && Task.isCancelled { return }
+      // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+      // - what a command runner handed to a started process is left to it.
       let left = processes.members(
         step: step, roots: programs.map(\.pid),
-        exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
+        exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid))
+      ).filter { leaving.isEmpty || !LaunchProcesses.descends($0, from: leaving) }
       if left.isEmpty {
         if confirming { return }
         confirming = true

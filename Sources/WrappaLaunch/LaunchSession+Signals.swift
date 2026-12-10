@@ -116,7 +116,7 @@ extension LaunchSession {
       else {
         throw failure(node, "\(read) isn't a process the launch has started")
       }
-      reads { $0.process.pid == process.pid }
+      reads { $0.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
     default:
       throw failure(node, "its watcher can't be read: \(watcher.jsonText)")
@@ -272,8 +272,12 @@ extension LaunchSession {
       signals.failWhens[id] = nil
       // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - it ends the
       // started process, then fails the launch, whose end waits for it in its turn.
-      if let entry = alive.first(where: { $0.process.pid == failWhen.pid }) {
-        endWhole(entry.process, step: entry.step)
+      if let entry = alive.first(where: { $0.pid == failWhen.pid }) {
+        if let process = entry.process {
+          endWhole(process, step: entry.step)
+        } else if let runner = entry.runner {
+          Task { await runner.end(gracefully: true) }
+        }
       }
       failLaunch(
         LaunchFailure(
@@ -300,7 +304,12 @@ extension LaunchSession {
 
   /// A step a signal ends: its command and what it started get SIGTERM, then SIGKILL after
   /// the grace (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
-  private func endRunningStep(_ step: Int) {
+  func endRunningStep(_ step: Int) {
+    if let runner = runnerSteps[step] {
+      log?.line("step \(step) is ended by its signal")
+      Task { await runner.end(gracefully: true) }
+      return
+    }
     guard let process = running[step] else { return }
     log?.line("step \(step) is ended by its signal")
     endWhole(process, step: step)

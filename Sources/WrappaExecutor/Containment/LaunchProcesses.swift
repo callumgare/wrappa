@@ -100,6 +100,19 @@ package struct LaunchProcesses: Sendable {
     return test.contains(process)
   }
 
+  /// Whether a process is one of `roots`, or was started by one, as its parents say.
+  package static func descends(_ pid: pid_t, from roots: Set<pid_t>) -> Bool {
+    var current = pid
+    for _ in 0..<64 {
+      if roots.contains(current) { return true }
+      guard let parent = ProcessTableScan.facts(of: current)?.parent, parent > 1 else {
+        return false
+      }
+      current = parent
+    }
+    return false
+  }
+
   /// When a process started, in seconds since 1970; nil if it isn't alive, or isn't this
   /// account's.
   package static func started(_ pid: pid_t) -> Double? {

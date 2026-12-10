@@ -44,13 +44,16 @@ extension LaunchSession {
   /// `Contents/` as its tree and a temporary folder of its own; a failure, or a request
   /// it wasn't planned to make, fails the launch as any step's does.
   private func runExecute(_ node: LaunchNode, handler: JSONValue) async throws(LaunchFailure) {
-    guard let program = handler["program"]?.stringValue else {
-      throw failure(node, "its handler isn't in the app")
-    }
-    let input = try filledIn(node)
-    let executable = settings.app.contents.appending(path: program)
     stepsStarted += 1
     let number = stepsStarted
+    let temp = try handlerTemp(number, at: node)
+    defer { try? FileManager.default.removeItem(at: temp) }
+    let work = try executeWork(node, handler: handler, number: number, temp: temp)
+    try await awaitWork(work, number: number, at: node)
+  }
+
+  /// A temporary folder of its own for a handler's work, in the session folder.
+  func handlerTemp(_ number: Int, at node: LaunchNode) throws(LaunchFailure) -> URL {
     let root = sessionFolder?.folder ?? settings.roots.temporary
     let temp = root.appending(path: "handlers/\(number)", directoryHint: .isDirectory)
     do {
@@ -58,7 +61,45 @@ extension LaunchSession {
     } catch {
       throw failure(node, "its temporary folder can't be made: \(error)")
     }
-    defer { try? FileManager.default.removeItem(at: temp) }
+    return temp
+  }
+
+  /// Waits for an execute step's work, which a quit cancels, as the step's: its failure
+  /// the step's.
+  func awaitWork(_ work: Task<Void, any Error>, number: Int, at node: LaunchNode)
+    async throws(LaunchFailure)
+  {
+    handlerWork[number] = work
+    defer { handlerWork[number] = nil }
+    do {
+      try await withTaskCancellationHandler {
+        try await work.value
+      } onCancel: {
+        work.cancel()
+      }
+    } catch {
+      if quitSignal != nil { return }
+      var failed = failure(node, "\(error)")
+      // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
+      // handler may not learn (a file's hash) kept apart, for a call's answer.
+      if error is any AnsweredToHandler {
+        failed.forHandler = failure(node, toldToHandler(error)).message
+      }
+      throw failed
+    }
+    log?.line("\(node.named) ended: its handler's work is done")
+  }
+
+  /// An execute step's work, started: a command runner's (`hooks` given) sent with no
+  /// name, as the command runner's, its process steps telling the launch of the process.
+  func executeWork(
+    _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil
+  ) throws(LaunchFailure) -> Task<Void, any Error> {
+    guard let program = handler["program"]?.stringValue else {
+      throw failure(node, "its handler isn't in the app")
+    }
+    let input = try filledIn(node)
+    let executable = settings.app.contents.appending(path: program)
     let json = node.json
     let needs = json["needs"] ?? [:]
     let granted = try granted(needs, at: node)
@@ -90,36 +131,21 @@ extension LaunchSession {
       trigger: { signal, data in
         await self.codeTriggered(names[signal] ?? signal, data)
       })
+    var request = ExecuteRequest(
+      name: hooks == nil ? json["name"]?.stringValue ?? node.keyword : "", phase: .launch,
+      input: input, tree: settings.app.contents, temp: temp, granted: granted)
+    // docs/extensions/extension-protocol.md § "Running a command" - a command runner's
+    // execute step is sent as the runner's.
+    if hooks != nil { request.provider = .commandRunner }
     let log = self.log
     log?.line("\(named) started its handler, \(program)")
-    let work = Task {
+    let environment = environment(step: number)
+    return Task { [request] in
+      if let hooks { await responder.hook(hooks) }
       _ = try await ExecuteWork.run(
-        .executable(executable),
-        request: ExecuteRequest(
-          name: json["name"]?.stringValue ?? node.keyword, phase: .launch, input: input,
-          tree: settings.app.contents, temp: temp, granted: granted), sandbox: nil,
-        environment: environment(step: number),
+        .executable(executable), request: request, sandbox: nil, environment: environment,
         responder: responder, output: { _, line in log?.line("\(named): \(line)") })
     }
-    handlerWork[number] = work
-    defer { handlerWork[number] = nil }
-    do {
-      try await withTaskCancellationHandler {
-        try await work.value
-      } onCancel: {
-        work.cancel()
-      }
-    } catch {
-      if quitSignal != nil { return }
-      var failed = failure(node, "\(error)")
-      // docs/extensions/extension-protocol.md § "`download`: getting a file" - what a
-      // handler may not learn (a file's hash) kept apart, for a call's answer.
-      if error is any AnsweredToHandler {
-        failed.forHandler = failure(node, toldToHandler(error)).message
-      }
-      throw failed
-    }
-    log?.line("\(named) ended: its handler's work is done")
   }
 
   /// The downloader a launch's work's declared downloads are fetched with: into the Mac's
@@ -228,7 +254,7 @@ extension LaunchSession {
   }
 
   /// A trigger of its use's signal, data checked already: heard as any trigger is.
-  private func codeTriggered(_ name: String, _ data: JSONValue) {
+  func codeTriggered(_ name: String, _ data: JSONValue) {
     deliver(LaunchSignalDecl.key(name), data)
   }
 
