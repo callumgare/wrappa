@@ -68,12 +68,8 @@ extension LaunchSession {
     defer { try? FileManager.default.removeItem(at: temp) }
     let handlerPid = Locked<pid_t?>(nil)
     let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
-    // Once it's over, what's left of its step is the started process's it was handed to.
     handedSteps[number] = handed
-    defer {
-      handed.seal()
-      handedSteps[number] = nil
-    }
+    defer { handedSteps[number] = nil }
     let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
     let work = try executeWork(
@@ -81,6 +77,9 @@ extension LaunchSession {
       handlerPid: handlerPid, handed: handed)
     try await awaitWork(work, number: number, at: step)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
+    // Once what's its own has ended, what's left of its step is the started process's it
+    // was handed to; a step that failed first isn't sealed, its own left its own.
+    handed.seal()
   }
 
   /// What's alive as a runner's work is sent its `execute`, its processes oldest first,
@@ -109,8 +108,10 @@ extension LaunchSession {
   private static func started(
     _ pid: pid_t, path: String, runner: RunnerProcess, step: LaunchHanded
   ) -> String? {
-    guard step.isStepMember(pid) else { return "it isn't a process its work started" }
-    runner.started(path: path, pid: pid)
+    // Read once, and checked to be the step's, so the process kept is the one checked:
+    // docs/implementation-notes.md § "Programs a handler names"
+    guard let found = step.member(pid) else { return "it isn't a process its work started" }
+    runner.started(path: path, identity: found.identity)
     return nil
   }
 
@@ -134,10 +135,7 @@ extension LaunchSession {
     let handlerPid = Locked<pid_t?>(nil)
     let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
     handedSteps[number] = handed
-    defer {
-      handed.seal()
-      handedSteps[number] = nil
-    }
+    defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
     let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(
@@ -161,6 +159,7 @@ extension LaunchSession {
     }
     runner.workEnded(failure: failed?.message)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
+    handed.seal()
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
     signals.endings[number] = nil
@@ -303,15 +302,20 @@ extension LaunchSession {
       return "process \(index) (\(named)) isn't one it runs"
     }
     guard runner.isAlive else { return "process \(index) (\(named)) isn't alive" }
-    // Only programs its command started, of its step's, are handed over:
+    // Only programs its command started, of its step's, are handed over, each to the
+    // process named alone, and only while that process can't be stopping, so none is left
+    // with no one to end it:
     // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
-    let refused = handed.handOver(pids)
+    let key = ObjectIdentifier(runner)
+    guard
+      let refused = runner.adopt(
+        handed.share(for: key), handing: { handed.handOver(pids, to: key) })
+    else { return "process \(index) (\(named)) is being stopped" }
     guard refused.isEmpty else {
       return "\(refused.map(String.init).joined(separator: ", ")) "
         + (refused.count == 1 ? "isn't a program" : "aren't programs")
         + " its command started"
     }
-    guard runner.adopt(handed) else { return "process \(index) (\(named)) is being stopped" }
     return nil
   }
 

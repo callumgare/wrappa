@@ -1,0 +1,12 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-belongs-two
+RUN /usr/bin/true
+LAUNCH
+  START wine server one AS one
+  START wine server two AS two
+  RUN wine setup.exe
+  STOP one
+  RUN test -s "$HOME/a-term.txt" && test ! -e "$HOME/b-term.txt" && echo alive > "$HOME/b-alive.txt"
+  STOP two
+  RUN cat "$HOME/b-term.txt" > "$HOME/after-stop.txt"
+END

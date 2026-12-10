@@ -23,99 +23,82 @@ package final class Container: Sendable {
   /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
   package static let grace: Double = 10
 
-  /// Processes in the sandbox handed to a started process, with what they start, which
-  /// its own clean-up leaves alone, and the started process ends
+  /// Processes in the sandbox handed to started processes, with what they start, which
+  /// its own clean-up leaves alone, and each started process ends
   /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
-  private struct Handed {
-    var lineage = Lineage()
-    /// Its step is over: whatever's left in the sandbox is the started process's.
-    var sealed = false
-    /// Who still needs the marker and control files: its step, and each started process
-    /// handed some of it.
-    var holders = 1
-    var tracking: Task<Void, Never>?
-  }
-  private let handed = Locked(Handed())
+  private let handing: Handing
+  /// Who still needs the marker and control files: its step, and each started process
+  /// handed some of it.
+  private let holders = Locked(1)
 
-  /// Hands processes in the sandbox to a started process: from now on they, and what
-  /// they start, aren't its own. Returns those of `pids` that aren't in it, none of which
-  /// are handed.
-  package func handOver(_ pids: [pid_t]) -> [pid_t] {
-    let members = rawMembers().compactMap(ProcessRelations.init)
-    var refused: [pid_t] = []
-    handed.update {
-      refused = $0.lineage.add(pids, among: members)
-      // What's handed is looked at often while its step runs, so a child it starts is
-      // found before its parent ends and it's reparented.
-      if $0.tracking == nil && !$0.lineage.isEmpty {
-        $0.tracking = Task { [weak self] in
-          while !Task.isCancelled {
-            await pause(0.25)
-            guard let self else { return }
-            _ = self.split()
-          }
-        }
-      }
+  /// Hands processes in the sandbox to the started process `key` names: from now on they,
+  /// and what they start, are its. Returns those of `pids` that aren't in it, none of
+  /// which are handed. Each is read once, and checked to be in the sandbox, so what's
+  /// handed is the process that was checked
+  /// (docs/implementation-notes.md § "Programs a handler names").
+  package func handOver(_ pids: [pid_t], to key: ObjectIdentifier) -> [pid_t] {
+    let (marker, control) = (Self.real(marker), Self.real(control))
+    let named = pids.map { pid in
+      (pid, Handing.relations(of: pid) { Self.isMember($0, marker: marker, control: control) })
     }
-    return refused
+    let refused = named.filter { $0.1 == nil }.map(\.0)
+    guard refused.isEmpty else { return refused }
+    let handed = named.compactMap(\.1)
+    let rest = rawMembers().filter { !pids.contains($0) }.compactMap(ProcessRelations.init)
+    return handing.handOver(pids, to: key, among: handed + rest)
   }
 
-  /// Its step is over: from now on, whatever's in the sandbox is the started process's
+  /// A started process's share of what's handed over, by the key it was handed with.
+  package func share(for key: ObjectIdentifier) -> HandedShare {
+    HandedShare(key: key, owner: self)
+  }
+
+  /// A process in the sandbox, read once and checked to be there.
+  package func member(_ pid: pid_t) -> ProcessRelations? {
+    let (marker, control) = (Self.real(marker), Self.real(control))
+    return Handing.relations(of: pid) { Self.isMember($0, marker: marker, control: control) }
+  }
+
+  /// Its step is over: from now on, whatever's in the sandbox is the started processes'
   /// it was handed to; nothing is its own.
   package func seal() {
-    handed.update {
-      $0.sealed = true
-      $0.tracking?.cancel()
-      $0.tracking = nil
-    }
+    handing.seal()
   }
 
   /// Whether some of it was handed to a started process.
-  package var hasHandedOver: Bool { !handed.get().lineage.isEmpty }
+  package var hasHandedOver: Bool { handing.hasHandedOver }
 
   /// Another holds the marker and control files until it calls `release()`.
   package func retain() {
-    handed.update { $0.holders += 1 }
+    holders.update { $0 += 1 }
   }
 
   /// Its holder is done with it: the files are removed once every holder is.
   package func release() {
     var last = false
-    handed.update {
-      $0.holders -= 1
-      last = $0.holders <= 0
-      if last {
-        $0.tracking?.cancel()
-        $0.tracking = nil
-      }
+    holders.update {
+      $0 -= 1
+      last = $0 <= 0
     }
-    if last { remove() }
+    if last {
+      handing.stopTracking()
+      remove()
+    }
   }
 
-  /// The processes alive in the sandbox, split into those handed over and its own.
-  private func split() -> (handed: [pid_t], own: [pid_t]) {
-    let all = rawMembers()
-    let state = handed.get()
-    if state.sealed { return (all, []) }
-    if state.lineage.isEmpty { return ([], all) }
-    let members = all.compactMap(ProcessRelations.init)
-    var found: (handed: [pid_t], own: [pid_t]) = ([], [])
-    handed.update { found = $0.lineage.split(members) }
-    return found
-  }
-
-  /// The processes handed over alive now, with what they started: once its step is
-  /// over, all of the sandbox's.
+  /// Everything handed over alive now, to any started process: what its step's handler
+  /// is spared when it's ended.
   package func handedMembers() -> [pid_t] {
-    hasHandedOver ? split().handed : []
+    handing.allHanded()
   }
 
   /// Makes the marker and control files, in a folder of their own.
   package init(folder: URL) throws {
     self.folder = folder
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    marker = folder.appending(path: "marker")
-    control = folder.appending(path: "control")
+    let (marker, control) = (folder.appending(path: "marker"), folder.appending(path: "control"))
+    (self.marker, self.control) = (marker, control)
+    handing = Handing { _ in Self.rawMembers(marker: marker, control: control) }
     for file in [marker, control] {
       guard FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
       else { throw ContainerError(message: "can't make \(file.path(percentEncoded: false))") }
@@ -137,22 +120,26 @@ package final class Container: Sendable {
   /// The processes alive in the step's sandbox, but those handed to a started process:
   /// every process on the Mac checked once.
   package func members() -> [pid_t] {
-    split().own
+    handing.own()
   }
 
   /// Every process alive in the step's sandbox, those handed over too.
   private func rawMembers() -> [pid_t] {
-    let marker = Self.real(marker)
-    let control = Self.real(control)
+    Self.rawMembers(marker: marker, control: control)
+  }
+
+  private static func rawMembers(marker: URL, control: URL) -> [pid_t] {
+    let marker = real(marker)
+    let control = real(control)
     // Both files there, and wrappa's own process (never sandboxed) not matching, or
     // nothing is trusted to be the step's.
     let manager = FileManager.default
     guard manager.fileExists(atPath: marker), manager.fileExists(atPath: control),
-      !Self.isMember(getpid(), marker: marker, control: control)
+      !isMember(getpid(), marker: marker, control: control)
     else { return [] }
     let me = getpid()
-    return Self.allProcesses().filter {
-      $0 > 1 && $0 != me && Self.isMember($0, marker: marker, control: control)
+    return allProcesses().filter {
+      $0 > 1 && $0 != me && isMember($0, marker: marker, control: control)
     }
   }
 
@@ -187,13 +174,17 @@ package final class Container: Sendable {
     return await kill()
   }
 
-  /// Kills what's in the sandbox (but what's handed over; or, `handed`, only that), so
-  /// none of it can start another process meanwhile:
+  /// Kills what's in the sandbox, but what's handed over, so none of it can start another
+  /// process meanwhile.
+  package func kill() async -> [pid_t] {
+    await kill { self.members() }
+  }
+
+  /// Kills `members()`, so none of it can start another process meanwhile:
   /// each is stopped (`SIGSTOP`) until a check finds none it hadn't, then all are sent
   /// `SIGKILL`, then `SIGCONT`, for the kernel to finish them. Returns what's still alive
   /// a few seconds later: one stuck in the kernel, which no signal ends.
-  package func kill(handed: Bool = false) async -> [pid_t] {
-    let members = { handed ? self.handedMembers() : self.members() }
+  private func kill(_ members: @escaping @Sendable () -> [pid_t]) async -> [pid_t] {
     var stopped: Set<pid_t> = []
     for _ in 0..<50 {
       let found = Set(members()).subtracting(stopped)
@@ -249,10 +240,13 @@ package final class Container: Sendable {
   }
 }
 
-extension Container: HandedPrograms {
+extension Container: HandingOwner {
+  package func handedMembers(to key: ObjectIdentifier) -> [pid_t] { handing.handed(to: key) }
+  package func killHanded(to key: ObjectIdentifier) async -> [pid_t] {
+    await kill { self.handing.handed(to: key) }
+  }
   package func retainHanded() { retain() }
   package func releaseHanded() { release() }
-  package func killHanded() async -> [pid_t] { await kill(handed: true) }
 }
 
 struct ContainerError: Error, CustomStringConvertible {

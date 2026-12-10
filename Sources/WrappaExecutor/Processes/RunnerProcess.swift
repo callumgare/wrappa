@@ -15,7 +15,7 @@ package final class RunnerProcess: Sendable {
     var identity: ProcessIdentity?
     var path: String?
     /// Programs other steps handed to it, with what they start.
-    var handed: [any HandedPrograms] = []
+    var handed: [HandedShare] = []
     var failure: String?
     var ended = false
     /// It's being ended: nothing more is handed to it.
@@ -52,9 +52,10 @@ package final class RunnerProcess: Sendable {
 
   // MARK: What the work says
 
-  /// docs/extensions/extension-protocol.md § "`started`: the process's program".
-  package func started(path: String, pid: pid_t) {
-    let identity = ProcessIdentity(pid)
+  /// docs/extensions/extension-protocol.md § "`started`: the process's program" - `identity`
+  /// is the process as it was read when it was found to be its work's.
+  package func started(path: String, identity: ProcessIdentity) {
+    let pid = identity.pid
     state.update {
       $0.pid = pid
       $0.identity = identity
@@ -69,19 +70,22 @@ package final class RunnerProcess: Sendable {
   }
 
   /// docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs" -
-  /// stopped with it, and what they start too. Returns false, adopting nothing, once it
-  /// has been stopped.
-  package func adopt(_ programs: any HandedPrograms) -> Bool {
-    var adopted = false
+  /// stopped with it, and what they start too. `handing` hands them over, while nothing
+  /// can stop it, and returns those it refused. Returns nil, handing nothing over, once
+  /// it's being stopped; the pids refused, adopting nothing, when any are.
+  package func adopt(_ share: HandedShare, handing: () -> [pid_t]) -> [pid_t]? {
+    var result: [pid_t]?
     state.update {
       guard !$0.stopping else { return }
-      adopted = true
-      if !$0.handed.contains(where: { $0 === programs }) {
-        programs.retainHanded()
-        $0.handed.append(programs)
+      let refused = handing()
+      result = refused
+      guard refused.isEmpty else { return }
+      if !$0.handed.contains(where: { $0.isSame(as: share) }) {
+        share.retainHanded()
+        $0.handed.append(share)
       }
     }
-    return adopted
+    return result
   }
 
   /// Its work has answered, or failed, with what failed it: every wait ends.

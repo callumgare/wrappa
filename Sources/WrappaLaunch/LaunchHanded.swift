@@ -2,36 +2,30 @@ import Darwin
 import Foundation
 import WrappaExecutor
 
-/// Programs a command runner's work for a `RUN` in a launch handed to a started process
+/// Programs a command runner's work for a `RUN` in a launch handed to started processes
 /// with `belongs-to`, and everything they start: found among the `RUN`'s step's processes
-/// (its `WRAPPA_LAUNCH`, its handler's session and children) by their `Lineage`, and once
-/// the `RUN` is over, all that's left of its step, as nothing else of it is left by then
+/// (its `WRAPPA_LAUNCH`, its handler's session and children) by each process's lineage,
+/// and once the `RUN`'s own has ended (sealed), all that's left of its step, as nothing
+/// else of it is left by then
 /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs",
 /// docs/implementation-notes.md § "Programs a handler names").
-final class LaunchHanded: HandedPrograms {
-  private struct State {
-    var lineage = Lineage()
-    var sealed = false
-    var tracking: Task<Void, Never>?
-  }
-
+final class LaunchHanded: HandingOwner {
   let step: Int
   private let processes: LaunchProcesses
   private let handler: Locked<pid_t?>
-  private let state = Locked(State())
+  private let handing: Handing
+  /// The started processes holding some of it.
+  private let holders = Locked(0)
 
   /// `handler` is the pid of the step's handler process, once it's started.
   init(step: Int, processes: LaunchProcesses, handler: Locked<pid_t?>) {
     self.step = step
     self.processes = processes
     self.handler = handler
-  }
-
-  /// The step's processes alive now, handed over or not.
-  private func stepMembers() -> [pid_t] {
-    let roots = handler.get().map { [$0] } ?? []
-    let ended = state.get().sealed
-    return processes.members(step: step, roots: roots, exited: ended ? Set(roots) : [])
+    handing = Handing { sealed in
+      let roots = handler.get().map { [$0] } ?? []
+      return processes.members(step: step, roots: roots, exited: sealed ? Set(roots) : [])
+    }
   }
 
   /// Whether a process is the step's: its handler, or one it started.
@@ -40,73 +34,69 @@ final class LaunchHanded: HandedPrograms {
     return processes.isMember(pid, step: step, roots: roots)
   }
 
-  /// Hands programs over: those of `pids` that aren't the step's, when any aren't, and
-  /// none is handed.
-  func handOver(_ pids: [pid_t]) -> [pid_t] {
-    let refused = pids.filter { !isStepMember($0) }
+  /// A process of the step's, read once and checked to be the step's, so the process kept
+  /// is the one checked (docs/implementation-notes.md § "Programs a handler names").
+  func member(_ pid: pid_t) -> ProcessRelations? {
+    Handing.relations(of: pid) { isStepMember($0) }
+  }
+
+  /// Hands programs to the started process `key` names: those of `pids` that aren't the
+  /// step's, when any aren't, and none is handed.
+  func handOver(_ pids: [pid_t], to key: ObjectIdentifier) -> [pid_t] {
+    let named = pids.map { ($0, member($0)) }
+    let refused = named.filter { $0.1 == nil }.map(\.0)
     guard refused.isEmpty else { return refused }
-    let members = (stepMembers() + pids).compactMap(ProcessRelations.init)
-    var notFound: [pid_t] = []
-    state.update {
-      notFound = $0.lineage.add(pids, among: members)
-      if $0.tracking == nil && !$0.lineage.isEmpty {
-        $0.tracking = Task { [weak self] in
-          while !Task.isCancelled {
-            try? await Task.sleep(for: .milliseconds(250))
-            guard let self else { return }
-            _ = self.split(self.stepMembers())
-          }
-        }
-      }
-    }
-    return notFound
+    let roots = handler.get().map { [$0] } ?? []
+    let rest = processes.members(step: step, roots: roots).filter { !pids.contains($0) }
+    return handing.handOver(
+      pids, to: key, among: named.compactMap(\.1) + rest.compactMap(ProcessRelations.init))
+  }
+
+  /// A started process's share of what's handed over, by the key it was handed with.
+  func share(for key: ObjectIdentifier) -> HandedShare {
+    HandedShare(key: key, owner: self)
   }
 
   /// The step's own of `pids`, its processes alive now: those not handed over.
   func own(of pids: [pid_t]) -> [pid_t] {
-    split(pids).own
+    handing.own(of: pids)
   }
 
-  private func split(_ pids: [pid_t]) -> (handed: [pid_t], own: [pid_t]) {
-    let found = state.get()
-    if found.sealed { return (pids, []) }
-    if found.lineage.isEmpty { return ([], pids) }
-    let members = pids.compactMap(ProcessRelations.init)
-    var result: (handed: [pid_t], own: [pid_t]) = ([], [])
-    state.update { result = $0.lineage.split(members) }
-    return result
-  }
-
-  /// The step is over: whatever's left of it is the started process's.
+  /// The step's own has ended: whatever's left of it is the started processes'.
   func seal() {
-    state.update {
-      $0.sealed = true
-      $0.tracking?.cancel()
-      $0.tracking = nil
-    }
+    handing.seal()
   }
 
-  var hasHandedOver: Bool { !state.get().lineage.isEmpty }
-
+  /// Everything handed over alive now, to any started process: what its handler is
+  /// spared when it's ended.
   func handedMembers() -> [pid_t] {
-    hasHandedOver ? split(stepMembers()).handed : []
+    handing.allHanded()
   }
 
-  func killHanded() async -> [pid_t] {
+  func handedMembers(to key: ObjectIdentifier) -> [pid_t] {
+    handing.handed(to: key)
+  }
+
+  func killHanded(to key: ObjectIdentifier) async -> [pid_t] {
     let end = Date().addingTimeInterval(5)
     repeat {
-      LaunchProcesses.signal(handedMembers(), SIGKILL)
+      LaunchProcesses.signal(handing.handed(to: key), SIGKILL)
       try? await Task.sleep(for: .milliseconds(100))
-    } while !handedMembers().isEmpty && Date() < end
-    return handedMembers()
+    } while !handing.handed(to: key).isEmpty && Date() < end
+    return handing.handed(to: key)
   }
 
-  func retainHanded() {}
+  func retainHanded() {
+    holders.update { $0 += 1 }
+  }
 
+  /// Once every started process it was handed to is done, nothing needs looking at.
   func releaseHanded() {
-    state.update {
-      $0.tracking?.cancel()
-      $0.tracking = nil
+    var last = false
+    holders.update {
+      $0 -= 1
+      last = $0 <= 0
     }
+    if last { handing.stopTracking() }
   }
 }

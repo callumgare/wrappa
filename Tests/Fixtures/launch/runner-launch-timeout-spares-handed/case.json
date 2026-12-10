@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"Command runners\" - a RUN a runner handles keeps its --timeout: what's still running when it's reached is ended as a RUN's command is, failing the step",
+    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - a program handed over, and everything it starts, belongs to the started process: the RUN's clean-up leaves them, and they're stopped with that process"
+  ],
+  "about": "In a LAUNCH block, a RUN the wine runner handles hands a program to the server with belongs-to, starts one of its own, then hangs past its --timeout=1s inside a TRY. The timeout ends the RUN's own program (sent SIGTERM) but never the one handed over: the ELSE, and a step three seconds later, find it alive, and STOP of the server ends it with SIGTERM.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-launch-tsh-server-$RUN",
+      "runner-launch-tsh-child-$RUN",
+      "runner-launch-tsh-own-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

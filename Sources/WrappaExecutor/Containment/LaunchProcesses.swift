@@ -36,8 +36,11 @@ package struct LaunchProcesses: Sendable {
   let launcherStarted: Double?
   /// The responsible-pid lookup, kept only when it can be trusted.
   package let responsible: ResponsibleProcess?
-  /// The buffer `isMember` reads a process's environment into, kept between calls: it's
-  /// `KERN_ARGMAX` bytes, and a window's owner is looked at every 100 ms.
+  /// The buffer a process's environment is read into, kept between calls: it's
+  /// `KERN_ARGMAX` bytes, and a window's owner is looked at every 100 ms; with each
+  /// process's `WRAPPA_LAUNCH` as it was read, by its pid and start, as the whole table is
+  /// read every 250 ms while something's handed over, and again and again as a handler's
+  /// session is ended.
   private let arguments = ProcessTableScan.SharedArguments()
 
   package init(
@@ -66,7 +69,7 @@ package struct LaunchProcesses: Sendable {
   {
     members(
       step: step, roots: roots, exited: exited,
-      in: ProcessTableScan.all(since: launcherStarted))
+      in: ProcessTableScan.all(since: launcherStarted, arguments: arguments))
   }
 
   /// `members`, from a list of processes given rather than read: for tests.
@@ -92,7 +95,7 @@ package struct LaunchProcesses: Sendable {
     if let launcherStarted, let started = process.started, started < launcherStarted {
       return false
     }
-    process.marker = arguments.environment(of: pid, named: Self.variable)
+    process.marker = arguments.marker(of: pid, started: process.started)
     let test = Membership(
       launch: self, step: step, roots: roots, exited: exited,
       isAlive: { kill($0, 0) == 0 || errno == EPERM },
@@ -241,7 +244,7 @@ package struct ProcessFacts: Sendable, Hashable {
 /// needed (at a step's end and a quit), as it costs a little for each process.
 enum ProcessTableScan {
   /// The account's processes alive now, but zombies, started no earlier than `since`.
-  static func all(since: Double?) -> [ProcessFacts] {
+  static func all(since: Double?, arguments: SharedArguments) -> [ProcessFacts] {
     var count = proc_listallpids(nil, 0)
     guard count > 0 else { return [] }
     // Room for processes started since it was counted.
@@ -249,13 +252,14 @@ enum ProcessTableScan {
     var pids = [pid_t](repeating: 0, count: Int(count))
     let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
     guard found > 0 else { return [] }
-    var buffer = Arguments()
-    return pids.prefix(Int(found)).compactMap { pid in
+    let table: [ProcessFacts] = pids.prefix(Int(found)).compactMap { pid in
       guard var facts = facts(of: pid) else { return nil }
       if let since, let started = facts.started, started < since { return nil }
-      facts.marker = buffer.environment(of: pid, named: LaunchProcesses.variable)
+      facts.marker = arguments.marker(of: pid, started: facts.started)
       return facts
     }
+    arguments.forget(allBut: table)
+    return table
   }
 
   /// One process's parent, session and start, if it's alive, this account's and not a
@@ -280,78 +284,6 @@ enum ProcessTableScan {
     let length = proc_pidpath(pid, &path, UInt32(path.count))
     guard length > 0 else { return nil }
     return String(decoding: path.prefix(Int(length)), as: UTF8.self)
-  }
-
-  /// `Arguments`, shared by the calls of a `LaunchProcesses`, one at a time.
-  final class SharedArguments: @unchecked Sendable {
-    private let lock = NSLock()
-    private var buffer: Arguments?
-
-    func environment(of pid: pid_t, named variable: String) -> String? {
-      lock.withLock {
-        if buffer == nil { buffer = Arguments() }
-        return buffer?.environment(of: pid, named: variable)
-      }
-    }
-  }
-
-  /// A buffer for `KERN_PROCARGS2`, read again for each process.
-  struct Arguments {
-    private var bytes: [UInt8]
-
-    init() {
-      var size = MemoryLayout<Int32>.size
-      var maximum: Int32 = 0
-      var name: [Int32] = [CTL_KERN, KERN_ARGMAX]
-      if sysctl(&name, 2, &maximum, &size, nil, 0) != 0 || maximum <= 0 { maximum = 1 << 20 }
-      bytes = [UInt8](repeating: 0, count: Int(maximum))
-    }
-
-    /// A variable from the environment the process was started with; nil if it has none
-    /// or it can't be read.
-    mutating func environment(of pid: pid_t, named variable: String) -> String? {
-      var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
-      var size = bytes.count
-      let read = bytes.withUnsafeMutableBytes { raw in
-        sysctl(&name, 3, raw.baseAddress, &size, nil, 0)
-      }
-      guard read == 0, size > MemoryLayout<Int32>.size else { return nil }
-      return Self.variable(variable, in: bytes[..<size])
-    }
-
-    /// `KERN_PROCARGS2`'s layout: `argc`, the executable's path, padding, `argc`
-    /// arguments, then the environment, each string ending in a 0.
-    static func variable(_ variable: String, in bytes: ArraySlice<UInt8>) -> String? {
-      guard bytes.count > 4 else { return nil }
-      let start = bytes.startIndex
-      let count = Int(
-        UInt32(bytes[start]) | UInt32(bytes[start + 1]) << 8 | UInt32(bytes[start + 2]) << 16
-          | UInt32(bytes[start + 3]) << 24)
-      var index = start + 4
-      func skipString() {
-        while index < bytes.endIndex && bytes[index] != 0 { index += 1 }
-      }
-      func skipZeros() {
-        while index < bytes.endIndex && bytes[index] == 0 { index += 1 }
-      }
-      skipString()
-      skipZeros()
-      for _ in 0..<count {
-        skipString()
-        index += 1
-      }
-      let prefix = Array((variable + "=").utf8)
-      while index < bytes.endIndex && bytes[index] != 0 {
-        let begin = index
-        skipString()
-        let entry = bytes[begin..<index]
-        if entry.starts(with: prefix) {
-          return String(decoding: entry.dropFirst(prefix.count), as: UTF8.self)
-        }
-        index += 1
-      }
-      return nil
-    }
   }
 }
 

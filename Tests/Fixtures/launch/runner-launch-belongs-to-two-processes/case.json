@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - they're stopped with that process: from then on they, and everything they start, belong to that process, at build and at launch alike"
+  ],
+  "about": "In a LAUNCH block, a RUN the wine runner handles starts two programs and hands one to each of two started processes (process 0 and process 1). STOP of the first ends only its own (a-term.txt written, b-term.txt not); STOP of the second ends the other.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-launch-two-one-$RUN",
+      "runner-launch-two-two-$RUN",
+      "runner-launch-two-a-$RUN",
+      "runner-launch-two-b-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

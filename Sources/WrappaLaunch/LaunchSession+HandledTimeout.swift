@@ -30,7 +30,10 @@ extension LaunchSession {
     } onCancel: {
       task.cancel()
     }
+    // A timeout under way ends what the steps started given its full grace: cancelling
+    // the timer only cuts short its wait for the timeout itself.
     timer.cancel()
+    await timer.value
     if expired.get() && quitSignal == nil {
       throw failure(
         node, "its command ran past its --timeout of \(Self.shown(seconds)), so it was ended")
@@ -42,28 +45,41 @@ extension LaunchSession {
   }
 
   /// A handled `RUN` past its `--timeout`: its work cancelled, and what its steps started
-  /// (but what they handed to a started process) sent `SIGTERM`, then `SIGKILL` after the
-  /// grace.
+  /// sent `SIGTERM`, then `SIGKILL` once the grace has passed (or as soon as it has all
+  /// ended); never what they handed to a started process, which is that process's to end
+  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
   private func timeOutHandled(_ task: Task<Flow, any Error>, from first: Int, after seconds: Double)
     async
   {
     guard quitSignal == nil else { return }
     log?.line("a RUN ran past its --timeout of \(Self.shown(seconds)): ending it")
-    task.cancel()
     let steps = first <= stepsStarted ? Array(first...stepsStarted) : []
+    // Taken before the work is cancelled, as each step lets go of its own as it ends.
+    let handed = steps.compactMap { step in handedSteps[step].map { (step, $0) } }
+    let found = Dictionary(handed) { one, _ in one }
+    task.cancel()
     for step in steps {
       if let runner = runnerSteps[step] { Task { await runner.end(gracefully: true) } }
     }
-    LaunchProcesses.signal(ownMembers(of: steps), SIGTERM)
-    try? await Task.sleep(for: .seconds(settings.quitGrace))
-    LaunchProcesses.signal(ownMembers(of: steps), SIGKILL)
+    let processes = self.processes
+    let own = { Self.ownMembers(of: steps, in: processes, handed: found) }
+    LaunchProcesses.signal(own(), SIGTERM)
+    let deadline = Date().addingTimeInterval(settings.quitGrace)
+    while Date() < deadline, !own().isEmpty, quitSignal == nil {
+      await pause(0.1)
+    }
+    // A quit ends what's left itself, after its own grace.
+    guard quitSignal == nil else { return }
+    LaunchProcesses.signal(own(), SIGKILL)
   }
 
   /// What steps started that's still alive, but what they handed to a started process.
-  private func ownMembers(of steps: [Int]) -> [pid_t] {
+  private static func ownMembers(
+    of steps: [Int], in processes: LaunchProcesses, handed: [Int: LaunchHanded]
+  ) -> [pid_t] {
     steps.flatMap { step in
       let members = processes.members(step: step)
-      return handedSteps[step]?.own(of: members) ?? members
+      return handed[step]?.own(of: members) ?? members
     }
   }
 }
