@@ -83,28 +83,42 @@ extension Planning {
     return resolved?.path
   }
 
-  /// Whether a download's calls or steps hold a `TRIGGER`, which is reported: they're made
-  /// only when the file isn't taken from the download cache, so the signal would be
-  /// triggered by some builds and not others
-  /// (docs/extensions/extension-protocol.md § "Resolving").
+  /// Whether a download's calls or steps may trigger a signal, which is reported: a
+  /// `TRIGGER`, or a code instruction whose execute step declares signals (its work may
+  /// send `trigger`), wherever steps are kept (a body, a branch, a code instruction's steps
+  /// and calls, a handler's steps and calls, a step's trigger points). They're made only
+  /// when the file isn't taken from the download cache, so the signal would be triggered
+  /// by some builds and not others (docs/extensions/extension-protocol.md § "Resolving").
   mutating func refusedTrigger(
     in steps: [PlannedStep], useName: String, at location: SourceLocation
   ) -> Bool {
-    func trigger(in steps: [PlannedStep]) -> PlannedStep? {
+    func triggers(_ step: PlannedStep) -> String? {
+      if step.keyword == "TRIGGER" {
+        return (step.arguments.first?.stringValue.map { " \($0)" } ?? "") + " (TRIGGER)"
+      }
+      if let signals = step.execute?.signals, !signals.isEmpty {
+        let names = signals.values.map(\.name).sorted().joined(separator: ", ")
+        return " \(names) (its code instruction's work may send trigger)"
+      }
+      for case .trigger(let point) in step.before {
+        return " \(point.signal) (TRIGGER)"
+      }
+      return nil
+    }
+    func trigger(in steps: [PlannedStep]) -> String? {
       for step in steps {
-        if step.keyword == "TRIGGER" { return step }
+        if let found = triggers(step) { return found }
         let inner =
           (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
-          + (step.execute?.calls ?? [])
+          + (step.execute?.calls ?? []) + step.handledBy.flatMap { $0.steps + $0.calls }
         if let found = trigger(in: inner) { return found }
       }
       return nil
     }
     guard let found = trigger(in: steps) else { return false }
-    let signal = found.arguments.first?.stringValue.map { " \($0)" } ?? ""
     refuse(
       useName,
-      "its download triggers\(signal) (TRIGGER), but a download's calls and steps are made "
+      "its download triggers\(found), but a download's calls and steps are made "
         + "only when the file isn't taken from the download cache, so the signal would be "
         + "triggered by some builds and not others", at: location)
     return true

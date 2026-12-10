@@ -434,7 +434,10 @@ What wrappa does with the path depends on its scheme:
   the path, and in its key; they're made only when the handler is sent
   `download`, so not when the file is taken from the download cache
   instead (clarified 2026-12-10). So a `TRIGGER` among them (or among a
-  block scheme's download steps) fails the plan (`refused`): its signal
+  block scheme's download steps), wherever it's nested (in a block command
+  runner's steps for a `RUN` among them, too), or a call of a code
+  instruction whose execute step declares `signals`, as its work may send
+  `trigger`, fails the plan (`refused`; clarified 2026-12-11): its signal
   would be triggered by some builds and launches and not others, by what
   the download cache holds; they aren't recorded with the cached file and
   replayed, as the cache is shared by every build and app, keyed by the
