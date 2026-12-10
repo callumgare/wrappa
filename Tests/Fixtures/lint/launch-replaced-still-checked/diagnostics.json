@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "known-when-reached", "at": {"line": 5}},
+  {"check": "wrong-kind", "at": {"line": 6}},
+  {"check": "value-not-text", "at": {"line": 7}}
+]}

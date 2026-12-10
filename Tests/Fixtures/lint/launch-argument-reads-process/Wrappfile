@@ -1,0 +1,4 @@
+APP --default-id=com.example.hello
+START /bin/sleep 5 AS server
+STOP server
+LAUNCH /usr/bin/env ${process.server.output}

@@ -615,8 +615,11 @@ started no earlier than the launcher. One is the launch's when, best first:
   (`KERN_PROCARGS2`), names the launch, or the step;
 - **its session** is one a program of the launch was started in: each is
   started with `POSIX_SPAWN_SETSID`;
-- **a parent**, as far up as the table knows, is such a program, or for the
-  whole launch the launcher.
+- **a parent**, as far up as the table knows, is such a program, still
+  running: once one has exited and been reaped its pid may be another
+  process's, so only its session is matched. The launcher's other
+  children aren't the launch's: run in a test, the launcher is the test
+  runner, whose children are other tests' (*post-review, 2026-12-10*).
 
 A launch's wait for what its program left ends when two looks in a row,
 100 ms apart, find nothing, as a process that's forking may be between

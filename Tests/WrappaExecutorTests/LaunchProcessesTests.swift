@@ -60,10 +60,39 @@ import WrappaTestSupport
     #expect(processes().members(step: nil, roots: [], in: table).isEmpty)
   }
 
-  @Test func theLaunchersOwnChildrenAreTheLaunchs() {
+  /// Only what the launch started is its, not every child of the launcher: run in a
+  /// test, the launcher is the test runner, whose other children are other tests'.
+  @Test func theLaunchersOtherChildrenArentTheLaunchs() {
     let table = [facts(800, parent: launcher), facts(801, parent: 800, session: 801)]
-    #expect(processes().members(step: nil, roots: [], in: table) == [800, 801])
-    #expect(processes().members(step: 1, roots: [], in: table).isEmpty)
+    #expect(processes().members(step: nil, roots: [], in: table).isEmpty)
+    #expect(processes().members(step: nil, roots: [800], in: table) == [800, 801])
+  }
+
+  /// A root that has exited and been reaped may have its pid reused: only its session
+  /// still finds what it left.
+  @Test func anExitedRootsPidIsntMatchedButItsSessionIs() {
+    let table = [
+      facts(701, parent: 700, session: 701), facts(702, parent: 1, session: 900),
+      facts(703, parent: 1, session: 700),
+    ]
+    #expect(processes().members(step: nil, roots: [700], exited: [700], in: table) == [703])
+    let unrelated = [facts(700, parent: 1, session: 650), facts(701, parent: 700, session: 650)]
+    #expect(processes().members(step: nil, roots: [700], exited: [700], in: unrelated).isEmpty)
+  }
+
+  /// A child of this process (the test runner, in a test) that the launch didn't start
+  /// is never one of its processes, so a quit can't end another test's.
+  @Test(.timeLimit(.minutes(1)))
+  func aSiblingChildOfTheTestProcessIsntAMember() async throws {
+    let sibling = try SpawnedProcess.spawn(
+      "/bin/sleep", arguments: ["30"], environment: ["PATH": "/usr/bin:/bin"],
+      workingDirectory: FileManager.default.temporaryDirectory, output: STDERR_FILENO)
+    defer { sibling.signalGroup(SIGKILL) }
+    let launch = LaunchProcesses(launch: UUID().uuidString, responsible: nil)
+    #expect(!launch.members().contains(sibling.pid))
+    #expect(!launch.members(step: 1).contains(sibling.pid))
+    sibling.signalGroup(SIGKILL)
+    _ = await sibling.exit()
   }
 
   @Test func theEnvironmentIsReadAsTheKernelLaysItOut() {
@@ -106,7 +135,13 @@ import WrappaTestSupport
     {
       try await Task.sleep(for: .milliseconds(20))
     }
-    let found = launch.members(step: 1)
+    // The middle fork may not be gone yet as the daemon gets ready: what's found settles
+    // on the daemon alone.
+    var found = launch.members(step: 1)
+    while found.count > 1, Date() < deadline {
+      try await Task.sleep(for: .milliseconds(20))
+      found = launch.members(step: 1)
+    }
     #expect(found.count == 1)
     #expect(launch.members(step: 2).isEmpty)
     LaunchProcesses.signal(found, SIGKILL)

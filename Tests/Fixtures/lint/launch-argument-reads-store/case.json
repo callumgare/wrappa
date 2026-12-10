@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument; an argument reading anything else known only when reached, ${store.…} among them, fails the plan",
+    "docs/wrappfile/instructions.md § \"LAUNCH\" - it takes no stores of its own: a program that needs a store's folder is started by a LAUNCH block's RUN",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A one-program LAUNCH reading ${store.…}, in an argument, its program's path or an option's value, is a lint error, known-when-reached, at each line: it would fail every launch.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

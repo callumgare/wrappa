@@ -125,4 +125,32 @@ struct SessionApp {
     let kinds = app.ui.recorded.compactMap { $0["kind"]?.stringValue }
     #expect(kinds == ["loading-shown", "finished"])
   }
+
+  /// @see docs/app-runtime.md § "Logs" - the launcher's own lines include a quit
+  @Test(.timeLimit(.minutes(1)))
+  func aQuitWhileTheLoadingWindowIsShownIsLogged() async throws {
+    let app = try SessionApp(
+      launchJSON: """
+        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/bin/sleep",
+         "arguments": [{"value": "60"}]}}, "stores": [], "app": {}}
+        """)
+    defer { app.remove() }
+    let ui = QuitWhileLoadingUI()
+    let session = LaunchSession(app.settings, ui: ui)
+    ui.session = session
+    let outcome = await session.run()
+    #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
+    let log = try #require(await session.logFile)
+    #expect(try String(contentsOf: log, encoding: .utf8).contains("quit (SIGTERM)"))
+  }
+}
+
+/// A UI whose loading window is quit as it's shown.
+final class QuitWhileLoadingUI: LaunchUI, @unchecked Sendable {
+  var session: LaunchSession?
+
+  func showLoading() async { await session?.quit(signal: SIGTERM) }
+  func windowAppeared(owner: pid_t) async {}
+  func showError(_ failure: LaunchFailure, log: URL?) async {}
+  func finished(_ outcome: LaunchOutcome) async {}
 }

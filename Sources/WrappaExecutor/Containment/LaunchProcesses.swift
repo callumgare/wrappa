@@ -12,7 +12,11 @@ import Foundation
 ///   clears its environment;
 /// - **its session**: each program the launch starts is in a session of its own, which
 ///   its ordinary children stay in;
-/// - **its parent chain**, which a process that's been reparented loses.
+/// - **its parent chain**, up to a program the launch started that's still running,
+///   which a process that's been reparented loses.
+///
+/// The launcher's other children aren't the launch's: run in a test, the launcher is the
+/// test runner, whose children are other tests'.
 ///
 /// See docs/implementation-notes.md § "The launcher's windows" (the responsible pid,
 /// agreed) and docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" (a fully
@@ -48,15 +52,24 @@ package struct LaunchProcesses: Sendable {
 
   /// The launch's processes alive now (`step` nil), or one step's: those `roots` (the
   /// processes the step started itself, each in a session of its own) and what they
-  /// started. The launcher is never among them.
-  package func members(step: Int? = nil, roots: [pid_t] = []) -> [pid_t] {
-    members(step: step, roots: roots, in: ProcessTableScan.all(since: launcherStarted))
+  /// started. The launcher is never among them. A root in `exited` has been reaped, so
+  /// its pid may be another process's now: only its session is matched, not its pid nor
+  /// a child of it (its own children were reparented when it exited).
+  package func members(step: Int? = nil, roots: [pid_t] = [], exited: Set<pid_t> = [])
+    -> [pid_t]
+  {
+    members(
+      step: step, roots: roots, exited: exited,
+      in: ProcessTableScan.all(since: launcherStarted))
   }
 
   /// `members`, from a list of processes given rather than read: for tests.
-  package func members(step: Int?, roots: [pid_t], in table: [ProcessFacts]) -> [pid_t] {
+  package func members(
+    step: Int?, roots: [pid_t], exited: Set<pid_t> = [], in table: [ProcessFacts]
+  ) -> [pid_t] {
     let parents = Dictionary(table.map { ($0.pid, $0.parent) }, uniquingKeysWith: { one, _ in one })
-    let rootSet = Set(roots)
+    let sessions = Set(roots)
+    let running = sessions.subtracting(exited)
     let launchPrefix = launch + ":"
     return table.compactMap { process in
       guard process.pid != launcher, process.pid > 1 else { return nil }
@@ -68,14 +81,13 @@ package struct LaunchProcesses: Sendable {
           return process.pid
         }
       }
-      if rootSet.contains(process.pid) || rootSet.contains(process.session) {
+      if running.contains(process.pid) || sessions.contains(process.session) {
         return process.pid
       }
-      // Up its parents, as far as they're known, to a root, or the launcher for the
-      // whole launch.
+      // Up its parents, as far as they're known, to a root still running.
       var parent = process.parent
       for _ in 0..<64 where parent > 1 {
-        if rootSet.contains(parent) || (step == nil && parent == launcher) { return process.pid }
+        if running.contains(parent) { return process.pid }
         guard let next = parents[parent] else { break }
         parent = next
       }

@@ -60,12 +60,14 @@ package actor LaunchSession {
     let activity = settings.activities.begin(
       .launch, reason: "\(settings.app.name) is running its launch")
     defer { settings.activities.end(activity) }
-    await ui.showLoading()
+    // The log is open before the first await, so a quit while the loading window is
+    // being shown is logged.
     let log = LaunchLog.open(
       in: settings.roots.home.appending(
         path: "Library/Logs/wrappa/\(settings.app.id)", directoryHint: .isDirectory))
     self.log = log
     log.line("launching \(settings.app.name) (\(settings.app.id)), launch \(settings.id)")
+    await ui.showLoading()
     let outcome: LaunchOutcome
     do {
       outcome = try await launch()
@@ -149,7 +151,7 @@ package actor LaunchSession {
     let status = await program.exit()
     let ended = Self.ending(of: program, status: status)
     log?.line("the program \(path) \(ended)")
-    await waitForWhatItStarted(roots: [program.pid])
+    await waitForWhatItStarted(started: [program])
     if quitSignal != nil { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
     // docs/app-runtime.md § "Launching" - a launch that ends before any window appeared
     // gets the error window, whatever it ended with, an exit status of 0 included. A
@@ -157,6 +159,9 @@ package actor LaunchSession {
     let report = LaunchFailure(
       "\(settings.app.name) ended before it opened a window: its program \(path) \(ended)",
       exitCode: status)
+    // The launch has ended by now: a quit while the error window is up only dismisses
+    // it (docs/app-runtime.md § "The loading and error windows" - the launcher exits once
+    // it's dismissed, however it is), and the exit status stays the program's.
     await ui.showError(report, log: log?.file)
     return LaunchOutcome(exitStatus: status, failure: status == 0 ? nil : report)
   }
@@ -221,11 +226,13 @@ package actor LaunchSession {
   /// when its command and everything it started have ended. Nothing is stopped: what's
   /// left is ended only by a quit. Two looks in a row finding nothing end the wait, as a
   /// process that's forking may be between its parent and its child.
-  private func waitForWhatItStarted(roots: [pid_t]) async {
+  private func waitForWhatItStarted(started programs: [SpawnedProcess]) async {
     var empty = 0
     var said = false
     while empty < 2 {
-      let left = processes.members(roots: roots)
+      let left = processes.members(
+        roots: programs.map(\.pid),
+        exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
       if left.isEmpty {
         empty += 1
       } else {
@@ -244,7 +251,14 @@ package actor LaunchSession {
   /// Sends `signal` to every process of the launch.
   private func end(with signal: Int32) {
     for program in started { program.signalGroup(signal) }
-    LaunchProcesses.signal(processes.members(roots: started.map(\.pid)), signal)
+    LaunchProcesses.signal(membersNow(), signal)
+  }
+
+  /// The launch's processes alive now: what it started, and what that started.
+  private func membersNow() -> [pid_t] {
+    processes.members(
+      roots: started.map(\.pid),
+      exited: Set(started.filter { $0.exitStatus != nil }.map(\.pid)))
   }
 
   /// A quit's wait is over: what's left is killed, now and whenever it's found until the
@@ -252,7 +266,7 @@ package actor LaunchSession {
   private func killWhatsLeft() {
     guard !killing else { return }
     killing = true
-    let left = processes.members(roots: started.map(\.pid))
+    let left = membersNow()
     let programs = started.filter { $0.exitStatus == nil }
     guard !left.isEmpty || !programs.isEmpty else { return }
     log?.line(

@@ -73,7 +73,11 @@ extension Planning {
     case "RETURN": await planReturn(node)
     case "STORE": planStore(node)
     case "LOCK": planLock(node)
-    case "LAUNCH": recordLaunchBlock(node)
+    case "LAUNCH":
+      // Every one-program LAUNCH reached is checked at its line, even one a later LAUNCH
+      // replaces; the one that wins is planned at the build's end.
+      if node.syntax.body == nil { _ = planLaunch(node.syntax, when: .atItsLine) }
+      recordLaunchBlock(node)
     case "SIGNAL": planSignal(node)
     case "ON BUILD END": recordEndBlock(node)
     case _ where keyword.words[0] == "ON": planOn(node, keyword)

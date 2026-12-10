@@ -42,10 +42,20 @@ final class Scope: ValueEnvironment {
   /// Whether a launch's values are being read, where a state and `${platform.…}` are
   /// known only when the app is opened (docs/execution-model.md § "When a value is known").
   var inLaunch = false
-  /// Whether a one-program launch is being read, planned at the build's end: a state is
-  /// read at its value there, known when planned
-  /// (docs/wrappfile/states-and-signals.md § "Known when planning").
-  var statesAtBuildEnd = false
+  /// Whether a one-program launch is being read, and when: its program and arguments take
+  /// only values known when planned and `${platform.…}`, never a store
+  /// (docs/wrappfile/instructions.md § "LAUNCH").
+  var oneProgramLaunch: OneProgramLaunch?
+
+  /// When a one-program launch is read.
+  enum OneProgramLaunch {
+    /// Checked where it's written, as every one reached is: a state is unknown there, as
+    /// the launch reads its value at the build's end.
+    case atItsLine
+    /// The one that won, planned at the build's end: a state is read at its value there,
+    /// known when planned (docs/wrappfile/states-and-signals.md § "Known when planning").
+    case atBuildEnd
+  }
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
   var readsUngiven = false
   /// For each file, the line each value is first declared on, for saying a name read
@@ -136,8 +146,11 @@ final class Scope: ValueEnvironment {
   {
     let id = try declared(lookup, at: location)
     guard let state = states[id] else { throw undeclared(lookup, at: location) }
-    if inLaunch && !statesAtBuildEnd {
-      return .reached(["read": .string(readPrefix + lookup.base)])
+    switch oneProgramLaunch {
+    case .atItsLine?: return .unknown
+    case .atBuildEnd?: break
+    case nil:
+      if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
     }
     if stateReads != nil {
       stateReads?[lookup.base] = id
@@ -184,6 +197,16 @@ final class Scope: ValueEnvironment {
     -> Evaluated
   {
     let id = try declared(lookup, at: location)
+    // docs/cli.md § "Check ids" - known-when-reached: a one-program LAUNCH's program and
+    // arguments read nothing known when reached but `${platform.…}`, and it takes no
+    // stores (docs/wrappfile/instructions.md § "LAUNCH").
+    guard oneProgramLaunch == nil else {
+      throw Problem(
+        check: "known-when-reached",
+        message: "\(lookup.base) is known only when the app is opened, and a one-program LAUNCH "
+          + "takes no stores: a program that needs a store's folder is started by a LAUNCH "
+          + "block's RUN", location: location)
+    }
     guard inLaunch else {
       throw Problem(
         check: "wrong-context",

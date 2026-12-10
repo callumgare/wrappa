@@ -11,10 +11,17 @@ extension Planning {
   /// (docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text). It's planned at
   /// the build's end: a state is read at its value there, and `${platform.…}` when the
   /// app is opened, so tagged as an expression:
-  /// docs/execution-model.md § "When a value is known".
-  mutating func planLaunch(_ node: Node) {
+  /// docs/execution-model.md § "When a value is known". Every one reached is also checked
+  /// where it's written (`when` `.atItsLine`), each state unknown there, so an error in one
+  /// a later `LAUNCH` replaces is still found, at its line. Nil when it's wrong, which
+  /// was reported, or when it reads a state, checked at its line.
+  mutating func planLaunch(_ node: Node, when: Scope.OneProgramLaunch) -> PlannedLaunch? {
     scope.inLaunch = true
-    defer { scope.inLaunch = false }
+    scope.oneProgramLaunch = when
+    defer {
+      scope.inLaunch = false
+      scope.oneProgramLaunch = nil
+    }
     var words: [JSONValue] = []
     var failed = false
     for item in node.items {
@@ -28,19 +35,34 @@ extension Planning {
             Problem(
               check: "unknown-option", message: "LAUNCH has no option --\(option.name)",
               location: option.location))
-          return
+          return nil
         }
         texts = launchOption(option)
       }
       if let texts { words += texts } else { failed = true }
     }
-    guard !failed else { return }
+    guard !failed else { return nil }
     guard let first = words.first else {
       problems.append(
         Problem(
           check: "wrong-argument-count", message: "LAUNCH needs a program",
           location: node.location))
-      return
+      return nil
+    }
+    // docs/cli.md § "Check ids" - known-when-reached: an argument reads nothing known
+    // when reached but `${platform.…}`.
+    for word in words.dropFirst() {
+      guard let expression = word["expression"],
+        let read = Self.reads(in: expression).first(where: { !$0.hasPrefix("platform.") })
+      else { continue }
+      problems.append(
+        Problem(
+          check: "known-when-reached",
+          message: "LAUNCH's argument reads \(read), known only when the app is opened: a "
+            + "one-program LAUNCH's arguments read nothing known when reached but "
+            + "${platform.…}; a launch that works it out is a LAUNCH block",
+          location: node.location))
+      return nil
     }
     // docs/building/planning.md § "Its schema" - one program's path is known when
     // planned: a launch that works its program out is a block.
@@ -51,7 +73,7 @@ extension Planning {
           message: "LAUNCH's program is worked out when the app is opened here, so it isn't "
             + "known when planned: a launch that works its program out is a LAUNCH block",
           location: node.location))
-      return
+      return nil
     }
     let path: String
     if program.hasPrefix("/") {
@@ -62,12 +84,20 @@ extension Planning {
       } catch {
         problems.append(
           Problem(check: "wrong-kind", message: "\(error)", location: node.location))
-        return
+        return nil
       }
     }
-    // The last LAUNCH reached wins (docs/wrappfile/instructions.md § "LAUNCH").
-    launch = PlannedLaunch(
+    return PlannedLaunch(
       form: .program(path: path, arguments: Array(words.dropFirst())), at: node.location)
+  }
+
+  /// The names a tagged expression reads, but in a value known when planned.
+  static func reads(in expression: JSONValue) -> [String] {
+    if let items = expression.arrayValue { return items.flatMap { reads(in: $0) } }
+    guard let object = expression.objectValue else { return [] }
+    if case .string(let name)? = object["read"] { return [name] }
+    return object.filter { $0.key != "value" }.sorted { $0.key < $1.key }
+      .flatMap { reads(in: $0.value) }
   }
 
   /// An option among a LAUNCH's arguments, as the word it was written as, tagged.

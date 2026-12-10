@@ -715,7 +715,9 @@ in the Dockerfile: it depends on where the build put the program.
   program's path reading anything known only when reached
   (`LAUNCH Resources/${platform.arch}/drift`) fails the plan
   (`known-when-reached`), as a launch that works its program out is a block
-  ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)).
+  ([states-and-signals.md § "Known when planning"](states-and-signals.md#known-when-planning)),
+  and so does an argument reading anything known only when reached but
+  `${platform.…}`, `${store.…}` among them, as it takes no stores (below).
 - **The program is a path in the app** (`LAUNCH MacOS/tool`), **or an
   absolute path, a program of the [host](../glossary.md#host)'s**
   (`LAUNCH /usr/bin/env WINEPREFIX=… MacOS/tool`), started by the app's
@@ -750,7 +752,8 @@ in the Dockerfile: it depends on where the build put the program.
   ([Stores](stores.md#at-launch)).
 - **The last `LAUNCH` a stage reaches wins**, counting what it inherits
   through `FROM`, after `IF`s are decided; a stage with none has its
-  parent's. The target must reach one, or have an
+  parent's. Each one reached is checked at its line, those a later one
+  replaces too. The target must reach one, or have an
   `APP --executable` instead ([APP](#app)), which planning checks,
   and a build fails when a program in the app it runs isn't there once
   it's built (`program-missing`,

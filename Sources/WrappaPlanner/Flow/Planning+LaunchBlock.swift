@@ -59,17 +59,19 @@ extension Planning {
 
   /// A one-program `LAUNCH`, read where it's written, but with each state at its value
   /// at the build's end (docs/wrappfile/states-and-signals.md § "Known when planning").
+  /// It was checked at its line too, so a problem found there isn't reported twice.
   mutating func planLaunchProgram(_ pending: PendingLaunch) {
     let outside = place
     scope.names = pending.names
     scope.params = pending.params
     scope.file = pending.file
     expansion = pending.expansion
-    scope.statesAtBuildEnd = true
-    launch = nil
-    planLaunch(pending.node.syntax)
-    scope.statesAtBuildEnd = false
-    let planned = launch
+    let before = problems.count
+    let planned = planLaunch(pending.node.syntax, when: .atBuildEnd)
+    let found = Set(problems.prefix(before))
+    let new = problems[before...].filter { !found.contains($0) }
+    problems.removeSubrange(before...)
+    problems += new
     enter(outside)
     launch = planned
   }

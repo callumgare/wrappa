@@ -1,0 +1,10 @@
+APP --default-id=com.example.hello
+STATE mode = "a"
+CONST settings = {"a": 1}
+RUN true
+LAUNCH ${platform.arch}/drift
+LAUNCH ../../outside
+LAUNCH MacOS/drift ${const.settings}
+LAUNCH MacOS/drift ${state.mode}
+LAUNCH MacOS/hello
+SET mode = "b"

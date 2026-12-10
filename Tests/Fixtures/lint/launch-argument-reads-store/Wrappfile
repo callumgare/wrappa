@@ -1,0 +1,6 @@
+APP --default-id=com.example.hello
+STORE data
+RUN true
+LAUNCH /usr/bin/env ${store.data}
+LAUNCH ${store.data}/drift
+LAUNCH MacOS/drift --saves=${store.data}/saves
