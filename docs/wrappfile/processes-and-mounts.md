@@ -191,8 +191,12 @@ END
 ```
 
 - **What's alive at a line is known only as the launch runs**, as an `IF`
-  there is decided then. A `STOP` of a process that isn't alive does
-  nothing.
+  there is decided then. A `STOP` or a `WAIT` of a process that isn't alive
+  does nothing.
+- **A started process's output is kept** in the launch's session folder,
+  as `${process.<name>.stdout}`, `stderr` and `output`, and written to the
+  launch's log as well
+  ([states-and-signals.md § "Watching a process"](states-and-signals.md#watching-a-process)).
 - **A `RUN` ends when its command and everything it started have ended**,
   unlike a build's: nothing is stopped ten seconds after the command exits.
   At launch, a program often starts the real one and exits (a game's own
@@ -215,10 +219,12 @@ END
     ends when it and everything it started have ended
     ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
 - **What's alive when the launch ends is stopped or removed**, newest
-  first: when its last step ends, when a step fails, and when the person
-  quits. An unnamed process or mount lasts until then. Anything else of
-  the launch's that the launcher finds still running then is stopped with
-  them.
+  first, each ended before the next is stopped: when its last step ends,
+  when a step fails, and when the person quits. An unnamed process or mount
+  lasts until then. Anything else of the launch's that the launcher finds
+  still running then is stopped with them. An `ON` body still running at
+  the launch's end is left to finish first, and the triggers still waiting
+  are dropped; when the launch failed, its step is ended with the rest.
 
 ## Command runners
 

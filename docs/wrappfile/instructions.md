@@ -598,7 +598,14 @@ as the wine module does for Windows' registry
   - **A target known when reached** (`${store.saves}/drift.ini`,
     `store://saves/drift.ini`) must be inside the folder (`contents/`) of
     one of the launch's stores when it's reached, a folder's or a glob's
-    matches included, or the step fails, naming it.
+    matches included, or the step fails, naming it. That's so of one in the
+    app, known only when reached (`Resources/${platform.arch}.ini`), too: it
+    fails the step, never the plan. Its failure isn't a command's, so a
+    `TRY`'s `ELSE` reads `${error.exit-code}` as `null`, and outside one the
+    launcher exits 1.
+  - **`store://<store>/…` makes its store the launch's**, as
+    `${store.<name>}` does
+    ([paths.md § "`store://`"](paths.md#store)).
   - **An editor's default target** (a module's, when the `EDIT` names
     none) is the editor's to place, as its module says.
 
@@ -2035,6 +2042,13 @@ Waits for a process [`START`](#start)ed with `AS <name>` to end by itself,
 and fails as it does: a non-zero exit fails the build here. It's how a
 process's own end is part of the build. After a `WAIT` or a `STOP`, the
 process has ended, and a second of either fails the plan.
+
+- **It waits for what the process started too**, and for the `ON`s
+  watching it, as `STOP` does.
+- **In a `LAUNCH` block**, a `WAIT` of a process not alive there (never
+  started, or already stopped or waited for) does nothing, as a `STOP` of
+  one does. One that has ended by itself before the `WAIT` is alive until
+  then: the `WAIT` returns at once, and fails with its status.
 
 ## WHILE
 

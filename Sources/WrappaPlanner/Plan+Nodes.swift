@@ -62,6 +62,7 @@ extension PlannedStep {
     if let programs { json["programs"] = .array(programs.map(\.json)) }
     if let launchPrograms { json["programs"] = .array(launchPrograms) }
     if let schema { json["schema"] = schema }
+    for (field, value) in launchFields { json[field] = value }
     if let searchPath { json["search-path"] = .array(searchPath.map(JSONValue.string)) }
     if let alive {
       json["alive"] = .array(
@@ -217,7 +218,10 @@ extension PlannedLaunch {
     case .program(let path, let arguments):
       return ["program": ["path": .string(path), "arguments": .array(arguments)]]
     case .steps(let steps, let states):
-      return ["steps": .array(steps.map(\.json)), "states": .object(states)]
+      return [
+        "steps": .array(steps.map(\.json)), "states": .object(states),
+        "signals": .array(signals.map(\.json)),
+      ]
     }
   }
 }

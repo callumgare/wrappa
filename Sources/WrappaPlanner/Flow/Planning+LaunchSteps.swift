@@ -94,7 +94,7 @@ extension Planning {
     return planned
   }
 
-  /// A step in a launch (`RUN`), its values tagged: a raw command's read parts too, the
+  /// A step in a launch (`RUN`, `START`), its values tagged: a raw command's read parts too, the
   /// command itself staying `{"command": […]}`.
   mutating func launchStep(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
     guard let options = launchOptions(node) else { return nil }
@@ -109,10 +109,11 @@ extension Planning {
       guard let parts else { return nil }
       arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
     }
+    guard checkLaunchStepSignals(keyword, options, at: node.syntax.location) else { return nil }
     var planned = PlannedStep(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
-    if keyword == "RUN" {
+    if keyword == "RUN" || keyword == "START" {
       planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
     }
     return planned

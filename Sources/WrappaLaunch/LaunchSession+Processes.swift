@@ -1,0 +1,243 @@
+import Darwin
+import Foundation
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaValues
+
+// A launch's processes: `START`, `STOP` and `WAIT`, what's alive when it ends, and the
+// signals a `RUN` or `START` arms or waits for.
+// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
+// - docs/wrappfile/states-and-signals.md § "Arming a signal"
+// - docs/wrappfile/states-and-signals.md § "Watching a process"
+extension LaunchSession {
+  // MARK: START
+
+  /// `START`: its command run as a `RUN`'s is, beside the steps after it, until its
+  /// `STOP`, its `WAIT` or the launch's end; its output written to files in the session
+  /// folder, and to the log.
+  func start(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+    let command = try commandText(node)
+    try checkPrograms(node, command: command)
+    let options = try stepSignals(node)
+    if quitSignal != nil { return .quit }
+    stepsStarted += 1
+    let step = stepsStarted
+    let (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
+    started.append(process)
+    alive.append(
+      AliveProcess(
+        name: node.asName, process: process, step: step, monitored: monitored, node: node))
+    if let name = node.asName { startedByName[name] = monitored }
+    log?.line("\(node.named) started (pid \(process.pid))")
+    watchForTheFirstWindow()
+    var ready: (id: UUID, signal: String)?
+    for (role, decl) in options {
+      let params = decl.processParam.map { [$0: monitored] } ?? [:]
+      switch role {
+      case "monitor-process":
+        if let watcher = decl.watcher {
+          try arm(
+            decl.key, watcher, owner: .process(process.pid), params: params, endsWith: monitored,
+            at: node)
+        }
+      case "fail-when":
+        let id = UUID()
+        if decl.processParam != nil, let watcher = decl.watcher {
+          try arm(
+            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored, at: node)
+        }
+        signals.failWhens[id] = FailWhen(
+          key: decl.key, signal: decl.name, node: node, pid: process.pid)
+      case "ready-when":
+        let id = signals.watchers.expect([decl.key])
+        if decl.processParam != nil, let watcher = decl.watcher {
+          try arm(
+            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored, at: node)
+        }
+        ready = (id, decl.name)
+      default: continue
+      }
+    }
+    Task {
+      _ = await process.exit()
+      await process.waitForOutput(SpawnedProcess.outputGrace)
+      self.processEnded(process.pid)
+    }
+    if let ready { return try await waitUntilReady(node, process, ready) }
+    return .next
+  }
+
+  /// docs/wrappfile/instructions.md § "START" - `--ready-when`: the step ends at its
+  /// signal's first trigger; one whose process ends first fails.
+  private func waitUntilReady(
+    _ node: LaunchNode, _ process: SpawnedProcess, _ ready: (id: UUID, signal: String)
+  ) async throws(LaunchFailure) -> Flow {
+    let id = ready.id
+    let ender = Task {
+      _ = await process.exit()
+      await process.waitForOutput(SpawnedProcess.outputGrace)
+      self.poll()
+      self.cancelWait(id)
+    }
+    let heard = await withCheckedContinuation { continuation in
+      signals.watchers.park(id, closed: signals.ended || quitSignal != nil, continuation)
+    }
+    ender.cancel()
+    if quitSignal != nil { return .quit }
+    if let sideFailure { throw sideFailure }
+    guard heard != nil else {
+      throw failure(
+        node,
+        "its process ended before its --ready-when signal \(ready.signal) "
+          + "triggered")
+    }
+    return .next
+  }
+
+  func cancelWait(_ id: UUID) { signals.watchers.cancelWait(id) }
+
+  /// A started process has ended, and what it wrote has been read: its watchers are read
+  /// a last time, and its `--fail-when` no longer fails the launch.
+  private func processEnded(_ pid: pid_t) {
+    poll(final: .process(pid))
+    signals.watchers.disarm { $0.owner == .process(pid) || $0.endsWith?.pid == pid }
+    signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
+  }
+
+  /// Starts a step's command with its output kept, as a started process's always is and a
+  /// `RUN`'s is when a signal is armed with it: written to `stdout`, `stderr` and `output`
+  /// in the session folder, and to the log
+  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  func spawnKeepingOutput(_ node: LaunchNode, command: String, step: Int)
+    throws(LaunchFailure) -> (SpawnedProcess, MonitoredProcess)
+  {
+    let root =
+      sessionFolder?.folder
+      ?? FileManager.default.temporaryDirectory.appending(path: "wrappa-\(settings.id)")
+    let folder = root.appending(path: "processes/\(step)", directoryHint: .isDirectory)
+    let process: SpawnedProcess
+    do {
+      let files = try ProcessOutputFiles(folder: folder)
+      let log = self.log
+      process = try SpawnedProcess.spawn(
+        "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+        workingDirectory: settings.app.contents
+      ) { stream, line in
+        files.write(stream, line)
+        log?.output(line)
+      }
+    } catch {
+      throw failure(node, "its command can't be started: \(error)")
+    }
+    let path = node.programs.first?.path ?? "/bin/sh"
+    let monitored = MonitoredProcess(
+      name: node.asName, pid: process.pid, path: path, folder: folder,
+      exitStatus: { process.exitStatus }, finished: { process.hasFinished })
+    return (process, monitored)
+  }
+
+  /// The signals a `RUN`'s or `START`'s options name, each by its role, in order.
+  func stepSignals(_ node: LaunchNode) throws(LaunchFailure) -> [(String, LaunchSignalDecl)] {
+    var found: [(String, LaunchSignalDecl)] = []
+    for (name, tagged) in node.allOptions
+    where ["monitor-process", "ready-when", "fail-when", "done-when"].contains(name) {
+      guard let signal = tagged?["value"]?.stringValue,
+        let decl = signals.decls[LaunchSignalDecl.key(signal)]
+      else { throw failure(node, "--\(name) names a signal the launch doesn't know") }
+      found.append((name, decl))
+    }
+    return found
+  }
+
+  // MARK: A RUN's signals
+
+  /// Arms what a `RUN`'s options name for its step: `--monitor-process`'s watcher with its
+  /// process, while the step runs; `--done-when` and `--fail-when`, which end it whole.
+  func armStep(
+    _ options: [(String, LaunchSignalDecl)], step: Int, process: MonitoredProcess,
+    at node: LaunchNode
+  ) throws(LaunchFailure) {
+    for (role, decl) in options {
+      let params = decl.processParam.map { [$0: process] } ?? [:]
+      if decl.processParam != nil, let watcher = decl.watcher {
+        try arm(decl.key, watcher, owner: .step(step), params: params, at: node)
+      }
+      if role == "done-when" || role == "fail-when" {
+        signals.endings[step, default: [:]][decl.key] = role == "done-when"
+      }
+    }
+  }
+
+  /// A `RUN` with signals has ended: its watchers are read a last time, once what it wrote
+  /// is all read, then disarmed, and the step waits for the `ON`s' bodies.
+  func stepEnded(_ step: Int, _ process: SpawnedProcess) async {
+    await process.waitForOutput(SpawnedProcess.outputGrace)
+    poll(final: .step(step))
+    signals.watchers.disarm { $0.owner == .step(step) }
+    signals.endings[step] = nil
+    await waitForBodies()
+  }
+
+  // MARK: STOP and WAIT
+
+  /// `STOP <process>`: SIGTERM to it and what it started, SIGKILL after the grace; the
+  /// step ends once it has ended. One that isn't alive does nothing.
+  func stop(_ node: LaunchNode) async -> Flow {
+    guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
+    await stopProcess(entry)
+    return quitSignal != nil ? .quit : .next
+  }
+
+  /// `WAIT <process>`: until it and what it started have ended, its signals' `ON`s
+  /// included; its failure is the step's. One that isn't alive does nothing.
+  func waitFor(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+    guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
+    let status = await entry.process.exit()
+    await waitForWhatItStarted(started: [entry.process], step: entry.step)
+    await entry.process.waitForOutput(SpawnedProcess.outputGrace)
+    poll(final: .process(entry.process.pid))
+    await waitForBodies()
+    if quitSignal != nil { return .quit }
+    if let sideFailure { throw sideFailure }
+    let ended = Self.ending(of: entry.process, status: status)
+    log?.line("\(node.named): \(entry.name ?? "its process") \(ended)")
+    guard status == 0 else {
+      throw failure(node, "its process \(entry.name ?? "") \(ended)", exitCode: status)
+    }
+    return .next
+  }
+
+  /// The newest process alive by the name a `STOP` or `WAIT` gives, taken from the table;
+  /// nil, logged, when none is.
+  /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a `STOP` or a `WAIT` of a process that isn't alive does nothing
+  private func takeAlive(_ node: LaunchNode) -> AliveProcess? {
+    let name = node.declaredName
+    guard let index = alive.lastIndex(where: { $0.name == name }) else {
+      log?.line("\(node.named): \(name ?? "the process") isn't alive, so it does nothing")
+      return nil
+    }
+    return alive.remove(at: index)
+  }
+
+  /// Stops a started process: SIGTERM, then SIGKILL after the grace, and waits for it and
+  /// what it started to end.
+  func stopProcess(_ entry: AliveProcess) async {
+    var killer: Task<Void, Never>?
+    if entry.process.exitStatus == nil {
+      log?.line("stopping \(entry.name ?? "the process") (pid \(entry.process.pid))")
+      signalWhole(entry.process, step: entry.step, SIGTERM)
+      let grace = settings.quitGrace
+      let process = entry.process
+      let step = entry.step
+      killer = Task {
+        do { try await Task.sleep(for: .seconds(grace)) } catch { return }
+        self.signalWhole(process, step: step, SIGKILL)
+      }
+    }
+    _ = await entry.process.exit()
+    await waitForWhatItStarted(started: [entry.process], step: entry.step)
+    killer?.cancel()
+    await entry.process.waitForOutput(SpawnedProcess.outputGrace)
+    poll(final: .process(entry.process.pid))
+  }
+}

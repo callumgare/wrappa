@@ -40,7 +40,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   package var armed: [Watcher] = []
   /// Each `QUIET` signal's: the signals it listens to, and how long it waits.
-  package let quiet: [String: (members: Set<String>, seconds: Double)]
+  package private(set) var quiet: [String: (members: Set<String>, seconds: Double)]
   private var quietSince: [String: Date] = [:]
   private var quietFired: Set<String> = []
   private var waits: [UUID: Wait] = [:]
@@ -65,6 +65,11 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   package mutating func add(_ watcher: Watcher) {
     armed.append(watcher)
+  }
+
+  /// A `QUIET` signal armed where it's reached, as a launch arms its own.
+  package mutating func addQuiet(_ key: String, members: Set<String>, seconds: Double) {
+    quiet[key] = (members, seconds)
   }
 
   /// Disarms every watcher `which` picks.

@@ -64,6 +64,13 @@ package final class LaunchLog: Sendable {
     _ = bytes.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
   }
 
+  /// Writes a line a process wrote, as written, as a program's output goes to the log
+  /// (docs/app-runtime.md § "Logs").
+  package func output(_ text: String) {
+    let bytes = Array((text + "\n").utf8)
+    _ = bytes.withUnsafeBytes { write(descriptor, $0.baseAddress, $0.count) }
+  }
+
   /// Removes all but the newest `kept` logs in `folder`, newest by when each was last
   /// written, then by name.
   package static func prune(_ folder: URL, keeping kept: Int) {

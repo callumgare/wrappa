@@ -253,7 +253,8 @@ there's nothing):
   - **A block's `signals`** are the `SIGNAL`s declared outside the launch
     that it names (in an `ON SIGNAL`, a `--monitor-process` and the like,
     or a `TRIGGER`): a top-level one, a stage's, or a module's, each as a
-    planned `SIGNAL` node, its `ON` line and `FIELD`s in its `body`, so the
+    planned `SIGNAL` node, its `PARAM`s, `ON` line and `FIELD`s in its
+    `body`, in that order (below), so the
     launch can watch it without reading the Wrappfile. They're in the
     order each was first named in the launch; `[]` with none. Each is the
     launch's own: one with no parameters is armed afresh as the launch
@@ -345,6 +346,27 @@ there's nothing):
   the value it works out when reached against, failing the step naming the
   value; absent for one of any kind. It's a field added within
   `wrappa-plan/1`.
+- **In a launch, a `SIGNAL` node** (one the launch declares, or one of a
+  block's `signals`) has its name as its one argument and its data's
+  `schema`, as the plan's `signals` give one, and in its `body`: a `PARAM`
+  node for each parameter, its name its argument, with `schema`
+  `{"wrappa:handle": "process"}` for one of kind process and its default as
+  `value`; an `ON` node with `"watcher"`, its watcher as the launcher reads
+  it (`{"watchable": "LOG", "path": <value>, "contains" | "matches": <text>}`,
+  `FILE`, `GROWS` and `STALLED` with `path`, `STALLED` and `QUIET` with
+  `"for"` in seconds, `QUIET` with `"signals"`, the names it listens to,
+  `PROCESS` with `"event"` and the process it watches as read,
+  `"process": "param.p"`, or `"named"`; `{"watchable": "MANUAL TRIGGER"}`
+  for one with none); and a `FIELD` node for each field, with `schema` and
+  its default as `value`.
+- **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
+  `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
+  watcher written in place, in the `SIGNAL` node's form; its `--when`, a
+  tagged value, and `--latest` are among its `options`, and its `body` is
+  its nodes. **A `TRIGGER` node** has its signal's name as its argument and
+  each field of its data as an option, tagged, defaults filled in. **A
+  `STOP` or `WAIT` node** has the process's name as its argument. These
+  are fields added within `wrappa-plan/1`.
 - **In a build's stages**, a node is a step as it will run, every value
   known, with what else planning found for it:
   - **`key`**: its [layer](../glossary.md#layer) key, in hex, or `null`

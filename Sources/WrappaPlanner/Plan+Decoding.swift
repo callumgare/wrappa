@@ -156,6 +156,9 @@ private struct PlanReader {
     var step = try step(value)
     step.launchPrograms = value["programs"]?.arrayValue
     step.schema = value["schema"]
+    for field in ["listens", "watcher"] {
+      if let given = value[field] { step.launchFields[field] = given }
+    }
     if let body = value["body"], body != .null {
       step.body = try array(body, "body").map(launchStep)
     }
@@ -179,10 +182,14 @@ private struct PlanReader {
           arguments: try array(program["arguments"], "arguments")), at: at)
     }
     if let steps = value["steps"] {
-      return PlannedLaunch(
+      var launch = PlannedLaunch(
         form: .steps(
           try array(steps, "the launch's steps").map(launchStep),
           states: value["states"]?.objectValue ?? [:]), at: at)
+      if let signals = value["signals"] {
+        launch.signals = try array(signals, "the launch's signals").map(launchStep)
+      }
+      return launch
     }
     throw error("the launch is neither a program nor steps")
   }

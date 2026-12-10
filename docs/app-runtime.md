@@ -228,14 +228,16 @@ Before it starts the program, or a block's first step, the launcher:
   the launch**: SIGTERM for Quit in the Dock menu, ⌘Q, closing the loading
   window or the quit Apple event macOS sends at log out, and SIGINT or
   SIGHUP as the launcher got it. Ten seconds later, whatever is left gets
-  SIGKILL, as a [`STOP`](wrappfile/instructions.md#stop) does.
+  SIGKILL, as a [`STOP`](wrappfile/instructions.md#stop) does. The one
+  exception is a step an `ON`'s body is running, below: it gets nothing at
+  the quit.
 - **In a block, no later step runs**, and the started processes and
   mounts still alive are stopped and removed, newest first, as at any
   launch's end.
 - **An `ON` body's step that's running is given ten seconds to finish**,
-  then stopped the same way: SIGTERM, then SIGKILL ten seconds later.
-  Nothing after it in the body runs, and the triggers still waiting are
-  dropped.
+  its command and what it started sent nothing until then, then stopped
+  the same way: SIGTERM, then SIGKILL ten seconds later. Nothing after it
+  in the body runs, and the triggers still waiting are dropped.
 - **A quit isn't a failure**: no `TRY`'s `ELSE` runs for it, no error
   window is shown, even before any window appeared, and the launcher exits
   with 0 once everything has ended.
@@ -254,7 +256,7 @@ failed, then lets them go.
 | one program, ended by itself | the program's: its exit status, or 128 + n when signal n ended it |
 | a block whose steps all ran | 0 |
 | a block whose step failed, outside a `TRY` | the failed command's status, 128 + n for a signal |
-| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, a value that can't be worked out or isn't of its kind, a step its `--timeout` ended, an `EDIT` that failed | 1 |
+| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, a value that can't be worked out or isn't of its kind, a step its `--timeout` ended, a `--fail-when` signal's trigger, a watcher's data that doesn't fit its signal, an `EDIT` that failed | 1 |
 
 A quit while the error window is up only dismisses it: the launch had
 already ended, so its status stays what the table says for how it ended,

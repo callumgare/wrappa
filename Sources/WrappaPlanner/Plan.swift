@@ -145,6 +145,9 @@ public struct PlannedStep: Sendable, Hashable {
   /// In a launch, a `RUN`'s programs as written, each `{"name", "path"}`, which the
   /// launcher looks for when the app is opened (docs/building/planning.md § "Its schema").
   package var launchPrograms: [JSONValue]?
+  /// In a launch, what only some nodes have, by its field: an `ON`'s `listens`, a
+  /// `SIGNAL`'s `ON` line's `watcher` (docs/building/planning.md § "Its schema").
+  package var launchFields: [String: JSONValue] = [:]
   /// In a launch, a `CONST`'s, `STATE`'s or `SET`'s kind as a schema, which the launcher
   /// checks a value worked out when reached against:
   /// docs/building/planning.md § "Its schema".
@@ -245,6 +248,9 @@ public struct PlannedLaunch: Sendable, Hashable {
 
   public var form: Form
   public var at: SourceLocation
+  /// A block's signals declared outside it that it names, each as a `SIGNAL` node
+  /// (docs/building/planning.md § "Its schema").
+  package var signals: [PlannedStep] = []
   /// A block not planned yet, by its place in the planning's list: a launch starts from
   /// the build's end, so it's planned once the target is.
   package var block: Int?

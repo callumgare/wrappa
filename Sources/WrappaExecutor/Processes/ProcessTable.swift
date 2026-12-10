@@ -141,13 +141,13 @@ package final class BuildSession: Sendable {
 }
 
 /// A started process's output files, written as its lines are read.
-final class ProcessOutputFiles: @unchecked Sendable {
+package final class ProcessOutputFiles: @unchecked Sendable {
   private let lock = NSLock()
   private let stdout: FileHandle
   private let stderr: FileHandle
   private let output: FileHandle
 
-  init(folder: URL) throws {
+  package init(folder: URL) throws {
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     func open(_ name: String) throws -> FileHandle {
       let file = folder.appending(path: name)
@@ -159,7 +159,7 @@ final class ProcessOutputFiles: @unchecked Sendable {
     output = try open("output")
   }
 
-  func write(_ stream: OutputStream, _ line: String) {
+  package func write(_ stream: OutputStream, _ line: String) {
     let data = Data((line + "\n").utf8)
     lock.withLock {
       (stream == .stdout ? stdout : stderr).write(data)

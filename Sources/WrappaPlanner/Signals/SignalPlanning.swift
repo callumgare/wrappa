@@ -19,6 +19,9 @@ struct SignalDecl {
   var fieldDefaults: [String: JSONValue]
   /// Where it's declared, to work its watcher out where it's armed.
   var context: SignalContext
+  /// Its line, and its `ON` line's in a block, for a launch's `SIGNAL` node.
+  var at: SourceLocation
+  var onAt: SourceLocation?
 }
 
 struct SignalParam {
@@ -26,12 +29,14 @@ struct SignalParam {
   var isProcess: Bool
   /// Its default, which an arming that gives only the process leaves it.
   var value: Evaluated?
+  var at: SourceLocation?
 }
 
 struct SignalField {
   var name: String
   var schema: Schema
   var defaultValue: JSONValue?
+  var at: SourceLocation?
 }
 
 /// The names and params where something is written, to plan it there later: a signal's
@@ -114,4 +119,6 @@ struct SignalParts {
   var fields: [SignalField] = []
   var watcher: WatcherWords?
   var manual = false
+  /// Its `ON` line, in a block.
+  var onAt: SourceLocation?
 }

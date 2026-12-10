@@ -145,12 +145,17 @@ END
   [executable handler](../glossary.md#executable-handler)'s options of a
   path's kind and its `stores` need
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
+  In a launch, it's also `EDIT`'s target and a watcher's path (`ON FILE
+  store://flags/done.flag`), each making the store the launch's
+  ([stores.md § "At launch"](stores.md#at-launch)).
   Whether a use reads the store or writes it is its slot's: `ADD` and a
-  `bind` mount read it, a `store` mount writes it. As a destination it's an
-  error: a step writes a store only through a mount of it.
-- **Never in a `RUN`'s command**, as no scheme is. A launch's command
-  takes `${store.<name>}`, a real folder, and a build step mounts the
-  store.
+  `bind` mount read it, a `store` mount and a launch's `EDIT` write it. As
+  `ADD`'s destination, or any build step's, it's an error: a build step
+  writes a store only through a mount of it.
+- **Never in a `RUN`'s or `START`'s command**, as no scheme is: a command's
+  text is the shell's, so a `store://` in it is left as written, and never
+  makes its store the step's or the launch's. A launch's command takes
+  `${store.<name>}`, a real folder, and a build step mounts the store.
 
 ### `http` and `https`
 

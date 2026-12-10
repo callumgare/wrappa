@@ -44,7 +44,9 @@ extension Planning {
             + "it's named", location: location))
       return nil
     }
-    return signals.decls[Self.signalKey(entry.id)]
+    let decl = signals.decls[Self.signalKey(entry.id)]
+    if let decl { noteLaunchSignal(decl) }
+    return decl
   }
 
   // MARK: SIGNAL
@@ -82,7 +84,7 @@ extension Planning {
     var decl = SignalDecl(
       key: key, id: id, name: scope.readPrefix + name, params: params, watcher: written,
       fields: fields, planned: nil, schema: [:], fieldKinds: [:], fieldDefaults: [:],
-      context: signalContext)
+      context: signalContext, at: syntax.location, onAt: parts.onAt)
     // Its watcher worked out here: where it's armed for one with no parameters, and to
     // check it, and find its own fields, for one with.
     var own: [(String, Schema)] = []
@@ -92,7 +94,8 @@ extension Planning {
         own = Self.ownFields(planned)
         // docs/wrappfile/states-and-signals.md § "Declaring a signal" - one armed at the
         // top level whose watcher reads the tree can't exist there.
-        if params.isEmpty && stage == nil && planned.readsTree {
+        // A launch's is armed in the launch, which has no tree.
+        if params.isEmpty && stage == nil && planned.readsTree && !flow.inLaunch {
           problems.append(topLevelReadsTree(at: syntax.location))
         }
       }
@@ -103,6 +106,9 @@ extension Planning {
       if !$0.contains($1) { $0.append($1) }
     }
     signals.decls[key] = decl
+    // docs/wrappfile/states-and-signals.md § "Where `ON` can be written" - a launch's own
+    // signals are armed as the launch runs, never by the build.
+    if flow.inLaunch { return }
     if !signals.order.contains(key) { signals.order.append(key) }
     if manual { signals.lasting[key] = signals.lasting[key] ?? [] }
     if params.isEmpty, let planned = decl.planned {
@@ -123,17 +129,22 @@ extension Planning {
     var fields: [SignalField] = []
     var written: WatcherWords?
     var manual = false
+    var onAt: SourceLocation?
     for child in body where child.isWellFormed {
       switch child.syntax.keyword.uppercased() {
       case "PARAM": params.append(signalParam(child.syntax))
       case "FIELD": if let field = signalField(child.syntax) { fields.append(field) }
-      case "ON MANUAL TRIGGER": manual = true
+      case "ON MANUAL TRIGGER":
+        manual = true
+        onAt = child.syntax.location
       case "ON":
         written = WatcherWords(child.syntax.items, at: child.syntax.location, ownOptions: [])
+        onAt = child.syntax.location
       default: break
       }
     }
-    return SignalParts(params: params, fields: fields, watcher: written, manual: manual)
+    return SignalParts(
+      params: params, fields: fields, watcher: written, manual: manual, onAt: onAt)
   }
 
   /// A watcher armed where the run order reaches it, in the tree of the stage it's in, and
@@ -182,12 +193,13 @@ extension Planning {
     let line = ParamLine(node)
     let kind = line.options["kind"].flatMap { $0 }
     if kind == Schema.HandleKind.process.rawValue {
-      return SignalParam(name: line.name ?? "", isProcess: true, value: nil)
+      return SignalParam(name: line.name ?? "", isProcess: true, value: nil, at: node.location)
     }
     let (_, defaultValue) =
       kind.flatMap(Schema.HandleKind.init(rawValue:)) == nil
       ? self.kind(of: node, "PARAM", value: nil) : (nil, nil)
-    return SignalParam(name: line.name ?? "", isProcess: false, value: defaultValue)
+    return SignalParam(
+      name: line.name ?? "", isProcess: false, value: defaultValue, at: node.location)
   }
 
   mutating func signalField(_ node: Node) -> SignalField? {
@@ -195,7 +207,7 @@ extension Planning {
     let (schema, defaultValue) = kind(of: node, "FIELD", value: nil)
     var known: JSONValue?
     if case .value(let value)? = defaultValue { known = value }
-    return SignalField(name: name, schema: schema ?? .text, defaultValue: known)
+    return SignalField(name: name, schema: schema ?? .text, defaultValue: known, at: node.location)
   }
 
   /// A signal's data's schema: each field in the JSON form, its watcher's own and its

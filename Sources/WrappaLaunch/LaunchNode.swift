@@ -31,6 +31,21 @@ struct LaunchNode: Sendable {
     }
   }
 
+  /// Whether an option is written with this name, with a value or without.
+  func has(_ name: String) -> Bool {
+    (json["options"]?.arrayValue ?? []).contains { $0["name"]?.stringValue == name }
+  }
+
+  /// Its options in the order written, each name and value, tagged (nil for a flag).
+  var allOptions: [(name: String, value: JSONValue?)] {
+    (json["options"]?.arrayValue ?? []).compactMap { option in
+      option["name"]?.stringValue.map { ($0, option["value"]) }
+    }
+  }
+
+  /// The name after `AS`: a `START`'s process's.
+  var asName: String? { json["as"]?.stringValue }
+
   /// A block's nodes; none for a node without.
   var body: [LaunchNode] { (json["body"]?.arrayValue ?? []).map(LaunchNode.init) }
 
@@ -65,7 +80,7 @@ struct LaunchNode: Sendable {
     return Schema(json: json)
   }
 
-  /// A `RUN`'s programs as planned, each as written.
+  /// A `RUN`'s or `START`'s programs as planned, each as written.
   var programs: [WrittenProgram] {
     (json["programs"]?.arrayValue ?? []).compactMap(WrittenProgram.init(json:))
   }

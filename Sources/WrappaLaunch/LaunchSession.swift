@@ -48,6 +48,8 @@ package actor LaunchSession {
   var quitSignal: Int32?
   /// Whether a quit's wait is over, so what's left is killed.
   var killing = false
+  /// Whether a quit spares the step an `ON`'s body is running: until its grace is over.
+  var sparing = true
   /// The programs the launch started itself, each in a session of its own.
   var started: [SpawnedProcess] = []
   /// The launch's windows on screen, when there's a window source.
@@ -59,10 +61,47 @@ package actor LaunchSession {
   var watching: Task<Void, Never>?
   /// The launch's session folder and the stores it locked, held until the launch has
   /// ended, its error window dismissed included, whichever way it failed.
-  private var sessionFolder: LaunchSessionFolder?
-  /// What a block's values read as it runs:
+  var sessionFolder: LaunchSessionFolder?
+  /// The launch's states, which its steps and its `ON`s' bodies share.
+  var states: [String: JSONValue] = [:]
+  /// The main steps' constants, `FOR` names and failures, and the `ON` body's running.
+  var mainFrame = LaunchFrame()
+  var bodyFrame = LaunchFrame()
+  /// What runs: the main steps (0), or an `ON`'s body (1), beside them.
+  @TaskLocal static var strand = 0
+  /// The launch's signals, `ON`s and triggers as it runs.
+  var signals = LaunchSignalState()
+  /// The processes `START` started, oldest first, until their `STOP`, their `WAIT` or the
+  /// launch's end; and each named one, by its name, whose fields are read after it ends.
+  var alive: [AliveProcess] = []
+  var startedByName: [String: MonitoredProcess] = [:]
+  /// The commands of the steps running now, by number, which a signal can end.
+  var running: [Int: SpawnedProcess] = [:]
+  /// The step an `ON`'s body is running now, which a quit spares for its grace
+  /// (docs/app-runtime.md § "Quitting").
+  var bodyStep: (process: SpawnedProcess, step: Int)?
+  /// What failed the launch beside its steps: an `ON`'s body, a `START`'s `--fail-when`, a
+  /// watcher's data.
+  var sideFailure: LaunchFailure?
+  /// What a block's values read as it runs, as the strand running sees them:
   /// docs/execution-model.md § "When a value is known".
-  var scope = LaunchScope(states: [:])
+  var scope: LaunchScope {
+    get {
+      let frame = Self.strand == 0 ? mainFrame : bodyFrame
+      var scope = LaunchScope(states: states, stores: stores)
+      scope.consts = frame.consts
+      scope.failures = frame.failures
+      scope.heard = frame.heard
+      scope.processes = startedByName
+      return scope
+    }
+    set {
+      states = newValue.states
+      let frame = LaunchFrame(
+        consts: newValue.consts, failures: newValue.failures, heard: newValue.heard)
+      if Self.strand == 0 { mainFrame = frame } else { bodyFrame = frame }
+    }
+  }
   /// How many steps of the block have started a command, the last one's number naming it
   /// in `WRAPPA_LAUNCH`.
   var stepsStarted = 0
@@ -135,11 +174,15 @@ package actor LaunchSession {
     guard quitSignal == nil else { return }
     quitSignal = signal
     log?.line("quit (\(Self.name(of: signal))): ending the launch's processes")
-    end(with: signal)
+    signals.queue = []
+    if let body = bodyStep {
+      log?.line("letting the ON body's step (step \(body.step)) finish")
+    }
+    end(with: signal, sparingTheBody: true)
     let grace = settings.quitGrace
     Task {
       try? await Task.sleep(for: .seconds(grace))
-      self.killWhatsLeft()
+      await self.afterTheQuitsGrace()
     }
   }
 
@@ -168,8 +211,8 @@ package actor LaunchSession {
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
-    case .steps(let steps, let states, _):
-      return try await runSteps(steps, states: states)
+    case .steps(let steps, let states, let signals):
+      return try await runSteps(steps, states: states, signals: signals)
     }
   }
 
@@ -296,85 +339,4 @@ package actor LaunchSession {
     return environment
   }
 
-  // MARK: Ending
-
-  /// docs/app-runtime.md § "The launch's processes" - a step, or the one program, ends
-  /// when its command and everything it started have ended. Nothing is stopped: what's
-  /// left is ended only by a quit. Two looks in a row finding nothing end the wait, as a
-  /// process that's forking may be between its parent and its child: one look may list
-  /// the processes before the child is made and read the parent once it has exited, but
-  /// the child is there before the parent exits, so a look that starts after the first
-  /// ends finds it. The second is a moment after the first, not 100 ms
-  /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
-  /// left, it's looked for again sooner at first, as most of what a command leaves is
-  /// ending with it.
-  func waitForWhatItStarted(started programs: [SpawnedProcess], step: Int? = nil) async {
-    var confirming = false
-    var said = false
-    var pause = 20
-    while true {
-      let left = processes.members(
-        step: step, roots: programs.map(\.pid),
-        exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
-      if left.isEmpty {
-        if confirming { return }
-        confirming = true
-        try? await Task.sleep(for: .milliseconds(10))
-        continue
-      }
-      confirming = false
-      if killing { LaunchProcesses.signal(left, SIGKILL) }
-      if !said {
-        said = true
-        log?.line(
-          "waiting for what it started: pid \(left.map(String.init).joined(separator: ", "))")
-      }
-      try? await Task.sleep(for: .milliseconds(pause))
-      pause = min(pause * 2, 250)
-    }
-  }
-
-  /// Sends `signal` to every process of the launch.
-  func end(with signal: Int32) {
-    for program in started { program.signalGroup(signal) }
-    LaunchProcesses.signal(membersNow(), signal)
-  }
-
-  /// The launch's processes alive now: what it started, and what that started.
-  private func membersNow() -> [pid_t] {
-    let (roots, exited) = rootsAndExited()
-    return processes.members(roots: roots, exited: exited)
-  }
-
-  /// A quit's wait is over: what's left is killed, now and whenever it's found until the
-  /// launch has ended.
-  private func killWhatsLeft() {
-    guard !killing else { return }
-    killing = true
-    let left = membersNow()
-    let programs = started.filter { $0.exitStatus == nil }
-    guard !left.isEmpty || !programs.isEmpty else { return }
-    log?.line(
-      "still running \(Int(settings.quitGrace)) s after the quit: killing what's left")
-    end(with: SIGKILL)
-  }
-
-  /// A failure before or during the launch: logged, and shown in the error window
-  /// unless the person quit (docs/app-runtime.md § "The loading and error windows").
-  private func failed(_ failure: LaunchFailure) async -> LaunchOutcome {
-    log?.line("the launch failed: \(failure.message)")
-    if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true) }
-    guard await ui.showError(failure, log: log?.file) else {
-      return quitBeforeTheErrorWindow(failure)
-    }
-    return LaunchOutcome(exitStatus: failure.exitCode ?? 1, failure: failure)
-  }
-
-  /// The person quit before the error window could be shown, their quit not yet reaching
-  /// the session: it's a quit all the same, as it would have been a moment earlier
-  /// (docs/app-runtime.md § "When a launch ends" - quit by the person, 0).
-  func quitBeforeTheErrorWindow(_ failure: LaunchFailure?) -> LaunchOutcome {
-    log?.line("quit before the error window was shown")
-    return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true)
-  }
 }

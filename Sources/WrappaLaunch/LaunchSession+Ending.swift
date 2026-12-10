@@ -1,0 +1,123 @@
+import Darwin
+import Foundation
+import WrappaExecutor
+
+// Ending a launch's processes: a quit, a step's wait for what it started, a failure
+// (docs/app-runtime.md § "Quitting", § "The launch's processes").
+extension LaunchSession {
+  /// docs/app-runtime.md § "Quitting" - once the grace is over, what's left is killed, but
+  /// an `ON` body's step still running, which was spared, is sent SIGTERM, and killed
+  /// after a grace of its own.
+  func afterTheQuitsGrace() async {
+    sparing = false
+    guard let body = bodyStep, body.process.exitStatus == nil else {
+      killWhatsLeft()
+      return
+    }
+    killing = true
+    let left = membersNow().filter { !bodyMembers(body).contains($0) }
+    LaunchProcesses.signal(left, SIGKILL)
+    for program in started where program !== body.process { program.signalGroup(SIGKILL) }
+    killing = false
+    log?.line(
+      "the ON body's step (step \(body.step)) is still running \(Int(settings.quitGrace)) s "
+        + "after the quit: ending it")
+    body.process.signalGroup(SIGTERM)
+    LaunchProcesses.signal(Array(bodyMembers(body)), SIGTERM)
+    try? await Task.sleep(for: .seconds(settings.quitGrace))
+    killWhatsLeft()
+  }
+
+  /// The processes of the step an `ON`'s body is running.
+  func bodyMembers(_ body: (process: SpawnedProcess, step: Int)) -> Set<pid_t> {
+    let exited: Set<pid_t> = body.process.exitStatus == nil ? [] : [body.process.pid]
+    return Set(processes.members(step: body.step, roots: [body.process.pid], exited: exited))
+      .union(body.process.exitStatus == nil ? [body.process.pid] : [])
+  }
+
+  // MARK: Ending
+
+  /// docs/app-runtime.md § "The launch's processes" - a step, or the one program, ends
+  /// when its command and everything it started have ended. Nothing is stopped: what's
+  /// left is ended only by a quit. Two looks in a row finding nothing end the wait, as a
+  /// process that's forking may be between its parent and its child: one look may list
+  /// the processes before the child is made and read the parent once it has exited, but
+  /// the child is there before the parent exits, so a look that starts after the first
+  /// ends finds it. The second is a moment after the first, not 100 ms
+  /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
+  /// left, it's looked for again sooner at first, as most of what a command leaves is
+  /// ending with it.
+  func waitForWhatItStarted(started programs: [SpawnedProcess], step: Int? = nil) async {
+    var confirming = false
+    var said = false
+    var pause = 20
+    while true {
+      let left = processes.members(
+        step: step, roots: programs.map(\.pid),
+        exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
+      if left.isEmpty {
+        if confirming { return }
+        confirming = true
+        try? await Task.sleep(for: .milliseconds(10))
+        continue
+      }
+      confirming = false
+      if killing && !(sparing && step != nil && step == bodyStep?.step) {
+        LaunchProcesses.signal(left, SIGKILL)
+      }
+      if !said {
+        said = true
+        log?.line(
+          "waiting for what it started: pid \(left.map(String.init).joined(separator: ", "))")
+      }
+      try? await Task.sleep(for: .milliseconds(pause))
+      pause = min(pause * 2, 250)
+    }
+  }
+
+  /// Sends `signal` to every process of the launch; while a quit's grace spares it, not
+  /// to the step an `ON`'s body is running (docs/app-runtime.md § "Quitting").
+  func end(with signal: Int32, sparingTheBody: Bool = false) {
+    let spared = sparingTheBody ? bodyStep.map(bodyMembers) ?? [] : []
+    for program in started where !spared.contains(program.pid) { program.signalGroup(signal) }
+    LaunchProcesses.signal(membersNow().filter { !spared.contains($0) }, signal)
+  }
+
+  /// The launch's processes alive now: what it started, and what that started.
+  func membersNow() -> [pid_t] {
+    let (roots, exited) = rootsAndExited()
+    return processes.members(roots: roots, exited: exited)
+  }
+
+  /// A quit's wait is over: what's left is killed, now and whenever it's found until the
+  /// launch has ended.
+  func killWhatsLeft() {
+    guard !killing else { return }
+    killing = true
+    let left = membersNow()
+    let programs = started.filter { $0.exitStatus == nil }
+    guard !left.isEmpty || !programs.isEmpty else { return }
+    log?.line(
+      "still running \(Int(settings.quitGrace)) s after the quit: killing what's left")
+    end(with: SIGKILL)
+  }
+
+  /// A failure before or during the launch: logged, and shown in the error window
+  /// unless the person quit (docs/app-runtime.md § "The loading and error windows").
+  func failed(_ failure: LaunchFailure) async -> LaunchOutcome {
+    log?.line("the launch failed: \(failure.message)")
+    if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true) }
+    guard await ui.showError(failure, log: log?.file) else {
+      return quitBeforeTheErrorWindow(failure)
+    }
+    return LaunchOutcome(exitStatus: failure.exitCode ?? 1, failure: failure)
+  }
+
+  /// The person quit before the error window could be shown, their quit not yet reaching
+  /// the session: it's a quit all the same, as it would have been a moment earlier
+  /// (docs/app-runtime.md § "When a launch ends" - quit by the person, 0).
+  func quitBeforeTheErrorWindow(_ failure: LaunchFailure?) -> LaunchOutcome {
+    log?.line("quit before the error window was shown")
+    return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true)
+  }
+}

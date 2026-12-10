@@ -651,9 +651,27 @@ spec doesn't mention them.
   headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
   (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is), replaces a quit's ten
-  seconds before SIGKILL, so a test of it runs quickly.
+  seconds before SIGKILL, so a test of it runs quickly. It replaces every
+  ten seconds the launcher waits before ending something harder: the ten
+  an `ON` body's step is given at a quit, and the ten between SIGTERM and
+  SIGKILL of a `STOP`, a `--timeout`, a `--done-when` or `--fail-when`, and
+  a failed launch (M4e).
 - The `launch/` fixtures run the launcher this way
   ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md)).
+
+## One signal core for the build and the launch
+
+*Agreed, 2026-12-10, for M4e (the M4 plan's "one signal bus pulled out for
+both build and launch")*: `SignalWatchers` (in `WrappaExecutor`) holds what
+a build's and a launch's signals share: the watchers armed and read each
+poll, each `QUIET`, the steps waiting for a trigger, and a watcher's data
+converted by its signal's `FIELD`s. Each side keeps its own bus around it,
+an actor: the build's `SignalBus` works its `ON`s out at once and follows
+stages; the launch's `LaunchSession` runs its `ON` bodies beside the steps,
+one trigger at a time, on a strand of their own (a task-local), with their
+own constants, `FOR` names and failures, the states shared. A watcher armed
+until its first trigger (`--ready-when`, `--fail-when`) gives no more than
+one moment a read, however many lines a stalled read finds.
 
 ## Finding a launch's processes
 

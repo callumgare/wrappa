@@ -1,6 +1,6 @@
 import Testing
 
-@testable import WrappaPlanner
+@testable import WrappaValues
 
 /// @see docs/wrappfile/states-and-signals.md § "A trigger's data" - each trigger carries a
 /// MATCHES's named groups

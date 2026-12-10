@@ -85,6 +85,48 @@ public struct Edit: WrappaInstruction {
     }
   }
 
+  /// A launch's `EDIT`: `target`, a path in `folder` (a store's), edited as a build's is in
+  /// the app's tree, which a launch never writes to
+  /// (docs/wrappfile/instructions.md § "EDIT").
+  package static func editAtLaunch(
+    _ target: String, in folder: URL, ini: [String], plist: [String], keysMustExist: Bool,
+    create: Bool
+  ) throws {
+    if !ini.isEmpty && !plist.isEmpty {
+      throw Refusal("EDIT uses one editor: --ini and --plist are two; give each its own EDIT")
+    }
+    let iniSettings = try ini.map { option in
+      guard let setting = IniSetting(option) else {
+        throw Refusal("--ini=\(option): it's written --ini=<section>.<key>=<value>")
+      }
+      return setting
+    }
+    let plistSettings = try plist.map { option in
+      guard let setting = PlistSetting(option) else {
+        throw Refusal("--plist=\(option): it's written --plist=<key>[:<type>]=<value>")
+      }
+      return setting
+    }
+    let glob = !ini.isEmpty && isGlob(target)
+    if glob && create {
+      throw Refusal(
+        "--create makes one file, and \(target) is a pattern: there's no one file to make")
+    }
+    let tree = AppTree(contents: folder)
+    if plistSettings.isEmpty {
+      for file in try iniFiles(target, glob: glob, create: create, in: folder, tree) {
+        try edit(file, named: shown(file, in: folder), tree) { data in
+          Data(try IniEditor.edit(Array(data), settings: iniSettings, keysMustExist: keysMustExist))
+        }
+      }
+    } else {
+      let file = try file(target, create: create, empty: PlistEditor.empty, in: folder, tree)
+      try edit(file, named: target, tree) { data in
+        try PlistEditor.edit(data, settings: plistSettings)
+      }
+    }
+  }
+
   /// Rewrites a file in place, so it keeps its mode, failing with its name. A read-only
   /// file is made writable for the write and its mode put back, as a `RUN` as root could
   /// edit it.
@@ -115,7 +157,7 @@ public struct Edit: WrappaInstruction {
 
   /// Whether a path is a glob: a `*` or `?` in its last part
   /// (docs/wrappfile/instructions.md § "EDIT").
-  static func isGlob(_ path: String) -> Bool {
+  package static func isGlob(_ path: String) -> Bool {
     let last = path.split(separator: "/").last ?? ""
     return last.contains("*") || last.contains("?")
   }

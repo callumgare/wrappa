@@ -48,11 +48,15 @@ extension Planning {
     flow.launchDepth = expansion.via.count
     flow.inLaunch = true
     scope.inLaunch = true
+    flow.launchStarted = []
+    flow.launchSignalKeys = []
+    flow.launchOutside = []
     let steps = await launchNodes(pending.node.body ?? [])
     scope.inLaunch = false
     flow.inLaunch = false
     enter(outside)
     recorded.form = .steps(steps, states: states)
+    recorded.signals = launchOutsideSignals
     recorded.block = nil
     launch = recorded
   }
@@ -123,9 +127,6 @@ extension Planning {
     case "WHILE", "REPEAT": return await [launchLoop(node, keyword.name)].compactMap { $0 }
     case "BREAK": return [launchNodeShell(node, "BREAK")]
     case "CONST", "STATE", "SET": return [launchDeclaration(node, keyword.name)].compactMap { $0 }
-    case "RUN":
-      guard launchMountsAllowed(node, keyword.name) else { return [] }
-      return [launchStep(node, keyword.name)].compactMap { $0 }
     case "MOUNT":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
       problems.append(
@@ -145,6 +146,7 @@ extension Planning {
       }
       return []
     default:
+      if let planned = await launchProcessOrSignal(keyword, node) { return planned }
       problems.append(
         Problem(
           check: "not-yet-supported",

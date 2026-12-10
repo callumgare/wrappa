@@ -16,16 +16,35 @@ extension LaunchSession {
     let command = try commandText(node)
     let timeout = try timeoutSeconds(node)
     try checkPrograms(node, command: command)
+    let options = try stepSignals(node)
     if quitSignal != nil { return .quit }
     stepsStarted += 1
     let step = stepsStarted
     let process: SpawnedProcess
-    do {
-      process = try SpawnedProcess.spawn(
-        "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
-        workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
-    } catch {
-      throw failure(node, "its command can't be started: \(error)")
+    if options.isEmpty {
+      do {
+        process = try SpawnedProcess.spawn(
+          "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
+          workingDirectory: settings.app.contents, output: log?.descriptor ?? STDERR_FILENO)
+      } catch {
+        throw failure(node, "its command can't be started: \(error)")
+      }
+    } else {
+      let monitored: MonitoredProcess
+      (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
+      running[step] = process
+      do throws(LaunchFailure) {
+        try armStep(options, step: step, process: monitored, at: node)
+      } catch {
+        endWhole(process, step: step)
+        throw error
+      }
+    }
+    // docs/app-runtime.md § "Quitting" - a quit lets an ON body's step finish.
+    if Self.strand == 1 { bodyStep = (process, step) }
+    defer {
+      if Self.strand == 1 { bodyStep = nil }
+      running[step] = nil
     }
     started.append(process)
     log?.line("\(node.named) started (pid \(process.pid))")
@@ -39,9 +58,17 @@ extension LaunchSession {
     let status = await process.exit()
     await waitForWhatItStarted(started: [process], step: step)
     timer?.cancel()
+    if !options.isEmpty { await stepEnded(step, process) }
     let ended = Self.ending(of: process, status: status)
     log?.line("\(node.named) ended: its command \(ended)")
     if quitSignal != nil { return .quit }
+    if let sideFailure { throw sideFailure }
+    // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - --done-when
+    // ends it as a success, --fail-when as a failure no command's status gives.
+    if let (done, signal) = signals.endedBy.removeValue(forKey: step) {
+      if done { return .next }
+      throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
+    }
     if let seconds = timeout, timedOut.contains(step) {
       throw failure(
         node, "its command ran past its --timeout of \(Self.shown(seconds)), so it was ended")
@@ -156,7 +183,7 @@ extension LaunchSession {
   /// docs/app-runtime.md § "Before the first step" - a program checked as it's reached,
   /// failing the step as a program that can't be run does: those planned, and a first
   /// word or `--uses` worked out only now.
-  private func checkPrograms(_ node: LaunchNode, command: String) throws(LaunchFailure) {
+  func checkPrograms(_ node: LaunchNode, command: String) throws(LaunchFailure) {
     var uses: [String] = []
     for tagged in node.options("uses") {
       let given = try value(tagged, at: node)

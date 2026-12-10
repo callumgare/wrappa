@@ -1,4 +1,5 @@
 import Foundation
+import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
 
@@ -17,6 +18,13 @@ struct LaunchScope: Sendable {
   var failures: [LaunchFailure] = []
   /// The launch's stores, for `${store.…}`.
   var stores: LaunchStores?
+  /// The trigger an `ON`'s body is running for, by its signal's name, for `${signal.…}`.
+  var heard: (name: String, data: JSONValue)?
+  /// The processes `START … AS` named, for `${process.…}`; and a signal's parameters of
+  /// kind process as its watcher is armed, for `${param.…}`
+  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  var processes: [String: MonitoredProcess] = [:]
+  var params: [String: MonitoredProcess] = [:]
 
   /// A read's namespace, and the name it's kept under: `state.mode` is `state` and
   /// `mode`, `engine::state.mode` is `state` and `engine::mode`.
@@ -35,6 +43,20 @@ struct LaunchScope: Sendable {
     case "state": return states[key]
     case "const": return consts[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
+    case "signal":
+      // docs/wrappfile/states-and-signals.md § "A trigger's data" - read in the body of an
+      // `ON` that heard it.
+      guard let heard else { return nil }
+      let (name, field) = Self.nameAndField(key)
+      guard name == heard.name else { return nil }
+      return field.map { heard.data[$0] ?? .null } ?? heard.data
+    case "process", "param":
+      let (name, field) = Self.nameAndField(key)
+      guard let process = namespace == "param" ? params[name] : processes[name] else {
+        return nil
+      }
+      guard let field else { return process.name.map(JSONValue.string) ?? .null }
+      return process.field(field).map(JSONValue.string)
     case "store":
       // docs/wrappfile/stores.md § "At launch" - the store's folder, its `contents/`, an
       // absolute path on the Mac the app is opened on.
@@ -44,6 +66,15 @@ struct LaunchScope: Sendable {
       return .string(path)
     default: return nil
     }
+  }
+
+  /// A read's name, with the module names it's read through, and the field after it:
+  /// `said.who` is `said` and `who`.
+  static func nameAndField(_ key: String) -> (name: String, field: String?) {
+    let modules = key.range(of: "::", options: .backwards).map { key[..<$0.upperBound] } ?? ""
+    let rest = key.dropFirst(modules.count)
+    guard let dot = rest.firstIndex(of: ".") else { return (key, nil) }
+    return (String(modules + rest[..<dot]), String(rest[rest.index(after: dot)...]))
   }
 
   /// `${error.<field>}`: docs/wrappfile/value-expressions.md § "The failure a `TRY` reads".

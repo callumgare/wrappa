@@ -3,6 +3,7 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaPlanner
 import WrappaSyntax
+import WrappaValues
 
 // A build's watchers worked out where they're armed, the moments they find, and the `ON`s
 // hearing them (docs/wrappfile/states-and-signals.md § "Signals").

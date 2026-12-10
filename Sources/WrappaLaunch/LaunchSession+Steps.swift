@@ -13,17 +13,24 @@ extension LaunchSession {
   }
 
   /// Runs a block's steps from the states the target had at the build's end, once the
-  /// programs it's sure to use are found on this Mac.
-  func runSteps(_ steps: [JSONValue], states: [String: JSONValue]) async throws(LaunchFailure)
-    -> LaunchOutcome
+  /// programs it's sure to use are found on this Mac, with the signals declared outside
+  /// it that it names.
+  func runSteps(_ steps: [JSONValue], states: [String: JSONValue], signals declared: [JSONValue])
+    async throws(LaunchFailure) -> LaunchOutcome
   {
-    scope = LaunchScope(states: states, stores: stores)
+    self.states = states
     let nodes = steps.map(LaunchNode.init)
     try checkUnconditionalPrograms(nodes)
     let flow: Flow
     do throws(LaunchFailure) {
+      for signal in declared { try declareSignal(LaunchNode(signal)) }
+      startPolling()
       flow = try await run(nodes)
+      // A failure beside the steps fails the launch, though the steps went on.
+      if let sideFailure, quitSignal == nil { throw sideFailure }
     } catch {
+      await endTheLaunch(failed: true)
+      let error = sideFailure ?? error
       watching?.cancel()
       if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: error, wasQuit: true) }
       // docs/app-runtime.md § "Launching" - one that fails after its window appeared is
@@ -31,6 +38,13 @@ extension LaunchSession {
       guard windowSeen else { throw error }
       log?.line("the launch failed: \(error.message)")
       return LaunchOutcome(exitStatus: error.exitCode ?? 1, failure: error)
+    }
+    await endTheLaunch(failed: false)
+    if let sideFailure, quitSignal == nil {
+      watching?.cancel()
+      guard windowSeen else { throw sideFailure }
+      log?.line("the launch failed: \(sideFailure.message)")
+      return LaunchOutcome(exitStatus: sideFailure.exitCode ?? 1, failure: sideFailure)
     }
     watching?.cancel()
     if flow == .quit || quitSignal != nil { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
@@ -74,6 +88,7 @@ extension LaunchSession {
   func run(_ nodes: [LaunchNode]) async throws(LaunchFailure) -> Flow {
     for node in nodes {
       if quitSignal != nil { return .quit }
+      if let sideFailure { throw sideFailure }
       let flow = try await run(node)
       if flow != .next { return flow }
     }
@@ -92,6 +107,21 @@ extension LaunchSession {
     case "BREAK": return .breaking
     case "CONST", "STATE", "SET":
       try declare(node)
+      return .next
+    case "START": return try await start(node)
+    case "STOP": return await stop(node)
+    case "WAIT": return try await waitFor(node)
+    case "SIGNAL":
+      try declareSignal(node)
+      return .next
+    case "ON":
+      try listen(node)
+      return .next
+    case "TRIGGER":
+      try trigger(node)
+      return .next
+    case "EDIT":
+      try edit(node)
       return .next
     default:
       throw failure(node, "\(node.keyword) can't be run at launch by this launcher")
@@ -118,6 +148,8 @@ extension LaunchSession {
       return try await run(branches.first?.body ?? [])
     } catch {
       if quitSignal != nil { return .quit }
+      // A failure beside the steps isn't the body's: no TRY catches it.
+      if let sideFailure { throw sideFailure }
       guard branches.count > 1 else {
         log?.line("\(node.named): a step failed, and is ignored: \(error.message)")
         return .next
@@ -191,7 +223,9 @@ extension LaunchSession {
     if node.keyword == "CONST" {
       scope.consts[name] = value
     } else {
-      scope.states[name] = value
+      let before = states[name]
+      states[name] = value
+      if node.keyword == "SET" { stateSet(name, from: before) }
     }
   }
 
@@ -207,7 +241,7 @@ extension LaunchSession {
   }
 
   /// Whether a condition holds: it's true or false, or the step fails.
-  private func holds(_ tagged: JSONValue, at node: LaunchNode) throws(LaunchFailure) -> Bool {
+  func holds(_ tagged: JSONValue, at node: LaunchNode) throws(LaunchFailure) -> Bool {
     let value = try value(tagged, at: node)
     guard let holds = value.boolValue else {
       throw failure(

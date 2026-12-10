@@ -125,8 +125,9 @@ final class Scope: ValueEnvironment {
       return try readSignal(lookup, at: location)
     case "process":
       // docs/wrappfile/states-and-signals.md § "Watching a process" - known once it has
-      // started, so only where a value known when reached is taken.
-      guard reachedAllowed else {
+      // started, so only where a value known when reached is taken: a watcher, an ON's
+      // TRIGGER, or anything in a launch (docs/execution-model.md § "When a value is known").
+      guard reachedAllowed || inLaunch else {
         throw Problem(
           check: "known-when-reached",
           message: "\(lookup.base) is known only once the process has started, as the build "

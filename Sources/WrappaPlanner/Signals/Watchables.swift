@@ -2,6 +2,7 @@ import Foundation
 import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
+import WrappaValues
 
 /// A watcher as written, before its values are worked out where it's armed: its watchable,
 /// the words after it, and its options (docs/wrappfile/states-and-signals.md § "Signals").
@@ -190,7 +191,9 @@ extension Planning {
         return nil
       }
       let read = watcherScope.processParams.contains(name) ? "param.\(name)" : "process.\(name)"
-      if !watcherScope.processParams.contains(name) && !processes.started.contains(name) {
+      let started =
+        flow.inLaunch ? flow.launchStarted.contains(name) : processes.started.contains(name)
+      if !watcherScope.processParams.contains(name) && !started {
         problems.append(
           Problem(
             check: "undeclared-name",
@@ -240,6 +243,12 @@ extension Planning {
     case .reached(let expression):
       return expression
     case .value(.string(let path)):
+      // docs/wrappfile/paths.md § "`store://`" - in a launch, a watched file may be in one
+      // of its stores, which the launch then reads.
+      if scope.inLaunch, let (store, _) = StorePath.split(path) {
+        guard markLaunchStore(store, at: word.location) else { return nil }
+        return ["value": .string(path)]
+      }
       if path.hasPrefix("/") {
         guard access.allows(URL(fileURLWithPath: path)) else {
           problems.append(
@@ -284,61 +293,5 @@ extension Planning {
   /// A regex's named groups, in order: `(?<name>…)`, not a look-behind.
   static func namedGroups(_ pattern: String) -> [String] {
     RegexGroups.names(in: pattern)
-  }
-}
-
-/// The named groups of an ICU regex, as a watcher's `MATCHES` finds its data
-/// (docs/wrappfile/states-and-signals.md § "A trigger's data").
-package enum RegexGroups {
-  /// Its named groups, in the order written, each once: `(?<name>…)`, but not a
-  /// look-behind (`(?<=`, `(?<!`), an escaped bracket (`\(?<x>`), one in a set
-  /// (`[(?<x>]`), or one in quoted text (`\Q…\E`).
-  package static func names(in pattern: String) -> [String] {
-    let characters = Array(pattern)
-    var names: [String] = []
-    var index = 0
-    var inSet = 0
-    var quoted = false
-    while index < characters.count {
-      let character = characters[index]
-      if quoted {
-        if character == "\\", index + 1 < characters.count, characters[index + 1] == "E" {
-          quoted = false
-          index += 1
-        }
-        index += 1
-        continue
-      }
-      switch character {
-      case "\\":
-        if index + 1 < characters.count, characters[index + 1] == "Q" { quoted = true }
-        index += 2
-        continue
-      case "[":
-        inSet += 1
-      case "]" where inSet > 0:
-        inSet -= 1
-      case "(" where inSet == 0:
-        let opening = Array(characters[index..<min(index + 3, characters.count)])
-        if opening == ["(", "?", "<"] {
-          var end = index + 3
-          while end < characters.count, characters[end].isASCII,
-            characters[end].isLetter || characters[end].isNumber
-          {
-            end += 1
-          }
-          let name = String(characters[(index + 3)..<end])
-          if end < characters.count, characters[end] == ">", let first = name.first,
-            first.isLetter, !names.contains(name)
-          {
-            names.append(name)
-          }
-        }
-      default:
-        break
-      }
-      index += 1
-    }
-    return names
   }
 }
