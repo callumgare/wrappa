@@ -21,7 +21,7 @@ extension KeyWorker {
     let node = keys.nodes[position]
     // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided when
     // built: its key is worked out once the archive is read.
-    if node.candidates != nil && contents == nil { return (nil, nil) }
+    if node.candidates != nil && node.unpackKey == nil && contents == nil { return (nil, nil) }
     let written = writtenBefore[index]?[position] ?? []
     guard let (sources, stores) = await reads(node, written: written, contents: contents) else {
       return (nil, nil)
@@ -53,15 +53,19 @@ extension KeyWorker {
       "stores": .array(stores),
       "programs": .array(programs),
       "path": node.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
-      "unpacker": node.unpacker.map(JSONValue.string) ?? .null,
+      "unpacker": node.unpackKey == nil ? node.unpacker.map(JSONValue.string) ?? .null : .null,
       "session": ownSession,
     ]
     // docs/building/layers.md § "Build layers" - the registered handlers that take part
     // in it, or resolve what it reads, each by its program's SHA-256 or its block's steps.
-    if !node.handledBy.isEmpty {
-      inputs = inputs.setting("handled-by", .array(node.handledBy.map(\.keyJSON)))
+    // An ADD's unpackers by those that could, whichever was chosen, and when.
+    let handledBy = node.handledBy.filter { node.unpackKey == nil || $0.point != .unpacker }
+    if !handledBy.isEmpty {
+      inputs = inputs.setting("handled-by", .array(handledBy.map(\.keyJSON)))
     }
-    if let candidates = node.candidates {
+    if let unpackKey = node.unpackKey {
+      inputs = inputs.setting("unpacking", unpackKey)
+    } else if let candidates = node.candidates {
       inputs = inputs.setting("candidates", .array(candidates.map(\.keyJSON)))
     }
     if !node.resolvedBy.isEmpty {

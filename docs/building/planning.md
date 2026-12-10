@@ -365,9 +365,10 @@ there's nothing):
   and `steps` those its `describe` answered, part of this step. A mount
   type's has `place` and `remove` in place of `steps`. An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
-  null` and `candidates` say which could, and the step's `key` is `null`
-  until the archive is read. Once it's in the download cache, a plan reads
-  it and decides. A step no registered handler takes part in has none. A
+  null` and `candidates` say which could. Its `key` is known all the same,
+  as a step's key holds the unpackers that could unpack it, not which one
+  does ([building/layers.md § "Build layers"](layers.md#build-layers)).
+  Once it's in the download cache, a plan reads it and decides. A step no registered handler takes part in has none. A
   field added within `wrappa-plan/1`.
 
   A path scheme's entry is only for a download it makes, and has `url`,

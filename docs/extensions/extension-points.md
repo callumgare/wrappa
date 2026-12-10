@@ -165,7 +165,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   or another stage's), so `step-started` names it. An archive inside
   another, or one a registered scheme downloads, is read only as the step
   unpacks it, so the one chosen for it then isn't named there. A program
-  chosen then is asked `describe` in the `build` phase, and may answer only
+  chosen then is asked `describe` in the `build` phase, its `context` as the plan would have sent it, and may answer only
   execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a
   request wrappa makes or pinned); anything else fails the step.

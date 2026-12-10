@@ -132,6 +132,11 @@ public struct PlannedStep: Sendable, Hashable {
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.
   package var resolvedBy: [String] = []
+  /// For a step registered unpackers could unpack: each level's unpackers that could, as
+  /// its layer key holds them in place of which one does, so the key is the same whether
+  /// that's chosen while planning or when built; not in a plan's JSON
+  /// (docs/building/layers.md § "Build layers").
+  package var unpackKey: JSONValue?
   /// Whether its layer key is worked out only when it's built: a download no checksum
   /// pins is keyed on what it got (docs/building/layers.md § "What a source adds to a key").
   public var keyWorkedOutWhenBuilt = false

@@ -226,6 +226,9 @@ public struct UnpackCandidate: Sendable, Hashable {
   /// chosen, and the folder its use's relative paths are in.
   package var values: [Int: [String: JSONValue]] = [:]
   package var folder: String?
+  /// A program's `describe` context as the plan would send it, sent the same when it's
+  /// chosen, so it answers as it would have while planning.
+  package var context: JSONValue?
 
   package init(by: String, extensions: [String], magic: [[UInt8]], handler: PlannedHandler?) {
     self.by = by

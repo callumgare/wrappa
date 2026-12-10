@@ -1,0 +1,9 @@
+REGISTER UNPACKER --magic=50414b31
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+REGISTER UNPACKER --magic=43414232 tools/unpack
+APP --default-id=com.example.unpacker-layer-decided
+ADD --checksum=sha256:13a7cb9bba131f4d1b19daa1d4793cd58a3cdb8526d97e219b23b8a123b5f8d2 --unpack $SERVER/data.pak1 Resources/pak/
+ADD --checksum=sha256:875d8334e2362db46ddb90c52fd647264404a55ce20c11328f3f5bc780cf348e --unpack $SERVER/data.cab2 Resources/cab/
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

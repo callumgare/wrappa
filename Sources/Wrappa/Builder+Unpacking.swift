@@ -118,11 +118,13 @@ extension Builder {
         implementation, action: "describe",
         properties: [
           "source": filled["source"] ?? .null, "destination": filled["destination"] ?? .null,
-          "context": [
-            "used-in": "build", "folder": candidate.folder.map(JSONValue.string) ?? .null,
-            "platform": ["arch": .string(mac.arch), "macos": .string(mac.macos)],
-            "states": [:], "alive": [],
-          ],
+          // As the plan would have asked it, so it answers as it would have then.
+          "context": candidate.context
+            ?? [
+              "used-in": "build", "folder": candidate.folder.map(JSONValue.string) ?? .null,
+              "platform": ["arch": .string(mac.arch), "macos": .string(mac.macos)],
+              "states": [:], "alive": [],
+            ],
         ], by: candidate.by)
       guard let answered = answer["steps"]?.arrayValue else {
         throw ExecuteFailed("the unpacker \(candidate.by)'s describe answered with no steps")
