@@ -156,8 +156,9 @@ final class PreparedFixture: @unchecked Sendable {
   /// download cache as `download-cache.json` says, and `after`'s `absent` paths,
   /// `no-image-attached` and `not-running` tags (each `--tag=<tag>` of the test helper's,
   /// any found killed, so no test leaves a process behind).
-  func checkAfter(caches: URL) throws {
+  func checkAfter(caches: URL, placeholders: [String: String] = [:]) throws {
     let manager = FileManager.default
+    let info = self.info.replacing(placeholders)
     if let server,
       manager.fileExists(atPath: fixture.file("requests.json").path(percentEncoded: false))
     {

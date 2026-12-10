@@ -34,7 +34,6 @@ public struct App: WrappaInstruction {
       }
       program = normalized
     }
-    if iconChecksum != nil { throw core.notYetSupported("APP --icon-checksum") }
     // `wrappa` isn't an id: it would share the folders wrappa keeps stores shared by key in.
     if defaultID == "wrappa" {
       throw step.refuse("wrappa can't be an app's id")

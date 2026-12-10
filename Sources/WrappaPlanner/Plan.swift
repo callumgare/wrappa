@@ -48,8 +48,11 @@ public struct PlannedApp: Sendable, Hashable {
   /// Its bundle id; `nil` when nothing gives one, which fails a build.
   public var id: String?
   public var name: String?
-  /// Its icon, a path in the app, or `nil` for wrappa's generic icon.
+  /// Its icon, an any path (in the app, the Mac's, or a stage's), or `nil` for wrappa's
+  /// generic icon.
   public var icon: String?
+  /// `APP --icon-checksum`, pinning the icon; never the caller's icon's.
+  public var iconChecksum: String?
   /// The launcher's revision, for an app whose executable is wrappa's launcher.
   public var launcherRevision: String
   /// The entitlements its `APP`s add up to, sorted.

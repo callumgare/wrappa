@@ -13,7 +13,9 @@ extension Builder {
   /// folder it's built from (docs/wrappfile/instructions.md § "STAGE"), or the deepest
   /// layer it has kept, restored (docs/building/layers.md § "Build layers"). The last stage
   /// is the target, whose tree is the app's.
-  func buildStages(work: URL, appName: String, appID: String) async throws -> URL {
+  func buildStages(work: URL, appName: String, appID: String) async throws -> (
+    app: URL, stages: [String: URL]
+  ) {
     guard let last = plan.stages.indices.last else {
       throw WrappaError(code: .stepFailed, summary: "the plan has no stage to build")
     }
@@ -48,6 +50,13 @@ extension Builder {
       // tree, restores the whole build.
       let whole = try built.lease(built.keys.endLayer, cache: request.cache)
       try await buildStage(last, run: run, built: built, whole: whole)
+      // docs/wrappfile/instructions.md § "APP" - an icon in another stage's tree
+      // (stage://…) is copied in after the last step, so that stage is built by then.
+      if let icon = plan.app.icon, let (name, _) = StagePath.split(icon),
+        let index = plan.stages.firstIndex(where: { $0.name == name })
+      {
+        try await buildStage(index, run: run, built: built)
+      }
       try await buildEnd(contents: built.trees[last]!, run: run, built: built, whole: whole)
       try await checkSignals(bus)
     } catch {
@@ -58,7 +67,7 @@ extension Builder {
     }
     await bus.close()
     await mounts.removeAll()
-    return built.trees[last]!.deletingLastPathComponent()
+    return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
   }
 
   /// The build's signals: each named signal's trigger reported as the builder's event
@@ -384,13 +393,4 @@ extension Builder {
       "app": .string(holder.app), "since": .string(holder.since),
     ]
   }
-}
-
-/// What every stage of one build shares as it's built.
-struct StageRun {
-  let work: URL
-  let appName: String
-  let session: BuildSession
-  let mounts: BuildMounts
-  let bus: SignalBus
 }

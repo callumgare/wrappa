@@ -21,9 +21,11 @@ public final class Wrappa: Sendable {
   /// The layer cache's pruning that builds started in the background.
   let pruning = Mutex<[Task<Void, Never>]>([])
 
-  /// Checks the configuration can work.
+  /// Checks the configuration can work, and removes the staging builds that ended without
+  /// removing theirs left: each whose lock is free (docs/swift-api.md § "Configuring").
   public init(configuration: Configuration = Configuration()) throws {
     self.configuration = configuration
+    StagingPlaces(caches: configuration.caches.folder).removeAbandoned()
   }
 
   /// `wrappa lint`: checks a Wrappfile, all of it, and plans its target when nothing
@@ -69,7 +71,7 @@ public final class Wrappa: Sendable {
   @discardableResult
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
-  ) async throws -> BuiltApp {
+  ) async throws -> StagedApp {
     let plan = try await planWithoutKeys(request)
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it.

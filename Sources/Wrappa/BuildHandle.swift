@@ -6,10 +6,10 @@ import WrappaExtensionKit
 public final class BuildHandle: Sendable {
   /// The builder's events, in one stream, in order. It has one consumer.
   public let events: BuildEvents
-  private let task: Task<BuiltApp, any Error>
+  private let task: Task<StagedApp, any Error>
   private let started: StartedFlag
 
-  init(task: Task<BuiltApp, any Error>, events: BuildEvents, started: StartedFlag) {
+  init(task: Task<StagedApp, any Error>, events: BuildEvents, started: StartedFlag) {
     self.task = task
     self.events = events
     self.started = started
@@ -22,8 +22,8 @@ public final class BuildHandle: Sendable {
     task.cancel()
   }
 
-  /// The app built, or why it wasn't.
-  public var result: BuiltApp {
+  /// The app built, staged, or installed when the build had a destination; or why it wasn't.
+  public var result: StagedApp {
     get async throws { try await task.value }
   }
 

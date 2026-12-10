@@ -183,7 +183,8 @@ format**; until then the cases that use it are pending.
     before the build, as what's already there.
   - `running`, a path in it, is where the test helper
     (`wrappa-test-helper`) is copied and started from
-    (`<path> --tag=<case name> sleep 300`) before the build, so a process
+    (`<path> --tag=<case name>-<run id> sleep 300`, the run id unique to the
+    test run, so two checkouts testing at once never kill each other's) before the build, so a process
     is running from inside the app. It's killed once the case has run,
     whatever happened.
 - **`case.json`'s `prepare`**, done before the `Wrappa` is made (whose

@@ -34,7 +34,7 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
     var kinds: [String] = []
     for try await event in build.events { kinds.append(event.kind.rawValue) }
     let app = try await build.result
-    #expect(app.url.lastPathComponent == "Built.app")
+    #expect(app.url?.lastPathComponent == "Built.app")
     #expect(kinds.first == "build-started")
     #expect(kinds.last == "build-finished")
     #expect(kinds.contains("output"))

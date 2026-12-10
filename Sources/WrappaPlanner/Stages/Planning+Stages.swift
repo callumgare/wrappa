@@ -203,6 +203,29 @@ extension Planning {
     return .path(real.count > 1 && real.hasSuffix("/") ? String(real.dropLast()) : real)
   }
 
+  /// An `ADD`'s `stage://` source, and an `APP --icon`'s, each written as the plan writes
+  /// it, its stage planned first; false when one names no stage there is.
+  mutating func planStageSources(_ keyword: String, _ planned: inout PlannedUse) async -> Bool {
+    if keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
+      StagePath.split(path) != nil
+    {
+      guard let written = await stageSource(path, at: planned.arguments[0]) else { return false }
+      planned.use.arguments[0] = .string(written)
+    }
+    // docs/wrappfile/instructions.md § "APP" - --icon may be another stage's
+    // (stage://…), which is planned, and built, as a stage an ADD adds from is.
+    if keyword == "APP",
+      let index = planned.use.options.firstIndex(where: { $0.name == "icon" }),
+      case .string(let path)? = planned.use.options[index].value, StagePath.split(path) != nil
+    {
+      guard let written = await stageSource(path, at: planned.options[index]) else {
+        return false
+      }
+      planned.use.options[index].value = .string(written)
+    }
+    return true
+  }
+
   /// The stage an `ADD stage://<stage>/…` source names, planned first, as the step adding
   /// from it waits for it (docs/wrappfile/paths.md § "`stage://`"); the source as the plan
   /// writes it: the stage as its `STAGE` declares it, the path in full.

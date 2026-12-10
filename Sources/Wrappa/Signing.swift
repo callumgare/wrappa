@@ -3,9 +3,17 @@ import Foundation
 /// Writing the app's `Info.plist` (docs/wrappfile/instructions.md § "APP" - it isn't a
 /// step: the build writes its values into the app's `Info.plist`).
 enum InfoPlist {
-  /// Merges keys into `Contents/Info.plist`, given as the real path to write: one the
-  /// tree already has keeps its other keys, but those in `removing`.
-  static func write(to file: URL, keys: [String: String], removing: [String] = []) throws {
+  /// The lowest macOS the launcher runs on.
+  static let minimumSystemVersion = "15.0"
+
+  /// Merges keys into `Contents/Info.plist`, given as the real path to write. One the tree
+  /// already has keeps its other keys and its format; `replacing`'s are set, `removing`'s
+  /// removed, and the other keys a bundle needs set only when missing:
+  /// `CFBundlePackageType`, `CFBundleInfoDictionaryVersion`, and `LSMinimumSystemVersion`,
+  /// raised to 15.0 when it's lower, compared as a version.
+  static func merge(into file: URL, replacing keys: [String: String], removing: [String] = [])
+    throws
+  {
     var plist: [String: Any] = [:]
     var format = PropertyListSerialization.PropertyListFormat.xml
     if let data = try? Data(contentsOf: file),
@@ -16,9 +24,32 @@ enum InfoPlist {
     }
     for key in removing { plist[key] = nil }
     for (key, value) in keys { plist[key] = value }
+    if plist["CFBundlePackageType"] == nil { plist["CFBundlePackageType"] = "APPL" }
+    if plist["CFBundleInfoDictionaryVersion"] == nil {
+      plist["CFBundleInfoDictionaryVersion"] = "6.0"
+    }
+    let minimum = plist["LSMinimumSystemVersion"] as? String
+    if minimum.map({ isLower($0, than: minimumSystemVersion) }) ?? true {
+      plist["LSMinimumSystemVersion"] = minimumSystemVersion
+    }
     let data = try PropertyListSerialization.data(
       fromPropertyList: plist, format: format, options: 0)
     try data.write(to: file)
+  }
+
+  /// Whether a version is lower than another, compared part by part as numbers (`10.13` is
+  /// lower than `15.0`); one that isn't a version counts as lower.
+  static func isLower(_ version: String, than other: String) -> Bool {
+    func parts(_ text: String) -> [Int]? {
+      let parts = text.split(separator: ".", omittingEmptySubsequences: false).map { Int($0) }
+      return parts.contains(nil) || parts.isEmpty ? nil : parts.compactMap { $0 }
+    }
+    guard let one = parts(version), let two = parts(other) else { return true }
+    for index in 0..<max(one.count, two.count) {
+      let (mine, theirs) = (index < one.count ? one[index] : 0, index < two.count ? two[index] : 0)
+      if mine != theirs { return mine < theirs }
+    }
+    return false
   }
 }
 
@@ -54,7 +85,14 @@ enum Signing {
       programs
       .filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
       .sorted { $0.pathComponents.count > $1.pathComponents.count }
-    for file in inside + [executable, app] {
+    let wanted = Set(entitlements)
+    for file in inside {
+      // In an ad hoc build, a file already signed ad hoc with exactly the entitlements it
+      // would be given is left as it is, so it keeps sharing its blocks with its clones.
+      if signing == .adHoc, MachOSignature.adHocEntitlements(of: file) == wanted { continue }
+      try codesign(file, entitlements: entitlementsFile, signing: signing)
+    }
+    for file in [executable, app] {
       try codesign(file, entitlements: entitlementsFile, signing: signing)
     }
   }
