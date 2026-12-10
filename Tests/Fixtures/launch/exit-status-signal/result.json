@@ -1,0 +1,23 @@
+{
+  "exit-status": 137,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "log": "$LOG",
+          "message": {
+            "$matches": "(?i)kill|signal 9"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 137
+        }
+      ]
+    }
+  ]
+}

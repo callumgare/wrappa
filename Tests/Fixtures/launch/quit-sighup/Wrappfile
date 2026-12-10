@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-quit-sighup
+RUN true
+LAUNCH $HELPER --tag=quit-$RUN --on-quit=$HOME/quit.txt --ready=$HOME/ready sleep 300

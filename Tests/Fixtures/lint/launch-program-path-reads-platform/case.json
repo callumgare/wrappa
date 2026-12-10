@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - one program's path is known when planned: a path worked out when the app is opened (one reading ${platform.…}) fails the plan (known-when-reached)",
+    "docs/wrappfile/instructions.md § \"LAUNCH\" - its program's path reading anything known only when reached fails the plan",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A one-program LAUNCH whose path reads ${platform.arch} is a lint error, known-when-reached: a launch that works its program out is a block.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

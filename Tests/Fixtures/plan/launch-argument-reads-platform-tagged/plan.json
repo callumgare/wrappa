@@ -1,0 +1,5 @@
+{"launch": {"program": {"path": "/usr/bin/env", "arguments": [
+  {"expression": {"text": ["ARCH=", {"read": "platform.arch"}]}},
+  {"expression": {"read": "platform.macos"}},
+  {"value": "plain"}
+]}}}

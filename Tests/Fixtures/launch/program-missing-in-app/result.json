@@ -1,0 +1,32 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "log": "$LOG",
+          "message": {
+            "$matches": "MacOS/nowhere"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "^\\[wrappa\\] .*MacOS/nowhere"
+        }
+      ]
+    }
+  ]
+}

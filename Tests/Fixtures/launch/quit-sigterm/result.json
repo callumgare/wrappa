@@ -1,0 +1,37 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/quit.txt": {
+      "type": "file",
+      "contents": "quit-$RUN TERM\n"
+    }
+  },
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "finished",
+          "exit-status": 0
+        }
+      ]
+    },
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "(?i)^\\[wrappa\\] .*quit"
+        }
+      ]
+    }
+  ]
+}

@@ -563,6 +563,31 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   stays free of AppKit, as it must, with the windows in the launcher's
   own target.
 
+## Running the launcher headless
+
+*Agreed, 2026-12-10, for M4 (the M4 plan's D6, written down by the M4a
+fixture pass)*: how wrappa tests its [launcher](glossary.md#launcher)
+without a window reaching the screen of whoever runs the tests. Neither
+flag is something an app does: LaunchServices never passes them, and the
+spec doesn't mention them.
+
+- **`--headless`** runs the launch with no `NSApplication`, on
+  `dispatchMain()`: no Dock icon, no window. No window source is used, so
+  no window of the launch ever appears, and a launch that ends by itself
+  always ends before one (it gets the error window, recorded). What
+  depends on windows is tested with fakes, and by hand.
+- **`--record-ui=<file>`** appends one JSON object a line for each thing
+  the launch asks its UI to do: `{"kind": "loading-shown"}`,
+  `{"kind": "error-shown", "message": "…", "log": "<the log's path>"}`
+  (dismissed at once when headless) and
+  `{"kind": "finished", "exit-status": <n>}`. Later parts may add kinds
+  (`window-appeared`, with `owner`, outside headless mode).
+- **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
+  (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is), replaces a quit's ten
+  seconds before SIGKILL, so a test of it runs quickly.
+- The `launch/` fixtures run the launcher this way
+  ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md)).
+
 ## The parser and the planner
 
 *Idea. Callum and Claude, 2026-11-16*, from the language review

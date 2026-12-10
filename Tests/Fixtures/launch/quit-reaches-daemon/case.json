@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - a quit sends the signal to every process of the launch",
+    "docs/app-runtime.md § \"The launch's processes\" - what a step started is found as best the launcher can, by WRAPPA_LAUNCH among other ways",
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - the one program of a one-program LAUNCH: the launch ends when it and everything it started have ended"
+  ],
+  "about": "A program that daemonizes (double fork, setsid, files closed, its environment kept) and exits at once keeps the launch running; a quit reaches the daemon with SIGTERM, and the launcher exits 0.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "quit": {
+    "signal": "TERM",
+    "when-file": "$HOME/ready"
+  },
+  "after": {
+    "not-running": [
+      "daemon-$RUN"
+    ]
+  }
+}

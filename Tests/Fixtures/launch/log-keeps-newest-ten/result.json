@@ -1,0 +1,22 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten": {
+      "type": "folder",
+      "entries": [
+        "launch-20200101-000003.log",
+        "launch-20200101-000004.log",
+        "launch-20200101-000005.log",
+        "launch-20200101-000006.log",
+        "launch-20200101-000007.log",
+        "launch-20200101-000008.log",
+        "launch-20200101-000009.log",
+        "launch-20200101-000010.log",
+        "launch-20200101-000011.log",
+        {
+          "$matches": "^launch-[0-9]{8}-[0-9]{6}\\.log$"
+        }
+      ]
+    }
+  }
+}

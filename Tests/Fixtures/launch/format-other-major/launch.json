@@ -1,0 +1,19 @@
+{
+  "format": "wrappa-plan/2",
+  "launch": {
+    "program": {
+      "path": "MacOS/tool",
+      "arguments": []
+    }
+  },
+  "stores": [],
+  "app": {
+    "id": "com.example.launch-format-other-major",
+    "name": "Built",
+    "icon": null,
+    "executable": {
+      "launcher": "0"
+    },
+    "entitlements": []
+  }
+}

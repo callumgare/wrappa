@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"When a launch ends\" - one program, ended by itself, exits with its exit status",
+    "docs/app-runtime.md § \"The loading and error windows\" - the error window says the program and its exit status",
+    "docs/app-runtime.md § \"Logs\" - the launcher's own lines include the exit status"
+  ],
+  "about": "A program that exits 7 before any window: the launcher exits 7, its error window names the status, and the log's last launcher line has it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

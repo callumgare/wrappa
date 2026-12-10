@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - ten seconds later, whatever is left gets SIGKILL; the launcher exits with 0 once everything has ended"
+  ],
+  "about": "A program that ignores SIGTERM is killed once the quit's wait is over (shortened to 1 s for the test with quit-grace), and the launcher exits 0, with no error window.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "quit": {
+    "signal": "TERM",
+    "when-file": "$HOME/ready"
+  },
+  "quit-grace": 1,
+  "after": {
+    "not-running": [
+      "stubborn-$RUN"
+    ]
+  }
+}

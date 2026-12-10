@@ -1,0 +1,32 @@
+{
+  "exit-status": 7,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "log": "$LOG",
+          "message": {
+            "$matches": "\\b7\\b"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 7
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "^\\[wrappa\\] .*\\b7\\b"
+        }
+      ]
+    }
+  ]
+}

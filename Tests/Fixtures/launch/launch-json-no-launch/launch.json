@@ -1,0 +1,14 @@
+{
+  "format": "wrappa-plan/1",
+  "launch": null,
+  "stores": [],
+  "app": {
+    "id": "com.example.launch-launch-json-no-launch",
+    "name": "Built",
+    "icon": null,
+    "executable": {
+      "launcher": "0"
+    },
+    "entitlements": []
+  }
+}

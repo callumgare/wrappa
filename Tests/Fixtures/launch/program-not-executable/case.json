@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Launching\" - a program that isn't there, or can't be run, fails the launch",
+    "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's exits 1"
+  ],
+  "about": "A program in the app that can't be run (not executable) fails the launch, named in the error window and the log, exiting 1; it never ran.",
+  "app-id": "com.example.launch-program-not-executable"
+}

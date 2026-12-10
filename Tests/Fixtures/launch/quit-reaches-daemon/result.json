@@ -1,0 +1,28 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/quit.txt": {
+      "type": "file",
+      "contents": "daemon-$RUN TERM\n"
+    }
+  },
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "finished",
+          "exit-status": 0
+        }
+      ]
+    },
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ]
+}

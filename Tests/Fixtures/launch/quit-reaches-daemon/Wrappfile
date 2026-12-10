@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-quit-reaches-daemon
+RUN true
+LAUNCH $HELPER --tag=daemon-$RUN --on-quit=$HOME/quit.txt --ready=$HOME/ready daemonize sleep 300

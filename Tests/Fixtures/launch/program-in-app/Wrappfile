@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-program-in-app
+ADD --chmod=0755 tool.sh MacOS/tool
+LAUNCH MacOS/tool "two words" 3 --flag=on

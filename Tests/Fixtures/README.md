@@ -102,7 +102,7 @@ A case that starts processes may also have:
   source of an `ADD`), the path of `wrappa-test-helper`, which `swift test`
   builds beside the test bundles (`Tests/WrappaTestHelper/main.c`). A case
   that writes it runs in a copy of itself, as one with a `server` does. It
-  runs `[--tag=<tag>] [--on-term=<file>] [--ready=<file>] <command>`: `sleep <duration>`,
+  runs `[--tag=<tag>] [--on-term=<file>] [--on-quit=<file>] [--ready=<file>] <command>`: `sleep <duration>`,
   `lines <count> <interval> <file>` (appends `line 1`, `line 2`, … one each
   interval, then exits 0; a count of 0 never ends), `exit <status>`,
   `daemonize <command> …` (a double fork with `setsid`, every file closed,
@@ -238,6 +238,85 @@ format**; until then the cases that use it are pending.
     "identifier", "entitlements": [<sorted keys>], "runtime"}}`, each
     signature as `codesign --display` reads it (`runtime`: the hardened
     runtime flag).
+
+## `launch/`
+
+Opening an app: the case's app is made, its launcher is run headless, as
+a test runs it, and what it showed, wrote and left is compared with the
+case's `result.json`. Every case runs in a test folder of its own,
+**`$WORK`** (its real path, `/private/var/…`), and never reaches the real
+home, `~/Library` or `/Applications`: after each case the runner checks
+that the real home has no `Library/Logs/wrappa/<app id>` or
+`Library/Application Support/<app id>`.
+
+- **The app**, `$WORK/Out/Built.app`, is either:
+  - **built from the case's `Wrappfile`**, as a `build/` case's is (its
+    `request` and `mac`, which gives no `home`), with the test's home and
+    temporary folder as its roots; or
+  - **written by hand**, from the case's `launch.json` (copied to
+    `Contents/Resources/wrappa/launch.json`, as it is, so it may be another
+    format or not JSON at all), its `app/` folder (copied as `Contents/`,
+    modes kept) and an `Info.plist` whose `CFBundleIdentifier` is
+    `case.json`'s `app-id` (`com.example.launch` without one).
+
+  Either way, `Contents/MacOS/wrappa-launcher` is then the **debug-built**
+  launcher, which `swift test` builds beside the test helper, so working on
+  the launcher needs no universal rebuild (`LauncherResourceTests` keep
+  checking the bundled one).
+- **The run**: `Contents/MacOS/wrappa-launcher --headless
+  --record-ui=<file>`, with only `HOME` (`$WORK/home`), `TMPDIR`
+  (`$WORK/tmp/`) and `PATH=/usr/bin:/bin:/usr/sbin:/sbin` in its
+  environment, as launchd gives an app, plus `case.json`'s `environment`
+  (`{"NAME": "value"}`). It's killed, and the case failed, after 60 s.
+  `--headless` runs the launch with no `NSApplication`: no Dock icon, and
+  no window ever appears, so every launch that ends by itself ends before
+  any window. `--record-ui` appends one JSON object a line for each thing
+  the launcher's UI is asked to do (implementation-notes.md § "Running the
+  launcher headless"):
+  - `{"kind": "loading-shown"}`: the loading window;
+  - `{"kind": "error-shown", "message": "<what it says>", "log": "<the
+    launch's log>"}`: the error window, dismissed at once;
+  - `{"kind": "finished", "exit-status": <n>}`: the launcher about to exit.
+- **Placeholders**, replaced in the `Wrappfile`, `launch.json` and every
+  JSON file of the case's (a copy of it, `$CASE_DIR`): `$WORK`, `$HOME`
+  (`$WORK/home`), `$TMPDIR` (`$WORK/tmp`, no `/` at its end), `$HELPER`
+  and `$RUN` (as under "Processes", above: a tag is `--tag=<name>-$RUN`),
+  `$MAC_ARCH` (this Mac's own architecture, `hw.optional.arm64`, not the
+  test process's) and `$MAC_MACOS` (`<major>.<minor>`). In `result.json`
+  only, once the launcher has run: `$APP` (the app), `$APP_ID` (its bundle
+  id) and `$LOG` (the launch's log: the newest log in
+  `$HOME/Library/Logs/wrappa/$APP_ID/` that `prepare` didn't write).
+- **`case.json`'s keys**:
+  - `prepare`: `write` (`{"<path>": "<text>"}`, its folders made) then
+    `age` (`{"<path>": <seconds>}`, its modification time that long ago),
+    done before the launch; a path is from `$WORK` unless absolute;
+  - `quit`: `{"signal": "TERM", "when-file": "$HOME/ready"}`, the signal
+    (`TERM`, `INT`, `HUP` or `KILL`) sent to the launcher once the file
+    exists (a helper's `--ready`, or a script's `touch`), failing the case
+    if it doesn't within 30 s;
+  - `quit-grace`: seconds, given as `WRAPPA_TEST_QUIT_GRACE`, which a
+    debug launcher reads in place of a quit's ten seconds before SIGKILL;
+  - `after`: `not-running` tags, as `build/`'s (any found killed), and
+    `absent` paths. Whatever has `$RUN` in its arguments is killed once the
+    case has run, whatever happened.
+- **`result.json`**, every key optional:
+  - `exit-status`: the launcher's (`"signal <n>"` if a signal ended it);
+  - `ui`: the recorded lines, checked as `events.json` is (`$inOrder`,
+    `$only`); `{"$inOrder": [], "$only": {"kind": "error-shown"}}` says no
+    error window was shown;
+  - `log`: the launch's log, a string a line (empty ones left out), checked
+    the same way, `{"$matches": "^\\[wrappa\\] "}` matching the launcher's
+    own;
+  - `files`: `{"<path>": …}`, each absolute, as a subset of `{"type":
+    "file", "contents": "<text>"}`, `{"type": "folder", "entries": [<names,
+    sorted, hidden ones included>]}` or `{"type": "link", "link":
+    "<target>"}`; `{"$absent": true}` for one that mustn't be there.
+
+The test helper (`$HELPER`, under "Processes") has two things for these
+cases: `--on-quit=<file>` makes SIGTERM, SIGINT and SIGHUP each append
+`<tag> TERM` (`INT`, `HUP`) and a line break to the file, then exit 128 + n;
+and with `daemonize`, `--ready`'s file is made by the daemon, once it has
+left its session.
 
 ## `hash/`
 

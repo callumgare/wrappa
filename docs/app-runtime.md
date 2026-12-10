@@ -79,6 +79,8 @@ the app or an absolute path on this Mac, it:
    [error window](glossary.md#error-window) in the loading window's place,
    rather than the app vanishing: whatever it ended with, an exit status
    of 0 included, as the person opened an app and nothing appeared. One
+   the person quit shows nothing, as they asked for it to go
+   ([Quitting](#quitting)). One
    that fails after its window appeared is logged and shows nothing.
 5. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
    in front, closing the loading window, or a SIGTERM, SIGINT or SIGHUP to
@@ -194,7 +196,9 @@ Before it starts the program, or a block's first step, the launcher:
   program missing), or, for a launch that succeeded, that the app ended
   before it opened a window. Its buttons are **Show Log**, which shows the
   launch's log in the Finder, and **Quit**. The launcher exits once it's
-  dismissed, however it is.
+  dismissed, however it is. A quit never shows it: the launch the person
+  quit ends with the loading window closing
+  ([Quitting](#quitting)).
 - **Every failure before a window appears shows it**: one in reading the
   launch, making its stores or checking its programs, as much as a step's.
   Nothing fails with the app just vanishing. A launch that only opens
@@ -215,8 +219,9 @@ Before it starts the program, or a block's first step, the launcher:
   then stopped the same way: SIGTERM, then SIGKILL ten seconds later.
   Nothing after it in the body runs, and the triggers still waiting are
   dropped.
-- **A quit isn't a failure**: no `TRY`'s `ELSE` runs for it, and the
-  launcher exits with 0 once everything has ended.
+- **A quit isn't a failure**: no `TRY`'s `ELSE` runs for it, no error
+  window is shown, even before any window appeared, and the launcher exits
+  with 0 once everything has ended.
 
 ### When a launch ends
 

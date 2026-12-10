@@ -1,0 +1,13 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Application Support/com.example.launch-wrapp-settings-made/wrapp-settings": {
+      "type": "folder",
+      "entries": []
+    },
+    "$HOME/seen.txt": {
+      "type": "file",
+      "contents": "there\n"
+    }
+  }
+}

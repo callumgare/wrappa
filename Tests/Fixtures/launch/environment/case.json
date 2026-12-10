@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"The launch's processes\" - each process the launch starts gets the launcher's environment plus one variable, WRAPPA_LAUNCH",
+    "docs/app-runtime.md § \"Launching\" - it starts the program with the launcher's own environment, plus WRAPPA_LAUNCH"
+  ],
+  "about": "The program runs with the launcher's own environment (a variable it was given, and HOME) and WRAPPA_LAUNCH set.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "environment": {
+    "WRAPPA_TEST_GIVEN": "kept"
+  }
+}

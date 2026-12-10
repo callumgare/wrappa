@@ -137,17 +137,6 @@ func temporaryFolder(_ name: String) throws -> URL {
   return url
 }
 
-/// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
-/// off as its part lands.
-let pendingFixtures: [String] = []
-
-/// The cases in an area that the code is expected to pass now.
-func readyFixtures(in area: String) throws -> [FixtureCase] {
-  try FixtureCase.all(in: area).filter { fixture in
-    !pendingFixtures.contains { fixture.name.hasPrefix($0) }
-  }
-}
-
 /// Spec-first cases for planning: a Wrappfile's plan, as JSON, or the problems that stop
 /// it (Tests/Fixtures/plan; each case cites its requirement).
 @Suite struct PlanFixtureTests {

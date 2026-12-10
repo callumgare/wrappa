@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-program-missing-on-the-mac
+RUN true
+LAUNCH /nonexistent/wrappa/tool --x

@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Logs\" - ~/Library/Logs/wrappa/<bundle id>/launch-<time>.log, YYYYMMDD-HHMMSS; the launcher's lines start [wrappa]; the processes' output as written",
+    "docs/app-runtime.md § \"Launching\" - the program's output goes to the launch's log"
+  ],
+  "about": "The launch's log is named for its start, holds the launcher's own [wrappa] lines before and after the program's, and the program's stdout and stderr lines as written.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

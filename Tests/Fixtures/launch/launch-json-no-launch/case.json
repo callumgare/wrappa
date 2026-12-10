@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Before the first step\" - it fails the launch if launch.json records no launch (an app built with APP --executable whose launcher was run anyway)",
+    "docs/app-runtime.md § \"When a launch ends\" - a launch it can't read exits 1"
+  ],
+  "about": "A launch.json whose launch is null, an APP --executable app's, run by the launcher anyway, fails the launch in the error window and the log, exiting 1.",
+  "app-id": "com.example.launch-launch-json-no-launch"
+}

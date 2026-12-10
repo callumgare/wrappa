@@ -1,0 +1,37 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "log": "$LOG",
+          "message": {
+            "$matches": "wrappa-plan/2"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "^\\[wrappa\\] .*wrappa-plan/2"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/ran": {
+      "$absent": true
+    }
+  }
+}

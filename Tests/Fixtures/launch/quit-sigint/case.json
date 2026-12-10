@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - a quit sends the signal the launcher was given (SIGINT) to every process of the launch, and the launcher exits with 0 once everything has ended",
+    "docs/app-runtime.md § \"Launching\" - a SIGTERM, SIGINT or SIGHUP to the launcher ends the program, a quit, not a failure, whatever signal the program got",
+    "docs/app-runtime.md § \"When a launch ends\" - quit by the person: 0"
+  ],
+  "about": "SIGINT to the launcher while its program runs reaches the program as SIGINT; the program exits 130, yet the launcher exits 0, with no error window.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "quit": {
+    "signal": "INT",
+    "when-file": "$HOME/ready"
+  },
+  "after": {
+    "not-running": [
+      "quit-$RUN"
+    ]
+  }
+}

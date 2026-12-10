@@ -1,0 +1,20 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "log": "$LOG"
+        },
+        {
+          "kind": "finished",
+          "exit-status": 0
+        }
+      ]
+    }
+  ]
+}

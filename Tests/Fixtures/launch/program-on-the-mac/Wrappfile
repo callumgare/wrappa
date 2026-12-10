@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-program-on-the-mac
+ADD tool.sh Resources/tool.sh
+LAUNCH /bin/sh Resources/tool.sh hi

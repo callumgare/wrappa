@@ -1,7 +1,8 @@
 // wrappa-test-helper: the long-running processes the fixtures start, in C so it can fork
 // and links only libSystem. Never shipped. Tests/Fixtures/README.md describes it.
 //
-//   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] [--ready=<file>] <command> [arguments]
+//   wrappa-test-helper [--tag=<tag>] [--on-term=<file>] [--on-quit=<file>] [--ready=<file>]
+//                      <command> [arguments]
 //
 //   sleep <duration>                  sleeps (`30s`, `0.5s`, `200ms`)
 //   lines <count> <interval> <file>   appends `line 1`, `line 2`, … to a file, one each
@@ -20,8 +21,11 @@
 //
 // --tag names the process in its arguments, so a test can find it (`pgrep -f`).
 // --on-term makes SIGTERM append the tag and a line break to a file, then exit 143.
+// --on-quit makes SIGTERM, SIGINT and SIGHUP each append `<tag> TERM` (or INT, HUP) and a
+// line break to a file, then exit 128 + the signal's number.
 // --ready creates a file once that's in place (or at once, without --on-term), so a test
-// can wait for it rather than for a while.
+// can wait for it rather than for a while. With daemonize, the daemon creates it, once it
+// has left its session.
 #include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
@@ -34,6 +38,7 @@
 
 static const char *tag = "";
 static const char *onTerm = NULL;
+static const char *onQuit = NULL;
 static const char *ready = NULL;
 
 static void terminated(int signal) {
@@ -47,6 +52,28 @@ static void terminated(int signal) {
     }
   }
   _exit(143);
+}
+
+static void quitting(int signal) {
+  const char *name = signal == SIGTERM ? " TERM\n" : signal == SIGINT ? " INT\n" : " HUP\n";
+  int file = open(onQuit, O_WRONLY | O_APPEND | O_CREAT, 0644);
+  if (file >= 0) {
+    write(file, tag, strlen(tag));
+    write(file, name, strlen(name));
+    close(file);
+  }
+  _exit(128 + signal);
+}
+
+static int makeReady(void) {
+  if (ready == NULL) return 0;
+  int file = open(ready, O_WRONLY | O_CREAT, 0644);
+  if (file < 0) {
+    perror(ready);
+    return 1;
+  }
+  close(file);
+  return 0;
 }
 
 static double seconds(const char *text) {
@@ -98,6 +125,7 @@ static int daemonize(int count, char **words) {
   dup2(null, 0);
   dup2(null, 1);
   dup2(null, 2);
+  if (makeReady() != 0) _exit(1);
   _exit(run(count, words));
 }
 
@@ -198,18 +226,18 @@ int main(int count, char **words) {
   for (; first < count && strncmp(words[first], "--", 2) == 0; first++) {
     if (strncmp(words[first], "--tag=", 6) == 0) tag = words[first] + 6;
     if (strncmp(words[first], "--on-term=", 10) == 0) onTerm = words[first] + 10;
+    if (strncmp(words[first], "--on-quit=", 10) == 0) onQuit = words[first] + 10;
   }
   for (int index = 1; index < first; index++) {
     if (strncmp(words[index], "--ready=", 8) == 0) ready = words[index] + 8;
   }
   if (onTerm != NULL) signal(SIGTERM, terminated);
-  if (ready != NULL) {
-    int file = open(ready, O_WRONLY | O_CREAT, 0644);
-    if (file < 0) {
-      perror(ready);
-      return 1;
-    }
-    close(file);
+  if (onQuit != NULL) {
+    signal(SIGTERM, quitting);
+    signal(SIGINT, quitting);
+    signal(SIGHUP, quitting);
   }
+  // A daemon makes its own, once it's on its own.
+  if (!(first < count && strcmp(words[first], "daemonize") == 0) && makeReady() != 0) return 1;
   return run(count - first, words + first);
 }

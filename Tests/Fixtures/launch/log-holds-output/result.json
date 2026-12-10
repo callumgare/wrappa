@@ -1,0 +1,36 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Logs/wrappa/$APP_ID": {
+      "type": "folder",
+      "entries": [
+        {
+          "$matches": "^launch-[0-9]{8}-[0-9]{6}\\.log$"
+        }
+      ]
+    }
+  },
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "^\\[wrappa\\] "
+        },
+        "hello from the program",
+        "warning from the program",
+        {
+          "$matches": "^\\[wrappa\\] "
+        }
+      ]
+    },
+    {
+      "$inOrder": [
+        "hello from the program",
+        "warning from the program"
+      ],
+      "$only": {
+        "$matches": "^(?!\\[wrappa\\] )"
+      }
+    }
+  ]
+}

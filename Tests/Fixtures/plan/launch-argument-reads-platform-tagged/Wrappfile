@@ -1,0 +1,3 @@
+APP --default-id=com.example.hello
+RUN true
+LAUNCH /usr/bin/env ARCH=${platform.arch} ${platform.macos} plain

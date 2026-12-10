@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/args.txt": {
+      "type": "file",
+      "contents": "$MAC_ARCH\n--arch=$MAC_ARCH\n$MAC_MACOS\n"
+    }
+  }
+}

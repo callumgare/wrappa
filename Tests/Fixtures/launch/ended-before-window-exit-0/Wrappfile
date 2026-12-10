@@ -1,0 +1,3 @@
+APP --default-id=com.example.launch-ended-before-window-exit-0
+ADD --chmod=0755 tool.sh MacOS/tool
+LAUNCH MacOS/tool

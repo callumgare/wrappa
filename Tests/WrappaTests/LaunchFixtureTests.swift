@@ -1,0 +1,288 @@
+import Foundation
+import Testing
+import WrappaRuntime
+import WrappaTestSupport
+
+@testable import Wrappa
+
+/// Spec-first cases for opening an app: its launcher run headless, as a test runs it, and
+/// what it showed, wrote and left (Tests/Fixtures/README.md, under "`launch/`"; each case
+/// cites its requirement).
+@Suite struct LaunchFixtureTests {
+  @Test(.timeLimit(.minutes(3)), arguments: try readyFixtures(in: "launch"))
+  func launchesAsTheSpecSays(fixture original: FixtureCase) async throws {
+    let run = try LaunchFixtureRun(original)
+    defer { run.cleanUp() }
+    guard let app = try await run.makeApp() else { return }
+    try run.prepare()
+    let result = try await run.launch(app)
+    try run.check(result, app: app)
+  }
+}
+
+/// One `launch/` case's run: its folder (`$WORK`), the app, and what the launcher did.
+struct LaunchFixtureRun {
+  /// The case, copied into `$WORK/case` with its placeholders replaced.
+  let fixture: FixtureCase
+  let work: URL
+  let home: URL
+  let temporary: URL
+  /// This run's id, `$RUN`.
+  let runID: String
+  let placeholders: [String: String]
+  /// `case.json`, placeholders replaced.
+  let info: WrappaTestSupport.JSONValue
+
+  init(_ original: FixtureCase) throws {
+    // The real path, so a program's `pwd -P` and a path the launcher names compare.
+    let made = try temporaryFolder("launch")
+    let real = try #require(realpath(made.path(percentEncoded: false), nil))
+    defer { free(real) }
+    work = URL(fileURLWithPath: String(cString: real), isDirectory: true)
+    home = work.appending(path: "home", directoryHint: .isDirectory)
+    temporary = work.appending(path: "tmp", directoryHint: .isDirectory)
+    for folder in [home, temporary] {
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+    runID = String(UUID().uuidString.prefix(8)).lowercased()
+    let copy = work.appending(path: "case", directoryHint: .isDirectory)
+    try FileManager.default.copyItem(at: original.folder, to: copy)
+    placeholders = [
+      "$WORK": work.path(percentEncoded: false).trimmingSuffixSlash,
+      "$HOME": home.path(percentEncoded: false).trimmingSuffixSlash,
+      "$TMPDIR": temporary.path(percentEncoded: false).trimmingSuffixSlash,
+      "$CASE_DIR": copy.path(percentEncoded: false).trimmingSuffixSlash,
+      "$HELPER": try builtProductsFolder().appending(path: "wrappa-test-helper")
+        .path(percentEncoded: false),
+      "$RUN": runID,
+      "$MAC_ARCH": Self.macArch, "$MAC_MACOS": Self.macOSVersion,
+    ]
+    try Self.replace(placeholders, in: copy)
+    fixture = try FixtureCase(area: original.area, folder: copy)
+    info = try WrappaTestSupport.JSONValue(
+      data: Data(contentsOf: copy.appending(path: "case.json")))
+  }
+
+  /// Every placeholder replaced in the case's Wrappfile, `launch.json` and JSON files.
+  static func replace(_ placeholders: [String: String], in folder: URL) throws {
+    let ordered = placeholders.sorted { $0.key.count > $1.key.count }
+    let names = try FileManager.default.contentsOfDirectory(
+      atPath: folder.path(percentEncoded: false))
+    for name in names where name == "Wrappfile" || name.hasSuffix(".json") {
+      let file = folder.appending(path: name)
+      let text = try String(contentsOf: file, encoding: .utf8)
+      try ordered.reduce(text) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
+        .write(to: file, atomically: true, encoding: .utf8)
+    }
+  }
+
+  /// The Mac's own architecture, not the test process's: docs/wrappfile/value-expressions.md
+  /// § "The Mac".
+  static var macArch: String {
+    var value: Int32 = 0
+    var size = MemoryLayout<Int32>.size
+    let found = sysctlbyname("hw.optional.arm64", &value, &size, nil, 0) == 0
+    return found && value == 1 ? "arm64" : "x86_64"
+  }
+
+  static var macOSVersion: String {
+    let version = ProcessInfo.processInfo.operatingSystemVersion
+    return "\(version.majorVersion).\(version.minorVersion)"
+  }
+
+  func cleanUp() {
+    _ = try? killTagged(".*\(runID)")
+    FixtureTree.remove(work)
+  }
+
+  /// `$WORK/Out/Built.app`: built from the case's Wrappfile, or made from its hand-written
+  /// `launch.json` and `app/`, then given the debug-built launcher. Nil when the build
+  /// failed, which is recorded.
+  func makeApp() async throws -> URL? {
+    let app = work.appending(path: "Out/Built.app", directoryHint: .isDirectory)
+    let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
+    let manager = FileManager.default
+    if manager.fileExists(atPath: fixture.file("Wrappfile").path(percentEncoded: false)) {
+      let roots = Roots(
+        home: home, sharedDownloads: work.appending(path: "shared-downloads"),
+        temporary: temporary)
+      let wrappa = try fixtureWrappa(
+        fixture, caches: work.appending(path: "caches"), roots: roots, request: info["request"])
+      var request = fixtureRequest(fixture, given: info["request"])
+      request.destination = .init(app, replacing: .anything)
+      do {
+        try await wrappa.build(request) { _ in }
+      } catch {
+        Issue.record("the case's app couldn't be built: \(error)")
+        return nil
+      }
+    } else {
+      try makeWrittenApp(contents)
+    }
+    let launcher = contents.appending(path: "MacOS/wrappa-launcher")
+    try manager.createDirectory(
+      at: launcher.deletingLastPathComponent(), withIntermediateDirectories: true)
+    if manager.fileExists(atPath: launcher.path(percentEncoded: false)) {
+      try manager.removeItem(at: launcher)
+    }
+    try manager.copyItem(
+      at: try builtProductsFolder().appending(path: "wrappa-launcher"), to: launcher)
+    return app
+  }
+
+  /// An app from the case's own `launch.json`, its `app/` as `Contents/`, and an
+  /// `Info.plist` naming `app-id`.
+  func makeWrittenApp(_ contents: URL) throws {
+    let manager = FileManager.default
+    let own = fixture.file("app")
+    if manager.fileExists(atPath: own.path(percentEncoded: false)) {
+      try manager.createDirectory(
+        at: contents.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try manager.copyItem(at: own, to: contents)
+    }
+    let wrappa = contents.appending(path: "Resources/wrappa", directoryHint: .isDirectory)
+    try manager.createDirectory(at: wrappa, withIntermediateDirectories: true)
+    try manager.copyItem(at: fixture.file("launch.json"), to: wrappa.appending(path: "launch.json"))
+    var id = "com.example.launch"
+    if case .string(let given)? = info["app-id"] { id = given }
+    let plist: [String: Any] = [
+      "CFBundleIdentifier": id, "CFBundleName": "Built", "CFBundleExecutable": "wrappa-launcher",
+      "CFBundlePackageType": "APPL",
+    ]
+    try PropertyListSerialization.data(fromPropertyList: plist, format: .xml, options: 0)
+      .write(to: contents.appending(path: "Info.plist"))
+  }
+
+  /// A path from `$WORK`, or an absolute one as it is.
+  func place(_ path: String) -> URL {
+    path.hasPrefix("/") ? URL(fileURLWithPath: path) : work.appending(path: path)
+  }
+
+  /// `prepare`'s `write`, then `age`.
+  func prepare() throws {
+    let manager = FileManager.default
+    if case .object(let writes)? = info["prepare"]?["write"] {
+      for case (let path, .string(let text)) in writes.sorted(by: { $0.key < $1.key }) {
+        let target = place(path)
+        try manager.createDirectory(
+          at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try Data(text.utf8).write(to: target)
+      }
+    }
+    if case .object(let ages)? = info["prepare"]?["age"] {
+      for case (let path, .number(let seconds)) in ages {
+        try manager.setAttributes(
+          [.modificationDate: Date().addingTimeInterval(-seconds)],
+          ofItemAtPath: place(path).path(percentEncoded: false))
+      }
+    }
+  }
+}
+
+/// What one run of the launcher did.
+struct LaunchResult {
+  /// Its exit status, or `"signal <n>"` when a signal ended it.
+  var exitStatus: WrappaTestSupport.JSONValue
+  var ui: [WrappaTestSupport.JSONValue]
+  var output: String
+  var errorOutput: String
+}
+
+extension LaunchFixtureRun {
+  /// The app's folder for the person's files and its logs are named by its bundle id.
+  func bundleID(_ app: URL) -> String {
+    let plist = app.appending(path: "Contents/Info.plist")
+    guard let data = try? Data(contentsOf: plist),
+      let read = try? PropertyListSerialization.propertyList(from: data, format: nil),
+      let dictionary = read as? [String: Any], let id = dictionary["CFBundleIdentifier"] as? String
+    else { return "" }
+    return id
+  }
+
+  /// The folder the app's logs are kept in.
+  func logFolder(_ app: URL) -> URL {
+    home.appending(path: "Library/Logs/wrappa/\(bundleID(app))", directoryHint: .isDirectory)
+  }
+
+  /// Runs the app's launcher headless, recording what its UI would have shown, with the
+  /// environment launchd gives an app, `HOME` and `TMPDIR` the case's own. `quit` sends
+  /// it a signal once a file exists.
+  func launch(_ app: URL) async throws -> LaunchResult {
+    let record = work.appending(path: "ui.jsonl")
+    let output = work.appending(path: "launcher.out")
+    let errors = work.appending(path: "launcher.err")
+    for file in [output, errors] {
+      FileManager.default.createFile(atPath: file.path(percentEncoded: false), contents: nil)
+    }
+    let process = Process()
+    process.executableURL = app.appending(path: "Contents/MacOS/wrappa-launcher")
+    process.arguments = ["--headless", "--record-ui=\(record.path(percentEncoded: false))"]
+    process.environment = environment
+    process.standardInput = FileHandle.nullDevice
+    process.standardOutput = try FileHandle(forWritingTo: output)
+    process.standardError = try FileHandle(forWritingTo: errors)
+    try process.run()
+    try await quitWhenAsked(process)
+    let status = waitForExit(process, timeout: .seconds(60))
+    if status == nil {
+      kill(process.processIdentifier, SIGKILL)
+      _ = waitForExit(process, timeout: .seconds(10))
+      Issue.record("the launcher was still running after 60 s, and was killed")
+    }
+    let exitStatus: WrappaTestSupport.JSONValue =
+      process.isRunning || process.terminationReason == .exit
+      ? .number(Double(status ?? -1)) : .string("signal \(process.terminationStatus)")
+    let lines = String(decoding: (try? Data(contentsOf: record)) ?? Data(), as: UTF8.self)
+      .split(separator: "\n").map {
+        (try? WrappaTestSupport.JSONValue(text: String($0))) ?? .string(String($0))
+      }
+    return LaunchResult(
+      exitStatus: exitStatus, ui: lines,
+      output: String(decoding: (try? Data(contentsOf: output)) ?? Data(), as: UTF8.self),
+      errorOutput: String(decoding: (try? Data(contentsOf: errors)) ?? Data(), as: UTF8.self))
+  }
+
+  var environment: [String: String] {
+    var environment = [
+      "HOME": home.path(percentEncoded: false).trimmingSuffixSlash,
+      "TMPDIR": temporary.path(percentEncoded: false).trimmingSuffixSlash + "/",
+      "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+    ]
+    if case .object(let given)? = info["environment"] {
+      for case (let name, .string(let value)) in given { environment[name] = value }
+    }
+    if case .number(let seconds)? = info["quit-grace"] {
+      environment["WRAPPA_TEST_QUIT_GRACE"] = String(seconds)
+    }
+    return environment
+  }
+
+  /// `quit`: `{"signal": "TERM", "when-file": "<path>"}`, the signal sent to the launcher
+  /// once the file exists.
+  func quitWhenAsked(_ process: Process) async throws {
+    guard case .string(let name)? = info["quit"]?["signal"],
+      case .string(let path)? = info["quit"]?["when-file"]
+    else { return }
+    let signals = ["TERM": SIGTERM, "INT": SIGINT, "HUP": SIGHUP, "KILL": SIGKILL]
+    let signal = try #require(signals[name], "quit's signal is TERM, INT, HUP or KILL")
+    let deadline = Date().addingTimeInterval(30)
+    while !FileManager.default.fileExists(atPath: place(path).path(percentEncoded: false)) {
+      guard process.isRunning else {
+        Issue.record("the launcher exited before \(path) appeared, so wasn't sent SIG\(name)")
+        return
+      }
+      guard Date() < deadline else {
+        Issue.record("\(path) never appeared, so the launcher wasn't sent SIG\(name)")
+        return
+      }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    kill(process.processIdentifier, signal)
+  }
+}
+
+extension String {
+  var trimmingSuffixSlash: String {
+    hasSuffix("/") && count > 1 ? String(dropLast()) : self
+  }
+}

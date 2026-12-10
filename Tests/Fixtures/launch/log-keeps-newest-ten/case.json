@@ -1,0 +1,45 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Logs\" - the newest 10 are kept, this one included: older ones are removed as a launch starts"
+  ],
+  "about": "With 11 earlier logs in the app's log folder, a launch leaves 10: its own and the 9 newest before it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "prepare": {
+    "write": {
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000001.log": "old 1\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000002.log": "old 2\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000003.log": "old 3\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000004.log": "old 4\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000005.log": "old 5\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000006.log": "old 6\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000007.log": "old 7\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000008.log": "old 8\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000009.log": "old 9\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000010.log": "old 10\n",
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000011.log": "old 11\n"
+    },
+    "age": {
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000001.log": 11000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000002.log": 10000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000003.log": 9000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000004.log": 8000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000005.log": 7000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000006.log": 6000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000007.log": 5000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000008.log": 4000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000009.log": 3000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000010.log": 2000,
+      "$HOME/Library/Logs/wrappa/com.example.launch-log-keeps-newest-ten/launch-20200101-000011.log": 1000
+    }
+  }
+}
