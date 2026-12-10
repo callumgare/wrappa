@@ -10,12 +10,14 @@ let package = Package(
   products: [
     .library(name: "Wrappa", targets: ["Wrappa"]),
     .library(name: "WrappaRuntime", targets: ["WrappaRuntime"]),
+    // What an executable handler written in Swift links: docs/swift-api.md § "Where it lives".
+    .library(name: "WrappaExtensionKit", targets: ["WrappaExtensionKit"]),
   ],
   targets: [
     // The parser and the syntax tree.
     .target(name: "WrappaSyntax"),
-    // Writing code instructions: WrappaInstruction, StepContext, signatures, values.
-    // A public product with the JSON transport, in M5.
+    // Writing code instructions and handlers: WrappaInstruction, StepContext, signatures,
+    // values, the protocol's messages and its server. A public product, on Foundation alone.
     .target(name: "WrappaExtensionKit"),
     // macOS's C libraries the SDK has no headers for (libarchive), declared by hand.
     // Everything it links is in /usr/lib, so the launcher may link it.

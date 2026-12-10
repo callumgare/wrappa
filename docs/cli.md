@@ -235,7 +235,9 @@ above are implemented:
 | `words-after-end` | anything after `END` on its line but a comment |
 | `unexpected-as` | an `AS <name>` on a line whose instruction makes nothing to name |
 | `file-missing` | a file the Wrappfile names, or the Wrappfile itself, isn't there |
-| `refused` | a code instruction refused its use, with its own message |
+| `refused` | a code instruction refused its use, with its own message; or an executable handler answered a request with an `error`, shown with the last lines it wrote ([extensions/extension-protocol.md § "Requests and responses"](extensions/extension-protocol.md#requests-and-responses)) |
+| `handler-failed` | an executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, a request not answered within its time limit, a message wrappa doesn't understand or at the wrong time, or exiting with a request unanswered, shown with the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)) |
+| `handler-unusable` | a registered handler wrappa can't run: not an executable file, a folder that's neither a program nor an artifact bundle (a Swift package's, which wrappa doesn't compile), or an artifact bundle without exactly one artifact, of type `executable`, with a variant for the Mac ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)) |
 | `escaped-value` | a `${…}` straight after a `\` in a raw command, which the shell would read together |
 | `words-after-closing` | an `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`) |
 | `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
@@ -261,7 +263,7 @@ above are implemented:
 | `module-values-differ` | two `USE`s of one module giving it different values: in `lint` where they're written out, in a plan where they're worked out, at the second ([modules/overview.md § "Its params"](modules/overview.md#its-params)) |
 | `module-under-two-names` | a warning: a file importing one module under two names |
 | `module-top-level-step` | a warning: a step at a module's top level, which never runs when it's imported |
-| `checksum-mismatch` | a module whose file doesn't match its `USE --checksum` |
+| `checksum-mismatch` | a module whose file doesn't match its `USE --checksum`, or a handler whose file doesn't match its `REGISTER --checksum` |
 | `equals-without-spaces` | a word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`) |
 | `backslash-ends-word` | a warning: a line ending in a `\` that's part of a word, in case a continuation was meant |
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |

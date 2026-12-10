@@ -36,22 +36,40 @@ extension WrappaInstruction {
   /// A fresh value of the instruction, its declared options and arguments set from a use,
   /// checked against its signature: each option's name, whether it may be repeated, the
   /// number of arguments, and each value's kind.
-  package static func make(_ use: InstructionUse) throws(UseProblems) -> Self {
+  ///
+  /// With `unknowns`, a value `{"unknown": "<source text>"}` is taken as one only known
+  /// later, unchecked, and reading it ends the body's check
+  /// (docs/extensions/extension-protocol.md § "The `lint` phase").
+  package static func make(_ use: InstructionUse, unknowns: Bool = false) throws(UseProblems)
+    -> Self
+  {
     let instruction = Self()
     let slots = Mirror(reflecting: instruction).children.compactMap {
       $0.value as? any DeclaredSlot
     }
     var problems: [UseProblem] = []
-    setOptions(use.options, on: slots.filter { $0.declaration.role == .option }, &problems)
-    setArguments(use.arguments, on: slots.filter { $0.declaration.role != .option }, &problems)
+    setOptions(
+      use.options, on: slots.filter { $0.declaration.role == .option }, unknowns: unknowns,
+      &problems)
+    setArguments(
+      use.arguments, on: slots.filter { $0.declaration.role != .option }, unknowns: unknowns,
+      &problems)
     if !problems.isEmpty {
       throw UseProblems(problems: problems)
     }
     return instruction
   }
 
+  /// Whether a value is `{"unknown": "<source text>"}`.
+  package static func isUnknown(_ value: JSONValue) -> Bool {
+    guard case .object(let object) = value, object.count == 1,
+      case .string? = object["unknown"]
+    else { return false }
+    return true
+  }
+
   private static func setOptions(
-    _ given: [InstructionUse.GivenOption], on slots: [any DeclaredSlot],
+    _ given: [InstructionUse.GivenOption], on slots: [any DeclaredSlot], unknowns: Bool,
     _ problems: inout [UseProblem]
   ) {
     var byName: [String: [(Int, JSONValue?)]] = [:]
@@ -80,6 +98,11 @@ extension WrappaInstruction {
         let itemSchema = declaration.schema.items ?? .any
         var items: [JSONValue] = []
         for (index, value) in givings {
+          if unknowns, let value, isUnknown(value) {
+            slot.box.isUnknown = true
+            items.append(value)
+            continue
+          }
           guard let item = optionValue(value, schema: itemSchema, name: declaration.name) else {
             problems.append(bareProblem(declaration.name, index))
             continue
@@ -101,6 +124,11 @@ extension WrappaInstruction {
         continue
       }
       let (index, value) = givings[0]
+      if unknowns, let value, isUnknown(value) {
+        slot.box.isUnknown = true
+        slot.box.value = value
+        continue
+      }
       guard let json = optionValue(value, schema: declaration.schema, name: declaration.name)
       else {
         problems.append(bareProblem(declaration.name, index))
@@ -138,7 +166,8 @@ extension WrappaInstruction {
   }
 
   private static func setArguments(
-    _ given: [JSONValue], on slots: [any DeclaredSlot], _ problems: inout [UseProblem]
+    _ given: [JSONValue], on slots: [any DeclaredSlot], unknowns: Bool,
+    _ problems: inout [UseProblem]
   ) {
     var index = 0
     for slot in slots {
@@ -147,6 +176,10 @@ extension WrappaInstruction {
         let rest = Array(given[min(index, given.count)...])
         let itemSchema = declaration.schema.items ?? .any
         for (offset, item) in rest.enumerated() {
+          if unknowns && isUnknown(item) {
+            slot.box.isUnknown = true
+            continue
+          }
           if let problem = itemSchema.problem(with: item) {
             problems.append(kindProblem(declaration.name, problem, argument: index + offset))
           }
@@ -165,7 +198,12 @@ extension WrappaInstruction {
         continue
       }
       let value = given[index]
-      if declaration.role == .argument, let problem = declaration.schema.problem(with: value) {
+      if unknowns && isUnknown(value) {
+        slot.box.isUnknown = true
+        slot.box.value = value
+      } else if declaration.role == .argument,
+        let problem = declaration.schema.problem(with: value)
+      {
         problems.append(kindProblem(declaration.name, problem, argument: index))
       } else {
         slot.box.value = value

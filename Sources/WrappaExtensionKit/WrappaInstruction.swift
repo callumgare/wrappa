@@ -6,7 +6,7 @@ import Foundation
 ///
 /// Its options and arguments are declared as properties (`@Option`, `@Argument`); with
 /// `usableIn`, they're its signature. A fresh value is made for each use.
-public protocol WrappaInstruction: Sendable {
+public protocol WrappaInstruction: WrappaHandler {
   /// The instruction's keyword, in upper case (`ADD`, `INSTALL-FONTS`).
   static var keyword: String { get }
   /// Where it may be used: build, launch or both.
@@ -50,9 +50,41 @@ public protocol StepContext: Sendable {
   /// (docs/isolation.md § "Paths outside the app").
   func fsAccess(_ path: String, checksum: String?) async throws -> URL
 
-  /// Declares reaching the network: the whole of it, as the sandbox can't allow one host
-  /// and refuse another (docs/isolation.md § "Programs' own requests").
-  func networkAccess() async throws
+  /// Declares running a program of the Mac's, by path or by name on the search path:
+  /// the program, its interpreter, their installations and the libraries they load
+  /// (docs/extensions/extension-protocol.md § "What it needs" - `fs-access`).
+  func fsAccess(program: String) async throws
+
+  /// Declares a URL the work will request itself, pinned by a checksum or not. Its
+  /// process has the whole network once it declares one, as the sandbox can't allow one
+  /// host and refuse another (docs/extensions/extension-protocol.md § "What it needs").
+  func networkAccess(_ url: String, checksum: String?) async throws
+
+  /// Declares a path wrappa will download for the work, in any scheme that downloads,
+  /// and gives the file once it's downloaded: when built, it's asked for there and then
+  /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
+  func download(_ path: String, checksum: String?) async throws -> URL
+
+  /// Declares that the work may ask for downloads it can't list when planned: a build's
+  /// only (docs/extensions/extension-protocol.md § "What it needs").
+  func unlistedDownloads() async throws
+
+  /// Declares a mount placed in the tree before the work and removed after, as a
+  /// `RUN --mount`'s: `{"type": "store" | "bind" | "fetch", …}`.
+  func mount(_ mount: JSONValue) async throws
+
+  /// Declares a store the work reaches by its folder, `store://<name>`, and gives the
+  /// folder when built (docs/extensions/extension-protocol.md § "What it needs").
+  func store(_ path: String, write: Bool, rebuildOnContentsChange: Bool) async throws -> URL
+
+  /// An instruction: before the first `work`, an instruction step wrappa plans as if
+  /// written in the Wrappfile; from it on, a call the work makes, run by wrappa
+  /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+  func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws
+
+  /// Declares a signal the use's work may trigger, with its data's fields
+  /// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+  func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle
 
   /// The step's work: skipped when planned, done when built.
   func work(_ label: String, _ body: @Sendable () async throws -> Void) async throws
@@ -69,6 +101,10 @@ public protocol StepContext: Sendable {
 
 /// What wrappa's own instructions may also do, which a third party's can't.
 package protocol CoreStepContext: StepContext {
+  /// Declares reaching the network: the whole of it, as the sandbox can't allow one host
+  /// and refuse another (docs/isolation.md § "Programs' own requests"): `RUN`'s
+  /// `--network=default`.
+  func networkAccess() async throws
   /// Records what an `APP` says of the app (docs/wrappfile/instructions.md § "APP").
   func recordApp(_ record: AppRecord) async throws
   /// Fails the use: something the spec has that this version doesn't do yet.

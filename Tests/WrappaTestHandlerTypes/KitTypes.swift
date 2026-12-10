@@ -3,10 +3,7 @@
 // library of their own, test-only, so the program and the tests' in-process transport link
 // the same code, as a caller's in-process handlers do:
 // docs/swift-api.md § "In-process handlers"
-// Written against the kit's API as the M5 plan names it (M5a, G24), which doesn't
-// exist yet, so it's inside `#if M5A_PENDING`: take the `#if` off as M5a lands, adjusting a
-// call to the API as built, never what a type declares or does, which the kit cases'
-// expected answers are written from.
+// What a type declares or does is what the kit cases' expected answers are written from.
 //
 // What each type is, for the cases:
 //
@@ -24,101 +21,99 @@
 // - CHILD-FD3 (build and launch): when described, starts `/bin/sh` with plain
 //   `posix_spawn` (no close-on-exec default), which says whether descriptor 3 is open in
 //   it, and refuses with `fd 3 in a child: open` or `… closed`.
-#if M5A_PENDING
-  import Darwin
-  import Foundation
-  import WrappaExtensionKit
+import Darwin
+import Foundation
+import WrappaExtensionKit
 
-  public struct TestHandlerProgram: WrappaHandlerProgram {
-    public static let revision: String? = "test-handler-1"
-    public static let handlers: [any WrappaHandler.Type] = [
-      InstallFonts.self, Greet.self, ChildDescriptor.self,
-    ]
+public struct TestHandlerProgram: WrappaHandlerProgram {
+  public static let revision: String? = "test-handler-1"
+  public static let handlers: [any WrappaHandler.Type] = [
+    InstallFonts.self, Greet.self, ChildDescriptor.self,
+  ]
+}
+
+public struct InstallFonts: WrappaInstruction {
+  public static let keyword = "INSTALL-FONTS"
+  public static let usableIn: Set<Use> = [.build]
+  public static let revision: String? = "test-handler-1"
+
+  @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
+  @Option(name: "verbose") var verbose = false
+  @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
+
+  /// A font's made-up pin: its first letter's hex digit, 64 times.
+  static func pin(_ font: String) -> String {
+    let digit = font.first.flatMap { "abcdef".contains($0) ? $0 : nil } ?? "0"
+    return "sha256:" + String(repeating: digit, count: 64)
   }
 
-  public struct InstallFonts: WrappaInstruction {
-    public static let keyword = "INSTALL-FONTS"
-    public static let usableIn: Set<Use> = [.build]
-    public static let revision: String? = "test-handler-1"
+  public init() {}
 
-    @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
-    @Option(name: "verbose") var verbose = false
-    @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
-
-    /// A font's made-up pin: its first letter's hex digit, 64 times.
-    static func pin(_ font: String) -> String {
-      let digit = font.first.flatMap { "abcdef".contains($0) ? $0 : nil } ?? "0"
-      return "sha256:" + String(repeating: digit, count: 64)
+  public func body(_ step: any StepContext) async throws {
+    if fonts.contains("comic-sans") {
+      throw step.refuse("INSTALL-FONTS won't install comic-sans")
     }
-
-    public init() {}
-
-    public func body(_ step: any StepContext) async throws {
-      if fonts.contains("comic-sans") {
-        throw step.refuse("INSTALL-FONTS won't install comic-sans")
-      }
-      for font in fonts {
-        try await step.add(
-          "https://fonts.example.com/\(font).zip", to: destination, checksum: Self.pin(font),
-          unpack: true)
-      }
-      let installed = try await step.signal("installed", fields: ["count": .integer])
-      _ = try await step.fsAccess(program: "ditto")
-      try await step.networkAccess("https://fonts.example.com/catalogue.json", checksum: nil)
-      let count = fonts.count
-      try await step.work(verbose ? "rewrite font table, verbosely" : "rewrite font table") {
-        try await installed.trigger(["count": .number(Double(count))])
-      }
-      try await step.run("ditto \(destination) \(destination).bak")
+    for font in fonts {
+      try await step.add(
+        "https://fonts.example.com/\(font).zip", to: destination, checksum: Self.pin(font),
+        unpack: true)
     }
+    let installed = try await step.signal("installed", fields: ["count": .integer])
+    _ = try await step.fsAccess(program: "ditto")
+    try await step.networkAccess("https://fonts.example.com/catalogue.json", checksum: nil)
+    let count = fonts.count
+    try await step.work(verbose ? "rewrite font table, verbosely" : "rewrite font table") {
+      try await installed.trigger(["count": .number(Double(count))])
+    }
+    try await step.run("ditto \(destination) \(destination).bak")
+  }
+}
+
+public struct Greet: WrappaInstruction {
+  public static let keyword = "GREET"
+  public static let usableIn: Set<Use> = [.launch]
+
+  @Option(name: "name") var name = "world"
+
+  public init() {}
+
+  public func body(_ step: any StepContext) async throws {
+    try await step.run("echo hello \(name)")
+  }
+}
+
+public struct ChildDescriptor: WrappaInstruction {
+  public static let keyword = "CHILD-FD3"
+
+  public init() {}
+
+  public func body(_ step: any StepContext) async throws {
+    throw step.refuse("fd 3 in a child: \(try Self.descriptorInChild())")
   }
 
-  public struct Greet: WrappaInstruction {
-    public static let keyword = "GREET"
-    public static let usableIn: Set<Use> = [.launch]
-
-    @Option(name: "name") var name = "world"
-
-    public init() {}
-
-    public func body(_ step: any StepContext) async throws {
-      try await step.run("echo hello \(name)")
-    }
+  /// Starts `/bin/sh` as a handler might, inheriting what isn't close-on-exec, and
+  /// reads whether descriptor 3 reached it.
+  static func descriptorInChild() throws -> String {
+    var pipe: [Int32] = [0, 0]
+    guard Darwin.pipe(&pipe) == 0 else { return "no pipe" }
+    var actions: posix_spawn_file_actions_t?
+    posix_spawn_file_actions_init(&actions)
+    defer { posix_spawn_file_actions_destroy(&actions) }
+    posix_spawn_file_actions_adddup2(&actions, pipe[1], 1)
+    posix_spawn_file_actions_addclose(&actions, pipe[0])
+    let script = "if (: <&3) 2>/dev/null; then echo open; else echo closed; fi"
+    let argv = ["/bin/sh", "-c", script].map { strdup($0) } + [nil]
+    defer { argv.forEach { free($0) } }
+    var pid: pid_t = 0
+    let spawned = posix_spawn(&pid, "/bin/sh", &actions, nil, argv, environ)
+    close(pipe[1])
+    defer { close(pipe[0]) }
+    guard spawned == 0 else { return "not started" }
+    var output = [UInt8](repeating: 0, count: 64)
+    let count = read(pipe[0], &output, output.count)
+    var status: Int32 = 0
+    waitpid(pid, &status, 0)
+    return String(decoding: output[..<max(count, 0)], as: UTF8.self)
+      .trimmingCharacters(in: .whitespacesAndNewlines)
   }
-
-  public struct ChildDescriptor: WrappaInstruction {
-    public static let keyword = "CHILD-FD3"
-
-    public init() {}
-
-    public func body(_ step: any StepContext) async throws {
-      throw step.refuse("fd 3 in a child: \(try Self.descriptorInChild())")
-    }
-
-    /// Starts `/bin/sh` as a handler might, inheriting what isn't close-on-exec, and
-    /// reads whether descriptor 3 reached it.
-    static func descriptorInChild() throws -> String {
-      var pipe: [Int32] = [0, 0]
-      guard Darwin.pipe(&pipe) == 0 else { return "no pipe" }
-      var actions: posix_spawn_file_actions_t?
-      posix_spawn_file_actions_init(&actions)
-      defer { posix_spawn_file_actions_destroy(&actions) }
-      posix_spawn_file_actions_adddup2(&actions, pipe[1], 1)
-      posix_spawn_file_actions_addclose(&actions, pipe[0])
-      let script = "if (: <&3) 2>/dev/null; then echo open; else echo closed; fi"
-      let argv = ["/bin/sh", "-c", script].map { strdup($0) } + [nil]
-      defer { argv.forEach { free($0) } }
-      var pid: pid_t = 0
-      let spawned = posix_spawn(&pid, "/bin/sh", &actions, nil, argv, environ)
-      close(pipe[1])
-      defer { close(pipe[0]) }
-      guard spawned == 0 else { return "not started" }
-      var output = [UInt8](repeating: 0, count: 64)
-      let count = read(pipe[0], &output, output.count)
-      var status: Int32 = 0
-      waitpid(pid, &status, 0)
-      return String(decoding: output[..<max(count, 0)], as: UTF8.self)
-        .trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-  }
-#endif
+}

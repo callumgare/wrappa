@@ -78,6 +78,38 @@ import WrappaTestSupport
     #expect(package.productMemberships["WrappaTestSupport"] == [])
     #expect(package.productMemberships["WrappaRuntime"]?.contains("WrappaRuntime") == true)
     #expect(package.productMemberships["Wrappa"]?.contains("Wrappa") == true)
+    #expect(
+      package.productMemberships["WrappaExtensionKit"]?.contains("WrappaExtensionKit") == true)
+  }
+
+  /// The test handler and its kit types are the tests' alone: in no library, only the
+  /// test executables' own implicit products, which `swift test` builds beside the tests.
+  @Test func theTestHandlerIsNeverAProduct() throws {
+    let package = try Self.package.get()
+    let testExecutables: Set = ["wrappa-test-handler", "wrappa-test-helper"]
+    for target in ["wrappa-test-handler", "WrappaTestHandlerTypes", "wrappa-test-helper"] {
+      let memberships = try #require(package.productMemberships[target], "\(target) is a target")
+      #expect(
+        Set(memberships).isSubset(of: testExecutables), "\(target) is in \(memberships)")
+    }
+  }
+
+  /// @see docs/swift-api.md § "Where it lives" - the kit depends on none of wrappa's other
+  /// targets, and on Foundation alone
+  @Test func theExtensionKitStandsAlone() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "WrappaExtensionKit") == ["WrappaExtensionKit"])
+    let folder = Repo.root.appending(path: try #require(package.paths["WrappaExtensionKit"]))
+    for file in try swiftFiles(in: folder) {
+      let text = try String(contentsOf: file, encoding: .utf8)
+      for line in text.split(separator: "\n") {
+        let trimmed = line.trimmingCharacters(in: .whitespaces)
+        guard trimmed.hasPrefix("import ") || trimmed.contains(" import ") else { continue }
+        #expect(
+          trimmed.hasSuffix(" Foundation") || trimmed.hasSuffix(" Darwin"),
+          "\(file.lastPathComponent): \(trimmed)")
+      }
+    }
   }
 }
 

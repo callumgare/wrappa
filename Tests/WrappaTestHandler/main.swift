@@ -10,10 +10,7 @@
 //
 // The protocol's descriptor is `WRAPPA_PROTOCOL_FD` (3 if it isn't set).
 import Foundation
-
-#if M5A_PENDING
-  import WrappaTestHandlerTypes
-#endif
+import WrappaTestHandlerTypes
 
 let descriptor = ProcessInfo.processInfo.environment["WRAPPA_PROTOCOL_FD"].flatMap(Int32.init) ?? 3
 let arguments = CommandLine.arguments
@@ -26,7 +23,8 @@ func transcript() -> URL? {
   var size = UInt32(PATH_MAX)
   var path = [CChar](repeating: 0, count: Int(size))
   guard _NSGetExecutablePath(&path, &size) == 0 else { return nil }
-  let executable = String(decoding: path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
+  let executable = String(
+    decoding: path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }, as: UTF8.self)
   let beside = URL(fileURLWithPath: executable + ".replay.jsonl")
   return FileManager.default.fileExists(atPath: beside.path(percentEncoded: false)) ? beside : nil
 }
@@ -41,11 +39,4 @@ if let transcript = transcript() {
   }
 }
 
-#if M5A_PENDING
-  await TestHandlerProgram.main()
-#else
-  Replay.log(
-    "wrappa-test-handler: serving kit types needs the kit's main, which is M5a's"
-      + " (Tests/WrappaTestHandlerTypes, under #if M5A_PENDING)")
-  exit(2)
-#endif
+await TestHandlerProgram.main()

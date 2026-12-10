@@ -206,7 +206,15 @@ What's here is how they might be built.
   across requests, or restart it between any two
   ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
   To start with: one process per implementation for the whole plan, as
-  Bazel's persistent workers do, and one per step when building. Later, as
+  Bazel's persistent workers do, and one per step when building. As built
+  for planning (M5a, *agreed, 2026-12-10*): a `Wrappa` keeps a pool of
+  processes for each implementation and sandbox; a request goes to one
+  that's waiting, or a new one, so two asked at once never share a
+  process, and one that's gone when a request is sent to it is replaced
+  and the request sent again, once. A process that fails or breaks the
+  protocol is ended. `endHandlers` ends them all. The planner asks through
+  a `HandlerAsking` protocol of its own, which `Wrappa` gives it, so it
+  never depends on the executor. Later, as
   performance asks, keep one per implementation for a launch (where a
   launch block could run an instruction many times, with no sandbox to
   match), and for a build, one per sandbox profile, reused while the steps'
@@ -227,7 +235,13 @@ writing at once.
   grandchild holding it delays end-of-file until it exits. So when the
   handler exits (`waitpid`, or a process dispatch source), wrappa reads
   what's buffered, `shutdown(SHUT_RDWR)`s its own end and ignores anything
-  later; the step's containment ends the grandchild.
+  later; the step's containment ends the grandchild. As built (M5a,
+  *agreed, 2026-12-10*): one `kqueue` per process watches the socket, both
+  output pipes and the process's exit (`EVFILT_PROC`/`NOTE_EXIT`); each
+  time, the pipes are read before the socket, so what a handler wrote
+  before answering is logged, and among its last lines, by the time its
+  answer is handled. At its exit both are drained, wrappa's end is closed,
+  and the process reaped.
 - **wrappa's end** is made close-on-exec with `fcntl` straight after
   `socketpair` (macOS has no `SOCK_CLOEXEC`) and has `SO_NOSIGPIPE`, so
   writing to an exited handler is `EPIPE`, not a signal.
@@ -238,6 +252,21 @@ writing at once.
   wrappa always reads while it writes.
 - **The kit sets `FD_CLOEXEC` on descriptor 3 at startup**, and a script
   starts its children with `3>&-` ([extension-protocol.md](extensions/extension-protocol.md) says so).
+- **As built (M5a, *agreed, 2026-12-10*)**: the handler is spawned with
+  `POSIX_SPAWN_CLOEXEC_DEFAULT` (only 0–3 reach it), `SETSIGMASK` (none
+  blocked) and `SETSID`, so ending it signals its session. Its `HOME`,
+  `TMPDIR` and working folder are a temporary folder of its own, removed
+  when it exits; its `PATH` is its interpreter's folder, if `env` found
+  one, then macOS's. wrappa's end is non-blocking, and closed only under
+  the lock every read and write holds, so a descriptor number is never
+  reused under one. A line over 64 MiB, either way, is a protocol error.
+  Ending one: close wrappa's end, two seconds to exit by itself, then
+  `SIGTERM`, then `SIGKILL` after the grace (ten seconds).
+- **One server, two transports** (*agreed, M5 plan D5, 2026-12-10*): the
+  kit's `HandlerServer` answers a request from kit types; its
+  `HandlerConnection` turns lines into requests and responses, driven by
+  the kit's `main` over descriptor 3 and directly in-process, so both give
+  the same JSON.
 
 ## The compiled forms
 

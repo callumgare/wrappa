@@ -20,7 +20,7 @@ public struct Start: WrappaInstruction {
       throw step.refuse("START is wrappa's own")
     }
     if network == "default" {
-      try await step.networkAccess()
+      try await core.networkAccess()
     }
     // The process is run as a RUN's command is: with a shell, its sandbox and environment.
     let shellCommand = try command.shellText()

@@ -6,9 +6,10 @@ becomes what its sandbox allows. It's the contract a handler's author
 implements, in any language; `WrappaExtensionKit` implements it for Swift
 ([executable-handlers.md § "WrappaExtensionKit"](executable-handlers.md#wrappaextensionkit)).
 
-> **Status: draft spec, nothing implemented yet.** The messages below are
-> the protocol's shape; field names may still change before its first
-> implementation.
+> **Status: partly implemented.** The messages, the handshake, asking a
+> handler in the planning sandbox and the processes below are built; the
+> actions' own properties, steps, the handler's requests and launches are
+> still to come, and their fields may still change.
 
 ## Messages
 
@@ -24,7 +25,10 @@ process, are the process's `stdout` and `stderr`, and so its `output`, as a
   log, in the `handlers` category
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and a
   request it fails, or doesn't answer, is reported with the last 20 lines
-  it wrote.
+  it wrote. A `hello` it doesn't answer counts as a request unanswered.
+- **wrappa reads what it writes until it exits**: what's already written
+  when it exits is read, and then wrappa stops, though a program it started
+  may still hold the pipes open.
 
 - **Why not standard output**: a program the handler starts inherits it, so
   a tool printing a line (`cabextract` naming each file) would reach wrappa
@@ -97,16 +101,20 @@ Every message is an object with a `type`.
   `id`, `provider`, `action`, `phase` and, for a registration with a name,
   `name` are the only reserved names. (An unpacker's `match` has a `name`
   of its own, the archive's, as an unpacker has none.)
-- **`id`** pairs a response with its request. Each side picks the ids of
-  its own requests; a response always answers the other side's.
+- **`id`** pairs a response with its request. It's text, and each side
+  picks the ids of its own requests; a response always answers the other
+  side's.
 - **`error`** in a response refuses or fails the request, its text shown at
   the Wrappfile's line: `{ "type": "response", "id": "r1", "error": "no
   drive E: is mounted" }`.
 - **A handler ignores properties it doesn't know**, so wrappa can add some
   within a version. A provider, action or phase it doesn't support is
-  answered with an `error`.
+  answered with an `error`. **wrappa ignores a response's properties it
+  doesn't know** in the same way, so a handler can carry its own.
 - **A message wrappa doesn't understand**, or one at the wrong time, fails
-  the step, naming it.
+  the step, naming it: a line that isn't JSON, a `type` it doesn't know, a
+  response to no request of wrappa's, a request of the handler's own while
+  it's only asked, or a line longer than 64 MiB. wrappa ends the process.
 
 ## The actions
 
@@ -802,8 +810,11 @@ process may read its own implementation and its interpreter's installation, the 
 files, and what the build may read: its allowed paths and the paths its
 inputs give, and for `match`, the archive it's given. It has no network, as
 its answers must depend on its requests alone, and writes nothing but its
-own temporary folder. A file it can only reach by pinning is out of its
-reach until it's built.
+own temporary folder, which is its `HOME` and `TMPDIR`, and its working
+folder. It may run macOS's own programs (`/usr/bin/curl`, `/bin/sh`), as
+reading and running them reaches nothing beyond what's above: without the
+network, `curl` fails as any program would. A file it can only reach by
+pinning is out of its reach until it's built.
 
 ## Processes
 
@@ -840,16 +851,21 @@ from the start:
   processes may share a cache that only saves time, outside the tree and
   temporary folder, only as safely as any two programs can.
 - **A process waits for its next request** once it's answered one, and
-  exits when wrappa closes its end of descriptor 3. One that exits between requests fails
-  nothing: wrappa starts another for the next. One that exits with a
-  request unanswered, or a declared call not made, fails its step.
+  exits when wrappa closes its end of descriptor 3. One that exits between
+  requests fails nothing: wrappa starts another for the next, as it does
+  when a request can't be sent because the process has just closed its
+  end. One that exits with a request unanswered, or a declared call not
+  made, fails its step.
 - **A process's sandbox fits each request it's sent.** wrappa sends one to
   a running process only when that process's sandbox allows what the
   request needs (an asking action the planning sandbox's, a step its own),
   and starts another otherwise; the handler needn't care which.
-- **wrappa ends a process** by closing its end of descriptor 3, then `SIGTERM`, then
-  `SIGKILL` ten seconds later, when it has no more for it, when its step is
-  cancelled (`wrappa build` interrupted), or when it breaks the protocol.
+- **wrappa ends a process** by closing its end of descriptor 3, then, if
+  it hasn't exited two seconds later, `SIGTERM`, then `SIGKILL` ten seconds
+  after that, when it has no more for it, when its step is cancelled
+  (`wrappa build` interrupted), when it takes longer than its time limit,
+  or when it breaks the protocol. The signals go to the process's session,
+  so what it started ends with it.
 
 wrappa may, for now, start one process for each step and keep one for the
 whole plan; nothing promises it stays that way.

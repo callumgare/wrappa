@@ -121,7 +121,8 @@ struct Replay {
     Self.log("replay: mismatch at line \(number): \(why)")
     if let text, let message = try? JSONValue(json: text) {
       if message["type"] == "hello" {
-        channel.writeLine(JSONValue.object(["type": "hello", "error": .string("replay: \(why)")]).jsonText)
+        channel.writeLine(
+          JSONValue.object(["type": "hello", "error": .string("replay: \(why)")]).jsonText)
       } else if message["type"] == "request", let id = message["id"] {
         channel.writeLine(
           JSONValue.object(["type": "response", "id": id, "error": .string("replay: \(why)")])

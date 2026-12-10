@@ -21,11 +21,21 @@ public final class Wrappa: Sendable {
   public let configuration: Configuration
   /// The layer cache's pruning that builds started in the background.
   let pruning = Mutex<[Task<Void, Never>]>([])
+  /// Its executable handlers' processes and signatures.
+  let handlers: HandlerHost
 
   /// Checks the configuration can work, and removes the staging builds that ended without
   /// removing theirs left: each whose lock is free (docs/swift-api.md § "Configuring").
-  public init(configuration: Configuration = Configuration()) throws {
+  public convenience init(configuration: Configuration = Configuration()) throws {
+    try self.init(configuration: configuration, handlerTimeLimits: .standard)
+  }
+
+  init(configuration: Configuration, handlerTimeLimits: HandlerHost.TimeLimits) throws {
     self.configuration = configuration
+    let log = configuration.log
+    handlers = HandlerHost(limits: handlerTimeLimits) { level, message in
+      log?(LogEntry(build: nil, level: level, category: "handlers", message: message))
+    }
     try Self.checkWritable(configuration.cachesFolder)
     StagingPlaces(caches: configuration.cachesFolder).removeAbandoned()
   }

@@ -1,0 +1,247 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+
+/// How a handler's process ended.
+package enum HandlerExit: Sendable, Hashable, CustomStringConvertible {
+  case exited(Int32)
+  case signalled(Int32)
+
+  package var description: String {
+    switch self {
+    case .exited(let status): "status \(status)"
+    case .signalled(let signal): "signal \(signal)"
+    }
+  }
+}
+
+/// The sandbox a handler's process runs in. Asking it, the planning sandbox: what its
+/// implementation gives it to read, its own temporary folder to write, no network
+/// (docs/extensions/extension-protocol.md § "The planning sandbox").
+package enum HandlerSandbox: Sendable, Hashable {
+  case planning
+}
+
+/// The request a handler couldn't be sent, as it had exited or closed its end: it's
+/// sent to another process, as one that exits between requests fails nothing
+/// (docs/extensions/extension-protocol.md § "Processes").
+package struct HandlerNotRunning: Error, Sendable {}
+
+/// A handler's response, and the last lines it had written when it came, for a failure
+/// to show.
+package struct HandlerAnswer: Sendable {
+  package var response: JSONValue
+  package var lastLines: [String]
+
+  /// The response's `error`, if it refuses or fails the request.
+  package var error: String? {
+    guard let error = response["error"] else { return nil }
+    return error.stringValue ?? error.jsonText
+  }
+}
+
+/// One process of an executable handler, spoken to over a socket at its descriptor 3
+/// (docs/extensions/extension-protocol.md § "Messages";
+/// docs/implementation-notes.md § "A handler's socket").
+///
+/// One reader thread watches the socket, the handler's output and its exit, with a
+/// `kqueue`: the output is read before the socket each time, so what it wrote before
+/// answering is logged, and among its last lines, by the time the answer is handled. Its
+/// exit ends it, not end-of-file: what's buffered is read, its end closed, and anything
+/// later ignored.
+package final class HandlerProcess: @unchecked Sendable {
+  package let pid: pid_t
+  package let implementation: HandlerImplementation
+  let temporary: URL
+  let log: @Sendable (String) -> Void
+  let lock = NSLock()
+  /// Guards the socket's descriptor, so it's never closed under a read or a write.
+  let socketLock = NSLock()
+  /// Keeps one line's write whole.
+  let writing = NSLock()
+  var socket: Int32
+  var nextID = 1
+  var pending: [String: Pending] = [:]
+  var helloWaiter: CheckedContinuation<HandlerMessage.Hello, any Error>?
+  var responder: (any HandlerResponder)?
+  var exitedWith: HandlerExit?
+  /// How it broke the protocol, if it has: what any later request fails with.
+  var broken: HandlerProtocolError?
+  var lines: [String] = []
+  /// The revision its `hello` reply gave.
+  package private(set) var revision: String?
+
+  struct Pending {
+    var action: String
+    var continuation: CheckedContinuation<HandlerAnswer, any Error>
+  }
+
+  /// How many of its last lines a failure shows (docs/extensions/extension-protocol.md
+  /// § "Messages").
+  static let lastLineCount = 20
+
+  init(
+    pid: pid_t, socket: Int32, implementation: HandlerImplementation, temporary: URL,
+    log: @escaping @Sendable (String) -> Void
+  ) {
+    self.pid = pid
+    self.socket = socket
+    self.implementation = implementation
+    self.temporary = temporary
+    self.log = log
+  }
+
+  /// Starts a handler and greets it: `hello` must be answered within `helloTimeLimit`,
+  /// choosing a version wrappa offered
+  /// (docs/extensions/extension-protocol.md § "The handshake"). Under `sandbox-exec` with `sandbox`'s profile, or unsandboxed with none,
+  /// as at launch. Its standard output and error go to `log`, a line at a time; its
+  /// temporary folder, its `HOME` and `TMPDIR`, is made in `temporaryRoot`.
+  package static func start(
+    implementation: HandlerImplementation, sandbox: HandlerSandbox?,
+    environment: [String: String], log: @escaping @Sendable (String) -> Void,
+    temporaryRoot: URL = FileManager.default.temporaryDirectory,
+    helloTimeLimit: Duration = .seconds(10)
+  ) async throws -> HandlerProcess {
+    let process = try spawn(
+      implementation, sandbox: sandbox, environment: environment, log: log,
+      temporaryRoot: temporaryRoot)
+    do {
+      try await process.greet(within: helloTimeLimit)
+    } catch {
+      _ = await process.end()
+      throw error
+    }
+    return process
+  }
+
+  private func greet(within limit: Duration) async throws {
+    let reply = try await withCheckedThrowingContinuation { continuation in
+      lock.withLock { helloWaiter = continuation }
+      do {
+        try write(HandlerMessage.hello(.offer(spokenProtocols)).line)
+      } catch {
+        // Answered by its exit, which fails the wait.
+      }
+      Task { [weak self] in
+        try? await Task.sleep(for: limit)
+        self?.failHello(
+          self?.failure("didn't answer hello within \(Self.shown(limit))")
+            ?? HandlerFailure(
+              "handler-failed", "hello"))
+      }
+    }
+    switch reply {
+    case .reply(let chosen, let revision) where spokenProtocols.contains(chosen):
+      lock.withLock { self.revision = revision }
+    case .reply(let chosen, _):
+      throw failure(
+        "chose \(chosen) in its hello, which wrappa didn't offer (it offered "
+          + "\(spokenProtocols.joined(separator: ", ")))")
+    case .refusal(let error):
+      throw failure("can't speak what wrappa offers: \(error)")
+    case .offer:
+      throw failure("answered hello with an offer of its own")
+    }
+  }
+
+  func failHello(_ failure: HandlerFailure) {
+    let waiter = lock.withLock {
+      defer { helloWaiter = nil }
+      return helloWaiter
+    }
+    waiter?.resume(throwing: failure)
+  }
+
+  /// Sends one of wrappa's requests and waits for its response. With a `responder`, the
+  /// handler's own requests while it's answered are answered by it; without one, a
+  /// request of the handler's breaks the protocol. Throws ``HandlerNotRunning`` when it
+  /// couldn't be sent, a ``HandlerProtocolError`` when the handler breaks the protocol, and
+  /// a ``HandlerFailure`` when it's sent and not answered: the process exits or takes
+  /// longer than `timeLimit`.
+  package func send(
+    provider: Provider?, action: String, phase: ProtocolPhase?, name: String?,
+    properties: [String: JSONValue], responder: (any HandlerResponder)? = nil,
+    timeLimit: Duration? = nil
+  ) async throws -> HandlerAnswer {
+    try await withCheckedThrowingContinuation { continuation in
+      let id: String? = lock.withLock {
+        guard exitedWith == nil, broken == nil else { return nil }
+        defer { nextID += 1 }
+        let id = "r\(nextID)"
+        pending[id] = Pending(action: action, continuation: continuation)
+        self.responder = responder
+        return id
+      }
+      guard let id else {
+        continuation.resume(throwing: lock.withLock { broken } ?? HandlerNotRunning())
+        return
+      }
+      let request = HandlerRequest(
+        id: id, provider: provider, action: action, phase: phase, name: name,
+        properties: properties)
+      do {
+        try write(HandlerMessage.request(request).line)
+      } catch {
+        resolve(id, with: .failure(HandlerNotRunning()))
+        return
+      }
+      if let timeLimit {
+        Task { [weak self] in
+          try? await Task.sleep(for: timeLimit)
+          guard let self else { return }
+          self.resolve(
+            id,
+            with: .failure(
+              self.failure("didn't answer \(action) within \(Self.shown(timeLimit))")))
+        }
+      }
+    }
+  }
+
+  /// Hands a pending request its answer, once.
+  func resolve(_ id: String, with result: Result<HandlerAnswer, any Error>) {
+    let waiting = lock.withLock {
+      let found = pending.removeValue(forKey: id)
+      if pending.isEmpty { responder = nil }
+      return found
+    }
+    waiting?.continuation.resume(with: result)
+  }
+
+  /// A failure naming the handler, with the last lines it wrote.
+  func failure(_ what: String) -> HandlerFailure {
+    var message = "the handler \(implementation.shown) \(what)"
+    let last = lock.withLock { lines }
+    if !last.isEmpty {
+      message += "\nits last lines:\n" + last.map { "  " + $0 }.joined(separator: "\n")
+    }
+    return HandlerFailure("handler-failed", message)
+  }
+
+  /// Its last lines of output, as they stand.
+  package var lastLines: [String] { lock.withLock { lines } }
+
+  /// Whether it may be sent a request: it hasn't exited, closed its end or broken the
+  /// protocol.
+  package var isOpen: Bool {
+    lock.withLock { exitedWith == nil && broken == nil } && socketLock.withLock { socket >= 0 }
+  }
+
+  /// How it ended, once it has.
+  package var ended: HandlerExit {
+    get async {
+      while true {
+        if let exit = lock.withLock({ exitedWith }) { return exit }
+        // Waiting for the reader thread to see it exit, not for something to happen.
+        try? await Task.sleep(for: .milliseconds(10))
+      }
+    }
+  }
+
+  static func shown(_ duration: Duration) -> String {
+    let seconds =
+      Double(duration.components.seconds)
+      + Double(duration.components.attoseconds) / 1e18
+    return seconds == seconds.rounded() ? "\(Int(seconds)) s" : "\(seconds) s"
+  }
+}

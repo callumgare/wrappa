@@ -70,7 +70,8 @@ public final class HandlerDriver: @unchecked Sendable {
     close(pair[1])
     guard status == 0 else {
       close(pair[0])
-      throw HandlerDriverError.failed("posix_spawn \(program): \(String(decoding: strerrorBytes(status), as: UTF8.self))")
+      throw HandlerDriverError.failed(
+        "posix_spawn \(program): \(String(decoding: strerrorBytes(status), as: UTF8.self))")
     }
     self.pid = pid
   }

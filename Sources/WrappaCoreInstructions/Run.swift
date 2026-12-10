@@ -30,7 +30,7 @@ public struct Run: WrappaInstruction {
       return seconds
     }
     if network == "default" {
-      try await step.networkAccess()
+      try await core.networkAccess()
     }
     // docs/wrappfile/instructions.md § "RUN" - `--mount`: placed before the shell starts
     // and removed after, whatever happens.

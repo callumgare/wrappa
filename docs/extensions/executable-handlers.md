@@ -40,7 +40,10 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
     used, as Swift package plugins ship their tools. Its `info.json`
     (`schemaVersion` `1.0`) must list exactly one artifact, of type
     `executable`, and the variant used is the one whose `supportedTriples`
-    holds this Mac's (`arm64-apple-macosx` or `x86_64-apple-macosx`). A
+    holds the triple of the Mac the build is planned for
+    (`arm64-apple-macosx` or `x86_64-apple-macosx`; the caller's
+    `Configuration.mac`, or the Mac wrappa runs on:
+    [swift-api.md § "Configuring"](../swift-api.md#configuring)). A
     bundle with no such variant, or with other than one artifact, fails the
     plan, naming it.
 
@@ -657,7 +660,8 @@ import WrappaExtensionKit
 - **Where it can be used** is `static let usableIn: Set<Use>`, `[.build,
   .launch]` unless it says otherwise, answered as the signature's `used-in`
   (`["build", "launch"]`), and `step.usedIn` (`.build` or `.launch`) tells
-  one where it's used.
+  one where it's used. The kit refuses a use anywhere else by itself,
+  before `body` runs (`INSTALL-FONTS can only be used in a build`).
 - **Unpackers, path schemes and command runners** conform to
   `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
   `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
@@ -670,8 +674,9 @@ import WrappaExtensionKit
   `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
   cancelled ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
 - **One program can be several of them**: `@main` on one type serves that
-  type alone, and on a `WrappaHandlerProgram`, listing several, serves
-  each, answering a request with the type of its provider and name (an
+  type alone, under whatever name it's registered with, as a program of one
+  type needs none to tell it apart; on a `WrappaHandlerProgram`, listing
+  several, it serves each, answering a request with the type of its provider and name (an
   instruction's or watchable's keyword, a path scheme's, mount type's or
   tool's name) and with an `error` for one it doesn't list
   ([Registering one](#registering-one)).

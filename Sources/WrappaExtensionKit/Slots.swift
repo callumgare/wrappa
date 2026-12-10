@@ -102,12 +102,60 @@ package struct SlotDeclaration: Sendable {
 package final class SlotBox: @unchecked Sendable {
   private let lock = NSLock()
   private var stored: JSONValue?
+  private var unknown = false
 
   package init() {}
 
   package var value: JSONValue? {
     get { lock.withLock { stored } }
     set { lock.withLock { stored = newValue } }
+  }
+
+  /// Whether its value is only known later: `{"unknown": "<source text>"}`, given in
+  /// `lint`, or for a launch's use when it's planned
+  /// (docs/extensions/extension-protocol.md § "The `lint` phase").
+  package var isUnknown: Bool {
+    get { lock.withLock { unknown } }
+    set { lock.withLock { unknown = newValue } }
+  }
+
+  /// What a declared property reads: its value, or, for one not known yet, a stand-in,
+  /// the read noted so the check ends (``UnknownReads``).
+  func read<Value>(
+    _ name: String, fallback: Value?, decode: (JSONValue) -> Value?
+  ) -> Value? {
+    let (json, unknown) = lock.withLock { (stored, self.unknown) }
+    if unknown {
+      UnknownReads.note(name)
+      if let fallback { return fallback }
+      // A stand-in of its kind, never seen: the check ends at the next declaration.
+      let standIns: [JSONValue] = [[], "", 0, false, [:], .null]
+      return standIns.lazy.compactMap(decode).first
+    }
+    return json.flatMap(decode) ?? fallback
+  }
+}
+
+/// The values not known yet that a body read while it was asked, which end the check:
+/// in `lint`, the use can't be checked without planning; in `plan`, a step or call can't
+/// hold one (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+package final class UnknownReads: @unchecked Sendable {
+  @TaskLocal package static var current: UnknownReads?
+
+  private let lock = NSLock()
+  private var read: [String] = []
+
+  package init() {}
+
+  /// The options and arguments read, by name, in order.
+  package var names: [String] { lock.withLock { read } }
+
+  /// Notes a read, and cancels the task reading, so the body stops at its next
+  /// declaration.
+  static func note(_ name: String) {
+    guard let current else { return }
+    current.lock.withLock { current.read.append(name) }
+    withUnsafeCurrentTask { $0?.cancel() }
   }
 }
 
@@ -132,8 +180,9 @@ public struct Option<Value: Sendable>: DeclaredSlot, Sendable {
   private let decode: @Sendable (JSONValue) -> Value?
 
   public var wrappedValue: Value {
-    if let json = box.value, let value = decode(json) { return value }
-    if let fallback { return fallback }
+    if let value = box.read("--" + declaration.name, fallback: fallback, decode: decode) {
+      return value
+    }
     fatalError("option --\(declaration.name) read before it was given")
   }
 
@@ -187,8 +236,9 @@ public struct Argument<Value: Sendable>: DeclaredSlot, Sendable {
   private let decode: @Sendable (JSONValue) -> Value?
 
   public var wrappedValue: Value {
-    if let json = box.value, let value = decode(json) { return value }
-    if let fallback { return fallback }
+    if let value = box.read(declaration.name, fallback: fallback, decode: decode) {
+      return value
+    }
     fatalError("argument \(declaration.name) read before it was given")
   }
 
