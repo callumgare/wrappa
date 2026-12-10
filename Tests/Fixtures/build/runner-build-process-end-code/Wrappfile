@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-end-code
+SIGNAL ended
+  PARAM p --kind=process
+  ON PROCESS p --end
+END
+RUN --monitor-process=ended wine setup.exe
+LAUNCH /usr/bin/true

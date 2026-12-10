@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - a program handed over, and everything it starts, before and after, belongs to the started process: the RUN's clean-up leaves them, and they're stopped with that process",
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what belongs to a started process is left to it"
+  ],
+  "about": "In a LAUNCH block, a RUN the wine runner handles hands a program to the server with belongs-to; the program starts a child and ends before the RUN does. The RUN doesn't wait for the child (the next step finds it running, never sent SIGTERM), and STOP of the server ends it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "runner-launch-server-$RUN",
+      "runner-launch-grandchild-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

@@ -1,0 +1,7 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-timeout
+RUN /usr/bin/true
+LAUNCH
+  RUN --timeout=1s wine setup.exe
+  RUN echo after > "$HOME/after"
+END

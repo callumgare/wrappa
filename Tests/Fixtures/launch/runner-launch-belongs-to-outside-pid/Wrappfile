@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-belongs-outside
+RUN /usr/bin/true
+LAUNCH
+  START wine server AS wineserver
+  RUN wine setup.exe
+  RUN echo after > "$HOME/after"
+END

@@ -83,6 +83,9 @@ package actor LaunchSession {
   var running: [Int: SpawnedProcess] = [:]
   /// The process of each `RUN` a command runner runs as one, by step, while it runs.
   var runnerSteps: [Int: RunnerProcess] = [:]
+  /// What each runner's `RUN` step handed to a started process, by step, while it runs:
+  /// what's left alone when the step is ended early.
+  var handedSteps: [Int: LaunchHanded] = [:]
   /// The step an `ON`'s body is running now, which a quit spares for its grace
   /// (docs/app-runtime.md § "Quitting").
   var bodyStep: (process: SpawnedProcess, step: Int)?

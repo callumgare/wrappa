@@ -10,10 +10,16 @@ import WrappaExtensionKit
 package final class RunnerProcess: Sendable {
   private struct State {
     var pid: pid_t?
+    /// Its program as it was when its work named it: never signalled once that pid is
+    /// another process's.
+    var identity: ProcessIdentity?
     var path: String?
-    var belonging: [pid_t] = []
+    /// Programs other steps handed to it, with what they start.
+    var handed: [any HandedPrograms] = []
     var failure: String?
     var ended = false
+    /// It's being ended: nothing more is handed to it.
+    var stopping = false
     var cancel: (@Sendable () -> Void)?
   }
 
@@ -48,8 +54,10 @@ package final class RunnerProcess: Sendable {
 
   /// docs/extensions/extension-protocol.md § "`started`: the process's program".
   package func started(path: String, pid: pid_t) {
+    let identity = ProcessIdentity(pid)
     state.update {
       $0.pid = pid
+      $0.identity = identity
       $0.path = path
     }
     startedEvent.signal()
@@ -61,9 +69,19 @@ package final class RunnerProcess: Sendable {
   }
 
   /// docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs" -
-  /// stopped with it.
-  package func adopt(_ pids: [pid_t]) {
-    state.update { $0.belonging += pids }
+  /// stopped with it, and what they start too. Returns false, adopting nothing, once it
+  /// has been stopped.
+  package func adopt(_ programs: any HandedPrograms) -> Bool {
+    var adopted = false
+    state.update {
+      guard !$0.stopping else { return }
+      adopted = true
+      if !$0.handed.contains(where: { $0 === programs }) {
+        programs.retainHanded()
+        $0.handed.append(programs)
+      }
+    }
+    return adopted
   }
 
   /// Its work has answered, or failed, with what failed it: every wait ends.
@@ -112,12 +130,19 @@ package final class RunnerProcess: Sendable {
 
   /// Whether its program is still alive.
   package var isAlive: Bool {
-    guard let pid = state.get().pid else { return !state.get().ended }
-    return Self.alive(pid)
+    let found = state.get()
+    guard let identity = found.identity else { return found.pid == nil && !found.ended }
+    return identity.isAlive
   }
 
-  package static func alive(_ pid: pid_t) -> Bool {
-    Darwin.kill(pid, 0) == 0 || errno == EPERM
+  /// How it ended, as a watcher of its process reads it: nil while its program is alive
+  /// or its work runs, then its work's (0 when it answered, 1 when it failed). Its
+  /// program isn't wrappa's child, so its own status can't be read
+  /// (docs/extensions/extension-protocol.md § "`started`: the process's program").
+  package var exitStatus: Int32? {
+    let found = state.get()
+    guard found.ended, !isAlive else { return nil }
+    return found.failure == nil ? 0 : 1
   }
 
   // MARK: Stopping
@@ -130,7 +155,7 @@ package final class RunnerProcess: Sendable {
   @discardableResult
   package func stop() async -> Int32 {
     let found = state.get()
-    if let input = stopInput, let pid = found.pid, !found.ended, Self.alive(pid) {
+    if let input = stopInput, let pid = found.pid, !found.ended, found.identity?.isAlive == true {
       let ask = askStop
       let asked = Task { try await ask(input, pid) }
       let answered = await Self.within(stopLimit) {
@@ -156,29 +181,48 @@ package final class RunnerProcess: Sendable {
   /// Ends it and what's left of it: `SIGTERM`, then `SIGKILL` after the grace; its work
   /// given as long to answer, then cancelled.
   package func end(gracefully: Bool) async {
-    let found = state.get()
-    let pids = (found.pid.map { [$0] } ?? []) + found.belonging
-    for pid in pids where Self.alive(pid) { Darwin.kill(pid, SIGTERM) }
+    var found = state.get()
+    state.update {
+      $0.stopping = true
+      found = $0
+      // Taken, so a second end doesn't let go of them twice.
+      $0.handed = []
+    }
+    // Its program only while it's the process its work named, never a pid reused since.
+    let program = found.identity
+    let handed = found.handed
+    program?.signal(SIGTERM)
     container?.signal(SIGTERM)
+    for programs in handed {
+      for pid in programs.handedMembers() { Darwin.kill(pid, SIGTERM) }
+    }
     let deadline = Date().addingTimeInterval(gracefully ? Container.grace : 0)
     while Date() < deadline {
-      if pids.allSatisfy({ !Self.alive($0) }) && (container?.members().isEmpty ?? true)
-        && endedEvent.hasHappened
+      if !(program?.isAlive ?? false) && (container?.members().isEmpty ?? true)
+        && handed.allSatisfy({ $0.handedMembers().isEmpty }) && endedEvent.hasHappened
       {
         break
       }
       await pause(0.1)
     }
-    for pid in pids where Self.alive(pid) { Darwin.kill(pid, SIGKILL) }
+    program?.signal(SIGKILL)
     if let container {
       let left = await container.kill()
       if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the command runner")) }
+    }
+    for programs in handed {
+      let left = await programs.killHanded()
+      if !left.isEmpty {
+        onWarning(Container.leftMessage(left, of: "what was handed to the process"))
+      }
+      programs.releaseHanded()
     }
     if !(await endedEvent.wait(upTo: .seconds(gracefully ? Container.grace : 1))) {
       state.get().cancel?()
       await endedEvent.wait()
     }
-    container?.remove()
+    // What it handed to another started process keeps the files until that one's done.
+    if let container, !container.hasHandedOver { container.remove() }
   }
 
   /// The value of `body` if it ends within `limit`; nil when it doesn't.

@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - its pid must be a process its work started; any other is answered with an error, and the step fails",
+    "docs/extensions/extension-protocol.md § \"At launch\" - a failed step fails the launch"
+  ],
+  "about": "In a LAUNCH block, a START the wine runner runs sends started naming a process outside the launch (one that cleared its environment and left its session, so nothing ties it to the launch): it's refused, the launch fails at once though the work hangs, the step after it never runs, and the outside process is left running.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "running": [
+      "runner-launch-outside-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

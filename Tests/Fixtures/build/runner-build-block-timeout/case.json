@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long",
+    "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step"
+  ],
+  "about": "A RUN a block runner runs, given --timeout=1s: its two steps each take less than the second, but together more, so the RUN is ended during its second step and fails as a RUN past its --timeout does.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

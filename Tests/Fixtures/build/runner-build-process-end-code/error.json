@@ -1,0 +1,11 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 7
+    }
+  },
+  "message-contains": [
+    "the installer failed"
+  ]
+}

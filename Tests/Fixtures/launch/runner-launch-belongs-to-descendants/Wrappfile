@@ -1,0 +1,10 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-belongs-descendants
+RUN /usr/bin/true
+LAUNCH
+  START wine server AS wineserver
+  RUN wine setup.exe
+  RUN test ! -e "$HOME/child-term.txt" && test -s "$HOME/child.ready" && echo alive > "$HOME/child-alive.txt"
+  STOP wineserver
+  RUN cat "$HOME/child-term.txt" > "$HOME/after-stop.txt"
+END

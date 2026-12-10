@@ -30,6 +30,8 @@ final class PreparedFixture: @unchecked Sendable {
   let copy: URL?
   /// The case's `case.json`, `$SERVER` replaced.
   let info: WrappaTestSupport.JSONValue
+  /// `outside`'s processes, started before the case runs, killed by `cleanUp()`.
+  private(set) var outside: [Process] = []
 
   private init(
     fixture: FixtureCase, server: FixtureHTTPServer?, copy: URL?,
@@ -103,6 +105,7 @@ final class PreparedFixture: @unchecked Sendable {
             .write(to: file, atomically: true, encoding: .utf8)
         }
       }
+      let outside = try await startOutside(in: copy)
       if wantsServer {
         let started = try await FixtureHTTPServer(serving: copy)
         server = started
@@ -117,6 +120,7 @@ final class PreparedFixture: @unchecked Sendable {
         fixture: try FixtureCase(area: original.area, folder: copy), server: server, copy: work,
         info: try WrappaTestSupport.JSONValue(
           data: Data(contentsOf: copy.appending(path: "case.json"))))
+      prepared.outside = outside
       if let server, case .object(let routes)? = prepared.info["server"]?["routes"] {
         server.setRoutes(
           routes.mapValues { list in
@@ -152,7 +156,57 @@ final class PreparedFixture: @unchecked Sendable {
     }
   }
 
+  /// `case.json`'s `outside`, `{"<NAME>": "<tag>"}`: each the test helper, started by the
+  /// test (`--tag=<tag> sleep 300`) outside anything wrappa starts, before the case runs,
+  /// its pid put wherever `$<NAME>` is written, so a handler can name a process that isn't
+  /// its own (Tests/Fixtures/README.md, under "Processes").
+  private static func startOutside(in copy: URL) async throws -> [Process] {
+    let info = try WrappaTestSupport.JSONValue(
+      data: Data(contentsOf: copy.appending(path: "case.json")))
+    guard case .object(let names)? = info["outside"] else { return [] }
+    var started: [Process] = []
+    for case (let name, .string(let tag)) in names {
+      // Outside the case's copy, which no process may be left running from.
+      let ready = try temporaryFolder("outside").appending(path: "\(name).ready")
+      let process = Process()
+      process.executableURL = try builtProductsFolder().appending(path: "wrappa-test-helper")
+      process.arguments = [
+        "--tag=\(tag)", "--ready=\(ready.path(percentEncoded: false))", "sleep", "300",
+      ]
+      process.standardOutput = FileHandle.nullDevice
+      process.standardError = FileHandle.nullDevice
+      try process.run()
+      started.append(process)
+      let deadline = Date().addingTimeInterval(10)
+      var pid: String?
+      while pid == nil && Date() < deadline {
+        let text = (try? String(contentsOf: ready, encoding: .utf8)) ?? ""
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if trimmed.isEmpty {
+          try await Task.sleep(for: .milliseconds(20))
+        } else {
+          pid = trimmed
+        }
+      }
+      guard let pid else {
+        for process in started { process.terminate() }
+        throw Unavailable(description: "the outside process \(tag) didn't start")
+      }
+      for file in try filesToReplace(in: copy) {
+        let url = copy.appending(path: file)
+        let text = try String(contentsOf: url, encoding: .utf8)
+        try text.replacingOccurrences(of: "$\(name)", with: pid)
+          .write(to: url, atomically: true, encoding: .utf8)
+      }
+    }
+    return started
+  }
+
   func cleanUp() {
+    for process in outside where process.isRunning {
+      process.terminate()
+      process.waitUntilExit()
+    }
     server?.stop()
     if let copy { FixtureTree.remove(copy) }
   }
@@ -208,6 +262,14 @@ final class PreparedFixture: @unchecked Sendable {
     if case .array(let absent)? = info["after"]?["absent"] {
       for case .string(let path) in absent {
         #expect(!manager.fileExists(atPath: path), "\(path) is there")
+      }
+    }
+    // `after`'s `running`: tags a process must still be running with (one the case started
+    // outside wrappa, which nothing wrappa does may end).
+    if case .array(let tags)? = info["after"]?["running"] {
+      for case .string(let tag) in tags {
+        let found = try runProgram("/usr/bin/pgrep", ["-f", "--", "--tag=\(tag)"])
+        #expect(!found.output.isEmpty, "no process tagged \(tag) is running: it was ended")
       }
     }
     if case .array(let tags)? = info["after"]?["not-running"] {

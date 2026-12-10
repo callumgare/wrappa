@@ -26,6 +26,7 @@ package final class StartedProcess: Sendable {
     onEnd: @escaping @Sendable () async -> Void = {}
   ) {
     self.name = name
+    self.origin = nil
     self.stage = stage
     self.process = process
     self.container = container
@@ -35,12 +36,17 @@ package final class StartedProcess: Sendable {
     self.onEnd = onEnd
   }
 
+  /// Where its `START` was planned, for a command runner's: what's alive beside a later
+  /// step names it so, named or not.
+  package let origin: String?
+
   /// A command runner's process.
   package init(
-    name: String?, stage: Int, runner: RunnerProcess,
+    name: String?, stage: Int, runner: RunnerProcess, origin: String? = nil,
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onEnd: @escaping @Sendable () async -> Void = {}
   ) {
+    self.origin = origin
     self.name = name
     self.stage = stage
     self.process = nil
@@ -92,7 +98,7 @@ package final class StartedProcess: Sendable {
   }
 
   /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
-  func end() {
+  package func end() {
     if let process, let container { ProgramRunner.end(process, container) }
     if let runner { Task { await runner.end(gracefully: false) } }
   }
@@ -128,9 +134,10 @@ package actor ProcessTable {
     return alive.remove(at: index)
   }
 
-  /// The newest alive process of a name, left in the table: for programs handed to it.
-  package func named(_ name: String) -> StartedProcess? {
-    alive.last { $0.name == name }
+  /// The newest alive process a runner runs that its `START`'s plan names so, named or
+  /// not, left in the table: for programs handed to it.
+  package func started(at origin: String) -> StartedProcess? {
+    alive.last { $0.origin == origin }
   }
 
   /// Takes a process out of the table, if it's still there: for one a signal ends.

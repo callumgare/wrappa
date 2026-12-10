@@ -1,0 +1,11 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "ran past its --timeout of 1s, so it was ended"
+  ]
+}

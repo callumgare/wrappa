@@ -50,6 +50,9 @@ package struct ExecuteRequest: Sendable {
   /// What a request other than `execute` sends instead: a runner's `stop`, its `input`
   /// and `pid` (docs/extensions/extension-protocol.md § "Stopping a started process").
   package var sent: [String: JSONValue]?
+  /// A launch's command runner's `context`: what's alive as the request is sent
+  /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
+  package var context: JSONValue?
 
   package init(
     name: String, phase: ProtocolPhase, input: JSONValue, tree: URL, temp: URL,
@@ -67,18 +70,21 @@ package struct ExecuteRequest: Sendable {
         "path": .string(path), "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
       ]
     }
-    return [
+    var properties: [String: JSONValue] = [
       "input": input, "tree": .string(ExecuteWork.plain(tree)),
       "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
     ]
+    if let context { properties["context"] = context }
+    return properties
   }
 }
 
 /// What an execute step's work tells wrappa of its process, as it goes: each nil where its
 /// step has no process, or isn't a runner's for a `RUN`.
 package struct ProcessHooks: Sendable {
-  /// It started its program: its path and pid.
-  package var started: (@Sendable (String, pid_t) async -> Void)?
+  /// It started its program: its path and pid. Why the pid can't be its program (it
+  /// isn't a process its work started), or nil once it's taken.
+  package var started: (@Sendable (String, pid_t) async -> String?)?
   /// The process is ready.
   package var ready: (@Sendable () async -> Void)?
   /// Programs that belong to a started process, by its place among those alive: why
@@ -86,7 +92,7 @@ package struct ProcessHooks: Sendable {
   package var belongsTo: (@Sendable ([pid_t], Int) async -> String?)?
 
   package init(
-    started: (@Sendable (String, pid_t) async -> Void)? = nil,
+    started: (@Sendable (String, pid_t) async -> String?)? = nil,
     ready: (@Sendable () async -> Void)? = nil,
     belongsTo: (@Sendable ([pid_t], Int) async -> String?)? = nil
   ) {

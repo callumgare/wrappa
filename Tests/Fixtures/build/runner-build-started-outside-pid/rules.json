@@ -1,0 +1,3 @@
+[{"when": {"action": "resolve", "phase": "plan", "command": "wine server"}, "answer": {"handle": true}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine server", "process": {"started-by": "START", "as": "wineserver"}}, "answer": {"steps": [{"execute": {"serve": "wineserver"}, "label": "wine server", "needs": {}, "calls": [], "process": true}]}},
+ {"when": {"provider": "command-runner", "action": "execute", "phase": "build", "input": {"serve": "wineserver"}}, "do": [{"request": {"action": "started", "path": "$HELPER", "pid": {"$number": "$OUTSIDE"}}}, {"hang": true}], "answer": {}}]

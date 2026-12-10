@@ -92,8 +92,11 @@ extension LaunchSession {
 
   /// An execute step's work, started: a command runner's (`hooks` given) sent with no
   /// name, as the command runner's, its process steps telling the launch of the process.
+  /// `context`, a runner's, is sent with it; `handlerPid` is given its handler's process
+  /// once it has started.
   func executeWork(
-    _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil
+    _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil,
+    context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
     guard let program = handler["program"]?.stringValue else {
       throw failure(node, "its handler isn't in the app")
@@ -137,14 +140,19 @@ extension LaunchSession {
     // docs/extensions/extension-protocol.md § "Running a command" - a command runner's
     // execute step is sent as the runner's.
     if hooks != nil { request.provider = .commandRunner }
+    request.context = context
     let log = self.log
     log?.line("\(named) started its handler, \(program)")
     let environment = environment(step: number)
-    return Task { [request] in
+    var sparing: (@Sendable () -> Set<pid_t>)?
+    if let handed { sparing = { Set(handed.handedMembers()) } }
+    return Task { [request, sparing] in
       if let hooks { await responder.hook(hooks) }
       _ = try await ExecuteWork.run(
         .executable(executable), request: request, sandbox: nil, environment: environment,
-        responder: responder, output: { _, line in log?.line("\(named): \(line)") })
+        responder: responder, output: { _, line in log?.line("\(named): \(line)") },
+        onStarted: { pid in handlerPid?.set(pid) },
+        sparing: sparing)
     }
   }
 

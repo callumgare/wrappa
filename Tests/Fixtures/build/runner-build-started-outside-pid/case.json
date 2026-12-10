@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - its pid must be a process its work started; any other is answered with an error, and the step fails"
+  ],
+  "about": "A START the wine runner runs sends started naming a process the test started outside the build: it's refused, the START fails at once (its work ended, though it hangs), and the outside process is left running, never signalled.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "outside": {
+    "OUTSIDE": "runner-outside-$RUN"
+  },
+  "after": {
+    "running": [
+      "runner-outside-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

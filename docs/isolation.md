@@ -364,7 +364,12 @@ that ends a process it `START`ed runs in that `execute`'s sandbox too, with
 one more allowance: it may signal processes outside it, as the process it
 stops is in another sandbox, its `execute`'s, by then
 ([extensions/extension-protocol.md § "Stopping a started process"](extensions/extension-protocol.md#stopping-a-started-process);
-clarified 2026-12-11).
+clarified 2026-12-11). What the `stop` starts is still contained, as a
+step's programs are, and ended once it has answered (clarified
+2026-12-11). A pid a runner's work names in `started` or `belongs-to` must
+be a process in its own sandbox, as wrappa signals it later from outside
+any
+([extensions/extension-protocol.md § "`started`: the process's program"](extensions/extension-protocol.md#started-the-processs-program)).
 
 A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
 not a sandbox. They declare what they need the same way, and wrappa's code

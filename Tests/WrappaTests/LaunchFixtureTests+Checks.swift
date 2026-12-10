@@ -141,9 +141,16 @@ extension LaunchFixtureRun {
     return newest.map { folder.appending(path: $0) }
   }
 
-  /// `after`'s `not-running` tags (any found killed) and `absent` paths.
+  /// `after`'s `running` tags (each must be running: one nothing the launch does may end,
+  /// killed once it's checked), `not-running` tags (any found killed) and `absent` paths.
   func checkAfter() {
     let after = info["after"]
+    if case .array(let tags)? = after?["running"] {
+      for case .string(let tag) in tags {
+        let pids = (try? killTagged(tag)) ?? []
+        #expect(!pids.isEmpty, "no process tagged \(tag) is running: it was ended")
+      }
+    }
     if case .array(let tags)? = after?["not-running"] {
       for case .string(let tag) in tags {
         let pids = (try? killTagged(tag)) ?? []

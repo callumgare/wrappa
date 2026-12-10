@@ -247,6 +247,11 @@ A command runner that takes a `START`'s command runs it as it would a
   alive when it's asked about a command, so for a Wine program run while a
   Wine server is alive it allows the server's socket.
 
+A `RUN` a runner handles keeps its `--timeout`: it covers all of the
+runner's steps, or its work, at build and at launch, and what's still
+running when it's reached is ended as a `RUN`'s command is, failing the
+step (clarified 2026-12-11).
+
 ## Not decided yet
 
 - **Whether a process that ends unexpectedly fails the build** as soon as

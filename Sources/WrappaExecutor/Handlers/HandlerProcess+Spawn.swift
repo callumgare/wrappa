@@ -212,9 +212,16 @@ extension HandlerProcess {
       if signal == SIGKILL { killed = true }
       if signal == SIGTERM && terminatedAt == nil { terminatedAt = .now }
       kill(pid, signal)
-      kill(-pid, signal)
+      // What it handed to a started process is left: its group, which may hold some of
+      // it, is signalled one by one instead.
+      if sparingNow().isEmpty { kill(-pid, signal) }
       for member in sessionMembers() { kill(member, signal) }
     }
+  }
+
+  /// What's spared now: nothing, unless its work handed some of its session over.
+  private func sparingNow() -> Set<pid_t> {
+    sparing?() ?? []
   }
 
   /// Ends what's left of its session once it has exited, before it's reaped: `SIGTERM`
@@ -258,8 +265,9 @@ extension HandlerProcess {
     var pids = [pid_t](repeating: 0, count: Int(count))
     let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
     guard found > 0 else { return [] }
+    let spared = sparingNow()
     return pids.prefix(Int(found)).filter { member in
-      member > 1 && member != pid && getsid(member) == pid
+      member > 1 && member != pid && getsid(member) == pid && !spared.contains(member)
         && ProcessTableScan.facts(of: member) != nil
     }
   }

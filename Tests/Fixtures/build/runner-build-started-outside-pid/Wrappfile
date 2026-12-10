@@ -1,0 +1,4 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-started-outside
+START wine server AS wineserver
+LAUNCH /usr/bin/true

@@ -22,9 +22,8 @@ extension LaunchSession {
     return node.json["handled-by"]?.arrayValue?.first { $0["point"] == "command-runner" }
   }
 
-  /// The runner's steps, in the step's place.
-  func runHandled(_ node: LaunchNode, by handling: JSONValue) async throws(LaunchFailure)
-    -> Flow
+  func runHandledSteps(_ node: LaunchNode, by handling: JSONValue)
+    async throws(LaunchFailure) -> Flow
   {
     let handler = handling["handler"].flatMap { $0 == .null ? nil : $0 }
     let isProcess =
@@ -67,11 +66,52 @@ extension LaunchSession {
     let number = stepsStarted
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
-    let handed = Locked<Set<pid_t>>([])
-    let hooks = ProcessHooks(belongsTo: handOver(by: by, into: handed))
-    let work = try executeWork(step, handler: handler, number: number, temp: temp, hooks: hooks)
+    let handlerPid = Locked<pid_t?>(nil)
+    let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
+    // Once it's over, what's left of its step is the started process's it was handed to.
+    handedSteps[number] = handed
+    defer {
+      handed.seal()
+      handedSteps[number] = nil
+    }
+    let (snapshot, context) = aliveContext(by: by)
+    let hooks = ProcessHooks(belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
+    let work = try executeWork(
+      step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
+      handlerPid: handlerPid, handed: handed)
     try await awaitWork(work, number: number, at: step)
-    await waitForWhatItStarted(started: [], step: number, leaving: handed.get())
+    await waitForWhatItStarted(started: [], step: number, leaving: handed)
+  }
+
+  /// What's alive as a runner's work is sent its `execute`, its processes oldest first,
+  /// each its `as`, its command and whether this runner runs it; `belongs-to`'s `process`
+  /// indexes this, as it was when sent, whatever has ended since
+  /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
+  private func aliveContext(by: String) -> ([AliveProcess], JSONValue) {
+    let snapshot = alive
+    let entries: [JSONValue] = snapshot.map { entry in
+      let argument = entry.node.arguments.first ?? .null
+      let command =
+        RawCommand(json: argument).flatMap { try? $0.shellText() }.map(JSONValue.string)
+        ?? argument
+      let ours = Self.commandRunner(of: entry.node)?["by"]?.stringValue == by
+      return [
+        "as": entry.name.map(JSONValue.string) ?? .null, "command": command,
+        "by-this-handler": .bool(ours),
+      ]
+    }
+    return (snapshot, ["used-in": "launch", "alive": .array(entries)])
+  }
+
+  /// How a runner's work says which program it started: one of its step's, never a
+  /// process outside the launch.
+  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
+  private static func started(
+    _ pid: pid_t, path: String, runner: RunnerProcess, step: LaunchHanded
+  ) -> String? {
+    guard step.isStepMember(pid) else { return "it isn't a process its work started" }
+    runner.started(path: path, pid: pid)
+    return nil
   }
 
   /// A runner's work for a `RUN` given a signal that takes its process: the program it
@@ -91,18 +131,28 @@ extension LaunchSession {
       onWarning: { [log] in log?.line($0) })
     runnerSteps[number] = runner
     defer { runnerSteps[number] = nil }
-    let handed = Locked<Set<pid_t>>([])
+    let handlerPid = Locked<pid_t?>(nil)
+    let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
+    handedSteps[number] = handed
+    defer {
+      handed.seal()
+      handedSteps[number] = nil
+    }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
+    let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(
       started: { path, pid in
-        runner.started(path: path, pid: pid)
+        if let why = Self.started(pid, path: path, runner: runner, step: handed) { return why }
         let monitored = MonitoredProcess(
           name: nil, pid: pid, path: path, folder: folder,
-          exitStatus: { RunnerProcess.alive(pid) ? nil : 0 })
+          exitStatus: { runner.exitStatus })
         await self.armRunnerStep(options, number: number, monitored: monitored, at: node)
+        return nil
       },
-      belongsTo: handOver(by: by, into: handed))
-    let work = try executeWork(step, handler: handler, number: number, temp: temp, hooks: hooks)
+      belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
+    let work = try executeWork(
+      step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
+      handlerPid: handlerPid, handed: handed)
     var failed: LaunchFailure?
     do throws(LaunchFailure) {
       try await awaitWork(work, number: number, at: step)
@@ -110,7 +160,7 @@ extension LaunchSession {
       failed = error
     }
     runner.workEnded(failure: failed?.message)
-    await waitForWhatItStarted(started: [], step: number, leaving: handed.get())
+    await waitForWhatItStarted(started: [], step: number, leaving: handed)
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
     signals.endings[number] = nil
@@ -157,10 +207,13 @@ extension LaunchSession {
         try await Self.askStop(
           executable, input: input, pid: pid, temp: temp, environment: environment, log: log)
       }, onWarning: { log?.line("\(node.named): \($0)") })
+    let handlerPid = Locked<pid_t?>(nil)
+    let own = LaunchHanded(step: number, processes: processes, handler: handlerPid)
     let hooks = ProcessHooks(
-      started: { path, pid in runner.started(path: path, pid: pid) },
+      started: { path, pid in Self.started(pid, path: path, runner: runner, step: own) },
       ready: { runner.ready() })
-    let work = try executeWork(step, handler: handler, number: number, temp: temp, hooks: hooks)
+    let work = try executeWork(
+      step, handler: handler, number: number, temp: temp, hooks: hooks, handlerPid: handlerPid)
     handlerWork[number] = work
     Task {
       do {
@@ -173,7 +226,13 @@ extension LaunchSession {
       await self.runnerEnded(number)
     }
     runner.cancelling { work.cancel() }
-    guard let pid = await runner.waitStarted(), let path = runner.path else {
+    // A quit ends it while it's waited for, as a START's wait is ended.
+    let started = await withTaskCancellationHandler {
+      await runner.waitStarted()
+    } onCancel: {
+      work.cancel()
+    }
+    guard let pid = started, let path = runner.path else {
       await runner.end(gracefully: false)
       if quitSignal != nil { return }
       throw failure(
@@ -182,7 +241,7 @@ extension LaunchSession {
     let monitored = MonitoredProcess(
       name: node.asName, pid: pid, path: path,
       folder: temp.appending(path: "process", directoryHint: .isDirectory),
-      exitStatus: { runner.isAlive ? nil : 0 })
+      exitStatus: { runner.exitStatus })
     alive.append(
       AliveProcess(
         name: node.asName, runner: runner, pid: pid, step: number, monitored: monitored,
@@ -198,7 +257,12 @@ extension LaunchSession {
     if let ready {
       try await waitUntilReady(node, ready) { _ = await runner.wait() }
     } else if step.json["ready"]?.boolValue == true {
-      guard await runner.waitReady() else {
+      let ready = await withTaskCancellationHandler {
+        await runner.waitReady()
+      } onCancel: {
+        Task { await runner.end(gracefully: false) }
+      }
+      guard ready else {
         if quitSignal != nil { return }
         throw failure(
           node,
@@ -216,27 +280,38 @@ extension LaunchSession {
   /// How a runner's work for a `RUN` hands programs to a started process it runs, by its
   /// place among the processes alive, oldest first
   /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
-  private func handOver(by: String, into handed: Locked<Set<pid_t>>)
+  /// `process` indexes `snapshot`, what was alive when its `execute` was sent.
+  private func handOver(by: String, snapshot: [AliveProcess], into handed: LaunchHanded)
     -> @Sendable ([pid_t], Int) async -> String?
   {
     { pids, index in
-      await self.handOver(pids, to: index, by: by, into: handed)
+      Self.handOver(pids, to: index, by: by, snapshot: snapshot, into: handed)
     }
   }
 
-  private func handOver(
-    _ pids: [pid_t], to index: Int, by: String, into handed: Locked<Set<pid_t>>
+  private static func handOver(
+    _ pids: [pid_t], to index: Int, by: String, snapshot: [AliveProcess],
+    into handed: LaunchHanded
   ) -> String? {
-    guard alive.indices.contains(index) else {
-      return "there's no process \(index) alive: \(alive.count) are"
+    guard snapshot.indices.contains(index) else {
+      return "there's no process \(index) alive: \(snapshot.count) were"
     }
-    let entry = alive[index]
+    let entry = snapshot[index]
+    let named = entry.name ?? "unnamed"
     let runBy = Self.commandRunner(of: entry.node)?["by"]?.stringValue
     guard let runner = entry.runner, runBy == by else {
-      return "process \(index) (\(entry.name ?? "unnamed")) isn't one it runs"
+      return "process \(index) (\(named)) isn't one it runs"
     }
-    runner.adopt(pids)
-    handed.update { $0.formUnion(pids) }
+    guard runner.isAlive else { return "process \(index) (\(named)) isn't alive" }
+    // Only programs its command started, of its step's, are handed over:
+    // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+    let refused = handed.handOver(pids)
+    guard refused.isEmpty else {
+      return "\(refused.map(String.init).joined(separator: ", ")) "
+        + (refused.count == 1 ? "isn't a program" : "aren't programs")
+        + " its command started"
+    }
+    guard runner.adopt(handed) else { return "process \(index) (\(named)) is being stopped" }
     return nil
   }
 

@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - each pid must be a program its command started; naming any other is answered with an error, and the step fails"
+  ],
+  "about": "A RUN the wine runner handles sends belongs-to naming a process the test started outside the build: it's refused, the RUN fails at once (its work ended, though it hangs), and the outside process is left running, though the server it was handed to is stopped when the build ends.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "outside": {
+    "OUTSIDE": "runner-outside-$RUN"
+  },
+  "after": {
+    "running": [
+      "runner-outside-$RUN"
+    ],
+    "not-running": [
+      "runner-server-$RUN"
+    ]
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

@@ -185,7 +185,11 @@ Every message is an object with a `type`.
     its `as` and its `target`
     ([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
     `platform`, `states` and `alive` are sent in a build's `plan` phase
-    only: a launch's are known only when it's reached.
+    only: a launch's are known only when it's reached. The exception is a
+    command runner's `execute` in the `launch` phase, sent `context.alive`
+    as it is when the request is sent, its processes only, as there are no
+    mounts at launch, for `belongs-to` to name one by (clarified
+    2026-12-11).
     A runner uses it to allow what a step needs to reach a process it runs.
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
@@ -692,6 +696,17 @@ a code instruction's work
   know. Sent by a step not marked `process`, or twice, it's answered with an
   `error`; an execute step marked `process` that answers without sending it
   fails.
+- **The pid must be a process its work started** (clarified 2026-12-11): in
+  a build, one in its work's sandbox; at launch, one of its step's
+  ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
+  wrappa signals it later, so any other is answered with an `error`, and
+  the step fails at once, its work ended without waiting for its answer.
+  wrappa never signals a process that has taken the pid since.
+- **Its exit status is its work's** (clarified 2026-12-11): the program
+  isn't wrappa's child, so a `PROCESS … --end` watching it gets `0` once
+  the program has ended and its work has answered, `1` once the work has
+  failed
+  ([wrappfile/states-and-signals.md § "A trigger's data"](../wrappfile/states-and-signals.md#a-triggers-data)).
 
 ### `ready`: the process is ready
 
@@ -717,13 +732,21 @@ a code instruction's work
   its command started that serve a started process rather than the step:
   Wine's own services, started by a Wine program but serving the server.
   `process` is that process's position among `context.alive`'s processes,
-  and must be one this handler runs.
+  and must be one this handler runs, named with `AS` or not. At launch,
+  `context.alive` is what was alive when the `execute` was sent, whatever
+  has ended since (clarified 2026-12-11).
 - **wrappa hands them over**: the `RUN`'s clean-up leaves them
   ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
-  and they're stopped with that process.
+  and they're stopped with that process. From then on they, and everything
+  they start, before and after, belong to that process, at build and at
+  launch alike: its `STOP`, the end of its stage, the build's end or the
+  launch's quit end all of it (clarified 2026-12-11).
 - **It's not declared**, as which programs start is the work's own to know.
   Naming a process the handler doesn't run, or one not alive, is answered
-  with an `error`.
+  with an `error`. So is a pid that isn't a program its command started (in
+  a build, one in its work's sandbox; at launch, one of its step's), which
+  also fails the step at once, its work ended, as wrappa would signal it
+  later (clarified 2026-12-11).
 
 ### `set-aside`: moving a target's contents aside
 

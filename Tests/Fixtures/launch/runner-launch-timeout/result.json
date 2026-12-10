@@ -1,0 +1,1 @@
+{"exit-status": 1, "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "ran past its --timeout of 1s, so it was ended"}}, {"kind": "finished", "exit-status": 1}]}], "files": {"$HOME/after": {"$absent": true}}}

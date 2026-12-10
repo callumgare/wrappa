@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-belongs-outside
+START wine server AS wineserver
+RUN wine setup.exe
+STOP wineserver
+LAUNCH /usr/bin/true

@@ -1,0 +1,5 @@
+[
+  {"$inOrder": [
+    {"kind": "trigger", "signal": "ended", "data": {"code": 1}, "replayed": false}
+  ], "$only": {"kind": "trigger"}}
+]

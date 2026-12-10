@@ -24,21 +24,8 @@ extension Builder {
     let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
     var placed: [PlacedMount] = []
     if !needs.mounts.isEmpty { placed = try await context.placeMounts(needs.mounts) }
-    var sandbox = await context.handlerSandbox(
-      own: implementation.own, exact: implementation.exact, network: needs.network)
-    // docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
-    // a RUN or START is contained, as the RUN's command would be.
-    if let runner {
-      if let own = runner.temporary { sandbox.readWrite.append(own) }
-      if let container = runner.container { sandbox.containerRules = container.profileRules }
-    }
-    let searchPath = try await context.usePrograms([])
-    let environment = [
-      "PATH": (implementation.pathFolders + needs.searchPath + searchPath)
-        .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-        .joined(separator: ":"),
-      "LANG": "en_US.UTF-8",
-    ]
+    let (sandbox, environment) = try await workSandbox(
+      implementation, needs: needs, context: context, runner: runner)
     runner?.made?(sandbox, environment)
     let access = await context.access
     var rules = ExecuteRules(
@@ -67,6 +54,10 @@ extension Builder {
     if let hooks = runner?.hooks { await responder.hook(hooks) }
     let onEvent = self.onEvent
     let buildID = self.buildID
+    var sparing: (@Sendable () -> Set<pid_t>)?
+    if let container = runner?.container {
+      sparing = { Set(container.handedMembers()) }
+    }
     do {
       try await ExecuteWork.run(
         implementation,
@@ -87,12 +78,37 @@ extension Builder {
                 "source": ["step": step.json], "stream": .string(stream.rawValue),
                 "line": .string(line),
               ]))
-        }, helloTimeLimit: wrappa.handlers.limits.hello)
+        }, helloTimeLimit: wrappa.handlers.limits.hello,
+        sparing: sparing)
     } catch {
       await context.removeMounts(placed)
       throw error
     }
     await context.removeMounts(placed)
+  }
+
+  /// An execute step's sandbox and environment: its handler's own, with what its needs
+  /// grant, and for a runner's work its containment and temporary folder.
+  private func workSandbox(
+    _ implementation: HandlerImplementation, needs: GrantedNeeds, context: BuildStepContext,
+    runner: RunnerWork?
+  ) async throws -> (SandboxProfile, [String: String]) {
+    var sandbox = await context.handlerSandbox(
+      own: implementation.own, exact: implementation.exact, network: needs.network)
+    // docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
+    // a RUN or START is contained, as the RUN's command would be.
+    if let runner {
+      if let own = runner.temporary { sandbox.readWrite.append(own) }
+      if let container = runner.container { sandbox.containerRules = container.profileRules }
+    }
+    let searchPath = try await context.usePrograms([])
+    let environment = [
+      "PATH": (implementation.pathFolders + needs.searchPath + searchPath)
+        .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+        .joined(separator: ":"),
+      "LANG": "en_US.UTF-8",
+    ]
+    return (sandbox, environment)
   }
 
   /// The file a handler runs as, hashed as it's run or copied: it must be the file the

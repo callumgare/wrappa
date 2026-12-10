@@ -2,55 +2,6 @@ import Foundation
 import WrappaCoreInstructions
 import WrappaExtensionKit
 
-/// What an execute step's work may ask of wrappa, as its use was planned: its calls as
-/// declared, its downloads, whether it may ask for downloads it didn't list, its use's
-/// signals by the handler's own names, and whether it's the process a use runs as one
-/// (docs/extensions/extension-protocol.md § "The handler's requests").
-package struct ExecuteRules: Sendable {
-  /// Each call as its `describe` declared it: `instruction`, `options`, `arguments`.
-  package var calls: [JSONValue]
-  /// Each declared download: `path`, and `checksum` where it's pinned.
-  package var downloads: [JSONValue]
-  package var unlistedDownloads: Bool
-  /// The use's folder, which a relative path of the Mac's it asks to download is in, as
-  /// its declared ones were; nil where none is (a launch's).
-  package var folder: URL?
-  /// Each signal it may trigger, by the handler's name, its data's schema.
-  package var signals: [String: JSONValue]
-  package var process: Bool
-  package var ready: Bool
-
-  package init(
-    calls: [JSONValue], downloads: [JSONValue], unlistedDownloads: Bool,
-    signals: [String: JSONValue], process: Bool, ready: Bool
-  ) {
-    self.calls = calls
-    self.downloads = downloads
-    self.unlistedDownloads = unlistedDownloads
-    self.signals = signals
-    self.process = process
-    self.ready = ready
-  }
-
-  /// A call as a line shows it, for a failure to name: its instruction, options and
-  /// arguments, text as it is.
-  package static func shown(_ call: JSONValue) -> String {
-    var words = [call["instruction"]?.stringValue ?? call["instruction"]?.jsonText ?? "?"]
-    for option in call["options"]?.arrayValue ?? [] {
-      let name = option["name"]?.stringValue ?? "?"
-      if let value = option["value"] {
-        words.append("--\(name)=\(value.stringValue ?? value.jsonText)")
-      } else {
-        words.append("--\(name)")
-      }
-    }
-    for argument in call["arguments"]?.arrayValue ?? [] {
-      words.append(argument.stringValue ?? argument.jsonText)
-    }
-    return words.joined(separator: " ")
-  }
-}
-
 /// Answers an execute step's own requests while its work runs: each `call` the next one
 /// declared, each `download` one declared (or any, with `unlisted-downloads`), each
 /// `trigger` a signal its use declared with data that fits it, `started` and `ready` as
@@ -165,6 +116,20 @@ package actor ExecuteResponder: HandlerResponder {
     return HandlerRequestRefused(description: answered ?? message)
   }
 
+  /// A refusal that ends its work at once, rather than once it answers: it named a
+  /// process wrappa would otherwise signal, and isn't let go on as if it hadn't.
+  private func refuseFatally(_ message: String) -> HandlerRequestRefused {
+    let refused = refuse(message)
+    wasAborted = true
+    aborted.signal()
+    return refused
+  }
+
+  /// Whether a refusal ended its work at once.
+  private(set) var wasAborted = false
+  /// Happens when a refusal ends its work at once, or once its work has answered.
+  nonisolated let aborted = OneTimeEvent()
+
   /// What failed the step, as a handler may be told it: each refusal as it was answered.
   package func failuresTold() -> [String] {
     violationsTold + failures().dropFirst(violations.count)
@@ -273,8 +238,10 @@ package actor ExecuteResponder: HandlerResponder {
     else {
       throw refuse("\(named) sent started without its program's path and pid")
     }
+    if let why = await hooks.started?(path, pid_t(pid)) {
+      throw refuseFatally("\(named) sent started naming pid \(pid), but \(why)")
+    }
     startedSent = true
-    await hooks.started?(path, pid_t(pid))
     return ["ok": true]
   }
 
@@ -308,11 +275,16 @@ package actor ExecuteResponder: HandlerResponder {
       found.append(pid_t(number))
     }
     if let why = await handOver(found, index) {
-      throw refuse("\(named) sent belongs-to, but \(why)")
+      throw refuseFatally(
+        "\(named) sent belongs-to naming pid "
+          + found.map(String.init).joined(separator: ", ") + ", but \(why)")
     }
     return ["ok": true]
   }
 }
+
+/// A refusal ended an execute step's work before it answered.
+private struct Aborted: Error {}
 
 package enum ExecuteWork {
   /// A folder's path as a handler is given it: without a trailing `/`.
@@ -327,18 +299,48 @@ package enum ExecuteWork {
     environment: [String: String], responder: ExecuteResponder,
     output: @escaping @Sendable (OutputStream, String) -> Void,
     log: @escaping @Sendable (String) -> Void = { _ in },
-    helloTimeLimit: Duration = .seconds(10)
+    helloTimeLimit: Duration = .seconds(10),
+    onStarted: @Sendable (pid_t) -> Void = { _ in },
+    sparing: (@Sendable () -> Set<pid_t>)? = nil
   ) async throws -> JSONValue {
     let process = try await HandlerProcess.start(
       implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
       environment: environment, log: log, output: output, temporaryRoot: request.temp,
       helloTimeLimit: helloTimeLimit)
+    // What its work handed over outlives it, though it's in its session:
+    // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+    if let sparing { process.spare(sparing) }
+    onStarted(process.pid)
     let answer: HandlerAnswer
     do {
-      answer = try await process.send(
-        provider: request.provider, action: request.action, phase: request.phase,
-        name: request.provider.registersNames ? request.name : nil,
-        properties: request.properties, responder: responder)
+      // A refusal that ends the work (a pid that isn't its own) cancels it at once.
+      answer = try await withThrowingTaskGroup(of: HandlerAnswer?.self) { group in
+        group.addTask {
+          defer { responder.aborted.signal() }
+          return try await process.send(
+            provider: request.provider, action: request.action, phase: request.phase,
+            name: request.provider.registersNames ? request.name : nil,
+            properties: request.properties, responder: responder)
+        }
+        group.addTask {
+          await responder.aborted.wait()
+          return nil
+        }
+        while let next = try await group.next() {
+          if let next { return next }
+          if await responder.wasAborted {
+            group.cancelAll()
+            throw Aborted()
+          }
+        }
+        throw CancellationError()
+      }
+    } catch is Aborted {
+      await process.end()
+      let failures = await responder.failures()
+      let told = await responder.failuresTold()
+      throw ExecuteFailed(
+        failures.joined(separator: "; "), forHandler: told.joined(separator: "; "))
     } catch {
       // Ending it cancels what it asked for and waits for it: a build interrupted, or
       // work that failed, leaves no call running.

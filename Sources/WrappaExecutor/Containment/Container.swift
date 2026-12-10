@@ -22,13 +22,92 @@ package final class Container: Sendable {
   /// process is given to end before it's killed: ten seconds each
   /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
   package static let grace: Double = 10
-  /// Processes in the sandbox handed to another, which it leaves alone
-  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
-  private let spared = Locked<Set<pid_t>>([])
 
-  /// Leaves processes alone from now on: they belong to a started process.
-  package func spare(_ pids: [pid_t]) {
-    spared.update { $0.formUnion(pids) }
+  /// Processes in the sandbox handed to a started process, with what they start, which
+  /// its own clean-up leaves alone, and the started process ends
+  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  private struct Handed {
+    var lineage = Lineage()
+    /// Its step is over: whatever's left in the sandbox is the started process's.
+    var sealed = false
+    /// Who still needs the marker and control files: its step, and each started process
+    /// handed some of it.
+    var holders = 1
+    var tracking: Task<Void, Never>?
+  }
+  private let handed = Locked(Handed())
+
+  /// Hands processes in the sandbox to a started process: from now on they, and what
+  /// they start, aren't its own. Returns those of `pids` that aren't in it, none of which
+  /// are handed.
+  package func handOver(_ pids: [pid_t]) -> [pid_t] {
+    let members = rawMembers().compactMap(ProcessRelations.init)
+    var refused: [pid_t] = []
+    handed.update {
+      refused = $0.lineage.add(pids, among: members)
+      // What's handed is looked at often while its step runs, so a child it starts is
+      // found before its parent ends and it's reparented.
+      if $0.tracking == nil && !$0.lineage.isEmpty {
+        $0.tracking = Task { [weak self] in
+          while !Task.isCancelled {
+            await pause(0.25)
+            guard let self else { return }
+            _ = self.split()
+          }
+        }
+      }
+    }
+    return refused
+  }
+
+  /// Its step is over: from now on, whatever's in the sandbox is the started process's
+  /// it was handed to; nothing is its own.
+  package func seal() {
+    handed.update {
+      $0.sealed = true
+      $0.tracking?.cancel()
+      $0.tracking = nil
+    }
+  }
+
+  /// Whether some of it was handed to a started process.
+  package var hasHandedOver: Bool { !handed.get().lineage.isEmpty }
+
+  /// Another holds the marker and control files until it calls `release()`.
+  package func retain() {
+    handed.update { $0.holders += 1 }
+  }
+
+  /// Its holder is done with it: the files are removed once every holder is.
+  package func release() {
+    var last = false
+    handed.update {
+      $0.holders -= 1
+      last = $0.holders <= 0
+      if last {
+        $0.tracking?.cancel()
+        $0.tracking = nil
+      }
+    }
+    if last { remove() }
+  }
+
+  /// The processes alive in the sandbox, split into those handed over and its own.
+  private func split() -> (handed: [pid_t], own: [pid_t]) {
+    let all = rawMembers()
+    let state = handed.get()
+    if state.sealed { return (all, []) }
+    if state.lineage.isEmpty { return ([], all) }
+    let members = all.compactMap(ProcessRelations.init)
+    var found: (handed: [pid_t], own: [pid_t]) = ([], [])
+    handed.update { found = $0.lineage.split(members) }
+    return found
+  }
+
+  /// The processes handed over alive now, with what they started: once its step is
+  /// over, all of the sandbox's.
+  package func handedMembers() -> [pid_t] {
+    hasHandedOver ? split().handed : []
   }
 
   /// Makes the marker and control files, in a folder of their own.
@@ -55,8 +134,14 @@ package final class Container: Sendable {
       """
   }
 
-  /// The processes alive in the step's sandbox: every process on the Mac checked once.
+  /// The processes alive in the step's sandbox, but those handed to a started process:
+  /// every process on the Mac checked once.
   package func members() -> [pid_t] {
+    split().own
+  }
+
+  /// Every process alive in the step's sandbox, those handed over too.
+  private func rawMembers() -> [pid_t] {
     let marker = Self.real(marker)
     let control = Self.real(control)
     // Both files there, and wrappa's own process (never sandboxed) not matching, or
@@ -66,14 +151,12 @@ package final class Container: Sendable {
       !Self.isMember(getpid(), marker: marker, control: control)
     else { return [] }
     let me = getpid()
-    let spared = spared.get()
     return Self.allProcesses().filter {
-      $0 > 1 && $0 != me && !spared.contains($0)
-        && Self.isMember($0, marker: marker, control: control)
+      $0 > 1 && $0 != me && Self.isMember($0, marker: marker, control: control)
     }
   }
 
-  /// Sends a signal to every process in the sandbox.
+  /// Sends a signal to every process in the sandbox, but those handed over.
   package func signal(_ signal: Int32) {
     for pid in members() { Darwin.kill(pid, signal) }
   }
@@ -104,11 +187,13 @@ package final class Container: Sendable {
     return await kill()
   }
 
-  /// Kills what's in the sandbox, so none of it can start another process meanwhile:
+  /// Kills what's in the sandbox (but what's handed over; or, `handed`, only that), so
+  /// none of it can start another process meanwhile:
   /// each is stopped (`SIGSTOP`) until a check finds none it hadn't, then all are sent
   /// `SIGKILL`, then `SIGCONT`, for the kernel to finish them. Returns what's still alive
   /// a few seconds later: one stuck in the kernel, which no signal ends.
-  package func kill() async -> [pid_t] {
+  package func kill(handed: Bool = false) async -> [pid_t] {
+    let members = { handed ? self.handedMembers() : self.members() }
     var stopped: Set<pid_t> = []
     for _ in 0..<50 {
       let found = Set(members()).subtracting(stopped)
@@ -118,9 +203,9 @@ package final class Container: Sendable {
     }
     let end = Date().addingTimeInterval(5)
     repeat {
-      let members = Set(members()).union(stopped)
-      for pid in members { Darwin.kill(pid, SIGKILL) }
-      for pid in members { Darwin.kill(pid, SIGCONT) }
+      let found = Set(members()).union(stopped)
+      for pid in found { Darwin.kill(pid, SIGKILL) }
+      for pid in found { Darwin.kill(pid, SIGCONT) }
       stopped = []
       await pause(0.1)
     } while !members().isEmpty && Date() < end
@@ -162,6 +247,12 @@ package final class Container: Sendable {
   private static func real(_ url: URL) -> String {
     Access.realPath(url).path(percentEncoded: false)
   }
+}
+
+extension Container: HandedPrograms {
+  package func retainHanded() { retain() }
+  package func releaseHanded() { release() }
+  package func killHanded() async -> [pid_t] { await kill(handed: true) }
 }
 
 struct ContainerError: Error, CustomStringConvertible {

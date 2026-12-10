@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - each trigger carries what its watcher found: a PROCESS … --end's exit code, an integer",
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - a runner's process's exit status is its work's: 0 when it answered, 1 when it failed"
+  ],
+  "about": "A RUN the wine runner runs as a process, given --monitor-process: its program ends, then its work fails; the signal's PROCESS --end triggers once, its code 1, the work's, not a 0 for every ending; the RUN fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR",
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

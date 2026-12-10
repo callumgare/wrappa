@@ -102,6 +102,10 @@ package enum ProgramRunner {
 package struct TimedOut: Error, CustomStringConvertible {
   var seconds: Double
 
+  package init(seconds: Double) {
+    self.seconds = seconds
+  }
+
   package var description: String {
     let shown = seconds == seconds.rounded() ? "\(Int(seconds))s" : "\(seconds)s"
     return "ran past its --timeout of \(shown), so it was ended"

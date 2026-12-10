@@ -56,6 +56,15 @@ package final class HandlerProcess: @unchecked Sendable {
   var killed = false
   /// How long what's left of its session has after `SIGTERM`.
   var grace: Duration = .seconds(10)
+  /// What in its session its work handed to a started process, which ending it leaves;
+  /// nil when it handed nothing, so its group is signalled whole.
+  /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+  var sparing: (@Sendable () -> Set<pid_t>)?
+
+  /// Leaves what `spared` gives alone when it's ended, as what's left of its session is.
+  package func spare(_ spared: @escaping @Sendable () -> Set<pid_t>) {
+    reaping.withLock { sparing = spared }
+  }
 
   /// One of wrappa's requests, from when its id is given until it's answered: its
   /// outcome is kept when it comes before anything waits for it (a time limit, a

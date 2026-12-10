@@ -845,6 +845,49 @@ the launch's session folder it would be open on is made from M4c. The program's 
 descriptor itself, opened to append, not a pipe the launcher relays, so
 they're in the log as written whatever becomes of the launcher.
 
+## Programs a handler names
+
+*Agreed, 2026-12-11, in M5e's review*: how wrappa checks, and keeps track
+of, the processes a command runner's work names, in `started` and
+`belongs-to`
+([extensions/extension-protocol.md § "`started`: the process's program"](extensions/extension-protocol.md#started-the-processs-program)),
+as wrappa, unsandboxed, later signals them.
+
+- **A named pid must be the step's.** In a build, a process in the work's
+  sandbox (its `Container`'s members, the marker and control files); at
+  launch, one of the step's (its `WRAPPA_LAUNCH`, or its handler's session
+  or children, as `LaunchProcesses` finds them). Anything else is refused,
+  and the work is ended at once, rather than left to answer: a refusal it
+  ignored would leave the step waiting.
+- **A pid is remembered with its start time** (`ProcessIdentity`,
+  `proc_pidinfo`'s `pbi_start_tvsec`/`usec`), and signalled only while a
+  process with that pid started then: never another process that has the
+  pid since.
+- **Programs handed over are tracked by their `Lineage`**: the programs
+  named, what has them as a parent, and anything in a process group or
+  session of their own (one no other of the step's processes was in when
+  they were handed over). What's found is remembered each time it's looked
+  for (every 250 ms while the `RUN` runs, and at each of its clean-up's
+  looks), so a child stays found once its parent ends. Once the `RUN` is
+  over, everything left of its step is the started process's: in a build,
+  the rest of its sandbox was ended by then, and nothing else can join it;
+  at launch, the rest was waited for. The started process's stop, the
+  launch's quit and the build's end then end all of it, and only then are
+  the `RUN`'s marker and control files removed. A descendant that leaves
+  its session through a parent that ends before it's ever looked at is
+  counted as the `RUN`'s own: best effort, as containment is
+  ([isolation.md](isolation.md)).
+- **The handler's own session is spared what it handed over**: ending a
+  handler's process signals its group and session
+  ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)),
+  and a program its work started without leaving them would end with it.
+  Once anything is handed over, its session's members are signalled one by
+  one, those handed over left.
+- **A runner's process's exit status is its work's**: its program isn't
+  wrappa's child, so its own status can't be read; a watcher's `PROCESS
+  … --end` gets 0 once the program has ended and its work answered, 1 when
+  the work failed.
+
 ## The parser and the planner
 
 *Idea. Callum and Claude, 2026-11-16*, from the language review

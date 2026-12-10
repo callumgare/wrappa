@@ -1,0 +1,1 @@
+{"exit-status": 1, "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "isn't a process its work started"}}, {"kind": "finished", "exit-status": 1}]}], "files": {"$HOME/after": {"$absent": true}}}

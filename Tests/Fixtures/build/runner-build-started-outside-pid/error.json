@@ -1,0 +1,12 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "sent started naming pid $OUTSIDE",
+    "isn't a process its work started"
+  ]
+}

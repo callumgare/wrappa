@@ -216,7 +216,7 @@ extension LaunchSession {
   }
 
   /// `--timeout`, in seconds; nil without one.
-  private func timeoutSeconds(_ node: LaunchNode) throws(LaunchFailure) -> Double? {
+  func timeoutSeconds(_ node: LaunchNode) throws(LaunchFailure) -> Double? {
     guard let tagged = node.options("timeout").last else { return nil }
     let given = try value(tagged, at: node)
     guard let text = given.stringValue, let seconds = DurationText.seconds(text), seconds > 0

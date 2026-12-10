@@ -313,28 +313,6 @@ extension Planning {
     return states
   }
 
-  /// What's alive beside the use: each process its `as`, its command, and whether this
-  /// handler runs it (`by-this-handler`: a use of this instruction started it, or this
-  /// runner runs it), and each mount its `target`, in the order they were started or
-  /// mounted (docs/extensions/extension-protocol.md § "The actions" - `alive`).
-  func codeAlive(_ useName: String, runner: String? = nil) -> [JSONValue] {
-    processes.alive.reversed().map { entry in
-      let argument = entry.node["arguments"]?.arrayValue?.first ?? .null
-      let name = entry.name.map(JSONValue.string) ?? .null
-      switch entry.kind {
-      case .process:
-        let command =
-          WrappaExtensionKit.RawCommand(json: argument).flatMap { try? $0.shellText() }
-          .map(JSONValue.string) ?? argument
-        let ours =
-          runner.map { entry.runBy == $0 } ?? (!useName.isEmpty && entry.via.contains(useName))
-        return ["as": name, "command": command, "by-this-handler": .bool(ours)]
-      case .mount:
-        return ["as": name, "target": argument["target"] ?? argument]
-      }
-    }
-  }
-
   /// `returns`: given when, and only when, the signature returns a handle, the place of a
   /// step in `steps` (docs/extensions/extension-protocol.md § "The actions").
   private mutating func checkedReturns(

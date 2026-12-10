@@ -136,6 +136,14 @@ A case that starts processes may also have:
   (`Configuration.searchPath`). Without one, a case is given macOS's own
   (`/usr/bin`, `/bin`, `/usr/sbin`, `/sbin`), so it plans the same whatever
   the test's `PATH` holds. A `plan/` or `lint/` case takes it too.
+- `case.json`'s `outside`, `{"<NAME>": "<tag>"}`: for each, the test helper
+  is started by the test itself (`--tag=<tag> sleep 300`), outside anything
+  wrappa starts, before the case runs, and its pid put wherever `$<NAME>` is
+  written in the case's copy, so a handler can name a process that isn't
+  its own. It's killed once the case has run. A `build/` case takes it.
+- `case.json`'s `after`'s `running`: tags a process must still be running
+  with once the case has run, as one the case started outside wrappa, which
+  nothing wrappa does may end. A `launch/` case kills it once it's checked.
 - `case.json`'s `after`'s `not-running`: tags no process may be running
   with once the case has run, built or not. Any found is killed, so no test
   leaves one behind.

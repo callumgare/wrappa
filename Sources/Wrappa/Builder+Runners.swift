@@ -40,7 +40,15 @@ extension Builder {
     // for all of its runner's steps.
     let placed = try await context.placeMounts(specs)
     do {
-      try await runnerSteps(planned, handling, at: place)
+      // docs/wrappfile/instructions.md § "RUN" - `--timeout` ends a handled RUN's work as
+      // it ends a RUN's command, and fails the step.
+      let limit = planned.options.first { $0.name == "timeout" }?.value?.stringValue
+        .flatMap(DurationText.seconds)
+      if planned.keyword == "RUN", let limit {
+        try await Self.within(limit) { try await self.runnerSteps(planned, handling, at: place) }
+      } else {
+        try await runnerSteps(planned, handling, at: place)
+      }
     } catch {
       await context.removeMounts(placed)
       throw error
@@ -87,7 +95,8 @@ extension Builder {
     _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
-    defer { container.remove() }
+    // What it handed to a started process keeps the files until that process is done.
+    defer { container.release() }
     let hooks = ProcessHooks(
       belongsTo: belongsTo(planned, handling, container: container, session: place.execute.session))
     do {
@@ -96,12 +105,27 @@ extension Builder {
         runner: RunnerWork(container: container, hooks: hooks))
     } catch {
       _ = await container.stop()
+      container.seal()
       throw error
     }
     let left = await container.settle()
+    container.seal()
     if !left.isEmpty {
       warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
     }
+  }
+
+  /// How a runner's work says which program it started: a process in its own sandbox,
+  /// never one outside it.
+  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
+  private static func started(
+    _ pid: pid_t, path: String, runner: RunnerProcess, container: Container
+  ) -> String? {
+    guard container.members().contains(pid) else {
+      return "it isn't a process its work started"
+    }
+    runner.started(path: path, pid: pid)
+    return nil
   }
 
   /// A runner's work for a `RUN` given a signal that takes its process: the program it
@@ -113,7 +137,7 @@ extension Builder {
     _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
-    defer { container.remove() }
+    defer { container.release() }
     let runner = RunnerProcess(
       stopInput: nil, stopLimit: wrappa.handlers.limits.stop, container: container,
       askStop: { _, _ in }, onWarning: warning(at: place.execute.step.at))
@@ -122,11 +146,13 @@ extension Builder {
     let watching = Locked<(MonitoredProcess, Task<Void, Never>)?>(nil)
     var hooks = ProcessHooks(
       started: { path, pid in
-        runner.started(path: path, pid: pid)
-        guard let signals else { return }
+        if let why = Self.started(pid, path: path, runner: runner, container: container) {
+          return why
+        }
+        guard let signals else { return nil }
         let monitored = MonitoredProcess(
           name: nil, pid: pid, path: path, folder: place.temporary,
-          exitStatus: { RunnerProcess.alive(pid) ? nil : 0 })
+          exitStatus: { runner.exitStatus })
         await signals.started(monitored)
         let ending = Task {
           guard let reason = await signals.ending() else { return }
@@ -134,6 +160,7 @@ extension Builder {
           await runner.end(gracefully: true)
         }
         watching.set((monitored, ending))
+        return nil
       },
       belongsTo: belongsTo(planned, handling, container: container, session: place.execute.session))
     hooks.ready = nil
@@ -151,14 +178,19 @@ extension Builder {
       ending.cancel()
       await ending.value
     }
+    // What it left is waited for, as a RUN's is, or stopped at once once it failed or a
+    // signal ended it; what it handed to a started process is left to that process.
+    let left =
+      failure != nil || endedBy.get() != nil
+      ? await container.stop() : await container.settle()
+    container.seal()
+    if !left.isEmpty {
+      warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
+    }
     switch endedBy.get() {
     case .done?: break
     case .failed(let signal)?: throw EndedBySignal(signal: signal)
     case nil: if let failure { throw failure }
-    }
-    let left = await container.settle()
-    if !left.isEmpty {
-      warning(at: place.execute.step.at)(Container.leftMessage(left, of: "the step"))
     }
   }
 
@@ -182,21 +214,22 @@ extension Builder {
       throw ExecuteFailed("its command runner \(handling.by)'s handler wasn't read")
     }
     let onWarning = warning(at: place.execute.step.at)
-    let helloLimit = wrappa.handlers.limits.hello
-    let tree = place.execute.contents
-    let output = stepOutput(place.execute.step, lines: place.lines)
+    let stop = RunnerStop(
+      implementation: implementation, tree: place.execute.contents, temporary: temporary,
+      containment: folder, helloTimeLimit: wrappa.handlers.limits.hello,
+      output: stepOutput(place.execute.step, lines: place.lines), onWarning: onWarning)
     let runner = RunnerProcess(
       stopInput: execute.stop, stopLimit: wrappa.handlers.limits.stop, container: container,
       askStop: { input, pid in
         guard let made = made.get() else { return }
-        try await Self.askStop(
-          implementation, input: input, pid: pid, under: made, tree: tree, temporary: temporary,
-          helloTimeLimit: helloLimit, output: output)
+        try await stop.ask(input: input, pid: pid, under: made)
       }, onWarning: onWarning)
     let work = RunnerWork(
       container: container,
       hooks: ProcessHooks(
-        started: { path, pid in runner.started(path: path, pid: pid) },
+        started: { path, pid in
+          Self.started(pid, path: path, runner: runner, container: container)
+        },
         ready: { runner.ready() }),
       temporary: temporary, made: { made.set(($0, $1)) })
     let (context, at, lines) = (place.context, place.execute, place.lines)
@@ -235,9 +268,10 @@ extension Builder {
     let signals = await place.context.signals
     let monitored = MonitoredProcess(
       name: planned.asName, pid: pid, path: path, folder: folder,
-      exitStatus: { runner.isAlive ? nil : 0 })
+      exitStatus: { runner.exitStatus })
     let started = StartedProcess(
       name: planned.asName, stage: place.execute.stage, runner: runner,
+      origin: Self.origin(planned.at, via: planned.via),
       onWarning: warning(at: place.execute.step.at),
       onEnd: { await signals?.processEnded(monitored) })
     await session.processes.add(started)
@@ -248,14 +282,28 @@ extension Builder {
         if await table.remove(started) { await started.stop() }
       }
     }
+    // Waiting until it's ready ends it when the build is cancelled, as a START's wait
+    // does, so a cancel never waits on a process that won't be ready.
     let readyWhen = planned.options.contains { $0.name == "ready-when" }
     if readyWhen, let signals {
-      guard await signals.ready(monitored) else {
+      let ready = await withTaskCancellationHandler {
+        await signals.ready(monitored)
+      } onCancel: {
+        started.end()
+      }
+      if Task.isCancelled { throw CancellationError() }
+      guard ready else {
         if await table.remove(started) { await started.stop() }
         throw ExecuteFailed("the process ended before its --ready-when signal triggered")
       }
     } else if declared {
-      guard await runner.waitReady() else {
+      let ready = await withTaskCancellationHandler {
+        await runner.waitReady()
+      } onCancel: {
+        started.end()
+      }
+      if Task.isCancelled { throw CancellationError() }
+      guard ready else {
         if await table.remove(started) { await started.stop() }
         throw ExecuteFailed(
           "the process ended before its command runner said it was ready"
@@ -278,46 +326,33 @@ extension Builder {
         return "there's no process \(index) alive: \(processes.count) are"
       }
       let entry = processes[index]
+      let named = entry.name ?? "unnamed"
       guard entry.runBy == by else {
-        return "process \(index) (\(entry.name ?? "unnamed")) isn't one it runs"
+        return "process \(index) (\(named)) isn't one it runs"
       }
-      guard let name = entry.name, let started = await session.processes.named(name),
-        let runner = started.runner
-      else { return "process \(index) (\(entry.name ?? "unnamed")) isn't alive" }
-      container.spare(pids)
-      runner.adopt(pids)
+      guard
+        let started = await session.processes.started(
+          at: Self.origin(entry.at, via: entry.via)),
+        let runner = started.runner, runner.isAlive
+      else { return "process \(index) (\(named)) isn't alive" }
+      // Only programs its command started, in its sandbox, are handed over:
+      // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+      let refused = container.handOver(pids)
+      guard refused.isEmpty else {
+        return "\(refused.map(String.init).joined(separator: ", ")) "
+          + (refused.count == 1 ? "isn't a program" : "aren't programs")
+          + " its command started"
+      }
+      guard runner.adopt(container) else {
+        return "process \(index) (\(named)) is being stopped"
+      }
       return nil
     }
   }
 
-  /// The runner's `stop`, sent to a fresh process of its handler, under its work's
-  /// sandbox, which may signal the process it stops, being in another sandbox; answered
-  /// once the process has ended.
-  /// - docs/extensions/extension-protocol.md § "Stopping a started process"
-  static func askStop(
-    _ implementation: HandlerImplementation, input: JSONValue, pid: pid_t,
-    under made: (sandbox: SandboxProfile, environment: [String: String]), tree: URL,
-    temporary: URL,
-    helloTimeLimit: Duration,
-    output: @escaping @Sendable (WrappaExecutor.OutputStream, String) -> Void
-  ) async throws {
-    var sandbox = made.sandbox
-    sandbox.containerRules = "(allow signal)\n"
-    var request = ExecuteRequest(
-      name: "", phase: .build, input: input, tree: tree, temp: temporary, granted: [:])
-    request.provider = .commandRunner
-    request.action = "stop"
-    request.sent = ["input": input, "pid": .number(Double(pid))]
-    let responder = ExecuteResponder(
-      rules: ExecuteRules(
-        calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
-        ready: false),
-      named: "the command runner's stop", runCall: { _ in ["ok": false] },
-      fetch: { _, _, _ in throw ExecuteFailed("a stop downloads nothing") },
-      trigger: { _, _ in })
-    try await ExecuteWork.run(
-      implementation, request: request, sandbox: sandbox, environment: made.environment,
-      responder: responder, output: output, helloTimeLimit: helloTimeLimit)
+  /// Where a `START` was planned, as what's alive beside a later step names it.
+  static func origin(_ at: SourceLocation, via: [String]) -> String {
+    ([at.description] + via).joined(separator: "\u{0}")
   }
 
   /// What a step's handler writes, as the step's output.
