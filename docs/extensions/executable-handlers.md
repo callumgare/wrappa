@@ -360,6 +360,16 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   whether `--create` was given, and what's alive. It checks what follows
   each option's `=`, as a code instruction checks its options, and refuses
   what it can't read, in `lint` as in `plan`.
+- **What `describe` is sent** (clarified 2026-12-11): `target`, the path
+  in the app as a plan writes one, from `Contents/` (a glob as written),
+  once any path scheme has resolved it; in a launch, one known only when
+  reached is `{ "unknown": "<its source text>" }`, which its execute
+  steps' input may carry for the launcher to fill in
+  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch));
+  `options`, each `{ "name", "value" }` (no `value` for one given bare),
+  in the order written, a repeat a separate entry; `create`, `true` or
+  `false`; and `context`. An editor is registered under no name, so its
+  requests carry no `name`.
 - **It can make the change through a process that's alive**, rather than in
   the file, when one holds what the target holds, by calling an
   instruction ([What it may call](#what-it-may-call)). The wine module's
@@ -436,7 +446,9 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
   ([extension-protocol.md § "`set-aside`"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)),
   and wrappa puts it back after its remove steps, whatever happened.
 - **The plan shows each mount's steps** under the step or `MOUNT` that
-  places it, as an editor's are under its `EDIT`.
+  places it, as an editor's are under its `EDIT`: a `MOUNT`'s remove steps
+  too, which run at its `UNMOUNT` or wherever wrappa removes it, and
+  nothing under the `UNMOUNT` (clarified 2026-12-11).
 
 ## Tools
 

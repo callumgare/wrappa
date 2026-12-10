@@ -137,7 +137,7 @@ problem's line:
 - every `rebuild-on-contents-change=false` is on an `ADD` or a mount whose
   source is a store ([building/layers.md](building/layers.md));
 - every use of an [executable handler](glossary.md#executable-handler) (a [code instruction](glossary.md#code-instruction), a [path scheme](glossary.md#path-scheme)'s
-  path, a command a runner takes) is one it accepts: `lint` asks each, in stages it
+  path, a command a runner takes, an `EDIT` of a registered [editor](glossary.md#editor), a mount of a [mount type](glossary.md#mount-type)) is one it accepts, a mount's settings and a registered [watchable](glossary.md#watchable)'s watcher's arguments first checked against its signature (clarified 2026-12-11): `lint` asks each, in stages it
   can't plan and `IF` branches a [plan](glossary.md#plan) wouldn't take too, with what only a
   plan knows marked unknown. A use the [handler](glossary.md#handler) can't check without planning
   is listed as unchecked, and doesn't fail it
@@ -178,7 +178,8 @@ problem's line:
   started twice; no signal is armed while it's already armed, where the plan
   shows it, the error naming both causes
   ([wrappfile/states-and-signals.md § "Arming a signal"](wrappfile/states-and-signals.md#arming-a-signal));
-  no launch names a process the build started; and no signal and state
+  no launch names a process the build started; where it plans, no two mounts in
+  place at once write one path (`mounts-collide`); and no signal and state
   share a name;
 - the target (the top level, without `--target`) has something to build, and
   plans, for either kind of Mac, with the inputs `lint` is given,
@@ -222,7 +223,7 @@ above are implemented:
 | Id | The problem |
 | --- | --- |
 | `unknown-instruction` | a keyword that isn't an instruction in scope |
-| `unknown-option` | an option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
+| `unknown-option` | an option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)); a mount's setting its mount type's signature doesn't have; an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable); clarified 2026-12-11) |
 | `missing-option` | an option the instruction needs, not given; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)) |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
@@ -256,7 +257,7 @@ above are implemented:
 | `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)), or a `REGISTER PATH-SCHEME`'s or `REGISTER COMMAND-RUNNER`'s `--match` or `--short` that isn't one |
 | `bad-capture` | a `REGISTER PATH-SCHEME --to` or `REGISTER COMMAND-RUNNER --to` whose `$1` to `$9` names a group its `--match` doesn't have ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `reserved-name` | a `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "The `stage` and `store` schemes"](extensions/extension-points.md#the-stage-and-store-schemes)) |
-| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
+| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type); clarified 2026-12-11) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
 | `scheme-no-match` | a path in a registered scheme its `--match` doesn't match, or that its program answers isn't its own, written in full, so no other scheme can take it ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `handler-cycle` | a chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)); or a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |
@@ -342,6 +343,7 @@ above are implemented:
 | `signal-and-state-share-name` | a signal and a state named alike where both can be named |
 | `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}`, or a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrappfile/paths.md § "`store://`"](wrappfile/paths.md#store)), or a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)), or a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)) ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)) |
 | `mount-type-not-at-launch` | a mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT`, `RUN --mount` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form)) |
+| `mounts-collide` | two mounts in place at once of which one writes a path the other writes, or one inside it: a mount type's `writes`, wrappa's own mounts' targets, at the line placing the second ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)) |
 | `launch-writes-app` | an `EDIT` in a launch of a path in the app, which is never written to once built ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)) |
 | `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores, or of a `store://` path whose `..` leaves its store's folder |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |

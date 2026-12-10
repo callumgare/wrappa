@@ -466,7 +466,14 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   ([Which one is used](#which-one-is-used)), so one another editor in the
   stage already has, or one of `EDIT`'s own (`--create`), is an error. An
   `EDIT` given options of two editors is an error, as `--ini` and `--plist`
-  together are.
+  together are (`two-editors`).
+  Its names aren't namespaced through a module, as a command runner's
+  options aren't, so a module's editor and the importing file's registering
+  one name collide too. Each is `declared-twice`, at the registration that
+  comes second; `EDIT`'s own and wrappa's editors' (`--create`, `--ini`,
+  `--keys-must-exist`, `--plist`) are registered before anything. An
+  `EDIT` of an option no editor in the stage takes, one registered below
+  it included, is `unknown-option` (clarified 2026-12-11).
 - **What follows an option's `=` is the editor's to read**, in its own
   syntax, so a format whose names hold a `.` or `=` isn't held to
   `--ini`'s rules. An option may be given more than once; the editor gets
@@ -474,7 +481,19 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
 - **`--default-target=<path>`** is what an `EDIT` with no target changes:
   a path in the app, read where the editor is registered (`${const.…}`
   there is the module's). Without it, an `EDIT` of its options must name a
-  target, or the plan fails.
+  target, or the plan fails (`wrong-argument-count`, as for `--ini`). The
+  plan shows a default target as the `EDIT`'s argument, as if it had been
+  written (clarified 2026-12-11).
+- **In a `LAUNCH` block**, an `EDIT` of a registered editor keeps
+  `EDIT`'s rules for a target it names: one known when planned fails the
+  plan, and one known only when reached must be in one of the launch's
+  stores, checked before its editor's work is sent
+  ([wrappfile/instructions.md § "EDIT"](../wrappfile/instructions.md#edit)).
+  One with no target is given the editor's default target all the same, a
+  path in the app as registered, which `launch-writes-app` doesn't apply
+  to: the editor, told the use is in a launch, places the change outside
+  the app where its module says (a Wine prefix in the image the launch
+  attached), or refuses the use (clarified 2026-12-11).
 - **It's an executable handler**, asked for the steps that make the change
   as an unpacker is, given the target, its options, whether `--create` was
   given, and what's alive beside the step, so it can make the change
@@ -656,6 +675,11 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   ([Which one is used](#which-one-is-used)), written after `type=`
   through the module's namespace (`type=wine::drive`). wrappa's own types
   are registered before anything, and can't be replaced.
+  A file's own type, and a module's within the module, is written bare
+  (`type=drive`). Registering `store`, `bind` or `fetch`, or a name the
+  stage has already, is `declared-twice`; a `type=` naming no type
+  registered where the mount is written is `wrong-kind`, as a type that's
+  no mount type is (clarified 2026-12-11).
 - **Its settings are its own**, given by its handler's signature, a schema
   for each, as a code instruction's options are, so `lint` checks a
   mount's settings before anything runs. `type=` is wrappa's. Written as a
@@ -667,6 +691,14 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   says whether the store's contents are in the step's key, as on a `store`
   mount
   ([wrappfile/stores.md](../wrappfile/stores.md)).
+  (Clarified 2026-12-11.) A setting the signature doesn't have is
+  `unknown-option`, one of another kind `wrong-kind`, and a required one
+  left out `missing-option`, each naming the type; a setting whose schema
+  is a list is one even when given once. A signature declaring `type` or
+  `rebuild-on-contents-change` as a setting fails the `REGISTER` line
+  (`reserved-option`), as a runner declaring one of `RUN`'s options does.
+  `rebuild-on-contents-change` applies to each setting whose value is a
+  `store://` path; on a mount with none it's `rebuild-without-store`.
   A setting of a path's kind is resolved as any path is (a
   `host-relative-path` for something read, `store://` included); one of
   kind `text` is handed over as written, for a path the type reads its own
@@ -685,6 +717,17 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   same path collide, which fails the plan: a type says where it writes,
   its `target=` or what it writes instead (a drive's link, and its entry
   in the registry).
+  (Clarified 2026-12-11.) Two mounts collide when both are in place at
+  once (two `--mount`s of one `RUN`, a `MOUNT` in place beside a `RUN`'s
+  `--mount` or another `MOUNT`) and a path one writes is the same as one
+  the other writes, or inside it. What a type writes is its `writes`;
+  what wrappa's own write is their `target`. It's `mounts-collide`, at
+  the line that places the second; two mounts one after the other never
+  collide.
+- **A setting named `target`, if a type has one, is its target**: at
+  build, one that already exists fails the step, naming it, as any
+  mount's does, unless the type replaces its target (below). wrappa knows
+  no other setting's meaning (clarified 2026-12-11).
 - **A type may replace its target**, saying so in its signature. Its
   target may then exist, unlike any other mount's: as the mount is placed,
   the handler asks wrappa to set the target aside, and wrappa puts it back
@@ -697,7 +740,10 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   an editor is, so a type that changes what a running process holds (Wine's
   registry) can refuse, or make the change through that process.
 - **Where it can be used** is its handler's to say
-  ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
+  ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)),
+  its signature's `used-in`: a mount of it anywhere else fails `lint` and
+  the plan (`wrong-context`), naming the chain that reached it (clarified
+  2026-12-11).
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
   ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
@@ -796,6 +842,23 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   [schema language](../wrappfile/types.md), so `lint` checks a watcher's
   arguments and every `${signal.<name>.<field>}` read of its data before
   anything runs.
+  (Clarified 2026-12-11.) A registered watcher takes arguments only, as its
+  signature gives no options: an option on it other than `ON`'s own
+  (`--when`, `--latest`) is `unknown-option`, too few or too many arguments
+  `wrong-argument-count`, and one of another kind `wrong-kind`. Its data's
+  fields are its signature's `fields`, so a read of any other is
+  `unknown-field`, and the plan's `signals` give them as the signal's
+  `schema`. A file's own watchable is written bare (`ON PORT-OPEN 8123`),
+  and a keyword naming none in the stage is `unknown-instruction`.
+  Registering one of wrappa's own keywords (`BUILD` included), or one the
+  stage has already, is `declared-twice`.
+- **What its watching needs**, its signature's `needs`
+  ([extension-protocol.md § "What it needs"](extension-protocol.md#what-it-needs)),
+  is checked when the build is planned, at each watcher of it the plan
+  reaches (its `SIGNAL`'s or `ON`'s line), as an execute step's are: a
+  path the build may not read is `path-not-allowed`, a URL it may not
+  request `request-not-allowed`. In a build, its `watch` runs in the
+  sandbox those needs make, and nothing else (clarified 2026-12-11).
 
 - **Its handler is a program**, asked for its signature, then to watch for
   as long as a signal it's the watcher of is armed, sending a trigger for

@@ -187,9 +187,13 @@ Every message is an object with a `type`.
     `platform`, `states` and `alive` are sent in a build's `plan` phase
     only: a launch's are known only when it's reached. The exception is a
     command runner's `execute` in the `launch` phase, sent `context.alive`
-    as it is when the request is sent, its processes only, as there are no
-    mounts at launch, for `belongs-to` to name one by (clarified
-    2026-12-11).
+    as it is when the request is sent, its processes only, for `belongs-to`
+    to name one by (clarified 2026-12-11); and an editor's or a mount
+    type's `execute` in the `launch` phase, sent it the same way, as each
+    is told what's alive when its step runs: there, with the mounts of a
+    module's type in place too (clarified 2026-12-11). A mount's `target`
+    is its target as written in the app at build, and, for a module's type,
+    its `target` setting, or `null` for a type with none.
     A runner uses it to allow what a step needs to reach a process it runs.
 - **A use's `options`** are in the order written, each a `name` and, if it
   was given one, a `value`. Order is kept, and repeats are separate entries,
@@ -359,7 +363,8 @@ program, the one place it's written, before any of its uses is checked:
 
 ### The `lint` phase
 
-`wrappa lint` sends `describe` (an instruction's or a command runner's) and
+`wrappa lint` sends `describe` (an instruction's, a command runner's, an
+editor's or a mount type's; clarified 2026-12-11) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
 plan, and in `IF` branches a plan wouldn't take. When it has the inputs a
 target reads, it then plans it too, in the `plan` phase. So a mistake is
@@ -555,6 +560,21 @@ mount of it is described, when it's linted and planned:
   ([`set-aside`](#set-aside-moving-a-targets-contents-aside)).
 - **`settings`** in `describe` are the mount's, `type` aside, each
   resolved by its kind (a path in full), a repeated one a list.
+  `rebuild-on-contents-change` is wrappa's, and never among them. A
+  setting whose schema is an `array` is a list however many times it's
+  given, so one given once is a list of one (`"source": ["/Users/me/discs/disc-1"]`
+  above); a `wrappa:host-relative-path` is absolute, a
+  `wrappa:wrapp-relative-path` a path in the app from `Contents/`, as a plan
+  writes one, and one of kind `text` as written. In a launch, a setting
+  known only when reached (`${store.saves}/config`) is
+  `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
+  its `place` and `remove` steps can't depend on it, but their input may
+  carry it, filled in when the step runs ([At launch](#at-launch)).
+  (Clarified 2026-12-11.)
+- **wrappa checks each mount against the signature first**, as it does a
+  code instruction's use: a setting the schema doesn't have, one of
+  another kind, a required one left out. A mount that fails that check
+  isn't sent `describe` (clarified 2026-12-11).
 - **`place`** and **`remove`** are steps, as a code instruction's are
   ([Steps](#steps)): `place`'s run where the mount is placed, before its
   step or at its `MOUNT`; `remove`'s where it's removed, after its step, at
@@ -563,7 +583,8 @@ mount of it is described, when it's linted and planned:
   first `place` step and removed after the last `remove` step.
 - **`writes`** is every path in the tree its steps change, for wrappa to
   refuse two mounts that collide; at launch, `[]`, as a launch's mount
-  writes outside the app.
+  writes outside the app. A path that leaves the app, or any path at
+  launch, fails the plan (`refused`; clarified 2026-12-11).
 - **It's asked again only when its request changes**, as any asking action
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
@@ -638,14 +659,33 @@ then, each time a signal it's the watcher of is
 - **A signal given a process** (`START --ready-when`, `--monitor-process`)
   sends it as `process`, as a use run as a process is given it
   ([Processes](#processes)), its `pid` and, once known, its `path`.
+- **What `watch` is sent** (clarified 2026-12-11): `name`, the keyword as
+  registered, in upper case, without the importer's namespace
+  (`PORT-OPEN`); `arguments`, the watcher's, worked out as the signal is
+  armed (a `${param.…}` there, a `${state.…}` as it stands then), so
+  every one is known, at launch too, and none is `{ "unknown": … }`;
+  `context`, with `used-in`, `stage` and `folder` only; and `process`,
+  `{ "pid", "path" }`, for a signal given one, sent once its pid is known,
+  `path` left out if its program isn't known yet then (a runner's process
+  before its `started`), and never sent later.
+- **Its standard output and error** while it watches go to the `handlers`
+  log in a build, as while it's asked, and to the launch's log at launch,
+  as it's no step's (clarified 2026-12-11).
 - **`unwatch` ends it**: wrappa sends it, a request of its own, when the
   signal is disarmed (the process it was given ended, its first trigger for
   `--ready-when`, the end of its scope), to the process still handling the
   `watch`: the one request wrappa sends while another is unanswered
   ([Processes](#processes)). The handler stops looking, answers
   the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
-  dropped. One that doesn't answer within its time (a minute) is ended as a
-  process wrappa stops is.
+  dropped: it's answered `{ "ok": true }`, so a handler waiting for its
+  answer goes on to answer the `unwatch`, but the signal isn't triggered
+  (clarified 2026-12-11). One that doesn't answer within its time (a minute) is ended as a
+  process wrappa stops is, with a warning in the log, failing nothing, as
+  the signal is disarmed already (clarified 2026-12-11). A signal is
+  disarmed, and `unwatch` sent, however what armed it ends, a failure
+  included: a `trigger` with bad data fails the step that armed it, and
+  its `watch` is then sent `unwatch` as that step ends (clarified
+  2026-12-11).
 - **A `watch` that ends by itself**, with a response or an `error`, before
   `unwatch` fails what armed the signal: a watcher can't stop watching on
   its own, as a signal stays armed until what armed it ends.
@@ -769,7 +809,10 @@ a code instruction's work
   happened. It's answered once the path is free.
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
-  needs reach. Anything else is answered with an `error`.
+  needs reach. Anything else is answered with an `error`, and so is one
+  sent by a type whose signature doesn't have `replaces-target`, or by any
+  other step; either fails the step, whatever the handler answers after
+  (clarified 2026-12-11).
 
 ### `trigger`: a code instruction's signal
 

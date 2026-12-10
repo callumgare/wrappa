@@ -368,7 +368,9 @@ there's nothing):
   form names a registration
   ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)),
   and `steps` those its `describe` answered, part of this step. A mount
-  type's has `place` and `remove` in place of `steps`. An unpacker decided
+  type's has `place` and `remove` in place of `steps`, on the `RUN` whose
+  `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
+  none; clarified 2026-12-11). An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
   null` and `candidates` say which could. Its `key` is known all the same,
   as a step's key holds the unpackers that could unpack it, not which one
@@ -426,7 +428,9 @@ there's nothing):
   `"process": "param.p"`, or `"named"`; `{"watchable": "MANUAL TRIGGER"}`
   for one with none; a registered watchable's as
   `{"watchable": "NET::PORT-OPEN", "handler": <its implementation, as a
-  code instruction's>, "arguments": [ <value>, … ]}`); and a `FIELD` node
+  code instruction's>, "arguments": [ <value>, … ], "fields": <its signature's fields>}`,
+  its `fields` kept so the launcher checks each trigger of a watcher written
+  in place too; clarified 2026-12-11); and a `FIELD` node
   for each field, with `schema` and its default as `value`.
 - **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
