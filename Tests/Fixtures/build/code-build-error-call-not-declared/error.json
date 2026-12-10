@@ -1,0 +1,12 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "rm -rf Resources",
+    "echo declared > Resources/declared.txt"
+  ]
+}

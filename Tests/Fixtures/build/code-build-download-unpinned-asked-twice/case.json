@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - one asked for twice is downloaded once in a step; the request must be one the build allows",
+    "docs/building/caching.md § \"The download cache\" - an ADD of a URL without --checksum isn't cached: nothing names it before it's downloaded"
+  ],
+  "about": "An unpinned download the step declared, allowed by --allow-net-req, asked for twice, is fetched once, and isn't kept in the download cache.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "allow-net-reqs": [
+      "$SERVER/fonts/times.zip"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

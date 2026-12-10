@@ -4,6 +4,12 @@
 //
 //   wrappa-test-handler replay <transcript>   plays a transcript (Replay.swift)
 //   wrappa-test-handler rules <rules>         answers by rules (Rules.swift)
+//   wrappa-test-handler <rules script>        answers by the rules in a script whose
+//                                             `#!` line names this program, as the
+//                                             kernel runs one: the rules are the
+//                                             handler's own file, which it may read in
+//                                             any sandbox, and the one file a build
+//                                             copies into an app
 //   wrappa-test-handler                       plays `<its own path>.replay.jsonl`, or
 //                                             answers by `<its own path>.rules.json`, if
 //                                             either is there; otherwise serves its kit
@@ -45,11 +51,32 @@ if let transcript = file(mode: "replay", suffix: ".replay.jsonl") {
   }
 }
 
-if let rules = file(mode: "rules", suffix: ".rules.json") {
-  let program = URL(fileURLWithPath: executablePath() ?? "wrappa-test-handler").lastPathComponent
+/// The rules a script run by this program holds after its `#!` line, if `path` is one.
+func rulesScript(_ path: String) -> String? {
+  guard let data = FileManager.default.contents(atPath: path), data.starts(with: Array("#!".utf8)),
+    let newline = data.firstIndex(of: UInt8(ascii: "\n"))
+  else { return nil }
+  return String(decoding: data[data.index(after: newline)...], as: UTF8.self)
+}
+
+if arguments.count == 2, let text = rulesScript(arguments[1]) {
+  let program = URL(fileURLWithPath: arguments[1]).lastPathComponent
   do {
     let answering = try Rules(
-      file: rules, channel: Channel(descriptor: descriptor), program: program)
+      text: text, channel: Channel(descriptor: descriptor), program: program, path: arguments[1])
+    exit(answering.run())
+  } catch {
+    Replay.log("rules: can't read the rules script \(arguments[1]): \(error)")
+    exit(2)
+  }
+}
+
+if let rules = file(mode: "rules", suffix: ".rules.json") {
+  let own = executablePath() ?? "wrappa-test-handler"
+  let program = URL(fileURLWithPath: own).lastPathComponent
+  do {
+    let answering = try Rules(
+      file: rules, channel: Channel(descriptor: descriptor), program: program, path: own)
     exit(answering.run())
   } catch {
     Replay.log("rules: can't read \(rules.path(percentEncoded: false)): \(error)")

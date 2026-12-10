@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - its process has the network only when it declares network-access, and then all of it",
+    "docs/isolation.md § \"Executable handlers' sandbox\" - it may reach the network only when it declares network-access; the URLs it declares are checked against the rules for a request wrappa makes when the build is planned",
+    "docs/isolation.md § \"Programs' own requests\""
+  ],
+  "about": "An execute step that declares network-access for an allowed URL of the local test server fetches it itself, from its sandbox.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "allow-net-reqs": [
+      "$SERVER/ping.txt"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

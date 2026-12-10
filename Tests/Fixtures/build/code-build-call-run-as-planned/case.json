@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - each call must be the next one declared, compared with the call as describe declared it, a relative path still relative; it's run as wrappa planned it from that declaration, its paths resolved then",
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - a call is run by wrappa, held to its own instruction's rules; it's part of the handler's step; the response is ok: true",
+    "docs/extensions/executable-handlers.md § \"When it's built\" - it makes its declared calls as it goes; a call is part of its step, not a step of its own",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\""
+  ],
+  "about": "An execute step calls the ADD it declared with a path relative to the use's folder, as declared, and wrappa runs it as planned, from the case's folder, not the handler's; its result is in the tree for the work to read; then the declared RUN; and the build reports one step, the calls part of it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  }
+}

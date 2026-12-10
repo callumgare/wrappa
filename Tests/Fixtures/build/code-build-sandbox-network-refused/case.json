@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - its process has the network only when it declares network-access",
+    "docs/isolation.md § \"Executable handlers' sandbox\" - it may reach the network only when it declares network-access"
+  ],
+  "about": "An execute step that declares no network-access can't reach even the local test server from its sandbox: the server gets no request, and the step goes on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

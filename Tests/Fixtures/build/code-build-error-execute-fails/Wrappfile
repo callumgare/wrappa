@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code-build-execute-fails
+INSTALL-FONTS
+RUN mkdir -p Resources && echo after > Resources/after.txt
+LAUNCH /usr/bin/true

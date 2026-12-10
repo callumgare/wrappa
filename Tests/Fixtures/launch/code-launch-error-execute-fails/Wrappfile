@@ -1,0 +1,8 @@
+STORE settings --key=com.example.code-launch-fails.settings
+REGISTER INSTRUCTION fit-resolution bin/fit
+APP --default-id=com.example.code-launch-fails
+RUN /usr/bin/true
+LAUNCH
+  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+  RUN touch "$HOME/after"
+END

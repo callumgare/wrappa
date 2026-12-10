@@ -1,0 +1,3 @@
+[{"when": {"action": "signature"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "INSTALL-FONTS", "context": {"used-in": "build"}}, "answer": {"steps": [{"execute": {}, "label": "no network", "needs": {}, "calls": []}]}},
+ {"when": {"action": "execute", "phase": "build", "name": "INSTALL-FONTS"}, "do": [{"sh": "if /usr/bin/curl --silent --fail --max-time 20 --output /dev/null \"$SERVER/ping.txt\"; then echo 'reached the network' >&2; exit 1; fi; mkdir -p \"$TREE/Resources\" && echo refused > \"$TREE/Resources/network.txt\""}], "answer": {}, "times": 1}]

@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"At launch\" - a declared download is fetched as a launch's own, not checked against the build's rules again; one that isn't pinned is fetched each time it's asked for",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - one that isn't pinned is fetched each time it's asked for"
+  ],
+  "about": "At launch, an unpinned download the use declared (allowed when the app was built) is fetched when the handler asks and answered with its path, but isn't kept in the Mac's download cache.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "allow-net-reqs": [
+      "$SERVER/loose.txt"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

@@ -2,7 +2,8 @@ import Foundation
 import Testing
 import WrappaTestSupport
 
-/// The tools M5b's `plan/`, `lint/` and `fmt/` cases register, checked before wrappa
+/// The tools M5b's `plan/`, `lint/` and `fmt/` cases and M5c's `build/` and `launch/` cases
+/// register, checked before wrappa
 /// speaks to them (Tests/Fixtures/README.md, under "Handlers in a Wrappfile"):
 /// `wrappa-test-handler`'s rules mode, every rules file, and the cases' `/bin/sh`
 /// handlers. What's checked here is the tools, not wrappa, so nothing is cited.
@@ -70,16 +71,93 @@ import WrappaTestSupport
     #expect(handler.standardError.contains("rules: wrappa-test-handler no rule for "))
   }
 
+  /// A rules script (`#!` and the test handler, then its rules) answers by its rules,
+  /// and a rule's `do` sends its own requests, checks their answers, and runs scripts
+  /// given the request's tree, input and what an answer carried.
+  @Test func aRulesScriptDoesARulesWork() throws {
+    let folder = try temporaryFolder("rules-script")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let tree = folder.appending(path: "tree")
+    try FileManager.default.createDirectory(at: tree, withIntermediateDirectories: true)
+    let rules = folder.appending(path: "rules.json")
+    try #"""
+    [{"when": {"action": "execute"},
+      "do": [{"request": {"action": "download", "path": "https://example.com/a.zip"},
+              "expect": {"path": {"$matches": "a\\.zip$"}}, "as": "GOT"},
+             {"sh": "printf '%s %s' \"$INPUT_FILE\" \"$GOT\" > \"$TREE/out\"; echo worked >&2"},
+             {"request": {"action": "call", "instruction": "RUN"}, "expect": {"ok": true}}],
+      "answer": {}}]
+    """#.write(to: rules, atomically: true, encoding: .utf8)
+    let script = folder.appending(path: "bin/fonts")
+    try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
+    let handler = try HandlerDriver(program: script.path(percentEncoded: false))
+    let played = try handler.play([
+      try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
+      try JSONValue(text: #"{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}"#),
+      try JSONValue(
+        text: """
+          {"→": {"type": "request", "id": "e1", "action": "execute", "input": {"file": "x.ini"}, "tree": "\(tree.path(percentEncoded: false))"}}
+          """),
+      try JSONValue(
+        text:
+          #"{"←": {"type": "request", "id": {"$capture": "d"}, "action": "download", "path": "https://example.com/a.zip"}}"#
+      ),
+      try JSONValue(text: #"{"→": {"type": "response", "id": {"$ref": "d"}, "path": "/t/a.zip"}}"#),
+      try JSONValue(
+        text: #"{"←": {"type": "request", "id": {"$capture": "c"}, "action": "call"}}"#),
+      try JSONValue(text: #"{"→": {"type": "response", "id": {"$ref": "c"}, "ok": true}}"#),
+      try JSONValue(text: #"{"←": {"type": "response", "id": "e1", "error": {"$absent": true}}}"#),
+      try JSONValue(text: #"{"→end": true}"#),
+    ])
+    #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
+    #expect(handler.waitForExit() == "0")
+    #expect(
+      (try? String(contentsOf: tree.appending(path: "out"), encoding: .utf8)) == "x.ini /t/a.zip")
+    #expect(handler.standardError.contains("rules: fonts rule 1\n"))
+    #expect(handler.standardError.contains("worked\n"))
+  }
+
+  /// A rule's work that gets an answer it didn't expect answers its request with an
+  /// `error` saying why.
+  @Test func aRulesWorkFailsOnAnAnswerNotExpected() throws {
+    let folder = try temporaryFolder("rules-script")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let rules = folder.appending(path: "rules.json")
+    try """
+    [{"when": {"action": "execute"},
+      "do": [{"request": {"action": "call", "instruction": "RUN"}, "expect": {"ok": true}}],
+      "answer": {}}]
+    """.write(to: rules, atomically: true, encoding: .utf8)
+    let script = folder.appending(path: "fonts")
+    try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
+    let handler = try HandlerDriver(program: script.path(percentEncoded: false))
+    let played = try handler.play([
+      try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
+      try JSONValue(text: #"{"←": {"type": "hello"}}"#),
+      try JSONValue(text: #"{"→": {"type": "request", "id": "e1", "action": "execute"}}"#),
+      try JSONValue(text: #"{"←": {"type": "request", "id": {"$capture": "c"}, "action": "call"}}"#),
+      try JSONValue(
+        text: #"{"→": {"type": "response", "id": {"$ref": "c"}, "error": "not declared"}}"#),
+      try JSONValue(
+        text: #"{"←": {"type": "response", "id": "e1", "error": {"$matches": "^rules: do 1: "}}}"#),
+      try JSONValue(text: #"{"→end": true}"#),
+    ])
+    #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
+    #expect(handler.waitForExit() == "0")
+  }
+
   /// Every rules file the cases place is a list of rules, each with `when` and `answer`,
-  /// and nothing else but `stderr` and `times`.
+  /// and nothing else but `stderr`, `times` and `do`, each of whose steps is one it knows.
   @Test func everyRulesFileIsReadable() throws {
     var count = 0
-    for area in ["plan", "lint", "fmt"] {
+    for area in ["plan", "lint", "fmt", "build", "launch"] {
       for fixture in try FixtureCase.all(in: area) {
         let info = try JSONValue(data: Data(contentsOf: fixture.file("case.json")))
-        guard case .object(let object) = info, case .object(let placed)? = object["rules"]
-        else { continue }
-        for case .string(let file) in placed.values {
+        guard case .object(let object) = info else { continue }
+        let placed = [object["rules"], object["rules-script"]].flatMap { entry -> [JSONValue] in
+          if case .object(let handlers)? = entry { Array(handlers.values) } else { [] }
+        }
+        for case .string(let file) in placed {
           let rules = try JSONValue(data: Data(contentsOf: fixture.file(file)))
           guard case .array(let list) = rules, !list.isEmpty else {
             Issue.record("\(fixture.name)/\(file) isn't a list of rules")
@@ -88,8 +166,17 @@ import WrappaTestSupport
           for case .object(let rule) in list {
             #expect(rule["when"] != nil && rule["answer"] != nil, "\(fixture.name): \(rule)")
             #expect(
-              Set(rule.keys).isSubset(of: ["when", "answer", "stderr", "times"]),
+              Set(rule.keys).isSubset(of: ["when", "answer", "stderr", "times", "do"]),
               "\(fixture.name): \(rule)")
+            if case .array(let steps)? = rule["do"] {
+              for case .object(let step) in steps {
+                #expect(
+                  step.keys.contains { ["request", "sh", "stderr", "hang", "exit"].contains($0) }
+                    && Set(step.keys).isSubset(of: [
+                      "request", "expect", "as", "sh", "stderr", "hang", "exit",
+                    ]), "\(fixture.name): \(step)")
+              }
+            }
             count += 1
           }
         }
@@ -98,11 +185,11 @@ import WrappaTestSupport
     #expect(count > 20)
   }
 
-  /// Every `/bin/sh` handler in a `plan/`, `lint/` or `fmt/` case is one a stock Mac's
+  /// Every `/bin/sh` handler in a `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case is one a stock Mac's
   /// shell runs: started, it answers `hello`, and exits once its end is closed.
   @Test func everyScriptHandlerAnswersHello() throws {
     var scripts: [URL] = []
-    for area in ["plan", "lint", "fmt"] {
+    for area in ["plan", "lint", "fmt", "build", "launch"] {
       let folder = Repo.fixtures.appending(path: area)
       let enumerator = FileManager.default.enumerator(
         at: folder, includingPropertiesForKeys: [.isRegularFileKey])

@@ -82,8 +82,12 @@ func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
   guard let error = error as? WrappaError else {
     return .object(["code": .string("not-a-wrappa-error"), "message": .string("\(error)")])
   }
+  var step: WrappaTestSupport.JSONValue = .null
+  if let failed = error.step, let json = try? testJSON(failed.json) { step = json }
   return .object([
     "code": .string(error.code.rawValue),
+    // The step that failed, for a build: its keyword and its line.
+    "step": step,
     "failures": .array(
       error.failures.map { .object(["url": .string($0.url), "reason": .string($0.reason)]) }),
     "problems": .array(
@@ -203,8 +207,13 @@ func temporaryFolder(_ name: String) throws -> URL {
     let caches = work.appending(path: "caches")
     try prepared.seedDownloadCache(caches: caches)
     try install.prepare()
+    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
+    // Wrappfile"), checked once the build is done and its handlers ended.
+    let handlers = HandlerUses(prepared: prepared)
+    try handlers.place()
     let wrappa = try fixtureWrappa(
-      fixture, caches: caches, downloadProviders: prepared.downloadProviders)
+      fixture, caches: caches, downloadProviders: prepared.downloadProviders,
+      log: { handlers.log.append($0) })
     var request = fixtureRequest(fixture, given: install.info["request"])
     let expectsError = FileManager.default.fileExists(
       atPath: fixture.file("error.json").path(percentEncoded: false))
@@ -229,7 +238,10 @@ func temporaryFolder(_ name: String) throws -> URL {
     request.destination = .init(app, replacing: install.replacing)
     try await install.placeDestination()
     do {
-      try await wrappa.build(request) { events.append($0) }
+      try await wrappa.build(request) { event in
+        events.append(event)
+        handlers.record(event)
+      }
       #expect(!expectsError, "built, but the case expects it to fail")
       if !expectsError {
         try checkApp(app, fixture: fixture, install: install, work: work)
@@ -244,6 +256,8 @@ func temporaryFolder(_ name: String) throws -> URL {
       }
     }
     install.stopRunning()
+    await wrappa.endHandlers()
+    if handlers.any { try handlers.check() }
     // What's removed in the background (abandoned staging, a dropped StagedApp) is gone
     // before what's left is checked.
     await BackgroundRemoval.waitForAll()

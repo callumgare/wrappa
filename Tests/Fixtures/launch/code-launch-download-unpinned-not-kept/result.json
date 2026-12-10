@@ -1,0 +1,15 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/loose.txt": {
+      "type": "file",
+      "contents": "an unpinned file for the launch\n"
+    },
+    "$WORK/shared-downloads/22ee909b849a8334e8203497ff9bd06c4d7c6d84a0b92efd094d907d88dd1216": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/downloads/22ee909b849a8334e8203497ff9bd06c4d7c6d84a0b92efd094d907d88dd1216": {
+      "$absent": true
+    }
+  }
+}

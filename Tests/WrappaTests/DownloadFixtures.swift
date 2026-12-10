@@ -60,6 +60,7 @@ final class PreparedFixture: @unchecked Sendable {
     // So does a case whose handlers are placed in its copy.
     let wantsCopy =
       info["builds"] != nil || copying || info["replay"] != nil || info["rules"] != nil
+      || info["rules-script"] != nil
     let texts = try textFiles(in: original.folder).compactMap {
       try? String(contentsOf: original.folder.appending(path: $0), encoding: .utf8)
     }

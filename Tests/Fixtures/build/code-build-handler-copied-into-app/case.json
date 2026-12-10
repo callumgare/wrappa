@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"In a launch\" - the build puts it in the app: the one file that runs (a script itself) is copied, keeping its name, with mode 755, to Resources/wrappa/handlers/<sha256>/, that file's own SHA-256, so two uses of it are one copy; nothing beside it is copied",
+    "docs/building/planning.md § \"Its schema\" - a code instruction's use names its implementation as the app will hold it",
+    "docs/cli.md § \"Signing\""
+  ],
+  "about": "Two launch uses of a launch-only /bin/sh handler put one copy of the script, and nothing beside it, in the app at Resources/wrappa/handlers/<its SHA-256>/fit, mode 755, which the app's launch.json names and the app's signature covers; a build-only handler's isn't copied.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "listing": {
+      "$WORK/Out/Built.app/Contents/Resources/wrappa/handlers": [
+        "2d275eac8d57ebd12fe5b314934821ec0017b1793cae3387073adc4a8428513f"
+      ],
+      "$WORK/Out/Built.app/Contents/Resources/wrappa/handlers/2d275eac8d57ebd12fe5b314934821ec0017b1793cae3387073adc4a8428513f": [
+        "fit"
+      ]
+    }
+  }
+}

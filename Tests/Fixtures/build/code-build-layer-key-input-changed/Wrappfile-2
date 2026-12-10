@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code-build-layer-input
+INSTALL-FONTS --edition=dvd
+LAUNCH /usr/bin/true

@@ -44,7 +44,10 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
   (`{"code": "step-failed"}`). `"message-contains": ["…"]` lists texts its
   message, or one of its problems', must hold: what the spec says a failure
   names. `plan/`'s `error.json` takes it too. A `download-failed` error has
-  `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`).
+  `failures`, each URL tried and why (`[{"url": "$SERVER/a.txt"}]`). A
+  failed step's error has `step`, as the builder's events name one
+  (`{"keyword": "RUN", "at": {"line": 4}}`), `null` for a failure that isn't a
+  step's.
 
 ### Events
 
@@ -293,6 +296,20 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   only, once the launcher has run: `$APP` (the app), `$APP_ID` (its bundle
   id) and `$LOG` (the launch's log: the newest log in
   `$HOME/Library/Logs/wrappa/$APP_ID/` that `prepare` didn't write).
+- **A case's handlers**: `case.json`'s `rules-script` places rules scripts
+  in the case's copy, as under "Handlers in a Wrappfile", below, its
+  placeholders replaced; and `$HANDLER` is the test handler's path. Once
+  it has run, no process may be left running from `$WORK` (its app's
+  handlers included); any found is killed.
+- **Its server**: `case.json`'s `server`, as a `build/` case's (under
+  "Downloads and archives"), serving the case's folder, `$SERVER` replaced
+  as the other placeholders are, and `requests.json`, every request it got.
+- **The Mac's download cache** is `$WORK/shared-downloads/`: the runner
+  gives every launch `WRAPPA_TEST_SHARED_DOWNLOADS`, which a debug launcher
+  reads in place of `/Library/Caches/wrappa/downloads` (**M5c builds it**),
+  so a launch never reaches the real one. A case expecting a file there
+  (`files`' `$WORK/shared-downloads/<hex>`) also fails if that file reached
+  the real one.
 - **`case.json`'s keys**:
   - `prepare`: `write` (`{"<path>": "<text>"}`, its folders made) then
     `age` (`{"<path>": <seconds>}`, its modification time that long ago),
@@ -467,23 +484,35 @@ test's holding empty `tree/` and `temp/`, is replaced in it.
 
 ## Handlers in a Wrappfile
 
-A `plan/`, `lint/` or `fmt/` case whose Wrappfile registers an executable
-handler (M5b's `code-*` cases): a code instruction's program, asked by the
-planner as it would be by a person's build. One with `$HANDLER`, `replay` or
-`rules` runs in a copy of itself (as one with a `server` does), so
-`$CASE_DIR` is the copy; one whose handler is a script of its own is used
-where it is. Its handler is one of:
+A `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case whose Wrappfile
+registers an executable handler (M5b's and M5c's `code-*` cases): a code
+instruction's program, asked by the planner as it would be by a person's
+build, and in a build or a launch sent its work. One with `$HANDLER`,
+`replay`, `rules` or `rules-script` runs in a copy of itself (as one with a
+`server` does), so `$CASE_DIR` is the copy; one whose handler is a script of
+its own is used where it is (a `build/` case with `builds` is copied
+anyway). Its handler is one of:
 
 - **the test handler's kit mode**, registered as `$HANDLER`
   (`REGISTER INSTRUCTION install-fonts $HANDLER`), its `allow-paths`
   holding `$HANDLER`: the kit's `INSTALL-FONTS` answering as the kit does;
 - **its rules mode**, at a path `case.json`'s `rules` names, its answers
   scripted per request;
+- **a rules script**, at a path `case.json`'s `rules-script` names
+  (`{"bin/fonts": "rules.json"}`): a file whose first line is `#!` and the
+  test handler's path, the rules after it, `$CASE_DIR` (and in a `launch/`
+  case every placeholder) replaced, mode 755. The kernel runs it with the
+  test handler as its interpreter, which answers by the rules in it. So the
+  rules are the handler's own file, which it may read in any sandbox (an
+  execute step's allows its implementation and its interpreter, not a file
+  beside it), and the one file a build copies into an app for a launch, as
+  for any script ([executable-handlers.md § "In a launch"](../../docs/extensions/executable-handlers.md#in-a-launch));
 - **a `/bin/sh` script** of the case's (`tools/<name>`), which answers by
   the request's action, as the `handlers/` scripts do.
 
 A rules file is a JSON list, each rule `{"when": <pattern>, "answer":
-<the response's own properties>, "stderr"?: "<line>", "times"?: <n>}`. A
+<the response's own properties>, "stderr"?: "<line>", "times"?: <n>,
+"do"?: [<step>…]}`. A
 request is answered by the first rule whose `when` it matches as a subset
 (`$any`, `$absent`, `$matches`), `type` and `id` added to `answer`, and the
 program writes `rules: <program> rule <n>` (counted from 1) to standard
@@ -497,6 +526,33 @@ match fails the plan with the `error`. `context.folder` is matched with
 `$matches` on the copy's name (`"/<case>/?$"`), as the copy's path isn't
 known when the case is written.
 
+### A rule's work
+
+A rule's `do` is what it does before it answers, in order, as an execute
+step's work does (`Tests/WrappaTestHandler/RulesWork.swift`), each step one
+of:
+
+- `{"request": {…}, "expect"?: <pattern>, "as"?: "<NAME>"}`: one of the
+  handler's own requests (`call`, `download`, `trigger`, …; `type` and an
+  `id` added), its response matched against `expect` as a subset. With
+  `as`, the response's `path` (or the whole response, as JSON) is given to
+  the scripts after it as the variable `NAME`.
+- `{"sh": "<script>"}`: run with `/bin/sh -c`, its output and error the
+  handler's standard error, which must exit 0. It's given `TREE`, `TEMP` and
+  `INPUT` (the request's, `INPUT` as JSON), `INPUT_<NAME>` for each of the
+  input's top-level text properties (`file` as `INPUT_FILE`),
+  `SCRIPT_PATH` (the rules script's own path) and each `as`. A script that
+  shows something is refused (a read its sandbox doesn't allow) tests it
+  itself: `if cat … 2>/dev/null; then exit 1; fi`.
+- `{"stderr": "<line>"}`; `{"hang": true}`: nothing more until wrappa closes
+  its end, or a signal ends it; `{"exit": <status>}`: exits, the request
+  unanswered.
+
+A step that fails stops the work, writes `rules: <program> rule <n> failed:
+<why>` to standard error, and answers the request with an `error`.
+
+### What's checked
+
 Checked once the case has run, and the `Wrappa`'s handlers are ended:
 
 - the case's expected file (`plan.json`, `error.json`, `diagnostics.json`,
@@ -506,8 +562,11 @@ Checked once the case has run, and the `Wrappa`'s handlers are ended:
   error is a line each in the `handlers` category);
 - for a replay, `replay: done` and no `replay: mismatch`; for rules, no
   `no rule for`, and each rule with `times` matched exactly that many times
-  across every process, from the log (`"times": 1` on a `signature` rule
-  says it was asked once, `"times": 0` that it never was);
+  across every process and every build of a sequence, from the log, or for
+  a request a step's work answers, from the build's `output` events, where
+  a handler's standard error goes while it works (`"times": 1` on a
+  `signature` rule says it was asked once, `"times": 0` that it never
+  was). A `launch/` case's rules aren't counted;
 - **no process is left** running from the case's copy, for a case run in one
   (any found is killed).
 

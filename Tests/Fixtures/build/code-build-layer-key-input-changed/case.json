@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - a layer is restored only when the step would make it again",
+    "docs/extensions/executable-handlers.md § \"When it's built\" - its key covers what it was planned with (its input, needs and calls)"
+  ],
+  "about": "The same handler, its use given another --edition, answers with another execute input, so the second build runs the execute step again; its handler's file is the same.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "builds": [
+    {},
+    {
+      "before": {
+        "copy": {
+          "Wrappfile": "Wrappfile-2"
+        }
+      }
+    }
+  ]
+}

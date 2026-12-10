@@ -1,0 +1,11 @@
+{
+  "code": "step-failed",
+  "step": {
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "/extra/unpinned.zip"
+  ]
+}

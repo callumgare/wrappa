@@ -1,0 +1,7 @@
+STORE settings --key=com.example.code-launch-download-unpinned.settings
+REGISTER INSTRUCTION fit-resolution bin/fit
+APP --default-id=com.example.code-launch-download-unpinned
+RUN /usr/bin/true
+LAUNCH
+  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+END

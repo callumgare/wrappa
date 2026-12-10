@@ -1,0 +1,8 @@
+REGISTER INSTRUCTION fit-resolution tools/fit
+REGISTER INSTRUCTION stamp tools/stamp
+APP --default-id=com.example.code-build-copied
+STAMP
+LAUNCH
+  FIT-RESOLUTION
+  FIT-RESOLUTION
+END

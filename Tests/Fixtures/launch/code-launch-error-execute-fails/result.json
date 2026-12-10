@@ -1,0 +1,34 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "no display found"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    },
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "\\b6\\b"
+          }
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "$absent": true
+    }
+  }
+}

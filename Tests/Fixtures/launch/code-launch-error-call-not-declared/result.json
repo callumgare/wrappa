@@ -1,0 +1,22 @@
+{
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown"
+        },
+        {
+          "kind": "finished"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/undeclared": {
+      "$absent": true
+    },
+    "$HOME/after": {
+      "$absent": true
+    }
+  }
+}

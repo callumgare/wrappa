@@ -11,7 +11,11 @@ import WrappaExtensionKit
 ///   `{"steps": […]}` or `{"error": "…"}`;
 /// - `stderr`, optionally: a line written to standard error before it answers;
 /// - `times`, optionally: how many times the case expects it matched, checked by the
-///   runner from the log, not here.
+///   runner from the log, not here;
+/// - `do`, optionally: what it does before it answers, in order, as an execute step's
+///   work does (`RulesWork.swift`): its own requests to wrappa (`call`, `download`,
+///   `trigger`, …) with the response each must get, `/bin/sh` scripts, a line to standard
+///   error, hanging until it's ended, or exiting with the request unanswered.
 ///
 /// It answers `hello` with `wrappa-extension/1`, writes `rules: <program> rule <n>` (n
 /// from 1) to standard error for each request a rule answers, and, for a request no rule
@@ -22,14 +26,25 @@ struct Rules {
   let channel: Channel
   let program: String
 
-  init(file: URL, channel: Channel, program: String) throws {
-    let text = try String(contentsOf: file, encoding: .utf8)
+  /// The handler's own path, for a rule's work (`SCRIPT_PATH`): a rules script's, or
+  /// this program's.
+  let path: String
+
+  init(file: URL, channel: Channel, program: String, path: String) throws {
+    try self.init(
+      text: String(contentsOf: file, encoding: .utf8), channel: channel, program: program,
+      path: path)
+  }
+
+  /// Rules from text: a rules file's, or a rules script's after its `#!` line.
+  init(text: String, channel: Channel, program: String, path: String) throws {
     guard case .array(let rules) = try JSONValue(json: text) else {
       throw RulesError.notAList
     }
     self.rules = rules
     self.channel = channel
     self.program = program
+    self.path = path
   }
 
   enum RulesError: Error { case notAList }
@@ -76,6 +91,19 @@ struct Rules {
       }
       if case .string(let line)? = rule["stderr"] { Replay.log(line) }
       Replay.log("rules: \(program) rule \(index + 1)")
+      if case .array(let steps)? = rule["do"] {
+        var work = RulesWork(channel: channel, program: program, path: path, request: message)
+        switch work.perform(steps) {
+        case .done: break
+        case .failed(let why):
+          Replay.log("rules: \(program) rule \(index + 1) failed: \(why)")
+          channel.writeLine(
+            JSONValue.object(["type": "response", "id": id, "error": .string("rules: \(why)")])
+              .jsonText)
+          return
+        case .exit(let status): exit(status)
+        }
+      }
       var response: [String: JSONValue] = rule["answer"]?.objectValue ?? [:]
       response["type"] = "response"
       response["id"] = id

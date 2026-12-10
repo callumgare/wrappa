@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\" - one that differs is answered with an error and fails the step, showing both",
+    "docs/extensions/extension-protocol.md § \"The handler's requests\" - one it didn't declare is answered with an error and fails the step, showing what was asked and what was declared",
+    "docs/extensions/executable-handlers.md § \"When it's built\" - one that differs, or wasn't declared, fails the step, showing both"
+  ],
+  "about": "An execute step that calls a RUN other than the one it declared is answered with an error, and the step fails, naming the use's line and showing both calls, though the handler then answers its execute as done.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  }
+}

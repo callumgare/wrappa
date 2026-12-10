@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - it's checked when it's asked for, against the same rules as a declared one, so one the build doesn't allow fails the step then, rather than the plan"
+  ],
+  "about": "A step that declared unlisted-downloads asks for an unpinned URL no --allow-net-req allows: it's refused when asked for, never fetched, and the step fails, naming the URL.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

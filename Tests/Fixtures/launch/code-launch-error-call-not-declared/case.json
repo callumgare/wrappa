@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"At launch\" - the launcher still answers only declared calls and downloads",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - the launcher answers only the calls and downloads it declared",
+    "docs/extensions/extension-protocol.md § \"The handler's requests\" - one it didn't declare is answered with an error and fails the step"
+  ],
+  "about": "At launch, a call the use didn't declare is answered with an error and never run, and the launch fails with the error window, though the handler answers its execute as done.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  }
+}

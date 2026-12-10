@@ -1,0 +1,5 @@
+[
+  {"$inOrder": [{"kind": "trigger", "signal": "installed", "data": {"count": 1}, "replayed": false}, {"kind": "trigger", "signal": "installed", "data": {"count": 2}, "replayed": false}], "$only": {"kind": "trigger", "signal": "installed"}},
+  {"$inOrder": [{"kind": "trigger", "signal": "percent", "data": {"value": 50}, "replayed": false}, {"kind": "trigger", "signal": "percent", "data": {"value": 100}, "replayed": false}], "$only": {"kind": "trigger", "signal": "percent"}},
+  {"$inOrder": [{"kind": "step-started", "step": {"at": {"line": 10}}}, {"kind": "trigger", "signal": "installed", "data": {"count": 2}}, {"kind": "trigger", "signal": "percent", "data": {"value": 100}}, {"kind": "step-finished", "step": {"at": {"line": 10}}, "outcome": "ran"}]}
+]

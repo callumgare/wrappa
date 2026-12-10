@@ -13,7 +13,7 @@ import WrappaTestSupport
 
   @Test(.timeLimit(.minutes(10)), arguments: try readyFixtures(in: "launch"))
   func launchesAsTheSpecSays(fixture original: FixtureCase) async throws {
-    let run = try LaunchFixtureRun(original)
+    let run = try LaunchFixtureRun(original, server: try await LaunchFixtureRun.server(for: original))
     defer { run.cleanUp() }
     guard let app = try await run.makeApp() else { return }
     try run.prepare()
@@ -45,8 +45,27 @@ struct LaunchFixtureRun {
   let placeholders: [String: String]
   /// `case.json`, placeholders replaced.
   let info: WrappaTestSupport.JSONValue
+  /// The case's `server`, serving its folder, as a `build/` case's does.
+  let server: FixtureHTTPServer?
 
-  init(_ original: FixtureCase) throws {
+  /// The local server a case with `server` has (Tests/Fixtures/README.md, under
+  /// "Downloads and archives"), serving the case's own folder, its routes scripted.
+  static func server(for original: FixtureCase) async throws -> FixtureHTTPServer? {
+    let info = try WrappaTestSupport.JSONValue(data: Data(contentsOf: original.file("case.json")))
+    guard let wanted = info["server"] else { return nil }
+    let server = try await FixtureHTTPServer(serving: original.folder)
+    if case .object(let routes)? = wanted["routes"] {
+      server.setRoutes(
+        routes.mapValues { list in
+          guard case .array(let responses) = list else { return [] }
+          return responses.map(FixtureHTTPServer.Response.init(json:))
+        })
+    }
+    return server
+  }
+
+  init(_ original: FixtureCase, server: FixtureHTTPServer? = nil) throws {
+    self.server = server
     // The real path, so a program's `pwd -P` and a path the launcher names compare. A
     // store case's home is `/private/var/…` too, as a lock link from one must still lead
     // to its lock.
@@ -71,7 +90,8 @@ struct LaunchFixtureRun {
         .path(percentEncoded: false),
       "$RUN": runID,
       "$MAC_ARCH": Self.macArch, "$MAC_MACOS": Self.macOSVersion,
-    ]
+      "$HANDLER": try testHandlerProgram().path(percentEncoded: false),
+    ].merging(server.map { ["$SERVER": $0.origin] } ?? [:]) { $1 }
     try Self.replace(placeholders, in: copy)
     fixture = try FixtureCase(area: original.area, folder: copy)
     info = try WrappaTestSupport.JSONValue(
@@ -106,8 +126,20 @@ struct LaunchFixtureRun {
   }
 
   func cleanUp() {
+    server?.stop()
     _ = try? killTagged(".*\(runID)")
+    killLeftovers(of: work)
     FixtureTree.remove(work)
+  }
+
+  /// `rules-script`'s handlers, each a rules script in the case's copy
+  /// (Tests/Fixtures/README.md, under "Handlers in a Wrappfile").
+  func placeHandlers() throws {
+    guard case .object(let scripts)? = info["rules-script"] else { return }
+    for case (let path, .string(let file)) in scripts {
+      try HandlerUses.writeRulesScript(
+        at: fixture.file(path), rules: fixture.file(file), placeholders: placeholders)
+    }
   }
 
   /// `$WORK/Out/Built.app`: built from the case's Wrappfile, or made from its hand-written
@@ -118,6 +150,7 @@ struct LaunchFixtureRun {
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     let manager = FileManager.default
     if manager.fileExists(atPath: fixture.file("Wrappfile").path(percentEncoded: false)) {
+      try placeHandlers()
       let roots = Roots(
         home: home, sharedDownloads: work.appending(path: "shared-downloads"),
         temporary: temporary)
@@ -262,6 +295,10 @@ extension LaunchFixtureRun {
       "HOME": home.path(percentEncoded: false).trimmingSuffixSlash,
       "TMPDIR": temporary.path(percentEncoded: false).trimmingSuffixSlash + "/",
       "PATH": "/usr/bin:/bin:/usr/sbin:/sbin",
+      // The Mac's download cache, which a debug launcher reads in place of
+      // /Library/Caches/wrappa/downloads, so a launch never reaches the real one.
+      "WRAPPA_TEST_SHARED_DOWNLOADS": work.appending(path: "shared-downloads")
+        .path(percentEncoded: false),
     ]
     if case .object(let given)? = info["environment"] {
       for case (let name, .string(let value)) in given { environment[name] = value }

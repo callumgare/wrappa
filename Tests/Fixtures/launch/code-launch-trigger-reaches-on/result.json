@@ -1,0 +1,17 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/heard.txt": {
+      "type": "file",
+      "contents": "fitted 1280\n"
+    }
+  }
+}

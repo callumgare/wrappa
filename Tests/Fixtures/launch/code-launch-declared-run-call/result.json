@@ -1,0 +1,21 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/called.txt": {
+      "type": "file",
+      "contents": "called\n"
+    },
+    "$HOME/after-call.txt": {
+      "type": "file",
+      "contents": "called\n"
+    }
+  }
+}

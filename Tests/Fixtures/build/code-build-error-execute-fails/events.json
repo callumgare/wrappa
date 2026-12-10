@@ -1,0 +1,4 @@
+[
+  {"$inOrder": [{"kind": "output", "stream": "stderr", "line": {"$matches": "fonts: looking for times"}}, {"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "failed"}]},
+  {"$inOrder": [{"kind": "step-started", "step": {"at": {"line": 3}}}], "$only": {"kind": "step-started"}}
+]

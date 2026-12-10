@@ -1,0 +1,23 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/seen.ini": {
+      "type": "file",
+      "contents": "resolution=fitted\n"
+    },
+    "$HOME/handler-path": {
+      "type": "file",
+      "contents": {
+        "$matches": "/Out/Built\\.app/Contents/Resources/wrappa/handlers/[0-9a-f]{64}/fit\\n$"
+      }
+    }
+  }
+}

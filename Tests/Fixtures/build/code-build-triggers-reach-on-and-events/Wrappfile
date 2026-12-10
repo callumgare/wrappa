@@ -1,0 +1,11 @@
+REGISTER INSTRUCTION install-fonts bin/fonts
+APP --default-id=com.example.code-build-triggers
+SIGNAL percent
+  ON MANUAL TRIGGER
+  FIELD value --kind=number
+END
+ON SIGNAL installed
+  TRIGGER percent --value=${signal.installed.count * 50}
+END
+INSTALL-FONTS
+LAUNCH /usr/bin/true

@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"At launch\" - a declared download is fetched as a launch's own; one pinned by a checksum is checked against it, and kept in the download cache of the Mac opening the app; it's downloaded by wrappa's own for https://",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a download it declared is fetched at launch as the build allowed it when the use was planned; a pinned one is checked and kept in the Mac's download cache",
+    "docs/building/caching.md § \"The download cache\" - downloads are kept by their hash, in /Library/Caches/wrappa/downloads/<sha256>"
+  ],
+  "about": "At launch, the pinned download the use declared is fetched from the local server when the handler asks, checked, kept in the download cache of the Mac opening the app (the test's own, which a debug launcher is given in place of /Library/Caches/wrappa/downloads), and answered with its path, which the work copies into the person's home.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fit": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

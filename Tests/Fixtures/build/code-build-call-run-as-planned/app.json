@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Resources/readme.txt": {
+      "contents": "readme\n"
+    },
+    "Resources/called.txt": {
+      "contents": "readme\n"
+    },
+    "Resources/after-call.txt": {
+      "contents": "readme\n"
+    }
+  }
+}

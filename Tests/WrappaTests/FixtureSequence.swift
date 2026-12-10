@@ -40,6 +40,10 @@ struct FixtureSequence {
       return
     }
     let caseRequest = prepared.info["request"]?.replacing(placeholders)
+    // The handlers its Wrappfile registers, placed once for every build, and checked once
+    // the last has run (a rule's `times` counts across every build).
+    let handlers = HandlerUses(prepared: prepared)
+    try handlers.place()
     for (index, entry) in builds.enumerated() {
       let number = index + 1
       let before = entry["before"]?.replacing(placeholders)
@@ -55,7 +59,11 @@ struct FixtureSequence {
       let entries = Mutex<[LogEntry]>([])
       let wrappa = try fixtureWrappa(
         fixture, caches: caches, downloadProviders: prepared.downloadProviders, roots: roots,
-        request: given, log: { entry in entries.withLock { $0.append(entry) } })
+        request: given,
+        log: { entry in
+          entries.withLock { $0.append(entry) }
+          handlers.log.append(entry)
+        })
       let request = fixtureRequest(fixture, given: given)
       let requestsBefore = prepared.server?.requests.count ?? 0
       // What the build logged, for a failing expectation's message.
@@ -68,8 +76,9 @@ struct FixtureSequence {
       } else {
         await build(
           wrappa, request, checks: checks, placeholders: placeholders, number: number,
-          work: work, log: logText)
+          work: work, log: logText, handlers: handlers)
       }
+      await wrappa.endHandlers()
       await wrappa.layers.waitForPruning()
       let logged = entries.withLock { $0 }.map { entry in
         WrappaTestSupport.JSONValue.object([
@@ -92,6 +101,7 @@ struct FixtureSequence {
           "build \(number)'s requests: \(difference.map { "\($0)" } ?? "")\nmade: \(made)")
       }
     }
+    if handlers.any { try handlers.check() }
     try prepared.checkAfter(caches: caches)
   }
 
@@ -185,7 +195,7 @@ struct FixtureSequence {
 
   func build(
     _ wrappa: Wrappa, _ request: BuildRequest, checks: URL, placeholders: [String: String],
-    number: Int, work: URL, log: () -> String
+    number: Int, work: URL, log: () -> String, handlers: HandlerUses
   ) async {
     var request = request
     let app = work.appending(path: "Out/Built-\(number).app", directoryHint: .isDirectory)
@@ -194,7 +204,10 @@ struct FixtureSequence {
     let events = EventLog()
     let tests = BuildFixtureTests()
     do {
-      try await wrappa.build(request) { events.append($0) }
+      try await wrappa.build(request) { event in
+        events.append(event)
+        handlers.record(event)
+      }
       #expect(
         expectedError == nil, "build \(number) built, but the case expects it to fail\n\(log())")
       if expectedError == nil {

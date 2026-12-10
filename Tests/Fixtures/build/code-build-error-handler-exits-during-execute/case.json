@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Processes\" - one that exits with a request unanswered fails its step"
+  ],
+  "about": "A handler that exits while its execute is unanswered fails the step, naming the use's line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/fonts": "rules.json"
+  }
+}

@@ -30,6 +30,42 @@ extension LaunchFixtureRun {
     }
     checkAfter()
     checkRealHome(bundleID(app))
+    checkHandlersAndDownloads(expectedFiles: try? fixture.expectedJSON("result.json"))
+  }
+
+  /// For a case with handlers, no process is left from the case's folder or its app (any
+  /// found is killed); the server got the requests `requests.json` lists; and a download the
+  /// case expects in its own download cache (`$WORK/shared-downloads/<hex>`) never
+  /// reached the Mac's real one.
+  func checkHandlersAndDownloads(expectedFiles: WrappaTestSupport.JSONValue?) {
+    // Only a case with handlers: another may leave what its own `after` checks and the
+    // runner ends (a helper holding a lock).
+    let registers =
+      (try? fixture.text("Wrappfile"))?.lowercased().contains("register ") ?? false
+    if info["rules-script"] != nil || registers {
+      let left = leftovers(of: work)
+      killLeftovers(of: work)
+      #expect(left.isEmpty, "processes left running from \(work.path): \(left)")
+    }
+    if let server,
+      let expected = try? fixture.expectedJSON("requests.json").replacing(placeholders)
+    {
+      let made = WrappaTestSupport.JSONValue.array(
+        server.requests.map { .object(["method": .string($0.method), "path": .string($0.path)]) })
+      let difference = JSONSubset.difference(expected: expected, actual: made)
+      #expect(difference == nil, "requests: \(difference.map { "\($0)" } ?? "")\nmade: \(made)")
+    }
+    guard case .object(let files)? = expectedFiles?["files"] else { return }
+    // result.json's placeholders are replaced already, in the case's copy.
+    let ours =
+      work.appending(path: "shared-downloads").path(percentEncoded: false)
+      .trimmingSuffixSlash + "/"
+    for name in files.keys where name.hasPrefix(ours) {
+      let hex = String(name.dropFirst(ours.count))
+      #expect(
+        !FileManager.default.fileExists(atPath: "/Library/Caches/wrappa/downloads/\(hex)"),
+        "the launch put \(hex) in the Mac's real download cache")
+    }
   }
 
   func compare(

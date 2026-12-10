@@ -1,0 +1,10 @@
+STORE settings --key=com.example.code-launch-trigger.settings
+REGISTER INSTRUCTION fit-resolution bin/fit
+APP --default-id=com.example.code-launch-trigger
+RUN /usr/bin/true
+LAUNCH
+  ON SIGNAL fitted
+    RUN echo "fitted ${signal.fitted.width}" >> "$HOME/heard.txt"
+  END
+  FIT-RESOLUTION --file="${store.settings}/drift.ini"
+END

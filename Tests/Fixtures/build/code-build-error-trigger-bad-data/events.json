@@ -1,0 +1,3 @@
+[
+  {"$inOrder": [], "$only": {"kind": "trigger"}}
+]

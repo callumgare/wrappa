@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/needed.txt": {
+      "contents": "needed\n"
+    },
+    "Resources/secret.txt": {
+      "$absent": true
+    }
+  }
+}
