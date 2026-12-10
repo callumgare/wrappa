@@ -2,6 +2,7 @@ import Foundation
 
 /// Why a store couldn't be found, made, checked, locked or removed.
 public struct StoreError: Error, Sendable, CustomStringConvertible {
+  /// What kind of failure it is.
   public var kind: Kind
   /// What went wrong, naming the store's key.
   public var message: String
@@ -10,6 +11,7 @@ public struct StoreError: Error, Sendable, CustomStringConvertible {
   /// For `locked`: who holds the lock, as its file records it.
   public var holder: LockHolder?
 
+  /// A failure of a kind, with its message, the store's key and a lock's holder.
   public init(_ kind: Kind, _ message: String, key: String? = nil, holder: LockHolder? = nil) {
     self.kind = kind
     self.message = message

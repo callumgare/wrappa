@@ -15,7 +15,7 @@ extension StoreFixtureTests {
   }
 
   func storeLaunch(_ original: FixtureCase) async throws {
-    let launch = try LaunchFixtureRun(original, realPath: false)
+    let launch = try LaunchFixtureRun(original)
     defer { launch.cleanUp() }
     let run = try StoreFixtureRun(
       fixture: launch.fixture, work: launch.work, tag: "\(original.name)-\(launch.runID)")

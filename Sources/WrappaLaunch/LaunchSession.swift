@@ -105,6 +105,17 @@ package actor LaunchSession {
         "this app records no launch: it runs another executable (APP --executable), and "
           + "wrappa's launcher was run in its place")
     }
+    // docs/app-runtime.md § "Before the first step" - the session, then the stores the
+    // launch reads, made or checked and locked, whatever the launch's form; both end
+    // with the launch.
+    let session = try openSessionFolder()
+    defer { session.remove() }
+    guard
+      let stores = try await LaunchStores.open(
+        document.stores, app: settings.app.id, roots: settings.roots, session: session.id,
+        log: log, quitting: { await self.isQuitting })
+    else { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
+    defer { stores.release() }
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
@@ -123,6 +134,19 @@ package actor LaunchSession {
     } catch {
       throw LaunchFailure(
         "can't make \(folder.path(percentEncoded: false)): \(error.localizedDescription)")
+    }
+  }
+
+  /// Whether the person has quit.
+  var isQuitting: Bool { quitSignal != nil }
+
+  /// docs/wrappfile/stores.md § "Where each lives" - the launch's session folder, named by
+  /// its id, the app's abandoned ones removed first.
+  private func openSessionFolder() throws(LaunchFailure) -> LaunchSessionFolder {
+    do {
+      return try LaunchSessionFolder(app: settings.app.id, roots: settings.roots, id: settings.id)
+    } catch {
+      throw LaunchFailure("can't make the launch's session folder: \(error)")
     }
   }
 
