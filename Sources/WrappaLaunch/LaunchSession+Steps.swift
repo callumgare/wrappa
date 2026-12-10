@@ -124,6 +124,7 @@ extension LaunchSession {
       try edit(node)
       return .next
     default:
+      if Self.isCode(node) { return try await runCodeUse(node) }
       throw failure(node, "\(node.keyword) can't be run at launch by this launcher")
     }
   }

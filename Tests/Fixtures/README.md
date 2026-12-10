@@ -26,6 +26,11 @@ means the key mustn't be there. `$CASE_DIR` (the case's folder) and `$HOME`
 
 `_runner/` holds the runner's own cases.
 
+`WRAPPA_TEST_FIXTURES`, a comma-separated list of name prefixes, runs only
+the cases whose names start with one, in every area
+(`WRAPPA_TEST_FIXTURES=code-launch- swift test --filter LaunchFixtureTests`),
+for working on a few cases at a time.
+
 ## `build/`
 
 A `Wrappfile` and what it reads, and a `case.json` with a `request` as
@@ -306,7 +311,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   as the other placeholders are, and `requests.json`, every request it got.
 - **The Mac's download cache** is `$WORK/shared-downloads/`: the runner
   gives every launch `WRAPPA_TEST_SHARED_DOWNLOADS`, which a debug launcher
-  reads in place of `/Library/Caches/wrappa/downloads` (**M5c builds it**),
+  reads in place of `/Library/Caches/wrappa/downloads`,
   so a launch never reaches the real one. A case expecting a file there
   (`files`' `$WORK/shared-downloads/<hex>`) also fails if that file reached
   the real one.

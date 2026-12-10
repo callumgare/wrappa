@@ -585,7 +585,9 @@ STEAM::INSTALL --app=12345
   `STEAM::INSTALL` that declares it, and only `describe` declares it. So a
   signal name nothing in any Wrappfile declares, read through a module
   that registers a code instruction (or, for a name alone, in a file that
-  registers one itself), is held until the stage's uses are planned: `plan`
+  registers one itself), is held until the stage's uses are planned, its
+  `LAUNCH` block's included (an `ON SIGNAL` in a `LAUNCH` block may come
+  above the use there that declares it, as at the top level): `plan`
   then fails at the read if no use declared it, and `lint`, where it can't
   plan, lists the read as unchecked rather than wrong.
 - **Only its handler triggers one**, while one of its execute steps runs,

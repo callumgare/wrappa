@@ -60,6 +60,11 @@ var settings = LaunchSettings(
   if let grace = environment["WRAPPA_TEST_QUIT_GRACE"].flatMap(Double.init) {
     settings.quitGrace = grace
   }
+  // A test's download cache, in place of the Mac's shared one:
+  // docs/implementation-notes.md § "Running the launcher headless".
+  if let shared = environment["WRAPPA_TEST_SHARED_DOWNLOADS"], shared.hasPrefix("/") {
+    settings.roots.sharedDownloads = URL(fileURLWithPath: shared, isDirectory: true)
+  }
 #endif
 
 /// Runs the launch to its end, then exits with its status.

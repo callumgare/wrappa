@@ -257,7 +257,7 @@ failed, then lets them go.
 | one program, ended by itself | the program's: its exit status, or 128 + n when signal n ended it |
 | a block whose steps all ran | 0 |
 | a block whose step failed, outside a `TRY` | the failed command's status, 128 + n for a signal |
-| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, a value that can't be worked out or isn't of its kind, a step its `--timeout` ended, a `--fail-when` signal's trigger, a watcher's data that doesn't fit its signal, an `EDIT` that failed | 1 |
+| a failure that isn't a command's: a launch it can't read, a store refused, a program missing, a value that can't be worked out or isn't of its kind, a step its `--timeout` ended, a `--fail-when` signal's trigger, a watcher's data that doesn't fit its signal, an `EDIT` that failed, a code instruction's step that failed | 1 |
 
 A quit while the error window is up only dismisses it: the launch had
 already ended, so its status stays what the table says for how it ended,

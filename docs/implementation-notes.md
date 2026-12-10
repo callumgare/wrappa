@@ -780,6 +780,10 @@ spec doesn't mention them.
   an `ON` body's step is given at a quit, and the ten between SIGTERM and
   SIGKILL of a `STOP`, a `--timeout`, a `--done-when` or `--fail-when`, and
   a failed launch (M4e).
+- **`WRAPPA_TEST_SHARED_DOWNLOADS`** (a folder), read by a debug launcher
+  only (`#if DEBUG`), replaces `/Library/Caches/wrappa/downloads` as the
+  Mac's download cache a launch's code instruction keeps a pinned download
+  in (M5c), so a test never reaches the real one.
 - The `launch/` fixtures run the launcher this way
   ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md)).
 

@@ -109,6 +109,8 @@ package actor LaunchSession {
   /// The steps whose `--timeout` ended them, by number.
   var timedOut: Set<Int> = []
   var stores: LaunchStores?
+  /// The execute steps' work going on, by step number, which a quit ends.
+  var handlerWork: [Int: Task<Void, any Error>] = [:]
 
   package init(_ settings: LaunchSettings, ui: any LaunchUI) {
     self.settings = settings
@@ -176,6 +178,7 @@ package actor LaunchSession {
     quitSignal = signal
     log?.line("quit (\(Self.name(of: signal))): ending the launch's processes")
     signals.queue = []
+    for work in handlerWork.values { work.cancel() }
     if let body = bodyStep {
       log?.line("letting the ON body's step (step \(body.step)) finish")
     }

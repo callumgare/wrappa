@@ -970,7 +970,11 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **A failed step fails the launch**: an `error` shows the error window with
   its text, if no window of the launch has appeared yet (after one, it's
   logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),
-  and the steps after it, the game included, don't run.
+  and the steps after it, the game included, don't run. It isn't a
+  command's failure, so the launcher exits 1
+  ([app-runtime.md § "When a launch ends"](../app-runtime.md#when-a-launch-ends)).
+  What the handler writes to stderr while it works goes to the launch's
+  log, line by line.
 
 ## Examples
 
