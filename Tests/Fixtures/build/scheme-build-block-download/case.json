@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Downloading\" - a block handler downloads every path in its scheme, given ${handler.path}, the scheme's own path, and ${handler.destination}, a path in the step's temporary folder; what's downloaded is then wrappa's: checked against ADD's --checksum, kept in the download cache when it's pinned",
+    "docs/wrappfile/instructions.md § \"ADD\" - a path in a registered scheme that downloads is downloaded by its handler",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in (a path scheme's download) has, in step-started, handled-by"
+  ],
+  "about": "An ftp-style block scheme downloads mirror://drift/patch.txt from the local server with curl, writing it to ${handler.destination}; wrappa checks it against the ADD's checksum, keeps it in the download cache, and adds it under its own name.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "server": {
+    "routes": {}
+  }
+}

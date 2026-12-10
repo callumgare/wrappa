@@ -1,0 +1,3 @@
+REGISTER UNPACKER --magic=50414b31
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END

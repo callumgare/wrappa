@@ -1,0 +1,6 @@
+REGISTER UNPACKER --extension=.pak
+  RUN true
+END
+APP --default-id=com.example.unpacker-build
+ADD --unpack a.pak Resources/a/
+LAUNCH /usr/bin/true

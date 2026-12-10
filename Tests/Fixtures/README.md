@@ -519,7 +519,12 @@ A rules file is a JSON list, each rule `{"when": <pattern>, "answer":
 <the response's own properties>, "stderr"?: "<line>", "times"?: <n>,
 "do"?: [<step>…]}`. A
 request is answered by the first rule whose `when` it matches as a subset
-(`$any`, `$absent`, `$matches`), `type` and `id` added to `answer`, and the
+(`$any`, `$absent`, `$matches`), `type` and `id` added to `answer`, each
+`${NAME}` in its strings replaced by a variable the rule's work has (under
+"A rule's work", below: the request's own `REQUEST_<NAME>`, and each `as`),
+so an answer can name what only the request knows (`{"path":
+"${REQUEST_TEMP}/patch.zip"}`, an execute step's `{"cab":
+"${REQUEST_SOURCE}"}`), any other `${…}` left as written; and the
 program writes `rules: <program> rule <n>` (counted from 1) to standard
 error; one no rule matches is answered with an `error`, after `rules:
 <program> no rule for <request>`. `hello` is answered with
@@ -546,7 +551,9 @@ of:
   handler's standard error, which must exit 0. It's given `TREE`, `TEMP` and
   `INPUT` (the request's, `INPUT` as JSON), `INPUT_<NAME>` for each of the
   input's top-level text properties (`file` as `INPUT_FILE`),
-  `SCRIPT_PATH` (the rules script's own path) and each `as`. A script that
+  `REQUEST_<NAME>` for each of the request's own top-level text properties
+  (`REQUEST_PATH`, `REQUEST_TEMP`, `REQUEST_SOURCE`), `SCRIPT_PATH` (the
+  rules script's own path) and each `as`. A script that
   shows something is refused (a read its sandbox doesn't allow) tests it
   itself: `if cat … 2>/dev/null; then exit 1; fi`.
 - `{"stderr": "<line>"}`; `{"hang": true}`: nothing more until wrappa closes

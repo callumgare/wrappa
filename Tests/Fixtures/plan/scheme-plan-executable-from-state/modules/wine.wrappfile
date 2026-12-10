@@ -1,0 +1,3 @@
+STATE drives --kind=object --of=text = {}
+REGISTER INSTRUCTION drive bin/wine
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] bin/wine

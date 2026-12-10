@@ -1,0 +1,1 @@
+{"stages": [{"name": "base", "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/zero.txt"]}]}, {"name": "game", "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/one.txt"]}, {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/gamma/two.txt"]}]}]}

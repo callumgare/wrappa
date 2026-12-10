@@ -1,0 +1,6 @@
+APP --default-id=com.example.lint
+RUN echo ${handler.path}
+REGISTER INSTRUCTION greet
+  RUN echo ${handler.source}
+END
+LAUNCH /usr/bin/true

@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME dosbox --match=^([A-Z]):(.*)$$ --to=Resources/$$3
+APP --default-id=com.example.scheme
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Resolving\" - a chain of schemes that comes back to a path it has already seen is an error, naming the chain",
+    "docs/extensions/extension-protocol.md § \"Resolving\" - another scheme's path: that scheme resolves it in turn; a chain that comes back to a path it has already seen is an error, naming the chain"
+  ],
+  "about": "ping:// resolves to pong://, which resolves back to ping://a.txt: the plan fails at the ADD (handler-cycle), naming the chain.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

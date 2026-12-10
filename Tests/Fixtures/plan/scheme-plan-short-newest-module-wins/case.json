@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - a path scheme's short form registers no name; tried newest first: the top level's, the last written first, so of two modules USEd, the one written second wins",
+    "docs/extensions/extension-points.md § \"Its name and forms\" - several schemes may claim the same short form, and the newest that matches wins; the full form always says which is meant"
+  ],
+  "about": "Two modules claim the same short form: C:\\one.txt is the module written second's (beta), and alpha://C:\\two.txt, in full, is alpha's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

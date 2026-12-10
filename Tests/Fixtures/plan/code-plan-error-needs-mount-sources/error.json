@@ -1,6 +1,6 @@
 {"code": "problems",
  "problems": [
-   {"check": "not-yet-supported", "at": {"file": "Wrappfile", "line": 4}},
+   {"at": {"file": "Wrappfile", "line": 4}},
    {"check": "file-missing", "at": {"file": "Wrappfile", "line": 5}},
    {"check": "refused", "at": {"file": "Wrappfile", "line": 6}},
    {"check": "refused", "at": {"file": "Wrappfile", "line": 7}}

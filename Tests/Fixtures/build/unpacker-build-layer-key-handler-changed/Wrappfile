@@ -1,0 +1,5 @@
+REGISTER UNPACKER --extension=.pak tools/unpack
+APP --default-id=com.example.unpacker-layer
+ADD --unpack a.pak Resources/a/
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

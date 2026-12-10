@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Downloading\" - where the request goes is held to the isolation rules: a download is a request wrappa makes, and must be allowed or pinned",
+    "docs/extensions/extension-protocol.md § \"What it needs\" - wrappa checks each need against the isolation rules when the build is planned, and fails the plan for one they don't allow"
+  ],
+  "about": "The ftp scheme's download needs ftp://files.example.com/drift/, which nothing allows and no checksum of its own pins: the plan fails at the ADD (request-not-allowed).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  }
+}

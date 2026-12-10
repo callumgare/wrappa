@@ -1,0 +1,1 @@
+{"stages": [{"name": "toolbox", "steps": [{"keyword": "ADD"}]}, {"name": "game", "steps": [{"keyword": "USE-TOOL", "steps": [{"execute": {"tool": "convert"}, "needs": {"mounts": [{"type": "bind", "source": "stage://toolbox/MacOS/convert", "target": "convert"}]}}]}]}]}

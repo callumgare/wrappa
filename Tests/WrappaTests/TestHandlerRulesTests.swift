@@ -117,6 +117,45 @@ import WrappaTestSupport
     #expect(handler.standardError.contains("worked\n"))
   }
 
+  /// A rule's answer is filled in from the request's own text properties
+  /// (`${REQUEST_<NAME>}`) and its work's `as`, and its scripts are given the request's
+  /// as `REQUEST_<NAME>`; any other `${…}` is left as written.
+  @Test func anAnswerIsFilledInFromTheRequest() throws {
+    let folder = try temporaryFolder("rules-script")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let temp = folder.appending(path: "temp")
+    try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
+    let rules = folder.appending(path: "rules.json")
+    try #"""
+    [{"when": {"action": "download"},
+      "do": [{"sh": "printf '%s' \"$REQUEST_PATH\" > \"$REQUEST_TEMP/got.txt\""}],
+      "answer": {"path": "${REQUEST_TEMP}/got.txt", "note": "${handler.path} ${NOT_ONE}"}}]
+    """#.write(to: rules, atomically: true, encoding: .utf8)
+    let script = folder.appending(path: "ftp")
+    try HandlerUses.writeRulesScript(at: script, rules: rules, placeholders: [:])
+    let handler = try HandlerDriver(program: script.path(percentEncoded: false))
+    var tempPath = temp.path(percentEncoded: false)
+    if tempPath.hasSuffix("/") { tempPath.removeLast() }
+    let played = try handler.play([
+      try JSONValue(text: #"{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}"#),
+      try JSONValue(text: #"{"←": {"type": "hello"}}"#),
+      try JSONValue(
+        text: """
+          {"→": {"type": "request", "id": "d1", "action": "download", "path": "ftp://a/b.zip", "temp": "\(tempPath)"}}
+          """),
+      try JSONValue(
+        text: """
+          {"←": {"type": "response", "id": "d1", "path": "\(tempPath)/got.txt", "note": "${handler.path} ${NOT_ONE}"}}
+          """),
+      try JSONValue(text: #"{"→end": true}"#),
+    ])
+    #expect(played == nil, "\(played ?? "")\n\(handler.standardError)")
+    #expect(handler.waitForExit() == "0")
+    #expect(
+      (try? String(contentsOf: temp.appending(path: "got.txt"), encoding: .utf8))
+        == "ftp://a/b.zip")
+  }
+
   /// A rule's work that gets an answer it didn't expect answers its request with an
   /// `error` saying why.
   @Test func aRulesWorkFailsOnAnAnswerNotExpected() throws {

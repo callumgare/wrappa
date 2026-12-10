@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its short form, only where a path in the app is taken: where a path is the Mac's, C:\\… is just a name"
+  ],
+  "about": "ADD's source is the Mac's, so C:\\x.txt there is a file of that name in the Wrappfile's folder, not the wine scheme's short form.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

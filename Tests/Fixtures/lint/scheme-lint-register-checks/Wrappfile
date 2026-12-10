@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME store --match=^(.*)$$ --to=Resources/$$1
+REGISTER PATH-SCHEME dosbox --match=^([A-Z]):\\ --to=Resources/dosbox/$$2 --separator="\"
+APP --default-id=com.example.lint
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

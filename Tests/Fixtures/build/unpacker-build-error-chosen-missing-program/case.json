@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - which handles a step is decided when what it matches can be read: otherwise when the build fetches it; a handler that needs a program the Mac doesn't have (zstd) fails the build if it's the one chosen"
+  ],
+  "about": "A download read only when built starts with zstd's magic, so the zstd module's unpacker is chosen then, and its need of zstd, which macOS's own folders don't hold, fails the build, naming zstd.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "$SERVER/data.bin"
+    ]
+  },
+  "server": {
+    "routes": {}
+  }
+}

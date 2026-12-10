@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Unpackers\" - without --extension or --magic, it's asked whether each archive is its own, given the file, when the archive can be read: while planning; once chosen, it's asked for the steps",
+    "docs/extensions/extension-protocol.md § \"The actions\" - unpacker match: file and name, answered matches true or false; describe: source, destination, context, answered steps",
+    "docs/extensions/extension-points.md § \"Which one is used\" - tried newest first, and the first that matches is used",
+    "docs/building/planning.md § \"Its schema\" - handled-by: an executable handler's implementation, and the steps its describe answered"
+  ],
+  "about": "An executable unpacker with no matchers, newer than a .cab block, is asked match for each archive while planning: it takes data.cab, and is asked describe for its steps; it declines other.cab, which falls to the block (Wrappfile:1), and is never asked to describe it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/cab": "rules.json"
+  }
+}

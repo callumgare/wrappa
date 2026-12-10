@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - the response is the path of the file, or an error: the download failed",
+    "docs/extensions/extension-points.md § \"Downloading\" - what's downloaded is then wrappa's, as for an https:// URL"
+  ],
+  "about": "The scheme's handler answers download with an error: the download fails, as an https URL's would, the ADD's step with it, showing why.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/ftp": "rules.json"
+  }
+}

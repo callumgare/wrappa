@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - unpacking nothing, or failing, fails the step, naming the handler",
+    "docs/extensions/extension-protocol.md § \"The actions\" - unpacker execute: nothing, or error"
+  ],
+  "about": "An executable unpacker's execute step answers with an error: the ADD's step fails with its text.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/cab": "rules.json"
+  }
+}

@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/C:\\x.txt", "Resources/x.txt"]}]}]}

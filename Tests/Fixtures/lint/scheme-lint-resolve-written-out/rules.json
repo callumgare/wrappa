@@ -1,0 +1,4 @@
+[{"when": {"action": "resolve", "phase": "lint", "name": "wine", "path": "wine://E:\\x.txt", "use": "app"}, "answer": {"error": "there's no drive E:"}, "times": 1},
+ {"when": {"action": "resolve", "phase": "lint", "name": "wine", "path": "wine://C:\\ok.txt", "use": "app"}, "answer": {"path": "SharedSupport/drive_c/ok.txt"}, "times": 1},
+ {"when": {"action": "resolve", "phase": "plan", "name": "wine", "path": "wine://E:\\x.txt", "use": "app"}, "answer": {"error": "there's no drive E:"}},
+ {"when": {"action": "resolve", "phase": "plan", "name": "wine", "path": "wine://C:\\ok.txt", "use": "app"}, "answer": {"path": "SharedSupport/drive_c/ok.txt"}}]

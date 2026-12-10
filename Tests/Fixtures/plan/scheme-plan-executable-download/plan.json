@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["ftp://files.example.com/drift/patch.zip", "Resources/"], "handled-by": [{"point": "path-scheme", "by": "Wrappfile:1", "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}}]}]}]}

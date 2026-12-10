@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Resolving\" - a path in the app it resolves to is checked as any is: one reaching outside the app, through .., is an error"
+  ],
+  "about": "A scheme whose --to climbs out of the app with ../.. resolves ADD's destination outside it: the plan fails at the ADD, as the same path written there would.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

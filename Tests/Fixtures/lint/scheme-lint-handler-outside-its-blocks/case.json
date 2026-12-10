@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER\" - ${handler.…} is available only in the body of an UNPACKER, PATH-SCHEME or COMMAND-RUNNER block",
+    "docs/wrappfile/blocks-and-scope.md § \"Lexical scope\" - ${handler.…} can be used only in that handler's block"
+  ],
+  "about": "${handler.…} read at the top level, and in a custom instruction's block, names nothing there: each is an error at its line.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - the exception is http and https, wrappa's own: registrations of them stack, as unpackers do, and the newest whose handler takes a URL is used, falling through to wrappa's own",
+    "docs/extensions/extension-points.md § \"Downloading\" - an executable handler may answer that a URL isn't its own, passing it to the next, down to wrappa's; the plan names which handler downloads each path (https:4, wrappa)",
+    "docs/wrappfile/paths.md § \"`http` and `https`\" - registrations stack on wrappa's own, the newest asked first, each able to pass a URL on to the next, down to wrappa's"
+  ],
+  "about": "A module and the Wrappfile both register https, which isn't declared twice: the Wrappfile's own, newest, takes cdn.own.example and passes the rest on; the module's takes files.signin.example (never asked about the first); the third URL falls through to wrappa's own, which no registration takes part in.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/own": "own.json",
+    "modules/bin/signin": "signin.json"
+  }
+}

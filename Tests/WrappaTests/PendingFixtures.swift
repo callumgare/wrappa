@@ -2,8 +2,14 @@ import Foundation
 import WrappaTestSupport
 
 /// Cases written for a part that isn't built yet, by the prefix of their names, or of
-/// `<area>/<name>`. Each is taken off as its part lands. None is held now.
-let pendingFixtures: [String] = []
+/// `<area>/<name>`. Each is taken off as its part lands.
+let pendingFixtures: [String] = [
+  // M5d: path schemes and unpackers as extension points.
+  "plan/scheme-plan-", "plan/unpacker-plan-",
+  "lint/scheme-lint-", "lint/unpacker-lint-",
+  "build/scheme-build-", "build/unpacker-build-",
+  "launch/scheme-launch-",
+]
 
 /// The cases in an area that the code is expected to pass now.
 /// `WRAPPA_TEST_FIXTURES`, a comma-separated list of name prefixes, runs only the cases it

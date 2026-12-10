@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its name and forms\" - <name> is letters, digits and -, at least two characters, so a drive letter (C:) is never read as one"
+  ],
+  "about": "A scheme named with one letter would read a drive letter as a scheme, so its REGISTER fails (bad-name).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

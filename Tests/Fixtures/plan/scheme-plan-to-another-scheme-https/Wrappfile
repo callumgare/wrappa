@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME gog --match=^(\d+)/(.*)$$ --to=https://cdn.gog.example/$$1/$$2
+APP --default-id=com.example.scheme
+ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa gog://1207658924/setup.exe tmp/
+LAUNCH /usr/bin/true

@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - a block needs at least one --extension or --magic"
+  ],
+  "about": "A block unpacker with neither --extension nor --magic would match nothing, so its REGISTER fails.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

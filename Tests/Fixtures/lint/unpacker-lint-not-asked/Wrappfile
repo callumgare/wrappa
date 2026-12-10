@@ -1,0 +1,4 @@
+REGISTER UNPACKER bin/cab
+APP --default-id=com.example.lint
+ADD --unpack data.cab Resources/data/
+LAUNCH /usr/bin/true

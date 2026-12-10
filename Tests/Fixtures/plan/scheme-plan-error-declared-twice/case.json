@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its name and forms\" - REGISTER PATH-SCHEME declares that name, with inherited scope, so two registrations of one name in what a stage has are an error, whether a module's or the file's own",
+    "docs/extensions/extension-points.md § \"Which one is used\" - a PATH-SCHEME registers a name, declared once in what a stage has"
+  ],
+  "about": "A module and the Wrappfile both register wine: the scheme's name is global, so the second registration fails (declared-twice).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

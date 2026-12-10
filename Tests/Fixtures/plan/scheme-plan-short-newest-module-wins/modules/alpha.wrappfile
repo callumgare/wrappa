@@ -1,0 +1,1 @@
+REGISTER PATH-SCHEME alpha --short=^[A-Za-z]:[\\/] --match=^[A-Za-z]:\\ --to=Resources/alpha/ --separator="\"

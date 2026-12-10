@@ -1,0 +1,7 @@
+REGISTER UNPACKER --magic=28b52ffd
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.unpacker
+ADD --unpack data.bin Resources/data/
+ADD --unpack game.tar.gz Resources/game/
+LAUNCH /usr/bin/true

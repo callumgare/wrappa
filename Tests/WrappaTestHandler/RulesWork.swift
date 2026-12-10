@@ -14,8 +14,9 @@ import WrappaExtensionKit
 ///   this program's standard error, which must exit 0. It's given, besides this
 ///   program's environment, `TREE`, `TEMP` and `INPUT` (the request's, `INPUT` as JSON),
 ///   `INPUT_<NAME>` for each of the input's top-level properties that's text (`file` as
-///   `INPUT_FILE`, `-` as `_`), `SCRIPT_PATH` (the handler's own path: a rules script's)
-///   and each `as`.
+///   `INPUT_FILE`, `-` as `_`), `REQUEST_<NAME>` for each of the request's own top-level
+///   properties that's text (`source` as `REQUEST_SOURCE`, `temp` as `REQUEST_TEMP`),
+///   `SCRIPT_PATH` (the handler's own path: a rules script's) and each `as`.
 /// - `{"stderr": "<line>"}`: a line written to standard error.
 /// - `{"hang": true}`: reads, answering nothing, until wrappa closes its end, then exits
 ///   0; or until it's ended by a signal.
@@ -28,7 +29,9 @@ struct RulesWork {
   let program: String
   let path: String
   let request: JSONValue
-  private var variables: [String: String] = [:]
+  /// The variables a script is given beyond its environment, and an answer's strings
+  /// may name: the request's own (`REQUEST_<NAME>`) and each `as`.
+  private(set) var variables: [String: String]
   private var sent = 0
 
   init(channel: Channel, program: String, path: String, request: JSONValue) {
@@ -36,6 +39,42 @@ struct RulesWork {
     self.program = program
     self.path = path
     self.request = request
+    self.variables = Self.requestVariables(request)
+  }
+
+  /// `REQUEST_<NAME>` for each of a request's top-level properties that's text, `-` as `_`.
+  static func requestVariables(_ request: JSONValue) -> [String: String] {
+    var variables: [String: String] = [:]
+    for case (let key, .string(let value)) in request.objectValue ?? [:] {
+      variables["REQUEST_" + key.uppercased().replacingOccurrences(of: "-", with: "_")] = value
+    }
+    return variables
+  }
+
+  /// A rule's answer with each `${NAME}` in its strings, of a variable it has (upper case,
+  /// digits and `_`), replaced by its value; any other `${…}` is left as written.
+  static func filling(_ answer: JSONValue, from variables: [String: String]) -> JSONValue {
+    switch answer {
+    case .string(let text):
+      guard text.contains("${") else { return answer }
+      var result = ""
+      var rest = Substring(text)
+      while let start = rest.range(of: "${") {
+        result += rest[..<start.lowerBound]
+        let after = rest[start.upperBound...]
+        if let end = after.firstIndex(of: "}"), let value = variables[String(after[..<end])] {
+          result += value
+          rest = after[after.index(after: end)...]
+        } else {
+          result += "${"
+          rest = after
+        }
+      }
+      return .string(result + rest)
+    case .array(let items): return .array(items.map { filling($0, from: variables) })
+    case .object(let object): return .object(object.mapValues { filling($0, from: variables) })
+    default: return answer
+    }
   }
 
   enum Outcome {

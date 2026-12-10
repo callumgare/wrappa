@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] --match=^[Cc]:\\ --to=SharedSupport/wine-prefix/drive_c/ --separator="\"
+APP --default-id=com.example.scheme
+ADD setup.exe "wine://C:\Program Files\Drift\setup.exe"
+ADD setup.exe "C:\Program Files\Drift\setup2.exe"
+LAUNCH /usr/bin/true

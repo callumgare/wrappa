@@ -1,0 +1,6 @@
+REGISTER UNPACKER
+  RUN mkdir -p "${handler.destination}"
+END
+APP --default-id=com.example.unpacker
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

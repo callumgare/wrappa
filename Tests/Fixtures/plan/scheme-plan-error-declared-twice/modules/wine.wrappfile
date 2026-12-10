@@ -1,0 +1,1 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] --match=^[Cc]:\\ --to=SharedSupport/wine-prefix/drive_c/ --separator="\"

@@ -1,0 +1,6 @@
+REGISTER UNPACKER --extension=.tar.zst
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.unpacker
+ADD --unpack Data.TAR.Zst Resources/data/
+LAUNCH /usr/bin/true

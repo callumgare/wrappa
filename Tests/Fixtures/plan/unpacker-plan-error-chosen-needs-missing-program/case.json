@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - a handler's checks run when it's chosen: one that needs a program the Mac doesn't have (zstd) fails the build if it's the one chosen",
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - each RUN in a block's steps is held to its own options (--uses)"
+  ],
+  "about": "The zstd module's unpacker is chosen while planning for a file of the Mac's, and its RUN uses zstd, which macOS's own folders don't hold: the plan fails (program-not-found), naming zstd.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

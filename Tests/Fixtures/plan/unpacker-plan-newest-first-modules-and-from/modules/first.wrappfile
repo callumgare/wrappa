@@ -1,0 +1,3 @@
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END

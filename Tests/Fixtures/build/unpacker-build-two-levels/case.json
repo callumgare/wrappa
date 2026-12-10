@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"ADD\" - each further --unpack unpacks what the one before it gave; each archive is unpacked by the newest unpacker that matches it: one the Wrappfile registered, and otherwise wrappa's own",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in has, in step-started, handled-by"
+  ],
+  "about": "Two levels: wrappa's own takes Drift/inner.pak out of the tar.gz, and the registered .pak unpacker unpacks it into Resources/game/.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"A path scheme that resolves from a state\" - a drive it doesn't have is answered with an error",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses or fails the request, its text shown at the Wrappfile's line"
+  ],
+  "about": "A scheme's handler refuses E:\\x.txt with an error: the plan fails at the ADD (refused), showing the handler's text.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

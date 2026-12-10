@@ -1,0 +1,6 @@
+REGISTER PATH-SCHEME mirror
+  RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "$SERVER/${handler.path}"
+END
+APP --default-id=com.example.scheme-build
+ADD --checksum=sha256:72870cd35c082c14e05c02359873a133e8a3cac9074a6bef44694fed68bf514f mirror://drift/patch.txt Resources/
+LAUNCH /usr/bin/true

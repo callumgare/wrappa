@@ -1,0 +1,6 @@
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.unpacker-build
+RUN --mount=type=fetch,url=$SERVER/a.pak,sha256=9459d5730d67afabf3db4a8e42f6b35e26f1d8861777ed9ef297bc62dcff4761,unpack=true,target=fetched mkdir -p Resources && cp fetched/unpacked.txt Resources/unpacked.txt
+LAUNCH /usr/bin/true

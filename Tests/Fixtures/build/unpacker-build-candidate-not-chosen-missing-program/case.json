@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - a handler's checks run when it's chosen: one that needs a program the Mac doesn't have (zstd) fails the build only if it's the one chosen, not for being a candidate"
+  ],
+  "about": "The zstd module's unpacker, which needs zstd, is a candidate for a download read only when built; the tar.gz fetched doesn't start with its magic, so wrappa's own unpacks it and the build succeeds.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "$SERVER/game.tar.gz"
+    ]
+  },
+  "server": {
+    "routes": {}
+  }
+}

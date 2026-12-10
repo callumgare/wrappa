@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME http bin/http
+APP --default-id=com.example.scheme-build
+ADD $SERVER/own/a.txt Resources/a.txt
+ADD $SERVER/plain/b.txt Resources/b.txt
+LAUNCH /usr/bin/true

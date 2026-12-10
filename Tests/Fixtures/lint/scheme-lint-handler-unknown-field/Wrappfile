@@ -1,0 +1,12 @@
+APP --default-id=com.example.lint
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/x"
+  RUN echo ${handler.url}
+END
+REGISTER PATH-SCHEME ftp
+  RUN echo ${handler.action} ${handler.path}
+  RUN curl -fsS -o "${handler.destination}" "${handler.url}"
+  RUN echo ${handler.source}
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

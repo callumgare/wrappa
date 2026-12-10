@@ -1,0 +1,4 @@
+REGISTER UNPACKER --extension=.cab bin/cab
+APP --default-id=com.example.unpacker-build
+ADD --unpack data.cab Resources/data/
+LAUNCH /usr/bin/true

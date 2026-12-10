@@ -1,0 +1,6 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] --match=^[Cc]:\\ --to=SharedSupport/drive_c/ --separator="\"
+APP --default-id=com.example.scheme-build
+ADD game.sh C:\game.sh
+RUN chmod 755 SharedSupport/drive_c/game.sh
+RUN --mount=type=bind,source=extra.txt,target=C:\extra.txt mkdir -p Resources && cp SharedSupport/drive_c/extra.txt Resources/extra-copy.txt
+LAUNCH C:\game.sh

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - an UNPACKER registers no name, so registering one with the same matchers as another is fine; tried newest first: the stage's own above the step, then up its FROM chain, then the top level's, the last written first, so of two modules USEd, the one written second wins; one registered below a step never applies to it",
+    "docs/wrappfile/instructions.md § \"ADD\" - each archive is unpacked by the newest unpacker that matches it"
+  ],
+  "about": "Four registrations of one extension: base's step above its own REGISTER takes the module written second's (second:1); game's first step takes base's, through FROM (Wrappfile:7); its step below its own REGISTER takes that (Wrappfile:14).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "game"
+  }
+}

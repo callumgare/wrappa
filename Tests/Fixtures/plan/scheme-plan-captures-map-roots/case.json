@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Resolving\" - $1 to $9 in what --to reaches are what the pattern's groups captured, so one registration can map several roots; the Wrappfile's own $ rules come first, so a capture is written $$1"
+  ],
+  "about": "The dosbox example: one registration maps each drive letter to its own folder through $$1, D:\\GAME\\GAME.TXT to Resources/dosbox/drives/D/GAME/GAME.TXT and C:\\SAVE.TXT to Resources/dosbox/drives/C/SAVE.TXT.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "ADD", "options": [{"name": "checksum", "value": "sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}], "arguments": ["https://cdn.gog.example/1207658924/setup.exe", "tmp/"], "handled-by": {"$absent": true}}]}]}

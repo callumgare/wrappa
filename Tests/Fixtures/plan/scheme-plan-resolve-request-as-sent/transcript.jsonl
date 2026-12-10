@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": {"$capture": "r"}, "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine", "path": "wine://C:\\x.txt", "use": "app", "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/scheme-plan-resolve-request-as-sent/?$"}, "platform": {"$any": true}, "states": {"mode": "windowed"}, "alive": []}}}
+{"←": {"type": "response", "id": {"$ref": "r"}, "path": "SharedSupport/drive_c/x.txt"}}

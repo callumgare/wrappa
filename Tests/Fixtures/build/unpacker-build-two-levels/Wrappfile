@@ -1,0 +1,6 @@
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.unpacker-build
+ADD --unpack=Drift/inner.pak --unpack outer.tar.gz Resources/game/
+LAUNCH /usr/bin/true

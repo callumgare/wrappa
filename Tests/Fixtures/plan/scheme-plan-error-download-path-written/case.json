@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Downloading\" - a path that resolves to its own scheme is the scheme's to download: it's only read, never written, so it's only taken where something is read from",
+    "docs/extensions/extension-points.md § \"Resolving\" - a block can't resolve, so a scheme with a block handler resolves each path to itself, and only downloads"
+  ],
+  "about": "A block scheme's path resolves to itself, a download, so as ADD's destination, where something is written, it fails the plan at the ADD, naming the path.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

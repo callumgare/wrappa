@@ -1,0 +1,7 @@
+REGISTER PATH-SCHEME ftp
+  RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "${handler.url}"
+END
+APP --default-id=com.example.scheme
+ADD x.txt ftp://files.example.com/x.txt
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

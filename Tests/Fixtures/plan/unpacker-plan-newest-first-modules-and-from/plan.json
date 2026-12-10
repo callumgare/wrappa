@@ -1,0 +1,1 @@
+{"stages": [{"name": "base", "steps": [{"keyword": "ADD", "unpacker": "second:1"}]}, {"name": "game", "steps": [{"keyword": "ADD", "unpacker": "Wrappfile:7"}, {"keyword": "ADD", "unpacker": "Wrappfile:14"}]}]}

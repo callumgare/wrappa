@@ -1,0 +1,2 @@
+[{"when": {"action": "resolve", "name": "ftp", "path": "ftp://files.example.com/drift/patch.txt"}, "answer": {"path": "ftp://files.example.com/drift/patch.txt"}},
+ {"when": {"action": "download", "name": "ftp"}, "answer": {"error": "the server said no"}}]

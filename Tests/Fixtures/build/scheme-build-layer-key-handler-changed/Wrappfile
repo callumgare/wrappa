@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME files tools/files
+APP --default-id=com.example.scheme-layer
+ADD files://a.txt Resources/a.txt
+RUN echo after > Resources/after.txt
+LAUNCH /usr/bin/true

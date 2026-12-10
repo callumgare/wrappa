@@ -1,0 +1,1 @@
+REGISTER PATH-SCHEME beta --short=^[A-Za-z]:[\\/] --match=^[A-Za-z]:\\ --to=Resources/beta/ --separator="\"

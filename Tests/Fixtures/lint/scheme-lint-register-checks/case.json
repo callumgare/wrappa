@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its name and forms\" - stage and store are wrappa's, and can't be registered",
+    "docs/extensions/extension-points.md § \"Resolving\" - a $ and digit naming no group is an error when the REGISTER is checked"
+  ],
+  "about": "lint checks a REGISTER PATH-SCHEME without any use of it: a scheme named store (reserved-name), and a --to reading a second group of a pattern with one (bad-capture).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

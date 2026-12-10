@@ -1,0 +1,2 @@
+[{"when": {"action": "signature", "name": "USE-TOOL"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "USE-TOOL"}, "answer": {"steps": [{"execute": {"tool": "convert"}, "label": "use the tool", "needs": {"mounts": [{"type": "bind", "source": "tools://MacOS/convert", "target": "convert"}]}}]}}]

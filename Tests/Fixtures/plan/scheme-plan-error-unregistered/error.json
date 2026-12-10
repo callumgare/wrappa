@@ -1,0 +1,1 @@
+{"code": "problems", "problems": [{"at": {"file": "Wrappfile", "line": 2}}, {"at": {"file": "Wrappfile", "line": 3}}, {"at": {"file": "Wrappfile", "line": 4}}], "message-contains": ["foo://bar.txt", "foo://x.txt", "foo://y.txt"]}

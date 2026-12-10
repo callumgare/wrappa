@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] bin/wine
+APP --default-id=com.example.scheme
+ADD x.txt E:\x.txt
+LAUNCH /usr/bin/true

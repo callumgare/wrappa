@@ -1,0 +1,2 @@
+[{"when": {"action": "resolve", "phase": "plan", "name": "beta", "path": "beta://C:\\one.txt", "use": "app"}, "answer": {"path": null}},
+ {"when": {"action": "resolve", "phase": "plan", "name": "beta", "path": "beta://D:\\two.txt", "use": "app"}, "answer": {"path": "Resources/beta/two.txt"}}]

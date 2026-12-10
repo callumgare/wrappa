@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"What it needs\" - mounts are allowed as for a RUN's mount: a store declared, a bind source allowed; its source with a scheme other than stage:// or store:// isn't yet resolved; its target a path in the app, a store's path in its store",
+    "docs/extensions/extension-protocol.md § \"What it needs\" - mounts are allowed as for a RUN's mount: a store declared, a bind source allowed; a bind source with a scheme is never read as a relative path of the Mac's; its target a path in the app, a store's path in its store",
     "docs/wrappfile/instructions.md § \"RUN\""
   ],
-  "about": "An execute step's mounts are checked when planned as a RUN's would be: a bind of wine://C:/setup.iss isn't read as a relative path of the Mac's (not-yet-supported, until path schemes resolve it), a bind of a file that isn't there fails as file-missing, a store mount whose source leads out of its store or whose target leads out of the app is refused; a bind of a file that's there and a store path that stays in its store plan.",
+  "about": "An execute step's mounts are checked when planned as a RUN's would be: a bind of wine://C:/setup.iss, a scheme nothing here registers, fails naming it rather than being read as a relative path of the Mac's, a bind of a file that isn't there fails as file-missing, a store mount whose source leads out of its store or whose target leads out of the app is refused; a bind of a file that's there and a store path that stays in its store plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"bin/patcher": "rules.json"}

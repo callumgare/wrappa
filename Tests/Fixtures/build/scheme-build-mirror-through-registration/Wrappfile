@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME http bin/http
+APP --default-id=com.example.scheme-build
+ADD --checksum=sha256:6307d2ece6ebd9d4f35e7d0362cb9058573989418dcda3f794649f3d98402c31 --mirror=$SERVER/own/a.txt $SERVER/missing/a.txt Resources/a.txt
+LAUNCH /usr/bin/true

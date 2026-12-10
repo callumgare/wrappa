@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The `lint` phase\" - wrappa lint sends resolve in the lint phase for every use it finds; resolve in lint may answer path or null, as in plan, when the path is known",
+    "docs/extensions/executable-handlers.md § \"Path schemes\" - it's asked while linting for a path that's written out",
+    "docs/cli.md § \"What it checks\" - every use of an executable handler (a path scheme's path) is one it accepts: lint asks each"
+  ],
+  "about": "lint asks the wine scheme to resolve each path written out in its short form, in the lint phase: the one it refuses (E:) is refused at its line, with its message; the one it resolves passes.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

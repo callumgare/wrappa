@@ -1,0 +1,6 @@
+REGISTER UNPACKER --extension=.pak
+  RUN mkdir -p "${handler.destination}/docs" && cp "${handler.source}" "${handler.destination}/docs/readme.txt" && echo other > "${handler.destination}/other.txt"
+END
+APP --default-id=com.example.unpacker-build
+ADD --unpack=docs/readme.txt a.pak Resources/readme.txt
+LAUNCH /usr/bin/true

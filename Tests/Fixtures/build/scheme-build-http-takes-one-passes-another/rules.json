@@ -1,0 +1,3 @@
+[{"when": {"action": "resolve", "name": "http", "path": "$SERVER/own/a.txt"}, "answer": {"path": "$SERVER/own/a.txt"}},
+ {"when": {"action": "resolve", "name": "http"}, "answer": {"path": null}},
+ {"when": {"action": "download", "phase": "build", "name": "http", "path": "$SERVER/own/a.txt"}, "do": [{"sh": "printf 'from the handler\\n' > \"$TEMP/a.txt\""}], "answer": {"path": "${REQUEST_TEMP}/a.txt"}, "times": 1}]

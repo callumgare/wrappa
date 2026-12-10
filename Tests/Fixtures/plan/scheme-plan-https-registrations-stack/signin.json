@@ -1,0 +1,3 @@
+[{"when": {"action": "resolve", "name": "https", "path": "https://files.signin.example/b.zip", "use": "source"}, "answer": {"path": "https://files.signin.example/b.zip"}},
+ {"when": {"action": "resolve", "name": "https", "path": "https://cdn.own.example/a.zip"}, "answer": {"path": null}, "times": 0},
+ {"when": {"action": "resolve", "name": "https"}, "answer": {"path": null}}]

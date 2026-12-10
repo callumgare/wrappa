@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - --extension matches an archive whose file name ends with it, ignoring case",
+    "docs/extensions/extension-points.md § \"Which one is used\" - an archive is read while planning when it's a file of the Mac's; the plan shows which handler handles each step, named as the text form names it (Wrappfile:1)",
+    "docs/building/planning.md § \"Its schema\" - unpacker, for a step that unpacks: which unpacker does, as the text form names it; handled-by gives a block's steps, part of this step, its handler null"
+  ],
+  "about": "A block unpacker registered for .tar.zst matches Data.TAR.Zst, case aside: the ADD's plan names Wrappfile:1 as its unpacker, its RUN the steps it takes part with.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

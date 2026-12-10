@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME dosbox --match=^([A-Z]):\\ --to=Resources/dosbox/drives/$$1/ --separator="\"
+APP --default-id=com.example.scheme
+ADD game.txt dosbox://D:\GAME\GAME.TXT
+ADD game.txt dosbox://C:\SAVE.TXT
+LAUNCH /usr/bin/true

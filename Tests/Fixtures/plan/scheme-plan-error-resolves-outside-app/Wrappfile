@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME up --match=^(.*)$$ --to=../../$$1
+APP --default-id=com.example.scheme
+ADD x.txt up://x.txt
+LAUNCH /usr/bin/true

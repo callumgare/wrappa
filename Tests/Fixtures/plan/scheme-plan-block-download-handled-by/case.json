@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Downloading\" - a block handler downloads every path in its scheme; its steps are part of the step that reads the path",
+    "docs/extensions/extension-points.md § \"Resolving\" - a block can't resolve, so a scheme with a block handler resolves each path to itself, and only downloads",
+    "docs/building/planning.md § \"Its schema\" - a step a handler takes part in has handled-by: point, by named as the text form names a registration, handler null for a block, and the steps it gives, part of this step",
+    "docs/extensions/extension-points.md § \"Which one is used\" - the plan shows which handler handles each step, the Wrappfile's own by its file and line (Wrappfile:1)"
+  ],
+  "about": "The spec's ftp block: ftp://… as ADD's source is its own scheme's to download, so the ADD's plan has handled-by naming Wrappfile:1, a block (no handler), with its RUN as the steps.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,1 @@
+{"code": "download-failed", "failures": [{"url": "ftp://files.example.com/drift/patch.txt", "reason": {"$matches": "the server said no"}}]}

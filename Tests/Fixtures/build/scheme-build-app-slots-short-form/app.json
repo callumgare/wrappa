@@ -1,0 +1,1 @@
+{"files": {"SharedSupport/drive_c/game.sh": {"mode": "755"}, "Resources/extra-copy.txt": {"contents": "an extra file\n"}}, "launch-json": {"launch": {"program": {"path": "SharedSupport/drive_c/game.sh"}}}}

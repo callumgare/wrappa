@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Resolving\" - a $ and digit naming no group is an error when the REGISTER is checked"
+  ],
+  "about": "--to=Resources/$$3 reads a third group from a pattern with two: the REGISTER fails (bad-capture), though nothing uses the scheme.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

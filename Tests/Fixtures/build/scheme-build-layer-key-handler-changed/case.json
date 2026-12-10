@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/building/layers.md § \"Build layers\" - every step's key holds the implementation of every executable handler it uses (the path scheme that handles it): the hash of its executable; so a change anywhere changes every key after it"
+  ],
+  "about": "The RUN after an ADD whose source a /bin/sh scheme resolves is restored by the second build, and run again by the third, after the scheme's file changed by a comment alone, though it resolves the same path.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "builds": [
+    {},
+    {},
+    {
+      "before": {
+        "copy": {
+          "tools/files": "tools/files-2"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+REGISTER UNPACKER --extension=.cab
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+REGISTER UNPACKER bin/cab
+APP --default-id=com.example.unpacker
+ADD --unpack data.cab Resources/data/
+ADD --unpack other.cab Resources/other/
+LAUNCH /usr/bin/true

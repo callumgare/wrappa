@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - tried newest first: the stage's own, above the step, from the nearest up; then those of each stage up its FROM chain; then the top level's; one registered below a step never applies to it, even later in the same stage"
+  ],
+  "about": "The same short form claimed at the top level (a module's alpha), in base (beta) and in game (gamma): base's step above beta's REGISTER takes the top level's, game's first step takes base's through FROM, and its step below gamma's REGISTER takes gamma.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "game"
+  }
+}

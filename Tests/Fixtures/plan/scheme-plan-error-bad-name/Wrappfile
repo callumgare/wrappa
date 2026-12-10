@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME c --match=^(.*)$$ --to=Resources/$$1
+APP --default-id=com.example.scheme
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

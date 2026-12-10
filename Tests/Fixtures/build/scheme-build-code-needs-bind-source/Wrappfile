@@ -1,0 +1,12 @@
+REGISTER PATH-SCHEME tools --match=^(.*)$$ --to=stage://toolbox/$$1
+REGISTER INSTRUCTION use-tool bin/use-tool
+APP --default-id=com.example.scheme-needs
+
+STAGE toolbox
+  ADD convert.sh MacOS/convert
+END
+
+STAGE game
+  USE-TOOL
+  LAUNCH /usr/bin/true
+END

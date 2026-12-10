@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] bin/wine
+APP --default-id=com.example.scheme
+RUN echo C:\x.txt wine://C:\y.txt
+LAUNCH /usr/bin/true

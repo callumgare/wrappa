@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - it always unpacks the whole archive: for --unpack=<path in archive>, wrappa unpacks it into a temporary folder and takes the one file from there"
+  ],
+  "about": "A registered unpacker always unpacks all of a.pak; for --unpack=docs/readme.txt, wrappa takes that one file from the temporary folder it unpacked into, and nothing else reaches the app.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

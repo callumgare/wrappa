@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - unpacking nothing, or failing, fails the step, naming the handler"
+  ],
+  "about": "A block unpacker whose steps unpack nothing fails the ADD's step, naming the handler (Wrappfile:1).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

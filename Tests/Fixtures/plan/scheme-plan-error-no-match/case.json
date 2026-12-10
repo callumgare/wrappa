@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Resolving\" - --match is a regular expression the scheme's path must match from its start; one that doesn't fails the plan, naming the scheme"
+  ],
+  "about": "wine://D:\\setup.exe doesn't match the wine scheme's --match=^[Cc]:\\\\, so the plan fails at the ADD (scheme-no-match), naming the scheme.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

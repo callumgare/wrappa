@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] bin/wine
+APP --default-id=com.example.scheme
+STATE mode --kind=text = "windowed"
+ADD x.txt C:\x.txt
+LAUNCH /usr/bin/true

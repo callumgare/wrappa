@@ -1,0 +1,2 @@
+[{"when": {"action": "describe"}, "answer": {"steps": [{"execute": {"cab": "${REQUEST_SOURCE}"}, "label": "extract cab"}]}},
+ {"when": {"action": "execute"}, "answer": {"error": "this cabinet is damaged"}}]

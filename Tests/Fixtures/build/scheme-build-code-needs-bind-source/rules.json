@@ -1,0 +1,3 @@
+[{"when": {"action": "signature", "name": "USE-TOOL"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "USE-TOOL"}, "answer": {"steps": [{"execute": {"tool": "convert"}, "label": "use the tool", "needs": {"mounts": [{"type": "bind", "source": "tools://MacOS/convert", "target": "convert"}]}}]}},
+ {"when": {"action": "execute", "phase": "build", "name": "USE-TOOL"}, "do": [{"sh": "mkdir -p \"$TREE/Resources\" && cp \"$TREE/convert\" \"$TREE/Resources/converted\""}], "answer": {}, "times": 1}]

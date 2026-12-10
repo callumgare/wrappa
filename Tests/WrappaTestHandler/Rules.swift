@@ -8,7 +8,9 @@ import WrappaExtensionKit
 ///
 /// - `when`: a pattern a request must match, as a subset (`$any`, `$absent`, `$matches`);
 /// - `answer`: the response's own properties (`type` and `id` are added), such as
-///   `{"steps": […]}` or `{"error": "…"}`;
+///   `{"steps": […]}` or `{"error": "…"}`, each `${NAME}` in its strings replaced by a
+///   variable the rule's work has: `REQUEST_<NAME>`, the request's own text properties
+///   (`${REQUEST_TEMP}/patch.zip`, `${REQUEST_SOURCE}`), and each `as`;
 /// - `stderr`, optionally: a line written to standard error before it answers;
 /// - `times`, optionally: how many times the case expects it matched, checked by the
 ///   runner from the log, not here;
@@ -91,8 +93,8 @@ struct Rules {
       }
       if case .string(let line)? = rule["stderr"] { Replay.log(line) }
       Replay.log("rules: \(program) rule \(index + 1)")
+      var work = RulesWork(channel: channel, program: program, path: path, request: message)
       if case .array(let steps)? = rule["do"] {
-        var work = RulesWork(channel: channel, program: program, path: path, request: message)
         switch work.perform(steps) {
         case .done: break
         case .failed(let why):
@@ -104,7 +106,8 @@ struct Rules {
         case .exit(let status): exit(status)
         }
       }
-      var response: [String: JSONValue] = rule["answer"]?.objectValue ?? [:]
+      var response: [String: JSONValue] =
+        rule["answer"].map { RulesWork.filling($0, from: work.variables) }?.objectValue ?? [:]
       response["type"] = "response"
       response["id"] = id
       channel.writeLine(JSONValue.object(response).jsonText)

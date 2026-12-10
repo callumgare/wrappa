@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["ftp://files.example.com/drift/patch.zip", "Resources/"], "handled-by": [{"point": "path-scheme", "by": "Wrappfile:1", "handler": null, "steps": [{"keyword": "RUN"}]}]}]}]}

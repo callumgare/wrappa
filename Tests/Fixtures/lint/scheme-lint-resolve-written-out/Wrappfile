@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] bin/wine
+APP --default-id=com.example.lint
+ADD x.txt E:\x.txt
+ADD x.txt C:\ok.txt
+LAUNCH /usr/bin/true

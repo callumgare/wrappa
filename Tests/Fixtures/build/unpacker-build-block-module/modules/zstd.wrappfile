@@ -1,0 +1,4 @@
+# modules/zstd.wrappfile: gzip stands in for zstd, which a stock Mac doesn't have
+REGISTER UNPACKER --extension=.zst --extension=.tar.zst --magic=28b52ffd
+  RUN mkdir -p "${handler.destination}" && gzip -dc "${handler.source}" | tar -x -C "${handler.destination}"
+END

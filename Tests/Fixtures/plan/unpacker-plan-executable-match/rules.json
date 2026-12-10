@@ -1,0 +1,3 @@
+[{"when": {"provider": "unpacker", "action": "match", "phase": "plan", "name": "data.cab", "file": {"$matches": "/data\\.cab$"}}, "answer": {"matches": true}, "times": 1},
+ {"when": {"provider": "unpacker", "action": "match", "phase": "plan", "name": "other.cab", "file": {"$matches": "/other\\.cab$"}}, "answer": {"matches": false}, "times": 1},
+ {"when": {"provider": "unpacker", "action": "describe", "phase": "plan", "source": {"$matches": "/data\\.cab$"}, "destination": "Resources/data/", "context": {"used-in": "build"}}, "answer": {"steps": [{"execute": {"cab": "${REQUEST_SOURCE}", "to": "${REQUEST_DESTINATION}"}, "label": "extract cab", "needs": {}}]}, "times": 1}]

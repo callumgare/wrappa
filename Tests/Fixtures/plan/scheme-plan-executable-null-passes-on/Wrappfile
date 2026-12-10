@@ -1,0 +1,6 @@
+REGISTER PATH-SCHEME alpha --short=^[A-Za-z]:[\\/] --match=^[A-Za-z]:\\ --to=Resources/alpha/ --separator="\"
+REGISTER PATH-SCHEME beta --short=^[A-Za-z]:[\\/] bin/beta
+APP --default-id=com.example.scheme
+ADD x.txt "C:\one.txt"
+ADD x.txt "D:\two.txt"
+LAUNCH /usr/bin/true

@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - mounts placed in its tree before it starts, as a RUN's --mount are; a downloads or mounts need is checked as its ADD or RUN mount would be",
+    "docs/wrappfile/instructions.md § \"RUN\" - a bind mount's source: another stage's, or a path scheme's that resolves to one of these"
+  ],
+  "about": "A code instruction's execute step needs a bind of tools://MacOS/convert, which a declarative scheme resolves to the toolbox stage's file: the stage is built first, the file is mounted in the work's tree, and the work copies it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "target": "game"
+  },
+  "rules-script": {
+    "bin/use-tool": "rules.json"
+  }
+}

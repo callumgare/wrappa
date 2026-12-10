@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME ping --match=^(.*)$$ --to=pong://$$1
+REGISTER PATH-SCHEME pong --match=^(.*)$$ --to=ping://$$1
+APP --default-id=com.example.scheme
+ADD x.txt ping://a.txt
+LAUNCH /usr/bin/true

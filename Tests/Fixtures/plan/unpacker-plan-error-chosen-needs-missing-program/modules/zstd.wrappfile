@@ -1,0 +1,4 @@
+# modules/zstd.wrappfile
+REGISTER UNPACKER --extension=.tar.zst
+  RUN --uses=zstd mkdir -p "${handler.destination}" && zstd -dc "${handler.source}" | tar -x -C "${handler.destination}"
+END
