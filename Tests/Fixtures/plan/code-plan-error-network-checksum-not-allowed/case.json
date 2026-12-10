@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"What it needs\" - a network-access URL is allowed only as a request wrappa makes is; a checksum on it doesn't allow it, as wrappa never sees what the handler fetches"
+  ],
+  "about": "An execute step's network-access, pinned by a checksum but not allowed by --allow-net-req, fails the plan at the use's line, naming the URL: the checksum pins nothing wrappa sees.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/fonts": "rules.json"}
+}
