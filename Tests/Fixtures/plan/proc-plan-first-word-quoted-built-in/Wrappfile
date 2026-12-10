@@ -1,0 +1,10 @@
+APP --default-id=com.example.proc
+CONST cmd = "exec"
+RUN 'exec' /usr/bin/true
+RUN "export" A=1 && /usr/bin/true
+RUN ${const.cmd} /usr/bin/true
+RUN declare -x A=1 && /usr/bin/true
+RUN pushd Resources && /usr/bin/true
+RUN shopt -s nullglob; /usr/bin/true
+RUN "time" /usr/bin/true
+LAUNCH /usr/bin/true

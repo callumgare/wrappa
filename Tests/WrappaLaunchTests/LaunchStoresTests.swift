@@ -132,15 +132,24 @@ import WrappaTestSupport
     let outcome = await LaunchSession(settings, ui: ui).run()
     #expect(outcome.exitStatus == 1)
     #expect(ui.sawWhileShown == true)
-    // Let go of once it's dismissed.
-    guard
-      case .taken(let lock) = try StoreLock.tryTake(
+    // Let go of once it's dismissed. Tried for up to a second: a `posix_spawn` by another
+    // test in this process copies the descriptor table for a moment, so the lock's file
+    // can stay open, and the `flock` held, briefly after the launch closes it.
+    var released: StoreLock?
+    for _ in 0..<50 {
+      if case .taken(let lock) = try StoreLock.tryTake(
         for: location, holder: .app("com.example.other"))
-    else {
+      {
+        released = lock
+        break
+      }
+      try await Task.sleep(for: .milliseconds(20))
+    }
+    guard let released else {
       Issue.record("the launch's lock wasn't released")
       return
     }
-    lock.release()
+    released.release()
     let left =
       (try? FileManager.default.contentsOfDirectory(
         atPath: sessions.path(percentEncoded: false))) ?? []

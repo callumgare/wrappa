@@ -17,6 +17,8 @@ import WrappaTestSupport
     ("tool;other", "tool"),
     // In double quotes, a backslash is kept but before `$`, a backquote, `"`, `\`.
     ("\"a\\b\" x", "a\\b"), ("\"a\\\"b\" x", "a\"b"),
+    // Quoted, a reserved word is an ordinary word: the shell runs a program of its name.
+    ("\"if\" x", "if"), ("'time' make", "time"),
   ])
   func aPathOrABareNameIsAProgram(command: String, program: String) {
     #expect(ShellWords.firstProgram(command) == program)
@@ -27,6 +29,9 @@ import WrappaTestSupport
     "if true; then x; fi", "for f in a; do x; done", "( x )", "(sleep 1; x) &", "{ x; }",
     "! x", "exec x", "cd Resources && node build.js", "$CC -o x", "`which cc` x", "2>/dev/null x",
     "> out x", "", "   ", "# a comment", "FOO+=1 x",
+    // A built-in quoted is still the built-in; bash's own, which macOS has no program of.
+    "'exec' x", "\"exit\" 3", "'export' A=1", "e\\xec x", "declare -x A=1", "pushd x",
+    "typeset A", "shopt -s x", "builtin echo x", "let a=1", "time make", "[[ -e x ]]",
   ])
   func anAssignmentBuiltInKeywordOrComputedWordIsNone(command: String) {
     #expect(ShellWords.firstProgram(command) == nil)
@@ -43,6 +48,21 @@ import WrappaTestSupport
   ])
   func optionsAndTheirArgumentsAreSkipped(argument: String) {
     #expect(Shebang(interpreter: "/usr/bin/env", argument: argument).envName == "fakepy")
+  }
+
+  /// `-P`, `-i`, `-u PATH` and `PATH=…` change where `env` looks.
+  @Test func whereEnvLooksIsRead() {
+    func call(_ argument: String) -> EnvCall? {
+      Shebang(interpreter: "/usr/bin/env", argument: argument).envCall
+    }
+    #expect(call("fakepy") == EnvCall(name: "fakepy"))
+    #expect(call("-P /opt/bin fakepy") == EnvCall(name: "fakepy", alternativePath: "/opt/bin"))
+    #expect(call("-P/opt/bin fakepy") == EnvCall(name: "fakepy", alternativePath: "/opt/bin"))
+    #expect(call("-i fakepy") == EnvCall(name: "fakepy", path: .unset))
+    #expect(call("-u PATH fakepy") == EnvCall(name: "fakepy", path: .unset))
+    #expect(call("-u HOME fakepy") == EnvCall(name: "fakepy"))
+    #expect(call("PATH=/x:y fakepy") == EnvCall(name: "fakepy", path: .given("/x:y")))
+    #expect(call("/opt/bin/fakepy") == EnvCall(name: "/opt/bin/fakepy"))
   }
 }
 

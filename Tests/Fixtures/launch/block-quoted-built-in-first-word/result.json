@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/exec.txt": {"type": "file", "contents": "ran\n"},
+    "$HOME/declared.txt": {"type": "file", "contents": "declared\n"}
+  }
+}

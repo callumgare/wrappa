@@ -348,3 +348,19 @@ import WrappaTestSupport
     #expect(launch.responsible == nil || real.isTrusted(for: getpid()))
   }
 }
+
+/// A step's `--timeout` ends only a command still running: one that has exited isn't
+/// signalled, nor counted as timed out.
+/// @see docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
+@Suite struct SignalIfRunningTests {
+  @Test(.timeLimit(.minutes(1)))
+  func onlyARunningProgramIsSignalled() async throws {
+    let running = try SpawnedProcess.spawn(
+      "/bin/sleep", arguments: ["30"], environment: ["PATH": "/usr/bin:/bin"],
+      workingDirectory: FileManager.default.temporaryDirectory, output: STDERR_FILENO)
+    defer { running.signalGroup(SIGKILL) }
+    #expect(running.signalGroupIfRunning(SIGTERM))
+    #expect(await running.exit() == 128 + SIGTERM)
+    #expect(!running.signalGroupIfRunning(SIGTERM))
+  }
+}

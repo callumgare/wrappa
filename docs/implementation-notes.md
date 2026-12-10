@@ -685,9 +685,15 @@ started no earlier than the launcher. One is the launch's when, best first:
   children aren't the launch's: run in a test, the launcher is the test
   runner, whose children are other tests' (*post-review, 2026-12-10*).
 
-A launch's wait for what its program left ends when two looks in a row,
-100 ms apart, find nothing, as a process that's forking may be between
-its parent and its child. The plan's inherited marker descriptor
+A launch's wait for what its program left ends when two looks in a row
+find nothing, as a process that's forking may be between its parent and
+its child: one look may list the processes before the child is made and
+read the parent after it has exited, but the child is made before the
+parent exits, so a second look starting after the first has ended finds
+it. They're 10 ms apart, not 100 ms (*M4d review, 2026-12-10*: two looks
+100 ms apart, then another 100 ms, cost every step a quarter of a
+second); while something is left, it's looked for again after 20 ms,
+doubling to 250 ms. The plan's inherited marker descriptor
 (`PROC_PIDLISTFDS`) waits for M4e, with the rest of a launch's processes;
 the launch's session folder it would be open on is made from M4c. The program's output and error output are the log's
 descriptor itself, opened to append, not a pipe the launcher relays, so

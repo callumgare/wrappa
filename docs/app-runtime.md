@@ -165,7 +165,11 @@ Before it starts the program, or a block's first step, the launcher:
   the launch, and one in a `TRY` can be handled (`${error.exit-code}` is
   `null`, as no command ran). So is a first word or `--uses` that reads a
   value known only when reached, which the launcher works out, and looks
-  for, as it reaches the step.
+  for, as it reaches the step. A program that an earlier step of the
+  launch makes or installs is looked for before that step has run, so,
+  reached whatever happens, it fails the launch: put the step that uses
+  it in a `TRY` (or an `IF`), or name it by a value known only when
+  reached (`RUN ${state.tool}`), and it's looked for as it's reached.
 
 ### The launch's processes
 

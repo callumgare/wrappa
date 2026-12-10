@@ -43,8 +43,8 @@ extension LaunchSession {
     log?.line("\(node.named) ended: its command \(ended)")
     if quitSignal != nil { return .quit }
     if let seconds = timeout, timedOut.contains(step) {
-      let shown = seconds == seconds.rounded() ? "\(Int(seconds))s" : "\(seconds)s"
-      throw failure(node, "its command ran past its --timeout of \(shown), so it was ended")
+      throw failure(
+        node, "its command ran past its --timeout of \(Self.shown(seconds)), so it was ended")
     }
     guard status == 0 else { throw failure(node, "its command \(ended)", exitCode: status) }
     return .next
@@ -53,20 +53,31 @@ extension LaunchSession {
   /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a step ended early
   /// is ended whole: its command and what it started get SIGTERM, then SIGKILL ten
   /// seconds later. Its `--timeout` is its command's alone, so one that has exited isn't
-  /// ended for what it left.
+  /// ended for what it left, nor one that exited just as its time ran out, though it's
+  /// yet to be reaped: it timed out only if it was running when the SIGTERM was sent.
   private func timeOut(_ process: SpawnedProcess, step: Int, after seconds: Double) async {
-    guard process.exitStatus == nil, quitSignal == nil else { return }
+    guard quitSignal == nil, process.signalGroupIfRunning(SIGTERM) else { return }
     timedOut.insert(step)
-    log?.line("step \(step) ran past its --timeout of \(seconds) s: ending it")
-    endStep(process, step: step, with: SIGTERM)
+    log?.line("step \(step) ran past its --timeout of \(Self.shown(seconds)): ending it")
+    signalWhatItStarted(process, step: step, with: SIGTERM)
     try? await Task.sleep(for: .seconds(settings.quitGrace))
     guard !Task.isCancelled else { return }
     endStep(process, step: step, with: SIGKILL)
   }
 
+  /// A duration as a `--timeout` is written: `30s`, `2.5s`.
+  static func shown(_ seconds: Double) -> String {
+    seconds == seconds.rounded() ? "\(Int(seconds))s" : "\(seconds)s"
+  }
+
   /// Sends a signal to one step's command and everything it started.
   private func endStep(_ process: SpawnedProcess, step: Int, with signal: Int32) {
     process.signalGroup(signal)
+    signalWhatItStarted(process, step: step, with: signal)
+  }
+
+  /// Sends a signal to what one step's command started, its own process group aside.
+  private func signalWhatItStarted(_ process: SpawnedProcess, step: Int, with signal: Int32) {
     let exited: Set<pid_t> = process.exitStatus == nil ? [] : [process.pid]
     LaunchProcesses.signal(
       processes.members(step: step, roots: [process.pid], exited: exited), signal)

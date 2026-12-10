@@ -197,4 +197,77 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     }
     #expect(throws: LaunchFailure.self) { try finder.check(WrittenProgram("MacOS/none")) }
   }
+
+  /// With no `PATH`, the step's `/bin/sh` looks on its own default folders.
+  @Test func withNoPATHABareNameIsLookedForAsTheShellDoes() throws {
+    let shell = try runProgram("/usr/bin/env", ["-i", "/bin/sh", "-c", "printf %s \"$PATH\""])
+    #expect(shell.output == LaunchPrograms.shellDefaultPath)
+    let finder = LaunchPrograms(contents: URL(fileURLWithPath: "/nonexistent"), environment: [:])
+    try finder.check(WrittenProgram("sh"))
+  }
+
+  /// An empty or relative folder of the `PATH` is read from the working folder,
+  /// `Contents/`, as the shell reads it.
+  @Test func anEmptyOrRelativeFolderOfThePATHIsReadFromContents() throws {
+    let folder = try testFolder("programs-relative")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try script("#!/bin/sh\n", at: folder.appending(path: "MacOS/tool"))
+    try script("#!/bin/sh\n", at: folder.appending(path: "top"))
+    for path in ["/nowhere:MacOS", "/nowhere:./MacOS"] {
+      try LaunchPrograms(contents: folder, environment: ["PATH": path])
+        .check(WrittenProgram("tool"))
+    }
+    for path in ["", "/nowhere:", ":/nowhere"] {
+      try LaunchPrograms(contents: folder, environment: ["PATH": path])
+        .check(WrittenProgram("top"))
+    }
+    #expect(throws: LaunchFailure.self) {
+      try LaunchPrograms(contents: folder, environment: ["PATH": "/nowhere"])
+        .check(WrittenProgram("top"))
+    }
+  }
+
+  /// `env`'s options and assignments change where it looks for a script's interpreter:
+  /// `-P`'s folders, a path as it is, a `PATH=…` of its own, none with `-i`.
+  @Test func envsOptionsDecideWhereTheInterpreterIsLookedFor() throws {
+    let folder = try testFolder("programs-env")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let interpreter = folder.appending(path: "bin/wrappa-fixture-interpreter")
+    try script("#!/bin/sh\n", at: interpreter)
+    let bin = folder.appending(path: "bin").path(percentEncoded: false)
+    let lines = [
+      ("-P \(bin) wrappa-fixture-interpreter", true),
+      ("-P bin wrappa-fixture-interpreter", true),
+      ("\(interpreter.path(percentEncoded: false))", true),
+      ("PATH=\(bin) wrappa-fixture-interpreter", true),
+      ("bin/wrappa-fixture-interpreter", true),
+      ("wrappa-fixture-interpreter", false),
+      ("-P /nowhere sh", false),
+      ("-i sh", true),
+      ("-i wrappa-fixture-interpreter", false),
+      ("/nowhere/wrappa-fixture-interpreter", false),
+    ]
+    let finder = LaunchPrograms(contents: folder, environment: ["PATH": "/usr/bin:/bin"])
+    for (index, (line, found)) in lines.enumerated() {
+      try script("#!/usr/bin/env \(line)\n", at: folder.appending(path: "MacOS/s\(index)"))
+      do {
+        try finder.check(WrittenProgram("MacOS/s\(index)"))
+        #expect(found, "#!/usr/bin/env \(line) was found")
+      } catch {
+        #expect(!found, "#!/usr/bin/env \(line): \(error.message)")
+      }
+    }
+    // With `-i`, `env` looks on `/usr/bin:/bin`, whatever the launcher's `PATH`.
+    try script("#!/usr/bin/env -i wrappa-fixture-interpreter\n", at: folder.appending(path: "i"))
+    #expect(throws: LaunchFailure.self) {
+      try LaunchPrograms(contents: folder, environment: ["PATH": bin]).check(WrittenProgram("i"))
+    }
+  }
+
+  private func script(_ text: String, at file: URL) throws {
+    try FileManager.default.createDirectory(
+      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data(text.utf8).write(to: file)
+    chmod(file.path(percentEncoded: false), 0o755)
+  }
 }

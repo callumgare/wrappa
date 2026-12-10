@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Which programs\" - a first word that names no program is skipped: one of the shell's built-ins, quoted or not, as quoting stops only a reserved word from being one, so a value read into the first word can name one",
+    "docs/isolation.md § \"Which programs\" - the rest of /bin/sh's built-ins (bash's: declare, local, pushd, shopt, …), which macOS has no program of",
+    "docs/app-runtime.md § \"Before the first step\" - a first word that reads a value known only when reached is worked out, and looked for, as the launcher reaches the step"
+  ],
+  "about": "A launch's RUN whose first word is a value read when reached naming a built-in (exec, quoted as a value is), or a quoted bash built-in macOS has no program of (declare), uses no program, so the programs check passes and both run.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

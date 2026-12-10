@@ -133,13 +133,18 @@ the program, so what's run is still written down.
   rewrote it to, if one did. Only the first word: wrappa doesn't parse the shell,
   so `cd x && node …`, `env A=1 node …` or a pipeline's later commands
   aren't seen. A first word that names no program is skipped: an
-  assignment (`A=1`), one of the shell's special built-ins or keywords
-  (`export`, `set`, `exec`, `if`, `for`, `(`, `{`, `!`, …), or a built-in
-  the shell runs itself though macOS has a program of its name (`cd`,
-  `read`, `wait`, `command`, …), whose program on macOS is only a script
-  that runs the built-in. One the shell also has built in, but that macOS
-  has as a program of its own (`echo`, `test`, `printf`, `true`,
-  `false`, `kill`, `pwd`), is a program, found as one (`/bin/echo`), though
+  assignment (`A=1`), one of the shell's reserved words, unquoted (`if`,
+  `for`, `time`, `{`, `!`, …, or a `(`), or one of its built-ins, quoted
+  or not, as quoting stops only a reserved word from being one (`'exec'`
+  and `"export"` run the built-in, so a value read into the first word,
+  quoted as a value is, can name one): a special built-in (`export`, `set`,
+  `exec`, …), one the shell runs itself though macOS has a program of its
+  name (`cd`, `read`, `wait`, `command`, …), whose program on macOS is only
+  a script that runs the built-in, and the rest of `/bin/sh`'s (bash's:
+  `declare`, `local`, `pushd`, `shopt`, …), which macOS has no program of.
+  One the shell also has built in, but that macOS has as a program of its
+  own (`echo`, `test`, `printf`, `true`, `false`, `kill`, `pwd`), is a
+  program, found as one (`/bin/echo`), though
   the shell runs its own: so a launch's `RUN echo …` records `echo`, which
   every Mac has. A word the shell works out (`$CC`, a
   glob) names none wrappa can know either. So

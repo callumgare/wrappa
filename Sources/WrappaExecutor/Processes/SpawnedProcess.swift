@@ -196,6 +196,22 @@ package final class SpawnedProcess: @unchecked Sendable {
     }
   }
 
+  /// Sends a signal to its process group as ``signalGroup(_:)`` does, but only while it
+  /// runs: not once it has exited, though it's yet to be reaped. Returns whether it was
+  /// sent, so whether it was still running then.
+  package func signalGroupIfRunning(_ signal: Int32) -> Bool {
+    lock.withLock {
+      guard status == nil else { return false }
+      // Looked at without reaping it: a child that has exited is ready to wait for.
+      var info = siginfo_t()
+      if waitid(P_PID, id_t(pid), &info, WEXITED | WNOHANG | WNOWAIT) == 0, info.si_pid == pid {
+        return false
+      }
+      if killpg(pid, signal) != 0 { kill(pid, signal) }
+      return true
+    }
+  }
+
   /// Waits, at most `seconds`, until everything holding its output has closed it.
   package func waitForOutput(_ seconds: Double) async {
     let readers = self.readers

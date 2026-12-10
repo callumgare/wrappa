@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-quoted-built-in-first-word
+RUN true
+LAUNCH
+  STATE cmd = "exec"
+  RUN ${state.cmd} /bin/sh -c 'echo ran > "$HOME/exec.txt"'
+  RUN 'declare' A=1 && pushd . >/dev/null && echo declared > "$HOME/declared.txt"
+END

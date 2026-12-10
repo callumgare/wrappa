@@ -301,26 +301,36 @@ package actor LaunchSession {
   /// docs/app-runtime.md § "The launch's processes" - a step, or the one program, ends
   /// when its command and everything it started have ended. Nothing is stopped: what's
   /// left is ended only by a quit. Two looks in a row finding nothing end the wait, as a
-  /// process that's forking may be between its parent and its child.
+  /// process that's forking may be between its parent and its child: one look may list
+  /// the processes before the child is made and read the parent once it has exited, but
+  /// the child is there before the parent exits, so a look that starts after the first
+  /// ends finds it. The second is a moment after the first, not 100 ms
+  /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
+  /// left, it's looked for again sooner at first, as most of what a command leaves is
+  /// ending with it.
   func waitForWhatItStarted(started programs: [SpawnedProcess], step: Int? = nil) async {
-    var empty = 0
+    var confirming = false
     var said = false
-    while empty < 2 {
+    var pause = 20
+    while true {
       let left = processes.members(
         step: step, roots: programs.map(\.pid),
         exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))
       if left.isEmpty {
-        empty += 1
-      } else {
-        empty = 0
-        if killing { LaunchProcesses.signal(left, SIGKILL) }
-        if !said {
-          said = true
-          log?.line(
-            "waiting for what it started: pid \(left.map(String.init).joined(separator: ", "))")
-        }
+        if confirming { return }
+        confirming = true
+        try? await Task.sleep(for: .milliseconds(10))
+        continue
       }
-      try? await Task.sleep(for: .milliseconds(left.isEmpty ? 100 : 250))
+      confirming = false
+      if killing { LaunchProcesses.signal(left, SIGKILL) }
+      if !said {
+        said = true
+        log?.line(
+          "waiting for what it started: pid \(left.map(String.init).joined(separator: ", "))")
+      }
+      try? await Task.sleep(for: .milliseconds(pause))
+      pause = min(pause * 2, 250)
     }
   }
 

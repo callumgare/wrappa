@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Which programs\" - a first word that names no program is skipped: one of the shell's built-ins, quoted or not, as quoting stops only a reserved word from being one, so a value read into the first word can name one",
+    "docs/isolation.md § \"Which programs\" - the rest of /bin/sh's built-ins (bash's: declare, local, pushd, shopt, …), which macOS has no program of"
+  ],
+  "about": "A build's RUN whose first word is a quoted built-in, a value naming one, or a bash built-in macOS has no program of uses no program, so none is looked up and the plan holds; a quoted reserved word (\"time\") is an ordinary word, a program.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]}
+}
