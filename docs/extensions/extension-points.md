@@ -85,6 +85,11 @@ END
   - **a path, on one line**: a program, an
     [executable handler](executable-handlers.md), with `--checksum` pinning
     it. A handler of one instruction is a block of one line.
+- **A path the build may not read fails the `REGISTER`'s line**, as any
+  path outside the app that isn't allowed, pinned or in an input's path
+  does ([executable-handlers.md § "Registering one"](executable-handlers.md#registering-one)).
+  Its uses aren't reported again: they're listed as unchecked, as a
+  handler that can't be asked leaves them.
 - **Whether a `REGISTER` is one line or opens a block** is decided by its
   line alone: one that ends with a path is one line, and so is a
   `REGISTER PATH-SCHEME` or `REGISTER COMMAND-RUNNER` with `--to`, which is
@@ -147,7 +152,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   first (`zstd:2, wrappa`). The build's output
   says which was used: `ADD … # unpacked by zstd:2`,
   `ADD … ftp://… # downloaded by ftp:3`, naming the file and line that
-  registered it.
+  registered it: a module's by the module's name and the line
+  (`zstd:2`, for `modules/zstd.wrappfile`'s line 2), the Wrappfile's own by
+  its file as the plan's `at` names it and the line (`Wrappfile:4`), and
+  wrappa's own as `wrappa`. The plan's JSON names them the same way.
 - **A handler's checks run when it's chosen.** One that needs a program the
   Mac doesn't have (`zstd`) fails the build only if it's the one chosen, not
   for being a candidate.
@@ -656,9 +664,10 @@ wrappa module wine audit ~/Applications/Drift.app
 wrappa module ./modules/platform.wrappfile --account=alice sign-out
 ```
 
-- **It's registered at a module's top level**, as a tool belongs to the
-  module, not to a stage or a build: one registered anywhere else fails
-  `lint`. Listing a module's tools needs none of its params; running one
+- **It's registered at a file's top level**, as a tool belongs to the
+  module, not to a stage or a build: a module's, or a Wrappfile's own, as
+  any file can be given to `wrappa module`. One registered anywhere else
+  (a stage, a block) fails `lint`. Listing a module's tools needs none of its params; running one
   is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, but read only
   after `wrappa module` and the module, so it can never clash with a
   command of wrappa's, or another module's tool.

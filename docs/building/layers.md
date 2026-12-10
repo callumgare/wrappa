@@ -57,7 +57,10 @@ What a build makes that the next build would make the same is kept as a
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;
-  - which [unpacker](../glossary.md#unpacker) unpacks what it unpacks.
+  - which [unpacker](../glossary.md#unpacker) unpacks what it unpacks,
+    or, when that's decided when built, the implementation of every
+    candidate, newest first, as which one is chosen, and what it does,
+    depends on each of them.
 
   So a change anywhere changes every key after it, and none before.
 - **A build restores the deepest layer each stage has kept**, reports the

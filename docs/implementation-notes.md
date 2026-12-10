@@ -40,7 +40,19 @@ core modules' Wrappfiles, embedded                        ── the builder onl
 
 *The public surface is agreed, 2026-11-21* ([swift-api.md](swift-api.md)):
 `Wrappa`, `WrappaRuntime` and a product for each core module; the targets
-above `WrappaRuntime` stay internal.
+above `WrappaRuntime` stay internal. *Widened by the M5 run, 2026-12-10,
+pending Callum's look*: `WrappaExtensionKit` is a library product too
+([swift-api.md § "Where it lives"](swift-api.md#where-it-lives)).
+
+- **`WrappaExtensionKit` sits beneath every other target**: the protocol's
+  messages, `WrappaInstruction`, `StepContext`, signatures, `Schema` and
+  `JSONValue`, depending on no other target of the package and on
+  Foundation alone, as a third party's handler links it and nothing else.
+  Its public API is the kit's
+  ([extensions/executable-handlers.md § "WrappaExtensionKit"](extensions/executable-handlers.md#wrappaextensionkit));
+  what's wrappa's alone (`CoreStepContext`, for its own instructions'
+  downloads, programs, processes, mounts and stores) stays out of its
+  public API (*agreed, M5 plan, 2026-12-10*).
 
 - **The [launcher](glossary.md#launcher) links `WrappaExecutor` and [core modules](glossary.md#core-module)' [instruction](glossary.md#instruction) code
   only**, with `WrappaLaunch` (its logic, with no AppKit, so it's tested
@@ -184,6 +196,12 @@ What's here is how they might be built.
 - **Tests run each core instruction both ways**, in-process and built as an
   executable from the same source, comparing the results, so the two
   transports can't drift. A test also lints every embedded [Wrappfile](glossary.md#wrappfile).
+- **A debug build shortens a handler's time limits**
+  ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes))
+  to `WRAPPA_TEST_HANDLER_TIMEOUT` seconds, so a test of one that doesn't
+  answer is quick, as `WRAPPA_TEST_QUIT_GRACE` shortens the launcher's
+  ([Running the launcher headless](#running-the-launcher-headless));
+  a release build ignores it (*agreed, M5 plan G7, 2026-12-10*).
 - **Processes**: the protocol lets wrappa reuse an instruction's process
   across requests, or restart it between any two
   ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).

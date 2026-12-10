@@ -37,7 +37,12 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   - **an executable**;
   - **a SwiftPM artifact bundle** (`.artifactbundle`): an `info.json` and an
     executable for each architecture, the one for the Mac building being
-    used, as Swift package plugins ship their tools.
+    used, as Swift package plugins ship their tools. Its `info.json`
+    (`schemaVersion` `1.0`) must list exactly one artifact, of type
+    `executable`, and the variant used is the one whose `supportedTriples`
+    holds this Mac's (`arm64-apple-macosx` or `x86_64-apple-macosx`). A
+    bundle with no such variant, or with other than one artifact, fails the
+    plan, naming it.
 
   It's always built already: wrappa doesn't compile one, as compiling needs
   Xcode's tools, which a Mac as it comes doesn't have
@@ -58,9 +63,13 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 - **A core module's** names a Swift package in the module's own folder,
   compiled when wrappa itself is, and part of it
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
-- **One program can serve several extension points**: each request names
-  the one it's for. Registering it for one it doesn't serve fails when it's
-  first asked.
+- **One program can serve several registrations**, of one extension point
+  or several: each request names the extension point it's for and the name
+  it was registered under, if it has one
+  ([extension-protocol.md § "Requests and responses"](extension-protocol.md#requests-and-responses)).
+  The wine module's `bin/wine-handler` is its tools `audit` and `shadows`,
+  its editor and its mount types. Registering it for one it doesn't serve
+  fails when it's first asked.
 
 ## When it's asked
 
@@ -127,7 +136,8 @@ A code instruction's signature is asked of its program, the one place it's
 written, with the protocol's `signature` action
 ([extension-protocol.md § "Signatures"](extension-protocol.md#signatures)):
 
-- **It's given nothing**, and answers the same whatever it's used for: its
+- **It's given only the name it's registered under**, and answers the
+  same whatever it's used for: its
   options and arguments in the [schema language](../wrappfile/types.md),
   where it may be used, `build` and/or `launch` (`used-in`, as the kit's
   `usableIn` declares it), and the kind of handle it returns, if any.
@@ -135,8 +145,9 @@ written, with the protocol's `signature` action
   the top level, a stage and a handler, `launch` to a launch.
 - **It's asked as `lint` asks**, in the planning sandbox: no network,
   nothing written.
-- **Its answer is cached against the executable's checksum**, so it's
-  asked again only when the program changes.
+- **Its answer is cached against the implementation's checksum and the
+  name**, in memory while wrappa runs, so it's asked again only when the
+  program changes.
 - **With no answer** (the program is missing, or built for another kind of
   Mac), `fmt` falls back to the file's indentation and says so, and `lint`
   reports the instruction's uses as unchecked rather than wrong.
@@ -170,6 +181,12 @@ SharedSupport/fonts/`), in order.
         › RUN fc-cache -f SharedSupport/fonts
   ```
 
+- **Its steps are where the use is**: a relative path of the Mac's in them
+  is read from the folder of the file the use is written in, as if written
+  at the use, whoever registered the instruction; and in the plan each
+  step's place is the use's line, through the instruction, as a block
+  custom instruction's steps are
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
 - **Its steps can't depend on the tree**, which doesn't exist yet when the
   build is planned. Its work, when it's built, can read the tree; which
   steps it has and which instructions it calls can't change because of it.
@@ -209,7 +226,11 @@ execute step asks the handler to do its work in the stage's tree.
   ([What it may reach](#what-it-may-reach)), and it can start programs,
   which run in its sandbox with it.
 - **It makes its declared calls as it goes**, each the next one declared,
-  compared in its planned form. One that differs, or wasn't declared, fails
+  compared with the call as its plan's answer declared it (its
+  instruction, options in order and arguments, equal as JSON), and run as
+  wrappa planned it from that declaration
+  ([extension-protocol.md § "`call`: running an instruction"](extension-protocol.md#call-running-an-instruction)).
+  One that differs, or wasn't declared, fails
   the step, showing both; declared calls it never made fail the step when it
   ends.
 - **A call is run by wrappa**, held to its own instruction's rules: an `ADD`
@@ -321,6 +342,11 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   is alive, and otherwise calls `RUN wine regedit /S` with a `.reg` file of
   the change, so the running server takes it. The plan shows which it
   chose.
+- **It's told where the `EDIT` is used**, `build` or `launch`, and may
+  refuse one it can't do there
+  ([Where it can be used](#where-it-can-be-used)): a launch may `EDIT` a
+  file in a store's folder, and an editor that can is sent its work at
+  launch as a code instruction is.
 - **Its steps are part of the `EDIT`'s step**, as an unpacker's are, and its
   execute steps run as a code instruction's do.
 
@@ -532,9 +558,20 @@ instruction's steps run when the app is opened, by the app's launcher.
   or its `stores` need. As nothing is unpacked at launch (`ADD` is
   build-only, and there's no `fetch` mount), an unpacker is never asked at
   launch.
-- **The build puts it in the app**: an executable, or the Mac's one from an
-  artifact bundle, is copied to `Resources/wrappa/handlers/<sha256>/`, and a
-  core module's is part of the launcher already. The launch records which.
+- **The build puts it in the app**: the one file that runs (an executable,
+  the building Mac's variant from an artifact bundle, or a script itself)
+  is copied, keeping its name, with mode 755, to
+  `Resources/wrappa/handlers/<sha256>/`, `<sha256>` that file's own
+  SHA-256, so two uses of it are one copy; a core module's is part of the
+  launcher already. The launch records which. Nothing beside it is copied:
+  a script that reads its sibling files, or a program that loads its own
+  libraries from beside it, finds them missing at launch, so a handler
+  used in a launch is one self-contained file.
+- **A download it declared is fetched at launch** as the build allowed it
+  when the use was planned, not checked against the build's rules again: a
+  pinned one is checked against its checksum and kept in the Mac's
+  download cache, and one that isn't is fetched each time it's asked for
+  ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
 - **It runs as a launch's `RUN` does**
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 - **A path scheme's** handler may be asked to resolve a path only a launch
@@ -546,8 +583,11 @@ instruction's steps run when the app is opened, by the app's launcher.
 
 ## WrappaExtensionKit
 
-`WrappaExtensionKit` is a Swift package for writing an executable handler.
-Any language can implement the [protocol](extension-protocol.md); the kit is
+`WrappaExtensionKit` is a library for writing an executable handler in
+Swift, a product of wrappa's own package: a handler's package depends on
+wrappa's by URL and links only it
+([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)). Any
+language can implement the [protocol](extension-protocol.md); the kit is
 a convenience. A code instruction is written as **one function, which runs
 when it's planned and when it's built**, so what's declared and what's done
 can't drift apart:
@@ -571,10 +611,14 @@ import WrappaExtensionKit
 ```
 
 - **When it's planned**, each instruction (`step.add`, `step.run`,
-  `step.edit`, or `step.call` for any instruction) and each need
+  `step.edit(_:ini:)` and `step.edit(_:plist:)`, or
+  `step.call(_:options:arguments:)` for any instruction) and each need
   (`step.fsAccess(path, checksum:)`, `step.fsAccess(program:)`,
-  `step.download(path, checksum:)`, `step.mount(…)`) is recorded, not made,
-  and `step.work { … }` is skipped. The instructions before the first
+  `step.networkAccess(url, checksum:)`, `step.download(path, checksum:)`,
+  `step.unlistedDownloads()`, `step.mount(…)`,
+  `step.store(_:write:rebuildOnContentsChange:)`) is recorded, not made,
+  and `step.work { … }` is skipped. What a need gives the work (the file
+  `step.download` fetched, a store's folder) is a URL it reads when built. The instructions before the first
   `step.work` become instruction steps; from it on, everything is one
   execute step, and its instructions are its calls. One with no `step.work`
   is expanded.
@@ -601,10 +645,12 @@ import WrappaExtensionKit
   Swift type gives its kind: `String` is `text`, `Int` is `integer`,
   `Double` is `number`, `Bool` is `bool`, an array is a `list` of its
   element's kind. With
-  `usableIn`, below, they're its signature, which the kit answers
-  `signature` with, without running `body`
-  ([Its signature](#its-signature)). Not decided yet: how the kit declares
-  the kind of handle an instruction returns.
+  `usableIn`, below, and `returns`, they're its signature, which the kit
+  answers `signature` with, without running `body`
+  ([Its signature](#its-signature)).
+- **The kind of handle it returns** is `static var returns: Schema?`,
+  `nil` (none) unless it says otherwise, answered as the signature's
+  `returns`.
 - **The kit answers each request with a fresh value**, so its properties
   never carry one request's state into the next. Shared state is only
   what's kept outside it, which must only save time.
@@ -616,10 +662,24 @@ import WrappaExtensionKit
   `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
   `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
   answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their steps. **Editors** conform to `WrappaEditor`, with a `body`, and
+  their steps. **Editors** conform to `WrappaEditor`, with a `body`;
+  **mount types** to `WrappaMountType`: its settings, and the steps that
+  place and remove a mount; **tools** to `WrappaTool`: its options,
+  arguments and `returns`, and the work it does when run; and
   **watchables** to `WrappaWatchable`: its arguments and fields, and
   `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's
   cancelled ([extension-protocol.md § "Watching"](extension-protocol.md#watching)).
+- **One program can be several of them**: `@main` on one type serves that
+  type alone, and on a `WrappaHandlerProgram`, listing several, serves
+  each, answering a request with the type of its provider and name (an
+  instruction's or watchable's keyword, a path scheme's, mount type's or
+  tool's name) and with an `error` for one it doesn't list
+  ([Registering one](#registering-one)).
+- **Its revision** is `static var revision: String?`, sent in `hello`'s
+  reply ([extension-protocol.md § "The handshake"](extension-protocol.md#the-handshake)).
+  A type is used in-process only when its revision is the program's, so
+  one with none (`nil`, unless it says otherwise) never is
+  ([swift-api.md § "In-process handlers"](../swift-api.md#in-process-handlers)).
 
 `InstallFonts` above adds files to the app for good, so it's build-only:
 

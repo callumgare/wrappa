@@ -19,6 +19,13 @@ error are its log, kept with the step's output, and, for a use run as a
 process, are the process's `stdout` and `stderr`, and so its `output`, as a
 `RUN`'s output is. Standard input is empty.
 
+- **While it's only asked** (`signature`, `describe`, `match`, `resolve`),
+  there's no step to keep its log with: what it writes goes to wrappa's
+  log, in the `handlers` category
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and a
+  request it fails, or doesn't answer, is reported with the last 20 lines
+  it wrote.
+
 - **Why not standard output**: a program the handler starts inherits it, so
   a tool printing a line (`cabextract` naming each file) would reach wrappa
   as a message it doesn't understand, and fail the step. A child inherits
@@ -31,8 +38,8 @@ Every message is an object with a `type`.
 | `type` | From | Fields |
 | --- | --- | --- |
 | `hello` | wrappa, first | `protocols`: the versions wrappa speaks, best first |
-| `hello` | the handler, in reply | `protocol`: the one it chose |
-| `request` | wrappa | `id`, `provider`, `action`, `phase`, then the action's own properties |
+| `hello` | the handler, in reply | `protocol`: the one it chose; optionally `revision` |
+| `request` | wrappa | `id`, `provider`, `action`, `phase`, `name` for a registration with one, then the action's own properties |
 | `response` | the handler | `id`, then the action's own properties; or `error` |
 | `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches or does a code instruction's work), then the action's own properties |
 | `response` | wrappa | `id`, then the action's own properties; or `error` |
@@ -52,11 +59,16 @@ Every message is an object with a `type`.
   }`, and the plan fails, showing it.
 - **It comes once a process**, before its first request, and everything
   after it is in the chosen version.
+- **`revision`**, optionally, is the handler's own revision of its code, any
+  text (`"1.4.2"`, a commit, a hash of its sources). wrappa uses it only to
+  match a caller's in-process types to the program
+  ([swift-api.md § "In-process handlers"](../swift-api.md#in-process-handlers)),
+  and a handler that never runs in-process leaves it out.
 
 ### Requests and responses
 
 ```json
-→ { "type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+→ { "type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine",
     "path": "wine://D:\\patch.exe", "use": "app", "context": { … } }
 ← { "type": "response", "id": "r1", "path": "SharedSupport/patches/patch.exe" }
 ```
@@ -66,8 +78,23 @@ Every message is an object with a `type`.
   **`phase`** when it's asked: `lint`, `plan`, `build`, `launch`, or `tool`
   for a tool run outside any build. Each
   provider has its own actions ([The actions](#the-actions)).
+- **`name`** is the name the handler was registered under, in every
+  request to a registration that has one: an instruction's and a
+  watchable's keyword, in upper case and without the namespace an importer
+  reads it through (`INSTALL-FONTS`, `DRIVE` for `WINE::DRIVE`,
+  `PORT-OPEN`), and a path scheme's, mount type's and tool's name as its
+  `REGISTER` writes it (`wine`, `drive`, `audit`). An unpacker, an editor
+  and a command runner register no name
+  ([extension-points.md § "Which one is used"](extension-points.md#which-one-is-used)),
+  and their requests have none. So one program can serve several
+  registrations, telling them apart by `provider` and `name`: the wine
+  module's `bin/wine-handler` is two tools, an editor and mount types. A
+  program asked for a name it doesn't serve answers with an `error`, and
+  the registration fails where it's first asked.
 - **An action's properties sit beside them**, at the top level: `type`,
-  `id`, `provider`, `action` and `phase` are the only reserved names.
+  `id`, `provider`, `action`, `phase` and, for a registration with a name,
+  `name` are the only reserved names. (An unpacker's `match` has a `name`
+  of its own, the archive's, as an unpacker has none.)
 - **`id`** pairs a response with its request. Each side picks the ids of
   its own requests; a response always answers the other side's.
 - **`error`** in a response refuses or fails the request, its text shown at
@@ -83,7 +110,7 @@ Every message is an object with a `type`.
 
 | Provider | Action | Phase | Asked | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
-| `instruction` | `signature` | `lint` | once for each implementation, before any use is checked, and again only when its executable changes | none | `signature` ([Signatures](#signatures)) |
+| `instruction` | `signature` | `lint` | once for each implementation and name, before any use is checked, and again only when its executable changes | `name` | `signature` ([Signatures](#signatures)) |
 | `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets`, `returns` and `signals`; in `lint`: [a check's answer](#the-lint-phase) |
 | `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
@@ -92,17 +119,17 @@ Every message is an object with a `type`.
 | `path-scheme` | `resolve` | `lint` or `plan`, or `launch` for a path only a launch knows | for each path that might be its own, if it's registered without `--match` and `--to` | `path`, `use`, `context` | `path`, or `null`: not its own ([Resolving](#resolving)) |
 | `path-scheme` | `download` | `build` or `launch` | when a path it resolved to its own scheme is read | `path`, `temp`, `granted` | `path`: the file or folder it wrote in `temp` |
 | `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
-| `editor` | `execute` | `build` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `editor` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
-| `mount-type` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
+| `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
 | `mount-type` | `describe` | `lint` or `plan` | for each mount of the type | `settings`, `context` | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
 | `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
-| `tool` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
-| `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `temp` | `value`, or `error` |
-| `watchable` | `signature` | `lint` | once for each implementation, as an instruction's is | none | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
+| `tool` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
+| `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `params`, `temp` | `value`, or `error` |
+| `watchable` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `arguments`, its `fields` and its `needs` ([Watching](#watching)) |
 | `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
 | `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
 
@@ -111,8 +138,9 @@ Every message is an object with a `type`.
 - **`signature`, `describe`, `match` and `resolve` only ask**: they run in
   [the planning sandbox](#the-planning-sandbox), and their answer depends on
   the request alone, so wrappa may cache it, keyed on the handler's hash and
-  the request (`id` aside). `signature`'s request is always the same, so
-  its answer is cached against the executable's checksum alone. `execute`
+  the request (`id` aside). `signature`'s request differs only in its
+  `name`, so its answer is cached against the implementation's checksum,
+  the provider and the `name` ([Signatures](#signatures)). `execute`
   and `download` do work, each in the sandbox its needs make in a build
   ([What it needs](#what-it-needs)); at launch nothing is sandboxed
   ([At launch](#at-launch)).
@@ -125,8 +153,11 @@ Every message is an object with a `type`.
     a use it can't do there
     ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
   - **`stage`**, and **`folder`**: the folder a relative path of the Mac's
-    is in (the Wrappfile's, or a module's). A relative path in the app needs
-    nothing: it's from the tree's `Contents/`, as everywhere.
+    is in, that of the file the use is written in (the Wrappfile's, or a
+    module's), whoever registered the handler. A relative path of the
+    Mac's in the steps and calls it answers with is read from there too,
+    as if written at the use. A relative path in the app needs nothing:
+    it's from the tree's `Contents/`, as everywhere.
   - **`platform`**: the Mac's facts, as `${platform.…}` gives them.
   - **`states`**: the states as they stand at that step.
   - **`alive`**: the processes started and alive at that step, each its
@@ -207,6 +238,11 @@ Every message is an object with a `type`.
     stops the process itself.
 - **Each is a step**, shown in the plan and kept as a layer. Steps given
   for an unpacker are part of the step that unpacks.
+- **Each is where the use is**: its `at` in the plan is the use's line,
+  its `via` gaining the instruction, as a block custom instruction's steps'
+  does ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  and a relative path of the Mac's in it is read from the use's file's
+  folder, `context.folder`.
 
 ### Signatures
 
@@ -214,7 +250,7 @@ A code instruction's [signature](../glossary.md#signature) is asked of its
 program, the one place it's written, before any of its uses is checked:
 
 ```json
-→ { "type": "request", "id": "g1", "provider": "instruction", "action": "signature", "phase": "lint" }
+→ { "type": "request", "id": "g1", "provider": "instruction", "action": "signature", "phase": "lint", "name": "INSTALL-FONTS" }
 ← { "type": "response", "id": "g1",
     "signature": {
       "options": { "type": "object",
@@ -225,10 +261,13 @@ program, the one place it's written, before any of its uses is checked:
       "used-in": ["build"] } }
 ```
 
-- **It's given nothing** beyond the request's own fields, and answers the
-  same however it's used: it runs in [the planning sandbox](#the-planning-sandbox),
-  and wrappa caches its answer against the executable's checksum, so it's
-  asked again only when the program changes.
+- **It's given only its `name`** beyond the request's own fields, and
+  answers the same however it's used: it runs in
+  [the planning sandbox](#the-planning-sandbox), and wrappa caches its
+  answer against the implementation's checksum, the provider and the
+  `name`, so it's asked again only when the program changes. The cache is
+  in memory, for as long as the `Wrappa` that asked lives (one run of a
+  CLI command), and kept in no file.
 - **`options` and `arguments` are schemas** in the
   [schema language](../wrappfile/types.md)'s JSON form, a strict subset of
   JSON Schema 2020-12: each keyword means what JSON Schema says, and one
@@ -277,7 +316,7 @@ found even where no plan reaches.
 
 ```json
 → { "type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint",
-    "instruction": "FONTS::INSTALL",
+    "name": "INSTALL", "instruction": "FONTS::INSTALL",
     "options": [ { "name": "fnots", "value": "arial" } ],
     "arguments": [ { "unknown": "${input.disc}/Fonts" } ],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift" } }
@@ -352,10 +391,16 @@ It answers:
   `process` for one run as a process, and plans the steps it answers in its
   place.
 
-In a `LAUNCH` block, a value only the launch knows is marked
-`{ "unknown": "<its source text>" }` in the command, as in
-[the `lint` phase](#the-lint-phase). A `command` answer may keep it, and
-the launcher fills it in.
+In a `LAUNCH` block, a command that reads a value only the launch knows
+is sent as a list of its parts, in order: text, and
+`{ "unknown": "<its source text>" }` for each such value, as in
+[the `lint` phase](#the-lint-phase)
+(`["Resources/game/drift --config=", { "unknown": "${store.settings}/drift.ini" }]`).
+A `command` answer may be such a list too, keeping each unknown as it was
+given, and the launcher fills them in when it reaches the step. Every
+other command, a build's all included, is text, so a runner that reads
+only text sees a list only for a launch's command that reads such a
+value.
 
 ### Stopping a started process
 
@@ -385,6 +430,7 @@ A mount type's signature is asked once, as an instruction's is; then each
 mount of it is described, when it's linted and planned:
 
 ```json
+→ { "type": "request", "id": "s1", "provider": "mount-type", "action": "signature", "phase": "lint", "name": "drive" }
 ← { "type": "response", "id": "s1", "signature": {
       "settings": { "type": "object",
         "properties": { "letter": { "type": "string" }, "cdrom": { "type": "boolean" },
@@ -392,7 +438,7 @@ mount of it is described, when it's linted and planned:
         "required": ["letter", "source"] },
       "used-in": ["build"], "replaces-target": false } }
 
-→ { "type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan",
+→ { "type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan", "name": "drive",
     "settings": { "letter": "d", "cdrom": true, "source": ["/Users/me/discs/disc-1"] },
     "context": { "used-in": "build", "alive": { … }, … } }
 ← { "type": "response", "id": "m1",
@@ -426,13 +472,15 @@ mount of it is described, when it's linted and planned:
 ### Tools
 
 ```json
+→ { "type": "request", "id": "g1", "provider": "tool", "action": "signature", "phase": "lint", "name": "shadows" }
 ← { "type": "response", "id": "g1", "signature": {
       "options": { "type": "object", "properties": { "remove": { "type": "string" } } },
       "arguments": { "type": "array", "items": [ { "type": "string" } ], "minItems": 1, "maxItems": 1 },
       "returns": { "type": "array", "items": { "type": "object" } } } }
 
-→ { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool",
-    "options": [], "arguments": ["/Users/me/Applications/Drift.app"], "temp": "/private/var/folders/…/T/wrappa-tool-5d1e" }
+→ { "type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "shadows",
+    "options": [], "arguments": ["/Users/me/Applications/Drift.app"], "params": { … },
+    "temp": "/private/var/folders/…/T/wrappa-tool-5d1e" }
 ← { "type": "response", "id": "t1", "value": [ { "image": "4c13…", "size": 81264640, "in-an-app": true } ] }
 ```
 
@@ -443,6 +491,11 @@ mount of it is described, when it's linted and planned:
 - **`run`** is sent once, with what the person or caller gave, checked
   against the signature. Its `value` is checked against `returns`, and one
   that doesn't match is an error naming the tool.
+- **`params`** are the module's params, an object with each by its name,
+  as given before the tool's name or, left out, its default
+  ([cli.md § "wrappa module"](../cli.md#wrappa-module)), so a tool works
+  on what its module was given: a sign-out tool on the store of the
+  account it names. `{}` for a module with none.
 - **It's unsandboxed**, as a launch's steps are
   ([At launch](#at-launch)), and sends wrappa no requests: no `call` or
   `download`, as it's not a step of any build.
@@ -455,18 +508,18 @@ then, each time a signal it's the watcher of is
 [armed](../glossary.md#armed), to watch, until wrappa says it's disarmed:
 
 ```json
-→ { "type": "request", "id": "w0", "provider": "watchable", "action": "signature", "phase": "lint" }
+→ { "type": "request", "id": "w0", "provider": "watchable", "action": "signature", "phase": "lint", "name": "PORT-OPEN" }
 ← { "type": "response", "id": "w0",
     "signature": {
       "arguments": { "type": "array", "prefixItems": [ { "type": "integer" } ], "minItems": 1, "maxItems": 1 },
       "fields": { "type": "object", "properties": { "port": { "type": "integer" } } },
       "needs": { "network-access": [ { "url": "http://localhost/" } ] } } }
 
-→ { "type": "request", "id": "w1", "provider": "watchable", "action": "watch", "phase": "build",
+→ { "type": "request", "id": "w1", "provider": "watchable", "action": "watch", "phase": "build", "name": "PORT-OPEN",
     "arguments": [8123], "context": { "used-in": "build", "stage": "game", … } }
 ← { "type": "request", "id": "t1", "action": "trigger", "watch": "w1", "data": { "port": 8123 } }
 → { "type": "response", "id": "t1", "ok": true }
-→ { "type": "request", "id": "w2", "provider": "watchable", "action": "unwatch", "phase": "build", "watch": "w1" }
+→ { "type": "request", "id": "w2", "provider": "watchable", "action": "unwatch", "phase": "build", "name": "PORT-OPEN", "watch": "w1" }
 ← { "type": "response", "id": "w2" }
 ← { "type": "response", "id": "w1" }
 ```
@@ -488,7 +541,9 @@ then, each time a signal it's the watcher of is
   ([Processes](#processes)), its `pid` and, once known, its `path`.
 - **`unwatch` ends it**: wrappa sends it, a request of its own, when the
   signal is disarmed (the process it was given ended, its first trigger for
-  `--ready-when`, the end of its scope). The handler stops looking, answers
+  `--ready-when`, the end of its scope), to the process still handling the
+  `watch`: the one request wrappa sends while another is unanswered
+  ([Processes](#processes)). The handler stops looking, answers
   the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
   dropped. One that doesn't answer within its time (a minute) is ended as a
   process wrappa stops is.
@@ -512,7 +567,8 @@ a code instruction's work
   build step that declared `unlisted-downloads`, which may ask for downloads
   it couldn't list ([`download`](#download-getting-a-file)).
 - **One at a time.** It sends one only once the last is answered, and wrappa
-  sends it nothing else until it has answered its `execute` or `download`.
+  sends it nothing else until it has answered its `execute`, `download` or
+  `watch`, but a `watch`'s `unwatch` ([Watching](#watching)).
   A code instruction's `trigger` is the exception: it may be sent while
   another request waits for its answer, as progress goes on during a call.
 - **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
@@ -617,9 +673,16 @@ a code instruction's work
 → { "type": "response", "id": "c1", "ok": true }
 ```
 
-- **Each call must be the next one declared**, compared in its planned
-  form. One that differs is answered with an `error` and fails the step,
+- **Each call must be the next one declared**, compared with the call as
+  its use's `describe` declared it, not as wrappa planned it: its
+  `instruction`, its `options` in order and its `arguments`, equal as JSON
+  (a key's order aside). So the handler sends the call as it wrote it in
+  `calls`, a relative path still relative and a scheme's path unresolved.
+  One that differs is answered with an `error` and fails the step,
   showing both. Declared calls it never made fail the step when it answers.
+- **It's run as planned**: wrappa runs the call as it planned it from that
+  declaration when the build was planned, its paths resolved and its
+  checks made then, not from the request.
 - **A call is run by wrappa**, held to its own instruction's rules: an `ADD`
   to `ADD`'s, a `RUN` in `RUN`'s sandbox, not the handler's. It's part of
   the handler's step, and shows under it in the build's report.
@@ -755,8 +818,17 @@ from the start:
   kept) is fine, as long as a fresh process would do the same with it
   empty.
 - **wrappa sends one request at a time.** It sends a request only once the
-  process has answered the last, so a process never has two in hand.
-  Requests while planning may come in any order.
+  process has answered the last, so a process never has two in hand, but
+  for `unwatch`, which is sent to the process still handling its `watch`
+  ([Watching](#watching)). Requests while planning may come in any order.
+- **An asking action has a time limit**: `hello` must be answered within
+  ten seconds, and `signature`, `describe`, `match` and `resolve` each
+  within a minute. One that isn't is ended, as below, and the lint or plan
+  fails, naming the handler and the action. `execute`, `download`, `watch`
+  and a tool's `run` have none, as they do work, which may take long, and
+  end when the build or launch is interrupted; `stop` and `unwatch` have
+  their own ([Stopping a started process](#stopping-a-started-process),
+  [Watching](#watching)).
 - **Steps may run in parallel, but never in one process.** wrappa may one
   day run steps side by side: in a multi-stage build, a stage's steps before
   an `ADD stage://…` while the stage it adds from is built, where the two
@@ -799,6 +871,21 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   where it planned with `{ "unknown": "${state.settings-file}" }`. Its
   steps, needs and calls were fixed when it was planned, and can't depend on
   it; a step or call holding an unknown fails the plan.
+- **The plan records what each unknown reads**, as the launcher reads no
+  Wrappfile: each execute step's `unknowns` pair the source text with its
+  expression, in the plan's own form
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
+  The launcher replaces every object in `input` that's exactly
+  `{ "unknown": <text> }`, at any depth, with the value of the expression
+  recorded for that text. Two with the same text are the same value, as
+  the same text reads the same thing at one step.
+- **A declared download is fetched as a launch's own**: it was checked
+  against the build's rules when the use was planned, and isn't checked
+  again. One pinned by a `checksum` is checked against it, and kept in the
+  [download cache](../building/caching.md#the-download-cache) of the Mac
+  opening the app, so it's fetched once; one that isn't is fetched each
+  time it's asked for. It's downloaded by its scheme's handler, sent
+  `download` in the `launch` phase, or by wrappa's own for `https://`.
 - **`tree` is the app's `Contents/`**, which the handler must not write to;
   it writes to a store through the store's folder, given in its input.
 - **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):
@@ -832,7 +919,7 @@ When the build is planned:
 → { "type": "hello", "protocols": ["wrappa-extension/1"] }
 ← { "type": "hello", "protocol": "wrappa-extension/1" }
 → { "type": "request", "id": "f1", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
+    "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [ { "name": "fonts", "value": ["arial", "times"] } ], "arguments": [],
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift",
                  "platform": { "arch": "arm64" }, "states": {} } }
 ← { "type": "response", "id": "f1",
@@ -847,7 +934,7 @@ When it's built:
 
 ```json
 → { "type": "request", "id": "f2", "provider": "instruction", "action": "execute", "phase": "build",
-    "input": { "fonts": ["arial", "times"] },
+    "name": "INSTALL-FONTS", "input": { "fonts": ["arial", "times"] },
     "tree": "/private/var/folders/x7/…/wrappa/build-91c2/game/Contents",
     "temp": "/private/var/folders/x7/…/wrappa/build-91c2/step-7/tmp",
     "granted": { "fs-access": [ { "path": "/Library/Fonts/fonts.table" } ] } }
@@ -875,7 +962,7 @@ Used where it can't be:
 
 ```json
 → { "type": "request", "id": "f3", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "INSTALL-FONTS", …, "context": { "used-in": "launch", … } }
+    "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", …, "context": { "used-in": "launch", … } }
 ← { "type": "response", "id": "f3", "error": "INSTALL-FONTS can only be used in a build" }
 ```
 
@@ -900,14 +987,14 @@ module stage's states under the module's name
 
 ```json
 → { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "WINE::DRIVE", "options": [], "arguments": ["d", "SharedSupport/patches"],
+    "name": "DRIVE", "instruction": "WINE::DRIVE", "options": [], "arguments": ["d", "SharedSupport/patches"],
     "context": { "used-in": "build", "stage": "game",
                  "states": { "drives": {} }, … } }
 ← { "type": "response", "id": "r1",
     "steps": [ { "execute": { "letter": "d", "folder": "SharedSupport/patches" }, "label": "record drive D:" } ],
     "sets": { "drives": { "d": "SharedSupport/patches" } } }
 
-→ { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+→ { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine",
     "path": "wine://D:\\patch.exe", "use": "app",
     "context": { "states": { "drives": { "d": "SharedSupport/patches" } }, … } }
 ← { "type": "response", "id": "r2", "path": "SharedSupport/patches/patch.exe" }
@@ -916,7 +1003,7 @@ module stage's states under the module's name
 A drive it doesn't have:
 
 ```json
-→ { "type": "request", "id": "r5", "provider": "path-scheme", "action": "resolve", "phase": "plan", "path": "wine://E:\\x", … }
+→ { "type": "request", "id": "r5", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine", "path": "wine://E:\\x", … }
 ← { "type": "response", "id": "r5", "error": "there's no drive E:; add one with WINE::DRIVE e <folder>" }
 ```
 
@@ -967,12 +1054,12 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
 ```
 
 ```json
-→ { "type": "request", "id": "p1", "provider": "path-scheme", "action": "resolve", "phase": "plan",
+→ { "type": "request", "id": "p1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "ftp",
     "path": "ftp://files.example.com/drift/patch.zip", "use": "source", "context": { … } }
 ← { "type": "response", "id": "p1", "path": "ftp://files.example.com/drift/patch.zip",
     "needs": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
 
-→ { "type": "request", "id": "p2", "provider": "path-scheme", "action": "download", "phase": "build",
+→ { "type": "request", "id": "p2", "provider": "path-scheme", "action": "download", "phase": "build", "name": "ftp",
     "path": "ftp://files.example.com/drift/patch.zip",
     "temp": "/private/var/folders/x7/…/step-4/tmp",
     "granted": { "network-access": [ { "url": "ftp://files.example.com/drift/" } ] } }
@@ -1024,7 +1111,7 @@ When the app is built, it's planned for a launch:
 
 ```json
 → { "type": "request", "id": "p1", "provider": "instruction", "action": "describe", "phase": "plan",
-    "instruction": "FIT-RESOLUTION",
+    "name": "FIT-RESOLUTION", "instruction": "FIT-RESOLUTION",
     "options": [ { "name": "file", "value": { "unknown": "${store.settings}/drift.ini" } } ],
     "arguments": [], "context": { "used-in": "launch", … } }
 ← { "type": "response", "id": "p1",
@@ -1038,7 +1125,7 @@ Each time the app is opened, the launcher runs its step:
 → { "type": "hello", "protocols": ["wrappa-extension/1"] }
 ← { "type": "hello", "protocol": "wrappa-extension/1" }
 → { "type": "request", "id": "l1", "provider": "instruction", "action": "execute", "phase": "launch",
-    "input": { "file": "/Users/me/Library/Application Support/com.example.drift/stores/settings/contents/drift.ini" },
+    "name": "FIT-RESOLUTION", "input": { "file": "/Users/me/Library/Application Support/com.example.drift/stores/settings/contents/drift.ini" },
     "tree": "/Applications/Drift.app/Contents",
     "temp": "/private/var/folders/…/T/wrappa-launch-4f1c/l1",
     "granted": {} }

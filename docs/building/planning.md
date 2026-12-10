@@ -319,10 +319,49 @@ there's nothing):
   compiled into the launcher, which checks the revision; a third party's as
   `"handler": {"program": "Resources/wrappa/handlers/<sha256>/…",
   "sha256": "…"}`, copied into the app once by its hash. The same naming is
-  used in a layer's key. Its planned `steps` follow, each execute step with
-  its `input`, needs and calls as its `describe` answered them, sent to its
-  `execute` at launch unchanged
-  ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)).
+  used in a layer's key. Its planned **`steps`** follow, in its node, in
+  order, as its `describe` answered them, sent to its `execute` at launch
+  unchanged
+  ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)):
+  - **an instruction step** is a full node, as if written there, with its
+    `key` and the rest a build's step has, its `at` the use's, its `via`
+    gaining the instruction;
+  - **an execute step** is `{"execute": <its input>, "label": <text or
+    null>, "needs": {…}, "calls": [ <node>, … ], "process": <bool>,
+    "ready": <bool>, "stop": <its input or null>, "unknowns": [ … ],
+    "key": <its layer key, null in a launch>, "at": <at>}`: its needs as
+    declared
+    ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
+    and its calls each a node, fully planned;
+  - **`unknowns`**, in a launch, pair each `{"unknown": "<source text>"}`
+    its `input` holds with the value it stands for:
+    `[{"unknown": "${store.settings}/drift.ini", "expression": <expression>}]`,
+    the expression tagged as below, which the launcher works out when it
+    reaches the step and puts in place of every object in `input` exactly
+    equal to `{"unknown": <that text>}`
+    ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+    `[]` in a build, where every value is known.
+
+  A use whose steps are all instructions is expanded: it has no node of its
+  own, and its steps are where it was, each with `via` naming it, as a
+  block custom instruction's are. `handler`, `steps` and `unknowns` are
+  fields added within `wrappa-plan/1`.
+- **A step a handler takes part in has `handled-by`**: the registered
+  handlers that do part of it, besides its own instruction, each
+  `{"point": "unpacker" | "path-scheme" | "command-runner" | "editor" |
+  "mount-type", "by": "zstd:2", "handler": <its implementation, as above,
+  or null for a block>, "steps": [ <node>, … ]}`, `by` named as the text
+  form names a registration
+  ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)),
+  and `steps` those its `describe` answered, part of this step. A mount
+  type's has `place` and `remove` in place of `steps`. An unpacker decided
+  when built has no entry, as the plan can't know its steps: `"unpacker":
+  null` and `candidates` say which could. A step no registered handler
+  takes part in has none. A field added within `wrappa-plan/1`.
+- **A `RUN` or `START` whose command a runner rewrote** keeps its node, its
+  command as rewritten, with `"rewritten-by": ["python:3", …]`, the
+  runners that rewrote it in order, named as `by` is. A field added within
+  `wrappa-plan/1`.
 - **In a launch, a `RUN` or `START` node has `programs`**: each program
   its command uses, found by a build's rule (its first word,
   and its `--uses`,
@@ -357,8 +396,10 @@ there's nothing):
   `"for"` in seconds, `QUIET` with `"signals"`, the names it listens to,
   `PROCESS` with `"event"` and the process it watches as read,
   `"process": "param.p"`, or `"named"`; `{"watchable": "MANUAL TRIGGER"}`
-  for one with none); and a `FIELD` node for each field, with `schema` and
-  its default as `value`.
+  for one with none; a registered watchable's as
+  `{"watchable": "NET::PORT-OPEN", "handler": <its implementation, as a
+  code instruction's>, "arguments": [ <value>, … ]}`); and a `FIELD` node
+  for each field, with `schema` and its default as `value`.
 - **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a
   watcher written in place, in the `SIGNAL` node's form; its `--when`, a

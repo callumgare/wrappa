@@ -564,6 +564,14 @@ STEAM::INSTALL --app=12345
   One named as a signal or state declared there is an error, and two uses
   that declare one signal must give it the same schema, or the plan fails:
   it's one signal, as a module's is.
+- **A name no declaration makes is checked once the uses are planned.**
+  An `ON SIGNAL steam::download`, or a read of its data, may come above the
+  `STEAM::INSTALL` that declares it, and only `describe` declares it. So a
+  signal name nothing in any Wrappfile declares, read through a module
+  that registers a code instruction (or, for a name alone, in a file that
+  registers one itself), is held until the stage's uses are planned: `plan`
+  then fails at the read if no use declared it, and `lint`, where it can't
+  plan, lists the read as unchecked rather than wrong.
 - **Only its handler triggers one**, while one of its execute steps runs,
   at any point, outside its calls' order. A `TRIGGER` naming one is an
   error. Data that doesn't match its schema fails the step.

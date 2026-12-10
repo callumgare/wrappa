@@ -600,9 +600,9 @@ read all of it.
 ## wrappa module
 
 ```text
-wrappa module <module> [--<param>=<value>]… <tool> [<arguments and options>…] [--format text|json]
-wrappa module <module> <tool> --help
-wrappa module <module>
+wrappa module <module> [--allow-path <path>]… [--<param>=<value>]… <tool> [<arguments and options>…] [--format text|json]
+wrappa module <module> [--allow-path <path>]… <tool> --help
+wrappa module <module> [--allow-path <path>]…
 ```
 
 Runs a module's [tool](glossary.md#tool), a command it offers outside any
@@ -620,6 +620,10 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   file named here is read as the Wrappfile given to `wrappa lint` is, and
   a handler it registers as `USE` reads one, allowed or pinned by its
   `--checksum`. Its top level is run, without a tree, to find its tools.
+- **`--allow-path <path>`**, before the tool's name, allows a folder or
+  file the module and its handlers may be read from, as for
+  [`plan`](#wrappa-plan), so a tool registered without `--checksum` can
+  run. Repeatable.
 - **The module's params come before the tool's name**, given as `USE`
   gives them ([modules/overview.md § "Its params"](modules/overview.md#its-params)),
   so they're never mistaken for the tool's options. Running a tool needs
@@ -629,12 +633,23 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   options, written as an instruction's are, refused with exit code 2 if
   they don't match, before the tool runs. `--help` prints them, and
   `wrappa module <module>` lists the module's tools.
+  - **An option is `--<name>=<value>`**, and one of kind `bool` may be
+    given bare, `--<name>`, for `true`, as an instruction's may
+    ([wrappfile/types.md § "Booleans given bare"](wrappfile/types.md#booleans-given-bare)).
+  - **A value, an argument's or an option's, is read by its kind** as
+    `--input` reads one ([wrappfile/input.md](wrappfile/input.md)): text as
+    written, anything else as its kind reads it (`--port=8123` a number,
+    `--fonts=["arial"]` a list). One of a path's format
+    (`host-relative-path`, `any-path`) is made absolute from the current
+    directory, as every path on the command line is.
 - **It prints the value the tool returns**, as text, or as JSON with
-  `--format json`. A tool that fails exits 1, printing its error.
+  `--format json`. As text, a string is printed as it is, and any other
+  value as JSON indented by two spaces. A tool that fails exits 1,
+  printing its error.
 - **It runs unsandboxed**, as a launch does
   ([isolation.md § "Tools"](isolation.md#tools)).
-- **`--format`** and `--help` are wrappa's, so a tool can't declare
-  either, nor a module a param of either name.
+- **`--format`**, `--help` and `--allow-path` are wrappa's, so a tool
+  can't declare any of them, nor a module a param of their names.
 
 ## Deviations from Second Chance
 
@@ -649,7 +664,7 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
 | The app is signed with the entitlements its Wrappfile names (`APP --entitlement`), adding up through `FROM`; a symlink leading out of the app fails the build where a layer could be kept, so a link a process makes and removes while it runs (a Wine session's drive links) passes, as a mount's does. | Callum, 2026-11-21: Wine needs entitlements under the hardened runtime, and a link out of the bundle was found only when signing. Links a process removes, Callum, 2026-12-04, from the wine module's plan. |
 | An ad hoc build leaves a file already signed ad hoc, with the entitlements it would be given, as it is, rather than signing it again, so it keeps sharing its blocks with its clones in other apps. In Second Chance, only the app's own bundle is signed (`codesign --force --sign -`), and the files inside are left as they were. | Callum, 2026-11-22, from the wine module's plan: Wine's prepared programs and libraries are about 320 MB of each app. |
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
-| `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. |
+| `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. It takes `--allow-path`, as `lint` does, for the module's handlers. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. `--allow-path`: the M5 run, 2026-12-10, pending Callum's look. |
 | `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

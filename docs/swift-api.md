@@ -69,8 +69,8 @@ let wrappa = try Wrappa(configuration: .init(
   app started by `launchd` has only macOS's folders on its own, so getting
   the person's shell's is the caller's job.
 - **`log`** is given every entry wrappa logs, each a `LogEntry`: its build's
-  id, a level, a category (`layers`, `locks`, `steps`, `downloads`, …) and
-  the message. That's what the spec says the builder logs (a layer missed
+  id, a level, a category (`layers`, `locks`, `steps`, `downloads`,
+  `handlers`, …) and the message. That's what the spec says the builder logs (a layer missed
   and why, [building/layers.md](building/layers.md); a hint not followed),
   for a caller's failure reports. wrappa also logs through `os.Logger`,
   subsystem `wrappa`, with the build's id in each message as public text.
@@ -437,8 +437,13 @@ process, given their WrappaExtensionKit types (`inProcess:`):
   program, in a build in the sandbox its needs make, and a built app
   carries the program, so a launch runs it without the caller.
 - **The type and the program must be the same code**: each reports an
-  implementation revision (the program in its `hello`), and wrappa uses the
-  type only when they match.
+  implementation revision, the type as its `static var revision` and the
+  program in its `hello`'s reply
+  ([extensions/extension-protocol.md § "The handshake"](extensions/extension-protocol.md#the-handshake)),
+  and wrappa answers a request in-process only with a type serving that
+  request's provider and name whose revision is the program's. So the
+  program is always started, for its `hello`; a type with no revision, or
+  another one, is passed over, and the program is asked instead.
 - **In-process answers are trusted, not sandboxed**: they run outside the
   planning sandbox, so wrappa checks what they declare (needs, downloads,
   calls) against `access` as it checks a program's, but can't stop what
@@ -468,6 +473,8 @@ let shadows = try await wrappa.modules.runTool("shadows", of: .core("wine"),
 let signOut = try await wrappa.modules.runTool("sign-out", of: .path(platformModuleURL),
                                                params: ["account": "alice"], arguments: [], options: [:])
 let tools = try await wrappa.modules.tools(of: .path(platformModuleURL))   // names and signatures, needing no params
+let audit = try await wrappa.modules.runTool("audit", of: .path(moduleURL, access: .init(paths: [toolsURL])),
+                                             arguments: [appURL], options: [:])
 ```
 
 As `wrappa module` ([cli.md § "wrappa module"](cli.md#wrappa-module)): a
@@ -475,12 +482,26 @@ module's [tool](glossary.md#tool), run outside any build, unsandboxed,
 given the module's params (`params:`), and its arguments and options, which are checked against its signature,
 returning the value it gives back
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
+A module by path may be given `access:`, the paths it may read, as a
+build's `access` gives them, which allow the handlers it registers, and
+any module it uses ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)),
+so a tool registered without `--checksum` can run; `.core(_:)` needs
+none, as a core module's are part of wrappa. It's `wrappa module`'s
+`--allow-path`.
 
 ## Where it lives
 
 The package's public products are `Wrappa` (everything above but the
-runtime), `WrappaRuntime`, one for each core module, and the libraries a
-core module is built on, where a caller's own launcher needs them too.
+runtime), `WrappaRuntime`, `WrappaExtensionKit`, one for each core module,
+and the libraries a core module is built on, where a caller's own launcher
+needs them too.
+
+**`WrappaExtensionKit`** is what an executable handler written in Swift
+links, and only it: its package depends on wrappa's by URL, and the kit
+depends on none of wrappa's other targets, and on Foundation alone
+([extensions/executable-handlers.md § "WrappaExtensionKit"](extensions/executable-handlers.md#wrappaextensionkit)).
+A caller's [in-process handlers](#in-process-handlers) are its types.
+
 For Wine there are two, each plain Swift that knows nothing of Wrappfiles,
 depending on none of wrappa's other targets and named without "wrappa"
 ([modules/wine.md § "The libraries"](modules/wine.md#the-libraries)):
