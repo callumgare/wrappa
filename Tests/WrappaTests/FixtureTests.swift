@@ -52,6 +52,7 @@ func fixtureRequest(_ fixture: FixtureCase, given: WrappaTestSupport.JSONValue? 
   }
   if case .string(let id)? = given?["app-id"] { request.app.id = id }
   if case .string(let target)? = given?["target"] { request.target = target }
+  if case .string(let icon)? = given?["icon"] { request.app.icon = URL(fileURLWithPath: icon) }
   if case .object(let inputs)? = given?["inputs"] {
     for case (let name, .string(let value)) in inputs { request.inputs[name] = .text(value) }
   }
@@ -137,16 +138,8 @@ func temporaryFolder(_ name: String) throws -> URL {
 }
 
 /// Cases written for a part that isn't built yet, by the prefix of their names. Each is taken
-/// off as its part lands. M3g's `install-` cases need the runner's new format
-/// (Tests/Fixtures/README.md, under "Installing") or the builder's work, but for those live.
-let pendingFixtures: [String] = [
-  "install-abandoned", "install-app-info-", "install-entitlements", "install-failed",
-  "install-force", "install-icon-caller", "install-icon-checksum", "install-icon-from-stage",
-  "install-icon-name", "install-icon-pinned", "install-info-plist-binary",
-  "install-info-plist-bundle", "install-info-plist-min-version-kept", "install-link-out",
-  "install-never-", "install-presigned-", "install-refuses-", "install-replaces",
-  "install-running", "install-staged-",
-]
+/// off as its part lands.
+let pendingFixtures: [String] = []
 
 /// The cases in an area that the code is expected to pass now.
 func readyFixtures(in area: String) throws -> [FixtureCase] {
@@ -187,7 +180,9 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
 }
 
 /// Spec-first cases for building: the app a Wrappfile builds, checked file by file and
-/// run, or the failure that stops it (Tests/Fixtures/build).
+/// run, or the failure that stops it (Tests/Fixtures/build). Where the app goes, and
+/// what's there, is the case's `destination` or `staged` (Tests/Fixtures/README.md, under
+/// "Installing").
 @Suite struct BuildFixtureTests {
   @Test(arguments: try readyFixtures(in: "build"))
   func buildsAsTheSpecSays(fixture original: FixtureCase) async throws {
@@ -199,30 +194,41 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     }
     let fixture = prepared.fixture
     let work = try temporaryFolder("build")
-    defer { try? FileManager.default.removeItem(at: work) }
+    defer { FixtureTree.remove(work) }
+    let install = InstallCase(prepared: prepared, work: work)
+    defer { install.stopRunning() }
     let caches = work.appending(path: "caches")
     try prepared.seedDownloadCache(caches: caches)
+    try install.prepare()
     let wrappa = try fixtureWrappa(
       fixture, caches: caches, downloadProviders: prepared.downloadProviders)
-    var request = fixtureRequest(fixture)
-    let app = work.appending(path: "Out/Built.app", directoryHint: .isDirectory)
-    request.destination = .init(app)
+    var request = fixtureRequest(fixture, given: install.info["request"])
     let expectsError = FileManager.default.fileExists(
       atPath: fixture.file("error.json").path(percentEncoded: false))
     let events = EventLog()
     defer {
       checkEvents(
-        events.json, file: fixture.file("events.json"), placeholders: fixture.placeholders)
+        events.json, file: fixture.file("events.json"), placeholders: install.placeholders)
     }
+    if install.info["staged"] != nil {
+      if let app = try await install.runStaged(
+        wrappa, request, caches: caches, events: events, expectsError: expectsError)
+      {
+        try checkApp(app, fixture: fixture, install: install, work: work)
+      }
+      install.stopRunning()
+      install.check(install.info["after"], when: "after")
+      try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
+      return
+    }
+    let app = install.destination
+    request.destination = .init(app, replacing: install.replacing)
+    try install.placeDestination()
     do {
       try await wrappa.build(request) { events.append($0) }
       #expect(!expectsError, "built, but the case expects it to fail")
       if !expectsError {
-        let described = fixture.file("app.json")
-        if FileManager.default.fileExists(atPath: described.path(percentEncoded: false)) {
-          try check(app, against: fixture.expectedJSON("app.json"), work: work)
-        }
-        try checkFiles(app, in: fixture.folder)
+        try checkApp(app, fixture: fixture, install: install, work: work)
       }
     } catch {
       if fixture.name == "unpack-dmg", "\(error)".contains("couldn't be attached") {
@@ -233,7 +239,21 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         try expectError(error, as: fixture.expectedJSON("error.json"))
       }
     }
-    try prepared.checkAfter(caches: caches)
+    install.stopRunning()
+    install.check(install.info["after"], when: "after")
+    try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
+  }
+
+  /// The app as `app.json`, `expected-files/` and `expected-plists/` describe it.
+  func checkApp(_ app: URL, fixture: FixtureCase, install: InstallCase, work: URL) throws {
+    let described = fixture.file("app.json")
+    if FileManager.default.fileExists(atPath: described.path(percentEncoded: false)) {
+      try check(
+        app,
+        against: WrappaTestSupport.JSONValue(data: Data(contentsOf: described))
+          .replacing(install.placeholders), work: work)
+    }
+    try checkFiles(app, in: fixture.folder)
   }
 
   /// The build's events as an `events.json` expects them, when the case has one
@@ -261,47 +281,6 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     let difference = JSONSubset.difference(expected: expected, actual: actual)
     #expect(difference == nil, "\(difference!)\napp: \(actual)")
     _ = contents
-  }
-
-  /// The files the case's `expected-files/` holds, byte for byte, and its
-  /// `expected-plists/`, as property lists: the same format and typed contents. Each at
-  /// its path from `Contents/`.
-  func checkFiles(_ app: URL, in caseFolder: URL) throws {
-    let contents = app.appending(path: "Contents")
-    for (folder, asPlist) in [("expected-files", false), ("expected-plists", true)] {
-      for path in try filesIn(caseFolder.appending(path: folder)) {
-        let expected = try Data(contentsOf: caseFolder.appending(path: "\(folder)/\(path)"))
-        guard let actual = try? Data(contentsOf: contents.appending(path: path)) else {
-          Issue.record("\(path) isn't in the app")
-          continue
-        }
-        if asPlist {
-          let difference = PlistComparison.difference(expected: expected, actual: actual)
-          #expect(difference == nil, "\(path): \(difference ?? "")")
-        } else {
-          let shown = String(decoding: actual, as: UTF8.self)
-          #expect(
-            actual == expected,
-            "\(path) differs:\nexpected \(Array(expected))\nactual   \(Array(actual))\n\(shown)")
-        }
-      }
-    }
-  }
-
-  /// The files under a folder, each by its path from it; none when it isn't there.
-  func filesIn(_ folder: URL) throws -> [String] {
-    guard
-      let enumerator = FileManager.default.enumerator(
-        at: folder, includingPropertiesForKeys: [.isRegularFileKey])
-    else { return [] }
-    let base = folder.standardizedFileURL.resolvingSymlinksInPath().pathComponents
-    var paths: [String] = []
-    for case let url as URL in enumerator
-    where (try? url.resourceValues(forKeys: [.isRegularFileKey]))?.isRegularFile == true {
-      let parts = url.standardizedFileURL.resolvingSymlinksInPath().pathComponents
-      paths.append(parts.dropFirst(base.count).joined(separator: "/"))
-    }
-    return paths.sorted()
   }
 
   func describe(_ app: URL, expected: WrappaTestSupport.JSONValue, work: URL) throws
@@ -351,6 +330,16 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
           ["--verify", "--deep", "--strict", app.path(percentEncoded: false)])
         description["codesign-verify"] = .string(
           result.status == 0 ? "valid" : "invalid: \(result.errorOutput)")
+      }
+      if expectedObject["info-plist-format"] != nil {
+        description["info-plist-format"] = try InstallCase.infoPlistFormat(app)
+      }
+      if expectedObject["app-info"] != nil {
+        description["app-info"] = InstallCase.appInfoJSON(app)
+      }
+      if case .object(let signatures)? = expectedObject["signatures"] {
+        description["signatures"] = try InstallCase.signaturesJSON(
+          app, paths: signatures.keys.sorted())
       }
       if case .object(let run)? = expectedObject["run"] {
         description["run"] = try runApp(contents, run: run, work: work)

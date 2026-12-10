@@ -255,3 +255,12 @@ extension Builder {
     }
   }
 }
+
+/// What every stage of one build shares as it's built.
+struct StageRun {
+  let work: URL
+  let appName: String
+  let session: BuildSession
+  let mounts: BuildMounts
+  let bus: SignalBus
+}

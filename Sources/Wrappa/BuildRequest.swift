@@ -117,10 +117,3 @@ public struct BuildRequest: Sendable {
     }
   }
 }
-
-/// A built app.
-public struct BuiltApp: Sendable {
-  /// Where it is: its destination, or its staging folder when it had none.
-  public var url: URL
-  public var plan: Plan
-}

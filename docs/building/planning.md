@@ -53,7 +53,15 @@ it couldn't count listed:
   same volume, which costs nothing, or copied to another, which then needs
   the whole app, as far as it's known (what's counted, and the sizes of the
   layers restored, which each layer records). Each volume is named with
-  what it needs.
+  what it needs: the build's always, and staging's only when it's on another
+  volume, as a clone costs nothing.
+- **What's listed** is every step that writes but `ADD`: `RUN`, `START`,
+  `EDIT`, and a module's or custom instruction; `STOP`, `WAIT`, `MOUNT`,
+  `UNMOUNT`, `TRIGGER` and `SET` write nothing of their own. An `ADD` is
+  listed only when what it writes can't be counted: a download not yet in
+  the cache, or an archive whose listing gives no sizes (a disk image, a
+  lone compressed file). A step that a layer already kept covers, by its
+  key, is neither counted nor listed, as it's restored.
 
 `wrappa plan` prints it last (`needs at least 2.4 GB on Macintosh HD, and
 6.1 GB on Games, and what 3 steps write`); the JSON form has it as

@@ -39,6 +39,23 @@ package enum Unpacker {
     return .other
   }
 
+  /// What an archive unpacks to, in bytes, its entries' sizes added up from its listing,
+  /// with nothing extracted; nil where the listing doesn't give them: a disk image, a lone
+  /// compressed file, or one libarchive can't read
+  /// (docs/building/planning.md § "The space it needs").
+  package static func listedSize(of archive: URL) -> Int64? {
+    guard (try? kind(of: archive)) == .other, let reader = try? ArchiveReader(archive, raw: false)
+    else { return nil }
+    var total: Int64 = 0
+    var entries = 0
+    while let entry = try? reader.next() {
+      entries += 1
+      guard entry.size >= 0 else { return nil }
+      total += entry.size
+    }
+    return entries > 0 ? total : nil
+  }
+
   /// Unpacks all of an archive into a folder, which is made if it's missing. Fails,
   /// naming the entry, for one with an absolute path or `..` in it, or one that would be
   /// written through a link; a symlink is kept as it is.

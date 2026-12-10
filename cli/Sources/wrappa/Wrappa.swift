@@ -181,11 +181,6 @@ struct Build: WrappaRunnable {
   var events: PlanFormat?
 
   func execute() async throws {
-    if sign != nil {
-      // A well-formed command wrappa can't do yet fails (1), not a wrong command line (2).
-      FileHandle.standardError.write(Data("error: --sign comes with M3\n".utf8))
-      throw ExitCode(ExitCodes.failed)
-    }
     guard let cachePolicy = BuildRequest.Cache(rawValue: cache) else {
       throw ValidationError("--cache is all or off, not \(cache)")
     }
@@ -202,6 +197,8 @@ struct Build: WrappaRunnable {
       absolute(out), replacing: force ? .anything : .sameBundleID)
     request.app.id = appID
     request.app.icon = icon.map(absolute)
+    // docs/cli.md § "Signing" - with an identity, the hardened runtime and a timestamp.
+    if let sign { request.signing = .identity(sign) }
     let wrappa = try makeWrappa()
     let events = self.events
     let built = request

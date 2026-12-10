@@ -313,7 +313,9 @@ APP --executable=MacOS/second-chance-launcher \
     with the launcher.
 - **`--icon-checksum=sha256:<hash>`** pins the icon, the SHA-256 of its bytes,
   as `ADD --checksum` pins a file. An icon that doesn't match fails the
-  build, and one outside the app that it pins needs no other allowing.
+  build, naming it, with the code an `ADD --checksum` mismatch has
+  (`step-failed`), and one outside the app that it pins needs no other
+  allowing. It pins `APP`'s icon only, never the caller's.
 - **`--name=<name>`** is the app's name.
 - **`--default-id=<id>`** is the app's bundle id when whoever runs the build
   gives none.

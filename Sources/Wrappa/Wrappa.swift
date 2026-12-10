@@ -21,9 +21,11 @@ public final class Wrappa: Sendable {
   /// The layer cache's pruning that builds started in the background.
   let pruning = Mutex<[Task<Void, Never>]>([])
 
-  /// Checks the configuration can work.
+  /// Checks the configuration can work, and removes the staging builds that ended without
+  /// removing theirs left: each whose lock is free (docs/swift-api.md § "Configuring").
   public init(configuration: Configuration = Configuration()) throws {
     self.configuration = configuration
+    StagingPlaces(caches: configuration.cachesFolder).removeAbandoned()
   }
 
   /// `wrappa lint`: checks a Wrappfile, all of it, and plans its target when nothing
@@ -40,6 +42,23 @@ public final class Wrappa: Sendable {
     return await Planner.lint(planning)
   }
 
+  /// What a Wrappfile offers, needing no inputs: its targets, its inputs and the targets
+  /// that may read each, and its signals with their data's schemas
+  /// (docs/swift-api.md § "Checking and planning"). Binding reads modules and asks code
+  /// instructions for their signatures, so it takes `access`.
+  public func inspect(_ wrappfile: URL, access: BuildRequest.Access = .init()) async throws
+    -> Inspection
+  {
+    var request = BuildRequest(wrappfile: wrappfile)
+    request.access = access
+    let planning = try planningRequest(request)
+    do {
+      return try await Planner.inspect(planning)
+    } catch {
+      throw WrappaError.problems(error.problems)
+    }
+  }
+
   /// `wrappa plan`: what building a target would run, and what it records
   /// (docs/building/planning.md). Problems are thrown, as a `WrappaError` with the code
   /// `problems`.
@@ -50,7 +69,24 @@ public final class Wrappa: Sendable {
     let keys = keyWorker(plan, request: request)
     await keys.workOut()
     keys.fill(&plan)
+    // docs/building/planning.md § "The space it needs" - by volume, a lower bound.
+    plan.space = SpaceEstimate(
+      plan: plan, caches: configuration.cachesFolder,
+      destination: request.destination?.url, downloads: downloadFolders, layers: layerStore
+    ).estimate()
     return plan
+  }
+
+  /// The folders the download cache looks in, as a plan reads them, making nothing.
+  var downloadFolders: [URL] {
+    switch configuration.caches {
+    case .isolated(let folder): [folder.appending(path: "downloads", directoryHint: .isDirectory)]
+    case .standard:
+      [
+        configuration.roots.sharedDownloads,
+        configuration.roots.accountCaches.appending(path: "downloads", directoryHint: .isDirectory),
+      ]
+    }
   }
 
   /// The plan, its steps' layer keys not worked out yet.
@@ -69,7 +105,7 @@ public final class Wrappa: Sendable {
   @discardableResult
   public func build(
     _ request: BuildRequest, onEvent: @escaping @Sendable (BuildEvent) -> Void = { _ in }
-  ) async throws -> BuiltApp {
+  ) async throws -> StagedApp {
     let plan = try await planWithoutKeys(request)
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background, so a build never waits for it; never with the cache off.

@@ -141,7 +141,12 @@ let plan = try await wrappa.plan(request)
   each; whether one does can hang on an `IF` only a plan decides), and its
   [signals](glossary.md#signal), each with its data's schema. Binding reads
   modules and asks code instructions for their signatures, so it takes
-  `access`.
+  `access`. It gives an `Inspection`: `targets` (`nil` for the default
+  build, when the top level has steps, then the Wrappfile's own stages);
+  `inputs`, each with its kind as a schema, its default and `readBy`, the
+  targets that reach it when each is planned as `lint` plans, with no
+  inputs; and `signals`, each with its schema. A Wrappfile that doesn't
+  parse or bind throws its problems.
 - **`lint`** is `wrappa lint`: its problems, each with a `SourceLocation`
   (file, line, column, and the chain through custom instructions), its
   warnings, and the uses no handler could check without planning
@@ -212,27 +217,36 @@ let staged = try await build.result
 Every build ends with the app complete and signed in a
 [staging](glossary.md#staging) folder. It's installed at once when the build
 was given a destination, and otherwise when the caller says, so a caller can
-build first and ask where to save afterwards.
+build first and ask where to save afterwards. Both `build(_:onEvent:)` and a
+started build's `result` give the `StagedApp`: one already installed when the
+build had a destination, its `url` the destination's.
 
 - **The staging folder is on the destination's volume** when there's a
   destination, beside it, hidden (`.<app name>.wrappa-staging-<build id>/`),
   so installing is a rename, not a copy of a game; otherwise it's in the
   caches, `~/Library/Caches/wrappa/staging/<build id>/`. The app is built
-  where the layers are, then cloned into staging, or copied when staging
-  is on another volume, which the plan's space estimate counts for that
-  volume ([building/planning.md § "The space it needs"](building/planning.md#the-space-it-needs)).
+  where the layers are (its trees in `~/Library/Caches/wrappa/builds/<build id>/`,
+  removed when the build ends), then moved into staging: a rename on the
+  same volume, or a copy when staging is on another, which the plan's space
+  estimate counts for that volume ([building/planning.md § "The space it needs"](building/planning.md#the-space-it-needs)).
   Installing or discarding the app removes its staging folder, so nothing
   is left beside the destination or in the caches.
 - **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
   and `discard()` removes it. One dropped without either is removed when
-  the process ends.
+  it's freed; one whose process ended first is removed by the next
+  `Wrappa.init`, below. Installing or discarding one that's already been
+  installed or discarded is an `invalid-request`.
 - **One a crash left is removed** by the next `Wrappa.init`, or the next
   `wrappa build`: each staging folder holds a [lock](glossary.md#lock) while
   its build or `StagedApp` lives, so one whose lock is free is abandoned.
   A staging folder beside a destination is found through an index: each
   build writes the folder's path to
   `~/Library/Caches/wrappa/staging-index/<build id>`, removed with the
-  folder.
+  folder. That file is the lock: it's written before either folder is
+  made, and held with `flock` for as long as the build or its `StagedApp`
+  lives, so the kernel lets go of it however the process ends. Its build's
+  `builds/` and `staging/` folders, and the folder it names, go with it; a
+  folder in `builds/` or `staging/` with no index entry is abandoned too.
 
 ## Installing
 
@@ -241,10 +255,17 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
 ```
 
 - **The app is moved in under a hidden name, then swapped into place in one
-  step** (`replaceItemAt`), so a failure leaves the app that was there as it
-  was.
+  step** (`renamex_np`'s `RENAME_SWAP`, or `replaceItemAt` on a volume that
+  can't swap), so a failure leaves the app that was there as it was. An
+  app staged in the caches is first cloned, or copied, beside the
+  destination, as the staging folder of a build given one is.
+- **A destination whose folder isn't there** has it made.
+- **A destination that's a symbolic link is refused** with
+  `destination-taken`, whatever `replacing` allows: it's never followed,
+  so an app is installed only where the person said.
 - **What may be replaced** is `replacing`'s: `.sameBundleID` replaces only
-  an app with the same id, refusing one with another id, naming both, as
+  an app with the same id (compared ignoring case, as LaunchServices
+  compares bundle ids), refusing one with another id, naming both, as
   `wrappa build --out` does ([cli.md § "wrappa build"](cli.md#wrappa-build)),
   and anything else there (a file, a folder that isn't an app, an app with
   no id), which has no id to match; `.anything` is `--force`; `.never`
@@ -260,7 +281,9 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
   started from inside it (a `wineserver` in `SharedSupport/`) alike. The
   caller asks the person to quit it. Only the person's own processes are
   seen, as macOS doesn't show another account's executables without root,
-  so an app another account is running isn't refused.
+  so an app another account is running isn't refused. It's checked before
+  the app is moved in beside the destination, and again just before the
+  swap; one opened in the moment between is not caught.
 - **`wrappa.build(_:onEvent:)` with a `destination` installs too**, as
   `wrappa build --out` does.
 
@@ -273,7 +296,9 @@ let info = try AppInfo(at: appURL)
 `AppInfo` reads a built app and changes nothing: its bundle id, name,
 entitlements and executable (wrappa's launcher, or the program
 `APP --executable` named), and, for one with wrappa's launcher, the
-launcher's revision and its launch's plan format. A caller updating an app
+launcher's revision and its launch's plan format. The entitlements are its
+signature's, read with `SecStaticCode`. Given something that isn't an app
+(no `Contents/Info.plist`), it throws `invalid-request`. A caller updating an app
 reads its own record from it (a file its Wrappfile added) and builds with
 the old app's `Contents/` as the `previous` input
 ([second-chance.md § "Updates"](second-chance.md#updates)).
@@ -293,10 +318,10 @@ A failure is a `WrappaError`:
 | `link-out-of-app` | a symlink in the app leads out of it, which signing would refuse ([cli.md § "Signing"](cli.md#signing)) | the link |
 | `special-file` | a special file (a FIFO, a socket, a device) left in a stage's tree, found where the tree is cloned for a stage built `FROM` it, or becomes the app: nothing can copy one, and an app can't hold one | the file, in the tree |
 | `signing-failed` | signing a file failed | the file, `codesign`'s message |
-| `destination-taken` | the destination holds an app `replacing` refuses | what's there, its bundle id |
+| `destination-taken` | the destination holds an app `replacing` refuses, or is a symbolic link | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |
 | `caller-is-sandboxed` | a program would have to run in a sandbox inside the caller's | |
-| `invalid-request` | a call given something it can't take: a store key that breaks the rules, `remove` with a retention not needed or missing ([cli.md § "wrappa store"](cli.md#wrappa-store)) | |
+| `invalid-request` | a call given something it can't take: a store key that breaks the rules, `remove` with a retention not needed or missing ([cli.md § "wrappa store"](cli.md#wrappa-store)), `AppInfo(at:)` given something that isn't an app, a `StagedApp` installed or discarded twice | |
 | `store-not-found` | `stores.remove` names a store that isn't there | |
 | `store-locked` | `stores.remove` finds a store's lock held: it's left alone, without waiting; its summary names the holder | |
 | `store-failed` | reading, making or removing a store failed: its files, or its recorded declaration (one declared otherwise, which a build refuses too) | |

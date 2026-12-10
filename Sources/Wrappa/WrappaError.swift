@@ -18,6 +18,23 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var failures: [DownloadFailure]
   /// For `lock-timed-out`: the lock, the stores using it, and its holder.
   public var lock: LockWaited?
+  /// For `app-running`: its processes, each its executable's path and its process id.
+  public var processes: [RunningProcess] = []
+  /// For `destination-taken`: the bundle id of what's there, or nil when it has none.
+  public var foundBundleID: String?
+  /// For `no-space`: the volume, by its name.
+  public var volume: String?
+
+  /// A process running from inside an app.
+  public struct RunningProcess: Sendable, Hashable {
+    public var pid: Int32
+    public var executable: String
+
+    public init(pid: Int32, executable: String) {
+      self.pid = pid
+      self.executable = executable
+    }
+  }
 
   public init(
     code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
@@ -93,6 +110,10 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     public static let downloadFailed = Code(rawValue: "download-failed")
     /// A program would have to run in a sandbox inside the caller's.
     public static let callerIsSandboxed = Code(rawValue: "caller-is-sandboxed")
+    /// The app to replace is running.
+    public static let appRunning = Code(rawValue: "app-running")
+    /// The disk filled.
+    public static let noSpace = Code(rawValue: "no-space")
   }
 
   static func problems(_ problems: [Problem]) -> WrappaError {

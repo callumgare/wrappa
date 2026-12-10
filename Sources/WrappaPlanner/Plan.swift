@@ -38,6 +38,10 @@ public struct Plan: Sendable {
   package var buildEndAfter: [PlannedPoint] = []
   /// The `ON`s that hear moments as the build runs.
   package var listeners: [PlannedListener] = []
+  /// The disk space the build needs at least, by volume, and the steps it couldn't count;
+  /// nil until estimated, as `lint` never does.
+  /// docs/building/planning.md § "The space it needs"
+  public var space: PlannedSpace?
 
   /// Every step, in the run order.
   public var steps: [PlannedStep] { stages.flatMap(\.steps) }
@@ -48,8 +52,11 @@ public struct PlannedApp: Sendable, Hashable {
   /// Its bundle id; `nil` when nothing gives one, which fails a build.
   public var id: String?
   public var name: String?
-  /// Its icon, a path in the app, or `nil` for wrappa's generic icon.
+  /// Its icon, an any path (in the app, the Mac's, or a stage's), or `nil` for wrappa's
+  /// generic icon.
   public var icon: String?
+  /// `APP --icon-checksum`, pinning the icon; never the caller's icon's.
+  public var iconChecksum: String?
   /// The launcher's revision, for an app whose executable is wrappa's launcher.
   public var launcherRevision: String
   /// The entitlements its `APP`s add up to, sorted.
@@ -282,18 +289,6 @@ extension Plan {
   /// The plan's JSON form, `wrappa-plan/1` (docs/building/planning.md § "Its schema").
   public var json: JSONValue {
     var stagesJSON: [JSONValue] = []
-    var unknown: [JSONValue] = []
-    for (offset, run) in runOrder.enumerated() {
-      let stage = stages[run.stage]
-      // Nothing is counted yet, so every step's writes are unknown (M3 estimates).
-      unknown.append([
-        "number": .number(Double(offset + 1)),
-        "stage": stage.name.map(JSONValue.string) ?? .null,
-        "position": .number(Double(run.position + 1)),
-        "of": .number(Double(stage.steps.flatMap(\.runnable).count)),
-        "keyword": .string(run.step.keyword), "at": run.step.atJSON,
-      ])
-    }
     for stage in stages {
       stagesJSON.append([
         "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
@@ -310,7 +305,7 @@ extension Plan {
       "signals": .array(signals.map(\.json)),
       "stages": .array(stagesJSON),
       "build-end": ["steps": .array(buildEnd.map(\.json))],
-      "space": ["volumes": [], "unknown": .array(unknown)],
+      "space": spaceJSON,
       "launch": launch?.json ?? .null,
       "warnings": .array(warnings.map(\.json)),
     ]
@@ -366,11 +361,7 @@ extension Plan {
         lines.append("END")
       }
     }
-    let count = steps.flatMap(\.runnable).count
-    lines.append(
-      count == 0
-        ? "needs no space for steps"
-        : "needs at least what \(count) step\(count == 1 ? "" : "s") write")
+    lines.append(spaceText)
     return lines.joined(separator: "\n") + "\n"
   }
 }

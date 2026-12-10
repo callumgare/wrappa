@@ -301,6 +301,7 @@ struct Planning {
       target: target.map { graph.stages[$0]!.display },
       app: PlannedApp(
         id: request.appID ?? app.defaultID, name: app.name, icon: request.icon ?? app.icon,
+        iconChecksum: request.icon == nil ? app.iconChecksum : nil,
         launcherRevision: request.launcherRevision,
         entitlements: Array(Set(app.entitlements)).sorted(), executable: app.executable),
       inputs: scope.inputsRead, stages: stages,
@@ -343,12 +344,7 @@ struct Planning {
     guard let stageSources = await planMounts(signature.keyword, &planned, node: node) else {
       return
     }
-    if signature.keyword == "ADD", case .string(let path)? = planned.use.arguments.first,
-      StagePath.split(path) != nil
-    {
-      guard let written = await stageSource(path, at: planned.arguments[0]) else { return }
-      planned.use.arguments[0] = .string(written)
-    }
+    guard await planStageSources(signature.keyword, &planned) else { return }
     let (use, optionLocations, argumentLocations) = (
       planned.use, planned.options, planned.arguments
     )
