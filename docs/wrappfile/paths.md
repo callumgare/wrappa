@@ -92,6 +92,10 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   reached (clarified 2026-12-10). Any other path known only when reached
   (a watcher's, read from a state) isn't resolved: one with a scheme fails
   the step, as it's never read as a relative path (clarified 2026-12-11).
+  So does a code instruction's option or argument of a path's kind known
+  only when a launch reaches it, any path with a scheme in it failing the
+  step before its handler is sent `execute`, `https://` too, as a launch
+  downloads only what was declared when planned (clarified 2026-12-11).
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)

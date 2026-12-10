@@ -221,32 +221,6 @@ extension LaunchSession {
     return .object(granted)
   }
 
-  /// Its input, every `{"unknown": <text>}` in it, at any depth, replaced by the value of
-  /// the expression the plan recorded for that text, worked out now
-  /// (docs/extensions/extension-protocol.md § "At launch").
-  private func filledIn(_ node: LaunchNode) throws(LaunchFailure) -> JSONValue {
-    var values: [String: JSONValue] = [:]
-    for unknown in node.json["unknowns"]?.arrayValue ?? [] {
-      guard let text = unknown["unknown"]?.stringValue, let expression = unknown["expression"]
-      else { continue }
-      values[text] = try value(expression, at: node)
-    }
-    func fill(_ value: JSONValue) -> JSONValue {
-      switch value {
-      case .object(let fields):
-        if fields.count == 1, case .string(let text)? = fields["unknown"],
-          let known = values[text]
-        {
-          return known
-        }
-        return .object(fields.mapValues(fill))
-      case .array(let items): return .array(items.map(fill))
-      default: return value
-      }
-    }
-    return fill(node.json["execute"] ?? .null)
-  }
-
   /// A declared call, run as the launch runs its instruction: answered `ok`, or `ok:
   /// false` with its failure.
   /// docs/extensions/extension-protocol.md § "`call`: running an instruction"

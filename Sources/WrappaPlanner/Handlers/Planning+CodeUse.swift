@@ -16,6 +16,9 @@ struct CodeUseValues {
   var process = false
   /// The SHA-256 of each path scheme's program that resolved one of its paths.
   var resolvedBy: [String] = []
+  /// The unknowns given where a path's kind is taken, by their source text: checked for
+  /// a scheme when the launch reaches them.
+  var pathUnknowns: Set<String> = []
 }
 
 /// The instructions a code instruction's step or call may be, besides custom instructions
@@ -209,6 +212,7 @@ extension Planning {
       // is marked unknown, and the plan records its expression.
       let text = Self.sourceText(value)
       values.unknowns[text] = expression
+      if Self.holdsPath(schema) { values.pathUnknowns.insert(text) }
       return (["unknown": .string(text)], ["expression": expression])
     case .reached:
       _ = known(worked, schema: schema, slot: slot, at: location)

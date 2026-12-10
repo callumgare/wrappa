@@ -1,0 +1,9 @@
+REGISTER PATH-SCHEME flags --match=^ --to=Resources/
+REGISTER INSTRUCTION place bin/place
+APP --default-id=com.example.code-launch-path-scheme
+RUN true
+LAUNCH
+  STATE where = ""
+  SET where = "flags://x.txt"
+  PLACE ${state.where}
+END

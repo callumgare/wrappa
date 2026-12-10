@@ -231,3 +231,57 @@ extension LaunchSession {
     }
   }
 }
+
+// A code instruction's input at launch: its unknowns filled in, a path among them with a
+// scheme refused.
+extension LaunchSession {
+  /// Its input, every `{"unknown": <text>}` in it, at any depth, replaced by the value of
+  /// the expression the plan recorded for that text, worked out now
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  func filledIn(_ node: LaunchNode) throws(LaunchFailure) -> JSONValue {
+    var values: [String: JSONValue] = [:]
+    for unknown in node.json["unknowns"]?.arrayValue ?? [] {
+      guard let text = unknown["unknown"]?.stringValue, let expression = unknown["expression"]
+      else { continue }
+      let known = try value(expression, at: node)
+      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path known only when
+      // reached isn't resolved through a scheme, nor read as a relative path.
+      if unknown["path"] == true, let path = Self.firstSchemed(known),
+        let scheme = Self.schemeName(of: path)
+      {
+        throw failure(
+          node,
+          "\(path) is a path with a scheme (\(scheme)://), which a code instruction's path "
+            + "known only when a launch reaches it isn't resolved through: write it where "
+            + "it's known when planned")
+      }
+      values[text] = known
+    }
+    func fill(_ value: JSONValue) -> JSONValue {
+      switch value {
+      case .object(let fields):
+        if fields.count == 1, case .string(let text)? = fields["unknown"],
+          let known = values[text]
+        {
+          return known
+        }
+        return .object(fields.mapValues(fill))
+      case .array(let items): return .array(items.map(fill))
+      default: return value
+      }
+    }
+    return fill(node.json["execute"] ?? .null)
+  }
+
+  /// The first text in a value, at any depth, that has a scheme.
+  static func firstSchemed(_ value: JSONValue) -> String? {
+    switch value {
+    case .string(let text): schemeName(of: text) == nil ? nil : text
+    case .array(let items): items.lazy.compactMap(firstSchemed).first
+    case .object(let fields):
+      fields.keys.sorted().lazy.compactMap { fields[$0].flatMap(firstSchemed) }.first
+    default: nil
+    }
+  }
+
+}

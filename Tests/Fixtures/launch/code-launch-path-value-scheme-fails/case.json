@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - in v1, a launch resolves only EDIT's file when it's reached; any other path with a scheme known only when reached fails the step, never read as a relative path",
+    "docs/extensions/extension-protocol.md § \"At launch\" - wherever the planned input holds an unknown, the launcher replaces it with the value as it stands when the app reaches the step"
+  ],
+  "about": "A code instruction's wrapp-relative-path argument reads a state set to flags://x.txt, known only when reached: it isn't resolved at launch, so the step fails when it's reached, naming the path, and its handler is never sent execute with flags://x.txt as a relative path.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {
+    "bin/place": "rules.json"
+  }
+}

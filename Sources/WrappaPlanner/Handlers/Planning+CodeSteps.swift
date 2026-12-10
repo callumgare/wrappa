@@ -279,7 +279,11 @@ extension Planning {
             location: at))
         return nil
       }
-      recorded.append(["unknown": .string(text), "expression": expression])
+      var entry: JSONValue = ["unknown": .string(text), "expression": expression]
+      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path known only
+      // when reached isn't resolved: the launcher fails the step if it has a scheme.
+      if values.pathUnknowns.contains(text) { entry = entry.setting("path", true) }
+      recorded.append(entry)
     }
     var planned = PlannedStep(
       keyword: useName, options: [], arguments: [], at: at, via: expansion.via)

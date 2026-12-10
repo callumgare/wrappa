@@ -349,7 +349,12 @@ there's nothing):
     reaches the step and puts in place of every object in `input` exactly
     equal to `{"unknown": <that text>}`
     ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
-    `[]` in a build, where every value is known.
+    `[]` in a build, where every value is known. One given where a path's
+    kind is taken has `"path": true`: the launcher fails the step if the
+    value has a path with a scheme in it, as one known only when reached
+    isn't resolved
+    ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
+    clarified 2026-12-11).
 
   A use whose steps are all instructions is expanded: it has no node of its
   own, and its steps are where it was, each with `via` naming it, as a

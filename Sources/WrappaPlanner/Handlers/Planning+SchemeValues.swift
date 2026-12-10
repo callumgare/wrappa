@@ -57,6 +57,16 @@ extension Planning {
     }
   }
 
+  /// Whether a value of this schema is, or holds, a path of a kind a scheme may claim.
+  static func holdsPath(_ schema: Schema) -> Bool {
+    if [.wrappRelativePath, .hostRelativePath, .anyPath].contains(schema.meaning) { return true }
+    if let items = schema.items, holdsPath(items) { return true }
+    if let json = schema.json["additionalProperties"], json.objectValue != nil {
+      return holdsPath(Schema(json: json))
+    }
+    return false
+  }
+
   /// A path that isn't a step's own source resolved, what resolving it adds to the step
   /// being planned put back as it was.
   mutating func valuePath(
