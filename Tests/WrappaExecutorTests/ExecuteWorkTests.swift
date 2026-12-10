@@ -44,7 +44,7 @@ import WrappaTestSupport
       fetch: { _, _, _ in throw ExecuteFailed("nothing is fetched here") },
       trigger: { _, _ in })
     let outcome = await finishing(within: .seconds(60)) {
-      try await ExecuteWork.run(
+      _ = try await ExecuteWork.run(
         .executable(script),
         request: ExecuteRequest(
           name: "INSTALL-FONTS", phase: .build, input: [:], tree: folder, temp: temp,
@@ -172,7 +172,7 @@ import WrappaTestSupport
       fetch: { _, _, _ in throw ExecuteFailed("nothing is fetched here") },
       trigger: { _, _ in })
     let work = Task {
-      try await ExecuteWork.run(
+      _ = try await ExecuteWork.run(
         .executable(script),
         request: ExecuteRequest(
           name: "INSTALL-FONTS", phase: .build, input: [:], tree: folder, temp: temp,

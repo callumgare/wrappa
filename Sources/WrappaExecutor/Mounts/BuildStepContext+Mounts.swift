@@ -220,6 +220,19 @@ extension BuildStepContext {
     let name = RequestURL.name(of: url) ?? "download"
     let file = try await download(
       url, checksum: "sha256:\(hash)", mirrors: spec.mirrors, name: name)
+    // docs/extensions/extension-points.md § "REGISTER UNPACKER" - a registered unpacker
+    // unpacks all of it, and the path asked for is taken from there.
+    if let unpack = spec.unpack {
+      var path: String?
+      if case .path(let inside) = unpack { path = inside }
+      if case .at(let folder)? = try await unpackWithHandler(
+        file, level: 0, path: path, temporary: temporary, mount: url)
+      {
+        let found = try path.map { try Add.inUnpacked($0, folder: folder) } ?? folder
+        try FileManager.default.moveItem(at: found, to: target)
+        return
+      }
+    }
     switch spec.unpack {
     case nil:
       try FileManager.default.moveItem(at: file, to: target)

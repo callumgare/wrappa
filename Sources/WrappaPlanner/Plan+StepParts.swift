@@ -65,6 +65,9 @@ public struct PlannedExecute: Sendable, Hashable {
   public var signals: [String: CodeSignal] = [:]
   /// The name its instruction was registered under, which its `execute` request carries.
   public var name = ""
+  /// Whose execute step it is: a code instruction's, or an unpacker's, which its
+  /// `execute` request is sent as (docs/extensions/extension-protocol.md § "The actions").
+  package var provider: Provider = .instruction
 
   public init(
     input: JSONValue, label: String?, needs: JSONValue, calls: [PlannedStep], process: Bool,
@@ -167,8 +170,11 @@ public struct PlannedHandling: Sendable, Hashable {
   /// A path scheme's download: the path in full, and what its handler said it needs.
   package var url: String?
   package var needs: JSONValue?
-  /// A block's download: where its steps write the file, in the step's temporary folder.
+  /// A block's download: where its steps write the file, in the step's temporary folder;
+  /// an unpacker's: the folder it unpacks into.
   package var destination: String?
+  /// An unpacker's: where the archive is put for it, in the step's temporary folder.
+  package var source: String?
   /// An unpacker's: which `--unpack` it unpacks, from 0, and whether it unpacks into the
   /// step's own destination (the last, whole), or into a temporary folder.
   package var level: Int?
@@ -189,6 +195,7 @@ public struct PlannedHandling: Sendable, Hashable {
     if let needs, needs != [:] { json["needs"] = needs }
     if let url { json["url"] = .string(url) }
     if let destination { json["destination"] = .string(destination) }
+    if let source { json["source"] = .string(source) }
     if let level {
       json["level"] = .number(Double(level))
       json["into-destination"] = .bool(intoDestination)
@@ -238,5 +245,97 @@ public struct UnpackCandidate: Sendable, Hashable {
   /// Whether a file's first bytes are one of its magics.
   package func matches(firstBytes: [UInt8]) -> Bool {
     UnpackerMatching.matches(firstBytes: firstBytes, magic: magic)
+  }
+}
+
+extension PlannedStep {
+  /// The step as it runs, its temporary folder's place in the plan, `/<step-temp>`, given
+  /// as the folder it is (docs/building/planning.md § "Its schema" - `handled-by`).
+  package func replacingStepTemp(with folder: String) -> PlannedStep {
+    func swap(_ value: JSONValue) -> JSONValue {
+      switch value {
+      case .string(let text):
+        .string(text.replacingOccurrences(of: PlannedHandling.stepTemp, with: folder))
+      case .array(let items): .array(items.map(swap))
+      case .object(let fields): .object(fields.mapValues(swap))
+      default: value
+      }
+    }
+    var step = self
+    step.arguments = arguments.map(swap)
+    step.options = options.map { option in
+      var option = option
+      option.value = option.value.map(swap)
+      return option
+    }
+    if var execute = step.execute {
+      execute.input = swap(execute.input)
+      execute.needs = swap(execute.needs)
+      step.execute = execute
+    }
+    return step
+  }
+}
+
+extension PlannedHandling {
+  /// Its part in its step's layer key: what it runs and does, but not where it was
+  /// registered (docs/building/layers.md § "Build layers").
+  package var keyJSON: JSONValue {
+    var json = self.json.objectValue ?? [:]
+    json["by"] = nil
+    json["steps"] = .array(steps.map(\.keyNode))
+    return .object(json)
+  }
+
+  /// An unpacker's execute steps, as its program's `describe` answered them while the
+  /// step was built: only execute steps, each run as a code instruction's is, part of the
+  /// step (docs/extensions/executable-handlers.md § "Unpackers").
+  package static func answeredWhenBuilt(
+    _ answered: [JSONValue], handler: PlannedHandler, at location: SourceLocation
+  ) throws(HandlerAnswerProblem) -> [PlannedStep] {
+    try answered.map { (answer) throws(HandlerAnswerProblem) -> PlannedStep in
+      guard let input = answer["execute"] else {
+        throw HandlerAnswerProblem(
+          "its describe, asked as the step was built, answered a step that isn't an execute "
+            + "step: \(answer.jsonText)")
+      }
+      let needs = answer["needs"].flatMap { $0 == .null ? nil : $0 } ?? [:]
+      for key in needs.objectValue?.keys.sorted() ?? []
+      where !["fs-access", "network-access"].contains(key) {
+        throw HandlerAnswerProblem(
+          "its describe, asked as the step was built, answered a step needing \(key), which "
+            + "only fs-access and network-access may be then")
+      }
+      var step = PlannedStep(keyword: "", options: [], arguments: [], at: location, via: [])
+      step.execute = PlannedExecute(
+        input: input, label: answer["label"]?.stringValue, needs: needs, calls: [],
+        process: false, ready: false, stop: nil, unknowns: [])
+      step.execute?.provider = .unpacker
+      step.handler = handler
+      return step
+    }
+  }
+}
+
+/// A handler's answer that can't be used.
+package struct HandlerAnswerProblem: Error, Sendable, CustomStringConvertible {
+  package var description: String
+
+  package init(_ description: String) {
+    self.description = description
+  }
+}
+
+extension UnpackCandidate {
+  /// Its part in its step's layer key: how it matches, and what it does at each level.
+  package var keyJSON: JSONValue {
+    [
+      "extensions": .array(extensions.map(JSONValue.string)),
+      "magic": .array(magic.map { .string($0.map { String(format: "%02x", $0) }.joined()) }),
+      "handler": handler?.json ?? .null,
+      "steps": .object(
+        Dictionary(
+          uniqueKeysWithValues: steps.map { ("\($0.key)", .array($0.value.map(\.keyNode))) })),
+    ]
   }
 }

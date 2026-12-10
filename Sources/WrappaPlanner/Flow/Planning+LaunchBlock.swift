@@ -28,7 +28,7 @@ extension Planning {
     guard var recorded = launch, let index = recorded.block else { return }
     let pending = flow.pendingLaunches[index]
     guard pending.node.syntax.body != nil else {
-      planLaunchProgram(pending)
+      await planLaunchProgram(pending)
       return
     }
     var states: [String: JSONValue] = [:]
@@ -65,14 +65,14 @@ extension Planning {
 
   /// A one-program `LAUNCH`, read where it's written, but with each state at its value
   /// at the build's end (docs/wrappfile/states-and-signals.md § "Known when planning").
-  mutating func planLaunchProgram(_ pending: PendingLaunch) {
+  mutating func planLaunchProgram(_ pending: PendingLaunch) async {
     let outside = place
     scope.names = pending.names
     scope.params = pending.params
     scope.file = pending.file
     expansion = pending.expansion
     // A problem found at its line too is dropped by the planner's `once`.
-    let planned = planLaunch(pending.node.syntax, when: .atBuildEnd)
+    let planned = await planLaunch(pending.node.syntax, when: .atBuildEnd)
     enter(outside)
     launch = planned
   }

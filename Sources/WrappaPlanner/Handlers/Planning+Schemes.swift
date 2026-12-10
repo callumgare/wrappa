@@ -221,6 +221,10 @@ extension Planning {
       // path is its own, to download.
       return .download(await blockDownload(full, registration: registration))
     }
+    // docs/building/layers.md § "Build layers" - what a program resolved is keyed on the
+    // program, so a step reading it is run again when it changes.
+    let sha256 = Self.programHex(implementation)
+    if !flow.resolvedBy.contains(sha256) { flow.resolvedBy.append(sha256) }
     guard
       let answer = await ask(
         implementation, provider: .pathScheme, action: "resolve",

@@ -96,7 +96,7 @@ extension LaunchSession {
     let log = self.log
     log?.line("\(named) started its handler, \(program)")
     let work = Task {
-      try await ExecuteWork.run(
+      _ = try await ExecuteWork.run(
         .executable(executable),
         request: ExecuteRequest(
           name: json["name"]?.stringValue ?? node.keyword, phase: .launch, input: input,

@@ -84,7 +84,7 @@ extension Planning {
     case "LAUNCH":
       // Every one-program LAUNCH reached is checked at its line, even one a later LAUNCH
       // replaces; the one that wins is planned at the build's end.
-      if node.syntax.body == nil { _ = planLaunch(node.syntax, when: .atItsLine) }
+      if node.syntax.body == nil { _ = await planLaunch(node.syntax, when: .atItsLine) }
       recordLaunchBlock(node)
     case "SIGNAL": planSignal(node)
     case "ON BUILD END": recordEndBlock(node)
@@ -125,6 +125,9 @@ extension Planning {
     // download what it reads.
     step.handledBy += flow.handlings
     flow.handlings = []
+    step.resolvedBy = flow.resolvedBy
+    flow.resolvedBy = []
+    if keyword == "RUN" { await planFetchUnpacking(&step, use: use, at: node.location) }
     if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
     step.stores = mounts.stores
     step.stageSources = mounts.stages

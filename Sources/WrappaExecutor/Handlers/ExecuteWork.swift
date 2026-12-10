@@ -286,6 +286,12 @@ package struct ExecuteRequest: Sendable {
   package var tree: URL
   package var temp: URL
   package var granted: JSONValue
+  /// Who's asked: an instruction's `execute`, an unpacker's, or a path scheme's
+  /// `download`, sent its `path` instead of an input and a tree
+  /// (docs/extensions/extension-protocol.md § "The actions").
+  package var provider: Provider = .instruction
+  package var action = "execute"
+  package var path: String?
 
   package init(
     name: String, phase: ProtocolPhase, input: JSONValue, tree: URL, temp: URL,
@@ -293,6 +299,19 @@ package struct ExecuteRequest: Sendable {
   ) {
     (self.name, self.phase, self.input) = (name, phase, input)
     (self.tree, self.temp, self.granted) = (tree, temp, granted)
+  }
+
+  /// What the request sends besides its action.
+  var properties: [String: JSONValue] {
+    if let path {
+      return [
+        "path": .string(path), "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
+      ]
+    }
+    return [
+      "input": input, "tree": .string(ExecuteWork.plain(tree)),
+      "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
+    ]
   }
 }
 
@@ -303,13 +322,14 @@ package enum ExecuteWork {
     return path.count > 1 && path.hasSuffix("/") ? String(path.dropLast()) : path
   }
 
+  @discardableResult
   package static func run(
     _ implementation: HandlerImplementation, request: ExecuteRequest, sandbox: SandboxProfile?,
     environment: [String: String], responder: ExecuteResponder,
     output: @escaping @Sendable (OutputStream, String) -> Void,
     log: @escaping @Sendable (String) -> Void = { _ in },
     helloTimeLimit: Duration = .seconds(10)
-  ) async throws {
+  ) async throws -> JSONValue {
     let process = try await HandlerProcess.start(
       implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
       environment: environment, log: log, output: output, temporaryRoot: request.temp,
@@ -317,11 +337,9 @@ package enum ExecuteWork {
     let answer: HandlerAnswer
     do {
       answer = try await process.send(
-        provider: .instruction, action: "execute", phase: request.phase, name: request.name,
-        properties: [
-          "input": request.input, "tree": .string(plain(request.tree)),
-          "temp": .string(plain(request.temp)), "granted": request.granted,
-        ], responder: responder)
+        provider: request.provider, action: request.action, phase: request.phase,
+        name: request.provider.registersNames ? request.name : nil,
+        properties: request.properties, responder: responder)
     } catch {
       // Ending it cancels what it asked for and waits for it: a build interrupted, or
       // work that failed, leaves no call running.
@@ -342,5 +360,6 @@ package enum ExecuteWork {
     }
     if let error = answer.error { failures.append(error) }
     if !failures.isEmpty { throw ExecuteFailed(failures.joined(separator: "; ")) }
+    return answer.response
   }
 }

@@ -150,7 +150,7 @@ extension Builder {
   /// build while it runs ends it, and fails the build naming the signal
   /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
   func runStep(
-    _ planned: PlannedStep, step: BuildEvent.Step, in tree: (stage: Int, contents: URL),
+    _ given: PlannedStep, step: BuildEvent.Step, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages
   ) async throws {
     let (stage, contents) = tree
@@ -158,10 +158,23 @@ extension Builder {
     // docs/swift-api.md § "Building" - a cancelled build throws CancellationError, and
     // starts no other step.
     try Task.checkCancellation()
-    await reach(planned.before, bus: bus, built: built)
+    await reach(given.before, bus: bus, built: built)
     try await checkSignals(bus)
+    // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided
+    // when built is decided before the step starts, where its archive can be had.
+    let planned: PlannedStep
+    do {
+      planned = try await decidedFirst(given, step: step, work: run.work, built: built)
+    } catch let cancelled as CancellationError {
+      throw cancelled
+    } catch {
+      await bus.stepStarted(step.number)
+      emit(.stepStarted, startedFields(given, step: step))
+      emit(.stepFinished, ["step": step.json, "outcome": "failed", "duration": 0])
+      throw failure(error, step: step, lastLines: [])
+    }
     await bus.stepStarted(step.number)
-    emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
+    emit(.stepStarted, startedFields(planned, step: step))
     let started = Date()
     func finished(_ outcome: JSONValue) {
       emit(
@@ -210,6 +223,17 @@ extension Builder {
     finished("ran")
   }
 
+  /// A step's `step-started`: the step, its text, and the registered handlers that take
+  /// part in it, by name (docs/wrappfile/states-and-signals.md § "The builder's events").
+  func startedFields(_ planned: PlannedStep, step: BuildEvent.Step) -> [String: JSONValue] {
+    var fields: [String: JSONValue] = ["step": step.json, "text": .string(planned.text)]
+    let names = planned.handledBy.map(\.by).reduce(into: [String]()) {
+      if !$0.contains($1) { $0.append($1) }
+    }
+    if !names.isEmpty { fields["handled-by"] = .array(names.map(JSONValue.string)) }
+    return fields
+  }
+
   /// A step a restored layer covers, reported as any step is: its own events, the outcome
   /// `restored`, and the lasting triggers before it replayed
   /// (docs/wrappfile/states-and-signals.md § "The builder's events").
@@ -225,7 +249,7 @@ extension Builder {
     }
     let deferred = await reach(planned.before, bus: run.bus, built: built, replayed: true)
     await run.bus.stepStarted(step.number)
-    emit(.stepStarted, ["step": step.json, "text": .string(planned.text)])
+    emit(.stepStarted, startedFields(planned, step: step))
     emit(.stepFinished, ["step": step.json, "outcome": "restored", "duration": 0])
     await run.bus.stepFinished(step.number)
     return deferred

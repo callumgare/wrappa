@@ -31,7 +31,8 @@ public struct Add: WrappaInstruction {
     let stage = Self.stagePath(source)
     // docs/extensions/extension-points.md § "Downloading" - a registered scheme's path
     // that resolves to its own is downloaded by its handler, then wrappa's, as a URL's is.
-    let download = Self.isDownload(source) || core.downloadedByHandler(source)
+    let handled = await core.downloadedByHandler(source)
+    let download = Self.isDownload(source) || handled
     // docs/wrappfile/paths.md § "`store://`" - ADD reads a store's file; which store, and
     // that a build may reach it, is the planner's.
     let store = StorePath.split(source)
@@ -115,8 +116,22 @@ public struct Add: WrappaInstruction {
           throw core.problem(
             "unpack-not-a-file", "ADD --unpack unpacks a file, and \(source) is a folder")
         }
-        from = try Self.unpack(
-          from, levels: levels, temporary: temporary, acceptLicense: acceptLicense)
+        // docs/extensions/extension-points.md § "REGISTER UNPACKER" - each level is a
+        // registered unpacker's, which unpacks all of it, or wrappa's own.
+        for (index, level) in levels.enumerated() {
+          switch try await core.unpackWithHandler(
+            from, level: index, path: level, temporary: temporary, mount: nil)
+          {
+          case .intoDestination?:
+            // The last level, whole: its handler unpacked it into the destination itself.
+            return
+          case .at(let folder)?:
+            from = try level.map { try Self.inUnpacked($0, folder: folder) } ?? folder
+          case nil:
+            from = try Self.unpack(
+              from, levels: [level], temporary: temporary, acceptLicense: acceptLicense)
+          }
+        }
       }
       try FileCopy.add(from, to: destination, in: contents, mode: mode)
     }
@@ -157,6 +172,20 @@ public struct Add: WrappaInstruction {
       }
     }
     return current
+  }
+
+  /// A path in what an unpacker unpacked, which must be there, and must not lead out of
+  /// it, through `..` or a link.
+  package static func inUnpacked(_ path: String, folder: URL) throws -> URL {
+    let file = try AppPath.resolve(path, in: folder)
+    let real = Access.realPath(file)
+    guard real.pathComponents.starts(with: Access.realPath(folder).pathComponents) else {
+      throw Refusal("\(path) leads out of what was unpacked")
+    }
+    guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) else {
+      throw Refusal("\(path) isn't in what was unpacked")
+    }
+    return file
   }
 
   static func isFolder(_ url: URL) -> Bool {

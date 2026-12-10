@@ -55,6 +55,26 @@ package actor BuildStepContext: CoreStepContext {
   /// step adds that file, or fails as the fetch did, never downloading it twice
   /// (docs/wrappfile/instructions.md § "ADD").
   package let prefetched: [String: Result<Prefetched, any Error>]
+  /// What registered handlers do of the step: the downloads a path scheme's handler
+  /// makes, and the levels an unpacker unpacks (docs/extensions/extension-points.md
+  /// § "Which one is used").
+  package private(set) var handling: StepHandling?
+
+  /// Gives the step what registered handlers do of it.
+  package func handle(_ handling: StepHandling) {
+    self.handling = handling
+  }
+
+  package func downloadedByHandler(_ url: String) -> Bool {
+    handling?.downloads[url] != nil
+  }
+
+  package func unpackWithHandler(
+    _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
+  ) async throws -> UnpackedByHandler? {
+    guard let unpack = handling?.unpack else { return nil }
+    return try await unpack(archive, level, path, mount)
+  }
 
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
@@ -112,6 +132,9 @@ package actor BuildStepContext: CoreStepContext {
 
   /// Checked again when built, as planning did (docs/isolation.md § "When it's checked").
   package func requestAccess(_ url: String, pinned: Bool) async throws {
+    // docs/extensions/extension-points.md § "Downloading" - a registered scheme's handler
+    // downloads it, with the network access it was allowed.
+    if handling?.downloads[url] != nil { return }
     if !pinned && !access.allowsRequest(url) {
       throw Refusal("\(url) isn't allowed, and isn't pinned by a checksum: nothing requests it")
     }
@@ -120,7 +143,8 @@ package actor BuildStepContext: CoreStepContext {
   package func download(_ url: String, checksum: String?, mirrors: [String], name: String)
     async throws -> URL
   {
-    guard let downloader else { throw Refusal("nothing may be downloaded here") }
+    guard var downloader else { throw Refusal("nothing may be downloaded here") }
+    downloader.handlers = handling?.downloads ?? [:]
     var pinned: Checksum?
     if let checksum {
       guard let parsed = Checksum(checksum) else {
@@ -378,4 +402,15 @@ package struct Prefetched: Sendable {
     self.file = file
     self.sha256 = sha256
   }
+}
+
+/// What registered handlers do of a step, as the build runs it.
+package struct StepHandling: Sendable {
+  /// Each path or URL a path scheme's handler downloads: given where to write what it got.
+  package var downloads: [String: @Sendable (URL) async throws -> Void] = [:]
+  /// Unpacks a level with the unpacker that handles it, or nil for wrappa's own: given the
+  /// archive, the level, the path in it the level takes, and a `fetch` mount's URL.
+  package var unpack: (@Sendable (URL, Int, String?, String?) async throws -> UnpackedByHandler?)?
+
+  package init() {}
 }

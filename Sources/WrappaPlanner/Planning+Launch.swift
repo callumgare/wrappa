@@ -15,7 +15,9 @@ extension Planning {
   /// where it's written (`when` `.atItsLine`), each state unknown there, so an error in one
   /// a later `LAUNCH` replaces is still found, at its line. Nil when it's wrong, which
   /// was reported, or when it reads a state, checked at its line.
-  mutating func planLaunch(_ node: Node, when: Scope.OneProgramLaunch) -> PlannedLaunch? {
+  mutating func planLaunch(_ node: Node, when: Scope.OneProgramLaunch) async
+    -> PlannedLaunch?
+  {
     scope.inLaunch = true
     scope.oneProgramLaunch = when
     defer {
@@ -66,7 +68,7 @@ extension Planning {
     }
     // docs/building/planning.md § "Its schema" - one program's path is known when
     // planned: a launch that works its program out is a block.
-    guard case .string(let program)? = first["value"] else {
+    guard case .string(var program)? = first["value"] else {
       problems.append(
         Problem(
           check: "known-when-reached",
@@ -74,6 +76,14 @@ extension Planning {
             + "known when planned: a launch that works its program out is a LAUNCH block",
           location: node.location))
       return nil
+    }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - its program is a path
+    // in the app, which a registered scheme may resolve.
+    if mayResolve(program, use: .app) {
+      guard let resolved = await resolvedPath(program, use: .app, at: node.location) else {
+        return nil
+      }
+      program = resolved.path
     }
     let path: String
     if program.hasPrefix("/") {

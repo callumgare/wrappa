@@ -328,6 +328,7 @@ struct Planning {
     let node = bound.syntax
     let signature = instruction.signature
     flow.handlings = []
+    flow.resolvedBy = []
     // docs/wrappfile/paths.md § "`stage://`" - a stage it adds from is planned first, the
     // step waiting for it.
     if signature.keyword == "ADD", let source = bound.arguments.first,

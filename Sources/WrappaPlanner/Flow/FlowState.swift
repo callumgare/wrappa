@@ -95,6 +95,8 @@ struct FlowState {
   /// The downloads registered schemes do for the use being planned, for its step's
   /// `handled-by`.
   var handlings: [PlannedHandling] = []
+  /// The SHA-256 of each path scheme's program asked to resolve a path the use reads.
+  var resolvedBy: [String] = []
 }
 
 /// An `ON SIGNAL` in a launch held for a code instruction's use to declare its signal: its

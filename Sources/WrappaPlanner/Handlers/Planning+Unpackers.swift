@@ -77,6 +77,8 @@ extension Planning {
         else { return }
         handling.level = level
         handling.intoDestination = whole
+        handling.source = values["source"]?.stringValue
+        handling.destination = values["destination"]?.stringValue
         step.handledBy.append(handling)
         chosen.append(registration.by)
       case .undecided(let registrations):
@@ -91,12 +93,12 @@ extension Planning {
               handler: registration.implementation.map(Self.plannedHandler))
           candidate.levels.insert(level)
           // A block's steps are planned now, its checks kept for if it's chosen.
+          candidate.values[level] = values
           if registration.isBlock {
             let (made, found) = await plannedBlock(registration, values: values)
             candidate.steps[level] = made
             candidate.problems[level] = found.map(\.message)
           } else {
-            candidate.values[level] = values
             candidate.folder = Self.folderText(folder)
           }
           candidates.removeAll { $0.by == registration.by }
@@ -121,6 +123,49 @@ extension Planning {
     }
   }
 
+  /// A `RUN`'s `fetch` mounts with `unpack`: each archive's registered unpacker, chosen
+  /// by its name, or by its first bytes when the download cache holds it, and planned
+  /// where the step is, unpacking into the step's temporary folder; the mount is placed
+  /// from there. One that would be read only when built is left to wrappa's own.
+  /// docs/extensions/extension-points.md § "REGISTER UNPACKER" - used for a `fetch` mount.
+  mutating func planFetchUnpacking(
+    _ step: inout PlannedStep, use: InstructionUse, at location: SourceLocation
+  ) async {
+    let registered = visibleRegistrations(.unpacker)
+    guard !registered.isEmpty, !scope.lint else { return }
+    var fetches: [MountSpec] = []
+    for option in use.options where option.name == "mount" {
+      guard let value = option.value, let spec = try? MountSpec.parse(value) else { continue }
+      if spec.kind == .fetch && spec.unpack != nil && spec.url != nil { fetches.append(spec) }
+    }
+    for (index, spec) in fetches.enumerated() {
+      let url = spec.url!
+      let name = RequestURL.name(of: url) ?? "download"
+      let firstBytes = spec.sha256.flatMap { request.cachedFirstBytes?("sha256:\($0)") }
+      let found = registered.first { registration in
+        if UnpackerMatching.matches(name: name, extensions: registration.extensions) {
+          return true
+        }
+        guard let firstBytes else { return false }
+        return UnpackerMatching.matches(firstBytes: firstBytes, magic: registration.magic)
+      }
+      guard let found else { continue }
+      let folder = "\(PlannedHandling.stepTemp)/fetch-\(index)"
+      let values: [String: JSONValue] = [
+        "source": .string("\(folder)/archive/\(name)"),
+        "destination": .string("\(folder)/unpacked"),
+      ]
+      guard
+        var handling = await unpackHandling(found, values: values, phase: .plan, at: location)
+      else { continue }
+      handling.url = url
+      handling.level = 0
+      handling.source = values["source"]?.stringValue
+      handling.destination = values["destination"]?.stringValue
+      step.handledBy.append(handling)
+    }
+  }
+
   /// The unpacker for one archive, newest first: one whose extension its name ends with,
   /// whose magic its first bytes are, or, with neither, whose program says it's its own;
   /// undecided when one needs its bytes and they can't be read yet; else wrappa's own.
@@ -135,7 +180,8 @@ extension Planning {
       }
       let asks = registration.extensions.isEmpty && registration.magic.isEmpty
       guard !registration.magic.isEmpty || asks else { continue }
-      guard let firstBytes, let file else {
+      // A download in the cache has its first bytes read, but no file to ask about.
+      guard let firstBytes, file != nil || !registration.magic.isEmpty else {
         // Read when built: this and every later one that could match.
         let rest = registrations[index...].filter {
           !$0.magic.isEmpty || ($0.extensions.isEmpty && $0.magic.isEmpty)
@@ -149,7 +195,7 @@ extension Planning {
         }
         continue
       }
-      guard let implementation = registration.implementation else { continue }
+      guard let implementation = registration.implementation, let file else { continue }
       guard
         let answer = await ask(
           implementation, provider: .unpacker, action: "match", phase: .plan, name: nil,
@@ -222,6 +268,7 @@ extension Planning {
           step, useName: useName, handler: handler, values: &values, definition: definition)
         {
           planned.execute?.name = ""
+          planned.execute?.provider = .unpacker
           steps.append(planned)
         }
       } else if let bound = codeStep(

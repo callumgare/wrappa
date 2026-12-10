@@ -192,6 +192,7 @@ private struct PlanReader {
       made.url = handling["url"]?.stringValue
       made.needs = handling["needs"]
       made.destination = handling["destination"]?.stringValue
+      made.source = handling["source"]?.stringValue
       made.level = handling["level"]?.intValue
       made.intoDestination = handling["into-destination"]?.boolValue ?? false
       return made

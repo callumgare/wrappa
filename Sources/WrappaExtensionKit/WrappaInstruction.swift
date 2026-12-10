@@ -168,23 +168,25 @@ package protocol CoreStepContext: StepContext {
   /// the work.
   func storeFile(_ store: String, path: String) async throws -> URL
   /// Whether a registered path scheme's handler downloads a path or URL the step reads.
-  func downloadedByHandler(_ url: String) -> Bool
-  /// One level of `ADD --unpack`, unpacked by the registered unpacker that handles it.
-  func unpackWithHandler(_ archive: URL, level: Int, path: String?, temporary: URL) async throws
-    -> UnpackedByHandler?
+  func downloadedByHandler(_ url: String) async -> Bool
+  /// One level of `ADD --unpack`, or a `fetch` mount's `unpack=` (`mount`, its URL),
+  /// unpacked by the registered unpacker that handles it.
+  func unpackWithHandler(
+    _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
+  ) async throws -> UnpackedByHandler?
 }
 
 extension CoreStepContext {
   /// Whether a registered path scheme's handler downloads a path or URL the step reads,
   /// rather than wrappa (docs/extensions/extension-points.md § "Downloading").
-  package func downloadedByHandler(_ url: String) -> Bool { false }
+  package func downloadedByHandler(_ url: String) async -> Bool { false }
 
   /// Unpacks one level of `ADD --unpack` with the registered unpacker that handles it, if
   /// one does: the file or folder it unpacked to, or ``UnpackedByHandler/intoDestination``
   /// for the last, whole level, which it unpacked into the step's destination itself; nil
   /// for wrappa's own (docs/extensions/extension-points.md § "REGISTER UNPACKER").
   package func unpackWithHandler(
-    _ archive: URL, level: Int, path: String?, temporary: URL
+    _ archive: URL, level: Int, path: String?, temporary: URL, mount: String?
   ) async throws -> UnpackedByHandler? { nil }
 }
 

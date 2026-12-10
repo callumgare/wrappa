@@ -5,8 +5,7 @@ import WrappaTestSupport
 /// `<area>/<name>`. Each is taken off as its part lands.
 let pendingFixtures: [String] = [
   // M5d: path schemes and unpackers as extension points.
-  "build/scheme-build-", "build/unpacker-build-",
-  "launch/scheme-launch-",
+  "launch/scheme-launch-"
 ]
 
 /// The cases in an area that the code is expected to pass now.

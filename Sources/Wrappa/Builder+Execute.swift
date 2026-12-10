@@ -62,9 +62,13 @@ extension Builder {
     do {
       try await ExecuteWork.run(
         implementation,
-        request: ExecuteRequest(
-          name: execute.name, phase: .build, input: execute.input, tree: contents,
-          temp: temporary, granted: granted), sandbox: sandbox, environment: environment,
+        request: {
+          var request = ExecuteRequest(
+            name: execute.name, phase: .build, input: execute.input, tree: contents,
+            temp: temporary, granted: granted)
+          request.provider = execute.provider
+          return request
+        }(), sandbox: sandbox, environment: environment,
         responder: responder,
         output: { stream, line in
           lines.append(line)
@@ -107,7 +111,7 @@ extension Builder {
   /// program's path as found, a mount's target, a store's folder), and what they make of
   /// its sandbox: each path read checked again, and its checksum before the step starts
   /// (docs/extensions/extension-protocol.md § "What it needs").
-  private func grant(_ needs: JSONValue, context: BuildStepContext, contents: URL)
+  func grant(_ needs: JSONValue, context: BuildStepContext, contents: URL)
     async throws -> (
       JSONValue, GrantedNeeds
     )

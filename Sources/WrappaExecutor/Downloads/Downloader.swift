@@ -22,6 +22,11 @@ package struct Downloader: Sendable {
   package var waits = 3
   /// How many times a download cut short is resumed or started again.
   package var resumes = 3
+  /// The paths and URLs a registered path scheme's handler downloads, not wrappa, by the
+  /// path: each writes the file it got at the place it's given. What it gets is then
+  /// wrappa's, as a URL's is: checked, and kept in the download cache
+  /// (docs/extensions/extension-points.md § "Downloading").
+  package var handlers: [String: @Sendable (URL) async throws -> Void] = [:]
 
   package init(
     cache: DownloadCache, providers: [@Sendable (Checksum) async throws -> URL?] = [],
@@ -164,6 +169,18 @@ package struct Downloader: Sendable {
   /// ended; anything else starts again. Unpinned, it's resumed only where the server
   /// named the file so, as no checksum would catch two files spliced together.
   func fetch(_ url: String, into file: URL, pinned: Bool) async throws {
+    if let handler = handlers[url] {
+      // docs/extensions/extension-points.md § "Downloading" - a handler's failure is the
+      // download's, with its text (clarified 2026-12-10).
+      do {
+        try await handler(file)
+      } catch let cancelled as CancellationError {
+        throw cancelled
+      } catch {
+        throw FetchFailure(reason: "\(error)")
+      }
+      return
+    }
     guard let parsed = URL(string: url), let host = parsed.host?.lowercased() else {
       throw FetchFailure(reason: "it isn't a URL")
     }

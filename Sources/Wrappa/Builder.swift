@@ -181,7 +181,8 @@ struct Builder {
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
-    bus: SignalBus? = nil, lines given: LastLines? = nil, call: String? = nil
+    bus: SignalBus? = nil, lines given: LastLines? = nil, call: String? = nil,
+    sharing shared: URL? = nil
   ) async throws {
     let instruction = CoreInstructions.named(planned.keyword)
     guard instruction != nil || planned.execute != nil else {
@@ -191,9 +192,12 @@ struct Builder {
     // A call an execute step makes is part of its step, with a temporary folder of its own:
     // a call's call, by the path of its indexes (`0-1`).
     let place = call.map { "\(step.number)-call-\($0)" } ?? "\(step.number)"
-    let temporary = work.appending(path: "tmp/\(place)", directoryHint: .isDirectory)
+    // A registered handler's steps share the temporary folder of the step they're part of
+    // (docs/extensions/extension-points.md § "REGISTER UNPACKER").
+    let temporary =
+      shared ?? work.appending(path: "tmp/\(place)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: temporary, withIntermediateDirectories: true)
-    defer { try? FileManager.default.removeItem(at: temporary) }
+    defer { if shared == nil { try? FileManager.default.removeItem(at: temporary) } }
     let lines = given ?? LastLines()
     let onEvent = self.onEvent
     let buildID = self.buildID
@@ -212,7 +216,8 @@ struct Builder {
     }
     let downloader = makeDownloader(access: access, at: step.at)
     let containment = work.appending(
-      path: "containment/\(place)", directoryHint: .isDirectory)
+      path: "containment/\(place)" + (shared == nil ? "" : "-\(UUID().uuidString)"),
+      directoryHint: .isDirectory)
     defer { try? FileManager.default.removeItem(at: containment) }
     let context = BuildStepContext(
       contents: contents, access: access, temporary: temporary, stages: stages,
@@ -236,15 +241,20 @@ struct Builder {
             "line": .string(line),
           ]))
     }
+    let executePlace = ExecutePlace(
+      step: step, contents: contents, work: work, stages: stages, session: session,
+      mounts: mounts, stage: stage, bus: bus, prefetched: prefetched, call: call)
+    if let handling = stepHandling(
+      planned,
+      at: HandlingPlace(
+        execute: executePlace, context: context, temporary: temporary, lines: lines))
+    {
+      await context.handle(handling)
+    }
     do {
       if let execute = planned.execute {
         do {
-          try await runExecute(
-            planned, execute, context: context,
-            at: ExecutePlace(
-              step: step, contents: contents, work: work, stages: stages, session: session,
-              mounts: mounts, stage: stage, bus: bus, prefetched: prefetched, call: call),
-            lines: lines)
+          try await runExecute(planned, execute, context: context, at: executePlace, lines: lines)
         } catch {
           await context.finish()
           throw error

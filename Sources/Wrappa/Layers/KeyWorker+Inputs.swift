@@ -56,6 +56,17 @@ extension KeyWorker {
       "unpacker": node.unpacker.map(JSONValue.string) ?? .null,
       "session": ownSession,
     ]
+    // docs/building/layers.md § "Build layers" - the registered handlers that take part
+    // in it, or resolve what it reads, each by its program's SHA-256 or its block's steps.
+    if !node.handledBy.isEmpty {
+      inputs = inputs.setting("handled-by", .array(node.handledBy.map(\.keyJSON)))
+    }
+    if let candidates = node.candidates {
+      inputs = inputs.setting("candidates", .array(candidates.map(\.keyJSON)))
+    }
+    if !node.resolvedBy.isEmpty {
+      inputs = inputs.setting("resolved-by", .array(node.resolvedBy.map(JSONValue.string)))
+    }
     // docs/extensions/executable-handlers.md § "When it's built" - an execute step's key
     // covers its calls: what each reads beside the tree, as its own key would hold it.
     if let calls = node.execute?.calls {
@@ -92,6 +103,13 @@ extension KeyWorker {
   ) async -> JSONValue?? {
     let checksum = node.options.first { $0.name == "checksum" }?.value?.stringValue
     let lower = source.lowercased()
+    // docs/extensions/extension-points.md § "Downloading" - a download a registered
+    // scheme's handler makes: keyed on its checksum, as any; one no checksum pins is got
+    // only as its step runs, so its key isn't known before (clarified 2026-12-10).
+    if node.handledBy.contains(where: { $0.point == .pathScheme && $0.url == source }) {
+      guard let checksum else { return nil }
+      return .some(["download": .string(source), "checksum": .string(checksum)])
+    }
     if lower.hasPrefix("http://") || lower.hasPrefix("https://") {
       if let checksum {
         return .some(["download": .string(source), "checksum": .string(checksum)])
