@@ -1,4 +1,5 @@
 import Foundation
+import Security
 
 /// A Mach-O file's own code signature, read from its `LC_CODE_SIGNATURE` blob rather than
 /// by running `codesign` for each file: whether it's signed ad hoc, and with which
@@ -33,6 +34,19 @@ enum MachOSignature {
       found = entitlements
     }
     return found
+  }
+
+  /// Whether a file's signature still matches its contents, every architecture of it,
+  /// checked in-process with the Security framework: one changed since it was signed (by
+  /// a `RUN` or an `EDIT`) isn't (docs/cli.md § "Signing" - only one whose signature is
+  /// still valid is left as it is).
+  static func isValid(_ file: URL) -> Bool {
+    var code: SecStaticCode?
+    guard SecStaticCodeCreateWithPath(file as CFURL, [], &code) == errSecSuccess, let code
+    else { return false }
+    let flags = SecCSFlags(
+      rawValue: kSecCSCheckAllArchitectures | kSecCSStrictValidate | kSecCSCheckNestedCode)
+    return SecStaticCodeCheckValidity(code, flags, nil) == errSecSuccess
   }
 
   /// Where each architecture's Mach-O starts: one at 0 in a thin file, each in a

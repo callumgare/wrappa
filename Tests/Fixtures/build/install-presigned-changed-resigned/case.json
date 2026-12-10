@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"Signing\" - one whose signature no longer matches its contents (changed since it was signed) is signed again, whatever entitlements it has"
+  ],
+  "about": "A program signed ad hoc with exactly the entitlements the app is given, then changed (a byte of its code flipped, as a RUN or EDIT patching it would), is signed again, so it runs: left as it was, macOS kills it when the app launches it (codesign --verify --deep --strict of the app passes either way, as a resource's own signature isn't checked).",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

@@ -1,0 +1,3 @@
+{"codesign-verify": "valid",
+ "signatures": {"Resources/bin/tool": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]}},
+ "run": {"exit-status": 0}}

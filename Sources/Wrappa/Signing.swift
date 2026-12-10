@@ -88,8 +88,14 @@ enum Signing {
     let wanted = Set(entitlements)
     for file in inside {
       // In an ad hoc build, a file already signed ad hoc with exactly the entitlements it
-      // would be given is left as it is, so it keeps sharing its blocks with its clones.
-      if signing == .adHoc, MachOSignature.adHocEntitlements(of: file) == wanted { continue }
+      // would be given is left as it is, so it keeps sharing its blocks with its clones,
+      // as long as its signature still matches its contents: one a RUN or an EDIT changed
+      // since it was signed is signed again, or macOS would refuse it.
+      if signing == .adHoc, MachOSignature.adHocEntitlements(of: file) == wanted,
+        MachOSignature.isValid(file)
+      {
+        continue
+      }
       try codesign(file, entitlements: entitlementsFile, signing: signing)
     }
     for file in [executable, app] {

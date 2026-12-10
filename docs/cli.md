@@ -425,14 +425,18 @@ that isn't signed, and the build has changed what it copied in (the
   `Info.plist`. A file in the tree that's already signed is signed again
   with the app's identity, but in an ad hoc build, one already signed ad
   hoc with exactly the entitlements it would be given (none, when it would
-  be given none) is left as it is: signing
+  be given none), and whose signature still matches its contents, is left
+  as it is: signing
   rewrites a file, so it would stop sharing its blocks with the APFS
   clones of it in other apps and layers (Wine's programs and libraries,
   hundreds of megabytes in each app). A `--sign` build signs it again.
   That's read from the file's own Mach-O signature (its code directory's
   flags and its entitlements), every architecture of a universal file
   alike; one the linker alone signed counts as not signed, as it can carry
-  no entitlements. The app's executable and the app are always signed.
+  no entitlements. Whether its signature still matches is checked with the
+  Security framework, in-process: one changed since it was signed (patched
+  by a `RUN` or an `EDIT`) is signed again, as macOS would refuse it. The
+  app's executable and the app are always signed.
 - **Signing that fails fails the build**, naming the file.
 
 ## wrappa fmt
