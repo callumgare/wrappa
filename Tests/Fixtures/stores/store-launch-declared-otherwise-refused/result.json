@@ -1,0 +1,16 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "com\\.example\\.store-launch-otherwise\\.saves"}},
+      {"kind": "finished", "exit-status": 1}
+    ]}
+  ],
+  "log": [
+    {"$inOrder": [{"$matches": "^\\[wrappa\\] .*com\\.example\\.store-launch-otherwise\\.saves"}]}
+  ],
+  "files": {
+    "$HOME/ran": {"$absent": true}
+  }
+}

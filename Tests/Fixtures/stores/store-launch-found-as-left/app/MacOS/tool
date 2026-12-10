@@ -1,0 +1,2 @@
+#!/bin/sh
+cat "$HOME/Library/Application Support/com.example.store-launch-left/stores/com.example.store-launch-left.saves/contents/save.txt" > "$HOME/seen.txt"

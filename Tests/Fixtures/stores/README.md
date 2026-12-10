@@ -56,5 +56,36 @@ After the command, while the hold-locks still hold:
   its exit status, texts its stdout and stderr together must hold, and how
   long it may take at most.
 
+## Opening the app
+
+A case with `"launch": true` in its `case.json` (the `store-launch-` cases) is
+about what the app's launcher does with stores when it's opened. It runs as a
+[`launch/`](../README.md#launch) case does: in a folder of its own, `$WORK`
+(its path as the temporary folder gives it, `/var/…`, not its real path, so
+a store's relative lock link is worked out from the path the launcher is given),
+its app built from its `Wrappfile` (with `request` and `mac`) or written by
+hand from its `launch.json`, `app/` and `app-id`, then opened by the
+debug-built launcher, headless, with `HOME` and `TMPDIR` the case's (`$HOME`
+is `$WORK/home`, `$TMPDIR` `$WORK/tmp`, the same roots the build used), and
+`launch/`'s placeholders (`$RUN` among them). In order:
+
+1. **`before.json`**'s `files` are made, and its `hold-locks` started (before
+   the build, so a hand-written app's stores can be planted as an earlier
+   launch left them). Each is tagged `<case name>-$RUN`, so only this run's
+   are ever found and killed. A hold-lock may also be held `"until":
+   "log-names-holder"`: it lets go once a line of the launcher's own in the
+   launch's log (`[wrappa] …`) holds its `app`, so a case about waiting for a
+   lock sees the wait whatever the load, with no fixed sleep.
+2. The app is made, `prepare` done, and the launcher run, as `launch/`'s.
+3. **`result.json`** is checked as `launch/`'s is (`exit-status`, `ui`, `log`,
+   `files`; not this area's command `result.json`), and `after` with it.
+4. **`stores.json`** is checked as above, while any hold-lock without `for` or
+   `until` still holds.
+
+A program in such a case can see a lock's state with macOS's own `lockf`
+(`/usr/bin/lockf -k -t 0 <lock file> /usr/bin/true` exits 0 when the lock is
+free and 75 when it's held; `-k` keeps the file), which uses `flock` as
+wrappa does.
+
 Locking between processes, the holder read by a refused taker, and a remove
 racing a make are unit tests in `WrappaRuntimeTests`, not cases here.

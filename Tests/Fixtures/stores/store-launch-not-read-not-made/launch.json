@@ -1,0 +1,9 @@
+{
+  "format": "wrappa-plan/1",
+  "launch": {"program": {"path": "MacOS/tool", "arguments": []}},
+  "stores": [
+    {"names": ["downloads"], "key": "com.example.store-launch-not-read.downloads", "retention": "cache", "shared-by": "app-bundle-id", "lock": {"key": "com.example.store-launch-not-read.downloads", "shared-by": "app-bundle-id"}, "launch": false},
+    {"names": ["saves"], "key": "com.example.store-launch-not-read.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": null, "launch": true}
+  ],
+  "app": {"id": "com.example.store-launch-not-read", "name": "Built", "icon": null, "executable": {"launcher": "0"}, "entitlements": []}
+}

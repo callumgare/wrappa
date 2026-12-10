@@ -1,0 +1,7 @@
+#!/bin/sh
+for session in "${TMPDIR%/}/com.example.store-launch-session/sessions/"*/; do
+  if [ -d "${session}stores/com.example.store-launch-session.scratch/contents" ]; then echo store; else echo no-store; fi
+  if [ ! -f "${session}session.lock" ]; then echo no-lock
+  elif /usr/bin/lockf -k -t 0 "${session}session.lock" /usr/bin/true 2>/dev/null; then echo free
+  else echo held; fi
+done > "$HOME/seen.txt"

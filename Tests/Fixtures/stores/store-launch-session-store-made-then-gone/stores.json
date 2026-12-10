@@ -1,0 +1,4 @@
+{
+  "$TMPDIR/com.example.store-launch-session/sessions/*": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.store-launch-session/locks/com.example.store-launch-session.scratch": {"$absent": true}
+}

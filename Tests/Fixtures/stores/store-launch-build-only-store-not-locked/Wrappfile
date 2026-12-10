@@ -1,0 +1,5 @@
+STORE downloads --retention=cache --key=com.example.store-launch-build-only.downloads --exclusive
+APP --default-id=com.example.store-launch-build-only
+ADD --chmod=0755 tool.sh MacOS/tool
+RUN --mount=type=store,source=downloads,target=downloads/ echo fetched > downloads/a.txt
+LAUNCH MacOS/tool

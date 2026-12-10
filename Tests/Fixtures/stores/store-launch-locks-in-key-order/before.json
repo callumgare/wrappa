@@ -1,0 +1,5 @@
+{"files": {"$HOME/Library/Application Support/com.example.store-launch-order/locks/com.example.store-launch-order.alpha": {"contents": ""}, "$HOME/Library/Application Support/com.example.store-launch-order/locks/com.example.store-launch-order.zeta": {"contents": ""}},
+ "hold-locks": [
+   {"file": "$HOME/Library/Application Support/com.example.store-launch-order/locks/com.example.store-launch-order.zeta", "kind": "app", "app": "com.example.holder-of-zeta", "until": "log-names-holder"},
+   {"file": "$HOME/Library/Application Support/com.example.store-launch-order/locks/com.example.store-launch-order.alpha", "kind": "app", "app": "com.example.holder-of-alpha", "until": "log-names-holder"}
+ ]}

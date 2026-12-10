@@ -1,0 +1,4 @@
+{
+  "$HOME/Library/Caches/com.example.store-launch-build-only/stores/com.example.store-launch-build-only.downloads": {"store": {"contents": {"a.txt": {"contents": "fetched\n"}}}},
+  "$HOME/Library/Application Support/com.example.store-launch-build-only/locks/com.example.store-launch-build-only.downloads": {"file": {"json": {"kind": "build", "app": "com.example.store-launch-build-only"}}}
+}

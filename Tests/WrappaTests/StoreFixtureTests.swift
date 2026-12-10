@@ -12,6 +12,10 @@ import WrappaTestSupport
 @Suite struct StoreFixtureTests {
   @Test(.timeLimit(.minutes(5)), arguments: try readyFixtures(in: "stores"))
   func storesAsTheSpecSays(fixture original: FixtureCase) async throws {
+    if try Self.opensApp(original) {
+      try await storeLaunch(original)
+      return
+    }
     let prepared = try await prepared(original)
     defer { prepared.cleanUp() }
     let fixture = prepared.fixture
@@ -48,10 +52,14 @@ struct StoreFixtureRun {
   let placeholders: [String: String]
   /// `case.json`, placeholders replaced.
   let info: WrappaTestSupport.JSONValue
+  /// What the hold-locks are tagged with, so they're found and killed: the case's name,
+  /// and for a case that opens its app the run's id too.
+  let tag: String
 
-  init(fixture: FixtureCase, work: URL) throws {
+  init(fixture: FixtureCase, work: URL, tag: String? = nil) throws {
     self.fixture = fixture
     self.work = work
+    self.tag = tag ?? fixture.name
     roots = Roots(
       home: work.appending(path: "home"), sharedDownloads: work.appending(path: "shared-downloads"),
       temporary: work.appending(path: "tmp"))
@@ -106,7 +114,7 @@ struct StoreFixtureRun {
     guard case .array(let holds)? = try expected("before.json")?["hold-locks"] else { return [] }
     var holders: [FixtureLockHolder] = []
     do {
-      for hold in holds {
+      for (index, hold) in holds.enumerated() {
         guard case .string(let file)? = hold["file"], case .string(let kind)? = hold["kind"],
           case .string(let app)? = hold["app"]
         else {
@@ -114,15 +122,19 @@ struct StoreFixtureRun {
           continue
         }
         var arguments = [
-          "--tag=\(fixture.name)", "hold-lock", file, "--kind=\(kind)", "--app=\(app)",
+          "--tag=\(tag)", "hold-lock", file, "--kind=\(kind)", "--app=\(app)",
         ]
         if case .string(let duration)? = hold["for"] { arguments.append("--for=\(duration)") }
         if case .string(let event)? = hold["until"] {
-          guard event == "lock-waiting" else {
-            Issue.record("before.json: a hold-lock's until is only ever lock-waiting")
+          switch event {
+          case "lock-waiting":
+            arguments.append("--until=\(releaseFile.path(percentEncoded: false))")
+          case "log-names-holder":
+            arguments.append("--until=\(logReleaseFile(index).path(percentEncoded: false))")
+          default:
+            Issue.record("before.json: a hold-lock's until is lock-waiting or log-names-holder")
             continue
           }
-          arguments.append("--until=\(releaseFile.path(percentEncoded: false))")
         }
         holders.append(
           try FixtureLockHolder(helper: placeholders["$HELPER"]!, arguments: arguments, work: work)

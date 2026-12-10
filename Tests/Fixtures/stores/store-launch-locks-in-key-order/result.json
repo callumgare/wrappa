@@ -1,0 +1,9 @@
+{
+  "log": [
+    {"$inOrder": [
+      {"$matches": "^\\[wrappa\\] .*com\\.example\\.holder-of-alpha"},
+      {"$matches": "^\\[wrappa\\] .*com\\.example\\.holder-of-zeta"},
+      "the program ran"
+    ]}
+  ]
+}

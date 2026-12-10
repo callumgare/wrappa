@@ -33,12 +33,20 @@ struct LaunchFixtureRun {
   /// `case.json`, placeholders replaced.
   let info: WrappaTestSupport.JSONValue
 
-  init(_ original: FixtureCase) throws {
+  /// `realPath: false` keeps the temporary folder's path as `$TMPDIR` gives it
+  /// (`/var/…`), as a store case needs: `standardizedFileURL`, which works out a store's
+  /// relative lock link, drops `/private` from a path that exists but not from one that
+  /// doesn't yet, so a link from a `/private/var/…` home can come out wrong.
+  init(_ original: FixtureCase, realPath: Bool = true) throws {
     // The real path, so a program's `pwd -P` and a path the launcher names compare.
     let made = try temporaryFolder("launch")
-    let real = try #require(realpath(made.path(percentEncoded: false), nil))
-    defer { free(real) }
-    work = URL(fileURLWithPath: String(cString: real), isDirectory: true)
+    if realPath {
+      let real = try #require(realpath(made.path(percentEncoded: false), nil))
+      defer { free(real) }
+      work = URL(fileURLWithPath: String(cString: real), isDirectory: true)
+    } else {
+      work = made
+    }
     home = work.appending(path: "home", directoryHint: .isDirectory)
     temporary = work.appending(path: "tmp", directoryHint: .isDirectory)
     for folder in [home, temporary] {

@@ -1,0 +1,2 @@
+{"files": {"$HOME/Library/Application Support/com.example.store-launch-wait/locks/com.example.store-launch-wait.saves": {"contents": ""}},
+ "hold-locks": [{"file": "$HOME/Library/Application Support/com.example.store-launch-wait/locks/com.example.store-launch-wait.saves", "kind": "app", "app": "com.example.store-launch-holder", "until": "log-names-holder"}]}

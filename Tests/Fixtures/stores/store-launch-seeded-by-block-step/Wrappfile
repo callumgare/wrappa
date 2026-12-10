@@ -1,0 +1,6 @@
+STORE saves --key=com.example.store-launch-seeded.saves
+APP --default-id=com.example.store-launch-seeded
+ADD defaults.ini Resources/defaults.ini
+LAUNCH
+  RUN test -e "${store.saves}/settings.ini" || cp Resources/defaults.ini "${store.saves}/settings.ini"
+END

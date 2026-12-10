@@ -1,0 +1,8 @@
+{
+  "format": "wrappa-plan/1",
+  "launch": {"program": {"path": "MacOS/tool", "arguments": []}},
+  "stores": [
+    {"names": ["scratch"], "key": "com.example.store-launch-session.scratch", "retention": "session", "shared-by": "app-bundle-id", "lock": {"key": "com.example.store-launch-session.scratch", "shared-by": "app-bundle-id"}, "launch": true}
+  ],
+  "app": {"id": "com.example.store-launch-session", "name": "Built", "icon": null, "executable": {"launcher": "0"}, "entitlements": []}
+}

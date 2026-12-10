@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"How a lock is held\" - the locks a step takes at once are taken in their keys' order, as are a launch's before its first step (by key, then sharing)",
+    "docs/wrappfile/stores.md § \"At launch\" - their locks are taken before the first step, all of them, in their keys' order"
+  ],
+  "about": "A launch reading two exclusive stores, zeta recorded before alpha, both of whose locks others hold, waits for alpha's first, as its key sorts first: the log names alpha's holder, then, once alpha's is let go, zeta's, and only then does the program run.",
+  "launch": true,
+  "app-id": "com.example.store-launch-order"
+}

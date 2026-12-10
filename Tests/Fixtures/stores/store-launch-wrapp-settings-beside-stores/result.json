@@ -1,0 +1,8 @@
+{
+  "files": {
+    "$HOME/Library/Application Support/com.example.store-launch-settings": {"type": "folder", "entries": ["locks", "stores", "wrapp-settings"]},
+    "$HOME/Library/Application Support/com.example.store-launch-settings/stores": {"type": "folder", "entries": ["com.example.store-launch-settings.saves"]},
+    "$HOME/Library/Application Support/com.example.store-launch-settings/locks": {"type": "folder", "entries": ["com.example.store-launch-settings.saves"]},
+    "$HOME/Library/Application Support/com.example.store-launch-settings/wrapp-settings": {"type": "folder", "entries": []}
+  }
+}

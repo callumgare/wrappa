@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"The person's files\" - an app keeps everything of the person's in one folder named by its bundle id: stores/<key>, locks/<key> and wrapp-settings/",
+    "docs/app-runtime.md § \"The person's files\" - wrapp-settings/ is made by the launcher at every launch, empty if it isn't there"
+  ],
+  "about": "An app whose launch reads an exclusive kept store has, in its Application Support folder, the store under stores/, its lock under locks/ and an empty wrapp-settings/, and nothing else.",
+  "launch": true,
+  "app-id": "com.example.store-launch-settings"
+}

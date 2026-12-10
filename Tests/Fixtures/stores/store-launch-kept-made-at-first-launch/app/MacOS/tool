@@ -1,0 +1,6 @@
+#!/bin/sh
+support="$HOME/Library/Application Support/com.example.store-launch-made"
+{
+  if [ -d "$support/stores/com.example.store-launch-made.saves/contents" ]; then echo made; else echo missing; fi
+  if /usr/bin/lockf -k -t 0 "$support/locks/com.example.store-launch-made.saves" /usr/bin/true 2>/dev/null; then echo free; else echo held; fi
+} > "$HOME/seen.txt"

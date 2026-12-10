@@ -1,0 +1,3 @@
+#!/bin/sh
+sessions="${TMPDIR%/}/com.example.store-launch-sweep/sessions"
+if [ -e "$sessions/6F1C2E4A-0B6D-4C51-9B7E-2F0D8A3C5E11" ]; then echo abandoned-there; else echo abandoned-gone; fi > "$HOME/seen.txt"

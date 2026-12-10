@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Application Support/wrappa/apps/com.example.store-launch-index": {"file": {"contents": ""}},
+  "$HOME/Library/Caches/com.example.store-launch-index/stores/com.example.store-launch-index.shaders": {"store": {
+    "lock": null,
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-index.shaders", "retention": "cache", "shared-by": "app-bundle-id", "app": "com.example.store-launch-index", "lock": null}
+  }}
+}

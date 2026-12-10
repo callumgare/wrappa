@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Where each lives\" - session, a launch's: $TMPDIR/<app id>/sessions/<session>/stores/<key>/",
+    "docs/wrappfile/stores.md § \"Where each lives\" - a launch's session folder holds its session stores under stores/, and session.lock, which the launcher holds with flock while the launch runs; it's removed when the launch ends, however it ends",
+    "docs/wrappfile/stores.md § \"Stores\" - a launch's session stores are removed when it ends",
+    "docs/wrappfile/stores.md § \"How a lock is held\" - a session store with --exclusive on its own has no lock file"
+  ],
+  "about": "A session store the launch reads is made in the launch's own session folder, beside its session.lock, which the launcher holds while the program runs; once the launch has ended the session folder is gone, and no lock file was ever made for the store.",
+  "launch": true,
+  "app-id": "com.example.store-launch-session"
+}

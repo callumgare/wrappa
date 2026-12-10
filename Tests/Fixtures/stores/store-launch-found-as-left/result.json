@@ -1,0 +1,5 @@
+{
+  "files": {
+    "$HOME/seen.txt": {"type": "file", "contents": "level 3\n"}
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Application Support/com.example.store-launch-made/stores/com.example.store-launch-made.saves": {"store": {
+    "lock": {"link": "../../locks/com.example.store-launch-made.saves", "relative": true, "resolves-to": "$HOME/Library/Application Support/com.example.store-launch-made/locks/com.example.store-launch-made.saves"},
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-made.saves", "retention": "keep", "shared-by": "app-bundle-id", "app": "com.example.store-launch-made", "lock": {"key": "com.example.store-launch-made.saves", "shared-by": "app-bundle-id"}}
+  }},
+  "$HOME/Library/Application Support/com.example.store-launch-made/locks/com.example.store-launch-made.saves": {"file": {"json": {"kind": "app", "app": "com.example.store-launch-made"}}}
+}

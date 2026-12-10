@@ -1,0 +1,6 @@
+{
+  "$HOME/Library/Application Support/com.example.store-launch-otherwise/stores/com.example.store-launch-otherwise.saves": {"store": {
+    "contents": {"save.txt": {"contents": "level 3\n"}}
+  }},
+  "$HOME/Library/Application Support/com.example.store-launch-otherwise/stores/com.example.store-launch-otherwise.saves/store.json": {"file": {"contents": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.store-launch-otherwise.saves\", \"retention\": \"keep\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.store-launch-otherwise\", \"lock\": null}\n"}}
+}

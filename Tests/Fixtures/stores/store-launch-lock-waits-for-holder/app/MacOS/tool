@@ -1,0 +1,3 @@
+#!/bin/sh
+cp "$HOME/Library/Application Support/com.example.store-launch-wait/locks/com.example.store-launch-wait.saves" "$HOME/holder-seen.json"
+echo "the program ran"

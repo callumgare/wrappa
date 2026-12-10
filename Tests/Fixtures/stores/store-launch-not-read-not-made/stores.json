@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Caches/com.example.store-launch-not-read": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.store-launch-not-read/locks/com.example.store-launch-not-read.downloads": {"$absent": true},
+  "$HOME/Library/Application Support/com.example.store-launch-not-read/stores/com.example.store-launch-not-read.saves": {"store": {
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-not-read.saves", "retention": "keep", "shared-by": "app-bundle-id", "app": "com.example.store-launch-not-read", "lock": null}
+  }}
+}

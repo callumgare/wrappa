@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/stores.md § \"Where each lives\" - each app with a store is indexed: whatever makes a store shared by app-bundle-id (the builder, the launcher, WrappaRuntime) adds an empty file named after the app's id to ~/Library/Application Support/wrappa/apps/"
+  ],
+  "about": "The launcher, making a cache store shared by the app that its launch reads, adds the app to the index of apps with stores: an empty file named after its id.",
+  "launch": true,
+  "app-id": "com.example.store-launch-index"
+}

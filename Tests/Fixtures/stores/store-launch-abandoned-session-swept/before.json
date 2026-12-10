@@ -1,0 +1,7 @@
+{"files": {
+  "$TMPDIR/com.example.store-launch-sweep/sessions/6F1C2E4A-0B6D-4C51-9B7E-2F0D8A3C5E11/session.lock": {"contents": ""},
+  "$TMPDIR/com.example.store-launch-sweep/sessions/6F1C2E4A-0B6D-4C51-9B7E-2F0D8A3C5E11/stores/com.example.store-launch-sweep.scratch/contents/left.txt": {"contents": "left by a crash\n"},
+  "$TMPDIR/com.example.store-launch-sweep/sessions/0D3B9A72-5C4E-4F18-8A61-7E2C1B9D4F30/session.lock": {"contents": ""},
+  "$TMPDIR/com.example.store-launch-sweep/sessions/0D3B9A72-5C4E-4F18-8A61-7E2C1B9D4F30/stores/com.example.store-launch-sweep.scratch/contents/live.txt": {"contents": "still running\n"}
+ },
+ "hold-locks": [{"file": "$TMPDIR/com.example.store-launch-sweep/sessions/0D3B9A72-5C4E-4F18-8A61-7E2C1B9D4F30/session.lock", "kind": "app", "app": "com.example.store-launch-sweep"}]}

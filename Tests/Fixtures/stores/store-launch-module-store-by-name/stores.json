@@ -1,0 +1,6 @@
+{
+  "$HOME/Library/Caches/wrappa/stores/com.example.store-launch-module.sign-in": {"store": {
+    "contents": {"token": {"contents": "signed in\n"}},
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-module.sign-in", "retention": "cache", "shared-by": "key", "app": null, "lock": null}
+  }}
+}

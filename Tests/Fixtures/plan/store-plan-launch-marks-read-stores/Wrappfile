@@ -1,0 +1,9 @@
+STORE saves --key=com.example.drift.saves
+STORE downloads --retention=cache --key=com.example.drift.downloads --exclusive
+STORE shaders --retention=cache --key=com.example.drift.shaders
+APP --default-id=com.example.drift
+RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+RUN --mount=type=store,source=shaders,target=shaders/ /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true "${store.saves}" "${store.shaders}"
+END

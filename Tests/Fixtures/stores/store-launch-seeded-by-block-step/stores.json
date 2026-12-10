@@ -1,0 +1,7 @@
+{
+  "$HOME/Library/Application Support/com.example.store-launch-seeded/stores/com.example.store-launch-seeded.saves": {"store": {
+    "contents": {"settings.ini": {"contents": "volume=7\n"}},
+    "lock": null,
+    "store-json": {"format": "wrappa-store/1", "key": "com.example.store-launch-seeded.saves", "retention": "keep", "shared-by": "app-bundle-id", "app": "com.example.store-launch-seeded", "lock": null}
+  }}
+}

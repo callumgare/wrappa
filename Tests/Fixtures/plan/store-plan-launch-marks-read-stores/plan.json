@@ -1,0 +1,5 @@
+{"stores": [
+  {"names": ["saves"], "key": "com.example.drift.saves", "launch": true},
+  {"names": ["downloads"], "key": "com.example.drift.downloads", "launch": false},
+  {"names": ["shaders"], "key": "com.example.drift.shaders", "launch": true}
+]}
