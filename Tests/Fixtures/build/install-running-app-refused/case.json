@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Installing\" - an app that's running is refused, naming its processes: any process whose executable is inside the app's bundle, one it started from inside it alike",
+    "docs/cli.md § \"wrappa build\" - --out: an app there that's running fails the build at the swap, and a failed build leaves what was there as it was",
+    "docs/swift-api.md § \"Failing\" - app-running: its processes"
+  ],
+  "about": "A process running from inside the app at the destination (a wineserver in SharedSupport/, not the app's own executable) fails the build at the swap, after its steps ran, naming the process; the old app is left as it was and no staging is left.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "same-bundle-id", "existing": "old/Built.app",
+                  "running": "Contents/SharedSupport/wineserver"},
+  "after": {"contents": {"$WORK/Out/Built.app/Contents/Resources/old.txt": "old\n"},
+            "listing": {"$WORK/Out": ["Built.app"], "$WORK/caches/staging": [], "$WORK/caches/staging-index": []}}
+}

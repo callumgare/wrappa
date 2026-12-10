@@ -1,0 +1,1 @@
+[{"$inOrder": [{"kind": "signing-finished"}, {"kind": "installed", "path": {"$matches": "/Out/Built\\.app$"}, "replaced": true}, {"kind": "build-finished", "outcome": "succeeded"}]}]

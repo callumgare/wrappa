@@ -98,8 +98,8 @@ something else allows it.
 
 ### When it's checked
 
-- **Planning checks every path a step names**, and so does `wrappa lint` for
-  what it can plan. A path that isn't allowed fails the [plan](glossary.md#plan), naming it, and
+- **Planning checks every path a step names**, and `APP --icon`'s, and so
+  does `wrappa lint` for what it can plan. A path that isn't allowed fails the [plan](glossary.md#plan), naming it, and
   says how it could be: allow it, pin it with `--checksum`, or give it as an
   input.
 - **A step checks again as it reads**, as a link can change between planning

@@ -1,0 +1,3 @@
+APP --default-id=com.example.merged
+EDIT Info.plist --create --plist=LSMinimumSystemVersion=26.0 --plist=CFBundlePackageType=APPL
+LAUNCH /usr/bin/true

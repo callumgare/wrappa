@@ -1,0 +1,2 @@
+[{"$inOrder": [{"kind": "step-finished", "outcome": "ran"}, {"kind": "build-finished", "outcome": "failed"}]},
+ {"$inOrder": [], "$only": {"kind": "installed"}}]

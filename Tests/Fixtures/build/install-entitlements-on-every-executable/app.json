@@ -1,0 +1,5 @@
+{"codesign-verify": "valid",
+ "signatures": {
+   ".": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]},
+   "MacOS/wrappa-launcher": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]},
+   "Resources/bin/tool": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]}}}

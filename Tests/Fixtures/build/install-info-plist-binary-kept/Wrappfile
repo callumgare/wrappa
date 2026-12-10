@@ -1,0 +1,3 @@
+APP --default-id=com.example.merged
+ADD source-Info.plist Info.plist
+LAUNCH /usr/bin/true

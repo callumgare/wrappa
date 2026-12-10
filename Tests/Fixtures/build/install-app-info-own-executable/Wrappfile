@@ -1,0 +1,2 @@
+APP --default-id=com.example.own --name=Own --executable=MacOS/own
+RUN mkdir -p MacOS && printf '#!/bin/sh\n' > MacOS/own && chmod 755 MacOS/own

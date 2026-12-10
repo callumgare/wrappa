@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Installing\" - .never refuses anything there",
+    "docs/swift-api.md § \"Describing a build\" - destination: checked before the first step"
+  ],
+  "about": "Given .never, even an app with the bundle id being built fails the build before its first step, and is left as it was.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "never", "existing": "old/Built.app"},
+  "after": {"contents": {"$WORK/Out/Built.app/Contents/Resources/old.txt": "old\n"}, "listing": {"$WORK/Out": ["Built.app"]}}
+}

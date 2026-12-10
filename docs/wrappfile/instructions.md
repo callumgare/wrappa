@@ -299,7 +299,9 @@ APP --executable=MacOS/second-chance-launcher \
     file already there. One elsewhere in the app is copied, not moved. One
     outside the app is read only if it's allowed, as an `ADD`'s source is:
     an allowed path, inside an input's path, or pinned by `--icon-checksum`
-    ([isolation.md](../isolation.md#paths-outside-the-app)).
+    ([isolation.md](../isolation.md#paths-outside-the-app)). It's checked
+    when planned, as a step's path is: one that isn't allowed fails the
+    plan at the `APP`.
   - **Why `Resources/`**: it's a limit of macOS, not a choice. The
     system looks for a bundle's icon only in its `Resources/` folder
     ([Apple's Information Property List Key Reference, `CFBundleIconFile`](https://developer.apple.com/library/archive/documentation/General/Reference/InfoPlistKeyReference/Articles/CoreFoundationKeys.html)).
@@ -389,8 +391,9 @@ APP --executable=MacOS/second-chance-launcher \
   `CFBundleExecutable` and wrappa's own).
   - **The other keys a bundle needs are set only when missing**:
     `CFBundlePackageType` (`APPL`), `CFBundleInfoDictionaryVersion` and
-    `LSMinimumSystemVersion`, which is raised to `15.0` when it's lower, as
-    the launcher needs macOS 15.
+    `LSMinimumSystemVersion`, which is raised to `15.0` when it's lower
+    (compared as a version, so `10.13` is lower), as the launcher needs
+    macOS 15.
   - **`CFBundleIconName` is removed whenever an icon is given** (by `APP`
     or the caller), as macOS would show the icon it names, the generic one,
     in place of `CFBundleIconFile`'s.

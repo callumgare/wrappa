@@ -1,0 +1,4 @@
+APP --default-id=com.example.install --name=Install
+RUN mkdir -p Resources && echo new > Resources/new.txt
+RUN ln -s /etc Resources/etc
+LAUNCH /usr/bin/true

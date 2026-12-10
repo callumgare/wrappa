@@ -1,0 +1,3 @@
+{"app-info": {"id": "com.example.info", "name": "Info",
+  "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"],
+  "executable": {"launcher": {"$matches": "."}}, "plan-format": "wrappa-plan/1"}}

@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Installing\" - .never refuses anything there",
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - installed: replaced is true when an app was there",
+    "docs/swift-api.md § \"Staging\" - the staging folder beside the destination is gone once the app is installed"
+  ],
+  "about": "Given .never and nothing at the destination, the app is installed, reported as replacing nothing, with nothing left beside it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "never"},
+  "after": {"listing": {"$WORK/Out": ["Built.app"], "$WORK/caches/staging": [], "$WORK/caches/staging-index": []}}
+}

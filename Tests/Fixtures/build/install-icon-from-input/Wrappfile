@@ -1,0 +1,4 @@
+INPUT icon-file --kind=host-relative-path
+APP --default-id=com.example.icon --icon=${input.icon-file}
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true

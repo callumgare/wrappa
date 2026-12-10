@@ -1,0 +1,7 @@
+APP --default-id=com.example.icon --icon=stage://art/Resources/made.icns
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+
+STAGE art
+  RUN mkdir -p Resources && echo made > Resources/made.icns
+END

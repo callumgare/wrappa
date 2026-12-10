@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - --icon-checksum: an icon that doesn't match fails the build"
+  ],
+  "about": "An icon that doesn't match its --icon-checksum fails the build, naming the icon, and nothing is installed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"icon-file": "$CASE_DIR/art/drift.icns"}},
+  "after": {"listing": {"$WORK/Out": []}}
+}

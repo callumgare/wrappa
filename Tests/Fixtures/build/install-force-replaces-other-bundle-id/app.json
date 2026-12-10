@@ -1,0 +1,2 @@
+{"files": {"Resources/new.txt": {"contents": "new\n"}, "Resources/old.txt": {"$absent": true}},
+ "info-plist": {"CFBundleIdentifier": "com.example.install"}}

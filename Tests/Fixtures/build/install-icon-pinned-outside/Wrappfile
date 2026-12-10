@@ -1,0 +1,4 @@
+INPUT icon-file --kind=text
+APP --default-id=com.example.icon --icon=${input.icon-file} --icon-checksum=sha256:dbdbfc4eea60c31dfdb68830dcf4393aa7e1fb5b64af6377e444c6c42e909203
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true

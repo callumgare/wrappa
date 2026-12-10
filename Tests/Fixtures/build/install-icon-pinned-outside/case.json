@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - --icon-checksum: one outside the app that it pins needs no other allowing",
+    "docs/wrappfile/instructions.md § \"APP\" - --icon: any other is copied in to Resources/<its file name>",
+    "docs/isolation.md § \"Paths outside the app\" - its contents are pinned by a checksum (APP --icon-checksum)"
+  ],
+  "about": "An icon outside the app, named by a text input (which allows nothing) and pinned by --icon-checksum, is read with nothing else allowing it, and copied in to Resources/.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"icon-file": "$CASE_DIR/art/drift.icns"}}
+}

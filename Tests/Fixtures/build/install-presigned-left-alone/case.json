@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"Signing\" - in an ad hoc build, one already signed ad hoc with exactly the entitlements it would be given (none, when it would be given none) is left as it is"
+  ],
+  "about": "A program already signed ad hoc with no entitlements, in an app given none, is left byte for byte as it was, its own identifier kept, and the app still verifies.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

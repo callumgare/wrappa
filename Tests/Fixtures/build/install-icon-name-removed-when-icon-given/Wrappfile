@@ -1,0 +1,4 @@
+APP --default-id=com.example.icon --icon=Resources/drift.icns
+EDIT Info.plist --create --plist=CFBundleIconName=AppIcon
+RUN mkdir -p Resources && echo icon > Resources/drift.icns
+LAUNCH /usr/bin/true

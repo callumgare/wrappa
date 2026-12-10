@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - the caller's icon wins (wrappa build --icon), as its id does",
+    "docs/cli.md § \"wrappa build\" - --icon: copied in to the app's Resources/, and allowed by being given"
+  ],
+  "about": "The caller's icon, outside the app and allowed by being given alone, wins over APP --icon: it's copied in to Resources/ and named by CFBundleIconFile.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "icon": "$CASE_DIR/art/caller.icns"}
+}

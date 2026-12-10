@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Describing a build\" - destination: checked before the first step, so an app there with another id fails the build at once",
+    "docs/swift-api.md § \"Installing\" - .sameBundleID refuses an app with another id, naming both",
+    "docs/swift-api.md § \"Failing\" - destination-taken: what's there, its bundle id"
+  ],
+  "about": "An app at the destination with another bundle id fails the build before its first step, naming both ids, and is left as it was.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "same-bundle-id", "existing": "old/Built.app"},
+  "after": {"contents": {"$WORK/Out/Built.app/Contents/Resources/old.txt": "old\n"},
+            "listing": {"$WORK/Out": ["Built.app"], "$WORK/caches/staging": [], "$WORK/caches/staging-index": []}}
+}

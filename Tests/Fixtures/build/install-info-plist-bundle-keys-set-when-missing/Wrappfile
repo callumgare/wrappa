@@ -1,0 +1,3 @@
+APP --default-id=com.example.merged --name=Merged
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true

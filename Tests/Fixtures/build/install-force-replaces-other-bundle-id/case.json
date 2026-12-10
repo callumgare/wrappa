@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Installing\" - .anything is --force",
+    "docs/cli.md § \"wrappa build\" - --force replaces whatever is at --out, whatever its id"
+  ],
+  "about": "Given .anything, an app at the destination with another bundle id is replaced.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "anything", "existing": "old/Built.app"},
+  "after": {"listing": {"$WORK/Out": ["Built.app"]}}
+}

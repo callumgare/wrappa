@@ -1,0 +1,3 @@
+APP --default-id=com.example.signed --entitlement=com.apple.security.cs.allow-jit
+RUN mkdir -p Resources/bin && cp /bin/echo Resources/bin/tool
+LAUNCH Resources/bin/tool hi

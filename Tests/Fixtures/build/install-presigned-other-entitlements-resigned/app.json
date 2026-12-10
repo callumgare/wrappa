@@ -1,0 +1,2 @@
+{"codesign-verify": "valid",
+ "signatures": {"Resources/bin/tool": {"ad-hoc": true, "entitlements": []}}}

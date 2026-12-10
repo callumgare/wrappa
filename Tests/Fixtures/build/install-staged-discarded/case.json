@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Staging\" - discard() removes it"
+  ],
+  "about": "A staged app discarded leaves nothing in the caches' staging folder, and nothing installed.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "staged": [
+    {"discard": true},
+    {"check": {"listing": {"$WORK/caches/staging": [], "$WORK/Out": []}}}
+  ]
+}

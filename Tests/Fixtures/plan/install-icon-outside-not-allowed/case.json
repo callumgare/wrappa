@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - --icon: one outside the app is read only if it's allowed, as an ADD's source is",
+    "docs/isolation.md § \"When it's checked\" - a path that isn't allowed fails the plan, naming it"
+  ],
+  "about": "An icon outside the app named by a text input, which allows nothing, with no checksum and no allowed path, fails the plan at the APP.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {"icon-file": "$CASE_DIR/art/drift.icns"}}
+}

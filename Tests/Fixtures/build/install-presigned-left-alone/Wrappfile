@@ -1,0 +1,3 @@
+APP --default-id=com.example.signed
+ADD tool Resources/bin/tool
+LAUNCH Resources/bin/tool hi

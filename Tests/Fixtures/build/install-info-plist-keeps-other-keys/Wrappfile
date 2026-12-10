@@ -1,0 +1,3 @@
+APP --default-id=com.example.merged --name=Merged
+EDIT Info.plist --create --plist=NSHighResolutionCapable:bool=true --plist=CFBundleShortVersionString=1.2 --plist=CFBundleIdentifier=com.example.wrong --plist=CFBundleName=Wrong
+LAUNCH /usr/bin/true

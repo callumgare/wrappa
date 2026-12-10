@@ -162,6 +162,74 @@ entry building the case again, in order.
   area), matches a string the regex finds a match in, such as a layer key
   in hex: `{"key": {"$matches": "^[0-9a-f]+$"}}`.
 
+### Installing
+
+A case about where the app goes, and what it is once it's there (the
+`install-` cases), may also have these. **M3g teaches the runner this
+format**; until then the cases that use it are pending.
+
+- **`$WORK`**, replaced in `case.json` and the expected files, is the
+  test's temporary folder. The app is installed in `$WORK/Out/`, and the
+  caches are `$WORK/caches/` (`.isolated(at:)`), which holds staging and
+  the staging index too (`staging/`, `staging-index/`), so nothing reaches
+  the real `~/Library/Caches`, `~/Applications` or `/Applications`.
+- **`case.json`'s `destination`**: `{"path": "Out/Drift.app", "replacing":
+  "same-bundle-id", "existing": "old/Drift.app", "running":
+  "Contents/SharedSupport/wineserver"}`, every key optional.
+  - `path` is from `$WORK` (`Out/Built.app` without one).
+  - `replacing` is `BuildRequest.Destination.replacing`:
+    `same-bundle-id` (the default), `anything` or `never`.
+  - `existing`, a file or folder of the case's, is copied to `path`
+    before the build, as what's already there.
+  - `running`, a path in it, is where the test helper
+    (`wrappa-test-helper`) is copied and started from
+    (`<path> --tag=<case name> sleep 300`) before the build, so a process
+    is running from inside the app. It's killed once the case has run,
+    whatever happened.
+- **`case.json`'s `prepare`**, done before the `Wrappa` is made (whose
+  `init` removes abandoned staging): `copy` (`{"<path>": "<case file or
+  folder>"}`) and `write` (`{"<path>": "<text>"}`), its folders made, each
+  path absolute once placeholders are replaced. A staging folder a crash
+  left is planted this way, with its index entry.
+- **`case.json`'s `staged`**: the build is started with `startBuild(_:)`
+  and no destination, and its result, a staged app, is given these, in
+  order:
+  - `{"install": "<path from $WORK>", "replacing": "…"}`:
+    `install(at:replacing:)`;
+  - `{"discard": true}`: `discard()`;
+  - `{"place": {"<path from $WORK>": "<case file or folder>"}}`: copied
+    there, replacing what's there, as an app put at a destination after the
+    build;
+  - `{"start-running": "<path from $WORK>"}`: the test helper copied there
+    and started, as `destination`'s `running` is; `{"stop-running": true}`
+    kills it and waits for it to end;
+  - `{"new-wrappa": true}`: another `Wrappa` made over the same caches;
+  - `{"check": {…}}`: checked then, as `after`'s `listing` and `contents`.
+
+  An `install` or `discard` may have `error`, as `error.json` states one:
+  that call must fail so. Without it, the call must succeed. `app.json`,
+  `expected-files/` and `expected-plists/` are checked against the app the
+  last `install` put in place.
+- **`after`'s `listing`**: `{"<path>": ["<name>", …]}`, the names a folder
+  holds, hidden ones included, sorted, and none more (a folder that isn't
+  there holds none). `{"$WORK/Out": ["Built.app"]}` says no staging was
+  left beside the app. **`after`'s `contents`**: `{"<path>": "<text>"}`, a
+  file that must hold exactly this, as an app that was there and must be
+  left as it was.
+- **`request`'s `icon`**: `BuildRequest.app.icon`, as `--icon` gives it.
+- **`app.json`** may also have:
+  - `info-plist-format`: `"xml"` or `"binary"`, the format of the app's
+    `Info.plist`;
+  - `app-info`: what `AppInfo(at:)` reads from the app, as
+    `{"id", "name", "entitlements": [<sorted>], "executable": {"launcher":
+    "<revision>"} | {"program": "MacOS/…"}, "plan-format"}`, the plan's
+    `app` names them ([planning.md § "Its schema"](../../docs/building/planning.md#its-schema)),
+    `null` for what it doesn't have;
+  - `signatures`: `{"<path from Contents/, or . for the app>": {"ad-hoc",
+    "identifier", "entitlements": [<sorted keys>], "runtime"}}`, each
+    signature as `codesign --display` reads it (`runtime`: the hardened
+    runtime flag).
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

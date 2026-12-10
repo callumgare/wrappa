@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"APP\" - an Info.plist the tree already has keeps its other keys, and only the keys APP and wrappa set are replaced"
+  ],
+  "about": "An Info.plist a step made keeps its own keys and their types; the bundle id and name it set are replaced by APP's.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

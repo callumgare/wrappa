@@ -1,0 +1,3 @@
+APP --default-id=com.example.install --name=Install
+RUN mkdir -p Resources && echo new > Resources/new.txt
+LAUNCH /usr/bin/true

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Reading an app\" - its executable: wrappa's launcher, or the program APP --executable named"
+  ],
+  "about": "AppInfo of an app with APP --executable names that program as its executable, and no launcher.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

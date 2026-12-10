@@ -55,7 +55,8 @@ let wrappa = try Wrappa(configuration: .init(
   [download cache](building/caching.md#the-download-cache) shared by every
   account, with the account's own as its fallback. **`.isolated(at:)`**
   keeps both in one folder of the caller's, shared with nothing, as a test
-  wants.
+  wants, and [staging](#staging) and its index too (`staging/`,
+  `staging-index/` in it).
 - **A download provider** is asked for a pinned file by its checksum before
   the download cache and the network: `func file(for: Checksum) async throws -> URL?`.
   What it gives is checked against the checksum as any download is
@@ -220,6 +221,8 @@ build first and ask where to save afterwards.
   where the layers are, then cloned into staging, or copied when staging
   is on another volume, which the plan's space estimate counts for that
   volume ([building/planning.md § "The space it needs"](building/planning.md#the-space-it-needs)).
+  Installing or discarding the app removes its staging folder, so nothing
+  is left beside the destination or in the caches.
 - **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
   and `discard()` removes it. One dropped without either is removed when
   the process ends.
@@ -240,10 +243,18 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
 - **The app is moved in under a hidden name, then swapped into place in one
   step** (`replaceItemAt`), so a failure leaves the app that was there as it
   was.
-- **What may be replaced** is `replacing`'s: `.sameBundleID` refuses an app
-  with another id, naming both, as `wrappa build --out` does
-  ([cli.md § "wrappa build"](cli.md#wrappa-build)); `.anything` is
-  `--force`; `.never` refuses anything there.
+- **What may be replaced** is `replacing`'s: `.sameBundleID` replaces only
+  an app with the same id, refusing one with another id, naming both, as
+  `wrappa build --out` does ([cli.md § "wrappa build"](cli.md#wrappa-build)),
+  and anything else there (a file, a folder that isn't an app, an app with
+  no id), which has no id to match; `.anything` is `--force`; `.never`
+  refuses anything there.
+- **A failed install leaves the app staged**: `install(at:replacing:)`
+  that's refused (`destination-taken`, `app-running`) or fails leaves the
+  `StagedApp` as it was, so the caller can install it again once the
+  person has quit the app, or discard it. A build given a destination
+  that fails at the install removes its staging, as a failed build does,
+  leaving what was there as it was.
 - **An app that's running is refused**, naming its processes: any process
   whose executable is inside the app's bundle, the app's own and one it
   started from inside it (a `wineserver` in `SharedSupport/`) alike. The

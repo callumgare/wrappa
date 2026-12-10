@@ -1,0 +1,3 @@
+APP --default-id=com.example.icon --icon=Resources/own.icns
+RUN mkdir -p Resources && echo own > Resources/own.icns
+LAUNCH /usr/bin/true

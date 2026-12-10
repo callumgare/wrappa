@@ -1,0 +1,3 @@
+APP --default-id=com.example.info --name=Info --entitlement=com.apple.security.cs.disable-library-validation --entitlement=com.apple.security.cs.allow-jit
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true

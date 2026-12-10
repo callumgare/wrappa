@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Installing\" - an app that's running is refused, naming its processes; the caller asks the person to quit it; a failed install leaves the app staged",
+    "docs/swift-api.md § \"Failing\" - app-running: its processes"
+  ],
+  "about": "Installing over an app with a process running from inside it fails with app-running and leaves the old app as it was; once the process ends, installing the same staged app again replaces it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "staged": [
+    {"place": {"Out/Later.app": "old/Later.app"}},
+    {"start-running": "Out/Later.app/Contents/SharedSupport/wineserver"},
+    {"install": "Out/Later.app", "replacing": "same-bundle-id",
+     "error": {"code": "app-running", "message-contains": ["wineserver"]}},
+    {"check": {"listing": {"$WORK/Out": ["Later.app"]}, "contents": {"$WORK/Out/Later.app/Contents/Resources/old.txt": "old\n"}}},
+    {"stop-running": true},
+    {"install": "Out/Later.app", "replacing": "same-bundle-id"}
+  ]
+}

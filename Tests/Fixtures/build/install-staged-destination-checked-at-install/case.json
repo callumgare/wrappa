@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Describing a build\" - destination: checked again when the app is installed",
+    "docs/swift-api.md § \"Installing\" - .sameBundleID refuses an app with another id, naming both; a failed install leaves the app staged",
+    "docs/swift-api.md § \"Installing\" - .anything is --force"
+  ],
+  "about": "An app with another id put at the destination after the build is refused when the staged app is installed there, and left as it was; the app stays staged, so installing it with .anything then replaces it.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "staged": [
+    {"place": {"Out/Later.app": "other/Later.app"}},
+    {"install": "Out/Later.app", "replacing": "same-bundle-id",
+     "error": {"code": "destination-taken", "message-contains": ["com.example.other", "com.example.install"]}},
+    {"check": {"listing": {"$WORK/Out": ["Later.app"]}, "contents": {"$WORK/Out/Later.app/Contents/Resources/old.txt": "old\n"}}},
+    {"install": "Out/Later.app", "replacing": "anything"},
+    {"check": {"listing": {"$WORK/Out": ["Later.app"], "$WORK/caches/staging": []}}}
+  ]
+}

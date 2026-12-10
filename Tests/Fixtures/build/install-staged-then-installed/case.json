@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Staging\" - every build ends with the app complete and signed in staging; without a destination it's in the caches, and installed when the caller says",
+    "docs/swift-api.md § \"Installing\" - StagedApp.install(at:replacing:) puts the app in place"
+  ],
+  "about": "A build with no destination leaves the app staged in the caches' staging folder, complete and signed, and nothing at any destination; installing it later puts it in place and leaves no staging.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "staged": [
+    {"check": {"listing": {"$WORK/caches/staging": [{"$matches": "."}], "$WORK/Out": []}}},
+    {"install": "Out/Later.app", "replacing": "same-bundle-id"},
+    {"check": {"listing": {"$WORK/Out": ["Later.app"], "$WORK/caches/staging": []}}}
+  ]
+}

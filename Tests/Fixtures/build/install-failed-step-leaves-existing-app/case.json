@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/cli.md § \"wrappa build\" - --out: a failed build leaves what was there as it was",
+    "docs/swift-api.md § \"Installing\" - a failure leaves the app that was there as it was"
+  ],
+  "about": "A build that fails at a step leaves the app at the destination as it was, and no staging beside it or in the caches.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "destination": {"path": "Out/Built.app", "replacing": "same-bundle-id", "existing": "old/Built.app"},
+  "after": {"contents": {"$WORK/Out/Built.app/Contents/Resources/old.txt": "old\n"},
+            "absent": ["$WORK/Out/Built.app/Contents/Resources/new.txt"],
+            "listing": {"$WORK/Out": ["Built.app"], "$WORK/caches/staging": [], "$WORK/caches/staging-index": []}}
+}

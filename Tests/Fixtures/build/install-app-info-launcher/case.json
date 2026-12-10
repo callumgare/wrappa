@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Reading an app\" - AppInfo reads a built app: its bundle id, name, entitlements and executable, and, for one with wrappa's launcher, the launcher's revision and its launch's plan format"
+  ],
+  "about": "AppInfo reads back the installed app's id, name, entitlements (from its signature), wrappa's launcher with its revision, and the plan format of its launch.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}
