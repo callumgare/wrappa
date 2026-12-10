@@ -121,10 +121,12 @@ extension Builder {
   private static func started(
     _ pid: pid_t, path: String, runner: RunnerProcess, container: Container
   ) -> String? {
-    guard container.members().contains(pid) else {
+    // Read once, and checked to be in the sandbox, so the process kept is the one checked:
+    // docs/implementation-notes.md § "Programs a handler names"
+    guard let found = container.member(pid) else {
       return "it isn't a process its work started"
     }
-    runner.started(path: path, pid: pid)
+    runner.started(path: path, identity: found.identity)
     return nil
   }
 
@@ -335,16 +337,21 @@ extension Builder {
           at: Self.origin(entry.at, via: entry.via)),
         let runner = started.runner, runner.isAlive
       else { return "process \(index) (\(named)) isn't alive" }
-      // Only programs its command started, in its sandbox, are handed over:
+      // Only programs its command started, in its sandbox, are handed over, each to the
+      // process named alone, and only while that process can't be stopping, so none is
+      // left with no one to end it:
       // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
-      let refused = container.handOver(pids)
+      let key = ObjectIdentifier(runner)
+      guard
+        let refused = runner.adopt(
+          container.share(for: key), handing: { container.handOver(pids, to: key) })
+      else {
+        return "process \(index) (\(named)) is being stopped"
+      }
       guard refused.isEmpty else {
         return "\(refused.map(String.init).joined(separator: ", ")) "
           + (refused.count == 1 ? "isn't a program" : "aren't programs")
           + " its command started"
-      }
-      guard runner.adopt(container) else {
-        return "process \(index) (\(named)) is being stopped"
       }
       return nil
     }

@@ -1,0 +1,1 @@
+{"exit-status": 0, "files": {"$HOME/b-alive.txt": {"type": "file", "contents": "alive\n"}, "$HOME/after-stop.txt": {"type": "file", "contents": "runner-launch-two-b-$RUN\n"}}}

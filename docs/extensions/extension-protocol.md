@@ -748,7 +748,9 @@ a code instruction's work
   and they're stopped with that process. From then on they, and everything
   they start, before and after, belong to that process, at build and at
   launch alike: its `STOP`, the end of its stage, the build's end or the
-  launch's quit end all of it (clarified 2026-12-11).
+  launch's quit end all of it (clarified 2026-12-11). Programs handed to
+  two processes stay each one's: one's `STOP` never ends what was handed to
+  the other (clarified 2026-12-11).
 - **It's not declared**, as which programs start is the work's own to know.
   Naming a process the handler doesn't run, or one not alive, is answered
   with an `error`. So is a pid that isn't a program its command started (in

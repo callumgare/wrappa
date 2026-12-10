@@ -108,8 +108,10 @@ extension LaunchSession {
   private static func started(
     _ pid: pid_t, path: String, runner: RunnerProcess, step: LaunchHanded
   ) -> String? {
-    guard step.isStepMember(pid) else { return "it isn't a process its work started" }
-    runner.started(path: path, pid: pid)
+    // Read once, and checked to be the step's, so the process kept is the one checked:
+    // docs/implementation-notes.md § "Programs a handler names"
+    guard let found = step.member(pid) else { return "it isn't a process its work started" }
+    runner.started(path: path, identity: found.identity)
     return nil
   }
 
@@ -300,15 +302,20 @@ extension LaunchSession {
       return "process \(index) (\(named)) isn't one it runs"
     }
     guard runner.isAlive else { return "process \(index) (\(named)) isn't alive" }
-    // Only programs its command started, of its step's, are handed over:
+    // Only programs its command started, of its step's, are handed over, each to the
+    // process named alone, and only while that process can't be stopping, so none is left
+    // with no one to end it:
     // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
-    let refused = handed.handOver(pids)
+    let key = ObjectIdentifier(runner)
+    guard
+      let refused = runner.adopt(
+        handed.share(for: key), handing: { handed.handOver(pids, to: key) })
+    else { return "process \(index) (\(named)) is being stopped" }
     guard refused.isEmpty else {
       return "\(refused.map(String.init).joined(separator: ", ")) "
         + (refused.count == 1 ? "isn't a program" : "aren't programs")
         + " its command started"
     }
-    guard runner.adopt(handed) else { return "process \(index) (\(named)) is being stopped" }
     return nil
   }
 

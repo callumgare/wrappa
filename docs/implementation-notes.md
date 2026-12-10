@@ -862,21 +862,40 @@ as wrappa, unsandboxed, later signals them.
 - **A pid is remembered with its start time** (`ProcessIdentity`,
   `proc_pidinfo`'s `pbi_start_tvsec`/`usec`), and signalled only while a
   process with that pid started then: never another process that has the
-  pid since.
-- **Programs handed over are tracked by their `Lineage`**: the programs
-  named, what has them as a parent, and anything in a process group or
-  session of their own (one no other of the step's processes was in when
-  they were handed over). What's found is remembered each time it's looked
-  for (every 250 ms while the `RUN` runs, and at each of its clean-up's
-  looks), so a child stays found once its parent ends. Once the `RUN` is
-  over, everything left of its step is the started process's: in a build,
-  the rest of its sandbox was ended by then, and nothing else can join it;
-  at launch, the rest was waited for. The started process's stop, the
-  launch's quit and the build's end then end all of it, and only then are
-  the `RUN`'s marker and control files removed. A descendant that leaves
-  its session through a parent that ends before it's ever looked at is
-  counted as the `RUN`'s own: best effort, as containment is
+  pid since. The identity is read before the pid is checked to be the
+  step's and confirmed after, so what's kept is the process that was
+  checked (*M5e's second review, 2026-12-11*).
+- **Programs handed over are tracked by a lineage for each started
+  process** (`Lineages`, one for each process programs were handed to, so
+  `STOP` of one never ends what was handed to another; *M5e's second
+  review, 2026-12-11*): the programs named, what has them as a parent, and
+  anything in a process group or session of their own (one no other of the
+  step's processes, those handed to another process included, was in when
+  they were handed over). A process two lineages could claim goes by its
+  parent first, then to the first handed programs. What's found is
+  remembered each time it's looked for (every 250 ms while the `RUN` runs,
+  and at each of its clean-up's looks), so a child stays found once its
+  parent ends. Once the `RUN`'s own has ended (sealed), everything left of
+  its step is the started processes': in a build, the rest of its sandbox
+  was ended by then, and nothing else can join it; at launch, the rest was
+  waited for, and a step that fails first isn't sealed. What no lineage
+  finds once it's sealed is each of them's, as it can only have come from
+  what was handed over; while more than one shares the step, it's still
+  looked at every 250 ms. The started process's stop, the launch's quit
+  and the build's end then end all of it, and only then are the `RUN`'s
+  marker and control files removed. A descendant that leaves its session
+  through a parent that ends before it's ever looked at is counted as the
+  `RUN`'s own while the `RUN` runs: best effort, as containment is
   ([isolation.md](isolation.md)).
+- **A process is handed programs only while it can't be stopping**: the
+  hand-over happens under the started process's own lock, after checking
+  it isn't being stopped, so a refused `belongs-to` leaves its pids the
+  `RUN`'s, ended by its clean-up, never held by no one (*M5e's second
+  review, 2026-12-11*).
+- **A handled `RUN`'s `--timeout` never signals what it handed over**: at
+  launch, what each step handed is taken before its work is cancelled,
+  and its own processes get `SIGTERM` and the full grace (the timer isn't
+  cut short) before `SIGKILL` (*M5e's second review, 2026-12-11*).
 - **The handler's own session is spared what it handed over**: ending a
   handler's process signals its group and session
   ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)),
