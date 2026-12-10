@@ -177,7 +177,8 @@ final class PreparedFixture: @unchecked Sendable {
       process.standardError = FileHandle.nullDevice
       try process.run()
       started.append(process)
-      let deadline = Date().addingTimeInterval(10)
+      // A minute: a full run starts many new programs at once, each slow to start.
+      let deadline = Date().addingTimeInterval(60)
       var pid: String?
       while pid == nil && Date() < deadline {
         let text = (try? String(contentsOf: ready, encoding: .utf8)) ?? ""

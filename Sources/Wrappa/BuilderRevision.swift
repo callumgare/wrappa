@@ -3,5 +3,5 @@
 /// The builder's revision: a hash of Package.swift and everything under Sources/, which
 /// every layer key holds (docs/building/layers.md § "Build layers").
 enum BuilderRevision {
-  static let value = "ee8b9ec2a2b4048a"
+  static let value = "2d88edbb6e45bc69"
 }

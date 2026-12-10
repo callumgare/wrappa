@@ -453,7 +453,9 @@ with a `server` does (`$CASE_DIR` is the copy), in `mac` (given without
 - **`handler-time-limit`**: seconds, given to the `Wrappa` in place of the
   time limits on `hello` and the asking actions, as a debug build's
   `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (implementation-notes.md § "Code
-  instructions").
+  instructions"). Without it, a fixture's `Wrappa` gives `hello` a minute
+  rather than 10 s, as a full run starts so many new programs at once that
+  a handler can be slow to start.
 - **`beside`**: `{"<name>": "<text>"}`, files written in the folder that
   holds the case's copy, which is outside what the build may read.
 - **`after`**'s `absent`, paths that mustn't be there.

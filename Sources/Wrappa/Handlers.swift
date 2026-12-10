@@ -208,6 +208,15 @@ extension Wrappa {
     await handlers.endHooks()
   }
 
+  /// The same `Wrappa`, its handlers given `limit` to answer `hello`, the other limits
+  /// the standard ones: a test's, as a full run starts so many new programs at once that
+  /// one can take longer than the 10 s a `Wrappa` gives to start and answer.
+  func withHelloTimeLimit(_ limit: Duration) throws -> Wrappa {
+    var limits = HandlerHost.TimeLimits.standard
+    limits.hello = limit
+    return try Wrappa(configuration: configuration, handlerTimeLimits: limits)
+  }
+
   /// The same `Wrappa`, its handlers given `limit` to answer `hello` and each asking
   /// action: a test's, so cases running at once don't shorten each other's.
   func withHandlerTimeLimit(_ limit: Duration) throws -> Wrappa {
