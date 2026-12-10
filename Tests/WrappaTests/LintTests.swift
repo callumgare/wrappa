@@ -21,7 +21,10 @@ private func lint(_ text: String) async throws -> [String] {
 @Suite struct LintPlanningTests {
   /// @see docs/cli.md § "Check ids" - not-yet-supported, never silently
   @Test func whatIsntPlannedYetIsSaidSo() async throws {
-    #expect(try await lint("RUN --prefix=x true\nLAUNCH /usr/bin/true") == ["not-yet-supported@1"])
+    // A RUN's foreign option was the example until M5e: it's now a command runner's, or
+    // unknown-option (docs/extensions/extension-points.md § "Its options").
+    let text = "CONST p = \"x\"\nUSE ${const.p}\nLAUNCH /usr/bin/true"
+    #expect(try await lint(text) == ["not-yet-supported@2"])
   }
 
   /// Lint runs on a task's small stack: nothing deep may recurse past the limit.
