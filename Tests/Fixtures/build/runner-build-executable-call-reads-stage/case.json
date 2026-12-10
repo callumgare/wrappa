@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"Command runners\" - its own: it's then asked for the command's steps, given the RUN's options, and its execute steps' work is done as a code instruction's is",
+    "docs/wrappfile/paths.md § \"`stage://`\" - a stage it names is built first"
+  ],
+  "about": "An executable runner's execute step declares an ADD call from another stage: the stage is built before the RUN it handles, as for a code instruction's call, and the call adds the file.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {
+    "bin/wine": "rules.json"
+  }
+}

@@ -558,8 +558,11 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   `RUN`'s step, so they're kept and restored as one layer (clarified
   2026-12-10). The `RUN`'s options apply to them: its mounts are in place
   for all of them, and its `--uses` and `--network` are added to each
-  `RUN`'s and `START`'s own (a `--network` only where it gives none). A
-  block can't run a `START`'s command, or one run as a process, as only an
+  `RUN`'s and `START`'s own (a `--network` only where it gives none). What
+  they reach is the `RUN`'s step's: a stage one adds or mounts from is
+  built before it, and a store one reaches is reached by the step, as an
+  executable runner's steps' and their calls' are (clarified 2026-12-11).
+  A block can't run a `START`'s command, or one run as a process, as only an
   executable handler says which program it started: it fails the plan
   (`not-one-process-step`).
 - **An executable handler** with `--match` is asked only about the commands

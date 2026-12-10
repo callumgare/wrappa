@@ -185,7 +185,8 @@ extension Planning {
     (flow.runOptionsAdded, flow.runnersPlanning) = saved
     problems += found
     guard found.isEmpty else { return nil }
-    return PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: made)
+    return Self.lifted(
+      PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: made))
   }
 
   /// A block's steps in a launch, as launch nodes, given its `${handler.…}` and params.
@@ -268,11 +269,18 @@ extension Planning {
             + "\(executes.count { $0.process }) marked", location: location))
       return nil
     }
-    var handling = PlannedHandling(
-      point: .commandRunner, by: registration.by, handler: handler, steps: made)
-    for step in made {
-      handling.stores.merge(step.stores) { first, _ in first }
-      handling.stageSources.merge(step.stageSources) { first, _ in first }
+    return Self.lifted(
+      PlannedHandling(point: .commandRunner, by: registration.by, handler: handler, steps: made))
+  }
+
+  /// A runner's handling, the stores and stages its steps and their calls reach its own,
+  /// so its `RUN`'s step's: they're part of it, run with its context
+  /// (docs/extensions/extension-points.md § "Its forms").
+  static func lifted(_ handling: PlannedHandling) -> PlannedHandling {
+    var handling = handling
+    for step in handling.steps {
+      handling.stores.merge(step.storesReached) { first, _ in first }
+      handling.stageSources.merge(step.stageSourcesReached) { first, _ in first }
     }
     return handling
   }

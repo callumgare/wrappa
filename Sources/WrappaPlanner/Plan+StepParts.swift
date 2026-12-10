@@ -295,3 +295,19 @@ extension PlannedStep {
     return step
   }
 }
+
+extension PlannedStep {
+  /// The stores it and its parts reach, by the name each writes it under, its own first.
+  var storesReached: [String: PlannedStore] {
+    parts.reduce(into: stores) { found, part in
+      found.merge(part.storesReached) { first, _ in first }
+    }
+  }
+
+  /// The `stage://` sources it and its parts mount, its own first.
+  var stageSourcesReached: [String: String] {
+    parts.reduce(into: stageSources) { found, part in
+      found.merge(part.stageSourcesReached) { first, _ in first }
+    }
+  }
+}

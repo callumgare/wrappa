@@ -1,0 +1,8 @@
+STORE defaults --retention=cache --key=com.example.runner.defaults
+REGISTER COMMAND-RUNNER --match=^install\s
+  ADD store://defaults/drift.ini Resources/added.ini
+END
+APP --default-id=com.example.runner
+RUN mkdir Resources
+RUN install setup.iss
+LAUNCH /usr/bin/true

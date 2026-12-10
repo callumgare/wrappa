@@ -1,0 +1,6 @@
+REGISTER COMMAND-RUNNER --match=^install\s
+  ADD $SERVER/table.txt Resources/table.txt
+END
+APP --default-id=com.example.runner-build-block-download
+RUN install setup.iss
+LAUNCH /usr/bin/true

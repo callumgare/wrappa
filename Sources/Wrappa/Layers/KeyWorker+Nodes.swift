@@ -17,8 +17,8 @@ extension KeyWorker {
     for name in Self.writtenByNeed(node) {
       if let store = node.stores[name] { found.insert(Self.identity(store)) }
     }
-    // What an execute step's calls write, as they're part of it.
-    for call in (node.execute?.calls ?? []).flatMap(\.executed) {
+    // What the steps run as part of it write: calls, a runner's steps.
+    for call in Self.partsRun(node) {
       found.formUnion(writable(call))
     }
     return found

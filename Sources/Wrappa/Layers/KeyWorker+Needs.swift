@@ -66,7 +66,28 @@ extension KeyWorker {
       handlingCalls.append(.array(found))
     }
     if !handlingCalls.isEmpty { inputs["handled-by-calls"] = .array(handlingCalls) }
+    // docs/extensions/extension-points.md § "Its forms" - a command runner's steps are
+    // part of its RUN's step: what each reads beside the tree, as a call's is.
+    var runnerSteps: [JSONValue] = []
+    for handling in node.handledBy where handling.point == .commandRunner {
+      guard
+        let found = await callInputs(
+          handling.steps, before: parent, index: index, position: position, written: written,
+          contents: contents)
+      else { return nil }
+      runnerSteps.append(.array(found))
+    }
+    if !runnerSteps.isEmpty { inputs["runner-steps"] = .array(runnerSteps) }
     return inputs
+  }
+
+  /// The steps run as part of a node's: an execute step's calls, a scheme's download's
+  /// calls and a command runner's steps, each as the steps it runs.
+  static func partsRun(_ node: PlannedStep) -> [PlannedStep] {
+    let handled = node.handledBy.flatMap {
+      $0.calls + ($0.point == .commandRunner ? $0.steps : [])
+    }
+    return ((node.execute?.calls ?? []) + handled).flatMap(\.executed)
   }
 
   /// An execute step's calls in its key, each as its own node's key would hold what it
@@ -89,13 +110,14 @@ extension KeyWorker {
         "path": call.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
         "unpacker": call.unpacker.map(JSONValue.string) ?? .null,
       ]
-      if let inner = call.execute?.calls {
-        guard
-          let nested = await callInputs(
-            inner, before: parent, index: index, position: position, written: written,
-            contents: contents)
-        else { return nil }
-        entry = entry.setting("calls", .array(nested))
+      // What's part of it in turn: its own calls, its scheme's calls, its runner's steps.
+      guard
+        let nested = await everyCallInputs(
+          call, before: parent, index: index, position: position, written: written,
+          contents: contents)
+      else { return nil }
+      for (key, value) in nested.sorted(by: { $0.key < $1.key }) {
+        entry = entry.setting(key, value)
       }
       found.append(entry)
     }

@@ -1,0 +1,8 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-call-stage
+RUN wine setup.exe
+LAUNCH /usr/bin/true
+
+STAGE tools
+  RUN mkdir -p Resources && echo made-by-tools > Resources/note.txt
+END

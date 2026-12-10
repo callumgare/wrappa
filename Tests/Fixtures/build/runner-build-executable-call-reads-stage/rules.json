@@ -1,0 +1,3 @@
+[{"when": {"provider": "command-runner", "action": "resolve", "phase": "plan", "command": "wine setup.exe"}, "answer": {"handle": true}},
+ {"when": {"provider": "command-runner", "action": "describe", "phase": "plan", "command": "wine setup.exe"}, "answer": {"steps": [{"execute": {}, "label": "install", "needs": {}, "calls": [{"instruction": "ADD", "options": [], "arguments": ["stage://tools/Resources/note.txt", "Resources/note.txt"]}]}]}},
+ {"when": {"provider": "command-runner", "action": "execute", "phase": "build"}, "do": [{"request": {"action": "call", "instruction": "ADD", "options": [], "arguments": ["stage://tools/Resources/note.txt", "Resources/note.txt"]}, "expect": {"ok": true}}], "answer": {}, "times": 1}]

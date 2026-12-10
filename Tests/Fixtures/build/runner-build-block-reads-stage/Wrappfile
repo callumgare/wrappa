@@ -1,0 +1,10 @@
+REGISTER COMMAND-RUNNER --match=^install\s
+  ADD stage://tools/Resources/note.txt Resources/note.txt
+END
+APP --default-id=com.example.runner-build-block-reads-stage
+RUN install setup.iss
+LAUNCH /usr/bin/true
+
+STAGE tools
+  RUN mkdir -p Resources && echo made-by-tools > Resources/note.txt
+END

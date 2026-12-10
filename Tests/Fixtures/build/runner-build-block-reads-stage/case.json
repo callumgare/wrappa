@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step",
+    "docs/wrappfile/paths.md § \"`stage://`\" - a stage it names is built first",
+    "docs/building/layers.md § \"What a source adds to a key\" - stage://<stage>/<path> is in the key as that stage's last key"
+  ],
+  "about": "A block runner's step adds from another stage: the stage is built before the RUN it handles, as it would be for the RUN itself, and the file is added; when that stage changes, the RUN's key does, so it runs again rather than restoring a stale copy.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "builds": [
+    {},
+    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}
+  ]
+}

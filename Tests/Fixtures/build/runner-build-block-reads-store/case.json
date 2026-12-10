@@ -1,0 +1,13 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its forms\" - a block's steps run in the RUN's place, part of its step",
+    "docs/building/layers.md § \"What a source adds to a key\" - store://<store>/<path> is in the key as the store's identity, and a fingerprint of what it holds unless rebuild-on-contents-change=false"
+  ],
+  "about": "A block runner's step adds a store:// path: the store is the handled RUN's to reach, and what it holds is in the RUN's layer key, so changing it runs the RUN again rather than restoring a stale copy.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
+  "builds": [
+    {"before": {"write": {"$HOME/Library/Caches/com.example.runner/stores/com.example.runner.defaults/contents/drift.ini": "width=800\n", "$HOME/Library/Caches/com.example.runner/stores/com.example.runner.defaults/store.json": "{\"format\": \"wrappa-store/1\", \"key\": \"com.example.runner.defaults\", \"retention\": \"cache\", \"shared-by\": \"app-bundle-id\", \"app\": \"com.example.runner\", \"lock\": null}\n"}}},
+    {"before": {"write": {"$HOME/Library/Caches/com.example.runner/stores/com.example.runner.defaults/contents/drift.ini": "width=1024\n"}}}
+  ]
+}

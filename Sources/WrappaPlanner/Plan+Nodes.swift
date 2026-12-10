@@ -373,10 +373,16 @@ extension PlannedStep {
       if let (stage, _) = StagePath.split(source), !names.contains(stage) { names.append(stage) }
     }
     // An execute step's calls are part of it: the stages they read are built before it.
-    // A use's, a call's, are its steps'.
-    for call in (execute?.calls ?? []) + (codeSteps ?? []) + handledBy.flatMap(\.calls) {
+    // A use's, a call's, are its steps'; a handled RUN's, its runner's steps'.
+    for call in parts {
       for stage in call.stagesNeeded where !names.contains(stage) { names.append(stage) }
     }
     return names
+  }
+
+  /// The steps that are part of it: an execute step's calls, a code instruction's use's
+  /// steps, and what handles it: a command runner's steps, a scheme's calls.
+  var parts: [PlannedStep] {
+    (execute?.calls ?? []) + (codeSteps ?? []) + handledBy.flatMap { $0.steps + $0.calls }
   }
 }

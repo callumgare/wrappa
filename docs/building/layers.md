@@ -34,7 +34,11 @@ What a build makes that the next build would make the same is kept as a
     [unpacker](../glossary.md#unpacker) that handles it): the hash of its executable or bundle, or
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
     declared calls. A registered handler that's a block is in the key as its
-    steps are, planned. A path scheme counts whether it downloads what the
+    steps are, planned. A command runner's steps (a block's, or those its
+    program answered with, and their calls) are part of the step: each is
+    in its key as a call is, what it reads beside the tree included, and
+    one that writes a session store means the step is never restored
+    (clarified 2026-12-11). A path scheme counts whether it downloads what the
     step reads or only resolves its path (clarified 2026-12-10). An `ADD`
     that unpacks holds every registered unpacker that could unpack each
     level, newest first, rather than which one does: which follows from

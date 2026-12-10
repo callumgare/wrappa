@@ -213,7 +213,7 @@ extension KeyWorker {
       return store.retention == .session
     } || Self.writtenByNeed(node).contains { node.stores[$0]?.retention == .session }
       // A call that writes one is part of the step.
-      || (node.execute?.calls ?? []).flatMap(\.executed).contains { writesSessionStore($0) }
+      || Self.partsRun(node).contains { writesSessionStore($0) }
   }
 
   /// Whether a path is an input's, or in one.
