@@ -332,9 +332,14 @@ extension Builder {
       guard entry.runBy == by else {
         return "process \(index) (\(named)) isn't one it runs"
       }
+      // Which of those alive planned at its place it is, as a START in a loop is planned
+      // there more than once.
+      let origin = Self.origin(entry.at, via: entry.via)
+      let occurrence = processes[..<index].filter {
+        Self.origin($0.at, via: $0.via) == origin
+      }.count
       guard
-        let started = await session.processes.started(
-          at: Self.origin(entry.at, via: entry.via)),
+        let started = await session.processes.started(at: origin, occurrence: occurrence),
         let runner = started.runner, runner.isAlive
       else { return "process \(index) (\(named)) isn't alive" }
       // Only programs its command started, in its sandbox, are handed over, each to the

@@ -134,10 +134,13 @@ package actor ProcessTable {
     return alive.remove(at: index)
   }
 
-  /// The newest alive process a runner runs that its `START`'s plan names so, named or
-  /// not, left in the table: for programs handed to it.
-  package func started(at origin: String) -> StartedProcess? {
-    alive.last { $0.origin == origin }
+  /// The alive process a runner runs that its `START`'s plan names so, named or not, left
+  /// in the table: for programs handed to it. `occurrence` is which of those planned at
+  /// that place it is, oldest first, as what's alive beside the step lists them: a
+  /// `START` in a loop is planned at one place more than once.
+  package func started(at origin: String, occurrence: Int) -> StartedProcess? {
+    let found = alive.filter { $0.origin == origin }
+    return found.indices.contains(occurrence) ? found[occurrence] : nil
   }
 
   /// Takes a process out of the table, if it's still there: for one a signal ends.
