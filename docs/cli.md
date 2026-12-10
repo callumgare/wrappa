@@ -429,6 +429,10 @@ that isn't signed, and the build has changed what it copied in (the
   rewrites a file, so it would stop sharing its blocks with the APFS
   clones of it in other apps and layers (Wine's programs and libraries,
   hundreds of megabytes in each app). A `--sign` build signs it again.
+  That's read from the file's own Mach-O signature (its code directory's
+  flags and its entitlements), every architecture of a universal file
+  alike; one the linker alone signed counts as not signed, as it can carry
+  no entitlements. The app's executable and the app are always signed.
 - **Signing that fails fails the build**, naming the file.
 
 ## wrappa fmt
