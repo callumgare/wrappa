@@ -5,6 +5,9 @@ import WrappaTestSupport
 let pendingFixtures: [String] = [
   // M4d: a LAUNCH block's steps run, reading a store.
   "stores/store-launch-module-store-by-name", "stores/store-launch-seeded-by-block-step",
+  // M4d: a LAUNCH block's steps run in order: control flow, TRY and ${error.…}, the
+  // programs check, RUN at launch; and a launch RUN's planned `programs`.
+  "launch/block-", "build/flow-launch-block-recorded", "plan/launch-run-programs",
 ]
 
 /// The cases in an area that the code is expected to pass now.

@@ -1,0 +1,6 @@
+APP --default-id=com.example.launch-block-step-killed-by-signal
+RUN true
+LAUNCH
+  RUN kill -KILL $$$$
+  RUN echo after >> "$HOME/after.txt"
+END

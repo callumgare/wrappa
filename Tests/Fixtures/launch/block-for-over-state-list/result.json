@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/discs.txt": {"type": "file", "contents": "[one]\n[two words]\n"}
+  }
+}

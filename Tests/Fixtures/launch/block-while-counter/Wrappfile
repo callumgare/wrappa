@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-block-while-counter
+RUN true
+LAUNCH
+  STATE count = 0
+  WHILE state.count < 3
+    SET count = state.count + 1
+    RUN echo ${state.count} >> "$HOME/count.txt"
+  END
+  WHILE state.count > 100
+    RUN echo never >> "$HOME/count.txt"
+  END
+END

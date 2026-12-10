@@ -1,0 +1,14 @@
+{
+  "exit-status": 1,
+  "files": {
+    "$HOME/modes.txt": {"type": "file", "contents": "beta\ngamma\n"},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "gamma"}},
+      {"kind": "finished", "exit-status": 1}
+    ]}
+  ]
+}

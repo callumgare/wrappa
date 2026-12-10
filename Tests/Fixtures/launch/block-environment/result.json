@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/env.txt": {"type": "file", "contents": "set\ndiffer\nkept\n$HOME\n"},
+    "$HOME/own.txt": {"type": "file", "contents": "own\n"}
+  }
+}

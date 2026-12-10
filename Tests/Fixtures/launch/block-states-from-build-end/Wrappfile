@@ -1,0 +1,9 @@
+STATE mode = "a"
+APP --default-id=com.example.launch-block-states-from-build-end
+RUN true
+LAUNCH
+  RUN echo ${state.mode} >> "$HOME/modes.txt"
+  SET mode = "c"
+  RUN echo ${state.mode} >> "$HOME/modes.txt"
+END
+SET mode = "b"

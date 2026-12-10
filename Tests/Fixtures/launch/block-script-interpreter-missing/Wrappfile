@@ -1,0 +1,6 @@
+APP --default-id=com.example.launch-block-script-interpreter-missing
+ADD --chmod=0755 tool.sh MacOS/tool
+LAUNCH
+  RUN touch "$HOME/first.txt"
+  RUN MacOS/tool
+END

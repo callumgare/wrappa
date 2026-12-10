@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-block-set-checked-against-kind
+RUN true
+LAUNCH
+  STATE mode --one-of=alpha,beta = "alpha"
+  STATE modes = ["beta", "gamma"]
+  FOR next IN state.modes
+    RUN echo ${const.next} >> "$HOME/modes.txt"
+    SET mode = const.next
+  END
+  RUN touch "$HOME/after.txt"
+END

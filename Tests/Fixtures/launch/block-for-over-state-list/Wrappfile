@@ -1,0 +1,13 @@
+STATE discs = ["one"]
+APP --default-id=com.example.launch-block-for-over-state-list
+RUN true
+SET discs = ["one", "two words"]
+LAUNCH
+  FOR disc IN state.discs
+    RUN printf '[%s]\n' ${const.disc} >> "$HOME/discs.txt"
+  END
+  SET discs = []
+  FOR disc IN state.discs
+    RUN echo never >> "$HOME/discs.txt"
+  END
+END

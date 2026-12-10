@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-quit-during-step
+RUN true
+LAUNCH
+  RUN echo one >> "$HOME/steps.txt"
+  RUN $HELPER --tag=quit-$RUN --on-quit=$HOME/quit.txt --ready=$HOME/ready sleep 300
+  RUN echo three >> "$HOME/steps.txt"
+END

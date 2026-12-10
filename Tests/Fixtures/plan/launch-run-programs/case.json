@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - in a launch, a RUN node has programs: each program its command uses, found by a build's rule (its first word, and its --uses), as written, each {name, path}: a path in the app or an absolute one, or null for a bare name",
+    "docs/isolation.md § \"Which programs\" - a first word that names no program is skipped: one of the shell's special built-ins or keywords (export, cd, …)",
+    "docs/app-runtime.md § \"Before the first step\" - a program a launch uses is checked as the app is opened, as the Mac that opens an app may not be the one that built it"
+  ],
+  "about": "Each RUN of a LAUNCH block records the programs it uses as written: a bare name with a null path, an absolute path, a path in the app, a --uses after a built-in, none after export; one missing from the building Mac, or on no folder of its search path, doesn't fail the plan.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

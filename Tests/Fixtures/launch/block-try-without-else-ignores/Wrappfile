@@ -1,0 +1,9 @@
+APP --default-id=com.example.launch-block-try-without-else-ignores
+RUN true
+LAUNCH
+  TRY
+    RUN exit 2
+    RUN touch "$HOME/skipped.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

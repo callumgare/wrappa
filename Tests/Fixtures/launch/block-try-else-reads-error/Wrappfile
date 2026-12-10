@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-block-try-else-reads-error
+RUN true
+LAUNCH
+  TRY
+    RUN exit 4
+    RUN touch "$HOME/skipped.txt"
+  ELSE
+    RUN printf '%s|%s\n' "${error.step}" "${error.exit-code}" > "$HOME/error.txt"
+    RUN printf '%s' "${error.message}" > "$HOME/message.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

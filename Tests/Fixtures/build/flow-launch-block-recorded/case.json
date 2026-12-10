@@ -1,8 +1,20 @@
 {
   "cites": [
-    "docs/building/planning.md § \"Its schema\" - every app keeps it as Contents/Resources/wrappa/launch.json, the launch a block's steps and the states the launch starts from"
+    "docs/building/planning.md § \"Its schema\" - every app keeps it as Contents/Resources/wrappa/launch.json, the launch a block's steps and the states the launch starts from",
+    "docs/app-runtime.md § \"Launching\" - a LAUNCH written as a block runs its steps in order; the launch ends when the last one ends",
+    "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0"
   ],
-  "about": "A LAUNCH block is recorded in the app's launch.json as its planned nodes, its values tagged, with the states at the build's end.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+  "about": "A LAUNCH block is recorded in the app's launch.json as its planned nodes, its values tagged, with the states at the build's end, and the built app's launcher runs it, reading the state at its recorded value.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
 }

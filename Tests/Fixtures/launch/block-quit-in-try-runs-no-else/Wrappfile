@@ -1,0 +1,10 @@
+APP --default-id=com.example.launch-block-quit-in-try-runs-no-else
+RUN true
+LAUNCH
+  TRY
+    RUN $HELPER --tag=quit-$RUN --on-quit=$HOME/quit.txt --ready=$HOME/ready sleep 300
+  ELSE
+    RUN touch "$HOME/else.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/passes.txt": {"type": "file", "contents": "pass-1\nend-of-try-1\npass-2\nafter-loop\n"}
+  }
+}

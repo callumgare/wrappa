@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/tries.txt": {"type": "file", "contents": "try\ntry\ntry\n"},
+    "$HOME/once.txt": {"type": "file", "contents": "once\n"}
+  }
+}

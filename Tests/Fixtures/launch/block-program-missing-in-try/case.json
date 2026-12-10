@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Before the first step\" - a program in a TRY is checked as it's reached, failing that step as a program that can't be run does, so one in a TRY can be handled",
+    "docs/wrappfile/value-expressions.md § \"The failure a `TRY` reads\" - exit-code is null for a failure that isn't a command's (a program missing)",
+    "docs/wrappfile/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}"
+  ],
+  "about": "A program missing from this Mac inside a TRY doesn't fail the launch before it starts: its step fails when reached, the ELSE reads error.step, a null error.exit-code and a message naming the program, and the launch goes on, exiting 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

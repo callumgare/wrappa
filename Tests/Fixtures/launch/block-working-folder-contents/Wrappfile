@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-working-folder-contents
+RUN true
+LAUNCH
+  RUN pwd -P > "$HOME/pwd.txt"
+  RUN cd "$HOME" && touch moved.txt
+  RUN pwd -P >> "$HOME/pwd.txt"
+END

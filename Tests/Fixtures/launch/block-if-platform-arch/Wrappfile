@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-block-if-platform-arch
+RUN true
+LAUNCH
+  IF platform.arch == "arm64"
+    RUN echo arm64 > "$HOME/arch.txt"
+  ELSE IF platform.arch == "x86_64"
+    RUN echo x86_64 > "$HOME/arch.txt"
+  ELSE
+    RUN echo neither > "$HOME/arch.txt"
+  END
+  RUN echo ${platform.macos} > "$HOME/macos.txt"
+END

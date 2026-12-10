@@ -1,0 +1,6 @@
+APP --default-id=com.example.launch-block-run-left-running-fails-with-its-status
+RUN true
+LAUNCH
+  RUN $HELPER --tag=lines-$RUN daemonize lines 3 0.4s $HOME/lines.txt; exit 6
+  RUN touch "$HOME/after.txt"
+END

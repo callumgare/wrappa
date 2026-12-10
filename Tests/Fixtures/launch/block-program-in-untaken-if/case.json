@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Before the first step\" - only programs reached whatever happens, outside every IF, TRY, loop and ON, are checked first; the others are checked as they're reached, so one in an IF that isn't taken never fails the launch"
+  ],
+  "about": "A program missing from this Mac in an IF that isn't taken, and a bare name on no folder of PATH in a loop that never runs, don't fail the launch: every other step runs, and it exits 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

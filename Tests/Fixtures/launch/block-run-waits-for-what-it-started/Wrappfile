@@ -1,0 +1,6 @@
+APP --default-id=com.example.launch-block-run-waits-for-what-it-started
+RUN true
+LAUNCH
+  RUN $HELPER --tag=lines-$RUN daemonize lines 3 0.4s $HOME/lines.txt; exit 0
+  RUN cp "$HOME/lines.txt" "$HOME/seen.txt"
+END

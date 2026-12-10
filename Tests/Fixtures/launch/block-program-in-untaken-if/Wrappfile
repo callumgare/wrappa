@@ -1,0 +1,12 @@
+APP --default-id=com.example.launch-block-program-in-untaken-if
+RUN true
+LAUNCH
+  RUN touch "$HOME/first.txt"
+  IF platform.arch == "neither"
+    RUN /nonexistent/wrappa/tool --x
+  END
+  WHILE platform.arch == "neither"
+    RUN wrappa-fixture-no-such-program
+  END
+  RUN touch "$HOME/last.txt"
+END

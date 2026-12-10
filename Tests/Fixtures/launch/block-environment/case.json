@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"The block form\" - a RUN in it runs with the launcher's environment, as the program does, plus WRAPPA_LAUNCH",
+    "docs/app-runtime.md § \"The launch's processes\" - each process the launch starts gets the launcher's environment plus one variable, WRAPPA_LAUNCH, naming the launch and which of its steps started it",
+    "docs/wrappfile/instructions.md § \"RUN\" - a command sets its own environment variables, as any shell command can"
+  ],
+  "about": "Each RUN of a block has the launcher's own environment (a variable it was given, and HOME) and WRAPPA_LAUNCH, which names the step, so two steps' differ; a command's own export wins.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "environment": {"WRAPPA_TEST_GIVEN": "kept"}
+}

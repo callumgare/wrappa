@@ -1,0 +1,5 @@
+APP --default-id=com.example.launch-block-bare-name-on-launchers-path
+RUN true
+LAUNCH
+  RUN wrappa-fixture-tool found
+END

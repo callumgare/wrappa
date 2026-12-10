@@ -1,0 +1,16 @@
+APP --default-id=com.example.launch-block-break-in-try-leaves-loop
+RUN true
+LAUNCH
+  STATE pass = 0
+  WHILE state.pass < 5
+    SET pass = state.pass + 1
+    TRY
+      RUN echo pass-${state.pass} >> "$HOME/passes.txt"
+      IF state.pass == 2
+        BREAK
+      END
+      RUN echo end-of-try-${state.pass} >> "$HOME/passes.txt"
+    END
+  END
+  RUN echo after-loop >> "$HOME/passes.txt"
+END

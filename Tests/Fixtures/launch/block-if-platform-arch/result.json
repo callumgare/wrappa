@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/arch.txt": {"type": "file", "contents": "$MAC_ARCH\n"},
+    "$HOME/macos.txt": {"type": "file", "contents": "$MAC_MACOS\n"}
+  }
+}

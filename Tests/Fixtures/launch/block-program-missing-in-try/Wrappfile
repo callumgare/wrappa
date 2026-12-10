@@ -1,0 +1,14 @@
+APP --default-id=com.example.launch-block-program-missing-in-try
+RUN true
+LAUNCH
+  TRY
+    RUN /nonexistent/wrappa/tool --x
+  ELSE
+    RUN echo ${error.step} > "$HOME/step.txt"
+    IF error.exit-code == null
+      RUN touch "$HOME/no-exit-code.txt"
+    END
+    RUN printf '%s' "${error.message}" > "$HOME/message.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

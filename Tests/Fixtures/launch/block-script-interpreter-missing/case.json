@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Before the first step\" - checks each program a RUN uses outside the app: its first word, its --uses, and a script's interpreter, read from the script's first line as the app is opened; one that isn't on this Mac fails the launch, naming it"
+  ],
+  "about": "A script in the app whose interpreter (its #! line) is missing from this Mac fails the launch before its first step runs, naming the interpreter, and exits 1.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

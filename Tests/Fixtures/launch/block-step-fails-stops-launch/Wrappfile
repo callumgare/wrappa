@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-step-fails-stops-launch
+RUN true
+LAUNCH
+  RUN echo first >> "$HOME/order.txt"
+  RUN exit 3
+  RUN echo third >> "$HOME/order.txt"
+END

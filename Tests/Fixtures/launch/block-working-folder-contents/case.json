@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"The block form\" - a RUN in it starts in the app's Contents/, so its paths mean what they do when the app is built",
+    "docs/app-runtime.md § \"Isolation\" - each step of a LAUNCH block starts in the app's Contents/"
+  ],
+  "about": "Each RUN of a block starts in the app's Contents/, a cd in one step not carrying over to the next.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

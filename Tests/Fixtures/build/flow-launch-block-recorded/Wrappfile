@@ -2,5 +2,5 @@ STATE mode = "windowed"
 APP --default-id=com.example.block
 RUN true
 LAUNCH
-  RUN echo ${state.mode}
+  RUN cd && echo ${state.mode} > mode.txt
 END

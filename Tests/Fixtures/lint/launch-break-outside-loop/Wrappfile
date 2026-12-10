@@ -1,0 +1,22 @@
+APP --default-id=com.example.launch-break
+RUN true
+LAUNCH
+  BREAK
+  TRY
+    BREAK
+  ELSE
+    BREAK
+  END
+  IF platform.arch == "arm64"
+    BREAK
+  END
+  WHILE platform.arch == "arm64"
+    TRY
+      BREAK
+    ELSE
+      IF platform.macos == "26.0"
+        BREAK
+      END
+    END
+  END
+END

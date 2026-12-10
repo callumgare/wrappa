@@ -1,0 +1,13 @@
+APP --default-id=com.example.launch-error-read
+RUN true
+LAUNCH
+  TRY
+    RUN echo "${error.message}"
+  ELSE
+    RUN echo "${error.step}"
+    IF error.exit-code == null
+      RUN echo "${error.message}"
+    END
+  END
+  RUN echo "${error.step}"
+END

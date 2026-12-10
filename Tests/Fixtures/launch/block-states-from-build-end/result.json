@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/modes.txt": {"type": "file", "contents": "b\nc\n"}
+  }
+}

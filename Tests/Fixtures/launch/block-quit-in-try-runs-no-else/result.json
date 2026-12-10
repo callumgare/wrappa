@@ -1,0 +1,11 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/quit.txt": {"type": "file", "contents": "quit-$RUN TERM\n"},
+    "$HOME/else.txt": {"$absent": true},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [], "$only": {"kind": "error-shown"}}
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/first.txt": {"type": "file"},
+    "$HOME/last.txt": {"type": "file"}
+  }
+}

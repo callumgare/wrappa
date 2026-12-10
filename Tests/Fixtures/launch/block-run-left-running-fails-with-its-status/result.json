@@ -1,0 +1,7 @@
+{
+  "exit-status": 6,
+  "files": {
+    "$HOME/lines.txt": {"type": "file", "contents": "line 1\nline 2\nline 3\n"},
+    "$HOME/after.txt": {"$absent": true}
+  }
+}

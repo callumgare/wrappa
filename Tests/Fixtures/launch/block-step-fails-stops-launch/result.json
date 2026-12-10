@@ -1,0 +1,16 @@
+{
+  "exit-status": 3,
+  "files": {
+    "$HOME/order.txt": {"type": "file", "contents": "first\n"}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "\\b5\\b"}},
+      {"kind": "finished", "exit-status": 3}
+    ]}
+  ],
+  "log": [
+    {"$inOrder": [{"$matches": "^\\[wrappa\\] .*\\b5\\b"}]}
+  ]
+}

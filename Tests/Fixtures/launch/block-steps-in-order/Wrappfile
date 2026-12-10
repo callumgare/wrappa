@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-steps-in-order
+RUN true
+LAUNCH
+  RUN echo first >> "$HOME/order.txt"
+  RUN echo second >> "$HOME/order.txt"
+  RUN echo third >> "$HOME/order.txt"
+END

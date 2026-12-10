@@ -1,0 +1,13 @@
+APP --default-id=com.example.launch-run-programs
+ADD --chmod=0755 tool.sh MacOS/tool
+LAUNCH
+  RUN touch a.txt
+  RUN /usr/bin/touch b.txt
+  RUN MacOS/tool --x
+  RUN --uses=open cd Resources && open x.txt
+  RUN export A=1 && touch c.txt
+  IF platform.arch == "neither"
+    RUN /nonexistent/wrappa/tool --y
+  END
+  RUN wrappa-fixture-no-such-program
+END

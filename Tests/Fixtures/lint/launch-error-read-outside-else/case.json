@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrappfile/value-expressions.md § \"The failure a `TRY` reads\" - in a TRY's ELSE, ${error.<field>} reads the failure that ran it",
+    "docs/wrappfile/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}, readable only there",
+    "docs/wrappfile/value-expressions.md § \"Value expressions\" - an ${error.…} has lexical scope, read only in a TRY's ELSE; reading something undeclared is an error everywhere",
+    "docs/cli.md § \"Check ids\" - undeclared-name"
+  ],
+  "about": "An ${error.…} read in a TRY's body, or after the TRY, is undeclared-name; one in the ELSE, an IF inside it included, is fine.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

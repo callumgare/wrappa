@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/count.txt": {"type": "file", "contents": "1\n2\n3\n"}
+  }
+}

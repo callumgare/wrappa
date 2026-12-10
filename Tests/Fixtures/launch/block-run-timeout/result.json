@@ -1,0 +1,8 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/ended.txt": {"type": "file", "contents": "timeout-$RUN TERM\n"},
+    "$HOME/else.txt": {"type": "file"},
+    "$HOME/after.txt": {"type": "file"}
+  }
+}

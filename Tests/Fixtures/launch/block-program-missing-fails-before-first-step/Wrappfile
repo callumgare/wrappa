@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-block-program-missing-fails-before-first-step
+RUN true
+LAUNCH
+  RUN touch "$HOME/first.txt"
+  RUN /nonexistent/wrappa/tool --x
+  RUN wrappa-fixture-no-such-program --y
+END

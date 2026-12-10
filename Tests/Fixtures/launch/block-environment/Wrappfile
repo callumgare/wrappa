@@ -1,0 +1,8 @@
+APP --default-id=com.example.launch-block-environment
+RUN true
+LAUNCH
+  RUN printf '%s\n' "$WRAPPA_LAUNCH" > "$HOME/first.txt"
+  RUN printf '%s\n' "$WRAPPA_LAUNCH" > "$HOME/second.txt"
+  RUN { if [ -n "$WRAPPA_LAUNCH" ]; then echo set; else echo unset; fi; if cmp -s "$HOME/first.txt" "$HOME/second.txt"; then echo same; else echo differ; fi; printf '%s\n' "$WRAPPA_TEST_GIVEN" "$HOME"; } > "$HOME/env.txt"
+  RUN export WRAPPA_TEST_GIVEN=own && printf '%s\n' "$WRAPPA_TEST_GIVEN" > "$HOME/own.txt"
+END

@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/pwd.txt": {"type": "file", "contents": "$APP/Contents\n$APP/Contents\n"},
+    "$HOME/moved.txt": {"type": "file"}
+  }
+}
