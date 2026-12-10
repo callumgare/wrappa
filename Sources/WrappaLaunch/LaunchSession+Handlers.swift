@@ -96,7 +96,8 @@ extension LaunchSession {
   /// once it has started.
   func executeWork(
     _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil,
-    context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil
+    context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil,
+    provider: Provider? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
     guard let program = handler["program"]?.stringValue else {
       throw failure(node, "its handler isn't in the app")
@@ -140,6 +141,12 @@ extension LaunchSession {
     // docs/extensions/extension-protocol.md § "Running a command" - a command runner's
     // execute step is sent as the runner's.
     if hooks != nil { request.provider = .commandRunner }
+    // docs/extensions/extension-protocol.md § "The actions" - an editor's is sent as the
+    // editor's, with no name.
+    if let provider {
+      request.provider = provider
+      request.name = ""
+    }
     request.context = context
     let log = self.log
     log?.line("\(named) started its handler, \(program)")

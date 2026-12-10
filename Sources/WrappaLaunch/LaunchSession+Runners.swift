@@ -86,7 +86,7 @@ extension LaunchSession {
   /// each its `as`, its command and whether this runner runs it; `belongs-to`'s `process`
   /// indexes this, as it was when sent, whatever has ended since
   /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
-  private func aliveContext(by: String) -> ([AliveProcess], JSONValue) {
+  func aliveContext(by: String) -> ([AliveProcess], JSONValue) {
     let snapshot = alive
     let entries: [JSONValue] = snapshot.map { entry in
       let argument = entry.node.arguments.first ?? .null

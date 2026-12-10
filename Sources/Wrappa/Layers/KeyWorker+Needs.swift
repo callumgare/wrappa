@@ -67,12 +67,14 @@ extension KeyWorker {
     }
     if !handlingCalls.isEmpty { inputs["handled-by-calls"] = .array(handlingCalls) }
     // docs/extensions/extension-points.md § "Its forms" - a command runner's steps are
-    // part of its RUN's step: what each reads beside the tree, as a call's is.
+    // part of its RUN's step: what each reads beside the tree, as a call's is; an
+    // editor's of its EDIT's, and a mount type's place and remove steps of its step's
+    // (docs/extensions/extension-points.md § "REGISTER EDITOR", § "REGISTER MOUNT-TYPE").
     var runnerSteps: [JSONValue] = []
-    for handling in node.handledBy where handling.point == .commandRunner {
+    for handling in node.handledBy where Self.runsSteps(handling) {
       guard
         let found = await callInputs(
-          handling.steps, before: parent, index: index, position: position, written: written,
+          handling.allSteps, before: parent, index: index, position: position, written: written,
           contents: contents)
       else { return nil }
       runnerSteps.append(.array(found))
@@ -81,11 +83,17 @@ extension KeyWorker {
     return inputs
   }
 
+  /// Whether a handling's steps are run as part of its node's: a command runner's, an
+  /// editor's, a mount type's.
+  static func runsSteps(_ handling: PlannedHandling) -> Bool {
+    [.commandRunner, .editor, .mountType].contains(handling.point)
+  }
+
   /// The steps run as part of a node's: an execute step's calls, a scheme's download's
   /// calls and a command runner's steps, each as the steps it runs.
   static func partsRun(_ node: PlannedStep) -> [PlannedStep] {
     let handled = node.handledBy.flatMap {
-      $0.calls + ($0.point == .commandRunner ? $0.steps : [])
+      $0.calls + (runsSteps($0) ? $0.allSteps : [])
     }
     return ((node.execute?.calls ?? []) + handled).flatMap(\.executed)
   }

@@ -254,8 +254,9 @@ extension Planning {
     }
     let handler = Self.plannedHandler(implementation)
     guard
-      let made = await plannedRunnerAnswer(
-        answered, keyword: keyword, registration: registration, handler: handler,
+      let made = await plannedHandlerAnswer(
+        answered, keyword: keyword, provider: .commandRunner, registration: registration,
+        handler: handler,
         values: &values, useName: useName, at: location)
     else { return nil }
     let executes = made.compactMap(\.execute)
@@ -285,10 +286,10 @@ extension Planning {
     return handling
   }
 
-  /// A runner's answered steps, planned as a code instruction's are, as if written at the
-  /// use, but kept apart from the stage's: part of the step.
-  private mutating func plannedRunnerAnswer(
-    _ answered: [JSONValue], keyword: String, registration: Registration,
+  /// A runner's or editor's answered steps, planned as a code instruction's are, as if
+  /// written at the use, but kept apart from the stage's: part of the step.
+  mutating func plannedHandlerAnswer(
+    _ answered: [JSONValue], keyword: String, provider: Provider, registration: Registration,
     handler: PlannedHandler, values: inout CodeUseValues, useName: String,
     at location: SourceLocation
   ) async -> [PlannedStep]? {
@@ -310,7 +311,7 @@ extension Planning {
         {
           planned.keyword = keyword
           planned.execute?.name = ""
-          planned.execute?.provider = .commandRunner
+          planned.execute?.provider = provider
           made.append(planned)
         }
       } else if let bound = codeStep(

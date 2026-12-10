@@ -109,11 +109,25 @@ private struct PlanReader {
     throw error("a stage's from is neither a stage nor a path")
   }
 
+  /// Who's sent a registration's execute steps: its extension point's provider.
+  static func provider(_ point: PlannedHandling.Point) -> Provider? {
+    switch point {
+    case .commandRunner: .commandRunner
+    case .unpacker: .unpacker
+    case .editor: .editor
+    case .mountType: .mountType
+    case .pathScheme, .watchable: nil
+    }
+  }
+
   /// A step's `handled-by`: the registered handlers that take part in it.
   func handlings(_ value: JSONValue) throws -> [PlannedHandling] {
     try array(value["handled-by"] ?? [], "handled-by").map { handling in
       guard let point = PlannedHandling.Point(rawValue: try string(handling["point"], "point"))
-      else { throw error("handled-by's point is unpacker or path-scheme") }
+      else {
+        throw error(
+          "handled-by's point is unpacker, path-scheme, command-runner, editor or mount-type")
+      }
       let handler: JSONValue? = handling["handler"] == .null ? nil : handling["handler"]
       var made = PlannedHandling(
         point: point, by: try string(handling["by"], "handled-by's by"),
@@ -122,14 +136,28 @@ private struct PlanReader {
             program: try string($0["program"], "a handler's program"),
             sha256: try string($0["sha256"], "a handler's sha256"))
         }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+      made.place = try array(handling["place"] ?? [], "handled-by's place").map(self.step)
+      made.remove = try array(handling["remove"] ?? [], "handled-by's remove").map(self.step)
+      made.writes = try array(handling["writes"] ?? [], "handled-by's writes").compactMap(
+        \.stringValue)
+      made.typeName = handling["name"]?.stringValue
+      made.replacesTarget = handling["replaces-target"]?.boolValue ?? false
+      made.mountName = handling["as"]?.stringValue
       // docs/extensions/extension-protocol.md § "The actions" - an execute step a
-      // registration answered is sent as its provider, with no name, and run by its program.
-      for index in made.steps.indices where made.steps[index].execute != nil {
-        if point == .commandRunner { made.steps[index].execute?.provider = .commandRunner }
-        if point == .unpacker { made.steps[index].execute?.provider = .unpacker }
-        made.steps[index].execute?.name = ""
-        made.steps[index].handler = made.steps[index].handler ?? made.handler
+      // registration answered is sent as its provider, with no name, and run by its program;
+      // a mount type's with the type's name.
+      let name = made.typeName ?? ""
+      let ownHandler = made.handler
+      func provided(_ steps: inout [PlannedStep]) {
+        for index in steps.indices where steps[index].execute != nil {
+          if let provider = Self.provider(point) { steps[index].execute?.provider = provider }
+          steps[index].execute?.name = name
+          steps[index].handler = steps[index].handler ?? ownHandler
+        }
       }
+      provided(&made.steps)
+      provided(&made.place)
+      provided(&made.remove)
       made.url = handling["url"]?.stringValue
       made.needs = handling["needs"]
       made.destination = handling["destination"]?.stringValue

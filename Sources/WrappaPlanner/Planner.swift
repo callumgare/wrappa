@@ -150,8 +150,6 @@ struct Planning {
   var instances: [Int: ModuleInstance] = [:]
   /// Custom instructions, expansions and launch blocks.
   var flow = FlowState()
-  /// Whether a `REGISTER EDITOR` has been reached, whose options an `EDIT` may take.
-  var editorRegistered = false
   /// What's alive along the stage being planned.
   var processes = AliveState()
   /// The stores and locks declared, and the stores the build and the launch use.

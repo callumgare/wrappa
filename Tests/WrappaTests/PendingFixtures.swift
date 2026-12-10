@@ -5,7 +5,6 @@ import WrappaTestSupport
 /// `<area>/<name>`. Each is taken off as its part lands.
 let pendingFixtures: [String] = [
   // M5f
-  "editor-",
   "mount-type-",
   "watchable-",
 ]

@@ -35,12 +35,15 @@ extension Planning {
     // global: one the importer has already is declared twice.
     for (key, entry) in brought where NameKey.isGlobal(key) {
       if let existing = names[key], existing.id != entry.id {
+        let what =
+          key.hasPrefix("editor.")
+          ? "the editor option --\(key.dropFirst("editor.".count))"
+          : "the path scheme \(key.dropFirst("scheme.".count))://"
         problems.append(
           Problem(
             check: "declared-twice",
-            message: "\(program.files[module].name) registers the path scheme "
-              + "\(key.dropFirst("scheme.".count)):// too, which is declared once in what a "
-              + "stage has", location: syntax.location))
+            message: "\(program.files[module].name) registers \(what) too, which is declared "
+              + "once in what a stage has", location: syntax.location))
       } else {
         names[key] = entry
       }

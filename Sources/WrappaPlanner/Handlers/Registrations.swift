@@ -29,6 +29,15 @@ struct Registration {
   var magic: [[UInt8]] = []
   /// Its program, for one registered with a path.
   var implementation: HandlerImplementation?
+  /// An editor's options, as registered, and its default target, a path in the app, read
+  /// where it's registered (docs/extensions/extension-points.md § "REGISTER EDITOR").
+  var options: [String] = []
+  var defaultTarget: String?
+  /// A mount type's name, or a watchable's keyword, as registered, and its signature, or
+  /// why it has none (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE",
+  /// § "REGISTER WATCHABLE").
+  var name: String?
+  var signed: HandlerRegistration?
 
   var isBlock: Bool { node.syntax.body != nil }
   var isDeclarative: Bool { match != nil && to != nil }
@@ -122,6 +131,9 @@ struct Registration {
   static func problems(_ keyword: String, _ node: Node) -> [(check: String, message: String)] {
     let options = written(node)
     var found: [(String, String)] = []
+    if ["REGISTER EDITOR", "REGISTER MOUNT-TYPE", "REGISTER WATCHABLE"].contains(keyword) {
+      return found
+    }
     if keyword == "REGISTER UNPACKER" {
       // docs/extensions/extension-points.md § "REGISTER UNPACKER" - a block needs at least
       // one matcher.
@@ -214,6 +226,9 @@ extension Planning {
       switch keyword.name {
       case "REGISTER UNPACKER": .unpacker
       case "REGISTER COMMAND-RUNNER": .commandRunner
+      case "REGISTER EDITOR": .editor
+      case "REGISTER MOUNT-TYPE": .mountType
+      case "REGISTER WATCHABLE": .watchable
       default: .pathScheme
       }
     flow.registrationCount += 1
@@ -221,31 +236,16 @@ extension Planning {
       point: point, by: registrationName(file: scope.file, line: syntax.location.line),
       seq: flow.registrationCount, node: node, file: scope.file, params: scope.params)
     let id = declID(syntax.location)
-    if point == .pathScheme {
-      guard let name = syntax.firstPlainWord?.literal?.lowercased() else { return }
-      registration.scheme = name
-      if !Registration.stacking.contains(name) {
-        if let existing = scope.names["scheme." + name], existing.id != id { return }
-        scope.names["scheme." + name] = NameEntry(id: id)
-      }
-      registration.short = options["short"]?.first.flatMap(Registration.pattern)
-      if let regex = options["match"]?.first.flatMap(Registration.pattern) {
-        registration.match = regex
-        registration.to = options["to"]?.first
-        registration.separator = options["separator"]?.first
-      }
-    } else if point == .commandRunner {
-      registration.match = options["match"]?.first.flatMap(Registration.pattern)
-      registration.to = options["to"]?.first
-    } else {
-      registration.extensions = options["extension"] ?? []
-      registration.magic = (options["magic"] ?? []).compactMap(Registration.bytes(hex:))
-    }
+    guard readMatchers(&registration, syntax, options: options, id: id) else { return }
     // A program, on one line: read as the build may read it, its line failed when it
     // can't be (docs/extensions/executable-handlers.md § "Registering one"). A path
     // scheme's or runner's `--to` needs none.
-    let declarative = point == .commandRunner ? registration.to != nil : registration.match != nil
-    if syntax.body == nil && !declarative {
+    let declarative =
+      point == .commandRunner
+      ? registration.to != nil : point == .pathScheme && registration.match != nil
+    if point == .mountType || point == .watchable {
+      // Read already, by the pre-pass that asked its signature.
+    } else if syntax.body == nil && !declarative {
       let words = syntax.items.compactMap { if case .word(let word) = $0 { word } else { nil } }
       guard let pathWord = words.last, let path = pathWord.literal else {
         problems.append(
@@ -268,6 +268,38 @@ extension Planning {
     }
     scope.names["handler.\(point.rawValue).\(registration.seq)"] = NameEntry(id: id)
     flow.registrations[registration.seq] = registration
+  }
+
+  /// What a registration is matched by, or named, read from its line: false when it's
+  /// one not to record.
+  private mutating func readMatchers(
+    _ registration: inout Registration, _ syntax: Node, options: [String: [String]], id: DeclID
+  ) -> Bool {
+    if registration.point == .pathScheme {
+      guard let name = syntax.firstPlainWord?.literal?.lowercased() else { return false }
+      registration.scheme = name
+      if !Registration.stacking.contains(name) {
+        if let existing = scope.names["scheme." + name], existing.id != id { return false }
+        scope.names["scheme." + name] = NameEntry(id: id)
+      }
+      registration.short = options["short"]?.first.flatMap(Registration.pattern)
+      if let regex = options["match"]?.first.flatMap(Registration.pattern) {
+        registration.match = regex
+        registration.to = options["to"]?.first
+        registration.separator = options["separator"]?.first
+      }
+    } else if registration.point == .commandRunner {
+      registration.match = options["match"]?.first.flatMap(Registration.pattern)
+      registration.to = options["to"]?.first
+    } else if registration.point == .editor {
+      guard planEditorRegister(&registration, syntax, id: id) else { return false }
+    } else if registration.point == .mountType || registration.point == .watchable {
+      guard planSignedRegister(&registration, syntax, id: id) else { return false }
+    } else {
+      registration.extensions = options["extension"] ?? []
+      registration.magic = (options["magic"] ?? []).compactMap(Registration.bytes(hex:))
+    }
+    return true
   }
 
   /// A registration's name: a module's by the module's name and the line, the Wrappfile's

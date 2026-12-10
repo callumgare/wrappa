@@ -98,6 +98,7 @@ extension LaunchSession {
   /// Runs one node. Each kind a launch's planner can't plan yet fails as one this
   /// launcher can't run.
   func run(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+    if let handling = Self.editor(of: node) { return try await runEdited(node, by: handling) }
     if try await runInPlace(node) { return .next }
     if let handling = Self.commandRunner(of: node) {
       return try await runHandled(node, by: handling)

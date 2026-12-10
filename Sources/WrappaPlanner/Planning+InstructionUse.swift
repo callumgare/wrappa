@@ -40,6 +40,13 @@ extension Planning {
     // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - every RUN's and
     // START's command is asked about, and its options RUN doesn't have are its runner's.
     var handling: PlannedHandling?
+    // docs/extensions/extension-points.md § "REGISTER EDITOR" - an EDIT of a registered
+    // editor's options is its editor's steps, part of the step.
+    if signature.keyword == "EDIT",
+      await planEdited(bound, &planned, stageSources: stageSources)
+    {
+      return
+    }
     if ["RUN", "START"].contains(signature.keyword) {
       guard let outcome = await runCommandRunners(signature.keyword, bound, &planned) else {
         return
@@ -149,5 +156,26 @@ extension Planning {
       planned.use.options.append(option)
       planned.options.append(location)
     }
+  }
+
+  /// An `EDIT` of a registered editor's options, planned as its editor's steps: true when
+  /// it was one, planned or reported.
+  private mutating func planEdited(
+    _ bound: BoundNode, _ planned: inout PlannedUse, stageSources: [String: String]
+  ) async -> Bool {
+    let node = bound.syntax
+    guard let edited = await editorHandling(bound, &planned) else { return false }
+    guard let edited else { return true }
+    guard let reached = storesReached(by: "EDIT", planned.use, at: node.location) else {
+      return true
+    }
+    let context = PlanStepContext(
+      request: request, access: access, folder: folder, at: node.location,
+      handledDownloads: [], commandHandled: false)
+    flow.handlings.append(edited)
+    signals.nextStepSignals = await stepSignals("EDIT", planned.use, at: node.location) ?? []
+    await recordStep(
+      "EDIT", use: planned.use, node: node, context: context, mounts: (reached, stageSources))
+    return true
   }
 }

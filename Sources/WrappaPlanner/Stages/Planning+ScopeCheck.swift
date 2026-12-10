@@ -267,6 +267,13 @@ extension Planning {
       checked.handlerFields = fields
       checked.handlerDepth -= 1
       return
+    case "REGISTER EDITOR":
+      checkReads(syntax, file: file, names: names, params: params)
+      checkEditorRegistration(syntax, file: file, names: &names)
+      return
+    case "REGISTER MOUNT-TYPE", "REGISTER WATCHABLE":
+      checkSignedRegistration(keyword.name, syntax, file: file, names: &names)
+      return
     case "REGISTER PATH-SCHEME", "REGISTER UNPACKER", "REGISTER COMMAND-RUNNER":
       checkReads(syntax, file: file, names: names, params: params)
       checkRegistration(keyword, node, file: file, names: &names)

@@ -35,9 +35,8 @@ extension Planning {
   /// Options the instruction doesn't declare, each reported; true when there were any.
   mutating func reportForeign(_ keyword: String, _ foreign: [BoundOption]) -> Bool {
     // docs/wrappfile/instructions.md § "EDIT" - an option no editor in the stage takes is
-    // an error. wrappa's own editors are declared on EDIT; a registered one's are planned
-    // from M5, so with none registered, an option EDIT doesn't declare is no editor's.
-    if keyword == "EDIT" && !editorRegistered && !foreign.isEmpty {
+    // an error; a registered editor's are planned before this.
+    if keyword == "EDIT" && !foreign.isEmpty {
       for option in foreign {
         problems.append(
           Problem(

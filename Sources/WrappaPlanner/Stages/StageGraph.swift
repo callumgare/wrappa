@@ -71,9 +71,10 @@ enum NameKey {
   static func unread(_ name: String) -> String { "unread." + name.lowercased() }
 
   /// Whether a name is global, never under a module's name: a path scheme's
-  /// (`scheme.wine`), and the registrations an unpacker or scheme is found by.
+  /// (`scheme.wine`), an editor's option's (`editor.registry`), and the registrations an
+  /// unpacker or scheme is found by.
   static func isGlobal(_ key: String) -> Bool {
-    key.hasPrefix("scheme.") || key.hasPrefix("handler.")
+    key.hasPrefix("scheme.") || key.hasPrefix("handler.") || key.hasPrefix("editor.")
   }
 
   /// What a module brings, under its name: each key with `<name>::` in front.
