@@ -33,7 +33,9 @@ What a build makes that the next build would make the same is kept as a
     [code instruction](../glossary.md#code-instruction), or the [command runner](../glossary.md#command-runner), [editor](../glossary.md#editor), [path scheme](../glossary.md#path-scheme) or
     [unpacker](../glossary.md#unpacker) that handles it): the hash of its executable or bundle, or
     wrappa's revision of a [core module](../glossary.md#core-module)'s; and a code instruction's
-    declared calls;
+    declared calls. A registered handler that's a block is in the key as its
+    steps are, planned. A path scheme counts whether it downloads what the
+    step reads or only resolves its path (clarified 2026-12-10);
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
     kept one, [wrappfile/stores.md](../wrappfile/stores.md)):
@@ -153,6 +155,7 @@ looking for a layer to restore, below.
 | A file or folder pinned by a checksum | The checksum |
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
+| A download without one that a registered scheme's handler makes | Nothing before the step runs: it's got only then, so the step's key isn't known, and no layer is restored or kept for it or the steps after it in its stage (clarified 2026-12-10) |
 | `stage://<stage>/<path>` | The key of that stage's last step |
 | `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
 | A session store an earlier step of the build wrote | A hash of what it holds, not a fingerprint |

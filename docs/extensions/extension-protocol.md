@@ -420,7 +420,15 @@ What wrappa does with the path depends on its scheme:
   error, naming the chain.
 - **Its own**: it's the scheme's to download, so only for `source`. The
   response also gives the download's **`needs`** and **`calls`**, as an
-  execute step's are, so `lint` and the plan see them.
+  execute step's are, so `lint` and the plan see them. Its `network-access`
+  need is allowed as any request wrappa makes is, even when the path read
+  is pinned by a checksum: the checksum pins the file, not where the
+  handler goes for it (clarified 2026-12-10). **v1.x**: a download's
+  `calls`; in v1 a `call` from its `download` is answered `ok: false`.
+- **Its `download`** answers the **file** it wrote in `temp`, which must
+  be a file of its own there, not a link or a folder, or the download
+  fails: a download is checked against a checksum and kept in the download
+  cache, which hold files (clarified 2026-12-10).
 
 ### Running a command
 
@@ -853,10 +861,15 @@ word.
   fails the plan in a launch, where `ADD` isn't taken; a `bind` of a
   path of the Mac's that isn't there fails the plan (`file-missing`); a
   mount's `target` is a path in the app and a `store://` source's path stays
-  in its store, or the plan fails (`refused`). A `bind` source with a
-  module's scheme (`wine://C:/x`) fails the plan as not yet supported
-  (`not-yet-supported`) until registered path schemes resolve it: it's never
-  read as a relative path of the Mac's.
+  in its store, or the plan fails (`refused`). A `bind` source or a
+  download with a registered scheme (`tools://convert`) is resolved as an
+  `ADD`'s source is, and the need records what it resolved to: a bind's
+  source as the path it resolved to (clarified 2026-12-10); a download its
+  scheme makes as written, with the scheme's program in the step's
+  `handled-by`. A bind source its scheme would download fails the plan
+  (`wrong-kind`), as a mount needs it in place. One with a scheme no
+  registration names fails the plan (`undeclared-name`): it's never read as
+  a relative path of the Mac's.
 - **`granted`**, in `execute` and `download`, is its needs as checked, which
   its sandbox allows: a program's path as found, a mount's folder, a
   store's folder. Each need is as the plan records it (a relative path made
@@ -1022,7 +1035,13 @@ launcher speaks the same protocol as a build, in the `launch` phase:
 - **A path scheme's `resolve`** is sent in `launch` only for a path only a
   launch knows, one read from a state a launch's `ON` sets. (In a build,
   every state is known when planned, as a build's `ON` only triggers
-  signals.)
+  signals.) **v1.x**: wrappa v1 resolves no such path, so never sends it
+  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme)).
+- **A path scheme's `download`** is sent in `launch` for a download a
+  launch's work declared in a scheme the scheme's program resolved to its
+  own when the build was planned. The app holds that program too, and the
+  plan names it in the execute step's `handled-by`; what it writes is then
+  the launch's, checked and cached as any download is.
 - **A failed step fails the launch**: an `error` shows the error window with
   its text, if no window of the launch has appeared yet (after one, it's
   logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),

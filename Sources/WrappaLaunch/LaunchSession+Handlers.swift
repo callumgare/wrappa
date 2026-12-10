@@ -76,10 +76,26 @@ extension LaunchSession {
       signals: (json["signals"]?.objectValue ?? [:]).mapValues { $0["schema"] ?? [:] },
       process: json["process"]?.boolValue ?? false, ready: json["ready"]?.boolValue ?? false)
     let named = node.named
-    let downloader = Downloader(
+    var downloader = Downloader(
       cache: .standard(
         shared: settings.roots.sharedDownloads, accountCaches: settings.roots.accountCaches),
       access: Access(paths: [], requests: ["*"]), userAgent: "wrappa-launcher")
+    // docs/extensions/extension-protocol.md § "At launch" - a download a registered
+    // scheme's program makes is sent to the app's copy of it, in the launch phase; what it
+    // writes is then the launch's, checked and kept as any download is.
+    for handling in json["handled-by"]?.arrayValue ?? [] {
+      guard handling["point"] == "path-scheme", let url = handling["url"]?.stringValue,
+        let scheme = handling["handler"]?["program"]?.stringValue
+      else { continue }
+      let program = settings.app.contents.appending(path: scheme)
+      let needs = handling["needs"] ?? [:]
+      let environment = environment(step: number)
+      downloader.handlers[url] = { file in
+        try await Self.schemeDownload(
+          url, program: program, needs: needs, into: file, temp: temp,
+          environment: environment)
+      }
+    }
     let responder = ExecuteResponder(
       rules: rules, named: named,
       runCall: { index in
@@ -87,7 +103,7 @@ extension LaunchSession {
           offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
         return await self.runCall(nodes)
       },
-      fetch: { path, checksum, _ in
+      fetch: { [downloader] path, checksum, _ in
         try await Self.fetch(path, checksum: checksum, into: temp, downloader: downloader)
       },
       trigger: { signal, data in
@@ -211,10 +227,12 @@ extension LaunchSession {
     async throws -> URL
   {
     let lower = path.lowercased()
-    guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
+    guard
+      lower.hasPrefix("https://") || lower.hasPrefix("http://") || downloader.handlers[path] != nil
+    else {
       throw ExecuteFailed(
-        "\(path) can't be downloaded: only http and https paths can be, until registered "
-          + "path schemes are")
+        "\(path) can't be downloaded: only http and https paths can be, and a registered "
+          + "scheme's that its program downloads")
     }
     var pinned: Checksum?
     if let checksum {
@@ -229,6 +247,52 @@ extension LaunchSession {
       path, checksum: pinned, mirrors: [], to: target,
       scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory))
     return target
+  }
+}
+
+extension LaunchSession {
+  /// A registered scheme's download at launch: the app's copy of its program sent
+  /// `download` in the launch phase, with a temporary folder of its own; the file it
+  /// answers, which must be a file in that folder, moved to where wrappa takes it from.
+  /// docs/extensions/extension-protocol.md § "A path scheme that downloads"
+  static func schemeDownload(
+    _ url: String, program: URL, needs: JSONValue, into file: URL, temp: URL,
+    environment: [String: String]
+  ) async throws {
+    let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
+    let folder = temp.appending(
+      path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    var request = ExecuteRequest(
+      name: scheme, phase: .launch, input: .null, tree: temp, temp: folder, granted: needs)
+    request.provider = .pathScheme
+    request.action = "download"
+    request.path = url
+    let answer = try await ExecuteWork.run(
+      .executable(program), request: request, sandbox: nil, environment: environment,
+      responder: ExecuteResponder(
+        rules: ExecuteRules(
+          calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
+          ready: false),
+        named: "the path scheme \(scheme)",
+        runCall: { _ in ["ok": false, "error": "it declared no calls"] },
+        fetch: { path, _, _ in throw ExecuteFailed("\(path) wasn't declared as a download") },
+        trigger: { _, _ in }),
+      output: { _, _ in })
+    guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
+      throw ExecuteFailed("the path scheme \(scheme) answered download of \(url) with no file")
+    }
+    let written = URL(fileURLWithPath: path)
+    let real = Access.realPath(written).pathComponents
+    let inside = Access.realPath(folder).pathComponents
+    let values = try? written.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey])
+    guard real.starts(with: inside), real.count > inside.count, values?.isRegularFile == true,
+      values?.isSymbolicLink != true
+    else {
+      throw ExecuteFailed(
+        "the path scheme \(scheme) didn't write \(url) as a file in its temporary folder")
+    }
+    try FileManager.default.moveItem(at: written, to: file)
   }
 }
 

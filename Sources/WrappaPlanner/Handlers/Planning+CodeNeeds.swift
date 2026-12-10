@@ -11,6 +11,9 @@ struct CheckedNeeds {
   /// Its `stage://` paths, a download's or a bind mount's source, each as the plan names
   /// it: their stages are built before the step, as an `ADD`'s is.
   var stageSources: [String: String] = [:]
+  /// The downloads a registered scheme's program makes, which the step's `handled-by`
+  /// names (docs/extensions/extension-points.md § "Downloading").
+  var handlings: [PlannedHandling] = []
 }
 
 // What an execute step's work needs, each need checked against the isolation rules when
@@ -191,6 +194,30 @@ extension Planning {
       guard let written = await stageSource(path, at: location) else { return nil }
       checked.stageSources[written] = written
       return item.setting("path", .string(written))
+    }
+    if path.contains("://") && mayResolve(path, use: .source) {
+      // docs/extensions/extension-points.md § "Downloading" - a registered scheme's path,
+      // resolved: one it downloads is its program's to download, wherever the work runs;
+      // one it resolves to another path is that path's.
+      guard let resolved = await resolvedPath(path, use: .source, at: location) else {
+        return nil
+      }
+      guard let handling = resolved.download else {
+        return await download(
+          item.setting("path", .string(resolved.path)), useName: useName, at: location,
+          checked: &checked)
+      }
+      guard handling.handler != nil else {
+        problems.append(
+          Problem(
+            check: "wrong-kind",
+            message: "\(useName)'s work needs to download \(path), which the block scheme "
+              + "\(handling.by) downloads: a code instruction's download is made only by a "
+              + "scheme's program", location: location))
+        return nil
+      }
+      checked.handlings.append(handling)
+      return item
     }
     if path.contains("://") {
       guard item["checksum"] != nil || access.allowsRequest(path) else {

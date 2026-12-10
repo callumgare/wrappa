@@ -153,6 +153,10 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   [extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)
   writes them (`["zstd:2"]`), which the plain form shows after the step as
   `# unpacked by zstd:2`. A step no handler takes part in has none.
+  `handled-by` is a key of the event itself, a list of names. A path
+  scheme is named only for a download it makes: one that only resolves a
+  path to another, or to a file, takes no part. wrappa's own, its `https`
+  and its unpacking, are never named (clarified 2026-12-10).
 - **An end step is named by the stage whose `ON BUILD END` registered it**
   (`null` for a top level's), and positioned among the end steps:
   `position` and `of` count the end steps, in the order they run, not its

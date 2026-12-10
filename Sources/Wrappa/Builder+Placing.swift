@@ -27,8 +27,10 @@ extension Builder {
     var handlers: [String: PlannedHandler] = [:]
     func collect(_ steps: [PlannedStep]) {
       for step in steps {
-        if let handler = step.handler, handler.implementation != nil {
-          handlers[handler.program] = handler
+        // docs/extensions/executable-handlers.md § "In a launch" - a scheme's program that
+        // downloads what a launch's work declared is in the app too.
+        for handler in [step.handler] + step.handledBy.map(\.handler) {
+          if let handler, handler.implementation != nil { handlers[handler.program] = handler }
         }
         collect(
           (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])

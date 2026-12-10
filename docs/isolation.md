@@ -400,6 +400,13 @@ A URL with a segment holding an encoded `/` (`%2F`), or that's `.` or `..`
 only once decoded (`%2e%2e`), is never beneath an allowed URL, as what a
 server makes of it can't be known; a host allowed alone still allows it.
 
+A URL of another scheme, such as a registered
+[path scheme](glossary.md#path-scheme)'s handler's `network-access` need
+(`ftp://files.example.com/drift/`), is resolved and compared the same way,
+its scheme kept as written; only an allowing URL of its own scheme allows
+it, as a host allowed alone allows only `https` and `http` (clarified
+2026-12-10).
+
 ### When it's checked
 
 - **Planning checks every URL a step names**, and so does `wrappa lint` for

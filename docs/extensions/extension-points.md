@@ -159,6 +159,15 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 - **A handler's checks run when it's chosen.** One that needs a program the
   Mac doesn't have (`zstd`) fails the build only if it's the one chosen, not
   for being a candidate.
+- **Chosen when built, an unpacker is chosen before its step starts**
+  where the archive can be had then (fetched while looking for a layer,
+  downloaded into the download cache by its checksum, a file of the Mac's,
+  or another stage's), so `step-started` names it. An archive inside
+  another, or one a registered scheme downloads, is read only as the step
+  unpacks it, so the one chosen for it then isn't named there. A program
+  chosen then is asked `describe` in the `build` phase, and may answer only
+  execute steps, needing only `fs-access` and `network-access`; anything
+  else fails the step. (Clarified 2026-12-10.)
 
 ## REGISTER INSTRUCTION
 
@@ -219,6 +228,12 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
   wrappa unpacks it into a temporary folder and takes the one file from
   there. An archive inside it is left as it is, for a further `--unpack`.
 - **Unpacking nothing, or failing, fails the step**, naming the handler.
+- **A `fetch` mount's archive** is unpacked into the step's temporary
+  folder, and the mount placed from there. Its unpacker is chosen while
+  planning, by the archive's name, or by its first bytes when it's in the
+  download cache; in v1, one only the build could read is unpacked by
+  wrappa's own (v1.x: chosen when built, as an `ADD`'s is). (Clarified
+  2026-12-10.)
 - **A block's steps are part of the step that unpacks**, not steps of their
   own: they share its temporary folder and what it's allowed to reach (an
   `ADD`'s source, a `fetch` mount's download), each `RUN` in them is held to
@@ -363,7 +378,8 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   `${handler.action}` `download`, `${handler.path}` (the scheme's own path,
   `files.example.com/drift/patch.zip`), `${handler.url}` (the path in full,
   `ftp://files.example.com/drift/patch.zip`), and `${handler.destination}`,
-  a path in the step's temporary folder to write the file or folder to. Its
+  a path in the step's temporary folder to write the file to (a file, as a
+  download is checked and cached as one; clarified 2026-12-10). Its
   steps are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
   and grants, and keep no layer.
@@ -373,13 +389,30 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
 - **What's downloaded is then wrappa's**, as for an `https://` URL: checked
   against `ADD`'s `--checksum` or a `fetch` mount's `sha256=`, kept in the
   [download cache](../building/caching.md#the-download-cache) when it's
-  pinned, and unpacked if asked.
+  pinned, and unpacked if asked. It's named by its path's last segment, as
+  a URL's download is (`patch.zip`).
+- **A handler that fails to download, or writes a file that doesn't match
+  the checksum, fails the download as a server would**: `download-failed`,
+  with the scheme's path as the failure's `url` and the handler's error as
+  its `reason` ([swift-api.md § "Errors"](../swift-api.md#errors)). A
+  `--mirror` is tried after it, as for a URL, each mirror by the
+  registration that takes it. (Clarified 2026-12-10.)
+- **One no checksum pins is got only as its step runs**, by its handler, so
+  its step's [layer key](../glossary.md#layer-key) isn't known before: no
+  layer is restored for it or the steps after it in its stage, and none kept
+  (clarified 2026-12-10;
+  [building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
+- **A code instruction's declared download** in a scheme is downloaded by
+  the scheme's program, at build or launch; one only a block scheme
+  downloads is an error when planned (`wrong-kind`), as a block's steps
+  can't run as part of a handler's work (clarified 2026-12-10).
 - **`http` and `https` are wrappa's own**, and registrations of them stack
   on wrappa's: the newest is asked first, as for unpackers, and an
   executable handler may answer that a URL isn't its own, passing it to the
   next, down to wrappa's ([Which one is used](#which-one-is-used)). One
   registers for a download that needs signing in, say, to one site. The
-  plan names which handler downloads each path (`https:4`, `wrappa`).
+  plan names the registration that downloads a path (`https:4`); one
+  wrappa's own downloads names none.
 - **Where the request goes is held to the isolation rules**: a download is
   a request wrappa makes, and must be allowed or pinned
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).

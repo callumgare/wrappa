@@ -109,6 +109,29 @@ private struct PlanReader {
     throw error("a stage's from is neither a stage nor a path")
   }
 
+  /// A step's `handled-by`: the registered handlers that take part in it.
+  func handlings(_ value: JSONValue) throws -> [PlannedHandling] {
+    try array(value["handled-by"] ?? [], "handled-by").map { handling in
+      guard let point = PlannedHandling.Point(rawValue: try string(handling["point"], "point"))
+      else { throw error("handled-by's point is unpacker or path-scheme") }
+      let handler: JSONValue? = handling["handler"] == .null ? nil : handling["handler"]
+      var made = PlannedHandling(
+        point: point, by: try string(handling["by"], "handled-by's by"),
+        handler: try handler.map {
+          PlannedHandler(
+            program: try string($0["program"], "a handler's program"),
+            sha256: try string($0["sha256"], "a handler's sha256"))
+        }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+      made.url = handling["url"]?.stringValue
+      made.needs = handling["needs"]
+      made.destination = handling["destination"]?.stringValue
+      made.source = handling["source"]?.stringValue
+      made.level = handling["level"]?.intValue
+      made.intoDestination = handling["into-destination"]?.boolValue ?? false
+      return made
+    }
+  }
+
   func step(_ value: JSONValue) throws -> PlannedStep {
     let (at, via) = try location(value["at"])
     if let input = value["execute"] {
@@ -135,6 +158,7 @@ private struct PlanReader {
         step.stageSources[path] = path
       }
       step.execute?.name = value["name"]?.stringValue ?? via.last ?? ""
+      step.handledBy = try handlings(value)
       for (own, signal) in value["signals"]?.objectValue ?? [:] {
         let name = try string(signal["name"], "a signal's name")
         step.execute?.signals[own] = CodeSignal(
@@ -178,25 +202,7 @@ private struct PlanReader {
           by: try string($0, "a candidate"), extensions: [], magic: [], handler: nil)
       }
     }
-    step.handledBy = try array(value["handled-by"] ?? [], "handled-by").map { handling in
-      guard let point = PlannedHandling.Point(rawValue: try string(handling["point"], "point"))
-      else { throw error("handled-by's point is unpacker or path-scheme") }
-      let handler: JSONValue? = handling["handler"] == .null ? nil : handling["handler"]
-      var made = PlannedHandling(
-        point: point, by: try string(handling["by"], "handled-by's by"),
-        handler: try handler.map {
-          PlannedHandler(
-            program: try string($0["program"], "a handler's program"),
-            sha256: try string($0["sha256"], "a handler's sha256"))
-        }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
-      made.url = handling["url"]?.stringValue
-      made.needs = handling["needs"]
-      made.destination = handling["destination"]?.stringValue
-      made.source = handling["source"]?.stringValue
-      made.level = handling["level"]?.intValue
-      made.intoDestination = handling["into-destination"]?.boolValue ?? false
-      return made
-    }
+    step.handledBy = try handlings(value)
     if let inner = value["steps"], inner != .null {
       // docs/building/planning.md § "Its schema" - the use names its implementation, which
       // each execute step under it runs, so a step's key covers it as when planned.

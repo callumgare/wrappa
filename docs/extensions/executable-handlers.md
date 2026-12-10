@@ -341,7 +341,7 @@ An executable handler can do two things for a path scheme
   or an error. It's asked while planning, while linting for a path that's
   written out, and while launching for a path only a launch knows.
 - **Download** a path it resolved to its own scheme, when a build or launch
-  reads it: it writes the file or folder into its temporary folder, and
+  reads it: it writes the file into its temporary folder, and
   wrappa takes it from there, as for an `https://` URL. What it will reach
   and call is said when it resolves the path, so `lint` and the plan see
   it.
@@ -601,7 +601,8 @@ instruction's steps run when the app is opened, by the app's launcher.
   ([isolation.md § "At launch"](../isolation.md#at-launch)).
 - **A path scheme's** handler may be asked to resolve a path only a launch
   knows (one read from a state an `ON` sets, which only a launch's `ON`
-  can: in a build, every state is known when planned), and to download.
+  can: in a build, every state is known when planned; v1.x, as v1 resolves
+  none), and to download what a launch's work declared in its scheme.
 - **A command runner's** answer for a `RUN` in a `LAUNCH` block was planned
   when the app was built; a value only the launch knows is marked unknown
   in the command, and filled in when the app reaches the step.

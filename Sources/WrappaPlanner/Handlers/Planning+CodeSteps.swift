@@ -305,6 +305,7 @@ extension Planning {
     planned.execute?.name = definition.name
     planned.stores = checkedNeeds.stores
     planned.stageSources = checkedNeeds.stageSources
+    planned.handledBy = checkedNeeds.handlings
     // The use's folder, which a relative path of the Mac's its work asks to download is in.
     planned.folder = folder.path(percentEncoded: false)
     return planned

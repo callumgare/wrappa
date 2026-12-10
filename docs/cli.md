@@ -223,10 +223,10 @@ above are implemented:
 | --- | --- |
 | `unknown-instruction` | a keyword that isn't an instruction in scope |
 | `unknown-option` | an option the instruction doesn't take |
-| `missing-option` | an option the instruction needs, not given |
+| `missing-option` | an option the instruction needs, not given; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)) |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
-| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type), a launch's watched `store://` path whose `..` leaves its store's folder |
+| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type), a launch's watched `store://` path whose `..` leaves its store's folder; a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character; a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from, or a path in the app that leaves it; a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `unclosed-body` | a body left open at the end of the file, naming the line that opened it |
 | `unexpected-end` | an `END`, or a closing line, with no body open that it closes |
 | `unclosed-quote` | a quote with no closing quote on its line |
@@ -253,9 +253,13 @@ above are implemented:
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
 | `manual-trigger-with-params` | a `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm |
 | `too-deep` | blocks nested more than 64 deep, modules importing each other more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read |
-| `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)) |
+| `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)), or a `REGISTER PATH-SCHEME`'s `--match` or `--short` that isn't one |
+| `bad-capture` | a `REGISTER PATH-SCHEME --to` whose `$1` to `$9` names a group its `--match` doesn't have ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
+| `reserved-name` | a `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "The `stage` and `store` schemes"](extensions/extension-points.md#the-stage-and-store-schemes)) |
+| `scheme-no-match` | a path in a registered scheme its `--match` doesn't match, or that its program answers isn't its own, written in full, so no other scheme can take it ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
+| `handler-cycle` | a chain of path schemes that comes back to a path it has already seen, naming the chain ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |
-| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
+| `bad-name` | a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)); or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as |
 | `uppercase-name` | a warning: a stage's name written all in upper case, as an instruction is ([wrappfile/syntax.md § "Names' rules"](wrappfile/syntax.md#names-rules)) |
 | `stage-cycle` | a stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
 | `nothing-to-build` | a file with no top-level steps built without a `--target` ([wrappfile/blocks-and-scope.md § "The top level"](wrappfile/blocks-and-scope.md#the-top-level)) |
@@ -273,7 +277,7 @@ above are implemented:
 | `lowercase-as` | a warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant |
 | `bad-expression` | an expression that doesn't parse: an operand or operator out of place, a bracket not closed, `=` where `==` was meant, a key given twice ([wrappfile/value-expressions.md § "Expressions"](wrappfile/value-expressions.md#expressions)) |
 | `escaped-quote` | a `\"` in an expression's quoted text, where a quote is `""` ([wrappfile/syntax.md § "After `=`"](wrappfile/syntax.md#after-)) |
-| `undeclared-name` | a value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state |
+| `undeclared-name` | a value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state; a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give; or a path whose scheme no registration names ([wrappfile/paths.md § "Paths with a scheme"](wrappfile/paths.md#paths-with-a-scheme)) |
 | `declared-twice` | a name declared where it's declared already ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
 | `declared-in-branch-not-taken` | a value read that's declared only in an `IF` branch the build doesn't take, so has no value ([wrappfile/blocks-and-scope.md § "In an `IF`"](wrappfile/blocks-and-scope.md#in-an-if)) |
 | `recursive-instruction` | a custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain; or, for a cycle through a code instruction's steps, found as it's planned, at the use that closes it ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)) |

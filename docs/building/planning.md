@@ -365,8 +365,21 @@ there's nothing):
   and `steps` those its `describe` answered, part of this step. A mount
   type's has `place` and `remove` in place of `steps`. An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
-  null` and `candidates` say which could. A step no registered handler
-  takes part in has none. A field added within `wrappa-plan/1`.
+  null` and `candidates` say which could, and the step's `key` is `null`
+  until the archive is read. Once it's in the download cache, a plan reads
+  it and decides. A step no registered handler takes part in has none. A
+  field added within `wrappa-plan/1`.
+
+  A path scheme's entry is only for a download it makes, and has `url`,
+  the path it downloads, and its program's `needs`, or, for a block,
+  `destination`, where its steps write the file. An unpacker's has
+  `source`, where the archive is put for it, `destination`, where it
+  unpacks to, `level`, which `--unpack` it unpacks from 0, and
+  `into-destination`, whether that's the step's own destination (the last,
+  whole) or a temporary folder; a `fetch` mount's has the mount's `url`
+  too. A path in the step's temporary folder, known only when it runs, is
+  written `/<step-temp>/…`. wrappa's own `https` and unpacking have no
+  entry. (Clarified 2026-12-10.)
 - **A `RUN` or `START` whose command a runner rewrote** keeps its node, its
   command as rewritten, with `"rewritten-by": ["python:3", …]`, the
   runners that rewrote it in order, named as `by` is. A field added within
@@ -437,7 +450,9 @@ there's nothing):
     ([wrappfile/processes-and-mounts.md § "Known when planning"](../wrappfile/processes-and-mounts.md#known-when-planning));
   - **`unpacker`**, for a step that unpacks: which unpacker does, as the
     text form names it (`"zstd:2"`), `"wrappa"` for wrappa's own, or `null`
-    with its `candidates` when it's decided when built
+    with its `candidates` when it's decided when built. With several
+    `--unpack`s, it names the last level a registered unpacker unpacks, or
+    `"wrappa"` when none does (clarified 2026-12-10)
     ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)).
 
 **A value** in a build's steps is a JSON value, as everything there is known

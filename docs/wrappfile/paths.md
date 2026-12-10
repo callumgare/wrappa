@@ -55,6 +55,9 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   path in the app, a file of the Mac's, another scheme's path, or the
   scheme's own, to download), so the plan shows what it means
   ([extensions/extension-points.md § "Resolving"](../extensions/extension-points.md#resolving)).
+- **A scheme no registration names fails the plan** (`undeclared-name`),
+  wherever its path is written: `foo://x` is never read as a relative path
+  named `foo:`. (Clarified 2026-12-10.)
 
 ### Where a path can have a scheme
 
@@ -66,6 +69,12 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.
+- **In v1, only where it's known when planned.** A launch's path read from
+  a state its `ON` sets, known only when reached, isn't resolved by a
+  registered scheme: it's used as written, and `resolve` is never sent in
+  the `launch` phase
+  ([extensions/extension-protocol.md § "At launch"](../extensions/extension-protocol.md#at-launch)).
+  Resolving one at launch is v1.x. (Clarified 2026-12-10.)
 - **Never in a `RUN`'s command**, which wrappa doesn't split into words:
   `RUN C:\setup.exe` is handed to the shell as written, or to a
   [command runner](../glossary.md#command-runner)

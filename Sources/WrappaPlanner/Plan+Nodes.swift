@@ -103,7 +103,7 @@ extension PlannedStep {
   /// needs, calls, whether it's the process, `ready`, `stop`, its unknowns, its key (null
   /// when it's worked out when built, and always in a launch) and where it is.
   private func executeJSON(_ execute: PlannedExecute) -> JSONValue {
-    [
+    var json: JSONValue = [
       "execute": execute.input, "label": execute.label.map(JSONValue.string) ?? .null,
       "needs": execute.needs, "calls": .array(execute.calls.map(\.json)),
       "process": .bool(execute.process), "ready": .bool(execute.ready),
@@ -112,6 +112,10 @@ extension PlannedStep {
       "signals": .object(execute.signals.mapValues(\.json)),
       "key": key.map(JSONValue.string) ?? .null, "at": atJSON,
     ]
+    if !handledBy.isEmpty {
+      json = json.setting("handled-by", .array(handledBy.map(\.json)))
+    }
+    return json
   }
 
   /// The node as lines of text, a block's indented under it, each with where it was

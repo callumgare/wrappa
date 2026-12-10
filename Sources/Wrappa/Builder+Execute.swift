@@ -195,6 +195,16 @@ extension Builder {
       try FileManager.default.copyItem(at: Access.realPath(file), to: copy)
       return copy
     }
+    // docs/extensions/extension-points.md § "Downloading" - one a registered scheme's
+    // program downloads, as planned.
+    if await context.downloadedByHandler(path) {
+      guard declared else {
+        throw ExecuteFailed(
+          "\(path) is a registered scheme's, which only a declared download reaches")
+      }
+      return try await context.download(
+        path, checksum: checksum, mirrors: [], name: RequestURL.name(of: path) ?? "download")
+    }
     if !path.contains("://") {
       // Only as declared: a handler's own checksum never pins a file of the Mac's.
       guard declared else {
@@ -205,8 +215,8 @@ extension Builder {
     }
     guard lower.hasPrefix("https://") || lower.hasPrefix("http://") else {
       throw ExecuteFailed(
-        "\(path) can't be downloaded: only http and https paths can be, until registered "
-          + "path schemes are")
+        "\(path) can't be downloaded: only http and https paths can be, and a registered "
+          + "scheme's that its program downloads")
     }
     if !declared && checksum == nil && !access.allowsRequest(path) {
       throw ExecuteFailed(
