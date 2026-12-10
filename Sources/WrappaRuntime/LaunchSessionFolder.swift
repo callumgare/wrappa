@@ -28,17 +28,17 @@ package final class LaunchSessionFolder: Sendable {
     }
     let sessions = folder.deletingLastPathComponent()
     Self.sweep(sessions)
-    // Made under a hidden name, its lock taken, then renamed to its own: a sweep passes
-    // over a hidden folder whose lock isn't there, or is held.
+    // Made under a hidden name, its lock made and taken in one `open`, then renamed to
+    // its own: a sweep never touches a hidden folder being made (see `sweep`).
     try StoreLocation.makeFolder(sessions, key: id)
-    let making = sessions.appending(path: ".making-\(id)", directoryHint: .isDirectory)
+    let making = sessions.appending(path: Self.makingPrefix + id, directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: making, withIntermediateDirectories: false)
     let lock = making.appending(path: Self.lockName).path(percentEncoded: false)
-    let descriptor = open(lock, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
-    guard descriptor >= 0 else { throw StoreError.posix("couldn't make", lock) }
-    guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
-      let error = StoreError.posix("couldn't lock", lock)
-      close(descriptor)
+    // O_EXLOCK is `flock`'s lock, taken as the file is opened.
+    let descriptor = open(lock, O_RDWR | O_CREAT | O_CLOEXEC | O_EXLOCK | O_NONBLOCK, 0o644)
+    guard descriptor >= 0 else {
+      let error = StoreError.posix("couldn't make and lock", lock)
+      try? FileManager.default.removeItem(at: making)
       throw error
     }
     guard rename(making.path(percentEncoded: false), folder.path(percentEncoded: false)) == 0
@@ -68,11 +68,21 @@ package final class LaunchSessionFolder: Sendable {
     }
   }
 
+  /// The hidden name a session's folder is made under, before its lock is held.
+  static let makingPrefix = ".making-"
+
+  /// How old a hidden folder being made must be before a sweep looks at it: a launch
+  /// makes its folder, then its lock, then renames it within moments, so one this old was
+  /// left by a launch that ended midway.
+  static let abandonedMaking: TimeInterval = 60 * 60
+
   /// Removes each session folder in `sessions` whose `session.lock` no one holds, one
   /// without a lock included, taking its lock while it's removed so another launch's
-  /// sweep leaves it; a held one is a launch still running, and is left. A hidden one is
-  /// one being made or removed: it's removed only if its lock is there and free.
-  static func sweep(_ sessions: URL) {
+  /// sweep leaves it; a held one is a launch still running, and is left. A hidden one
+  /// being made is never touched, not even to look at its lock (which would keep its
+  /// launch from taking it), until it's `abandonedMaking` old; then it's removed if its
+  /// lock is free or isn't there.
+  static func sweep(_ sessions: URL, now: Date = Date()) {
     let names =
       (try? FileManager.default.contentsOfDirectory(atPath: sessions.path(percentEncoded: false)))
       ?? []
@@ -84,18 +94,31 @@ package final class LaunchSessionFolder: Sendable {
         try? FileManager.default.removeItem(at: folder)
         continue
       }
+      if hidden {
+        guard name.hasPrefix(makingPrefix), let made = made(folder),
+          now.timeIntervalSince(made) >= abandonedMaking
+        else { continue }
+      }
       let lock = folder.appending(path: lockName).path(percentEncoded: false)
       let descriptor = open(lock, O_RDONLY | O_CLOEXEC)
       if descriptor < 0 {
-        // No lock: nothing can hold it. A folder being made has a hidden name until
-        // its lock is held.
-        if !hidden, errno == ENOENT { removeAside(folder) }
+        // No lock: nothing can hold it.
+        if errno == ENOENT { removeAside(folder) }
         continue
       }
       defer { close(descriptor) }
       guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else { continue }
       removeAside(folder)
     }
+  }
+
+  /// When a folder was made; nil if it can't be read.
+  private static func made(_ folder: URL) -> Date? {
+    var info = stat()
+    guard lstat(folder.path(percentEncoded: false), &info) == 0 else { return nil }
+    let made = info.st_birthtimespec
+    return Date(
+      timeIntervalSince1970: Double(made.tv_sec) + Double(made.tv_nsec) / 1_000_000_000)
   }
 
   /// Renames a folder aside to a hidden sibling, which is atomic, then deletes it.

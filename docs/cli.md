@@ -226,7 +226,7 @@ above are implemented:
 | `missing-option` | an option the instruction needs, not given |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
-| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches' |
+| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type) |
 | `unclosed-body` | a body left open at the end of the file, naming the line that opened it |
 | `unexpected-end` | an `END`, or a closing line, with no body open that it closes |
 | `unclosed-quote` | a quote with no closing quote on its line |

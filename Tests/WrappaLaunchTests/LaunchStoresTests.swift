@@ -93,4 +93,79 @@ import WrappaTestSupport
         atPath: sessions.path(percentEncoded: false))) ?? []
     #expect(left.isEmpty)
   }
+
+  /// @see docs/app-runtime.md § "When a launch ends" - a launch that shows the error
+  /// window keeps its locks and its session's folder until the window is dismissed,
+  /// however it failed
+  @Test(.timeLimit(.minutes(1)))
+  func aFailedLaunchHoldsItsLocksAndSessionWhileTheErrorWindowIsUp() async throws {
+    let app = try SessionApp(
+      launchJSON: #"""
+        {"format": "wrappa-plan/1", "launch": {"program": {"path": "no-such-program",
+         "arguments": []}}, "stores": [{"names": ["saves"], "key": "com.example.session.saves",
+         "retention": "keep", "shared-by": "app-bundle-id", "lock": {"key":
+         "com.example.session.saves", "shared-by": "app-bundle-id"}, "launch": true}],
+         "app": {}}
+        """#)
+    defer { app.remove() }
+    let settings = app.settings
+    let location = try StoreLocation(
+      app: settings.app.id, key: "com.example.session.saves", retention: .keep,
+      sharedBy: .appBundleID,
+      lock: StoreLockKey(key: "com.example.session.saves", sharedBy: .appBundleID),
+      roots: settings.roots, session: nil)
+    let sessions = settings.roots.temporary.appending(path: "com.example.session/sessions")
+    let ui = LookingUI {
+      let held: Bool
+      switch try? StoreLock.tryTake(for: location, holder: .app("com.example.other")) {
+      case .taken(let lock):
+        lock.release()
+        held = false
+      default:
+        held = true
+      }
+      let left =
+        (try? FileManager.default.contentsOfDirectory(
+          atPath: sessions.path(percentEncoded: false))) ?? []
+      return held && !left.isEmpty
+    }
+    let outcome = await LaunchSession(settings, ui: ui).run()
+    #expect(outcome.exitStatus == 1)
+    #expect(ui.sawWhileShown == true)
+    // Let go of once it's dismissed.
+    guard
+      case .taken(let lock) = try StoreLock.tryTake(
+        for: location, holder: .app("com.example.other"))
+    else {
+      Issue.record("the launch's lock wasn't released")
+      return
+    }
+    lock.release()
+    let left =
+      (try? FileManager.default.contentsOfDirectory(
+        atPath: sessions.path(percentEncoded: false))) ?? []
+    #expect(left.isEmpty)
+  }
+}
+
+/// A UI that looks at something while its error window is up, then dismisses it.
+final class LookingUI: LaunchUI, @unchecked Sendable {
+  private let look: @Sendable () -> Bool
+  private let lock = NSLock()
+  private var seen: Bool?
+
+  init(_ look: @escaping @Sendable () -> Bool) {
+    self.look = look
+  }
+
+  var sawWhileShown: Bool? { lock.withLock { seen } }
+
+  func showLoading() async {}
+  func windowAppeared(owner: pid_t) async {}
+  func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
+    let saw = look()
+    lock.withLock { seen = saw }
+    return true
+  }
+  func finished(_ outcome: LaunchOutcome) async {}
 }

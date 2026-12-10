@@ -143,4 +143,59 @@ import WrappaTestSupport
     defer { session.remove() }
     #expect(exists(other))
   }
+
+  /// Launches starting together each sweep the others' folders: none may take another's
+  /// folder while it's being made, its lock not yet held, nor one whose lock is held.
+  @Test(.timeLimit(.minutes(1)))
+  func launchesStartingTogetherNeverSweepEachOthers() async throws {
+    let temporary = try TemporaryRoots()
+    let roots = temporary.roots
+    let failures = await withTaskGroup(of: Int.self) { group in
+      for _ in 0..<8 {
+        group.addTask {
+          var failed = 0
+          for _ in 0..<150 {
+            do {
+              let session = try LaunchSessionFolder(app: "com.example.drift", roots: roots)
+              if !FileManager.default.fileExists(
+                atPath: session.folder.appending(path: "session.lock").path(
+                  percentEncoded: false))
+              {
+                failed += 1
+              }
+              session.remove()
+            } catch {
+              failed += 1
+            }
+          }
+          return failed
+        }
+      }
+      return await group.reduce(0, +)
+    }
+    #expect(failures == 0)
+  }
+
+  /// A folder being made is left alone, its lock free or not yet there, until it's old
+  /// enough that the launch making it must have ended midway.
+  @Test func aFolderBeingMadeIsSweptOnlyOnceItsLongAbandoned() throws {
+    let temporary = try TemporaryRoots()
+    let manager = FileManager.default
+    let withLock = sessions(temporary).appending(path: ".making-\(UUID().uuidString)")
+    let withoutLock = sessions(temporary).appending(path: ".making-\(UUID().uuidString)")
+    for folder in [withLock, withoutLock] {
+      try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+    }
+    manager.createFile(
+      atPath: withLock.appending(path: "session.lock").path(percentEncoded: false),
+      contents: nil)
+    LaunchSessionFolder.sweep(sessions(temporary))
+    #expect(exists(withLock))
+    #expect(exists(withoutLock))
+    LaunchSessionFolder.sweep(
+      sessions(temporary),
+      now: Date().addingTimeInterval(LaunchSessionFolder.abandonedMaking + 1))
+    #expect(!exists(withLock))
+    #expect(!exists(withoutLock))
+  }
 }

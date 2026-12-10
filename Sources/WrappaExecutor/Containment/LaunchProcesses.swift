@@ -7,8 +7,9 @@ import Foundation
 ///
 /// - **the responsible pid**, which every process an app opened through LaunchServices
 ///   starts keeps, however far down; trusted only when the launcher is responsible for
-///   itself, and only for the whole launch, not a step; never an XPC service, which
-///   macOS starts on the launcher's behalf (AppKit's own) as much as on a program's;
+///   itself, and only for the whole launch, not a step; never an XPC service or a system
+///   helper, which macOS starts on the launcher's behalf (AppKit's own) as much as on a
+///   program's;
 /// - **`WRAPPA_LAUNCH`** in its environment (`<launch>:<step>`), which it keeps unless it
 ///   clears its environment;
 /// - **its session**: each program the launch starts is in a session of its own, which
@@ -35,6 +36,9 @@ package struct LaunchProcesses: Sendable {
   let launcherStarted: Double?
   /// The responsible-pid lookup, kept only when it can be trusted.
   package let responsible: ResponsibleProcess?
+  /// The buffer `isMember` reads a process's environment into, kept between calls: it's
+  /// `KERN_ARGMAX` bytes, and a window's owner is looked at every 100 ms.
+  private let arguments = ProcessTableScan.SharedArguments()
 
   package init(
     launch: String, launcher: pid_t = getpid(),
@@ -88,8 +92,7 @@ package struct LaunchProcesses: Sendable {
     if let launcherStarted, let started = process.started, started < launcherStarted {
       return false
     }
-    var buffer = ProcessTableScan.Arguments()
-    process.marker = buffer.environment(of: pid, named: Self.variable)
+    process.marker = arguments.environment(of: pid, named: Self.variable)
     let test = Membership(
       launch: self, step: step, roots: roots, exited: exited,
       isAlive: { kill($0, 0) == 0 || errno == EPERM },
@@ -111,6 +114,19 @@ package struct LaunchProcesses: Sendable {
   /// the launch from ending, and a quit would signal them (the M4 plan's M4b).
   package static func isXPCService(_ executable: String?) -> Bool {
     executable?.contains(".xpc/Contents/MacOS/") ?? false
+  }
+
+  /// Whether a process found only by the responsible pid is left out: an XPC service, or
+  /// a system helper, whose executable is macOS's own (under `/System/`, but not the data
+  /// volume's `/System/Volumes/`, `/usr/libexec/` or `/usr/sbin/`). macOS holds a client
+  /// responsible for helpers it starts for it, as `diskimages-helper` is for whoever
+  /// attached a disk image; counted, a launch that attaches one would never end, and a
+  /// quit would signal it (docs/implementation-notes.md § "The launcher's windows").
+  package static func isSystemHelper(_ executable: String?) -> Bool {
+    guard let executable else { return false }
+    if isXPCService(executable) { return true }
+    if executable.hasPrefix("/System/") { return !executable.hasPrefix("/System/Volumes/") }
+    return executable.hasPrefix("/usr/libexec/") || executable.hasPrefix("/usr/sbin/")
   }
 
   /// The tests `members` and `isMember` share, for one process.
@@ -140,11 +156,12 @@ package struct LaunchProcesses: Sendable {
 
     func contains(_ process: ProcessFacts) -> Bool {
       guard process.pid != launch.launcher, process.pid > 1 else { return false }
-      // An XPC service macOS started for the launcher (or for a program of the launch) is
-      // the launcher's responsibility too, but never the launch's.
+      // An XPC service or system helper macOS started for the launcher (or for a program
+      // of the launch) is the launcher's responsibility too, but never the launch's by
+      // that alone: by its marker, session or parents, it still is.
       if step == nil, let responsible = launch.responsible,
         responsible.responsible(for: process.pid) == launch.launcher,
-        !LaunchProcesses.isXPCService(
+        !LaunchProcesses.isSystemHelper(
           process.executable ?? ProcessTableScan.executable(of: process.pid))
       {
         return true
@@ -250,6 +267,19 @@ enum ProcessTableScan {
     let length = proc_pidpath(pid, &path, UInt32(path.count))
     guard length > 0 else { return nil }
     return String(decoding: path.prefix(Int(length)), as: UTF8.self)
+  }
+
+  /// `Arguments`, shared by the calls of a `LaunchProcesses`, one at a time.
+  final class SharedArguments: @unchecked Sendable {
+    private let lock = NSLock()
+    private var buffer: Arguments?
+
+    func environment(of pid: pid_t, named variable: String) -> String? {
+      lock.withLock {
+        if buffer == nil { buffer = Arguments() }
+        return buffer?.environment(of: pid, named: variable)
+      }
+    }
   }
 
   /// A buffer for `KERN_PROCARGS2`, read again for each process.

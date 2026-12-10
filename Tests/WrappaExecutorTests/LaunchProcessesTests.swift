@@ -305,6 +305,41 @@ import WrappaTestSupport
     #expect(!LaunchProcesses.isXPCService(nil))
   }
 
+  /// macOS's own helpers are held under their client's responsible pid too:
+  /// `diskimages-helper`, for one, under whoever attached a disk image. Found only by the
+  /// responsible pid, one whose executable is the system's is never the launch's, or a
+  /// launch that attached an image would never end and a quit would signal it.
+  ///
+  /// @see docs/implementation-notes.md § "The launcher's windows"
+  @Test func aSystemHelperIsntTheLaunchsByTheResponsiblePidAlone() {
+    let launch = LaunchProcesses(
+      launch: "abc", launcher: 500, responsible: ResponsibleProcess { _ in 500 })
+    func process(_ pid: pid_t, _ executable: String, marker: String? = nil) -> ProcessFacts {
+      ProcessFacts(pid: pid, parent: 1, session: pid, marker: marker, executable: executable)
+    }
+    let table = [
+      process(
+        910,
+        "/System/Library/PrivateFrameworks/DiskImages2.framework/Versions/A/Resources/"
+          + "diskimages-helper"),
+      process(911, "/usr/libexec/somehelperd"),
+      process(912, "/usr/sbin/somed"),
+      // The data volume, as some paths are read, is the person's files, not the system's.
+      process(913, "/System/Volumes/Data/Users/someone/Game.app/Contents/MacOS/game"),
+      process(914, "/usr/local/bin/tool"),
+      process(915, "/Applications/Game.app/Contents/Resources/wine/bin/wineserver"),
+      // With the launch's marker, a system helper is the launch's all the same.
+      process(916, "/usr/libexec/somehelperd", marker: "abc:1"),
+    ]
+    #expect(launch.members(step: nil, roots: [], in: table) == [913, 914, 915, 916])
+    // A root the launch started itself, or a child of one, is matched by its parents.
+    let child = ProcessFacts(
+      pid: 917, parent: 920, session: 920, marker: nil, executable: "/usr/sbin/somed")
+    let root = ProcessFacts(
+      pid: 920, parent: 500, session: 920, marker: nil, executable: "/bin/sh")
+    #expect(launch.members(step: nil, roots: [920], in: [child, root]) == [917, 920])
+  }
+
   /// Run from a test, this process isn't responsible for itself (the terminal, or the
   /// test runner, is), so the real lookup is never trusted here.
   @Test func runFromATestTheRealOneIsntTrusted() {

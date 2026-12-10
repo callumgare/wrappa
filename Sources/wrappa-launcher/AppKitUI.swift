@@ -18,8 +18,10 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   /// The session it shows, set once both are made.
   var session: LaunchSession?
   private var loading: NSWindow?
-  /// Whether the error window is up, so a quit can dismiss it.
-  private var showingError = false
+  /// The error window while it's up, so a quit can dismiss it, and what's waiting for it
+  /// to be dismissed.
+  private var errorAlert: NSAlert?
+  private var errorDismissed: CheckedContinuation<Void, Never>?
   private var quitting = false
   private var log: URL?
 
@@ -92,20 +94,29 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
 
   /// docs/app-runtime.md § "The loading and error windows" - an alert in the loading
   /// window's place, with what happened, Show Log and Quit. It returns once the alert is
-  /// dismissed, however it is: Quit, or a quit while it's up.
-  func showError(_ failure: LaunchFailure, log: URL?) async {
+  /// dismissed, however it is: Quit, or a quit while it's up. A quit that came before it
+  /// could be shown shows nothing, and the launch is a quit.
+  ///
+  /// The alert's window is shown as an ordinary window, never run modally: a modal loop
+  /// started from the main queue keeps the main queue's blocks, the main actor's work and
+  /// the quitting signals' handlers from running until it ends, and AppKit doesn't act on
+  /// the quit Apple event while an app-modal loop runs
+  /// (docs/implementation-notes.md § "The launcher's windows").
+  func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     await recording?.showError(failure, log: log)
     closeLoading()
-    guard !quitting else { return }
+    // Checked after the await above, nothing else coming between it and the alert.
+    guard !quitting else { return false }
     self.log = log
-    // The alert runs its modal loop from a block on the main queue rather than inside
-    // this task, so the main actor's other work goes on while it's up.
+    let alert = makeErrorAlert(failure, log: log)
+    errorAlert = alert
+    NSApp.activate()
+    alert.window.center()
+    alert.window.makeKeyAndOrderFront(nil)
     await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-      DispatchQueue.main.async {
-        MainActor.assumeIsolated { self.runErrorAlert(failure, log: log) }
-        done.resume()
-      }
+      errorDismissed = done
     }
+    return true
   }
 
   func finished(_ outcome: LaunchOutcome) async {
@@ -119,9 +130,9 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   /// app menu's Quit, the Dock menu's Quit, the quit Apple event, or a quitting signal.
   /// The session ends the launch's processes; the launcher exits once it has.
   func quit(signal: Int32 = SIGTERM) {
-    if showingError {
+    if errorAlert != nil {
       // The launch has ended: a quit only dismisses the error window.
-      NSApp.abortModal()
+      dismissError()
       return
     }
     guard !quitting else { return }
@@ -149,6 +160,11 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool)
     -> Bool
   {
+    if let errorAlert {
+      // The launch has ended, and its error window is the launcher's own.
+      errorAlert.window.makeKeyAndOrderFront(nil)
+      return false
+    }
     handFront(orOwnWindow: true)
     return false
   }
@@ -209,7 +225,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   /// Hands the front to the newest process of the launch with a window on screen, or
   /// brings the launcher's own window forward when there's none.
   private func handFront(orOwnWindow: Bool) {
-    guard let session, !showingError else { return }
+    guard let session, errorAlert == nil else { return }
     Task {
       if let owner = await session.newestWindowOwner() {
         if NSApp.isActive { bringForward(owner) }
@@ -225,22 +241,39 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
     NSRunningApplication(processIdentifier: owner)?.activate(from: .current, options: [])
   }
 
-  private func runErrorAlert(_ failure: LaunchFailure, log: URL?) {
+  /// The error window: an alert whose buttons are the launcher's own, as it's never run
+  /// modally (an alert's own buttons end its modal loop).
+  private func makeErrorAlert(_ failure: LaunchFailure, log: URL?) -> NSAlert {
     let alert = NSAlert()
     alert.alertStyle = .warning
     alert.messageText = "\(name) didn't open"
     alert.informativeText = failure.message
-    alert.addButton(withTitle: "Quit")
+    let quit = alert.addButton(withTitle: "Quit")
+    quit.target = self
+    quit.action = #selector(errorQuitPressed(_:))
     if log != nil {
       // Show Log leaves the alert up: only Quit, or a quit, dismisses it.
       let show = alert.addButton(withTitle: "Show Log")
       show.target = self
       show.action = #selector(showLog(_:))
     }
-    showingError = true
-    NSApp.activate()
-    _ = alert.runModal()
-    showingError = false
+    alert.layout()
+    alert.window.hidesOnDeactivate = false
+    alert.window.isReleasedWhenClosed = false
+    return alert
+  }
+
+  @objc private func errorQuitPressed(_ sender: Any?) {
+    dismissError()
+  }
+
+  /// Takes the error window down, and lets `showError` return.
+  private func dismissError() {
+    guard let alert = errorAlert else { return }
+    errorAlert = nil
+    alert.window.orderOut(nil)
+    errorDismissed?.resume()
+    errorDismissed = nil
   }
 
   /// docs/app-runtime.md § "The loading and error windows" - Show Log shows the launch's

@@ -57,6 +57,10 @@ package actor LaunchSession {
   private var windowSeen = false
   /// Reading the windows until the first of the launch's appears.
   private var watching: Task<Void, Never>?
+  /// The launch's session folder and the stores it locked, held until the launch has
+  /// ended, its error window dismissed included, whichever way it failed.
+  private var sessionFolder: LaunchSessionFolder?
+  private var stores: LaunchStores?
 
   package init(_ settings: LaunchSettings, ui: any LaunchUI) {
     self.settings = settings
@@ -89,6 +93,13 @@ package actor LaunchSession {
     } catch {
       outcome = await failed(error)
     }
+    // docs/app-runtime.md § "Before the first step" - the session and the stores' locks
+    // end with the launch: once its error window, if any, is dismissed, so another launch
+    // waiting for a lock doesn't start while this one's failure is still on screen.
+    stores?.release()
+    stores = nil
+    sessionFolder?.remove()
+    sessionFolder = nil
     log.line("the launch ended: exit status \(outcome.exitStatus)")
     await ui.finished(outcome)
     return outcome
@@ -137,15 +148,15 @@ package actor LaunchSession {
     }
     // docs/app-runtime.md § "Before the first step" - the session, then the stores the
     // launch reads, made or checked and locked, whatever the launch's form; both end
-    // with the launch.
+    // with the launch, which `run` lets go of.
     let session = try openSessionFolder()
-    defer { session.remove() }
+    sessionFolder = session
     guard
       let stores = try await LaunchStores.open(
         document.stores, app: settings.app.id, roots: settings.roots, session: session.id,
         log: log, quitting: { await self.isQuitting })
     else { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
-    defer { stores.release() }
+    self.stores = stores
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)
@@ -225,7 +236,9 @@ package actor LaunchSession {
     // The launch has ended by now: a quit while the error window is up only dismisses
     // it (docs/app-runtime.md § "The loading and error windows" - the launcher exits once
     // it's dismissed, however it is), and the exit status stays the program's.
-    await ui.showError(report, log: log?.file)
+    guard await ui.showError(report, log: log?.file) else {
+      return quitBeforeTheErrorWindow(nil)
+    }
     return LaunchOutcome(exitStatus: status, failure: status == 0 ? nil : report)
   }
 
@@ -370,7 +383,17 @@ package actor LaunchSession {
   private func failed(_ failure: LaunchFailure) async -> LaunchOutcome {
     log?.line("the launch failed: \(failure.message)")
     if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true) }
-    await ui.showError(failure, log: log?.file)
+    guard await ui.showError(failure, log: log?.file) else {
+      return quitBeforeTheErrorWindow(failure)
+    }
     return LaunchOutcome(exitStatus: failure.exitCode ?? 1, failure: failure)
+  }
+
+  /// The person quit before the error window could be shown, their quit not yet reaching
+  /// the session: it's a quit all the same, as it would have been a moment earlier
+  /// (docs/app-runtime.md § "When a launch ends" - quit by the person, 0).
+  private func quitBeforeTheErrorWindow(_ failure: LaunchFailure?) -> LaunchOutcome {
+    log?.line("quit before the error window was shown")
+    return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true)
   }
 }

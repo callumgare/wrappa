@@ -143,6 +143,27 @@ struct SessionApp {
     let log = try #require(await session.logFile)
     #expect(try String(contentsOf: log, encoding: .utf8).contains("quit (SIGTERM)"))
   }
+
+  /// @see docs/app-runtime.md § "When a launch ends" - quit by the person: 0, when the quit
+  /// came before the error window was shown, whether the launch failed or its program
+  /// ended before any window
+  @Test(.timeLimit(.minutes(1)))
+  func aQuitBeforeTheErrorWindowIsShownIsAQuit() async throws {
+    let failing = try SessionApp(launchJSON: nil)
+    defer { failing.remove() }
+    let failed = await LaunchSession(failing.settings, ui: QuitBeforeTheErrorUI()).run()
+    #expect(failed.exitStatus == 0)
+    #expect(failed.wasQuit)
+
+    let ending = try SessionApp(
+      launchJSON: """
+        {"format": "wrappa-plan/1", "launch": {"program": {"path": "/bin/sh",
+         "arguments": [{"value": "-c"}, {"value": "exit 3"}]}}, "stores": [], "app": {}}
+        """)
+    defer { ending.remove() }
+    let ended = await LaunchSession(ending.settings, ui: QuitBeforeTheErrorUI()).run()
+    #expect(ended == LaunchOutcome(exitStatus: 0, wasQuit: true))
+  }
 }
 
 /// A UI whose loading window is quit as it's shown.
@@ -151,6 +172,15 @@ final class QuitWhileLoadingUI: LaunchUI, @unchecked Sendable {
 
   func showLoading() async { await session?.quit(signal: SIGTERM) }
   func windowAppeared(owner: pid_t) async {}
-  func showError(_ failure: LaunchFailure, log: URL?) async {}
+  func showError(_ failure: LaunchFailure, log: URL?) async -> Bool { true }
+  func finished(_ outcome: LaunchOutcome) async {}
+}
+
+/// A UI the person quit just before it could show the error window, their quit not yet
+/// reaching the session: it shows nothing.
+final class QuitBeforeTheErrorUI: LaunchUI, @unchecked Sendable {
+  func showLoading() async {}
+  func windowAppeared(owner: pid_t) async {}
+  func showError(_ failure: LaunchFailure, log: URL?) async -> Bool { false }
   func finished(_ outcome: LaunchOutcome) async {}
 }

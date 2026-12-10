@@ -561,7 +561,8 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
 - **The launcher's windows are plain AppKit**, built in code (no nib):
   an `NSWindow` with a spinner as the loading window, and an `NSAlert`
   as the error window, shown when the program ends before any window
-  (tried). AppKit is in `/System`, so the launcher still links only
+  (tried; it's no longer run modally, *M4b review, 2026-12-10*, below).
+  AppKit is in `/System`, so the launcher still links only
   `/System` and `/usr/lib` (checked with `otool -L`). What M4 changes:
   the launcher becomes an `NSApplication` with the main thread running
   its run loop, so the blocking `waitpid` moves to a
@@ -581,24 +582,45 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   started), from that process and its parents alone
   (`LaunchProcesses.isMember`), never a read of the whole process table,
   as a process is the launch's, or not, from when it starts.
-- **An XPC service is never the launch's by the responsible pid.** As
-  soon as the launcher shows a window, AppKit has launchd start XPC
-  services for it (ViewBridge, WebKit's, the open and save panels), and
-  macOS holds the launcher responsible for them, as it does for those a
-  program of the launch causes. Counted, they'd keep the launch from ending
-  and a quit would signal them, so a process found only by the
+- **An XPC service or a system helper is never the launch's by the
+  responsible pid alone.** As soon as the launcher shows a window, AppKit
+  has launchd start XPC services for it (ViewBridge, WebKit's, the open and
+  save panels), and macOS holds the launcher responsible for them, as it
+  does for those a program of the launch causes. macOS's other helpers are
+  held the same way: `diskimages-helper` (in a private framework's
+  `Resources/`, its parent launchd) runs under the responsible pid of
+  whoever attached a disk image, so a launch that attaches one (a Wine
+  prefix in a disk image) would never end, and a quit would signal it
+  (observed, *M4b review, 2026-12-10*). Counted, they'd keep the launch
+  from ending and a quit would signal them, so a process found only by the
   responsible pid is left out when its executable is an XPC service's
-  (`<name>.xpc/Contents/MacOS/`). launchd ends them when it sees fit. One
-  found otherwise (it has the launch's `WRAPPA_LAUNCH`) is still the
-  launch's.
+  (`<name>.xpc/Contents/MacOS/`) or the system's: under `/System/` (but
+  not `/System/Volumes/`, the data volume), `/usr/libexec/` or
+  `/usr/sbin/`. launchd ends them when it sees fit. One found otherwise
+  (it has the launch's `WRAPPA_LAUNCH`, or is in a session or under a
+  parent of the launch's) is still the launch's.
 - **`AppKitUI`**, in the launcher's target, is `@MainActor` and implements
   `LaunchUI`. `applicationShouldTerminate` asks the session to quit and
   returns `.terminateLater`, never replying: the launcher exits by itself,
-  with the launch's status, once the launch has ended. The error window's
-  alert runs its modal loop from a block on the main queue, not inside a
-  Swift task, so the main actor's other work goes on while it's up; a quit
-  while it's up aborts the modal loop, dismissing it. Its Show Log leaves
-  the alert up; only Quit, or a quit, dismisses it.
+  with the launch's status, once the launch has ended. The error window is
+  an `NSAlert`'s window, laid out (`layout()`) and shown as an ordinary
+  window, its buttons' targets the launcher's own: never `runModal`. As
+  first built, it ran `runModal` from a block on the main queue, and in a
+  Screen Slots login a quit Apple event while it was up didn't dismiss it:
+  a modal loop entered from a main-queue block never drains the main
+  queue, so the quitting signals' sources, the main actor's work and
+  `showError`'s continuation all wait for it, and AppKit doesn't act on
+  the quit Apple event while an app-modal loop runs, as seen
+  (*M4b review, 2026-12-10*). Shown modelessly, the app's own run loop
+  goes on: ⌘Q, the Dock menu's Quit and the quit Apple event reach
+  `applicationShouldTerminate`, and a quit, or Quit, takes the window
+  down and lets `showError` return. Its Show Log leaves the alert up; only
+  Quit, or a quit, dismisses it. A Dock click while it's up brings it
+  forward. A quit that reaches the UI before the alert is shown shows
+  nothing, and `showError` returns false, so the session counts the
+  launch as a quit (exit 0), its quit possibly not having reached the
+  session yet; a quit while it's up keeps the status the launch ended
+  with ([app-runtime.md § "When a launch ends"](app-runtime.md#when-a-launch-ends)).
 - **A Dock click (`applicationShouldHandleReopen`) and becoming active
   (`applicationDidBecomeActive`)** ask the session for the newest process
   of the launch with a window on screen (by start time), and hand it the
@@ -646,8 +668,9 @@ started no earlier than the launcher. One is the launch's when, best first:
 
 - **the responsible pid** is the launcher's, where that can be trusted
   ([The launcher's windows](#the-launchers-windows)); for the whole launch
-  only, never a step, and never for an XPC service, which macOS starts on
-  the launcher's behalf (*M4b, 2026-12-10*);
+  only, never a step, and never for an XPC service or a system helper,
+  which macOS starts on the launcher's behalf (*M4b, 2026-12-10*; system
+  helpers, *M4b review*);
 - **its `WRAPPA_LAUNCH`** (`<launch id>:<step>`, the one program being
   step 1), read from the environment it was started with
   (`KERN_PROCARGS2`), names the launch, or the step;
@@ -791,3 +814,19 @@ go to the launch's log
   (Second Chance has its own progress screen, and a caller's own launcher
   waits through `WrappaRuntime`), so the runtime may only need to report the
   wait and its holder as an event; and how long to wait before showing it.
+
+## A store's link to its lock
+
+*Known limitation, noted 2026-12-10 (M4c review).* A store reaches its
+lock through `<store>/lock`, a relative link
+([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+`StoreLocation.relativePath` works the link out from the two paths as
+written, `.` and `..` resolved by their text alone, never by the disk (the
+disk would drop `/private` only from a path that exists). So where a
+folder on either path is itself a symlink (a home, or `$TMPDIR`, reached
+through a link to elsewhere), the `..`s climb the link's own parent rather
+than its target's, and the link points at the wrong file. That fails
+loudly, not silently: the lock's file is checked to be the lock's (its
+device and inode) when it's taken, and a mismatch refuses it. Resolving
+both paths' existing folders with `realpath` first would fix it, if a Mac
+set up that way is found.

@@ -142,12 +142,15 @@ struct WindowedLaunch {
     let running = Task { await launch.session.run() }
     let program = try await launch.program()
     #expect(await launch.session.newestWindowOwner() == nil)
-    // The background sleep, started after the shell (which becomes the last sleep).
+    // The background sleep, started after the shell (which becomes the last sleep). It's
+    // the shell's first child, so while the shell has exactly one, that's it: the short
+    // sleep is a second child for a moment, and pgrep's order isn't to be relied on.
     let deadline = Date().addingTimeInterval(10)
     var newer: pid_t?
     while newer == nil, Date() < deadline {
-      newer = try runProgram("/usr/bin/pgrep", ["-P", String(program)]).output
-        .split(separator: "\n").compactMap { pid_t($0) }.first
+      let children = try runProgram("/usr/bin/pgrep", ["-P", String(program)]).output
+        .split(separator: "\n").compactMap { pid_t($0) }
+      if children.count == 1 { newer = children[0] }
       if newer == nil { try await Task.sleep(for: .milliseconds(20)) }
     }
     let child = try #require(newer)

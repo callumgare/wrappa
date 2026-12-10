@@ -232,7 +232,10 @@ Before it starts the program, or a block's first step, the launcher:
 ### When a launch ends
 
 The launcher exits once everything the launch started has ended, its locks
-released and its session's folder removed, with:
+released and its session's folder removed, with the status below. A launch
+that shows the [error window](#the-loading-and-error-windows) keeps its
+locks and its session's folder until the window is dismissed, however it
+failed, then lets them go.
 
 | The launch | Exit status |
 | --- | --- |
@@ -241,6 +244,11 @@ released and its session's folder removed, with:
 | a block whose steps all ran | 0 |
 | a block whose step failed, outside a `TRY` | the failed command's status, 128 + n for a signal |
 | a failure that isn't a command's: a launch it can't read, a store refused, a program missing, an `EDIT` that failed | 1 |
+
+A quit while the error window is up only dismisses it: the launch had
+already ended, so its status stays what the table says for how it ended,
+not 0, and Quit can't hide a failure. A quit that comes before the error
+window is shown is a quit, and shows none.
 
 ### The Dock
 

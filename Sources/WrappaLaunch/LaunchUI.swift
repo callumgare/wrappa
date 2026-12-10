@@ -51,8 +51,10 @@ package protocol LaunchUI: Sendable {
   /// the owner is handed the front if the app is still in front.
   func windowAppeared(owner: pid_t) async
   /// The error window, in the loading window's place, with what happened and the
-  /// launch's log; returns once it's dismissed.
-  func showError(_ failure: LaunchFailure, log: URL?) async
+  /// launch's log; returns once it's dismissed, true. It returns false, showing nothing,
+  /// when the person quit before it could be shown: the launch is then a quit, as one
+  /// that came a moment earlier would have been (docs/app-runtime.md § "Quitting").
+  func showError(_ failure: LaunchFailure, log: URL?) async -> Bool
   /// The launch has ended, and the launcher is about to exit.
   func finished(_ outcome: LaunchOutcome) async
 }
@@ -81,11 +83,12 @@ package final class RecordingUI: LaunchUI, @unchecked Sendable {
     record(["kind": "window-appeared", "owner": .number(Double(owner))])
   }
 
-  package func showError(_ failure: LaunchFailure, log: URL?) async {
+  package func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     record([
       "kind": "error-shown", "message": .string(failure.message),
       "log": log.map { .string($0.path(percentEncoded: false)) } ?? .null,
     ])
+    return true
   }
 
   package func finished(_ outcome: LaunchOutcome) async {
