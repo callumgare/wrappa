@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - a download's calls are made only when the handler is sent download, so not when the file is taken from the download cache: a TRIGGER call fails the plan (refused)",
+    "docs/extensions/extension-points.md § \"Downloading\""
+  ],
+  "about": "A block scheme's download steps hold a TRIGGER: the plan fails at the ADD that reads the path (refused), as its steps run only when the file isn't in the download cache.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

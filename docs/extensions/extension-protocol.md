@@ -433,7 +433,12 @@ What wrappa does with the path depends on its scheme:
   compared and run as an execute step's are, part of the step that reads
   the path, and in its key; they're made only when the handler is sent
   `download`, so not when the file is taken from the download cache
-  instead (clarified 2026-12-10). A `mounts` need fails the plan (`refused`): a
+  instead (clarified 2026-12-10). So a `TRIGGER` among them (or among a
+  block scheme's download steps) fails the plan (`refused`): its signal
+  would be triggered by some builds and launches and not others, by what
+  the download cache holds; they aren't recorded with the cached file and
+  replayed, as the cache is shared by every build and app, keyed by the
+  file alone (clarified 2026-12-11). A `mounts` need fails the plan (`refused`): a
   download is given no tree to mount into, only `temp` (clarified
   2026-12-10). Nor are its calls given one, so whether the file came from
   the download cache never changes the step's tree: in a build, each runs

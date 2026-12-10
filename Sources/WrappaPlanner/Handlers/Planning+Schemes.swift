@@ -238,7 +238,7 @@ extension Planning {
     guard let implementation = registration.implementation else {
       // docs/extensions/extension-points.md § "Resolving" - a block can't resolve: each
       // path is its own, to download.
-      return .download(await blockDownload(full, registration: registration))
+      return .download(await blockDownload(full, registration: registration, at: location))
     }
     // docs/building/layers.md § "Build layers" - what a program resolved is keyed on the
     // program, so a step reading it is run again when it changes.
@@ -330,6 +330,7 @@ extension Planning {
           at: location)
         return nil
       }
+      guard !refusedTrigger(in: made.calls, useName: useName, at: location) else { return nil }
       (handling.calls, handling.declared) = made
     }
     return .download(handling)

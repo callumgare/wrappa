@@ -83,9 +83,38 @@ extension Planning {
     return resolved?.path
   }
 
+  /// Whether a download's calls or steps hold a `TRIGGER`, which is reported: they're made
+  /// only when the file isn't taken from the download cache, so the signal would be
+  /// triggered by some builds and not others
+  /// (docs/extensions/extension-protocol.md § "Resolving").
+  mutating func refusedTrigger(
+    in steps: [PlannedStep], useName: String, at location: SourceLocation
+  ) -> Bool {
+    func trigger(in steps: [PlannedStep]) -> PlannedStep? {
+      for step in steps {
+        if step.keyword == "TRIGGER" { return step }
+        let inner =
+          (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])
+          + (step.execute?.calls ?? [])
+        if let found = trigger(in: inner) { return found }
+      }
+      return nil
+    }
+    guard let found = trigger(in: steps) else { return false }
+    let signal = found.arguments.first?.stringValue.map { " \($0)" } ?? ""
+    refuse(
+      useName,
+      "its download triggers\(signal) (TRIGGER), but a download's calls and steps are made "
+        + "only when the file isn't taken from the download cache, so the signal would be "
+        + "triggered by some builds and not others", at: location)
+    return true
+  }
+
   /// A block scheme's download, its steps planned where the path is read, given
   /// `${handler.…}` (docs/extensions/extension-points.md § "Downloading").
-  mutating func blockDownload(_ full: String, registration: Registration) async
+  mutating func blockDownload(
+    _ full: String, registration: Registration, at location: SourceLocation
+  ) async
     -> PlannedHandling
   {
     let scheme = registration.scheme!
@@ -98,6 +127,8 @@ extension Planning {
         "url": .string(full), "destination": .string(destination),
       ])
     problems += found
+    _ = refusedTrigger(
+      in: made, useName: "the path scheme \(scheme) (\(registration.by))", at: location)
     var handling = PlannedHandling(
       point: .pathScheme, by: registration.by, handler: nil, steps: made)
     handling.url = full
