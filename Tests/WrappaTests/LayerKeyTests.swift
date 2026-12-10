@@ -8,100 +8,6 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// A project folder, the Wrappfile and what it reads, built against one cache in a folder
-/// of the test's, with roots of its own.
-private struct Bench {
-  let folder: URL
-  let project: URL
-  let roots: Roots
-
-  init(_ name: String) throws {
-    folder = try temporaryFolder(name)
-    project = folder.appending(path: "project", directoryHint: .isDirectory)
-    try FileManager.default.createDirectory(at: project, withIntermediateDirectories: true)
-    roots = try fixtureRoots(under: folder.appending(path: "roots"))
-  }
-
-  var caches: URL { folder.appending(path: "caches", directoryHint: .isDirectory) }
-
-  func remove() { FixtureTree.remove(folder) }
-
-  /// Writes a file of the project's.
-  func write(_ text: String, to path: String) throws {
-    let file = project.appending(path: path)
-    try FileManager.default.createDirectory(
-      at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try Data(text.utf8).write(to: file)
-  }
-
-  func wrappa(log: (@Sendable (LogEntry) -> Void)? = nil) throws -> Wrappa {
-    var configuration = Configuration(
-      caches: .isolated(at: caches), resourceFolder: try builtProductsFolder(), log: log)
-    configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
-    configuration.roots = roots
-    return try Wrappa(configuration: configuration)
-  }
-
-  /// A request for the project's Wrappfile, the project folder allowed.
-  func request(target: String? = nil, allowing: Bool = true) -> BuildRequest {
-    var request = BuildRequest(wrappfile: project.appending(path: "Wrappfile"))
-    request.target = target
-    if allowing { request.access.paths.append(project) }
-    return request
-  }
-
-  /// The layer keys a plan gives each node, by its line: "none" for none.
-  func keys(_ request: BuildRequest) async throws -> [Int: String] {
-    let plan = try await wrappa().plan(request)
-    var found: [Int: String] = [:]
-    for step in (plan.steps + plan.buildEnd).flatMap(\.executed) {
-      found[step.at.line] = step.key ?? "none"
-    }
-    return found
-  }
-
-  /// Builds into a folder of its own: each step's outcome by its line, and what's logged.
-  func build(_ request: BuildRequest, _ number: Int) async throws -> (
-    outcomes: [Int: String], log: [LogEntry]
-  ) {
-    let entries = Mutex<[LogEntry]>([])
-    let wrappa = try wrappa(log: { entry in entries.withLock { $0.append(entry) } })
-    var request = request
-    request.destination = .init(
-      folder.appending(path: "Out/Built-\(number).app", directoryHint: .isDirectory))
-    let events = Mutex<[BuildEvent]>([])
-    try await wrappa.build(request) { event in events.withLock { $0.append(event) } }
-    await wrappa.layers.waitForPruning()
-    var outcomes: [Int: String] = [:]
-    for event in events.withLock({ $0 }) where event.kind == .stepFinished {
-      guard let line = event.fields["step"]?["at"]?["line"]?.numberValue,
-        let outcome = event.fields["outcome"]?.stringValue
-      else { continue }
-      outcomes[Int(line)] = outcome
-    }
-    return (outcomes, entries.withLock { $0 })
-  }
-
-  /// What the built app holds at a path.
-  func built(_ number: Int, _ path: String) -> String? {
-    try? String(
-      contentsOf: folder.appending(path: "Out/Built-\(number).app/Contents/\(path)"),
-      encoding: .utf8)
-  }
-}
-
-/// Moves a file's modification time to a given one, as a copy that keeps times would.
-private func setModified(_ url: URL, to date: Date) throws {
-  try FileManager.default.setAttributes(
-    [.modificationDate: date], ofItemAtPath: url.path(percentEncoded: false))
-}
-
-private func modified(_ url: URL) throws -> Date {
-  try #require(
-    try FileManager.default.attributesOfItem(atPath: url.path(percentEncoded: false))[
-      .modificationDate] as? Date)
-}
-
 /// What goes into a step's layer key, and when a build restores it.
 @Suite struct LayerKeyTests {
   /// A step that reads a session store another stage's step wrote is keyed on a hash of
@@ -231,6 +137,124 @@ private func modified(_ url: URL) throws -> Date {
     // A comment added to the Wrappfile, which is under the allowed path, keeps it.
     try bench.write("# a comment\n" + text, to: "Wrappfile")
     #expect(try await bench.build(request, 4).outcomes[3] == "restored")
+  }
+
+  /// An entry of an allowed folder wrappa can't hash, a FIFO or a file it can't read,
+  /// never hides a change to the rest of the folder.
+  /// @see docs/building/layers.md § "An allowed path's hash" - each entry beneath it is in
+  /// it on its own, so one entry that can't be read never hides a change to the rest
+  @Test func anUnreadableEntryNeverHidesAChangeBesideIt() async throws {
+    let bench = try Bench("allowed-unreadable")
+    defer { bench.remove() }
+    try bench.write(
+      """
+      APP --default-id=com.example.unreadable
+      RUN mkdir Resources
+      LAUNCH /usr/bin/true
+      """, to: "Wrappfile")
+    try bench.write("one\n", to: "data/notes.txt")
+    let request = bench.request()
+    #expect(
+      mkfifo(bench.project.appending(path: "data/pipe").path(percentEncoded: false), 0o644) == 0)
+    let withFIFO = try await bench.keys(request)
+    try bench.write("two\n", to: "data/notes.txt")
+    #expect(try await bench.keys(request)[2] != withFIFO[2], "a FIFO hid the change")
+    let locked = bench.project.appending(path: "data/locked.txt")
+    try Data("secret\n".utf8).write(to: locked)
+    chmod(locked.path(percentEncoded: false), 0)
+    defer { chmod(locked.path(percentEncoded: false), 0o644) }
+    let withLocked = try await bench.keys(request)
+    try bench.write("three\n", to: "data/notes.txt")
+    #expect(try await bench.keys(request)[2] != withLocked[2], "an unreadable file hid the change")
+  }
+
+  /// The apps wrappa built, wherever they're built to, an app being staged and wrappa's
+  /// caches are left out of an allowed path's hash, so a plan's keys are the build's, and
+  /// building to another `--out` restores.
+  /// @see docs/building/layers.md § "An allowed path's hash" - every app wrappa built, an
+  /// app being staged beside its destination, wrappa's caches; a plan's keys are the
+  /// build's
+  @Test func whatWrappaMakesIsLeftOutOfAnAllowedPath() async throws {
+    let bench = try Bench("allowed-left-out")
+    defer { bench.remove() }
+    try bench.write(
+      """
+      APP --default-id=com.example.leftout
+      RUN mkdir Resources
+      LAUNCH /usr/bin/true
+      """, to: "Wrappfile")
+    try bench.write("one\n", to: "data/notes.txt")
+    // The whole bench is allowed: the project, the caches and where the apps are built.
+    // The folder the apps go in is there already: one a build makes counts as any folder.
+    try FileManager.default.createDirectory(
+      at: bench.folder.appending(path: "Out"), withIntermediateDirectories: true)
+    var request = bench.request(allowing: false)
+    request.access.paths.append(bench.folder)
+    let planned = try await bench.keys(request)
+    let key = try #require(planned[2])
+    _ = try await bench.build(request, 1)
+    let layers = LayerStore(root: bench.caches.appending(path: "layers"))
+    #expect(layers.has(key), "the build's key isn't the plan's")
+    #expect(try await bench.keys(request) == planned, "the app built changed the keys")
+    // Another --out, with the first app still there.
+    #expect(try await bench.build(request, 2).outcomes[2] == "restored")
+    // An app being staged beside its destination.
+    let staging = bench.folder.appending(path: "Out/.Built-3.app.wrappa-staging-0123")
+    try FileManager.default.createDirectory(
+      at: staging.appending(path: "Contents"), withIntermediateDirectories: true)
+    try Data("half\n".utf8).write(to: staging.appending(path: "Contents/x"))
+    #expect(try await bench.keys(request) == planned, "a staging folder changed the keys")
+    // What isn't wrappa's own still counts.
+    try bench.write("two\n", to: "data/notes.txt")
+    #expect(try await bench.keys(request)[2] != key)
+  }
+
+  /// With `--allow-path=*` no allowed path is in a RUN's key.
+  /// @see docs/building/layers.md § "What a source adds to a key" - not with
+  /// --allow-path=*, which allows the whole Mac: then no allowed path is in the key
+  @Test func anyPathKeepsAllowedPathsOutOfTheKey() async throws {
+    let bench = try Bench("allowed-any")
+    defer { bench.remove() }
+    try bench.write(
+      """
+      APP --default-id=com.example.any
+      RUN mkdir Resources
+      LAUNCH /usr/bin/true
+      """, to: "Wrappfile")
+    try bench.write("one\n", to: "data/notes.txt")
+    var request = bench.request()
+    request.access.anyPath = true
+    let before = try await bench.keys(request)
+    try bench.write("two\n", to: "data/notes.txt")
+    #expect(try await bench.keys(request)[2] == before[2])
+  }
+
+  /// An input's path inside an allowed folder is left out of the folder's hash: it's in
+  /// the key by its fingerprint.
+  /// @see docs/building/layers.md § "An allowed path's hash" - every input's path, which is
+  /// in the key by its fingerprint instead
+  @Test func anInputsPathIsLeftOutOfAnAllowedPath() async throws {
+    let bench = try Bench("allowed-input")
+    defer { bench.remove() }
+    try bench.write(
+      """
+      INPUT disc --kind=host-relative-path
+      APP --default-id=com.example.inputs
+      RUN mkdir Resources
+      LAUNCH /usr/bin/true
+      """, to: "Wrappfile")
+    try bench.write("a\n", to: "disc/readme.txt")
+    var request = bench.request()
+    request.inputs["disc"] = .hostRelativePath(bench.project.appending(path: "disc"))
+    func allowed() async throws -> [JSONValue] {
+      let wrappa = try bench.wrappa()
+      return wrappa.keyWorker(try await wrappa.plan(request), request: request).allowedPaths()
+    }
+    let before = try await allowed()
+    let keys = try await bench.keys(request)
+    try bench.write("ab\n", to: "disc/readme.txt")
+    #expect(try await allowed() == before, "the input was hashed with the allowed folder")
+    #expect(try await bench.keys(request)[3] != keys[3], "the input's fingerprint isn't there")
   }
 
   /// An input's path is in a RUN's key, by its fingerprint, though its command doesn't

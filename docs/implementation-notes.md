@@ -117,9 +117,10 @@ above `WrappaRuntime` stay internal.
 ## Testing the CLI
 
 *Agreed, 2026-12-10.* The CLI's tests run the built `wrappa`, which must never
-touch the account's caches, stores or downloads, nor `/Library/Caches`. The
-CLI reads `WRAPPA_TEST_ROOT`, which only its tests set, and puts everything
-wrappa keeps under that folder (`Configuration.isolate(under:)`, an
+touch the account's caches, stores or downloads, nor `/Library/Caches`. A
+debug build of the CLI (what `swift test` builds) reads `WRAPPA_TEST_ROOT`,
+which only its tests set, and a release build ignores it (*2026-12-10*). It
+puts everything wrappa keeps under that folder (`Configuration.isolate(under:)`, an
 `@_spi(Testing)` call): a home, whose `Library/Caches/wrappa/` the caches
 follow, a shared download cache and a temporary folder. It's a test hook, not
 a feature, so the CLI's reference doesn't document it.

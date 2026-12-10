@@ -45,7 +45,8 @@ package struct LayerStore: Sendable {
   // MARK: Locks
 
   /// A lock on a layer's key: shared while a build uses it, exclusive while it's put in
-  /// place or removed. Its file is never removed.
+  /// place or removed. Its file is removed only while held exclusively, by clearing the
+  /// cache.
   package final class Lock: @unchecked Sendable {
     private var descriptor: Int32
 
@@ -69,24 +70,32 @@ package struct LayerStore: Sendable {
       root.appending(path: ".locks/\(key)"), exclusive: exclusive, wait: wait)
   }
 
+  /// Takes a lock on a file, made if it isn't there. A lock's file may be removed while
+  /// it's held (``remove(_:removingLock:)``, ``removeAll()``), so a lock taken on a file
+  /// that's no longer at its path is let go and taken again on the one that is: otherwise
+  /// two could each hold a lock on "the" key's file, one of them on a file no one else
+  /// will open.
   private func lockFile(_ file: URL, exclusive: Bool, wait: Bool) throws -> Lock? {
+    let path = file.path(percentEncoded: false)
     try FileManager.default.createDirectory(
       at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
-    let descriptor = open(file.path(percentEncoded: false), O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
-    guard descriptor >= 0 else {
-      throw LayerError("can't open the lock \(file.path(percentEncoded: false)): \(errnoText())")
-    }
-    var operation = exclusive ? LOCK_EX : LOCK_SH
-    if !wait { operation |= LOCK_NB }
-    while flock(descriptor, operation) != 0 {
-      if errno == EINTR { continue }
-      let failure = errno
+    while true {
+      let descriptor = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
+      guard descriptor >= 0 else {
+        throw LayerError("can't open the lock \(path): \(errnoText())")
+      }
+      var operation = exclusive ? LOCK_EX : LOCK_SH
+      if !wait { operation |= LOCK_NB }
+      while flock(descriptor, operation) != 0 {
+        if errno == EINTR { continue }
+        let failure = errno
+        close(descriptor)
+        if failure == EWOULDBLOCK { return nil }
+        throw LayerError("can't lock \(path): \(String(cString: strerror(failure)))")
+      }
+      if Self.isStillAt(path, descriptor) { return Lock(descriptor: descriptor) }
       close(descriptor)
-      if failure == EWOULDBLOCK { return nil }
-      throw LayerError(
-        "can't lock \(file.path(percentEncoded: false)): \(String(cString: strerror(failure)))")
     }
-    return Lock(descriptor: descriptor)
   }
 
   /// The pruners' own lock, so one prunes at a time.
@@ -258,7 +267,8 @@ package struct LayerStore: Sendable {
     try? AppTree.removeTree(aside)
   }
 
-  /// Removes every layer no build is using, their locks' files, and what explains misses;
+  /// Removes every layer no build is using, every lock's file no one holds, and what
+  /// explains misses;
   /// returns the keys left as they're in use (docs/cli.md § "wrappa clean layers").
   @discardableResult
   package func removeAll() throws -> [String] {
@@ -271,6 +281,7 @@ package struct LayerStore: Sendable {
     }
     try? AppTree.removeTree(root.appending(path: "slots"))
     removeLeftovers(olderThan: nil, now: Date())
+    removeFreeLocks()
     return busy
   }
 

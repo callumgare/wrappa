@@ -208,4 +208,44 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
         atPath: locks.appending(path: "a").path(percentEncoded: false)))
     #expect(store.slot(["n": 1]) == nil)
   }
+
+  /// Clearing the cache removes every lock's file no one holds, a layer's or not, and
+  /// leaves one that's held.
+  /// docs/cli.md § "wrappa clean layers"
+  @Test func removingAllClearsEveryFreeLocksFile() throws {
+    let (store, folder) = try store("remove-all-locks")
+    defer { FixtureTree.remove(folder) }
+    let locks = store.root.appending(path: ".locks")
+    func exists(_ name: String) -> Bool {
+      FileManager.default.fileExists(
+        atPath: locks.appending(path: name).path(percentEncoded: false))
+    }
+    // A lock taken for a layer never kept, and one still held.
+    try #require(try store.lock("never-kept", exclusive: true)).release()
+    let held = try #require(try store.lock("held", exclusive: false))
+    #expect(exists("never-kept") && exists("held"))
+    #expect(try store.removeAll().isEmpty)
+    #expect(!exists("never-kept"))
+    #expect(exists("held"))
+    held.release()
+  }
+
+  /// A lock taken on a file that was removed while it waited is taken again on the file
+  /// now at the path, so two never each hold "the" key's lock.
+  @Test(.timeLimit(.minutes(1)))
+  func aLockWhoseFileWasRemovedIsTakenAgain() async throws {
+    let (store, folder) = try store("lock-unlinked")
+    defer { FixtureTree.remove(folder) }
+    let path = store.root.appending(path: ".locks/k").path(percentEncoded: false)
+    let first = try #require(try store.lock("k", exclusive: true))
+    let waiting = Task.detached { try store.lock("k", exclusive: true) }
+    // Let the second open the file and wait on it, then remove the file while it's held.
+    try await Task.sleep(for: .milliseconds(200))
+    unlink(path)
+    first.release()
+    let second = try #require(try await waiting.value)
+    // Held on the file at the path: a third can't take it.
+    #expect(try store.lock("k", exclusive: true, wait: false) == nil)
+    second.release()
+  }
 }

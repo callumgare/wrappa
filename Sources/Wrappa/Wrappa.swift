@@ -129,13 +129,22 @@ public final class Wrappa: Sendable {
     let real = { (url: URL) in Access.realPath(url.standardizedFileURL).path(percentEncoded: false)
     }
     // docs/building/layers.md § "What a source adds to a key" - an allowed path's hash
-    // leaves out the Wrappfiles (each step's text is in its key) and the app being built.
+    // leaves out the Wrappfiles (each step's text is in its key), the app being built,
+    // wrappa's caches and every input's path (fingerprinted on its own). Apps wrappa
+    // built and those being staged are left out wherever they are
+    // (SourceHashing.isLeftOut), so a plan, with no destination, has the build's keys.
     let folder = request.wrappfile.standardizedFileURL.deletingLastPathComponent()
-    var leavingOut: Set<String> = [real(request.wrappfile)]
+    var leavingOut: Set<String> = [
+      real(request.wrappfile), real(configuration.cachesFolder),
+      real(configuration.roots.sharedDownloads),
+    ]
     for step in (plan.stages.flatMap(\.steps) + plan.buildEnd).flatMap(\.executed) {
       let file = step.at.file
       leavingOut.insert(
         real(file.hasPrefix("/") ? URL(fileURLWithPath: file) : folder.appending(path: file)))
+    }
+    for input in plan.inputAccess.paths where input != "*" {
+      leavingOut.insert(real(URL(fileURLWithPath: input)))
     }
     if let destination = request.destination { leavingOut.insert(real(destination.url)) }
     return KeyWorker(

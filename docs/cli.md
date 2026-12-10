@@ -567,7 +567,10 @@ wrappa clean layers [--prune]
 Removes every layer ([building/layers.md](building/layers.md)), or, with
 `--prune`, only those the pruning policy would: unused for 30 days, then
 the least recently used beyond 40 GB. Neither touches a layer a build is
-using. It leaves stores alone.
+using. Removing every layer also clears what's kept beside them: the hash
+cache, the [interpreter record](building/layers.md#a-scripts-interpreter),
+what explains a miss, and every layer lock's file no build holds. It leaves
+stores and the download cache alone.
 
 ## wrappa hash
 

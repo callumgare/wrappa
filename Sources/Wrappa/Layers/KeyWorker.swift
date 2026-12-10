@@ -77,8 +77,9 @@ final class KeyWorker {
   /// The build's id, for its session stores.
   let session: String?
   /// The allowed paths a `RUN` or `START` may read, real, each hashed into its key; and
-  /// what's left out of their hashes: the Wrappfiles the plan was read from and the app
-  /// being built (docs/building/layers.md § "What a source adds to a key").
+  /// what's left out of their hashes, besides the apps wrappa built and those being
+  /// staged: the Wrappfiles the plan was read from, the app being built, wrappa's caches
+  /// and the inputs' paths (docs/building/layers.md § "What a source adds to a key").
   let allowed: [String]
   let leavingOut: Set<String>
   /// Whether a layer's tree is read for a script's interpreter: not with the cache off.
@@ -137,8 +138,7 @@ final class KeyWorker {
   func allowedPaths() -> [JSONValue] {
     if let allowedEntries { return allowedEntries }
     let found: [JSONValue] = allowed.sorted().map { path in
-      let hash =
-        (try? hashing.hash(URL(fileURLWithPath: path), leavingOut: leavingOut)) ?? "unreadable"
+      let hash = hashing.allowedHash(URL(fileURLWithPath: path), leavingOut: leavingOut)
       return ["path": .string(path), "allowed": true, "sha256": .string(hash)]
     }
     allowedEntries = found

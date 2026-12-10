@@ -24,41 +24,129 @@ package struct SourceHashing: Sendable {
   /// while it's as it was hashed: for a file, its device, inode, size, mode, and
   /// modification and change times; for a folder, the same of every entry beneath it.
   package func hash(_ url: URL) throws -> String {
-    try hash(url, leavingOut: [])
-  }
-
-  /// A file or folder's hash, as ``hash(_:)``, leaving out the paths given (real paths)
-  /// wherever they are beneath it: an allowed path's, without the Wrappfile and the app
-  /// being built (docs/building/layers.md § "What a source adds to a key"). With nothing
-  /// left out, a folder's is its folder checksum; otherwise it's a hash of the same
-  /// things (names, contents, the owner's executable bit, links' targets) by another
-  /// serialisation.
-  package func hash(_ url: URL, leavingOut: Set<String>) throws -> String {
     let real = Access.realPath(url)
     let path = Self.trimmed(real.path(percentEncoded: false))
-    let leavingOut = Set(leavingOut.map(Self.trimmed))
     var info = stat()
     guard stat(path, &info) == 0 else {
       throw LayerError("can't read \(path): \(errnoText())")
     }
-    let isFolder = (info.st_mode & S_IFMT) == S_IFDIR
-    let identity: String
-    if isFolder {
-      let left = leavingOut.filter { $0 == path || $0.hasPrefix(path + "/") }
-      identity =
-        "folder-" + Self.statPrint(path, leavingOut: left)
-        + (left.isEmpty ? "" : "-without-" + left.sorted().joined(separator: "\u{0}"))
-      if !left.isEmpty {
-        return try cached(identity) { try treeHash(path, leavingOut: left) }
-      }
-    } else {
-      identity = "file-" + Self.statLine(info)
-    }
+    let identity =
+      (info.st_mode & S_IFMT) == S_IFDIR
+      ? "folder-" + Self.statPrint(path) : "file-" + Self.statLine(info)
     return try cached(identity) { try Checksum.ofSynchronously(real).description }
   }
 
+  /// An allowed path's hash, for a `RUN`'s or `START`'s key, as `sha256:<hex>`: never
+  /// fails, so one entry it can't read never hides a change to the rest
+  /// (docs/building/layers.md § "What a source adds to a key" - every allowed path, for a
+  /// `RUN` or `START`). Each entry beneath it, sorted, by its path and kind: a file by
+  /// its hash and the owner's executable bit, a link by its target; a file it can't read
+  /// by its size, mode and modification time; a folder it can't list by the same; a
+  /// special file (a FIFO, a socket, a device) by its kind alone. What
+  /// ``isLeftOut(_:name:info:leavingOut:)`` says is left out, wherever it is. It's
+  /// wrappa's own, internal to keys, not the published folder checksum: it's cached by
+  /// what it walked, and each file's hash by the file.
+  package func allowedHash(_ url: URL, leavingOut: Set<String>) -> String {
+    let path = Self.trimmed(Access.realPath(url).path(percentEncoded: false))
+    let leavingOut = Set(leavingOut.map(Self.trimmed))
+    enum Kind {
+      case folder, unlisted, link(String), file, special(String), missing
+    }
+    struct Item {
+      let path: String
+      let relative: String
+      let info: stat
+      let kind: Kind
+    }
+    var items: [Item] = []
+    func walk(_ path: String, relative: String) {
+      var info = stat()
+      func note(_ kind: Kind) {
+        items.append(Item(path: path, relative: relative, info: info, kind: kind))
+      }
+      // The path itself is followed, as a source's own link is.
+      guard (relative.isEmpty ? stat(path, &info) : lstat(path, &info)) == 0 else {
+        note(.missing)
+        return
+      }
+      let name = (path as NSString).lastPathComponent
+      if Self.isLeftOut(path, name: name, info: info, leavingOut: leavingOut) { return }
+      switch info.st_mode & S_IFMT {
+      case S_IFDIR:
+        guard let names = try? FileManager.default.contentsOfDirectory(atPath: path) else {
+          note(.unlisted)
+          return
+        }
+        note(.folder)
+        for name in names.sorted() {
+          walk(path + "/" + name, relative: relative.isEmpty ? name : relative + "/" + name)
+        }
+      case S_IFLNK:
+        let target = (try? FileManager.default.destinationOfSymbolicLink(atPath: path)) ?? ""
+        note(.link(target))
+      case S_IFREG:
+        note(.file)
+      case S_IFIFO: note(.special("fifo"))
+      case S_IFSOCK: note(.special("socket"))
+      case S_IFCHR: note(.special("character-device"))
+      case S_IFBLK: note(.special("block-device"))
+      default: note(.special("other"))
+      }
+    }
+    walk(path, relative: "")
+    var walked = SHA256()
+    for item in items {
+      var line = "\(item.relative) \(Self.statLine(item.info))"
+      if case .link(let target) = item.kind { line += " -> " + target }
+      if case .missing = item.kind { line = "missing \(item.relative)" }
+      walked.update(data: Data((line + "\u{0}").utf8))
+    }
+    let identity = "allowed-1-" + walked.finalize().map { String(format: "%02x", $0) }.joined()
+    return cached(identity) {
+      var hasher = SHA256()
+      func add(_ text: String) { hasher.update(data: Data((text + "\u{0}").utf8)) }
+      for item in items {
+        let (path, relative, info, kind) = (item.path, item.relative, item.info, item.kind)
+        let mode = String(info.st_mode & 0o7777, radix: 8)
+        let unread =
+          "\(info.st_size) \(mode) \(info.st_mtimespec.tv_sec).\(info.st_mtimespec.tv_nsec)"
+        switch kind {
+        case .folder: add("folder \(relative)")
+        case .unlisted: add("unlisted-folder \(relative) \(unread)")
+        case .link(let target): add("link \(relative) \(target)")
+        case .special(let kind): add("special \(relative) \(kind)")
+        case .missing: add("missing \(relative)")
+        case .file:
+          if let hash = try? hash(URL(fileURLWithPath: path)) {
+            let executable = info.st_mode & S_IXUSR != 0 ? "executable" : "regular"
+            add("\(executable) \(relative) \(hash)")
+          } else {
+            add("unreadable-file \(relative) \(unread)")
+          }
+        }
+      }
+      return "sha256:" + hasher.finalize().map { String(format: "%02x", $0) }.joined()
+    }
+  }
+
+  /// Whether an entry beneath an allowed path is left out of its hash: a path given (the
+  /// Wrappfiles, the destination, the caches, inputs' paths), an app wrappa built (a
+  /// folder ending `.app` holding `Contents/Resources/wrappa/launch.json`), or an app
+  /// being staged beside its destination (`.<name>.wrappa-staging-<id>`)
+  /// (docs/building/layers.md § "What a source adds to a key").
+  static func isLeftOut(_ path: String, name: String, info: stat, leavingOut: Set<String>)
+    -> Bool
+  {
+    if leavingOut.contains(path) { return true }
+    if name.hasPrefix(".") && name.contains(".wrappa-staging-") { return true }
+    guard (info.st_mode & S_IFMT) == S_IFDIR, name.hasSuffix(".app") else { return false }
+    var launch = stat()
+    return lstat(path + "/Contents/Resources/wrappa/launch.json", &launch) == 0
+      && (launch.st_mode & S_IFMT) == S_IFREG
+  }
+
   /// A hash from the cache by what identifies it, or worked out and cached.
-  private func cached(_ identity: String, _ work: () throws -> String) throws -> String {
+  private func cached(_ identity: String, _ work: () throws -> String) rethrows -> String {
     let entry = cache.appending(path: Self.hex(Data(identity.utf8)))
     if let cached = try? String(contentsOf: entry, encoding: .utf8), cached.hasPrefix("sha256:") {
       return cached
@@ -75,37 +163,6 @@ package struct SourceHashing: Sendable {
     return checksum
   }
 
-  /// A folder's hash with paths left out: each entry, sorted, by its name, kind, the
-  /// owner's executable bit, and a file's hash (from the cache) or a link's target.
-  private func treeHash(_ path: String, leavingOut: Set<String>) throws -> String {
-    var hasher = SHA256()
-    func add(_ text: String) { hasher.update(data: Data((text + "\u{0}").utf8)) }
-    func walk(_ path: String, relative: String) throws {
-      var info = stat()
-      guard lstat(path, &info) == 0 else {
-        throw LayerError("can't read \(path): \(errnoText())")
-      }
-      switch info.st_mode & S_IFMT {
-      case S_IFDIR:
-        add("folder \(relative)")
-        let names = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []).sorted()
-        for name in names where !leavingOut.contains(path + "/" + name) {
-          try walk(path + "/" + name, relative: relative.isEmpty ? name : relative + "/" + name)
-        }
-      case S_IFLNK:
-        let target = (try? FileManager.default.destinationOfSymbolicLink(atPath: path)) ?? ""
-        add("link \(relative) \(target)")
-      case S_IFREG:
-        let executable = info.st_mode & S_IXUSR != 0 ? "executable" : "regular"
-        add("\(executable) \(relative) \(try hash(URL(fileURLWithPath: path)))")
-      default:
-        add("special \(relative)")
-      }
-    }
-    try walk(path, relative: "")
-    return "sha256:" + hasher.finalize().map { String(format: "%02x", $0) }.joined()
-  }
-
   /// What a file's hash is cached by: its device, inode, size, mode, and modification and
   /// change times. A change of contents or mode changes its change time, even with its
   /// modification time put back.
@@ -117,7 +174,7 @@ package struct SourceHashing: Sendable {
 
   /// What a folder's hash is cached by: every entry beneath it, at every depth, by its
   /// path and ``statLine(_:)``, and each link's target. Returned as a hash, in hex.
-  static func statPrint(_ path: String, leavingOut: Set<String> = []) -> String {
+  static func statPrint(_ path: String) -> String {
     var hasher = SHA256()
     func add(_ text: String) { hasher.update(data: Data((text + "\u{0}").utf8)) }
     func entry(_ path: String, relative: String) {
@@ -130,7 +187,7 @@ package struct SourceHashing: Sendable {
       switch info.st_mode & S_IFMT {
       case S_IFDIR:
         let names = ((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? []).sorted()
-        for name in names where !leavingOut.contains(path + "/" + name) {
+        for name in names {
           entry(path + "/" + name, relative: relative.isEmpty ? name : relative + "/" + name)
         }
       case S_IFLNK:

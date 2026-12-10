@@ -133,7 +133,7 @@ looking for a layer to restore, below.
 | --- | --- |
 | A file or folder of the Wrappfile's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrappfile/instructions.md#add) |
 | A file or folder an allowed path allows | Its hash, as above |
-| Every allowed path, for a `RUN` or `START`, whether or not its command names it | Its hash, as above, leaving out the Wrappfiles the plan was read from (each step's text is in its key already) and the app being built, wherever they're beneath it. Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
+| Every allowed path, for a `RUN` or `START`, whether or not its command names it | A hash of what it holds ([An allowed path's hash](#an-allowed-paths-hash)). Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
 | A file or folder an [input](../glossary.md#input)'s path gives, or in it | Its fingerprint (below) |
 | Every input's path, for a `RUN` or `START`, whether or not its command names it | Its fingerprint |
 | What an `ADD` copies from the Mac without `--chmod` | Its files' modes too (their permission bits), as `ADD` keeps them |
@@ -169,6 +169,39 @@ looking for a layer to restore, below.
   that reaches it worked out when the build reaches that step, as what it
   holds then is only known then. Fingerprinting a store doesn't take its
   lock ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
+
+## An allowed path's hash
+
+A `RUN` or `START` may read anything an allowed path allows, so its key holds
+a hash of what each one holds, whether or not its command names it. It's
+wrappa's own hash, not the [folder checksum](../wrappfile/instructions.md#add):
+
+- **Each entry beneath it is in it on its own**, by its path and kind: a
+  file by its hash and whether its owner may run it, a link by its target,
+  a folder by its name. So one entry that can't be read never hides a change
+  to the rest:
+  - a file wrappa can't read is in it by its size, mode and modification
+    time, and a folder it can't list by the same;
+  - a special file (a FIFO, a socket, a device) by its kind alone, as
+    reading one could wait forever or never end.
+- **Some things are left out, wherever they are beneath it**, as what's in
+  them is wrappa's own or in the key already, and keeping them in would make
+  every build miss:
+  - the Wrappfiles the plan was read from (each step's text is in its key
+    already);
+  - every app wrappa built: a folder ending `.app` that holds
+    `Contents/Resources/wrappa/launch.json`, the app being built among
+    them, whichever `--out` it's built to;
+  - an app being staged beside its destination
+    (`.<app name>.wrappa-staging-<build id>`,
+    [swift-api.md § "Staging"](../swift-api.md#staging)), and the
+    destination;
+  - wrappa's caches (the layer cache, the hash cache, staging) and the
+    download cache ([caching.md](caching.md));
+  - every input's path, which is in the key by its fingerprint instead, so
+    `--allow-path ~/Games --input disc=~/Games/Disc` doesn't hash the disc.
+- **A plan's keys are the build's**: nothing left out depends on where the
+  build puts its app.
 
 ## A script's interpreter
 

@@ -29,8 +29,12 @@ private func wrappa(_ arguments: [String]) throws -> Ran {
 
 /// The environment the built `wrappa` runs in: this process's, with `WRAPPA_TEST_ROOT`
 /// set, so everything it keeps of the account's and the Mac's (caches, stores, downloads,
-/// temporary files) is under `root`, never the real ones.
+/// temporary files) is under `root`, never the real ones. Only a debug `wrappa` reads it,
+/// so the tests refuse to build in release, where they'd reach the real ones.
 func testEnvironment(root: URL) -> [String: String] {
+  #if !DEBUG
+    #error("The CLI's tests run a debug wrappa: a release one ignores WRAPPA_TEST_ROOT")
+  #endif
   var environment = ProcessInfo.processInfo.environment
   environment["WRAPPA_TEST_ROOT"] = root.path(percentEncoded: false)
   return environment
