@@ -72,6 +72,8 @@ package actor ExecuteResponder: HandlerResponder {
   /// Who it answers for, as failures name it.
   let named: String
   private var nextCall = 0
+  /// The action of the request being answered, but a trigger.
+  private var inFlight: String?
   private var violations: [String] = []
   private var fetched: [String: URL] = [:]
   private var startedSent = false
@@ -89,6 +91,19 @@ package actor ExecuteResponder: HandlerResponder {
   }
 
   package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
+    // docs/extensions/extension-protocol.md § "The handler's requests" - one at a time,
+    // but a trigger, which may come while another waits for its answer. Checked and
+    // taken before anything is awaited, as the actor takes requests in turn.
+    let exclusive = request.action != "trigger"
+    if exclusive {
+      if let waiting = inFlight {
+        throw refuse(
+          "\(named) sent \(request.action) while its \(waiting) waited for its answer: a "
+            + "handler sends one request at a time, but a trigger")
+      }
+      inFlight = request.action
+    }
+    defer { if exclusive { inFlight = nil } }
     do {
       switch request.action {
       case "call": return try await call(request.properties)
@@ -275,11 +290,23 @@ package enum ExecuteWork {
           "temp": .string(plain(request.temp)), "granted": request.granted,
         ], responder: responder)
     } catch {
+      // Ending it cancels what it asked for and waits for it: a build interrupted, or
+      // work that failed, leaves no call running.
       await process.end()
       throw error
     }
+    // docs/extensions/extension-protocol.md § "The handler's requests" - it answers once
+    // its own requests are answered; one still being answered fails the step, and is
+    // cancelled, and ended, before the step is.
+    let unanswered = process.unanswered
     await process.end()
     var failures = await responder.failures()
+    if !unanswered.isEmpty {
+      failures.append(
+        "the handler answered execute with its "
+          + unanswered.map { "\($0)" }.joined(separator: ", ")
+          + " unanswered, which was cancelled: it answers only once its own requests are")
+    }
     if let error = answer.error { failures.append(error) }
     if !failures.isEmpty { throw ExecuteFailed(failures.joined(separator: "; ")) }
   }

@@ -619,6 +619,14 @@ a code instruction's work
   `watch`, but a `watch`'s `unwatch` ([Watching](#watching)).
   A code instruction's `trigger` is the exception: it may be sent while
   another request waits for its answer, as progress goes on during a call.
+  Any other sent while one waits is answered with an `error`, and fails the
+  step.
+- **It answers only once its own requests are answered.** One still
+  waiting when it answers its `execute` fails the step, and is cancelled:
+  a call's instruction is stopped as an interrupted build stops a step, and
+  ended before the step is, so nothing it asked for runs after its step. A
+  step that's cancelled (`wrappa build` interrupted, a launch quit) cancels
+  its requests the same way.
 - **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
   as if written in the Wrappfile, the step's layer key covers them, and a
   launch, which isn't planned again, knows what it may be asked. Which ones

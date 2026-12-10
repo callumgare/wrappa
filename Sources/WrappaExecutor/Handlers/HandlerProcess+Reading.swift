@@ -68,19 +68,46 @@ extension HandlerProcess {
             + Self.shown(line))
         return
       }
-      Task { await answer(request, with: responder) }
+      // Kept until its response is about to be written, so one still being answered when
+      // the handler answers wrappa's request can be found, cancelled and waited for.
+      lock.withLock {
+        let key = nextAnswering
+        nextAnswering += 1
+        let task = Task { await answer(request, with: responder, key: key) }
+        answering[key] = (request.action, task)
+      }
     }
   }
 
-  /// Answers one of the handler's own requests.
-  private func answer(_ request: HandlerRequest, with responder: any HandlerResponder) async {
+  /// Answers one of the handler's own requests. Cancelled, it isn't answered: its
+  /// process is being ended, or its step is done with.
+  private func answer(_ request: HandlerRequest, with responder: any HandlerResponder, key: Int)
+    async
+  {
     let response: HandlerResponse
     do {
       response = HandlerResponse(id: request.id, properties: try await responder.answer(request))
     } catch {
       response = .error(request.id, "\(error)")
     }
+    lock.withLock { answering[key] = nil }
+    if Task.isCancelled { return }
     enqueue(HandlerMessage.response(response).line) { _ in }
+  }
+
+  /// The actions of the handler's own requests still being answered, in the order they
+  /// came.
+  package var unanswered: [String] {
+    lock.withLock { answering.sorted { $0.key < $1.key }.map(\.value.action) }
+  }
+
+  /// Cancels every one of the handler's own requests still being answered, and waits
+  /// until each has ended, so nothing it asked for goes on once its step is done with
+  /// (docs/extensions/extension-protocol.md § "The handler's requests").
+  package func cancelAnswering() async {
+    let tasks = lock.withLock { answering.values.map(\.task) }
+    for task in tasks { task.cancel() }
+    for task in tasks { await task.value }
   }
 
   /// It broke the protocol: whatever waits for it fails, naming what it did, and it's

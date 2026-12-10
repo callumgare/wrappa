@@ -175,7 +175,8 @@ extension HandlerProcess {
     }
   }
 
-  /// Ends it as wrappa ends a handler: its end of descriptor 3 closed, a moment to exit
+  /// Ends it as wrappa ends a handler: its own requests still being answered cancelled
+  /// and waited for, its end of descriptor 3 closed, a moment to exit
   /// by itself (`closeWait`), then `SIGTERM`, then `SIGKILL` once `grace` has passed
   /// (docs/extensions/extension-protocol.md § "Processes"). Each to its session, which
   /// what it started is in: what's left of it once the handler has exited, even by itself,
@@ -186,6 +187,8 @@ extension HandlerProcess {
     -> HandlerExit
   {
     reaping.withLock { self.grace = grace }
+    // What it asked for ends with it, before it's told nothing more comes.
+    await cancelAnswering()
     closeSocket()
     if await exited(within: closeWait) == nil {
       signal(SIGTERM)
