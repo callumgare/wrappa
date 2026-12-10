@@ -40,6 +40,9 @@ extension LaunchSession {
         endWhole(process, step: step)
         throw error
       }
+      // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+      // armed before it runs anything.
+      process.resume()
     }
     // docs/app-runtime.md § "Quitting" - a quit lets an ON body's step finish.
     if Self.strand == 1 { bodyStep = (process, step) }

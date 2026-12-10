@@ -236,6 +236,10 @@ actor SignalBus {
   /// a `START`'s `--fail-when` whose process has ended no longer fails the build.
   func poll(finalFor owner: ArmOwner? = nil) {
     guard !closed else { return }
+    // Only a `--fail-when` whose process had ended before this read, which read its
+    // watchers a last time, stops failing the build: one that ends while it's read may
+    // have written its trigger last, which this read or its process's last one finds.
+    let endedBefore = Set(failHandlers.filter { $0.value.process.finished() }.keys)
     let read = watchers.read { watcher in
       if watcher.owner == owner { return true }
       if case .process(let pid)? = owner, watcher.endsWith?.pid == pid { return true }
@@ -247,7 +251,7 @@ actor SignalBus {
     for (key, data, at) in read.found { moment(key, data, at: at) }
     for key in read.quiet { enqueueMoment(key, [:]) }
     drain()
-    failHandlers = failHandlers.filter { !$0.value.process.finished() }
+    for id in endedBefore { failHandlers[id] = nil }
   }
 
   /// A moment a watcher found: queued, the first of what the `ON`s hearing it trigger.

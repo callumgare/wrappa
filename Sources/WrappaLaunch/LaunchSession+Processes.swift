@@ -59,6 +59,9 @@ extension LaunchSession {
       default: continue
       }
     }
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+    // armed before it runs anything.
+    process.resume()
     Task {
       _ = await process.exit()
       await process.waitForOutput(SpawnedProcess.outputGrace)
@@ -121,9 +124,10 @@ extension LaunchSession {
     do {
       let files = try ProcessOutputFiles(folder: folder)
       let log = self.log
+      // Held until what's armed with it is armed: its callers resume it.
       process = try SpawnedProcess.spawn(
         "/bin/sh", arguments: ["-c", command], environment: environment(step: step),
-        workingDirectory: settings.app.contents
+        workingDirectory: settings.app.contents, suspended: true
       ) { stream, line in
         files.write(stream, line)
         log?.output(line)

@@ -1,0 +1,77 @@
+import Foundation
+import Testing
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaSyntax
+import WrappaTestSupport
+
+@testable import Wrappa
+
+/// A probe whose process ends just after its first read, which finds nothing; its next
+/// read finds the line the process wrote last.
+private struct EndsAfterFirstRead: WatcherProbe {
+  let ended: Locked<Bool>
+  var reads = 0
+
+  mutating func read(now: Date, final: Bool) -> [Found] {
+    reads += 1
+    if reads == 1 {
+      ended.set(true)
+      return []
+    }
+    return reads == 2 ? [["line": .text("stopped-badly")]] : []
+  }
+}
+
+extension SignalBus {
+  fileprivate func add(_ watcher: BuildWatcher) {
+    watchers.add(watcher)
+  }
+}
+
+/// What a build's signal bus does with its watchers' reads, driven directly.
+@Suite struct SignalBusTests {
+  /// A `START`'s process that ends while the bus reads its watchers, writing its trigger
+  /// last, still fails the build: the read that comes with its end finds the trigger.
+  /// @see docs/wrappfile/processes-and-mounts.md § "Ending a process early" - START
+  /// --fail-when fails, naming the trigger; once the process has ended, its signal no
+  /// longer fails anything
+  /// @see docs/wrappfile/states-and-signals.md § "Arming a signal" - once it ends, its
+  /// watchers are read a last time and disarmed
+  @Test func aStartsFailWhenWhoseProcessEndsDuringAReadStillFails() async throws {
+    let (wrappa, request, folder) = try building(
+      """
+      APP --default-id=com.example.events
+      SIGNAL broken
+        PARAM p --kind=process
+        ON LOG "Resources/log" CONTAINS "stopped-badly"
+      END
+      START --fail-when=broken /bin/sleep 30 AS server
+      LAUNCH /usr/bin/true
+      """)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let plan = try await wrappa.plan(request)
+    let signal = try #require(plan.signals.first { $0.name == "broken" })
+    let bus = SignalBus(plan: plan, interval: 60, report: { _, _ in }, warn: { _, _ in })
+    let ended = Locked(false)
+    let process = MonitoredProcess(
+      name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
+      exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
+    let step = BuildEvent.Step(
+      number: 1, stage: nil, position: 1, of: 1, keyword: "START",
+      at: SourceLocation(file: "Wrappfile", line: 6, column: 1))
+    await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
+    await bus.add(
+      BuildWatcher(
+        key: signal.key, owner: .once(UUID()), probe: EndsAfterFirstRead(ended: ended),
+        endsWith: process, at: SourceLocation(file: "Wrappfile", line: 4, column: 3)))
+    // A poll reads it while it's alive; it ends before the poll is done.
+    await bus.poll()
+    // Its end: its watchers read a last time.
+    await bus.processEnded(process)
+    let failure = try #require(await bus.failure)
+    #expect(failure.message.contains("broken"))
+    #expect(failure.step?.keyword == "START")
+    await bus.close()
+  }
+}

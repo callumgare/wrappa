@@ -25,7 +25,8 @@ package enum ProgramRunner {
     let process = try SpawnedProcess.spawn(
       "/usr/bin/sandbox-exec",
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
-      environment: environment, workingDirectory: workingDirectory, onOutput: onOutput)
+      environment: environment, workingDirectory: workingDirectory, suspended: signals != nil,
+      onOutput: onOutput)
     let ended = Flag()
     // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - its
     // --fail-when or --done-when signal ends it.
@@ -37,6 +38,9 @@ package enum ProgramRunner {
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
+      // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it,
+      // and the wait for its --fail-when or --done-when, are in place before it runs.
+      process.resume()
       ending = Task {
         guard let reason = await signals.ending() else { return }
         endedBy.set(reason)

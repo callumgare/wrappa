@@ -6,6 +6,6 @@ SIGNAL broken
 END
 RUN mkdir Resources && touch Resources/server.log
 START --fail-when=broken MacOS/helper --tag=sig-start-fail-when-$RUN lines 0 0.3s Resources/server.log AS server
-RUN sleep 5
+RUN until grep -q "line 2" Resources/server.log; do sleep 0.05; done
 STOP server
 LAUNCH /usr/bin/true

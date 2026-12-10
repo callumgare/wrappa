@@ -471,6 +471,10 @@ to it once. Unarmed, it can't, until something arms it.
   disarmed, and its `--fail-when` no longer fails the build. A `LOG` armed
   with a process reads its output from its first line, as it's armed as
   the process starts.
+- **What a step arms with its process is armed before the process runs
+  anything**: a watcher armed with it misses nothing it does
+  (a line it writes to another file at once, a folder it fills), and its
+  `--fail-when` or `--done-when` hears each trigger from then on.
 - **Parameters are what an arming is given; data is what a trigger finds**
   ([A trigger's data](#a-triggers-data)).
 

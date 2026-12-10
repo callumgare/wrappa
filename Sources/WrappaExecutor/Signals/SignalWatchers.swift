@@ -101,6 +101,14 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
       if processEnded { ended.append(index) }
     }
     for index in ended.reversed() { armed.remove(at: index) }
+    // What this read found is a trigger now: it restarts the count of each `QUIET`
+    // listening before that's worked out, so a spell this read ends isn't a quiet one
+    // (and a trigger found with the spell's end doesn't ready it to trigger again).
+    let foundKeys = Set(read.found.map(\.key))
+    for (key, quiet) in quiet where !quiet.members.isDisjoint(with: foundKeys) {
+      quietSince[key] = now
+      quietFired.remove(key)
+    }
     for (key, quiet) in quiet {
       guard armed.contains(where: { quiet.members.contains($0.key) }) else {
         quietSince[key] = nil

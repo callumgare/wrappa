@@ -25,10 +25,12 @@ package final class SpawnedProcess: @unchecked Sendable {
   }
 
   /// Starts a program with exactly `environment`, in `workingDirectory`, its input
-  /// `/dev/null`, inheriting no other file of wrappa's.
+  /// `/dev/null`, inheriting no other file of wrappa's. `suspended`, it runs nothing until
+  /// ``resume()``: what's armed with it is armed before it can write anything.
   package static func spawn(
     _ executable: String, arguments: [String], environment: [String: String],
-    workingDirectory: URL, onOutput: @escaping @Sendable (OutputStream, String) -> Void
+    workingDirectory: URL, suspended: Bool = false,
+    onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) throws -> SpawnedProcess {
     var output: [Int32] = [0, 0]
     var errorOutput: [Int32] = [0, 0]
@@ -47,7 +49,8 @@ package final class SpawnedProcess: @unchecked Sendable {
     do {
       pid = try start(
         executable, arguments: arguments, environment: environment,
-        workingDirectory: workingDirectory, output: output[1], errorOutput: errorOutput[1])
+        workingDirectory: workingDirectory, output: output[1], errorOutput: errorOutput[1],
+        suspended: suspended)
     } catch {
       close(output[0])
       close(errorOutput[0])
@@ -84,10 +87,11 @@ package final class SpawnedProcess: @unchecked Sendable {
   }
 
   /// Starts it in a session of its own, its input `/dev/null` and its outputs the
-  /// descriptors given, every signal at its default and none blocked.
+  /// descriptors given, every signal at its default and none blocked; `suspended`, held
+  /// before its first instruction until `SIGCONT`.
   private static func start(
     _ executable: String, arguments: [String], environment: [String: String],
-    workingDirectory: URL, output: Int32, errorOutput: Int32
+    workingDirectory: URL, output: Int32, errorOutput: Int32, suspended: Bool = false
   ) throws -> pid_t {
     var actions: posix_spawn_file_actions_t?
     posix_spawn_file_actions_init(&actions)
@@ -110,7 +114,7 @@ package final class SpawnedProcess: @unchecked Sendable {
       &attributes,
       Int16(
         POSIX_SPAWN_SETSID | POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF
-          | POSIX_SPAWN_SETSIGMASK))
+          | POSIX_SPAWN_SETSIGMASK | (suspended ? POSIX_SPAWN_START_SUSPENDED : 0)))
 
     let argv = ([executable] + arguments).map { strdup($0) } + [nil]
     let envp = environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
@@ -131,8 +135,20 @@ package final class SpawnedProcess: @unchecked Sendable {
     Thread.detachNewThread {
       // Waited for without reaping it, so its pid isn't freed (and can't be another
       // process's) until it's reaped under the lock `signalGroup` holds.
-      var info = siginfo_t()
-      while waitid(P_PID, id_t(child), &info, WEXITED | WNOWAIT) == -1 && errno == EINTR {}
+      while true {
+        var info = siginfo_t()
+        if waitid(P_PID, id_t(child), &info, WEXITED | WNOWAIT) == -1 {
+          if errno == EINTR { continue }
+          break
+        }
+        // macOS answers WEXITED for a stopped child too (one spawned suspended, not yet
+        // resumed), which hasn't exited: looked at again shortly.
+        guard [CLD_EXITED, CLD_KILLED, CLD_DUMPED].contains(info.si_code) else {
+          usleep(10_000)
+          continue
+        }
+        break
+      }
       self.finish()
     }
   }
@@ -152,6 +168,15 @@ package final class SpawnedProcess: @unchecked Sendable {
       return (status, waiters)
     }
     for waiter in waiting { waiter.resume(returning: status) }
+  }
+
+  /// Lets one spawned `suspended` run. Ending it needs no resuming: `SIGTERM` and
+  /// `SIGKILL` end a suspended process.
+  package func resume() {
+    lock.withLock {
+      guard status == nil else { return }
+      kill(pid, SIGCONT)
+    }
   }
 
   /// Its exit status once it has exited; nil while it runs.

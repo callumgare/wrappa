@@ -246,7 +246,7 @@ package actor BuildStepContext: CoreStepContext {
     let process = try SpawnedProcess.spawn(
       "/usr/bin/sandbox-exec",
       arguments: ["-f", profileFile.path(percentEncoded: false), executable] + arguments,
-      environment: environment, workingDirectory: contents
+      environment: environment, workingDirectory: contents, suspended: signals != nil
     ) { stream, line in
       files.write(stream, line)
       onProcessOutput(name, stream, line)
@@ -277,6 +277,9 @@ package actor BuildStepContext: CoreStepContext {
     await signals.stoppable(monitored) {
       if await table.remove(started) { await started.stop() }
     }
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+    // armed as it starts: it was held until then, so a watcher misses nothing it writes.
+    process.resume()
     let ready = await withTaskCancellationHandler {
       await signals.ready(monitored)
     } onCancel: {
