@@ -1,0 +1,1 @@
+{"exit-status": 0, "files": {"$HOME/else-alive.txt": {"type": "file", "contents": "alive\n"}, "$HOME/later-alive.txt": {"type": "file", "contents": "alive\n"}, "$HOME/after-stop.txt": {"type": "file", "contents": "runner-launch-tsh-child-$RUN\n"}, "$HOME/own-term.txt": {"type": "file", "contents": "runner-launch-tsh-own-$RUN\n"}}}

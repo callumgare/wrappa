@@ -68,12 +68,8 @@ extension LaunchSession {
     defer { try? FileManager.default.removeItem(at: temp) }
     let handlerPid = Locked<pid_t?>(nil)
     let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
-    // Once it's over, what's left of its step is the started process's it was handed to.
     handedSteps[number] = handed
-    defer {
-      handed.seal()
-      handedSteps[number] = nil
-    }
+    defer { handedSteps[number] = nil }
     let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
     let work = try executeWork(
@@ -81,6 +77,9 @@ extension LaunchSession {
       handlerPid: handlerPid, handed: handed)
     try await awaitWork(work, number: number, at: step)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
+    // Once what's its own has ended, what's left of its step is the started process's it
+    // was handed to; a step that failed first isn't sealed, its own left its own.
+    handed.seal()
   }
 
   /// What's alive as a runner's work is sent its `execute`, its processes oldest first,
@@ -134,10 +133,7 @@ extension LaunchSession {
     let handlerPid = Locked<pid_t?>(nil)
     let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
     handedSteps[number] = handed
-    defer {
-      handed.seal()
-      handedSteps[number] = nil
-    }
+    defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
     let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(
@@ -161,6 +157,7 @@ extension LaunchSession {
     }
     runner.workEnded(failure: failed?.message)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
+    handed.seal()
     poll(final: .step(number))
     signals.watchers.disarm { $0.owner == .step(number) }
     signals.endings[number] = nil

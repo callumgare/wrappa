@@ -250,7 +250,9 @@ A command runner that takes a `START`'s command runs it as it would a
 A `RUN` a runner handles keeps its `--timeout`: it covers all of the
 runner's steps, or its work, at build and at launch, and what's still
 running when it's reached is ended as a `RUN`'s command is, failing the
-step (clarified 2026-12-11).
+step (clarified 2026-12-11): `SIGTERM`, then `SIGKILL` once the grace has
+passed. What its work handed to a started process (`belongs-to`) is never
+sent either: it's left to that process (clarified 2026-12-11).
 
 ## Not decided yet
 
