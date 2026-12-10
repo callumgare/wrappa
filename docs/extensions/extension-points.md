@@ -146,7 +146,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   planning too when it's a file of the Mac's, an input's or another stage's,
   or a download already in the
   [download cache](../building/caching.md#the-download-cache). Otherwise
-  it's read when the build fetches it, and the handler is chosen then.
+  it's read when the build fetches it, and the handler is chosen then. A
+  file of the Mac's that only its checksum pins is read while planning
+  (its first bytes, or by `match`) only once the checksum verifies; one
+  that doesn't is left to the build, which fails it (clarified 2026-12-11).
 - **The plan shows which handler handles each step**, or, where that's
   decided while building, `decided when built` and the candidates, newest
   first (`zstd:2, wrappa`). The build's output
