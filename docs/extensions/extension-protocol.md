@@ -783,6 +783,10 @@ a code instruction's work
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
 - **The response** is the `path` of the file or folder, in the handler's
   `temp`, or an `error`: the download failed, or its checksum didn't match.
+  A downloaded file is named as an `ADD` names a download, the last segment
+  of its URL's path, percent-decoded, or `download` when that gives no name
+  a file can have (none, `.`, `..`, or one holding `/`), so a URL never
+  leads the file out of `temp`.
 
 ## What it needs
 

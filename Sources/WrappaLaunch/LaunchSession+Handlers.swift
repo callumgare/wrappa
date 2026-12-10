@@ -182,9 +182,8 @@ extension LaunchSession {
       }
       pinned = parsed
     }
-    let name = URL(string: path)?.lastPathComponent ?? ""
     let folder = temp.appending(path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
-    let target = folder.appending(path: name.isEmpty || name == "/" ? "download" : name)
+    let target = try Downloader.target(named: Downloader.name(of: path), in: folder)
     try await downloader.download(
       path, checksum: pinned, mirrors: [], to: target,
       scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory))

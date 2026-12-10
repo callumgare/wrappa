@@ -1,0 +1,7 @@
+{
+  "files": {
+    "Resources/got.txt": {
+      "contents": "escaped\n"
+    }
+  }
+}

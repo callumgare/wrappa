@@ -122,7 +122,7 @@ package actor BuildStepContext: CoreStepContext {
     }
     let folder = temporary.appending(
       path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
-    let target = folder.appending(path: name)
+    let target = try Downloader.target(named: name, in: folder)
     if pinned == nil, let result = prefetched[url] {
       let fetched = try result.get()
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

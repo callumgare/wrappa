@@ -179,9 +179,8 @@ extension Builder {
         "\(path) isn't allowed: nothing allows the request (--allow-net-req), and no "
           + "checksum pins it")
     }
-    let name = URL(string: path)?.lastPathComponent ?? "download"
     return try await context.download(
-      path, checksum: checksum, mirrors: [], name: name.isEmpty || name == "/" ? "download" : name)
+      path, checksum: checksum, mirrors: [], name: Downloader.name(of: path))
   }
 
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
