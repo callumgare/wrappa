@@ -84,6 +84,10 @@ package struct HandlerClient: Sendable {
 /// or to a new one, so a request made while another waits (as a `call` can) never waits
 /// for it. One that's gone by the time it's sent to (it exited between requests) is
 /// replaced, and the request sent again, once.
+///
+/// One serves one operation (a lint, a plan, a build, a launch), which closes it as it
+/// ends: every process it started is ended, and it starts no more
+/// (docs/implementation-notes.md § "A handler's socket" - a pool for each operation).
 package actor HandlerPool {
   package typealias Starter =
     @Sendable (HandlerImplementation, HandlerSandbox?) async throws -> HandlerProcess
@@ -96,15 +100,23 @@ package actor HandlerPool {
   private let start: Starter
   private let timeLimit: Duration?
   private var idle: [Key: [HandlerProcess]] = [:]
-  private var started: [HandlerProcess] = []
+  /// The processes it started that it hasn't begun to end.
+  private var live: [ObjectIdentifier: HandlerProcess] = [:]
+  /// Those it's ending, until they've ended: closing waits for them too.
+  private var ending: [ObjectIdentifier: Task<Void, Never>] = [:]
+  private var closed = false
 
   package init(timeLimit: Duration? = nil, start: @escaping Starter) {
     self.start = start
     self.timeLimit = timeLimit
   }
 
+  /// How many processes it has started and not ended: for tests.
+  package var liveCount: Int { live.count + ending.count }
+
   /// Sends a request and gives its answer. A process that failed or broke the protocol
-  /// is ended, not asked again.
+  /// is ended, not asked again. Throws `CancellationError` once it's closed, or when the
+  /// task is cancelled.
   package func ask(
     _ implementation: HandlerImplementation, sandbox: HandlerSandbox?, provider: Provider?,
     action: String, phase: ProtocolPhase?, name: String?, properties: [String: JSONValue],
@@ -121,11 +133,13 @@ package actor HandlerPool {
           properties: properties, responder: responder, timeLimit: timeLimit ?? self.timeLimit)
         give(process, back: key)
         return answer
-      } catch is HandlerNotRunning where tries == 1 {
-        Task { await process.end() }
-        continue
+      } catch is HandlerNotRunning {
+        retire(process)
+        if tries == 1 { continue }
+        throw process.failure(
+          "exited or closed its end before \(action) could be sent to it, in two processes")
       } catch {
-        Task { await process.end() }
+        retire(process)
         throw error
       }
     }
@@ -133,32 +147,60 @@ package actor HandlerPool {
 
   /// The process a request for `key` is sent to, started if none is waiting.
   private func take(_ key: Key) async throws -> HandlerProcess {
-    while var waiting = idle[key], !waiting.isEmpty {
-      let process = waiting.removeLast()
-      idle[key] = waiting
-      if process.isOpen { return process }
-      Task { await process.end() }
+    guard !closed else { throw CancellationError() }
+    try Task.checkCancellation()
+    // Any that ended while idle are done with.
+    for (other, waiting) in idle {
+      let open = waiting.filter(\.isOpen)
+      for process in waiting where !open.contains(where: { $0 === process }) {
+        retire(process)
+      }
+      idle[other] = open.isEmpty ? nil : open
+    }
+    if var waiting = idle[key], let process = waiting.popLast() {
+      idle[key] = waiting.isEmpty ? nil : waiting
+      return process
     }
     let process = try await start(key.implementation, key.sandbox)
-    started.append(process)
+    // Closed while it started (an actor's call can be interleaved at an await): it's
+    // ended at once, not left running.
+    live[ObjectIdentifier(process)] = process
+    guard !closed else {
+      retire(process)
+      throw CancellationError()
+    }
     return process
   }
 
   private func give(_ process: HandlerProcess, back key: Key) {
-    if process.isOpen {
+    if process.isOpen && !closed {
       idle[key, default: []].append(process)
     } else {
-      Task { await process.end() }
+      retire(process)
     }
   }
 
-  /// Ends every process it started, as a build or launch ends.
-  package func endAll() async {
-    let processes = started
-    started = []
-    idle = [:]
-    await withTaskGroup(of: Void.self) { group in
-      for process in processes { group.addTask { await process.end() } }
+  /// Ends a process, in the background, and forgets it once it's ended.
+  private func retire(_ process: HandlerProcess) {
+    let id = ObjectIdentifier(process)
+    live[id] = nil
+    guard ending[id] == nil else { return }
+    ending[id] = Task {
+      await process.end()
+      await self.forget(id)
     }
+  }
+
+  private func forget(_ id: ObjectIdentifier) {
+    ending[id] = nil
+  }
+
+  /// Ends every process it started, as its operation ends, and starts no more: a request
+  /// after it throws `CancellationError`.
+  package func close() async {
+    closed = true
+    idle = [:]
+    for process in live.values { retire(process) }
+    for task in Array(ending.values) { await task.value }
   }
 }

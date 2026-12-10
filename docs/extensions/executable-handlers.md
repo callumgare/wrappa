@@ -63,6 +63,11 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   `--checksum` is of the file's bytes for an executable, and the
   [folder checksum](../wrappfile/instructions.md#add) for a bundle.
+  A pinned one is copied into a folder of wrappa's own, the copy is
+  checked against `--checksum`, and the copy is what runs, so a file
+  swapped at the path after it's checked never runs. So a pinned script
+  can't reach files beside it through its own path; a bundle is copied
+  whole.
 - **A core module's** names a Swift package in the module's own folder,
   compiled when wrappa itself is, and part of it
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).

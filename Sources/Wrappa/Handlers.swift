@@ -5,15 +5,23 @@ import WrappaExecutor
 import WrappaExtensionKit
 import WrappaPlanner
 
-/// A `Wrappa`'s executable handlers: their processes, kept between requests, and the
-/// signatures they've given, cached for as long as it lives, against the implementation's
-/// checksum, provider and name (docs/extensions/extension-protocol.md § "Processes";
+/// A `Wrappa`'s executable handlers: the signatures they've given, cached for as long as
+/// it lives, against the implementation's checksum, provider and name, and the private
+/// copies pinned ones run from (docs/extensions/extension-protocol.md § "Processes";
 /// docs/extensions/executable-handlers.md § "When it's asked").
-final class HandlerHost: HandlerAsking, Sendable {
-  let pool: HandlerPool
+///
+/// Their processes are kept by a pool for each operation, which ends them all as it
+/// ends (``operation(_:)``), so none outlives the lint, plan, build or launch that
+/// started it, however long the `Wrappa` lives
+/// (docs/implementation-notes.md § "A handler's socket").
+final class HandlerHost: Sendable {
   let limits: TimeLimits
+  let copies = HandlerCopies()
   private let signatures = Mutex<[SignatureKey: JSONValue]>([:])
   private let log: @Sendable (LogEntry.Level, String) -> Void
+  /// The pool `Wrappa`'s internal hooks (`handlerAsking`) ask through, until
+  /// `endHandlers` ends it: one operation spanning the hooks' calls.
+  private let hooks: Mutex<HandlerPool?> = Mutex(nil)
 
   /// How long a handler has to answer `hello`, and an asking action.
   struct TimeLimits: Sendable {
@@ -44,7 +52,20 @@ final class HandlerHost: HandlerAsking, Sendable {
   init(limits: TimeLimits, log: @escaping @Sendable (LogEntry.Level, String) -> Void) {
     self.limits = limits
     self.log = log
-    pool = HandlerPool(timeLimit: limits.asking) { implementation, sandbox in
+  }
+
+  deinit {
+    // A backstop: a `Wrappa` let go of with its hooks' processes still running.
+    if let pool = hooks.withLock({ $0 }) {
+      Task { await pool.close() }
+    }
+  }
+
+  /// A new pool, for one operation.
+  func makePool() -> HandlerPool {
+    let limits = limits
+    let log = log
+    return HandlerPool(timeLimit: limits.asking) { implementation, sandbox in
       let shown = implementation.shown
       let process = try await HandlerProcess.start(
         implementation: implementation, sandbox: sandbox, environment: [:],
@@ -54,9 +75,43 @@ final class HandlerHost: HandlerAsking, Sendable {
     }
   }
 
+  /// Runs an operation (a lint, a plan, a build) with a pool of its own, closed as it
+  /// ends, however it ends: every handler process it started is ended.
+  func operation<T>(_ body: (OperationHandlers) async throws -> T) async throws -> T {
+    let pool = makePool()
+    do {
+      let result = try await body(OperationHandlers(host: self, pool: pool))
+      await pool.close()
+      return result
+    } catch {
+      await pool.close()
+      throw error
+    }
+  }
+
+  /// The hooks' pool, made when it's first needed.
+  var hooksPool: HandlerPool {
+    hooks.withLock { pool in
+      if let pool { return pool }
+      let made = makePool()
+      pool = made
+      return made
+    }
+  }
+
+  /// Ends the hooks' pool's processes; a later call starts a new pool.
+  func endHooks() async {
+    if let pool = hooks.withLock({ pool in
+      defer { pool = nil }
+      return pool
+    }) {
+      await pool.close()
+    }
+  }
+
   func ask(
     _ implementation: HandlerImplementation, provider: Provider, action: String,
-    phase: ProtocolPhase, name: String?, properties: [String: JSONValue]
+    phase: ProtocolPhase, name: String?, properties: [String: JSONValue], in pool: HandlerPool
   ) async throws -> JSONValue {
     let key = SignatureKey(
       implementation: implementation.checksum ?? implementation.program.path(percentEncoded: false),
@@ -74,6 +129,8 @@ final class HandlerHost: HandlerAsking, Sendable {
       throw failure
     } catch let broken as HandlerProtocolError {
       throw HandlerFailure("handler-failed", broken.message)
+    } catch is CancellationError {
+      throw CancellationError()
     } catch {
       throw HandlerFailure(
         "handler-failed", "the handler \(implementation.shown) couldn't be asked: \(error)")
@@ -91,6 +148,21 @@ final class HandlerHost: HandlerAsking, Sendable {
   }
 }
 
+/// What one operation asks handlers through: the host's cache, the operation's pool.
+struct OperationHandlers: HandlerAsking {
+  let host: HandlerHost
+  let pool: HandlerPool
+
+  func ask(
+    _ implementation: HandlerImplementation, provider: Provider, action: String,
+    phase: ProtocolPhase, name: String?, properties: [String: JSONValue]
+  ) async throws -> JSONValue {
+    try await host.ask(
+      implementation, provider: provider, action: action, phase: phase, name: name,
+      properties: properties, in: pool)
+  }
+}
+
 extension Wrappa {
   /// A handler's implementation, read as a `REGISTER` line reads it, with what the build
   /// may read (docs/extensions/executable-handlers.md § "Registering one"). Its artifact
@@ -105,19 +177,24 @@ extension Wrappa {
     do {
       return try HandlerImplementation.read(
         path: path, checksum: checksum, folder: folder, access: planning,
-        arch: (configuration.mac ?? Mac.this).arch, searchPath: configuration.searchPath.folders)
+        arch: (configuration.mac ?? Mac.this).arch, searchPath: configuration.searchPath.folders,
+        copies: handlers.copies)
     } catch {
       throw WrappaError.problems([error.problem])
     }
   }
 
   /// What the planner asks handlers through, failing as the API fails: with `problems`.
-  var handlerAsking: CallerHandlerAsking { CallerHandlerAsking(host: handlers) }
+  /// Its calls are one operation, until `endHandlers`.
+  var handlerAsking: CallerHandlerAsking {
+    CallerHandlerAsking(asking: OperationHandlers(host: handlers, pool: handlers.hooksPool))
+  }
 
-  /// Ends every handler process this `Wrappa` started: closing its end of descriptor 3,
-  /// then `SIGTERM`, then `SIGKILL` (docs/extensions/extension-protocol.md § "Processes").
+  /// Ends every handler process `handlerAsking` started: closing its end of descriptor
+  /// 3, then `SIGTERM`, then `SIGKILL` (docs/extensions/extension-protocol.md
+  /// § "Processes"), as an operation ends.
   func endHandlers() async {
-    await handlers.pool.endAll()
+    await handlers.endHooks()
   }
 
   /// The same `Wrappa`, its handlers given `limit` to answer `hello` and each asking
@@ -131,14 +208,14 @@ extension Wrappa {
 
 /// ``HandlerHost`` asked as a caller asks: a failure is `problems`.
 struct CallerHandlerAsking: Sendable {
-  let host: HandlerHost
+  let asking: OperationHandlers
 
   func ask(
     _ implementation: HandlerImplementation, provider: String, action: String, phase: String,
     name: String?, properties: JSONValue
   ) async throws -> JSONValue {
     do {
-      return try await host.ask(
+      return try await asking.ask(
         implementation, provider: Provider(rawValue: provider), action: action,
         phase: ProtocolPhase(rawValue: phase), name: name,
         properties: properties.objectValue ?? [:])

@@ -34,20 +34,22 @@ extension HandlerProcess {
       return
     }
     switch message {
-    case .hello(let hello):
-      let waiter = lock.withLock {
-        defer { helloWaiter = nil }
-        return helloWaiter
+    case .hello(let reply):
+      let waiter: CheckedContinuation<HandlerMessage.Hello, any Error>? = lock.withLock {
+        guard case .waiting(let continuation) = hello else { return nil }
+        hello = .done
+        return continuation
       }
       guard let waiter else {
-        breakProtocol("sent a hello when it wasn't greeted: \(line)")
+        breakProtocol("sent a hello when it wasn't greeted: \(Self.shown(line))")
         return
       }
-      waiter.resume(returning: hello)
+      waiter.resume(returning: reply)
     case .response(let response):
-      guard lock.withLock({ pending[response.id] != nil }) else {
+      let waiting = lock.withLock { pending[response.id].map { $0.outcome == nil } ?? false }
+      guard waiting else {
         breakProtocol(
-          "answered a request wrappa didn't send, \(response.id): \(Self.shown(line))")
+          "answered a request wrappa didn't send, \(Self.shown(response.id)): \(Self.shown(line))")
         return
       }
       resolve(
@@ -57,7 +59,7 @@ extension HandlerProcess {
     case .request(let request):
       guard let responder = lock.withLock({ responder }) else {
         breakProtocol(
-          "sent a request of its own, \(request.action), while it was only asked: "
+          "sent a request of its own, \(Self.shown(request.action)), while it was only asked: "
             + Self.shown(line))
         return
       }
@@ -73,47 +75,59 @@ extension HandlerProcess {
     } catch {
       response = .error(request.id, "\(error)")
     }
-    try? write(HandlerMessage.response(response).line)
+    enqueue(HandlerMessage.response(response).line) { _ in }
   }
 
   /// It broke the protocol: whatever waits for it fails, naming what it did, and it's
   /// sent nothing more.
   func breakProtocol(_ what: String) {
     let failure = HandlerProtocolError(failure(what).message)
-    let (waiting, hello) = lock.withLock {
+    lock.withLock {
       broken = failure
-      defer {
-        pending = [:]
-        helloWaiter = nil
-        responder = nil
-      }
-      return (pending.values.map(\.continuation), helloWaiter)
+      responder = nil
     }
-    for continuation in waiting { continuation.resume(throwing: failure) }
-    hello?.resume(throwing: failure)
+    failPending(unwritten: failure) { _ in failure }
+    failHello(failure)
+  }
+
+  /// Its end of descriptor 3 closed (or wrappa's did): nothing more can be sent, and a
+  /// request not yet written goes to another process. One it was sent is failed when it
+  /// exits, or by `unansweredAfterClose` if it doesn't soon.
+  func channelClosed() {
+    lock.withLock { peerClosed = true }
+    closeSocket()
+    failPending(unwritten: HandlerNotRunning(), written: nil)
+  }
+
+  /// It closed its end with a request unanswered, and hasn't exited since.
+  func unansweredAfterClose() {
+    failPending { action in
+      self.failure("closed descriptor 3 with its \(action) request unanswered")
+    }
   }
 
   /// It exited: whatever waits for it fails, with what it wrote.
   func exited(_ exit: HandlerExit) {
-    let (waiting, hello) = lock.withLock {
+    lock.withLock {
       exitedWith = exit
-      defer {
-        pending = [:]
-        helloWaiter = nil
-        responder = nil
-      }
-      return (pending.values.map { ($0.action, $0.continuation) }, helloWaiter)
+      responder = nil
     }
-    for (action, continuation) in waiting {
-      continuation.resume(
-        throwing: failure("exited (\(exit)) with its \(action) request unanswered"))
+    failPending { action in
+      self.failure("exited (\(exit)) with its \(action) request unanswered")
     }
-    hello?.resume(throwing: failure("exited (\(exit)) before it answered hello"))
+    failHello(failure("exited (\(exit)) before it answered hello"))
+  }
+
+  /// It's reaped, and what's left of its session ended: done with.
+  func finish() {
+    lock.withLock { finishedWith = exitedWith }
     try? FileManager.default.removeItem(at: temporary)
   }
 
+  /// A line as a message shows it: its first 200 characters.
   static func shown(_ line: String) -> String {
-    line.count > 300 ? String(line.prefix(300)) + "…" : line
+    let head = line.prefix(201)
+    return head.count > 200 ? String(head.prefix(200)) + "…" : line
   }
 }
 
@@ -129,6 +143,14 @@ private struct Reader {
   var protocolLines = WrappaExtensionKit.LineReader()
   var socketOpen = true
   var exited = false
+  /// When the socket reached its end while the process ran on, and whether what it left
+  /// unanswered has been failed since.
+  var closedAt: ContinuousClock.Instant?
+  var closeReported = false
+
+  /// How long a process that closed its end has to exit before a request it was sent is
+  /// failed for being unanswered.
+  static let exitAfterClose: Duration = .seconds(2)
 
   init(process: HandlerProcess, output: Int32, errors: Int32) {
     self.process = process
@@ -157,7 +179,24 @@ private struct Reader {
     }
     var events = [KEvent](repeating: KEvent(), count: 8)
     while !exited {
-      let count = kevent(queue, nil, 0, &events, Int32(events.count), nil)
+      var wait: timespec?
+      if let closedAt, !closeReported {
+        let left = closedAt + Self.exitAfterClose - ContinuousClock.now
+        if left <= .zero {
+          process.unansweredAfterClose()
+          closeReported = true
+        } else {
+          wait = timespec(
+            tv_sec: Int(left.components.seconds),
+            tv_nsec: Int(left.components.attoseconds / 1_000_000_000))
+        }
+      }
+      let count =
+        wait.map { limit in
+          withUnsafePointer(to: limit) {
+            kevent(queue, nil, 0, &events, Int32(events.count), $0)
+          }
+        } ?? kevent(queue, nil, 0, &events, Int32(events.count), nil)
       if count < 0 && errno != EINTR { break }
       for event in events.prefix(Int(max(count, 0))) where event.filter == Int16(EVFILT_PROC) {
         exited = true
@@ -171,10 +210,24 @@ private struct Reader {
     process.closeSocket()
     flush()
     close(queue)
-    var status: Int32 = 0
-    while waitpid(process.pid, &status, 0) == -1 && errno == EINTR {}
-    let signal = status & 0x7f
-    process.exited(signal == 0 ? .exited((status >> 8) & 0xff) : .signalled(signal))
+    // Its status is read without reaping it, so its pid, its session's id, stays its own
+    // while what's left of its session is ended
+    // (docs/extensions/extension-protocol.md § "Processes" - the signals go to the
+    // process's session, so what it started ends with it).
+    process.exited(Self.status(of: process.pid))
+    process.endSession()
+    process.reap()
+    process.finish()
+  }
+
+  /// A process's exit, left to be reaped.
+  private static func status(of pid: pid_t) -> HandlerExit {
+    var info = siginfo_t()
+    while waitid(P_PID, id_t(pid), &info, WEXITED | WNOWAIT) == -1 && errno == EINTR {}
+    switch info.si_code {
+    case CLD_KILLED, CLD_DUMPED: return .signalled(info.si_status)
+    default: return .exited(info.si_status)
+    }
   }
 
   /// Reads both pipes until they're empty.
@@ -206,15 +259,17 @@ private struct Reader {
     }
   }
 
-  /// Reads the socket until it's empty, handing on each line.
+  /// Reads the socket until it's empty, handing on each line. At its end, it's taken out
+  /// of the `kqueue` and closed, as a socket at its end is always readable.
   private mutating func drainSocket() {
     guard socketOpen else { return }
     var chunk = [UInt8](repeating: 0, count: 65536)
     while true {
-      let (count, error) = process.socketLock.withLock { () -> (Int, Int32) in
-        guard process.socket >= 0 else { return (0, 0) }
+      let (count, error, descriptor) = process.socketLock.withLock {
+        () -> (Int, Int32, Int32) in
+        guard process.socket >= 0 else { return (0, 0, -1) }
         let count = read(process.socket, &chunk, chunk.count)
-        return (count, errno)
+        return (count, errno, process.socket)
       }
       if count > 0 {
         do {
@@ -223,7 +278,7 @@ private struct Reader {
           }
         } catch {
           process.breakProtocol("sent \(error)")
-          socketOpen = false
+          endOfSocket(descriptor)
           return
         }
         continue
@@ -231,9 +286,22 @@ private struct Reader {
       if count < 0 && (error == EINTR) { continue }
       if count < 0 && error == EAGAIN { return }
       // Its end closed, or ours: nothing more comes on it.
-      socketOpen = false
+      endOfSocket(descriptor)
       return
     }
+  }
+
+  private mutating func endOfSocket(_ descriptor: Int32) {
+    socketOpen = false
+    if descriptor >= 0 {
+      var change = KEvent(
+        ident: UInt(descriptor), filter: Int16(EVFILT_READ), flags: UInt16(EV_DELETE),
+        fflags: 0, data: 0, udata: nil)
+      var none = KEvent()
+      _ = kevent(queue, &change, 1, &none, 0, nil)
+    }
+    process.channelClosed()
+    if !exited { closedAt = .now }
   }
 
   /// A last line with no line break, once nothing more comes.
@@ -249,22 +317,43 @@ private struct Reader {
   }
 }
 
-/// Splits output into lines, as UTF-8, lossily.
-private struct LineSplitter {
+/// Splits output into lines, as UTF-8, lossily. A line longer than `limit` bytes is cut
+/// into pieces of that length, each marked, so a handler writing without line breaks
+/// can't grow it without bound.
+struct LineSplitter {
+  static let limit = 65536
+  static let cutMarker = " [cut at 64 KiB]"
   var buffer: [UInt8] = []
+  /// How far `buffer` is known to hold no line break.
+  var scanned = 0
 
   mutating func append(_ bytes: ArraySlice<UInt8>) -> [String] {
-    buffer += bytes
+    buffer.append(contentsOf: bytes)
     var lines: [String] = []
-    while let newline = buffer.firstIndex(of: UInt8(ascii: "\n")) {
-      lines.append(String(decoding: buffer[..<newline], as: UTF8.self))
-      buffer.removeSubrange(...newline)
+    var start = 0
+    while true {
+      let end = min(buffer.count, start + Self.limit)
+      if let newline = buffer[max(scanned, start)..<end].firstIndex(of: UInt8(ascii: "\n")) {
+        lines.append(String(decoding: buffer[start..<newline], as: UTF8.self))
+        start = newline + 1
+      } else if end - start >= Self.limit {
+        lines.append(String(decoding: buffer[start..<end], as: UTF8.self) + Self.cutMarker)
+        start = end
+      } else {
+        scanned = end
+        break
+      }
     }
+    buffer.removeFirst(start)
+    scanned -= start
     return lines
   }
 
   mutating func finish() -> [String] {
-    defer { buffer = [] }
+    defer {
+      buffer = []
+      scanned = 0
+    }
     return buffer.isEmpty ? [] : [String(decoding: buffer, as: UTF8.self)]
   }
 }

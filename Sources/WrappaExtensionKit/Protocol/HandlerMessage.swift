@@ -37,7 +37,8 @@ public enum HandlerMessage: Sendable, Hashable {
       } else if case .string(let chosen)? = object["protocol"] {
         self = .hello(.reply(protocol: chosen, revision: object["revision"]?.stringValue))
       } else {
-        throw HandlerProtocolError("a hello with neither a protocol nor an error: \(line)")
+        throw HandlerProtocolError(
+          "a hello with neither a protocol nor an error: \(Self.shown(line))")
       }
     case "request"?:
       self = .request(try HandlerRequest(object, line: line))
@@ -82,8 +83,11 @@ public enum HandlerMessage: Sendable, Hashable {
   }
 
   /// A line as a message names it: cut short when it's long.
+  /// A line as a message shows it: its first 200 characters, not all of one that may be
+  /// 64 MiB.
   static func shown(_ line: String) -> String {
-    line.count > 300 ? String(line.prefix(300)) + "…" : line
+    let head = line.prefix(201)
+    return head.count > 200 ? String(head.prefix(200)) + "…" : line
   }
 }
 

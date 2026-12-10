@@ -202,7 +202,7 @@ import WrappaTestSupport
         phase: "lint", name: name, properties: [:])
     }
     #expect(starts.value == 1)
-    await pool.endAll()
+    await pool.close()
   }
 
   /// @see docs/extensions/executable-handlers.md § "Registering one" - an artifact

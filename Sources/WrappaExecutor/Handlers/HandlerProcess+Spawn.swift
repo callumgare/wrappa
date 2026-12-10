@@ -117,28 +117,28 @@ extension HandlerProcess {
     return pid
   }
 
-  /// Writes a line, whole, waiting while the socket's buffer is full. Throws
-  /// ``HandlerNotRunning`` once its end is closed or the handler has gone (`EPIPE`).
+  /// Writes a line, whole, waiting while the socket's buffer is full: on its writer
+  /// queue, never a caller's thread. Throws ``HandlerNotRunning`` once either end is
+  /// closed or the handler has gone (`EPIPE`).
   func write(_ line: String) throws {
     let bytes = Array((line + "\n").utf8)
-    try writing.withLock {
-      var written = 0
-      while written < bytes.count {
-        let (count, error, descriptor) = socketLock.withLock { () -> (Int, Int32, Int32) in
-          guard socket >= 0 else { return (-1, EBADF, -1) }
-          let count = bytes[written...].withUnsafeBytes {
-            Darwin.write(socket, $0.baseAddress, $0.count)
-          }
-          return (count, errno, socket)
+    var written = 0
+    while written < bytes.count {
+      let (count, error, descriptor) = socketLock.withLock { () -> (Int, Int32, Int32) in
+        guard socket >= 0 else { return (-1, EBADF, -1) }
+        let count = bytes[written...].withUnsafeBytes {
+          Darwin.write(socket, $0.baseAddress, $0.count)
         }
-        if count >= 0 {
-          written += count
-        } else if error == EAGAIN {
-          var poller = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
-          _ = poll(&poller, 1, 100)
-        } else if error != EINTR {
-          throw HandlerNotRunning()
-        }
+        return (count, errno, socket)
+      }
+      if count >= 0 {
+        written += count
+      } else if error == EAGAIN {
+        // Looked at again at least every 100 ms, so closing the socket ends the wait.
+        var poller = pollfd(fd: descriptor, events: Int16(POLLOUT), revents: 0)
+        _ = poll(&poller, 1, 100)
+      } else if error != EINTR {
+        throw HandlerNotRunning()
       }
     }
   }
@@ -160,17 +160,20 @@ extension HandlerProcess {
   /// Ends it as wrappa ends a handler: its end of descriptor 3 closed, a moment to exit
   /// by itself (`closeWait`), then `SIGTERM`, then `SIGKILL` once `grace` has passed
   /// (docs/extensions/extension-protocol.md § "Processes"). Each to its session, which
-  /// what it started is in.
+  /// what it started is in: what's left of it once the handler has exited, even by itself,
+  /// is sent `SIGTERM`, then `SIGKILL` after the grace. Returns once it's reaped and its
+  /// session is empty.
   @discardableResult
   package func end(grace: Duration = .seconds(10), closeWait: Duration = .seconds(2)) async
     -> HandlerExit
   {
+    reaping.withLock { self.grace = grace }
     closeSocket()
-    if let exit = await exited(within: closeWait) { return exit }
-    signal(SIGTERM)
-    if let exit = await exited(within: grace) { return exit }
-    signal(SIGKILL)
-    return await ended
+    if await exited(within: closeWait) == nil {
+      signal(SIGTERM)
+      if await exited(within: grace) == nil { signal(SIGKILL) }
+    }
+    return await finished
   }
 
   /// Its exit, if it comes within a time.
@@ -184,12 +187,63 @@ extension HandlerProcess {
     return lock.withLock { exitedWith }
   }
 
-  /// Sends a signal to its session, unless it has been reaped (its pid could be
-  /// another's by then).
-  private func signal(_ signal: Int32) {
-    lock.withLock {
-      guard exitedWith == nil else { return }
-      if kill(-pid, signal) != 0 { kill(pid, signal) }
+  /// Sends a signal to it and its session, unless it has been reaped: until then its pid,
+  /// the session's and its group's id, can't be another process's.
+  func signal(_ signal: Int32) {
+    reaping.withLock {
+      guard !reaped else { return }
+      if signal == SIGKILL { killed = true }
+      if signal == SIGTERM && terminatedAt == nil { terminatedAt = .now }
+      kill(pid, signal)
+      kill(-pid, signal)
+      for member in sessionMembers() { kill(member, signal) }
+    }
+  }
+
+  /// Ends what's left of its session once it has exited, before it's reaped: `SIGTERM`
+  /// (unless it's been sent already), then `SIGKILL` once the grace has passed since the
+  /// first `SIGTERM`. On the reader thread, which may wait.
+  func endSession() {
+    guard !sessionMembers().isEmpty else { return }
+    let wasKilled = reaping.withLock { killed }
+    if !wasKilled {
+      signal(SIGTERM)
+      let deadline = reaping.withLock { (terminatedAt ?? .now) + grace }
+      while ContinuousClock.now < deadline, !reaping.withLock({ killed }),
+        !sessionMembers().isEmpty
+      {
+        usleep(20_000)
+      }
+    }
+    // A process forking as it's killed may leave another: a few rounds.
+    for _ in 0..<100 {
+      if sessionMembers().isEmpty { return }
+      signal(SIGKILL)
+      usleep(10_000)
+    }
+  }
+
+  /// Reaps it, after which its pid is free to be reused.
+  func reap() {
+    reaping.withLock {
+      var status: Int32 = 0
+      while waitpid(pid, &status, 0) == -1 && errno == EINTR {}
+      reaped = true
+    }
+  }
+
+  /// The processes of its session but itself: alive, this account's, and not zombies.
+  /// Only meaningful while it's unreaped.
+  func sessionMembers() -> [pid_t] {
+    var count = proc_listallpids(nil, 0)
+    guard count > 0 else { return [] }
+    count += 64
+    var pids = [pid_t](repeating: 0, count: Int(count))
+    let found = proc_listallpids(&pids, Int32(pids.count * MemoryLayout<pid_t>.size))
+    guard found > 0 else { return [] }
+    return pids.prefix(Int(found)).filter { member in
+      member > 1 && member != pid && getsid(member) == pid
+        && ProcessTableScan.facts(of: member) != nil
     }
   }
 }

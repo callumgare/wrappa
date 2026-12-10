@@ -35,7 +35,7 @@ package final class HandlerConnection: @unchecked Sendable {
     case .hello(.offer(let offered)):
       send(HandlerMessage.hello(server.hello(offered: offered)).line)
     case .hello:
-      log("wrappa-extension: a hello that isn't an offer: \(line)")
+      log("wrappa-extension: a hello that isn't an offer: \(HandlerMessage.shown(line))")
     case .request(let request):
       let server = server
       Task {
@@ -45,7 +45,9 @@ package final class HandlerConnection: @unchecked Sendable {
     case .response(let response):
       let continuation = lock.withLock { waiting.removeValue(forKey: response.id) }
       guard let continuation else {
-        log("wrappa-extension: a response to no request of the handler's: \(line)")
+        log(
+          "wrappa-extension: a response to no request of the handler's: \(HandlerMessage.shown(line))"
+        )
         return
       }
       continuation.resume(returning: response)

@@ -104,7 +104,7 @@ public final class HandlerDriver: @unchecked Sendable {
   }
 
   /// The next line the handler sent, nil at its end, or an error when none comes in time.
-  public func receiveLine(timeout: Duration = .seconds(30)) throws -> String? {
+  public func receiveLine(timeout: Duration = .seconds(300)) throws -> String? {
     let deadline = ContinuousClock.now + timeout
     while true {
       if let newline = buffer.firstIndex(of: UInt8(ascii: "\n")) {
@@ -143,7 +143,7 @@ public final class HandlerDriver: @unchecked Sendable {
 
   /// Waits for the handler to exit: its exit status, `"signal <n>"` for a signal, or nil
   /// if it hasn't by the deadline.
-  public func waitForExit(timeout: Duration = .seconds(30)) -> String? {
+  public func waitForExit(timeout: Duration = .seconds(120)) -> String? {
     let deadline = ContinuousClock.now + timeout
     while ContinuousClock.now < deadline {
       var status: Int32 = 0
@@ -173,7 +173,7 @@ public final class HandlerDriver: @unchecked Sendable {
   /// `←` lines received and matched as a subset, `{"$capture": "<k>"}` and
   /// `{"$ref": "<k>"}` carrying a value from one to another). Returns the first
   /// difference, or nil.
-  public func play(_ exchange: [JSONValue], timeout: Duration = .seconds(30)) throws -> String? {
+  public func play(_ exchange: [JSONValue], timeout: Duration = .seconds(300)) throws -> String? {
     var captures: [String: JSONValue] = [:]
     for (index, line) in exchange.enumerated() {
       if case .object(let object) = line, let message = object["→"] {

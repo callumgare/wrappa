@@ -262,6 +262,36 @@ writing at once.
   reused under one. A line over 64 MiB, either way, is a protocol error.
   Ending one: close wrappa's end, two seconds to exit by itself, then
   `SIGTERM`, then `SIGKILL` after the grace (ten seconds).
+- **After M5a's review (*agreed, 2026-12-10*)**:
+  - **Lines are written by a queue of the process's own**, never on the
+    caller's thread nor the pool's actor, and a request's time limit counts
+    from before it's written, so a handler that stops reading still times
+    out (and is ended) and blocks nothing else. Cancelling a request ends
+    its process: it can't be left half done.
+  - **At end-of-file on the socket** it's taken out of the `kqueue` and
+    closed (a socket at its end is always readable), a request not yet
+    written fails as "not running" (sent to another process), and one it
+    was sent fails if the handler hasn't exited two seconds later.
+  - **A request not wholly written when the handler exits** is sent to
+    another process, as the spec's "exits between requests" asks; one
+    written and unanswered fails.
+  - **What's left of its session is ended before it's reaped**: its exit
+    is read with `waitid(WNOWAIT)`, so its pid, the session's id, can't be
+    reused while the session's members (found by `getsid` over the process
+    table) are sent `SIGTERM`, then `SIGKILL` after the grace; then it's
+    reaped. This runs whether wrappa ended it or it exited by itself.
+  - **A pool for each operation.** `HandlerHost` (one per `Wrappa`) keeps
+    the signature cache; each lint, plan, inspect or build runs in
+    `handlers.operation { … }` with a `HandlerPool` of its own, closed as it
+    ends, so no handler outlives the operation that started it, however
+    long the `Wrappa` lives (Second Chance keeps one). A closed pool starts
+    no more, and one started while it closed is ended at once. The internal
+    hooks (`handlerAsking`, `endHandlers`) share one pool, ended by
+    `endHandlers` and, as a backstop, when the `Wrappa` is let go of. The
+    launcher's pool lives as long as its launch.
+  - **A pinned handler runs from a checked copy** in a private folder
+    (`$TMPDIR/wrappa-handlers-<uuid>`, 0700, copies read-only), one for each
+    `Wrappa`, kept by checksum and removed with it.
 - **One server, two transports** (*agreed, M5 plan D5, 2026-12-10*): the
   kit's `HandlerServer` answers a request from kit types; its
   `HandlerConnection` turns lines into requests and responses, driven by

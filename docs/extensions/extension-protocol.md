@@ -865,7 +865,11 @@ from the start:
   after that, when it has no more for it, when its step is cancelled
   (`wrappa build` interrupted), when it takes longer than its time limit,
   or when it breaks the protocol. The signals go to the process's session,
-  so what it started ends with it.
+  so what it started ends with it: what's left of the session once the
+  process has exited, even by itself, is sent `SIGTERM`, then `SIGKILL`
+  once the same ten seconds have passed. A process that closes its end of
+  descriptor 3 with a request unanswered, and hasn't exited two seconds
+  later, fails it as if it had exited.
 
 wrappa may, for now, start one process for each step and keep one for the
 whole plan; nothing promises it stays that way.

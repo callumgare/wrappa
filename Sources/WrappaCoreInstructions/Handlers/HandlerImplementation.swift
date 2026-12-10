@@ -56,6 +56,111 @@ package struct HandlerFailure: Error, Sendable, Hashable, CustomStringConvertibl
   }
 
   package var description: String { message }
+
+  static func mismatch(_ shown: String, expected: String, found: Checksum) -> HandlerFailure {
+    HandlerFailure(
+      "checksum-mismatch",
+      "the handler \(shown) doesn't match its checksum: expected \(expected), found \(found)")
+  }
+}
+
+/// A private folder pinned handlers are copied into, and run from: each copy is checked
+/// against its checksum once made, so a file swapped at the registered path after it's
+/// read is never run (docs/extensions/executable-handlers.md § "Registering one"). The
+/// folder is the owner's alone (0700), each copy read-only; it's removed with this.
+package final class HandlerCopies: Sendable {
+  package let folder: URL
+  private let lock = NSLock()
+
+  /// A new folder in `parent`.
+  package init(in parent: URL = FileManager.default.temporaryDirectory) {
+    folder = parent.appending(
+      path: "wrappa-handlers-\(UUID().uuidString)", directoryHint: .isDirectory)
+  }
+
+  deinit {
+    Self.makeRemovable(folder)
+    try? FileManager.default.removeItem(at: folder)
+  }
+
+  /// A copy of `source` (a file or a bundle's folder) matching `checksum`, and its
+  /// checksum: made the first time, and kept by checksum after.
+  func copy(_ source: URL, shown: String, checksum expected: String)
+    throws(HandlerFailure) -> (URL, Checksum)
+  {
+    do {
+      return try lock.withLock { () throws -> (URL, Checksum) in
+        let manager = FileManager.default
+        if !manager.fileExists(atPath: folder.path(percentEncoded: false)) {
+          try manager.createDirectory(
+            at: folder, withIntermediateDirectories: true,
+            attributes: [.posixPermissions: 0o700])
+        }
+        let name = source.lastPathComponent
+        let kept = folder.appending(
+          path: expected.lowercased().replacingOccurrences(
+            of: "sha256:", with: "")
+        ).appending(path: name)
+        if let pinned = Checksum(expected),
+          manager.fileExists(atPath: kept.path(percentEncoded: false))
+        {
+          return (kept, pinned)
+        }
+        let making = folder.appending(path: "making-\(UUID().uuidString)")
+        try manager.createDirectory(
+          at: making, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
+        defer {
+          Self.makeRemovable(making)
+          try? manager.removeItem(at: making)
+        }
+        let copy = making.appending(path: name)
+        try manager.copyItem(at: source.resolvingSymlinksInPath(), to: copy)
+        Self.makeReadOnly(copy)
+        let found = try Checksum.ofSynchronously(copy)
+        guard found.description == expected.lowercased() else {
+          throw HandlerFailure.mismatch(shown, expected: expected, found: found)
+        }
+        try manager.createDirectory(
+          at: kept.deletingLastPathComponent(), withIntermediateDirectories: false,
+          attributes: [.posixPermissions: 0o700])
+        try manager.moveItem(at: copy, to: kept)
+        return (kept, found)
+      }
+    } catch let failure as HandlerFailure {
+      throw failure
+    } catch {
+      throw HandlerFailure("file-missing", "the handler \(shown) can't be read: \(error)")
+    }
+  }
+
+  /// Takes write permission away from a copy: files 0500 or 0400 (as they were
+  /// executable or not, which the folder checksum records), folders 0500.
+  private static func makeReadOnly(_ url: URL) {
+    let path = url.path(percentEncoded: false)
+    var info = stat()
+    guard lstat(path, &info) == 0 else { return }
+    switch info.st_mode & S_IFMT {
+    case S_IFDIR:
+      for child in (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [] {
+        makeReadOnly(url.appending(path: child))
+      }
+      chmod(path, 0o500)
+    case S_IFREG:
+      chmod(path, info.st_mode & S_IXUSR != 0 ? 0o500 : 0o400)
+    default: break
+    }
+  }
+
+  /// Gives folders write permission back, so they can be removed.
+  private static func makeRemovable(_ url: URL) {
+    let path = url.path(percentEncoded: false)
+    var info = stat()
+    guard lstat(path, &info) == 0, info.st_mode & S_IFMT == S_IFDIR else { return }
+    chmod(path, 0o700)
+    for child in (try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [] {
+      makeRemovable(url.appending(path: child))
+    }
+  }
 }
 
 extension HandlerImplementation {
@@ -64,12 +169,15 @@ extension HandlerImplementation {
   /// executable, a script whose interpreter is found as a `RUN`'s program is, or an
   /// artifact bundle, its variant for `arch`. A Swift package's folder is refused
   /// (docs/extensions/executable-handlers.md § "Registering one").
+  ///
+  /// A pinned one is copied into `copies` and its copy checked and run, so what runs is
+  /// what was checked, however the file at its path changes later.
   package static func read(
     path: String, checksum: String?, folder: URL, access: Access, arch: String,
-    searchPath: [String]
+    searchPath: [String], copies: HandlerCopies? = nil
   ) throws(HandlerFailure) -> HandlerImplementation {
     let shown = HostPath.full(path, folder: folder)
-    let full = URL(fileURLWithPath: shown)
+    var full = URL(fileURLWithPath: shown)
     // Not allowed is said the same whether or not it's there.
     if checksum == nil && !access.allows(full) {
       throw HandlerFailure(
@@ -82,15 +190,17 @@ extension HandlerImplementation {
       throw HandlerFailure("file-missing", "the handler \(shown) isn't there")
     }
     let found: Checksum
-    do {
-      found = try Checksum.ofSynchronously(full)
-    } catch {
-      throw HandlerFailure("file-missing", "the handler \(shown) can't be read: \(error)")
-    }
-    if let checksum, found.description != checksum.lowercased() {
-      throw HandlerFailure(
-        "checksum-mismatch",
-        "the handler \(shown) doesn't match its checksum: expected \(checksum), found \(found)")
+    if let checksum, let copies {
+      (full, found) = try copies.copy(full, shown: shown, checksum: checksum)
+    } else {
+      do {
+        found = try Checksum.ofSynchronously(full)
+      } catch {
+        throw HandlerFailure("file-missing", "the handler \(shown) can't be read: \(error)")
+      }
+      if let checksum, found.description != checksum.lowercased() {
+        throw HandlerFailure.mismatch(shown, expected: checksum, found: found)
+      }
     }
     var program = full
     var reads = access.paths.contains("*") ? [URL(fileURLWithPath: "/")] : []

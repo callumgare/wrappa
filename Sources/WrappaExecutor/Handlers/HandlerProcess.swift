@@ -48,7 +48,8 @@ package struct HandlerAnswer: Sendable {
 /// `kqueue`: the output is read before the socket each time, so what it wrote before
 /// answering is logged, and among its last lines, by the time the answer is handled. Its
 /// exit ends it, not end-of-file: what's buffered is read, its end closed, and anything
-/// later ignored.
+/// later ignored. Lines to it are written by a queue of its own, so a handler that stops
+/// reading blocks neither the caller nor a time limit.
 package final class HandlerProcess: @unchecked Sendable {
   package let pid: pid_t
   package let implementation: HandlerImplementation
@@ -57,23 +58,49 @@ package final class HandlerProcess: @unchecked Sendable {
   let lock = NSLock()
   /// Guards the socket's descriptor, so it's never closed under a read or a write.
   let socketLock = NSLock()
-  /// Keeps one line's write whole.
-  let writing = NSLock()
+  /// Writes its lines, one at a time, whole.
+  let writer = DispatchQueue(label: "wrappa.handler-writer")
   var socket: Int32
   var nextID = 1
   var pending: [String: Pending] = [:]
-  var helloWaiter: CheckedContinuation<HandlerMessage.Hello, any Error>?
+  var hello: HelloState = .before(nil)
   var responder: (any HandlerResponder)?
   var exitedWith: HandlerExit?
+  /// Its exit, once it's reaped and what's left of its session ended.
+  var finishedWith: HandlerExit?
+  /// Its end of descriptor 3 is closed: nothing more comes, and nothing can be sent.
+  var peerClosed = false
   /// How it broke the protocol, if it has: what any later request fails with.
   var broken: HandlerProtocolError?
   var lines: [String] = []
   /// The revision its `hello` reply gave.
   package private(set) var revision: String?
+  /// Guards signalling its session against reaping it: while it's unreaped, its pid (its
+  /// session's and group's id) can't be another process's.
+  let reaping = NSLock()
+  var reaped = false
+  /// When its session was first sent `SIGTERM`, and whether `SIGKILL` has been.
+  var terminatedAt: ContinuousClock.Instant?
+  var killed = false
+  /// How long what's left of its session has after `SIGTERM`.
+  var grace: Duration = .seconds(10)
 
+  /// One of wrappa's requests, from when its id is given until it's answered: its
+  /// outcome is kept when it comes before anything waits for it (a time limit, a
+  /// cancellation, an exit).
   struct Pending {
     var action: String
-    var continuation: CheckedContinuation<HandlerAnswer, any Error>
+    var continuation: CheckedContinuation<HandlerAnswer, any Error>?
+    var outcome: Result<HandlerAnswer, any Error>?
+    /// Whether all of it was written: one that wasn't can be sent to another process.
+    var written = false
+  }
+
+  enum HelloState {
+    /// Not waited for yet; a failure that came first.
+    case before(Result<HandlerMessage.Hello, any Error>?)
+    case waiting(CheckedContinuation<HandlerMessage.Hello, any Error>)
+    case done
   }
 
   /// How many of its last lines a failure shows (docs/extensions/extension-protocol.md
@@ -93,42 +120,55 @@ package final class HandlerProcess: @unchecked Sendable {
 
   /// Starts a handler and greets it: `hello` must be answered within `helloTimeLimit`,
   /// choosing a version wrappa offered
-  /// (docs/extensions/extension-protocol.md § "The handshake"). Under `sandbox-exec` with `sandbox`'s profile, or unsandboxed with none,
-  /// as at launch. Its standard output and error go to `log`, a line at a time; its
-  /// temporary folder, its `HOME` and `TMPDIR`, is made in `temporaryRoot`.
+  /// (docs/extensions/extension-protocol.md § "The handshake"). Under `sandbox-exec` with
+  /// `sandbox`'s profile, or unsandboxed with none, as at launch. Its standard output and
+  /// error go to `log`, a line at a time; its temporary folder, its `HOME` and `TMPDIR`,
+  /// is made in `temporaryRoot`. Cancelled, it's ended and throws `CancellationError`.
   package static func start(
     implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
     temporaryRoot: URL = FileManager.default.temporaryDirectory,
     helloTimeLimit: Duration = .seconds(10)
   ) async throws -> HandlerProcess {
+    try Task.checkCancellation()
     let process = try spawn(
       implementation, sandbox: sandbox, environment: environment, log: log,
       temporaryRoot: temporaryRoot)
     do {
       try await process.greet(within: helloTimeLimit)
     } catch {
-      _ = await process.end()
+      await process.end()
       throw error
     }
     return process
   }
 
   private func greet(within limit: Duration) async throws {
-    let reply = try await withCheckedThrowingContinuation { continuation in
-      lock.withLock { helloWaiter = continuation }
-      do {
-        try write(HandlerMessage.hello(.offer(spokenProtocols)).line)
-      } catch {
-        // Answered by its exit, which fails the wait.
+    let deadline = Task { [weak self] in
+      do { try await Task.sleep(for: limit) } catch { return }
+      guard let self else { return }
+      self.failHello(self.failure("didn't answer hello within \(Self.shown(limit))"))
+    }
+    defer { deadline.cancel() }
+    let reply = try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        let early: Result<HandlerMessage.Hello, any Error>? = lock.withLock {
+          if case .before(let early?) = hello {
+            hello = .done
+            return early
+          }
+          hello = .waiting(continuation)
+          return nil
+        }
+        if let early {
+          continuation.resume(with: early)
+          return
+        }
+        // A write that fails is answered by its exit, which fails the wait.
+        enqueue(HandlerMessage.hello(.offer(spokenProtocols)).line) { _ in }
       }
-      Task { [weak self] in
-        try? await Task.sleep(for: limit)
-        self?.failHello(
-          self?.failure("didn't answer hello within \(Self.shown(limit))")
-            ?? HandlerFailure(
-              "handler-failed", "hello"))
-      }
+    } onCancel: {
+      failHello(CancellationError())
     }
     switch reply {
     case .reply(let chosen, let revision) where spokenProtocols.contains(chosen):
@@ -144,68 +184,147 @@ package final class HandlerProcess: @unchecked Sendable {
     }
   }
 
-  func failHello(_ failure: HandlerFailure) {
-    let waiter = lock.withLock {
-      defer { helloWaiter = nil }
-      return helloWaiter
+  /// Fails the wait for its `hello` reply, once, or keeps the failure for when it's
+  /// waited for.
+  func failHello(_ error: any Error) {
+    let waiter: CheckedContinuation<HandlerMessage.Hello, any Error>? = lock.withLock {
+      switch hello {
+      case .waiting(let continuation):
+        hello = .done
+        return continuation
+      case .before(nil):
+        hello = .before(.failure(error))
+        return nil
+      case .before, .done:
+        return nil
+      }
     }
-    waiter?.resume(throwing: failure)
+    waiter?.resume(throwing: error)
   }
 
   /// Sends one of wrappa's requests and waits for its response. With a `responder`, the
   /// handler's own requests while it's answered are answered by it; without one, a
   /// request of the handler's breaks the protocol. Throws ``HandlerNotRunning`` when it
-  /// couldn't be sent, a ``HandlerProtocolError`` when the handler breaks the protocol, and
-  /// a ``HandlerFailure`` when it's sent and not answered: the process exits or takes
-  /// longer than `timeLimit`.
+  /// couldn't be sent (it can go to another process), a ``HandlerProtocolError`` when the
+  /// handler breaks the protocol, and a ``HandlerFailure`` when it's sent and not
+  /// answered: the process exits, or takes longer than `timeLimit`, which ends it.
+  /// Cancelled, it throws `CancellationError` and ends the process, as a request can't be
+  /// left half done (docs/extensions/extension-protocol.md § "Processes").
   package func send(
     provider: Provider?, action: String, phase: ProtocolPhase?, name: String?,
     properties: [String: JSONValue], responder: (any HandlerResponder)? = nil,
     timeLimit: Duration? = nil
   ) async throws -> HandlerAnswer {
-    try await withCheckedThrowingContinuation { continuation in
-      let id: String? = lock.withLock {
-        guard exitedWith == nil, broken == nil else { return nil }
-        defer { nextID += 1 }
-        let id = "r\(nextID)"
-        pending[id] = Pending(action: action, continuation: continuation)
-        self.responder = responder
-        return id
+    let id = lock.withLock { () -> String in
+      defer { nextID += 1 }
+      let id = "r\(nextID)"
+      var entry = Pending(action: action)
+      if let broken {
+        entry.outcome = .failure(broken)
+      } else if exitedWith != nil || peerClosed {
+        entry.outcome = .failure(HandlerNotRunning())
       }
-      guard let id else {
-        continuation.resume(throwing: lock.withLock { broken } ?? HandlerNotRunning())
-        return
-      }
-      let request = HandlerRequest(
+      pending[id] = entry
+      return id
+    }
+    let line = HandlerMessage.request(
+      HandlerRequest(
         id: id, provider: provider, action: action, phase: phase, name: name,
         properties: properties)
-      do {
-        try write(HandlerMessage.request(request).line)
-      } catch {
-        resolve(id, with: .failure(HandlerNotRunning()))
-        return
-      }
-      if let timeLimit {
-        Task { [weak self] in
-          try? await Task.sleep(for: timeLimit)
-          guard let self else { return }
-          self.resolve(
-            id,
-            with: .failure(
-              self.failure("didn't answer \(action) within \(Self.shown(timeLimit))")))
+    ).line
+    // The limit counts from before the request is written: a handler that stops reading
+    // can't hold the write past it.
+    let deadline = timeLimit.map { limit in
+      Task { [weak self] in
+        do { try await Task.sleep(for: limit) } catch { return }
+        guard let self else { return }
+        if self.resolve(
+          id,
+          with: .failure(self.failure("didn't answer \(action) within \(Self.shown(limit))")))
+        {
+          await self.end()
         }
+      }
+    }
+    defer { deadline?.cancel() }
+    return try await withTaskCancellationHandler {
+      try await withCheckedThrowingContinuation { continuation in
+        let early: Result<HandlerAnswer, any Error>? = lock.withLock {
+          guard var entry = pending[id] else { return .failure(HandlerNotRunning()) }
+          if let outcome = entry.outcome {
+            pending[id] = nil
+            return outcome
+          }
+          entry.continuation = continuation
+          pending[id] = entry
+          self.responder = responder
+          return nil
+        }
+        if let early {
+          continuation.resume(with: early)
+          return
+        }
+        enqueue(line) { [weak self] written in
+          if written {
+            self?.lock.withLock { self?.pending[id]?.written = true }
+          } else {
+            self?.resolve(id, with: .failure(HandlerNotRunning()))
+          }
+        }
+      }
+    } onCancel: {
+      if resolve(id, with: .failure(CancellationError())) {
+        Task { await self.end() }
       }
     }
   }
 
-  /// Hands a pending request its answer, once.
-  func resolve(_ id: String, with result: Result<HandlerAnswer, any Error>) {
-    let waiting = lock.withLock {
-      let found = pending.removeValue(forKey: id)
+  /// Hands a pending request its outcome, once: whether this was it.
+  @discardableResult
+  func resolve(_ id: String, with result: Result<HandlerAnswer, any Error>) -> Bool {
+    let (resolved, waiting) = lock.withLock {
+      () -> (Bool, CheckedContinuation<HandlerAnswer, any Error>?) in
+      guard var entry = pending[id], entry.outcome == nil else { return (false, nil) }
+      guard let continuation = entry.continuation else {
+        entry.outcome = result
+        pending[id] = entry
+        return (true, nil)
+      }
+      pending[id] = nil
       if pending.isEmpty { responder = nil }
-      return found
+      return (true, continuation)
     }
-    waiting?.continuation.resume(with: result)
+    waiting?.resume(with: result)
+    return resolved
+  }
+
+  /// Fails every request still waiting: one written all through with `written`'s error
+  /// for its action (none: left waiting), one that wasn't with `unwritten`, by default
+  /// ``HandlerNotRunning``, as it can go to another process
+  /// (docs/extensions/extension-protocol.md § "Processes" - one that exits between
+  /// requests fails nothing).
+  func failPending(
+    unwritten: (any Error)? = HandlerNotRunning(), written: ((String) -> any Error)?
+  ) {
+    let waiting = lock.withLock {
+      pending.compactMap { id, entry in
+        entry.outcome == nil ? (id, entry.action, entry.written) : nil
+      }
+    }
+    for (id, action, wasWritten) in waiting {
+      if wasWritten, let written {
+        resolve(id, with: .failure(written(action)))
+      } else if !wasWritten, let unwritten {
+        resolve(id, with: .failure(unwritten))
+      }
+    }
+  }
+
+  /// Writes a line on its writer queue, then tells `done` whether all of it was written.
+  func enqueue(_ line: String, done: @escaping @Sendable (Bool) -> Void) {
+    writer.async { [self] in
+      done((try? write(line)) != nil)
+    }
   }
 
   /// A failure naming the handler, with the last lines it wrote.
@@ -221,10 +340,12 @@ package final class HandlerProcess: @unchecked Sendable {
   /// Its last lines of output, as they stand.
   package var lastLines: [String] { lock.withLock { lines } }
 
-  /// Whether it may be sent a request: it hasn't exited, closed its end or broken the
-  /// protocol.
+  /// Whether it may be sent a request: it hasn't exited (it isn't even a process that's
+  /// ended and not yet seen to), closed its end or broken the protocol.
   package var isOpen: Bool {
-    lock.withLock { exitedWith == nil && broken == nil } && socketLock.withLock { socket >= 0 }
+    lock.withLock { exitedWith == nil && broken == nil && !peerClosed }
+      && socketLock.withLock { socket >= 0 }
+      && ProcessTableScan.facts(of: pid) != nil
   }
 
   /// How it ended, once it has.
@@ -233,6 +354,17 @@ package final class HandlerProcess: @unchecked Sendable {
       while true {
         if let exit = lock.withLock({ exitedWith }) { return exit }
         // Waiting for the reader thread to see it exit, not for something to happen.
+        try? await Task.sleep(for: .milliseconds(10))
+      }
+    }
+  }
+
+  /// How it ended, once it's reaped and what's left of its session has ended too.
+  package var finished: HandlerExit {
+    get async {
+      while true {
+        if let exit = lock.withLock({ finishedWith }) { return exit }
+        // Waiting for the reader thread to finish, not for something to happen.
         try? await Task.sleep(for: .milliseconds(10))
       }
     }
