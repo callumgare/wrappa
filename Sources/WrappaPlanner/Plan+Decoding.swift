@@ -24,7 +24,8 @@ extension Plan: Decodable {
   private init(json: JSONValue, codingPath: [any CodingKey]) throws {
     let read = PlanReader(codingPath: codingPath)
     guard json["format"]?.stringValue == "wrappa-plan/1" else {
-      throw read.error("not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
+      throw read.error(
+        "not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
     }
     let stages = try read.array(json["stages"], "stages").map { stage in
       PlannedStage(
@@ -116,7 +117,9 @@ private struct PlanReader {
         PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
-    if let body = value["body"], body != .null { step.body = try array(body, "body").map(self.step) }
+    if let body = value["body"], body != .null {
+      step.body = try array(body, "body").map(self.step)
+    }
     if let branches = value["branches"] {
       step.branches = try array(branches, "branches").map {
         PlannedBranch(

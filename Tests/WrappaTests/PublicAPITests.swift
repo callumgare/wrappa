@@ -27,7 +27,8 @@ import WrappaTestSupport
       } throws: { ($0 as? WrappaError)?.code == .invalidRequest }
     }
     // One that isn't there yet, under a folder that can be written, is fine.
-    _ = try Wrappa(configuration: .init(caches: .isolated(at: folder.appending(path: "new/caches"))))
+    _ = try Wrappa(
+      configuration: .init(caches: .isolated(at: folder.appending(path: "new/caches"))))
   }
 }
 
@@ -83,6 +84,18 @@ import WrappaTestSupport
       try JSONDecoder().decode(
         BuildRequest.self,
         from: Data(#"{"wrappfile": "file:///tmp/W", "signing": "maybe"}"#.utf8))
+    }
+  }
+}
+
+extension WrappaTestSupport.JSONValue {
+  /// The value with a key removed from every object in it, however deep.
+  func removingKey(_ key: String) -> Self {
+    switch self {
+    case .object(let fields):
+      .object(fields.filter { $0.key != key }.mapValues { $0.removingKey(key) })
+    case .array(let items): .array(items.map { $0.removingKey(key) })
+    default: self
     }
   }
 }

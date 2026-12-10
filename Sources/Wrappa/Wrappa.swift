@@ -100,7 +100,8 @@ public final class Wrappa: Sendable {
     // docs/building/planning.md § "The space it needs" - by volume, a lower bound.
     plan.space = SpaceEstimate(
       plan: plan, caches: configuration.cachesFolder,
-      destination: request.destination.map { Installing.normalized($0.url) }, downloads: downloadFolders, layers: layerStore
+      destination: request.destination.map { Installing.normalized($0.url) },
+      downloads: downloadFolders, layers: layerStore
     ).estimate()
     return plan
   }

@@ -227,7 +227,8 @@ extension BuildRequest.Signing: Codable {
     if let text = try? decoder.singleValueContainer().decode(String.self) {
       guard text == "ad-hoc" else {
         throw DecodingError.dataCorrupted(
-          .init(codingPath: decoder.codingPath, debugDescription: "signing is ad-hoc or an identity"))
+          .init(
+            codingPath: decoder.codingPath, debugDescription: "signing is ad-hoc or an identity"))
       }
       self = .adHoc
       return
