@@ -74,6 +74,7 @@ extension PlannedStep {
       json["candidates"] = .array(candidates.map { .string($0.by) })
     }
     if !handledBy.isEmpty { json["handled-by"] = .array(handledBy.map(\.json)) }
+    if !rewrittenBy.isEmpty { json["rewritten-by"] = .array(rewrittenBy.map(JSONValue.string)) }
     if let handler { json["handler"] = handler.json }
     if let codeSteps { json["steps"] = .array(codeSteps.map(\.json)) }
     if keyed {
@@ -131,9 +132,22 @@ extension PlannedStep {
     let inner = indent + "  "
     // docs/extensions/extension-points.md § "Which one is used" - which handler handles
     // the step, or the candidates when that's decided when built.
+    // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - a command a runner
+    // rewrote or runs shows which.
+    for by in rewrittenBy { lines.append(inner + "# rewritten by \(by)") }
     for handling in handledBy {
-      let what = handling.point == .unpacker ? "unpacked" : "downloaded"
+      let what =
+        switch handling.point {
+        case .unpacker: "unpacked"
+        case .pathScheme: "downloaded"
+        case .commandRunner: "run"
+        }
       lines.append(inner + "# \(what) by \(handling.by)")
+      if handling.point == .commandRunner {
+        for step in handling.steps {
+          lines += step.lines(indent: inner + "  ").map { Self.marked($0, indent: inner + "  ") }
+        }
+      }
     }
     if let candidates {
       lines.append(
@@ -183,7 +197,7 @@ extension PlannedStep {
   }
 
   /// A step's line marked `› ` after its indent, its place left off.
-  private static func marked(_ line: String, indent: String) -> String {
+  static func marked(_ line: String, indent: String) -> String {
     guard line.hasPrefix(indent) else { return line }
     var rest = String(line.dropFirst(indent.count))
     if let place = rest.range(of: "    # ", options: .backwards) {

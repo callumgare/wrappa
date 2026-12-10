@@ -139,6 +139,12 @@ package struct Binder {
   /// node its context doesn't take isn't counted in its order (a `PARAM` after it is
   /// still first), and its words aren't read, so it's reported once.
   mutating func accept(_ keyword: Keyword, _ node: Node, in frame: inout Frame) -> Bool {
+    // docs/extensions/extension-points.md § "Its options" - a runner can't declare an
+    // option RUN or START has (reserved-option).
+    if keyword.name == "PARAM", let refusal = frame.paramRefusal(ParamLine(node)) {
+      report(refusal.check, "\(refusal.message).", at: node.location)
+      return false
+    }
     let refusal = frame.refusal(of: keyword, node)
     if let refusal {
       report("wrong-context", "\(refusal).", at: node.location)

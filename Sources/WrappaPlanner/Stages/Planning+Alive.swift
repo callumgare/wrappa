@@ -8,9 +8,9 @@ struct AliveState {
   var started: Set<String> = []
   /// The mount names mounted so far.
   var mounted: Set<String> = []
-  /// The mount names whose `MOUNT` failed to plan, reported there: an `UNMOUNT` of one
-  /// isn't reported again.
-  var failedMounts: Set<String> = []
+  /// The names whose `MOUNT` or `START` failed to plan, reported there: an `UNMOUNT`,
+  /// `STOP` or `WAIT` of one isn't reported again.
+  var failedHandles: Set<String> = []
   /// Whether an `IF` nothing decided came before, so what's alive isn't known (in `lint`,
   /// without an input it reads): nothing's reported as not alive after it.
   var unknown = false
@@ -36,15 +36,16 @@ extension Planning {
             message: "START … AS \(asName): a process named \(asName) was started already "
               + "in this build, and a process is started once", location: step.at))
       }
-      processes.alive.insert(
-        AliveEntry(
-          kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode), at: 0)
+      var entry = AliveEntry(
+        kind: .process, name: asName, at: step.at, via: step.via, node: step.keyNode)
+      entry.runBy = step.handledBy.first { $0.point == .commandRunner }?.by
+      processes.alive.insert(entry, at: 0)
     case "STOP", "WAIT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .process && $0.name == name }) {
         processes.alive.remove(at: index)
         processes.armed = processes.armed.filter { $0.value.process != name }
-      } else if !processes.unknown {
+      } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended = processes.started.contains(name) ? "it has already ended" : "it wasn't started"
         problems.append(
           Problem(
@@ -64,7 +65,7 @@ extension Planning {
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {
         processes.alive.remove(at: index)
-      } else if !processes.unknown && !processes.failedMounts.contains(name) {
+      } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended =
           processes.mounted.contains(name) ? "it has already been unmounted" : "it wasn't mounted"
         problems.append(

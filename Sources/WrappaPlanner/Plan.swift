@@ -129,6 +129,9 @@ public struct PlannedStep: Sendable, Hashable {
   /// The registered handlers that do part of it.
   /// docs/building/planning.md § "Its schema" - `handled-by`
   public var handledBy: [PlannedHandling] = []
+  /// For a `RUN` or `START`, the command runners that rewrote its command, in order.
+  /// docs/building/planning.md § "Its schema" - `rewritten-by`
+  public var rewrittenBy: [String] = []
   /// The SHA-256 of each path scheme's program that resolved a path it reads, which its
   /// layer key holds; not in a plan's JSON.
   package var resolvedBy: [String] = []

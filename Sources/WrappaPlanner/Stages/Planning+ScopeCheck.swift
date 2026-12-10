@@ -267,17 +267,22 @@ extension Planning {
       checked.handlerFields = fields
       checked.handlerDepth -= 1
       return
-    case "REGISTER PATH-SCHEME", "REGISTER UNPACKER":
+    case "REGISTER PATH-SCHEME", "REGISTER UNPACKER", "REGISTER COMMAND-RUNNER":
       checkReads(syntax, file: file, names: names, params: params)
       checkRegistration(keyword, node, file: file, names: &names)
       guard let body = node.body else { return }
       // docs/extensions/extension-points.md § "REGISTER" - `${handler.…}` is the block's
-      // own, each extension point's fields.
+      // own, each extension point's fields; a runner's PARAMs are its options
+      // (docs/extensions/extension-points.md § "Its options").
       var inner = names
       let fields = checked.handlerFields
       checked.handlerFields = Registration.fields(keyword.name)
       checked.handlerDepth += 1
-      checkBody(body, file: file, names: &inner, params: params, topLevel: false)
+      let own = Set(
+        body.prefix { $0.syntax.keyword.uppercased() == "PARAM" }.compactMap {
+          ParamLine($0.syntax).name
+        })
+      checkBody(body, file: file, names: &inner, params: params.union(own), topLevel: false)
       checked.handlerDepth -= 1
       checked.handlerFields = fields
       return

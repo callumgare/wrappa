@@ -468,7 +468,16 @@ A `command` answer may be such a list too, keeping each unknown as it was
 given, and the launcher fills them in when it reaches the step. Every
 other command, a build's all included, is text, so a runner that reads
 only text sees a list only for a launch's command that reads such a
-value.
+value, or, in [the `lint` phase](#the-lint-phase), one that reads what
+`lint` doesn't know (an input, a state) (clarified 2026-12-10). A runner's
+`--match` is matched against the command with each unknown as its source
+text.
+
+`lint` asks the runners registered above a command in its file, and at the
+top level of each module imported above it, newest first, as a plan would
+in that file; a declarative runner's rewrite is followed, and a block
+ends the asking. Which runner runs a command, and the options it takes, are
+checked again when the target is planned.
 
 ### Stopping a started process
 

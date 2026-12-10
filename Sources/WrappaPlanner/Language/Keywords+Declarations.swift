@@ -133,8 +133,6 @@ extension Keyword {
     case "START", "RUN":
       form.rawEndsAtAS = signature.keyword == "START"
       form.openOptions = true
-      form.openOptionsUnchecked =
-        "an option RUN or START doesn't have is its command runner's, resolved in M3"
     // docs/wrappfile/instructions.md § "EDIT" - its options are an editor's: wrappa's own
     // are declared on it, and the planner checks the rest against the editors registered.
     case "EDIT":

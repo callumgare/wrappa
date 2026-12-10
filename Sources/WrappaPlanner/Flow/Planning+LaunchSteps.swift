@@ -11,10 +11,13 @@ extension Planning {
   }
 
   /// Its options, each value tagged; nil when one fails.
-  mutating func launchOptions(_ node: BoundNode) -> [PlannedStep.Option]? {
+  mutating func launchOptions(_ node: BoundNode, runners: Bool = false) -> [PlannedStep.Option]? {
     var options: [PlannedStep.Option] = []
     var failed = false
     for option in node.options {
+      // docs/extensions/extension-points.md § "Its options" - a RUN's or START's options
+      // RUN doesn't have are its command runner's.
+      if !option.declared && runners { continue }
       guard option.declared else {
         problems.append(
           Problem(
@@ -96,25 +99,45 @@ extension Planning {
 
   /// A step in a launch (`RUN`, `START`), its values tagged: a raw command's read parts too, the
   /// command itself staying `{"command": […]}`.
-  mutating func launchStep(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
-    guard let options = launchOptions(node) else { return nil }
+  mutating func launchStep(_ node: BoundNode, _ keyword: String) async -> PlannedStep? {
+    let isCommand = keyword == "RUN" || keyword == "START"
+    guard let options = launchOptions(node, runners: isCommand) else { return nil }
     var arguments: [JSONValue] = []
     for argument in node.arguments {
       guard let value = launchValue(argument.value) else { return nil }
       arguments.append(value)
     }
     var parts: [WrappaExtensionKit.RawCommand.Part]?
+    var outcome: RunnerOutcome?
     if let raw = node.syntax.raw {
       parts = launchRawParts(raw)
-      guard let parts else { return nil }
-      arguments.append(WrappaExtensionKit.RawCommand(parts: parts).json)
+      guard let written = parts else { return nil }
+      // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - in a LAUNCH
+      // block, a value only the launch knows is asked about as written, and a rewrite
+      // keeps it so.
+      if isCommand {
+        guard let given = runnerOptions(node, declared: nil),
+          let asked = await planRunners(
+            keyword, command: Self.launchCommand(raw, parts: written), given: given,
+            asName: node.syntax.asName?.literal, at: node.syntax.location)
+        else { return nil }
+        outcome = asked
+        if !asked.rewrittenBy.isEmpty { parts = asked.command.parts }
+      }
+      arguments.append(WrappaExtensionKit.RawCommand(parts: parts!).json)
     }
     guard checkLaunchStepSignals(keyword, options, at: node.syntax.location) else { return nil }
     var planned = PlannedStep(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
-    if keyword == "RUN" || keyword == "START" {
-      planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
+    if isCommand {
+      planned.rewrittenBy = outcome?.rewrittenBy ?? []
+      if let handling = outcome?.handling {
+        planned.handledBy = [handling]
+        planned.launchPrograms = []
+      } else {
+        planned.launchPrograms = Self.launchPrograms(parts ?? [], options: options).map(\.json)
+      }
     }
     return planned
   }

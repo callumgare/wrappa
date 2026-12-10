@@ -5,7 +5,7 @@
     "docs/building/planning.md § \"Its schema\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - the program wrappa allows is the first word of the command that runs, after any rewrite"
   ],
-  "about": "py is rewritten to python3 by the newest runner (Wrappfile:2), and the result asked again from the newest: Wrappfile:2 no longer matches, and Wrappfile:1 rewrites python3 to /bin/echo; the plan names both, in order, and the program is the last rewrite's first word.",
+  "about": "py is rewritten to python3 by the newest runner (Wrappfile:2), and the result asked again from the newest: Wrappfile:2 no longer matches, and Wrappfile:1 rewrites python3 to /bin/echo; the plan names both, in order, and the program is the last rewrite's first word, /bin/echo, macOS's own, so no program outside macOS is listed (neither py nor python3 is looked for).",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

@@ -10,11 +10,12 @@ extension Planning {
   {
     let stepsBefore = steps.count
     await planInstructionUse(instruction, bound)
-    // A MOUNT that fails to plan is reported there, not again at its UNMOUNT.
-    if instruction.signature.keyword == "MOUNT", steps.count == stepsBefore,
+    // A MOUNT or START that fails to plan is reported there, not again at its UNMOUNT or
+    // STOP.
+    if ["MOUNT", "START"].contains(instruction.signature.keyword), steps.count == stepsBefore,
       let name = bound.syntax.asName?.literal
     {
-      processes.failedMounts.insert(name)
+      processes.failedHandles.insert(name)
     }
   }
 
@@ -27,6 +28,7 @@ extension Planning {
     let signature = instruction.signature
     flow.handlings = []
     flow.resolvedBy = []
+    flow.rewrittenBy = []
     guard await addsFromStagePlanned(signature.keyword, bound, written: true),
       var planned = await use(of: bound),
       await addsFromStagePlanned(signature.keyword, bound, resolved: planned)
@@ -35,6 +37,17 @@ extension Planning {
       return
     }
     guard await planStageSources(signature.keyword, &planned) else { return }
+    // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - every RUN's and
+    // START's command is asked about, and its options RUN doesn't have are its runner's.
+    var handling: PlannedHandling?
+    if ["RUN", "START"].contains(signature.keyword) {
+      guard let outcome = await runCommandRunners(signature.keyword, bound, &planned) else {
+        return
+      }
+      handling = outcome.handling
+      flow.rewrittenBy = outcome.rewrittenBy
+      addRunOptions(&planned, at: node.location)
+    }
     let (use, optionLocations, argumentLocations) = (
       planned.use, planned.options, planned.arguments
     )
@@ -60,7 +73,7 @@ extension Planning {
     if signature.keyword == "APP" { checkAppStores(use, at: node.location) }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location,
-      handledDownloads: Set(flow.handlings.compactMap(\.url)))
+      handledDownloads: Set(flow.handlings.compactMap(\.url)), commandHandled: handling != nil)
     do {
       try await made.body(context)
     } catch let problem as Problem {
@@ -72,7 +85,8 @@ extension Planning {
           check: "refused", message: "\(signature.keyword): \(error)", location: node.location))
       return
     }
-    if reportForeign(signature.keyword, planned.foreign) { return }
+    if let handling { flow.handlings.append(handling) }
+    if handling == nil, reportForeign(signature.keyword, planned.foreign) { return }
     if let record = await context.app {
       merge(record)
       return
@@ -103,5 +117,37 @@ extension Planning {
       } ?? false)
     else { return true }
     return await stageSource(path, at: bound.syntax.location) != nil
+  }
+
+  /// A `RUN`'s or `START`'s command asked about: rewritten in its argument, and the steps
+  /// of a runner that runs it itself. Nil when that fails, which is reported.
+  private mutating func runCommandRunners(
+    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+  ) async -> RunnerOutcome? {
+    guard let index = planned.use.arguments.indices.last,
+      let command = Self.buildCommand(planned.use.arguments[index]),
+      let given = runnerOptions(bound, declared: planned.use.options.map(\.value))
+    else { return nil }
+    guard
+      let outcome = await planRunners(
+        keyword, command: command, given: given, asName: bound.syntax.asName?.literal,
+        at: bound.syntax.location)
+    else { return nil }
+    if !outcome.rewrittenBy.isEmpty { planned.use.arguments[index] = outcome.command.json }
+    return outcome
+  }
+
+  /// In a block runner's steps, the `RUN`'s `--uses` and `--network`, added to each `RUN`'s
+  /// and `START`'s own: a `--uses` beside its own, a `--network` where it gives none
+  /// (docs/extensions/extension-points.md § "Its forms").
+  private func addRunOptions(_ planned: inout PlannedUse, at location: SourceLocation) {
+    for option in flow.runOptionsAdded {
+      let given = planned.use.options.contains {
+        $0.name == option.name && (option.name == "network" || $0.value == option.value)
+      }
+      if given { continue }
+      planned.use.options.append(option)
+      planned.options.append(location)
+    }
   }
 }

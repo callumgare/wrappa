@@ -122,6 +122,14 @@ private struct PlanReader {
             program: try string($0["program"], "a handler's program"),
             sha256: try string($0["sha256"], "a handler's sha256"))
         }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+      // docs/extensions/extension-protocol.md § "The actions" - an execute step a
+      // registration answered is sent as its provider, with no name, and run by its program.
+      for index in made.steps.indices where made.steps[index].execute != nil {
+        if point == .commandRunner { made.steps[index].execute?.provider = .commandRunner }
+        if point == .unpacker { made.steps[index].execute?.provider = .unpacker }
+        made.steps[index].execute?.name = ""
+        made.steps[index].handler = made.steps[index].handler ?? made.handler
+      }
       made.url = handling["url"]?.stringValue
       made.needs = handling["needs"]
       made.destination = handling["destination"]?.stringValue
@@ -228,6 +236,7 @@ private struct PlanReader {
       }
     }
     step.asName = value["as"]?.stringValue
+    step.rewrittenBy = try array(value["rewritten-by"], "rewritten-by").compactMap(\.stringValue)
     if let key = value["key"] {
       step.keyed = true
       step.key = key.stringValue

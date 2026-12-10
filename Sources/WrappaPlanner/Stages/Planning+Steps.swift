@@ -127,6 +127,8 @@ extension Planning {
     flow.handlings = []
     step.resolvedBy = flow.resolvedBy
     flow.resolvedBy = []
+    step.rewrittenBy = flow.rewrittenBy
+    flow.rewrittenBy = []
     if keyword == "RUN" { await planFetchUnpacking(&step, use: use, at: node.location) }
     if keyword == "MOUNT" && node.assignment != nil { step.value = use.arguments.first }
     step.stores = mounts.stores

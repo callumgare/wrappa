@@ -1,1 +1,1 @@
-{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo tools/convert.py"]}], "rewritten-by": ["Wrappfile:2", "Wrappfile:1"], "programs": [{"name": "/bin/echo", "path": "/bin/echo"}]}]}]}
+{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo tools/convert.py"]}], "rewritten-by": ["Wrappfile:2", "Wrappfile:1"], "programs": []}]}]}

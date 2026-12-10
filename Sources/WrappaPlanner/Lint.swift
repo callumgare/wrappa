@@ -42,6 +42,7 @@ extension Planner {
     let program = await Program.load(request.wrappfile, text: text, request: request)
     planning.prepare(program)
     await planning.lintCodeUses()
+    await planning.lintRunners()
     var report = LintReport(
       problems: planning.problems, warnings: planning.warnings,
       unchecked: planning.program.files.flatMap(\.bound.unchecked))

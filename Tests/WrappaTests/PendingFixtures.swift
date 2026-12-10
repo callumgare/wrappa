@@ -4,8 +4,8 @@ import WrappaTestSupport
 /// Cases written for a part that isn't built yet, by the prefix of their names, or of
 /// `<area>/<name>`. Each is taken off as its part lands.
 let pendingFixtures: [String] = [
-  // M5e: command runners.
-  "runner-lint-", "runner-plan-", "runner-build-", "runner-launch-",
+  // M5e: command runners, built and launched.
+  "runner-build-", "runner-launch-",
 ]
 
 /// The cases in an area that the code is expected to pass now.

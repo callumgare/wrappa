@@ -9,7 +9,7 @@ import WrappaSyntax
 // docs/extensions/extension-protocol.md § "The `lint` phase").
 extension Planning {
   /// Where a use is, as lint tells its handler.
-  private struct LintPlace {
+  struct LintPlace {
     var stage: String?
     var inLaunch = false
   }
@@ -114,7 +114,7 @@ extension Planning {
 
   /// A value as lint sends it: one written out (a word, or an expression reading no
   /// name, such as `["comic-sans"]`), anything else `{"unknown": "<its source text>"}`.
-  private static func lintValue(_ value: BoundValue) -> JSONValue {
+  static func lintValue(_ value: BoundValue) -> JSONValue {
     switch value {
     case .literal(let known):
       return known
@@ -135,7 +135,7 @@ extension Planning {
 }
 
 /// Lint's names: none is known without planning.
-private final class NothingKnown: ValueEnvironment {
+final class NothingKnown: ValueEnvironment {
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
     .unknown
   }

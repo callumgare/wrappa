@@ -1,3 +1,4 @@
+import WrappaExtensionKit
 import WrappaSyntax
 
 /// A custom instruction a Wrappfile registers with a block, as planning found it where it's
@@ -95,8 +96,18 @@ struct FlowState {
   /// The downloads registered schemes do for the use being planned, for its step's
   /// `handled-by`.
   var handlings: [PlannedHandling] = []
-  /// The SHA-256 of each path scheme's program asked to resolve a path the use reads.
+  /// The SHA-256 of each path scheme's program asked to resolve a path the use reads, and
+  /// of each command runner's program asked about its command.
   var resolvedBy: [String] = []
+  /// While a block command runner's steps are planned: the `RUN`'s `--uses` and
+  /// `--network` added to each `RUN` and `START` among them, and the runners whose blocks
+  /// are being planned, by their registrations' order, so one reached again is a cycle
+  /// (docs/extensions/extension-points.md § "Its forms").
+  var runOptionsAdded: [InstructionUse.GivenOption] = []
+  var runnersPlanning: [Int] = []
+  /// The runners that rewrote the command of the `RUN` or `START` being planned, in order
+  /// (docs/building/planning.md § "Its schema" - `rewritten-by`).
+  var rewrittenBy: [String] = []
 }
 
 /// An `ON SIGNAL` in a launch held for a code instruction's use to declare its signal: its

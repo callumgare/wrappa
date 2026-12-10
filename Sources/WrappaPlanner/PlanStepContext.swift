@@ -26,12 +26,16 @@ actor PlanStepContext: CoreStepContext {
   /// The paths and URLs registered schemes download for the step, not wrappa
   /// (docs/extensions/extension-points.md § "Downloading").
   let handledDownloads: Set<String>
+  /// Whether a command runner runs the step's command itself, so its words name no
+  /// program wrappa looks for (docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER").
+  let commandHandled: Bool
 
   init(
     request: PlanningRequest, access: Access, folder: URL, at: SourceLocation,
-    handledDownloads: Set<String> = []
+    handledDownloads: Set<String> = [], commandHandled: Bool = false
   ) {
     self.handledDownloads = handledDownloads
+    self.commandHandled = commandHandled
     self.request = request
     self.access = access
     self.folder = folder
@@ -121,6 +125,7 @@ actor PlanStepContext: CoreStepContext {
   /// docs/isolation.md § "How one is resolved" - one that isn't found fails the plan,
   /// naming it and the step.
   func usePrograms(_ names: [String]) async throws -> [String] {
+    if commandHandled { return [] }
     let resolver = ProgramResolver(searchPath: request.searchPath, access: access)
     var found: [ResolvedProgram] = []
     for name in names {

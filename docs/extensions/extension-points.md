@@ -536,13 +536,22 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   ([Resolving](#resolving)): `$$` is a literal `$`, wherever a word is read,
   so a capture is written `$$1`, and a regular expression's `$` (its end)
   `$$`, in `--match` as in `--to`.
-  A command that doesn't match isn't its own.
+  A command that doesn't match isn't its own. In a `LAUNCH` block, a
+  `--match` that reaches into a value only the launch knows can't say what
+  it matches, and fails the plan (`known-when-reached`); one that matches
+  only the text before it rewrites that text, the value kept.
 - **A block, with `--match`**, handles the commands its `--match` matches
   itself. It's given **`${handler.command}`**, the whole command, and
   **`${handler.rest}`**, what follows the match. Its steps take the
-  `RUN`'s place, as a custom instruction's body does, each a step of its
-  own. The `RUN`'s options apply to them: its mounts are in place for all
-  of them, and its `--uses` and `--network` are added to each `RUN`'s own.
+  `RUN`'s place, as a custom instruction's body does, each planned as if
+  written there, under the `RUN`'s node, and run in turn as part of the
+  `RUN`'s step, so they're kept and restored as one layer (clarified
+  2026-12-10). The `RUN`'s options apply to them: its mounts are in place
+  for all of them, and its `--uses` and `--network` are added to each
+  `RUN`'s and `START`'s own (a `--network` only where it gives none). A
+  block can't run a `START`'s command, or one run as a process, as only an
+  executable handler says which program it started: it fails the plan
+  (`not-one-process-step`).
 - **An executable handler** with `--match` is asked only about the commands
   it matches; without one, about every command. It answers in any of the
   three ways, and, for a command it handles itself, is then asked for its

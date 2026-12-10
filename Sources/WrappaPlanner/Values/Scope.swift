@@ -88,7 +88,9 @@ final class Scope: ValueEnvironment {
   /// What a registered handler's block is given, `${handler.…}`, while its steps are
   /// planned where it's used; nil elsewhere (docs/extensions/extension-points.md
   /// § "REGISTER" - what the handler is given has lexical scope).
-  var handler: [String: JSONValue]?
+  /// A runner's in a launch may be known only when reached, its command reading a
+  /// state (docs/extensions/extension-points.md § "Its forms").
+  var handler: [String: Evaluated]?
 
   init(mac: Mac, lint: Bool) {
     self.mac = mac
@@ -115,7 +117,7 @@ final class Scope: ValueEnvironment {
       // A block's own values: its params, or `${handler.…}` in a REGISTER's block.
       let value =
         lookup.namespace == "param"
-        ? params[lookup.name] : handler?[lookup.name].map(Evaluated.value)
+        ? params[lookup.name] : handler?[lookup.name]
       guard let value else { throw undeclared(lookup, at: location) }
       return value
     case "store":

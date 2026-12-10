@@ -28,7 +28,9 @@ extension Planning {
   mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
     if keyword.name == "REGISTER EDITOR" { editorRegistered = true }
-    if ["REGISTER UNPACKER", "REGISTER PATH-SCHEME"].contains(keyword.name) {
+    if ["REGISTER UNPACKER", "REGISTER PATH-SCHEME", "REGISTER COMMAND-RUNNER"].contains(
+      keyword.name)
+    {
       await planHandlerRegister(node, keyword)
       return
     }
@@ -187,7 +189,7 @@ extension Planning {
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
   /// `bool` option left out without one is `false` (docs/wrappfile/instructions.md
   /// § "PARAM"). One not given with no default was reported by binding.
-  private mutating func params(
+  mutating func params(
     of definition: Definition, given: [String: (Evaluated, SourceLocation)]
   ) -> [String: Evaluated] {
     var params = definition.params

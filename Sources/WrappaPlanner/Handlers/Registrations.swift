@@ -3,9 +3,10 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A `REGISTER UNPACKER` or `REGISTER PATH-SCHEME` reached while planning: how it matches,
-/// and its handler, a block or a program (docs/extensions/extension-points.md
-/// § "REGISTER UNPACKER", § "REGISTER PATH-SCHEME").
+/// A `REGISTER UNPACKER`, `REGISTER PATH-SCHEME` or `REGISTER COMMAND-RUNNER` reached
+/// while planning: how it matches, and its handler, a block or a program
+/// (docs/extensions/extension-points.md § "REGISTER UNPACKER", § "REGISTER PATH-SCHEME",
+/// § "REGISTER COMMAND-RUNNER").
 struct Registration {
   var point: PlannedHandling.Point
   /// Named as the plan names it: `zstd:2`, `Wrappfile:4`
@@ -30,13 +31,16 @@ struct Registration {
   var implementation: HandlerImplementation?
 
   var isBlock: Bool { node.syntax.body != nil }
-  var isDeclarative: Bool { match != nil }
+  var isDeclarative: Bool { match != nil && to != nil }
 
   /// What `${handler.…}` gives each extension point's block
   /// (docs/extensions/extension-points.md § "Extension points").
   static func fields(_ keyword: String) -> Set<String> {
-    keyword == "REGISTER UNPACKER"
-      ? ["source", "destination"] : ["action", "path", "url", "destination"]
+    switch keyword {
+    case "REGISTER UNPACKER": ["source", "destination"]
+    case "REGISTER COMMAND-RUNNER": ["command", "rest"]
+    default: ["action", "path", "url", "destination"]
+    }
   }
 
   /// The names a scheme can't have: wrappa's own, which can't be registered
@@ -86,7 +90,34 @@ struct Registration {
     return bytes
   }
 
-  /// What's wrong with a `REGISTER PATH-SCHEME` or `REGISTER UNPACKER` line as written,
+  /// What's wrong with `--short`, `--match` and `--to` as written: a pattern that isn't a
+  /// regular expression, and a `$` and digit naming no group, an error when the `REGISTER`
+  /// is checked (docs/extensions/extension-points.md § "Resolving", § "Its forms").
+  static func patternProblems(_ options: [String: [String]]) -> [(check: String, message: String)] {
+    var found: [(String, String)] = []
+    for option in ["short", "match"] {
+      for text in options[option] ?? [] where pattern(text) == nil {
+        found.append(("bad-pattern", "--\(option)=\(text) isn't a regular expression"))
+      }
+    }
+    if let match = options["match"]?.first, let regex = pattern(match),
+      let to = options["to"]?.first
+    {
+      let highest = highestCapture(in: to)
+      if highest > regex.numberOfCaptureGroups {
+        found.append(
+          (
+            "bad-capture",
+            "--to=\(to) reads $\(highest), but --match=\(match) captures "
+              + "\(regex.numberOfCaptureGroups) group\(regex.numberOfCaptureGroups == 1 ? "" : "s")"
+          ))
+      }
+    }
+    return found
+  }
+
+  /// What's wrong with a `REGISTER PATH-SCHEME`, `REGISTER UNPACKER` or
+  /// `REGISTER COMMAND-RUNNER` line as written,
   /// each a check id and a message; found whether or not anything uses it.
   static func problems(_ keyword: String, _ node: Node) -> [(check: String, message: String)] {
     let options = written(node)
@@ -106,6 +137,19 @@ struct Registration {
         found.append(("wrong-kind", "--magic=\(magic) isn't bytes written in hex: 28b52ffd"))
       }
       return found
+    }
+    if keyword == "REGISTER COMMAND-RUNNER" {
+      // docs/extensions/extension-points.md § "Its forms" - a block handles the commands its
+      // --match matches; only a program may be asked about every command.
+      if node.body != nil && options["match"] == nil {
+        found.append(
+          (
+            "missing-option",
+            "REGISTER COMMAND-RUNNER's block takes no command: give it --match=<pattern>; only "
+              + "a program may be asked about every command"
+          ))
+      }
+      return found + patternProblems(options)
     }
     // docs/extensions/extension-points.md § "Its name and forms"
     if let name = node.firstPlainWord?.literal {
@@ -127,26 +171,7 @@ struct Registration {
           ))
       }
     }
-    for option in ["short", "match"] {
-      for text in options[option] ?? [] where pattern(text) == nil {
-        found.append(("bad-pattern", "--\(option)=\(text) isn't a regular expression"))
-      }
-    }
-    // docs/extensions/extension-points.md § "Resolving" - a `$` and digit naming no group
-    // is an error when the `REGISTER` is checked.
-    if let match = options["match"]?.first, let regex = pattern(match),
-      let to = options["to"]?.first
-    {
-      let highest = highestCapture(in: to)
-      if highest > regex.numberOfCaptureGroups {
-        found.append(
-          (
-            "bad-capture",
-            "--to=\(to) reads $\(highest), but --match=\(match) captures "
-              + "\(regex.numberOfCaptureGroups) group\(regex.numberOfCaptureGroups == 1 ? "" : "s")"
-          ))
-      }
-    }
+    found += patternProblems(options)
     if let separator = options["separator"]?.first, separator.count != 1 {
       found.append(("wrong-kind", "--separator is one character, not \(separator)"))
     }
@@ -186,7 +211,11 @@ extension Planning {
     guard Registration.problems(keyword.name, syntax).isEmpty else { return }
     let options = Registration.written(syntax)
     let point: PlannedHandling.Point =
-      keyword.name == "REGISTER UNPACKER" ? .unpacker : .pathScheme
+      switch keyword.name {
+      case "REGISTER UNPACKER": .unpacker
+      case "REGISTER COMMAND-RUNNER": .commandRunner
+      default: .pathScheme
+      }
     flow.registrationCount += 1
     var registration = Registration(
       point: point, by: registrationName(file: scope.file, line: syntax.location.line),
@@ -205,13 +234,18 @@ extension Planning {
         registration.to = options["to"]?.first
         registration.separator = options["separator"]?.first
       }
+    } else if point == .commandRunner {
+      registration.match = options["match"]?.first.flatMap(Registration.pattern)
+      registration.to = options["to"]?.first
     } else {
       registration.extensions = options["extension"] ?? []
       registration.magic = (options["magic"] ?? []).compactMap(Registration.bytes(hex:))
     }
     // A program, on one line: read as the build may read it, its line failed when it
-    // can't be (docs/extensions/executable-handlers.md § "Registering one").
-    if syntax.body == nil && registration.match == nil {
+    // can't be (docs/extensions/executable-handlers.md § "Registering one"). A path
+    // scheme's or runner's `--to` needs none.
+    let declarative = point == .commandRunner ? registration.to != nil : registration.match != nil
+    if syntax.body == nil && !declarative {
       let words = syntax.items.compactMap { if case .word(let word) = $0 { word } else { nil } }
       guard let pathWord = words.last, let path = pathWord.literal else {
         problems.append(
@@ -265,12 +299,21 @@ extension Planning {
   mutating func plannedBlock(_ registration: Registration, values: [String: JSONValue]) async
     -> (steps: [PlannedStep], problems: [Problem])
   {
+    await plannedBlock(
+      registration, given: values.mapValues(Evaluated.value), params: registration.params)
+  }
+
+  /// A block's steps, given its `${handler.…}` and its params, each as planning knows it.
+  mutating func plannedBlock(
+    _ registration: Registration, given values: [String: Evaluated],
+    params: [String: Evaluated]
+  ) async -> (steps: [PlannedStep], problems: [Problem]) {
     let saved = (steps, signals, processes, scope.handler, scope.file, scope.params)
     let problemsBefore = problems.count
     steps = []
     scope.handler = values
     scope.file = registration.file
-    scope.params = registration.params
+    scope.params = params
     await planNodes(registration.node.body ?? [])
     let made = steps
     (steps, signals, processes, scope.handler, scope.file, scope.params) = saved

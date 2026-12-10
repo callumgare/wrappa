@@ -15,10 +15,10 @@ extension Planning {
     switch keyword.name {
     case "RUN":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
-      return [launchStep(node, keyword.name)].compactMap { $0 }
+      return [await launchStep(node, keyword.name)].compactMap { $0 }
     case "START":
       guard launchMountsAllowed(node, keyword.name) else { return [] }
-      return [launchStart(node)].compactMap { $0 }
+      return [await launchStart(node)].compactMap { $0 }
     case "STOP", "WAIT": return [launchProcessEnd(node, keyword.name)].compactMap { $0 }
     case "SIGNAL": return [launchSignal(node)].compactMap { $0 }
     case "ON SIGNAL", "ON STATE CHANGE", "ON CONDITION", "ON MANUAL TRIGGER", "ON":
@@ -34,8 +34,8 @@ extension Planning {
   /// `START` in a launch: its command as a `RUN`'s is, with its programs, its `AS` name,
   /// and no `alive`, as what's alive is known only as the launch runs
   /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
-  mutating func launchStart(_ node: BoundNode) -> PlannedStep? {
-    guard var step = launchStep(node, "START") else { return nil }
+  mutating func launchStart(_ node: BoundNode) async -> PlannedStep? {
+    guard var step = await launchStep(node, "START") else { return nil }
     step.asName = node.syntax.asName?.literal
     if let name = step.asName { flow.launchStarted.insert(name) }
     return step

@@ -61,7 +61,7 @@ struct Frame {
   /// - docs/wrappfile/states-and-signals.md § "Declaring a signal"
   func refusal(of keyword: Keyword, _ node: Node) -> String? {
     switch keyword.name {
-    case "PARAM": return paramRefusal(ParamLine(node))
+    case "PARAM": return paramRefusal(ParamLine(node)).map { $0.message }
     case "FIELD" where context == .signal && !watcherSeen:
       return "a SIGNAL block's FIELDs come after its ON"
     case _ where keyword.words[0] == "ON" && context == .signal:
@@ -81,7 +81,19 @@ struct Frame {
     return narrowing(of: keyword)
   }
 
-  private func paramRefusal(_ param: ParamLine) -> String? {
+  /// Why a `PARAM` isn't taken here, with its check: a runner's named like one of `RUN`'s
+  /// or `START`'s own options is `reserved-option`, any other `wrong-context`.
+  func paramRefusal(_ param: ParamLine) -> (check: String, message: String)? {
+    guard let message = paramRefusalMessage(param) else { return nil }
+    if point == "COMMAND-RUNNER", param.options.keys.contains("option"), let name = param.name,
+      Self.runAndStartOptions.contains(name)
+    {
+      return ("reserved-option", message)
+    }
+    return ("wrong-context", message)
+  }
+
+  private func paramRefusalMessage(_ param: ParamLine) -> String? {
     guard takesParams else {
       return
         "a PARAM is written only first in a REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER "

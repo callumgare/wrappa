@@ -160,9 +160,10 @@ private func bound(_ text: String) -> [String] {
       file: "Wrappfile", signatures: Signatures())
     let bound = Binder.bind(tree)
     #expect(bound.problems.isEmpty, "\(bound.problems)")
-    // EDIT's is checked by the planner against the editors registered, so isn't listed
+    // A RUN's or START's is checked by the planner against the runner that runs its
+    // command, and EDIT's against the editors registered, so neither is listed
     // (docs/wrappfile/instructions.md § "EDIT").
-    #expect(bound.unchecked.map(\.location.line) == [5, 7])
+    #expect(bound.unchecked.isEmpty)
   }
 
   /// @see docs/wrappfile/instructions.md § "RETURN"
@@ -206,7 +207,7 @@ private func bound(_ text: String) -> [String] {
       ])
     #expect(
       bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM network --option\nEND") == [
-        "wrong-context@2"
+        "reserved-option@2"
       ])
     #expect(bound("USE ./m.wrappfile DIRECTLY AS m") == ["wrong-argument-count@1"])
     #expect(bound("REGISTER EDITOR ./e") == ["missing-option@1"])

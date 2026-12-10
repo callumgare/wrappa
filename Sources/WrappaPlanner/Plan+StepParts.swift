@@ -127,6 +127,9 @@ public struct AliveEntry: Sendable, Hashable {
   public var at: SourceLocation
   /// The custom instructions its line was expanded from.
   public var via: [String] = []
+  /// For a process a command runner runs itself, the runner, named as `handled-by` names
+  /// it: a runner is told which of what's alive it runs.
+  package var runBy: String?
   /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
   /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
@@ -156,6 +159,7 @@ public struct PlannedHandling: Sendable, Hashable {
   public enum Point: String, Sendable, Hashable {
     case unpacker
     case pathScheme = "path-scheme"
+    case commandRunner = "command-runner"
   }
 
   public var point: Point
