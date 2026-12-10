@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running: when the launch ends by itself, a body that's running finishes, and the triggers still waiting are dropped",
+    "docs/wrappfile/instructions.md § \"START\" - --ready-when: the step ends at its signal's first trigger",
+    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when=<signal> ends it and lets the step succeed"
+  ],
+  "about": "The launch's last step ends while an ON body runs; the body, left to finish, still has its signals: its START --ready-when is ready at its trigger, its RUN --done-when is ended by its, and its last step runs; the launch succeeds, the started process stopped at its end.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["server-$RUN", "installer-$RUN"]}
+}

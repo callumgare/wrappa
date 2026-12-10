@@ -29,7 +29,7 @@ extension LaunchSession {
       // A failure beside the steps fails the launch, though the steps went on.
       if let sideFailure, quitSignal == nil { throw sideFailure }
     } catch {
-      await endTheLaunch(failed: true)
+      await endTheLaunch(failure: error)
       let error = sideFailure ?? error
       watching?.cancel()
       if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: error, wasQuit: true) }
@@ -39,7 +39,7 @@ extension LaunchSession {
       log?.line("the launch failed: \(error.message)")
       return LaunchOutcome(exitStatus: error.exitCode ?? 1, failure: error)
     }
-    await endTheLaunch(failed: false)
+    await endTheLaunch(failure: nil)
     if let sideFailure, quitSignal == nil {
       watching?.cancel()
       guard windowSeen else { throw sideFailure }

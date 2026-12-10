@@ -10,7 +10,8 @@ extension LaunchSession {
   /// after a grace of its own.
   func afterTheQuitsGrace() async {
     sparing = false
-    guard let body = bodyStep, body.process.exitStatus == nil else {
+    // The body's step is running while its command is, or what the command started.
+    guard let body = bodyStep, !bodyMembers(body).isEmpty else {
       killWhatsLeft()
       return
     }
@@ -47,11 +48,15 @@ extension LaunchSession {
   /// (docs/implementation-notes.md § "Finding a launch's processes"). While something's
   /// left, it's looked for again sooner at first, as most of what a command leaves is
   /// ending with it.
-  func waitForWhatItStarted(started programs: [SpawnedProcess], step: Int? = nil) async {
+  /// With `untilTheEnd`, a quit or a failure beside the steps ends the wait too.
+  func waitForWhatItStarted(
+    started programs: [SpawnedProcess], step: Int? = nil, untilTheEnd: Bool = false
+  ) async {
     var confirming = false
     var said = false
     var pause = 20
     while true {
+      if untilTheEnd && (quitSignal != nil || sideFailure != nil) { return }
       let left = processes.members(
         step: step, roots: programs.map(\.pid),
         exited: Set(programs.filter { $0.exitStatus != nil }.map(\.pid)))

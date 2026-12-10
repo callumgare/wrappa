@@ -44,10 +44,13 @@ extension LaunchSession {
     -> (folder: URL, path: String)
   {
     if let (store, path) = StorePath.split(target) {
-      guard let folder = stores?.contents(read: Self.storeRead(store)) else {
-        throw failure(node, "\(target): the launch has no store \(store)")
+      let folder = try storeFolder(store, path: target, at: node)
+      // docs/wrappfile/paths.md § "`store://`" - it's in the store's folder, never its
+      // lock or store.json beside it.
+      guard let inside = StorePath.normalize(path) else {
+        throw failure(node, "\(target) leaves its store's folder: EDIT edits a file in it")
       }
-      return (folder, path)
+      return (folder, inside)
     }
     guard target.hasPrefix("/") else {
       throw failure(

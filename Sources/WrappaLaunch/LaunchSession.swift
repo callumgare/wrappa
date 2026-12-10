@@ -75,7 +75,8 @@ package actor LaunchSession {
   /// launch's end; and each named one, by its name, whose fields are read after it ends.
   var alive: [AliveProcess] = []
   var startedByName: [String: MonitoredProcess] = [:]
-  /// The commands of the steps running now, by number, which a signal can end.
+  /// The commands of the steps running now, the main steps' and a body's, by number,
+  /// which a signal, or the launch's failure, ends.
   var running: [Int: SpawnedProcess] = [:]
   /// The step an `ON`'s body is running now, which a quit spares for its grace
   /// (docs/app-runtime.md § "Quitting").

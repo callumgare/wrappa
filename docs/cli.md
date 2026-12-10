@@ -226,7 +226,7 @@ above are implemented:
 | `missing-option` | an option the instruction needs, not given |
 | `repeated-option` | an option given twice that may be given once |
 | `wrong-argument-count` | too few or too many arguments |
-| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type) |
+| `wrong-kind` | a value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind, a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type), a launch's watched `store://` path whose `..` leaves its store's folder |
 | `unclosed-body` | a body left open at the end of the file, naming the line that opened it |
 | `unexpected-end` | an `END`, or a closing line, with no body open that it closes |
 | `unclosed-quote` | a quote with no closing quote on its line |
@@ -328,10 +328,10 @@ above are implemented:
 | `unreadable-watcher-data` | an `ON` with its watcher written in place whose watcher finds data (`LOG … MATCHES` with named groups), which can't be read: a `SIGNAL` can |
 | `top-level-watcher-reads-tree` | a signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrappfile/states-and-signals.md § "Declaring a signal"](wrappfile/states-and-signals.md#declaring-a-signal)) |
 | `signal-and-state-share-name` | a signal and a state named alike where both can be named |
-| `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}` ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)) |
+| `known-when-reached` | a value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}`, or a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrappfile/paths.md § "`store://`"](wrappfile/paths.md#store)) ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)) |
 | `mount-type-not-at-launch` | a mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT` or `RUN --mount`, each of which places something in the signed app ([wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form)) |
 | `launch-writes-app` | an `EDIT` in a launch of a path in the app, which is never written to once built ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)) |
-| `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores |
+| `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores, or of a `store://` path whose `..` leaves its store's folder |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

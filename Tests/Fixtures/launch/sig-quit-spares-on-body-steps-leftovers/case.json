@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"Quitting\" - an ON body's step that's running is given ten seconds to finish, its command and what it started sent nothing until then, then stopped the same way: SIGTERM, then SIGKILL ten seconds later"
+  ],
+  "about": "An ON body's RUN whose command has exited, leaving a program it started running: at a quit, the step is still running, so once the grace is over what it left gets SIGTERM, which it records, not SIGKILL at once; exit 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "quit": {"signal": "TERM", "when-file": "$HOME/quit-now"},
+  "quit-grace": 1,
+  "after": {"not-running": ["left-$RUN"]}
+}

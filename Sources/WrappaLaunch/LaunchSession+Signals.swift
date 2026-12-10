@@ -40,16 +40,24 @@ extension LaunchSession {
         seconds: watcher["for"]?.numberValue ?? 0)
       return
     }
-    let probe = try makeProbe(watcher, params: params, at: node)
+    let probe = try makeProbe(watcher, key: key, params: params, at: node)
     signals.watchers.add(
       .init(key: key, owner: owner, probe: probe, endsWith: endsWith, at: node.at))
   }
 
   /// What reads a watcher: its path in the app from `Contents/`, in one of the launch's
   /// stores (`store://`), or on the Mac.
+  /// A watcher that reads a started process (its output, its end) makes its signal one of
+  /// that process's, whose bodies its `STOP` or `WAIT` waits for
+  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
   private func makeProbe(
-    _ watcher: JSONValue, params: [String: MonitoredProcess], at node: LaunchNode
+    _ watcher: JSONValue, key: String, params: [String: MonitoredProcess], at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
+    func reads(_ process: (AliveProcess) -> Bool) {
+      for index in alive.indices where process(alive[index]) {
+        alive[index].signals.insert(key)
+      }
+    }
     var scope = self.scope
     scope.params = params
     func path() throws(LaunchFailure) -> (url: URL, written: String) {
@@ -63,10 +71,13 @@ extension LaunchSession {
         throw failure(node, "a watched path is text, not \(value.kindName.withArticle)")
       }
       if let (store, rest) = StorePath.split(text) {
-        guard let folder = stores?.contents(read: Self.storeRead(store)) else {
-          throw failure(node, "\(text): the launch has no store \(store)")
+        let folder = try storeFolder(store, path: text, at: node)
+        // docs/wrappfile/paths.md § "`store://`" - it's in the store's folder, never its
+        // lock or store.json beside it.
+        guard let inside = StorePath.normalize(rest) else {
+          throw failure(node, "\(text) leaves its store's folder")
         }
-        return (rest.isEmpty ? folder : folder.appending(path: rest), text)
+        return (inside.isEmpty ? folder : folder.appending(path: inside), text)
       }
       if text.hasPrefix("/") { return (URL(fileURLWithPath: text), text) }
       return (settings.app.contents.appending(path: text), text)
@@ -76,6 +87,7 @@ extension LaunchSession {
       let (url, written) = try path()
       // docs/wrappfile/states-and-signals.md § "Watching a process" - a process's own
       // output is read from its first line.
+      reads { $0.monitored.isOwnOutput(written) }
       let ownOutput =
         params.values.contains { $0.isOwnOutput(written) }
         || alive.contains { $0.monitored.isOwnOutput(written) }
@@ -104,10 +116,26 @@ extension LaunchSession {
       else {
         throw failure(node, "\(read) isn't a process the launch has started")
       }
+      reads { $0.process.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
     default:
       throw failure(node, "its watcher can't be read: \(watcher.jsonText)")
     }
+  }
+
+  /// The folder of a store a `store://` path names, which the launch must have locked.
+  /// docs/wrappfile/paths.md § "`store://`" - a store named only by a value known when
+  /// reached isn't made the launch's by it.
+  func storeFolder(_ store: String, path: String, at node: LaunchNode) throws(LaunchFailure)
+    -> URL
+  {
+    guard let folder = stores?.contents(read: Self.storeRead(store)) else {
+      throw failure(
+        node,
+        "\(path): the launch has no store \(store) (a store:// path makes its store the "
+          + "launch's only when the store is written in it, not read from a value)")
+    }
+    return folder
   }
 
   /// A store's name, as `store://` writes it, as `${store.…}` reads it.
@@ -194,13 +222,14 @@ extension LaunchSession {
   /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
   func stateSet(_ name: String, from before: JSONValue?) {
     guard states[name] != before else { return }
-    deliver("state:\(name)", [:])
+    let root = bodyRoot
+    deliver("state:\(name)", [:], root: root)
     for index in signals.listeners.indices {
       guard case .condition(let condition) = signals.listeners[index].listens else { continue }
       let now = (try? holds(condition, at: signals.listeners[index].node)) ?? false
       let held = signals.listeners[index].holds
       signals.listeners[index].holds = now
-      if now && !held { deliver(signals.listeners[index].key, [:]) }
+      if now && !held { deliver(signals.listeners[index].key, [:], root: root) }
     }
   }
 
@@ -221,18 +250,31 @@ extension LaunchSession {
     {
       throw failure(node, "TRIGGER \(name)'s data doesn't fit its fields: \(problem)")
     }
-    deliver(decl.key, .object(data))
+    deliver(decl.key, .object(data), root: bodyRoot)
+  }
+
+  /// The root of the trigger whose body is making a trigger now (a `TRIGGER` or a `SET` in
+  /// it); nil on the main steps.
+  private var bodyRoot: Int? {
+    Self.strand == 1 ? signals.current?.root : nil
   }
 
   /// A trigger: what waits for it ends, a `--fail-when`'s fails the launch, a step it ends
-  /// is ended, and each `ON` hearing it queues its body.
-  func deliver(_ key: String, _ data: JSONValue) {
-    guard !signals.ended, quitSignal == nil else { return }
+  /// is ended, and each `ON` hearing it queues its body, while the launch's steps run.
+  /// After a quit or the launch's end, a trigger still reaches what waits for it, as the
+  /// body's step left to finish may (`--ready-when`, `--done-when`), but queues no body.
+  func deliver(_ key: String, _ data: JSONValue, root: Int? = nil) {
+    guard !signals.ended else { return }
     signals.watchers.heard(key, data)
     // --ready-when and --fail-when arm it until its first trigger.
     signals.watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
     for (id, failWhen) in signals.failWhens where failWhen.key == key {
       signals.failWhens[id] = nil
+      // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - it ends the
+      // started process, then fails the launch, whose end waits for it in its turn.
+      if let entry = alive.first(where: { $0.process.pid == failWhen.pid }) {
+        endWhole(entry.process, step: entry.step)
+      }
       failLaunch(
         LaunchFailure(
           "\(failWhen.node.named) failed: its --fail-when signal \(failWhen.signal) triggered",
@@ -243,11 +285,15 @@ extension LaunchSession {
       signals.endedBy[step] = (done, signals.decls[key]?.name ?? key)
       endRunningStep(step)
     }
+    guard quitSignal == nil, !signals.closing, sideFailure == nil else { return }
     for (index, listener) in signals.listeners.enumerated() where listener.key == key {
       // docs/wrappfile/instructions.md § "ON" - --latest: a trigger waiting for it is
       // dropped for a newer one.
       if listener.latest { signals.queue.removeAll { $0.listener == index } }
-      signals.queue.append(QueuedTrigger(key: key, data: data, listener: index))
+      let id = signals.nextTrigger
+      signals.nextTrigger += 1
+      signals.queue.append(
+        QueuedTrigger(key: key, data: data, listener: index, root: root ?? id))
     }
     runBodies()
   }
@@ -291,9 +337,17 @@ extension LaunchSession {
     }
   }
 
+  /// Each body yields once it's done, so a body that runs nothing that waits (a `TRIGGER`
+  /// of its own signal, which loops, as a launch allows) never holds the launch: a quit,
+  /// the watchers and the main steps get their turn between its passes.
+  /// docs/wrappfile/states-and-signals.md § "Signals" - neither limit applies to a launch
   private func drainBodies() async {
     while quitSignal == nil, sideFailure == nil, !signals.queue.isEmpty {
-      await runBody(signals.queue.removeFirst())
+      let next = signals.queue.removeFirst()
+      signals.current = next
+      await runBody(next)
+      signals.current = nil
+      await Task.yield()
     }
     signals.bodyRunner = nil
   }
@@ -314,48 +368,59 @@ extension LaunchSession {
     }
   }
 
-  /// The main steps wait for every `ON` body running or waiting to run: a step ends only
-  /// once its signals' `ON`s are done
+  /// A main step waits for the `ON` bodies of its own signals' triggers: those waiting or
+  /// running as it ends, and what their bodies trigger in turn. Triggers after that, and
+  /// other signals', aren't waited for. A step in a body doesn't wait: bodies run one at
+  /// a time, so those come after its own
   /// (docs/wrappfile/states-and-signals.md § "Watching a process").
-  func waitForBodies() async {
-    guard Self.strand == 0 else { return }
-    while let runner = signals.bodyRunner, quitSignal == nil, sideFailure == nil {
-      await runner.value
+  func waitForBodies(of keys: Set<String>) async {
+    guard Self.strand == 0, !keys.isEmpty else { return }
+    var roots = Set(signals.queue.filter { keys.contains($0.key) }.map(\.root))
+    if let current = signals.current, keys.contains(current.key) { roots.insert(current.root) }
+    guard !roots.isEmpty else { return }
+    log?.line("waiting for the ON bodies its signals' triggers run")
+    while quitSignal == nil, sideFailure == nil {
+      let pending =
+        signals.queue.contains { roots.contains($0.root) }
+        || signals.current.map { roots.contains($0.root) } ?? false
+      if !pending { return }
+      try? await Task.sleep(for: .milliseconds(20))
     }
   }
 
   // MARK: Failing and ending
 
   /// Something beside the steps failed the launch: a body's step, a `--fail-when`, a
-  /// watcher's data. Every process of the launch is ended, as at a step's failure
-  /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  /// watcher's data.
   func failLaunch(_ failure: LaunchFailure) {
     guard sideFailure == nil, quitSignal == nil else { return }
-    sideFailure = failure
     log?.line("the launch failed beside its steps: \(failure.message)")
-    signals.queue = []
-    endEverything()
+    fail(failure)
   }
 
-  /// SIGTERM to every process of the launch, then SIGKILL after the grace.
-  private func endEverything() {
-    end(with: SIGTERM)
-    let grace = settings.quitGrace
-    Task {
-      try? await Task.sleep(for: .seconds(grace))
-      self.end(with: SIGKILL)
-    }
+  /// The launch has failed: the triggers waiting are dropped, nothing waits for a signal
+  /// any longer, and the steps running (the main one, and a body's) are ended whole. What
+  /// `START` started is stopped at the launch's end, newest first, each ended before the
+  /// next, as at a build's failed step
+  /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  private func fail(_ failure: LaunchFailure) {
+    guard sideFailure == nil else { return }
+    sideFailure = failure
+    signals.queue = []
+    signals.watchers.cancelWaits()
+    for (step, process) in running { endWhole(process, step: step) }
   }
 
   /// The launch's end, however it ends: triggers waiting are dropped, an `ON` body running
-  /// is left to finish (ended first if the launch failed), and what's still alive is
-  /// stopped, newest first, each ended before the next is stopped
-  /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
-  func endTheLaunch(failed: Bool) async {
+  /// is left to finish (its step ended first if the launch failed), its signals working
+  /// for it, and what's still alive is stopped, newest first, each ended before the next
+  /// is stopped (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  func endTheLaunch(failure: LaunchFailure?) async {
     signals.queue = []
-    signals.ended = true
-    if failed && quitSignal == nil { endEverything() }
+    signals.closing = true
+    if let failure, quitSignal == nil { fail(failure) }
     if let runner = signals.bodyRunner { await runner.value }
+    signals.ended = true
     signals.polling?.cancel()
     signals.polling = nil
     while let entry = alive.popLast() {

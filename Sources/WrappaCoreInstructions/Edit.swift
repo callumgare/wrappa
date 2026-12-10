@@ -107,12 +107,17 @@ public struct Edit: WrappaInstruction {
       }
       return setting
     }
+    // docs/wrappfile/paths.md § "`store://`" - the file is in the store's folder: a `..`
+    // never leaves it, and the tree it's written in is the folder alone.
+    guard let target = StorePath.normalize(target) else {
+      throw Refusal("\(target) leaves its store's folder")
+    }
     let glob = !ini.isEmpty && isGlob(target)
     if glob && create {
       throw Refusal(
         "--create makes one file, and \(target) is a pattern: there's no one file to make")
     }
-    let tree = AppTree(contents: folder)
+    let tree = AppTree(folder: folder)
     if plistSettings.isEmpty {
       for file in try iniFiles(target, glob: glob, create: create, in: folder, tree) {
         try edit(file, named: shown(file, in: folder), tree) { data in
@@ -127,9 +132,11 @@ public struct Edit: WrappaInstruction {
     }
   }
 
-  /// Rewrites a file in place, so it keeps its mode, failing with its name. A read-only
-  /// file is made writable for the write and its mode put back, as a `RUN` as root could
-  /// edit it.
+  /// Rewrites a file, failing with its name: the new contents are written beside it and
+  /// renamed over it, so a reader (a program running at launch) never sees half of it, and
+  /// it keeps its mode. A file with other hard links is written in place instead, so they
+  /// all keep seeing it. A read-only file or folder is made writable for the write and its
+  /// mode put back, as a `RUN` as root could edit it.
   static func edit(_ file: URL, named: String, _ tree: AppTree, _ change: (Data) throws -> Data)
     throws
   {
@@ -138,21 +145,48 @@ public struct Edit: WrappaInstruction {
       let data = try Data(contentsOf: real)
       let changed = try change(data)
       guard changed != data else { return }
-      let manager = FileManager.default
-      let path = real.path(percentEncoded: false)
-      let mode = try manager.attributesOfItem(atPath: path)[.posixPermissions] as? Int ?? 0o644
-      if mode & 0o200 == 0 {
-        try manager.setAttributes([.posixPermissions: mode | 0o200], ofItemAtPath: path)
-      }
-      defer {
-        if mode & 0o200 == 0 {
-          try? manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
-        }
-      }
-      try changed.write(to: real)
+      try replace(real, with: changed)
     } catch let refusal as Refusal {
       throw Refusal("\(named): \(refusal.message)")
     }
+  }
+
+  private static func replace(_ real: URL, with changed: Data) throws {
+    let manager = FileManager.default
+    let path = real.path(percentEncoded: false)
+    let attributes = try manager.attributesOfItem(atPath: path)
+    let mode = attributes[.posixPermissions] as? Int ?? 0o644
+    if (attributes[.referenceCount] as? Int ?? 1) > 1 {
+      try writable(path, mode: mode) { try changed.write(to: real) }
+      return
+    }
+    let folder = real.deletingLastPathComponent()
+    let folderPath = folder.path(percentEncoded: false)
+    let folderMode = try manager.attributesOfItem(atPath: folderPath)[.posixPermissions] as? Int
+    try writable(folderPath, mode: folderMode ?? 0o755) {
+      let temporary = folder.appending(path: ".\(real.lastPathComponent).wrappa-edit-\(UUID())")
+      let temporaryPath = temporary.path(percentEncoded: false)
+      defer { try? manager.removeItem(at: temporary) }
+      try changed.write(to: temporary)
+      try manager.setAttributes([.posixPermissions: mode], ofItemAtPath: temporaryPath)
+      guard rename(temporaryPath, path) == 0 else {
+        throw Refusal("can't be replaced: \(String(cString: strerror(errno)))")
+      }
+    }
+  }
+
+  /// Runs `body` with the owner's write bit on `path`, put back as `mode` after.
+  private static func writable(_ path: String, mode: Int, _ body: () throws -> Void) throws {
+    let manager = FileManager.default
+    if mode & 0o200 == 0 {
+      try manager.setAttributes([.posixPermissions: mode | 0o200], ofItemAtPath: path)
+    }
+    defer {
+      if mode & 0o200 == 0 {
+        try? manager.setAttributes([.posixPermissions: mode], ofItemAtPath: path)
+      }
+    }
+    try body()
   }
 
   /// Whether a path is a glob: a `*` or `?` in its last part

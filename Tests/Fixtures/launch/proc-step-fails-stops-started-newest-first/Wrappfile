@@ -1,0 +1,7 @@
+APP --default-id=com.example.launch-proc-step-fails-stops-started-newest-first
+RUN true
+LAUNCH
+  START $HELPER --tag=older-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/older.ready sleep 300 AS older
+  START trap 'sleep 0.5; echo newer >> "$HOME/stopped.txt"; exit 0' TERM; $HELPER --tag=newer-$RUN --ready=$HOME/newer.ready sleep 300 & wait
+  RUN until [ -e "$HOME/older.ready" ] && [ -e "$HOME/newer.ready" ]; do sleep 0.05; done; exit 4
+END

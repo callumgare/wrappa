@@ -1,0 +1,17 @@
+APP --default-id=com.example.launch-sig-on-body-signals-work-after-launch-end
+RUN true
+LAUNCH
+  SIGNAL up
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" CONTAINS "line 2"
+  END
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN touch "$HOME/body.started"; sleep 0.5
+    START --ready-when=up $HELPER --tag=server-$RUN lines 0 0.1s /dev/stdout AS server
+    RUN --done-when=up $HELPER --tag=installer-$RUN --on-quit=$HOME/installer-ended.txt lines 0 0.1s /dev/stdout
+    RUN echo ready > "$HOME/body.txt"
+  END
+  TRIGGER go
+  RUN until [ -e "$HOME/body.started" ]; do sleep 0.05; done
+END

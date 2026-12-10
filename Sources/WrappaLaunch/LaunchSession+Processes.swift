@@ -26,7 +26,8 @@ extension LaunchSession {
     started.append(process)
     alive.append(
       AliveProcess(
-        name: node.asName, process: process, step: step, monitored: monitored, node: node))
+        name: node.asName, process: process, step: step, monitored: monitored, node: node,
+        signals: Set(options.map(\.1.key))))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
     watchForTheFirstWindow()
@@ -80,7 +81,8 @@ extension LaunchSession {
       self.cancelWait(id)
     }
     let heard = await withCheckedContinuation { continuation in
-      signals.watchers.park(id, closed: signals.ended || quitSignal != nil, continuation)
+      signals.watchers.park(
+        id, closed: signals.ended || quitSignal != nil || sideFailure != nil, continuation)
     }
     ender.cancel()
     if quitSignal != nil { return .quit }
@@ -169,34 +171,50 @@ extension LaunchSession {
   }
 
   /// A `RUN` with signals has ended: its watchers are read a last time, once what it wrote
-  /// is all read, then disarmed, and the step waits for the `ON`s' bodies.
-  func stepEnded(_ step: Int, _ process: SpawnedProcess) async {
+  /// is all read, then disarmed, and the step waits for its signals' `ON`s' bodies.
+  func stepEnded(_ step: Int, _ process: SpawnedProcess, signals keys: Set<String>) async {
     await process.waitForOutput(SpawnedProcess.outputGrace)
     poll(final: .step(step))
     signals.watchers.disarm { $0.owner == .step(step) }
     signals.endings[step] = nil
-    await waitForBodies()
+    await waitForBodies(of: keys)
   }
 
   // MARK: STOP and WAIT
 
   /// `STOP <process>`: SIGTERM to it and what it started, SIGKILL after the grace; the
-  /// step ends once it has ended. One that isn't alive does nothing.
+  /// step ends once it has ended, and its signals' `ON`s' bodies are done. One that isn't
+  /// alive does nothing.
   func stop(_ node: LaunchNode) async -> Flow {
     guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
     await stopProcess(entry)
+    await waitForBodies(of: entry.signals)
     return quitSignal != nil ? .quit : .next
   }
 
   /// `WAIT <process>`: until it and what it started have ended, its signals' `ON`s
-  /// included; its failure is the step's. One that isn't alive does nothing.
+  /// included; its failure is the step's. One that isn't alive does nothing. It stays in
+  /// the table while it's waited for, so a failure beside the steps or a quit, which ends
+  /// the wait, leaves it to be stopped at the launch's end, in its turn.
   func waitFor(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
-    guard let entry = takeAlive(node) else { return quitSignal != nil ? .quit : .next }
-    let status = await entry.process.exit()
-    await waitForWhatItStarted(started: [entry.process], step: entry.step)
+    let name = node.declaredName
+    guard let entry = alive.last(where: { $0.name == name }) else {
+      log?.line("\(node.named): \(name ?? "the process") isn't alive, so it does nothing")
+      return quitSignal != nil ? .quit : .next
+    }
+    while entry.process.exitStatus == nil, quitSignal == nil, sideFailure == nil {
+      try? await Task.sleep(for: .milliseconds(20))
+    }
+    if quitSignal == nil, sideFailure == nil {
+      await waitForWhatItStarted(started: [entry.process], step: entry.step, untilTheEnd: true)
+    }
+    if quitSignal != nil { return .quit }
+    if let sideFailure { throw sideFailure }
+    alive.removeAll { $0.process === entry.process }
+    let status = entry.process.exitStatus ?? 1
     await entry.process.waitForOutput(SpawnedProcess.outputGrace)
     poll(final: .process(entry.process.pid))
-    await waitForBodies()
+    await waitForBodies(of: entry.signals)
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
     let ended = Self.ending(of: entry.process, status: status)
@@ -207,8 +225,8 @@ extension LaunchSession {
     return .next
   }
 
-  /// The newest process alive by the name a `STOP` or `WAIT` gives, taken from the table;
-  /// nil, logged, when none is.
+  /// The newest process alive by the name a `STOP` gives, taken from the table; nil,
+  /// logged, when none is.
   /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a `STOP` or a `WAIT` of a process that isn't alive does nothing
   private func takeAlive(_ node: LaunchNode) -> AliveProcess? {
     let name = node.declaredName

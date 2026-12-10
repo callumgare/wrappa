@@ -1,0 +1,11 @@
+STORE saves --key=com.example.launch-edit-store-path-reached.saves
+APP --default-id=com.example.launch-edit-store-path-reached
+RUN true
+LAUNCH
+  EDIT store://saves/${platform.arch}.ini --create --ini=Video.Width=1280
+  TRY
+    EDIT store://saves/${platform.arch}/../../escaped.ini --create --ini=Video.Width=1280
+  ELSE
+    RUN printf '%s|%s\n' "${error.step}" "${error.exit-code}" > "$HOME/error.txt"
+  END
+END

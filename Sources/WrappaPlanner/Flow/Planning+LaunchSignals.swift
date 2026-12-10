@@ -349,9 +349,20 @@ extension Planning {
             + "default target", location: syntax.location))
       return nil
     }
+    if let reached = target["expression"] {
+      guard markReachedStore(reached, at: syntax.location) else { return nil }
+    }
     if let known = target["value"]?.stringValue {
-      if let (store, _) = StorePath.split(known) {
+      if let (store, path) = StorePath.split(known) {
         guard markLaunchStore(store, at: syntax.location) else { return nil }
+        guard StorePath.normalize(path) != nil else {
+          problems.append(
+            Problem(
+              check: "launch-edit-outside-stores",
+              message: "EDIT \(known): it leaves its store's folder, and at launch, EDIT edits a "
+                + "file in one of the launch's stores", location: syntax.location))
+          return nil
+        }
       } else if known.hasPrefix("/") {
         problems.append(
           Problem(
@@ -382,6 +393,29 @@ extension Planning {
     step.options = options
     step.arguments = arguments
     return step
+  }
+
+  /// A `store://` path in a launch worked out only when reached: the store written at its
+  /// start is made the launch's, as one known when planned is. Its store's name never
+  /// comes from a value (`store://${…}/…`), which is reported: a store is a handle, known
+  /// when planned. One whose whole path is a value (`${state.file}`) names no store the
+  /// plan can see, and works only with a store the launch has for another reason
+  /// (docs/wrappfile/paths.md § "`store://`").
+  mutating func markReachedStore(_ expression: JSONValue, at location: SourceLocation) -> Bool {
+    guard let first = expression["text"]?.arrayValue?.first?.stringValue,
+      first.hasPrefix("store://")
+    else { return true }
+    guard let (store, _) = StorePath.split(first), first.dropFirst("store://".count).contains("/")
+    else {
+      problems.append(
+        Problem(
+          check: "known-when-reached",
+          message: "\(first)…: a store:// path's store is named as written, known when planned, "
+            + "never by a value: write store://<name>/… or ${store.<name>}/…",
+          location: location))
+      return false
+    }
+    return markLaunchStore(store, at: location)
   }
 
   /// A store a launch names by a `store://` path: recorded as used, and as the launch's,

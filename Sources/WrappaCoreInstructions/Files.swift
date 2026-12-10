@@ -41,6 +41,11 @@ package struct AppTree: Sendable {
     root = Access.realPath(contents.deletingLastPathComponent())
   }
 
+  /// The tree that is `folder` itself, nothing above it: a store's.
+  package init(folder: URL) {
+    root = Access.realPath(folder)
+  }
+
   /// Where a write to `url` really lands: its folder's real path, and its name. Fails
   /// when that's outside the app.
   package func placeable(_ url: URL) throws -> URL {

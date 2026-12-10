@@ -1,0 +1,15 @@
+APP --default-id=com.example.launch-sig-stop-waits-for-its-on-bodies
+RUN true
+LAUNCH
+  SIGNAL first-line
+    PARAM p --kind=process
+    ON LOG "${param.p.output}" MATCHES "^line 1$$"
+  END
+  ON SIGNAL first-line
+    RUN touch "$HOME/body.started"; sleep 1; echo body > "$HOME/body.txt"
+  END
+  START --monitor-process=first-line $HELPER --tag=server-$RUN lines 0 0.1s /dev/stdout AS server
+  RUN until [ -e "$HOME/body.started" ]; do sleep 0.05; done
+  STOP server
+  RUN cp "$HOME/body.txt" "$HOME/seen.txt"
+END

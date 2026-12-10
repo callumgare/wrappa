@@ -241,12 +241,22 @@ extension Planning {
     case .unknown:
       return nil
     case .reached(let expression):
+      if scope.inLaunch {
+        guard markReachedStore(expression, at: word.location) else { return nil }
+      }
       return expression
     case .value(.string(let path)):
       // docs/wrappfile/paths.md § "`store://`" - in a launch, a watched file may be in one
       // of its stores, which the launch then reads.
-      if scope.inLaunch, let (store, _) = StorePath.split(path) {
+      if scope.inLaunch, let (store, inside) = StorePath.split(path) {
         guard markLaunchStore(store, at: word.location) else { return nil }
+        guard StorePath.normalize(inside) != nil else {
+          problems.append(
+            Problem(
+              check: "wrong-kind", message: "\(path) leaves its store's folder",
+              location: word.location))
+          return nil
+        }
         return ["value": .string(path)]
       }
       if path.hasPrefix("/") {

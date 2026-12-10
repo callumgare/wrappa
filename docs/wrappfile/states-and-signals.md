@@ -628,10 +628,24 @@ RUN --monitor-process=copying wine setup.exe
   ([processes-and-mounts.md § "Ending a process early"](processes-and-mounts.md#ending-a-process-early)).
 - **A step ends only once its signals' `ON`s are done**: after the process
   exits, wrappa reads each watcher a last time, so the output written just
-  before it exited isn't missed, and the step waits for every trigger still
-  waiting, and every `ON` body running, to finish. Only then does the next
-  step start. A started process's `STOP` or `WAIT` waits the same way
+  before it exited isn't missed, and the step waits for every trigger of
+  its signals still waiting, and every `ON` body running for one, to
+  finish, with what those bodies trigger or `SET` in turn. Only then does
+  the next step start. A started process's `STOP` or `WAIT` waits the same
+  way. Its signals are those its options name (`--monitor-process` and the
+  like) and, for a started process, any whose watcher reads it: its output
+  (`ON LOG "${process.writer.output}" …`) or its end
   ([processes-and-mounts.md](processes-and-mounts.md)).
+  - **In a launch, that's all it waits for**: another signal's bodies (an
+    `ON` of a watcher armed for the whole launch, which may trigger without
+    end), and triggers that come once the step has ended, aren't waited
+    for.
+  - **A step in an `ON`'s body doesn't wait**: bodies run one at a time,
+    so those its signals queue run after its own body.
+  - **A body that waits for what only a later main step does never ends**
+    (a `WAIT` of a process the main steps `STOP` after the step waiting
+    for that body), nor does the step waiting for it, until the person
+    quits. There's no `lint` check for it.
 
 ## Where `ON` can be written
 

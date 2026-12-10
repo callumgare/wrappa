@@ -181,6 +181,12 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
     }
   }
 
+  /// Every wait ends with nothing heard, and one not yet parked will: the watchers stay
+  /// armed.
+  package mutating func cancelWaits() {
+    for id in Array(waits.keys) { cancelWait(id) }
+  }
+
   /// Nothing's watched, and nothing waits any longer.
   package mutating func close() {
     armed = []

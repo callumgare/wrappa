@@ -125,7 +125,9 @@ END
   [namespace](../glossary.md#namespace) (`store://wine::temp`).
   `store://saves` is the store's folder: the `contents/` of its folder on
   disk, never its lock or `store.json`
-  ([stores.md § "Where each lives"](stores.md#where-each-lives)).
+  ([stores.md § "Where each lives"](stores.md#where-each-lives)). A `..`
+  never leaves it: one that would is an error, in the plan when the path
+  is known then, and failing the step when it's reached.
 - **It's the store's folder on the Mac it's used on**: the building Mac's
   in a build, and the opening Mac's in a launch, filled in when reached,
   as `${store.<name>}` is
@@ -147,7 +149,12 @@ END
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
   In a launch, it's also `EDIT`'s target and a watcher's path (`ON FILE
   store://flags/done.flag`), each making the store the launch's
-  ([stores.md § "At launch"](stores.md#at-launch)).
+  ([stores.md § "At launch"](stores.md#at-launch)). Written with a value
+  after the store's name (`store://saves/${state.file}`), it's still the
+  store written; with its name from a value (`store://${state.s}/x`), the
+  plan fails (`known-when-reached`). A whole path from a value
+  (`${state.target}`) names no store the plan can see: it works only with
+  a store the launch has for another reason, and otherwise fails the step.
   Whether a use reads the store or writes it is its slot's: `ADD` and a
   `bind` mount read it, a `store` mount and a launch's `EDIT` write it. As
   `ADD`'s destination, or any build step's, it's an error: a build step

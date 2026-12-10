@@ -231,9 +231,10 @@ Before it starts the program, or a block's first step, the launcher:
   SIGKILL, as a [`STOP`](wrappfile/instructions.md#stop) does. The one
   exception is a step an `ON`'s body is running, below: it gets nothing at
   the quit.
-- **In a block, no later step runs**, and the started processes and
-  mounts still alive are stopped and removed, newest first, as at any
-  launch's end.
+- **In a block, no later step runs**, and the started processes still
+  alive have been sent the signal with everything else, not one after
+  another as at a launch's end by itself; once they've ended, its mounts
+  are removed, newest first.
 - **An `ON` body's step that's running is given ten seconds to finish**,
   its command and what it started sent nothing until then, then stopped
   the same way: SIGTERM, then SIGKILL ten seconds later. Nothing after it

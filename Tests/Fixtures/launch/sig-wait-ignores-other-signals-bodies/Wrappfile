@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-sig-wait-ignores-other-signals-bodies
+RUN true
+LAUNCH
+  START $HELPER --tag=chatty-$RUN lines 0 0.05s /dev/stdout AS chatty
+  ON LOG "${process.chatty.output}" CONTAINS "line"
+    RUN sleep 0.2
+  END
+  START $HELPER --tag=worker-$RUN lines 3 0.1s $HOME/worker.txt AS worker
+  WAIT worker
+  RUN touch "$HOME/after.txt"
+END

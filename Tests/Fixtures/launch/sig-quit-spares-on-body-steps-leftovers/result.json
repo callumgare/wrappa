@@ -1,0 +1,6 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/left-quit.txt": {"type": "file", "contents": "left-$RUN TERM\n"}
+  }
+}

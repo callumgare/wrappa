@@ -1,0 +1,11 @@
+APP --default-id=com.example.launch-sig-on-body-loop-lets-quit-in
+RUN true
+LAUNCH
+  SIGNAL again ON MANUAL TRIGGER
+  ON SIGNAL again
+    TRIGGER again
+  END
+  TRIGGER again
+  RUN $HELPER --tag=main-$RUN --ready=$HOME/main.ready --on-quit=$HOME/main-quit.txt sleep 300
+  RUN touch "$HOME/after.txt"
+END

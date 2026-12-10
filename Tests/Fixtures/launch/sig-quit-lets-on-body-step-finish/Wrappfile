@@ -3,7 +3,7 @@ RUN true
 LAUNCH
   SIGNAL go ON MANUAL TRIGGER
   ON SIGNAL go
-    RUN until [ -e "$HOME/main.ready" ]; do sleep 0.05; done; $HELPER --tag=body-$RUN --ready=$HOME/body.ready --on-quit=$HOME/body-quit.txt sleep 2 && echo finished >> "$HOME/body.txt"
+    RUN until [ -e "$HOME/main.ready" ]; do sleep 0.05; done; $HELPER --tag=body-$RUN --ready=$HOME/body.ready --on-quit=$HOME/body-quit.txt sleep 5 && echo finished >> "$HOME/body.txt"
     RUN echo next >> "$HOME/body.txt"
   END
   TRIGGER go

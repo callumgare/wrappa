@@ -220,11 +220,18 @@ END
     ([app-runtime.md § "The launch's processes"](../app-runtime.md#the-launchs-processes)).
 - **What's alive when the launch ends is stopped or removed**, newest
   first, each ended before the next is stopped: when its last step ends,
-  when a step fails, and when the person quits. An unnamed process or mount
-  lasts until then. Anything else of the launch's that the launcher finds
-  still running then is stopped with them. An `ON` body still running at
-  the launch's end is left to finish first, and the triggers still waiting
-  are dropped; when the launch failed, its step is ended with the rest.
+  and when a step fails, as a build's failed step stops what's alive
+  ([What ends them](#what-ends-them)). An unnamed process or mount lasts
+  until then. An `ON` body still running at the launch's end is left to
+  finish first, its signals still working for it (`--ready-when`,
+  `--done-when`), and the triggers still waiting are dropped; when the
+  launch failed, the steps running (the main one and the body's) are
+  ended whole first, and the body's next step doesn't run.
+  - **When the person quits**, every process of the launch is sent the
+    quit's signal at once, and what's left is killed ten seconds later
+    ([app-runtime.md § "Quitting"](../app-runtime.md#quitting)), as a
+    quit at log out can't wait for each in turn; what's alive is then
+    removed from the table newest first, and its mounts removed.
 
 ## Command runners
 

@@ -1,0 +1,9 @@
+STORE saves --key=com.example.drift.saves
+APP --default-id=com.example.drift
+RUN /usr/bin/true
+LAUNCH
+  EDIT store://saves/../store.json --plist=a=1
+  ON FILE store://saves/../lock
+    RUN /usr/bin/true
+  END
+END

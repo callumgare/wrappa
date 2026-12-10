@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - a body that triggers what it listens to is allowed, and loops if written to",
+    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - its bodies run beside the launch's steps: a step of the launch and a step of a body may run at once",
+    "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no error window is shown, and the launcher exits with 0 once everything has ended"
+  ],
+  "about": "An ON body that only TRIGGERs its own signal loops for as long as the launch runs, and never holds it: the main step still starts, and a quit while the loop goes on ends the launch, its step getting SIGTERM, exit 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "quit": {"signal": "TERM", "when-file": "$HOME/main.ready"},
+  "after": {"not-running": ["main-$RUN"]}
+}

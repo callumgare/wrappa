@@ -185,4 +185,22 @@ package enum StorePath {
     guard let slash = rest.firstIndex(of: "/") else { return (String(rest), "") }
     return (String(rest[..<slash]), String(rest[rest.index(after: slash)...]))
   }
+
+  /// A path in a store's folder with its `.` and `..` worked out, a folder's trailing
+  /// `/` kept; nil when a `..` leaves the folder, as nothing beside it (its lock,
+  /// `store.json`) is the store's (docs/wrappfile/paths.md § "`store://`").
+  package static func normalize(_ path: String) -> String? {
+    var parts: [Substring] = []
+    for part in path.split(separator: "/", omittingEmptySubsequences: true) {
+      switch part {
+      case ".": continue
+      case "..":
+        guard !parts.isEmpty else { return nil }
+        parts.removeLast()
+      default: parts.append(part)
+      }
+    }
+    let joined = parts.joined(separator: "/")
+    return path.hasSuffix("/") && !joined.isEmpty ? joined + "/" : joined
+  }
 }

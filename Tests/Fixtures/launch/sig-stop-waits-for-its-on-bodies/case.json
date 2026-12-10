@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a started process's STOP or WAIT waits the same way, for its START's signals' triggers' ON bodies"
+  ],
+  "about": "A started process's --monitor-process signal triggers an ON whose body takes a second; the STOP of the process, reached while the body runs, ends only once the body is done, so the step after it reads what the body wrote.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["server-$RUN"]}
+}

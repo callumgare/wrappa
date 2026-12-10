@@ -29,6 +29,7 @@ extension LaunchSession {
       } catch {
         throw failure(node, "its command can't be started: \(error)")
       }
+      running[step] = process
     } else {
       let monitored: MonitoredProcess
       (process, monitored) = try spawnKeepingOutput(node, command: command, step: step)
@@ -58,7 +59,7 @@ extension LaunchSession {
     let status = await process.exit()
     await waitForWhatItStarted(started: [process], step: step)
     timer?.cancel()
-    if !options.isEmpty { await stepEnded(step, process) }
+    if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
     let ended = Self.ending(of: process, status: status)
     log?.line("\(node.named) ended: its command \(ended)")
     if quitSignal != nil { return .quit }

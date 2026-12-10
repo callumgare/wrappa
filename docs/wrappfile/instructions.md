@@ -604,8 +604,14 @@ as the wine module does for Windows' registry
     `TRY`'s `ELSE` reads `${error.exit-code}` as `null`, and outside one the
     launcher exits 1.
   - **`store://<store>/…` makes its store the launch's**, as
-    `${store.<name>}` does
+    `${store.<name>}` does, and a `..` in it that leaves the store's
+    folder fails the plan when known then (`launch-edit-outside-stores`),
+    or the step when reached
     ([paths.md § "`store://`"](paths.md#store)).
+  - **The file is replaced whole**, here and in a build: the new contents
+    are written beside it and renamed over it, so a program reading it
+    never sees half an edit, keeping its mode. A file with other hard links
+    is written in place, so each link still sees it.
   - **An editor's default target** (a module's, when the `EDIT` names
     none) is the editor's to place, as its module says.
 

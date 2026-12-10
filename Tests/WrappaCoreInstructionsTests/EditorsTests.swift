@@ -310,3 +310,82 @@ func refusal(_ body: () throws -> Any) -> String? {
     #expect(!Edit.isGlob("Resources/game/"))
   }
 }
+
+/// A launch's `EDIT` of a file in a store, and how any `EDIT` writes its file.
+@Suite struct EditAtLaunchTests {
+  /// A store's folder on disk: `<store>/contents/`, `store.json` beside it.
+  func store() throws -> (store: URL, contents: URL) {
+    let store = FileManager.default.temporaryDirectory.appending(
+      path: "wrappa-edit-\(UUID())", directoryHint: .isDirectory)
+    let contents = store.appending(path: "contents", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+    try Data("{}".utf8).write(to: store.appending(path: "store.json"))
+    return (store, contents)
+  }
+
+  /// @see docs/wrappfile/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
+  @Test(arguments: ["../x.ini", "a/../../x.ini", "../store.json"])
+  func aPathThatLeavesTheStoresFolderIsRefused(path: String) throws {
+    let (store, contents) = try store()
+    defer { try? FileManager.default.removeItem(at: store) }
+    let message = refusal {
+      try Edit.editAtLaunch(
+        path, in: contents, ini: ["A.b=1"], plist: [], keysMustExist: false, create: true)
+    }
+    #expect(message?.contains("leaves its store's folder") == true)
+    #expect(!FileManager.default.fileExists(atPath: store.appending(path: "x.ini").path))
+    #expect(try String(contentsOf: store.appending(path: "store.json"), encoding: .utf8) == "{}")
+  }
+
+  /// @see docs/wrappfile/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
+  @Test func aLinkOutOfTheStoresFolderIsNotWrittenThrough() throws {
+    let (store, contents) = try store()
+    defer { try? FileManager.default.removeItem(at: store) }
+    try FileManager.default.createSymbolicLink(
+      at: contents.appending(path: "up"), withDestinationURL: store)
+    let message = refusal {
+      try Edit.editAtLaunch(
+        "up/x.ini", in: contents, ini: ["A.b=1"], plist: [], keysMustExist: false, create: true)
+    }
+    #expect(message != nil)
+    #expect(!FileManager.default.fileExists(atPath: store.appending(path: "x.ini").path))
+  }
+
+  @Test func aPathWithDotsThatStaysInsideIsEdited() throws {
+    let (store, contents) = try store()
+    defer { try? FileManager.default.removeItem(at: store) }
+    try Edit.editAtLaunch(
+      "a/../x.ini", in: contents, ini: ["A.b=1"], plist: [], keysMustExist: false, create: true)
+    #expect(
+      try String(contentsOf: contents.appending(path: "x.ini"), encoding: .utf8) == "[A]\nb=1\n")
+  }
+
+  @Test func anEditedFileIsReplacedWholeAndKeepsItsMode() throws {
+    let (store, contents) = try store()
+    defer { try? FileManager.default.removeItem(at: store) }
+    let file = contents.appending(path: "x.ini")
+    try Data("[A]\nb=0\n".utf8).write(to: file)
+    try FileManager.default.setAttributes([.posixPermissions: 0o444], ofItemAtPath: file.path)
+    let before = try FileManager.default.attributesOfItem(atPath: file.path)[.systemFileNumber]
+    try Edit.editAtLaunch(
+      "x.ini", in: contents, ini: ["A.b=1"], plist: [], keysMustExist: false, create: false)
+    let attributes = try FileManager.default.attributesOfItem(atPath: file.path)
+    #expect(try String(contentsOf: file, encoding: .utf8) == "[A]\nb=1\n")
+    #expect(attributes[.posixPermissions] as? Int == 0o444)
+    // Renamed over it: a new file, not the old one written in place.
+    #expect(attributes[.systemFileNumber] as? Int != before as? Int)
+    #expect(try FileManager.default.contentsOfDirectory(atPath: contents.path) == ["x.ini"])
+  }
+
+  @Test func aFileWithOtherHardLinksIsWrittenInPlace() throws {
+    let (store, contents) = try store()
+    defer { try? FileManager.default.removeItem(at: store) }
+    let file = contents.appending(path: "x.ini")
+    let other = contents.appending(path: "y.ini")
+    try Data("[A]\nb=0\n".utf8).write(to: file)
+    try FileManager.default.linkItem(at: file, to: other)
+    try Edit.editAtLaunch(
+      "x.ini", in: contents, ini: ["A.b=1"], plist: [], keysMustExist: false, create: false)
+    #expect(try String(contentsOf: other, encoding: .utf8) == "[A]\nb=1\n")
+  }
+}

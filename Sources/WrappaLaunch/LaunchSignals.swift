@@ -100,6 +100,10 @@ struct QueuedTrigger: Sendable {
   var key: String
   var data: JSONValue
   var listener: Int
+  /// The trigger it comes from: its own number, or, for one a body's `TRIGGER` or `SET`
+  /// made, the root of the trigger whose body made it. A step waits for the bodies of its
+  /// own signals' triggers, and of what those bodies trigger in turn, by their roots.
+  var root: Int
 }
 
 /// A `START`'s `--fail-when`, while its process is alive.
@@ -119,7 +123,14 @@ struct LaunchSignalState: Sendable {
   var queue: [QueuedTrigger] = []
   /// What runs the `ON`s' bodies, one at a time, while any trigger waits.
   var bodyRunner: Task<Void, Never>?
+  /// The trigger whose body is running.
+  var current: QueuedTrigger?
+  /// The number the next trigger queued gets.
+  var nextTrigger = 0
   var polling: Task<Void, Never>?
+  /// Once the launch's steps have ended: the body running is left to finish, its signals
+  /// still working for it, but no trigger is queued for an `ON` any more.
+  var closing = false
   /// Once the launch has ended: triggers are dropped, nothing new is heard.
   var ended = false
   /// The steps a signal can end, by number: the signals that end each, and whether
@@ -138,6 +149,9 @@ struct AliveProcess: Sendable {
   var step: Int
   var monitored: MonitoredProcess
   var node: LaunchNode
+  /// The signals its `START`'s options name, whose `ON`s' bodies its `STOP` or `WAIT`
+  /// waits for.
+  var signals: Set<String> = []
 }
 
 /// The frame of what the main steps, or an `ON`'s body, run: its constants and `FOR`

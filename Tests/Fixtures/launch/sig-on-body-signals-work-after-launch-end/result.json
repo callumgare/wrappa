@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/body.txt": {"type": "file", "contents": "ready\n"},
+    "$HOME/installer-ended.txt": {"type": "file", "contents": "installer-$RUN TERM\n"}
+  }
+}

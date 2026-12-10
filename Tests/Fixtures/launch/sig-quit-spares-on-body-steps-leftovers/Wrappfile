@@ -1,0 +1,10 @@
+APP --default-id=com.example.launch-sig-quit-spares-on-body-steps-leftovers
+RUN true
+LAUNCH
+  SIGNAL go ON MANUAL TRIGGER
+  ON SIGNAL go
+    RUN $HELPER --tag=left-$RUN --ready=$HOME/left.ready --on-quit=$HOME/left-quit.txt sleep 300 &
+  END
+  TRIGGER go
+  RUN until [ -e "$HOME/left.ready" ]; do sleep 0.05; done; touch "$HOME/quit-now"; exec sleep 300
+END
