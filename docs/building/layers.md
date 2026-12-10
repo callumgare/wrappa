@@ -40,11 +40,20 @@ What a build makes that the next build would make the same is kept as a
       module's mount type's included), on `ADD`, or in the handler's need
       ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)).
       A step that says so of a store that does change what it writes gets
-      stale layers restored. A step that writes a store it mounts, with the
-      fingerprint on, runs again on every build: its own write changes what
-      the store holds, so the next build's key for it differs from the
-      layer's. `rebuild-on-contents-change=false` is the way out, when what
-      the step writes doesn't depend on what the store held;
+      stale layers restored. A step that writes a kept or cache store it
+      mounts, with the fingerprint on, runs again on every build: its own
+      write changes what the store holds, so the next build's key for it
+      differs from the layer's. `rebuild-on-contents-change=false` is the way
+      out, when what the step writes doesn't depend on what the store held;
+    - **a step that writes a [session store](../wrappfile/stores.md#where-each-lives)**
+      (mounts it writable, or runs beside a `MOUNT` that does) **is never
+      restored, whatever its options**: the store is new with each build, so
+      what the step wrote there is only there if it runs. Its key holds the
+      build's own session, so every key after it in its stage, and in a stage
+      built `FROM` it or copying from it, is new with each build too, and
+      none of them keeps a layer. A step that only reads a session store
+      another step wrote has, in place of a fingerprint, a hash of what it
+      holds, as its files' times are new with each build;
   - a hash of each program a step uses outside macOS and its interpreter
     ([A script's interpreter](#a-scripts-interpreter)), and the step's
     `PATH`;
@@ -88,7 +97,11 @@ What a build makes that the next build would make the same is kept as a
   `LAYER-HINT`
   ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
-  no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)).
+  no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
+  and writes nothing beside them either (the hash cache, the
+  [interpreter record](#a-scripts-interpreter), what explains a miss), nor
+  prunes. A plan reads the hash cache and the interpreter record, to work out
+  its keys, but writes neither: only a build keeping layers does.
 - **Every layer keeps its key's inputs**, so a miss is explained: the build
   logs, in the `layers` category
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), which
@@ -120,20 +133,31 @@ looking for a layer to restore, below.
 | --- | --- |
 | A file or folder of the Wrappfile's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrappfile/instructions.md#add) |
 | A file or folder an allowed path allows | Its hash, as above |
+| Every allowed path, for a `RUN` or `START`, whether or not its command names it | Its hash, as above, leaving out the Wrappfiles the plan was read from (each step's text is in its key already) and the app being built, wherever they're beneath it. Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
 | A file or folder an [input](../glossary.md#input)'s path gives, or in it | Its fingerprint (below) |
+| Every input's path, for a `RUN` or `START`, whether or not its command names it | Its fingerprint |
+| What an `ADD` copies from the Mac without `--chmod` | Its files' modes too (their permission bits), as `ADD` keeps them |
 | A file or folder pinned by a checksum | The checksum |
 | A download pinned by a checksum | The checksum |
 | A download without one (an `ADD` of a URL) | The hash of what was downloaded |
 | `stage://<stage>/<path>` | The key of that stage's last step |
 | `store://<store>/<path>` | The store's identity, and a fingerprint of what it holds unless `rebuild-on-contents-change=false`, as a mounted store's are |
+| A session store an earlier step of the build wrote | A hash of what it holds, not a fingerprint |
 | An input's [value](../glossary.md#value) that isn't a path | The value |
 
 - **A fingerprint is quick to read and changes when the contents do**: for a
-  file, its size and modification time; for a folder, each entry beneath it,
-  at every depth, by its path, kind (file, folder, link), size and
-  modification time, and each link's target. An input's path is fingerprinted
+  file, its size, mode and modification time; for a folder, each entry
+  beneath it, at every depth, by its path, kind (file, folder, link), size,
+  mode and modification time, and each link's target. An input's path is fingerprinted
   rather than hashed, as a disc or an installed game can be gigabytes, and
   the person gives it again on every build.
+- **A hash is worked out once while its file is unchanged**: the hash cache,
+  beside the layer cache, keeps each file's hash by its device, inode, size,
+  mode, and modification and change times, and each folder's by the same of
+  every entry beneath it, so a change of contents or mode is seen even with a
+  modification time put back. A folder is still walked on every build to see
+  whether it changed, so an allowed path that's a big folder costs a walk of
+  it each build.
 - **What's only known once something is fetched is found while looking for a
   layer.** A download without a checksum is downloaded, and an archive only a
   build has (a download not yet in the cache) is read to choose its unpacker,

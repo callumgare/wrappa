@@ -12,8 +12,8 @@ private func fixture(_ path: String) -> URL {
 }
 
 /// The library's fixtures run through the `wrappa` command, which parses its arguments,
-/// calls the library and prints what comes back (docs/cli.md). Builds run with
-/// `--cache off`, so none keeps or restores a layer in the account's caches.
+/// calls the library and prints what comes back (docs/cli.md). Every run keeps what it
+/// keeps under a folder of its own (`WRAPPA_TEST_ROOT`), never the account's caches.
 @Suite struct EndToEndTests {
   /// @see docs/cli.md § "wrappa plan"
   @Test func plansAsJSON() throws {
@@ -127,5 +127,29 @@ private func fixture(_ path: String) -> URL {
         "installing", "done",
       ])
     #expect(triggers.allSatisfy { $0["replayed"] as? Bool == false })
+  }
+
+  /// @see docs/cli.md § "wrappa clean layers"
+  @Test func cleanLayersRemovesTheLayersABuildKept() throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { removeFolder(folder) }
+    let root = folder.appending(path: "root", directoryHint: .isDirectory)
+    let layers = root.appending(path: "home/Library/Caches/wrappa/layers")
+    let kept = {
+      ((try? FileManager.default.contentsOfDirectory(atPath: layers.path(percentEncoded: false)))
+        ?? []).filter { !$0.hasPrefix(".") && $0 != "slots" }
+    }
+    let built = try runWrappa(
+      [
+        "build", "Wrappfile", "--allow-path", ".", "--out",
+        folder.appending(path: "Hello.app").path(percentEncoded: false),
+      ],
+      in: fixture("build/hello-launches"), root: root)
+    #expect(built.status == 0, "\(built.errorOutput)")
+    #expect(!kept().isEmpty, "the build kept no layer under its test root")
+    let cleaned = try runWrappa(["clean", "layers"], in: folder, root: root)
+    #expect(cleaned.status == 0, "\(cleaned.errorOutput)")
+    #expect(kept().isEmpty, "layers are left: \(kept())")
   }
 }

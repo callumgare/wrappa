@@ -72,16 +72,31 @@ public struct Configuration: Sendable {
     case standard
     /// One folder of the caller's, shared with nothing, as a test wants.
     case isolated(at: URL)
+  }
 
-    /// The folder wrappa keeps its caches in.
-    var folder: URL {
-      switch self {
-      case .standard:
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-          .appending(path: "wrappa", directoryHint: .isDirectory)
-      case .isolated(let folder): folder
-      }
+  /// The folder wrappa keeps its caches in: the account's `~/Library/Caches/wrappa/`, its
+  /// home as the roots give it, or the isolated folder.
+  var cachesFolder: URL {
+    switch caches {
+    case .standard: roots.accountCaches
+    case .isolated(let folder): folder
     }
+  }
+
+  /// Everything wrappa reads and writes of the account's and the Mac's, the caches
+  /// included, put under one folder of the caller's: a home, a shared download cache and
+  /// a temporary folder. For tests of a program built on wrappa (the CLI's) that must
+  /// never touch the real ones; not for anything else.
+  @_spi(Testing) public mutating func isolate(under folder: URL) throws {
+    let roots = Roots(
+      home: folder.appending(path: "home", directoryHint: .isDirectory),
+      sharedDownloads: folder.appending(path: "shared-downloads", directoryHint: .isDirectory),
+      temporary: folder.appending(path: "tmp", directoryHint: .isDirectory))
+    for made in [roots.home, roots.sharedDownloads, roots.temporary] {
+      try FileManager.default.createDirectory(at: made, withIntermediateDirectories: true)
+    }
+    self.roots = roots
+    caches = .standard
   }
 
   /// The download cache (docs/building/caching.md § "The download cache"): shared by

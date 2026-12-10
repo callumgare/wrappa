@@ -83,3 +83,5 @@ mkdir -p ${resource:h}
 install -m 755 "$bin/wrappa-launcher" $resource
 /usr/bin/codesign --force --sign - $resource
 print "launcher rebuilt at revision $revision"
+# The launcher and its revision are under Sources/: the builder's revision follows them.
+Scripts/rebuild-revision

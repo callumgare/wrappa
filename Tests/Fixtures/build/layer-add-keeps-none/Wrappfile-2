@@ -1,0 +1,5 @@
+APP --default-id=com.example.layer
+RUN mkdir Resources
+ADD a.txt Resources/a.txt
+ADD b.txt Resources/b-renamed.txt
+LAUNCH /usr/bin/true

@@ -74,7 +74,7 @@ struct Builder {
       )
     }
     let manager = FileManager.default
-    let work = wrappa.configuration.caches.folder
+    let work = wrappa.configuration.cachesFolder
       .appending(path: "staging/\(buildID)", directoryHint: .isDirectory)
     try manager.createDirectory(at: work, withIntermediateDirectories: true)
     // A step may leave folders read-only, so the work is made writable as it's removed.
@@ -123,7 +123,7 @@ struct Builder {
 
     guard let destination = request.destination else {
       // Without a destination, the app is left staged, outside the work folder.
-      let staged = wrappa.configuration.caches.folder
+      let staged = wrappa.configuration.cachesFolder
         .appending(path: "staged/\(buildID)/\(appName)", directoryHint: .isDirectory)
       try manager.createDirectory(
         at: staged.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -141,7 +141,7 @@ struct Builder {
   func run(
     _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
-    signals: (any StepSignals)? = nil, prefetched: [String: Result<URL, any Error>] = [:]
+    signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:]
   ) async throws {
     guard let instruction = CoreInstructions.named(planned.keyword) else {
       throw WrappaError(

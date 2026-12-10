@@ -17,7 +17,7 @@ extension Builder {
     access.requests += plan.inputAccess.requests
     let downloader = makeDownloader(access: access, at: nil)
     let keys = wrappa.keyWorker(
-      plan, request: request, session: buildID,
+      plan, request: request, session: buildID, building: true,
       fetch: { url in
         guard access.allowsRequest(url) else { return nil }
         let target = downloads.appending(
@@ -109,6 +109,15 @@ extension Builder {
   /// Keeps a stage's app folder as a layer. One that can't be kept is logged, and the
   /// build carries on: a cache only saves work.
   func keepLayer(_ app: URL, key: String, stage: String?, built: BuiltStages) {
+    // docs/building/layers.md § "Build layers" - a key holding this build's session is
+    // never worked out again, so its layer would never be restored.
+    guard !built.keys.perBuild.contains(key) else {
+      wrappa.log(
+        .debug, "layers",
+        "no layer is kept for \(key): it builds on a step that writes a session store",
+        build: buildID)
+      return
+    }
     do {
       let placed = try built.store.keep(
         app, key: key,
@@ -151,10 +160,17 @@ extension Builder {
     _ planned: PlannedStep, step: BuildEvent.Step, key: String?, inputs: JSONValue?,
     built: BuiltStages
   ) {
+    if let session = inputs?["session"], session != .null {
+      wrappa.log(
+        .info, "layers",
+        "\(step.label) (\(planned.at.file):\(planned.at.line)) runs on every build: it writes a "
+          + "session store, which is new with each build", build: buildID)
+      return
+    }
     guard let key, let inputs, let last = built.store.slot(built.slot(planned, stage: step.stage)),
       let lastKey = last["key"]?.stringValue, lastKey != key, let before = last["inputs"]
     else { return }
-    let differences = Self.differences(before, inputs)
+    let differences = Self.differences(before, inputs, naming: inputName(of:))
     wrappa.log(
       .info, "layers",
       "\(step.label) (\(planned.at.file):\(planned.at.line)) has no layer: since it was last "
@@ -162,9 +178,23 @@ extension Builder {
       build: buildID)
   }
 
+  /// The input whose path gives a path, or that's in it, as `the input <name>`.
+  /// docs/building/layers.md § "Build layers" - a miss names an input by its name
+  func inputName(of path: String) -> String? {
+    for (name, value) in plan.inputs.sorted(by: { $0.key < $1.key }) {
+      guard let given = value.stringValue, given.hasPrefix("/") else { continue }
+      let folder = given.hasSuffix("/") ? given : given + "/"
+      if path == given || path.hasPrefix(folder) { return "the input \(name)" }
+    }
+    return nil
+  }
+
   /// The inputs that differ between two of a step's keys, each named: a source by its
-  /// path, a store by its key, a program by its path.
-  static func differences(_ before: JSONValue, _ after: JSONValue) -> [String] {
+  /// path, or an input's by the input's name (`naming`), a store by its key, a program by
+  /// its path.
+  static func differences(
+    _ before: JSONValue, _ after: JSONValue, naming: (String) -> String? = { _ in nil }
+  ) -> [String] {
     let names: [String: String] = [
       "parent": "the step before it", "node": "its text", "revision": "wrappa's revision",
       "alive": "what's alive beside it", "path": "its PATH", "unpacker": "its unpacker",
@@ -180,7 +210,7 @@ extension Builder {
         let new = after[field]?.arrayValue ?? []
         let changed = (new.filter { !old.contains($0) } + old.filter { !new.contains($0) })
           .map { entry in
-            entry["path"]?.stringValue ?? entry["download"]?.stringValue
+            entry["path"]?.stringValue.map { naming($0) ?? $0 } ?? entry["download"]?.stringValue
               ?? entry["stage"]?.stringValue.map { "stage://\($0)" } ?? entry["key"]?.stringValue
               ?? entry.jsonText
           }

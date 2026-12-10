@@ -1,8 +1,9 @@
 {
   "cites": [
+    "docs/building/layers.md § \"What a source adds to a key\" - every allowed path, for a RUN or START, whether or not its command names it, is in its key as its hash",
     "docs/building/layers.md § \"Build layers\" - every step has a key: a hash of each program a step uses outside macOS"
   ],
-  "about": "A program a step uses from outside macOS is keyed by its hash: unchanged, the build is restored; rewritten, the step using it runs again.",
+  "about": "A program a step uses from outside macOS is keyed by its hash: unchanged, the build is restored; rewritten, the step using it runs again. The first RUN runs again too once the file changes, as every RUN is keyed on what it could read.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["$CASE_DIR/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [

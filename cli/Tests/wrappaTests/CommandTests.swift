@@ -27,13 +27,34 @@ private func wrappa(_ arguments: [String]) throws -> Ran {
   try runWrappa(arguments, in: nil)
 }
 
-/// Runs the built `wrappa` in a folder, its output read from files.
-func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
+/// The environment the built `wrappa` runs in: this process's, with `WRAPPA_TEST_ROOT`
+/// set, so everything it keeps of the account's and the Mac's (caches, stores, downloads,
+/// temporary files) is under `root`, never the real ones.
+func testEnvironment(root: URL) -> [String: String] {
+  var environment = ProcessInfo.processInfo.environment
+  environment["WRAPPA_TEST_ROOT"] = root.path(percentEncoded: false)
+  return environment
+}
+
+/// Removes a folder a test made, its read-only folders included (a build's tree may leave
+/// some).
+func removeFolder(_ folder: URL) {
+  if let enumerator = FileManager.default.enumerator(atPath: folder.path(percentEncoded: false)) {
+    for case let path as String in enumerator {
+      chmod(folder.appending(path: path).path(percentEncoded: false), 0o755)
+    }
+  }
+  try? FileManager.default.removeItem(at: folder)
+}
+
+/// Runs the built `wrappa` in a folder, its output read from files, with everything it
+/// keeps under `root`: a folder of the caller's, or one of its own, removed after.
+func runWrappa(_ arguments: [String], in workingFolder: URL?, root: URL? = nil) throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-cli-\(UUID().uuidString)", directoryHint: .isDirectory)
   try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-  defer { try? FileManager.default.removeItem(at: folder) }
+  defer { removeFolder(folder) }
   let outputFile = folder.appending(path: "out")
   let errorFile = folder.appending(path: "err")
   FileManager.default.createFile(atPath: outputFile.path(percentEncoded: false), contents: nil)
@@ -41,6 +62,7 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?) throws -> Ran {
   let process = Process()
   process.executableURL = try wrappaBinary()
   process.arguments = arguments
+  process.environment = testEnvironment(root: root ?? folder.appending(path: "root"))
   if let workingFolder { process.currentDirectoryURL = workingFolder }
   process.standardOutput = try FileHandle(forWritingTo: outputFile)
   process.standardError = try FileHandle(forWritingTo: errorFile)

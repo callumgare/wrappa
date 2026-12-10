@@ -1,0 +1,71 @@
+#!/bin/zsh
+# Writes the builder's revision, Sources/Wrappa/BuilderRevision.swift: a hash of
+# Package.swift and every file under Sources/ (the launcher's binary included), which
+# every layer key holds, so a change to wrappa makes no old layer restorable. Run it
+# whenever anything under Sources/ changes (Scripts/format and Scripts/rebuild-launcher
+# run it): a test fails until it is. See docs/building/layers.md § "Build layers" - the
+# builder's revision.
+#
+#   Scripts/rebuild-revision            writes the revision
+#   Scripts/rebuild-revision --check    exits non-zero if the recorded revision is stale
+#   Scripts/rebuild-revision --hash     prints the sources' revision
+set -euo pipefail
+cd "${0:A:h}/.."
+
+revision_file=Sources/Wrappa/BuilderRevision.swift
+
+# A hash of Package.swift and every file under Sources/, each path and its contents,
+# sorted by path. The revision file itself is left out, as it holds the hash, and so are
+# dotfiles (.DS_Store).
+source_hash() {
+  local file
+  {
+    print -r -- Package.swift
+    find Sources -type f ! -name '.*' ! -path $revision_file
+  } | LC_ALL=C sort | while IFS= read -r file; do
+    printf '%s\0' "$file"
+    cat "$file"
+  done | shasum -a 256 | cut -c1-16
+}
+
+recorded_revision() {
+  sed -n 's/.*static let value = "\(.*\)".*/\1/p' $revision_file
+}
+
+case "${1:-}" in
+  --hash)
+    source_hash
+    exit 0
+    ;;
+  --check)
+    current=$(source_hash)
+    recorded=$(recorded_revision)
+    if [[ "$current" != "$recorded" ]]; then
+      print -u2 "error: wrappa's sources are at $current, but the builder's revision is $recorded: run Scripts/rebuild-revision"
+      exit 1
+    fi
+    print "the builder's revision is current at $current"
+    exit 0
+    ;;
+  "") ;;
+  *)
+    print -u2 "usage: Scripts/rebuild-revision [--check | --hash]"
+    exit 2
+    ;;
+esac
+
+revision=$(source_hash)
+if [[ -f $revision_file && "$(recorded_revision)" == "$revision" ]]; then
+  print "the builder's revision is current at $revision"
+  exit 0
+fi
+cat >$revision_file <<SWIFT
+// Written by Scripts/rebuild-revision. Don't edit.
+
+/// The builder's revision: a hash of Package.swift and everything under Sources/, which
+/// every layer key holds (docs/building/layers.md § "Build layers").
+enum BuilderRevision {
+  static let value = "$revision"
+}
+SWIFT
+print "the builder's revision is now $revision"

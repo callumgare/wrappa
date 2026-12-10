@@ -1,5 +1,6 @@
 import Foundation
 import Synchronization
+import WrappaCoreInstructions
 import os
 
 /// When the layer cache is pruned (docs/swift-api.md § "Configuring" - `layerPruning`).
@@ -72,7 +73,7 @@ extension Wrappa {
   /// The layer cache's store.
   var layerStore: LayerStore {
     LayerStore(
-      root: configuration.caches.folder.appending(path: "layers", directoryHint: .isDirectory))
+      root: configuration.cachesFolder.appending(path: "layers", directoryHint: .isDirectory))
   }
 
   /// Prunes the layer cache by the configuration's policy, in the background, after a
@@ -104,10 +105,17 @@ public struct Layers: Sendable {
     }.value
   }
 
-  /// Removes every layer no build is using.
+  /// Removes every layer no build is using, and what's kept beside them: the hash cache
+  /// and the interpreter record.
   public func removeAll() async throws {
     let store = wrappa.layerStore
-    try await Task.detached { _ = try store.removeAll() }.value
+    let caches = wrappa.configuration.cachesFolder
+    try await Task.detached {
+      _ = try store.removeAll()
+      for beside in ["hashes", "layers-interpreters"] {
+        try? AppTree.removeTree(caches.appending(path: beside, directoryHint: .isDirectory))
+      }
+    }.value
   }
 
   /// Waits for the pruning that builds started in the background to finish, as a process

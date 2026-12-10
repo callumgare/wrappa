@@ -127,7 +127,7 @@ struct Lint: WrappaRunnable {
   /// Prints each problem and warning naming its file and line, and fails (1) on an error;
   /// warnings alone pass (docs/cli.md § "wrappa lint").
   func execute() async throws {
-    let wrappa = try Wrappa()
+    let wrappa = try makeWrappa()
     let request = try planning.request()
     let report = try await reportingFailure { try await wrappa.lint(request) }
     for (problem, level) in report.problems.map({ ($0, "error") })
@@ -155,7 +155,7 @@ struct Plan: WrappaRunnable {
   var format: PlanFormat = .plain
 
   func execute() async throws {
-    let wrappa = try Wrappa()
+    let wrappa = try makeWrappa()
     let request = try planning.request()
     let plan = try await reportingFailure { try await wrappa.plan(request) }
     switch format {
@@ -202,7 +202,7 @@ struct Build: WrappaRunnable {
       absolute(out), replacing: force ? .anything : .sameBundleID)
     request.app.id = appID
     request.app.icon = icon.map(absolute)
-    let wrappa = try Wrappa()
+    let wrappa = try makeWrappa()
     let events = self.events
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
@@ -265,7 +265,7 @@ struct Fmt: WrappaRunnable {
   /// either fails (1) when a file can't be read or parsed, and `--check` when any isn't
   /// formatted (docs/cli.md § "wrappa fmt").
   func execute() async throws {
-    let wrappa = try Wrappa()
+    let wrappa = try makeWrappa()
     var access = BuildRequest.Access()
     for path in allowPaths {
       if path == "*" { access.anyPath = true } else { access.paths.append(absolute(path)) }

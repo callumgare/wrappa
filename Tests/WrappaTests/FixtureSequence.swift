@@ -58,19 +58,19 @@ struct FixtureSequence {
         request: given, log: { entry in entries.withLock { $0.append(entry) } })
       let request = fixtureRequest(fixture, given: given)
       let requestsBefore = prepared.server?.requests.count ?? 0
+      // What the build logged, for a failing expectation's message.
+      let logText = {
+        "log:\n"
+          + entries.withLock { $0 }.map { "\($0.category): \($0.message)" }.joined(separator: "\n")
+      }
       if entry["do"] == .string("plan") {
         await plan(wrappa, request, checks: checks, placeholders: placeholders, number: number)
       } else {
         await build(
           wrappa, request, checks: checks, placeholders: placeholders, number: number,
-          work: work)
+          work: work, log: logText)
       }
       await wrappa.layers.waitForPruning()
-      if ProcessInfo.processInfo.environment["WRAPPA_DEBUG_SEQUENCE"] != nil {
-        for entry in entries.withLock({ $0 }) {
-          print("[\(fixture.name) build \(number)] \(entry.category): \(entry.message)")
-        }
-      }
       let logged = entries.withLock { $0 }.map { entry in
         WrappaTestSupport.JSONValue.object([
           "level": .string(entry.level.rawValue), "category": .string(entry.category),
@@ -185,7 +185,7 @@ struct FixtureSequence {
 
   func build(
     _ wrappa: Wrappa, _ request: BuildRequest, checks: URL, placeholders: [String: String],
-    number: Int, work: URL
+    number: Int, work: URL, log: () -> String
   ) async {
     var request = request
     let app = work.appending(path: "Out/Built-\(number).app", directoryHint: .isDirectory)
@@ -195,7 +195,8 @@ struct FixtureSequence {
     let tests = BuildFixtureTests()
     do {
       try await wrappa.build(request) { events.append($0) }
-      #expect(expectedError == nil, "build \(number) built, but the case expects it to fail")
+      #expect(
+        expectedError == nil, "build \(number) built, but the case expects it to fail\n\(log())")
       if expectedError == nil {
         if let described = try read(checks.appending(path: "app.json"), placeholders) {
           try tests.check(app, against: described, work: work)
@@ -203,11 +204,12 @@ struct FixtureSequence {
         try tests.checkFiles(app, in: checks)
       }
     } catch {
-      #expect(expectedError != nil, "build \(number) failed: \(error)")
+      #expect(expectedError != nil, "build \(number) failed: \(error)\n\(log())")
       if let expectedError { expectError(error, as: expectedError) }
     }
     tests.checkEvents(
-      events.json, file: checks.appending(path: "events.json"), placeholders: placeholders)
+      events.json, file: checks.appending(path: "events.json"), placeholders: placeholders,
+      context: log())
   }
 }
 

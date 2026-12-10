@@ -97,15 +97,15 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     let (store, folder) = try store("whole")
     defer { FixtureTree.remove(folder) }
     let app = folder.appending(path: "work/Built.app")
-    // While another holds the key's lock, the layer isn't there to find, half made or not.
+    // While another holds the key's lock, putting one in place, this copy is thrown away
+    // rather than waited with, and nothing is there to find, half made or not.
     let held = try #require(try store.lock("k", exclusive: true))
-    let keeping = Task.detached { try store.keep(app, key: "k", record: [:]) }
-    try await Task.sleep(for: .milliseconds(200))
+    #expect(try store.keep(app, key: "k", record: [:]) == nil)
     #expect(!store.has("k"))
     #expect(
       !FileManager.default.fileExists(atPath: store.folder("k").path(percentEncoded: false)))
     held.release()
-    _ = try await keeping.value
+    #expect(try store.keep(app, key: "k", record: [:]) != nil)
     #expect(store.has("k"))
     // A clone that fails partway leaves nothing behind, not even its scratch folder.
     var failing = store
@@ -144,5 +144,68 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     try FileManager.default.createDirectory(
       at: cloned.deletingLastPathComponent(), withIntermediateDirectories: true)
     #expect(try store.restore("k", to: cloned) == .cloned)
+  }
+
+  /// A build restoring a key holds it shared for its whole run; another keeping a layer
+  /// for that key never waits for it, as the layer is there.
+  /// @see docs/building/layers.md § "Build layers" - a layer is put in place whole, under
+  /// a lock on its key
+  @Test(.timeLimit(.minutes(1)))
+  func keepingNeverWaitsForABuildUsingTheKey() throws {
+    let (store, folder) = try store("leased")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    let lease = try #require(try store.lock("k", exclusive: false))
+    defer { lease.release() }
+    #expect(try store.keep(app, key: "k", record: [:]) == nil)
+    let names = try FileManager.default.contentsOfDirectory(
+      atPath: store.root.path(percentEncoded: false))
+    #expect(!names.contains { $0.hasPrefix(".tmp-") })
+  }
+
+  /// A layer half made is cleared once the process making it has gone, never while it
+  /// runs, however long its copy takes; one half removed is cleared at once.
+  @Test func leftoversAreClearedOnlyOnceTheirMakerIsGone() throws {
+    let (store, folder) = try store("leftovers")
+    defer { FixtureTree.remove(folder) }
+    let manager = FileManager.default
+    // A pid that's gone: a child that has exited and been reaped.
+    let child = Process()
+    child.executableURL = URL(fileURLWithPath: "/usr/bin/true")
+    try child.run()
+    #expect(waitForExit(child, timeout: .seconds(30)) != nil)
+    let gone = child.processIdentifier
+    let old = Date(timeIntervalSinceNow: -7200)
+    for name in [".tmp-\(getpid())-live", ".tmp-\(gone)-dead", ".trash-x", ".tmp-legacy"] {
+      let made = store.root.appending(path: name)
+      try manager.createDirectory(at: made, withIntermediateDirectories: true)
+      try manager.setAttributes(
+        [.modificationDate: old], ofItemAtPath: made.path(percentEncoded: false))
+    }
+    try store.prune(maxAge: nil, maxSize: nil)
+    let names = Set(try manager.contentsOfDirectory(atPath: store.root.path(percentEncoded: false)))
+    #expect(names.contains(".tmp-\(getpid())-live"))
+    #expect(!names.contains(".tmp-\(gone)-dead"))
+    #expect(!names.contains(".trash-x"))
+    #expect(!names.contains(".tmp-legacy"))
+  }
+
+  /// docs/cli.md § "wrappa clean layers"
+  @Test func removingAllClearsTheLocksFiles() throws {
+    let (store, folder) = try store("remove-all")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "work/Built.app")
+    try keep(store, app, "a")
+    store.recordSlot(["n": 1], key: "a", inputs: [:])
+    let locks = store.root.appending(path: ".locks")
+    #expect(
+      FileManager.default.fileExists(atPath: locks.appending(path: "a").path(percentEncoded: false))
+    )
+    #expect(try store.removeAll().isEmpty)
+    #expect(!store.has("a"))
+    #expect(
+      !FileManager.default.fileExists(
+        atPath: locks.appending(path: "a").path(percentEncoded: false)))
+    #expect(store.slot(["n": 1]) == nil)
   }
 }

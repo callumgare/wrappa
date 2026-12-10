@@ -1,7 +1,7 @@
 import Foundation
 import WrappaCoreInstructions
+import WrappaExecutor
 import WrappaExtensionKit
-import WrappaLauncherRevision
 import WrappaPlanner
 import WrappaRuntime
 
@@ -29,10 +29,7 @@ enum LayerKey {
 
 /// A download no checksum pins, fetched while looking for a layer: the file the step adds,
 /// and its hash (docs/building/layers.md § "What a source adds to a key").
-struct Fetched: Sendable {
-  var file: URL
-  var sha256: String
-}
+typealias Fetched = Prefetched
 
 /// The nodes a stage runs, and their keys: a stage's in the plan, or the build's end steps
 /// at the index after the last stage.
@@ -79,6 +76,13 @@ final class KeyWorker {
   let fetch: ((String) async throws -> Fetched?)?
   /// The build's id, for its session stores.
   let session: String?
+  /// The allowed paths a `RUN` or `START` may read, real, each hashed into its key; and
+  /// what's left out of their hashes: the Wrappfiles the plan was read from and the app
+  /// being built (docs/building/layers.md § "What a source adds to a key").
+  let allowed: [String]
+  let leavingOut: Set<String>
+  /// Whether a layer's tree is read for a script's interpreter: not with the cache off.
+  let readsLayers: Bool
 
   /// What's fetched, by URL.
   var fetched: [String: Fetched] = [:]
@@ -95,20 +99,65 @@ final class KeyWorker {
   /// What each node's tree has from a file of the Mac's an `ADD` put there with nothing
   /// since, by its path in the app: where a script's interpreter can be read.
   var addedBefore: [Int: [[String: URL]]] = [:]
+  /// The keys that hold this build's own session, directly or through a key before them:
+  /// a step that writes a session store, and every key that builds on one. None is ever
+  /// restored, as none is ever worked out again, so none is kept
+  /// (docs/building/layers.md § "Build layers" - a step that writes a session store).
+  var perBuild: Set<String> = []
+  /// The allowed paths' entries, worked out once.
+  private var allowedEntries: [JSONValue]?
 
+  /// - Parameters:
+  ///   - writesCaches: whether hashes and interpreters found are recorded, beside the
+  ///     layer cache: by a build keeping layers, never by a plan or with the cache off.
   init(
     plan: Plan, caches: URL, roots: Roots, resolver: ProgramResolver, session: String? = nil,
-    fetch: ((String) async throws -> Fetched?)? = nil
+    allowed: [String] = [], leavingOut: Set<String> = [], writesCaches: Bool = false,
+    readsLayers: Bool = true, fetch: ((String) async throws -> Fetched?)? = nil
   ) {
     self.plan = plan
     layers = LayerStore(root: caches.appending(path: "layers", directoryHint: .isDirectory))
-    hashing = SourceHashing(cache: caches.appending(path: "hashes", directoryHint: .isDirectory))
+    hashing = SourceHashing(
+      cache: caches.appending(path: "hashes", directoryHint: .isDirectory), writes: writesCaches)
     interpreters = InterpreterRecord(
-      folder: caches.appending(path: "layers-interpreters", directoryHint: .isDirectory))
+      folder: caches.appending(path: "layers-interpreters", directoryHint: .isDirectory),
+      writes: writesCaches)
     self.roots = roots
     self.resolver = resolver
     self.session = session
+    self.allowed = allowed
+    self.leavingOut = leavingOut
+    self.readsLayers = readsLayers
     self.fetch = fetch
+  }
+
+  /// The allowed paths' entries in a `RUN`'s or `START`'s key: each one's hash, as a
+  /// command may read anything they allow.
+  /// docs/building/layers.md § "What a source adds to a key"
+  func allowedPaths() -> [JSONValue] {
+    if let allowedEntries { return allowedEntries }
+    let found: [JSONValue] = allowed.sorted().map { path in
+      let hash =
+        (try? hashing.hash(URL(fileURLWithPath: path), leavingOut: leavingOut)) ?? "unreadable"
+      return ["path": .string(path), "allowed": true, "sha256": .string(hash)]
+    }
+    allowedEntries = found
+    return found
+  }
+
+  /// Notes a key that holds this build's session, and the layers made from it.
+  func notePerBuild(_ key: String) {
+    perBuild.formUnion([key, LayerKey.stageEnd(key), LayerKey.buildEnd(key)])
+  }
+
+  /// Whether a node's inputs hold this build's session: its own, or a key that does.
+  func holdsSession(_ inputs: JSONValue) -> Bool {
+    switch inputs {
+    case .string(let text): return text == session || perBuild.contains(text)
+    case .array(let items): return items.contains { holdsSession($0) }
+    case .object(let fields): return fields.values.contains { holdsSession($0) }
+    default: return false
+    }
   }
 
   /// The end steps' place among the stages.
@@ -172,7 +221,7 @@ final class KeyWorker {
           index, position, parent: parent, contents: nil)
         keys.inputs[position] = inputs
         if let programs { keys.programs[position] = programs }
-        if node.isStep { keys.keys[position] = inputs.map(LayerKey.of) }
+        if node.isStep { keys.keys[position] = key(of: inputs) }
       }
       written.formUnion(writable(node))
       added = node.keyword == "ADD" ? addedFiles(node, to: added) : [:]
@@ -190,7 +239,7 @@ final class KeyWorker {
       index, position, parent: parent, contents: contents)
     keys.inputs[position] = inputs
     if let programs { keys.programs[position] = programs }
-    keys.keys[position] = keys.nodes[position].isStep ? inputs.map(LayerKey.of) : nil
+    keys.keys[position] = keys.nodes[position].isStep ? key(of: inputs) : nil
     // Those after it, as when planned, from what's known now.
     for later in keys.nodes.indices.dropFirst(position + 1) {
       guard let before = keys.key(before: later) else {
@@ -202,10 +251,18 @@ final class KeyWorker {
       let (inputs, programs) = await self.inputs(index, later, parent: before, contents: nil)
       keys.inputs[later] = inputs
       if let programs { keys.programs[later] = programs }
-      keys.keys[later] = keys.nodes[later].isStep ? inputs.map(LayerKey.of) : nil
+      keys.keys[later] = keys.nodes[later].isStep ? key(of: inputs) : nil
     }
     stages[index] = keys
     return keys.keys[position]
+  }
+
+  /// A step's key from its inputs, noted when it holds this build's session.
+  private func key(of inputs: JSONValue?) -> String? {
+    guard let inputs else { return nil }
+    let key = LayerKey.of(inputs)
+    if session != nil && holdsSession(inputs) { notePerBuild(key) }
+    return key
   }
 
   /// The end steps' keys, worked out again from the target's as it's been built.

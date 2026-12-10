@@ -51,14 +51,14 @@ package actor BuildStepContext: CoreStepContext {
   /// Downloads no checksum pins, fetched while the build looked for a layer, by URL: the
   /// step adds that file, or fails as the fetch did, never downloading it twice
   /// (docs/wrappfile/instructions.md § "ADD").
-  package let prefetched: [String: Result<URL, any Error>]
+  package let prefetched: [String: Result<Prefetched, any Error>]
 
   package init(
     contents: URL, access: Access, temporary: URL, stages: [String: URL] = [:],
     downloader: Downloader? = nil, session: BuildSession? = nil, place: StepPlace = StepPlace(),
     containment: URL? = nil, mounts: BuildMounts? = nil, stores: [String: BuildStore] = [:],
     folder: URL? = nil, stageSources: [String: String] = [:],
-    signals: (any StepSignals)? = nil, prefetched: [String: Result<URL, any Error>] = [:],
+    signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
     onWarning: @escaping @Sendable (String) -> Void = { _ in },
     onOutput: @escaping @Sendable (OutputStream, String) -> Void
   ) {
@@ -123,8 +123,16 @@ package actor BuildStepContext: CoreStepContext {
     if pinned == nil, let result = prefetched[url] {
       let fetched = try result.get()
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      try FileManager.default.copyItem(at: fetched, to: target)
-      downloaded[url] = try Checksum.ofSynchronously(target)
+      try FileManager.default.copyItem(at: fetched.file, to: target)
+      let got = try Checksum.ofSynchronously(target)
+      // docs/building/layers.md § "What a source adds to a key" - the step adds the file
+      // its key was worked out from, or fails.
+      guard got.description == fetched.sha256 else {
+        throw Refusal(
+          "\(url) was fetched as \(fetched.sha256) for the step's key, but the file the step "
+            + "was given is \(got.description)")
+      }
+      downloaded[url] = got
       return target
     }
     let got = try await downloader.download(
@@ -343,5 +351,17 @@ package struct StepPlace: Sendable, Hashable {
     self.number = number
     self.stage = stage
     self.asName = asName
+  }
+}
+
+/// A download no checksum pins, fetched while the build looked for a layer: the file, and
+/// the hash its step's key holds (docs/building/layers.md § "What a source adds to a key").
+package struct Prefetched: Sendable {
+  package var file: URL
+  package var sha256: String
+
+  package init(file: URL, sha256: String) {
+    self.file = file
+    self.sha256 = sha256
   }
 }

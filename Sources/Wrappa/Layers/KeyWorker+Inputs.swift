@@ -1,7 +1,6 @@
 import Foundation
 import WrappaCoreInstructions
 import WrappaExtensionKit
-import WrappaLauncherRevision
 import WrappaPlanner
 import WrappaRuntime
 
@@ -45,13 +44,20 @@ extension KeyWorker {
       else { return (nil, nil) }
       stores.append(entry)
     }
-    sources += inputPathsRead(node)
+    sources += pathsReadByCommand(node)
+    // A store new with each build that the node can write: the step never restored.
+    var ownSession: JSONValue = .null
+    if writesSessionStore(node) {
+      guard let session else { return (nil, nil) }
+      ownSession = .string(session)
+    }
     if node.keyword == "MOUNT" {
-      let description: JSONValue = [
+      var description: [String: JSONValue] = [
         "node": node.keyNode, "sources": .array(sources), "stores": .array(stores),
       ]
-      mounts[Self.place(node.at, node.via)] = description
-      return (description, nil)
+      if ownSession != .null { description["session"] = ownSession }
+      mounts[Self.place(node.at, node.via)] = .object(description)
+      return (.object(description), nil)
     }
     guard let alive = aliveInputs(node),
       let (programs, resolved) = programInputs(
@@ -60,13 +66,14 @@ extension KeyWorker {
     let inputs: JSONValue = [
       "parent": .string(parent),
       "node": node.keyNode,
-      "revision": .string(LauncherRevision.value),
+      "revision": .string(BuilderRevision.value),
       "alive": .array(alive),
       "sources": .array(sources),
       "stores": .array(stores),
       "programs": .array(programs),
       "path": node.searchPath.map { .array($0.map(JSONValue.string)) } ?? .null,
       "unpacker": node.unpacker.map(JSONValue.string) ?? .null,
+      "session": ownSession,
     ]
     return (inputs, resolved)
   }
@@ -122,7 +129,9 @@ extension KeyWorker {
       uses[store] = (uses[store] ?? false) || rebuild != .bool(false)
       return .some(nil)
     }
-    return macSource(source, checksum: checksum).map { .some($0) }
+    // ADD keeps a file's mode unless --chmod sets it, so the mode is in the key too.
+    let keepsModes = !node.options.contains { $0.name == "chmod" }
+    return macSource(source, checksum: checksum, modes: keepsModes).map { .some($0) }
   }
 
   /// A mount's source in its key; a store's is in its `stores`.
@@ -151,30 +160,49 @@ extension KeyWorker {
 
   /// A file or folder of the Mac's: its checksum when pinned, its fingerprint when an
   /// input's path gives it, else its hash.
-  func macSource(_ path: String, checksum: String?) -> JSONValue? {
-    if let checksum { return ["path": .string(path), "checksum": .string(checksum)] }
+  /// With `modes`, the permission bits it's added with too, as `ADD` keeps them.
+  func macSource(_ path: String, checksum: String?, modes: Bool = false) -> JSONValue? {
     let url = URL(fileURLWithPath: path)
-    if isInputPath(path) {
+    var entry: [String: JSONValue] = ["path": .string(path)]
+    if let checksum {
+      entry["checksum"] = .string(checksum)
+    } else if isInputPath(path) {
       guard let fingerprint = try? hashing.fingerprint(url) else { return nil }
-      return ["path": .string(path), "fingerprint": .string(fingerprint)]
+      entry["fingerprint"] = .string(fingerprint)
+    } else {
+      guard let hash = try? hashing.hash(url) else { return nil }
+      entry["sha256"] = .string(hash)
     }
-    guard let hash = try? hashing.hash(url) else { return nil }
-    return ["path": .string(path), "sha256": .string(hash)]
+    if modes {
+      guard let found = try? hashing.modes(url) else { return nil }
+      entry["modes"] = .string(found)
+    }
+    return .object(entry)
   }
 
-  /// The input paths a command names (`RUN cp ${input.disc}/x …`), each by its
-  /// fingerprint, as a command reads what it names.
-  func inputPathsRead(_ node: PlannedStep) -> [JSONValue] {
-    guard ["RUN", "START"].contains(node.keyword), let command = node.arguments.first else {
-      return []
-    }
-    let text = command.jsonText
-    var found: [JSONValue] = []
-    for path in plan.inputAccess.paths.sorted() where path != "*" && text.contains(path) {
+  /// What a command may read outside the tree, as it could read any of it: every allowed
+  /// path, by its hash, and every input's path, by its fingerprint, whether or not the
+  /// command names it (docs/building/layers.md § "What a source adds to a key").
+  func pathsReadByCommand(_ node: PlannedStep) -> [JSONValue] {
+    guard ["RUN", "START"].contains(node.keyword) else { return [] }
+    var found = allowedPaths()
+    for path in plan.inputAccess.paths.sorted() where path != "*" {
       let fingerprint = (try? hashing.fingerprint(URL(fileURLWithPath: path))) ?? "unreadable"
       found.append(["path": .string(path), "fingerprint": .string(fingerprint)])
     }
     return found
+  }
+
+  /// Whether a node mounts a session store writable, or puts one in place for the steps
+  /// beside it: what it writes there is gone by the next build, so it's never restored
+  /// (docs/building/layers.md § "Build layers" - a step that writes a session store).
+  func writesSessionStore(_ node: PlannedStep) -> Bool {
+    Self.mounts(of: node).contains { mount in
+      guard mount.kind == .store, !mount.snapshot, let (name, _) = mount.storeSource,
+        let store = node.stores[name]
+      else { return false }
+      return store.retention == .session
+    }
   }
 
   /// Whether a path is an input's, or in one.
@@ -211,6 +239,15 @@ extension KeyWorker {
         app: appID, key: store.key, retention: store.retention, sharedBy: store.sharedBy,
         lock: store.lock, roots: roots, session: session)
     else { return nil }
+    if store.retention == .session {
+      // Made by this build, so its times are new each build: what it holds is hashed,
+      // uncached, so a step reading what an earlier step wrote there can be restored.
+      guard
+        let hash = try? Checksum.ofSynchronously(Access.realPath(location.contents)).description
+      else { return nil }
+      entry["sha256"] = .string(hash)
+      return .object(entry)
+    }
     guard let fingerprint = try? hashing.fingerprint(location.contents) else { return nil }
     entry["fingerprint"] = .string(fingerprint)
     return .object(entry)
@@ -268,7 +305,7 @@ extension KeyWorker {
       var file: URL?
       if let contents {
         file = contents.appending(path: path)
-      } else if layers.has(key) {
+      } else if readsLayers, layers.has(key) {
         file = layers.folder(key).appending(path: "tree").appending(path: "Contents")
           .appending(path: path)
       } else if let added = addedBefore[index]?[position][path] {
@@ -303,24 +340,31 @@ extension KeyWorker {
     return found
   }
 
-  /// What a node's tree has from files of the Mac's an `ADD` put there, after it.
+  /// What a node's tree has from files of the Mac's an `ADD` put there, after it. An
+  /// `ADD` of anything else (a folder, a URL, another stage's path, an archive unpacked)
+  /// may cover what's under its destination, so what's there is forgotten.
   func addedFiles(_ node: PlannedStep, to added: [String: URL]) -> [String: URL] {
     var added = added
-    guard node.arguments.count == 2, let source = node.arguments[0].stringValue,
-      let destination = node.arguments[1].stringValue, source.hasPrefix("/"),
-      !node.options.contains(where: { $0.name == "unpack" })
-    else { return added }
+    guard let destination = node.arguments.last?.stringValue else { return [:] }
     var isFolder: ObjCBool = false
-    guard FileManager.default.fileExists(atPath: source, isDirectory: &isFolder),
+    if node.arguments.count == 2, let source = node.arguments[0].stringValue,
+      source.hasPrefix("/"), !node.options.contains(where: { $0.name == "unpack" }),
+      FileManager.default.fileExists(atPath: source, isDirectory: &isFolder),
       !isFolder.boolValue
-    else { return added }
-    let target =
-      destination.hasSuffix("/")
-      ? destination + (source as NSString).lastPathComponent : destination
-    if let normalized = try? AppPath.normalize(target) {
+    {
+      let target =
+        destination.hasSuffix("/")
+        ? destination + (source as NSString).lastPathComponent : destination
+      guard let written = try? AppPath.normalize(target) else { return [:] }
+      let normalized = SourceHashing.trimmed(written)
+      added = added.filter { $0.key != normalized && !$0.key.hasPrefix(normalized + "/") }
       added[normalized] = URL(fileURLWithPath: source)
+      return added
     }
-    return added
+    guard let normalized = try? AppPath.normalize(destination) else { return [:] }
+    let covered = SourceHashing.trimmed(normalized)
+    if covered.isEmpty || covered == "." || covered == "/" { return [:] }
+    return added.filter { $0.key != covered && !$0.key.hasPrefix(covered + "/") }
   }
 
   /// A step's mounts: a `RUN`'s `--mount`s, a `MOUNT`'s own.

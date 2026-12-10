@@ -14,7 +14,8 @@ first; the code implements them.
 ```sh
 Scripts/check            # build and test both packages, then lint: what CI runs
 Scripts/check --clean    # the same, then remove both .build folders (disk space)
-Scripts/format           # format every Swift file in place
+Scripts/format           # format every Swift file in place, then write the builder's revision
+Scripts/rebuild-revision # write the builder's revision (layer keys hold it) after Sources/ changes
 Scripts/rebuild-launcher # rebuild the checked-in launcher after its sources change (format first)
 Scripts/rebuild-icon     # recompile the generic app icon after assets/GenericWrappIcon.icon changes
 swift test               # the root package's tests only

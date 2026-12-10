@@ -12,7 +12,7 @@ struct Store: CommandGroup {
     @Option(help: "A line for each store, or one JSON document.") var format: PlanFormat = .plain
 
     func execute() async throws {
-      let wrappa = try Wrappa()
+      let wrappa = try makeWrappa()
       let stores = try await reportingFailure { try await wrappa.stores.list() }
       switch format {
       case .plain:
@@ -65,7 +65,7 @@ struct Store: CommandGroup {
     func execute() async throws {
       let sharing: Stores.Sharing =
         if let app { .app(app) } else if allApps { .allApps } else { .shared }
-      let wrappa = try Wrappa()
+      let wrappa = try makeWrappa()
       do {
         try await wrappa.stores.remove(
           key: key, sharing: sharing,

@@ -22,8 +22,10 @@ The download cache holds the downloads that are pinned by their SHA-256: an
 asked for with a `checksum`
 ([extensions/extension-protocol.md § "`download`: getting a file"](../extensions/extension-protocol.md#download-getting-a-file)). As the hash says what the file holds, the hash is
 all that's needed to find it again. An `ADD` of a URL without `--checksum` isn't
-cached: nothing names it before it's downloaded, so it's downloaded each time
-its step runs.
+cached: nothing names it before it's downloaded, so it's downloaded on every
+build, as the build works out its step's [layer](../glossary.md#layer) key
+([layers.md § "What a source adds to a key"](layers.md#what-a-source-adds-to-a-key)),
+and the step adds that file.
 
 - **Downloads are kept by their hash**, in
   `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once

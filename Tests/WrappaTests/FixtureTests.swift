@@ -238,8 +238,10 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
 
   /// The build's events as an `events.json` expects them, when the case has one
   /// (Tests/Fixtures/README.md, under "Events"); a `log.json` is checked the same way.
+  /// `context`, such as what the build logged, is added to a failure's message.
   func checkEvents(
-    _ events: [WrappaTestSupport.JSONValue], file: URL, placeholders: [String: String]
+    _ events: [WrappaTestSupport.JSONValue], file: URL, placeholders: [String: String],
+    context: String = ""
   ) {
     guard FileManager.default.fileExists(atPath: file.path(percentEncoded: false)),
       let expected = try? WrappaTestSupport.JSONValue(data: Data(contentsOf: file))
@@ -248,7 +250,7 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
     let difference = JSONSubset.eventsDifference(expected: expected, events: events)
     #expect(
       difference == nil,
-      "\(difference!)\nevents:\n\(events.map { "\($0)" }.joined(separator: "\n"))")
+      "\(difference!)\nevents:\n\(events.map { "\($0)" }.joined(separator: "\n"))\n\(context)")
   }
 
   /// The built app as `app.json` describes it: `files` (each with its `mode`),

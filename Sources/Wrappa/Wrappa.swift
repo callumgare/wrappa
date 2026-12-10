@@ -72,8 +72,8 @@ public final class Wrappa: Sendable {
   ) async throws -> BuiltApp {
     let plan = try await planWithoutKeys(request)
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
-    // background, so a build never waits for it.
-    defer { pruneInBackground() }
+    // background, so a build never waits for it; never with the cache off.
+    defer { if request.cache == .all { pruneInBackground() } }
     let outputEvents = request.outputEvents
     let builder = Builder(
       wrappa: self, request: request, plan: plan, buildID: UUID().uuidString.lowercased(),
@@ -118,17 +118,32 @@ public final class Wrappa: Sendable {
     }
   }
 
-  /// What works out a plan's layer keys (docs/building/layers.md).
+  /// What works out a plan's layer keys (docs/building/layers.md). A plan only reads the
+  /// hash cache and the interpreter record; a build writes them when it keeps layers.
   func keyWorker(
-    _ plan: Plan, request: BuildRequest, session: String? = nil,
+    _ plan: Plan, request: BuildRequest, session: String? = nil, building: Bool = false,
     fetch: ((String) async throws -> Fetched?)? = nil
   ) -> KeyWorker {
     var access = (try? planningRequest(request).access) ?? Access()
     access.paths += plan.inputAccess.paths
+    let real = { (url: URL) in Access.realPath(url.standardizedFileURL).path(percentEncoded: false)
+    }
+    // docs/building/layers.md § "What a source adds to a key" - an allowed path's hash
+    // leaves out the Wrappfiles (each step's text is in its key) and the app being built.
+    let folder = request.wrappfile.standardizedFileURL.deletingLastPathComponent()
+    var leavingOut: Set<String> = [real(request.wrappfile)]
+    for step in (plan.stages.flatMap(\.steps) + plan.buildEnd).flatMap(\.executed) {
+      let file = step.at.file
+      leavingOut.insert(
+        real(file.hasPrefix("/") ? URL(fileURLWithPath: file) : folder.appending(path: file)))
+    }
+    if let destination = request.destination { leavingOut.insert(real(destination.url)) }
     return KeyWorker(
-      plan: plan, caches: configuration.caches.folder, roots: configuration.roots,
+      plan: plan, caches: configuration.cachesFolder, roots: configuration.roots,
       resolver: ProgramResolver(searchPath: configuration.searchPath.folders, access: access),
-      session: session, fetch: fetch)
+      session: session, allowed: request.access.anyPath ? [] : request.access.paths.map(real),
+      leavingOut: leavingOut, writesCaches: building && request.cache == .all,
+      readsLayers: !building || request.cache == .all, fetch: fetch)
   }
 
   func planningRequest(_ request: BuildRequest) throws -> PlanningRequest {

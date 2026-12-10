@@ -166,8 +166,8 @@ extension Builder {
       planned.keyword == "START" || !planned.signals.isEmpty
       ? StepSignalHooks(bus: bus, planned: planned, step: step, contents: contents) : nil
     let stages = built.byName(plan)
-    var prefetched = built.keys.failed.mapValues { Result<URL, any Error>.failure($0) }
-    for (url, got) in built.keys.fetched { prefetched[url] = .success(got.file) }
+    var prefetched = built.keys.failed.mapValues { Result<Prefetched, any Error>.failure($0) }
+    for (url, got) in built.keys.fetched { prefetched[url] = .success(got) }
     let running = Task {
       try await self.run(
         planned, step: step, contents: contents, work: run.work, stages: stages,
@@ -316,7 +316,11 @@ extension Builder {
         explainMiss(planned, step: step, key: key, inputs: inputs, built: built)
       }
       try await runStep(planned, step: step, in: tree, run: run, built: built)
-      built.recordSlot(planned, key: key, inputs: inputs, stage: step.stage)
+      // docs/building/layers.md § "Build layers" - with the cache off, nothing of the
+      // layer cache is read or written, what explains a miss included.
+      if request.cache == .all {
+        built.recordSlot(planned, key: key, inputs: inputs, stage: step.stage)
+      }
       return
     }
     try Task.checkCancellation()

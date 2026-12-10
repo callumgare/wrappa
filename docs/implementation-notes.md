@@ -87,6 +87,18 @@ above `WrappaRuntime` stay internal.
     revision (catches sources changed without a rebuild), and the bundled
     binary reports the library's revision (catches a mismatched binary).
     Both are needed.
+  - **The builder's revision is separate** (agreed, 2026-12-10). A layer key
+    holds the builder's revision
+    ([building/layers.md § "Build layers"](building/layers.md#build-layers)),
+    which must change with any of wrappa's code, the builder's and the
+    planner's included, or a fixed bug's layers would still be restored.
+    `Scripts/rebuild-revision` writes a hash of `Package.swift` and
+    everything under `Sources/` into `Sources/Wrappa/BuilderRevision.swift`,
+    and a test fails while it's stale. It's kept apart from the launcher's,
+    so a builder change doesn't need the launcher rebuilt; `Scripts/format`
+    and `Scripts/rebuild-launcher` run it. It's one revision for all of
+    wrappa, not one for each instruction: coarser than the spec allows, so
+    any change to wrappa makes every old layer unrestorable.
   - **wrappa finds the resource bundle itself**, rather than through
     `Bundle.module`, which looks only beside the main executable and calls
     `fatalError` when it's missing. A caller adds nothing to its build,
@@ -101,6 +113,16 @@ above `WrappaRuntime` stay internal.
     `binaryTarget` downloaded from a release (it needs a plugin to copy it
     in, and a checksum updated each release; worth it only if repo size
     comes to matter).
+
+## Testing the CLI
+
+*Agreed, 2026-12-10.* The CLI's tests run the built `wrappa`, which must never
+touch the account's caches, stores or downloads, nor `/Library/Caches`. The
+CLI reads `WRAPPA_TEST_ROOT`, which only its tests set, and puts everything
+wrappa keeps under that folder (`Configuration.isolate(under:)`, an
+`@_spi(Testing)` call): a home, whose `Library/Caches/wrappa/` the caches
+follow, a shared download cache and a temporary folder. It's a test hook, not
+a feature, so the CLI's reference doesn't document it.
 
 ## Code instructions
 

@@ -1,1 +1,1 @@
-{"files": {"Resources/a.txt": {"contents": "a\n"}, "Resources/b.txt": {"contents": "b, changed\n"}}}
+{"files": {"Resources/a.txt": {"contents": "a\n"}, "Resources/b-renamed.txt": {"contents": "b\n"}, "Resources/b.txt": {"$absent": true}}}

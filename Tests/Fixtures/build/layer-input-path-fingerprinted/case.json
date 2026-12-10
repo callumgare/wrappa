@@ -1,9 +1,10 @@
 {
   "cites": [
+    "docs/building/layers.md § \"What a source adds to a key\" - every input's path, for a RUN or START, whether or not its command names it, is in its key as its fingerprint",
     "docs/building/layers.md § \"What a source adds to a key\" - a file or folder an input's path gives is in the key as its fingerprint",
     "docs/building/layers.md § \"What a source adds to a key\" - a fingerprint is quick to read and changes when the contents do: for a folder, each entry beneath it by its path, kind, size and modification time"
   ],
-  "about": "A folder an input's path gives is fingerprinted, not hashed: unchanged, the build is restored entirely; with a file in it touched (its contents the same), the steps from the ADD run again.",
+  "about": "A folder an input's path gives is fingerprinted, not hashed: unchanged, the build is restored entirely; with a file in it touched (its contents the same), the steps from the ADD run again. The first RUN runs again too once the file changes, as every RUN is keyed on what it could read.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {"disc": "$CASE_DIR/disc"}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [

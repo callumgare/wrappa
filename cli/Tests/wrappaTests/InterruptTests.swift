@@ -41,7 +41,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-interrupt-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-    defer { try? FileManager.default.removeItem(at: folder) }
+    defer { removeFolder(folder) }
     // The sleep's length is its tag: no other process has it on its command line.
     let tag = "86400.\(UInt32.random(in: 100_000_000...999_999_999))"
     try """
@@ -63,6 +63,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
       "json",
     ]
     build.currentDirectoryURL = folder
+    build.environment = testEnvironment(root: folder.appending(path: "root"))
     build.standardOutput = try FileHandle(forWritingTo: outputFile)
     build.standardError = try FileHandle(forWritingTo: errorFile)
     build.standardInput = FileHandle.nullDevice

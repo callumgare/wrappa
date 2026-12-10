@@ -13,7 +13,7 @@ struct Clean: CommandGroup {
     @Flag(help: "Remove only the layers the pruning policy would.") var prune = false
 
     func execute() async throws {
-      let wrappa = try Wrappa()
+      let wrappa = try makeWrappa()
       let prune = self.prune
       try await reportingFailure {
         if prune {

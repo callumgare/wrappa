@@ -9,9 +9,11 @@ import WrappaExtensionKit
 ///
 /// `<root>/<key>/` holds `tree/` (the stage's app folder), `layer.json` (its key's inputs,
 /// stage, when it was made, its size) and `used`, whose modification time is when a build
-/// last used it. A layer is made in `.tmp-<random>/` and renamed into place under an
-/// exclusive lock on `.locks/<key>`; a build restoring one holds a shared lock on it,
-/// which a pruner, taking it exclusively without waiting, skips.
+/// last used it. A layer is made in `.tmp-<pid>-<random>/`, named for the process making
+/// it, and renamed into place under an exclusive lock on `.locks/<key>`; a build restoring
+/// one holds a shared lock on it, which a pruner, taking it exclusively without waiting,
+/// skips, as does a build keeping a layer for the same key (the layer is there already).
+/// Hard links in a tree aren't kept as links: each becomes a file of its own.
 package struct LayerStore: Sendable {
   /// The layer cache's folder.
   package let root: URL
@@ -113,7 +115,7 @@ package struct LayerStore: Sendable {
     let manager = FileManager.default
     try manager.createDirectory(at: root, withIntermediateDirectories: true)
     let making = root.appending(
-      path: ".tmp-\(UUID().uuidString)", directoryHint: .isDirectory)
+      path: ".tmp-\(getpid())-\(UUID().uuidString)", directoryHint: .isDirectory)
     try manager.createDirectory(at: making, withIntermediateDirectories: true)
     defer { try? AppTree.removeTree(making) }
     let placed = try place(app, at: making.appending(path: "tree", directoryHint: .isDirectory))
@@ -125,7 +127,9 @@ package struct LayerStore: Sendable {
       to: making.appending(path: "layer.json"))
     manager.createFile(
       atPath: making.appending(path: "used").path(percentEncoded: false), contents: nil)
-    guard let lock = try lock(key, exclusive: true) else { return nil }
+    // Not waited for: a build restoring this key holds it shared for its whole run, and
+    // then the layer is there already, so this copy is thrown away.
+    guard let lock = try lock(key, exclusive: true, wait: false) else { return nil }
     defer { lock.release() }
     guard !has(key) else { return nil }
     // A folder left half removed under this name is moved aside first.
@@ -226,15 +230,19 @@ package struct LayerStore: Sendable {
   }
 
   /// Removes a layer unless a build is using it: false when it's in use.
+  /// With `removingLock`, its lock's file goes too, while it's held: a build that opened
+  /// the old file finds no layer once it has the lock, as it looks again then.
   @discardableResult
-  package func remove(_ key: String) throws -> Bool {
+  package func remove(_ key: String, removingLock: Bool = false) throws -> Bool {
     guard let lock = try lock(key, exclusive: true, wait: false) else { return false }
     defer { lock.release() }
     let target = folder(key)
-    guard FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) else {
-      return true
+    if FileManager.default.fileExists(atPath: target.path(percentEncoded: false)) {
+      try discard(target)
     }
-    try discard(target)
+    if removingLock {
+      unlink(root.appending(path: ".locks/\(key)").path(percentEncoded: false))
+    }
     return true
   }
 
@@ -245,15 +253,20 @@ package struct LayerStore: Sendable {
     guard rename(target.path(percentEncoded: false), aside.path(percentEncoded: false)) == 0 else {
       throw LayerError("can't remove \(target.path(percentEncoded: false)): \(errnoText())")
     }
-    try AppTree.removeTree(aside)
+    // Once aside, it's gone from the cache: another process clearing leftovers may be
+    // removing it too, and what's left is cleared later.
+    try? AppTree.removeTree(aside)
   }
 
-  /// Removes every layer no build is using, and what explains misses; returns the keys
-  /// left as they're in use (docs/cli.md § "wrappa clean layers").
+  /// Removes every layer no build is using, their locks' files, and what explains misses;
+  /// returns the keys left as they're in use (docs/cli.md § "wrappa clean layers").
   @discardableResult
   package func removeAll() throws -> [String] {
     var busy: [String] = []
-    for entry in entries() where !(try remove(entry.key)) {
+    for entry in entries() {
+      if try remove(entry.key, removingLock: true) {
+        continue
+      }
       busy.append(entry.key)
     }
     try? AppTree.removeTree(root.appending(path: "slots"))
@@ -295,19 +308,15 @@ package struct LayerStore: Sendable {
     return removed
   }
 
-  /// Layers half made or half removed by a build that crashed, an hour after, and slot
-  /// records unused for longer than `maxAge`.
+  /// Layers half removed, and half made by a process that's gone (one still running may
+  /// be copying across volumes, however long it takes), and slot records unused for
+  /// longer than `maxAge`.
   private func removeLeftovers(olderThan maxAge: TimeInterval?, now: Date) {
     let manager = FileManager.default
     let names = (try? manager.contentsOfDirectory(atPath: root.path(percentEncoded: false))) ?? []
-    for name in names where name.hasPrefix(".tmp-") || name.hasPrefix(".trash-") {
-      let url = root.appending(path: name)
-      let modified =
-        (try? manager.attributesOfItem(atPath: url.path(percentEncoded: false)))?[
-          .modificationDate] as? Date ?? now
-      if name.hasPrefix(".trash-") || now.timeIntervalSince(modified) > 3600 {
-        try? AppTree.removeTree(url)
-      }
+    for name in names where name.hasPrefix(".trash-") || Self.isAbandoned(name, now: now, in: root)
+    {
+      try? AppTree.removeTree(root.appending(path: name))
     }
     guard let maxAge else { return }
     let slots = root.appending(path: "slots", directoryHint: .isDirectory)
@@ -319,6 +328,21 @@ package struct LayerStore: Sendable {
           .modificationDate] as? Date ?? now
       if now.timeIntervalSince(modified) > maxAge { try? manager.removeItem(at: url) }
     }
+  }
+
+  /// Whether a `.tmp-<pid>-<random>` folder's maker is gone. One without a pid, as an
+  /// older wrappa named them, is taken as gone an hour after it was last changed.
+  static func isAbandoned(_ name: String, now: Date, in root: URL) -> Bool {
+    guard name.hasPrefix(".tmp-") else { return false }
+    let parts = name.dropFirst(".tmp-".count).split(separator: "-", maxSplits: 1)
+    if parts.count == 2, let pid = Int32(parts[0]), pid > 0 {
+      return kill(pid, 0) != 0 && errno == ESRCH
+    }
+    let modified =
+      (try? FileManager.default.attributesOfItem(
+        atPath: root.appending(path: name).path(percentEncoded: false)))?[.modificationDate]
+      as? Date ?? now
+    return now.timeIntervalSince(modified) > 3600
   }
 
   // MARK: Slots
