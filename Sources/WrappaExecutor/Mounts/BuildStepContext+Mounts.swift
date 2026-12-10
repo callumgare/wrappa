@@ -294,11 +294,16 @@ extension BuildStepContext {
   /// write, with what its mounts and `stores` needs let it write; its own implementation,
   /// the paths and programs its needs name and the stores it reads, to read and run; the
   /// network only with `network-access`. Never what the build may read but it didn't say
-  /// it needs (docs/isolation.md § "Executable handlers' sandbox").
-  package func handlerSandbox(own: [URL], exact: [URL], network: Bool) async -> SandboxProfile {
+  /// it needs (docs/isolation.md § "Executable handlers' sandbox"). A download's, with no
+  /// tree, writes only its temporary folder and what its needs let it write
+  /// (docs/extensions/extension-protocol.md § "Resolving").
+  package func handlerSandbox(own: [URL], exact: [URL], network: Bool, tree: Bool = true) async
+    -> SandboxProfile
+  {
     let outside = placedOutside + (await mounts?.outside ?? [])
+    let written = tree ? [contents.deletingLastPathComponent(), temporary] : [temporary]
     return SandboxProfile(
-      readWrite: [contents.deletingLastPathComponent(), temporary] + outside + grantedWrites,
+      readWrite: written + (tree ? outside : []) + grantedWrites,
       readOnly: own + reads + programPaths + grantedReads, network: network,
       exact: exact + programLinks)
   }

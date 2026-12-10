@@ -101,7 +101,12 @@ extension Builder {
       let written = URL(fileURLWithPath: place.filled(destination))
       try FileManager.default.createDirectory(
         at: written.deletingLastPathComponent(), withIntermediateDirectories: true)
-      try await runHandling(handling, at: place)
+      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree:
+      // its steps run in one of their own, which they must leave empty.
+      let (own, tree) = try downloadPlace(place)
+      defer { try? FileManager.default.removeItem(at: tree.deletingLastPathComponent()) }
+      try await runHandling(handling, at: own)
+      try Self.leftNoTree(tree, by: handling.by, url: url)
       let taken = try HandlerOutput.take(
         written, in: place.temporary, aside: place.aside, by: handling.by, url: url)
       defer { try? FileManager.default.removeItem(at: taken.deletingLastPathComponent()) }
@@ -113,9 +118,12 @@ extension Builder {
     let folder = place.temporary.appending(
       path: "\(scheme)-download-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree,
+    // nor are its calls: they run in one of their own, which they must leave empty.
+    let (own, tree) = try downloadPlace(place)
+    defer { try? FileManager.default.removeItem(at: tree.deletingLastPathComponent()) }
     var request = ExecuteRequest(
-      name: scheme, phase: .build, input: .null, tree: place.execute.contents, temp: folder,
-      granted: [:])
+      name: scheme, phase: .build, input: .null, tree: tree, temp: folder, granted: [:])
     request.provider = .pathScheme
     request.action = "download"
     request.path = url
@@ -123,7 +131,8 @@ extension Builder {
     // execute step's are: its network-access allowed as any request is, pinned or not.
     let answer = try await work(
       implementation, request: request, handling: handling,
-      named: "the path scheme \(handling.by)", at: place)
+      named: "the path scheme \(handling.by)", at: own)
+    try Self.leftNoTree(tree, by: handling.by, url: url)
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
       throw ExecuteFailed(
         "the path scheme \(handling.by) answered download of \(url) with no file or folder: "
@@ -137,8 +146,48 @@ extension Builder {
     try FileManager.default.moveItem(at: taken, to: file)
   }
 
-  /// A path scheme's program's `download`, part of the step: under the step's sandbox,
-  /// granted what its `resolve` said it needs, each checked again, its declared calls run
+  /// Where a download's steps and calls run: as the step's place, but with a tree of
+  /// their own, empty, outside the step's, so that whether the file was in the download
+  /// cache never changes the step's tree (docs/extensions/extension-protocol.md
+  /// § "Resolving"). Answers the place and its tree's `Contents/`.
+  func downloadPlace(_ place: HandlingPlace) throws -> (HandlingPlace, URL) {
+    let tree = place.execute.work.appending(
+      path: "download-trees/\(UUID().uuidString)/Contents", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: tree, withIntermediateDirectories: true)
+    var own = place
+    own.execute.contents = tree
+    return (own, tree)
+  }
+
+  /// Fails, naming what it wrote, unless a download's steps and calls left their tree
+  /// empty: a download has no tree to write.
+  static func leftNoTree(_ tree: URL, by: String, url: String) throws {
+    let manager = FileManager.default
+    var written: [String] = []
+    let walk = manager.enumerator(atPath: tree.path(percentEncoded: false))
+    while let next = walk?.nextObject() as? String, written.count < 3 {
+      var isFolder: ObjCBool = false
+      let full = tree.appending(path: next).path(percentEncoded: false)
+      if !manager.fileExists(atPath: full, isDirectory: &isFolder) || !isFolder.boolValue {
+        written.append(next)
+      }
+    }
+    if written.isEmpty,
+      let top = try? manager.contentsOfDirectory(atPath: tree.path(percentEncoded: false)),
+      let first = top.first
+    {
+      written.append(first)
+    }
+    guard written.isEmpty else {
+      throw ExecuteFailed(
+        "the path scheme \(by)'s download of \(url) wrote to the tree "
+          + "(\(written.joined(separator: ", "))), but a download has no tree: what it writes "
+          + "goes in its temporary folder")
+    }
+  }
+
+  /// A path scheme's program's `download`, part of the step: under the step's sandbox, but
+  /// for its tree, granted what its `resolve` said it needs, each checked again, its declared calls run
   /// as planned and its declared downloads fetched, as an execute step's are; it has no
   /// signals, nor is it a process (docs/extensions/extension-protocol.md § "Resolving").
   func work(
@@ -151,7 +200,7 @@ extension Builder {
     var request = request
     request.granted = granted
     let sandbox = await context.handlerSandbox(
-      own: implementation.own, exact: implementation.exact, network: made.network)
+      own: implementation.own, exact: implementation.exact, network: made.network, tree: false)
     let searchPath = try await context.usePrograms([])
     let environment = [
       "PATH": (implementation.pathFolders + made.searchPath + searchPath)

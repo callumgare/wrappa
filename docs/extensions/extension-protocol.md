@@ -431,7 +431,14 @@ What wrappa does with the path depends on its scheme:
   `download`, so not when the file is taken from the download cache
   instead (clarified 2026-12-10). A `mounts` need fails the plan (`refused`): a
   download is given no tree to mount into, only `temp` (clarified
-  2026-12-10).
+  2026-12-10). Nor are its calls given one, so whether the file came from
+  the download cache never changes the step's tree: in a build, each runs
+  in a tree of its own, empty, which it must leave so. A call to an
+  instruction that always writes the tree (`ADD`, `EDIT`, `APP`, `MOUNT`)
+  fails the plan (`refused`); one that writes it anyway, as a `RUN` whose
+  command does, fails the step. The handler's own process can't write the
+  step's tree either, and a block's download steps run in a tree of their
+  own as its calls do (clarified 2026-12-11).
 - **Its `download`** answers the **file or folder** it wrote in `temp`,
   which must be its own there, or the download fails: not a link, nor a
   file with another name (a hard link), at its top or inside a folder,

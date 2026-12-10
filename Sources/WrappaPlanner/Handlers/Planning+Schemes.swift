@@ -264,6 +264,10 @@ extension Planning {
       at: location)
   }
 
+  /// The instructions that always write a build step's tree, which a download's call
+  /// can't be.
+  static let writesTree: Set<String> = ["ADD", "EDIT", "APP", "MOUNT"]
+
   /// A path a program answered as its own: its download, with what it needs and the
   /// calls it makes.
   private mutating func ownDownload(
@@ -307,6 +311,21 @@ extension Planning {
           params: registration.params))
       expansion = outside
       guard let made else { return nil }
+      // docs/extensions/extension-protocol.md § "Resolving" - a download is given no tree,
+      // nor are its calls: one that always writes the tree fails the plan; another that
+      // writes it fails the step.
+      if !flow.inLaunch,
+        let writes = made.calls.flatMap(\.executed).first(where: {
+          Self.writesTree.contains($0.keyword)
+        })
+      {
+        refuse(
+          useName,
+          "its download calls \(writes.keyword), which writes the tree, but a download is "
+            + "given no tree, nor are its calls: what it writes goes in its temporary folder",
+          at: location)
+        return nil
+      }
       (handling.calls, handling.declared) = made
     }
     return .download(handling)

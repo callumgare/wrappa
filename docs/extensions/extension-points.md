@@ -388,7 +388,12 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   a path in the step's temporary folder to write the file or folder to. Its
   steps are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
-  and grants, and keep no layer.
+  and grants, and keep no layer. Unlike an unpacker's, they're given no
+  tree, as no download is: they run in a tree of their own, empty, and a
+  step that leaves something there fails the step, so whether the file came
+  from the download cache never changes the step's tree (clarified
+  2026-12-11;
+  [extension-protocol.md § "Resolving"](extension-protocol.md#resolving)).
 - **An executable handler downloads the paths it resolves to its own
   scheme**, saying when it resolves them what it will reach and call
   ([executable-handlers.md § "Path schemes"](executable-handlers.md#path-schemes)).
