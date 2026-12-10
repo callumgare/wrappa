@@ -69,7 +69,24 @@ public final class Wrappa: Sendable {
     let keys = keyWorker(plan, request: request)
     await keys.workOut()
     keys.fill(&plan)
+    // docs/building/planning.md § "The space it needs" - by volume, a lower bound.
+    plan.space = SpaceEstimate(
+      plan: plan, caches: configuration.caches.folder,
+      destination: request.destination?.url, downloads: downloadFolders, layers: layerStore
+    ).estimate()
     return plan
+  }
+
+  /// The folders the download cache looks in, as a plan reads them, making nothing.
+  var downloadFolders: [URL] {
+    switch configuration.caches {
+    case .isolated(let folder): [folder.appending(path: "downloads", directoryHint: .isDirectory)]
+    case .standard:
+      [
+        configuration.roots.sharedDownloads,
+        configuration.roots.accountCaches.appending(path: "downloads", directoryHint: .isDirectory),
+      ]
+    }
   }
 
   /// The plan, its steps' layer keys not worked out yet.
