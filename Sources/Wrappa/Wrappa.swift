@@ -25,7 +25,35 @@ public final class Wrappa: Sendable {
   /// removing theirs left: each whose lock is free (docs/swift-api.md § "Configuring").
   public init(configuration: Configuration = Configuration()) throws {
     self.configuration = configuration
+    try Self.checkWritable(configuration.cachesFolder)
     StagingPlaces(caches: configuration.cachesFolder).removeAbandoned()
+  }
+
+  /// Fails with `invalid-request` for a caches folder that can't be written: the folder,
+  /// or, when it isn't there yet, the nearest folder above it that is, which it would be
+  /// made in (docs/swift-api.md § "Configuring" - `init` throws for a configuration that
+  /// can't work, such as a cache folder that can't be written).
+  static func checkWritable(_ caches: URL) throws {
+    var existing = caches.standardizedFileURL
+    var isFolder: ObjCBool = false
+    // Without a trailing slash, which a file's path would fail with.
+    while !FileManager.default.fileExists(
+      atPath: existing.path(percentEncoded: false).trimmingSlash, isDirectory: &isFolder),
+      existing.pathComponents.count > 1
+    {
+      existing.deleteLastPathComponent()
+    }
+    let path = existing.path(percentEncoded: false).trimmingSlash
+    let problem: String? =
+      !isFolder.boolValue
+      ? "\(path) isn't a folder"
+      : access(path, W_OK | X_OK) != 0 ? "\(path) can't be written" : nil
+    if let problem {
+      throw WrappaError(
+        code: .invalidRequest,
+        summary:
+          "the caches folder \(caches.path(percentEncoded: false)) can't be used: \(problem)")
+    }
   }
 
   /// `wrappa lint`: checks a Wrappfile, all of it, and plans its target when nothing

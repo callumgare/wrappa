@@ -108,6 +108,14 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
   (`--allow-path`, `--allow-net-req`), `app` (`--app-id`, `--icon`),
   `signing` (`--sign`), `cache`, `lockWait` and `destination` (`--out`,
   `--force`). `lint` and `plan` take the same value and read what they need.
+  Its JSON form uses wrappa's kebab-case names: `wrappfile`, `target`,
+  `inputs` (each `{"text": …}`, `{"value": …}`, `{"host-relative-path":
+  …}` or `{"url": …}`), `access` (`paths`, `any-path`, `requests`), `app`
+  (`id`, `icon`), `signing` (`"ad-hoc"` or `{"identity": …}`), `cache`
+  (`all`, `off`), `lock-wait` in seconds, `output-events`, and
+  `destination` (`url`, `replacing`: `same-bundle-id`, `anything` or
+  `never`); a URL is its text. Only `wrappfile` is needed; what's left out
+  is the default.
 - **An input's value** ([wrappfile/input.md](wrappfile/input.md)) is one of:
   - **`.text(String)`**, which a string literal makes, read by the input's
     [kind](glossary.md#kind) exactly as `--input` reads text, so a relative
@@ -157,8 +165,11 @@ let plan = try await wrappa.plan(request)
   schemas, what it records (the app's id, name, icon, entitlements and
   executable, and its [launch](glossary.md#launch), none for an app with
   `APP --executable`), its space estimate, and its warnings. Problems are
-  thrown. `Plan` is `Decodable`, for reading a recorded one, and never
-  made by a caller.
+  thrown. `Plan` is `Decodable`, for reading a recorded one, from its JSON
+  form (`wrappa-plan/1`, [building/planning.md § "Its schema"](building/planning.md#its-schema)),
+  and never made by a caller. A decoded plan has what the JSON holds but
+  a step's `programs`, which aren't read back, and is for reading, not
+  building; the JSON doesn't record where the `LAUNCH` is written.
 - **A signal's schema** is the JSON form of its `FIELD`s, for a caller to
   check against the shape it expects before building; the order its
   triggers arrive in isn't promised

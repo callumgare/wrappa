@@ -1,0 +1,208 @@
+import Foundation
+import WrappaExtensionKit
+import WrappaRuntime
+import WrappaSyntax
+
+/// Reading a recorded plan: its JSON form, `wrappa-plan/1`, back into a `Plan`
+/// (docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading a
+/// recorded one; docs/building/planning.md § "Its schema").
+///
+/// What the JSON holds is read back; what the planner keeps for building and the JSON
+/// doesn't hold (what a step's programs resolved to beyond the plan's text, the run
+/// order's triggers and watchers between steps, the stores each step reaches, what an
+/// input allows) is left empty, so a decoded plan is for reading, never for building.
+extension Plan: Decodable {
+  public init(from decoder: any Decoder) throws {
+    try self.init(json: JSONValue(from: decoder), codingPath: decoder.codingPath)
+  }
+
+  /// A plan from its JSON form; fails unless its `format` is `wrappa-plan/1`.
+  package init(json: JSONValue) throws {
+    try self.init(json: json, codingPath: [])
+  }
+
+  private init(json: JSONValue, codingPath: [any CodingKey]) throws {
+    let read = PlanReader(codingPath: codingPath)
+    guard json["format"]?.stringValue == "wrappa-plan/1" else {
+      throw read.error("not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
+    }
+    let stages = try read.array(json["stages"], "stages").map { stage in
+      PlannedStage(
+        name: stage["name"]?.stringValue, from: try read.from(stage["from"]),
+        steps: try read.array(stage["steps"], "steps").map(read.step))
+    }
+    self.init(
+      target: json["target"]?.stringValue, app: try read.app(json["app"]),
+      inputs: json["inputs"]?.objectValue ?? [:], stages: stages,
+      launch: try json["launch"].flatMap { $0 == .null ? nil : try read.launch($0) },
+      warnings: try read.array(json["warnings"], "warnings").map(read.problem),
+      wrappa: json["wrappa"]?.stringValue ?? "")
+    self.stores = try read.array(json["stores"], "stores").map(read.store)
+    self.signals = try read.array(json["signals"], "signals").map(read.signal)
+    self.buildEnd = try read.array(json["build-end"]?["steps"], "build-end").map(read.step)
+    if let space = json["space"], space != .null {
+      self.space = PlannedSpace(
+        volumes: try read.array(space["volumes"], "volumes").map { volume in
+          PlannedSpace.Volume(
+            name: try read.string(volume["volume"], "volume"),
+            path: try read.string(volume["path"], "path"),
+            purpose: try read.string(volume["for"], "for"),
+            atLeast: Int64(try read.number(volume["at-least"], "at-least")))
+        },
+        unknown: try read.array(space["unknown"], "unknown").map {
+          Int(try read.number($0["number"], "number"))
+        })
+    }
+  }
+}
+
+/// Reads a plan's JSON, each failure a `DecodingError` naming what was wrong.
+private struct PlanReader {
+  let codingPath: [any CodingKey]
+
+  func error(_ message: String) -> DecodingError {
+    .dataCorrupted(.init(codingPath: codingPath, debugDescription: message))
+  }
+
+  func array(_ value: JSONValue?, _ name: String) throws -> [JSONValue] {
+    guard let value, value != .null else { return [] }
+    guard let items = value.arrayValue else { throw error("\(name) isn't an array") }
+    return items
+  }
+
+  func string(_ value: JSONValue?, _ name: String) throws -> String {
+    guard let text = value?.stringValue else { throw error("\(name) isn't text") }
+    return text
+  }
+
+  func number(_ value: JSONValue?, _ name: String) throws -> Double {
+    guard let number = value?.numberValue else { throw error("\(name) isn't a number") }
+    return number
+  }
+
+  func location(_ value: JSONValue?) throws -> (SourceLocation, [String]) {
+    guard let value, let file = value["file"]?.stringValue else {
+      throw error("a location has no file")
+    }
+    let location = SourceLocation(
+      file: file, line: Int(value["line"]?.numberValue ?? 0),
+      column: Int(value["column"]?.numberValue ?? 0))
+    return (location, (value["via"]?.arrayValue ?? []).compactMap(\.stringValue))
+  }
+
+  func app(_ value: JSONValue?) throws -> PlannedApp {
+    guard let value, value.objectValue != nil else { throw error("the plan has no app") }
+    let executable = value["executable"]
+    return PlannedApp(
+      id: value["id"]?.stringValue, name: value["name"]?.stringValue,
+      icon: value["icon"]?.stringValue, iconChecksum: nil,
+      launcherRevision: executable?["launcher"]?.stringValue ?? "",
+      entitlements: try array(value["entitlements"], "entitlements").compactMap(\.stringValue),
+      executable: executable?["program"]?.stringValue)
+  }
+
+  func from(_ value: JSONValue?) throws -> PlannedStage.From? {
+    guard let value, value != .null else { return nil }
+    if let stage = value["stage"]?.stringValue { return .stage(stage) }
+    if let path = value["path"]?.stringValue { return .path(path) }
+    throw error("a stage's from is neither a stage nor a path")
+  }
+
+  func step(_ value: JSONValue) throws -> PlannedStep {
+    let (at, via) = try location(value["at"])
+    var step = PlannedStep(
+      keyword: try string(value["keyword"], "keyword"),
+      options: try array(value["options"], "options").map {
+        PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
+      },
+      arguments: try array(value["arguments"], "arguments"), at: at, via: via)
+    if let body = value["body"], body != .null { step.body = try array(body, "body").map(self.step) }
+    if let branches = value["branches"] {
+      step.branches = try array(branches, "branches").map {
+        PlannedBranch(
+          condition: $0["condition"].flatMap { $0 == .null ? nil : $0 },
+          body: try array($0["body"], "body").map(self.step))
+      }
+    }
+    step.condition = value["condition"]
+    step.loopName = value["name"]?.stringValue
+    step.list = value["list"]
+    step.value = value["value"]
+    step.unpacker = value["unpacker"]?.stringValue
+    step.asName = value["as"]?.stringValue
+    if let key = value["key"] {
+      step.keyed = true
+      step.key = key.stringValue
+    }
+    if let searchPath = value["search-path"] {
+      step.searchPath = try array(searchPath, "search-path").compactMap(\.stringValue)
+    }
+    if let alive = value["alive"] {
+      step.alive = try array(alive, "alive").map { entry in
+        let (at, via) = try location(entry["at"])
+        let kind: AliveEntry.Kind = entry["process"] != nil ? .process : .mount
+        return AliveEntry(kind: kind, name: entry[kind.rawValue]?.stringValue, at: at, via: via)
+      }
+    }
+    return step
+  }
+
+  func launch(_ value: JSONValue) throws -> PlannedLaunch {
+    // The JSON doesn't record where the LAUNCH is written.
+    let at = SourceLocation(file: "", line: 0, column: 0)
+    if let program = value["program"] {
+      return PlannedLaunch(
+        form: .program(
+          path: try string(program["path"], "the launch's program"),
+          arguments: try array(program["arguments"], "arguments")), at: at)
+    }
+    if let steps = value["steps"] {
+      return PlannedLaunch(
+        form: .steps(
+          try array(steps, "the launch's steps").map(step),
+          states: value["states"]?.objectValue ?? [:]), at: at)
+    }
+    throw error("the launch is neither a program nor steps")
+  }
+
+  func problem(_ value: JSONValue) throws -> Problem {
+    let at = value["at"].flatMap { $0 == .null ? nil : $0 }
+    return Problem(
+      check: try string(value["check"], "a warning's check"),
+      message: try string(value["message"], "a warning's message"),
+      location: try at.map { try location($0).0 })
+  }
+
+  func store(_ value: JSONValue) throws -> PlannedStore {
+    guard let retention = value["retention"]?.stringValue.flatMap(StoreRetention.init),
+      let sharedBy = value["shared-by"]?.stringValue.flatMap(StoreSharing.init)
+    else { throw error("a store's retention or sharing isn't one wrappa has") }
+    var lock: StoreLockKey?
+    if let found = value["lock"], found != .null {
+      guard let sharing = found["shared-by"]?.stringValue.flatMap(StoreSharing.init) else {
+        throw error("a store's lock's sharing isn't one wrappa has")
+      }
+      lock = StoreLockKey(key: try string(found["key"], "a lock's key"), sharedBy: sharing)
+    }
+    return PlannedStore(
+      names: try array(value["names"], "names").compactMap(\.stringValue),
+      key: try string(value["key"], "a store's key"), retention: retention,
+      sharedBy: sharedBy, lock: lock)
+  }
+
+  func signal(_ value: JSONValue) throws -> PlannedSignal {
+    let name = try string(value["name"], "a signal's name")
+    var triggers: [PlannedTrigger]?
+    if let found = value["triggers"], found != .null {
+      triggers = try array(found, "triggers").map { trigger in
+        let (at, via) = try location(trigger["at"])
+        return PlannedTrigger(
+          signal: name, data: trigger["data"] ?? .null,
+          afterStep: Int(try number(trigger["after-step"], "after-step")), at: at, via: via,
+          key: name)
+      }
+    }
+    return PlannedSignal(
+      name: name, schema: value["schema"] ?? .null, triggers: triggers, key: name, watcher: nil)
+  }
+}

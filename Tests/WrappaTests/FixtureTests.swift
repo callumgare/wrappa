@@ -169,6 +169,13 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         let difference = JSONSubset.difference(
           expected: try fixture.expectedJSON("plan.json"), actual: actual)
         #expect(difference == nil, "\(difference!)\nplan: \(actual)")
+        // docs/swift-api.md § "Checking and planning" - `Plan` is `Decodable`, for reading
+        // a recorded one: read back from its JSON, it has the same JSON, but for what a
+        // step's programs resolved to, which a decoded plan leaves out.
+        let decoded = try JSONDecoder().decode(Plan.self, from: plan.jsonData())
+        #expect(
+          try testJSON(decoded.json).removingKey("programs") == actual.removingKey("programs"),
+          "a plan read back from its JSON differs")
       }
     } catch {
       #expect(expectsError, "failed: \(error)")
@@ -389,5 +396,17 @@ final class EventLog: @unchecked Sendable {
 
   var json: [WrappaTestSupport.JSONValue] {
     lock.withLock { events }.compactMap { try? testJSON($0.json) }
+  }
+}
+
+extension WrappaTestSupport.JSONValue {
+  /// The value with a key removed from every object in it, however deep.
+  fileprivate func removingKey(_ key: String) -> Self {
+    switch self {
+    case .object(let fields):
+      .object(fields.filter { $0.key != key }.mapValues { $0.removingKey(key) })
+    case .array(let items): .array(items.map { $0.removingKey(key) })
+    default: self
+    }
   }
 }

@@ -117,3 +117,169 @@ public struct BuildRequest: Sendable {
     }
   }
 }
+
+// docs/swift-api.md § "Describing a build" - `BuildRequest` is `Codable`, in the JSON form
+// given there: wrappa's own kebab-case names, a URL as its text, `lockWait` in seconds.
+extension BuildRequest: Codable {
+  enum CodingKeys: String, CodingKey {
+    case wrappfile, target, inputs, access, app, signing, destination, cache
+    case lockWait = "lock-wait"
+    case outputEvents = "output-events"
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(wrappfile: try container.decode(URL.self, forKey: .wrappfile))
+    target = try container.decodeIfPresent(String.self, forKey: .target)
+    inputs = try container.decodeIfPresent([String: InputValue].self, forKey: .inputs) ?? [:]
+    access = try container.decodeIfPresent(Access.self, forKey: .access) ?? Access()
+    app = try container.decodeIfPresent(AppOverride.self, forKey: .app) ?? AppOverride()
+    signing = try container.decodeIfPresent(Signing.self, forKey: .signing) ?? .adHoc
+    destination = try container.decodeIfPresent(Destination.self, forKey: .destination)
+    if let seconds = try container.decodeIfPresent(Double.self, forKey: .lockWait) {
+      lockWait = .milliseconds(Int64((seconds * 1000).rounded()))
+    }
+    outputEvents = try container.decodeIfPresent(Bool.self, forKey: .outputEvents) ?? true
+    cache = try container.decodeIfPresent(Cache.self, forKey: .cache) ?? .all
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    try container.encode(wrappfile, forKey: .wrappfile)
+    try container.encode(target, forKey: .target)
+    try container.encode(inputs, forKey: .inputs)
+    try container.encode(access, forKey: .access)
+    try container.encode(app, forKey: .app)
+    try container.encode(signing, forKey: .signing)
+    try container.encode(destination, forKey: .destination)
+    let (seconds, attoseconds) = lockWait.components
+    try container.encode(Double(seconds) + Double(attoseconds) / 1e18, forKey: .lockWait)
+    try container.encode(outputEvents, forKey: .outputEvents)
+    try container.encode(cache, forKey: .cache)
+  }
+}
+
+extension BuildRequest.Cache: Codable {}
+
+/// `{"text": "…"}`, `{"value": <JSON>}`, `{"host-relative-path": "<file URL>"}` or
+/// `{"url": "<URL>"}`.
+extension BuildRequest.InputValue: Codable {
+  enum CodingKeys: String, CodingKey {
+    case text, value, url
+    case hostRelativePath = "host-relative-path"
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    if let text = try container.decodeIfPresent(String.self, forKey: .text) {
+      self = .text(text)
+    } else if container.contains(.value) {
+      self = .value(try container.decode(JSONValue.self, forKey: .value))
+    } else if let path = try container.decodeIfPresent(URL.self, forKey: .hostRelativePath) {
+      self = .hostRelativePath(path)
+    } else if let url = try container.decodeIfPresent(URL.self, forKey: .url) {
+      self = .url(url)
+    } else {
+      throw DecodingError.dataCorrupted(
+        .init(
+          codingPath: decoder.codingPath,
+          debugDescription: "an input's value is text, value, host-relative-path or url"))
+    }
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.container(keyedBy: CodingKeys.self)
+    switch self {
+    case .text(let text): try container.encode(text, forKey: .text)
+    case .value(let value): try container.encode(value, forKey: .value)
+    case .hostRelativePath(let url): try container.encode(url, forKey: .hostRelativePath)
+    case .url(let url): try container.encode(url, forKey: .url)
+    }
+  }
+}
+
+/// `{"paths": […], "any-path": false, "requests": […]}`.
+extension BuildRequest.Access: Codable {
+  enum CodingKeys: String, CodingKey {
+    case paths, requests
+    case anyPath = "any-path"
+  }
+
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      paths: try container.decodeIfPresent([URL].self, forKey: .paths) ?? [],
+      anyPath: try container.decodeIfPresent(Bool.self, forKey: .anyPath) ?? false,
+      requests: try container.decodeIfPresent([String].self, forKey: .requests) ?? [])
+  }
+}
+
+/// `{"id": "…", "icon": "<file URL>"}`, either null.
+extension BuildRequest.AppOverride: Codable {}
+
+/// `"ad-hoc"`, or `{"identity": "…"}`.
+extension BuildRequest.Signing: Codable {
+  enum CodingKeys: String, CodingKey {
+    case identity
+  }
+
+  public init(from decoder: any Decoder) throws {
+    if let text = try? decoder.singleValueContainer().decode(String.self) {
+      guard text == "ad-hoc" else {
+        throw DecodingError.dataCorrupted(
+          .init(codingPath: decoder.codingPath, debugDescription: "signing is ad-hoc or an identity"))
+      }
+      self = .adHoc
+      return
+    }
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self = .identity(try container.decode(String.self, forKey: .identity))
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    switch self {
+    case .adHoc:
+      var container = encoder.singleValueContainer()
+      try container.encode("ad-hoc")
+    case .identity(let identity):
+      var container = encoder.container(keyedBy: CodingKeys.self)
+      try container.encode(identity, forKey: .identity)
+    }
+  }
+}
+
+/// `{"url": "<file URL>", "replacing": "same-bundle-id" | "anything" | "never"}`.
+extension BuildRequest.Destination: Codable {
+  public init(from decoder: any Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    self.init(
+      try container.decode(URL.self, forKey: .url),
+      replacing: try container.decodeIfPresent(Replacing.self, forKey: .replacing)
+        ?? .sameBundleID)
+  }
+}
+
+extension BuildRequest.Destination.Replacing: Codable {
+  public init(from decoder: any Decoder) throws {
+    let text = try decoder.singleValueContainer().decode(String.self)
+    switch text {
+    case "same-bundle-id": self = .sameBundleID
+    case "anything": self = .anything
+    case "never": self = .never
+    default:
+      throw DecodingError.dataCorrupted(
+        .init(
+          codingPath: decoder.codingPath,
+          debugDescription: "replacing is same-bundle-id, anything or never, not \(text)"))
+    }
+  }
+
+  public func encode(to encoder: any Encoder) throws {
+    var container = encoder.singleValueContainer()
+    switch self {
+    case .sameBundleID: try container.encode("same-bundle-id")
+    case .anything: try container.encode("anything")
+    case .never: try container.encode("never")
+    }
+  }
+}
