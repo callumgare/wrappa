@@ -1,0 +1,4 @@
+# Scripts/check-launcher-gui's "window" app: a program that opens a window after 2 s, which the loading window waits for and then hands the front to.
+APP --default-id=dev.wrappa.gui-check.window --name="GUI check window"
+ADD --chmod=0755 window-program MacOS/program
+LAUNCH MacOS/program --window-after=2 --name=window

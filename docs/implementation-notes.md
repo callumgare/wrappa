@@ -570,6 +570,43 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   stays free of AppKit, as it must, with the windows in the launcher's
   own target.
 
+*Agreed, 2026-12-10, as M4b built it (the M4 plan's M4b):*
+
+- **The window list is read through a `WindowSource`**: the window
+  server's in an app, a list a test gives in `WrappaLaunchTests`, none
+  headless. `LaunchWindows` (`WrappaExecutor/Signals/`) reads it every
+  100 ms from the program's start until the launch's first window, keeping
+  layer-0 windows whose owner is the launch's. Whether an owner is the
+  launch's is worked out once for each process (its pid and when it
+  started), from that process and its parents alone
+  (`LaunchProcesses.isMember`), never a read of the whole process table,
+  as a process is the launch's, or not, from when it starts.
+- **An XPC service is never the launch's by the responsible pid.** As
+  soon as the launcher shows a window, AppKit has launchd start XPC
+  services for it (ViewBridge, WebKit's, the open and save panels), and
+  macOS holds the launcher responsible for them, as it does for those a
+  program of the launch causes. Counted, they'd keep the launch from ending
+  and a quit would signal them, so a process found only by the
+  responsible pid is left out when its executable is an XPC service's
+  (`<name>.xpc/Contents/MacOS/`). launchd ends them when it sees fit. One
+  found otherwise (it has the launch's `WRAPPA_LAUNCH`) is still the
+  launch's.
+- **`AppKitUI`**, in the launcher's target, is `@MainActor` and implements
+  `LaunchUI`. `applicationShouldTerminate` asks the session to quit and
+  returns `.terminateLater`, never replying: the launcher exits by itself,
+  with the launch's status, once the launch has ended. The error window's
+  alert runs its modal loop from a block on the main queue, not inside a
+  Swift task, so the main actor's other work goes on while it's up; a quit
+  while it's up aborts the modal loop, dismissing it. Its Show Log leaves
+  the alert up; only Quit, or a quit, dismisses it.
+- **A Dock click (`applicationShouldHandleReopen`) and becoming active
+  (`applicationDidBecomeActive`)** ask the session for the newest process
+  of the launch with a window on screen (by start time), and hand it the
+  front with `activate(from:)` while the launcher is active; with none, a
+  Dock click brings the loading window forward, if it's showing.
+- **The GUI checks** are `Scripts/check-launcher-gui`, run in a Screen
+  Slots login only, with the apps in `Tests/LauncherGUI/`.
+
 ## Running the launcher headless
 
 *Agreed, 2026-12-10, for M4 (the M4 plan's D6, written down by the M4a
@@ -579,8 +616,7 @@ flag is something an app does: LaunchServices never passes them, and the
 spec doesn't mention them.
 
 - **`--headless`** runs the launch with no `NSApplication`, on
-  `dispatchMain()`: no Dock icon, no window. (Until M4b brings the
-  windows, the launcher runs this way without the flag too.) No window source is used, so
+  `dispatchMain()`: no Dock icon, no window. No window source is used, so
   no window of the launch ever appears, and a launch that ends by itself
   always ends before one (it gets the error window, recorded). What
   depends on windows is tested with fakes, and by hand.
@@ -588,8 +624,9 @@ spec doesn't mention them.
   the launch asks its UI to do: `{"kind": "loading-shown"}`,
   `{"kind": "error-shown", "message": "…", "log": "<the log's path>"}`
   (dismissed at once when headless) and
-  `{"kind": "finished", "exit-status": <n>}`. Later parts may add kinds
-  (`window-appeared`, with `owner`, outside headless mode).
+  `{"kind": "finished", "exit-status": <n>}`, and outside headless mode
+  `{"kind": "window-appeared", "owner": <pid>}`. It records outside
+  headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
   (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is), replaces a quit's ten
   seconds before SIGKILL, so a test of it runs quickly.
@@ -609,7 +646,8 @@ started no earlier than the launcher. One is the launch's when, best first:
 
 - **the responsible pid** is the launcher's, where that can be trusted
   ([The launcher's windows](#the-launchers-windows)); for the whole launch
-  only, never a step;
+  only, never a step, and never for an XPC service, which macOS starts on
+  the launcher's behalf (*M4b, 2026-12-10*);
 - **its `WRAPPA_LAUNCH`** (`<launch id>:<step>`, the one program being
   step 1), read from the environment it was started with
   (`KERN_PROCARGS2`), names the launch, or the step;

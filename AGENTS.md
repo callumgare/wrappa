@@ -18,6 +18,7 @@ Scripts/format           # format every Swift file in place, then write the buil
 Scripts/rebuild-revision # write the builder's revision (layer keys hold it) after Sources/ changes
 Scripts/rebuild-launcher # rebuild the checked-in launcher after its sources change (format first)
 Scripts/rebuild-icon     # recompile the generic app icon after assets/GenericWrappIcon.icon changes
+Scripts/check-launcher-gui --in-slot  # the launcher's windows, by hand: only in a Screen Slots login
 swift test               # the root package's tests only
 (cd cli && swift test)   # the CLI's
 ```
@@ -33,6 +34,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/<Target>Tests/` | Each target's tests; `Tests/PackageTests/` checks the targets' boundaries and that every doc citation resolves |
 | `Tests/WrappaTestHelper/` | `wrappa-test-helper`, a test-only C executable (never a product) that process fixtures and tests start: sleeps, writes lines, exits, daemonizes, holds a store's lock (`hold-lock`) ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs, trees made from `tree.json`, and a local HTTP server (tests never reach the internet) |
+| `Tests/LauncherGUI/` | The apps `Scripts/check-launcher-gui` builds and opens (a Wrappfile each), its window program and its probe, compiled by the script; never run by `swift test` |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 

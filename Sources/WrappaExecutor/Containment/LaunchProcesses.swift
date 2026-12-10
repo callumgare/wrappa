@@ -7,7 +7,8 @@ import Foundation
 ///
 /// - **the responsible pid**, which every process an app opened through LaunchServices
 ///   starts keeps, however far down; trusted only when the launcher is responsible for
-///   itself, and only for the whole launch, not a step;
+///   itself, and only for the whole launch, not a step; never an XPC service, which
+///   macOS starts on the launcher's behalf (AppKit's own) as much as on a program's;
 /// - **`WRAPPA_LAUNCH`** in its environment (`<launch>:<step>`), which it keeps unless it
 ///   clears its environment;
 /// - **its session**: each program the launch starts is in a session of its own, which
@@ -69,38 +70,108 @@ package struct LaunchProcesses: Sendable {
     step: Int?, roots: [pid_t], exited: Set<pid_t> = [], in table: [ProcessFacts]
   ) -> [pid_t] {
     let parents = Dictionary(table.map { ($0.pid, $0.parent) }, uniquingKeysWith: { one, _ in one })
-    let sessions = Set(roots)
-    let running = sessions.subtracting(exited)
     let alive = Set(table.map(\.pid))
-    let launchPrefix = launch + ":"
-    return table.compactMap { process in
-      guard process.pid != launcher, process.pid > 1 else { return nil }
-      if step == nil, let responsible, responsible.responsible(for: process.pid) == launcher {
-        return process.pid
+    let test = Membership(
+      launch: self, step: step, roots: roots, exited: exited,
+      isAlive: { alive.contains($0) }, parent: { parents[$0] })
+    return table.compactMap { test.contains($0) ? $0.pid : nil }
+  }
+
+  /// Whether one process, alive now, is the launch's (`step` nil) or one step's: as
+  /// `members` would find it, reading only that process and its parents rather than the
+  /// whole table. For a window's owner, looked at every 100 ms while the loading window
+  /// is up (docs/implementation-notes.md § "The launcher's windows").
+  package func isMember(
+    _ pid: pid_t, step: Int? = nil, roots: [pid_t] = [], exited: Set<pid_t> = []
+  ) -> Bool {
+    guard var process = ProcessTableScan.facts(of: pid) else { return false }
+    if let launcherStarted, let started = process.started, started < launcherStarted {
+      return false
+    }
+    var buffer = ProcessTableScan.Arguments()
+    process.marker = buffer.environment(of: pid, named: Self.variable)
+    let test = Membership(
+      launch: self, step: step, roots: roots, exited: exited,
+      isAlive: { kill($0, 0) == 0 || errno == EPERM },
+      parent: { ProcessTableScan.facts(of: $0)?.parent })
+    return test.contains(process)
+  }
+
+  /// When a process started, in seconds since 1970; nil if it isn't alive, or isn't this
+  /// account's.
+  package static func started(_ pid: pid_t) -> Double? {
+    ProcessTableScan.facts(of: pid)?.started
+  }
+
+  /// Whether an executable is an XPC service's (`<name>.xpc/Contents/MacOS/<name>`):
+  /// launchd starts one on a client's behalf, and macOS holds the client's responsible
+  /// process responsible for it. AppKit's own (ViewBridge, the open and save panels,
+  /// WebKit's) are started for the launcher, or for a program of the launch, as soon as
+  /// either shows a window, and launchd ends them when it sees fit: counted, they'd keep
+  /// the launch from ending, and a quit would signal them (the M4 plan's M4b).
+  package static func isXPCService(_ executable: String?) -> Bool {
+    executable?.contains(".xpc/Contents/MacOS/") ?? false
+  }
+
+  /// The tests `members` and `isMember` share, for one process.
+  private struct Membership {
+    let launch: LaunchProcesses
+    let step: Int?
+    let sessions: Set<pid_t>
+    let running: Set<pid_t>
+    let exited: Set<pid_t>
+    let isAlive: (pid_t) -> Bool
+    let parent: (pid_t) -> pid_t?
+    let launchPrefix: String
+
+    init(
+      launch: LaunchProcesses, step: Int?, roots: [pid_t], exited: Set<pid_t>,
+      isAlive: @escaping (pid_t) -> Bool, parent: @escaping (pid_t) -> pid_t?
+    ) {
+      self.launch = launch
+      self.step = step
+      sessions = Set(roots)
+      running = sessions.subtracting(exited)
+      self.exited = exited
+      self.isAlive = isAlive
+      self.parent = parent
+      launchPrefix = launch.launch + ":"
+    }
+
+    func contains(_ process: ProcessFacts) -> Bool {
+      guard process.pid != launch.launcher, process.pid > 1 else { return false }
+      // An XPC service macOS started for the launcher (or for a program of the launch) is
+      // the launcher's responsibility too, but never the launch's.
+      if step == nil, let responsible = launch.responsible,
+        responsible.responsible(for: process.pid) == launch.launcher,
+        !LaunchProcesses.isXPCService(
+          process.executable ?? ProcessTableScan.executable(of: process.pid))
+      {
+        return true
       }
       if let marker = process.marker {
-        if step.map({ marker == self.marker(step: $0) }) ?? marker.hasPrefix(launchPrefix) {
-          return process.pid
+        if step.map({ marker == launch.marker(step: $0) }) ?? marker.hasPrefix(launchPrefix) {
+          return true
         }
       }
-      if running.contains(process.pid) { return process.pid }
+      if running.contains(process.pid) { return true }
       // An exited root's pid can be reused only once its session is empty (macOS never
       // hands out a pid still used as a session's or group's id), so a live process with
       // that pid means the session id is another's now: neither it nor its session is
       // the launch's.
       if sessions.contains(process.session),
-        !(exited.contains(process.session) && alive.contains(process.session))
+        !(exited.contains(process.session) && isAlive(process.session))
       {
-        return process.pid
+        return true
       }
       // Up its parents, as far as they're known, to a root still running.
-      var parent = process.parent
-      for _ in 0..<64 where parent > 1 {
-        if running.contains(parent) { return process.pid }
-        guard let next = parents[parent] else { break }
-        parent = next
+      var up = process.parent
+      for _ in 0..<64 where up > 1 {
+        if running.contains(up) { return true }
+        guard let next = parent(up) else { break }
+        up = next
       }
-      return nil
+      return false
     }
   }
 
@@ -120,12 +191,18 @@ package struct ProcessFacts: Sendable, Hashable {
   package var marker: String?
   /// When it started, in seconds since 1970.
   var started: Double?
+  /// Its executable's path, when it's been read (only a process matched by the
+  /// responsible pid alone needs it); nil to read it when it's needed.
+  package var executable: String?
 
-  package init(pid: pid_t, parent: pid_t, session: pid_t, marker: String?) {
+  package init(
+    pid: pid_t, parent: pid_t, session: pid_t, marker: String?, executable: String? = nil
+  ) {
     self.pid = pid
     self.parent = parent
     self.session = session
     self.marker = marker
+    self.executable = executable
   }
 }
 
@@ -165,6 +242,14 @@ enum ProcessTableScan {
       pid: pid, parent: pid_t(info.pbi_ppid), session: getsid(pid), marker: nil)
     facts.started = Double(info.pbi_start_tvsec) + Double(info.pbi_start_tvusec) / 1_000_000
     return facts
+  }
+
+  /// A process's executable's path; nil if it can't be read.
+  static func executable(of pid: pid_t) -> String? {
+    var path = [UInt8](repeating: 0, count: 4 * Int(MAXPATHLEN))
+    let length = proc_pidpath(pid, &path, UInt32(path.count))
+    guard length > 0 else { return nil }
+    return String(decoding: path.prefix(Int(length)), as: UTF8.self)
   }
 
   /// A buffer for `KERN_PROCARGS2`, read again for each process.

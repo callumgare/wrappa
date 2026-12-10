@@ -1,10 +1,11 @@
 {
   "cites": [
+    "docs/app-runtime.md § \"Launching\" - the loading window stays up until the program's first window appears",
     "docs/app-runtime.md § \"Launching\" - a launch that ends before any window appeared gets the error window, whatever it ended with, an exit status of 0 included",
     "docs/app-runtime.md § \"The loading and error windows\" - the error window is shown when the launch ends before any window appeared, by a failure or not, with Show Log",
     "docs/app-runtime.md § \"When a launch ends\" - one program, ended by itself, exits with its exit status"
   ],
-  "about": "A program that exits 0 without a window (headless, no window ever appears): the error window is still shown, pointing at the launch's log, and the launcher exits 0.",
+  "about": "A program that exits 0 without a window (headless, no window ever appears, so none is recorded): the error window is still shown, pointing at the launch's log, and the launcher exits 0.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

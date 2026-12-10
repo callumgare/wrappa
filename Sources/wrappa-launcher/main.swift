@@ -1,5 +1,7 @@
+import AppKit
 import Darwin
 import Foundation
+import WrappaExecutor
 import WrappaLaunch
 import WrappaLauncherRevision
 
@@ -13,9 +15,9 @@ import WrappaLauncherRevision
 //                                        would show recorded a JSON object a line
 //
 // The flags are wrappa's own, for testing, and no app passes them
-// (docs/implementation-notes.md § "Running the launcher headless"). Both ways run the
-// launch on `dispatchMain()` for now: the loading and error windows come with an
-// `NSApplication` in a later part, behind `LaunchUI`, outside headless mode.
+// (docs/implementation-notes.md § "Running the launcher headless"). Headless, the launch
+// runs on `dispatchMain()` with no window; otherwise the launcher is an `NSApplication`,
+// its windows `AppKitUI`'s, `--record-ui` recording what they were asked too.
 
 /// The app's `Contents/` folder: the launcher is `Contents/MacOS/<executable>`.
 func contentsFolder() -> URL? {
@@ -42,6 +44,7 @@ var recordUI: URL?
 for argument in arguments where argument.hasPrefix("--record-ui=") {
   recordUI = URL(fileURLWithPath: String(argument.dropFirst("--record-ui=".count)))
 }
+let headless = arguments.contains("--headless")
 
 guard let contents = contentsFolder() else {
   FileHandle.standardError.write(Data("wrappa-launcher: can't find its own app\n".utf8))
@@ -59,13 +62,36 @@ var settings = LaunchSettings(
   }
 #endif
 
-let session = LaunchSession(settings, ui: RecordingUI(file: recordUI))
-let quitSignals = QuitSignals { signal in
-  Task { await session.quit(signal: signal) }
+/// Runs the launch to its end, then exits with its status.
+func run(_ session: LaunchSession, keeping quitSignals: QuitSignals) {
+  Task {
+    let outcome = await session.run()
+    withExtendedLifetime(quitSignals) {}
+    exit(outcome.exitStatus)
+  }
 }
-Task {
-  let outcome = await session.run()
-  withExtendedLifetime(quitSignals) {}
-  exit(outcome.exitStatus)
+
+if headless {
+  let session = LaunchSession(settings, ui: RecordingUI(file: recordUI))
+  let quitSignals = QuitSignals { signal in
+    Task { await session.quit(signal: signal) }
+  }
+  run(session, keeping: quitSignals)
+  dispatchMain()
+} else {
+  // docs/app-runtime.md § "The Dock" - a Dock icon, the app menu, and the windows.
+  let application = NSApplication.shared
+  application.setActivationPolicy(.regular)
+  let ui = AppKitUI(name: settings.app.name, recording: recordUI.map { RecordingUI(file: $0) })
+  settings.windows = WindowServerWindows()
+  let session = LaunchSession(settings, ui: ui)
+  ui.session = session
+  application.delegate = ui
+  ui.installMainMenu()
+  // The signal sources are on the main queue, so the handler is on the main actor.
+  let quitSignals = QuitSignals { signal in
+    MainActor.assumeIsolated { ui.quit(signal: signal) }
+  }
+  run(session, keeping: quitSignals)
+  application.run()
 }
-dispatchMain()

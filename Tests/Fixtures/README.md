@@ -106,7 +106,11 @@ A case that starts processes may also have:
   `lines <count> <interval> <file>` (appends `line 1`, `line 2`, … one each
   interval, then exits 0; a count of 0 never ends), `exit <status>`,
   `daemonize <command> …` (a double fork with `setsid`, every file closed,
-  then the command), and
+  then the command), `child <command> …` (the command in a child it waits
+  for, exiting with its status), `session-child <command> …` (the same, the
+  child leaving the session first), `clear-env <command> …` (the helper
+  again, its `--tag` and `--ready` kept, with an empty environment, in this
+  process's place), and
   `hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]` (takes a
   store's lock as wrappa does, writes the holder, prints `held`, and holds
   it until `--for` passes, an `--until` file exists, or it's killed:

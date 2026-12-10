@@ -15,6 +15,12 @@
           "exit-status": 0
         }
       ]
+    },
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "window-appeared"
+      }
     }
   ]
 }

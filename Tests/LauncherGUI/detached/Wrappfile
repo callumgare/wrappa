@@ -1,0 +1,4 @@
+# Scripts/check-launcher-gui's "detached" app: a program that starts itself again detached (its own session, an empty environment) and exits, so only the responsible pid finds its window and quits it.
+APP --default-id=dev.wrappa.gui-check.detached --name="GUI check detached"
+ADD --chmod=0755 window-program MacOS/program
+LAUNCH MacOS/program --detach --window-after=2 --name=detached

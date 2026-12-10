@@ -11,6 +11,13 @@
 //   daemonize <command> …             leaves its session and its files (a double fork
 //                                     with setsid, every file closed), then runs the
 //                                     command; the first process exits 0 at once
+//   child <command> …                 runs the command in a child, in its session, and
+//                                     waits for it, exiting with its status
+//   session-child <command> …         as child, but the child leaves the session
+//                                     (setsid) first: found only by its parent
+//   clear-env <command> …             runs the command (the helper again, its --tag and
+//                                     --ready kept) with an empty environment, in place
+//                                     of this process (execve)
 //   hold-lock <file> --kind=<kind> --app=<app> [--for=<duration>] [--until=<file>]
 //                                     opens the file (following links, made if missing,
 //                                     0644), takes flock(LOCK_EX), writes the holder
@@ -33,6 +40,7 @@
 #include <string.h>
 #include <sys/file.h>
 #include <sys/types.h>
+#include <sys/wait.h>
 #include <time.h>
 #include <unistd.h>
 
@@ -40,6 +48,8 @@ static const char *tag = "";
 static const char *onTerm = NULL;
 static const char *onQuit = NULL;
 static const char *ready = NULL;
+// The helper's own path, as it was run, for clear-env.
+static const char *self = NULL;
 
 static void terminated(int signal) {
   (void)signal;
@@ -125,8 +135,44 @@ static int daemonize(int count, char **words) {
   dup2(null, 0);
   dup2(null, 1);
   dup2(null, 2);
-  if (makeReady() != 0) _exit(1);
+  // A clear-env command makes it once its environment is gone.
+  if (!(count > 0 && strcmp(words[0], "clear-env") == 0) && makeReady() != 0) _exit(1);
   _exit(run(count, words));
+}
+
+static int child(int count, char **words, int newSession) {
+  pid_t pid = fork();
+  if (pid < 0) return 1;
+  if (pid == 0) {
+    if (newSession) setsid();
+    _exit(run(count, words));
+  }
+  int status = 0;
+  while (waitpid(pid, &status, 0) < 0) {
+  }
+  return WIFEXITED(status) ? WEXITSTATUS(status) : 128 + WTERMSIG(status);
+}
+
+static int clearEnvironment(int count, char **words) {
+  char tagArgument[1024];
+  char readyArgument[1024];
+  char *arguments[count + 4];
+  int used = 0;
+  arguments[used++] = (char *)self;
+  if (tag[0] != 0) {
+    snprintf(tagArgument, sizeof tagArgument, "--tag=%s", tag);
+    arguments[used++] = tagArgument;
+  }
+  if (ready != NULL) {
+    snprintf(readyArgument, sizeof readyArgument, "--ready=%s", ready);
+    arguments[used++] = readyArgument;
+  }
+  for (int index = 0; index < count; index++) arguments[used++] = words[index];
+  arguments[used] = NULL;
+  char *empty[] = {NULL};
+  execve(self, arguments, empty);
+  perror(self);
+  return 1;
 }
 
 // docs/wrappfile/stores.md § "How a lock is held" - the holder, as wrappa writes it.
@@ -217,11 +263,21 @@ static int run(int count, char **words) {
   if (strcmp(command, "daemonize") == 0) {
     return daemonize(count - 1, words + 1);
   }
+  if (strcmp(command, "child") == 0) {
+    return child(count - 1, words + 1, 0);
+  }
+  if (strcmp(command, "session-child") == 0) {
+    return child(count - 1, words + 1, 1);
+  }
+  if (strcmp(command, "clear-env") == 0) {
+    return clearEnvironment(count - 1, words + 1);
+  }
   fprintf(stderr, "wrappa-test-helper: unknown command: %s\n", command);
   return 2;
 }
 
 int main(int count, char **words) {
+  self = words[0];
   int first = 1;
   for (; first < count && strncmp(words[first], "--", 2) == 0; first++) {
     if (strncmp(words[first], "--tag=", 6) == 0) tag = words[first] + 6;
@@ -238,6 +294,9 @@ int main(int count, char **words) {
     signal(SIGHUP, quitting);
   }
   // A daemon makes its own, once it's on its own.
-  if (!(first < count && strcmp(words[first], "daemonize") == 0) && makeReady() != 0) return 1;
+  if (!(first < count && (strcmp(words[first], "daemonize") == 0 ||
+                          strcmp(words[first], "clear-env") == 0)) &&
+      makeReady() != 0)
+    return 1;
   return run(count - first, words + first);
 }

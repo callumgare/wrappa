@@ -1,0 +1,289 @@
+#!/bin/zsh
+# The launcher's GUI checks: what only a login's window server shows (the loading and
+# error windows, handing the program the front, the Dock, quitting), which the tests,
+# run headless, can't see. See the M4 plan's D9 and "What can only be checked by hand",
+# and docs/implementation-notes.md § "The launcher's windows".
+#
+# It opens apps and moves the front from app to app, so it's run only in a login of its
+# own (a Screen Slots slot), never on anyone's own screen: it refuses without --in-slot.
+#
+#   Scripts/check-launcher-gui --in-slot [--hold=<seconds>] [--keep] [--only=<app>]…
+#
+#   --hold   seconds to wait at each "LOOK" line, for a screenshot (3)
+#   --keep   keeps the work folder (the apps, the probe, the recorded UI) at the end
+#   --only   runs only these apps' checks: window, exits, detached, exits-after-window,
+#            ignores-term
+#
+# It builds the CLI (debug, with WRAPPA_TEST_ROOT, so nothing reaches the login's
+# ~/Library but the apps' own logs), the apps in Tests/LauncherGUI/ with it, and two
+# helpers from there with swiftc: the program the apps launch, and a probe that reads
+# the window list, the frontmost app and responsible pids (no permission needed), and
+# sends the quit Apple event. The apps carry the checked-in launcher, so run
+# Scripts/rebuild-launcher first after changing its sources.
+#
+# It prints PASS or FAIL for each check it can make, LOOK where a person or an agent
+# with screenshots should look, and at the end the checks left to do by hand. Its exit
+# status is the number of failures.
+set -uo pipefail
+zmodload zsh/datetime
+cd "${0:A:h}/.."
+repo=$PWD
+
+in_slot=false
+hold=3
+keep=false
+only=()
+for argument in "$@"; do
+  case $argument in
+    --in-slot) in_slot=true ;;
+    --hold=*) hold=${argument#--hold=} ;;
+    --keep) keep=true ;;
+    --only=*) only+=(${argument#--only=}) ;;
+    *) print -u2 "check-launcher-gui: unknown argument $argument"; exit 2 ;;
+  esac
+done
+if ! $in_slot; then
+  print -u2 "check-launcher-gui: run it only in a login of its own (a Screen Slots slot),"
+  print -u2 "with --in-slot: it opens apps and moves the front from app to app."
+  exit 2
+fi
+
+failures=0
+manual=()
+pass() { print -r -- "PASS  $*"; return 0 }
+fail() { print -r -- "FAIL  $*"; (( failures += 1 )); return 0 }
+look() { print -r -- "LOOK  $(date +%H:%M:%S) $*"; sleep $hold }
+note() { print -r -- "      $*" }
+wanted() { (( ${#only} == 0 )) || (( ${only[(Ie)$1]} )) }
+
+# Waits up to $1 seconds for the command after it to succeed.
+wait_until() {
+  local seconds=$1; shift
+  local deadline=$(( EPOCHREALTIME + seconds ))
+  while (( EPOCHREALTIME < deadline )); do
+    "$@" && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
+work=$(mktemp -d -t wrappa-gui-check)
+print "Working in $work"
+cleanup() {
+  # Whatever an app left running is ended, so the slot is left as it was.
+  local id pid
+  for id in ${(k)app_ids}; do
+    for pid in $(probe app ${app_ids[$id]} 2>/dev/null); do kill -9 $pid 2>/dev/null; done
+  done
+  pkill -9 -f "$work/apps/" 2>/dev/null
+  $keep || rm -rf $work
+}
+typeset -A app_ids
+trap cleanup EXIT
+
+# The tools.
+print "Building the CLI and the helpers…"
+if ! Scripts/rebuild-launcher --check >/dev/null 2>&1; then
+  print -u2 "check-launcher-gui: the checked-in launcher is stale: run Scripts/rebuild-launcher"
+  exit 2
+fi
+(cd cli && swift build -q) || exit 2
+wrappa="$(cd cli && swift build --show-bin-path)/wrappa"
+mkdir -p $work/bin $work/apps $work/source $work/ui
+xcrun swiftc -O Tests/LauncherGUI/window-program.swift -o $work/bin/window-program || exit 2
+xcrun swiftc -O Tests/LauncherGUI/probe.swift -o $work/bin/probe || exit 2
+probe() { $work/bin/probe "$@" }
+
+# The apps.
+build_app() {
+  local name=$1
+  cp -R Tests/LauncherGUI/$name $work/source/$name
+  cp $work/bin/window-program $work/source/$name/window-program
+  (cd $work/source/$name && WRAPPA_TEST_ROOT=$work/root $wrappa build Wrappfile \
+    --out $work/apps/$name.app --allow-path . --cache off >/dev/null) || {
+    fail "$name: the app builds"
+    return 1
+  }
+  app_ids[$name]=dev.wrappa.gui-check.$name
+}
+
+# Opens an app, recording what its UI was asked to its own file, and prints its
+# launcher's pid once it's running.
+open_app() {
+  local name=$1
+  open -n $work/apps/$name.app --args --record-ui=$work/ui/$name.jsonl
+  local pid=""
+  wait_until 10 eval 'pid=$(probe app ${app_ids[$name]} | head -1); [[ -n $pid ]]'
+  print -r -- $pid
+}
+
+# Whether $1 owns an ordinary window (layer 0) on screen.
+has_window() { probe windows | awk -v pid=$1 '$1 == pid && $2 == 0 { found = 1 } END { exit !found }' }
+# The pids of the launch's programs (MacOS/program), however far down: the processes
+# the launcher ($1) is responsible for, as it was opened through LaunchServices.
+programs_of() { probe responsible-for $1 | awk '$2 ~ /\/MacOS\/program$/ { print $1 }' }
+# The XPC services the launcher ($1) is responsible for, which aren't the launch's.
+xpc_of() { probe responsible-for $1 | awk '$0 ~ /\.xpc\/Contents\/MacOS\// { print }' }
+recorded() { grep -Eq "\"kind\" *: *\"$2\"" $work/ui/$1.jsonl 2>/dev/null }
+alive() { kill -0 $1 2>/dev/null }
+gone() { ! kill -0 $1 2>/dev/null }
+front_is() { [[ $(probe front) == $1 ]] }
+
+program_with_window() {
+  local launcher=$1 pid
+  for pid in $(programs_of $launcher); do
+    has_window $pid && { print -r -- $pid; return 0 }
+  done
+  return 1
+}
+
+# docs/app-runtime.md § "Launching", steps 1 and 4; § "The Dock"; § "Quitting".
+check_window() {
+  build_app window || return
+  print "\n== window: a program whose window opens after 2 s"
+  local launcher=$(open_app window)
+  [[ -n $launcher ]] || { fail "window: the app opens"; return }
+  wait_until 2 has_window $launcher \
+    && pass "window: the loading window shows at once" \
+    || fail "window: the loading window shows at once"
+  look "window: the loading window (the app's icon and name, a spinner, Quit)"
+  local program=""
+  wait_until 10 eval 'program=$(program_with_window $launcher)'
+  [[ -n $program ]] && pass "window: the program's window appears (pid $program)" \
+    || { fail "window: the program's window appears"; return }
+  wait_until 2 eval '! has_window $launcher' \
+    && pass "window: the loading window closes" || fail "window: the loading window closes"
+  wait_until 2 front_is $program \
+    && pass "window: the program is brought to the front" \
+    || fail "window: the program is brought to the front (front: $(probe front))"
+  recorded window window-appeared && pass "window: window-appeared is recorded" \
+    || fail "window: window-appeared is recorded"
+  look "window: the program's window, in front"
+
+  # Going elsewhere, then choosing the app again: a reopen, as a click in the Dock.
+  probe activate com.apple.finder
+  wait_until 3 eval '! front_is $program' && note "Finder is in front"
+  open $work/apps/window.app
+  wait_until 3 front_is $program \
+    && pass "window: choosing the app again (a reopen) brings the program forward" \
+    || fail "window: choosing the app again brings the program forward (front: $(probe front))"
+
+  local helpers=$(xpc_of $launcher)
+  [[ -n $helpers ]] && note "XPC services the launcher is responsible for (not the launch's):" \
+    && print -r -- $helpers | sed 's/^/        /'
+
+  probe quit $launcher
+  wait_until 15 gone $launcher && pass "window: the quit Apple event quits the app" \
+    || fail "window: the quit Apple event quits the app"
+  wait_until 2 gone $program && pass "window: the quit ends the program" \
+    || fail "window: the quit ends the program"
+  grep -Eq '"kind" *: *"finished".*"exit-status" *: *0|"exit-status" *: *0.*"kind" *: *"finished"' \
+    $work/ui/window.jsonl && pass "window: it exits 0 after a quit" \
+    || fail "window: it exits 0 after a quit"
+  recorded window error-shown && fail "window: a quit shows no error window" \
+    || pass "window: a quit shows no error window"
+}
+
+# docs/app-runtime.md § "The loading and error windows".
+check_exits() {
+  build_app exits || return
+  print "\n== exits: a program that exits 3 at once"
+  local launcher=$(open_app exits)
+  [[ -n $launcher ]] || { fail "exits: the app opens"; return }
+  wait_until 5 recorded exits error-shown && pass "exits: the error window is shown" \
+    || fail "exits: the error window is shown"
+  wait_until 2 has_window $launcher && pass "exits: the launcher shows a window (the alert)" \
+    || fail "exits: the launcher shows a window (the alert)"
+  alive $launcher && pass "exits: the launcher waits while the error window is up" \
+    || fail "exits: the launcher waits while the error window is up"
+  look "exits: the error window (what failed: the program and its status 3; Show Log, Quit)"
+  probe quit $launcher
+  wait_until 5 gone $launcher && pass "exits: a quit dismisses the error window, and it exits" \
+    || fail "exits: a quit dismisses the error window, and it exits"
+  manual+=("exits: the error window's Show Log shows the log in the Finder and leaves the alert up; its Quit closes it and the app")
+}
+
+# docs/implementation-notes.md § "The launcher's windows" - the responsible pid.
+check_detached() {
+  build_app detached || return
+  print "\n== detached: the window of a detached process with an empty environment"
+  local launcher=$(open_app detached)
+  [[ -n $launcher ]] || { fail "detached: the app opens"; return }
+  local program=""
+  wait_until 10 eval 'program=$(program_with_window $launcher)'
+  [[ -n $program ]] && pass "detached: its window is found (pid $program)" \
+    || { fail "detached: its window is found"; return }
+  [[ $(ps -o ppid= -p $program | tr -d ' ') == 1 ]] && note "it was reparented to launchd"
+  wait_until 2 eval '! has_window $launcher' \
+    && pass "detached: the loading window closes" || fail "detached: the loading window closes"
+  wait_until 2 front_is $program && pass "detached: it's brought to the front" \
+    || fail "detached: it's brought to the front (front: $(probe front))"
+  probe quit $launcher
+  wait_until 15 gone $program && pass "detached: a quit ends it" || fail "detached: a quit ends it"
+  wait_until 5 gone $launcher && pass "detached: the app quits" || fail "detached: the app quits"
+}
+
+# The M4 plan's M4b: AppKit's XPC services aren't the launch's, so its end isn't held up.
+check_exits_after_window() {
+  build_app exits-after-window || return
+  print "\n== exits-after-window: a program that exits 0 3 s after its window opens"
+  local launcher=$(open_app exits-after-window)
+  [[ -n $launcher ]] || { fail "exits-after-window: the app opens"; return }
+  local program=""
+  wait_until 10 eval 'program=$(program_with_window $launcher)'
+  [[ -n $program ]] || { fail "exits-after-window: its window appears"; return }
+  local helpers=$(xpc_of $launcher)
+  [[ -n $helpers ]] && note "XPC services the launcher is responsible for:" \
+    && print -r -- $helpers | sed 's/^/        /'
+  wait_until 10 gone $program || { fail "exits-after-window: the program exits"; return }
+  wait_until 5 gone $launcher \
+    && pass "exits-after-window: the launcher exits with it, XPC services or not" \
+    || fail "exits-after-window: the launcher exits with it (still running: $(probe responsible-for $launcher | tr '\n' ';'))"
+  recorded exits-after-window error-shown \
+    && fail "exits-after-window: no error window once a window appeared" \
+    || pass "exits-after-window: no error window once a window appeared"
+}
+
+# docs/app-runtime.md § "Quitting" - ten seconds, then SIGKILL.
+check_ignores_term() {
+  build_app ignores-term || return
+  print "\n== ignores-term: a program that ignores SIGTERM"
+  local launcher=$(open_app ignores-term)
+  [[ -n $launcher ]] || { fail "ignores-term: the app opens"; return }
+  local program=""
+  wait_until 10 eval 'program=$(program_with_window $launcher)'
+  [[ -n $program ]] || { fail "ignores-term: its window appears"; return }
+  local quit_at=$EPOCHSECONDS
+  probe quit $launcher
+  sleep 3
+  alive $program && pass "ignores-term: it's still running 3 s after the quit" \
+    || fail "ignores-term: it's still running 3 s after the quit"
+  wait_until 15 gone $program \
+    && pass "ignores-term: it's killed about $(( EPOCHSECONDS - quit_at )) s after the quit (10 expected)" \
+    || fail "ignores-term: it's killed after the quit"
+  wait_until 5 gone $launcher && pass "ignores-term: the app quits" \
+    || fail "ignores-term: the app quits"
+}
+
+wanted window && check_window
+wanted exits && check_exits
+wanted detached && check_detached
+wanted exits-after-window && check_exits_after_window
+wanted ignores-term && check_ignores_term
+
+manual+=(
+  "the loading window: the app's icon and name, a spinner and Quit; its Quit button, and closing it, quit the app"
+  "the app menu: About, Hide, Hide Others and Quit; ⌘Q while the launcher is in front (loading) quits"
+  "⌘Q once the program is in front is the program's own"
+  "⌘-Tab to the app once the program has its window hands the program the front"
+  "going to Finder while loading: the program's window opens behind it; a click in the Dock then brings it forward"
+  "Quit in the Dock menu quits the app"
+  "two Dock icons: the launcher's and the program's (a bare AppKit program)"
+  "App Nap: Activity Monitor's App Nap column says No for the launcher while the program is in front"
+  "logging out with an app open quits it cleanly"
+)
+print "\nBy hand (or with screenshots), the apps in $work/apps:"
+for item in $manual; do print -r -- "  - $item"; done
+$keep && print "\nKept: $work"
+print "\n$failures failed"
+exit $failures

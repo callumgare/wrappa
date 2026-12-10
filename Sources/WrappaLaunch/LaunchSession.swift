@@ -21,6 +21,13 @@ package struct LaunchSettings: Sendable {
   package var responsible: ResponsibleProcess? = ResponsibleProcess.find()
   /// What keeps App Nap off while the launch runs.
   package var activities: any ActivityHolder = ProcessActivities()
+  /// Where the windows on screen are read from, to see the launch's first: the window
+  /// server's list in an app, none headless, where no window ever appears
+  /// (docs/implementation-notes.md § "Running the launcher headless").
+  package var windows: (any WindowSource)?
+  /// How often the windows are read while the loading window waits for the first
+  /// (docs/implementation-notes.md § "The launcher's windows").
+  package var windowPoll: Duration = .milliseconds(100)
 
   package init(app: LaunchApp, roots: Roots, environment: [String: String]) {
     self.app = app
@@ -43,11 +50,19 @@ package actor LaunchSession {
   private var killing = false
   /// The programs the launch started itself, each in a session of its own.
   private var started: [SpawnedProcess] = []
+  /// The launch's windows on screen, when there's a window source.
+  private var windows: LaunchWindows?
+  /// Whether a window of the launch has appeared: after it, the launch's end shows no
+  /// error window.
+  private var windowSeen = false
+  /// Reading the windows until the first of the launch's appears.
+  private var watching: Task<Void, Never>?
 
   package init(_ settings: LaunchSettings, ui: any LaunchUI) {
     self.settings = settings
     self.ui = ui
     processes = LaunchProcesses(launch: settings.id, responsible: settings.responsible)
+    windows = settings.windows.map { LaunchWindows(source: $0) }
   }
 
   /// The launch's log, once it's open.
@@ -77,6 +92,21 @@ package actor LaunchSession {
     log.line("the launch ended: exit status \(outcome.exitStatus)")
     await ui.finished(outcome)
     return outcome
+  }
+
+  /// The programs the launch has started itself, by pid, oldest first.
+  package var programs: [pid_t] { started.map(\.pid) }
+
+  /// The newest process of the launch with a window on screen, for the UI to hand the
+  /// front to when the app is clicked in the Dock or chosen with ⌘-Tab; nil with none,
+  /// when the UI brings forward its own window, if one is showing
+  /// (docs/app-runtime.md § "The Dock").
+  package func newestWindowOwner() -> pid_t? {
+    guard var windows else { return nil }
+    let (roots, exited) = rootsAndExited()
+    let owner = windows.newestOwner { processes.isMember($0, roots: roots, exited: exited) }
+    self.windows = windows
+    return owner
   }
 
   /// Quits the launch, as the person asked with `signal`: it's sent to every process of
@@ -148,11 +178,20 @@ package actor LaunchSession {
     }
     started.append(program)
     log?.line("started the program \(path) (pid \(program.pid))")
+    watchForTheFirstWindow()
     let status = await program.exit()
     let ended = Self.ending(of: program, status: status)
     log?.line("the program \(path) \(ended)")
     await waitForWhatItStarted(started: [program])
+    watching?.cancel()
     if quitSignal != nil { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
+    let failure =
+      status == 0
+      ? nil
+      : LaunchFailure("its program \(path) \(ended)", exitCode: status)
+    // docs/app-runtime.md § "Launching" - one that ends after its window appeared is
+    // logged and shows nothing.
+    if windowSeen { return LaunchOutcome(exitStatus: status, failure: failure) }
     // docs/app-runtime.md § "Launching" - a launch that ends before any window appeared
     // gets the error window, whatever it ended with, an exit status of 0 included. A
     // headless launch never sees a window.
@@ -213,6 +252,45 @@ package actor LaunchSession {
     }
   }
 
+  // MARK: Windows
+
+  /// docs/app-runtime.md § "Launching", step 1 and 4 - the loading window stays up until
+  /// the launch's first window appears, however far down its owner is. The windows are
+  /// read every 100 ms from the first program's start until then
+  /// (docs/implementation-notes.md § "The launcher's windows").
+  private func watchForTheFirstWindow() {
+    guard windows != nil, watching == nil, !windowSeen else { return }
+    let poll = settings.windowPoll
+    watching = Task { await self.readWindows(every: poll) }
+  }
+
+  private func readWindows(every poll: Duration) async {
+    while !Task.isCancelled, !windowSeen, quitSignal == nil {
+      if let owner = launchWindowOwners().first {
+        // Set before the UI is told, so a launch ending meanwhile shows no error window.
+        windowSeen = true
+        log?.line("a window of the launch appeared (pid \(owner))")
+        await ui.windowAppeared(owner: owner)
+        return
+      }
+      try? await Task.sleep(for: poll)
+    }
+  }
+
+  /// The owners of the launch's windows on screen, front to back.
+  private func launchWindowOwners() -> [pid_t] {
+    guard var windows else { return [] }
+    let (roots, exited) = rootsAndExited()
+    let owners = windows.owners { processes.isMember($0, roots: roots, exited: exited) }
+    self.windows = windows
+    return owners
+  }
+
+  /// The programs the launch started, and those of them that have exited and been reaped.
+  private func rootsAndExited() -> (roots: [pid_t], exited: Set<pid_t>) {
+    (started.map(\.pid), Set(started.filter { $0.exitStatus != nil }.map(\.pid)))
+  }
+
   /// The launcher's environment, plus `WRAPPA_LAUNCH` naming the launch and the step.
   private func environment(step: Int) -> [String: String] {
     var environment = settings.environment
@@ -256,9 +334,8 @@ package actor LaunchSession {
 
   /// The launch's processes alive now: what it started, and what that started.
   private func membersNow() -> [pid_t] {
-    processes.members(
-      roots: started.map(\.pid),
-      exited: Set(started.filter { $0.exitStatus != nil }.map(\.pid)))
+    let (roots, exited) = rootsAndExited()
+    return processes.members(roots: roots, exited: exited)
   }
 
   /// A quit's wait is over: what's left is killed, now and whenever it's found until the
