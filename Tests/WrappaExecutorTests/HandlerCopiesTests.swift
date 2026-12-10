@@ -194,7 +194,8 @@ import WrappaTestSupport
     let stale = try make("wrappa-handlers-\(dead)-\(UUID().uuidString)")
     let ours = try make("wrappa-handlers-\(getpid())-\(UUID().uuidString)")
     let fresh = try make("wrappa-handlers-\(dead)-\(UUID().uuidString)", modified: later - 60)
-    let unnamed = try make("wrappa-handlers-\(UUID().uuidString)")
+    // Starting with a letter, so a UUID that begins with 8 digits isn't read as a pid.
+    let unnamed = try make("wrappa-handlers-x\(UUID().uuidString)")
     defer {
       for folder in [ours, fresh, unnamed] {
         chmod(folder.appending(path: "abc").path(percentEncoded: false), 0o700)
