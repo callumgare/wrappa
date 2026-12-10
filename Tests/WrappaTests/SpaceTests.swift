@@ -51,4 +51,43 @@ import WrappaTestSupport
         ]), actual: json) == nil, "\(json)")
     #expect(plan.text.contains("and what 1 step writes"), "\(plan.text)")
   }
+
+  /// docs/building/planning.md § "The space it needs" - staging on another volume needs
+  /// the whole app: what's counted of the stages its tree is built from, never a stage
+  /// only copied from.
+  @Test func stagingCountsOnlyWhatReachesTheApp() async throws {
+    let (wrappa, given, folder) = try building(
+      """
+      APP --default-id=com.example.space
+      LAUNCH /usr/bin/true
+
+      STAGE base
+        ADD /bin/echo Resources/echo
+      END
+
+      STAGE other
+        ADD /bin/cat Resources/cat
+      END
+
+      STAGE app FROM base
+        ADD stage://other/Resources/cat Resources/cat
+      END
+      """)
+    defer { FixtureTree.remove(folder) }
+    // Only planned, never built: a destination on the system volume, where /bin is, so
+    // staging is on another volume than the caches' (a temporary folder's, on the data
+    // volume), as long as this Mac keeps them apart.
+    guard SpaceEstimate.volume(of: URL(filePath: "/bin")) != SpaceEstimate.volume(of: folder)
+    else { return }
+    var request = given
+    request.access.paths = [folder, URL(filePath: "/bin")]
+    request.target = "app"
+    request.destination = .init(URL(filePath: "/bin/Never.app"))
+    let plan = try await wrappa.plan(request)
+    let space = try #require(plan.space)
+    let echo = SpaceEstimate.size(of: URL(filePath: "/bin/echo"))
+    let cat = SpaceEstimate.size(of: URL(filePath: "/bin/cat"))
+    #expect(space.volumes.first { $0.purpose == "build" }?.atLeast == echo + cat)
+    #expect(space.volumes.first { $0.purpose == "staging" }?.atLeast == echo)
+  }
 }

@@ -400,7 +400,8 @@ APP --executable=MacOS/second-chance-launcher \
     or the caller), as macOS would show the icon it names, the generic one,
     in place of `CFBundleIconFile`'s.
   - **The file keeps its format**: a binary `Info.plist` stays binary, and
-    an XML one XML.
+    an XML one XML. One in the old OpenStep format, which can be read but
+    not written, is written as XML.
 
 ## BREAK
 

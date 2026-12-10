@@ -7,7 +7,8 @@ enum InfoPlist {
   static let minimumSystemVersion = "15.0"
 
   /// Merges keys into `Contents/Info.plist`, given as the real path to write. One the tree
-  /// already has keeps its other keys and its format; `replacing`'s are set, `removing`'s
+  /// already has keeps its other keys and its format (XML for OpenStep, which can't be
+  /// written); `replacing`'s are set, `removing`'s
   /// removed, and the other keys a bundle needs set only when missing:
   /// `CFBundlePackageType`, `CFBundleInfoDictionaryVersion`, and `LSMinimumSystemVersion`,
   /// raised to 15.0 when it's lower, compared as a version.
@@ -22,6 +23,8 @@ enum InfoPlist {
     {
       plist = existing
     }
+    // docs/wrappfile/instructions.md § "APP" - OpenStep can be read but not written.
+    if format == .openStep { format = .xml }
     for key in removing { plist[key] = nil }
     for (key, value) in keys { plist[key] = value }
     if plist["CFBundlePackageType"] == nil { plist["CFBundlePackageType"] = "APPL" }

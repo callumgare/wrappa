@@ -51,8 +51,10 @@ it couldn't count listed:
   [staging](../glossary.md#staging), beside its destination when it has
   one ([swift-api.md § "Staging"](../swift-api.md#staging)): cloned on the
   same volume, which costs nothing, or copied to another, which then needs
-  the whole app, as far as it's known (what's counted, and the sizes of the
-  layers restored, which each layer records). Each volume is named with
+  the whole app, as far as it's known: what's counted of the stages the
+  app's tree is built from (the target and those it's built `FROM`, never
+  a stage only copied from), and the size of the deepest layer restored
+  along them, which each layer records. Each volume is named with
   what it needs: the build's always, and staging's only when it's on another
   volume, as a clone costs nothing.
 - **What's listed** is every step that writes but `ADD`: `RUN`, `START`,
