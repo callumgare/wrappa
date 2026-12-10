@@ -1,0 +1,7 @@
+REGISTER PATH-SCHEME ftp bin/h
+REGISTER INSTRUCTION fetch-patch bin/h
+APP --default-id=com.example.scheme-launch-download
+RUN /usr/bin/true
+LAUNCH
+  FETCH-PATCH
+END

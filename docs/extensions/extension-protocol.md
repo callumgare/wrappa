@@ -1074,7 +1074,10 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   launch's work declared in a scheme the scheme's program resolved to its
   own when the build was planned. The app holds that program too, and the
   plan names it in the execute step's `handled-by`; what it writes is then
-  the launch's, checked and cached as any download is.
+  the launch's, checked and cached as any download is. The needs its
+  `resolve` answered are granted as planned, as a build grants them: its
+  declared calls are run, and its declared `downloads` fetched as a
+  launch's own (clarified 2026-12-11).
 - **A failed step fails the launch**: an `error` shows the error window with
   its text, if no window of the launch has appeared yet (after one, it's
   logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),
