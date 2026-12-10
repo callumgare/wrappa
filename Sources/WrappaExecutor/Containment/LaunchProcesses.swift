@@ -54,7 +54,8 @@ package struct LaunchProcesses: Sendable {
   /// processes the step started itself, each in a session of its own) and what they
   /// started. The launcher is never among them. A root in `exited` has been reaped, so
   /// its pid may be another process's now: only its session is matched, not its pid nor
-  /// a child of it (its own children were reparented when it exited).
+  /// a child of it (its own children were reparented when it exited), and not its
+  /// session either once a live process has its pid (the session's id was reused).
   package func members(step: Int? = nil, roots: [pid_t] = [], exited: Set<pid_t> = [])
     -> [pid_t]
   {
@@ -70,6 +71,7 @@ package struct LaunchProcesses: Sendable {
     let parents = Dictionary(table.map { ($0.pid, $0.parent) }, uniquingKeysWith: { one, _ in one })
     let sessions = Set(roots)
     let running = sessions.subtracting(exited)
+    let alive = Set(table.map(\.pid))
     let launchPrefix = launch + ":"
     return table.compactMap { process in
       guard process.pid != launcher, process.pid > 1 else { return nil }
@@ -81,7 +83,14 @@ package struct LaunchProcesses: Sendable {
           return process.pid
         }
       }
-      if running.contains(process.pid) || sessions.contains(process.session) {
+      if running.contains(process.pid) { return process.pid }
+      // An exited root's pid can be reused only once its session is empty (macOS never
+      // hands out a pid still used as a session's or group's id), so a live process with
+      // that pid means the session id is another's now: neither it nor its session is
+      // the launch's.
+      if sessions.contains(process.session),
+        !(exited.contains(process.session) && alive.contains(process.session))
+      {
         return process.pid
       }
       // Up its parents, as far as they're known, to a root still running.

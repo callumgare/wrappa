@@ -617,7 +617,10 @@ started no earlier than the launcher. One is the launch's when, best first:
   started with `POSIX_SPAWN_SETSID`;
 - **a parent**, as far up as the table knows, is such a program, still
   running: once one has exited and been reaped its pid may be another
-  process's, so only its session is matched. The launcher's other
+  process's, so only its session is matched, and that only while no live
+  process has the pid: macOS won't reuse a pid still in use as a session's
+  id, so a live one means the session has gone and the id is another's
+  (*post-review, 2026-12-10*). The launcher's other
   children aren't the launch's: run in a test, the launcher is the test
   runner, whose children are other tests' (*post-review, 2026-12-10*).
 

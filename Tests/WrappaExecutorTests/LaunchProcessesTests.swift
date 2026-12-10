@@ -78,6 +78,9 @@ import WrappaTestSupport
     #expect(processes().members(step: nil, roots: [700], exited: [700], in: table) == [703])
     let unrelated = [facts(700, parent: 1, session: 650), facts(701, parent: 700, session: 650)]
     #expect(processes().members(step: nil, roots: [700], exited: [700], in: unrelated).isEmpty)
+    // The pid reused by a new session's leader: that session is another's.
+    let leader = [facts(700, parent: 1, session: 700), facts(701, parent: 700, session: 700)]
+    #expect(processes().members(step: nil, roots: [700], exited: [700], in: leader).isEmpty)
   }
 
   /// A child of this process (the test runner, in a test) that the launch didn't start
