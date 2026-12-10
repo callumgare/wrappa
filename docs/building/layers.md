@@ -39,7 +39,9 @@ What a build makes that the next build would make the same is kept as a
     in its key as a call is, what it reads beside the tree included, and
     one that writes a session store means the step is never restored
     (clarified 2026-12-11). A path scheme counts whether it downloads what the
-    step reads or only resolves its path (clarified 2026-12-10). An `ADD`
+    step reads or only resolves its path (clarified 2026-12-10), and when
+    it resolves a path among a code instruction's options or arguments, in
+    the key of each of the use's execute steps (clarified 2026-12-11). An `ADD`
     that unpacks holds every registered unpacker that could unpack each
     level, newest first, rather than which one does: which follows from
     them and the archive, which the key holds already, so the key is the

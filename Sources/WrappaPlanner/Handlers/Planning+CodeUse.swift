@@ -14,6 +14,8 @@ struct CodeUseValues {
   var shownArguments: [JSONValue] = []
   var unknowns: [String: JSONValue] = [:]
   var process = false
+  /// The SHA-256 of each path scheme's program that resolved one of its paths.
+  var resolvedBy: [String] = []
 }
 
 /// The instructions a code instruction's step or call may be, besides custom instructions
@@ -184,10 +186,14 @@ extension Planning {
     // through the schemes visible here before it's written in full, never read as a
     // relative path named `foo:`.
     if case .value(let known) = given {
+      flow.valueResolvedBy = []
       guard let schemed = await schemesResolved(known, schema: schema, at: location) else {
         return nil
       }
       given = .value(schemed)
+      for sha256 in flow.valueResolvedBy where !values.resolvedBy.contains(sha256) {
+        values.resolvedBy.append(sha256)
+      }
     }
     let worked = resolved(given, schema, at: location)
     switch worked {

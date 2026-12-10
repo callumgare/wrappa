@@ -1,0 +1,3 @@
+[{"when": {"action": "signature", "name": "PLACE"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "prefixItems": [{"type": "string", "format": "wrappa:host-relative-path"}], "minItems": 1, "maxItems": 1}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "PLACE", "arguments": [{"$matches": "/assets/a\\.txt$"}]}, "answer": {"steps": [{"execute": {}, "label": "place it", "needs": {}, "calls": []}]}},
+ {"when": {"action": "execute", "phase": "build", "name": "PLACE"}, "do": [{"sh": "mkdir -p \"$TREE/Resources\" && echo placed > \"$TREE/Resources/placed.txt\""}], "answer": {}}]

@@ -64,7 +64,11 @@ extension Planning {
   ) async -> String? {
     guard mayResolve(text, use: use) else { return text }
     let saved = (flow.resolvedBy, flow.handlings)
+    flow.resolvedBy = []
     let resolved = await resolvedPath(text, use: use, anywhere: anywhere, at: location)
+    for sha256 in flow.resolvedBy where !flow.valueResolvedBy.contains(sha256) {
+      flow.valueResolvedBy.append(sha256)
+    }
     (flow.resolvedBy, flow.handlings) = saved
     return resolved?.path
   }

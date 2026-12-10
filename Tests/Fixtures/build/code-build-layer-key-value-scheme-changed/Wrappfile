@@ -1,0 +1,5 @@
+REGISTER PATH-SCHEME files tools/files
+REGISTER INSTRUCTION place bin/place
+APP --default-id=com.example.code-layer-value-scheme
+PLACE files://a.txt
+LAUNCH /usr/bin/true

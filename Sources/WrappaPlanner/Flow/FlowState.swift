@@ -99,6 +99,9 @@ struct FlowState {
   /// The SHA-256 of each path scheme's program asked to resolve a path the use reads, and
   /// of each command runner's program asked about its command.
   var resolvedBy: [String] = []
+  /// The same, for the paths among a value's (a code instruction's), which aren't the
+  /// step's sources: collected for its execute steps' keys.
+  var valueResolvedBy: [String] = []
   /// While a block command runner's steps are planned: the `RUN`'s `--uses` and
   /// `--network` added to each `RUN` and `START` among them, and the runners whose blocks
   /// are being planned, by their registrations' order, so one reached again is a cycle

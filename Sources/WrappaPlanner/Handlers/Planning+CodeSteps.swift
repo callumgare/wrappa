@@ -294,6 +294,9 @@ extension Planning {
     planned.stores = checkedNeeds.stores
     planned.stageSources = checkedNeeds.stageSources
     planned.handledBy = checkedNeeds.handlings
+    // docs/building/layers.md § "Build layers" - the programs that resolved a path among
+    // the use's values are in its execute steps' keys, as a step's source's are.
+    planned.resolvedBy = values.resolvedBy
     // The use's folder, which a relative path of the Mac's its work asks to download is in.
     planned.folder = folder.path(percentEncoded: false)
     return planned
