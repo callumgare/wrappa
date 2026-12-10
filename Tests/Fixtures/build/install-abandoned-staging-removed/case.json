@@ -3,14 +3,16 @@
     "docs/swift-api.md § \"Staging\" - one a crash left is removed by the next Wrappa.init: its lock is free, so it's abandoned; one beside a destination is found through the staging index",
     "docs/swift-api.md § \"Configuring\" - init removes staging left by a build that crashed"
   ],
-  "about": "Staging folders a crashed build left, one beside a destination (found through its staging-index entry) and one in the caches, with no lock held, are removed when the next Wrappa is made, their index entry with them.",
+  "about": "Staging folders a crashed build left, one beside a destination (found through its staging-index entry) and one in the caches, with no lock held, both an hour old, are removed when the next Wrappa is made, their index entry with them.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}},
   "prepare": {
     "copy": {"$WORK/Elsewhere/.Old.app.wrappa-staging-crashed1": "crashed-beside",
-             "$WORK/caches/staging/crashed2": "crashed-in-caches"},
-    "write": {"$WORK/caches/staging-index/crashed1": "$WORK/Elsewhere/.Old.app.wrappa-staging-crashed1"}
+             "$WORK/caches/staging/8f0c2a5e-3b1d-4c7a-9e6f-2d4b8a1c0e35": "crashed-in-caches"},
+    "write": {"$WORK/caches/staging-index/crashed1": "$WORK/Elsewhere/.Old.app.wrappa-staging-crashed1"},
+    "age": {"$WORK/caches/staging-index/crashed1": 3600,
+            "$WORK/caches/staging/8f0c2a5e-3b1d-4c7a-9e6f-2d4b8a1c0e35": 3600}
   },
-  "after": {"absent": ["$WORK/Elsewhere/.Old.app.wrappa-staging-crashed1", "$WORK/caches/staging/crashed2",
+  "after": {"absent": ["$WORK/Elsewhere/.Old.app.wrappa-staging-crashed1", "$WORK/caches/staging/8f0c2a5e-3b1d-4c7a-9e6f-2d4b8a1c0e35",
                        "$WORK/caches/staging-index/crashed1"]}
 }

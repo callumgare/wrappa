@@ -389,7 +389,8 @@ spec asks for that macOS makes hard, to weigh when each is planned.
     its environment escapes all three.
   - **What doesn't work**: walking the tree by parent (a reparented
     process's parent is `launchd`), the responsible pid (always the
-    process's own), audit sessions (need root) and `kqueue`'s
+    process's own; but under a launcher opened as an app, it's the
+    launcher's: see [§ "The launcher's windows"](#the-launchers-windows)), audit sessions (need root) and `kqueue`'s
     `NOTE_TRACK` (removed: `ENOTSUP`).
   - **`sandbox_check` takes variable arguments**, which Swift can't call
     portably, so it needs a small C target.
@@ -465,6 +466,92 @@ and `^/Applications/Xcode[^/]*\.app`, **and** the Mach service
 Mac without the tools ("xcode-select: error: No developer tools were
 found…"). Without the Mach rule a stub opens macOS's install dialog. Don't
 deny `/var/db/xcode_select_link`, which gives a different error.
+
+## The launcher's windows
+
+*Leaning, from a spike, 2026-12-10 (macOS 27.2.1)*, for M4: how the
+[launcher](glossary.md#launcher) finds the program's first window and hands
+it the front ([app-runtime.md § "Launching"](app-runtime.md#launching)).
+Tried in a Screen Slots login with an AppKit launcher in a bundle, opened
+with `open`, and a bare AppKit executable (no bundle) as the program, some
+runs with its window in a grandchild that left the session
+(`POSIX_SPAWN_SETSID`, reparented to `launchd`, and once with an empty
+environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
+
+- **Finding the window: poll `CGWindowListCopyWindowInfo`**
+  (`.optionOnScreenOnly`, `.excludeDesktopElements`) every 100 ms for a
+  layer-0 window whose owner is the program's. **No permission is
+  needed, and none was asked for**: without Screen Recording each window
+  still has its owner's pid and name, bounds, layer, alpha and number;
+  only `kCGWindowName` (the title) is left out. The window was seen
+  within one poll of being ordered front (about 40 ms).
+- **Whose window it is**, best first:
+  - **the responsible pid** (`responsibility_get_pid_responsible_for_pid`,
+    in `/usr/lib/system/libquarantine.dylib`): every process descended
+    from an app opened through LaunchServices has that app as its
+    responsible process, and it held through a double spawn, `setsid` and
+    an emptied environment. It's private SPI (no header; found with
+    `dlsym`), so the launcher must cope with it missing. A program that
+    spawns with responsibility disclaimed would escape it; none tried did.
+    The 2026-12-04 spike's "always the process's own" was under a parent
+    that wasn't an app.
+  - **the environment variable naming the launch**
+    (`KERN_PROCARGS2`), which a grandchild keeps unless it clears its
+    environment;
+  - **the parent chain**, which a reparented grandchild loses.
+
+  The same tests serve quitting: the launcher's `SIGTERM` by marker missed
+  the grandchild with an emptied environment, which the responsible pid
+  would have caught.
+- **Not usable**: Accessibility (`AXObserver`'s window-created
+  notifications) asks for a permission, so it's out. `NSWorkspace`'s
+  `didLaunchApplication` fires when any AppKit process checks in, the
+  grandchild included, long before its window, so it can only say when to
+  start polling.
+- **Handing it the front works while the launcher is active.**
+  `NSRunningApplication(processIdentifier:)` finds the window's owner even
+  as a bare executable (its `bundleURL` is the executable), and
+  `activate(from: .current, options: [])` makes it active and its window
+  key within 15 ms, for a child or a reparented grandchild.
+  `yieldActivation(to:)` then the child's own `activate()`, and the
+  deprecated `.activateIgnoringOtherApps`, did the same. A child that calls
+  `NSApp.activate()` itself while the launcher is still active is let in
+  with no yield. `NSApp.hide(nil)` gives the front to Finder, not the
+  program.
+- **Not when the person has gone elsewhere**: switched to Finder while
+  loading, the launcher isn't active, `activate(from:)` returns `false`,
+  and the program's window opens behind Finder's. That's macOS's
+  cooperative activation doing what it's meant to, and the spec now says
+  the program comes to the front only if the app is still in front.
+- **The Dock and ⌘-Tab**: clicking the launcher's Dock icon after the
+  program had the front calls `applicationShouldHandleReopen`, and
+  activating it without a click (as ⌘-Tab does) calls
+  `applicationDidBecomeActive`; in both the launcher is active, so
+  `activate(from:)` hands the front straight back to the program.
+- **Two Dock icons**: a bare executable using AppKit with the regular
+  policy gets a Dock icon of its own, a generic `exec` icon named after
+  the file, beside the launcher's, as Wine's does. The launcher can't
+  change another process's activation policy. A program of the
+  launcher's own (or one a module builds) can use `.accessory`: then it
+  has no Dock icon, still becomes active with key windows, but the menu
+  bar stays the launcher's. So the spec's "the launcher stays in the Dock
+  beside the program" is what happens for Wine; hiding the program's icon
+  is up to the program.
+- **⌘Q goes to the active app.** Once the program has the front, ⌘Q
+  is the program's own (Wine's quit, for instance). The launcher's quit is
+  its Dock menu's Quit, the quit Apple event (tried: it reaches
+  `applicationShouldTerminate`), or ⌘Q while it's in front.
+- **The launcher's windows are plain AppKit**, built in code (no nib):
+  an `NSWindow` with a spinner as the loading window, and an `NSAlert`
+  as the error window, shown when the program ends before any window
+  (tried). AppKit is in `/System`, so the launcher still links only
+  `/System` and `/usr/lib` (checked with `otool -L`). What M4 changes:
+  the launcher becomes an `NSApplication` with the main thread running
+  its run loop, so the blocking `waitpid` moves to a
+  `DispatchSource.makeProcessSource` and the signal sources to the main
+  queue; it needs a main menu made in code for ⌘Q; and `WrappaRuntime`
+  stays free of AppKit, as it must, with the windows in the launcher's
+  own target.
 
 ## The parser and the planner
 

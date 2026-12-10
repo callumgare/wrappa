@@ -4,6 +4,15 @@ import WrappaCoreInstructions
 
 /// Putting a staged app in place (docs/swift-api.md § "Installing").
 enum Installing {
+  /// A destination as installing reads it: standardized, and without the slash a
+  /// folder's URL ends with, so `Drift.app/` naming a symbolic link is the link, never
+  /// what it leads to (`lstat` and `rename` follow a path's trailing slash).
+  static func normalized(_ destination: URL) -> URL {
+    URL(
+      fileURLWithPath: destination.standardizedFileURL.path(percentEncoded: false).trimmingSlash,
+      isDirectory: false)
+  }
+
   /// Fails unless `replacing` allows what's at the destination: nothing, an app with the
   /// same bundle id (`.sameBundleID`), or anything (`.anything`). Returns whether
   /// something is there. A destination that's a symbolic link is refused, never followed.
@@ -13,6 +22,7 @@ enum Installing {
   static func check(
     _ destination: URL, replacing: BuildRequest.Destination.Replacing, appID: String
   ) throws -> Bool {
+    let destination = normalized(destination)
     let path = destination.path(percentEncoded: false)
     var info = stat()
     guard lstat(path, &info) == 0 else { return false }
@@ -63,14 +73,20 @@ enum Installing {
     return plist["CFBundleIdentifier"] as? String
   }
 
-  /// The person's processes whose executable is inside an app's bundle: the app's own,
-  /// and any it started from inside it. Another account's can't be seen without root
-  /// (docs/swift-api.md § "Installing").
+  /// The person's processes running from inside an app's bundle: each whose executable
+  /// is inside it (the app's own, and any it started from inside it), or whose first
+  /// argument that isn't an option is a path inside it, as a script inside it is run
+  /// (`/bin/sh …/Contents/MacOS/launch`, an `APP --executable` script). Another account's
+  /// can't be seen without root (docs/swift-api.md § "Installing").
   static func processes(inside app: URL) -> [WrappaError.RunningProcess] {
-    guard let real = realpath(app.path(percentEncoded: false), nil) else { return [] }
+    let path = normalized(app).path(percentEncoded: false)
+    guard let real = realpath(path, nil) else { return [] }
     let root = String(cString: real)
     free(real)
     let prefix = root.hasSuffix("/") ? root : root + "/"
+    // The path as given too, for a script started through a link to the app's folder.
+    let prefixes = Set([prefix, path.hasSuffix("/") ? path : path + "/"])
+    let inside = { (candidate: String) in prefixes.contains { candidate.hasPrefix($0) } }
     let count = proc_listallpids(nil, 0)
     guard count > 0 else { return [] }
     var pids = [pid_t](repeating: 0, count: Int(count) * 2)
@@ -86,9 +102,48 @@ enum Installing {
       let path = String(cString: buffer)
       if path.hasPrefix(prefix) {
         running.append(.init(pid: pid, executable: path))
+      } else if let script = scriptArgument(of: pid) {
+        let resolved = realpath(script, nil).map {
+          defer { free($0) }
+          return String(cString: $0)
+        }
+        if inside(script) || resolved.map({ $0.hasPrefix(prefix) }) == true {
+          running.append(.init(pid: pid, executable: resolved ?? script))
+        }
       }
     }
     return running.sorted { $0.pid < $1.pid }
+  }
+
+  /// A process's first argument after its program that isn't an option, when it's an
+  /// absolute path, from `KERN_PROCARGS2`: the script an interpreter runs. Nil for
+  /// another account's process, which can't be read.
+  static func scriptArgument(of pid: pid_t) -> String? {
+    var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+    var size = 0
+    guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
+      return nil
+    }
+    var bytes = [UInt8](repeating: 0, count: size)
+    guard sysctl(&name, 3, &bytes, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
+      return nil
+    }
+    // argc, then the executable's path, the NULs padding it, then argv's strings.
+    let argc = bytes.withUnsafeBytes { Int($0.loadUnaligned(as: Int32.self)) }
+    var at = MemoryLayout<Int32>.size
+    while at < size, bytes[at] != 0 { at += 1 }
+    while at < size, bytes[at] == 0 { at += 1 }
+    var arguments: [String] = []
+    while at < size, arguments.count < argc {
+      let start = at
+      while at < size, bytes[at] != 0 { at += 1 }
+      arguments.append(String(decoding: bytes[start..<at], as: UTF8.self))
+      at += 1
+    }
+    guard let first = arguments.dropFirst().first(where: { !$0.hasPrefix("-") }),
+      first.hasPrefix("/")
+    else { return nil }
+    return first
   }
 
   /// Fails with `app-running` when a process runs from inside what's at the destination.
@@ -107,10 +162,17 @@ enum Installing {
     throw error
   }
 
-  /// Swaps the app at `staged`, on the destination's volume, into place in one step: a
-  /// rename where nothing is there, or the two swapped (`renamex_np`'s `RENAME_SWAP`,
-  /// or `replaceItemAt` where the volume can't swap), the old app left at `staged` to be
-  /// removed. Returns whether something was replaced.
+  /// Puts the app at `staged`, on the destination's volume, in place, returning whether
+  /// something was replaced:
+  ///
+  /// - where nothing is there, a rename (`RENAME_EXCL`);
+  /// - where something is, the two swapped in one step (`renamex_np`'s `RENAME_SWAP`),
+  ///   the old app left at `staged`, to be removed with the staging folder;
+  /// - on a volume that can't swap, `FileManager.replaceItemAt`, which moves the app in
+  ///   and removes the old one itself, leaving nothing at `staged`. That isn't one step:
+  ///   a process that ends during it can leave the destination empty, the old app gone
+  ///   and the new one still in the staging folder beside it, which the next
+  ///   `Wrappa.init` removes as abandoned.
   static func swap(_ staged: URL, into destination: URL) throws -> Bool {
     let from = staged.path(percentEncoded: false).trimmingSlash
     let to = destination.path(percentEncoded: false).trimmingSlash

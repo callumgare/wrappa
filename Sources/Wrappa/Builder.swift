@@ -65,7 +65,7 @@ struct Builder {
       ])
     }
     let destination = request.destination.map {
-      BuildRequest.Destination($0.url.standardizedFileURL, replacing: $0.replacing)
+      BuildRequest.Destination(Installing.normalized($0.url), replacing: $0.replacing)
     }
     // docs/swift-api.md § "Describing a build" - the destination is checked before the
     // first step, so an app there with another id fails the build at once.
@@ -104,7 +104,9 @@ struct Builder {
       try manager.moveItem(at: app, to: staged)
     } catch {
       try? stagedApp.discardNow()
-      throw error
+      // docs/swift-api.md § "Failing" - no-space names the volume that filled: staging's,
+      // beside the destination, when the move is a copy to another volume.
+      throw WrappaError.mapped(error, on: folder)
     }
     guard let destination else { return stagedApp }
     // docs/swift-api.md § "Installing" - a build given a destination that fails at the

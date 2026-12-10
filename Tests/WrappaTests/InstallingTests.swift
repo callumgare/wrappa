@@ -49,6 +49,28 @@ private func makeApp(at app: URL, id: String) throws {
     }
   }
 
+  /// docs/swift-api.md § "Installing" - a destination given with a trailing slash names
+  /// the link, not what it leads to.
+  @Test func aLinkGivenWithATrailingSlashIsStillRefused() throws {
+    let folder = try temporaryFolder("install")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "Real.app", directoryHint: .isDirectory)
+    try makeApp(at: app, id: "com.example.drift")
+    let link = folder.appending(path: "Drift.app")
+    try FileManager.default.createSymbolicLink(at: link, withDestinationURL: app)
+    let slashed = [
+      URL(filePath: link.path(percentEncoded: false) + "/"),
+      folder.appending(path: "Drift.app", directoryHint: .isDirectory),
+    ]
+    for destination in slashed {
+      #expect(destination.path(percentEncoded: false).hasSuffix("/"))
+      #expect {
+        try Installing.check(destination, replacing: .anything, appID: "com.example.drift")
+      } throws: { ($0 as? WrappaError)?.code == .destinationTaken }
+      #expect(!Installing.normalized(destination).path(percentEncoded: false).hasSuffix("/"))
+    }
+  }
+
   /// docs/swift-api.md § "Failing" - destination-taken: what's there, its bundle id.
   @Test func aRefusalNamesWhatsThereAndItsID() throws {
     let folder = try temporaryFolder("install")
@@ -99,6 +121,42 @@ private func makeApp(at app: URL, id: String) throws {
     }
     // Nothing runs from inside a folder beside it whose name starts the same.
     #expect(Installing.processes(inside: folder.appending(path: "Drift")).isEmpty)
+  }
+
+  /// docs/swift-api.md § "Installing" - a process whose first argument that isn't an
+  /// option is a path inside the app counts as running from it, as a script inside it is
+  /// run by `/bin/sh` (an `APP --executable` script).
+  @Test func findsAScriptRunningFromInsideAnApp() async throws {
+    let folder = try temporaryFolder("install")
+    defer { FixtureTree.remove(folder) }
+    let app = folder.appending(path: "Drift.app", directoryHint: .isDirectory)
+    let script = app.appending(path: "Contents/MacOS/launch")
+    try FileManager.default.createDirectory(
+      at: script.deletingLastPathComponent(), withIntermediateDirectories: true)
+    // The shell waits on the helper, so it's the shell, running the script, that's found.
+    try Data("#!/bin/sh\n\"$1\" --tag=\"$2\" sleep 300 &\nwait\n".utf8).write(to: script)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    let tag = "installing-script-\(UUID().uuidString)"
+    let process = Process()
+    process.executableURL = script
+    process.arguments = [try testHelper().path(percentEncoded: false), tag]
+    try process.run()
+    defer {
+      kill(process.processIdentifier, SIGKILL)
+      _ = waitForExit(process, timeout: .seconds(10))
+      _ = try? killTagged(tag)
+    }
+    var found: [WrappaError.RunningProcess] = []
+    for _ in 0..<200 where found.isEmpty {
+      found = Installing.processes(inside: app)
+      if found.isEmpty { try await Task.sleep(for: .milliseconds(20)) }
+    }
+    #expect(found.map(\.pid) == [process.processIdentifier])
+    #expect(found.first?.executable.hasSuffix("Drift.app/Contents/MacOS/launch") == true)
+    #expect {
+      try Installing.checkNotRunning(app)
+    } throws: { ($0 as? WrappaError)?.code == .appRunning }
   }
 
   /// docs/swift-api.md § "Failing" - no-space: the disk filled, naming the volume.
@@ -187,6 +245,8 @@ private func makeApp(at app: URL, id: String) throws {
     let app = try #require(staged?.url)
     #expect(FileManager.default.fileExists(atPath: app.path(percentEncoded: false)))
     staged = nil
+    // docs/swift-api.md § "Staging" - removed in the background, once it's freed.
+    await BackgroundRemoval.waitForAll()
     let caches = folder.appending(path: "caches")
     for name in ["staging", "staging-index", "builds"] {
       let held =

@@ -47,7 +47,9 @@ recorded it (`Contents/Resources/wrappa/launch.json`, from the Wrappfile's
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
 the app or an absolute path on this Mac, it:
 
-1. **Shows its loading window** until the program's first window appears.
+1. **Shows its loading window** until the program's first window appears:
+   its own, or that of a process it started, however far down (Wine's
+   windows are a grandchild's, which may have left its session).
 2. **Starts the program**: the file at its place under the app's `Contents/`,
    or at its absolute path, which the launcher first checks is on this Mac,
    failing the launch naming it if it isn't, with the launch's [arguments](glossary.md#argument). It starts in the
@@ -59,13 +61,18 @@ the app or an absolute path on this Mac, it:
    be run, fails the launch.
 3. **The program is the game's own [process](glossary.md#process).** The core shows no save warning.
 4. **When the program's window appears**, the loading window closes and the
-   program is brought to the front. A program that ends before its window
+   program is brought to the front, if the app is still in front: if the
+   person has gone to another app meanwhile, macOS doesn't let the launcher
+   take the front from it, and the program's window opens behind; choosing
+   the app again brings it forward (**The Dock**, below). A program that ends before its window
    appears gets the error window in the loading window's place, rather than
    the app vanishing. One that fails after its window appeared is logged and
    shows nothing.
-5. **Quitting the app** (⌘Q, or a SIGTERM, SIGINT or SIGHUP to the launcher)
-   terminates the program. That is a quit, not a failure, whatever signal the
-   program got.
+5. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
+   in front, or a SIGTERM, SIGINT or SIGHUP to the launcher) terminates the
+   program. That is a quit, not a failure, whatever signal the program
+   got. Once the program is in front, ⌘Q is the program's own, and
+   quitting it is the program ending.
 6. **When the program has ended**, the launcher exits, with the program's
    exit status (0 after a quit).
 
@@ -102,7 +109,9 @@ for until it does, or until the person gives up. A wait ends early only when
 what it waits on can no longer arrive.
 
 **The Dock.** The launcher stays in the Dock beside the program. Clicked
-there, or chosen in ⌘-Tab, it brings the program forward. It keeps App Nap off
+there, or chosen in ⌘-Tab, it brings the program forward. A program that
+has a Dock icon of its own (Wine's does) shows it as well: the launcher
+can't hide another program's. It keeps App Nap off
 for as long as it runs, as a napped launcher behind the program couldn't see the
 program end or quit when asked.
 

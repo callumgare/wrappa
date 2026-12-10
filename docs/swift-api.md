@@ -232,9 +232,9 @@ build had a destination, its `url` the destination's.
   Installing or discarding the app removes its staging folder, so nothing
   is left beside the destination or in the caches.
 - **A `StagedApp` owns it**: `install(at:replacing:)` puts the app in place,
-  and `discard()` removes it. One dropped without either is removed when
-  it's freed; one whose process ended first is removed by the next
-  `Wrappa.init`, below. Installing or discarding one that's already been
+  and `discard()` removes it. One dropped without either is removed once
+  it's freed, in the background, never on the thread that dropped it; one
+  whose process ended first is removed by the next `Wrappa.init`, below. Installing or discarding one that's already been
   installed or discarded is an `invalid-request`.
 - **One a crash left is removed** by the next `Wrappa.init`, or the next
   `wrappa build`: each staging folder holds a [lock](glossary.md#lock) while
@@ -246,7 +246,17 @@ build had a destination, its `url` the destination's.
   made, and held with `flock` for as long as the build or its `StagedApp`
   lives, so the kernel lets go of it however the process ends. Its build's
   `builds/` and `staging/` folders, and the folder it names, go with it; a
-  folder in `builds/` or `staging/` with no index entry is abandoned too.
+  folder in `builds/` or `staging/` with no index entry is abandoned too,
+  when it's named as wrappa names a build's (its id, a lowercase UUID) and
+  is at least a minute old. An entry that's empty or only a few seconds
+  old is left alone, as it may be a build's that hasn't locked it yet.
+- **`init` removes nothing itself**: the abandoned folders in the caches
+  are renamed aside (into `removing/`) and removed in the background; one
+  beside a destination is removed in the background with its entry's lock
+  held, the entry removed after it, so one a process that ends first
+  didn't finish is found again by the next `Wrappa.init`. A process about
+  to exit awaits `wrappa.layers.waitForPruning()`, which waits for these
+  removals too.
 
 ## Installing
 
@@ -255,14 +265,19 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
 ```
 
 - **The app is moved in under a hidden name, then swapped into place in one
-  step** (`renamex_np`'s `RENAME_SWAP`, or `replaceItemAt` on a volume that
-  can't swap), so a failure leaves the app that was there as it was. An
+  step** (`renamex_np`'s `RENAME_SWAP`), so a failure leaves the app that
+  was there as it was. On a volume that can't swap, it's `replaceItemAt`,
+  which isn't one step: a process that ends during it can leave nothing at
+  the destination, the new app still in its hidden staging folder beside
+  it, which the next `Wrappa.init` removes. An
   app staged in the caches is first cloned, or copied, beside the
   destination, as the staging folder of a build given one is.
 - **A destination whose folder isn't there** has it made.
 - **A destination that's a symbolic link is refused** with
   `destination-taken`, whatever `replacing` allows: it's never followed,
-  so an app is installed only where the person said.
+  so an app is installed only where the person said. A destination given
+  with a trailing slash (`Drift.app/`) is read without it, so it names the
+  link, not what the link leads to.
 - **What may be replaced** is `replacing`'s: `.sameBundleID` replaces only
   an app with the same id (compared ignoring case, as LaunchServices
   compares bundle ids), refusing one with another id, naming both, as
@@ -278,7 +293,10 @@ try await staged.install(at: URL(filePath: "/Applications/Drift.app"), replacing
   leaving what was there as it was.
 - **An app that's running is refused**, naming its processes: any process
   whose executable is inside the app's bundle, the app's own and one it
-  started from inside it (a `wineserver` in `SharedSupport/`) alike. The
+  started from inside it (a `wineserver` in `SharedSupport/`) alike, and
+  any whose first argument that isn't an option is a path inside it, as a
+  script is run (`/bin/sh` running an `APP --executable` script, named by
+  the script's path). The
   caller asks the person to quit it. Only the person's own processes are
   seen, as macOS doesn't show another account's executables without root,
   so an app another account is running isn't refused. It's checked before

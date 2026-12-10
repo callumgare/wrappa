@@ -59,7 +59,7 @@ final class InstallCase: @unchecked Sendable {
     }
   }
 
-  /// `prepare`'s `copy` and `write`, done before the `Wrappa` is made.
+  /// `prepare`'s `copy`, `write` and `age`, done before the `Wrappa` is made.
   func prepare() throws {
     let manager = FileManager.default
     if case .object(let copies)? = info["prepare"]?["copy"] {
@@ -78,15 +78,22 @@ final class InstallCase: @unchecked Sendable {
         try Data(text.utf8).write(to: target)
       }
     }
+    if case .object(let ages)? = info["prepare"]?["age"] {
+      for case (let path, .number(let seconds)) in ages {
+        try manager.setAttributes(
+          [.modificationDate: Date().addingTimeInterval(-seconds)],
+          ofItemAtPath: place(path).path(percentEncoded: false))
+      }
+    }
   }
 
   /// `destination`'s `existing`, copied to the destination, and its `running`, started.
-  func placeDestination() throws {
+  func placeDestination() async throws {
     if case .string(let existing)? = info["destination"]?["existing"] {
       try copy(fixture.file(existing), to: destination)
     }
     if case .string(let path)? = info["destination"]?["running"] {
-      try startRunning(at: destination.appending(path: path))
+      try await startRunning(at: destination.appending(path: path))
     }
   }
 
@@ -102,7 +109,7 @@ final class InstallCase: @unchecked Sendable {
 
   /// The test helper copied to a path and started from there, as a process running from
   /// inside an app: `<path> --tag=<case name>-<run id> sleep 300`.
-  func startRunning(at path: URL) throws {
+  func startRunning(at path: URL) async throws {
     try copy(try testHelper(), to: path)
     let process = Process()
     process.executableURL = path
@@ -116,7 +123,7 @@ final class InstallCase: @unchecked Sendable {
     while Installing.processes(inside: path.deletingLastPathComponent()).isEmpty,
       Date() < deadline
     {
-      usleep(20_000)
+      try await Task.sleep(for: .milliseconds(20))
     }
   }
 
@@ -183,7 +190,7 @@ final class InstallCase: @unchecked Sendable {
       } else if operation["discard"] != nil {
         await expectOutcome(operation, when: when) { try await staged.discard() }
       } else {
-        try perform(operation, when: when, caches: caches)
+        try await perform(operation, when: when, caches: caches)
       }
     }
     return installed
@@ -207,17 +214,21 @@ final class InstallCase: @unchecked Sendable {
 
   /// `staged`'s other operations: `place`, `start-running`, `stop-running`, `new-wrappa`
   /// and `check`.
-  func perform(_ operation: WrappaTestSupport.JSONValue, when: String, caches: URL) throws {
+  func perform(_ operation: WrappaTestSupport.JSONValue, when: String, caches: URL)
+    async throws
+  {
     if case .object(let places)? = operation["place"] {
       for case (let path, .string(let from)) in places {
         try copy(fixture.file(from), to: place(path))
       }
     } else if case .string(let path)? = operation["start-running"] {
-      try startRunning(at: place(path))
+      try await startRunning(at: place(path))
     } else if operation["stop-running"] != nil {
       stopRunning()
     } else if operation["new-wrappa"] != nil {
       _ = try fixtureWrappa(fixture, caches: caches)
+      // What it found abandoned is removed in the background.
+      await BackgroundRemoval.waitForAll()
     } else if let checks = operation["check"] {
       check(checks, when: when)
     } else {

@@ -217,13 +217,14 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
         try checkApp(app, fixture: fixture, install: install, work: work)
       }
       install.stopRunning()
+      await BackgroundRemoval.waitForAll()
       install.check(install.info["after"], when: "after")
       try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
       return
     }
     let app = install.destination
     request.destination = .init(app, replacing: install.replacing)
-    try install.placeDestination()
+    try await install.placeDestination()
     do {
       try await wrappa.build(request) { events.append($0) }
       #expect(!expectsError, "built, but the case expects it to fail")
@@ -240,6 +241,9 @@ func readyFixtures(in area: String) throws -> [FixtureCase] {
       }
     }
     install.stopRunning()
+    // What's removed in the background (abandoned staging, a dropped StagedApp) is gone
+    // before what's left is checked.
+    await BackgroundRemoval.waitForAll()
     install.check(install.info["after"], when: "after")
     try prepared.checkAfter(caches: caches, placeholders: install.placeholders)
   }

@@ -4,8 +4,8 @@ import WrappaCoreInstructions
 
 /// An app a build left complete and signed in its staging folder, which it owns: put in
 /// place with `install(at:replacing:)`, or removed with `discard()`. One dropped without
-/// either is removed when it's freed; one a process that ended left is removed by the next
-/// `Wrappa.init` (docs/swift-api.md § "Staging").
+/// either is removed in the background once it's freed; one a process that ended left is
+/// removed by the next `Wrappa.init` (docs/swift-api.md § "Staging").
 ///
 /// A build given a destination returns one already installed there.
 public final class StagedApp: Sendable {
@@ -69,7 +69,7 @@ public final class StagedApp: Sendable {
     -> Bool
   {
     let (folder, app) = try take("installed")
-    let destination = destination.standardizedFileURL
+    let destination = Installing.normalized(destination)
     do {
       let replaced = try place(app, from: folder, at: destination, replacing: replacing)
       state.withLock { $0 = .installed(destination) }
@@ -175,8 +175,18 @@ public final class StagedApp: Sendable {
       default: nil
       }
     }
-    if let left { try? AppTree.removeTree(left) }
-    lock.release()
+    guard let left else {
+      lock.release()
+      return
+    }
+    // Removed in the background, never on the thread that dropped it (docs/swift-api.md:
+    // none blocks the main actor), its lock held until it's gone, so a process that ends
+    // first leaves it for the next Wrappa.init.
+    let lock = self.lock
+    BackgroundRemoval.start {
+      try? AppTree.removeTree(left)
+      lock.release()
+    }
   }
 }
 

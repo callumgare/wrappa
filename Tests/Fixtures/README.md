@@ -196,7 +196,10 @@ format**; until then the cases that use it are pending.
   `init` removes abandoned staging): `copy` (`{"<path>": "<case file or
   folder>"}`) and `write` (`{"<path>": "<text>"}`), its folders made, each
   path absolute once placeholders are replaced. A staging folder a crash
-  left is planted this way, with its index entry.
+  left is planted this way, with its index entry. `age` (`{"<path>":
+  <seconds>}`) then sets a file's or folder's modification time that many
+  seconds ago (`0` for now, as a copy keeps the case's), as wrappa leaves
+  alone what's too new to be abandoned.
 - **`case.json`'s `staged`**: the build is started with `startBuild(_:)`
   and no destination, and its result, a staged app, is given these, in
   order:

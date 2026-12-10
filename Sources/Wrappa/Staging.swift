@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 import WrappaCoreInstructions
 
 /// Where a build's work and its staging go, in the caches folder
@@ -30,45 +31,134 @@ struct StagingPlaces: Sendable {
 
   static let besideMarker = ".wrappa-staging-"
 
+  /// Where folders go to be removed in the background: renamed in, which is as quick as
+  /// a rename, then removed.
+  var removing: URL { caches.appending(path: "removing", directoryHint: .isDirectory) }
+
+  /// How old an index entry must be before it can be taken as abandoned: one younger may
+  /// be a build's that has made it but not locked it yet.
+  static let youngestAbandonedEntry: TimeInterval = 5
+  /// How old a folder in `staging/` or `builds/` with no index entry must be before it's
+  /// removed.
+  static let youngestUnindexedFolder: TimeInterval = 60
+
+  /// Whether a name is a build id as wrappa makes them: a UUID, in lowercase.
+  static func isBuildID(_ name: String) -> Bool {
+    UUID(uuidString: name) != nil && name == name.lowercased()
+  }
+
   /// Removes the staging and build folders a build that ended without removing them
   /// left: each whose index entry's lock is free, or that has no index entry
   /// (docs/swift-api.md § "Staging" - one a crash left is removed by the next
   /// `Wrappa.init`). An entry whose lock is held is a live build's, or a live
-  /// `StagedApp`'s, and is left alone.
+  /// `StagedApp`'s, and is left alone; so is one that's empty or only a few seconds
+  /// old, which may be a build's not locked yet.
+  ///
+  /// Nothing is removed on the caller's thread (docs/swift-api.md - none blocks the main
+  /// actor): the folders in the caches are renamed aside, into `removing/`, and removed
+  /// in the background; a folder beside a destination is removed in the background with
+  /// its entry's lock held, the entry unlinked after it, so a process that ends first
+  /// leaves it for the next `Wrappa.init`.
   func removeAbandoned() {
     let manager = FileManager.default
+    let now = Date()
+    var beside: [(descriptor: Int32, entry: URL, folder: URL?)] = []
     let entries =
       (try? manager.contentsOfDirectory(atPath: index.path(percentEncoded: false))) ?? []
     for id in entries where !id.hasPrefix(".") {
       let entry = indexEntry(id)
       let descriptor = open(entry.path(percentEncoded: false), O_RDONLY | O_CLOEXEC)
       guard descriptor >= 0 else { continue }
-      defer { close(descriptor) }
-      guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else { continue }
+      var info = stat()
+      guard fstat(descriptor, &info) == 0, info.st_size > 0,
+        now.timeIntervalSince1970 - Double(info.st_mtimespec.tv_sec) >= Self.youngestAbandonedEntry,
+        flock(descriptor, LOCK_EX | LOCK_NB) == 0
+      else {
+        close(descriptor)
+        continue
+      }
       let recorded = (try? String(contentsOf: entry, encoding: .utf8))?
         .trimmingCharacters(in: .newlines)
+      var folder: URL?
       if let recorded, !recorded.isEmpty {
-        let folder = URL(fileURLWithPath: recorded, isDirectory: true)
+        let named = URL(fileURLWithPath: recorded, isDirectory: true)
         // Only a folder that's a staging folder, so an index entry can't remove anything else.
-        if folder.lastPathComponent.contains(Self.besideMarker) {
-          try? AppTree.removeTree(folder)
-        }
+        if named.lastPathComponent.contains(Self.besideMarker) { folder = named }
       }
-      try? AppTree.removeTree(stagingFolder(id))
-      try? AppTree.removeTree(work(id))
-      unlink(entry.path(percentEncoded: false))
+      putAside(stagingFolder(id))
+      putAside(work(id))
+      beside.append((descriptor, entry, folder))
     }
     // A folder with no index entry was never locked, or its entry is gone: its build has
-    // ended. A live build writes its entry before it makes either folder.
+    // ended. A live build writes its entry before it makes either folder; only a folder
+    // named as wrappa names a build's, and a minute old, is taken.
     for parent in [staging, builds] {
       let names =
         (try? manager.contentsOfDirectory(atPath: parent.path(percentEncoded: false))) ?? []
-      for name in names where !name.hasPrefix(".") {
-        if !manager.fileExists(atPath: indexEntry(name).path(percentEncoded: false)) {
-          try? AppTree.removeTree(parent.appending(path: name, directoryHint: .isDirectory))
-        }
+      for name in names where Self.isBuildID(name) {
+        let folder = parent.appending(path: name, directoryHint: .isDirectory)
+        let modified =
+          (try? manager.attributesOfItem(atPath: folder.path(percentEncoded: false)))?[
+            .modificationDate] as? Date
+        guard let modified, now.timeIntervalSince(modified) >= Self.youngestUnindexedFolder,
+          !manager.fileExists(atPath: indexEntry(name).path(percentEncoded: false))
+        else { continue }
+        putAside(folder)
       }
     }
+    let removing = self.removing
+    let pending = beside
+    guard
+      !pending.isEmpty
+        || !((try? manager.contentsOfDirectory(atPath: removing.path(percentEncoded: false)))?
+          .isEmpty ?? true)
+    else { return }
+    BackgroundRemoval.start {
+      for (descriptor, entry, folder) in pending {
+        if let folder { try? AppTree.removeTree(folder) }
+        unlink(entry.path(percentEncoded: false))
+        close(descriptor)
+      }
+      // Whatever is in removing/, this process's and what one that ended left.
+      try? AppTree.removeTree(removing)
+    }
+  }
+
+  /// Renames a folder into `removing/`, under a name of its own, to be removed there.
+  private func putAside(_ folder: URL) {
+    let path = folder.path(percentEncoded: false).trimmingSlash
+    var info = stat()
+    guard lstat(path, &info) == 0 else { return }
+    try? FileManager.default.createDirectory(at: removing, withIntermediateDirectories: true)
+    let aside = removing.appending(path: UUID().uuidString.lowercased())
+      .path(percentEncoded: false)
+    if rename(path, aside) != 0 {
+      // Not on the caches' volume, or not movable: removed where it is, in the background.
+      BackgroundRemoval.start { try? AppTree.removeTree(folder) }
+    }
+  }
+}
+
+/// Removals that run in the background, off the caller's thread: abandoned staging, and a
+/// `StagedApp` dropped without being installed or discarded. A process about to exit
+/// waits for them with `wrappa.layers.waitForPruning()`; one that doesn't leaves the rest
+/// for the next `Wrappa.init`.
+enum BackgroundRemoval {
+  private static let pending = Mutex<[UUID: Task<Void, Never>]>([:])
+
+  static func start(_ work: @escaping @Sendable () -> Void) {
+    let id = UUID()
+    pending.withLock { tasks in
+      tasks[id] = Task.detached(priority: .utility) {
+        work()
+        _ = pending.withLock { $0.removeValue(forKey: id) }
+      }
+    }
+  }
+
+  /// Waits until every removal started, and any started meanwhile, has finished.
+  static func waitForAll() async {
+    while let task = pending.withLock({ $0.values.first }) { await task.value }
   }
 }
 
@@ -87,16 +177,34 @@ final class StagingLock: @unchecked Sendable {
     self.id = id
     self.places = places
     try FileManager.default.createDirectory(at: places.index, withIntermediateDirectories: true)
-    let path = places.indexEntry(id).path(percentEncoded: false)
-    let descriptor = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
-    guard descriptor >= 0 else { throw POSIXError.current }
-    guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
-      let error = POSIXError.current
-      close(descriptor)
-      throw error
-    }
-    self.descriptor = descriptor
+    self.descriptor = try Self.take(places.indexEntry(id).path(percentEncoded: false))
     try record(folder)
+  }
+
+  /// Opens the entry, making it, and locks it. Another process's `removeAbandoned` may
+  /// have opened it, locked it and unlinked it between the open and the lock, so the file
+  /// locked must still be the one at the path, as a layer's lock checks; otherwise it's
+  /// opened again.
+  private static func take(_ path: String) throws -> Int32 {
+    while true {
+      let descriptor = open(path, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
+      guard descriptor >= 0 else { throw POSIXError.current }
+      if flock(descriptor, LOCK_EX) != 0 {
+        let failure = errno
+        close(descriptor)
+        if failure == EINTR { continue }
+        throw POSIXError(POSIXErrorCode(rawValue: failure) ?? .EIO)
+      }
+      var opened = stat()
+      var atPath = stat()
+      if fstat(descriptor, &opened) == 0, stat(path, &atPath) == 0,
+        opened.st_dev == atPath.st_dev, opened.st_ino == atPath.st_ino
+      {
+        return descriptor
+      }
+      // Unlinked, or replaced, since it was opened: opened again.
+      close(descriptor)
+    }
   }
 
   /// Records where the staging folder is now, before it's made.

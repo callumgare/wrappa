@@ -119,12 +119,15 @@ public struct Layers: Sendable {
   }
 
   /// Waits for the pruning that builds started in the background to finish, as a process
-  /// about to exit does (the CLI, after printing a build's result).
+  /// about to exit does (the CLI, after printing a build's result), and for the staging
+  /// being removed in the background: abandoned staging `Wrappa.init` found, and
+  /// `StagedApp`s dropped (docs/swift-api.md § "Staging").
   public func waitForPruning() async {
     let tasks = wrappa.pruning.withLock { tasks in
       defer { tasks = [] }
       return tasks
     }
     for task in tasks { await task.value }
+    await BackgroundRemoval.waitForAll()
   }
 }

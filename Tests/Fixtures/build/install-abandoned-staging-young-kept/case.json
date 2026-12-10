@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/swift-api.md § \"Staging\" - an index entry that's empty or only a few seconds old may be a build's not locked yet, and is left alone",
+    "docs/swift-api.md § \"Staging\" - a folder with no index entry is removed only when it's named as wrappa names a build's and is a minute old"
+  ],
+  "about": "What only looks abandoned is left alone when the next Wrappa is made: a staging folder whose index entry is fresh (its build may not have locked it yet), one whose entry is empty, a folder in the caches' staging/ with no entry that's younger than a minute, and one whose name isn't a build id.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}},
+  "prepare": {
+    "copy": {"$WORK/Elsewhere/.Young.app.wrappa-staging-young1": "crashed-beside",
+             "$WORK/Elsewhere/.Empty.app.wrappa-staging-empty1": "crashed-beside",
+             "$WORK/caches/staging/0b5d7f3c-2a64-4e19-8c0d-6f1e9a7b3d52": "crashed-in-caches",
+             "$WORK/caches/staging/not-a-build": "crashed-in-caches"},
+    "write": {"$WORK/caches/staging-index/young1": "$WORK/Elsewhere/.Young.app.wrappa-staging-young1",
+              "$WORK/caches/staging-index/empty1": ""},
+    "age": {"$WORK/caches/staging-index/empty1": 3600,
+            "$WORK/caches/staging/0b5d7f3c-2a64-4e19-8c0d-6f1e9a7b3d52": 0,
+            "$WORK/caches/staging/not-a-build": 3600}
+  },
+  "after": {"listing": {
+    "$WORK/Elsewhere": [".Empty.app.wrappa-staging-empty1", ".Young.app.wrappa-staging-young1"],
+    "$WORK/caches/staging": ["0b5d7f3c-2a64-4e19-8c0d-6f1e9a7b3d52", "not-a-build"],
+    "$WORK/caches/staging-index": ["empty1", "young1"]}}
+}

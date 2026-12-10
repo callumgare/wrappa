@@ -72,7 +72,7 @@ public final class Wrappa: Sendable {
     // docs/building/planning.md § "The space it needs" - by volume, a lower bound.
     plan.space = SpaceEstimate(
       plan: plan, caches: configuration.cachesFolder,
-      destination: request.destination?.url, downloads: downloadFolders, layers: layerStore
+      destination: request.destination.map { Installing.normalized($0.url) }, downloads: downloadFolders, layers: layerStore
     ).estimate()
     return plan
   }
@@ -182,7 +182,9 @@ public final class Wrappa: Sendable {
     for input in plan.inputAccess.paths where input != "*" {
       leavingOut.insert(real(URL(fileURLWithPath: input)))
     }
-    if let destination = request.destination { leavingOut.insert(real(destination.url)) }
+    if let destination = request.destination {
+      leavingOut.insert(real(Installing.normalized(destination.url)))
+    }
     return KeyWorker(
       plan: plan, caches: configuration.cachesFolder, roots: configuration.roots,
       resolver: ProgramResolver(searchPath: configuration.searchPath.folders, access: access),
