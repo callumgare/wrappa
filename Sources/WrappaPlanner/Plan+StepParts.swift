@@ -291,7 +291,8 @@ extension PlannedHandling {
   /// step was built: only execute steps, each run as a code instruction's is, part of the
   /// step (docs/extensions/executable-handlers.md § "Unpackers").
   package static func answeredWhenBuilt(
-    _ answered: [JSONValue], handler: PlannedHandler, at location: SourceLocation
+    _ answered: [JSONValue], handler: PlannedHandler, access: Access, folder: URL,
+    at location: SourceLocation
   ) throws(HandlerAnswerProblem) -> [PlannedStep] {
     try answered.map { (answer) throws(HandlerAnswerProblem) -> PlannedStep in
       guard let input = answer["execute"] else {
@@ -299,13 +300,17 @@ extension PlannedHandling {
           "its describe, asked as the step was built, answered a step that isn't an execute "
             + "step: \(answer.jsonText)")
       }
-      let needs = answer["needs"].flatMap { $0 == .null ? nil : $0 } ?? [:]
-      for key in needs.objectValue?.keys.sorted() ?? []
+      let given = answer["needs"].flatMap { $0 == .null ? nil : $0 } ?? [:]
+      guard given.objectValue != nil else {
+        throw HandlerAnswerProblem("its describe answered needs that aren't an object")
+      }
+      for key in given.objectValue?.keys.sorted() ?? []
       where !["fs-access", "network-access"].contains(key) {
         throw HandlerAnswerProblem(
           "its describe, asked as the step was built, answered a step needing \(key), which "
             + "only fs-access and network-access may be then")
       }
+      let needs = try checkedWhenBuilt(given, access: access, folder: folder)
       var step = PlannedStep(keyword: "", options: [], arguments: [], at: location, via: [])
       step.execute = PlannedExecute(
         input: input, label: answer["label"]?.stringValue, needs: needs, calls: [],
@@ -314,6 +319,68 @@ extension PlannedHandling {
       step.handler = handler
       return step
     }
+  }
+
+  /// Needs answered as a step's built, checked as planning checks them
+  /// (docs/extensions/extension-protocol.md § "What it needs"): each object with only its
+  /// fields; an `fs-access` path of the Mac's written in full from the use's folder and
+  /// allowed or pinned; a `network-access` URL allowed as a request wrappa makes, or
+  /// pinned. Nothing unchecked reaches the step's sandbox, its network least of all.
+  static func checkedWhenBuilt(_ needs: JSONValue, access: Access, folder: URL)
+    throws(HandlerAnswerProblem) -> JSONValue
+  {
+    var checked: [String: JSONValue] = [:]
+    for (kind, value) in needs.objectValue ?? [:] {
+      guard let items = value.arrayValue, items.allSatisfy({ $0.objectValue != nil }) else {
+        throw HandlerAnswerProblem("its \(kind) need is a list of objects")
+      }
+      var made: [JSONValue] = []
+      for item in items {
+        let fields = Planning.needFields[kind] ?? []
+        if let unknown = item.objectValue?.keys.sorted().first(where: { !fields.contains($0) }) {
+          throw HandlerAnswerProblem("a \(kind) need has no field \(unknown)")
+        }
+        if let given = item["checksum"], given.stringValue.flatMap({ Checksum($0) }) == nil {
+          throw HandlerAnswerProblem("a \(kind) checksum is sha256:<64 hex digits>")
+        }
+        let pinned = item["checksum"] != nil
+        if kind == "network-access" {
+          guard let url = item["url"]?.stringValue, !url.isEmpty else {
+            throw HandlerAnswerProblem("a network-access need is {\"url\", \"checksum\"?}")
+          }
+          guard pinned || access.allowsRequest(url) else {
+            throw HandlerAnswerProblem(
+              "its work needs to reach \(url), which nothing allows: allow it "
+                + "(--allow-net-req), or pin it with its checksum")
+          }
+          made.append(item)
+          continue
+        }
+        var item = item
+        let program = item["program"]?.stringValue
+        let path = item["path"]?.stringValue
+        guard program != nil || path != nil, program?.isEmpty != true, path?.isEmpty != true
+        else {
+          throw HandlerAnswerProblem(
+            "an fs-access need is {\"path\", \"checksum\"?} or {\"program\"}, as text")
+        }
+        if let path {
+          guard !path.contains("://") else {
+            throw HandlerAnswerProblem("fs-access is a file of the Mac's, not \(path)")
+          }
+          let full = HostPath.full(path, folder: folder)
+          guard pinned || access.allows(URL(fileURLWithPath: full)) else {
+            throw HandlerAnswerProblem(
+              "its work needs to read \(full), which is outside the app, and nothing allows "
+                + "reading it: allow its folder (--allow-path), or pin it with its checksum")
+          }
+          item = item.setting("path", .string(full))
+        }
+        made.append(item)
+      }
+      checked[kind] = .array(made)
+    }
+    return .object(checked)
   }
 }
 

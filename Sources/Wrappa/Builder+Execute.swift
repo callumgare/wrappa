@@ -139,7 +139,21 @@ extension Builder {
       fsAccess.append(item)
     }
     if needs["fs-access"] != nil { granted["fs-access"] = .array(fsAccess) }
-    made.network = !(needs["network-access"]?.arrayValue ?? []).isEmpty
+    // docs/isolation.md § "When it's checked" - each URL checked again as it's granted,
+    // allowed or pinned as planning checked it, whoever's needs they are: the sandbox
+    // can only give it the whole network, so nothing unchecked turns that on.
+    let access = await context.access
+    let network = needs["network-access"]?.arrayValue ?? []
+    for item in network {
+      guard let url = item["url"]?.stringValue,
+        item["checksum"] != nil || access.allowsRequest(url)
+      else {
+        throw ExecuteFailed(
+          "its work needs network access to \(item["url"]?.stringValue ?? item.jsonText), "
+            + "which nothing allows (--allow-net-req), and no checksum pins it")
+      }
+    }
+    made.network = !network.isEmpty
     var mounts: [JSONValue] = []
     for item in needs["mounts"]?.arrayValue ?? [] {
       let spec: MountSpec

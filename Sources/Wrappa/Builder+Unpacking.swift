@@ -128,9 +128,16 @@ extension Builder {
         throw ExecuteFailed("the unpacker \(candidate.by)'s describe answered with no steps")
       }
       do {
-        steps = try PlannedHandling.answeredWhenBuilt(answered, handler: handler, at: location)
-      } catch {
-        throw ExecuteFailed("the unpacker \(candidate.by): \(error)")
+        // docs/extensions/extension-protocol.md § "What it needs" - checked as a plan
+        // checks them, so nothing unchecked reaches its sandbox.
+        guard let folder = candidate.folder else {
+          throw ExecuteFailed("the unpacker \(candidate.by)'s folder wasn't planned")
+        }
+        steps = try PlannedHandling.answeredWhenBuilt(
+          answered, handler: handler, access: try stepAccess(),
+          folder: URL(fileURLWithPath: folder, isDirectory: true), at: location)
+      } catch let problem as HandlerAnswerProblem {
+        throw ExecuteFailed("the unpacker \(candidate.by): \(problem)")
       }
     } else {
       // docs/extensions/extension-points.md § "Which one is used" - a block's checks fail

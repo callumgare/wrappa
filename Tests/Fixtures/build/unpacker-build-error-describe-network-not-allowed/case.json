@@ -1,0 +1,27 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Which one is used\" - a program chosen when built is asked describe in the build phase, and may answer only execute steps, needing only fs-access and network-access",
+    "docs/extensions/extension-protocol.md § \"What it needs\" - each need is checked against the isolation rules as planning checks it: a network-access URL allowed as a request wrappa makes, or pinned"
+  ],
+  "about": "An unpacker chosen only when built answers describe with an execute step needing network access to a URL nothing allows: its needs are checked as a plan's are, so the step fails before its work runs, and the server is never asked for it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "allow-net-reqs": [
+      "$SERVER/data.cab"
+    ]
+  },
+  "rules-script": {
+    "bin/cab": "rules.json"
+  },
+  "server": {
+    "routes": {}
+  }
+}

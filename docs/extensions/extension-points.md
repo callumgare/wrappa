@@ -166,8 +166,10 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   another, or one a registered scheme downloads, is read only as the step
   unpacks it, so the one chosen for it then isn't named there. A program
   chosen then is asked `describe` in the `build` phase, and may answer only
-  execute steps, needing only `fs-access` and `network-access`; anything
-  else fails the step. (Clarified 2026-12-10.)
+  execute steps, needing only `fs-access` and `network-access`, each
+  checked as a plan checks it (a path allowed or pinned, a URL allowed as a
+  request wrappa makes or pinned); anything else fails the step.
+  (Clarified 2026-12-10.)
 
 ## REGISTER INSTRUCTION
 
