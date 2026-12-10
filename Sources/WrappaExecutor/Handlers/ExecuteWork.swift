@@ -83,6 +83,13 @@ package actor ExecuteResponder: HandlerResponder {
   private var fetched: [String: URL] = [:]
   private var startedSent = false
   private var readySent = false
+  /// What a command runner's process step tells wrappa as it goes: the program it
+  /// started, that it's ready, and the programs a `RUN`'s command started that belong to
+  /// a started process.
+  /// - docs/extensions/extension-protocol.md § "`started`: the process's program"
+  /// - docs/extensions/extension-protocol.md § "`ready`: the process is ready"
+  /// - docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
+  private var hooks = ProcessHooks()
 
   package init(
     rules: ExecuteRules, named: String, runCall: @escaping CallRunner,
@@ -93,6 +100,12 @@ package actor ExecuteResponder: HandlerResponder {
     self.runCall = runCall
     self.fetch = fetch
     self.trigger = trigger
+  }
+
+  /// Hands on what the work says of its process, and the programs that belong to
+  /// another.
+  package func hook(_ hooks: ProcessHooks) {
+    self.hooks = hooks
   }
 
   package func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
@@ -114,8 +127,9 @@ package actor ExecuteResponder: HandlerResponder {
       case "call": return try await call(request.properties)
       case "download": return try await download(request.properties)
       case "trigger": return try await triggered(request.properties)
-      case "started": return try started(request.properties)
-      case "ready": return try ready()
+      case "started": return try await started(request.properties)
+      case "ready": return try await ready()
+      case "belongs-to": return try await belongsTo(request.properties)
       default:
         throw refuse("asked for \(request.action), which wrappa answers no execute step")
       }
@@ -249,93 +263,54 @@ package actor ExecuteResponder: HandlerResponder {
   }
 
   /// docs/extensions/extension-protocol.md § "`started`: the process's program".
-  private func started(_ properties: [String: JSONValue]) throws -> [String: JSONValue] {
+  private func started(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
     guard rules.process else {
       throw refuse("\(named) sent started from a step that isn't the process")
     }
     guard !startedSent else { throw refuse("\(named) sent started twice") }
-    guard properties["path"]?.stringValue != nil, properties["pid"]?.numberValue != nil else {
+    guard let path = properties["path"]?.stringValue, let pid = properties["pid"]?.intValue,
+      pid > 0, pid <= Int(Int32.max)
+    else {
       throw refuse("\(named) sent started without its program's path and pid")
     }
     startedSent = true
+    await hooks.started?(path, pid_t(pid))
     return ["ok": true]
   }
 
   /// docs/extensions/extension-protocol.md § "`ready`: the process is ready".
-  private func ready() throws -> [String: JSONValue] {
+  private func ready() async throws -> [String: JSONValue] {
     guard rules.ready else { throw refuse("\(named) sent ready, which its step didn't declare") }
     guard startedSent else { throw refuse("\(named) sent ready before started") }
     guard !readySent else { throw refuse("\(named) sent ready twice") }
     readySent = true
+    await hooks.ready?()
     return ["ok": true]
   }
-}
 
-/// An execute step's work failed: its handler's `error`, what it asked that wasn't
-/// allowed, or a call it never made.
-/// What a handler is told of it is its own: less, where wrappa's text holds what it may
-/// not learn (a file's hash).
-package struct ExecuteFailed: AnsweredToHandler, Sendable, CustomStringConvertible {
-  package var description: String
-  private var told: String?
-
-  package init(_ description: String) {
-    self.description = description
-  }
-
-  package init(_ description: String, forHandler: String) {
-    self.description = description
-    told = forHandler
-  }
-
-  /// Another error's failure, after a prefix, both its texts kept.
-  package init(_ prefix: String, _ error: any Error) {
-    description = prefix + "\(error)"
-    told = prefix + toldToHandler(error)
-  }
-
-  package var forHandler: String { told ?? description }
-}
-
-/// One execute step's work: a fresh process of its handler, under `sandbox` (none at
-/// launch), sent `execute` with its input, tree, temporary folder and needs as granted,
-/// its own requests answered by `responder` meanwhile; ended once it answers, and when
-/// the step is cancelled (docs/extensions/extension-protocol.md § "Processes").
-/// What an execute step's `execute` request sends: the instruction's name, the phase, the
-/// planned input, the tree and temporary folder, and what its needs granted.
-package struct ExecuteRequest: Sendable {
-  package var name: String
-  package var phase: ProtocolPhase
-  package var input: JSONValue
-  package var tree: URL
-  package var temp: URL
-  package var granted: JSONValue
-  /// Who's asked: an instruction's `execute`, an unpacker's, or a path scheme's
-  /// `download`, sent its `path` instead of an input and a tree
-  /// (docs/extensions/extension-protocol.md § "The actions").
-  package var provider: Provider = .instruction
-  package var action = "execute"
-  package var path: String?
-
-  package init(
-    name: String, phase: ProtocolPhase, input: JSONValue, tree: URL, temp: URL,
-    granted: JSONValue
-  ) {
-    (self.name, self.phase, self.input) = (name, phase, input)
-    (self.tree, self.temp, self.granted) = (tree, temp, granted)
-  }
-
-  /// What the request sends besides its action.
-  var properties: [String: JSONValue] {
-    if let path {
-      return [
-        "path": .string(path), "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
-      ]
+  /// docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs" -
+  /// only a command runner's step for a `RUN` sends it, naming a process it runs.
+  private func belongsTo(_ properties: [String: JSONValue]) async throws -> [String: JSONValue] {
+    guard let handOver = hooks.belongsTo else {
+      throw refuse(
+        "\(named) sent belongs-to, which only a command runner's execute step for a RUN sends")
     }
-    return [
-      "input": input, "tree": .string(ExecuteWork.plain(tree)),
-      "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
-    ]
+    guard let pids = properties["pids"]?.arrayValue, !pids.isEmpty,
+      let index = properties["process"]?.intValue
+    else {
+      throw refuse("\(named) sent belongs-to without its pids and the process they belong to")
+    }
+    var found: [pid_t] = []
+    for pid in pids {
+      guard let number = pid.intValue, number > 1, number <= Int(Int32.max) else {
+        throw refuse("\(named) sent belongs-to with a pid that isn't one: \(pid.jsonText)")
+      }
+      found.append(pid_t(number))
+    }
+    if let why = await handOver(found, index) {
+      throw refuse("\(named) sent belongs-to, but \(why)")
+    }
+    return ["ok": true]
   }
 }
 

@@ -15,6 +15,10 @@ package struct SandboxProfile: Sendable, Hashable {
   /// Paths it may read and run exactly as they are, not followed: the links a program it
   /// uses was found through, which the shell reads on its way to the program.
   package var exact: [URL]
+  /// A container's rules, ending the profile, for an executable handler's work whose
+  /// processes are found as a `RUN`'s are
+  /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+  package var containerRules = ""
 
   package init(readWrite: [URL], readOnly: [URL] = [], network: Bool = false, exact: [URL] = []) {
     self.readWrite = readWrite
@@ -101,6 +105,7 @@ package struct SandboxProfile: Sendable, Hashable {
     lines += exactRules + metadataRules
     var text = lines.joined(separator: "\n") + "\n"
     if let container { text += container.profileRules }
+    text += containerRules
     return text
   }
 

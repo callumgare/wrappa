@@ -8,10 +8,13 @@ package final class StartedProcess: Sendable {
   package let name: String?
   /// The stage it was started in, by its place in the plan: it's stopped at its end.
   package let stage: Int
-  let process: SpawnedProcess
-  let container: Container
+  let process: SpawnedProcess?
+  let container: Container?
+  /// A command runner's, which its runner's work runs (docs/extensions/executable-handlers.md
+  /// § "As a process").
+  package let runner: RunnerProcess?
   /// Its `HOME` and `TMPDIR`, removed once it has ended.
-  let temporary: URL
+  let temporary: URL?
   /// Hands on a warning: what it left that couldn't be ended.
   let onWarning: @Sendable (String) -> Void
   /// Lets go of what it held while alive: the locks of the stores it could write.
@@ -26,7 +29,24 @@ package final class StartedProcess: Sendable {
     self.stage = stage
     self.process = process
     self.container = container
+    self.runner = nil
     self.temporary = temporary
+    self.onWarning = onWarning
+    self.onEnd = onEnd
+  }
+
+  /// A command runner's process.
+  package init(
+    name: String?, stage: Int, runner: RunnerProcess,
+    onWarning: @escaping @Sendable (String) -> Void = { _ in },
+    onEnd: @escaping @Sendable () async -> Void = {}
+  ) {
+    self.name = name
+    self.stage = stage
+    self.process = nil
+    self.container = nil
+    self.runner = runner
+    self.temporary = nil
     self.onWarning = onWarning
     self.onEnd = onEnd
   }
@@ -37,6 +57,11 @@ package final class StartedProcess: Sendable {
   /// what it left stopped. Returns how it ended.
   @discardableResult
   package func stop() async -> Int32 {
+    guard let process, let container else {
+      let status = await runner?.stop() ?? 0
+      await finish()
+      return status
+    }
     process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
     let deadline = Date().addingTimeInterval(Container.grace)
@@ -54,6 +79,12 @@ package final class StartedProcess: Sendable {
   /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
   /// (docs/wrappfile/instructions.md § "WAIT"). Returns how it ended.
   package func wait() async -> Int32 {
+    guard let process, let container else {
+      let status = await runner?.wait() ?? 0
+      await runner?.end(gracefully: true)
+      await finish()
+      return status
+    }
     let status = await process.exit()
     report(await container.settle())
     await finish()
@@ -62,7 +93,8 @@ package final class StartedProcess: Sendable {
 
   /// Ends it and what it started, without waiting: for a cancelled `WAIT`.
   func end() {
-    ProgramRunner.end(process, container)
+    if let process, let container { ProgramRunner.end(process, container) }
+    if let runner { Task { await runner.end(gracefully: false) } }
   }
 
   private func report(_ left: [pid_t]) {
@@ -71,9 +103,9 @@ package final class StartedProcess: Sendable {
   }
 
   private func finish() async {
-    await process.waitForOutput(2)
-    container.remove()
-    try? FileManager.default.removeItem(at: temporary)
+    await process?.waitForOutput(2)
+    container?.remove()
+    if let temporary { try? FileManager.default.removeItem(at: temporary) }
     await onEnd()
   }
 }
@@ -94,6 +126,11 @@ package actor ProcessTable {
   package func take(_ name: String) -> StartedProcess? {
     guard let index = alive.lastIndex(where: { $0.name == name }) else { return nil }
     return alive.remove(at: index)
+  }
+
+  /// The newest alive process of a name, left in the table: for programs handed to it.
+  package func named(_ name: String) -> StartedProcess? {
+    alive.last { $0.name == name }
   }
 
   /// Takes a process out of the table, if it's still there: for one a signal ends.

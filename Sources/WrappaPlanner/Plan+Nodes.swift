@@ -119,22 +119,12 @@ extension PlannedStep {
     return json
   }
 
-  /// The node as lines of text, a block's indented under it, each with where it was
-  /// written.
-  func lines(indent: String) -> [String] {
-    if execute != nil || codeSteps != nil { return codeLines(indent: indent) }
-    let place = "    # \(at.file):\(at.line)"
-    var head = text
-    if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
-    if keyword == "WHILE", let condition { head += " \(Self.conditionText(condition))" }
-    if let value { head += " = \(Self.conditionText(value))" }
-    var lines = [indent + head + place]
-    let inner = indent + "  "
-    // docs/extensions/extension-points.md § "Which one is used" - which handler handles
-    // the step, or the candidates when that's decided when built.
-    // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - a command a runner
-    // rewrote or runs shows which.
-    for by in rewrittenBy { lines.append(inner + "# rewritten by \(by)") }
+  /// Which handlers handle the node, or the candidates when that's decided when built.
+  /// - docs/extensions/extension-points.md § "Which one is used"
+  /// - docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - a command a runner
+  ///   rewrote or runs shows which.
+  private func handlingLines(indent inner: String) -> [String] {
+    var lines = rewrittenBy.map { inner + "# rewritten by \($0)" }
     for handling in handledBy {
       let what =
         switch handling.point {
@@ -154,6 +144,21 @@ extension PlannedStep {
         inner + "# unpacked by: decided when built, of "
           + candidates.map(\.by).joined(separator: ", "))
     }
+    return lines
+  }
+
+  /// The node as lines of text, a block's indented under it, each with where it was
+  /// written.
+  func lines(indent: String) -> [String] {
+    if execute != nil || codeSteps != nil { return codeLines(indent: indent) }
+    let place = "    # \(at.file):\(at.line)"
+    var head = text
+    if let loopName, let list { head += " \(loopName) IN \(Self.conditionText(list))" }
+    if keyword == "WHILE", let condition { head += " \(Self.conditionText(condition))" }
+    if let value { head += " = \(Self.conditionText(value))" }
+    var lines = [indent + head + place]
+    let inner = indent + "  "
+    lines += handlingLines(indent: inner)
     for program in programs ?? [] { lines.append(inner + "# uses " + Self.programText(program)) }
     if let branches {
       for (index, branch) in branches.enumerated() {

@@ -22,6 +22,14 @@ package final class Container: Sendable {
   /// process is given to end before it's killed: ten seconds each
   /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
   package static let grace: Double = 10
+  /// Processes in the sandbox handed to another, which it leaves alone
+  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  private let spared = Locked<Set<pid_t>>([])
+
+  /// Leaves processes alone from now on: they belong to a started process.
+  package func spare(_ pids: [pid_t]) {
+    spared.update { $0.formUnion(pids) }
+  }
 
   /// Makes the marker and control files, in a folder of their own.
   package init(folder: URL) throws {
@@ -58,8 +66,10 @@ package final class Container: Sendable {
       !Self.isMember(getpid(), marker: marker, control: control)
     else { return [] }
     let me = getpid()
+    let spared = spared.get()
     return Self.allProcesses().filter {
-      $0 > 1 && $0 != me && Self.isMember($0, marker: marker, control: control)
+      $0 > 1 && $0 != me && !spared.contains($0)
+        && Self.isMember($0, marker: marker, control: control)
     }
   }
 

@@ -11,7 +11,7 @@ import WrappaRuntime
 extension Builder {
   func runExecute(
     _ planned: PlannedStep, _ execute: PlannedExecute, context: BuildStepContext,
-    at place: ExecutePlace, lines: LastLines
+    at place: ExecutePlace, lines: LastLines, runner: RunnerWork? = nil
   ) async throws {
     let (step, contents, bus) = (place.step, place.contents, place.bus)
     guard let implementation = planned.handler?.implementation else {
@@ -20,12 +20,18 @@ extension Builder {
     }
     try Task.checkCancellation()
     try Self.checkUnchanged(implementation.program, sha256: planned.handler?.sha256)
-    let temporary = try context.temporaryFolder()
+    let temporary = try runner?.temporary ?? context.temporaryFolder()
     let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
     var placed: [PlacedMount] = []
     if !needs.mounts.isEmpty { placed = try await context.placeMounts(needs.mounts) }
-    let sandbox = await context.handlerSandbox(
+    var sandbox = await context.handlerSandbox(
       own: implementation.own, exact: implementation.exact, network: needs.network)
+    // docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
+    // a RUN or START is contained, as the RUN's command would be.
+    if let runner {
+      if let own = runner.temporary { sandbox.readWrite.append(own) }
+      if let container = runner.container { sandbox.containerRules = container.profileRules }
+    }
     let searchPath = try await context.usePrograms([])
     let environment = [
       "PATH": (implementation.pathFolders + needs.searchPath + searchPath)
@@ -33,6 +39,7 @@ extension Builder {
         .joined(separator: ":"),
       "LANG": "en_US.UTF-8",
     ]
+    runner?.made?(sandbox, environment)
     let access = await context.access
     var rules = ExecuteRules(
       calls: execute.declared.map(\.call),
@@ -57,6 +64,7 @@ extension Builder {
         guard let key = keys[signal] else { return }
         await bus?.codeTriggered(key, data)
       })
+    if let hooks = runner?.hooks { await responder.hook(hooks) }
     let onEvent = self.onEvent
     let buildID = self.buildID
     do {
@@ -319,6 +327,17 @@ struct ExecutePlace {
   var prefetched: [String: Result<Prefetched, any Error>] = [:]
   /// The call it's part of, when it's a call's own execute step: its indexes' path.
   var call: String?
+}
+
+/// A command runner's work for a `RUN` or `START`, beside an execute step's own: what
+/// finds the processes it starts, what it says of its process, a temporary folder that
+/// outlives its step (a `START`'s), and its sandbox and environment as made, which its
+/// `stop` is run with.
+struct RunnerWork: Sendable {
+  var container: Container?
+  var hooks: ProcessHooks
+  var temporary: URL?
+  var made: (@Sendable (SandboxProfile, [String: String]) -> Void)?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

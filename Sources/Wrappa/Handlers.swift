@@ -23,10 +23,12 @@ final class HandlerHost: Sendable {
   /// `endHandlers` ends it: one operation spanning the hooks' calls.
   private let hooks: Mutex<HandlerPool?> = Mutex(nil)
 
-  /// How long a handler has to answer `hello`, and an asking action.
+  /// How long a handler has to answer `hello`, an asking action, and a runner's `stop`.
   struct TimeLimits: Sendable {
     var hello: Duration
     var asking: Duration
+    /// A minute (docs/extensions/extension-protocol.md § "Stopping a started process").
+    var stop: Duration = .seconds(60)
 
     /// 10 seconds for `hello`, 60 for an asking action
     /// (docs/extensions/extension-protocol.md § "Processes"). A debug build reads both
@@ -36,7 +38,8 @@ final class HandlerHost: Sendable {
         if let text = ProcessInfo.processInfo.environment["WRAPPA_TEST_HANDLER_TIMEOUT"],
           let seconds = Double(text)
         {
-          return TimeLimits(hello: .seconds(seconds), asking: .seconds(seconds))
+          return TimeLimits(
+            hello: .seconds(seconds), asking: .seconds(seconds), stop: .seconds(seconds))
         }
       #endif
       return TimeLimits(hello: .seconds(10), asking: .seconds(60))
@@ -210,7 +213,7 @@ extension Wrappa {
   func withHandlerTimeLimit(_ limit: Duration) throws -> Wrappa {
     try Wrappa(
       configuration: configuration,
-      handlerTimeLimits: HandlerHost.TimeLimits(hello: limit, asking: limit))
+      handlerTimeLimits: HandlerHost.TimeLimits(hello: limit, asking: limit, stop: limit))
   }
 }
 

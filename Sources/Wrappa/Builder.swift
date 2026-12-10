@@ -241,19 +241,22 @@ struct Builder {
       await context.handle(handling)
     }
     do {
-      if let execute = planned.execute {
-        do {
-          try await runExecute(planned, execute, context: context, at: executePlace, lines: lines)
-        } catch {
-          await context.finish()
-          throw error
+      let body: () async throws -> Void
+      if let runner = Self.commandRunner(of: planned) {
+        let place = HandlingPlace(
+          execute: executePlace, context: context, temporary: temporary, lines: lines)
+        body = { try await self.runCommandRunner(planned, runner, at: place) }
+      } else if let execute = planned.execute {
+        body = {
+          try await self.runExecute(
+            planned, execute, context: context, at: executePlace, lines: lines)
         }
-        await context.finish()
-        return
+      } else {
+        let made = try instruction!.make(planned.use)
+        body = { try await made.body(context) }
       }
-      let made = try instruction!.make(planned.use)
       do {
-        try await made.body(context)
+        try await body()
       } catch {
         await context.finish()
         throw error

@@ -350,6 +350,19 @@ answers whether an archive or a path is its own, it may read only its own
 implementation, the system's files and what the build may read, with no
 network ([extensions/extension-protocol.md § "The planning sandbox"](extensions/extension-protocol.md#the-planning-sandbox)).
 
+A [command runner](extensions/extension-points.md#register-command-runner)'s
+work for a `RUN` or `START` runs in the same sandbox, from its own needs
+alone: the `RUN`'s `--uses`, `--network` and `--mount` aren't added to it,
+though its mounts are in place while it runs. Whatever it starts is
+contained as a `RUN`'s programs are
+([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)),
+but for programs it hands to a started process (`belongs-to`). The `stop`
+that ends a process it `START`ed runs in that `execute`'s sandbox too, with
+one more allowance: it may signal processes outside it, as the process it
+stops is in another sandbox, its `execute`'s, by then
+([extensions/extension-protocol.md § "Stopping a started process"](extensions/extension-protocol.md#stopping-a-started-process);
+clarified 2026-12-11).
+
 A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
 not a sandbox. They declare what they need the same way, and wrappa's code
 holds them to it.

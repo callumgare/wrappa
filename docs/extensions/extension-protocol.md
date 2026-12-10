@@ -496,10 +496,14 @@ or launch, a failed step or a cancelled build), wrappa sends a new request,
   the process did.
 - **wrappa ends what's left if it fails**: an `error`, or no answer within
   its time (a minute), and then `SIGTERM` and `SIGKILL` as for a process it
-  stops itself.
+  stops itself. It warns, but the build or launch goes on: the process is
+  stopped either way.
 - **It's sent to a process of its own**, as any request may be
   ([Processes](#processes)): it must stop the process from its `input` and
-  `pid` alone.
+  `pid` alone. At build, it runs in the sandbox of the `execute` that started
+  the process, which also lets it signal that process
+  ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)).
+- **Its output is the `START`'s**, as the process's is.
 
 ### Mount types
 

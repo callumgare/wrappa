@@ -558,6 +558,10 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   steps, as a code instruction is, and given the `RUN`'s options, its own
   among them
   ([executable-handlers.md § "Command runners"](executable-handlers.md#command-runners)).
+  Its steps run as part of the `RUN`'s step, one layer, as a block's do,
+  with the `RUN`'s mounts in place for all of them; what they may reach is
+  what they say they need, not the `RUN`'s `--uses` or `--network`, which
+  it's given to read (clarified 2026-12-11).
 - **A Windows program is an executable handler's to run.** A shell reads
   `\` in a command, so `RUN wine C:\setup.exe` reaches Wine as
   `C:setup.exe`; a runner for `wine` reads the command its own way and

@@ -117,6 +117,8 @@ package final class Locked<Value: Sendable>: @unchecked Sendable {
 
   package func set(_ new: Value) { lock.withLock { value = new } }
   package func get() -> Value { lock.withLock { value } }
+  /// Changes the value in place, under the lock.
+  package func update(_ change: (inout Value) -> Void) { lock.withLock { change(&value) } }
 }
 
 /// A flag set once, from any thread.
