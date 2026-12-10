@@ -79,6 +79,11 @@ struct Rules {
           }
           continue
         }
+        if message["type"] == "response" {
+          // An answer to a request a rule's work sent without waiting for it.
+          Replay.log("rules: \(program) answered late \(text)")
+          continue
+        }
         answer(message, text: text)
       }
     }

@@ -10,6 +10,9 @@ import WrappaExtensionKit
 ///   waits for wrappa's response, which must match `expect` as a subset (`$any`,
 ///   `$absent`, `$matches`). With `as`, the response's `path` (or the whole response, as
 ///   JSON, without one) is given to the scripts after it as the variable `NAME`.
+/// - `{"send": {…}}`: sends its own request as `request` does, but doesn't wait for its
+///   response: the work goes on, and may answer with it unanswered. A response read later
+///   is logged and otherwise ignored.
 /// - `{"sh": "<script>"}`: runs `/bin/sh -c <script>`, its output and error written to
 ///   this program's standard error, which must exit 0. It's given, besides this
 ///   program's environment, `TREE`, `TEMP` and `INPUT` (the request's, `INPUT` as JSON),
@@ -90,6 +93,12 @@ struct RulesWork {
         if let why = send(own, expecting: step["expect"], as: step["as"]?.stringValue) {
           return .failed("do \(number): \(why)")
         }
+      } else if case .object(let own)? = step["send"] {
+        sent += 1
+        var message = own
+        message["type"] = "request"
+        message["id"] = .string("\(program)-own-\(sent)")
+        channel.writeLine(JSONValue.object(message).jsonText)
       } else if case .string(let script)? = step["sh"] {
         if let why = run(script) { return .failed("do \(number): \(why)") }
       } else if case .string(let line)? = step["stderr"] {

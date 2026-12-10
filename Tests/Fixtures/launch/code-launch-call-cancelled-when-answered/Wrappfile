@@ -1,0 +1,6 @@
+REGISTER INSTRUCTION fit-resolution bin/fit
+APP --default-id=com.example.code-launch-call-cancelled
+RUN /usr/bin/true
+LAUNCH
+  FIT-RESOLUTION
+END

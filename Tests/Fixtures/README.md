@@ -547,6 +547,9 @@ of:
   `id` added), its response matched against `expect` as a subset. With
   `as`, the response's `path` (or the whole response, as JSON) is given to
   the scripts after it as the variable `NAME`.
+- `{"send": {…}}`: one of the handler's own requests, sent as `request`'s
+  is, but not waited for: the work goes on, and may answer with it
+  unanswered; a response that comes later is logged and ignored.
 - `{"sh": "<script>"}`: run with `/bin/sh -c`, its output and error the
   handler's standard error, which must exit 0. It's given `TREE`, `TEMP` and
   `INPUT` (the request's, `INPUT` as JSON), `INPUT_<NAME>` for each of the

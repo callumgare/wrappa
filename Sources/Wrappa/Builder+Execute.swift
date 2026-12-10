@@ -194,7 +194,8 @@ extension Builder {
     if !path.contains("://") {
       // Only as declared: a handler's own checksum never pins a file of the Mac's.
       guard declared else {
-        throw ExecuteFailed("\(path) is a file of the Mac's, which only a declared download reaches")
+        throw ExecuteFailed(
+          "\(path) is a file of the Mac's, which only a declared download reaches")
       }
       return try await copy(path, checksum: checksum, context: context)
     }
