@@ -75,79 +75,63 @@ public struct WineLaunchSession: Sendable {
 
   // MARK: Opening
 
-  /// Opens it: what a killed session left cleared, the image attached with its shadow
-  /// and the `app` link made, a killed session's record recovered, then the session's
-  /// links, the record's drives, and `identity.reg` composed. `server` is Wine at the
-  /// mount point, for clearing what a killed session left; `log` gets a line for each
-  /// thing worth the launch's log.
+  /// Opens it: what a killed session left cleared and recovered against its own image
+  /// and shadow, then the image attached with its shadow and the `app` link made, then
+  /// the session's links, the record's drives, and `identity.reg` composed. `server` is
+  /// Wine at the mount point, for clearing what a killed session left; `log` gets a line
+  /// for each thing worth the launch's log. One that fails partway closes what it had
+  /// opened, as best it can.
   public func open(server: WineServer, log: @Sendable (String) -> Void) async throws {
     let manager = FileManager.default
     try manager.createDirectory(at: state.folder, withIntermediateDirectories: true)
-    // Step 2: what a killed session left on the old mount.
-    let wasAttached = try state.read().attached != nil
-    if imaging.isAttached(at: place.prefix) || wasAttached {
-      let killed = try await server.clearKilledSession()
-      if !killed.isEmpty {
-        log("Wine's programs a killed launch left were ended: \(killed.joined(separator: ", "))")
-      }
-      let old = try state.read().attached
-      let detached = try imaging.detach(
-        place.prefix, image: old.map { URL(fileURLWithPath: $0.image) })
-      guard detached else {
-        throw WineError(
-          "the prefix a killed launch left attached at \(place.prefix.path(percentEncoded: false)) couldn't be detached"
-        )
-      }
-      try state.update { $0.attached = nil }
-    }
+    // Steps 2 and 4: what a killed session left, recovered on its own image.
+    try await recoverKilled(server: server, log: log)
     // Step 3: attached with its shadow, at the fixed mount point.
     if !manager.fileExists(atPath: shadow.path(percentEncoded: false)) {
       log("the prefix's shadow for this image starts fresh: \(shadow.lastPathComponent)")
     }
     try manager.createDirectory(
       at: shadow.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try state.attach(image, shadow: shadow, at: place.prefix, imaging: imaging)
-    try writeOwner()
-    try place.placeAppLink(to: contents)
-    // Step 4: a killed session's record.
-    try recover(log: log)
-    // Step 5: the session's links, the record's drives, then identity.reg.
-    for link in WineLink.sessionTemp(prefix: place.prefix, folder: temp, setAside: setAside) {
-      try state.place(link)
-    }
-    for drive in record.drives {
-      if !manager.fileExists(atPath: drive.path) {
-        log(
-          "the drive \(drive.letter.uppercased()): at \(drive.path) isn't there: it's linked "
-            + "all the same, an empty drive")
+    do {
+      try state.attach(image, shadow: shadow, at: place.prefix, imaging: imaging)
+      try writeOwner()
+      try place.placeAppLink(to: contents)
+      // Step 5: the session's links, the record's drives, then identity.reg.
+      for link in WineLink.sessionTemp(prefix: place.prefix, folder: temp, setAside: setAside) {
+        try state.place(link)
       }
-      try state.place(
-        WineDrive(
-          letter: drive.letter, link: drive.path, cdrom: drive.cdrom, label: drive.label,
-          serial: drive.serial), in: place.prefix)
+      for drive in record.drives {
+        if !manager.fileExists(atPath: drive.path) {
+          log(
+            "the drive \(drive.letter.uppercased()): at \(drive.path) isn't there: it's linked "
+              + "all the same, an empty drive")
+        }
+        try state.place(
+          WineDrive(
+            letter: drive.letter, link: drive.path, cdrom: drive.cdrom, label: drive.label,
+            serial: drive.serial), in: place.prefix)
+      }
+      try makeIdentity()
+      try recompose(log: log, change: { _ in })
+    } catch {
+      closeFailedOpen(log: log)
+      throw error
     }
-    try makeIdentity()
-    try recompose(log: log, change: { _ in })
   }
 
-  /// Recovers what a killed session's record lists; a split that fails again drops what
-  /// came from where, logging so, rather than failing every launch after.
-  func recover(log: @Sendable (String) -> Void) throws {
-    let wine = WineProcesses(installation)
+  /// After an open that failed partway: what it placed removed and the image detached,
+  /// as best it can, and the `app` link removed; what can't be undone stays in the
+  /// record, for the next launch to recover.
+  func closeFailedOpen(log: @Sendable (String) -> Void) {
     do {
-      let collected = try state.recover(prefix: place.prefix, wine: wine)
-      if !collected.isEmpty {
-        log("a killed launch's files were collected: \(collected.joined(separator: ", "))")
-      }
+      let detached = try state.close(
+        prefix: place.prefix, imaging: imaging, wine: WineProcesses(installation))
+      if !detached { log("the prefix's image couldn't be detached after the failed open") }
     } catch {
-      guard try state.read().registry != nil else { throw error }
-      log("the registry a killed launch left couldn't be split again, so it's dropped: \(error)")
-      try state.update {
-        $0.registry = nil
-        $0.registrySaved = [:]
-      }
-      try state.recover(prefix: place.prefix, wine: wine)
+      log("what the failed open placed couldn't all be undone, so it's left for the next launch: \(error)")
     }
+    place.removeAppLink()
+    try? FileManager.default.removeItem(at: ownerFile)
   }
 
   /// Makes `identity.reg` with a new `MachineGuid` when it isn't there.
@@ -247,8 +231,14 @@ public struct WineLaunchSession: Sendable {
   }
 
   /// Places a drive through the session's record, so it's removed at its close, and a
-  /// drive the image has at its letter put back.
+  /// drive the image has at its letter put back. A letter the session holds already, the
+  /// record's or another launch drive's, is refused.
   public func place(_ drive: WineDrive) throws {
+    if try state.read().drives.contains(where: { $0.letter == drive.letter }) {
+      throw WineError(
+        "a drive is at \(drive.letter.uppercased()): already in this launch, so another can't "
+          + "be placed there")
+    }
     try state.place(try drive.replacing(in: place.prefix), in: place.prefix)
   }
 

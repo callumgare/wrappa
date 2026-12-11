@@ -25,15 +25,24 @@ public enum WineAudit {
     public var registry: [Value]
   }
 
+
   /// The volume's own files, and the registry's, which are compared by key and value.
   static let leftOut: Set<String> = [
     ".fseventsd", ".Spotlight-V100", ".Trashes", ".metadata_never_index",
     "system.reg", "user.reg", "userdef.reg",
   ]
 
-  /// Audits the app's shadow: its image attached read-only without one, and again with a
-  /// copy of it, both under `temp`, both detached however it ends. Holds the store's lock
-  /// throughout, failing at once when it's held.
+  /// What one attachment holds: its files and folders by path, and its registry's keys.
+  struct Snapshot {
+    var entries: [String: Entry]
+    var keys: [String: [String: RegistryData]]
+  }
+
+  /// Audits the app's shadow: its image attached read-only without one, read and
+  /// detached, then attached with a copy of the shadow, read and detached, one at a time,
+  /// each under `temp`, each detached by its own mount point however it ends. Holds the
+  /// store's lock throughout, failing at once when it's held, and fails at once when the
+  /// image is attached at the app's mount point (a launch's).
   public static func run(
     _ prefix: WineAppPrefix, imaging: any DiskImaging, temp: URL
   ) throws -> Report {
@@ -49,34 +58,46 @@ public enum WineAudit {
     }
     let descriptor = try prefix.takeLock()
     defer { close(descriptor) }
+    guard !imaging.isAttached(at: prefix.place.prefix) else {
+      throw WineError(
+        "the app's image is attached at \(prefix.place.prefix.path(percentEncoded: false)), by "
+          + "a launch of the app (one that's open, or one that was killed): quit or open the "
+          + "app, so it's detached, then try again")
+    }
     let image = prefix.app.appending(path: "Contents/SharedSupport/\(PrefixImage.imageName)")
-    let manager = FileManager.default
     let copy = temp.appending(path: shadow.lastPathComponent)
-    try manager.copyItem(at: shadow, to: copy)
-    let before = temp.appending(path: "image", directoryHint: .isDirectory)
-    let after = temp.appending(path: "shadowed", directoryHint: .isDirectory)
-    try imaging.attach(image, shadow: nil, at: before)
-    defer { _ = try? imaging.detach(before, image: image) }
-    try imaging.attach(image, shadow: copy, at: after)
-    defer { _ = try? imaging.detach(after, image: image) }
+    try FileManager.default.copyItem(at: shadow, to: copy)
+    let before = try snapshot(
+      image, shadow: nil, at: temp.appending(path: "image", directoryHint: .isDirectory),
+      imaging: imaging)
+    let after = try snapshot(
+      image, shadow: copy, at: temp.appending(path: "shadowed", directoryHint: .isDirectory),
+      imaging: imaging)
     return Report(
-      files: try compareFiles(before, after),
-      registry: try compareRegistry(before, after))
+      files: compareFiles(before.entries, after.entries),
+      registry: compareRegistry(before.keys, after.keys))
+  }
+
+  /// The image attached at `mountPoint`, read, and detached by that mount point alone,
+  /// so another attachment of the same image is never touched.
+  static func snapshot(
+    _ image: URL, shadow: URL?, at mountPoint: URL, imaging: any DiskImaging
+  ) throws -> Snapshot {
+    try imaging.attach(image, shadow: shadow, at: mountPoint)
+    defer { _ = try? imaging.detach(mountPoint, image: nil) }
+    return Snapshot(
+      entries: entries(mountPoint), keys: keys(try PrefixRegistry(prefix: mountPoint)))
   }
 
   /// Every file and folder that differs, by its path from the prefix's root.
-  public static func compareFiles(_ before: URL, _ after: URL) throws -> [File] {
-    let old = entries(before)
-    let new = entries(after)
+  static func compareFiles(_ old: [String: Entry], _ new: [String: Entry]) -> [File] {
     var files: [File] = []
     for (path, entry) in new {
       guard let was = old[path] else {
         files.append(File(path: path, change: .added))
         continue
       }
-      if was != entry || (entry.kind == "file" && !sameContents(before, after, path)) {
-        files.append(File(path: path, change: .changed))
-      }
+      if was != entry { files.append(File(path: path, change: .changed)) }
     }
     for path in old.keys where new[path] == nil {
       files.append(File(path: path, change: .removed))
@@ -84,10 +105,13 @@ public enum WineAudit {
     return files.sorted { $0.path < $1.path }
   }
 
+  /// A file or folder by its type, its size, and its contents' SHA-256 or a link's
+  /// destination.
   struct Entry: Equatable {
     var kind: String
     var size: Int
     var link: String?
+    var sha256: String?
   }
 
   static func entries(_ root: URL) -> [String: Entry] {
@@ -111,7 +135,9 @@ public enum WineAudit {
           found[path] = Entry(kind: "folder", size: 0, link: nil)
           walk(url, path)
         default:
-          found[path] = Entry(kind: "file", size: Int(status.st_size), link: nil)
+          found[path] = Entry(
+            kind: "file", size: Int(status.st_size), link: nil,
+            sha256: try? PrefixRecord.sha256(of: url))
         }
       }
     }
@@ -119,16 +145,10 @@ public enum WineAudit {
     return found
   }
 
-  static func sameContents(_ before: URL, _ after: URL, _ path: String) -> Bool {
-    FileManager.default.contentsEqual(
-      atPath: before.appending(path: path).path(percentEncoded: false),
-      andPath: after.appending(path: path).path(percentEncoded: false))
-  }
-
   /// Every key and value that differs, by key and value name.
-  public static func compareRegistry(_ before: URL, _ after: URL) throws -> [Value] {
-    let old = keys(try PrefixRegistry(prefix: before))
-    let new = keys(try PrefixRegistry(prefix: after))
+  static func compareRegistry(
+    _ old: [String: [String: RegistryData]], _ new: [String: [String: RegistryData]]
+  ) -> [Value] {
     var changes: [Value] = []
     for (key, values) in new {
       guard let was = old[key] else {

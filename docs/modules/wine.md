@@ -555,7 +555,9 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
     attached image (so from the shadow) once the session has opened and
     before the program starts, at every launch, for a game that leaves a
     mark that stops its next start (Webmaster's `wmLaunch.tmp`). One
-    that isn't there is passed over.
+    that isn't there is passed over. One that passes through a symbolic
+    link, or is one (a `wine::link`'s, say), fails the step, as removing
+    it would reach outside the image or undo a link (clarified 2026-12-12).
 - **A program that needs fewer colours** gets an `EDIT --registry` of its
   `ColorDepth`, which needs `color-depth`:
   `EDIT --registry="HKCU\Software\Wine\AppDefaults\wm.exe\Mac Driver\ColorDepth=8"`.
@@ -1036,9 +1038,10 @@ END
 - **Exactly, at launch** (clarified 2026-12-12): the letter is one of `a`,
   `b` or `d` to `y` (`a` and `b`, which a build blocks as any other,
   for a game that wants its saves on a floppy's letter, as Webmaster's on
-  `A:`), and not one the record lists as a drive at a path of the Mac's;
-  one the build gave the prefix (in the image) is replaced for the
-  launch. The folder is read by its form, as at build: a Windows path on
+  `A:`), and not one the record lists as a drive at a path of the Mac's,
+  nor one another of the launch's drives holds now, which fails the step
+  (clarified 2026-12-12); one the build gave the prefix (in the image) is
+  replaced for the launch. The folder is read by its form, as at build: a Windows path on
   `C:` is in the attached image; a path starting `/` is the Mac's; a
   `store://` path is a store's folder, any store, a kept one included; any
   other is a path in the app. It's linked as a relative link from the
@@ -1089,7 +1092,8 @@ UNMOUNT lent-y
   its registry type; several `source`s fail the plan. `seed` fills an
   empty store's folder from a folder in the app the first time, as
   `WINE::DRIVE --seed` does. `label` and `serial` are written into a
-  store's folder only. Its letter is never one the record lists. It's
+  store's folder only. Its letter is never one the record lists, nor one
+  another of the launch's drives holds now (clarified 2026-12-12). It's
   placed and removed only while none of Wine's processes runs, failing the
   step otherwise, and its removal leaves the letter as the image has it.
 - **Exactly, at build** (clarified 2026-12-12): exactly one of `source`
@@ -1450,9 +1454,16 @@ Opening Wine's session first requires Rosetta, then:
    waits, and reads the prefix's record, checking its format.
 2. Clears what a killed session left: `wineserver -k` on the old mount,
    then Wine's processes left
-   ([Sharing a Wine server](#sharing-a-wine-server)), then
+   ([Sharing a Wine server](#sharing-a-wine-server)).
+3. Recovers a session found unclosed (the launch before was killed),
+   before anything else, from its record kept with the session, on that
+   session's own image and shadow, never the image about to be attached,
+   which may be another build's (clarified 2026-12-12): its unsplit
+   registry is split first, then the new files its file-pattern links'
+   folders hold are collected into their stores, then its links and
+   drives are removed (clarified 2026-12-11). Then
    `hdiutil detach -force` of any old attachment.
-3. Attaches the image with
+4. Attaches the image with
    `-shadow <prefix-data>/shadow/<image hash>.shadow -nobrowse -noautoopen`,
    at a fixed path for the app,
    `~/Library/Caches/wrappa/wine/<app id>/prefix`, so the Mac paths Wine
@@ -1460,18 +1471,14 @@ Opening Wine's session first requires Rosetta, then:
    beside it, `~/Library/Caches/wrappa/wine/<app id>/app`, to the app's
    `Contents/`, through which the image's drives reach the app
    ([Drives](#drives)).
-4. Recovers a session found unclosed (the launch before was killed),
-   before anything else, from its record kept with the session: its
-   unsplit registry is split first, then the new files its file-pattern
-   links' folders hold are collected into their stores, then its links
-   and drives are removed (clarified 2026-12-11).
 5. Places the session's links, the drives at a path of the Mac's the
    record lists, and the launch's Wine mounts.
 
 Closing the session shuts Wine down, splits the registry, removes the
 links, and detaches the image. Its record keeps what came from where in
 the registry until a split has succeeded, and whatever link, drive or
-attachment couldn't be undone, for the next launch's step 4.
+attachment couldn't be undone, with the image and shadow they're on, for
+the next launch's step 3.
 
 Exactly, in wrappa's launch (clarified 2026-12-12, the M6 plan's Q16):
 
@@ -1491,10 +1498,32 @@ Exactly, in wrappa's launch (clarified 2026-12-12, the M6 plan's Q16):
 - **Its record**, the session's as `WineKit` keeps it, is in
   `~/Library/Caches/wrappa/wine/<app id>/session/`, beside the mount
   point, with the launcher that opened it. One found there that another
-  launcher opened, now gone, is a killed session's (step 2 and step 4);
+  launcher opened, now gone, is a killed session's (steps 2 and 3);
   one this launcher opened is open.
-- **Step 2's old attachment** is the image the record says is attached,
+- **Step 3's old attachment** is the image the record says is attached,
   or anything attached at the mount point.
+- **Step 3's image and shadow** (clarified 2026-12-12) are those the
+  record names. When its attachment is still attached, the recovery is
+  done on it, then it's detached. When it isn't (the Mac restarted, or a
+  close detached it with something left undone), the recorded image and
+  shadow are attached again for the recovery, then detached, as long as
+  both are still there and the image is the one the shadow was made
+  against (the prefix's record beside the image names that shadow). When
+  either is gone (the app rebuilt or updated in place, the
+  `prefix-data` store removed), or they can't be attached, nothing is
+  recovered: the record's registry composition is dropped with no split,
+  nothing is collected, its links' and drives' records are dropped, the
+  links' set-aside copies are removed, and the launch log says what was
+  dropped. Only then is the app's own image attached.
+- **A recovery that fails** is tried once more; then whatever is still
+  left in the record (a link or drive that couldn't be removed, a
+  registry that couldn't be split) is dropped from it, logging so, its
+  files left where they are, in the image's shadow or the stores, rather
+  than failing every launch after (clarified 2026-12-12).
+- **An open that fails partway** closes what it opened, as best it can:
+  what it placed removed, the image detached, and the `app` link removed;
+  what can't be undone stays in the record for the next launch's step 3
+  (clarified 2026-12-12).
 - **Step 5's links**: `C:\windows\temp` to the `temp` store's `windows`
   folder and the user's `Temp` to its `user` folder; GStreamer's registry
   is pointed into the `gstreamer` store by the runner's environment, not a
@@ -1517,11 +1546,15 @@ Exactly, in wrappa's launch (clarified 2026-12-12, the M6 plan's Q16):
   failure, or by a quit), once its processes have been stopped and its
   mounts removed, whatever is still open is closed: Wine shut down if any
   of it is left, then the close above, the `app` link removed, and the
-  record with it once nothing is left to undo.
+  record with it once nothing is left to undo. A close that fails leaves
+  the session closed to the launch (clarified 2026-12-12): the next of the
+  module's steps that needs the prefix opens it afresh, its step 3
+  recovering what the failed close left.
 - **A split that fails** (one of Wine's files missing) is logged, and the
   layers keep what they had; the record keeps what came from where for
   the next launch, and a recovery whose split fails again drops it,
-  logging so, rather than failing every launch after.
+  logging so, rather than failing every launch after, as a recovery that
+  fails does.
 
 ### Shadows
 
@@ -1642,7 +1675,10 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
   functions, which a caller's own tools can call too.
 - **Exactly** (clarified 2026-12-12, the M6 plan's Q20):
   - **`<app>`** is the app's path; its bundle id says where its
-    `prefix-data` store is ([Its stores](#its-stores)), and its
+    `prefix-data` store is ([Its stores](#its-stores)), in the home
+    folder `HOME` names, which must be an absolute path or the tool fails,
+    as the session's folder at launch is found from the launch's `HOME`
+    (clarified 2026-12-12), and its
     `SharedSupport/wine-prefix.json` which image it has. An app with no
     record, or whose store has never been made, has no shadows: `shadows`
     lists none, and `audit` fails, saying the app hasn't been opened.
@@ -1653,11 +1689,15 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     by its bundle id; `attached` when the app's session record says the
     image is attached with that shadow now. With `--remove=<hash>`, it
     removes that one, then returns the list without it; a hash with no
-    shadow fails, naming it, and so does one that's `attached`.
+    shadow fails, naming it, and so does one that's `attached`, and any
+    removal while an image is attached at the app's mount point (one a
+    killed launch left, whose shadow may still be open; clarified
+    2026-12-12).
   - **The lock**: `--remove` and `audit` try the `prefix-data` store's
     lock once, and fail at once when it's held (the app is open, or a
     build is using the store), naming its holder, rather than waiting for
-    an app to quit; plain `shadows` takes none, as it only reads.
+    an app to quit; plain `shadows` takes none, as it only reads, and
+    makes nothing (clarified 2026-12-12).
   - **`audit`** returns `{"files": [{"path": "<path in the prefix>",
     "change": "added" | "changed" | "removed"}], "registry": [{"key":
     "<key>", "value": "<name>", "change": …}]}`, each list sorted, a
@@ -1668,8 +1708,14 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     root, `drive_c/…`), leaving out the three `.reg` files, which are
     compared by key and value, and the volume's own files
     (`.fseventsd`, `.Spotlight-V100`, `.Trashes`,
-    `.metadata_never_index`). Both attachments are detached before it
-    returns, however it ends.
+    `.metadata_never_index`). Exactly (clarified 2026-12-12): one
+    attachment at a time, the image alone attached, read and detached,
+    then the image with the copy, read and detached, each detached by its
+    own mount point alone, never by the image's path, so a launch's
+    attachment of the same image is never touched; each is detached
+    before it returns, however it ends. While the image is attached at
+    the app's mount point (by a launch, open or killed), it fails at once,
+    saying so.
 
 ## A caller's own launcher
 

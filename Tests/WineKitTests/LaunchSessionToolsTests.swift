@@ -85,10 +85,10 @@ struct ToolsApp {
   @Test func removingAShadowTakesItOutOfTheList() throws {
     let app = try ToolsApp()
     _ = try app.makeShadow { _ in }
-    try WineShadows.remove(app.record.image.sha256, from: try app.prefix)
+    try WineShadows.remove(app.record.image.sha256, from: try app.prefix, imaging: FolderImaging())
     #expect(WineShadows.list(try app.prefix, images: []).isEmpty)
     let missing = #expect(throws: WineError.self) {
-      try WineShadows.remove("feed", from: try app.prefix)
+      try WineShadows.remove("feed", from: try app.prefix, imaging: FolderImaging())
     }
     #expect(missing?.description.contains("feed") == true)
   }
@@ -102,7 +102,7 @@ struct ToolsApp {
     defer { close(held) }
     #expect(flock(held, LOCK_EX) == 0)
     let error = #expect(throws: WineError.self) {
-      try WineShadows.remove(app.record.image.sha256, from: try app.prefix)
+      try WineShadows.remove(app.record.image.sha256, from: try app.prefix, imaging: FolderImaging())
     }
     #expect(error?.description.contains("Drift (pid 42)") == true)
     #expect(WineShadows.list(try app.prefix, images: []).count == 1)
@@ -117,7 +117,7 @@ struct ToolsApp {
     try session.attach(image, shadow: shadow, at: prefix.place.prefix, imaging: FolderImaging())
     #expect(WineShadows.list(prefix, images: []).first?.attached == true)
     #expect(throws: WineError.self) {
-      try WineShadows.remove(app.record.image.sha256, from: prefix)
+      try WineShadows.remove(app.record.image.sha256, from: prefix, imaging: FolderImaging())
     }
   }
 

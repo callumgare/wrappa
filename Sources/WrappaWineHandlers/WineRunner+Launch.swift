@@ -146,10 +146,13 @@ extension WineRunner {
       }
       if let clear = option("clear", run.options) {
         for path in try clearedPaths(clear, step) {
-          let mac = try WineCommand.macPath(of: path, in: session.place.prefix)
-          guard FileManager.default.fileExists(atPath: mac) else { continue }
-          try FileManager.default.removeItem(atPath: mac)
-          wine.log("--clear removed \(path)")
+          let removed: Bool
+          do {
+            removed = try WineCommand.clear(path, in: session.place.prefix)
+          } catch let error as WineError {
+            throw step.refuse(error.message)
+          }
+          if removed { wine.log("--clear removed \(path)") }
         }
       }
       var cleanExit: CleanExit?

@@ -24,6 +24,12 @@ public struct WineSession: Sendable {
     }
 
     public var attached: Attachment?
+    /// The image and shadow what's left (links, drives, the registry's composition)
+    /// belongs to, once a close detached that image with some of it left undone: the
+    /// next launch recovers it against them, never another image.
+    ///
+    /// docs/modules/wine.md § "At launch" - recovered against its own image and shadow
+    public var leftOn: Attachment?
     /// The links placed, each with where it set aside what it replaced.
     public var links: [WineLink]
     /// The drives the session placed (at a path of the Mac's, or a launch's), by letter.
@@ -36,9 +42,11 @@ public struct WineSession: Sendable {
 
     public init(
       attached: Attachment? = nil, links: [WineLink] = [], drives: [WineDrive] = [],
-      registrySaved: [String: Double] = [:], registry: RegistryComposition? = nil
+      registrySaved: [String: Double] = [:], registry: RegistryComposition? = nil,
+      leftOn: Attachment? = nil
     ) {
       self.attached = attached
+      self.leftOn = leftOn
       self.links = links
       self.drives = drives
       self.registrySaved = registrySaved
@@ -47,6 +55,10 @@ public struct WineSession: Sendable {
 
     /// Whether there's nothing to clean up.
     public var isEmpty: Bool { attached == nil && links.isEmpty && drives.isEmpty }
+
+    /// Whether a session left something to recover on its image: a link, a drive, or
+    /// the registry's composition.
+    public var hasLeftovers: Bool { !links.isEmpty || !drives.isEmpty || registry != nil }
   }
 
   public static let fileName = "session.json"
@@ -89,6 +101,13 @@ public struct WineSession: Sendable {
     }
   }
 
+  /// The state now, read without the lock and without making anything, for a reader
+  /// that only looks (the `shadows` tool); empty when none is kept or it can't be read.
+  public func peek() -> State {
+    guard let data = try? Data(contentsOf: file) else { return State() }
+    return (try? JSONDecoder().decode(State.self, from: data)) ?? State()
+  }
+
   /// Removes the state's files, once the session has closed with nothing left.
   public func remove() throws {
     try withLock {
@@ -108,6 +127,8 @@ public struct WineSession: Sendable {
   }
 
   func save(_ state: State) throws {
+    var state = state
+    if !state.hasLeftovers { state.leftOn = nil }
     if state.isEmpty && state.registry == nil && state.registrySaved.isEmpty {
       if FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
         do {
@@ -225,6 +246,8 @@ public struct WineSession: Sendable {
           failures.append("the image couldn't be detached: \(error)")
         }
         if detached {
+          // What's left is recovered at the next launch against this image alone.
+          if state.hasLeftovers { state.leftOn = attached }
           state.attached = nil
           try save(state)
         }

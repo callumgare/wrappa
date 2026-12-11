@@ -32,11 +32,13 @@ enum WineLaunch {
     else {
       throw step.refuse("the app's Info.plist has no bundle id, which Wine's session is kept by")
     }
-    let home =
-      (step as? any CoreModuleStepContext)?.environment["HOME"]
-      ?? FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
-    let caches = URL(fileURLWithPath: home, isDirectory: true)
-      .appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory)
+    let home: URL
+    do {
+      home = try WineTree.home((step as? any CoreModuleStepContext)?.environment ?? [:])
+    } catch {
+      throw step.refuse(error.message)
+    }
+    let caches = home.appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory)
     let prefixData = try await step.store(
       prefixDataStore, write: true, rebuildOnContentsChange: false)
     let temp = try await step.store(tempStore, write: true, rebuildOnContentsChange: false)
@@ -99,29 +101,80 @@ actor WineLaunchSessions {
 
   private var open: [String: Open] = [:]
   private var opening: [String: Task<Void, any Error>] = [:]
+  private var closing: [String: Task<Void, Never>] = [:]
 
   func isOpen(_ session: WineLaunchSession) -> Bool {
     open[Self.key(session)] != nil
   }
 
+  func isOpen(key: String) -> Bool { open[key] != nil }
+
+  func holders(key: String) -> Set<String> { open[key]?.holders ?? [] }
+
   static func key(_ session: WineLaunchSession) -> String {
     session.place.folder.path(percentEncoded: false)
   }
 
+  /// Holds the session for `holder`, opening it first if no step has.
   func hold(_ holder: String, _ session: WineLaunchSession, _ step: any StepContext) async throws {
     let key = Self.key(session)
-    if let pending = opening[key] { try await pending.value }
-    if open[key] != nil {
-      open[key]?.holders.insert(holder)
-      return
-    }
-    let task = Task { try await Self.open(session, step) }
-    opening[key] = task
-    defer { opening[key] = nil }
-    try await task.value
+    let installed = try await hold(
+      holder, key: key, opening: { try await Self.open(session, step) },
+      watcher: { Self.watch(session, step) })
+    guard installed else { return }
+    // docs/modules/wine.md § "At launch" - whatever is still open at the launch's end is
+    // closed.
     let core = step as? any CoreModuleStepContext
-    // docs/modules/wine.md § "At launch" - Wine's saves are watched every two seconds.
-    let watcher = Task.detached {
+    let server = WineLaunch.server(session, step)
+    await core?.atLaunchEnd("wine-session \(key)") {
+      await WineLaunchSessions.shared.closeAtEnd(session, server: server) { core?.log($0) }
+    }
+  }
+
+  /// Holds what's at `key` for `holder`, opening it once however many holders arrive
+  /// together: whoever resumes first from the open installs it, and each holder then
+  /// finds it open and adds itself, re-checking in a loop. A close still under way is
+  /// waited for first. Whether this call installed it.
+  func hold(
+    _ holder: String, key: String, opening body: @escaping @Sendable () async throws -> Void,
+    watcher: () -> Task<Void, Never>
+  ) async throws -> Bool {
+    while true {
+      if open[key] != nil {
+        open[key]?.holders.insert(holder)
+        return false
+      }
+      if let ending = closing[key] {
+        await ending.value
+        continue
+      }
+      let task: Task<Void, any Error>
+      if let pending = opening[key] {
+        task = pending
+      } else {
+        task = Task { try await body() }
+        opening[key] = task
+      }
+      do {
+        try await task.value
+      } catch {
+        if opening[key] == task { opening[key] = nil }
+        throw error
+      }
+      if opening[key] == task {
+        opening[key] = nil
+        open[key] = Open(holders: [holder], watcher: watcher())
+        return true
+      }
+    }
+  }
+
+  /// docs/modules/wine.md § "At launch" - Wine's saves are watched every two seconds.
+  private static func watch(_ session: WineLaunchSession, _ step: any StepContext) -> Task<
+    Void, Never
+  > {
+    let core = step as? any CoreModuleStepContext
+    return Task.detached {
       while !Task.isCancelled {
         try? await Task.sleep(for: .seconds(2))
         guard !Task.isCancelled else { return }
@@ -131,13 +184,6 @@ actor WineLaunchSessions {
           core?.log("Wine's registry couldn't be split into its layers: \(error)")
         }
       }
-    }
-    open[key] = Open(holders: [holder], watcher: watcher)
-    // docs/modules/wine.md § "At launch" - whatever is still open at the launch's end is
-    // closed.
-    let server = WineLaunch.server(session, step)
-    await core?.atLaunchEnd("wine-session \(key)") {
-      await WineLaunchSessions.shared.closeAtEnd(session, server: server) { core?.log($0) }
     }
   }
 
@@ -158,33 +204,41 @@ actor WineLaunchSessions {
   func release(_ holder: String, _ session: WineLaunchSession, _ step: any StepContext)
     async throws
   {
-    let key = Self.key(session)
+    let server = WineLaunch.server(session, step)
+    let log: @Sendable (String) -> Void = { (step as? any CoreModuleStepContext)?.log($0) }
+    try await release(holder, key: Self.key(session)) {
+      log("closing Wine's session")
+      try await session.close(server: server, log: log)
+    }
+  }
+
+  /// Lets go of what's at `key` for `holder`, closing it once nothing holds it.
+  func release(
+    _ holder: String, key: String, closing body: @Sendable () async throws -> Void
+  ) async throws {
     guard var entry = open[key] else { return }
     entry.holders.remove(holder)
     guard entry.holders.isEmpty else {
       open[key] = entry
       return
     }
-    try await close(session, server: WineLaunch.server(session, step)) {
-      (step as? any CoreModuleStepContext)?.log($0)
-    }
+    try await close(key: key, closing: body)
   }
 
-  /// Closes it, whatever holds it.
-  private func close(
-    _ session: WineLaunchSession, server: WineServer, log: @escaping @Sendable (String) -> Void
-  ) async throws {
-    let key = Self.key(session)
+  /// Closes what's at `key`, whatever holds it: its watcher stopped and waited for, then
+  /// `body`. One whose close fails is no longer open here all the same: the next hold
+  /// opens it afresh, and its recovery handles what's left.
+  func close(key: String, closing body: @Sendable () async throws -> Void) async throws {
     guard let entry = open.removeValue(forKey: key) else { return }
-    entry.watcher.cancel()
-    log("closing Wine's session")
-    do {
-      try await session.close(server: server, log: log)
-    } catch {
-      // Left for the next launch to recover; this one may try again at its end.
-      open[key] = Open(holders: [], watcher: Task {})
-      throw error
+    let (done, finished) = AsyncStream<Void>.makeStream()
+    closing[key] = Task { for await _ in done {} }
+    defer {
+      finished.finish()
+      closing[key] = nil
     }
+    entry.watcher.cancel()
+    await entry.watcher.value
+    try await body()
   }
 
   /// At the launch's end: closed if it's still open, a failure logged.
@@ -192,10 +246,12 @@ actor WineLaunchSessions {
     _ session: WineLaunchSession, server: WineServer, log: @escaping @Sendable (String) -> Void
   ) async {
     do {
-      try await close(session, server: server, log: log)
+      try await close(key: Self.key(session)) {
+        log("closing Wine's session")
+        try await session.close(server: server, log: log)
+      }
     } catch {
       log("Wine's session couldn't be closed at the launch's end: \(error)")
-      open[Self.key(session)] = nil
     }
   }
 }

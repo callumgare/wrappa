@@ -45,10 +45,10 @@ public struct WineAppPrefix: Sendable {
   public var contents: URL { store.appending(path: "contents", directoryHint: .isDirectory) }
   public var shadows: URL { contents.appending(path: "shadow", directoryHint: .isDirectory) }
 
-  /// The shadow the session's record says is attached now, if any.
+  /// The shadow the session's record says is attached now, if any: read without its lock,
+  /// making nothing, as listing only reads.
   public var attachedShadow: String? {
-    let session = WineSession(folder: place.folder.appending(path: "session"))
-    return (try? session.read().attached?.shadow).flatMap { $0 }
+    WineSession(folder: place.folder.appending(path: "session")).peek().attached?.shadow
   }
 
   // MARK: The lock
@@ -119,8 +119,12 @@ public enum WineShadows {
   }
 
   /// Removes one, holding the store's lock: fails for a hash with no shadow, and for one
-  /// that's attached.
-  public static func remove(_ hash: String, from prefix: WineAppPrefix) throws {
+  /// that's attached, as the session's record says or as `imaging` finds an image at the
+  /// app's mount point (one a killed launch left, whose shadow `hdiutil` may still have
+  /// open), which refuses every removal until the next launch has detached it.
+  public static func remove(
+    _ hash: String, from prefix: WineAppPrefix, imaging: any DiskImaging
+  ) throws {
     let descriptor = try prefix.takeLock()
     defer { close(descriptor) }
     guard let shadow = list(prefix, images: []).first(where: { $0.hash == hash }) else {
@@ -129,6 +133,12 @@ public enum WineShadows {
     guard !shadow.attached else {
       throw WineError(
         "the shadow \(hash) is attached now, in the app's open session: quit it first")
+    }
+    guard !imaging.isAttached(at: prefix.place.prefix) else {
+      throw WineError(
+        "the app's image is attached at \(prefix.place.prefix.path(percentEncoded: false)), "
+          + "left by a launch that was killed, so its shadow may be in use: open the app and "
+          + "quit it, which detaches it, then try again")
     }
     try FileManager.default.removeItem(atPath: shadow.path)
   }

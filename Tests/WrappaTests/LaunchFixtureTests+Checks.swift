@@ -172,7 +172,12 @@ extension LaunchFixtureRun {
       return
     }
     let real = URL(fileURLWithPath: String(cString: directory), isDirectory: true)
-    for path in ["Library/Logs/wrappa/\(id)", "Library/Application Support/\(id)"] {
+    // The Wine session's folder is the app's own in wrappa's caches, so it's never there
+    // before a fixture's run.
+    for path in [
+      "Library/Logs/wrappa/\(id)", "Library/Application Support/\(id)",
+      "Library/Caches/wrappa/wine/\(id)",
+    ] {
       let url = real.appending(path: path)
       #expect(
         !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)),

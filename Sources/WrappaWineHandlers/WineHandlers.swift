@@ -168,6 +168,18 @@ enum WineTree {
 
   /// A test hook, read from the environment a core module's work is given, in a debug
   /// build only (docs/implementation-notes.md § "Testing core modules").
+  /// The home folder from an environment's `HOME`, as a launch's roots read it: one
+  /// that's missing or not an absolute path is refused, never taken for the account's
+  /// own, so a test's home stays its own.
+  static func home(_ environment: [String: String]) throws(WineError) -> URL {
+    guard let home = environment["HOME"], home.hasPrefix("/") else {
+      throw WineError(
+        "HOME isn't an absolute path (it's \(environment["HOME"].map { "\"\($0)\"" } ?? "not set")), "
+          + "so where the app's Wine session and stores are kept isn't known")
+    }
+    return URL(fileURLWithPath: home, isDirectory: true)
+  }
+
   static func hook(_ name: String, _ step: any StepContext) -> String? {
     #if DEBUG
       let environment =

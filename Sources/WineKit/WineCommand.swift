@@ -92,6 +92,34 @@ public struct WineCommand: Sendable, Equatable {
     return path
   }
 
+  /// Removes a path on `C:`, a file or a folder, from the prefix itself (`drive_c`):
+  /// refused when any part of it, the last included, is a symbolic link, as removing
+  /// through one would reach outside the prefix, or remove a link a session placed.
+  /// Whether there was anything to remove.
+  ///
+  /// docs/modules/wine.md § "Running programs" - `--clear=<path>[;<path>…]`
+  @discardableResult
+  public static func clear(_ windowsPath: String, in prefix: URL) throws -> Bool {
+    guard let read = try WindowsPath.read(windowsPath), read.letter == "c",
+      !read.segments.isEmpty
+    else {
+      throw WineError("\(windowsPath) isn't a path on C: to clear")
+    }
+    var path = WineEnvironment.path(prefix) + "/drive_c"
+    for part in [""] + read.segments {
+      if !part.isEmpty { path += "/" + part }
+      var status = stat()
+      guard lstat(path, &status) == 0 else { return false }
+      if status.st_mode & S_IFMT == S_IFLNK {
+        throw WineError(
+          "\(windowsPath) passes through a link (\(path)), so it isn't cleared: --clear removes "
+            + "only what's in the attached image itself")
+      }
+    }
+    try FileManager.default.removeItem(atPath: path)
+    return true
+  }
+
   /// A command's words: split at spaces and tabs, `'…'` and `"…"` quoting with nothing
   /// escaped inside, a quoted part joining the rest of its word, and `\` an ordinary
   /// character everywhere.

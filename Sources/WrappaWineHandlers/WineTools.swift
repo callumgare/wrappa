@@ -7,18 +7,15 @@ import WrappaExtensionKit
 /// `WineKit` (docs/modules/wine.md § "Tools").
 enum WineTools {
   /// The home folder whose stores and caches are read: the process's own `HOME`, so a
-  /// test's stays its own.
-  static var home: URL {
-    let home =
-      ProcessInfo.processInfo.environment["HOME"]
-      ?? FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false)
-    return URL(fileURLWithPath: home, isDirectory: true)
+  /// test's stays its own; one missing or relative is refused.
+  static func home() throws(WineError) -> URL {
+    try WineTree.home(ProcessInfo.processInfo.environment)
   }
 
   static func prefix(_ app: String) throws -> WineAppPrefix {
     do {
       return try WineAppPrefix(
-        app: URL(fileURLWithPath: app, isDirectory: true).standardizedFileURL, home: home)
+        app: URL(fileURLWithPath: app, isDirectory: true).standardizedFileURL, home: home())
     } catch let error as WineError {
       throw Refusal(error.message)
     }
@@ -37,6 +34,17 @@ enum WineTools {
       if let read = try? PrefixRecord.read(from: record) { hashes.insert(read.image.sha256) }
     }
     return hashes
+  }
+
+  /// Disk images through `hdiutil`, or a test's stand-in, read from the process's own
+  /// environment: docs/implementation-notes.md § "Testing core modules"
+  static func imaging() -> any DiskImaging {
+    #if DEBUG
+      if ProcessInfo.processInfo.environment["WRAPPA_TEST_WINE_IMAGES"] == "folder" {
+        return FolderImaging()
+      }
+    #endif
+    return HDIUtilImaging()
   }
 
   static func json<T: Encodable>(_ value: T) throws -> JSONValue {
@@ -60,7 +68,9 @@ struct ShadowsTool: WrappaTool {
   func run(_ tool: ToolContext) async throws -> JSONValue {
     let prefix = try WineTools.prefix(app)
     if let remove {
-      do { try WineShadows.remove(remove, from: prefix) } catch let error as WineError {
+      do {
+        try WineShadows.remove(remove, from: prefix, imaging: WineTools.imaging())
+      } catch let error as WineError {
         throw Refusal(error.message)
       }
     }
@@ -79,16 +89,9 @@ struct AuditTool: WrappaTool {
 
   func run(_ tool: ToolContext) async throws -> JSONValue {
     let prefix = try WineTools.prefix(app)
-    // A test's stand-in for disk images, read from the process's own environment:
-    // docs/implementation-notes.md § "Testing core modules"
-    var imaging: any DiskImaging = HDIUtilImaging()
-    #if DEBUG
-      if ProcessInfo.processInfo.environment["WRAPPA_TEST_WINE_IMAGES"] == "folder" {
-        imaging = FolderImaging()
-      }
-    #endif
     do {
-      return try WineTools.json(WineAudit.run(prefix, imaging: imaging, temp: tool.temp))
+      return try WineTools.json(
+        WineAudit.run(prefix, imaging: WineTools.imaging(), temp: tool.temp))
     } catch let error as WineError {
       throw Refusal(error.message)
     }
