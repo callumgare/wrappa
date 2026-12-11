@@ -685,7 +685,8 @@ then, each time a signal it's the watcher of is
   signal is disarmed (the process it was given ended, its first trigger for
   `--ready-when`, the end of its scope), to the process still handling the
   `watch`: the one request wrappa sends while another is unanswered
-  ([Processes](#processes)). The handler stops looking, answers
+  ([Processes](#processes)), and always after its `watch`, never before
+  it's written, however soon the signal is disarmed (clarified 2026-12-11). The handler stops looking, answers
   the `unwatch`, then the `watch`. A `trigger` sent after `unwatch` is
   dropped: it's answered `{ "ok": true }`, so a handler waiting for its
   answer goes on to answer the `unwatch`, but the signal isn't triggered

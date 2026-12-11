@@ -212,7 +212,8 @@ package final class HandlerProcess: @unchecked Sendable {
   /// answered: the process exits, or takes longer than `timeLimit`, which ends it.
   /// Cancelled, it throws `CancellationError` and ends the process, as a request can't be
   /// left half done (docs/extensions/extension-protocol.md § "Processes"). `assigned` is
-  /// told the request's id before it's written, as a `watch`'s `unwatch` names it.
+  /// told the request's id once all of it is written, as a `watch`'s `unwatch` names it
+  /// and may only follow it (§ "Watching"); never, for one that isn't.
   package func send(
     provider: Provider?, action: String, phase: ProtocolPhase?, name: String?,
     properties: [String: JSONValue], responder: (any HandlerResponder)? = nil,
@@ -230,7 +231,6 @@ package final class HandlerProcess: @unchecked Sendable {
       pending[id] = entry
       return id
     }
-    assigned?(id)
     let line = HandlerMessage.request(
       HandlerRequest(
         id: id, provider: provider, action: action, phase: phase, name: name,
@@ -269,7 +269,11 @@ package final class HandlerProcess: @unchecked Sendable {
           return
         }
         enqueue(line, marking: id) { [weak self] written in
-          if !written { self?.resolve(id, with: .failure(HandlerNotRunning())) }
+          guard written else {
+            self?.resolve(id, with: .failure(HandlerNotRunning()))
+            return
+          }
+          assigned?(id)
         }
       }
     } onCancel: {

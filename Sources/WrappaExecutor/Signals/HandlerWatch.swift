@@ -163,8 +163,9 @@ package final class HandlerWatch: @unchecked Sendable {
     if !sent { await process.end() }
   }
 
-  /// The `watch`'s id, given as it's sent: an `unwatch` asked for before it was sent is
-  /// sent now.
+  /// The `watch`'s id, given once all of it is written: an `unwatch` asked for before
+  /// then is sent now, so it never goes ahead of its `watch`
+  /// (docs/extensions/extension-protocol.md § "Watching").
   private func assigned(_ id: String, _ process: HandlerProcess) {
     let send = lock.withLock { () -> Bool in
       watchID = id

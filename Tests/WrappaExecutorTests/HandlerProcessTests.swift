@@ -177,6 +177,36 @@ import WrappaTestSupport
     _ = await process.end(grace: .seconds(5))
   }
 
+  /// @see docs/extensions/extension-protocol.md § "Watching" - `unwatch` is sent to the
+  /// process still handling the `watch`, so a watch's id, which its `unwatch` names, is
+  /// only given once the `watch` is written: an `unwatch` never goes ahead of it
+  @Test func aRequestsIDIsGivenOnlyOnceItsWritten() async throws {
+    let (folder, script) = try Self.handler(
+      #"""
+      while read -r request <&3; do
+        rest=${request#*\"id\"}; rest=${rest#*\"}; id=${rest%%\"*}
+        printf '{"type":"response","id":"%s"}\n' "$id" >&3
+      done
+
+      """#)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let process = try await Self.start(script)
+    let seen = Locked<[Bool]>([])
+    for _ in 0..<20 {
+      _ = try await process.send(
+        provider: .watchable, action: "watch", phase: .build, name: "PORT-OPEN",
+        properties: ["arguments": [], "context": [:]],
+        assigned: { id in
+          // Answered already, it was written; otherwise it's marked written.
+          let written = process.lock.withLock { process.pending[id].map(\.written) ?? true }
+          seen.update { $0.append(written) }
+        })
+    }
+    #expect(seen.get().count == 20)
+    #expect(seen.get().allSatisfy { $0 })
+    _ = await process.end(grace: .seconds(5))
+  }
+
   @Test func aLineOverSixtyFourMebibytesIsAProtocolError() async throws {
     let (folder, script) = try Self.handler(
       #"""
