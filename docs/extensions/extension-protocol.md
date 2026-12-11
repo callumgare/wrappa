@@ -76,6 +76,21 @@ Every message is an object with a `type`.
   match a caller's in-process types to the program
   ([swift-api.md § "In-process handlers"](../swift-api.md#in-process-handlers)),
   and a handler that never runs in-process leaves it out.
+- **`serves`**, optionally, lists the WrappaExtensionKit types the program
+  serves, each `{ "provider", "name"?, "type" }`: its provider, the name
+  it answers (left out when it answers whatever name it's registered
+  under, or its provider's registrations have none) and its identity, the
+  type's fully qualified Swift name (`String(reflecting:)`, such as
+  `FontKit.InstallFonts`). The kit fills it in. wrappa uses it only for
+  in-process types, alongside `revision`, so a program that leaves it out
+  (one not built on the kit) is never answered for in-process (clarified
+  2026-12-11).
+
+  ```json
+  ← { "type": "hello", "protocol": "wrappa-extension/1", "revision": "1.4.2",
+      "serves": [{ "provider": "instruction", "name": "INSTALL-FONTS", "type": "FontKit.InstallFonts" },
+                 { "provider": "command-runner", "type": "FontKit.FontRunner" }] }
+  ```
 
 ### Requests and responses
 

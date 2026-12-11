@@ -47,6 +47,8 @@ package final class HandlerProcess: @unchecked Sendable {
   var lines: [String] = []
   /// The revision its `hello` reply gave.
   package private(set) var revision: String?
+  /// The kit types its `hello` reply listed as served.
+  package private(set) var serves: [HandlerMessage.Served] = []
   /// Guards signalling its session against reaping it: while it's unreaped, its pid (its
   /// session's and group's id) can't be another process's.
   let reaping = NSLock()
@@ -173,9 +175,12 @@ package final class HandlerProcess: @unchecked Sendable {
       failHello(CancellationError())
     }
     switch reply {
-    case .reply(let chosen, let revision) where spokenProtocols.contains(chosen):
-      lock.withLock { self.revision = revision }
-    case .reply(let chosen, _):
+    case .reply(let chosen, let revision, let serves) where spokenProtocols.contains(chosen):
+      lock.withLock {
+        self.revision = revision
+        self.serves = serves
+      }
+    case .reply(let chosen, _, _):
       throw failure(
         "chose \(chosen) in its hello, which wrappa didn't offer (it offered "
           + "\(spokenProtocols.joined(separator: ", ")))")

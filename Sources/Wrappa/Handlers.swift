@@ -186,8 +186,9 @@ extension HandlerHost {
   static let askingActions: Set<String> = ["signature", "describe", "match", "resolve"]
 
   /// An asking action answered by a caller's own type, when one serves its provider and
-  /// name and its revision is the program's, the program started for its `hello`; or nil,
-  /// for the program to be asked (docs/swift-api.md § "In-process handlers").
+  /// name, its revision is the program's and the program's `hello` lists it as serving
+  /// that provider and name, the program started for its `hello`; or nil, for the
+  /// program to be asked (docs/swift-api.md § "In-process handlers").
   func answerInProcess(
     _ implementation: HandlerImplementation, provider: Provider, action: String,
     phase: ProtocolPhase, name: String?, properties: [String: JSONValue], in pool: HandlerPool
@@ -198,9 +199,19 @@ extension HandlerHost {
       $0.revision != nil
         && HandlerServer(handlers: [$0], revision: nil).serves(provider, name: name)
     }
-    guard !candidates.isEmpty,
-      let revision = try await pool.revision(of: implementation, sandbox: .planning),
-      let type = candidates.first(where: { $0.revision == revision })
+    guard !candidates.isEmpty else { return nil }
+    let hello = try await pool.hello(of: implementation, sandbox: .planning)
+    // A type answers only for the program when the program serves that very type: the
+    // same identity, for the same provider and name, and the same revision. A program
+    // that lists none (one not built on the kit) is never answered for.
+    guard let revision = hello.revision,
+      let type = candidates.first(where: { type in
+        type.revision == revision
+          && hello.serves.contains {
+            $0.serves(
+              HandlerMessage.Served.identity(of: type), provider: provider, name: name)
+          }
+      })
     else { return nil }
     log(.debug, "\(implementation.shown): answering \(action) in-process, at \(revision)")
     let response = await HandlerServer(handlers: [type], revision: revision).answer(

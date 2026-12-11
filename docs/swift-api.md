@@ -451,9 +451,14 @@ process, given their WrappaExtensionKit types (`inProcess:`):
   program in its `hello`'s reply
   ([extensions/extension-protocol.md § "The handshake"](extensions/extension-protocol.md#the-handshake)),
   and wrappa answers a request in-process only with a type serving that
-  request's provider and name whose revision is the program's. So the
-  program is always started, for its `hello`; a type with no revision, or
-  another one, is passed over, and the program is asked instead.
+  request's provider and name whose revision is the program's and which
+  the program's `hello` lists as serving that provider and name, by the
+  type's fully qualified Swift name (`serves`, clarified 2026-12-11). So
+  the program is always started, for its `hello`; a type with no revision,
+  another one, or one the program doesn't list (as an unpacker, editor or
+  command runner has no name to tell it by) is passed over, and the
+  program is asked instead. A program not built on the kit lists none, so
+  it's always asked.
 - **In-process answers are trusted, not sandboxed**: they run outside the
   planning sandbox, so wrappa checks what they declare (needs, downloads,
   calls) against `access` as it checks a program's, but can't stop what

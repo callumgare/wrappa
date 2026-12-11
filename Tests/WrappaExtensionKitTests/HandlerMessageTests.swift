@@ -64,6 +64,45 @@ import Testing
     #expect(refusal == .hello(.refusal("needs /3")))
   }
 
+  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  @Test func helloReplyListsTheKitTypesItServes() throws {
+    let reply = try HandlerMessage(
+      line: #"{"type":"hello","protocol":"wrappa-extension/1","revision":"1","#
+        + #""serves":[{"provider":"instruction","name":"MARK","type":"Kit.Mark"},"#
+        + #"{"provider":"command-runner","type":"Kit.Runner"}]}"#)
+    let serves: [HandlerMessage.Served] = [
+      .init(provider: .instruction, name: "MARK", type: "Kit.Mark"),
+      .init(provider: .commandRunner, name: nil, type: "Kit.Runner"),
+    ]
+    #expect(reply == .hello(.reply(protocol: "wrappa-extension/1", revision: "1", serves: serves)))
+    #expect(try HandlerMessage(line: reply.line) == reply)
+  }
+
+  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  @Test func aKitProgramsHelloListsEachTypeByItsIdentity() {
+    struct Runner: WrappaCommandRunner {
+      func resolve(_ command: JSONValue, context: RequestContext) async throws
+        -> CommandResolution
+      { .notMine }
+      func body(_ step: any StepContext, running run: CommandUse) async throws {}
+      func stop(_ input: JSONValue, pid: Int32) async throws {}
+    }
+    struct OtherRunner: WrappaCommandRunner {
+      func resolve(_ command: JSONValue, context: RequestContext) async throws
+        -> CommandResolution
+      { .notMine }
+      func body(_ step: any StepContext, running run: CommandUse) async throws {}
+      func stop(_ input: JSONValue, pid: Int32) async throws {}
+    }
+    let program = HandlerServer(handlers: [Runner.self, OtherRunner.self], revision: "1")
+    // Only the first of a provider with no names answers, so only it is listed.
+    #expect(
+      program.serves == [
+        .init(provider: .commandRunner, name: nil, type: String(reflecting: Runner.self))
+      ])
+    #expect(program.serves.first?.type.hasSuffix(".Runner") == true)
+  }
+
   /// @see docs/extensions/extension-protocol.md § "Requests and responses" - a message
   /// wrappa doesn't understand fails, naming it
   @Test(arguments: [#"{"type":"gossip"}"#, "this is not json", #"{"id":"r1"}"#])

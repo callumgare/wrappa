@@ -21,6 +21,9 @@
 // - CHILD-FD3 (build and launch): when described, starts `/bin/sh` with plain
 //   `posix_spawn` (no close-on-exec default), which says whether descriptor 3 is open in
 //   it, and refuses with `fd 3 in a child: open` or `… closed`.
+// - MARK (build only, revision "test-handler-1"): one argument, `file` (a path in the app);
+//   its work, "mark <file>", writes `marked by <the process's name>` to the file, so a
+//   test sees which process ran it.
 import Darwin
 import Foundation
 import WrappaExtensionKit
@@ -43,7 +46,8 @@ public struct Mark: WrappaInstruction {
   public func body(_ step: any StepContext) async throws {
     let file = file
     try await step.work("mark \(file)") {
-      try "marked".write(
+      // The process's name, so a test can tell the program's work from wrappa's own.
+      try "marked by \(ProcessInfo.processInfo.processName)".write(
         to: try step.tree().appending(path: file), atomically: true, encoding: .utf8)
     }
   }

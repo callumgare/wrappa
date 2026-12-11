@@ -39,7 +39,8 @@ then asked each of `asks` in the planning sandbox.
 `WrappaExtensionKit`'s side: the test driver plays wrappa, sending each `→`
 line of `exchange.jsonl` to `wrappa-test-handler`'s kit types and matching
 each `←` line, over descriptor 3 and in-process. The types are described at
-the top of `Tests/WrappaTestHandler/KitProgram.swift`.
+the top of `Tests/WrappaTestHandlerTypes/KitTypes.swift` and
+`KitProviders.swift`.
 
 ## Watching (`"do": "watch"`, `watchable-*`)
 

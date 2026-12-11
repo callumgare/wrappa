@@ -61,7 +61,26 @@ package struct HandlerServer: Sendable {
         "this handler speaks \(spokenProtocols.joined(separator: ", ")), and wrappa offered "
           + (offered.isEmpty ? "none" : offered.joined(separator: ", ")))
     }
-    return .reply(protocol: chosen, revision: revision)
+    return .reply(protocol: chosen, revision: revision, serves: serves)
+  }
+
+  /// The types it serves, as its `hello`'s reply lists them: each by its provider, the
+  /// name it answers (none for one served alone, which answers any) and its identity
+  /// (docs/extensions/extension-protocol.md § "The handshake" - `serves`). Of a provider
+  /// with no names, only the first type answers, so only it is listed.
+  package var serves: [HandlerMessage.Served] {
+    handlers.enumerated().compactMap { index, type in
+      guard let provider = Self.provider(of: type) else { return nil }
+      if !provider.registersNames,
+        handlers[..<index].contains(where: { Self.provider(of: $0) == provider })
+      {
+        return nil
+      }
+      return HandlerMessage.Served(
+        provider: provider,
+        name: alone || !provider.registersNames ? nil : Self.name(of: type),
+        type: HandlerMessage.Served.identity(of: type))
+    }
   }
 
   /// The response to a request of wrappa's. Anything it can't answer is answered with

@@ -16,10 +16,60 @@ public enum HandlerMessage: Sendable, Hashable {
   public enum Hello: Sendable, Hashable {
     /// The versions wrappa speaks, best first.
     case offer([String])
-    /// The one the handler chose, and optionally its revision.
-    case reply(protocol: String, revision: String?)
+    /// The one the handler chose, optionally its revision, and the kit types it serves.
+    case reply(protocol: String, revision: String?, serves: [Served] = [])
     /// None it can speak.
     case refusal(String)
+  }
+
+  /// A kit type a program serves, as its `hello`'s reply lists it: its provider, the name
+  /// it answers (none when it answers whatever name it's registered under, or when its
+  /// provider's registrations have none) and its identity, the type's fully qualified
+  /// Swift name. wrappa answers in-process only with a type listed here
+  /// (docs/extensions/extension-protocol.md § "The handshake" - `serves`).
+  public struct Served: Sendable, Hashable {
+    public var provider: Provider
+    public var name: String?
+    /// The type's identity: `String(reflecting:)` of it, such as `FontKit.InstallFonts`.
+    public var type: String
+
+    public init(provider: Provider, name: String?, type: String) {
+      self.provider = provider
+      self.name = name
+      self.type = type
+    }
+
+    /// A type's identity, as a program's `hello` lists it and wrappa matches an
+    /// in-process type by.
+    public static func identity(of type: Any.Type) -> String {
+      String(reflecting: type)
+    }
+
+    /// Whether it's the entry of a type with that identity serving a request's provider
+    /// and name; an entry with no name serves every name of its provider.
+    public func serves(_ identity: String, provider: Provider, name: String?) -> Bool {
+      type == identity && self.provider == provider
+        && (self.name == nil || self.name?.uppercased() == name?.uppercased())
+    }
+
+    /// As `serves` holds it: `{"provider", "name"?, "type"}`.
+    public var json: JSONValue {
+      var object: [String: JSONValue] = [
+        "provider": .string(provider.rawValue), "type": .string(type),
+      ]
+      if let name { object["name"] = .string(name) }
+      return .object(object)
+    }
+
+    /// One read from `serves`; nil for an entry that isn't an object with text
+    /// `provider` and `type`.
+    init?(_ json: JSONValue) {
+      guard case .object(let object) = json, let provider = object["provider"]?.stringValue,
+        let type = object["type"]?.stringValue
+      else { return nil }
+      self.init(
+        provider: Provider(rawValue: provider), name: object["name"]?.stringValue, type: type)
+    }
   }
 
   /// Reads a line. A line that isn't a JSON object with a `type` this protocol has, or
@@ -35,7 +85,10 @@ public enum HandlerMessage: Sendable, Hashable {
       } else if case .array(let offered)? = object["protocols"] {
         self = .hello(.offer(offered.compactMap(\.stringValue)))
       } else if case .string(let chosen)? = object["protocol"] {
-        self = .hello(.reply(protocol: chosen, revision: object["revision"]?.stringValue))
+        self = .hello(
+          .reply(
+            protocol: chosen, revision: object["revision"]?.stringValue,
+            serves: object["serves"]?.arrayValue?.compactMap(Served.init) ?? []))
       } else {
         throw HandlerProtocolError(
           "a hello with neither a protocol nor an error: \(Self.shown(line))")
@@ -66,9 +119,10 @@ public enum HandlerMessage: Sendable, Hashable {
     switch self {
     case .hello(.offer(let versions)):
       return ["type": "hello", "protocols": .array(versions.map(JSONValue.string))]
-    case .hello(.reply(let chosen, let revision)):
+    case .hello(.reply(let chosen, let revision, let serves)):
       var object: [String: JSONValue] = ["type": "hello", "protocol": .string(chosen)]
       if let revision { object["revision"] = .string(revision) }
+      if !serves.isEmpty { object["serves"] = .array(serves.map(\.json)) }
       return .object(object)
     case .hello(.refusal(let error)):
       return ["type": "hello", "error": .string(error)]
