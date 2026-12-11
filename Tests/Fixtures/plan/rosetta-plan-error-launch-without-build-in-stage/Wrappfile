@@ -1,0 +1,11 @@
+USE rosetta
+STAGE other
+  ROSETTA::REQUIRE
+END
+STAGE game
+  APP --default-id=com.example.rosetta-plan-other-stage
+  RUN /usr/bin/true
+  LAUNCH
+    ROSETTA::REQUIRE
+  END
+END

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - used in a launch whose app has no helper (no ROSETTA::REQUIRE in its build), it fails the plan (rosetta-helper-missing)",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A LAUNCH block's ROSETTA::REQUIRE with none in the build: lint plans the default target and reports rosetta-helper-missing at the launch's use.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}

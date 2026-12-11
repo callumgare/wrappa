@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "REQUIRE", "options": [], "arguments": [], "context": {"used-in": "build", "stage": null, "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {"helper-added": false}, "alive": []}}}
+{"←": {"type": "response", "id": "d1", "steps": [{"execute": {"$any": true}, "label": "require Rosetta", "needs": {"fs-access": [{"program": "/usr/bin/arch"}, {"program": "/usr/bin/true"}]}, "calls": []}], "sets": {"helper-added": true}}}

@@ -1,0 +1,7 @@
+USE rosetta
+APP --default-id=com.example.rosetta-plan-launch
+ROSETTA::REQUIRE
+LAUNCH
+  ROSETTA::REQUIRE
+  RUN /usr/bin/true
+END

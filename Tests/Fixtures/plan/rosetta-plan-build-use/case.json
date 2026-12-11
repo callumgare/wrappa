@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - in a build, it puts the helper in the tree; the check is the step's work, run when the build reaches it",
+    "docs/building/planning.md § \"Its schema\" - a core module's use names its implementation by module, path and revision"
+  ],
+  "about": "A build's ROSETTA::REQUIRE is one execute step of the rosetta module's core handler, needing the programs its check runs.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - used in a launch whose app has no helper, it fails the plan (rosetta-helper-missing): the helper counts as in the app once a build's use comes before the launch in the run order"
+  ],
+  "about": "A use in a stage the target never runs doesn't count: the launch's use fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

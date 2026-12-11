@@ -1,0 +1,8 @@
+USE rosetta
+APP --default-id=com.example.rosetta-lint
+ROSETTA::REQUIRE
+RUN /usr/bin/true
+LAUNCH
+  ROSETTA::REQUIRE
+  RUN /usr/bin/true
+END

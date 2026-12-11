@@ -1,0 +1,15 @@
+{
+  "launch": {
+    "steps": [
+      {
+        "keyword": "ROSETTA::REQUIRE",
+        "handler": {
+          "core": "rosetta"
+        }
+      },
+      {
+        "keyword": "RUN"
+      }
+    ]
+  }
+}

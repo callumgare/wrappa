@@ -1,0 +1,13 @@
+USE rosetta
+STAGE other
+  ROSETTA::REQUIRE
+  RUN /usr/bin/touch Resources/made
+END
+STAGE game
+  APP --default-id=com.example.rosetta-launch-gone
+  ADD stage://other/Resources/made Resources/made
+  LAUNCH
+    ROSETTA::REQUIRE
+    RUN /usr/bin/touch "$HOME/after"
+  END
+END

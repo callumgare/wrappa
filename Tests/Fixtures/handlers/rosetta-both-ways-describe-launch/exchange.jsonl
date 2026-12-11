@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "REQUIRE", "options": [], "arguments": [], "context": {"used-in": "launch", "stage": null, "folder": "$WORK", "states": {"helper-added": true}}}}
+{"←": {"type": "response", "id": "d1", "steps": [{"execute": {"$any": true}, "label": "require Rosetta", "calls": []}], "sets": {"$absent": true}}}

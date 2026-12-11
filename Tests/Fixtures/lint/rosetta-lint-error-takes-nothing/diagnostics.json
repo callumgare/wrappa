@@ -1,0 +1,18 @@
+{
+  "errors": [
+    {
+      "check": "wrong-argument-count",
+      "at": {
+        "file": "Wrappfile",
+        "line": 3
+      }
+    },
+    {
+      "check": "unknown-option",
+      "at": {
+        "file": "Wrappfile",
+        "line": 4
+      }
+    }
+  ]
+}

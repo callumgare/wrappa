@@ -1,0 +1,12 @@
+{
+  "code": "step-failed",
+  "step": {
+    "keyword": "ROSETTA::REQUIRE",
+    "at": {
+      "line": 3
+    }
+  },
+  "message-contains": [
+    "softwareupdate --install-rosetta --agree-to-license"
+  ]
+}

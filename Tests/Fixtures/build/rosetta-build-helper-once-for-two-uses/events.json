@@ -1,0 +1,26 @@
+[
+  {
+    "$inOrder": [
+      {
+        "kind": "step-finished",
+        "step": {
+          "keyword": "ROSETTA::REQUIRE",
+          "at": {
+            "line": 4
+          }
+        },
+        "outcome": "ran"
+      },
+      {
+        "kind": "step-finished",
+        "step": {
+          "keyword": "ROSETTA::REQUIRE",
+          "at": {
+            "line": 5
+          }
+        },
+        "outcome": "ran"
+      }
+    ]
+  }
+]

@@ -1,0 +1,8 @@
+{
+  "files": {
+    "Helpers/Install Rosetta.app/Contents/MacOS/Install Rosetta": {
+      "mode": "755"
+    }
+  },
+  "codesign-verify": "valid"
+}

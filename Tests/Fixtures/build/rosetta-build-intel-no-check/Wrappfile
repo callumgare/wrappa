@@ -1,0 +1,4 @@
+USE rosetta
+APP --default-id=com.example.rosetta-build-intel
+ROSETTA::REQUIRE
+LAUNCH /usr/bin/true

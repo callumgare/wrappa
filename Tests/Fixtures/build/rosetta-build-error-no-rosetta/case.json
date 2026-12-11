@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - without Rosetta the step fails, saying that softwareupdate --install-rosetta --agree-to-license installs it"
+  ],
+  "about": "On Apple silicon without Rosetta (WRAPPA_TEST_ROSETTA=missing standing in), the build's ROSETTA::REQUIRE fails its step, saying how to install Rosetta.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "missing"
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - the build's use sets a state of the module's, which the launch's use reads when it's planned",
+    "docs/extensions/extension-protocol.md § \"The actions\" - states in a launch's plan phase, those known when planned"
+  ],
+  "about": "The rosetta.md example's shape: a stage's build use, then its LAUNCH block's use, plans.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}

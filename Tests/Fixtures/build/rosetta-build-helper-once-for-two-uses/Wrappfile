@@ -1,0 +1,6 @@
+USE rosetta
+USE ./engine.wrappfile
+APP --default-id=com.example.rosetta-build-twice
+ENGINE::INSTALL
+ROSETTA::REQUIRE
+LAUNCH /usr/bin/true

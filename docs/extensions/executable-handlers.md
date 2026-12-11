@@ -677,6 +677,12 @@ import WrappaExtensionKit
   is expanded.
 - **When it's built**, it's run from the first `step.work`: the work is
   done, and the calls and downloads are made, in order.
+- **States** are read with `step.states`, the states as they stand at the
+  use (`context.states`, by the names its handler gives them), and set with
+  `step.set(_:to:)`, answered as `sets`
+  ([When the build is planned](#when-the-build-is-planned)). Both are the
+  plan's: `step.states` is empty when it's linted or built, and a set
+  outside the plan is refused (clarified 2026-12-11).
 - **Its signals** are declared with `step.signal(_:fields:)`, recorded when
   it's planned, and triggered from its work with `trigger(_:)` on what that
   returns, at any point.

@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - in a launch, on Apple silicon, it checks for Rosetta",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a core module's is part of the launcher already; the launch records which, by its module, path and revision"
+  ],
+  "about": "A launch's ROSETTA::REQUIRE, after one in the build, is planned: one execute step of the rosetta module's core handler, named by revision.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}
