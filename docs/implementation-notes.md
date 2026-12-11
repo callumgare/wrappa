@@ -1162,7 +1162,13 @@ started no earlier than the launcher. One is the launch's when, best first:
   arguments. So `CoreHandlerSession` tells the launch each program it
   starts, and its end (`CoreProgramRoots`, in `CoreLaunchHooks`), and
   `LaunchHanded` counts them as its step's roots beside a handler's
-  process, an ended one matched by its session alone.
+  process, an ended one matched by its session alone. The launch keeps
+  every step's as roots of its own processes too, for its windows, the
+  Dock and a quit: real Wine overwrites its programs' environment, so
+  `notepad.exe`'s `WRAPPA_LAUNCH` can't be read either, and its parent is
+  `launchd` once `start.exe` has gone; its session is still the root's.
+  Found by hand in a Screen Slots login, where the loading window stayed
+  up in front of Notepad's window (*M6g, 2026-12-12*).
 
 A launch's wait for what its program left ends when two looks in a row
 find nothing, as a process that's forking may be between its parent and

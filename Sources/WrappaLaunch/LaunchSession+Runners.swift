@@ -67,7 +67,7 @@ extension LaunchSession {
     let number = stepsStarted
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
-    let (handed, handlerPid, programs) = LaunchHanded.forStep(number, processes)
+    let (handed, handlerPid, programs) = forStep(number)
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let (snapshot, context) = aliveContext(by: by)
@@ -143,7 +143,7 @@ extension LaunchSession {
       onWarning: { [log] in log?.line($0) })
     runnerSteps[number] = runner
     defer { runnerSteps[number] = nil }
-    let (handed, handlerPid, programs) = LaunchHanded.forStep(number, processes)
+    let (handed, handlerPid, programs) = forStep(number)
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
@@ -229,7 +229,7 @@ extension LaunchSession {
           executable, input: input, pid: pid, temp: temp, environment: environment, log: log,
           helloLimit: hello)
       }, onWarning: { log?.line("\(node.named): \($0)") })
-    let (own, handlerPid, programs) = LaunchHanded.forStep(number, processes)
+    let (own, handlerPid, programs) = forStep(number)
     let hooks = ProcessHooks(
       started: { path, pid in Self.started(pid, path: path, runner: runner, step: own) },
       ready: { runner.ready() })

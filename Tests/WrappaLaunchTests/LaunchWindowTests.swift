@@ -109,6 +109,30 @@ struct WindowedLaunch {
     #expect(launch.kinds == ["loading-shown", "error-shown", "finished"])
   }
 
+  /// A program a core module's work started is the launch's, though its `WRAPPA_LAUNCH`
+  /// can't be read (real Wine overwrites its programs' environment), so its window closes
+  /// the loading window.
+  /// @see docs/implementation-notes.md § "Finding a launch's processes"
+  @Test(.timeLimit(.minutes(1)))
+  func aWindowOfACoreModulesProgramClosesTheLoadingWindow() async throws {
+    let launch = try WindowedLaunch("/bin/sleep", ["1"])
+    defer { launch.app.remove() }
+    let other = Process()
+    other.executableURL = URL(fileURLWithPath: "/bin/sleep")
+    other.arguments = ["30"]
+    try other.run()
+    defer {
+      other.terminate()
+      _ = waitForExit(other, timeout: .seconds(10))
+    }
+    await launch.session.forStep(99).2.add(other.processIdentifier)
+    let running = Task { await launch.session.run() }
+    _ = try await launch.program()
+    launch.windows.show([ScreenWindow(owner: other.processIdentifier)])
+    _ = await running.value
+    #expect(launch.kinds == ["loading-shown", "window-appeared", "finished"])
+  }
+
   /// Only an ordinary window (layer 0) counts: not a menu, a panel or the like above it.
   @Test(.timeLimit(.minutes(1)))
   func aWindowOnAnotherLayerIsIgnored() async throws {

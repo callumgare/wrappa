@@ -37,6 +37,6 @@ package final class CoreProgramRoots: @unchecked Sendable {
   /// Those of them that have ended and been reaped: their pids may be another's now.
   package var exited: Set<pid_t> { lock.withLock { ended } }
 
-  func add(_ pid: pid_t) { lock.withLock { started.append(pid) } }
-  func end(_ pid: pid_t) { _ = lock.withLock { ended.insert(pid) } }
+  package func add(_ pid: pid_t) { lock.withLock { started.append(pid) } }
+  package func end(_ pid: pid_t) { _ = lock.withLock { ended.insert(pid) } }
 }

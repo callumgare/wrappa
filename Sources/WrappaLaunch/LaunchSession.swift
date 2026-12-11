@@ -59,6 +59,9 @@ package actor LaunchSession {
   var sparing = true
   /// The programs the launch started itself, each in a session of its own.
   var started: [SpawnedProcess] = []
+  /// The programs each step's core module work started, served in-process: roots of the
+  /// launch's processes as `started`'s are.
+  var coreRoots: [CoreProgramRoots] = []
   /// The launch's windows on screen, when there's a window source.
   private var windows: LaunchWindows?
   /// Whether a window of the launch has appeared: after it, the launch's end shows no
@@ -355,8 +358,24 @@ package actor LaunchSession {
   }
 
   /// The programs the launch started, and those of them that have exited and been reaped.
+  /// A core module's programs count too: Wine's programs, say, whose own environment
+  /// Wine overwrites, so their `WRAPPA_LAUNCH` can't be read
+  /// (docs/implementation-notes.md § "Finding a launch's processes").
   func rootsAndExited() -> (roots: [pid_t], exited: Set<pid_t>) {
-    (started.map(\.pid), Set(started.filter { $0.exitStatus != nil }.map(\.pid)))
+    let programs = coreRoots.flatMap(\.roots)
+    let exited = coreRoots.reduce(into: Set<pid_t>()) { $0.formUnion($1.exited) }
+    return (
+      started.map(\.pid) + programs,
+      Set(started.filter { $0.exitStatus != nil }.map(\.pid)).union(exited)
+    )
+  }
+
+  /// A step's `LaunchHanded`, its handler's pid and its core module's programs, which
+  /// the launch keeps as roots of its processes.
+  func forStep(_ number: Int) -> (LaunchHanded, Locked<pid_t?>, CoreProgramRoots) {
+    let step = LaunchHanded.forStep(number, processes)
+    coreRoots.append(step.2)
+    return step
   }
 
   /// The launcher's environment, plus `WRAPPA_LAUNCH` naming the launch and the step.
