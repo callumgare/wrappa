@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaTestHandlerTypes
 import WrappaTestSupport
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// A caller's own kit types answering the asking actions in wrappa's process, when the
 /// program's revision is theirs and its `hello` lists them; the program always started,

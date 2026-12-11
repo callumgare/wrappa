@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import WrappaTestSupport
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// @see docs/extensions/extension-protocol.md § "Processes" - execute has no time limit,
 /// and ends when the build is interrupted: wrappa ends a process when its step is

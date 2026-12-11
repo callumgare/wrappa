@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import WrappaTestSupport
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// A module's tools through the Swift API: listed without its params, run with them,
 /// what's given checked against the signature first, the value against `returns`.

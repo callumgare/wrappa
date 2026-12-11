@@ -11,7 +11,7 @@ let shippedCoreModules: [any CoreModule.Type] = [Rosetta.self]
 /// `WRAPPA_TEST_ROOT` puts everything wrappa keeps of the account's and the Mac's (its
 /// caches, stores, downloads and temporary files) under that folder, so a test never
 /// touches the real ones (docs/implementation-notes.md § "Testing the CLI"), and gives the
-/// test-only core module `testcore`. A release build ignores it, and it isn't documented
+/// test-only core module `testcore`, and a minute for a handler to answer `hello`. A release build ignores it, and it isn't documented
 /// for anyone else.
 /// docs/implementation-notes.md § "Testing core modules".
 func makeWrappa() throws -> Wrappa {
@@ -20,6 +20,9 @@ func makeWrappa() throws -> Wrappa {
     if let root = ProcessInfo.processInfo.environment["WRAPPA_TEST_ROOT"], !root.isEmpty {
       try configuration.isolate(under: URL(fileURLWithPath: root, isDirectory: true))
       configuration.coreModules.append(Testcore.self)
+      // A test run starts so many programs at once that a handler can take longer than
+      // the product's 10 s to answer `hello`, as the library's own tests allow for.
+      return try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
     }
   #endif
   return try Wrappa(configuration: configuration)

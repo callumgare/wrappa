@@ -2,7 +2,7 @@ import Foundation
 import Testing
 import WrappaTestSupport
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// An unpinned handler changed between planning and the step that runs it, or the copy
 /// a launch uses: the build fails rather than run, or put in the app, what wasn't

@@ -4,7 +4,7 @@ import WrappaExecutor
 import WrappaPlanner
 import WrappaTestSupport
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// What a mount type's place step may ask wrappa to set aside at build: a path in the
 /// tree that its writes name, which names a file or folder.
