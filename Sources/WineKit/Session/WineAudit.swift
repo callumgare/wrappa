@@ -39,24 +39,21 @@ public enum WineAudit {
 
   /// Audits the app's shadow: its image attached read-only without one, read and
   /// detached, then attached with a copy of the shadow, read and detached, one at a time,
-  /// each under `temp`, each detached by its own mount point however it ends. Holds the
-  /// store's lock throughout, failing at once when it's held, and fails at once when the
-  /// image is attached at the app's mount point (a launch's).
+  /// each under `temp`, each detached by its own mount point however it ends. The caller
+  /// holds the `prefix-data` store's lock throughout. Fails at once when the image is
+  /// attached at the app's mount point (a launch's).
   public static func run(
     _ prefix: WineAppPrefix, imaging: any DiskImaging, temp: URL
   ) throws -> Report {
-    guard let record = prefix.record else {
+    guard let shadow = prefix.shadow else {
       throw WineError(
         "the app hasn't been opened with a prefix: it has no prefix image, so no shadow to audit")
     }
-    let shadow = WineLaunchPlace.shadow(for: record, prefixData: prefix.contents)
     guard FileManager.default.fileExists(atPath: shadow.path(percentEncoded: false)) else {
       throw WineError(
         "the app has no shadow for its image on this Mac: it hasn't been opened since it "
           + "was built")
     }
-    let descriptor = try prefix.takeLock()
-    defer { close(descriptor) }
     guard !imaging.isAttached(at: prefix.place.prefix) else {
       throw WineError(
         "the app's image is attached at \(prefix.place.prefix.path(percentEncoded: false)), by "

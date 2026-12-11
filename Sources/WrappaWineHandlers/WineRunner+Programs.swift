@@ -33,7 +33,7 @@ extension WineRunner {
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext, server: Int?,
     wait: LeftoverWait, desktop: Bool = true, asProcess: Bool = false, named: String? = nil,
     failing: String? = nil, session macDrives: [PrefixRecord.Drive]? = [],
-    cleanExit: CleanExit? = nil
+    cleanExit: WineLaunchOptions.CleanExit? = nil
   ) async throws {
     let processes = WineProcesses(wine.installation)
     let output = FileManager.default.temporaryDirectory.appending(

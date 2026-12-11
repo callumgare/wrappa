@@ -62,6 +62,16 @@ public struct WineProcesses: Sendable {
     return found
   }
 
+  /// Wine's processes now whose Windows name is `name` (`game.exe`, or a path ending in
+  /// it), matched without case.
+  ///
+  /// docs/modules/wine.md § "A caller's own launcher" - Windows processes found by their
+  /// exe's name
+  public func named(_ name: String) -> [WineProcess] {
+    let wanted = Self.windowsName(name)
+    return list().filter { $0.name == wanted }
+  }
+
   /// Whether one of Wine's processes is its server: named `wineserver`, by its first
   /// argument or its executable.
   public static func isServer(_ process: WineProcess) -> Bool {

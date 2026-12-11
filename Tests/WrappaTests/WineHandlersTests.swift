@@ -71,4 +71,26 @@ import WrappaTestSupport
     }
     #expect(other.isRunning)
   }
+
+  /// The tools take the `prefix-data` store's lock themselves, as `WineKit` knows nothing
+  /// of wrappa's stores: held by a launch, it fails at once naming the holder; a store never
+  /// made has none to take.
+  /// @see docs/modules/wine.md § "Tools" - try the prefix-data store's lock once, and fail at once when it's held, naming its holder
+  @Test func theToolsLockFailsAtOnceNamingItsHolder() throws {
+    let store = try temporaryFolder("wine-tools-lock")
+    defer { try? FileManager.default.removeItem(at: store) }
+    #expect(try WineTools.takeLock(store.appending(path: "never-made")) == -1)
+    let lock = store.appending(path: "lock")
+    try Data(#"{"pid": 42, "kind": "app", "app": "Drift"}"#.utf8).write(to: lock)
+    let held = open(lock.path(percentEncoded: false), O_RDWR)
+    defer { close(held) }
+    #expect(flock(held, LOCK_EX) == 0)
+    let error = #expect(throws: Refusal.self) { try WineTools.takeLock(store) }
+    #expect(error?.message.contains("Drift (pid 42)") == true, "\(String(describing: error))")
+    flock(held, LOCK_UN)
+    let taken = try WineTools.takeLock(store)
+    #expect(taken >= 0)
+    close(taken)
+    #expect(try Data(contentsOf: lock).isEmpty)
+  }
 }

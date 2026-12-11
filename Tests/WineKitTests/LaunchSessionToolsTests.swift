@@ -43,19 +43,31 @@ struct ToolsApp {
     try record.data.write(to: sharedSupport.appending(path: PrefixRecord.fileName))
   }
 
-  var prefix: WineAppPrefix { get throws { try WineAppPrefix(app: app, home: home) } }
+  /// The `prefix-data` store's folder, which the caller gives `WineKit`.
+  var prefixData: URL {
+    home.appending(
+      path: "Library/Application Support/\(Self.id)/stores/prefix-data/contents",
+      directoryHint: .isDirectory)
+  }
+
+  var prefix: WineAppPrefix {
+    get throws {
+      try WineAppPrefix(
+        app: app, prefixData: prefixData,
+        caches: home.appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory))
+    }
+  }
 
   /// The image's shadow in the store, a copy of the image's folder (as `FolderImaging`
   /// keeps one), changed by `change`.
   func makeShadow(_ change: (URL) throws -> Void) throws -> URL {
     let prefix = try self.prefix
-    let shadow = WineLaunchPlace.shadow(for: record, prefixData: prefix.contents)
+    let shadow = try #require(prefix.shadow)
     try FileManager.default.createDirectory(
       at: shadow.deletingLastPathComponent(), withIntermediateDirectories: true)
     let image = app.appending(path: "Contents/SharedSupport/\(PrefixImage.imageName)")
     try FileManager.default.copyItem(at: FolderImaging.folder(of: image), to: shadow)
     try change(shadow)
-    try write("", to: prefix.store.appending(path: "lock"))
     return shadow
   }
 }
@@ -93,20 +105,13 @@ struct ToolsApp {
     #expect(missing?.description.contains("feed") == true)
   }
 
-  @Test func removingOneFailsAtOnceWhileTheStoreIsLocked() throws {
+  /// @see docs/modules/wine.md § "A caller's own launcher" - finding a shadow
+  @Test func theShadowIsFoundByTheImagesHashInTheStoreGiven() throws {
     let app = try ToolsApp()
-    _ = try app.makeShadow { _ in }
-    let lock = try app.prefix.store.appending(path: "lock")
-    try write(#"{"pid": 42, "kind": "launch", "app": "Drift"}"#, to: lock)
-    let held = open(lock.path(percentEncoded: false), O_RDWR)
-    defer { close(held) }
-    #expect(flock(held, LOCK_EX) == 0)
-    let error = #expect(throws: WineError.self) {
-      try WineShadows.remove(
-        app.record.image.sha256, from: try app.prefix, imaging: FolderImaging())
-    }
-    #expect(error?.description.contains("Drift (pid 42)") == true)
-    #expect(WineShadows.list(try app.prefix, images: []).count == 1)
+    let prefix = try app.prefix
+    #expect(
+      prefix.shadow
+        == app.prefixData.appending(path: "shadow/\(app.record.image.sha256).shadow"))
   }
 
   @Test func theAttachedShadowIsntRemoved() throws {

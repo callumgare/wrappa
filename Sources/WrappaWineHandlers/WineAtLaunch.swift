@@ -24,13 +24,11 @@ enum WineLaunch {
   /// granted, and `HOME` from the launch's environment.
   static func session(_ step: any StepContext) async throws -> WineLaunchSession {
     let contents = try step.tree()
-    let info = contents.appending(path: "Info.plist")
-    guard let data = try? Data(contentsOf: info),
-      let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
-        as? [String: Any],
-      let appID = plist["CFBundleIdentifier"] as? String
-    else {
-      throw step.refuse("the app's Info.plist has no bundle id, which Wine's session is kept by")
+    let appID: String
+    do {
+      appID = try WineLaunchSession.bundleID(of: contents)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
     }
     let home: URL
     do {
@@ -60,9 +58,7 @@ enum WineLaunch {
 
   /// Wine at the session's mount point, for clearing and shutting it down.
   static func server(_ session: WineLaunchSession, _ step: any StepContext) -> WineServer {
-    WineServer(
-      installation: session.installation, runner: PlainWineProgramRunner(),
-      environment: WineEnvironment.make(for: session.installation, inherited: inherited(step)))
+    session.server(inherited: inherited(step))
   }
 
   /// Holds the session open for `holder` (a `RUN`, a started server, a mount, a drive),
@@ -174,17 +170,7 @@ actor WineLaunchSessions {
     Void, Never
   > {
     let core = step as? any CoreModuleStepContext
-    return Task.detached {
-      while !Task.isCancelled {
-        try? await Task.sleep(for: .seconds(2))
-        guard !Task.isCancelled else { return }
-        do {
-          try session.splitIfSaved()
-        } catch {
-          core?.log("Wine's registry couldn't be split into its layers: \(error)")
-        }
-      }
-    }
+    return session.watchSaves { core?.log($0) }
   }
 
   /// Opens it: Rosetta required, as a launch's `ROSETTA::REQUIRE` requires it, then

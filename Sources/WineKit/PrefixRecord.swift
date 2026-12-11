@@ -45,10 +45,19 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
     }
   }
 
+  /// The library's format: ``currentFormat``, once read.
   public var format: Int
   public var wine: Wine
   public var image: Image
   public var drives: [Drive]
+  /// The format the record was written in, when it was older and was migrated as it was
+  /// read; nil otherwise. Its prefix is migrated once it's attached or unpacked
+  /// (``PrefixMigration/migrate(prefix:from:migrations:)``). Never written.
+  public var migratedFrom: Int?
+
+  private enum CodingKeys: String, CodingKey {
+    case format, wine, image, drives
+  }
 
   public init(wine: Wine, imageSHA256: String, drives: [Drive] = []) {
     format = Self.currentFormat
@@ -83,9 +92,12 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
     try (data + Data("\n".utf8)).write(to: url, options: .atomic)
   }
 
-  /// Reads a record, refusing one of another format, naming both, and one that isn't JSON
-  /// or lacks a field, naming the file.
-  public static func read(from url: URL) throws -> PrefixRecord {
+  /// Reads a record: one of an older format migrated by `migrations`, and one of a format
+  /// it can't migrate refused, naming both formats; one that isn't JSON or lacks a field
+  /// refused, naming the file.
+  public static func read(
+    from url: URL, migrations: [PrefixMigration] = PrefixRecord.migrations
+  ) throws -> PrefixRecord {
     let name = url.lastPathComponent
     let data: Data
     do {
@@ -100,12 +112,11 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
       throw WineError(
         "\(name) has no format, and this WineKit reads format \(currentFormat)")
     }
-    guard format == currentFormat else {
-      throw WineError(
-        "\(name) is format \(format), and this WineKit reads format \(currentFormat)")
-    }
+    let migrated = try migrated(object, format: format, name: name, migrations: migrations)
     do {
-      return try JSONDecoder().decode(PrefixRecord.self, from: data)
+      var record = try JSONDecoder().decode(PrefixRecord.self, from: migrated ?? data)
+      if migrated != nil { record.migratedFrom = format }
+      return record
     } catch {
       throw WineError("\(name) isn't the prefix's record: \(describe(error))")
     }

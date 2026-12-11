@@ -1,0 +1,6 @@
+{
+  "WINEPREFIX": "$WORK/prefix",
+  "WINEMAC_ACTIVATION_POLICY": {
+    "$absent": true
+  }
+}

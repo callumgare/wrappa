@@ -1,87 +1,55 @@
 import Darwin
 import Foundation
 
-/// An app's prefix on this Mac, as the module's tools find it: its bundle id, its record,
-/// its `prefix-data` store and its launch place (docs/modules/wine.md § "Tools" - exactly).
+/// An app's prefix on this Mac, as the module's tools, and a caller's own, find it: its
+/// bundle id, its record, its `prefix-data` store's folder, which the caller gives, and its
+/// launch place (docs/modules/wine.md § "Tools" - exactly).
 public struct WineAppPrefix: Sendable {
-  public static let prefixDataKey = "cafe.cals.wrappa.wine.prefix-data"
-
   /// The app's bundle.
   public var app: URL
+  /// The app's bundle id.
   public var appID: String
   /// The prefix's record, when the app has one.
   public var record: PrefixRecord?
-  /// The `prefix-data` store's own folder (its `contents/`, `lock` and the rest).
-  public var store: URL
+  /// The `prefix-data` store's folder, which holds `shadow/` and `identity.reg`.
+  public var prefixData: URL
   /// The launch place, which holds the session's record.
   public var place: WineLaunchPlace
 
-  /// The app at `app`, for the home folder `home`; fails when it has no bundle id.
-  public init(app: URL, home: URL) throws {
+  /// The app at `app`, its `prefix-data` store's folder `prefixData` (whether or not it
+  /// has been made), its place under `caches` (`~/Library/Caches/wrappa` unless given);
+  /// fails when it has no bundle id.
+  public init(app: URL, prefixData: URL, caches: URL? = nil) throws {
     self.app = app
-    let info = app.appending(path: "Contents/Info.plist")
-    guard let data = try? Data(contentsOf: info),
-      let plist = try? PropertyListSerialization.propertyList(from: data, format: nil)
-        as? [String: Any],
-      let id = plist["CFBundleIdentifier"] as? String
-    else {
+    let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
+    do {
+      appID = try WineLaunchSession.bundleID(of: contents)
+    } catch {
       throw WineError("\(app.path(percentEncoded: false)) isn't an app with a bundle id")
     }
-    appID = id
-    let recordFile = app.appending(path: "Contents/SharedSupport/\(PrefixRecord.fileName)")
+    let recordFile = contents.appending(path: "SharedSupport/\(PrefixRecord.fileName)")
     record =
       FileManager.default.fileExists(atPath: recordFile.path(percentEncoded: false))
       ? try PrefixRecord.read(from: recordFile) : nil
-    // docs/wrappfile/stores.md § "Where each lives" - a kept store shared by the app.
-    store = home.appending(
-      path: "Library/Application Support/\(id)/stores/\(Self.prefixDataKey)",
-      directoryHint: .isDirectory)
-    place = WineLaunchPlace(
-      appID: id,
-      caches: home.appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory))
+    self.prefixData = prefixData
+    place = WineLaunchPlace(appID: appID, caches: caches)
   }
 
-  /// The store's folder, `contents/`.
-  public var contents: URL { store.appending(path: "contents", directoryHint: .isDirectory) }
-  public var shadows: URL { contents.appending(path: "shadow", directoryHint: .isDirectory) }
+  /// The folder the shadows are kept in.
+  public var shadows: URL { prefixData.appending(path: "shadow", directoryHint: .isDirectory) }
+
+  /// The shadow for the app's image, where it is or would be; nil when the app has no
+  /// prefix image.
+  ///
+  /// docs/modules/wine.md § "Shadows"
+  public var shadow: URL? {
+    record.map { WineLaunchPlace.shadow(for: $0, prefixData: prefixData) }
+  }
 
   /// The shadow the session's record says is attached now, if any: read without its lock,
   /// making nothing, as listing only reads.
   public var attachedShadow: String? {
     WineSession(folder: place.folder.appending(path: "session")).peek().attached?.shadow
-  }
-
-  // MARK: The lock
-
-  /// Takes the store's lock for a moment, or fails at once naming its holder; the file
-  /// emptied rather than a holder written, as a moment's taker isn't one. Released when
-  /// the returned descriptor is closed.
-  ///
-  /// docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only
-  /// for a moment
-  public func takeLock() throws -> Int32 {
-    let lock = store.appending(path: "lock").path(percentEncoded: false)
-    let descriptor = open(lock, O_RDWR | O_CLOEXEC)
-    guard descriptor >= 0 else {
-      throw WineError("the prefix-data store's lock \(lock) can't be opened: it was never made")
-    }
-    guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
-      var holder = "someone"
-      if let data = FileManager.default.contents(atPath: lock),
-        let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-      {
-        let pid = (json["pid"] as? NSNumber)?.intValue.description ?? "?"
-        let kind = json["kind"] as? String ?? "?"
-        let app = json["app"] as? String ?? "?"
-        holder = kind == "build" ? "a build of \(app) (pid \(pid))" : "\(app) (pid \(pid))"
-      }
-      close(descriptor)
-      throw WineError(
-        "the prefix-data store is in use by \(holder): quit the app, or wait for the build, "
-          + "then try again")
-    }
-    ftruncate(descriptor, 0)
-    return descriptor
   }
 }
 
@@ -118,15 +86,14 @@ public enum WineShadows {
     }
   }
 
-  /// Removes one, holding the store's lock: fails for a hash with no shadow, and for one
-  /// that's attached, as the session's record says or as `imaging` finds an image at the
-  /// app's mount point (one a killed launch left, whose shadow `hdiutil` may still have
-  /// open), which refuses every removal until the next launch has detached it.
+  /// Removes one, the caller holding the `prefix-data` store's lock: fails for a hash with
+  /// no shadow, and for one that's attached, as the session's record says or as `imaging`
+  /// finds an image at the app's mount point (one a killed launch left, whose shadow
+  /// `hdiutil` may still have open), which refuses every removal until the next launch has
+  /// detached it.
   public static func remove(
     _ hash: String, from prefix: WineAppPrefix, imaging: any DiskImaging
   ) throws {
-    let descriptor = try prefix.takeLock()
-    defer { close(descriptor) }
     guard let shadow = list(prefix, images: []).first(where: { $0.hash == hash }) else {
       throw WineError("the app has no shadow \(hash)")
     }

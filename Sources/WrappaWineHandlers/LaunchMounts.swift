@@ -10,12 +10,19 @@ enum LaunchMounts {
   static func refuseWhileWineRuns(
     _ session: WineLaunchSession, _ what: String, _ step: any StepContext
   ) throws {
-    let running = WineProcesses(session.installation).list()
-    guard running.isEmpty else {
-      throw step.refuse(
-        "\(what) changes the prefix's registry, so it's done only while none of Wine's "
-          + "processes runs, and these are: "
-          + Set(running.map(\.name)).sorted().joined(separator: ", "))
+    do {
+      try session.refuseWhileWineRuns(what)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
+    }
+  }
+
+  /// Runs `body`, a `WineError` failing the step with its message.
+  static func refusing<T>(_ step: any StepContext, _ body: () throws -> T) throws -> T {
+    do {
+      return try body()
+    } catch let error as WineError {
+      throw step.refuse(error.message)
     }
   }
 }
@@ -39,14 +46,8 @@ extension LinkMount {
         } else {
           try step.tree().appending(path: source, directoryHint: .isDirectory)
         }
-      do {
-        try session.place(
-          try WineLink(
-            source: linked, windowsTarget: target, prefix: session.place.prefix,
-            setAside: session.setAside(named: "link-\(shortHash(source + "\n" + target))"),
-            seeds: store != nil, collects: store != nil))
-      } catch let error as WineError {
-        throw step.refuse(error.message)
+      try LaunchMounts.refusing(step) {
+        try session.placeLink(from: linked, to: target, fromStore: store != nil)
       }
     }
   }
@@ -58,14 +59,7 @@ extension LinkMount {
     let (target, holder) = (target, holder)
     try await step.work("unlink \(target)") {
       let session = try await WineLaunch.session(step)
-      do {
-        let link = try WineLink(
-          source: session.temp, windowsTarget: target, prefix: session.place.prefix,
-          setAside: session.temp)
-        try session.removeLink(link.target)
-      } catch let error as WineError {
-        throw step.refuse(error.message)
-      }
+      try LaunchMounts.refusing(step) { try session.removeLink(at: target) }
       try await WineLaunch.release(holder, session, step)
     }
   }
@@ -84,7 +78,7 @@ extension RegistryMount {
       let session = try await WineLaunch.hold(holder, step)
       try LaunchMounts.refuseWhileWineRuns(session, "placing a wine::registry mount", step)
       let core = step as? any CoreModuleStepContext
-      try session.recompose(log: { core?.log($0) }, change: { $0.append(layer) })
+      try LaunchMounts.refusing(step) { try session.addLayer(layer) { core?.log($0) } }
     }
   }
 
@@ -97,12 +91,7 @@ extension RegistryMount {
       if await WineLaunchSessions.shared.isOpen(session) {
         try LaunchMounts.refuseWhileWineRuns(session, "removing a wine::registry mount", step)
         let core = step as? any CoreModuleStepContext
-        let removed = file.standardizedFileURL
-        try session.recompose(
-          log: { core?.log($0) },
-          change: { layers in
-            layers.removeAll { $0.file.standardizedFileURL == removed }
-          })
+        try LaunchMounts.refusing(step) { try session.removeLayer(file: file) { core?.log($0) } }
       }
       try await WineLaunch.release(holder, session, step)
     }
@@ -147,12 +136,7 @@ extension DriveMount {
     let holder = holder
     try await step.work("drive \(letter.uppercased()):") {
       let session = try await WineLaunch.hold(holder, step)
-      do {
-        try drive.place(
-          in: session, store: try await drive.storeFolder(step), contents: try step.tree())
-      } catch let error as WineError {
-        throw step.refuse(error.message)
-      }
+      try drive.place(in: session, store: try await drive.storeFolder(step), step)
     }
   }
 
@@ -165,11 +149,7 @@ extension DriveMount {
       let session = try await WineLaunch.session(step)
       if await WineLaunchSessions.shared.isOpen(session) {
         try LaunchMounts.refuseWhileWineRuns(session, "removing a wine::drive mount", step)
-        do {
-          try session.removeDrive(letter)
-        } catch let error as WineError {
-          throw step.refuse(error.message)
-        }
+        try LaunchMounts.refusing(step) { try session.removeDrive(letter) }
       }
       try await WineLaunch.release(holder, session, step)
     }

@@ -53,9 +53,13 @@ public enum WineEnvironment {
   ///   - variables: a caller's own, added last, never replacing `WINEPREFIX` or `USER`.
   ///   - plugins: a caller's in-process plugins, given through `WINEMAC_PLUGINS` with
   ///     `plugin-hook`.
+  ///   - accessory: at launch, keeps the program, and what it starts, as an accessory
+  ///     (`WINEMAC_ACTIVATION_POLICY=accessory`, with `activation-policy`), for a program
+  ///     other than the main one; at build every program is one.
   public static func make(
     for installation: WineInstallation, inherited: [String: String] = [:],
-    gstreamerStore: URL? = nil, variables: [String: String] = [:], plugins: [URL] = []
+    gstreamerStore: URL? = nil, variables: [String: String] = [:], plugins: [URL] = [],
+    accessory: Bool = false
   ) -> [String: String] {
     var environment = inherited.filter { !isLeftOut($0.key) }
     let gstreamer = installation.wine.appending(path: "lib/GStreamer.framework/Versions/1.0")
@@ -79,7 +83,9 @@ public enum WineEnvironment {
     {
       environment["WINEDLLPATH_DXMT"] = path(dxmt)
     }
-    if installation.phase == .build && installation.features.contains(.activationPolicy) {
+    if installation.phase == .build || accessory,
+      installation.features.contains(.activationPolicy)
+    {
       environment["WINEMAC_ACTIVATION_POLICY"] = "accessory"
     }
     if installation.features.contains(.pluginHook) && !plugins.isEmpty {

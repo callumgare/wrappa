@@ -81,9 +81,14 @@ public struct PrefixImage: Sendable {
   /// checked against the version now installed, the image copied out read-only, then the
   /// image and record removed.
   ///
-  /// - Parameter mountPoint: an empty folder to attach the image at while it's copied.
-  public func unpack(installed version: WineVersion, mountPoint: URL) throws {
-    let packed = try PrefixRecord.read(from: record)
+  /// - Parameters:
+  ///   - mountPoint: an empty folder to attach the image at while it's copied.
+  ///   - migrations: the steps a prefix of an older format is migrated by.
+  public func unpack(
+    installed version: WineVersion, mountPoint: URL,
+    migrations: [PrefixMigration] = PrefixRecord.migrations
+  ) throws {
+    let packed = try PrefixRecord.read(from: record, migrations: migrations)
     try version.checkUnpacking(packedWith: packed.wine.version)
     let manager = FileManager.default
     try imaging.attach(image, shadow: nil, at: mountPoint)
@@ -92,6 +97,12 @@ public struct PrefixImage: Sendable {
     try manager.copyItem(at: mountPoint, to: folder)
     for made in [".metadata_never_index", ".fseventsd", ".Trashes", ".Spotlight-V100"] {
       try? manager.removeItem(at: folder.appending(path: made))
+    }
+    // docs/modules/wine.md § "The prefix" - a prefix of an older format is migrated; the
+    // end packs it again in this format, so no marker is kept.
+    if let older = packed.migratedFrom {
+      try PrefixMigration.migrate(prefix: folder, from: older, migrations: migrations)
+      try? manager.removeItem(at: folder.appending(path: PrefixMigration.markerName))
     }
     try manager.removeItem(at: image)
     try manager.removeItem(at: record)

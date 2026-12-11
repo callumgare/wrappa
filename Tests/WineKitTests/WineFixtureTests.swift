@@ -26,10 +26,11 @@ import WrappaTestSupport
     var plugins: [String]?
     var files: [String]?
     var command: String?
+    var accessory: Bool?
 
     enum CodingKeys: String, CodingKey {
       case edits, layers, home, record, image, at, contents, prefix, has, inherited, variables
-      case plugins, files, command
+      case plugins, files, command, accessory
       case unpackWith = "unpack-with"
       case gstreamerStore = "gstreamer-store"
     }
@@ -280,7 +281,8 @@ import WrappaTestSupport
         for: try installation(), inherited: request.inherited ?? [:],
         gstreamerStore: request.gstreamerStore.map { URL(fileURLWithPath: $0, isDirectory: true) },
         variables: request.variables ?? [:],
-        plugins: (request.plugins ?? []).map { URL(fileURLWithPath: $0) })
+        plugins: (request.plugins ?? []).map { URL(fileURLWithPath: $0) },
+        accessory: request.accessory ?? false)
       let actual = try JSONValue(any: environment)
       let expected = try #require(try expected("environment.json"))
       let difference = JSONSubset.difference(expected: expected, actual: actual)

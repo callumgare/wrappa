@@ -2,9 +2,9 @@ import Foundation
 import WineKit
 import WrappaExtensionKit
 
-/// A drive at launch, `WINE::DRIVE`'s or a `wine::drive` mount's: its folder read by its
-/// form, linked from the attached image, and kept in the session's record
-/// (docs/modules/wine.md § "Drives" - exactly, at launch).
+/// A drive at launch, `WINE::DRIVE`'s or a `wine::drive` mount's, as a Wrappfile writes it:
+/// its folder read by its form, then placed by `WineKit`'s `WineLaunchDrive`, as a caller's
+/// own launcher places one (docs/modules/wine.md § "Drives" - exactly, at launch).
 struct LaunchDrive: Sendable {
   /// Where its folder is, by its form.
   enum Folder: Sendable, Equatable {
@@ -30,15 +30,11 @@ struct LaunchDrive: Sendable {
 
   /// A letter at launch: `a`, `b`, or `d` to `y`, lower-case.
   static func letter(_ text: String, _ step: any StepContext) throws -> String {
-    let lower = text.lowercased()
-    guard lower.count == 1, let character = lower.first,
-      character == "a" || character == "b" || ("d"..."y").contains(character)
-    else {
-      throw step.refuse(
-        "\(text) isn't a drive's letter at launch: it's A, B, or one of D to Y, as C: is the "
-          + "prefix's and Z: is blocked")
+    do {
+      return try WineLaunchDrive.letter(text)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
     }
-    return lower
   }
 
   /// A folder by its form.
@@ -77,28 +73,30 @@ struct LaunchDrive: Sendable {
     return .app(path)
   }
 
-  /// What the plan checks: `--seed` only for a store, from the app or the image;
-  /// `--label` and `--serial` only into a store.
+  /// What the plan checks, as `WineKit` checks it: `--seed` only for a store, from the app
+  /// or the image; `--label` and `--serial` only into a store.
   func check(_ step: any StepContext) throws {
-    let isStore = if case .store = folder { true } else { false }
-    if let seed {
-      guard isStore else {
-        throw step.refuse(
-          "\(named)'s seed fills an empty store's folder, and its folder isn't a store's")
-      }
-      switch seed {
-      case .app, .image: break
-      default:
-        throw step.refuse(
-          "\(named)'s seed is a folder in the app or a Windows path on C:, which it fills the "
-            + "store from")
+    _ = try kit(store: URL(fileURLWithPath: "/"), step)
+  }
+
+  /// The drive as `WineKit` places it, its store's folder given.
+  func kit(store: URL?, _ step: any StepContext) throws -> WineLaunchDrive {
+    func kitFolder(_ folder: Folder) throws -> WineLaunchDrive.Folder {
+      switch folder {
+      case .image(let path): return .image(path)
+      case .mac(let path): return .mac(path)
+      case .app(let path): return .app(path)
+      case .store:
+        guard let store else { throw WineError("\(named)'s store wasn't given") }
+        return .store(store)
       }
     }
-    if !isStore, let option = label != nil ? "label" : serial != nil ? "serial" : nil {
-      throw step.refuse(
-        "\(named)'s \(option) is written into the drive's folder, which at launch is a "
-          + "store's alone: the app is signed, the image's writes are the shadow's, and a path "
-          + "of the Mac's isn't the launch's to write")
+    do {
+      return try WineLaunchDrive(
+        letter: letter, folder: try kitFolder(folder), cdrom: cdrom, label: label,
+        serial: serial, seed: try seed.map(kitFolder), named: named)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
     }
   }
 
@@ -109,55 +107,13 @@ struct LaunchDrive: Sendable {
     return inside.isEmpty ? base : base.appending(path: inside, directoryHint: .isDirectory)
   }
 
-  /// Places it in the open session: only while none of Wine's processes runs, and never
-  /// at a letter the record lists. The store's folder seeded and labelled first.
-  func place(in session: WineLaunchSession, store: URL?, contents: URL) throws {
-    guard WineProcesses(session.installation).list().isEmpty else {
-      throw WineError(
-        "\(named) on \(letter.uppercased()): writes the registry, so it's placed only while "
-          + "none of Wine's processes runs, and Wine is running")
-    }
-    guard !session.record.drives.contains(where: { $0.letter == letter }) else {
-      throw WineError(
-        "\(named) on \(letter.uppercased()): can't be placed, as the prefix's record lists "
-          + "that letter as a drive at a path of the Mac's")
-    }
-    let prefix = session.place.prefix
-    let link: String
-    switch folder {
-    case .image(let relative):
-      link = WineDrive.linkInPrefix("C:\\" + relative.replacingOccurrences(of: "/", with: "\\"))
-    case .mac(let path): link = path
-    case .app(let path): link = WineDrive.linkInApp(path)
-    case .store:
-      guard let store else { throw WineError("\(named)'s store wasn't given") }
-      try FileManager.default.createDirectory(at: store, withIntermediateDirectories: true)
-      if let seed { try Self.seed(store, from: seed, prefix: prefix, contents: contents) }
-      link = WineDrive.linkTo(store, fromPrefix: prefix)
-    }
-    let drive = WineDrive(
-      letter: letter, link: link, cdrom: cdrom, label: label, serial: serial)
-    if let store { try drive.writeLabelAndSerial(in: store) }
-    try session.place(drive)
-  }
-
-  /// Fills an empty store's folder with a copy of a folder's contents.
-  static func seed(_ store: URL, from seed: Folder, prefix: URL, contents: URL) throws {
-    let manager = FileManager.default
-    let held = (try? manager.contentsOfDirectory(atPath: store.path(percentEncoded: false))) ?? []
-    guard held.filter({ $0 != ".DS_Store" }).isEmpty else { return }
-    let source: URL
-    switch seed {
-    case .image(let relative):
-      source = prefix.appending(path: "drive_c/\(relative)", directoryHint: .isDirectory)
-    case .app(let path): source = contents.appending(path: path, directoryHint: .isDirectory)
-    default: return
-    }
-    guard
-      let names = try? manager.contentsOfDirectory(atPath: source.path(percentEncoded: false))
-    else { return }
-    for name in names {
-      try manager.copyItem(at: source.appending(path: name), to: store.appending(path: name))
+  /// Places it in the open session, as `WineLaunchDrive.place(in:)` does.
+  func place(in session: WineLaunchSession, store: URL?, _ step: any StepContext) throws {
+    let drive = try kit(store: store, step)
+    do {
+      try drive.place(in: session)
+    } catch let error as WineError {
+      throw step.refuse(error.message)
     }
   }
 }
@@ -181,12 +137,7 @@ extension Drive {
     _ = try await drive.storeFolder(step)
     try await step.work("drive \(letter.uppercased()):") {
       let session = try await WineLaunch.hold("drive \(letter)", step)
-      do {
-        try drive.place(
-          in: session, store: try await drive.storeFolder(step), contents: try step.tree())
-      } catch let error as WineError {
-        throw step.refuse(error.message)
-      }
+      try drive.place(in: session, store: try await drive.storeFolder(step), step)
     }
   }
 

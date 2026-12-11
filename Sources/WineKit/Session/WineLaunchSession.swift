@@ -7,38 +7,57 @@ import Foundation
 /// (`WineSession`, in `session/` beside the mount point), with the launcher that opened
 /// it, so the next launch after a killed one recovers what's left.
 ///
-/// The caller holds the `prefix-data` store's lock throughout, and gives its folder.
+/// The caller holds the `prefix-data` store's lock throughout, and gives its folder: the
+/// library knows nothing of wrappa's stores. The wine module's launch half opens and closes
+/// it, and so does a caller's own launcher (`APP --executable`), having checked for Rosetta
+/// first (`RosettaKit`):
 ///
-/// docs/modules/wine.md § "At launch"
+/// ```swift
+/// let session = try WineLaunchSession(
+///   app: Bundle.main.bundleURL, prefixData: prefixData.contents, temp: temp.contents)
+/// try await session.open(log: log)
+/// let watching = session.watchSaves(log: log)
+/// // run programs (WinePrograms), place links, layers and drives
+/// watching.cancel()
+/// try await session.close(leftovers: ["gameoverlayui.exe"], log: log)
+/// ```
+///
+/// docs/modules/wine.md § "At launch", § "A caller's own launcher"
 public struct WineLaunchSession: Sendable {
   /// The app's `Contents/`.
   public var contents: URL
+  /// Where the session is kept, beside the image's mount point.
   public var place: WineLaunchPlace
   /// The `prefix-data` store's folder, its lock held by the caller.
   public var prefixData: URL
   /// The `temp` store's folder.
   public var temp: URL
+  /// What attaches and detaches the image.
   public var imaging: any DiskImaging
-  /// The app's prefix record.
+  /// The app's prefix record, migrated as it was read if it was of an older format.
   public var record: PrefixRecord
+  /// The steps a prefix of an older format is migrated by, once it's attached.
+  public var migrations: [PrefixMigration]
 
   /// The session for an app; fails when it has no prefix image, or its record can't be
-  /// read.
+  /// read, as when it's of a format `migrations` can't migrate.
   public init(
-    contents: URL, place: WineLaunchPlace, prefixData: URL, temp: URL, imaging: any DiskImaging
+    contents: URL, place: WineLaunchPlace, prefixData: URL, temp: URL, imaging: any DiskImaging,
+    migrations: [PrefixMigration] = PrefixRecord.migrations
   ) throws {
     self.contents = contents
     self.place = place
     self.prefixData = prefixData
     self.temp = temp
     self.imaging = imaging
+    self.migrations = migrations
     let image = PrefixImage(sharedSupport: Self.sharedSupport(of: contents), imaging: imaging)
     guard FileManager.default.fileExists(atPath: image.record.path(percentEncoded: false)) else {
       throw WineError(
         "the app has no prefix: SharedSupport/\(PrefixRecord.fileName) isn't there, so its "
           + "prefix was never packed")
     }
-    record = try PrefixRecord.read(from: image.record)
+    record = try PrefixRecord.read(from: image.record, migrations: migrations)
   }
 
   static func sharedSupport(of contents: URL) -> URL {
@@ -95,6 +114,11 @@ public struct WineLaunchSession: Sendable {
     do {
       try state.attach(image, shadow: shadow, at: place.prefix, imaging: imaging)
       try writeOwner()
+      if let older = record.migratedFrom,
+        try PrefixMigration.migrate(prefix: place.prefix, from: older, migrations: migrations)
+      {
+        log("the prefix was format \(older): it's migrated to format \(PrefixRecord.currentFormat)")
+      }
       try place.placeAppLink(to: contents)
       // Step 5: the session's links, the record's drives, then identity.reg.
       for link in WineLink.sessionTemp(prefix: place.prefix, folder: temp, setAside: setAside) {

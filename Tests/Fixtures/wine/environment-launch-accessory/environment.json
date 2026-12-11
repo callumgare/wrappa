@@ -1,0 +1,4 @@
+{
+  "WINEPREFIX": "$WORK/prefix",
+  "WINEMAC_ACTIVATION_POLICY": "accessory"
+}

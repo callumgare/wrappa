@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The libraries\"",
+    "docs/modules/wine.md § \"A caller's own launcher\" - accessories"
+  ],
+  "about": "A program kept as an accessory on a version without activation-policy is given no WINEMAC_ACTIVATION_POLICY, as nothing would read it.",
+  "do": "environment",
+  "request": {
+    "at": "launch",
+    "contents": "$WORK/Drift.app/Contents",
+    "prefix": "$WORK/prefix",
+    "has": [],
+    "accessory": true
+  }
+}
