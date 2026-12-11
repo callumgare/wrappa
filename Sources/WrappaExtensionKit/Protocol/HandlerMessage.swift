@@ -62,13 +62,15 @@ public enum HandlerMessage: Sendable, Hashable {
     }
 
     /// One read from `serves`; nil for an entry that isn't an object with text
-    /// `provider` and `type`.
+    /// `provider` and `type`, or whose `name` is there but isn't text (so it's never read
+    /// as answering any name).
     init?(_ json: JSONValue) {
       guard case .object(let object) = json, let provider = object["provider"]?.stringValue,
         let type = object["type"]?.stringValue
       else { return nil }
-      self.init(
-        provider: Provider(rawValue: provider), name: object["name"]?.stringValue, type: type)
+      let name = object["name"]?.stringValue
+      if object["name"] != nil, name == nil { return nil }
+      self.init(provider: Provider(rawValue: provider), name: name, type: type)
     }
   }
 

@@ -50,7 +50,7 @@ Every message is an object with a `type`.
 | `type` | From | Fields |
 | --- | --- | --- |
 | `hello` | wrappa, first | `protocols`: the versions wrappa speaks, best first |
-| `hello` | the handler, in reply | `protocol`: the one it chose; optionally `revision` |
+| `hello` | the handler, in reply | `protocol`: the one it chose; optionally `revision` and `serves` |
 | `request` | wrappa | `id`, `provider`, `action`, `phase`, `name` for a registration with one, then the action's own properties |
 | `response` | the handler | `id`, then the action's own properties; or `error` |
 | `request` | the handler, while it handles `execute`, `download` or `watch` | `id`, `action` (`call`, `download`, `started`, `ready`, or `trigger` while it watches or does a code instruction's work), then the action's own properties |
@@ -81,7 +81,11 @@ Every message is an object with a `type`.
   it answers (left out when it answers whatever name it's registered
   under, or its provider's registrations have none) and its identity, the
   type's fully qualified Swift name (`String(reflecting:)`, such as
-  `FontKit.InstallFonts`). The kit fills it in. wrappa uses it only for
+  `FontKit.InstallFonts`). The kit fills it in, listing of two types with
+  one name (in any case) only the first, the one that answers it; an
+  entry whose `name` isn't text is ignored. A private or local type's
+  name holds an address that differs between programs, so it never
+  matches and such a type is never answered for in-process. wrappa uses it only for
   in-process types, alongside `revision`, so a program that leaves it out
   (one not built on the kit) is never answered for in-process (clarified
   2026-12-11).

@@ -103,6 +103,30 @@ import Testing
     #expect(program.serves.first?.type.hasSuffix(".Runner") == true)
   }
 
+  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  @Test func ofTwoTypesWithOneNameOnlyTheOneThatAnswersIsListed() {
+    struct Lower: WrappaTool {
+      static let name = "echo"
+      init() {}
+      func run(_ tool: ToolContext) async throws -> JSONValue { .null }
+    }
+    struct Upper: WrappaTool {
+      static let name = "ECHO"
+      init() {}
+      func run(_ tool: ToolContext) async throws -> JSONValue { .null }
+    }
+    let program = HandlerServer(handlers: [Lower.self, Upper.self], revision: "1")
+    #expect(program.serves.map(\.type) == [String(reflecting: Lower.self)])
+  }
+
+  /// @see docs/extensions/extension-protocol.md § "The handshake" - `serves`
+  @Test func aServesEntryWhoseNameIsntTextIsIgnored() throws {
+    let reply = try HandlerMessage(
+      line: #"{"type":"hello","protocol":"wrappa-extension/1","revision":"1","#
+        + #""serves":[{"provider":"instruction","name":5,"type":"X"}]}"#)
+    #expect(reply == .hello(.reply(protocol: "wrappa-extension/1", revision: "1", serves: [])))
+  }
+
   /// @see docs/extensions/extension-protocol.md § "Requests and responses" - a message
   /// wrappa doesn't understand fails, naming it
   @Test(arguments: [#"{"type":"gossip"}"#, "this is not json", #"{"id":"r1"}"#])

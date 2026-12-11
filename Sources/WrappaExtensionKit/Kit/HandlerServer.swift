@@ -67,15 +67,17 @@ package struct HandlerServer: Sendable {
   /// The types it serves, as its `hello`'s reply lists them: each by its provider, the
   /// name it answers (none for one served alone, which answers any) and its identity
   /// (docs/extensions/extension-protocol.md § "The handshake" - `serves`). Of a provider
-  /// with no names, only the first type answers, so only it is listed.
+  /// with no names, only the first type answers, so only it is listed; so too of two
+  /// types with one name (in any case), as the program answers that name with the first.
   package var serves: [HandlerMessage.Served] {
     handlers.enumerated().compactMap { index, type in
       guard let provider = Self.provider(of: type) else { return nil }
-      if !provider.registersNames,
-        handlers[..<index].contains(where: { Self.provider(of: $0) == provider })
-      {
-        return nil
+      let shadowed = handlers[..<index].contains { earlier in
+        Self.provider(of: earlier) == provider
+          && (!provider.registersNames || alone
+            || Self.name(of: earlier)?.lowercased() == Self.name(of: type)?.lowercased())
       }
+      if shadowed { return nil }
       return HandlerMessage.Served(
         provider: provider,
         name: alone || !provider.registersNames ? nil : Self.name(of: type),
