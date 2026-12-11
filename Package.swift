@@ -137,6 +137,12 @@ let package = Package(
     // The long-running processes process fixtures start (Tests/Fixtures/README.md); never
     // a product. `swift test` builds it beside the test bundles.
     .executableTarget(name: "wrappa-test-helper", path: "Tests/WrappaTestHelper"),
+    // Wine's Mac driver played in a process of its own, so the window host's tests check
+    // its rights across two rights spaces; never a product. `swift test` builds it beside
+    // the test bundles.
+    .executableTarget(
+      name: "wine-host-test-driver", dependencies: ["WineHostProtocol"],
+      path: "Tests/WineHostTestDriver"),
     // The kit types the handler fixtures' kit cases drive, linked by the test handler and,
     // for the in-process transport, by the tests; never a product.
     .target(

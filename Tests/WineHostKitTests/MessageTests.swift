@@ -178,7 +178,9 @@ import WineHostProtocol
   }
 
   /// The driver's answers to the host's questions are kept where a wait reads them, not
-  /// handed to the main actor, which is waiting.
+  /// handed to the main actor, which is waiting: the main queue doesn't run meanwhile, and
+  /// the answer, sent only once the wait has begun, still reaches it.
+  /// @see docs/modules/wine.md § "The host's windows" - a drag onto a window
   @Test func theDriversAnswersToResizesAndDragsAreKeptForTheWait() async throws {
     defer { service.stop() }
     let (driver, connection) = try await connected()
@@ -188,27 +190,70 @@ import WineHostProtocol
     query.window = 7
     query.frame = wmh_rect(x: 0, y: 0, width: 500, height: 300)
     query.flags = WMH_WMSZ_BOTTOMRIGHT
-    connection.send(query, serial: serial)
-    let asked = try #require(await driver.receive())
-    #expect(asked.serial == serial)
-    #expect(asked.load(wmh_event.self).flags == WMH_WMSZ_BOTTOMRIGHT)
     let frame = wmh_rect(x: 0, y: 0, width: 640, height: 480)
-    driver.send(
-      WMH_KIND_RESIZE_SIZE_REPLY, wmh_resize_size_reply(serial: serial, reserved: 0, frame: frame))
+    answering(driver) { asked in
+      #expect(asked.load(wmh_event.self).flags == WMH_WMSZ_BOTTOMRIGHT)
+      driver.send(
+        WMH_KIND_RESIZE_SIZE_REPLY,
+        wmh_resize_size_reply(serial: asked.serial, reserved: 0, frame: frame))
+    }
+    let order = WaitOrder()
+    DispatchQueue.main.async { order.mainQueueRan(waited: order.waited) }
+    connection.send(query, serial: serial)
     #expect(connection.answer(to: serial, within: .seconds(2)) == .resizeSize(frame))
+    order.waited = true
+    #expect(await host.until { order.ran })
+    #expect(order.ranAfterTheWait, "the main queue ran inside the wait")
 
     var drag = wmh_drag()
     drag.type = WMH_DRAG_UPDATE
     drag.window = 7
+    answering(driver) { step in
+      #expect(step.kind == UInt32(WMH_KIND_DRAG))
+      driver.send(
+        WMH_KIND_DRAG_DONE, wmh_drag_done(serial: step.serial, accepted: 1, ops: 1, reserved: 0))
+    }
     let dragSerial = connection.send(drag)
-    let step = try #require(await driver.receive())
-    #expect(step.kind == UInt32(WMH_KIND_DRAG) && step.serial == dragSerial)
-    driver.send(
-      WMH_KIND_DRAG_DONE, wmh_drag_done(serial: dragSerial, accepted: 1, ops: 1, reserved: 0))
     #expect(
       connection.answer(to: dragSerial, within: .seconds(2)) == .drag(accepted: true, operations: 1)
     )
     #expect(host.messages.isEmpty)
     #expect(connection.answer(to: 999, within: .milliseconds(20)) == nil)
+  }
+
+  /// @see docs/modules/wine.md § "The service" - a late or unknown answer is dropped
+  @Test func onlyAnswersStillWaitedOnAreKept() async throws {
+    defer { service.stop() }
+    let (_, connection) = try await connected()
+    let frame = wmh_rect(x: 0, y: 0, width: 1, height: 1)
+    #expect(!connection.keep(.resizeSize(frame), for: 12345))
+    var query = wmh_event()
+    query.type = UInt32(WMH_EV_QUERY_RESIZE_SIZE)
+    let serial = connection.nextSerial()
+    connection.send(query, serial: serial)
+    #expect(connection.answer(to: serial, within: .milliseconds(10)) == nil)
+    #expect(!connection.keep(.resizeSize(frame), for: serial))
+    #expect(connection.answer(to: serial, within: .milliseconds(10)) == nil)
+  }
+
+  /// Answers the next question (an event with a serial, or a drag) from a thread of its
+  /// own, while the main thread waits.
+  func answering(_ driver: FakeDriver, _ body: @escaping @Sendable (FakeDriver.Received) -> Void) {
+    Thread.detachNewThread {
+      guard let asked = driver.receiveBlocking(where: { $0.serial != 0 }) else { return }
+      body(asked)
+    }
+  }
+}
+
+/// Whether a block put on the main queue before a wait ran inside it or after.
+final class WaitOrder: @unchecked Sendable {
+  var waited = false
+  var ran = false
+  var ranAfterTheWait = false
+
+  func mainQueueRan(waited: Bool) {
+    ran = true
+    ranAfterTheWait = waited
   }
 }

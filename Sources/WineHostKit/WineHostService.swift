@@ -15,7 +15,9 @@ public protocol WineHostDelegate: AnyObject {
   /// and the driver uses its fallback.
   func received(_ message: WineDriverMessage, from connection: WineHostConnection)
     -> WineHostReply?
-  /// A connection ended: its process went, or the service stopped.
+  /// A connection ended: its process went, or the service stopped or was released. Every
+  /// connection delivered to ``connected(_:)`` is delivered here once, after its last
+  /// message.
   func disconnected(_ connection: WineHostConnection)
 }
 
@@ -90,9 +92,29 @@ public final class WineHostService: @unchecked Sendable {
     self.port = port
   }
 
+  /// Released without ``stop()``, the service ends every connection all the same, and the
+  /// delegate is told of each (``WineHostDelegate/disconnected(_:)``).
   deinit {
+    let delegate = self.delegate
+    let ending = Array(connections.values)
     for source in sources.values { source.cancel() }
     if !started { wmh_port_destroy(port) }
+    for connection in ending where connection.end() {
+      Self.tell(delegate, connection)
+    }
+  }
+
+  /// Tells `delegate` a connection ended, once the service has gone.
+  private static func tell(_ delegate: (any WineHostDelegate)?, _ connection: WineHostConnection) {
+    let held = HeldDelegate(value: delegate)
+    DispatchQueue.main.async {
+      MainActor.assumeIsolated { held.value?.disconnected(connection) }
+    }
+  }
+
+  /// The delegate, carried to the main queue, where alone it's used.
+  private struct HeldDelegate: @unchecked Sendable {
+    weak var value: (any WineHostDelegate)?
   }
 
   /// What a Wine process is given to reach the host: `WINEMAC_HOST_SERVICE` and
@@ -128,10 +150,14 @@ public final class WineHostService: @unchecked Sendable {
   private func listen(on port: mach_port_t, connection: WineHostConnection?) {
     let source = DispatchSource.makeMachReceiveSource(port: port, queue: queue)
     source.setEventHandler { [weak self] in self?.drain(port) }
-    source.setCancelHandler { [weak self] in
+    source.setCancelHandler { [weak self, weak delegate = self.delegate] in
       guard let connection else { return wmh_port_destroy(port) }
-      connection.end()
-      self?.ended(connection)
+      guard connection.end() else { return }
+      if let self {
+        self.ended(connection)
+      } else {
+        Self.tell(delegate, connection)
+      }
     }
     sources[port] = source
     source.resume()
@@ -143,7 +169,9 @@ public final class WineHostService: @unchecked Sendable {
     defer { buffer.deallocate() }
     while sources[port] != nil {
       var received = wmh_received()
-      let result = wmh_receive(port, 0, buffer.baseAddress, UInt32(capacity), &received)
+      let driver = connections[port]?.driver ?? mach_port_t(MACH_PORT_NULL)
+      let result = wmh_receive(
+        port, driver, 0, buffer.baseAddress, UInt32(capacity), &received)
       if result == MACH_RCV_TIMED_OUT { return }
       guard result == KERN_SUCCESS else {
         if result == MACH_RCV_INVALID_NAME || result == MACH_RCV_PORT_DIED { return }
@@ -189,25 +217,38 @@ public final class WineHostService: @unchecked Sendable {
       processIdentifier: received.sender_pid, exeName: exeName,
       features: hello.features & features, port: port, driver: driver)
     connections[port] = connection
-    _ = wmh_notify_dead_name(driver, port)
+    // Asked at once if the driver's port is already dead (it went before its hello was
+    // read): the notice then ends the connection as its first message.
+    let watched = wmh_notify_dead_name(driver, port)
     listen(on: port, connection: connection)
     reply(to: driver, version: WMH_PROTOCOL_VERSION, features: connection.features, port: port)
     log(
       "[WineHost] \(exeName) (pid \(received.sender_pid)) connected, features "
         + String(connection.features, radix: 2))
     deliver { $0.connected(connection) }
+    if watched != KERN_SUCCESS {
+      log("[WineHost] \(exeName)'s port can't be watched (\(watched)): the connection ends")
+      sources.removeValue(forKey: port)?.cancel()
+    }
   }
 
   /// Why a hello isn't taken, or nil: a version other than 1, another user's process, a pid
-  /// that isn't its sender's, or a binary outside the Wine folder.
+  /// that isn't its sender's, a process already connected, or a binary outside the Wine
+  /// folder (found from the message's audit token, so a pid reused since isn't looked at).
   private func refusal(of hello: wmh_hello, _ received: wmh_received) -> String? {
     if hello.protocol_version != WMH_PROTOCOL_VERSION {
       return "it speaks version \(hello.protocol_version), and the host \(WMH_PROTOCOL_VERSION)"
     }
     if received.sender_euid != geteuid() { return "it's another user's" }
     if hello.pid != received.sender_pid { return "its hello names pid \(hello.pid)" }
+    if connections.values.contains(where: {
+      $0.processIdentifier == received.sender_pid && $0.isConnected
+    }) {
+      return "it's connected already"
+    }
     var path = [CChar](repeating: 0, count: 4 * Int(MAXPATHLEN))
-    guard wmh_process_path(received.sender_pid, &path, UInt32(path.count)) > 0 else {
+    var token = received.sender_token
+    guard wmh_process_path(&token, &path, UInt32(path.count)) > 0 else {
       return "its executable couldn't be found"
     }
     let bytes = path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }

@@ -37,7 +37,7 @@ final class FakeDriver: @unchecked Sendable {
   /// this driver.
   static var runnerFolder: URL {
     var path = [CChar](repeating: 0, count: 4096)
-    _ = wmh_process_path(getpid(), &path, UInt32(path.count))
+    _ = wmh_own_process_path(&path, UInt32(path.count))
     let bytes = path.prefix { $0 != 0 }.map { UInt8(bitPattern: $0) }
     return URL(fileURLWithPath: String(decoding: bytes, as: UTF8.self)).deletingLastPathComponent()
   }
@@ -48,6 +48,20 @@ final class FakeDriver: @unchecked Sendable {
     features: UInt32 = WineHostService.allFeatures, exe: String = "Game.exe",
     pid: pid_t = getpid()
   ) async throws -> wmh_hello_reply {
+    try sendHello(service: service, version: version, features: features, exe: exe, pid: pid)
+    guard let reply = await receive(), reply.kind == UInt32(WMH_KIND_HELLO_REPLY) else {
+      throw Failure("no hello_reply")
+    }
+    host = reply.info.port
+    return reply.load(wmh_hello_reply.self)
+  }
+
+  /// Sends `hello` to the service, not waiting for its reply.
+  func sendHello(
+    service: String, version: UInt32 = WMH_PROTOCOL_VERSION,
+    features: UInt32 = WineHostService.allFeatures, exe: String = "Game.exe",
+    pid: pid_t = getpid()
+  ) throws {
     var looked = mach_port_t(MACH_PORT_NULL)
     guard wmh_look_up(service, &looked) == KERN_SUCCESS else { throw Failure("no service") }
     defer { wmh_port_release(looked) }
@@ -66,11 +80,6 @@ final class FakeDriver: @unchecked Sendable {
         mach_msg_type_name_t(MACH_MSG_TYPE_MAKE_SEND), 1000)
     }
     guard sent == KERN_SUCCESS else { throw Failure("hello not sent: \(sent)") }
-    guard let reply = await receive(), reply.kind == UInt32(WMH_KIND_HELLO_REPLY) else {
-      throw Failure("no hello_reply")
-    }
-    host = reply.info.port
-    return reply.load(wmh_hello_reply.self)
   }
 
   /// Sends one message to the host's connection port.
@@ -100,12 +109,52 @@ final class FakeDriver: @unchecked Sendable {
     var buffer = [UInt8](repeating: 0, count: Int(WMH_PAYLOAD_MAX))
     while ContinuousClock.now < deadline {
       var info = wmh_received()
-      let result = wmh_receive(port, 0, &buffer, UInt32(buffer.count), &info)
+      let result = wmh_receive(
+        port, mach_port_t(MACH_PORT_NULL), 0, &buffer, UInt32(buffer.count), &info)
       if result == KERN_SUCCESS, info.is_protocol != 0 {
         let size = min(Int(info.payload_size), buffer.count)
         return Received(info: info, payload: Data(buffer.prefix(size)))
       }
       try? await Task.sleep(for: .milliseconds(5))
+    }
+    return nil
+  }
+
+  /// The next message the host sent that `matches`, passing over the rest, waiting up to
+  /// `limit` without blocking the main actor.
+  func receive(
+    within limit: Duration = .seconds(5), where matches: (Received) -> Bool
+  ) async -> Received? {
+    let deadline = ContinuousClock.now + limit
+    while ContinuousClock.now < deadline {
+      guard let received = await receive(within: deadline - ContinuousClock.now) else { break }
+      if matches(received) { return received }
+    }
+    return nil
+  }
+
+  /// The next event of `type` the host sent, passing over the rest.
+  func event(_ type: Int, within limit: Duration = .seconds(5)) async -> Received? {
+    await receive(within: limit) {
+      $0.kind == UInt32(WMH_KIND_EVENT) && $0.load(wmh_event.self).type == UInt32(type)
+    }
+  }
+
+  /// The next message that `matches`, blocking this thread up to `limit` milliseconds: for
+  /// a thread of its own answering while the main thread waits.
+  func receiveBlocking(
+    within limit: UInt32 = 5000, where matches: (Received) -> Bool
+  ) -> Received? {
+    let deadline = ContinuousClock.now + .milliseconds(Int(limit))
+    var buffer = [UInt8](repeating: 0, count: Int(WMH_PAYLOAD_MAX))
+    while ContinuousClock.now < deadline {
+      var info = wmh_received()
+      let result = wmh_receive(
+        port, mach_port_t(MACH_PORT_NULL), 20, &buffer, UInt32(buffer.count), &info)
+      guard result == KERN_SUCCESS, info.is_protocol != 0 else { continue }
+      let received = Received(
+        info: info, payload: Data(buffer.prefix(min(Int(info.payload_size), buffer.count))))
+      if matches(received) { return received }
     }
     return nil
   }

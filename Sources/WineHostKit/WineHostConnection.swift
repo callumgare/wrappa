@@ -23,7 +23,9 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
 
   private let lock = NSLock()
   private var serial: UInt32 = 0
-  private var answers: [UInt32: Answer] = [:]
+  /// The serials of the host's questions still waited on, each with its answer once it
+  /// comes; a late or unknown answer is dropped.
+  private var awaited: [UInt32: Answer?] = [:]
   private var ended = false
 
   /// An answer the driver gave to one of the host's questions.
@@ -73,11 +75,14 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
 
   // MARK: Host -> driver
 
-  /// Sends an event (`WMH_KIND_EVENT`); `serial` nonzero for `QUERY_RESIZE_SIZE`. Whether
-  /// it was sent.
+  /// Sends an event (`WMH_KIND_EVENT`); `serial` nonzero for `QUERY_RESIZE_SIZE`, whose
+  /// answer ``answer(to:within:)`` then waits for. Whether it was sent.
   @discardableResult
   public func send(_ event: wmh_event, serial: UInt32 = 0) -> Bool {
-    send(kind: UInt32(WMH_KIND_EVENT), serial: serial, value: event)
+    if serial != 0 { startWaiting(for: serial) }
+    let sent = send(kind: UInt32(WMH_KIND_EVENT), serial: serial, value: event)
+    if !sent, serial != 0 { stopWaiting(for: serial) }
+    return sent
   }
 
   /// Gives a surface back to the driver (`surface_release`).
@@ -91,7 +96,8 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// Sends one step of a drag onto a window; the drag's serial, which its answer carries.
   public func send(_ drag: wmh_drag) -> UInt32 {
     let serial = nextSerial()
-    send(kind: UInt32(WMH_KIND_DRAG), serial: serial, value: drag)
+    startWaiting(for: serial)
+    if !send(kind: UInt32(WMH_KIND_DRAG), serial: serial, value: drag) { stopWaiting(for: serial) }
     return serial
   }
 
@@ -109,50 +115,91 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   @discardableResult
   func send<T>(kind: UInt32, serial: UInt32, value: T) -> Bool {
     guard isConnected else { return false }
+    let timeout = Thread.isMainThread ? Self.mainThreadSendTimeout : Self.sendTimeout
     let result = withUnsafeBytes(of: value) {
       wmh_send(
         driver, kind, serial, $0.baseAddress, UInt32($0.count), mach_port_t(MACH_PORT_NULL),
-        mach_msg_type_name_t(MACH_MSG_TYPE_COPY_SEND), Self.sendTimeout)
+        mach_msg_type_name_t(MACH_MSG_TYPE_COPY_SEND), timeout)
     }
     return result == KERN_SUCCESS
   }
 
-  /// How long a send may wait on a full queue: a stuck driver never hangs the host.
+  /// How long a reply, or a send off the main thread, may wait on a full queue, in
+  /// milliseconds: a stuck driver never hangs the host.
   static let sendTimeout: UInt32 = 1000
+  /// How long an event, a drag or a surface given back may wait on a full queue when sent
+  /// from the main thread, in milliseconds: one the driver isn't reading is dropped
+  /// rather than stall the app's every window.
+  ///
+  /// docs/modules/wine.md § "The service" - a full queue
+  static let mainThreadSendTimeout: UInt32 = 10
 
   // MARK: The driver's answers
 
-  /// Keeps an answer, on the receiving queue, for a wait to read.
-  func keep(_ answer: Answer, for serial: UInt32) {
-    lock.withLock { answers[serial] = answer }
+  /// Waits for an answer to `serial`: only an awaited serial's answer is kept.
+  private func startWaiting(for serial: UInt32) {
+    lock.withLock { awaited[serial] = .some(nil) }
+  }
+
+  /// Stops waiting for `serial`: an answer that comes after is dropped.
+  private func stopWaiting(for serial: UInt32) {
+    _ = lock.withLock { awaited.removeValue(forKey: serial) }
+  }
+
+  /// Keeps an answer, on the receiving queue, for a wait to read; one to a question nobody
+  /// is waiting on (late, or never asked) is dropped. Whether it was kept.
+  @discardableResult
+  func keep(_ answer: Answer, for serial: UInt32) -> Bool {
+    let kept = lock.withLock {
+      guard awaited[serial] != nil else { return false }
+      awaited[serial] = .some(answer)
+      return true
+    }
+    if kept { AnswerWait.wake() }
+    return kept
   }
 
   /// The answer to the question `serial`, waiting up to `limit` for it; nil if none came.
-  /// On the main thread, the run loop runs meanwhile (a drag's wait), but the answer is
-  /// read where the receiving queue put it, never through the main queue.
+  /// Asked or not, the serial isn't waited on after.
+  ///
+  /// On the main thread, the main run loop runs meanwhile in a mode of the wait's own,
+  /// with nothing in it but the source that wakes it: AppKit's events, timers and the main
+  /// queue, and so the driver's other messages, wait until it ends. The answer is read
+  /// where the receiving queue put it.
+  ///
+  /// docs/modules/wine.md § "The host's windows" - a drag onto a window
   public func answer(to serial: UInt32, within limit: Duration) -> Answer? {
+    defer { stopWaiting(for: serial) }
     let deadline = ContinuousClock.now + limit
     while true {
-      if let found = lock.withLock({ answers.removeValue(forKey: serial) }) { return found }
-      if ContinuousClock.now >= deadline || !isConnected { return nil }
-      if Thread.isMainThread, limit > .milliseconds(200) {
-        RunLoop.current.run(mode: .default, before: Date(timeIntervalSinceNow: 0.005))
+      if case .some(.some(let found)) = lock.withLock({ awaited[serial] }) { return found }
+      let left = deadline - ContinuousClock.now
+      if left <= .zero || !isConnected { return nil }
+      if Thread.isMainThread {
+        AnswerWait.run(for: min(left, .milliseconds(50)))
       } else {
-        usleep(500)
+        AnswerWait.sleep(for: min(left, .milliseconds(5)))
       }
     }
   }
 
-  /// Ends the connection: no more sends, and the driver's port and the host's let go.
-  func end() {
+  /// Ends the connection: no more sends, and the host's port goes. The driver's send right
+  /// is kept until the connection goes, so a send racing the end never names a right
+  /// released (or its name reused). Whether this call ended it: only that caller tells the
+  /// delegate.
+  @discardableResult
+  func end() -> Bool {
     let wasEnded = lock.withLock {
       defer { ended = true }
       return ended
     }
-    guard !wasEnded else { return }
-    wmh_port_release(driver)
+    guard !wasEnded else { return false }
     wmh_port_destroy(port)
+    AnswerWait.wake()
+    return true
   }
+
+  deinit { wmh_port_release(driver) }
 
   public static func == (lhs: WineHostConnection, rhs: WineHostConnection) -> Bool {
     lhs === rhs

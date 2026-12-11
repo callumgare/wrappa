@@ -8,6 +8,7 @@
 #include <servers/bootstrap.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 /* What a message holds before its payload, at most: the header, one port descriptor and
  * the protocol's own header. */
@@ -56,7 +57,7 @@ kern_return_t wmh_look_up(const char *name, mach_port_t *port) {
 kern_return_t wmh_notify_dead_name(mach_port_t watched, mach_port_t notify) {
     mach_port_t previous = MACH_PORT_NULL;
     kern_return_t kr = mach_port_request_notification(
-        mach_task_self(), watched, MACH_NOTIFY_DEAD_NAME, 0, notify,
+        mach_task_self(), watched, MACH_NOTIFY_DEAD_NAME, 1, notify,
         MACH_MSG_TYPE_MAKE_SEND_ONCE, &previous);
     if (kr == KERN_SUCCESS && previous != MACH_PORT_NULL)
         mach_port_deallocate(mach_task_self(), previous);
@@ -108,8 +109,30 @@ kern_return_t wmh_send(mach_port_t destination, uint32_t kind, uint32_t serial,
     return kr;
 }
 
-kern_return_t wmh_receive(mach_port_t port, uint32_t timeout_ms, void *payload,
-                          uint32_t capacity, struct wmh_received *out) {
+/* Whether the kernel sent a message: its audit token's pid is 0 (kernel_task's) and its
+ * security token the kernel's. Anyone may send a message with any msgh_id. */
+static int wmh_from_kernel(const mach_msg_audit_trailer_t *trailer) {
+    /* KERNEL_SECURITY_TOKEN itself isn't exported by libSystem. */
+    static const security_token_t kernel = KERNEL_SECURITY_TOKEN_VALUE;
+    return audit_token_to_pid(trailer->msgh_audit) == 0 &&
+           memcmp(&trailer->msgh_sender, &kernel, sizeof(kernel)) == 0;
+}
+
+/* A dead-name notification honoured only when it is exactly what the kernel sends for the
+ * driver's port: from the kernel, simple, of its exact size, naming `driver`. */
+static int wmh_dead_name_is_genuine(const mach_msg_header_t *header,
+                                    const mach_msg_audit_trailer_t *trailer, mach_port_t driver) {
+    if (driver == MACH_PORT_NULL) return 0;
+    if (header->msgh_bits & MACH_MSGH_BITS_COMPLEX) return 0;
+    if (header->msgh_size !=
+        sizeof(mach_dead_name_notification_t) - sizeof(mach_msg_format_0_trailer_t))
+        return 0;
+    if (!wmh_from_kernel(trailer)) return 0;
+    return ((const mach_dead_name_notification_t *)header)->not_port == driver;
+}
+
+kern_return_t wmh_receive(mach_port_t port, mach_port_t driver, uint32_t timeout_ms,
+                          void *payload, uint32_t capacity, struct wmh_received *out) {
     memset(out, 0, sizeof(*out));
     if (capacity) memset(payload, 0, capacity);
     uint8_t *buffer = calloc(1, WMH_RECEIVE_SIZE);
@@ -133,14 +156,22 @@ kern_return_t wmh_receive(mach_port_t port, uint32_t timeout_ms, void *payload,
     out->msgh_id = (uint32_t)header->msgh_id;
     mach_msg_audit_trailer_t *trailer =
         (mach_msg_audit_trailer_t *)(buffer + round_msg(header->msgh_size));
+    out->sender_token = trailer->msgh_audit;
     out->sender_pid = audit_token_to_pid(trailer->msgh_audit);
     out->sender_euid = audit_token_to_euid(trailer->msgh_audit);
 
+    /* From here, every path ends in mach_msg_destroy: whatever the message brought (a reply
+     * right, a voucher, descriptors) is ours, and only what's copied into `out` is kept. */
     if (header->msgh_id == MACH_NOTIFY_DEAD_NAME) {
-        mach_dead_name_notification_t *notice = (mach_dead_name_notification_t *)buffer;
-        out->dead_name = notice->not_port;
+        if (!wmh_dead_name_is_genuine(header, trailer, driver)) {
+            mach_msg_destroy(header);
+            free(buffer);
+            return KERN_FAILURE;
+        }
+        out->dead_name = driver;
         /* The notice carries a reference of its own to the dead name. */
-        mach_port_deallocate(mach_task_self(), notice->not_port);
+        mach_port_deallocate(mach_task_self(), driver);
+        mach_msg_destroy(header);
         free(buffer);
         return KERN_SUCCESS;
     }
@@ -151,34 +182,33 @@ kern_return_t wmh_receive(mach_port_t port, uint32_t timeout_ms, void *payload,
     }
 
     size_t offset = sizeof(mach_msg_header_t);
+    mach_msg_port_descriptor_t *first = NULL;
     if (header->msgh_bits & MACH_MSGH_BITS_COMPLEX) {
         mach_msg_body_t *body = (mach_msg_body_t *)(buffer + offset);
         offset += sizeof(mach_msg_body_t);
         mach_msg_size_t count = body->msgh_descriptor_count;
-        int only_ports = count <= 4;
-        for (mach_msg_size_t i = 0; only_ports && i < count; i++) {
+        /* Only port descriptors carrying a send right are in the protocol: anything else
+         * (another descriptor, a receive or send-once right) is refused whole. */
+        int valid = count <= 4 &&
+                    offset + count * sizeof(mach_msg_port_descriptor_t) <= header->msgh_size;
+        for (mach_msg_size_t i = 0; valid && i < count; i++) {
             mach_msg_port_descriptor_t *descriptor =
                 (mach_msg_port_descriptor_t *)(buffer + offset + i * sizeof(*descriptor));
-            if (descriptor->type != MACH_MSG_PORT_DESCRIPTOR) only_ports = 0;
+            if (descriptor->type != MACH_MSG_PORT_DESCRIPTOR ||
+                (descriptor->name != MACH_PORT_NULL &&
+                 descriptor->disposition != MACH_MSG_TYPE_PORT_SEND))
+                valid = 0;
         }
-        if (!only_ports) {
-            /* Only port descriptors are in the protocol: drop anything else whole. */
+        if (!valid) {
             mach_msg_destroy(header);
             free(buffer);
-            return KERN_INVALID_ARGUMENT;
+            return KERN_INVALID_RIGHT;
         }
-        for (mach_msg_size_t i = 0; i < count; i++) {
-            mach_msg_port_descriptor_t *descriptor =
-                (mach_msg_port_descriptor_t *)(buffer + offset);
-            if (i == 0) out->port = descriptor->name;
-            else if (descriptor->name != MACH_PORT_NULL)
-                mach_port_deallocate(mach_task_self(), descriptor->name);
-            offset += sizeof(mach_msg_port_descriptor_t);
-        }
+        if (count > 0) first = (mach_msg_port_descriptor_t *)(buffer + offset);
+        offset += count * sizeof(mach_msg_port_descriptor_t);
     }
     if (header->msgh_size < offset + sizeof(struct wmh_header)) {
-        if (out->port != MACH_PORT_NULL) mach_port_deallocate(mach_task_self(), out->port);
-        out->port = MACH_PORT_NULL;
+        mach_msg_destroy(header);
         free(buffer);
         return KERN_INVALID_ARGUMENT;
     }
@@ -191,10 +221,21 @@ kern_return_t wmh_receive(mach_port_t port, uint32_t timeout_ms, void *payload,
     out->payload_size = (uint32_t)(header->msgh_size - offset);
     uint32_t copied = out->payload_size < capacity ? out->payload_size : capacity;
     if (copied) memcpy(payload, buffer + offset, copied);
+    /* The first descriptor's right is the caller's: taken out of the message before the
+     * rest is destroyed. */
+    if (first) {
+        out->port = first->name;
+        first->name = MACH_PORT_NULL;
+    }
+    mach_msg_destroy(header);
     free(buffer);
     return KERN_SUCCESS;
 }
 
-int wmh_process_path(pid_t pid, char *buffer, uint32_t size) {
-    return proc_pidpath(pid, buffer, size);
+int wmh_process_path(audit_token_t *token, char *buffer, uint32_t size) {
+    return proc_pidpath_audittoken(token, buffer, size);
+}
+
+int wmh_own_process_path(char *buffer, uint32_t size) {
+    return proc_pidpath(getpid(), buffer, size);
 }

@@ -91,16 +91,33 @@ import WineHostProtocol
     #expect(service.current.isEmpty)
   }
 
-  @Test func stoppingEndsEveryConnection() async throws {
+  /// A process that goes before its hello is read is taken, and its connection ends at
+  /// once: the host is told of both.
+  @Test func aProcessGoneBeforeItsHelloIsReadIsDisconnected() async throws {
     let service = try WineHostService(
       name: uniqueServiceName(), wineFolder: FakeDriver.runnerFolder)
+    let driver = FakeDriver()
+    try driver.sendHello(service: service.name)
+    driver.close()
     let host = RecordingHost()
     service.start(delegate: host)
-    let drivers = [FakeDriver(), FakeDriver()]
-    for driver in drivers { _ = try await driver.hello(service: service.name) }
-    #expect(await host.until { host.connections.count == 2 })
-    service.stop()
-    #expect(await host.until { host.disconnections.count == 2 })
+    defer { service.stop() }
+    #expect(await host.until { host.disconnections.count == 1 })
+    #expect(host.connections.count == 1)
+    #expect(host.disconnections.first === host.connections.first)
+  }
+
+  /// @see docs/modules/wine.md § "The service" - released without stopping
+  @Test func aServiceReleasedWithoutStoppingEndsItsConnections() async throws {
+    var service: WineHostService? = try WineHostService(
+      name: uniqueServiceName(), wineFolder: FakeDriver.runnerFolder)
+    let host = RecordingHost()
+    service?.start(delegate: host)
+    let driver = FakeDriver()
+    _ = try await driver.hello(service: try #require(service).name)
+    #expect(await host.until { host.connections.count == 1 })
+    service = nil
+    #expect(await host.until { host.disconnections.count == 1 })
     #expect(host.connections.allSatisfy { !$0.isConnected })
   }
 }

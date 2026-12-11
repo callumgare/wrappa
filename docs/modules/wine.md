@@ -938,12 +938,15 @@ let game = try await programs.start(#"C:\Iji\iji.exe"#)
 - **Who may connect**: any process in the login session can look the name
   up, so a `hello` is taken only from a process of the app's own user (its
   audit token's effective user), naming its own process id, whose
-  executable (`proc_pidpath`) lies inside the Wine folder the host was
-  given (`SharedSupport/wine`). Wine re-parents its processes to launchd
+  executable lies inside the Wine folder the host was given
+  (`SharedSupport/wine`), found from the message's audit token
+  (`proc_pidpath_audittoken`), so a process id reused since it was sent
+  finds nothing. Wine re-parents its processes to launchd
   and rewrites their argument area, so neither the parent nor the
-  environment can be checked. Anything else, and a `hello` of a version
-  other than 1, is answered with version 0, and the process uses the plain
-  driver.
+  environment can be checked. Anything else, a `hello` of a version
+  other than 1, and a second `hello` from a process already connected,
+  is answered with version 0, and the process uses the plain driver
+  (clarified 2026-12-12). There's no limit on how many processes connect.
 - **Each process taken gets a port of its own**, and the features both
   offer: the host takes every feature of version 1, view layers only where
   it can show them ([Metal views](#metal-views)).
@@ -951,12 +954,30 @@ let game = try await programs.start(#"C:\Iji\iji.exe"#)
   host has no answer for, or of a kind it doesn't know, is answered
   unsupported, so the driver uses its fallback; replies keep the calls'
   order. A message shorter than its kind's struct is dropped and logged.
-  The driver's answers to the host's own questions (a drag's steps) are
-  kept where the main thread's wait reads them, never through the main
-  queue, which is waiting.
-- **A connection ends when its process goes** (its port dies). Stopping
-  the service ends every connection, and each process's driver then asks
-  its program to quit.
+  The driver's answers to the host's own questions (a drag's steps, a
+  resize's sizes) are kept where the main thread's wait reads them, never
+  through the main queue, which is waiting; only an answer still waited on
+  is kept, and a late or unknown one is dropped (clarified 2026-12-12).
+- **What a message brings is the host's to destroy** (clarified
+  2026-12-12): only the one right the protocol hands on (the driver's port
+  in `hello`, an IOSurface's) is kept, and everything else is destroyed,
+  a reply right included, so a driver can leave no names behind in the
+  host. A message whose port descriptor isn't a send right (a receive or
+  send-once right) is destroyed whole and refused.
+- **A full queue**: a reply to a call waits up to a second for room in the
+  driver's queue, as does anything sent off the main thread; an event, a
+  drag's step or a surface given back, sent from the main thread, waits
+  10 ms, and is dropped rather than stall the app's every window behind a
+  driver that isn't reading (clarified 2026-12-12).
+- **A connection ends when its process goes** (its port dies): the kernel's
+  dead-name notice for the driver's port, on the connection's own port.
+  A notice is the kernel's only: one any other process sends (anyone may
+  send a message with that id) is destroyed, and lets go of nothing
+  (clarified 2026-12-12). A process that went before its `hello` was read
+  is connected and disconnected at once. Stopping the service, or
+  releasing it without stopping it, ends every connection, the host is
+  told of each, and each process's driver then asks its program to
+  quit.
 
 ### The host's windows
 

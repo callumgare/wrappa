@@ -183,11 +183,11 @@ import WrappaTestSupport
     let package = try Self.package.get()
     let testExecutables: Set = [
       "wrappa-test-handler", "wrappa-test-helper", "wrappa-testcore-handler",
-      "wrappa-rosetta-handler",
+      "wrappa-rosetta-handler", "wine-host-test-driver",
     ]
     for target in [
       "wrappa-test-handler", "WrappaTestHandlerTypes", "wrappa-test-helper",
-      "wrappa-testcore-handler", "wrappa-rosetta-handler",
+      "wrappa-testcore-handler", "wrappa-rosetta-handler", "wine-host-test-driver",
     ] {
       let memberships = try #require(package.productMemberships[target], "\(target) is a target")
       #expect(
