@@ -196,9 +196,16 @@ extension Binder {
         report("wrong-context", "BUILD END isn't a watcher, so no signal's", at: words[2].location)
         return nil
       }
-      if upper.count >= 3 && upper[1] == "ON" { return [words[0]] }
+      // docs/wrappfile/instructions.md § "RETURN" - `RETURN SIGNAL ON <watcher>`: a
+      // returned signal's name is left out, as its form has no name to take.
+      let named = form.slots.contains { $0.role == .argument && $0.name == "name" }
+      let on = named ? 1 : 0
+      if upper.count >= on + 2 && upper[on] == "ON" { return Array(words.prefix(on)) }
       report(
-        "wrong-argument-count", "SIGNAL takes a name, then ON and its watcher, or opens a block",
+        "wrong-argument-count",
+        named
+          ? "SIGNAL takes a name, then ON and its watcher, or opens a block"
+          : "RETURN SIGNAL takes ON and its watcher, its name left out, or opens a block",
         at: node.location)
       return nil
     case .use:

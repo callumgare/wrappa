@@ -187,3 +187,187 @@ private func launchSteps(_ plan: Plan) -> [JSONValue] {
     #expect(commands.last == "RUN echo 'up'", "\(commands)")
   }
 }
+
+/// `RETURN <name>` of a name a use declared with `AS`: what that use returns, of whatever
+/// kind, passed on through two levels.
+/// @see docs/wrappfile/instructions.md § "RETURN" - a use's AS name may be returned
+@Suite struct NestedReturnTests {
+  /// Two instructions, `inner` declaring a node and returning it, and `outer` using it and
+  /// returning what it returns.
+  static func pair(_ declaration: String) -> String {
+    """
+    REGISTER INSTRUCTION inner
+      \(declaration)
+      RETURN m
+    END
+    REGISTER INSTRUCTION outer
+      INNER AS x
+      RETURN x
+    END
+
+    """
+  }
+
+  @Test(arguments: [false, true])
+  func aStateReturnedThroughTwoLevelsIsTheCallers(inLaunch: Bool) async throws {
+    let uses = """
+      OUTER AS y
+      SET y = "c"
+      RUN echo ${state.y}
+      """
+    let flow = try FlowCase(
+      Self.pair("STATE m = \"a\"") + "APP --default-id=a.b\n"
+        + (inLaunch
+          ? "RUN /usr/bin/true\nLAUNCH\n" + uses + "\nEND" : uses + "\nLAUNCH /usr/bin/true"))
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == [], "\(linted)")
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    if inLaunch {
+      let steps = launchSteps(plan)
+      #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
+      #expect(steps[0]["arguments"] == [["value": "y"]])
+      #expect(steps[1]["arguments"] == [["value": "y"]])
+    } else {
+      let commands = try await flow.commands()
+      #expect(commands == ["RUN echo 'c'"], "\(commands)")
+    }
+  }
+
+  @Test(arguments: [false, true])
+  func aSignalReturnedThroughTwoLevelsIsTheCallers(inLaunch: Bool) async throws {
+    let uses = """
+      OUTER AS up
+      TRIGGER up
+      """
+    let flow = try FlowCase(
+      Self.pair("SIGNAL m ON MANUAL TRIGGER") + "APP --default-id=a.b\n"
+        + (inLaunch
+          ? "RUN /usr/bin/true\nLAUNCH\n" + uses + "\nEND" : uses + "\nLAUNCH /usr/bin/true"))
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == [], "\(linted)")
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    if inLaunch {
+      let trigger = try #require(launchSteps(plan).last)
+      #expect(trigger["keyword"] == "TRIGGER")
+      #expect(trigger["arguments"] == [["value": "up"]])
+    } else {
+      #expect(plan.signals.map(\.name) == ["up"])
+      #expect(plan.signals.first?.triggers?.count == 1)
+    }
+  }
+
+  @Test func aStoreReturnedThroughTwoLevelsIsTheCallers() async throws {
+    let flow = try FlowCase(
+      Self.pair("STORE m --retention=cache --key=k")
+        + """
+        APP --default-id=a.b
+        OUTER AS c
+        RUN --mount=type=store,source=c,target=Resources/c /usr/bin/true
+        RUN /usr/bin/true
+        LAUNCH
+          RUN echo ${store.c}
+        END
+        """)
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == [], "\(linted)")
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    #expect(plan.stores.map(\.key) == ["k"])
+    #expect(plan.stores.first?.names == ["c"])
+  }
+
+  @Test func aProcessReturnedThroughTwoLevelsIsTheCallers() async throws {
+    let flow = try FlowCase(
+      Self.pair("START /bin/sleep 5 AS m")
+        + """
+        APP --default-id=a.b
+        OUTER AS api
+        STOP api
+        LAUNCH /usr/bin/true
+        """)
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == [], "\(linted)")
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    #expect(plan.steps.map(\.keyword) == ["START", "STOP"])
+    #expect(plan.steps[0].asName == "api")
+  }
+
+  /// @see docs/wrappfile/instructions.md § "RETURN" - a name the body declares as more than
+  /// one kind of node is ambiguous (clarified 2026-12-11)
+  @Test func aUsesNameTheBodyAlsoDeclaresAsAnotherKindIsAmbiguous() async throws {
+    let flow = try FlowCase(
+      """
+      REGISTER INSTRUCTION inner
+        STATE m = "a"
+        RETURN m
+      END
+      REGISTER INSTRUCTION outer
+        INNER AS x
+        START /bin/sleep 5 AS x
+        RETURN x
+      END
+      APP --default-id=a.b
+      OUTER AS y
+      LAUNCH /usr/bin/true
+      """)
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == ["ambiguous-return@8"], "\(linted)")
+  }
+}
+
+/// `RETURN SIGNAL ON <watcher>`: the one-line `SIGNAL` with its name left out.
+/// @see docs/wrappfile/instructions.md § "RETURN" - `RETURN <a node that makes one>`, with
+/// its name left out wherever it would be
+@Suite struct ReturnedOneLineSignalTests {
+  @Test(arguments: [false, true])
+  func aOneLineSignalIsReturned(inLaunch: Bool) async throws {
+    let uses = """
+      READY AS up
+      TRIGGER up
+      """
+    let flow = try FlowCase(
+      """
+      REGISTER INSTRUCTION ready
+        RETURN SIGNAL ON MANUAL TRIGGER
+      END
+      APP --default-id=a.b
+      \(inLaunch ? "RUN /usr/bin/true\nLAUNCH\n" + uses + "\nEND" : uses + "\nLAUNCH /usr/bin/true")
+      """)
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == [], "\(linted)")
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    if inLaunch {
+      let trigger = try #require(launchSteps(plan).last)
+      #expect(trigger["keyword"] == "TRIGGER")
+      #expect(trigger["arguments"] == [["value": "up"]])
+    } else {
+      #expect(plan.signals.map(\.name) == ["up"])
+      #expect(plan.signals.first?.triggers?.count == 1)
+    }
+  }
+
+  @Test func oneWithANameIsWrong() async throws {
+    let flow = try FlowCase(
+      """
+      REGISTER INSTRUCTION ready
+        RETURN SIGNAL r ON MANUAL TRIGGER
+      END
+      APP --default-id=a.b
+      READY AS up
+      LAUNCH /usr/bin/true
+      """)
+    defer { flow.remove() }
+    let linted = try await flow.lint()
+    #expect(linted == ["wrong-argument-count@2"], "\(linted)")
+  }
+}

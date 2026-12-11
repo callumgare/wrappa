@@ -1364,7 +1364,8 @@ a started server.
 - **It has two forms**: `RETURN <handle>`, one the body made and named; or
   `RETURN <a node that makes one>`, with its name left out wherever it
   would be (`RETURN SIGNAL …`, `RETURN START …`,
-  `RETURN STORE --retention=cache`). Returning what another instruction
+  `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
+  (`RETURN SIGNAL ON MANUAL TRIGGER`, clarified 2026-12-11). Returning what another instruction
   returns composes: `RETURN WINE::BUSY-SIGNAL --idle-after=10s`.
   A word naming a handle the body declares is that handle, even where an
   instruction has the same name (`RETURN server` in `SERVER`'s own body).
@@ -1412,6 +1413,14 @@ a started server.
   `declared-twice`, in a build and in a launch, as `STATE mode` then
   `MODE AS mode` would be, since nothing is ever shadowed
   ([blocks-and-scope.md § "Finding a name"](blocks-and-scope.md#finding-a-name)).
+  It's declared as the kind of node the use returns, so whatever the
+  caller may declare beside that node it may have beside the use, and the
+  reverse: `START … AS m` then `MODE AS m` (`MODE` returning a state) is
+  fine, as `START … AS m` then `STATE m` is; `START … AS p` then
+  `SERVE AS p` (`SERVE` returning a process) is `declared-twice`; and a
+  returned signal and a state, or a returned state and a signal, named
+  alike are `signal-and-state-share-name`, as declaring them would be
+  (clarified 2026-12-11).
   A returned param is the node it was given: `PASS phase AS other` sets
   and reads `phase` wherever the caller writes `other`, and a store's is
   the store it was given, in the plan's `stores` by that name. A build's
@@ -1419,7 +1428,10 @@ a started server.
   (clarified 2026-12-11).
 - **`RETURN <name>` takes any node the body declares that makes a
   handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
-  or `MOUNT`'s `AS` name, or a `PARAM` of a handle's kind. A name the body
+  or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
+  name, of the kind that use returns (`INNER AS x` then `RETURN x`), so a
+  handle of any kind is passed on through any number of instructions
+  (clarified 2026-12-11). A name the body
   declares as more than one kind of node (`STATE server` and
   `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
   (`ambiguous-return`), unless `--kind` says which

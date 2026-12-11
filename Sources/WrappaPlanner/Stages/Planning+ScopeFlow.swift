@@ -13,55 +13,76 @@ extension Planning {
       let parts = name.components(separatedBy: "::").dropLast()
       let prefix = definition.file == file ? "" : parts.map { $0.lowercased() + "::" }.joined()
       var visiting: Set<DeclID> = [id]
-      for key in bodyDeclarations(definition.node, definition.names, visiting: &visiting) {
+      for key in bodyDeclarations(
+        definition.node, definition.names, visiting: &visiting, file: definition.file)
+      {
         declare(
           prefix + key, file: file, at: syntax.location, names: &names,
           what: "\(Self.shown(key)), which \(name.uppercased()) declares,")
       }
     }
+    // docs/wrappfile/instructions.md § "RETURN" - the caller's AS name is declared as if
+    // the caller had declared the node returned, with the same rules: a process's or
+    // mount's beside another's of its name, a state's beside a state's, is declared twice;
+    // beside another kind's, it isn't (clarified 2026-12-11). Signals, stores and locks
+    // aren't tracked here, but by the plan.
     if let handle = syntax.asName?.literal {
-      declare(
-        "handle." + handle, file: file, at: syntax.location, names: &names,
-        what: "the handle \(handle)")
-      // docs/wrappfile/instructions.md § "RETURN" - a returned state is the caller's,
-      // under its AS name, set and read as one declared there, so one of its name declared
-      // already is declared twice (clarified 2026-12-11).
-      if let id = names[NameKey.instruction(name)]?.id,
-        let definition = checked.definitions[id],
-        returns(in: definition.node.body ?? [], names: definition.names).contains(where: {
-          $0.1 == .state
-        })
-      {
+      for key in Self.useKeys(handle, kind: useReturnedKind(name, file: file, names: names)) {
         declare(
-          NameKey.value([], "state", handle), file: file, at: syntax.location, names: &names,
-          what: "state.\(handle)")
+          key, file: file, at: syntax.location, names: &names, what: Self.shown(key))
       }
+    }
+  }
+
+  /// The kind of handle a use returns, by the instruction's name where it's used: from
+  /// its body's `RETURN`, or a code instruction's signature; nil when it can't be told.
+  func useReturnedKind(_ name: String, file: Int, names: NameTable) -> String? {
+    guard let id = names[NameKey.instruction(name)]?.id,
+      let definition = checked.definitions[id], let body = definition.node.syntax.body
+    else {
+      return CustomInstruction.returnedKind(of: name, in: program.files[file].instructions)
+    }
+    let instructions = program.files[definition.file].instructions
+    return CustomInstruction.returnedKind(ofBody: body) {
+      CustomInstruction.returnedKind(of: $0, in: instructions)
+    }
+  }
+
+  /// The keys a use's `AS` name is declared under here, by the kind it returns: a process's
+  /// and a mount's are handles, a state's a state; the rest this check doesn't track. One
+  /// whose kind can't be told is a handle, so a `STOP` of it isn't reported again.
+  static func useKeys(_ name: String, kind: String?) -> [String] {
+    switch kind {
+    case "process", "mount", nil: ["handle." + name]
+    case "state": [NameKey.value([], "state", name)]
+    default: []
     }
   }
 
   /// The names a custom instruction's body declares with inherited scope, its nested uses'
   /// included, but the handle it returns.
   private func bodyDeclarations(
-    _ register: BoundNode, _ defined: NameTable, visiting: inout Set<DeclID>
+    _ register: BoundNode, _ defined: NameTable, visiting: inout Set<DeclID>, file: Int
   ) -> [String] {
     let body = register.body ?? []
+    let instructions = program.files[file].instructions
     // Only the returned node's own name: another kind's of the same name is declared.
     let returned = Set(
-      Self.returnedNames(body, depth: 0).flatMap { name, kind -> [String] in
-        switch kind {
-        case "process", "mount": ["handle." + name]
-        case "state": [NameKey.value([], "state", name)]
-        case nil: ["handle." + name, NameKey.value([], "state", name)]
-        default: []
-        }
+      Self.returnedNames(body, depth: 0) {
+        CustomInstruction.returnedKind(of: $0, in: instructions)
+      }.flatMap { name, kind -> [String] in
+        kind == nil
+          ? ["handle." + name, NameKey.value([], "state", name)]
+          : Self.useKeys(name, kind: kind)
       })
-    return declarations(in: body, defined, visiting: &visiting, depth: 0).filter {
+    return declarations(in: body, defined, visiting: &visiting, depth: 0, file: file).filter {
       !returned.contains($0)
     }
   }
 
   private func declarations(
-    in nodes: [BoundNode], _ defined: NameTable, visiting: inout Set<DeclID>, depth: Int
+    in nodes: [BoundNode], _ defined: NameTable, visiting: inout Set<DeclID>, depth: Int,
+    file: Int
   ) -> [String] {
     guard depth <= Binder.deepest else { return [] }
     var keys: [String] = []
@@ -73,22 +94,25 @@ extension Planning {
         keys += Self.ownDeclarations(keyword, syntax)
         if ["IF", "LAYER-HINT"].contains(keyword.name) {
           for body in [node.body ?? []] + node.branches {
-            keys += declarations(in: body, defined, visiting: &visiting, depth: depth + 1)
+            keys += declarations(
+              in: body, defined, visiting: &visiting, depth: depth + 1, file: file)
           }
         }
       }
       guard let (name, written) = use else { continue }
-      if let handle = written.asName?.literal { keys.append("handle." + handle) }
+      if let handle = written.asName?.literal {
+        keys += Self.useKeys(handle, kind: useReturnedKind(name, file: file, names: defined))
+      }
       guard let id = defined[NameKey.instruction(name)]?.id,
         let definition = checked.definitions[id], visiting.insert(id).inserted
       else { continue }
       let parts = name.components(separatedBy: "::").dropLast()
       let prefix =
-        definition.file == file(of: syntax.location)
+        definition.file == file
         ? "" : parts.map { $0.lowercased() + "::" }.joined()
-      keys += bodyDeclarations(definition.node, definition.names, visiting: &visiting).map {
-        prefix + $0
-      }
+      keys += bodyDeclarations(
+        definition.node, definition.names, visiting: &visiting, file: definition.file
+      ).map { prefix + $0 }
     }
     return keys
   }
@@ -109,10 +133,11 @@ extension Planning {
   }
 
   /// The names a body's `RETURN`s give the handle they return, each with its kind where
-  /// it can be told.
-  static func returnedNames(_ nodes: [BoundNode], depth: Int, body: [BoundNode]? = nil)
-    -> [(String, String?)]
-  {
+  /// it can be told; `useKind` says what a use of an instruction returns.
+  static func returnedNames(
+    _ nodes: [BoundNode], depth: Int, body: [BoundNode]? = nil,
+    useKind: (String) -> String? = { _ in nil }
+  ) -> [(String, String?)] {
     guard depth <= Binder.deepest else { return [] }
     let body = body ?? nodes
     var names: [(String, String?)] = []
@@ -121,11 +146,11 @@ extension Planning {
         if node.returned == nil, node.returnedUse == nil,
           let name = node.syntax.firstPlainWord?.literal
         {
-          names.append((name, Binder.returnedKind(node, in: body)))
+          names.append((name, Binder.returnedKind(node, in: body, useKind: useKind)))
         }
       } else if case .keyword(let keyword) = node.meaning, keyword.name == "IF" {
         for inner in [node.body ?? []] + node.branches {
-          names += returnedNames(inner, depth: depth + 1, body: body)
+          names += returnedNames(inner, depth: depth + 1, body: body, useKind: useKind)
         }
       }
     }
