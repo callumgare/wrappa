@@ -1,0 +1,16 @@
+USE wine
+APP --default-id=com.example.wine-build-link-pattern
+
+STORE settings --retention=session
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD check SharedSupport/wine/lib/fake/check
+  RUN mkdir -p SharedSupport/wine-prefix/drive_c/Game && echo "build a" > SharedSupport/wine-prefix/drive_c/Game/a.ini && echo "build b" > SharedSupport/wine-prefix/drive_c/Game/b.ini && echo keep > SharedSupport/wine-prefix/drive_c/Game/keep.txt
+  RUN --mount=type=store,source=settings,target=Resources/settings echo "store a" > Resources/settings/a.ini
+  RUN : > SharedSupport/wine-calls.log
+  RUN --mount=type=wine::link,source=store://settings,target="C:\Game\*.ini" wine 'C:\runs.exe' check file:drive_c/Game/a.ini file:drive_c/Game/b.ini file:drive_c/Game/keep.txt write:drive_c/Game/new.ini
+  RUN --mount=type=store,source=settings,target=Resources/settings mkdir Resources/after && cp Resources/settings/* Resources/after/
+  RUN rm -r SharedSupport/wine/lib/fake
+  LAUNCH /usr/bin/true
+END

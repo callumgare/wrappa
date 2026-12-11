@@ -1543,5 +1543,6 @@ To check on real Macs, any of which could change the design:
   better compressed into the image, or cloned in `SharedSupport/discs`.
 - **The Windows user**: that `wine-mac-builds`' builds, with CrossOver's
   fixes, take the name from `USER`, as upstream does.
-- **`cabextract`**: whether a stand-in on macOS's `tar` reads winetricks'
-  `.cab`s.
+- **`cabextract`**: that `wine-mac-builds`' x86_64 standalone build, run
+  under Rosetta, extracts every `.cab` the verbs we use ask for (decided
+  2026-12-12, in place of a stand-in on macOS's `tar`).

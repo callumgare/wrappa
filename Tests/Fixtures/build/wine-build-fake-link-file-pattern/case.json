@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Links\" - a file-pattern link",
+    "docs/modules/wine.md § \"Links\" - exactly (Q17): a matching file seeds the store when the store has no file of that name, and otherwise the store's copy always wins"
+  ],
+  "about": "A wine::link with a file pattern links each matching file into the store: the store's copy wins over the build's, a file only the build has seeds the store, and a matching file the program makes is moved into the store when it's removed; the build's files are put back after.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  }
+}

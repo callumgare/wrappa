@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: path is linked as it is, through the app link, and given the label and serial"
+  ],
+  "about": "A MOUNT of wine::drive with path=, a folder already in the tree, lends it a letter until its UNMOUNT: linked through the app link, given its label, then the link removed and the folder left as it was.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  }
+}

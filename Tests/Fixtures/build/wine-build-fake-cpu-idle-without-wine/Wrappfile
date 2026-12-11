@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-build-cpu-idle-without-wine
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  WINE::BUSY-SIGNAL --idle-after=1s AS installer-busy
+  RUN --done-when=installer-busy --timeout=60s sleep 30
+  LAUNCH /usr/bin/true
+END

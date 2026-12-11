@@ -1,0 +1,1 @@
+{"files": {"SharedSupport/wine-calls.log": {"contents": {"$matches": "check dosdevices/y: -> ../../app/SharedSupport/her-download\ncheck dosdevices/y:/setup.txt: setup\ncheck dosdevices/y:/.windows-label: HER\n"}}, "SharedSupport/her-download/setup.txt": {"contents": "setup\n"}, "SharedSupport/wine-prefix.dmg.folder/dosdevices/y:": {"$absent": true}}}

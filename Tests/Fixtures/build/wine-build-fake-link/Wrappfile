@@ -9,7 +9,7 @@ STAGE game
   RUN mkdir -p "SharedSupport/wine-prefix/drive_c/users/wrappa/AppData/Roaming/Game" && echo before > "SharedSupport/wine-prefix/drive_c/users/wrappa/AppData/Roaming/Game/old.txt"
   RUN : > SharedSupport/wine-calls.log
   RUN --mount=type=wine::link,source=store://saves,target="C:\users\wrappa\AppData\Roaming\Game" wine 'C:\runs.exe' check write:drive_c/users/wrappa/AppData/Roaming/Game/save.txt
-  RUN --mount=type=store,source=saves,target=Resources/saves cp Resources/saves/save.txt Resources/saved.txt
+  RUN --mount=type=store,source=saves,target=Resources/saves cp Resources/saves/save.txt Resources/saved.txt && cp Resources/saves/old.txt Resources/seeded.txt
   RUN rm -r SharedSupport/wine/lib/fake
   LAUNCH /usr/bin/true
 END
