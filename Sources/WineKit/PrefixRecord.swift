@@ -1,0 +1,137 @@
+import CryptoKit
+import Foundation
+
+/// The prefix's record beside its image, `SharedSupport/wine-prefix.json`: the library's
+/// format, Wine's version and features, the image's hash, and the drives at a path of the
+/// Mac's (docs/modules/wine.md § "Packing").
+public struct PrefixRecord: Codable, Sendable, Equatable {
+  /// The format this library writes and reads.
+  public static let currentFormat = 1
+  /// The record's name beside the image.
+  public static let fileName = "wine-prefix.json"
+
+  public struct Wine: Codable, Sendable, Equatable {
+    public var version: String
+    public var has: [String]
+
+    public init(version: String, has: [String]) {
+      self.version = version
+      self.has = has.sorted()
+    }
+  }
+
+  public struct Image: Codable, Sendable, Equatable {
+    /// The SHA-256 of the image's bytes, lower-case hex.
+    public var sha256: String
+  }
+
+  /// A drive at a path of the Mac's, made each time Wine's session opens
+  /// (docs/modules/wine.md § "Drives").
+  public struct Drive: Codable, Sendable, Equatable {
+    public var letter: String
+    public var path: String
+    public var cdrom: Bool
+    public var label: String?
+    public var serial: String?
+
+    public init(
+      letter: String, path: String, cdrom: Bool, label: String? = nil, serial: String? = nil
+    ) {
+      self.letter = letter.lowercased()
+      self.path = path
+      self.cdrom = cdrom
+      self.label = label
+      self.serial = serial
+    }
+  }
+
+  public var format: Int
+  public var wine: Wine
+  public var image: Image
+  public var drives: [Drive]
+
+  public init(wine: Wine, imageSHA256: String, drives: [Drive] = []) {
+    format = Self.currentFormat
+    self.wine = wine
+    image = Image(sha256: imageSHA256)
+    self.drives = drives
+  }
+
+  /// The record for an image on disk, its hash read from its bytes.
+  public init(version: WineVersion, image: URL, drives: [Drive] = []) throws {
+    self.init(
+      wine: Wine(version: version.id, has: version.has.map(\.rawValue)),
+      imageSHA256: try Self.sha256(of: image), drives: drives)
+  }
+
+  /// The shadow's name, from the image's hash (docs/modules/wine.md § "Shadows").
+  public var shadowName: String { "\(image.sha256).shadow" }
+
+  /// The record's features the library knows, by name.
+  public var features: Set<WineFeature> { Set(wine.has.compactMap(WineFeature.init(rawValue:))) }
+
+  /// The record as JSON, its keys sorted.
+  public var data: Data {
+    let encoder = JSONEncoder()
+    encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
+    // Every field is a string, number, boolean or array of them: encoding can't fail.
+    return (try? encoder.encode(self)) ?? Data()
+  }
+
+  /// Writes the record.
+  public func write(to url: URL) throws {
+    try (data + Data("\n".utf8)).write(to: url, options: .atomic)
+  }
+
+  /// Reads a record, refusing one of another format, naming both, and one that isn't JSON
+  /// or lacks a field, naming the file.
+  public static func read(from url: URL) throws -> PrefixRecord {
+    let name = url.lastPathComponent
+    let data: Data
+    do {
+      data = try Data(contentsOf: url)
+    } catch {
+      throw WineError("\(name) couldn't be read: \(error.localizedDescription)")
+    }
+    guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+      throw WineError("\(name) isn't the prefix's record: it isn't a JSON object")
+    }
+    guard let format = object["format"] as? Int else {
+      throw WineError(
+        "\(name) has no format, and this WineKit reads format \(currentFormat)")
+    }
+    guard format == currentFormat else {
+      throw WineError(
+        "\(name) is format \(format), and this WineKit reads format \(currentFormat)")
+    }
+    do {
+      return try JSONDecoder().decode(PrefixRecord.self, from: data)
+    } catch {
+      throw WineError("\(name) isn't the prefix's record: \(describe(error))")
+    }
+  }
+
+  /// A decoding failure, briefly.
+  static func describe(_ error: any Error) -> String {
+    switch error as? DecodingError {
+    case .keyNotFound(let key, let context)?:
+      let path = (context.codingPath + [key]).map(\.stringValue).joined(separator: ".")
+      return "it has no \(path)"
+    case .typeMismatch(_, let context)?, .valueNotFound(_, let context)?:
+      return "its \(context.codingPath.map(\.stringValue).joined(separator: ".")) is the wrong kind"
+    default:
+      return "\(error)"
+    }
+  }
+
+  /// The SHA-256 of a file's bytes, lower-case hex, read a piece at a time.
+  public static func sha256(of url: URL) throws -> String {
+    let handle = try FileHandle(forReadingFrom: url)
+    defer { try? handle.close() }
+    var hasher = SHA256()
+    while let chunk = try handle.read(upToCount: 1 << 20), !chunk.isEmpty {
+      hasher.update(data: chunk)
+    }
+    return hasher.finalize().map { String(format: "%02x", $0) }.joined()
+  }
+}
