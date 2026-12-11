@@ -142,6 +142,13 @@ package enum DiskImages {
     return attachedDevices(mountedAt: folder, in: output)
   }
 
+  /// Whether `hdiutil info` lists a whole device as attached from any image; true when
+  /// it can't be asked, as it may be.
+  package static func isAttached(device: String) -> Bool {
+    guard let output = info() else { return true }
+    return devices(in: output) { _ in true }.contains(device)
+  }
+
   /// `hdiutil info -plist`'s output, or nil when it failed.
   static func info() -> String? {
     guard

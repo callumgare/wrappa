@@ -408,7 +408,7 @@ STOP wineserver
   Exactly (clarified 2026-12-11, following Second Chance):
   - **Wine's processes in the prefix** are the programs run from the
     version's own files (their executable in `SharedSupport/wine`) whose
-    working folder is the prefix or the folder it's in, found from the
+    working folder is in the prefix or the folder it's in, at any depth, found from the
     Mac's process list, never by asking the server, so they're found when
     the server has gone. A program's name is its Windows one
     (`C:\windows\system32\services.exe` is `services.exe`), matched

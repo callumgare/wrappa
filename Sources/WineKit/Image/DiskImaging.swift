@@ -79,8 +79,14 @@ public struct HDIUtilImaging: DiskImaging {
   public func detach(_ mountPoint: URL) -> Bool {
     let devices = DiskImages.attachedDevices(mountedAt: mountPoint)
     guard !devices.isEmpty else { return true }
+    // An APFS image lists two whole devices, the image's and the container synthesized
+    // on it: detaching the image's takes the container with it, so each is detached only
+    // while it's still attached.
     let detached = try? DiskImages.withAttachLock {
-      devices.allSatisfy { DiskImages.detach($0) }
+      for device in devices where DiskImages.isAttached(device: device) {
+        DiskImages.detach(device)
+      }
+      return devices.allSatisfy { !DiskImages.isAttached(device: $0) }
     }
     return detached ?? false
   }
