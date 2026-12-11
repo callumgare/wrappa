@@ -39,6 +39,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Modules/<name>/`, `Tests/CoreModules/testcore/` | A core module's Wrappfile and `module.json`, read by `Scripts/rebuild-core-modules`, which writes its Swift (checked in; a test fails when it's stale); `Modules/rosetta/` also holds its helper's sources (`helper/`) and the helper app built from them, checked in; `testcore` is test-only, its handlers in `Tests/WrappaTestcoreHandlers/` (debug builds alone) and built as the program `wrappa-testcore-handler`, as the rosetta module's are as `wrappa-rosetta-handler` (`Tests/WrappaRosettaHandler/`) ([docs/implementation-notes.md](docs/implementation-notes.md#testing-core-modules)) |
 | `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs, trees made from `tree.json`, and a local HTTP server (tests never reach the internet) |
 | `Tests/LauncherGUI/` | The apps `Scripts/check-launcher-gui` builds and opens (a Wrappfile each), its window program and its probe, compiled by the script; never run by `swift test` |
+| `Tests/WineHostCheck/` | A small host app (a package of its own, on `WineHostKit`) for checking a Wine program's windows in the app's own by hand, in a Screen Slots login only; `make-app.zsh` bundles it; never run by `swift test` |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 

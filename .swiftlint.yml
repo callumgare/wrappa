@@ -11,6 +11,7 @@ excluded:
   - .build
   - cli/.build
   - Tests/Fixtures
+  - Tests/WineHostCheck/.build
 disabled_rules:
   # Formatting, owned by swift format.
   - line_length
