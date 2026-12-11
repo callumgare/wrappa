@@ -62,7 +62,7 @@ struct Module: WrappaRunnable {
     }
     if read.help {
       let tools = try await reportingFailure { try await wrappa.modules.tools(of: read.module) }
-      guard let found = tools.first(where: { $0.name == tool }) else {
+      guard let found = tools.first(where: { $0.name.lowercased() == tool.lowercased() }) else {
         throw ValidationError("the module has no tool \(tool)")
       }
       print(found.help)

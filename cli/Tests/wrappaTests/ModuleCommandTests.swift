@@ -180,6 +180,17 @@ import Testing
     #expect(ran.errorOutput.contains("format"), "\(ran.errorOutput)")
   }
 
+  /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is registered as an instruction's is
+  @Test(arguments: [["ECHO", "notes.txt"], ["Echo", "--help"]])
+  func aToolIsFoundByItsNameInAnyCase(arguments: [String]) throws {
+    let module = try Module()
+    defer { module.remove() }
+    let ran = try runWrappa(
+      ["module", "./module.wrappfile", "--allow-path", ".", "--account=alice"] + arguments,
+      in: module.folder)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+  }
+
   /// @see docs/wrappfile/types.md § "Booleans given bare"
   @Test func aBoolParamGivenBareIsTrue() throws {
     let module = try Module(params: "PARAM account\nPARAM verbose --kind=bool\n")

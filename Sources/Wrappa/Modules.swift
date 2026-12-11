@@ -114,7 +114,7 @@ public struct Modules: Sendable {
     given: ToolCommandLine, folder: URL
   ) async throws -> JSONValue {
     let read = try await read(module, params: params)
-    guard let tool = read.tools.first(where: { $0.name == name }) else {
+    guard let tool = read.tools.first(where: { $0.name.lowercased() == name.lowercased() }) else {
       let names = read.tools.map(\.name)
       throw WrappaError(
         code: .invalidRequest,

@@ -1,0 +1,5 @@
+REGISTER TOOL other bin/tools
+REGISTER TOOL OTHER bin/tools
+APP --default-id=com.example.tool-any-case
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

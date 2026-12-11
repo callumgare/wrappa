@@ -1,0 +1,2 @@
+[{"when": {"provider": "tool", "action": "signature", "phase": "lint"}, "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "returns": {"type": "string"}}}},
+ {"when": {"action": "run"}, "answer": {"value": ""}, "times": 0}]

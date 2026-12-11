@@ -279,7 +279,8 @@ extension Planning {
       // instruction's is, so one file's two of a name are declared twice.
       if let name = syntax.firstPlainWord?.literal {
         declare(
-          "tool." + name, file: file, at: syntax.location, names: &names, what: "the tool \(name)")
+          "tool." + name.lowercased(), file: file, at: syntax.location, names: &names,
+          what: "the tool \(name)")
       }
       return
     case "REGISTER PATH-SCHEME", "REGISTER UNPACKER", "REGISTER COMMAND-RUNNER":

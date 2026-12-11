@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER TOOL\" - <name> is registered as an instruction's is",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A tool's name is registered as an instruction's is, in any case: other and OTHER in one file are one name, declared twice.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/tools": "tools-rules.json"}
+}

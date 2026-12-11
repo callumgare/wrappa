@@ -793,7 +793,7 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   module, not to a stage or a build: a module's, or a Wrappfile's own, as
   any file can be given to `wrappa module`. One registered anywhere else
   (a stage, a block) fails `lint`. Listing a module's tools needs none of its params; running one
-  is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, but read only
+  is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, in any case (`audit` and `AUDIT` are one tool, and `wrappa module wine AUDIT` finds it; clarified 2026-12-11), but read only
   after `wrappa module` and the module, so it can never clash with a
   command of wrappa's, or another module's tool.
 - **It has a signature**, asked of its handler as a code instruction's

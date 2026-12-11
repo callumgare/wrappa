@@ -248,6 +248,20 @@ import WrappaTestSupport
     #expect(!module.wasRun)
   }
 
+  /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is registered as an instruction's is
+  @Test func aToolIsFoundByItsNameInAnyCase() async throws {
+    let module = try Module(
+      Self.wrappfile,
+      rules: Self.rules(run: #"{"action": "run", "name": "sweep"}"#, answer: #"{"value": []}"#))
+    defer { module.cleanUp() }
+    let (wrappa, caches) = try Self.wrappa()
+    defer { FixtureTree.remove(caches) }
+    let value = try await wrappa.modules.runTool(
+      "SWEEP", of: module.reference, params: ["account": "alice"], arguments: [], options: [:])
+    #expect(value == .array([]))
+    #expect(module.wasRun)
+  }
+
   /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is read only after wrappa module and the module
   @Test func aToolTheModuleDoesntHaveIsRefused() async throws {
     let module = try Module(
