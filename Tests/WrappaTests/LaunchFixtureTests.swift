@@ -304,6 +304,8 @@ extension LaunchFixtureRun {
     if case .object(let given)? = info["environment"] {
       for case (let name, .string(let value)) in given { environment[name] = value }
     }
+    // A loaded Mac can take longer than a handler's ten seconds to start one.
+    environment["WRAPPA_TEST_HELLO_LIMIT"] = "60"
     if case .number(let seconds)? = info["quit-grace"] {
       environment["WRAPPA_TEST_QUIT_GRACE"] = String(seconds)
     }

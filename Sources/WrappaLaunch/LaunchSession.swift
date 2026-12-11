@@ -16,6 +16,9 @@ package struct LaunchSettings: Sendable {
   /// How long a quit waits before it kills what's left: ten seconds
   /// (docs/app-runtime.md § "Quitting").
   package var quitGrace: Double = 10
+  /// How long a handler it starts has to answer `hello`: ten seconds
+  /// (docs/extensions/extension-protocol.md § "Messages").
+  package var helloLimit: Duration = .seconds(10)
   /// The launch's id, a new UUID for each launch.
   package var id = UUID().uuidString.lowercased()
   /// The responsible-pid lookup (docs/implementation-notes.md § "The launcher's windows").

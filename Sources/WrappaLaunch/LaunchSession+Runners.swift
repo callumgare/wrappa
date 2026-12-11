@@ -215,11 +215,13 @@ extension LaunchSession {
       throw failure(step, "its handler isn't in the app")
     }
     let (log, environment) = (self.log, environment(step: number))
+    let hello = settings.helloLimit
     let runner = RunnerProcess(
       stopInput: stop, stopLimit: .seconds(60), container: nil,
       askStop: { input, pid in
         try await Self.askStop(
-          executable, input: input, pid: pid, temp: temp, environment: environment, log: log)
+          executable, input: input, pid: pid, temp: temp, environment: environment, log: log,
+          helloLimit: hello)
       }, onWarning: { log?.line("\(node.named): \($0)") })
     let handlerPid = Locked<pid_t?>(nil)
     let own = LaunchHanded(step: number, processes: processes, handler: handlerPid)
@@ -338,7 +340,7 @@ extension LaunchSession {
   /// `launch` phase; answered once the process has ended.
   static func askStop(
     _ executable: HandlerImplementation, input: JSONValue, pid: pid_t, temp: URL,
-    environment: [String: String], log: LaunchLog?
+    environment: [String: String], log: LaunchLog?, helloLimit: Duration
   ) async throws {
     let folder = temp.appending(path: "stop-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -357,7 +359,8 @@ extension LaunchSession {
       trigger: { _, _ in })
     try await ExecuteWork.run(
       executable, request: request, sandbox: nil, environment: environment,
-      responder: responder, output: { _, line in log?.line("stop: \(line)") })
+      responder: responder, output: { _, line in log?.line("stop: \(line)") },
+      helloTimeLimit: helloLimit)
   }
 
   /// Stops a started process a runner runs: the runner's `stop` first, then `SIGTERM`

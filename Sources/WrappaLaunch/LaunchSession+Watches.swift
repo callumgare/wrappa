@@ -48,7 +48,7 @@ extension LaunchSession {
         process: process, fields: watcher["fields"] ?? ["type": "object"], sandbox: nil,
         environment: settings.environment,
         temporaryRoot: sessionFolder?.folder ?? settings.roots.temporary,
-        helloLimit: .seconds(10), unwatchLimit: .seconds(60),
+        helloLimit: settings.helloLimit, unwatchLimit: .seconds(60),
         output: { line in log?.line("\(named): \(line)") },
         warn: { message in log?.line("warning: \(message)") },
         failed: { message in

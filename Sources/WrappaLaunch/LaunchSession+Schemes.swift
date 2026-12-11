@@ -209,7 +209,7 @@ extension LaunchSession {
       let process = try await HandlerChannels.start(
         implementation: program, sandbox: nil,
         environment: settings.environment, log: { log?.line("\(named): \($0)") },
-        temporaryRoot: root)
+        temporaryRoot: root, helloTimeLimit: settings.helloLimit)
       let answer: HandlerAnswer
       do {
         answer = try await process.send(

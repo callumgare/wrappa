@@ -169,6 +169,7 @@ extension LaunchSession {
       _ = try await ExecuteWork.run(
         implementation, request: request, sandbox: nil, environment: environment,
         responder: responder, output: { _, line in log?.line("\(named): \(line)") },
+        helloTimeLimit: settings.helloLimit,
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing,
         // docs/app-runtime.md § "The loading and error windows" - what a core module's
@@ -349,7 +350,7 @@ extension LaunchSession {
         // fetched as a launch's own, as the build fetches them.
         fetch: { path, checksum, _ in try await fetch(path, checksum) },
         trigger: { _, _ in }),
-      output: { _, _ in })
+      output: { _, _ in }, helloTimeLimit: settings.helloLimit)
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {
       throw ExecuteFailed(
         "the path scheme \(scheme) answered download of \(url) with no file or folder")

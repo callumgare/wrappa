@@ -64,6 +64,12 @@ settings.coreHandlers = CoreModuleTable.handlers
   if let grace = environment["WRAPPA_TEST_QUIT_GRACE"].flatMap(Double.init) {
     settings.quitGrace = grace
   }
+  // A test's time for a handler to answer `hello`, as a full test run starts so many
+  // programs at once that one can take longer than ten seconds:
+  // docs/implementation-notes.md § "Running the launcher headless".
+  if let hello = environment["WRAPPA_TEST_HELLO_LIMIT"].flatMap(Double.init) {
+    settings.helloLimit = .seconds(hello)
+  }
   // A test's download cache, in place of the Mac's shared one:
   // docs/implementation-notes.md § "Running the launcher headless".
   if let shared = environment["WRAPPA_TEST_SHARED_DOWNLOADS"], shared.hasPrefix("/") {

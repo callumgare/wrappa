@@ -977,6 +977,11 @@ spec doesn't mention them.
   an `ON` body's step is given at a quit, and the ten between SIGTERM and
   SIGKILL of a `STOP`, a `--timeout`, a `--done-when` or `--fail-when`, and
   a failed launch (M4e).
+- **`WRAPPA_TEST_HELLO_LIMIT`** (seconds), read by a debug launcher only
+  (`#if DEBUG`), replaces the ten seconds a handler the launch starts has
+  to answer `hello`; the `launch/` fixtures give it 60, as a full test run
+  on a loaded Mac can take longer to start a program, as the library's
+  own tests do (`withHelloTimeLimit`).
 - **`WRAPPA_TEST_SHARED_DOWNLOADS`** (a folder), read by a debug launcher
   only (`#if DEBUG`), replaces `/Library/Caches/wrappa/downloads` as the
   Mac's download cache a launch's code instruction keeps a pinned download
