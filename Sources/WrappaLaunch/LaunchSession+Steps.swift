@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaValues
 
@@ -238,6 +239,10 @@ extension LaunchSession {
     if let schema = node.schema, let problem = schema.problem(with: value) {
       throw failure(node, "\(node.keyword) \(name) = \(value.jsonText): \(problem)")
     }
+    if let schema = node.schema {
+      value = try givenPaths(
+        value, tagged, schema: schema, at: node, naming: "\(node.keyword) \(name)")
+    }
     // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
     if let schema = node.schema { value = schema.filled(value) }
     if node.keyword == "CONST" {
@@ -250,6 +255,25 @@ extension LaunchSession {
   }
 
   // MARK: Values
+
+  /// A value given for a kind that holds a path, worked out when reached, with its paths
+  /// written in full where it's given, as the planner writes one it knows: one of the Mac's
+  /// from the folder the plan records with it, one in the app normalized, one with a
+  /// scheme as written; through lists, maps and records, a kind a `REGISTER KIND`
+  /// declares included. One in the app that isn't one fails the step naming the value.
+  /// - docs/wrappfile/types.md § "Text with a meaning" - resolved where it's given
+  /// - docs/building/planning.md § "Its schema" - `folder`, clarified 2026-12-11
+  func givenPaths(
+    _ value: JSONValue, _ tagged: JSONValue, schema: Schema, at node: LaunchNode, naming: String
+  ) throws(LaunchFailure) -> JSONValue {
+    guard let folder = tagged["folder"]?.stringValue else { return value }
+    var wrong: String?
+    let full = GivenPaths.full(value, schema: schema, folder: URL(fileURLWithPath: folder)) {
+      wrong = wrong ?? $0
+    }
+    if let wrong { throw failure(node, "\(naming) = \(value.jsonText): \(wrong)") }
+    return full
+  }
 
   /// A value worked out where it's reached; one that can't be fails the step.
   func value(_ tagged: JSONValue, at node: LaunchNode) throws(LaunchFailure) -> JSONValue {

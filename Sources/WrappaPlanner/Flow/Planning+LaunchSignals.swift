@@ -320,7 +320,9 @@ extension Planning {
     else { return nil }
     var options: [PlannedStep.Option] = []
     for field in decl.fields {
-      guard let value = data[field.name], let tagged = tagged(value) else { return nil }
+      guard let value = data[field.name], let tagged = tagged(value, kind: field.schema) else {
+        return nil
+      }
       options.append(.init(name: field.name, value: tagged))
     }
     var step = launchNodeShell(node, "TRIGGER")

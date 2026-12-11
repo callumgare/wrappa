@@ -1,0 +1,11 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/out.txt": {
+      "type": "file",
+      "contents": "$CASE_DIR/rel/q $CASE_DIR/rel/m Resources/w stage://rel/s\n"
+    },
+    "$HOME/set.txt": {"type": "file", "contents": "$CASE_DIR/rel/set\n"},
+    "$HOME/got.txt": {"type": "file", "contents": "$CASE_DIR/rel/t\n"}
+  }
+}

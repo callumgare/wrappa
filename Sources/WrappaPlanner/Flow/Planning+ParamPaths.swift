@@ -1,3 +1,4 @@
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -56,23 +57,8 @@ extension Planning {
   mutating func fullPaths(_ value: JSONValue, schema given: Schema, at location: SourceLocation)
     -> JSONValue
   {
-    let schema = given.dereferenced
-    switch value {
-    case .array(let items):
-      guard let item = schema.items else { return value }
-      return .array(items.map { fullPaths($0, schema: item, at: location) })
-    case .object(var fields):
-      let properties = schema.json["properties"]?.objectValue ?? [:]
-      let other = schema.json["additionalProperties"].flatMap {
-        $0.objectValue == nil ? nil : schema.part($0)
-      }
-      for (name, field) in fields {
-        guard let kind = properties[name].map(schema.part) ?? other else { continue }
-        fields[name] = fullPaths(field, schema: kind, at: location)
-      }
-      return .object(fields)
-    default:
-      return fullForm(value, schema: schema, at: location)
+    GivenPaths.full(value, schema: given, folder: folder) {
+      problems.append(Problem(check: "wrong-kind", message: $0, location: location))
     }
   }
 }

@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
@@ -265,6 +266,13 @@ extension LaunchSession {
       .object(data), schema: decl.schema)
     {
       throw failure(node, "TRIGGER \(name)'s data doesn't fit its fields: \(problem)")
+    }
+    let schema = Schema(json: decl.schema).dereferenced
+    for (field, tagged) in node.allOptions {
+      guard let tagged, let value = data[field],
+        let kind = schema.json["properties"]?[field].map(schema.part)
+      else { continue }
+      data[field] = try givenPaths(value, tagged, schema: kind, at: node, naming: "--\(field)")
     }
     // docs/wrappfile/types.md § "Kinds" - a field of a record left out is its default,
     // wherever the value is checked against its kind (clarified 2026-12-11).

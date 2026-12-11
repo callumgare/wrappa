@@ -103,7 +103,7 @@ extension Planning {
       ],
       at: location,
       via: expansion.via)
-    planned.value = value.flatMap { tagged($0) }
+    planned.value = value.flatMap { tagged($0, kind: declaredSchema) }
     planned.schema = declaredSchema?.json
     return planned
   }

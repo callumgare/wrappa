@@ -201,6 +201,19 @@ extension Planning {
     }
   }
 
+  /// A value given for a kind, tagged: one known only when reached, of a kind that holds a
+  /// path, with the folder of the file whose line gives it, which the launcher resolves its
+  /// paths against once it's worked out, as the planner would have
+  /// (docs/building/planning.md § "Its schema" - `folder`, clarified 2026-12-11).
+  func tagged(_ value: Evaluated, kind: Schema?) -> JSONValue? {
+    guard case .reached(let expression) = value, let kind, Self.holdsPath(kind) else {
+      return tagged(value)
+    }
+    var path = folder.path(percentEncoded: false)
+    if path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+    return ["expression": expression, "folder": .string(path)]
+  }
+
   /// A condition, tagged: one known when planned is true or false.
   mutating func condition(_ expression: Expression) -> JSONValue? {
     let value = evaluate(expression)

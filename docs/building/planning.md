@@ -498,6 +498,23 @@ reached, worked out as the launcher reaches it:
 So a launch is complete as recorded: the launcher reads no Wrappfile, and
 fills in only what's known when it's reached.
 
+**A value given for a kind that holds a path**, known only when reached
+(a launch's `CONST`, `STATE` or `SET` with a `schema` holding one, a
+`TRIGGER`'s field), is tagged
+`{"expression": <expression>, "folder": "<folder>"}`: `folder` is the
+folder of the Wrappfile whose line gives it, an absolute path on the Mac
+that built the app, as a value known when planned is resolved in. Once
+the launcher has worked the value out and checked it against its kind,
+it writes its paths in full through that kind, as the planner does one
+it knows: a `host-relative-path` from `folder`, a `wrapp-relative-path`
+normalized (one leaving the app failing the step, naming the value), one
+with a scheme as written, through a list's items, a map's values and a
+record's fields, a `REGISTER KIND`'s too
+([wrappfile/types.md § "Text with a meaning"](../wrappfile/types.md#text-with-a-meaning)).
+A value of another kind, or one known when planned (already in full), has
+no `folder`. It's a field added within `wrappa-plan/1` (clarified
+2026-12-11).
+
 A launch's own `CONST` is filled in where it's read when its value is known
 when planned and it's declared at the launch's top; one declared in a block
 (an `IF`, a `TRY`), which may not run, and a `FOR`'s name, are read as

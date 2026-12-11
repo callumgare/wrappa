@@ -102,25 +102,13 @@ extension Planning {
   }
 
   /// Paths written in full (docs/building/planning.md - "Every path comes out in full
-  /// form"): one of the Mac's absolute, one in the app normalized. One with a scheme stays
-  /// as written (docs/wrappfile/types.md § "Text with a meaning" - a path with a scheme
-  /// stays as written where it's given).
+  /// form"): one of the Mac's absolute, one in the app normalized, one with a scheme as
+  /// written.
   mutating func fullForm(_ value: JSONValue, schema: Schema, at location: SourceLocation)
     -> JSONValue
   {
-    guard let text = value.stringValue, !text.contains("://") else { return value }
-    switch schema.meaning {
-    case .hostRelativePath:
-      return .string(HostPath.full(text, folder: folder))
-    case .wrappRelativePath:
-      do {
-        return .string(try AppPath.normalize(text))
-      } catch {
-        problems.append(Problem(check: "wrong-kind", message: "\(error)", location: location))
-        return value
-      }
-    default:
-      return value
+    GivenPaths.fullForm(value, meaning: schema.meaning, folder: folder) {
+      problems.append(Problem(check: "wrong-kind", message: $0, location: location))
     }
   }
 }

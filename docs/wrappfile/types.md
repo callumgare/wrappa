@@ -86,7 +86,14 @@ is the line that writes it (clarified 2026-12-11):
   use's options and arguments (a custom or code instruction's, in the
   caller's folder, not the folder of the module defining it), and a
   module's params on its `USE` (the importer's folder), in a build and in
-  a launch alike.
+  a launch alike. **One a launch works out only when it reaches it** (a
+  launch's `CONST`, `STATE` or `SET` reading a state, a `TRIGGER`'s field)
+  is resolved there too, once worked out: the plan records the folder of
+  the Wrappfile whose line gives it with its expression, a path of the
+  building Mac's as for a value known when planned, and the launcher
+  resolves the value's paths through its kind as the planner would
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema);
+  clarified 2026-12-11).
 - **A `--default` is given where it's declared**, in the declaring file's
   folder: an `INPUT`'s, a `PARAM`'s (a module's or an instruction's, in the
   module's folder), a `FIELD`'s, a `REGISTER KIND` field's (so a field of a
