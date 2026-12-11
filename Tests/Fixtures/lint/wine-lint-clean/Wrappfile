@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-lint
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  START wineserver --foreground --persistent AS wineserver
+  RUN wine 'C:\setup\setup.exe' /s
+  STOP wineserver
+  LAUNCH /usr/bin/true
+END

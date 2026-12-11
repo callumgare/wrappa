@@ -394,6 +394,12 @@ extension Planning {
       ]
       context["states"] = .object(codeStates(file: registration.file))
       context["alive"] = .array(codeAlive(""))
+    } else if program.files.indices.contains(registration.file),
+      program.files[registration.file].isModule
+    {
+      // A module's own states, which only its handlers set, are known when planned, in a
+      // launch too (docs/extensions/extension-protocol.md § "The actions" - context).
+      context["states"] = .object(codeStates(file: registration.file))
     }
     return context
   }

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The prefix\" - --pack: a prefix that isn't created fails the plan",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "WINE::PREFIX --pack with no prefix made fails the plan.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

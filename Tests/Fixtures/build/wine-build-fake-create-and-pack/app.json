@@ -1,0 +1,11 @@
+{"files": {
+  "SharedSupport/wine-prefix": {"$absent": true},
+  "SharedSupport/wine-prefix.json": {"contents": {"$matches": "\"version\" *: *\"fake-1.0-build1\""}},
+  "SharedSupport/app": {"link": ".."},
+  "SharedSupport/wine-prefix.dmg.folder/dosdevices/c:": {"link": "../drive_c"},
+  "SharedSupport/wine-prefix.dmg.folder/dosdevices/z:": {"link": "blocked"},
+  "SharedSupport/wine-prefix.dmg.folder/dosdevices/z::": {"link": "blocked"},
+  "SharedSupport/wine-prefix.dmg.folder/dosdevices/d:": {"link": "blocked"},
+  "SharedSupport/wine-prefix.dmg.folder/drive_c/users/wrappa/Documents": {"link": {"$absent": true}},
+  "SharedSupport/wine-prefix.dmg.folder/user.reg": {"contents": {"$matches": "(?s)^(?=.*\"EmulateModeset\"=\"Y\")(?=.*\"ShowCrashDialog\"=dword:00000000)(?=.*\"winemenubuilder.exe\"=\"\")"}},
+  "SharedSupport/wine-calls.log": {"contents": {"$matches": "wine wineboot --init\n  WINEPREFIX=SharedSupport/wine-prefix USER=wrappa WINEDEBUG=-all,err\\+all,trace\\+msgbox WINEMAC_ACTIVATION_POLICY=accessory WINEMSYNC=1 DYLD_LIBRARY_PATH=\n"}}}}

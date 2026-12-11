@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The prefix\" - --create sets prefix to created, and registers an ON BUILD END that packs the prefix if prefix is still created then",
+    "docs/building/planning.md § \"Its schema\" - build-end is the target's ON BUILD END steps"
+  ],
+  "about": "WINE::PREFIX --create is the module's step making the prefix, and registers an ON BUILD END that packs it while the prefix is still created.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

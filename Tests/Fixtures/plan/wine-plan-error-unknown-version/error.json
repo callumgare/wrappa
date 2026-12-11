@@ -1,0 +1,2 @@
+{"code": "problems", "problems": [{"check": "wine-not-installed", "at": {"file": "Wrappfile", "line": 3}}],
+ "message-contains": ["macfixes-11.23-build2", "macfixes-11.23-build4"]}

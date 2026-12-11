@@ -225,7 +225,8 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   /// A program started as a program handler's work would start it: in its sandbox, with
   /// its own temporary folder writable.
   private func spawn(
-    _ executable: String, arguments: [String], environment: [String: String], in folder: URL
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL,
+    options: CoreProgramOptions = CoreProgramOptions()
   ) throws -> SpawnedProcess {
     // Started as the kit's `runProgram` starts one in a program: the path as given, a bare
     // name in the folder it starts in, never looked for on a `PATH` (which sandbox-exec
@@ -247,6 +248,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
       command = ("/usr/bin/sandbox-exec", ["-p", profile.text, path] + arguments)
     case .step(var profile)?:
       profile.readWrite.append(temporary)
+      profile.extraRules = options.sandboxRules
       command = ("/usr/bin/sandbox-exec", ["-p", profile.text, path] + arguments)
     case nil:
       break
@@ -261,6 +263,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
         environment: programEnvironment(environment), workingDirectory: folder
       ) { [weak self] stream, line in
         self?.outputLine(line, stream: stream)
+        if let copy = options.output { Self.append(line, to: copy) }
       }
     } catch {
       throw Refusal("couldn't start \(executable): \(error)")
@@ -291,12 +294,42 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   package func startProgram(
     _ executable: String, arguments: [String], environment: [String: String], in folder: URL
   ) async throws -> CoreStartedProgram {
+    try await startProgram(
+      executable, arguments: arguments, environment: environment, in: folder,
+      options: CoreProgramOptions())
+  }
+
+  package func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL,
+    options: CoreProgramOptions
+  ) async throws -> CoreStartedProgram {
     let process = try spawn(
-      executable, arguments: arguments, environment: environment, in: folder)
+      executable, arguments: arguments, environment: environment, in: folder,
+      options: options)
     // Sandboxed, it's itself once sandbox-exec has applied the profile and run it, as a
     // program handler's child is from its start: until then it's in no step's sandbox.
     if sandbox != nil { await Self.waitUntilRunning(process) }
-    return CoreStartedProgram(pid: process.pid) { await process.exit() }
+    guard options.output != nil else {
+      return CoreStartedProgram(pid: process.pid) { await process.exit() }
+    }
+    // Its output copied in full before its end is answered, so the work reads all of it.
+    return CoreStartedProgram(pid: process.pid) {
+      let status = await process.exit()
+      await process.waitForOutput(SpawnedProcess.outputGrace)
+      return status
+    }
+  }
+
+  /// Adds a line of a program's output to the file its work asked for a copy in.
+  private static func append(_ line: String, to file: URL) {
+    let path = file.path(percentEncoded: false)
+    if !FileManager.default.fileExists(atPath: path) {
+      FileManager.default.createFile(atPath: path, contents: nil)
+    }
+    guard let handle = try? FileHandle(forWritingTo: file) else { return }
+    defer { try? handle.close() }
+    _ = try? handle.seekToEnd()
+    try? handle.write(contentsOf: Data((line + "\n").utf8))
   }
 
   /// Waits, at most a few seconds, until a process started through `sandbox-exec` is the
@@ -340,42 +373,6 @@ private struct CorePeer: HostingPeer {
     } catch {
       if action == "call" { return ["error": .string("\(error)")] }
       throw Refusal("wrappa refused \(action): \(error)")
-    }
-  }
-}
-
-/// A request's outcome in-process, given once, by whichever comes first: its answer, its
-/// time limit, or its cancellation; whoever waits for it is resumed then, as a program's
-/// request is by ``HandlerProcess/resolve(_:with:)``.
-private final class CoreOutcome: @unchecked Sendable {
-  private let lock = NSLock()
-  private var result: Result<HandlerResponse, any Error>?
-  private var waiter: CheckedContinuation<HandlerResponse, any Error>?
-
-  var isResolved: Bool { lock.withLock { result != nil } }
-
-  /// Gives it its outcome, unless it has one: whether this was it.
-  @discardableResult
-  func resolve(_ outcome: Result<HandlerResponse, any Error>) -> Bool {
-    let (resolved, waiting) = lock.withLock {
-      () -> (Bool, CheckedContinuation<HandlerResponse, any Error>?) in
-      guard result == nil else { return (false, nil) }
-      result = outcome
-      defer { waiter = nil }
-      return (true, waiter)
-    }
-    waiting?.resume(with: outcome)
-    return resolved
-  }
-
-  func value() async throws -> HandlerResponse {
-    try await withCheckedThrowingContinuation { continuation in
-      let known = lock.withLock { () -> Result<HandlerResponse, any Error>? in
-        if let result { return result }
-        waiter = continuation
-        return nil
-      }
-      if let known { continuation.resume(with: known) }
     }
   }
 }

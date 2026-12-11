@@ -1,0 +1,5 @@
+{"files": {
+  "SharedSupport/wine-prefix": {"$absent": true},
+  "SharedSupport/wine-prefix.json": {"$absent": true},
+  "SharedSupport/wine-prefix.dmg": {"$absent": true},
+  "SharedSupport/app": {"link": ".."}}}

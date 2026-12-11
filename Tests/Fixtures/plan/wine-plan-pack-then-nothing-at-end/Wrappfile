@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-pack
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::PREFIX --pack
+  LAUNCH /usr/bin/true
+END

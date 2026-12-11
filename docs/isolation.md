@@ -396,6 +396,11 @@ holds them to it (clarified 2026-12-11):
   wrappa itself; and telling a launch's loading window what it waits for.
   What a capability allows is listed with the module that uses it
   ([modules/wine.md](modules/wine.md)), and none is recorded in the plan.
+  Wine's server's rules are a folder, a socket and Mach names of its own;
+  the window server's, which every Wine program at build gets as it may
+  show a window, are every `mach-lookup`, and `iokit-open` and
+  `ipc-posix-shm` of the names a window needs (clarified 2026-12-11,
+  [modules/wine.md § "Wine and the window server"](modules/wine.md#wine-and-the-window-server)).
 - **They can't be ended as a process can**: their work stops when it's
   cancelled, as wrappa's own code does.
 

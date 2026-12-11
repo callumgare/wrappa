@@ -1,0 +1,4 @@
+{"files": {
+  "SharedSupport/wine-calls.log": {"contents": {"$matches": "^wine wineboot\n  WINEPREFIX=SharedSupport/wine-prefix USER=wrappa [^\n]*DYLD_LIBRARY_PATH=\nwine start /wait /unix /[^\n]*/Contents/SharedSupport/wine-prefix/dosdevices/c:/setup/setup.exe /s /f1C:\\\\setup.iss\n[^\n]*\n(wineserver [^\n]*\n)*$"}},
+  "SharedSupport/wine-prefix": {"$absent": true},
+  "SharedSupport/wine-prefix.json": {"$absent": true}}}

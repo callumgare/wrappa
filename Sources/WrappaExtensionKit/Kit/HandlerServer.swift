@@ -242,7 +242,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     case ("signature", _):
       return ["signature": Instruction.signature.json]
     case ("describe", .lint?), ("describe", .plan?):
-      return try await describe(request, linting: request.phase == .lint)
+      return try await describe(request, linting: request.phase == .lint, peer: peer)
     case ("execute", .build?), ("execute", .launch?):
       return try await execute(request, peer: peer)
     case ("describe", _), ("execute", _):
@@ -256,7 +256,8 @@ struct InstructionServer<Instruction: WrappaInstruction> {
 
   /// A use's steps in `plan`, or a check's answer in `lint`
   /// (docs/extensions/extension-protocol.md § "The `lint` phase").
-  private func describe(_ request: HandlerRequest, linting: Bool) async throws
+  private func describe(_ request: HandlerRequest, linting: Bool, peer: any HandlerPeer)
+    async throws
     -> [String: JSONValue]
   {
     let context = request.properties["context"]
@@ -270,7 +271,8 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     let recorder = KitRecordingContext(
       phase: linting ? .lint : .plan, usedIn: usedIn, folder: folder,
       isProcess: request.properties["process"] != nil,
-      states: context?["states"]?.objectValue ?? [:])
+      states: context?["states"]?.objectValue ?? [:], context: context ?? [:],
+      environment: (peer as? any HostingPeer)?.host.environment ?? [:])
     let reads = UnknownReads()
     // A task of its own, which reading a value not known yet cancels.
     let failure: (any Error)? = await Task {
@@ -314,6 +316,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
       folder: input["folder"]?.stringValue.map { URL(fileURLWithPath: $0) },
       tree: URL(fileURLWithPath: tree), granted: request.properties["granted"] ?? [:],
       peer: peer)
+    context.carried = input["carried"]?.objectValue ?? [:]
     try await instruction.body(context)
     return [:]
   }

@@ -1,0 +1,7 @@
+{"stages": [{}, {"name": "game", "steps": [
+   {"keyword": "PREFIX-CREATE"},
+   {"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": {"$matches": "^wine:\\d+$"},
+     "handler": {"core": "wine", "path": "./Handlers/"},
+     "steps": [{"label": "wine C:\\setup\\setup.exe",
+       "needs": {"stores": [{"path": "store://gstreamer-build", "write": true, "rebuild-on-contents-change": false}]}}]}],
+    "at": {"file": "Wrappfile", "line": 6}}]}]}

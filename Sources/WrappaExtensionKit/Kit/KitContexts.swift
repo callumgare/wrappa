@@ -7,7 +7,7 @@ import Foundation
 /// The instructions before the first `step.work` become instruction steps; from it on,
 /// everything is one execute step, and its instructions are its calls. One with no
 /// `step.work` is expanded.
-final class KitRecordingContext: StepContext, @unchecked Sendable {
+final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   let phase: Phase
   let usedIn: Use
   /// The folder a relative path of the Mac's is in: `context.folder`.
@@ -26,16 +26,29 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
   /// `context.states`, in `plan`.
   let states: [String: JSONValue]
   private var sets: [String: JSONValue] = [:]
+  /// The request's whole `context`, as sent: a core module's body reads it.
+  let requestContext: JSONValue
+  /// What a core module's work would be given as its environment.
+  let environment: [String: String]
+  /// What a core module's body carries into its execute step's input, under `carried`.
+  private var carried: [String: JSONValue] = [:]
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
-    states: [String: JSONValue] = [:]
+    states: [String: JSONValue] = [:], context: JSONValue = [:],
+    environment: [String: String] = [:]
   ) {
     self.phase = phase
     self.usedIn = usedIn
     self.folder = folder
     self.isProcess = isProcess
     self.states = phase == .plan ? states : [:]
+    self.requestContext = context
+    self.environment = environment
+  }
+
+  func carry(_ key: String, _ value: JSONValue) {
+    lock.withLock { carried[key] = value }
   }
 
   func set(_ state: String, to value: JSONValue) async throws {
@@ -154,6 +167,11 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
     lock.withLock {
       var all = steps
       if let workLabel {
+        var input = input
+        if !carried.isEmpty, case .object(var object) = input {
+          object["carried"] = .object(carried)
+          input = .object(object)
+        }
         var step: [String: JSONValue] = [
           "execute": input, "label": .string(workLabel), "needs": needsJSON,
           "calls": .array(calls),
@@ -215,6 +233,8 @@ class KitWorkContext: StepContext, @unchecked Sendable {
   private let peer: any HandlerPeer
   private let lock = NSLock()
   private var working = false
+  /// What its body carried from when it was planned: its execute input's `carried`.
+  var carried: [String: JSONValue] = [:]
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,
@@ -337,54 +357,5 @@ class KitWorkContext: StepContext, @unchecked Sendable {
 
   func setAside(_ path: String) async throws {
     _ = try await peer.request("set-aside", ["path": .string(path)])
-  }
-}
-
-/// A program the work starts, in its own sandbox (the handler's), inheriting its output.
-enum ChildProgram {
-  static func run(
-    _ executable: String, arguments: [String], environment: [String: String], in folder: URL
-  ) async throws -> Int32 {
-    var actions: posix_spawn_file_actions_t?
-    posix_spawn_file_actions_init(&actions)
-    defer { posix_spawn_file_actions_destroy(&actions) }
-    posix_spawn_file_actions_addopen(&actions, 0, "/dev/null", O_RDONLY, 0)
-    posix_spawn_file_actions_addinherit_np(&actions, 1)
-    posix_spawn_file_actions_addinherit_np(&actions, 2)
-    posix_spawn_file_actions_addchdir_np(&actions, folder.path(percentEncoded: false))
-    // Only standard input, output and error reach it (not descriptor 3, nor anything
-    // else the handler has open), with signals at their defaults and none blocked.
-    var attributes: posix_spawnattr_t?
-    posix_spawnattr_init(&attributes)
-    defer { posix_spawnattr_destroy(&attributes) }
-    var everySignal = sigset_t()
-    sigfillset(&everySignal)
-    var noSignal = sigset_t()
-    sigemptyset(&noSignal)
-    posix_spawnattr_setsigdefault(&attributes, &everySignal)
-    posix_spawnattr_setsigmask(&attributes, &noSignal)
-    posix_spawnattr_setflags(
-      &attributes,
-      Int16(POSIX_SPAWN_CLOEXEC_DEFAULT | POSIX_SPAWN_SETSIGDEF | POSIX_SPAWN_SETSIGMASK))
-    let argv = ([executable] + arguments).map { strdup($0) } + [nil]
-    let envp = environment.map { strdup("\($0.key)=\($0.value)") } + [nil]
-    defer {
-      argv.forEach { free($0) }
-      envp.forEach { free($0) }
-    }
-    var pid: pid_t = 0
-    let result = posix_spawn(&pid, executable, &actions, &attributes, argv, envp)
-    guard result == 0 else {
-      throw Refusal("couldn't start \(executable): \(String(cString: strerror(result)))")
-    }
-    let child = pid
-    return await withCheckedContinuation { continuation in
-      Thread.detachNewThread {
-        var status: Int32 = 0
-        while waitpid(child, &status, 0) == -1 && errno == EINTR {}
-        let signal = status & 0x7f
-        continuation.resume(returning: signal == 0 ? (status >> 8) & 0xff : 128 + signal)
-      }
-    }
   }
 }

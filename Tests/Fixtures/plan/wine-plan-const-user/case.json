@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The Windows user\" - a Wrappfile reads the name as ${wine::const.user}"
+  ],
+  "about": "The Windows user is read as ${wine::const.user}, wrappa, substituted when planned.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

@@ -24,6 +24,9 @@ final class HandlerHost: Sendable {
   private let hooks: Mutex<HandlerPool?> = Mutex(nil)
   /// The caller's in-process types (docs/swift-api.md § "In-process handlers").
   private let inProcess: [any WrappaHandler.Type]
+  /// What a core module's handlers are given as their environment while asked, as its
+  /// work is at build: a debug build's test stand-ins (`Configuration.coreModuleEnvironment`).
+  private let coreEnvironment: [String: String]
 
   /// How long a handler has to answer `hello`, an asking action, and a runner's `stop`.
   struct TimeLimits: Sendable {
@@ -59,10 +62,12 @@ final class HandlerHost: Sendable {
 
   init(
     limits: TimeLimits, inProcess: [any WrappaHandler.Type] = [],
+    coreEnvironment: [String: String] = [:],
     log: @escaping @Sendable (LogEntry.Level, String) -> Void
   ) {
     self.limits = limits
     self.inProcess = inProcess
+    self.coreEnvironment = coreEnvironment
     self.log = log
   }
 
@@ -87,10 +92,15 @@ final class HandlerHost: Sendable {
   func makePool() -> HandlerPool {
     let limits = limits
     let log = log
+    let coreEnvironment = coreEnvironment
     return HandlerPool(timeLimit: limits.asking) { implementation, sandbox in
       let shown = implementation.shown
+      var environment: [String: String] = [:]
+      #if DEBUG
+        if implementation.core != nil { environment = coreEnvironment }
+      #endif
       let process = try await HandlerChannels.start(
-        implementation: implementation, sandbox: sandbox, environment: [:],
+        implementation: implementation, sandbox: sandbox, environment: environment,
         log: { line in log(.info, "\(shown): \(line)") }, helloTimeLimit: limits.hello)
       log(
         .debug,

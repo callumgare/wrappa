@@ -1,0 +1,2 @@
+{"files": {
+  "SharedSupport/wine-calls.log": {"contents": {"$matches": "^wineserver --foreground --persistent\n(wineserver [^\n]*\n)*wine cmd /c echo hello\n[^\n]*\n(wineserver [^\n]*\n)*wineserver -k\n(wineserver [^\n]*\n)*wineserver saved the registry\n"}}}}

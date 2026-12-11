@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Wine in the app\" - without --version, it lays in the newest build the table doesn't mark a preview"
+  ],
+  "about": "WINE::INSTALL with no --version lays in the newest build the table doesn't mark a preview: macfixes-11.23-build4, not the newer previews.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

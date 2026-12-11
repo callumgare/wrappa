@@ -258,7 +258,19 @@ extension Planning {
         }
       }
     }
-    guard let checkedNeeds = await checkedNeeds(needs, useName: useName, at: at) else {
+    // A module's handler names its module's stores by their short names, as it does its
+    // states, whatever the importer called the module and wherever it's used
+    // (docs/extensions/executable-handlers.md § "When the build is planned" - it names
+    // states as they're named where it was registered).
+    let namesBefore = scope.names
+    if program.files.indices.contains(definition.file), program.files[definition.file].isModule,
+      let instance = instances[definition.file]
+    {
+      scope.names = instance.names
+    }
+    let checked = await checkedNeeds(needs, useName: useName, at: at)
+    scope.names = namesBefore
+    guard let checkedNeeds = checked else {
       return nil
     }
     guard

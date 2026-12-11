@@ -3,30 +3,6 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// What a code instruction's use sends its handler: its options and arguments, a value
-/// only the launch knows marked `{"unknown": "<source text>"}`, each such text's
-/// expression, and whether it's run as a process; and the same as its node in the plan
-/// shows them.
-struct CodeUseValues {
-  var options: [JSONValue] = []
-  var arguments: [JSONValue] = []
-  var shownOptions: [PlannedStep.Option] = []
-  var shownArguments: [JSONValue] = []
-  var unknowns: [String: JSONValue] = [:]
-  var process = false
-  /// The SHA-256 of each path scheme's program that resolved one of its paths.
-  var resolvedBy: [String] = []
-  /// The unknowns given where a path's kind is taken, by their source text: checked for
-  /// a scheme when the launch reaches them.
-  var pathUnknowns: Set<String> = []
-}
-
-/// The instructions a code instruction's step or call may be, besides custom instructions
-/// in its scope (docs/extensions/executable-handlers.md § "What it may call").
-let codeStepInstructions: Set<String> = [
-  "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT", "TRIGGER", "APP",
-]
-
 // A code instruction's use, planned: its handler asked for its steps, each planned where
 // the use is (docs/extensions/executable-handlers.md § "When the build is planned").
 extension Planning {
@@ -222,6 +198,17 @@ extension Planning {
     {
       context["states"] = .object(codeStates(definition))
     }
+    // A core module's handler is told where its use was written, outermost first, to name
+    // the line in what it records (docs/implementation-notes.md § "Testing core modules"
+    // - a core module's plan body).
+    // Its refusal is reported there too, as a line of a core module's own Wrappfile isn't
+    // one the person can change.
+    var reportedAt = at
+    if implementation.core != nil {
+      let written = expansion.uses.first ?? at
+      context["at"] = ["file": .string(written.file), "line": .number(Double(written.line))]
+      reportedAt = written
+    }
     var properties: [String: JSONValue] = [
       "instruction": .string(useName), "options": .array(values.options),
       "arguments": .array(values.arguments), "context": .object(context),
@@ -229,7 +216,7 @@ extension Planning {
     if values.process { properties["process"] = ["started-by": "instruction"] }
     return await ask(
       implementation, action: "describe", phase: .plan, name: definition.name,
-      properties: properties, useName: useName, at: at)
+      properties: properties, useName: useName, at: reportedAt)
   }
 
   /// Asks a handler, a failure reported at the use.

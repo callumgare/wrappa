@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\"",
+    "docs/modules/wine.md § \"Its stores\" - at build, gstreamer-build alone, declared with rebuild-on-contents-change false",
+    "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\""
+  ],
+  "about": "A RUN of a Windows program is the wine module's runner's own: one execute step, needing the gstreamer-build store (rebuild-on-contents-change false), named by the program.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

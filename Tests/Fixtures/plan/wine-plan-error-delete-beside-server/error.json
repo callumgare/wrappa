@@ -1,0 +1,2 @@
+{"code": "problems", "problems": [{"check": "wine-alive", "at": {"file": "Wrappfile", "line": 7}}],
+ "message-contains": ["wineserver"]}

@@ -1,0 +1,10 @@
+{"files": {
+  "SharedSupport/wine/bin/wine": {"mode": "755"},
+  "SharedSupport/wine/bin/wineserver": {"mode": "755"},
+  "SharedSupport/wine/share/wine/README": {"contents": "A fake Wine for wrappa's tests.\n"},
+  "SharedSupport/.wine-unpacked": {"$absent": true},
+  "Helpers/Install Rosetta.app/Contents/Info.plist": {"mode": "644"}},
+ "app-info": {"entitlements": [
+   "com.apple.security.cs.allow-dyld-environment-variables",
+   "com.apple.security.cs.allow-unsigned-executable-memory",
+   "com.apple.security.cs.disable-library-validation"]}}

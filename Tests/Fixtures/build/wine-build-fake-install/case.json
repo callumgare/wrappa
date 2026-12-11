@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Wine in the app\"",
+    "docs/implementation-notes.md § \"Testing core modules\" - WRAPPA_TEST_WINE_VERSIONS"
+  ],
+  "about": "WINE::INSTALL of a fake Wine the case's server serves: Wine in SharedSupport/wine, nothing left of .wine-unpacked, the Rosetta helper, and Wine's entitlements on the app.",
+  "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "core-environment": {"WRAPPA_TEST_ROSETTA": "present", "WRAPPA_TEST_WINE_IMAGES": "folder", "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"2fb8a68f99ed31f0171489ff78158329ef3f406a83a7fbeefaa22bf295658632\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"}}
+}

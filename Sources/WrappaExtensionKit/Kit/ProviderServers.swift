@@ -55,6 +55,8 @@ enum Recording {
     var json: [String: JSONValue] = [:]
     if let usedIn = input["used-in"] { json["used-in"] = usedIn }
     if let folder = input["folder"] { json["folder"] = folder }
+    // What a core module's body carried from when it was planned.
+    if let carried = input["carried"] { json["carried"] = carried }
     return RequestContext(.object(json))
   }
 
@@ -72,10 +74,12 @@ enum Recording {
     guard case .string(let tree)? = request.properties["tree"] else {
       throw Refusal("execute is given its tree")
     }
-    return KitWorkContext.make(
+    let work = KitWorkContext.make(
       phase: request.phase == .launch ? .launch : .build, usedIn: context.usedIn,
       folder: context.folder, tree: URL(fileURLWithPath: tree),
       granted: request.properties["granted"] ?? [:], peer: peer)
+    work.carried = context.json["carried"]?.objectValue ?? [:]
+    return work
   }
 
   static func noAction(_ subject: String, _ request: HandlerRequest) -> Refusal {
@@ -335,7 +339,8 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       let linting = Recording.linting(request)
       let recorder = KitRecordingContext(
         phase: linting ? .lint : .plan, usedIn: context.usedIn, folder: context.folder,
-        isProcess: run.process != nil)
+        isProcess: run.process != nil, states: context.states, context: context.json,
+        environment: (peer as? any HostingPeer)?.host.environment ?? [:])
       let runner = Runner()
       let (unknown, failure) = await Recording.run {
         try await runner.body(recorder, running: run)

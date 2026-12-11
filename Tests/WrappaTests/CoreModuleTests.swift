@@ -4,6 +4,7 @@ import WrappaCoreModules
 import WrappaExtensionKit
 import WrappaRosetta
 import WrappaTestSupport
+import WrappaWine
 
 @_spi(Testing) @testable import Wrappa
 
@@ -82,7 +83,7 @@ import WrappaTestSupport
     // The CoreModule type of each module in the table: one missing here fails, so a new
     // module is never left unlinted.
     let modules: [String: any CoreModule.Type] = [
-      "testcore": Testcore.self, "rosetta": Rosetta.self,
+      "testcore": Testcore.self, "rosetta": Rosetta.self, "wine": Wine.self,
     ]
     let module = try #require(modules[name], "add \(name)'s CoreModule type here").source
     let folder = try temporaryFolder("core-lint")
@@ -138,5 +139,33 @@ import WrappaTestSupport
   /// @see docs/swift-api.md § "Configuring" - a core module brings the core modules it uses
   @Test func aCoreModuleBringsThoseItUses() {
     #expect(Array(CoreModuleSource.included([Testcore.self, Testcore.self]).keys) == ["testcore"])
+  }
+
+  /// The wine module's stages are its table of versions, each installing its own.
+  /// @see docs/modules/wine.md § "Wine in the app" - the module has a stage for each version
+  @Test func theWineModuleHasAStageForEachVersion() throws {
+    let module = Repo.root.appending(path: "Modules/wine")
+    let table = try JSONSerialization.jsonObject(
+      with: Data(contentsOf: module.appending(path: "data/versions.json")))
+    let ids = try #require(table as? [[String: Any]]).compactMap { $0["id"] as? String }
+    #expect(!ids.isEmpty)
+    let text = try String(contentsOf: module.appending(path: "wine.wrappfile"), encoding: .utf8)
+    let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
+    var stages: [String: [String]] = [:]
+    var current: String?
+    for line in lines {
+      if line.hasPrefix("STAGE ") {
+        current = String(line.dropFirst("STAGE ".count))
+        stages[current!] = []
+      } else if line == "END" {
+        current = nil
+      } else if let stage = current {
+        stages[stage, default: []].append(line)
+      }
+    }
+    #expect(Set(stages.keys) == Set(ids))
+    for id in ids {
+      #expect(stages[id] == ["INSTALL --version=\(id)"], "the stage \(id)")
+    }
   }
 }

@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-pack
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  WINE::PREFIX --pack
+  RUN test -f SharedSupport/wine-prefix.json && test ! -e SharedSupport/wine-prefix
+  WINE::PREFIX --unpack
+  RUN test -d SharedSupport/wine-prefix/drive_c && test ! -e SharedSupport/wine-prefix.json && test ! -e SharedSupport/wine-prefix.dmg
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

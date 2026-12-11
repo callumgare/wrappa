@@ -24,6 +24,12 @@ package protocol CoreWorkHost: Sendable {
   func startProgram(
     _ executable: String, arguments: [String], environment: [String: String], in folder: URL
   ) async throws -> CoreStartedProgram
+  /// Starts a program as `startProgram` does, with what only a core module's work is
+  /// given (`CoreProgramOptions`).
+  func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL,
+    options: CoreProgramOptions
+  ) async throws -> CoreStartedProgram
   /// A line in the step's log, as a program's standard error is.
   func log(_ line: String)
   /// What a program handler would have been given as its environment, which the
@@ -36,8 +42,44 @@ package protocol CoreWorkHost: Sendable {
 }
 
 extension CoreWorkHost {
+  package func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL,
+    options: CoreProgramOptions
+  ) async throws -> CoreStartedProgram {
+    try await startProgram(executable, arguments: arguments, environment: environment, in: folder)
+  }
   package var environment: [String: String] { [:] }
   package func waiting(for text: String?) async {}
+}
+
+/// How a core module's work starts a program beyond what a third party's may: rules added
+/// to its sandbox, and a file its output is copied to as well as the step's log.
+package struct CoreProgramOptions: Sendable {
+  /// Rules in Apple's sandbox profile language, added to the step's at build: what only
+  /// a core module's runner is given, such as Wine's server's
+  /// (docs/isolation.md § "Executable handlers' sandbox").
+  package var sandboxRules: String
+  /// A file each line of its output and errors is added to.
+  package var output: URL?
+
+  package init(sandboxRules: String = "", output: URL? = nil) {
+    self.sandboxRules = sandboxRules
+    self.output = output
+  }
+}
+
+/// What a core module's body is given while it's planned, beside a third party's
+/// `StepContext`: the whole request's context, its work's environment, and a way to carry
+/// values worked out then into its execute step's input
+/// (docs/implementation-notes.md § "Testing core modules" - a core module's plan body).
+package protocol CorePlanContext: StepContext {
+  /// The request's `context`, as sent: `alive`, `platform`, `at` and the rest.
+  var requestContext: JSONValue { get }
+  /// What its work would be given as its environment: in a debug build, what a test adds.
+  var environment: [String: String] { get }
+  /// Carries a value into its execute step's input, under `carried`, which its work
+  /// reads as `CoreModuleStepContext.carried`, or a runner as its context's `carried`.
+  func carry(_ key: String, _ value: JSONValue)
 }
 
 /// A core module's refusal with a check id of its own (docs/cli.md § "Check ids"),
@@ -83,6 +125,14 @@ package protocol CoreModuleStepContext: StepContext {
   /// waiting for it: a command runner's process.
   func startProgram(_ executable: String, arguments: [String], environment: [String: String])
     async throws -> CoreStartedProgram
+  /// Starts a program as `startProgram` does, with what only a core module's work is
+  /// given.
+  func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String],
+    options: CoreProgramOptions
+  ) async throws -> CoreStartedProgram
+  /// What its body carried from when it was planned (`CorePlanContext.carry`).
+  var carried: [String: JSONValue] { get }
   /// A line in the step's log.
   func log(_ line: String)
   /// What a program handler would have been given as its environment: at launch, the
@@ -185,6 +235,15 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
   {
     try await host.startProgram(
       executable, arguments: arguments, environment: environment, in: workingFolder)
+  }
+
+  func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String],
+    options: CoreProgramOptions
+  ) async throws -> CoreStartedProgram {
+    try await host.startProgram(
+      executable, arguments: arguments, environment: environment, in: workingFolder,
+      options: options)
   }
 
   func log(_ line: String) {

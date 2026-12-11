@@ -1,0 +1,1 @@
+{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["echo ", {"quoted": "none", "read": "wrappa"}]}]}]}]}

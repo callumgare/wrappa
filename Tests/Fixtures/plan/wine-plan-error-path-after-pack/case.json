@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The prefix\" - --pack: a later step that reaches into C: fails, naming the line that packed it",
+    "docs/modules/wine.md § \"Windows paths\""
+  ],
+  "about": "A path into C: after WINE::PREFIX --pack fails the plan, naming the line that packed it.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

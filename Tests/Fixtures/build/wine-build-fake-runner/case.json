@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\"",
+    "docs/modules/wine.md § \"Sharing a Wine server\" - a Wine RUN with no server alive starts one around its program and shuts it down after"
+  ],
+  "about": "A RUN of a Windows program with no server alive: Wine's environment (no DYLD_*), the desktop started first (wine wineboot), then wine start /wait /unix with the program's Mac path through dosdevices, its arguments as written, and Wine shut down after.",
+  "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game", "core-environment": {"WRAPPA_TEST_ROSETTA": "present", "WRAPPA_TEST_WINE_IMAGES": "folder", "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"2fb8a68f99ed31f0171489ff78158329ef3f406a83a7fbeefaa22bf295658632\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"}}
+}

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\" - --display-mode: each size is 320 to 8192 and the depth 8, 16 or 32; anything else fails the plan, naming the option"
+  ],
+  "about": "A --display-mode with a size under 320 fails the plan, naming the option.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}
