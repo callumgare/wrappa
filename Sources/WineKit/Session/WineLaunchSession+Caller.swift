@@ -15,7 +15,8 @@ extension WineLaunchSession {
   ) throws {
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     try self.init(
-      contents: contents, place: WineLaunchPlace(appID: try Self.bundleID(of: contents), caches: caches),
+      contents: contents,
+      place: WineLaunchPlace(appID: try Self.bundleID(of: contents), caches: caches),
       prefixData: prefixData, temp: temp, imaging: imaging)
   }
 
@@ -107,8 +108,9 @@ extension WineLaunchSession {
   public func placeLink(
     from source: URL, to windowsTarget: String, fromStore: Bool = true
   ) throws -> WineLink.Target {
-    let name = Self.shortHash(source.standardizedFileURL.path(percentEncoded: false)
-      + "\n" + windowsTarget)
+    let name = Self.shortHash(
+      source.standardizedFileURL.path(percentEncoded: false)
+        + "\n" + windowsTarget)
     let link = try WineLink(
       source: source, windowsTarget: windowsTarget, prefix: place.prefix,
       setAside: setAside(named: "link-\(name)"), seeds: fromStore, collects: fromStore)
@@ -130,8 +132,7 @@ extension WineLaunchSession {
   /// Wine running it's refused.
   ///
   /// docs/modules/wine.md § "Registry layers"
-  public func addLayer(_ layer: RegistryLayer, log: @Sendable (String) -> Void = { _ in }) throws
-  {
+  public func addLayer(_ layer: RegistryLayer, log: @Sendable (String) -> Void = { _ in }) throws {
     try refuseWhileWineRuns("placing a registry layer")
     try recompose(log: log, change: { $0.append(layer) })
   }

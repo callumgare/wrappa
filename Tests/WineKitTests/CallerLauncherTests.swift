@@ -102,7 +102,8 @@ import Testing
       WineProgramLaunch(
         executable: URL(fileURLWithPath: "/bin/sh"),
         arguments: [
-          "-c", #"echo first; while [ ! -e "$0" ]; do sleep 0.02; done; echo second >&2; printf last"#,
+          "-c",
+          #"echo first; while [ ! -e "$0" ]; do sleep 0.02; done; echo second >&2; printf last"#,
           go.path,
         ], environment: [:], output: output))
     let run = WineRun(
@@ -129,7 +130,8 @@ import Testing
     let registry = try PrefixRegistry(prefix: session.place.prefix)
     for name in ["bfgclient.exe", "bfgprocess.exe"] {
       #expect(
-        registry.value(#"HKCU\Software\Wine\AppDefaults\"# + name + #"\Mac Driver"#,
+        registry.value(
+          #"HKCU\Software\Wine\AppDefaults\"# + name + #"\Mac Driver"#,
           "ActivationPolicy") == .string("accessory"))
     }
     try await session.close(server: app.server(session), log: app.log)
@@ -153,7 +155,9 @@ import Testing
     try await session.open(server: app.server(session), log: app.log)
     let saves = try app.root.folder("stores/saves")
     try session.placeLink(from: saves, to: #"C:\Iji\*.ini"#)
-    #expect(try String(contentsOf: saves.appending(path: "iji.ini"), encoding: .utf8) == "build default\n")
+    #expect(
+      try String(contentsOf: saves.appending(path: "iji.ini"), encoding: .utf8) == "build default\n"
+    )
     let layer = RegistryLayer(file: app.layerFile, owns: [.key(#"HKCU\Software\Drift"#)])
     try session.addLayer(layer)
     var registry = try PrefixRegistry(prefix: session.place.prefix)
@@ -180,7 +184,8 @@ import Testing
       letter: "A", folder: .store(saves), label: "SAVES", seed: .image("Iji"))
     try drive.place(in: session)
     #expect(FileManager.default.fileExists(atPath: saves.appending(path: "iji.ini").path))
-    #expect(try String(contentsOf: saves.appending(path: ".windows-label"), encoding: .utf8) == "SAVES")
+    #expect(
+      try String(contentsOf: saves.appending(path: ".windows-label"), encoding: .utf8) == "SAVES")
     let link = session.place.prefix.appending(path: "dosdevices/a:")
     #expect(
       URL(fileURLWithPath: link.path).resolvingSymlinksInPath().path

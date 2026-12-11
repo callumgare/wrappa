@@ -10,16 +10,21 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
   /// The record's name beside the image.
   public static let fileName = "wine-prefix.json"
 
+  /// The version of Wine the prefix was made with, and what it has.
   public struct Wine: Codable, Sendable, Equatable {
+    /// The version's build id.
     public var version: String
+    /// Its features, by name, sorted.
     public var has: [String]
 
+    /// The version and its features, which are sorted.
     public init(version: String, has: [String]) {
       self.version = version
       self.has = has.sorted()
     }
   }
 
+  /// The prefix's image.
   public struct Image: Codable, Sendable, Equatable {
     /// The SHA-256 of the image's bytes, lower-case hex.
     public var sha256: String
@@ -28,12 +33,18 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
   /// A drive at a path of the Mac's, made each time Wine's session opens
   /// (docs/modules/wine.md § "Drives").
   public struct Drive: Codable, Sendable, Equatable {
+    /// The drive's letter, lower-case.
     public var letter: String
+    /// The Mac's path the drive is.
     public var path: String
+    /// Whether Wine sees it as a CD-ROM.
     public var cdrom: Bool
+    /// Its volume label, if it's given one.
     public var label: String?
+    /// Its serial number, if it's given one.
     public var serial: String?
 
+    /// A drive from its parts, its letter lower-cased.
     public init(
       letter: String, path: String, cdrom: Bool, label: String? = nil, serial: String? = nil
     ) {
@@ -47,8 +58,11 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
 
   /// The library's format: ``currentFormat``, once read.
   public var format: Int
+  /// The version of Wine the prefix was made with.
   public var wine: Wine
+  /// The prefix's image.
   public var image: Image
+  /// The drives at a path of the Mac's.
   public var drives: [Drive]
   /// The format the record was written in, when it was older and was migrated as it was
   /// read; nil otherwise. Its prefix is migrated once it's attached or unpacked
@@ -59,6 +73,7 @@ public struct PrefixRecord: Codable, Sendable, Equatable {
     case format, wine, image, drives
   }
 
+  /// A record of the current format for an image whose hash is known.
   public init(wine: Wine, imageSHA256: String, drives: [Drive] = []) {
     format = Self.currentFormat
     self.wine = wine

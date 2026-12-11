@@ -75,6 +75,7 @@ public struct PrefixRegistry: Sendable {
   /// The files by root; a root whose file isn't there has none until it's written to.
   public var files: [RegistryRoot: RegistryFile]
 
+  /// The files given, by root.
   public init(files: [RegistryRoot: RegistryFile] = [:]) {
     self.files = files
   }

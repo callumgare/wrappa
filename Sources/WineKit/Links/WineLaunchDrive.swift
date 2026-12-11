@@ -27,7 +27,9 @@ public struct WineLaunchDrive: Sendable, Equatable {
 
   /// Its letter at launch, lower-case: `a`, `b`, or `d` to `y`.
   public var letter: String
+  /// The folder it is.
   public var folder: Folder
+  /// Whether Wine sees it as a CD-ROM.
   public var cdrom: Bool
   /// Its label, written into a store's folder.
   public var label: String?

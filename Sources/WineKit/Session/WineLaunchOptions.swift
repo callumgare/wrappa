@@ -36,8 +36,11 @@ public struct WineLaunchOptions: Sendable, Equatable {
   /// The screen a program sees (`--display-mode`): each size 320 to 8192, and the depth,
   /// if given, 8, 16 or 32.
   public struct DisplayMode: Sendable, Equatable {
+    /// Its width, in pixels.
     public var width: Int
+    /// Its height, in pixels.
     public var height: Int
+    /// Its colour depth, in bits; nil leaves the depth as it is.
     public var depth: Int?
 
     /// A mode checked as ``init(parsing:)`` checks one.
@@ -84,6 +87,7 @@ public struct WineLaunchOptions: Sendable, Equatable {
     /// The text a line of it holds when the program quit cleanly.
     public var line: String
 
+    /// The log's Windows path, and the text a clean quit's line holds.
     public init(log: String, line: String) {
       self.log = log
       self.line = line
@@ -102,14 +106,20 @@ public struct WineLaunchOptions: Sendable, Equatable {
     }
   }
 
+  /// What the program draws with (`--graphics`); inert.
   public var graphics: Graphics?
+  /// Whether native fullscreen is armed (`--window`); inert.
   public var window: Window?
+  /// The screen the program sees (`--display-mode`); refused when a program is run.
   public var displayMode: DisplayMode?
+  /// What cnc-ddraw does with the mouse (`--mouse`); inert.
   public var mouse: Mouse?
   /// Keys the app's Quit would press in the game's window (`--quit-key`).
   public var quitKey: String?
   /// Keys a second Quit within 10 seconds would press (`--quit-confirm-key`).
   public var quitConfirmKey: String?
+  /// The log line that says the program quit, rather than crashed (`--clean-exit-log`,
+  /// `--clean-exit-line`).
   public var cleanExit: CleanExit?
   /// Where the game keeps its own fullscreen setting, `<file>:<key>`
   /// (`--fullscreen-setting`).
@@ -117,6 +127,7 @@ public struct WineLaunchOptions: Sendable, Equatable {
   /// Windows paths on `C:` removed before the program starts (`--clear`).
   public var clear: [String]
 
+  /// Options from their values, unchecked (``check()``); none by default.
   public init(
     graphics: Graphics? = nil, window: Window? = nil, displayMode: DisplayMode? = nil,
     mouse: Mouse? = nil, quitKey: String? = nil, quitConfirmKey: String? = nil,

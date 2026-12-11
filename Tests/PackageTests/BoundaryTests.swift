@@ -111,6 +111,34 @@ import WrappaTestSupport
     #expect(!"RosettaKit".lowercased().contains("wrappa"))
   }
 
+  /// The kits import none of wrappa's modules and no AppKit, and `WineKit` knows nothing
+  /// of where wrappa keeps a store: the caller gives each store's folder, its lock held.
+  /// @see docs/modules/wine.md § "At launch" - The library is given the store's folder with its lock held, and takes no lock of its own
+  @Test(arguments: ["WineKit", "RosettaKit", "DiskImages"])
+  func aKitImportsNothingOfWrappasAndNoAppKit(_ target: String) throws {
+    let package = try Self.package.get()
+    let folder = Repo.root.appending(path: try #require(package.paths[target]))
+    for file in try swiftFiles(in: folder) {
+      let text = try String(contentsOf: file, encoding: .utf8)
+      for line in text.split(separator: "\n") {
+        let words = line.split(separator: " ").map(String.init)
+        guard let index = words.firstIndex(of: "import"), index + 1 < words.count else {
+          continue
+        }
+        let module = words[index + 1]
+        #expect(
+          !module.lowercased().contains("wrappa"), "\(file.lastPathComponent) imports \(module)")
+        #expect(
+          !["AppKit", "Cocoa", "SwiftUI"].contains(module),
+          "\(file.lastPathComponent) imports \(module)")
+      }
+      for layout in ["Application Support/wrappa", "stores/", "cafe.cals.wrappa.wine."] {
+        #expect(
+          !text.contains(layout), "\(file.lastPathComponent) knows wrappa's stores (\(layout))")
+      }
+    }
+  }
+
   /// The test handler and its kit types are the tests' alone: in no library, only the
   /// test executables' own implicit products, which `swift test` builds beside the tests.
   @Test func theTestHandlerIsNeverAProduct() throws {

@@ -544,7 +544,11 @@ depending on none of wrappa's other targets and named without "wrappa"
 - **`WineKit`** manages Wine in general (prefixes, running programs,
   shutting Wine down, the registry, drives, the disk image), with no
   AppKit. The wine module adapts it, and a caller's own launcher uses it
-  directly.
+  directly, opening Wine's session through the same code the module's
+  launch half runs, given the stores' folders, whose locks it holds
+  through `WrappaRuntime`
+  ([modules/wine.md § "A caller's own launcher"](modules/wine.md#a-callers-own-launcher);
+  clarified 2026-12-12).
 - **`WineHostKit`** depends on `WineKit` and adds Wine's
   [host mode](glossary.md#host-mode), which shows a program's windows as
   the app's own, with AppKit. The wine module never links it; Second

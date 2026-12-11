@@ -837,6 +837,22 @@ M6e's: the wine core module at build, `Modules/wine/`
 Real Wine is never run by a fixture: `RealWineTests` does, when
 `WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.
 
+## `own-launcher/`
+
+M6h's: one case, `fake-wine`, an app built with `APP --executable` and the
+fake Wine (as `launch/`'s `wine-launch-*` cases build theirs, placeholders
+and `server/` the same), which `OwnLauncherTests` then opens as a caller's
+own launcher would (docs/modules/wine.md § "A caller's own launcher"):
+through `WrappaRuntime`, `RosettaKit` and `WineKit` alone, never
+`WrappaLaunch`. It finds the module's stores by name and locks
+`prefix-data`, opens Wine's session on `FolderImaging`'s folder, starts the
+fake `wineserver --foreground`, leaves `overlay.exe` running
+(`*spawns.exe`), runs `game.exe` (`*runs.exe`, the test helper's `lines`
+to `/dev/stdout`) streaming its output and finding it by exe name, shuts
+Wine down naming `overlay.exe` a leftover (so the grace period isn't
+waited out), and closes the session. The area is no `launch/` case, as no
+launcher of wrappa's runs it.
+
 ## `wine/`
 
 M6d's: what the wine module's library, `WineKit`, does with no Wine
@@ -883,7 +899,8 @@ compared.
   `contents` (the app's `Contents`, at build the tree), `prefix`, `has`
   (the version's features), and optionally `gstreamer-store`,
   `inherited` (the environment otherwise passed on), `variables` and
-  `plugins` (a caller's own). `environment.json` is the environment a
+  `plugins` (a caller's own), and `accessory` (a caller's program kept
+  as an accessory, M6h). `environment.json` is the environment a
   Wine process gets, as a subset (`{"$absent": true}` for a variable it
   mustn't have).
 - **`command`**: `request`'s `command` (a `RUN`'s raw command), `contents`

@@ -20,13 +20,16 @@ import Foundation
     var shadow: String?
   }
 
+  /// The stand-in; it has nothing to configure.
   public init() {}
 
+  /// The folder an image's contents are kept in, `<image>.folder`.
   public static func folder(of image: URL) -> URL {
     image.deletingLastPathComponent().appending(
       path: image.lastPathComponent + ".folder", directoryHint: .isDirectory)
   }
 
+  /// Copies the folder to `<image>.folder`, and writes a few random bytes as the image.
   public func makeImage(of folder: URL, at image: URL) throws {
     let copy = Self.folder(of: image)
     try? FileManager.default.removeItem(at: copy)
@@ -36,6 +39,8 @@ import Foundation
     try Data(bytes).write(to: image)
   }
 
+  /// Clones the image's folder, or the shadow's when there is one, to the mount point,
+  /// and writes the marker beside it.
   public func attach(_ image: URL, shadow: URL?, at mountPoint: URL) throws {
     guard !isAttached(at: mountPoint) else {
       throw WineError("\(mountPoint.path(percentEncoded: false)) has an image attached already")
@@ -58,6 +63,8 @@ import Foundation
     try JSONEncoder().encode(attachment).write(to: Self.marker(of: mountPoint))
   }
 
+  /// Moves the mount point's contents into the shadow, or removes them without one, and
+  /// leaves the mount point empty; true when nothing was attached.
   @discardableResult
   public func detach(_ mountPoint: URL, image: URL?) throws -> Bool {
     let manager = FileManager.default
@@ -78,6 +85,7 @@ import Foundation
     return true
   }
 
+  /// Whether the marker beside the mount point is there.
   public func isAttached(at mountPoint: URL) -> Bool {
     FileManager.default.fileExists(atPath: Self.marker(of: mountPoint).path(percentEncoded: false))
   }

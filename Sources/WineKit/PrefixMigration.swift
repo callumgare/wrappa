@@ -19,6 +19,7 @@ public struct PrefixMigration: Sendable {
   /// Changes the prefix's folder, attached or unpacked, from `from`'s format to the next's.
   public var prefix: @Sendable (URL) throws -> Void
 
+  /// A step from format `from` to the next, changing the record and the prefix.
   public init(
     from: Int, record: @escaping @Sendable (inout [String: Any]) throws -> Void,
     prefix: @escaping @Sendable (URL) throws -> Void

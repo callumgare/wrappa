@@ -40,6 +40,7 @@ public struct WinePrograms: Sendable {
   /// Where each program's output is kept while it's streamed.
   public var outputFolder: URL
 
+  /// Programs in an open session, each part given or its default.
   public init(
     session: WineLaunchSession, gstreamer: URL?,
     inherited: [String: String] = ProcessInfo.processInfo.environment,

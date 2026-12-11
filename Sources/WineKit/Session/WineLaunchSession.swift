@@ -70,6 +70,7 @@ public struct WineLaunchSession: Sendable {
       contents: contents, prefix: place.prefix, features: record.features, phase: .launch)
   }
 
+  /// The app's prefix image, `SharedSupport/wine-prefix.dmg`.
   public var image: URL {
     PrefixImage(sharedSupport: Self.sharedSupport(of: contents), imaging: imaging).image
   }

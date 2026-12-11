@@ -3,6 +3,7 @@ import Foundation
 
 /// One of Wine's processes in a prefix, as the Mac's process list shows it.
 public struct WineProcess: Sendable, Hashable {
+  /// Its process id.
   public var pid: pid_t
   /// Its executable's real path, in the version's own files.
   public var executable: String
@@ -23,6 +24,7 @@ public struct WineProcesses: Sendable {
   /// The prefix's folder and the folder it's in, real. Not used to find Wine's
   /// processes: one app has one prefix, and its programs work anywhere.
   public var prefix: String
+  /// The folder the prefix is in, real.
   public var prefixParent: String
 
   /// Wine's own system programs, which serve the server rather than a person.
@@ -31,6 +33,8 @@ public struct WineProcesses: Sendable {
     "rpcss.exe", "explorer.exe", "lsass.exe",
   ]
 
+  /// The processes of the Wine in `wineFolder`, for the prefix at `prefix`; both paths are
+  /// made real.
   public init(wineFolder: URL, prefix: URL) {
     self.wineFolder = Self.real(wineFolder)
     let prefixPath = Self.real(prefix)
@@ -38,6 +42,7 @@ public struct WineProcesses: Sendable {
     self.prefixParent = (prefixPath as NSString).deletingLastPathComponent
   }
 
+  /// The processes of an installation's Wine, in its prefix.
   public init(_ installation: WineInstallation) {
     self.init(wineFolder: installation.wine, prefix: installation.prefix)
   }

@@ -13,6 +13,7 @@ public struct WindowsPath: Sendable, Equatable {
   /// The folders and file below the drive's root, none of them `.` or `..`.
   public var segments: [String]
 
+  /// A path from its parts, already worked out.
   public init(letter: String, segments: [String]) {
     self.letter = letter
     self.segments = segments

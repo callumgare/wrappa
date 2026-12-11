@@ -156,6 +156,7 @@ public enum RosettaError: Error, Sendable, Equatable, CustomStringConvertible {
   /// which counts as the person declining macOS's offer: Launch Services' status.
   case declined(OSStatus)
 
+  /// What went wrong, as a sentence to show.
   public var description: String {
     switch self {
     case .helperMissing(let helper):

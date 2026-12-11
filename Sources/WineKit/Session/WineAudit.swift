@@ -4,24 +4,34 @@ import Foundation
 /// What an app's shadow changes from its image, files and registry values
 /// (docs/modules/wine.md § "Tools" - `audit`).
 public enum WineAudit {
+  /// How the shadow differs from the image.
   public enum Change: String, Codable, Sendable {
     case added, changed, removed
   }
 
+  /// A file the shadow changes.
   public struct File: Codable, Sendable, Equatable {
+    /// Its path in the prefix.
     public var path: String
+    /// How it differs.
     public var change: Change
   }
 
+  /// A registry value, or a whole key, the shadow changes.
   public struct Value: Codable, Sendable, Equatable {
+    /// The key's path.
     public var key: String
     /// The value's name (`@` the default); nil for a key added or removed whole.
     public var value: String?
+    /// How it differs.
     public var change: Change
   }
 
+  /// What the shadow changes, files and registry values.
   public struct Report: Codable, Sendable, Equatable {
+    /// The files changed.
     public var files: [File]
+    /// The registry's keys and values changed.
     public var registry: [Value]
   }
 

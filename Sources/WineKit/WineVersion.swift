@@ -15,6 +15,7 @@ public enum WineFeature: String, CaseIterable, Codable, Sendable, Comparable {
   case rosettaFsAddr32 = "rosetta-fs-addr32"
   case rosettaSofticeProbes = "rosetta-softice-probes"
 
+  /// Features sort by name, so a list of them is written the same way each time.
   public static func < (one: WineFeature, other: WineFeature) -> Bool {
     one.rawValue < other.rawValue
   }
@@ -24,12 +25,18 @@ public enum WineFeature: String, CaseIterable, Codable, Sendable, Comparable {
 /// (`macfixes-11.23-build4`), its archive's URL and SHA-256, whether it's a preview, and
 /// what it has (docs/modules/wine.md § "Versions and their features").
 public struct WineVersion: Codable, Sendable, Equatable, Hashable {
+  /// The build's id, `macfixes-11.23-build4`.
   public var id: String
+  /// Where its archive is downloaded from; nil for a version given without one.
   public var url: URL?
+  /// The archive's SHA-256, lower-case hex.
   public var sha256: String?
+  /// Whether it's a preview, not yet offered by default.
   public var preview: Bool
+  /// What it has.
   public var has: Set<WineFeature>
 
+  /// A version from its parts.
   public init(
     id: String, url: URL? = nil, sha256: String? = nil, preview: Bool = false,
     has: Set<WineFeature> = []
@@ -43,6 +50,7 @@ public struct WineVersion: Codable, Sendable, Equatable, Hashable {
 
   private enum CodingKeys: String, CodingKey { case id, url, sha256, preview, has }
 
+  /// Reads it from its JSON form, `preview` and `has` optional.
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     id = try container.decode(String.self, forKey: .id)
@@ -52,6 +60,7 @@ public struct WineVersion: Codable, Sendable, Equatable, Hashable {
     has = Set(try container.decodeIfPresent([WineFeature].self, forKey: .has) ?? [])
   }
 
+  /// Writes its JSON form, `preview` only when true.
   public func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(id, forKey: .id)

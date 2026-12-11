@@ -3,10 +3,12 @@ import Foundation
 /// What a registry layer owns: a key, with its subkeys and every value in them, or one
 /// value of a key (docs/modules/wine.md § "Registry layers").
 public enum RegistryOwner: Hashable, Sendable, Codable {
+  /// A key, with its subkeys and every value in them.
   case key(String)
   /// A key's one value; `@` or nil names its default.
   case value(key: String, name: String?)
 
+  /// The key owned, or whose value is owned.
   public var key: String {
     switch self {
     case .key(let key), .value(let key, _): key
@@ -15,6 +17,7 @@ public enum RegistryOwner: Hashable, Sendable, Codable {
 
   private enum CodingKeys: String, CodingKey { case key, value }
 
+  /// Reads it from its JSON form: a key as text, a value as `{"key", "value"}`.
   public init(from decoder: any Decoder) throws {
     if let key = try? decoder.singleValueContainer().decode(String.self) {
       self = .key(key)
@@ -30,6 +33,7 @@ public enum RegistryOwner: Hashable, Sendable, Codable {
     }
   }
 
+  /// Writes its JSON form, a default value's name as `@`.
   public func encode(to encoder: any Encoder) throws {
     switch self {
     case .key(let key):
@@ -45,12 +49,15 @@ public enum RegistryOwner: Hashable, Sendable, Codable {
 
 /// A registry layer: a `.reg` file regedit reads, and what it owns.
 public struct RegistryLayer: Hashable, Sendable, Codable {
+  /// The layer's `.reg` file.
   public var file: URL
+  /// The keys and values it owns.
   public var owns: [RegistryOwner]
   /// Whether each owned key's 32-bit view is owned too (`include-32-bit`, true unless
   /// given false).
   public var includes32Bit: Bool
 
+  /// A layer from its file and what it owns.
   public init(file: URL, owns: [RegistryOwner], includes32Bit: Bool = true) {
     self.file = file
     self.owns = owns
@@ -122,6 +129,7 @@ extension PerSessionKeys {
 public struct RegistryComposition: Codable, Sendable, Equatable {
   /// A value written, and the layer it came from.
   public struct Origin: Codable, Sendable, Equatable {
+    /// The value's key, by its full path.
     public var key: String
     /// The value's name; nil for the key's default.
     public var value: String?
@@ -131,12 +139,17 @@ public struct RegistryComposition: Codable, Sendable, Equatable {
 
   /// An owned value as it was composed, its data as `.reg` text.
   public struct Owned: Codable, Sendable, Equatable, Hashable {
+    /// The value's key, by its full path.
     public var key: String
+    /// The value's name; nil for the key's default.
     public var value: String?
+    /// Its data, as `.reg` text.
     public var data: String
   }
 
+  /// The layers, in the order placed.
   public var layers: [RegistryLayer]
+  /// Each value written, and the layer it came from.
   public var from: [Origin]
   /// Every value some layer takes, as composed.
   public var owned: [Owned]
@@ -269,7 +282,9 @@ public enum RegistryLayers {
 
   /// What a split changes in one layer's file.
   public struct Split: Sendable, Equatable {
+    /// The layer changed.
     public var layer: RegistryLayer
+    /// What changes in its file, in order.
     public var changes: [Change]
 
     /// The changes made to a file.

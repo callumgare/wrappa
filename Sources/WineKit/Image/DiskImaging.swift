@@ -40,6 +40,7 @@ public struct HDIUtilImaging: DiskImaging {
 
   let tools: DiskImages.Tools
 
+  /// The Mac's own `hdiutil` and `diskutil`.
   public init() {
     tools = .system
   }
@@ -49,6 +50,7 @@ public struct HDIUtilImaging: DiskImaging {
     self.tools = tools
   }
 
+  /// Makes the image with `hdiutil`, under the attach lock (``DiskImaging/makeImage(of:at:)``).
   public func makeImage(of folder: URL, at image: URL) throws {
     let scratch = image.deletingLastPathComponent()
       .appending(path: ".\(image.lastPathComponent)-\(UUID().uuidString).sparseimage")
@@ -75,6 +77,8 @@ public struct HDIUtilImaging: DiskImaging {
     }
   }
 
+  /// Attaches it with `hdiutil`, under the attach lock
+  /// (``DiskImaging/attach(_:shadow:at:)``).
   public func attach(_ image: URL, shadow: URL?, at mountPoint: URL) throws {
     try FileManager.default.createDirectory(at: mountPoint, withIntermediateDirectories: true)
     var options = ["-nobrowse", "-noautoopen"]
@@ -99,6 +103,8 @@ public struct HDIUtilImaging: DiskImaging {
     }
   }
 
+  /// Detaches it with `hdiutil`, under the attach lock
+  /// (``DiskImaging/detach(_:image:)``).
   @discardableResult
   public func detach(_ mountPoint: URL, image: URL?) throws -> Bool {
     do {
@@ -131,6 +137,7 @@ public struct HDIUtilImaging: DiskImaging {
     }
   }
 
+  /// Whether `hdiutil info` shows an image at the mount point; true when it can't tell.
   public func isAttached(at mountPoint: URL) -> Bool {
     guard let devices = try? DiskImages.attachedDevices(mountedAt: mountPoint, tools: tools) else {
       return true

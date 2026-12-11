@@ -56,11 +56,17 @@ public struct WineAppPrefix: Sendable {
 /// The app's shadows on this Mac: listing them, and removing one
 /// (docs/modules/wine.md § "Tools" - `shadows`).
 public enum WineShadows {
+  /// One shadow, as listed.
   public struct Shadow: Codable, Sendable, Equatable {
+    /// The SHA-256 of the image it's a shadow of, which names it.
     public var hash: String
+    /// Its size on disk, in bytes.
     public var size: Int
+    /// Its path.
     public var path: String
+    /// Whether its image is the app's, or one of its other copies'.
     public var inApp: Bool
+    /// Whether it's attached now, in the app's open session.
     public var attached: Bool
 
     private enum CodingKeys: String, CodingKey {

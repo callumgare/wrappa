@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.own-launcher
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $HELPER SharedSupport/wine/lib/fake/game.exe
+  ADD $HELPER SharedSupport/wine/lib/fake/overlay.exe
+  ADD $HELPER MacOS/own-launcher
+  APP --executable=MacOS/own-launcher \
+      --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
+END

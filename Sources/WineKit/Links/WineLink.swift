@@ -24,6 +24,7 @@ public struct WineLink: Codable, Sendable, Equatable {
 
   /// The folder linked to: a store's, or one in the app.
   public var source: String
+  /// The folder in the prefix the link is placed at.
   public var target: Target
   /// Where what the target held is set aside while the link is in place.
   public var setAside: String

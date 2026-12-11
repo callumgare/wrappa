@@ -1414,7 +1414,18 @@ The record is JSON (clarified 2026-12-11):
   both formats ("wine-prefix.json is format 2, and this WineKit reads
   format 1"), unless the library can migrate it
   ([The prefix](#the-prefix): `--unpack`). A record that isn't JSON, or
-  lacks a field, is refused, naming the file.
+  lacks a field, is refused, naming the file. Migrating, exactly
+  (clarified 2026-12-12): the library has a step from each older format
+  to the next, changing the record and the prefix's folder; a record of
+  an older format is migrated as it's read, in memory, step by step to
+  the library's format, and refused, naming both formats, when a step is
+  missing (or it's newer). The prefix itself is migrated by the same
+  steps once it's attached at launch, so in its shadow, which then holds
+  `.wine-prefix-format`, the format it has reached, so it's migrated once
+  per shadow, not at every launch; and by `--unpack`, once copied out,
+  the end of the build packing it again in the library's format. Format 1
+  is the first, so there are no steps yet, and any other format is
+  refused.
 - **`wine`** is the version packed with and its features, by name, sorted.
 - **`image`'s `sha256`** is the SHA-256 of `wine-prefix.dmg`'s bytes, in
   lower-case hex.
@@ -1672,7 +1683,10 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
   `--remove=<hash>` removes one, holding the `prefix-data` store's lock,
   and refuses the shadow of an image that's attached.
 - **They run unsandboxed**, as any tool does, and are the library's
-  functions, which a caller's own tools can call too.
+  functions, which a caller's own tools can call too. The library is
+  given the `prefix-data` store's folder and holds no lock: the module's
+  tools find the store and take its lock themselves, as a caller's would
+  (clarified 2026-12-12).
 - **Exactly** (clarified 2026-12-12, the M6 plan's Q20):
   - **`<app>`** is the app's path; its bundle id says where its
     `prefix-data` store is ([Its stores](#its-stores)), in the home
@@ -1748,6 +1762,99 @@ APP --executable=MacOS/second-chance-launcher \
   giving a program the caller's environment variables and plugins, and
   naming leftovers ([The libraries](#the-libraries)). A build has no
   watchable for a Windows process, and the runner no `--env`.
+
+```swift
+import RosettaKit
+import WineKit
+import WrappaRuntime
+
+let app = Bundle.main.bundleURL
+let prefixData = try StoreLocation(app: app, named: "wine::prefix-data")
+try prefixData.prepare()
+let lock = try await StoreLock.take(for: prefixData, holder: .app(bundleID))
+try prefixData.complete()
+// … the same for wine::temp and wine::gstreamer
+let rosetta = RosettaInstaller()
+try await rosetta.waitUntilInstalled(
+  openingHelper: app.appending(path: "Contents/" + RosettaInstaller.helperPath))
+let session = try WineLaunchSession(
+  app: app, prefixData: prefixData.contents, temp: temp.contents)
+try await session.open(log: log)
+let watching = session.watchSaves(log: log)
+try session.placeLink(from: saves.contents, to: #"C:\Game\Saves"#)
+let programs = WinePrograms(
+  session: session, gstreamer: gstreamer.contents, variables: ["SteamAppId": "1234"])
+try await programs.startDesktop()
+let launcher = try await programs.start(#"C:\Game\launcher.exe"#, accessory: true)
+let game = await programs.waitForProcess(named: "game.exe")
+try await programs.shutDown(leftovers: ["gameoverlayui.exe"])
+watching.cancel()
+try await session.close(log: log)
+lock.release()
+```
+
+Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
+`docs/wine.md` and `docs/modules.md`):
+
+- **The session** is `WineLaunchSession`, opened and closed by the same
+  code the module's launch half runs ([At launch](#at-launch)): given the
+  app, the `prefix-data` store's folder with its lock held, and the `temp`
+  store's folder. It takes no lock, and requires no Rosetta: the caller
+  checks for Rosetta first, through `RosettaKit`, as the module does
+  through the rosetta module. While it's open, the caller watches Wine's
+  saves (`watchSaves`, every two seconds, as the module does) until it
+  closes it.
+- **Links and registry layers in code**: a link to a store's folder, or
+  read-only to a folder in the app, at a Windows path (a folder, or the
+  files in it a pattern matches), placed and removed through the
+  session's record as a `wine::link` mount's are; a registry layer (its
+  file and what it owns) added and removed as a `wine::registry` mount's
+  is, refused while any of Wine's processes runs ([Links](#links),
+  [Registry layers](#registry-layers)).
+- **`WINE::DRIVE`'s launch form as a call**: `WineLaunchDrive`, its folder
+  a store's (given as a folder), a Windows path on `C:`, a path of the
+  Mac's or a folder in the app, with the same letters, seed, label, serial
+  and refusals as `WINE::DRIVE` in a `LAUNCH` ([Drives](#drives)), placed
+  in the open session and removed at its close or by the caller.
+- **The runner's launch options as values**: `WineLaunchOptions`, read
+  from the options' text (`["clear": "C:\\x.tmp"]`) and checked as the
+  runner checks them, or set field by field. `clear` and `cleanExit` do
+  what they do for a `RUN`; `displayMode` is refused when a program is
+  run with it; the rest are listed as doing nothing (`inert`), as the
+  library has no in-process helpers ([Running programs](#running-programs)).
+- **Running programs**: `WinePrograms`, on the open session, gives each
+  program Wine's whole environment for the attached image
+  ([Running programs](#running-programs)), with `GST_REGISTRY` in the
+  `gstreamer` store's folder the caller gives, its own variables over it
+  (never `WINEPREFIX` or `USER`) and its plugins in `WINEMAC_PLUGINS` with
+  `plugin-hook` (none without it). It starts Wine's desktop
+  (`wine wineboot`), and a program read as the runner reads a `RUN`'s
+  command, its launch options' paths cleared first; a program's output
+  and errors are streamed a line at a time as it writes them, and
+  whether it found no display is told, for the caller to run it again.
+  It doesn't wait for leftovers by itself: the caller waits for a Windows
+  process by its exe's name (matched without case, the last part of its
+  Windows path), or until only system programs and the leftovers it names
+  are left, and shuts Wine down naming its leftovers
+  ([Sharing a Wine server](#sharing-a-wine-server)).
+- **Accessories**: a program other than the main one is kept as an
+  accessory, with no Dock icon and never brought to the front, on a
+  version with `activation-policy`: one the caller starts, with
+  `WINEMAC_ACTIVATION_POLICY=accessory` in its environment (and so what it
+  starts), as a build gives every program; or one it doesn't start itself
+  (a game manager's), by its exe's name, with
+  `HKCU\Software\Wine\AppDefaults\<exe>\Mac Driver` `ActivationPolicy`
+  set to `accessory` in the prefix's registry (so in the shadow), while
+  Wine isn't running. Without `activation-policy`, the variable isn't set
+  and the registry form is refused.
+- **Migrating a prefix of an older format**: see
+  [Packing](#packing). The library opens a prefix of an older format by
+  migrating it, and refuses one of a format it can't.
+- **Shadows and tools**: `WineAppPrefix` finds an app's shadow from the
+  `prefix-data` store's folder the caller gives; `WineShadows` lists and
+  removes shadows, and `WineAudit` audits one, as the module's tools do
+  ([Tools](#tools)), the caller holding the store's lock for a removal or
+  an audit, as the tools do.
 
 ## What isn't the module's
 

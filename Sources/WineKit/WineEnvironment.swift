@@ -13,9 +13,12 @@ public struct WineInstallation: Sendable, Equatable {
   /// The prefix: `SharedSupport/wine-prefix` in the tree at build, the attached image's
   /// mount point at launch.
   public var prefix: URL
+  /// What the app's version of Wine has.
   public var features: Set<WineFeature>
+  /// Whether Wine runs at build or at launch.
   public var phase: Phase
 
+  /// Wine in `contents`, its prefix at `prefix`.
   public init(contents: URL, prefix: URL, features: Set<WineFeature>, phase: Phase) {
     self.contents = contents
     self.prefix = prefix

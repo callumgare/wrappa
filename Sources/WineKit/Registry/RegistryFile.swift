@@ -18,9 +18,12 @@ public enum RegistryData: Equatable, Hashable, Sendable {
 
 /// A value in a key: its name (nil for the key's default, `@`) and its data.
 public struct RegistryValue: Equatable, Hashable, Sendable {
+  /// Its name; nil for the key's default.
   public var name: String?
+  /// Its data.
   public var data: RegistryData
 
+  /// A value from its name and data.
   public init(name: String?, data: RegistryData) {
     self.name = name
     self.data = data
@@ -38,12 +41,14 @@ public struct RegistryKey: Equatable, Sendable {
   /// The key's path: relative to the file's root in Wine's own files, from its root
   /// (`HKEY_CURRENT_USER\…`) in a file regedit reads.
   public var path: String
+  /// Its values, in the file's order.
   public var values: [RegistryValue]
   /// What Wine writes after a key's name (its time, in seconds), kept as read.
   public var stamp: String?
   /// Wine's `#` lines under a key (`#time=…`, `#class=…`, `#link`), kept as read.
   public var notes: [String]
 
+  /// A key from its parts.
   public init(
     path: String, values: [RegistryValue] = [], stamp: String? = nil, notes: [String] = []
   ) {
@@ -83,7 +88,9 @@ public struct RegistryKey: Equatable, Sendable {
 /// One entry of a `.reg` file: a key with values, or, in a file regedit reads, a key
 /// deleted (`[-key]`).
 public enum RegistryEntry: Equatable, Sendable {
+  /// A key and its values.
   case key(RegistryKey)
+  /// A key deleted, by its path, with everything beneath it.
   case deleteKey(String)
 }
 
@@ -93,6 +100,7 @@ public enum RegistryEntry: Equatable, Sendable {
 /// lines, are written back as read, though not always byte for byte
 /// (docs/modules/wine.md § "Editing the registry").
 public struct RegistryFile: Equatable, Sendable {
+  /// Which kind of `.reg` file it is.
   public enum Dialect: Equatable, Sendable {
     /// Wine's own, with what came before its first key (its root and `#arch`) kept.
     case wine(header: String)
@@ -102,9 +110,12 @@ public struct RegistryFile: Equatable, Sendable {
     case regedit5
   }
 
+  /// Which kind of `.reg` file it is.
   public var dialect: Dialect
+  /// Its keys, and keys deleted, in the file's order.
   public var entries: [RegistryEntry]
 
+  /// A file from its dialect and entries.
   public init(dialect: Dialect, entries: [RegistryEntry] = []) {
     self.dialect = dialect
     self.entries = entries

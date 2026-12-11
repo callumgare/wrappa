@@ -3,14 +3,18 @@ import Foundation
 
 /// A Wine program to start: `wine`, `wineserver` or one of the version's own.
 public struct WineProgramLaunch: Sendable, Equatable {
+  /// The program to run.
   public var executable: URL
+  /// Its arguments.
   public var arguments: [String]
   /// Its whole environment, as `WineEnvironment.make` gives it.
   public var environment: [String: String]
+  /// The folder it starts in; nil leaves the runner's own.
   public var workingFolder: URL?
   /// A file its output and errors are added to; nil sends them nowhere.
   public var output: URL?
 
+  /// A program to start, from its parts.
   public init(
     executable: URL, arguments: [String], environment: [String: String],
     workingFolder: URL? = nil, output: URL? = nil
@@ -106,8 +110,10 @@ extension WineProgramRunner {
 
 /// Starts Wine's programs as plain processes: at launch, and in a caller's own launcher.
 public struct PlainWineProgramRunner: WineProgramRunner {
+  /// The runner; it has nothing to configure.
   public init() {}
 
+  /// Starts the program as a `Process`, its output and errors added to `launch.output`.
   public func start(_ launch: WineProgramLaunch) throws -> any RunningWineProgram {
     let process = Process()
     process.executableURL = launch.executable

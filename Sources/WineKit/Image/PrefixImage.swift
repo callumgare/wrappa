@@ -18,17 +18,22 @@ public struct PrefixImage: Sendable {
 
   /// `SharedSupport`, which holds the prefix's folder, or its image and record.
   public var sharedSupport: URL
+  /// What makes and attaches the image.
   public var imaging: any DiskImaging
 
+  /// The prefix in `sharedSupport`.
   public init(sharedSupport: URL, imaging: any DiskImaging) {
     self.sharedSupport = sharedSupport
     self.imaging = imaging
   }
 
+  /// The prefix's folder, `SharedSupport/wine-prefix`.
   public var folder: URL {
     sharedSupport.appending(path: Self.folderName, directoryHint: .isDirectory)
   }
+  /// The image, `SharedSupport/wine-prefix.dmg`.
   public var image: URL { sharedSupport.appending(path: Self.imageName) }
+  /// The record beside the image, `SharedSupport/wine-prefix.json`.
   public var record: URL { sharedSupport.appending(path: PrefixRecord.fileName) }
 
   /// Packs the prefix's folder into the image, removes the folder, and writes the record

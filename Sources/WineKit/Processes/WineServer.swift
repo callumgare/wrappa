@@ -15,6 +15,7 @@ public struct WineServer: Sendable {
     /// How often the process list is read.
     public var poll: TimeInterval
 
+    /// The periods, in seconds.
     public init(grace: TimeInterval = 5, stop: TimeInterval = 5, poll: TimeInterval = 0.1) {
       self.grace = grace
       self.stop = stop
@@ -30,6 +31,7 @@ public struct WineServer: Sendable {
       case byItself = "by-itself", killed, killed9, notSeen = "not-seen"
     }
 
+    /// How the server ended.
     public var ending: Ending
     /// The processes killed with `SIGKILL`, by Windows name.
     public var killed: [String]
@@ -37,7 +39,9 @@ public struct WineServer: Sendable {
     public var stretched: Bool
   }
 
+  /// The Wine shut down, and its prefix.
   public var installation: WineInstallation
+  /// What runs `wineserver -w`, `-k` and `-k9`.
   public var runner: any WineProgramRunner
   /// The environment Wine's programs get (`WineEnvironment.make`), which names the
   /// prefix.
@@ -46,6 +50,7 @@ public struct WineServer: Sendable {
   /// overlay), by Windows name: a session with only these and system programs left is
   /// done.
   public var leftovers: Set<String>
+  /// How long each stage is waited for.
   public var periods: Periods
   /// Whether the Mac is heavily loaded now; each wait is three times as long when it is.
   public var isHeavilyLoaded: @Sendable () -> Bool
@@ -53,6 +58,7 @@ public struct WineServer: Sendable {
   /// the prefix.
   public var processes: WineProcesses
 
+  /// Shutting down an installation's Wine, its processes found in its prefix.
   public init(
     installation: WineInstallation, runner: any WineProgramRunner,
     environment: [String: String], leftovers: Set<String> = [], periods: Periods = Periods(),

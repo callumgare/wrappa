@@ -10,8 +10,11 @@ public struct WineDrive: Codable, Sendable, Equatable {
   /// What its link leads to: a relative path for a folder in the prefix, in the app or a
   /// store; an absolute one for a path of the Mac's.
   public var link: String
+  /// Whether Wine sees it as a CD-ROM.
   public var cdrom: Bool
+  /// Its volume label, if it's given one.
   public var label: String?
+  /// Its serial number, if it's given one.
   public var serial: String?
   /// What its letter linked to before it was placed, when it replaced a drive the image
   /// has (a launch's drive over a build's), which its removal puts back; nil when the
@@ -20,6 +23,7 @@ public struct WineDrive: Codable, Sendable, Equatable {
   /// Whether the drive it replaced was a CD-ROM.
   public var replacedCDROM: Bool?
 
+  /// A drive from its parts, its letter lower-cased, replacing nothing yet.
   public init(
     letter: String, link: String, cdrom: Bool = false, label: String? = nil,
     serial: String? = nil

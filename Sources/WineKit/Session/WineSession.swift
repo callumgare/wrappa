@@ -12,10 +12,14 @@ public struct WineSession: Sendable {
   public struct State: Codable, Sendable, Equatable {
     /// The image attached, if the session attached one.
     public struct Attachment: Codable, Sendable, Equatable {
+      /// The image's path.
       public var image: String
+      /// The shadow's path; nil when attached read-only.
       public var shadow: String?
+      /// Where it's attached.
       public var mountPoint: String
 
+      /// An attachment, its paths kept as text.
       public init(image: URL, shadow: URL?, mountPoint: URL) {
         self.image = image.path(percentEncoded: false)
         self.shadow = shadow?.path(percentEncoded: false)
@@ -23,6 +27,7 @@ public struct WineSession: Sendable {
       }
     }
 
+    /// The image attached now, if any.
     public var attached: Attachment?
     /// The image and shadow what's left (links, drives, the registry's composition)
     /// belongs to, once a close detached that image with some of it left undone: the
@@ -40,6 +45,7 @@ public struct WineSession: Sendable {
     /// What came from where in the registry, when layers were composed.
     public var registry: RegistryComposition?
 
+    /// A state from its parts; empty by default.
     public init(
       attached: Attachment? = nil, links: [WineLink] = [], drives: [WineDrive] = [],
       registrySaved: [String: Double] = [:], registry: RegistryComposition? = nil,
@@ -61,11 +67,15 @@ public struct WineSession: Sendable {
     public var hasLeftovers: Bool { !links.isEmpty || !drives.isEmpty || registry != nil }
   }
 
+  /// The state's file, in the session's folder.
   public static let fileName = "session.json"
+  /// The file locked while the state is read and changed, in the session's folder.
   public static let lockName = "session.lock"
 
+  /// The folder the state is kept in.
   public var folder: URL
 
+  /// The session kept in `folder`.
   public init(folder: URL) {
     self.folder = folder
   }
