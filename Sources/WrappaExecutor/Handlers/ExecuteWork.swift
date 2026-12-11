@@ -330,14 +330,14 @@ package enum ExecuteWork {
     onStarted: @Sendable (pid_t) -> Void = { _ in },
     sparing: (@Sendable () -> Set<pid_t>)? = nil
   ) async throws -> JSONValue {
-    let process = try await HandlerProcess.start(
+    let process = try await HandlerChannels.start(
       implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
       environment: environment, log: log, output: output, temporaryRoot: request.temp,
       helloTimeLimit: helloTimeLimit)
     // What its work handed over outlives it, though it's in its session:
     // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
     if let sparing { process.spare(sparing) }
-    onStarted(process.pid)
+    if let pid = process.processID { onStarted(pid) }
     let answer: HandlerAnswer
     do {
       // A refusal that ends the work (a pid that isn't its own) cancels it at once.
@@ -363,7 +363,7 @@ package enum ExecuteWork {
         throw CancellationError()
       }
     } catch is Aborted {
-      await process.end()
+      await process.endChannel()
       let failures = await responder.failures()
       let told = await responder.failuresTold()
       throw ExecuteFailed(
@@ -371,14 +371,14 @@ package enum ExecuteWork {
     } catch {
       // Ending it cancels what it asked for and waits for it: a build interrupted, or
       // work that failed, leaves no call running.
-      await process.end()
+      await process.endChannel()
       throw error
     }
     // docs/extensions/extension-protocol.md § "The handler's requests" - it answers once
     // its own requests are answered; one still being answered fails the step, and is
     // cancelled, and ended, before the step is.
     let unanswered = answer.unansweredWhenRead
-    await process.end()
+    await process.endChannel()
     var failures = await responder.failures()
     var told = await responder.failuresTold()
     var more: [String] = []

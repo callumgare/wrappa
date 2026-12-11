@@ -3,5 +3,7 @@
 set -euo pipefail
 cd "${0:A:h}/.."
 swift format --in-place --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests
-# What's under Sources/ may have changed: the builder's revision follows it.
+# A core module's generated Swift follows its files and handlers (written formatted),
+# and what's under Sources/ may have changed: the builder's revision follows it.
+Scripts/rebuild-core-modules
 Scripts/rebuild-revision

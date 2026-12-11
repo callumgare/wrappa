@@ -40,6 +40,12 @@ package struct PlanningRequest: Sendable {
   /// unpacker that matches by them is chosen while planning
   /// (docs/extensions/extension-points.md § "Which one is used"); nil when it isn't there.
   package var cachedFirstBytes: (@Sendable (String) -> [UInt8]?)?
+  /// The core modules the program using wrappa includes, by name: what `USE <name>` reads
+  /// (docs/modules/overview.md § "Core modules").
+  package var coreModules: [String: CoreModuleText] = [:]
+
+  /// The core modules' handlers, which their Wrappfiles' `REGISTER`s name.
+  package var coreHandlers: [CoreHandlerSet] { coreModules.values.map(\.handlers) }
 
   package init(
     wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,

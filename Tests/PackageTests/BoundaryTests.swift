@@ -15,7 +15,7 @@ import WrappaTestSupport
       closure == [
         "wrappa-launcher", "WrappaLaunch", "WrappaExecutor", "WrappaCoreInstructions",
         "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
-        "WrappaLauncherRevision",
+        "WrappaLauncherRevision", "WrappaCoreModules", "WrappaTestcoreHandlers",
       ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
@@ -33,7 +33,9 @@ import WrappaTestSupport
   /// values beside them never import it, so they're tested without windows.
   @Test func onlyTheLauncherTargetMayUseAppKit() throws {
     let package = try Self.package.get()
-    for target in ["WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime"] {
+    for target in [
+      "WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime", "WrappaCoreModules",
+    ] {
       let folder = Repo.root.appending(path: try #require(package.paths[target]))
       for file in try swiftFiles(in: folder) {
         let text = try String(contentsOf: file, encoding: .utf8)
@@ -86,11 +88,51 @@ import WrappaTestSupport
   /// test executables' own implicit products, which `swift test` builds beside the tests.
   @Test func theTestHandlerIsNeverAProduct() throws {
     let package = try Self.package.get()
-    let testExecutables: Set = ["wrappa-test-handler", "wrappa-test-helper"]
-    for target in ["wrappa-test-handler", "WrappaTestHandlerTypes", "wrappa-test-helper"] {
+    let testExecutables: Set = [
+      "wrappa-test-handler", "wrappa-test-helper", "wrappa-testcore-handler",
+    ]
+    for target in [
+      "wrappa-test-handler", "WrappaTestHandlerTypes", "wrappa-test-helper",
+      "wrappa-testcore-handler",
+    ] {
       let memberships = try #require(package.productMemberships[target], "\(target) is a target")
       #expect(
         Set(memberships).isSubset(of: testExecutables), "\(target) is in \(memberships)")
+    }
+  }
+
+  /// The core modules' table depends on their handlers and what they're written against
+  /// alone, and the handlers on the kit alone, as a third party's program would.
+  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  @Test func theCoreModulesTableNeedsOnlyTheirHandlers() throws {
+    let package = try Self.package.get()
+    #expect(
+      package.closure(of: "WrappaCoreModules") == [
+        "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
+        "WrappaTestcoreHandlers",
+      ])
+    #expect(
+      package.closure(of: "WrappaTestcoreHandlers") == [
+        "WrappaTestcoreHandlers", "WrappaExtensionKit",
+      ])
+  }
+
+  /// testcore, a core module only tests have, is in debug builds alone: its handlers, its
+  /// program and its `CoreModule` type are each wholly inside `#if DEBUG`, so a release
+  /// build of wrappa, its launcher or the CLI has none of it.
+  /// @see docs/implementation-notes.md § "Testing core modules"
+  @Test func testcoreIsInDebugBuildsAlone() throws {
+    let files =
+      try swiftFiles(in: Repo.root.appending(path: "Tests/WrappaTestcoreHandlers"))
+      + swiftFiles(in: Repo.root.appending(path: "Tests/WrappaTestcoreHandler"))
+      + [Repo.root.appending(path: "Sources/Wrappa/CoreModules/Testcore.swift")]
+    #expect(files.count >= 3)
+    for file in files {
+      let code = try String(contentsOf: file, encoding: .utf8).split(separator: "\n")
+        .map { $0.trimmingCharacters(in: .whitespaces) }
+        .filter { !$0.isEmpty && !$0.hasPrefix("//") }
+      #expect(code.first == "#if DEBUG", "\(file.lastPathComponent) starts outside #if DEBUG")
+      #expect(code.last == "#endif", "\(file.lastPathComponent) ends outside #if DEBUG")
     }
   }
 

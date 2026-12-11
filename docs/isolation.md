@@ -373,7 +373,27 @@ any
 
 A [core module](glossary.md#core-module)'s executable handlers, and wrappa's own, run inside wrappa,
 not a sandbox. They declare what they need the same way, and wrappa's code
-holds them to it.
+holds them to it (clarified 2026-12-11):
+
+- **What they reach outside the tree, they reach through what wrappa
+  gives them.** A path of the Mac's, a URL or a program their work asks
+  for that its step didn't declare is refused, as a sandbox would refuse
+  it; a download is wrappa's, as anyone's is.
+- **The programs they start run under `sandbox-exec`**, with the profile
+  their step's needs make, as a third party's whole process does, their
+  output the step's. At launch, as any launch step's, they run
+  unsandboxed ([At launch](#at-launch)).
+- **What only a core module may do is named, one capability at a time**,
+  given by a context only wrappa's own code gets, never by a need, so a
+  third party's handler can't ask for it in v1: the rules Wine's server
+  and the window server need beside a step's own, for the Wine programs
+  the wine module starts; running `hdiutil`, which can't run in a step's
+  sandbox, and signalling its own Wine processes to shut Wine down, from
+  wrappa itself; and telling a launch's loading window what it waits for.
+  What a capability allows is listed with the module that uses it
+  ([modules/wine.md](modules/wine.md)), and none is recorded in the plan.
+- **They can't be ended as a process can**: their work stops when it's
+  cancelled, as wrappa's own code does.
 
 ## Network access
 

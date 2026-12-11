@@ -108,7 +108,7 @@ extension Planning {
       editor.implementation = try? HandlerImplementation.read(
         path: path, checksum: options["checksum"]?.first, folder: program.files[file].folder,
         access: request.access, arch: request.mac.arch, searchPath: request.searchPath,
-        copies: request.handlerCopies)
+        copies: request.handlerCopies, core: request.coreHandlers)
     }
     return editor
   }

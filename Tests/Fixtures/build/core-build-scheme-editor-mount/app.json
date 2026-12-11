@@ -1,0 +1,13 @@
+{
+  "files": {
+    "Resources/a.txt": {
+      "contents": "TC A.TXT\n"
+    },
+    "Resources/seen.txt": {
+      "contents": "scratch\n"
+    },
+    "Resources/scratch": {
+      "$absent": true
+    }
+  }
+}

@@ -33,6 +33,9 @@ package struct HandlerImplementation: Sendable, Hashable {
   /// (docs/extensions/executable-handlers.md § "Registering one"). Nil for one given
   /// straight (in tests, and a launch's copy in the app).
   package var runs: String?
+  /// A core module's handlers, served in-process, not a program: `program` then names
+  /// nothing on disk (docs/extensions/executable-handlers.md § "Registering one").
+  package var core: CoreHandlerSet?
 
   package init(
     program: URL, shown: String, checksum: String?, reads: [URL], exact: [URL] = [],
@@ -85,6 +88,23 @@ package struct HandlerFailure: Error, Sendable, Hashable, CustomStringConvertibl
 }
 
 extension HandlerImplementation {
+  /// A core module's `REGISTER` names the module's own folder, `./Handlers/`, compiled
+  /// into wrappa: nothing is read. Nil when the registering file isn't a core module's.
+  /// docs/extensions/executable-handlers.md § "Registering one".
+  private static func coreHandlers(
+    path: String, checksum: String?, folder: URL, core: [CoreHandlerSet]
+  ) throws(HandlerFailure) -> HandlerImplementation? {
+    guard let set = CoreModuleText.module(in: folder, of: core) else { return nil }
+    let plain = path.hasSuffix("/") ? path : path + "/"
+    guard plain == CoreModuleText.handlersPath, checksum == nil else {
+      throw HandlerFailure(
+        "handler-unusable",
+        "the core module \(set.module) registers its handlers at "
+          + "\(CoreModuleText.handlersPath), with no --checksum: \(path) isn't one of its")
+    }
+    return .core(set)
+  }
+
   /// Reads a `REGISTER`'s path: relative in the registering file's folder, read only when
   /// the build allows it, pinned by `checksum`, or (in `access`) inside an input's path; an
   /// executable, a script whose interpreter is found as a `RUN`'s program is, or an
@@ -95,8 +115,11 @@ extension HandlerImplementation {
   /// what was checked, however the file at its path changes later.
   package static func read(
     path: String, checksum: String?, folder: URL, access: Access, arch: String,
-    searchPath: [String], copies: HandlerCopies? = nil
+    searchPath: [String], copies: HandlerCopies? = nil, core: [CoreHandlerSet] = []
   ) throws(HandlerFailure) -> HandlerImplementation {
+    if let found = try coreHandlers(path: path, checksum: checksum, folder: folder, core: core) {
+      return found
+    }
     let shown = HostPath.full(path, folder: folder)
     var full = URL(fileURLWithPath: shown)
     // Not allowed is said the same whether or not it's there.

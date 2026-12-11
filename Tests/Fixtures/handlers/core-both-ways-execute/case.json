@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/implementation-notes.md § \"Code instructions\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
+    "docs/extensions/extension-protocol.md § \"The actions\""
+  ],
+  "about": "STAMP's work done either way: it triggers its signal, then answers, having written the tree.",
+  "do": "core"
+}

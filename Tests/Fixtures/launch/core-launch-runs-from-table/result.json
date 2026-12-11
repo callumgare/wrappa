@@ -1,0 +1,18 @@
+{
+  "exit-status": 0,
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "stamped Resources/launched.txt"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$APP/Contents/Resources/launched.txt": {
+      "type": "file",
+      "contents": "launched\n"
+    }
+  }
+}

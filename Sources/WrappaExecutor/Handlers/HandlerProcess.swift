@@ -340,7 +340,7 @@ package final class HandlerProcess: @unchecked Sendable {
   }
 
   /// A failure naming the handler, with the last lines it wrote.
-  func failure(_ what: String) -> HandlerFailure {
+  package func failure(_ what: String) -> HandlerFailure {
     var message = "the handler \(implementation.shown) \(what)"
     let last = lock.withLock { lines }
     if !last.isEmpty {

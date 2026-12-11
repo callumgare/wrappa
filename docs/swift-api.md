@@ -48,8 +48,12 @@ let wrappa = try Wrappa(configuration: .init(
   are safe across processes already ([wrappfile/stores.md](wrappfile/stores.md),
   [building/caching.md](building/caching.md)).
 - **Core modules are products of their own** (`WrappaWine`, …), linked by a
-  caller that uses them. A Wrappfile's `USE wine` fails, saying so, when
-  the caller didn't link it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules)).
+  caller that uses them, and given in `coreModules:` (each a `CoreModule`
+  type). A core module brings the core modules it uses: `Wine.self` brings
+  `Rosetta`, as `wine` uses `rosetta`. A Wrappfile's `USE` of one the
+  caller didn't give fails `unknown-module`, saying the program using
+  wrappa doesn't include it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules);
+  clarified 2026-12-11). The `wrappa` CLI gives them all.
 - **`caches: .standard`** is the places [building/caching.md](building/caching.md)
   names: the layer cache in the account's caches folder, the
   [download cache](building/caching.md#the-download-cache) shared by every

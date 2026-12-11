@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-build-calls
+TESTCORE::STAMP --call Resources/a.txt
+LAUNCH /usr/bin/true

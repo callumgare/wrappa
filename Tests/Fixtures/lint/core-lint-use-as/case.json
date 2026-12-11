@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - its name is its own: USE wine names it wine, unless AS gives another",
+    "docs/modules/overview.md § \"Its namespace\""
+  ],
+  "about": "USE testcore AS t names the core module t: its instruction is T::STAMP, and TESTCORE::STAMP names nothing.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

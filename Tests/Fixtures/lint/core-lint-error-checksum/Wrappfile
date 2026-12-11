@@ -1,0 +1,4 @@
+USE --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 testcore
+APP --default-id=com.example.core-lint-checksum
+RUN echo hi
+LAUNCH /usr/bin/true

@@ -84,16 +84,20 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   only an execute step's: clarified 2026-12-10). Like every check in isolation,
   this guards against accidents: a file changed between its hash and its
   run isn't caught.
-- **A core module's** names a Swift package in the module's own folder,
-  compiled when wrappa itself is, and part of it
+- **A core module's** names the module's own folder of Swift,
+  `./Handlers/`, with no `--checksum`: compiled when wrappa itself is, and
+  part of it, so nothing is read, hashed or sandboxed to ask it
   ([modules/overview.md § "Core modules"](../modules/overview.md#core-modules)).
+  Every handler the module registers is in that one folder, and the
+  revision wrappa gives it covers the folder and what it compiles against
+  (the kit, the module's library) (clarified 2026-12-11).
 - **One program can serve several registrations**, of one extension point
   or several: each request names the extension point it's for and the name
   it was registered under, if it has one
   ([extension-protocol.md § "Requests and responses"](extension-protocol.md#requests-and-responses)).
-  The wine module's `bin/wine-handler` is its tools `audit` and `shadows`,
-  its editor and its mount types. Registering it for one it doesn't serve
-  fails when it's first asked.
+  The wine module's `./Handlers/` is its tools `audit` and `shadows`,
+  its editor and its mount types, among others (clarified 2026-12-11).
+  Registering it for one it doesn't serve fails when it's first asked.
 
 ## When it's asked
 
@@ -600,7 +604,12 @@ instruction's steps run when the app is opened, by the app's launcher.
   is copied, keeping its name, with mode 755, to
   `Resources/wrappa/handlers/<sha256>/`, `<sha256>` that file's own
   SHA-256, so two uses of it are one copy; a core module's is part of the
-  launcher already. The launch records which. Nothing beside it is copied:
+  launcher already, and nothing is copied for it. The launch records which:
+  a core module's by its module, path and revision
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  and a launcher whose revision of it isn't the plan's fails the step that
+  would run it (`step-failed`), naming the module, the path and both
+  revisions (clarified 2026-12-11). Nothing beside it is copied:
   a script that reads its sibling files, or a program that loads its own
   libraries from beside it, finds them missing at launch, so a handler
   used in a launch is one self-contained file.

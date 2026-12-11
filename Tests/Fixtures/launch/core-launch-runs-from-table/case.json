@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a core module's is part of the launcher already; it runs as a launch's RUN does",
+    "docs/isolation.md § \"At launch\"",
+    "docs/app-runtime.md § \"Logs\""
+  ],
+  "about": "A launch's core module instruction runs from the launcher's own table, unsandboxed: its work writes in the app, and the program it runs writes to the launch's log.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

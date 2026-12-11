@@ -220,17 +220,30 @@ STORE prefix-data --key=com.example.wine.prefix-data
 
 A **core module** is one that ships with wrappa, imported by its name alone
 (`USE wine`), with no file to find. Nothing needs allowing to read it, and
-every program built on the wrappa package has the same ones.
+every program built on the wrappa package that includes one has the same
+one.
 
 - **It's written as any module is**: a Wrappfile, and its [code
-  instructions](../extensions/executable-handlers.md) as Swift packages in its
-  own folder (`REGISTER INSTRUCTION install ./Install/`).
+  instructions](../extensions/executable-handlers.md) and other handlers as
+  Swift in its own folder, compiled into wrappa. It registers them all at
+  that one folder, with no `--checksum`
+  (`REGISTER INSTRUCTION install ./Handlers/`), as one program serves
+  several registrations, told apart by what each request names
+  ([extensions/executable-handlers.md § "Registering one"](../extensions/executable-handlers.md#registering-one);
+  clarified 2026-12-11).
 - **It's part of wrappa**, built into it, so it's the version of the wrappa
   that builds. Its code instructions run inside wrappa, and a layer's key
   holds wrappa's revision of each one it ran
   ([building/layers.md](../building/layers.md)).
 - **Its name is its own**: `USE wine` names it `wine`, unless `AS` gives
-  another. `DIRECTLY` and `--checksum` aren't taken.
+  another. `DIRECTLY` and `--checksum` aren't taken: `USE wine DIRECTLY`
+  fails `wrong-argument-count`, and `USE --checksum=… wine`
+  `unknown-option` (clarified 2026-12-11).
+- **A program built on wrappa includes the core modules it links**
+  ([swift-api.md § "Configuring"](../swift-api.md#configuring)), and a core
+  module brings those it uses (`wine` brings `rosetta`). A `USE` of one the
+  program doesn't include fails `unknown-module`, saying so, as a name no
+  core module has does (clarified 2026-12-11).
 - **A core module and a file can share a name**: `USE wine` is the core
   module, `USE ./wine` the file. A file is never found by a bare name.
 

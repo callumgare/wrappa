@@ -1,6 +1,7 @@
 import AppKit
 import Darwin
 import Foundation
+import WrappaCoreModules
 import WrappaExecutor
 import WrappaLaunch
 import WrappaLauncherRevision
@@ -54,6 +55,9 @@ let environment = ProcessInfo.processInfo.environment
 var settings = LaunchSettings(
   app: LaunchApp.read(contents: contents), roots: LaunchRoots.roots(from: environment),
   environment: environment)
+// The core modules' handlers it has, compiled in: what a plan's core handlers are served
+// from (docs/extensions/executable-handlers.md § "In a launch").
+settings.coreHandlers = CoreModuleTable.handlers
 #if DEBUG
   // A test's quit, shortened:
   // docs/implementation-notes.md § "Running the launcher headless".

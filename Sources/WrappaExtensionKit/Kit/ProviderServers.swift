@@ -72,7 +72,7 @@ enum Recording {
     guard case .string(let tree)? = request.properties["tree"] else {
       throw Refusal("execute is given its tree")
     }
-    return KitWorkContext(
+    return KitWorkContext.make(
       phase: request.phase == .launch ? .launch : .build, usedIn: context.usedIn,
       folder: context.folder, tree: URL(fileURLWithPath: tree),
       granted: request.properties["granted"] ?? [:], peer: peer)
@@ -300,7 +300,7 @@ struct PathSchemeServer<Scheme: WrappaPathScheme> {
       guard let temp = request.properties["temp"]?.stringValue else {
         throw Refusal("download is given its temp folder")
       }
-      let work = KitWorkContext(
+      let work = KitWorkContext.make(
         phase: request.phase == .launch ? .launch : .build,
         usedIn: request.phase == .launch ? .launch : .build, folder: nil, tree: nil,
         granted: request.properties["granted"] ?? [:], peer: peer)

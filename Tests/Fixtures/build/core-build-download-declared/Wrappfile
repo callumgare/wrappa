@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-build-download
+TESTCORE::FETCH --checksum=sha256:c5acc4ae7d85cda11df11e6bc0c06ab55bffbd2b3db121d0a9e3ebb98bd98cac $SERVER/file.txt Resources/fetched.txt
+LAUNCH /usr/bin/true

@@ -121,7 +121,8 @@ extension Builder {
   /// copy, which can't change; an unpinned one is read where it's registered, which can
   /// (docs/extensions/executable-handlers.md § "Registering one").
   static func checkUnchanged(_ program: URL, sha256 expected: String?) throws {
-    guard let expected else { return }
+    // A core module's handlers are compiled into wrappa: no file to check.
+    guard let expected, !expected.isEmpty else { return }
     let found: Checksum
     do {
       found = try Checksum.ofSynchronously(program)

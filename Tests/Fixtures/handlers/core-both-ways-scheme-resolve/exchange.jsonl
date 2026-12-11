@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "p1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "tc", "path": "tc://app/x.txt", "use": "app", "context": {"used-in": "build", "stage": null, "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "p1", "path": "Resources/x.txt"}}

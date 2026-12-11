@@ -1,0 +1,5 @@
+USE testcore AS t
+APP --default-id=com.example.core-lint-as
+T::STAMP Resources/a.txt
+TESTCORE::STAMP Resources/b.txt
+LAUNCH /usr/bin/true

@@ -63,16 +63,21 @@ struct Program {
   /// The code instructions' registrations the pre-pass read, which binding reads their
   /// signatures from.
   var code = CodeSignatures()
+  /// The core modules the program using wrappa includes, by name, which a `USE` of a bare
+  /// name imports (docs/modules/overview.md § "Core modules").
+  var cores: [String: CoreModuleText] = [:]
 
   /// Reads the Wrappfile built, at a path whose folder `at.file` is written from, and the
   /// modules it imports, on a stack deep enough for a chain of them as long as wrappa reads
   /// (`Binder.deepest`); then the names each module is known by.
   static func load(
-    _ wrappfile: URL, text: String, access: Access, code: CodeSignatures = CodeSignatures()
+    _ wrappfile: URL, text: String, access: Access, code: CodeSignatures = CodeSignatures(),
+    cores: [String: CoreModuleText] = [:]
   ) -> Program {
     DeepStack.run {
       var program = Program(access: access, root: wrappfile.deletingLastPathComponent())
       program.code = code
+      program.cores = cores
       _ = program.load(
         Access.realPath(wrappfile), name: wrappfile.lastPathComponent, text: text,
         isModule: false, stack: [])
@@ -115,12 +120,18 @@ struct Program {
   }
 
   /// The module a `USE` imports: a file, read once whatever names import it, or a core
-  /// module, of which this wrappa has none yet. Each `USE` is checked: what it may read,
+  /// module, by its name. Each `USE` is checked: what it may read,
   /// before anything about the file is looked at, unless it pins it with `--checksum`,
   /// which every `USE` of the file is checked against.
   /// See docs/modules/overview.md § "Importing".
   private mutating func importModule(_ use: Node, from importer: Int, stack: [URL]) -> Int? {
-    guard let word = use.firstPlainWord, let path = filePath(of: word) else { return nil }
+    guard let word = use.firstPlainWord else { return nil }
+    // docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /; anything
+    // else is a core module's name.
+    if let name = word.literal, !Self.isFilePath(name) {
+      return importCore(name, use: use, word: word, stack: stack)
+    }
+    guard let path = filePath(of: word) else { return nil }
     guard stack.count < Binder.deepest else {
       problems.append(
         Problem(
@@ -185,6 +196,57 @@ struct Program {
       real, name: displayName(of: full), text: text, isModule: true, stack: stack)
     files[index].sha256 = hash
     return index
+  }
+
+  /// A core module, by its name: its Wrappfile, compiled into the program using wrappa,
+  /// read once, whatever imports it. It's taken by its name alone: never `DIRECTLY`, nor
+  /// pinned with `--checksum`, as it's part of wrappa
+  /// (docs/modules/overview.md § "Core modules").
+  private mutating func importCore(_ name: String, use: Node, word: Word, stack: [URL]) -> Int? {
+    for case .option(let option) in use.items where option.name == "checksum" {
+      problems.append(
+        Problem(
+          check: "unknown-option",
+          message: "USE --checksum pins a module's file, and \(name) is a core module, part of "
+            + "wrappa, with no file to pin: write USE \(name)", location: option.location))
+      return nil
+    }
+    if Self.isDirect(use) {
+      problems.append(
+        Problem(
+          check: "wrong-argument-count",
+          message: "a core module is imported by its name alone, never DIRECTLY: write "
+            + "USE \(name), or USE \(name) AS <name>", location: use.location))
+      return nil
+    }
+    guard let module = cores[name.lowercased()] else {
+      let file = name.contains("/") || name.lowercased().hasSuffix(".wrappfile")
+      problems.append(
+        Problem(
+          check: "unknown-module",
+          message: "\(name) is a core module's name, and the program using wrappa doesn't "
+            + "include a core module \(name)"
+            + (file ? ": a module's file is written ./\(name)" : ""),
+          location: word.location))
+      return nil
+    }
+    let url = module.url
+    guard !stack.contains(url) else {
+      problems.append(
+        Problem(
+          check: "module-cycle",
+          message: "\(name) imports itself, through "
+            + (stack.drop { $0 != url }.map(\.lastPathComponent) + [url.lastPathComponent])
+            .joined(separator: " › "), location: use.location))
+      return nil
+    }
+    if let loaded = files.firstIndex(where: { $0.url == url }) { return loaded }
+    return load(url, name: module.name, text: module.wrappfile, isModule: true, stack: stack)
+  }
+
+  /// Whether a `USE`'s word names a file, rather than a core module.
+  static func isFilePath(_ path: String) -> Bool {
+    path.hasPrefix("./") || path.hasPrefix("../") || path.hasPrefix("/")
   }
 
   /// The names each module is known by from the Wrappfile built, through each chain of
@@ -286,8 +348,8 @@ extension FileChecksum {
 }
 
 extension Program {
-  /// The path a `USE` names, written out, of a file: a bare name is a core module's
-  /// (docs/modules/overview.md § "Importing").
+  /// The path a `USE` names, written out, of a file (docs/modules/overview.md
+  /// § "Importing").
   fileprivate mutating func filePath(of word: Word) -> String? {
     // docs/modules/overview.md § "Importing" - written out, never worked out from a value.
     guard let path = word.literal else {
@@ -296,18 +358,6 @@ extension Program {
           check: "not-written-out",
           message: "a module's path is written out, never worked out from a value (${…}), "
             + "as its module is read before the Wrappfile runs",
-          location: word.location))
-      return nil
-    }
-    // docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /; anything
-    // else is a core module's name.
-    guard path.hasPrefix("./") || path.hasPrefix("../") || path.hasPrefix("/") else {
-      let file = path.contains("/") || path.lowercased().hasSuffix(".wrappfile")
-      problems.append(
-        Problem(
-          check: "unknown-module",
-          message: "\(path) is a core module's name, and this wrappa has no core module \(path)"
-            + (file ? ": a module's file is written ./\(path)" : ""),
           location: word.location))
       return nil
     }

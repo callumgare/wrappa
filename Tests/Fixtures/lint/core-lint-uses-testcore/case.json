@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - a core module is imported by its name alone, with no file to find; nothing needs allowing to read it",
+    "docs/modules/overview.md § \"Its namespace\"",
+    "docs/extensions/executable-handlers.md § \"Registering one\" - a core module's names the module's own folder, ./Handlers/, with no --checksum, compiled into wrappa, so nothing is read, hashed or sandboxed to ask it"
+  ],
+  "about": "USE testcore imports the core module by its name, with nothing allowed: its instruction, watchable and mount type through its namespace, its path scheme, editor and command runner as registered, all lint clean.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-plan-refused
+TESTCORE::PEEK --declare /etc/hosts Resources/hosts
+LAUNCH /usr/bin/true

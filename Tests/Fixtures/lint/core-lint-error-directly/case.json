@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - DIRECTLY and --checksum aren't taken: USE wine DIRECTLY fails wrong-argument-count"
+  ],
+  "about": "A core module isn't imported DIRECTLY: the USE fails wrong-argument-count, as a core module's USE takes its name alone.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

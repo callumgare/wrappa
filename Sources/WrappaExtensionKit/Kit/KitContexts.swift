@@ -191,14 +191,14 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
 /// What a body is given when its execute step runs, in `build` or `launch`: it's run
 /// from the first `step.work`, the work done, its calls, downloads and triggers sent to
 /// wrappa as requests (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
-final class KitWorkContext: StepContext, @unchecked Sendable {
+class KitWorkContext: StepContext, @unchecked Sendable {
   let phase: Phase
   let usedIn: Use
   let folder: URL?
   /// None for a path scheme's download, which is given only `temp`.
   private let treeFolder: URL?
   /// The step's needs as checked: `granted`.
-  private let granted: JSONValue
+  let grantedNeeds: JSONValue
   private let peer: any HandlerPeer
   private let lock = NSLock()
   private var working = false
@@ -211,8 +211,24 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
     self.usedIn = usedIn
     self.folder = folder
     self.treeFolder = tree
-    self.granted = granted
+    self.grantedNeeds = granted
     self.peer = peer
+  }
+
+  /// A work context for a request's work: a core module's, held to its needs by code,
+  /// when the peer is wrappa's own in-process one; a plain one otherwise.
+  /// docs/isolation.md § "Executable handlers' sandbox".
+  static func make(
+    phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,
+    peer: any HandlerPeer
+  ) -> KitWorkContext {
+    if let hosting = peer as? any HostingPeer {
+      return HeldWorkContext(
+        phase: phase, usedIn: usedIn, folder: folder, tree: tree, granted: granted, peer: peer,
+        host: hosting.host)
+    }
+    return KitWorkContext(
+      phase: phase, usedIn: usedIn, folder: folder, tree: tree, granted: granted, peer: peer)
   }
 
   func tree() throws -> URL {
@@ -221,6 +237,11 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
   }
 
   func fsAccess(_ path: String, checksum: String?) async throws -> URL {
+    resolved(path)
+  }
+
+  /// A path of the Mac's, relative in the use's folder.
+  func resolved(_ path: String) -> URL {
     if path.hasPrefix("/") || folder == nil { return URL(fileURLWithPath: path) }
     return folder!.appending(path: path)
   }
@@ -241,7 +262,7 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
   }
 
   func store(_ path: String, write: Bool, rebuildOnContentsChange: Bool) async throws -> URL {
-    for case .object(let store) in granted["stores"]?.arrayValue ?? []
+    for case .object(let store) in grantedNeeds["stores"]?.arrayValue ?? []
     where store["path"]?.stringValue == path {
       if case .string(let folder)? = store["folder"] { return URL(fileURLWithPath: folder) }
     }

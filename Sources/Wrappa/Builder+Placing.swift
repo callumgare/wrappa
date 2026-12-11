@@ -31,7 +31,9 @@ extension Builder {
         // downloads what a launch's work declared is in the app too.
         // A scheme's program that resolves a path only the launch knows is too.
         for handler in [step.handler] + step.handledBy.map(\.handler) + step.launchHandlers {
-          if let handler, handler.implementation != nil { handlers[handler.program] = handler }
+          if let handler, handler.implementation != nil, handler.core == nil {
+            handlers[handler.program] = handler
+          }
         }
         collect(
           (step.body ?? []) + (step.branches ?? []).flatMap(\.body) + (step.codeSteps ?? [])

@@ -85,7 +85,12 @@ extension Planner {
   {
     let text: String
     do {
-      text = try String(contentsOf: request.wrappfile, encoding: .utf8)
+      // docs/modules/overview.md § "Core modules" - a core module's file is wrappa's own.
+      if let core = request.coreModules.values.first(where: { $0.url == request.wrappfile }) {
+        text = core.wrappfile
+      } else {
+        text = try String(contentsOf: request.wrappfile, encoding: .utf8)
+      }
     } catch {
       throw ModuleToolsFailed(problems: [
         Problem(

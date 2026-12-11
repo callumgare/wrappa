@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "e1", "provider": "instruction", "action": "execute", "phase": "build", "name": "STAMP", "input": {"options": [{"name": "text", "value": "both"}], "arguments": ["Resources/a.txt"], "used-in": "build", "folder": "$WORK"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {"fs-access": [{"program": "echo", "found": "/bin/echo"}]}}}
+{"←": {"type": "request", "id": {"$capture": "t"}, "action": "trigger", "signal": "stamped", "data": {"file": "Resources/a.txt"}}}
+{"→": {"type": "response", "id": {"$ref": "t"}, "ok": true}}
+{"←": {"type": "response", "id": "e1", "error": {"$absent": true}}}

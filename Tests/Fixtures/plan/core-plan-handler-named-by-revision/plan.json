@@ -1,0 +1,65 @@
+{
+  "stages": [
+    {
+      "name": null,
+      "steps": [
+        {
+          "keyword": {
+            "$matches": "STAMP$"
+          },
+          "arguments": [
+            "Resources/a.txt"
+          ],
+          "handler": {
+            "core": "testcore",
+            "path": "./Handlers/",
+            "revision": {
+              "$matches": "^[0-9a-f]{16}$"
+            },
+            "program": {
+              "$absent": true
+            },
+            "sha256": {
+              "$absent": true
+            }
+          },
+          "steps": [
+            {
+              "execute": {
+                "$any": true
+              },
+              "label": "stamp Resources/a.txt",
+              "needs": {
+                "fs-access": [
+                  {
+                    "program": "echo"
+                  }
+                ]
+              },
+              "calls": [
+                {
+                  "keyword": "RUN",
+                  "arguments": [
+                    {
+                      "command": [
+                        "echo called Resources/a.txt"
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "process": false,
+              "key": {
+                "$any": true
+              }
+            }
+          ],
+          "at": {
+            "file": "Wrappfile",
+            "line": 3
+          }
+        }
+      ]
+    }
+  ]
+}

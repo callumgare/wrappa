@@ -303,7 +303,7 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     guard case .string(let tree)? = request.properties["tree"] else {
       throw Refusal("execute is given its tree")
     }
-    let context = KitWorkContext(
+    let context = KitWorkContext.make(
       phase: request.phase == .launch ? .launch : .build, usedIn: usedIn,
       folder: input["folder"]?.stringValue.map { URL(fileURLWithPath: $0) },
       tree: URL(fileURLWithPath: tree), granted: request.properties["granted"] ?? [:],

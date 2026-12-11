@@ -266,6 +266,7 @@ public final class Wrappa: Sendable {
       searchPath: configuration.searchPath.folders)
     planning.handlers = asking
     planning.handlerCopies = handlers.copies
+    planning.coreModules = configuration.includedCoreModules.mapValues(\.text)
     let cache = configuration.downloadCache
     let scratch = configuration.cachesFolder.appending(path: "tmp")
     planning.cachedFirstBytes = { text in

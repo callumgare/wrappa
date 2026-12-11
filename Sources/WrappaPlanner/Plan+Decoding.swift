@@ -71,6 +71,15 @@ private struct PlanReader {
     return items
   }
 
+  /// A handler: a program's copy, or a core module's handlers.
+  func handler(_ value: JSONValue) throws -> PlannedHandler {
+    do {
+      return try PlannedHandler(json: value)
+    } catch {
+      throw self.error(error.message)
+    }
+  }
+
   func string(_ value: JSONValue?, _ name: String) throws -> String {
     guard let text = value?.stringValue else { throw error("\(name) isn't text") }
     return text
@@ -131,11 +140,8 @@ private struct PlanReader {
       let handler: JSONValue? = handling["handler"] == .null ? nil : handling["handler"]
       var made = PlannedHandling(
         point: point, by: try string(handling["by"], "handled-by's by"),
-        handler: try handler.map {
-          PlannedHandler(
-            program: try string($0["program"], "a handler's program"),
-            sha256: try string($0["sha256"], "a handler's sha256"))
-        }, steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+        handler: try handler.map { try self.handler($0) },
+        steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
       made.place = try array(handling["place"] ?? [], "handled-by's place").map(self.step)
       made.remove = try array(handling["remove"] ?? [], "handled-by's remove").map(self.step)
       made.writes = try array(handling["writes"] ?? [], "handled-by's writes").compactMap(
@@ -245,9 +251,7 @@ private struct PlanReader {
     step.value = value["value"]
     step.unpacker = value["unpacker"]?.stringValue
     if let handler = value["handler"], handler != .null {
-      step.handler = PlannedHandler(
-        program: try string(handler["program"], "a handler's program"),
-        sha256: try string(handler["sha256"], "a handler's sha256"))
+      step.handler = try self.handler(handler)
     }
     if let candidates = value["candidates"] {
       step.candidates = try array(candidates, "candidates").map {

@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "r1", "provider": "command-runner", "action": "resolve", "phase": "plan", "command": "tc /bin/echo hi", "context": {"used-in": "build", "stage": null, "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "r1", "error": {"$absent": true}, "handle": true}}
+{"→": {"type": "request", "id": "r2", "provider": "command-runner", "action": "resolve", "phase": "plan", "command": "echo hi", "context": {"used-in": "build", "stage": null, "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "r2", "error": {"$absent": true}, "command": null}}

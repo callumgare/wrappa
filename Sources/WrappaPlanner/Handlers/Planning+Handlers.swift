@@ -22,6 +22,13 @@ extension Planning {
   /// A use's handler as the plan names it, the app's copy, by the file that runs' SHA-256.
   /// docs/extensions/executable-handlers.md § "In a launch"
   static func plannedHandler(_ implementation: HandlerImplementation) -> PlannedHandler {
+    // docs/building/planning.md § "Its schema" - a core module's handlers are named by
+    // module, folder and revision.
+    if let core = implementation.core {
+      return PlannedHandler(
+        core: PlannedHandler.Core(module: core.module, path: core.path, revision: core.revision),
+        implementation: implementation)
+    }
     let runs = programHex(implementation)
     return PlannedHandler(
       program: "Resources/wrappa/handlers/\(runs)/" + implementation.program.lastPathComponent,

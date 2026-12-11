@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - its code instructions run inside wrappa",
+    "docs/extensions/extension-points.md § \"REGISTER PATH-SCHEME\"",
+    "docs/extensions/extension-points.md § \"REGISTER EDITOR\"",
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\""
+  ],
+  "about": "A core module's path scheme downloads a file it owns, its editor edits it, and its mount type places and removes a folder around a RUN, each in-process.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

@@ -23,6 +23,8 @@ source_folders=(
   Sources/WrappaExtensionKit
   Sources/WrappaCoreInstructions
   Sources/CWrappaSystem
+  Sources/WrappaCoreModules
+  Tests/WrappaTestcoreHandlers
 )
 
 # The revision: a hash of Package.swift and every file the launcher is built from, each

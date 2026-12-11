@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\"",
+    "docs/isolation.md § \"Executable handlers' sandbox\" - a download is wrappa's, as anyone's is"
+  ],
+  "about": "A core module's work has wrappa download what it declared, pinned, and copies it into the tree.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  },
+  "server": {}
+}

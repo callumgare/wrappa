@@ -644,6 +644,70 @@ Checked once the case has run, and the `Wrappa`'s handlers are ended:
 - **no process is left** running from the case's copy, for a case run in one
   (any found is killed).
 
+## Core modules (`core-*`)
+
+M6b's: a core module's machinery, tested with **`testcore`**, a core module
+only tests have (docs/implementation-notes.md § "Testing core modules"),
+its Wrappfile `Tests/CoreModules/testcore/testcore.wrappfile`, its
+handlers `Tests/WrappaTestcoreHandlers/`, all registered at `./Handlers/`.
+A `lint/`, `plan/`, `build/` or `launch/` case's `Wrappfile` imports it
+with `USE testcore`.
+
+- **`request`'s `core-modules`**: the core modules the caller gives
+  (`Configuration.coreModules`), by name; `["testcore"]` without one, so
+  `"core-modules": []` is a caller that gives none.
+- **A `launch/` case's app** runs the debug-built launcher, whose table
+  has `testcore`, as a release launcher's doesn't.
+- **What `testcore` registers**, each through its namespace where it has
+  one, and what the cases' expected files are written from:
+  - **`STAMP`** (build and launch): `--text` (text, `stamped` by default),
+    `--call` (bool) and one argument, `file` (a path in the app). It
+    declares the program `echo` and the signal `stamped` (`file`, text);
+    its work, "stamp <file>", writes `<text>` and a line break to the
+    file in the tree (its folders made), triggers `stamped` with the
+    file, then runs `/bin/echo stamped <file>`, whose output is the
+    step's (at launch, the log's). With `--call`, it then calls
+    `RUN echo called <file>`.
+  - **`PEEK`** (build only): `--declare` and `--directly` (bools), and two
+    arguments, `source` (a path of the Mac's) and `file` (a path in the
+    app). It declares the program `cp`, and with `--declare` reading
+    `source`. Its work, "peek <source>", runs `/bin/cp <source> <file>`
+    in the tree, failing with `cp exited <status>` when it doesn't exit
+    0; with `--directly` it instead asks its step for `source` in its
+    work and copies it itself.
+  - **`FETCH`** (build only): `--checksum` (text) and two arguments, `url`
+    and `file` (a path in the app). It declares a download of `url`
+    (pinned by `--checksum`, if given); its work, "fetch <url>", copies
+    the file downloaded to `file` in the tree.
+  - **a command runner**, `--match=^tc\s`: `tc <program> <argument>…` is its
+    own, one execute step, "tc <program>", declaring the program. For a
+    `RUN`, it runs the program, its output the step's, failing when it
+    doesn't exit 0. As a process (a `START`), it declares `ready` and the
+    stop input `{"signal": "TERM"}`, starts the program, sends `started`
+    and `ready`, and waits for the program to end; its `stop` sends it
+    `SIGTERM` and answers once it has ended.
+  - **the path scheme `tc`**: `tc://app/<path>` used in the app is
+    `Resources/<path>`; `tc://files/<name>` read from is its own to
+    download, a file `<name>` holding `tc <name>` and a line break.
+  - **an editor**, `--option=shout`: `EDIT --shout <file>` is one step,
+    "shout <file>", upper-casing the file in the tree.
+  - **the mount type `scratch`** (build and launch): the setting `target`
+    (a path in the app); its place step, "make scratch <target>", makes the
+    folder with a file `scratch` in it holding `scratch` and a line break;
+    its remove step, "remove scratch <target>", removes it.
+  - **the watchable `TICKS`**: one argument, `count` (an integer), and the
+    field `tick` (an integer); watching, it triggers `{"tick": 1}` up to
+    `{"tick": <count>}`, then waits to be unwatched.
+  - **the tool `echo`**: `--shout` (bool) and one argument, `word` (text);
+    returns the word, in upper case with `--shout`.
+- **`handlers/core-both-ways-*`** (`"do": "core"`): an `exchange.jsonl`,
+  as a kit case's, played with `testcore`'s handlers as a program
+  (`wrappa-testcore-handler`, started as a handler is) and in-process, as
+  a core module's are served, through its held context, unsandboxed; the
+  same lines must match either way
+  (docs/implementation-notes.md § "Code instructions": "Tests run each
+  core instruction both ways"). `$WORK` is replaced as in a kit case.
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

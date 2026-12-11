@@ -1,0 +1,9 @@
+USE testcore
+APP --default-id=com.example.core-build-runner
+RUN mkdir -p Resources
+RUN tc /bin/echo hello
+START tc $HELPER --tag=core-server-$RUN --on-term=Resources/term.txt --ready=Resources/server.ready sleep 300 AS server
+RUN until [ -e Resources/server.ready ]; do sleep 0.05; done
+STOP server
+RUN cat Resources/term.txt > Resources/after-stop.txt
+LAUNCH /usr/bin/true

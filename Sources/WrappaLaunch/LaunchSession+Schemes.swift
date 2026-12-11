@@ -140,7 +140,7 @@ extension LaunchSession {
     if let pattern = registration["match"]?.stringValue, let to = registration["to"]?.stringValue {
       return try declarative(full, scheme: scheme, pattern: pattern, to: to, registration, node)
     }
-    guard let handler = registration["handler"]?["program"]?.stringValue else {
+    guard let handler = try launchHandler(registration["handler"], at: node) else {
       throw failure(
         node,
         "\(full) is the path scheme \(scheme)'s (\(by)) to download, but a launch downloads "
@@ -197,17 +197,17 @@ extension LaunchSession {
   /// The app's copy of a scheme's program, sent `resolve` in the `launch` phase, as a
   /// launch runs a handler: unsandboxed, its output to the launch's log.
   private func askResolve(
-    _ full: String, scheme: String, program: String, use: String, context: JSONValue,
+    _ full: String, scheme: String, program: HandlerImplementation, use: String,
+    context: JSONValue,
     at node: LaunchNode
   ) async throws(LaunchFailure) -> JSONValue {
-    let executable = settings.app.contents.appending(path: program)
     let root = sessionFolder?.folder ?? settings.roots.temporary
     let named = "the path scheme \(scheme)"
     let log = self.log
     do {
       try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
-      let process = try await HandlerProcess.start(
-        implementation: .executable(executable), sandbox: nil,
+      let process = try await HandlerChannels.start(
+        implementation: program, sandbox: nil,
         environment: settings.environment, log: { log?.line("\(named): \($0)") },
         temporaryRoot: root)
       let answer: HandlerAnswer
@@ -216,10 +216,10 @@ extension LaunchSession {
           provider: .pathScheme, action: "resolve", phase: .launch, name: scheme,
           properties: ["path": .string(full), "use": .string(use), "context": context])
       } catch {
-        await process.end()
+        await process.endChannel()
         throw error
       }
-      await process.end()
+      await process.endChannel()
       if let error = answer.error {
         throw failure(node, "\(named) can't resolve \(full): \(error)")
       }

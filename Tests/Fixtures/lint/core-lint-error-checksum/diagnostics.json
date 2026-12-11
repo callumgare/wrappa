@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "check": "unknown-option",
+      "message": {
+        "$matches": "checksum"
+      },
+      "at": {
+        "file": "Wrappfile",
+        "line": 1
+      }
+    }
+  ]
+}

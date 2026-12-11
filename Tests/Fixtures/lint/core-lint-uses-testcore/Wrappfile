@@ -1,0 +1,9 @@
+USE testcore
+APP --default-id=com.example.core-lint
+SIGNAL ticked ON TESTCORE::TICKS 2
+ADD tc://files/a.txt Resources/a.txt
+EDIT --shout Resources/a.txt
+TESTCORE::STAMP --text=hi Resources/stamp.txt
+RUN tc /bin/echo hi
+RUN --mount=type=testcore::scratch,target=Resources/scratch ls Resources/scratch
+LAUNCH /usr/bin/true

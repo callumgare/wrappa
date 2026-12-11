@@ -1,0 +1,6 @@
+USE testcore
+APP --default-id=com.example.core-plan-launch
+RUN /usr/bin/true
+LAUNCH
+  TESTCORE::STAMP --text=launched Resources/launched.txt
+END

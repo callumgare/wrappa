@@ -219,7 +219,18 @@ import Testing
     let ran = try runWrappa(["module", "wine", "audit", "--format", "json"], in: nil)
     #expect(ran.status == 1)
     #expect(
-      ran.errorOutput.contains("this wrappa has no core module wine"), "\(ran.errorOutput)")
+      ran.errorOutput.contains("doesn't include a core module wine"), "\(ran.errorOutput)")
+  }
+
+  /// A core module this wrappa has is named bare: a debug CLI under test has testcore.
+  /// @see docs/cli.md § "wrappa module" - a core module by its name
+  @Test func aCoreModulesToolsAreListedAndRunByItsName() throws {
+    let listed = try runWrappa(["module", "testcore"], in: nil)
+    #expect(listed.status == 0, "\(listed.errorOutput)")
+    #expect(listed.output.contains("echo"), "\(listed.output)")
+    let ran = try runWrappa(["module", "testcore", "echo", "--shout", "hello"], in: nil)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(ran.output.contains("HELLO"), "\(ran.output)")
   }
 
   /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /

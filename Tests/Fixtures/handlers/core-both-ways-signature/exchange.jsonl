@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "s1", "provider": "instruction", "action": "signature", "phase": "lint", "name": "STAMP"}}
+{"←": {"type": "response", "id": "s1", "signature": {"options": {"type": "object", "properties": {"text": {"type": "string", "default": "stamped"}, "call": {"type": "boolean", "default": false}}}, "arguments": {"type": "array", "prefixItems": [{"type": "string", "format": "wrappa:wrapp-relative-path"}], "minItems": 1, "maxItems": 1}, "used-in": ["build", "launch"]}}}

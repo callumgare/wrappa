@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "STAMP", "options": [{"name": "call", "value": true}], "arguments": ["Resources/a.txt"], "context": {"used-in": "build", "stage": null, "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "d1", "steps": [{"execute": {"$any": true}, "label": "stamp Resources/a.txt", "needs": {"fs-access": [{"program": "echo"}]}, "calls": [{"instruction": "RUN", "options": [], "arguments": ["echo called Resources/a.txt"]}]}], "signals": {"stamped": {"type": "object", "properties": {"file": {"type": "string"}}}}}}

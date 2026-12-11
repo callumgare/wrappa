@@ -191,7 +191,7 @@ extension Program {
       implementation = try HandlerImplementation.read(
         path: path, checksum: Self.checksum(of: node), folder: file.folder,
         access: request.access, arch: request.mac.arch, searchPath: request.searchPath,
-        copies: request.handlerCopies)
+        copies: request.handlerCopies, core: request.coreHandlers)
     } catch {
       let problem = Problem(
         check: error.check, message: error.message, location: words[1].location)
