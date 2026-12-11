@@ -51,7 +51,8 @@ final class LaunchedApp: @unchecked Sendable {
     try FileManager.default.createDirectory(at: sharedSupport, withIntermediateDirectories: true)
     let image = sharedSupport.appending(path: PrefixImage.imageName)
     try imaging.makeImage(of: source, at: image)
-    let record = try PrefixRecord(version: WineVersion(id: "fake-1.0-build1", has: []), image: image)
+    let record = try PrefixRecord(
+      version: WineVersion(id: "fake-1.0-build1", has: []), image: image)
     try record.data.write(to: sharedSupport.appending(path: PrefixRecord.fileName))
   }
 

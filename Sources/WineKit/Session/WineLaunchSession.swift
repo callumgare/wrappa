@@ -128,7 +128,9 @@ public struct WineLaunchSession: Sendable {
         prefix: place.prefix, imaging: imaging, wine: WineProcesses(installation))
       if !detached { log("the prefix's image couldn't be detached after the failed open") }
     } catch {
-      log("what the failed open placed couldn't all be undone, so it's left for the next launch: \(error)")
+      log(
+        "what the failed open placed couldn't all be undone, so it's left for the next launch: \(error)"
+      )
     }
     place.removeAppLink()
     try? FileManager.default.removeItem(at: ownerFile)

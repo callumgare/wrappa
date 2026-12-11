@@ -46,7 +46,8 @@ extension WineLaunchSession {
     if attachedNow { try detachOld() }
     do {
       try state.attach(
-        URL(fileURLWithPath: recorded.image), shadow: recorded.shadow.map { URL(fileURLWithPath: $0) },
+        URL(fileURLWithPath: recorded.image),
+        shadow: recorded.shadow.map { URL(fileURLWithPath: $0) },
         at: place.prefix, imaging: imaging)
     } catch {
       return drop(because: "its image couldn't be attached again (\(error))", log: log)

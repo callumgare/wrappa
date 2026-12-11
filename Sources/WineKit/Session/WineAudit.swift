@@ -25,7 +25,6 @@ public enum WineAudit {
     public var registry: [Value]
   }
 
-
   /// The volume's own files, and the registry's, which are compared by key and value.
   static let leftOut: Set<String> = [
     ".fseventsd", ".Spotlight-V100", ".Trashes", ".metadata_never_index",

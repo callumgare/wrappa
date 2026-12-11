@@ -102,7 +102,9 @@ final class RecordingImaging: DiskImaging, @unchecked Sendable {
     let prefix = try root.folder("prefix")
     try write("stale", to: prefix.appending(path: "drive_c/game/wmLaunch.tmp"))
     #expect(try WineCommand.clear(#"C:\game\wmLaunch.tmp"#, in: prefix))
-    #expect(!FileManager.default.fileExists(atPath: prefix.appending(path: "drive_c/game/wmLaunch.tmp").path))
+    #expect(
+      !FileManager.default.fileExists(
+        atPath: prefix.appending(path: "drive_c/game/wmLaunch.tmp").path))
     #expect(try !WineCommand.clear(#"C:\game\missing.tmp"#, in: prefix))
   }
 

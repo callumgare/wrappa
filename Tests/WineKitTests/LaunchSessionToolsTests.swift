@@ -102,7 +102,8 @@ struct ToolsApp {
     defer { close(held) }
     #expect(flock(held, LOCK_EX) == 0)
     let error = #expect(throws: WineError.self) {
-      try WineShadows.remove(app.record.image.sha256, from: try app.prefix, imaging: FolderImaging())
+      try WineShadows.remove(
+        app.record.image.sha256, from: try app.prefix, imaging: FolderImaging())
     }
     #expect(error?.description.contains("Drift (pid 42)") == true)
     #expect(WineShadows.list(try app.prefix, images: []).count == 1)
