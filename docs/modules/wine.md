@@ -1827,11 +1827,21 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
   ([Running programs](#running-programs)), with `GST_REGISTRY` in the
   `gstreamer` store's folder the caller gives, its own variables over it
   (never `WINEPREFIX` or `USER`) and its plugins in `WINEMAC_PLUGINS` with
-  `plugin-hook` (none without it). It starts Wine's desktop
+  `plugin-hook` (none without it). The caller is trusted, so its
+  variables override any the library sets, `WINEMAC_*` and `DYLD_*`
+  included (clarified 2026-12-12). It starts Wine's desktop
   (`wine wineboot`), and a program read as the runner reads a `RUN`'s
   command, its launch options' paths cleared first; a program's output
   and errors are streamed a line at a time as it writes them, and
   whether it found no display is told, for the caller to run it again.
+  Exactly (clarified 2026-12-12): the output is kept in a file, and
+  following it starts when the caller first asks for it, from the
+  start of the file; the stream keeps the newest 4096 lines for a
+  reader that's behind, the oldest lost past those, so a launcher never
+  grows without end; each line is given without its line break, and one
+  `\r` before it taken off; and the stream ends once `bin/wine` has
+  ended and what's in the file then has been read, so output a program
+  it started writes after that isn't streamed.
   It doesn't wait for leftovers by itself: the caller waits for a Windows
   process by its exe's name (matched without case, the last part of its
   Windows path), or until only system programs and the leftovers it names

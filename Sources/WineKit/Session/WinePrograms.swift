@@ -30,7 +30,9 @@ public struct WinePrograms: Sendable {
   /// The environment the launcher would otherwise pass on, which Wine's leaves out what
   /// it must (`WineEnvironment.make`).
   public var inherited: [String: String]
-  /// The caller's own variables, added last, never replacing `WINEPREFIX` or `USER`.
+  /// The caller's own variables, added last, so they override what `WineKit` sets,
+  /// `WINEMAC_*` and `DYLD_*` included, as the caller is trusted; never `WINEPREFIX` or
+  /// `USER`, which say whose prefix it is.
   public var variables: [String: String]
   /// The caller's in-process plugins, given through `WINEMAC_PLUGINS` when the version has
   /// `plugin-hook`, and not at all otherwise.
@@ -133,7 +135,7 @@ public struct WinePrograms: Sendable {
   /// Starts a program: `command` read as the runner reads a `RUN`'s
   /// (`C:\Game\game.exe -windowed`, `wine regedit /S x.reg`), after `options`' paths are
   /// cleared; refused with a display mode, which isn't built. Its output, and its errors,
-  /// are streamed as it runs (``WineRun/output``).
+  /// are streamed as it runs, from when they're first asked for (``WineRun/output``).
   public func start(
     _ command: String, options: WineLaunchOptions = WineLaunchOptions(), accessory: Bool = false
   ) async throws -> WineRun {
@@ -179,97 +181,5 @@ public struct WinePrograms: Sendable {
   @discardableResult
   public func shutDown(leftovers: Set<String> = []) async throws -> WineServer.Report {
     try await server(leftovers: leftovers).shutDown()
-  }
-}
-
-/// A program a caller started (``WinePrograms/start(_:options:accessory:)-swift.method``):
-/// its process, its output as it comes, and its end.
-public final class WineRun: Sendable {
-  /// The program, `bin/wine` running it.
-  public let program: any RunningWineProgram
-  /// Its output and errors, line by line, as it writes them, ending once it has ended and
-  /// all it wrote has been read. Read once.
-  public let output: AsyncStream<String>
-  /// When it started.
-  public let started: Date
-  /// The file its output is kept in until it has ended.
-  public let outputFile: URL
-  private let cleanExit: WineLaunchOptions.CleanExit?
-  private let prefix: URL
-
-  init(
-    program: any RunningWineProgram, output: URL, started: Date,
-    cleanExit: WineLaunchOptions.CleanExit?, prefix: URL
-  ) {
-    self.program = program
-    self.outputFile = output
-    self.started = started
-    self.cleanExit = cleanExit
-    self.prefix = prefix
-    let (stream, lines) = AsyncStream<String>.makeStream()
-    self.output = stream
-    Task.detached { await Self.follow(output, of: program, into: lines) }
-  }
-
-  deinit {
-    try? FileManager.default.removeItem(at: outputFile)
-  }
-
-  /// Its process id.
-  public var processIdentifier: pid_t { program.processIdentifier }
-
-  /// Waits for it to end, with no limit: its exit status, or -1 when it was ended
-  /// unseen. Cancelled, it ends the program and returns.
-  @discardableResult
-  public func wait() async -> Int32 {
-    await program.wait(until: .distantFuture) ?? -1
-  }
-
-  /// Ends it, `SIGTERM` then `SIGKILL`.
-  public func end() async { await program.end() }
-
-  /// Whether a status other than 0 is a clean quit all the same: its `--clean-exit-log`,
-  /// written since it started, has its line. False with no `cleanExit`, and for 0.
-  public func quitCleanly(status: Int32) -> Bool {
-    guard status != 0, let cleanExit else { return false }
-    return cleanExit.says(started: started, prefix: prefix)
-  }
-
-  /// Whether its output said it found no display (`nodrv_CreateWindow`), which a loaded
-  /// Mac can cause: the module runs such a program once more.
-  public var foundNoDisplay: Bool {
-    let data = FileManager.default.contents(atPath: outputFile.path(percentEncoded: false))
-    return data.map { String(decoding: $0, as: UTF8.self).contains(Self.noDisplay) } ?? false
-  }
-
-  /// What a program printing it found: no display.
-  public static let noDisplay = "nodrv_CreateWindow"
-
-  /// Reads the file as it grows, a line at a time, until the program has ended and the
-  /// file is read to its end; the last line given even without its line break.
-  static func follow(
-    _ file: URL, of program: any RunningWineProgram,
-    into lines: AsyncStream<String>.Continuation
-  ) async {
-    defer { lines.finish() }
-    guard let handle = try? FileHandle(forReadingFrom: file) else { return }
-    defer { try? handle.close() }
-    var pending = Data()
-    while true {
-      let ended = program.exitStatus != nil
-      let chunk = try? handle.readToEnd()
-      if let chunk, !chunk.isEmpty {
-        pending.append(chunk)
-        while let end = pending.firstIndex(of: UInt8(ascii: "\n")) {
-          lines.yield(String(decoding: pending[pending.startIndex..<end], as: UTF8.self))
-          pending.removeSubrange(pending.startIndex...end)
-        }
-      }
-      if ended {
-        if !pending.isEmpty { lines.yield(String(decoding: pending, as: UTF8.self)) }
-        return
-      }
-      await pause(.milliseconds(50))
-    }
   }
 }

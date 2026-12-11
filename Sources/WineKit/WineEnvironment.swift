@@ -53,7 +53,9 @@ public enum WineEnvironment {
   ///   - inherited: what it would otherwise be given: a step's, or the launch's.
   ///   - gstreamerStore: the folder GStreamer's registry is kept in (the `gstreamer`
   ///     store at launch, `gstreamer-build` at build).
-  ///   - variables: a caller's own, added last, never replacing `WINEPREFIX` or `USER`.
+  ///   - variables: a caller's own, added last, so they override what `WineKit` sets,
+  ///     `WINEMAC_*` and `DYLD_*` included, as the caller is trusted; never `WINEPREFIX`
+  ///     or `USER`, which say whose prefix it is.
   ///   - plugins: a caller's in-process plugins, given through `WINEMAC_PLUGINS` with
   ///     `plugin-hook`.
   ///   - accessory: at launch, keeps the program, and what it starts, as an accessory
