@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/implementation-notes.md § \"Code instructions\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results",
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - the build's use sets a state of the module's"
+  ],
+  "about": "REQUIRE described in a build's plan answers the same either way: one execute step needing the check's programs, and the module's state set.",
+  "do": "core",
+  "module": "rosetta"
+}

@@ -25,6 +25,8 @@ source_folders=(
   Sources/CWrappaSystem
   Sources/WrappaCoreModules
   Tests/WrappaTestcoreHandlers
+  Sources/WrappaRosettaHandlers
+  Sources/RosettaKit
 )
 
 # The revision: a hash of Package.swift and every file the launcher is built from, each

@@ -1,0 +1,5 @@
+USE rosetta
+APP --default-id=com.example.rosetta-build-missing
+ROSETTA::REQUIRE
+RUN /usr/bin/touch Resources/after
+LAUNCH /usr/bin/true

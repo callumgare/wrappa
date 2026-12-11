@@ -222,6 +222,27 @@ import Testing
       ran.errorOutput.contains("doesn't include a core module wine"), "\(ran.errorOutput)")
   }
 
+  /// The CLI ships every core module: a Wrappfile using rosetta lints clean.
+  /// @see docs/swift-api.md § "Configuring" - the wrappa CLI gives them all
+  @Test func theCLIShipsRosetta() throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-cli-rosetta-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    try """
+    USE rosetta
+    APP --default-id=com.example.cli-rosetta
+    ROSETTA::REQUIRE
+    LAUNCH
+      ROSETTA::REQUIRE
+      RUN /usr/bin/true
+    END
+
+    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    let ran = try runWrappa(["lint", "Wrappfile"], in: folder)
+    #expect(ran.status == 0, "\(ran.output)\(ran.errorOutput)")
+  }
+
   /// A core module this wrappa has is named bare: a debug CLI under test has testcore.
   /// @see docs/cli.md § "wrappa module" - a core module by its name
   @Test func aCoreModulesToolsAreListedAndRunByItsName() throws {

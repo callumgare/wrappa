@@ -1,0 +1,40 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "waiting",
+          "text": {
+            "$matches": "Rosetta"
+          }
+        },
+        {
+          "kind": "waiting",
+          "text": null
+        },
+        {
+          "kind": "finished",
+          "exit-status": 0
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "Rosetta"
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "type": "file"
+    }
+  }
+}

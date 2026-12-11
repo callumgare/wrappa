@@ -347,6 +347,7 @@ above are implemented:
 | `mounts-collide` | two mounts in place at once of which one writes a path the other writes, or one inside it: a mount type's `writes`, wrappa's own mounts' targets, at the line placing the second ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)) |
 | `launch-writes-app` | an `EDIT` in a launch of a path in the app, which is never written to once built ([wrappfile/instructions.md § "EDIT"](wrappfile/instructions.md#edit)), or a mount in a launch whose type's `target` setting is a path in the app by its kind ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)) |
 | `launch-edit-outside-stores` | an `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores, or of a `store://` path whose `..` leaves its store's folder |
+| `rosetta-helper-missing` | a `ROSETTA::REQUIRE` in a launch whose app has no Rosetta helper, as no `ROSETTA::REQUIRE` in its build comes before it ([modules/rosetta.md § "ROSETTA::REQUIRE"](modules/rosetta.md#rosettarequire); clarified 2026-12-11) |
 | `not-yet-supported` | something the spec has that this version of wrappa doesn't do yet; only while the first version is being written |
 
 ## wrappa plan

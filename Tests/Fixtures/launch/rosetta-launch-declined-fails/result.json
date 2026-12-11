@@ -1,0 +1,37 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "loading-shown"
+        },
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "needs Rosetta"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    },
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "softwareupdate --install-rosetta --agree-to-license"
+          }
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "$absent": true
+    }
+  }
+}

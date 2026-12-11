@@ -57,6 +57,23 @@ import WrappaTestSupport
     }
   }
 
+  /// The launcher's revision covers everything it's built from: `Scripts/rebuild-launcher`
+  /// lists exactly the folders of the launcher's target and every target it depends on,
+  /// a core module's handlers and their library among them.
+  @Test func theLaunchersRevisionCoversWhatItsBuiltFrom() throws {
+    let package = try DescribedPackage.root()
+    let script = try String(
+      contentsOf: Repo.root.appending(path: "Scripts/rebuild-launcher"), encoding: .utf8)
+    let list = try #require(
+      script.firstRange(of: "source_folders=(").map { script[$0.upperBound...] })
+    let listed = Set(
+      list.prefix { $0 != ")" }.split(whereSeparator: \.isWhitespace).map(String.init))
+    let built = Set(
+      try package.closure(of: "wrappa-launcher").map { try #require(package.paths[$0]) })
+    #expect(
+      listed == built, "missing \(built.subtracting(listed)), extra \(listed.subtracting(built))")
+  }
+
   /// A module wrappa ships has its handlers in a target named for it,
   /// `Wrappa<Name>Handlers`, under `Sources/`.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"

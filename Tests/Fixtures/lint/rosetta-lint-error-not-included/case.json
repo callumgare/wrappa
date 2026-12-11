@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - a USE of one the program doesn't include fails unknown-module, saying so"
+  ],
+  "about": "A caller that doesn't give Rosetta: USE rosetta fails unknown-module, saying the program using wrappa doesn't include it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": []
+  }
+}

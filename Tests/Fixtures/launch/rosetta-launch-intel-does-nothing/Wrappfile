@@ -1,0 +1,8 @@
+USE rosetta
+APP --default-id=com.example.rosetta-launch-intel
+ROSETTA::REQUIRE
+RUN /usr/bin/true
+LAUNCH
+  ROSETTA::REQUIRE
+  RUN /usr/bin/touch "$HOME/after"
+END

@@ -1,0 +1,4 @@
+USE rosetta
+APP --default-id=com.example.rosetta-lint-not-included
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

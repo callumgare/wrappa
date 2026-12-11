@@ -1,0 +1,24 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "Helpers/Install Rosetta.app"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "$absent": true
+    }
+  }
+}

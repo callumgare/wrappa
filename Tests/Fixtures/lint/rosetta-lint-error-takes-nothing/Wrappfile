@@ -1,0 +1,5 @@
+USE rosetta
+APP --default-id=com.example.rosetta-lint-args
+ROSETTA::REQUIRE x86_64
+ROSETTA::REQUIRE --quiet
+LAUNCH /usr/bin/true

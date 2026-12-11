@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - a code instruction, usable in a build and a launch",
+    "docs/modules/overview.md § \"Core modules\" - a core module is imported by its name alone"
+  ],
+  "about": "USE rosetta, then ROSETTA::REQUIRE in the build and in a LAUNCH block after it: lint clean.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}

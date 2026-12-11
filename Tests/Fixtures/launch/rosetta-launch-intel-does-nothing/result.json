@@ -1,0 +1,16 @@
+{
+  "exit-status": 0,
+  "ui": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "waiting"
+      }
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "type": "file"
+    }
+  }
+}

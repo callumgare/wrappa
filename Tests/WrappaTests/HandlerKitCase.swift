@@ -3,6 +3,7 @@ import Testing
 import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
+import WrappaRosetta
 import WrappaTestHandlerTypes
 import WrappaTestSupport
 import WrappaTestcoreHandlers
@@ -13,7 +14,8 @@ import WrappaTestcoreHandlers
 /// program and in-process, matching the same lines either way. A `"do": "core"` case
 /// plays it with testcore's handlers: `wrappa-testcore-handler`, and in-process as a core
 /// module's are served, through its held context, its programs unsandboxed
-/// (docs/implementation-notes.md § "Testing core modules").
+/// (docs/implementation-notes.md § "Testing core modules"); with `case.json`'s `module`,
+/// another core module's handlers (`rosetta`: `wrappa-rosetta-handler`).
 struct HandlerKitCase {
   let original: FixtureCase
   let info: WrappaTestSupport.JSONValue
@@ -32,10 +34,11 @@ struct HandlerKitCase {
     var transports = ["program", "in-process"]
     if case .array? = info["transports"] { transports = info["transports"]!.strings }
 
+    let module = info["module"]?.stringValue ?? "testcore"
     if transports.contains("program") {
       let program =
         testcore
-        ? try builtProductsFolder().appending(path: "wrappa-testcore-handler")
+        ? try builtProductsFolder().appending(path: "wrappa-\(module)-handler")
         : try testHandlerProgram()
       let handler = try HandlerDriver(program: program.path(percentEncoded: false))
       let difference = try handler.play(exchange)
@@ -51,7 +54,7 @@ struct HandlerKitCase {
       if testcore {
         // As the builder serves them: its session given the environment a program's
         // handler would have, which the programs its work runs mustn't get.
-        let set = Testcore.source.handlerSet
+        let set = (module == "rosetta" ? Rosetta.source : Testcore.source).handlerSet
         exchanged = InProcessExchange(
           session: try CoreHandlerSession(
             set: set, implementation: .core(set), sandbox: nil,

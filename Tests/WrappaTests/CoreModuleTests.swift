@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import WrappaCoreModules
 import WrappaExtensionKit
+import WrappaRosetta
 import WrappaTestSupport
 
 @_spi(Testing) @testable import Wrappa
@@ -80,7 +81,9 @@ import WrappaTestSupport
   func eachCoreModuleLintsClean(module name: String) async throws {
     // The CoreModule type of each module in the table: one missing here fails, so a new
     // module is never left unlinted.
-    let modules: [String: any CoreModule.Type] = ["testcore": Testcore.self]
+    let modules: [String: any CoreModule.Type] = [
+      "testcore": Testcore.self, "rosetta": Rosetta.self,
+    ]
     let module = try #require(modules[name], "add \(name)'s CoreModule type here").source
     let folder = try temporaryFolder("core-lint")
     defer { try? FileManager.default.removeItem(at: folder) }

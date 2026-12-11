@@ -18,6 +18,11 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   /// The session it shows, set once both are made.
   var session: LaunchSession?
   private var loading: NSWindow?
+  /// The loading window's line saying what the launch waits for, hidden while it says
+  /// nothing.
+  private var waitingLabel: NSTextField?
+  /// What it says, kept for a loading window not shown yet.
+  private var waitingText: String?
   /// The error window while it's up, so a quit can dismiss it, and what's waiting for it
   /// to be dismissed.
   private var errorAlert: NSAlert?
@@ -58,8 +63,13 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
     spinner.startAnimation(nil)
     let quit = NSButton(title: "Quit", target: self, action: #selector(quitPressed(_:)))
     quit.keyEquivalent = "\u{1b}"
+    let waiting = NSTextField(wrappingLabelWithString: waitingText ?? "")
+    waiting.alignment = .center
+    waiting.textColor = .secondaryLabelColor
+    waiting.isHidden = waitingText == nil
+    waitingLabel = waiting
 
-    let stack = NSStackView(views: [icon, title, spinner, quit])
+    let stack = NSStackView(views: [icon, title, spinner, waiting, quit])
     stack.orientation = .vertical
     stack.alignment = .centerX
     stack.spacing = 12
@@ -71,6 +81,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
       icon.widthAnchor.constraint(equalToConstant: 64),
       icon.heightAnchor.constraint(equalToConstant: 64),
       title.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
+      waiting.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
       stack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
       stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
       stack.topAnchor.constraint(equalTo: content.topAnchor),
@@ -122,6 +133,16 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   func finished(_ outcome: LaunchOutcome) async {
     await recording?.finished(outcome)
     closeLoading()
+  }
+
+  /// docs/app-runtime.md § "The loading and error windows" - what the launch waits for,
+  /// under the spinner, where a core module says so; hidden again once it doesn't.
+  func showWaiting(_ text: String?) async {
+    await recording?.showWaiting(text)
+    waitingText = text
+    guard let label = waitingLabel else { return }
+    label.stringValue = text ?? ""
+    label.isHidden = text == nil
   }
 
   // MARK: Quitting
@@ -218,6 +239,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   private func closeLoading() {
     guard let window = loading else { return }
     loading = nil
+    waitingLabel = nil
     // `close`, not `performClose`: the window's delegate isn't asked, so it doesn't quit.
     window.close()
   }

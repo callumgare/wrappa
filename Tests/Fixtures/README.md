@@ -718,6 +718,40 @@ with `USE testcore`.
   exchange's id. The same lines must match either way
   (docs/implementation-notes.md § "Code instructions": "Tests run each
   core instruction both ways"). `$WORK` is replaced as in a kit case.
+  `case.json`'s `module` names another core module whose handlers to play
+  (`"rosetta"`: `wrappa-rosetta-handler` and `Rosetta`'s), testcore
+  without one.
+
+### The rosetta module (`rosetta-*`)
+
+M6c's: the core module wrappa ships, `Modules/rosetta/`
+(docs/modules/rosetta.md). Its cases give `"core-modules": ["rosetta"]`.
+Whether the Mac has Rosetta, and what macOS does when its helper is
+opened, are stood in for by **`WRAPPA_TEST_ROSETTA`**, read by a debug
+build's rosetta handlers only (docs/implementation-notes.md § "Testing
+core modules"):
+
+- `present`: Apple silicon with Rosetta: the check passes;
+- `missing`: Apple silicon without Rosetta: the check fails, and opening
+  the helper succeeds without anything being opened;
+- `declined`: as `missing`, but opening the helper fails, as when the
+  person declines macOS's offer;
+- `installs-after=<n>`: as `missing`, until the check has failed `<n>`
+  times, then it passes;
+- `intel`: an Intel Mac: nothing is checked.
+
+Without it, a debug build checks the real Mac and opens the real helper,
+so no case leaves it out where the check could fail. It's given:
+
+- **to a build**, as `request`'s `core-environment` (`{"NAME": "value"}`),
+  which the case's `Configuration` adds to the environment a core module's
+  work is given at build (debug builds only);
+- **to a launch**, as `case.json`'s `environment`, which the debug
+  launcher passes to a core module's work as the launch's environment.
+
+A `launch/` case's `ui` may hold **`{"kind": "waiting", "text": "<what
+the loading window says it's waiting for>"}`**, and `"text": null` when it
+stops saying so (docs/app-runtime.md § "The loading and error windows").
 
 ## `hash/`
 

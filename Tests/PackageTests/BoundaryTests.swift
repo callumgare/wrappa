@@ -16,6 +16,7 @@ import WrappaTestSupport
         "wrappa-launcher", "WrappaLaunch", "WrappaExecutor", "WrappaCoreInstructions",
         "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
         "WrappaLauncherRevision", "WrappaCoreModules", "WrappaTestcoreHandlers",
+        "WrappaRosettaHandlers", "RosettaKit",
       ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
@@ -35,6 +36,7 @@ import WrappaTestSupport
     let package = try Self.package.get()
     for target in [
       "WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime", "WrappaCoreModules",
+      "RosettaKit", "WrappaRosettaHandlers", "WrappaRosetta",
     ] {
       let folder = Repo.root.appending(path: try #require(package.paths[target]))
       for file in try swiftFiles(in: folder) {
@@ -82,6 +84,17 @@ import WrappaTestSupport
     #expect(package.productMemberships["Wrappa"]?.contains("Wrappa") == true)
     #expect(
       package.productMemberships["WrappaExtensionKit"]?.contains("WrappaExtensionKit") == true)
+    // docs/swift-api.md § "Where it lives" - one for each core module, and the libraries a
+    // core module is built on.
+    #expect(package.productMemberships["WrappaRosetta"]?.contains("WrappaRosetta") == true)
+    #expect(package.productMemberships["RosettaKit"]?.contains("RosettaKit") == true)
+  }
+
+  /// @see docs/modules/rosetta.md § "A caller's own launcher" - plain Swift, with no AppKit, depending on none of wrappa's other targets and named without "wrappa"
+  @Test func rosettaKitStandsAlone() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "RosettaKit") == ["RosettaKit"])
+    #expect(!"RosettaKit".lowercased().contains("wrappa"))
   }
 
   /// The test handler and its kit types are the tests' alone: in no library, only the
@@ -90,10 +103,11 @@ import WrappaTestSupport
     let package = try Self.package.get()
     let testExecutables: Set = [
       "wrappa-test-handler", "wrappa-test-helper", "wrappa-testcore-handler",
+      "wrappa-rosetta-handler",
     ]
     for target in [
       "wrappa-test-handler", "WrappaTestHandlerTypes", "wrappa-test-helper",
-      "wrappa-testcore-handler",
+      "wrappa-testcore-handler", "wrappa-rosetta-handler",
     ] {
       let memberships = try #require(package.productMemberships[target], "\(target) is a target")
       #expect(
@@ -109,11 +123,15 @@ import WrappaTestSupport
     #expect(
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
-        "WrappaTestcoreHandlers",
+        "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit",
       ])
     #expect(
       package.closure(of: "WrappaTestcoreHandlers") == [
         "WrappaTestcoreHandlers", "WrappaExtensionKit",
+      ])
+    #expect(
+      package.closure(of: "WrappaRosettaHandlers") == [
+        "WrappaRosettaHandlers", "WrappaExtensionKit", "RosettaKit",
       ])
   }
 

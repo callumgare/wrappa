@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - ROSETTA::REQUIRE takes no options or arguments",
+    "docs/extensions/executable-handlers.md § \"Its signature\""
+  ],
+  "about": "ROSETTA::REQUIRE takes nothing: an argument is wrong-argument-count, an option unknown-option.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ]
+  }
+}

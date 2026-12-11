@@ -247,9 +247,9 @@ one.
 - **A core module and a file can share a name**: `USE wine` is the core
   module, `USE ./wine` the file. A file is never found by a bare name.
 
-Specified so far, neither built yet: [wine](wine.md), for Windows
-programs through Wine, and [rosetta](rosetta.md), for x86_64 code on
-Apple silicon, which wine uses.
+Specified so far: [wine](wine.md), for Windows programs through Wine,
+not built yet, and [rosetta](rosetta.md), for x86_64 code on Apple
+silicon, which wine uses, built (M6c).
 
 ## Importing directly
 

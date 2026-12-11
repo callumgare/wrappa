@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - on an Intel Mac it checks nothing; the helper is still added, as the app may be opened on Apple silicon"
+  ],
+  "about": "On an Intel Mac (WRAPPA_TEST_ROSETTA=intel standing in), nothing is checked, and the helper is still added.",
+  "mac": {
+    "arch": "x86_64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "intel"
+    }
+  }
+}

@@ -1,0 +1,52 @@
+{
+  "stages": [
+    {
+      "name": null,
+      "steps": [
+        {
+          "keyword": "ROSETTA::REQUIRE",
+          "handler": {
+            "core": "rosetta",
+            "path": "./Handlers/",
+            "revision": {
+              "$matches": "^[0-9a-f]{16}$"
+            },
+            "program": {
+              "$absent": true
+            },
+            "sha256": {
+              "$absent": true
+            }
+          },
+          "steps": [
+            {
+              "execute": {
+                "$any": true
+              },
+              "label": "require Rosetta",
+              "needs": {
+                "fs-access": [
+                  {
+                    "program": "/usr/bin/arch"
+                  },
+                  {
+                    "program": "/usr/bin/true"
+                  }
+                ]
+              },
+              "calls": [],
+              "process": false,
+              "key": {
+                "$any": true
+              }
+            }
+          ],
+          "at": {
+            "file": "Wrappfile",
+            "line": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -19,7 +19,9 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   /// What a program's handler would have been given as its environment. Of it, the
   /// programs its work runs get only a launch's `WRAPPA_LAUNCH`, beside exactly what the
   /// work gives them, as the kit's `runProgram` gives a program's.
-  let environment: [String: String]
+  package let environment: [String: String]
+  /// Tells the launch's loading window what it waits for: a launch's alone.
+  let waitingFor: (@Sendable (String?) async -> Void)?
 
   /// What a program its work runs is started with: exactly what the work gives, as in a
   /// program, but at launch the launch's marker, which is how a launch finds a step's
@@ -50,9 +52,11 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   package init(
     set: CoreHandlerSet, implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
-    output: (@Sendable (OutputStream, String) -> Void)?, temporaryRoot: URL
+    output: (@Sendable (OutputStream, String) -> Void)?, temporaryRoot: URL,
+    waitingFor: (@Sendable (String?) async -> Void)? = nil
   ) throws {
     coreSet = set
+    self.waitingFor = waitingFor
     self.implementation = implementation
     self.sandbox = sandbox
     self.environment = environment
@@ -212,6 +216,10 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
 
   package func log(_ line: String) {
     outputLine(line)
+  }
+
+  package func waiting(for text: String?) async {
+    await waitingFor?(text)
   }
 
   /// A program started as a program handler's work would start it: in its sandbox, with

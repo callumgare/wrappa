@@ -550,6 +550,18 @@ depending on none of wrappa's other targets and named without "wrappa"
   the app's own, with AppKit. The wine module never links it; Second
   Chance's launcher does.
 
+For Rosetta there's one, the same kind of library
+([modules/rosetta.md § "A caller's own launcher"](modules/rosetta.md#a-callers-own-launcher);
+clarified 2026-12-11):
+
+- **`RosettaKit`** checks whether this Mac can run x86_64 code, opens the
+  rosetta module's helper through Launch Services to have macOS offer
+  Rosetta, and waits until it's installed, with no AppKit.
+
+Each core module is a product named for it: **`WrappaRosetta`**, whose
+`Rosetta` is given in `coreModules:`, and **`WrappaWine`**, whose `Wine`
+brings `Rosetta` (clarified 2026-12-11).
+
 The launcher an
 app gets is built by wrappa's release and ships compiled in the `Wrappa`
 product, so a caller adds nothing to its own build for it

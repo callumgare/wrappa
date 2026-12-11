@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - without Rosetta, an app whose helper is gone when it's opened fails the launch, naming the helper's path"
+  ],
+  "about": "Without Rosetta, an app whose helper isn't in it (required in a stage it only takes a file from) fails the launch, naming the helper's path.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present"
+    }
+  },
+  "environment": {
+    "WRAPPA_TEST_ROSETTA": "installs-after=1"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "check": "rosetta-helper-missing",
+      "message": {
+        "$matches": "ROSETTA::REQUIRE"
+      },
+      "at": {
+        "file": "Wrappfile",
+        "line": 5
+      }
+    }
+  ]
+}

@@ -204,7 +204,14 @@ Every message is an object with a `type`.
     its `as` and its `target`
     ([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
     `platform`, `states` and `alive` are sent in a build's `plan` phase
-    only: a launch's are known only when it's reached. The exception is a
+    only: a launch's are known only when it's reached. The exceptions are
+    `states` in a launch's `plan` phase sent a module's handler, which has
+    its own module's states, at their values where the launch starts, the
+    build's end: only the module's own handlers set them, so they're known
+    when planned
+    ([wrappfile/states-and-signals.md § "Known when planning"](../wrappfile/states-and-signals.md#known-when-planning);
+    clarified 2026-12-11: so a module's launch use reads what its build
+    use set, as `ROSETTA::REQUIRE` does); and a
     command runner's `execute` in the `launch` phase, sent `context.alive`
     as it is when the request is sent, its processes only, for `belongs-to`
     to name one by (clarified 2026-12-11); and an editor's or a mount

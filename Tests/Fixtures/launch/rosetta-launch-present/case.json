@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - in a launch, on Apple silicon, it checks for Rosetta"
+  ],
+  "about": "With Rosetta, a launch's ROSETTA::REQUIRE does nothing: no waiting text, and the launch goes on.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present"
+    }
+  },
+  "environment": {
+    "WRAPPA_TEST_ROSETTA": "present"
+  }
+}

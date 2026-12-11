@@ -122,6 +122,24 @@ public protocol StepContext: Sendable {
   /// what's at the path aside until the mount is removed
   /// (docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside").
   func setAside(_ path: String) async throws
+
+  /// The states as they stand at the use, by the names its handler gives them, when it's
+  /// planned (`context.states`); empty when it's linted or built
+  /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
+  var states: [String: JSONValue] { get }
+
+  /// Sets a state when the use is planned, as if a `SET` were written after its steps,
+  /// answered as `sets`; refused outside the plan
+  /// (docs/extensions/executable-handlers.md § "When the build is planned").
+  func set(_ state: String, to value: JSONValue) async throws
+}
+
+extension StepContext {
+  public var states: [String: JSONValue] { [:] }
+
+  public func set(_ state: String, to value: JSONValue) async throws {
+    throw Refusal("a state is set only when the use is planned, not when it's \(phase.rawValue)")
+  }
 }
 
 /// What wrappa's own instructions may also do, which a third party's can't.

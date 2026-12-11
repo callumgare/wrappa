@@ -1,0 +1,11 @@
+{
+  "files": {
+    "Helpers/Install Rosetta.app/Contents/MacOS/Install Rosetta": {
+      "mode": "755"
+    },
+    "Helpers/Install Rosetta.app/Contents/Info.plist": {
+      "mode": "644"
+    }
+  },
+  "codesign-verify": "valid"
+}

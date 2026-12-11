@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - if the person declines (opening the helper fails), the launch fails, saying the app needs Rosetta and how to get it"
+  ],
+  "about": "Without Rosetta, when opening the helper fails (the person declined; WRAPPA_TEST_ROSETTA=declined standing in), the launch fails, saying the app needs Rosetta and how to get it, and the steps after it never run.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present"
+    }
+  },
+  "environment": {
+    "WRAPPA_TEST_ROSETTA": "declined"
+  }
+}

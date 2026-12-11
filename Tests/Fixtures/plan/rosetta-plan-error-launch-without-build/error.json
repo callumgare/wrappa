@@ -1,0 +1,15 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "rosetta-helper-missing",
+      "at": {
+        "file": "Wrappfile",
+        "line": 5
+      }
+    }
+  ],
+  "message-contains": [
+    "ROSETTA::REQUIRE"
+  ]
+}

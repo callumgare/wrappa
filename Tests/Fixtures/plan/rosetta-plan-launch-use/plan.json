@@ -1,0 +1,34 @@
+{
+  "launch": {
+    "steps": [
+      {
+        "keyword": "ROSETTA::REQUIRE",
+        "handler": {
+          "core": "rosetta",
+          "path": "./Handlers/",
+          "revision": {
+            "$matches": "^[0-9a-f]{16}$"
+          },
+          "program": {
+            "$absent": true
+          },
+          "sha256": {
+            "$absent": true
+          }
+        },
+        "steps": [
+          {
+            "execute": {
+              "$any": true
+            },
+            "label": "require Rosetta",
+            "key": null
+          }
+        ]
+      },
+      {
+        "keyword": "RUN"
+      }
+    ]
+  }
+}

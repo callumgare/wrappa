@@ -251,13 +251,19 @@ extension Planning {
       "stage": flow.inLaunch ? .null : stage.map { .string(graph.stages[$0]!.display) } ?? .null,
       "folder": .string(Self.folderText(folder)),
     ]
-    // A launch's platform, states and processes are known only when it's opened.
+    // A launch's platform, states and processes are known only when it's opened; but a
+    // module's own states, which only its handlers set, are known when planned
+    // (docs/extensions/extension-protocol.md § "The actions" - context).
     if !flow.inLaunch {
       context["platform"] = [
         "arch": .string(request.mac.arch), "macos": .string(request.mac.macos),
       ]
       context["states"] = .object(codeStates(definition))
       context["alive"] = .array(codeAlive(useName))
+    } else if program.files.indices.contains(definition.file),
+      program.files[definition.file].isModule
+    {
+      context["states"] = .object(codeStates(definition))
     }
     var properties: [String: JSONValue] = [
       "instruction": .string(useName), "options": .array(values.options),

@@ -193,6 +193,20 @@ What's here is how they might be built.
   party's whole process does; a fresh instruction value for each step, with no
   static state (Swift 6's strict concurrency catches most); cooperating with
   `Task` cancellation in long loops, as it can't be killed.
+- **What a core module's code gets beyond a third party's** (*agreed, as
+  built in M6b and M6c, 2026-12-11*; the M6 plan's D3): a context of its own,
+  `CoreModuleStepContext`, package access, never the kit's public API, each
+  part a named capability: `startProgram` (a process started into the
+  step's sandbox), `log`, `environment` (what a program handler would have
+  been given: the launch's, or at build its `PATH`), and `waiting(for:)`,
+  which says in the loading window what a launch waits for, or that it no
+  longer does (`nil`), and does nothing outside a launch
+  ([app-runtime.md § "The loading and error windows"](app-runtime.md#the-loading-and-error-windows)).
+  Its code may also throw `CoreRefusal(check, message)`, answered as an
+  `error` with `check` beside it, which wrappa reads of a core module's
+  handlers alone, so a core module's problems have ids of their own
+  ([cli.md § "Check ids"](cli.md#check-ids): `rosetta-helper-missing`); a
+  third party's refusals stay `refused`.
 - **Tests run each core instruction both ways**, in-process and built as an
   executable from the same source, comparing the results, so the two
   transports can't drift. A test also lints every embedded [Wrappfile](glossary.md#wrappfile).
@@ -371,6 +385,17 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   `Package.swift` and `Sources/` alone, not `Modules/`: a module's
   Wrappfile and revision reach it through the generated Swift under
   `Sources/` (clarified 2026-12-11).
+- **Files a module's handlers carry** (*M6c*): `module.json`'s `embed`,
+  `{"folder", "into", "type"}`, has the script write each file of the
+  folder, by its path, its mode and its bytes (base64, as a string compiles
+  quickly where an array of bytes doesn't), as the enum `type` in the file
+  `into`, in the handlers' folder, left out of the revision's hash as it's
+  made from the module's folder. The rosetta module embeds its helper app,
+  `Modules/rosetta/Install Rosetta.app`, which
+  `Scripts/rebuild-rosetta-helper` builds from `Modules/rosetta/helper/`
+  with Xcode's tools and checks in, recording the hash of what it was built
+  from in `helper/built-from`, which a test checks
+  ([modules/rosetta.md § "The helper"](modules/rosetta.md#the-helper)).
 - **The script checks each `REGISTER` path** in a module's Wrappfile is
   `./Handlers/` and its target is there. It can't run the parser, so
   linting the Wrappfile is a test's.
@@ -406,7 +431,23 @@ never a product, and never spec:
   (test-only, never a product), so a test asks them both ways, in-process
   and over descriptor 3, and compares the answers
   ([Code instructions](#code-instructions): "Tests run each core
-  instruction both ways").
+  instruction both ways"). **`wrappa-rosetta-handler`** is the rosetta
+  module's, for the same (M6c).
+
+A module wrappa ships is tested with stand-ins for the Mac (*agreed, M6c,
+2026-12-11*; the M6 plan's D10), each read by a debug build alone, never
+spec:
+
+- **`WRAPPA_TEST_ROSETTA`** (`present`, `missing`, `declined`,
+  `installs-after=<n>`, `intel`) stands in for whether the Mac has Rosetta
+  and what opening the helper does, so no test opens an app or depends on
+  the Mac it runs on ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md),
+  under "The rosetta module"). The rosetta module's handlers read it from
+  their `environment`, or, built as a program, their own.
+- **A launch's** core module work is given the launch's environment, so
+  the debug launcher passes it on as it is; **a build's** is given its
+  `PATH` alone, so `Configuration.coreModuleEnvironment` (package access)
+  adds a test's stand-ins to it, in a debug build only.
 
 ### A launch: the plan's JSON, in the app
 
@@ -924,7 +965,9 @@ spec doesn't mention them.
   the launch asks its UI to do: `{"kind": "loading-shown"}`,
   `{"kind": "error-shown", "message": "…", "log": "<the log's path>"}`
   (dismissed at once when headless) and
-  `{"kind": "finished", "exit-status": <n>}`, and outside headless mode
+  `{"kind": "finished", "exit-status": <n>}`, `{"kind": "waiting", "text":
+  "…"}` (`null` once it no longer waits) for what a core module says the
+  launch waits for (M6c), and outside headless mode
   `{"kind": "window-appeared", "owner": <pid>}`. It records outside
   headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
