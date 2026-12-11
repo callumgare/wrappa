@@ -32,8 +32,6 @@ import WrappaTestSupport
   struct ImpostorRunner: WrappaCommandRunner {
     static let revision: String? = "test-handler-1"
 
-    init() {}
-
     func resolve(_ command: JSONValue, context: RequestContext) async throws
       -> CommandResolution
     {
@@ -43,7 +41,7 @@ import WrappaTestSupport
     func body(_ step: any StepContext, running run: CommandUse) async throws {}
   }
 
-  /// MARK, declaring a download of a file of the Mac's no case allows.
+  /// The instruction MARK, declaring a download of a file of the Mac's no case allows.
   struct ReadsElsewhere: WrappaInstruction {
     static let keyword = "MARK"
     static let usableIn: Set<Use> = [.build]
@@ -226,8 +224,8 @@ import WrappaTestSupport
   }
 
   @Test func executeIsSentToTheProgram() async throws {
-    // MARK writes the name of the process that runs its work: the program's, `kit`, not
-    // the test's, though MARK itself answered describe in-process.
+    // The instruction writes the name of the process that runs its work: the program's,
+    // `kit`, not the test's, though the type itself answered describe in-process.
     var test = try Case(inProcess: [Mark.self])
     defer { test.cleanUp() }
     let app = test.folder.appending(path: "Out/Marked.app", directoryHint: .isDirectory)
