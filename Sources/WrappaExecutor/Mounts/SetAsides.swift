@@ -163,8 +163,13 @@ package actor SetAsides {
   /// on, as two launches of a store without `--exclusive` may recover it at once: renamed
   /// to a name of this process's, which only one of them can do. A claim whose process
   /// has ended (a crash during recovery) is claimed again.
+  ///
+  /// `beforePuttingBack` is called once a record is known to have something to put back,
+  /// just before it's put back: a test's hook, to hold recoveries there and let them on in
+  /// turn.
   package static func recover(
-    _ journal: URL, contents: URL, device: OneDeviceRemoval.Device = OneDeviceRemoval.device
+    _ journal: URL, contents: URL, device: OneDeviceRemoval.Device = OneDeviceRemoval.device,
+    beforePuttingBack: () -> Void = {}
   ) -> [String] {
     let names =
       (try? FileManager.default.contentsOfDirectory(atPath: journal.path(percentEncoded: false)))
@@ -195,7 +200,7 @@ package actor SetAsides {
       else { continue }
       let line = recoverClaimed(
         claimed, unclaimed: journal.appending(path: "\(id).json"), name: name,
-        contents: contents, device: device)
+        contents: contents, device: device, beforePuttingBack: beforePuttingBack)
       if let line { lines.append(line) }
     }
     return lines
@@ -224,7 +229,7 @@ package actor SetAsides {
   /// later launch. What was done or failed, a line for the launch's log.
   private static func recoverClaimed(
     _ claimed: URL, unclaimed: URL, name: String, contents: URL,
-    device: OneDeviceRemoval.Device
+    device: OneDeviceRemoval.Device, beforePuttingBack: () -> Void
   ) -> String? {
     let unclaim = {
       _ = rename(claimed.path(percentEncoded: false), unclaimed.path(percentEncoded: false))
@@ -261,6 +266,7 @@ package actor SetAsides {
       try? FileManager.default.removeItem(at: claimed)
       return nil
     }
+    beforePuttingBack()
     switch putBack(asideURL, at: originalURL, device: device) {
     case .back:
       try? FileManager.default.removeItem(at: claimed)
