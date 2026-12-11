@@ -101,6 +101,12 @@ extension Planning {
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
     if !skipped {
       applySets(answer["sets"], definition: definition, useName: useName, at: at)
+      // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in
+      // the plan too (clarified 2026-12-12).
+      for case .string(let warning) in answer["warnings"]?.arrayValue ?? [] {
+        warnings.append(
+          Problem(check: "handler-warning", message: "\(useName): \(warning)", location: at))
+      }
     }
     declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
     attachCodeSignals(

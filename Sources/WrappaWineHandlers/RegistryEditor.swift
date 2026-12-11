@@ -1,0 +1,136 @@
+import CryptoKit
+import Foundation
+import WineKit
+import WrappaExtensionKit
+
+/// The editor for `EDIT --registry`, `--registry-remove` and `--registry-import`, whose
+/// default target is the prefix: the files written directly with nothing of Wine's
+/// alive, or a `.reg` of the change given to `wine regedit /S` beside a started server
+/// (docs/modules/wine.md § "Editing the registry").
+struct RegistryEditor: WrappaEditor {
+  /// One edit as written: its option and value.
+  struct Written: Sendable {
+    var option: String
+    var value: String
+  }
+
+  func body(_ step: any StepContext, editing edit: EditorUse) async throws {
+    guard step.usedIn == .build else {
+      throw step.refuse(
+        "the wine module's registry editor in a launch comes in a later milestone: only a "
+          + "build's EDIT is built yet")
+    }
+    let written = edit.options.map { Written(option: $0.name, value: $0.value?.stringValue ?? "") }
+    var imports: [String: URL] = [:]
+    for item in written {
+      switch item.option {
+      case "registry":
+        let parsed = try Self.parse { try RegistryEdit.set(item.value) }
+        if step.phase == .plan { try Self.checkFeatures(parsed, step) }
+      case "registry-remove":
+        _ = try Self.parse { try RegistryEdit.remove(item.value) }
+      default:
+        // docs/modules/wine.md § "Editing the registry" - its file read as the step's own.
+        imports[item.value] = try await step.fsAccess(item.value, checksum: nil)
+      }
+    }
+    if step.phase == .plan {
+      _ = try WineState.requireInstalled(step.states, for: "EDIT --registry")
+      try WineState.requireCreated(step.states, for: "EDIT --registry")
+    }
+    let target = edit.target
+    let imported = imports
+    guard WineState.aliveWine(edit.context.json["alive"]) != nil else {
+      try await step.work("edit the registry") {
+        let prefix = try step.tree().appending(path: target, directoryHint: .isDirectory)
+        var registry = try PrefixRegistry(prefix: prefix)
+        for change in try Self.edits(written, imports: imported) { try registry.apply(change) }
+        try registry.write(to: prefix)
+      }
+      return
+    }
+    // docs/modules/wine.md § "Editing the registry" - beside a live server, through
+    // regedit, so the server takes it.
+    let name = "wrappa-registry-\(Self.hash(written)).reg"
+    let label = "edit the registry through regedit"
+    try await step.work(label) {
+      let file = try Self.temp(step, target).appending(path: name)
+      try FileManager.default.createDirectory(
+        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try Self.regeditFile(try Self.edits(written, imports: imported)).write(to: file)
+    }
+    try await step.call(
+      "RUN", options: [], arguments: [.string("wine regedit /S 'C:\\windows\\temp\\\(name)'")])
+    try await step.work(label) {
+      try? FileManager.default.removeItem(at: try Self.temp(step, target).appending(path: name))
+    }
+  }
+
+  static func temp(_ step: any StepContext, _ target: String) throws -> URL {
+    try step.tree().appending(path: "\(target)/drive_c/windows/temp", directoryHint: .isDirectory)
+  }
+
+  static func parse(_ read: () throws -> RegistryEdit) throws -> RegistryEdit {
+    do {
+      return try read()
+    } catch let error as WineError {
+      throw Refusal(error.message)
+    }
+  }
+
+  /// The edits, in order, each import read from its file.
+  static func edits(_ written: [Written], imports: [String: URL]) throws -> [RegistryEdit] {
+    try written.map { item in
+      switch item.option {
+      case "registry": try parse { try RegistryEdit.set(item.value) }
+      case "registry-remove": try parse { try RegistryEdit.remove(item.value) }
+      default:
+        .importFile(try RegistryFile(contentsOf: imports[item.value] ?? URL(fileURLWithPath: item.value)))
+      }
+    }
+  }
+
+  /// docs/modules/wine.md § "Running programs" - a program's `ColorDepth` needs
+  /// `color-depth` (`feature-missing`).
+  static func checkFeatures(_ edit: RegistryEdit, _ step: any StepContext) throws {
+    guard case .set(let key, let name, _) = edit, name?.lowercased() == "colordepth",
+      key.lowercased().hasSuffix("\\mac driver")
+    else { return }
+    let version = try WineState.requireInstalled(step.states, for: "EDIT --registry")
+    guard version.has.contains(.colorDepth) else {
+      throw CoreRefusal(
+        "feature-missing",
+        "EDIT --registry of ColorDepth needs a Wine with the feature color-depth, which "
+          + "\(version.id) lacks")
+    }
+  }
+
+  /// The change as a file regedit reads, `REGEDIT4`.
+  static func regeditFile(_ edits: [RegistryEdit]) -> RegistryFile {
+    var file = RegistryFile.emptyRegedit
+    func full(_ key: String) -> String {
+      guard let (root, rest) = RegistryRoot.split(key) else { return key }
+      return rest.isEmpty ? root.regeditName : "\(root.regeditName)\\\(rest)"
+    }
+    for edit in edits {
+      switch edit {
+      case .set(let key, let name, let data):
+        file.entries.append(.key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: data)])))
+      case .removeValue(let key, let name):
+        file.entries.append(.key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: .delete)])))
+      case .removeKey(let key):
+        file.entries.append(.deleteKey(full(key)))
+      case .importFile(let imported):
+        file.entries += imported.entries
+      }
+    }
+    return file
+  }
+
+  /// The first 16 hex digits of the SHA-256 of the edits as written.
+  static func hash(_ written: [Written]) -> String {
+    let text = written.map { "\($0.option)=\($0.value)" }.joined(separator: "\n")
+    return SHA256.hash(data: Data(text.utf8)).prefix(8).map { String(format: "%02x", $0) }
+      .joined()
+  }
+}

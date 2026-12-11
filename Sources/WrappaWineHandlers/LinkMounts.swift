@@ -1,0 +1,166 @@
+import Foundation
+import WineKit
+import WrappaExtensionKit
+
+/// A store a mount's `source` names: `store://<name>[/<path>]`, its root and the path in
+/// it; nil for any other path.
+private func storePath(_ source: String) -> (root: String, inside: String)? {
+  guard source.hasPrefix("store://") else { return nil }
+  let rest = source.dropFirst("store://".count)
+  let parts = rest.split(separator: "/", maxSplits: 1).map(String.init)
+  guard let name = parts.first, !name.isEmpty else { return nil }
+  return ("store://\(name)", parts.count > 1 ? parts[1] : "")
+}
+
+/// The prefix's folder in a tree.
+private func prefixIn(_ tree: URL) -> URL {
+  tree.appending(path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
+}
+
+/// The mount type `wine::link` at build: a folder or files in the prefix in place of a
+/// store's folder, or a folder in the app, while it lasts (docs/modules/wine.md § "Links").
+struct LinkMount: WrappaMountType {
+  static let name = "link"
+  static let usableIn: Set<Use> = [.build]
+
+  @Option(name: "source") var source: String
+  @Option(name: "target") var target: String
+
+  /// Where its record and what it set aside are kept, from `Contents/`.
+  var folder: String { "SharedSupport/.wine-mounts/\(shortHash(source + "\n" + target))" }
+
+  var writes: [String] { [folder] }
+
+  func place(_ step: any StepContext) async throws {
+    if step.phase == .plan {
+      try WineState.requireCreated(step.states, for: "a wine::link mount")
+    }
+    let store = storePath(source)
+    if store == nil, source.contains("://") || source.hasPrefix("/") {
+      throw step.refuse(
+        "a wine::link mount's source is a store's folder (store://…) or a folder in the app, "
+          + "not \(source)")
+    }
+    let storeFolder: URL? =
+      if let store {
+        try await step.store(store.root, write: true, rebuildOnContentsChange: true)
+      } else { nil }
+    let (source, target, folder) = (source, target, folder)
+    try await step.work("link \(target)") {
+      let tree = try step.tree()
+      let linked: URL =
+        if let storeFolder, let store {
+          store.inside.isEmpty
+            ? storeFolder : storeFolder.appending(path: store.inside, directoryHint: .isDirectory)
+        } else {
+          tree.appending(path: source, directoryHint: .isDirectory)
+        }
+      let record = tree.appending(path: folder, directoryHint: .isDirectory)
+      try FileManager.default.createDirectory(at: record, withIntermediateDirectories: true)
+      try WineSession(folder: record).place(
+        WineLink(
+          source: linked, windowsTarget: target, prefix: prefixIn(tree),
+          setAside: record.appending(path: "set-aside", directoryHint: .isDirectory),
+          seeds: store != nil))
+    }
+  }
+
+  func remove(_ step: any StepContext) async throws {
+    let (target, folder, collects) = (target, folder, storePath(source) != nil)
+    try await step.work("unlink \(target)") {
+      let record = try step.tree().appending(path: folder, directoryHint: .isDirectory)
+      let session = WineSession(folder: record)
+      for link in try session.read().links {
+        // A folder in the app is linked read-only: nothing is collected into it.
+        if collects { try link.collectNewFiles() }
+        try link.remove()
+      }
+      try FileManager.default.removeItem(at: record)
+    }
+  }
+}
+
+/// The mount type `wine::registry` at build: a store's `.reg` file layered over the
+/// prefix's registry for the keys it owns, composed when placed and split when removed
+/// (docs/modules/wine.md § "Registry layers").
+struct RegistryMount: WrappaMountType {
+  static let name = "registry"
+  static let usableIn: Set<Use> = [.build]
+
+  @Option(name: "source") var source: String
+  @Option(name: "owns", repeating: .any) var owns: [JSONValue]
+  @Option(name: "include-32-bit") var include32Bit = true
+
+  /// The layers' record, shared by every layer placed, from `Contents/`.
+  static let record = "SharedSupport/.wine-layers"
+
+  var writes: [String] { ["\(Self.record)/\(shortHash(source))"] }
+
+  func place(_ step: any StepContext) async throws {
+    let owners = try owners(step)
+    if step.phase == .plan {
+      try WineState.requireCreated(step.states, for: "a wine::registry mount")
+      try WineState.refuseAlive(step, "placing a wine::registry mount")
+    }
+    guard let store = storePath(source), !store.inside.isEmpty else {
+      throw step.refuse(
+        "a wine::registry mount's source is a .reg file in a store (store://<store>/<file>), "
+          + "not \(source)")
+    }
+    let folder = try await step.store(store.root, write: true, rebuildOnContentsChange: true)
+    let include32Bit = include32Bit
+    try await step.work("compose the registry layer \(source)") {
+      let tree = try step.tree()
+      let layer = RegistryLayer(
+        file: folder.appending(path: store.inside), owns: owners, includes32Bit: include32Bit)
+      try Self.recompose(tree) { $0.append(layer) }
+    }
+  }
+
+  func remove(_ step: any StepContext) async throws {
+    guard let store = storePath(source) else { return }
+    let folder = try await step.store(store.root, write: true, rebuildOnContentsChange: true)
+    let source = source
+    try await step.work("split the registry layer \(source)") {
+      let file = folder.appending(path: store.inside).standardizedFileURL
+      try Self.recompose(try step.tree()) { layers in
+        layers.removeAll { $0.file.standardizedFileURL == file }
+      }
+    }
+  }
+
+  /// `owns`, each a key or `{key, value}`.
+  func owners(_ step: any StepContext) throws -> [RegistryOwner] {
+    guard !owns.isEmpty else { throw step.refuse("a wine::registry mount owns nothing: give owns") }
+    return try owns.map { owner in
+      guard let owned = try? JSONDecoder().decode(RegistryOwner.self, from: Data(owner.jsonText.utf8))
+      else {
+        throw step.refuse(
+          "a wine::registry mount's owns is a key, or {key, value}, not \(owner.jsonText)")
+      }
+      return owned
+    }
+  }
+
+  /// Splits the layers placed into their files, changes which are placed, and composes
+  /// them again; with none left, the record goes.
+  static func recompose(_ tree: URL, _ change: (inout [RegistryLayer]) -> Void) throws {
+    let prefix = prefixIn(tree)
+    let folder = tree.appending(path: record, directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let session = WineSession(folder: folder)
+    try session.update { state in
+      var layers = state.registry?.layers ?? []
+      if let composition = state.registry {
+        _ = try RegistryLayers.splitIntoFiles(PrefixRegistry(prefix: prefix), from: composition)
+        state.registry = nil
+      }
+      change(&layers)
+      guard !layers.isEmpty else { return }
+      var registry = try PrefixRegistry(prefix: prefix)
+      state.registry = try RegistryLayers.compose(layers, into: &registry)
+      try registry.write(to: prefix)
+    }
+    if try session.read().registry == nil { try FileManager.default.removeItem(at: folder) }
+  }
+}

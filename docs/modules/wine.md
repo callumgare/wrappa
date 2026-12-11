@@ -718,6 +718,21 @@ EDIT --registry-import=assets/settings.reg
   Wine process alive**, it runs `wine regedit /S` with a `.reg` file of the
   change, so the running server takes it, and writes it when stopped. The
   plan shows which.
+- **Exactly, at build** (clarified 2026-12-12): its default target is
+  the prefix's folder, `${wine::const.prefix}`
+  (`SharedSupport/wine-prefix`); a target named is another prefix's folder
+  in the app. It needs `WINE::INSTALL` before it (`wine-not-installed`) and
+  the prefix `created` (`prefix-not-created`), as it edits the prefix's
+  files. "Alive" is a Wine process in the step's `alive`: a started
+  `wineserver`. With none, the `EDIT` is one execute step, "edit the
+  registry", which writes the files with no Wine. With one, it's a call,
+  `RUN wine regedit /S 'C:\windows\temp\wrappa-registry-<hash>.reg'`,
+  the file (`REGEDIT4`, the edits in order, `<hash>` the first 16 hex
+  digits of the SHA-256 of its options as written) written there by the step's work first and removed
+  after, so the plan shows the `RUN`. `--registry-import`'s file is read
+  as the step's own, a path of the Mac's checked as an `ADD`'s source.
+  An `EDIT` with the editor's options in a `LAUNCH` is the launch's, not
+  built yet.
 
 ## Winetricks
 
@@ -741,12 +756,43 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
   `$WINESERVER -w`, which it runs after each verb, wait by Wine's process
   list beside a started server, as the runner does; every other call goes
   to Wine's own.
-- **`cabextract`** is Homebrew's bottle, downloaded by the step for the
-  Mac that builds, pinned by the module, kept in the download cache and
-  never in the app: on an Intel Mac 1.11, the last with Intel bottles; on
-  Apple silicon the newest the module pins, or 1.11 before macOS 15.
+- **`cabextract`** is `wine-mac-builds`' own standalone build,
+  `cabextract-1.12-buildN-macos-x86_64`, from its package registry
+  (`ghcr.io/callumgare/wine-mac-builds/cabextract`), downloaded by the step
+  as a declared download pinned by its SHA-256, with the registry's
+  anonymous `Authorization: Bearer QQ==` header
+  ([extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers)),
+  kept in the download cache and never in the app. Its x86_64 build runs
+  on any Mac that runs Wine, under Rosetta on Apple silicon (clarified
+  2026-12-12, replacing Homebrew's bottle, which `ghcr.io` serves only
+  with that header too).
 - **It's cached** on the verb and the script's checksum, as a `RUN` is on
   its text.
+- **Exactly** (clarified 2026-12-12):
+  - it needs `WINE::INSTALL` and the prefix `created`, as a Wine `RUN`
+    does, and runs as the runner runs a program
+    ([Running programs](#running-programs)): Wine's environment, in the
+    step's sandbox with Wine's rules, the desktop first unless a started
+    server is alive, its leftovers waited for, and Wine shut down after
+    (or, beside a server, its services handed over);
+  - the script and `cabextract` (the one `bin/cabextract` in its archive)
+    are laid in `SharedSupport/.wine-winetricks/`, removed when the step
+    ends, so neither reaches a layer; winetricks runs as
+    `/bin/sh <script> -q <verb>`, with `WINE` and `WINESERVER` (the
+    stand-in), `WINETRICKS_DOWNLOADER=curl`,
+    `WINETRICKS_LATEST_VERSION_CHECK=disabled`, its cache
+    (`XDG_CACHE_HOME`) in that folder, and `PATH` the stand-ins, then
+    `cabextract`'s folder, then macOS's own folders;
+  - the stand-in `curl` takes curl's own options as winetricks passes
+    them, the URL its one argument that isn't an option's value, and
+    `-o <file>` (or `--output`) where it's written. It hands the URL to
+    the handler, which asks wrappa for it as an unlisted download, with
+    the SHA-256 winetricks gives the same URL on its line in the script,
+    when that line holds one, and writes it to the file; a download
+    refused or failing makes `curl` exit 22, as curl does for an HTTP
+    error, and the step's log says why;
+  - with no `--script`, the module pins Sikarugir's macOS fork of
+    winetricks, as Second Chance uses, by its URL and SHA-256.
 
 ## A program's windows in the app's own
 
@@ -802,6 +848,22 @@ WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi f
 - **DXMT and DXVK draw into a Metal layer**, so with host mode the Wine
   version needs `view-layer`. Without it, the program's windows stay
   Wine's own, and planning warns.
+- **Exactly** (clarified 2026-12-12, the M6 plan's Q22): planning warns
+  (`handler-warning`) whenever `WINE::DXMT` or `WINE::DXVK` is used with
+  a version lacking `view-layer`, as the module can't know whether a
+  caller's launcher uses host mode. Both need `WINE::INSTALL` before them;
+  `WINE::DXVK` and `WINE::BUILTIN-DIRECT3D` need the prefix `created`.
+  The pins are DXMT's
+  `https://github.com/3Shain/dxmt/releases/download/v0.80/dxmt-v0.80-builtin.tar.gz`
+  and Gcenx's
+  `https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz`,
+  each by its SHA-256, unpacked by the `fetch` mount. DXMT's archive's one
+  top folder becomes `SharedSupport/dxmt` (its contents, when it holds
+  more than one); DXVK's `d3d11.dll` and `d3d10core.dll` are those in its
+  `x64` folder, copied into `--into`, a Windows path resolved as any is
+  ([Windows paths](#windows-paths)). `WINE::BUILTIN-DIRECT3D` is five
+  `EDIT --registry`s of `HKCU\Software\Wine\DllOverrides`, each of
+  `d3d8`, `d3d9`, `d3d10core`, `d3d11` and `dxgi` set to `builtin,native`.
 
 ## Drives
 
@@ -874,6 +936,22 @@ END
   the app; absolute, the Mac's; or a scheme's.
 - **A drive is named by its letter**, so it returns no handle. One for some
   steps only is a mount, which is a handle already.
+- **Exactly, at build** (clarified 2026-12-12): the letter is one of
+  `d` to `y` (`c` is the prefix's, `z` blocked), either case. The folder is
+  read by its form: a Windows path (`C:\…`) is in the prefix; a path
+  starting `/` is the Mac's; one with a scheme other than `wine://` is
+  refused at build (a store as a drive is a launch's, kept or not); any
+  other is a path in the app, from `Contents/`. It needs `WINE::INSTALL`
+  and the prefix `created`, and nothing of Wine's alive (`wine-alive`), as
+  it writes the registry. Its step places the link and the registry type
+  and writes `--label` and `--serial` into a folder in the app; the
+  `drives` state maps the letter to the folder as `D:\…` resolves it (the
+  path in the app, or the Mac's path), and a drive at a path of the Mac's
+  is also kept in the module's state `mac-drives`, which packing writes
+  into the record. A drive at a path of the Mac's is made each time a
+  session opens at build too, reaching only what the step's sandbox lets
+  Wine read, so one the build may not read is empty. `--seed` in a build
+  fails the plan, as it's a launch's.
 
 ### A drive for some steps
 
@@ -902,6 +980,17 @@ UNMOUNT lent-y
   nothing of Wine's is alive: checked when planned at build, and failing
   the step at launch.
 - **At launch**, its `source=` may be any store, a kept one included.
+- **Exactly, at build** (clarified 2026-12-12): exactly one of `source`
+  and `path` is given. Each `source` is a `bind` mount of the step's own,
+  at `SharedSupport/.wine-drives/<letter>-<n>`, and its place step merges
+  them into `SharedSupport/.wine-drives/<letter>` (clones, the first given
+  winning), writes `label` and `serial` there, and links the drive to it
+  through the `app` link; `path` is linked as it is, through the `app`
+  link, and given the label and serial. Its remove step removes the link,
+  the registry type and the merged folder. Its `writes` are the drive's
+  link and its folder under `.wine-drives`, not the registry's files,
+  which two drives on one step both change. `seed` at build fails the
+  plan.
 
 ### Discs
 
@@ -989,6 +1078,14 @@ END
   any point leaves the next launch what's left to do.
 - **At build**, a link takes a cache or session store, as a build never
   reaches a kept store, so the person's saves are linked at launch only.
+  Exactly (clarified 2026-12-12): its target is set aside by the module's
+  library into `SharedSupport/.wine-mounts/<id>/`, beside the record of
+  the link (`<id>` the first 16 hex digits of the SHA-256 of its source and
+  target), as at launch, rather than by wrappa's `set-aside`, so a
+  file-pattern target, which is several files, is set aside the same way.
+  It needs the prefix `created`. Its remove step collects what the program
+  wrote, removes the links and puts back what was set aside. Its `writes`
+  is that folder.
 - **At launch**, a link is made in the attached image, so it writes to
   the shadow, never the app, and it's made again at every launch.
 - **A link may be placed while a Wine program runs**, which sees it from
@@ -1002,6 +1099,15 @@ wiped; at build, to a temporary folder of the session's own, removed when
 it closes, so an installer's temp files never reach a layer. Each goes to
 a folder of its own there, `windows` and `user`, and neither is seeded
 (clarified 2026-12-11).
+
+At build (clarified 2026-12-12, the M6 plan's Q30), that folder is
+`SharedSupport/.wine-session/temp`, in the tree, as a step's sandbox
+writes only its tree: a session opens before a Wine `RUN`'s desktop when
+no server is alive, and before a started `wineserver`, and closes once
+Wine is shut down after the `RUN`, or at the server's `STOP`. Its record
+is `SharedSupport/.wine-session`, removed with it when it closes, so it's
+never in a layer, as no layer is kept while a server lives and a `RUN`'s
+own session closes before its step ends.
 
 These, and the links of drives at a path of the Mac's, are the
 session's: made when it opens and removed when it closes. At launch, so
@@ -1098,7 +1204,18 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
 - **At build**, a step can have layers too, for a sign-in that serves
   every app and belongs in no layer or app (in a cache store, as a build
   never reaches a kept one). Without a layer, a build step's registry
-  changes stay in the tree's registry.
+  changes stay in the tree's registry. Exactly (clarified 2026-12-12):
+  `source` is a `.reg` file in a cache or session store, `owns` a key or
+  a list of keys and `{key, value}`s, `include-32-bit` a bool; the layers
+  placed are recorded in `SharedSupport/.wine-layers/` (a session's
+  record). Placing one first splits the layers already placed, then
+  composes them all with it; removing one splits them all, then composes
+  the rest again; once none is left the record goes. Its `writes` is
+  `SharedSupport/.wine-layers/<id>`, the id 16 hex digits of a SHA-256 of
+  its `source`, rather than the record they share or the prefix's `.reg`
+  files, so two layers on one step don't collide (`mounts-collide`),
+  placed and removed in turn. It needs the prefix `created`, and nothing
+  of Wine's alive (`wine-alive`), as it writes the registry's files.
 
 ## The prefix in a disk image
 
@@ -1298,6 +1415,18 @@ WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
   `WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`.
 - **`WINE::CPU-IDLE`** is the [watchable](../glossary.md#watchable) it's
   made of, for a signal of a Wrappfile's own.
+- **Exactly** (clarified 2026-12-12, the M6 plan's Q19): `WINE::CPU-IDLE
+  [<duration>]` (10 seconds by default) takes its duration as an
+  argument, as a registered watcher takes no options, and must be armed
+  with a process (a signal with a process `PARAM`, given by
+  `--monitor-process`, `--fail-when` or `--done-when`), as Wine's
+  processes are those run from the same Wine as that process's program; a
+  watch with none fails what armed it. Idle is Wine's processes together
+  using under 2% of one core over each second, every second for the whole
+  duration; it then triggers, with no data, and starts counting again.
+  `WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>` returns a signal
+  with one `PARAM`, its process, watching `WINE::CPU-IDLE` with that
+  duration.
 - With `STALLED` on a log or folder, and `PROCESS … --window`, they tell a
   stuck installer from a slow one.
 

@@ -52,28 +52,13 @@ private func checkForm(
       "WINE::PREFIX --\(form) needs a prefix that's \(wanted == "none" ? "not made yet" : wanted): "
         + why)
   }
-  if aliveMatters, let alive = aliveWine(step) {
+  if aliveMatters, let alive = WineState.aliveWine(step) {
     throw CoreRefusal(
       "wine-alive",
       "WINE::PREFIX --\(form) can't be done while a Wine process is alive: \(alive) is still "
         + "running; STOP it first")
   }
   return version
-}
-
-/// The first Wine process alive, named as its START was, or nil.
-private func aliveWine(_ step: any StepContext) -> String? {
-  guard let alive = (step as? any CorePlanContext)?.requestContext["alive"]?.arrayValue else {
-    return nil
-  }
-  for entry in alive {
-    guard let command = entry["command"]?.stringValue,
-      WineCommand.claims(command, in: WineTree.planned)
-    else { continue }
-    let name = entry["as"]?.stringValue.map { "\($0) (START \(command))" }
-    return name ?? "START \(command)"
-  }
-  return nil
 }
 
 /// `WINE::PREFIX --create`: `wine wineboot --init`, Wine shut down, then its defaults,
@@ -102,7 +87,8 @@ struct PrefixCreate: WrappaInstruction {
       try await WineRunner.runProgram(
         WineCommand(program: wine.installation.wineProgram, arguments: ["wineboot", "--init"]),
         wine, step, server: nil, wait: WineRunner.leftoverWait(step, timeLeft: nil),
-        desktop: false, named: "wine wineboot --init", failing: "the prefix wasn't made")
+        desktop: false, named: "wine wineboot --init", failing: "the prefix wasn't made",
+        session: nil)
       try Task.checkCancellation()
       try PrefixSetup.finish(prefix: prefix, sharedSupport: wine.installation.sharedSupport)
     }
@@ -122,6 +108,7 @@ struct PrefixPack: WrappaInstruction {
   func body(_ step: any StepContext) async throws {
     if let version = try checkForm(step, form: "pack", needs: "created", aliveMatters: true) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
+      (step as? any CorePlanContext)?.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
     }
     try await step.setWhenPlanned(WineState.prefix, to: "packed")
     let place = atBuildEnd ? WineState.endOfBuild : WineState.written(step)
@@ -135,7 +122,7 @@ struct PrefixPack: WrappaInstruction {
         version: version,
         home: FileManager.default.homeDirectoryForCurrentUser.path(
           percentEncoded: false
-        ).trimmingSlash)
+        ).trimmingSlash, drives: BuildSession.macDrives(core?.carried["mac-drives"]))
     }
   }
 

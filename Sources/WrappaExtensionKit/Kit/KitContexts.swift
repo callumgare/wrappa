@@ -32,6 +32,8 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   let environment: [String: String]
   /// What a core module's body carries into its execute step's input, under `carried`.
   private var carried: [String: JSONValue] = [:]
+  /// What a core module's body warns of, answered as `warnings`.
+  private var warnings: [String] = []
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
@@ -49,6 +51,10 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
 
   func carry(_ key: String, _ value: JSONValue) {
     lock.withLock { carried[key] = value }
+  }
+
+  func warn(_ message: String) {
+    lock.withLock { warnings.append(message) }
   }
 
   func set(_ state: String, to value: JSONValue) async throws {
@@ -167,6 +173,7 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
     lock.withLock {
       if !signals.isEmpty { answer["signals"] = .object(signals) }
       if !sets.isEmpty { answer["sets"] = .object(sets) }
+      if !warnings.isEmpty { answer["warnings"] = .array(warnings.map { .string($0) }) }
     }
     return answer
   }

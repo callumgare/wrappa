@@ -32,7 +32,7 @@ extension WineRunner {
   static func runProgram(
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext, server: Int?,
     wait: LeftoverWait, desktop: Bool = true, asProcess: Bool = false, named: String? = nil,
-    failing: String? = nil
+    failing: String? = nil, session macDrives: [PrefixRecord.Drive]? = []
   ) async throws {
     let processes = WineProcesses(wine.installation)
     let output = FileManager.default.temporaryDirectory.appending(
@@ -41,8 +41,12 @@ extension WineRunner {
     var status: Int32 = 0
     var noDisplayTwice = false
     var shutDown = false
+    // docs/modules/wine.md § "The module's own links" - a RUN with no server alive is
+    // a session of its own; `wineboot --init`, which makes the prefix, opens none.
+    let session = server == nil ? macDrives.map { _ in BuildSession(installation: wine.installation) } : nil
     if server == nil { try await wine.server.clearLeftovers() }
     do {
+      try session?.open(macDrives: macDrives ?? [])
       if server == nil && desktop {
         wine.log("starting Wine's desktop: wine wineboot")
         try await wine.run(wine.installation.wineProgram, ["wineboot"])
@@ -82,9 +86,11 @@ extension WineRunner {
       } else {
         shutDown = true
         try await wine.shutDown()
+        try session?.close()
       }
     } catch {
       if server == nil, !shutDown, !Task.isCancelled { try? await wine.shutDown() }
+      if !Task.isCancelled { try? session?.close() }
       throw error
     }
     let what = named ?? command.program.lastPathComponent

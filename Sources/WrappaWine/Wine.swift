@@ -6,7 +6,7 @@ import WrappaWineHandlers
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "a69eac3a4d46a933",
+    name: "wine", wrappfile: wrappfile, revision: "bf2100266dfde885",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -18,6 +18,9 @@ public enum Wine: CoreModule {
 
     # docs/modules/wine.md § "The Windows user"
     CONST user = "wrappa"
+    # The prefix's folder in the tree, the registry editor's default target
+    # (docs/modules/wine.md § "Editing the registry").
+    CONST prefix = "SharedSupport/wine-prefix"
 
     # The module's own states, set only by its handlers (docs/modules/wine.md).
     # none, created or packed (§ "The prefix").
@@ -29,6 +32,8 @@ public enum Wine: CoreModule {
     STATE has --kind=list --of=text = []
     # Each letter WINE::DRIVE gave, to its folder in the app (§ "Drives").
     STATE drives --kind=object = {}
+    # Each drive at a path of the Mac's, by its letter, as the prefix's record lists it.
+    STATE mac-drives --kind=object = {}
 
     # docs/modules/wine.md § "Its stores"
     STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
@@ -44,6 +49,33 @@ public enum Wine: CoreModule {
     REGISTER INSTRUCTION prefix-delete ./Handlers/
     REGISTER COMMAND-RUNNER ./Handlers/
     REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] ./Handlers/
+    REGISTER INSTRUCTION drive ./Handlers/
+    REGISTER INSTRUCTION winetricks ./Handlers/
+    REGISTER INSTRUCTION dxmt ./Handlers/
+    REGISTER INSTRUCTION dxvk ./Handlers/
+    REGISTER EDITOR --option=registry --option=registry-remove --option=registry-import --default-target=${const.prefix} ./Handlers/
+    REGISTER MOUNT-TYPE drive ./Handlers/
+    REGISTER MOUNT-TYPE link ./Handlers/
+    REGISTER MOUNT-TYPE registry ./Handlers/
+    REGISTER WATCHABLE CPU-IDLE ./Handlers/
+
+    # docs/modules/wine.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
+    REGISTER INSTRUCTION builtin-direct3d
+      EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d8=builtin,native"
+      EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d9=builtin,native"
+      EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d10core=builtin,native"
+      EDIT --registry="HKCU\Software\Wine\DllOverrides\d3d11=builtin,native"
+      EDIT --registry="HKCU\Software\Wine\DllOverrides\dxgi=builtin,native"
+    END
+
+    # docs/modules/wine.md § "Signals": a signal on CPU-IDLE, given its process when armed.
+    REGISTER INSTRUCTION busy-signal
+      PARAM idle-after --option --kind=duration --default=10s
+      RETURN SIGNAL
+        PARAM process --kind=process
+        ON CPU-IDLE ${param.idle-after}
+      END
+    END
 
     # docs/modules/wine.md § "The prefix": a block, as a code instruction can't register an
     # ON BUILD END; exactly one form, which PREFIX-FORM checks.

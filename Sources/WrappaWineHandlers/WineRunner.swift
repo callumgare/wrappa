@@ -58,6 +58,7 @@ struct WineRunner: WrappaCommandRunner {
       let version = try WineState.requireInstalled(step.states, for: text)
       try WineState.requireCreated(step.states, for: isStart ? "START \(text)" : "RUN \(text)")
       plan.carry("version", WineState.json(version))
+      plan.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
       if let server = Self.startedServer(plan.requestContext) {
         plan.carry("server", .number(Double(server)))
       }
@@ -74,12 +75,14 @@ struct WineRunner: WrappaCommandRunner {
             + "Windows program that sets it, so a step given it can't be run")
       }
       let command = try WineCommand.read(text, in: wine.installation)
+      let macDrives = BuildSession.macDrives(carried?["mac-drives"])
       if isStart {
-        try await Self.startServer(command, wine, step)
+        try await Self.startServer(command, wine, step, macDrives: macDrives)
       } else {
         try await Self.runProgram(
           command, wine, step, server: carried?["server"]?.intValue,
-          wait: Self.leftoverWait(step, timeLeft: run.timeLeft), asProcess: asProcess)
+          wait: Self.leftoverWait(step, timeLeft: run.timeLeft), asProcess: asProcess,
+          session: macDrives)
       }
     }
   }

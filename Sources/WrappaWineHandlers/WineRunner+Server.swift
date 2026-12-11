@@ -8,10 +8,14 @@ import WrappaExtensionKit
 extension WineRunner {
   /// docs/modules/wine.md § "Sharing a Wine server" - START wineserver: leftovers cleared,
   /// kept in the foreground, ready once its socket is there.
-  static func startServer(_ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext)
-    async throws
-  {
+  static func startServer(
+    _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext,
+    macDrives: [PrefixRecord.Drive]
+  ) async throws {
     try await wine.server.clearLeftovers()
+    // docs/modules/wine.md § "The module's own links" - the server's session, closed at
+    // its stop.
+    try BuildSession(installation: wine.installation).open(macDrives: macDrives)
     let output = FileManager.default.temporaryDirectory.appending(
       path: "wrappa-wineserver-output-\(UUID().uuidString).log")
     defer { try? FileManager.default.removeItem(at: output) }
@@ -73,6 +77,7 @@ extension WineRunner {
       environment: WineEnvironment.make(for: installation))
     _ = try await server.shutDown(fromKill: true)
     while Self.serverProgram(of: pid) == path { try await Task.sleep(for: .milliseconds(50)) }
+    try BuildSession(installation: installation).close()
   }
 
   /// The path of the `bin/wineserver` a process runs: its executable, or, for a script

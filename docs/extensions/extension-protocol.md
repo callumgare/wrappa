@@ -146,7 +146,7 @@ Every message is an object with a `type`.
 | Provider | Action | Phase | Asked | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
 | `instruction` | `signature` | `lint` | once for each implementation and name, before any use is checked, and again only when its executable changes | `name` | `signature` ([Signatures](#signatures)) |
-| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets`, `returns` and `signals`; in `lint`: [a check's answer](#the-lint-phase) |
+| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets`, `returns`, `signals` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
 | `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `steps` |
@@ -240,6 +240,11 @@ Every message is an object with a `type`.
   `sets` with it
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
   clarified 2026-12-11).
+- **`warnings`**, from an instruction's `describe` in `plan`, is a list of
+  strings, each shown in the plan's `warnings` at the use's line as
+  `handler-warning`, failing nothing, as in [the `lint` phase](#the-lint-phase)
+  (clarified 2026-12-12: the wine module warns of DXMT and DXVK on a version
+  without `view-layer`). A skipped use's are dropped with its `sets`.
 - **`returns`**, from an instruction's `describe` in `plan`, is the step
   whose [handle](../glossary.md#handle) the use returns, by its position in
   `steps`, counting from 0: `"returns": 0`. It's given when, and only when,

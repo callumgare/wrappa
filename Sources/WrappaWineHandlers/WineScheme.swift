@@ -10,18 +10,24 @@ struct WineScheme: WrappaPathScheme {
   func resolve(_ path: String, use: PathUse, context: RequestContext) async throws
     -> PathResolution
   {
+    guard let resolved = try Self.inTree(path, states: context.states) else { return .notMine }
+    return .path(resolved)
+  }
+
+  /// A Windows path's place in the tree, from `Contents/`, or nil when it isn't one.
+  static func inTree(_ path: String, states: [String: JSONValue]) throws -> String? {
     let written = path.hasPrefix("wine://") ? String(path.dropFirst("wine://".count)) : path
     let characters = Array(written)
     guard characters.count >= 3, characters[0].isASCII, characters[0].isLetter,
       characters[1] == ":", characters[2] == "\\" || characters[2] == "/"
-    else { return .notMine }
+    else { return nil }
     let letter = characters[0].lowercased()
     let rest = String(characters.dropFirst(3)).replacingOccurrences(of: "\\", with: "/")
     let resolved: String
     if letter == "c" {
       resolved = Self.prefixFolder + "drive_c/" + rest
-    } else if let folder = context.states[WineState.drives]?[letter]?.stringValue
-      ?? context.states[WineState.drives]?[letter.uppercased()]?.stringValue
+    } else if let folder = states[WineState.drives]?[letter]?.stringValue
+      ?? states[WineState.drives]?[letter.uppercased()]?.stringValue
     {
       resolved = folder.hasSuffix("/") ? folder + rest : folder + "/" + rest
     } else {
@@ -31,16 +37,14 @@ struct WineScheme: WrappaPathScheme {
     }
     // docs/modules/wine.md § "Windows paths" - once it's packed, a path into the prefix
     // fails; another letter's folder elsewhere in the app is reached as ever.
-    if resolved.hasPrefix(Self.prefixFolder),
-      context.states[WineState.prefix]?.stringValue == "packed"
-    {
-      let place = WineState.packedPlace(context.states[WineState.packedAt]?.stringValue)
+    if resolved.hasPrefix(Self.prefixFolder), states[WineState.prefix]?.stringValue == "packed" {
+      let place = WineState.packedPlace(states[WineState.packedAt]?.stringValue)
       throw CoreRefusal(
         "prefix-not-created",
         "\(written) is a path in the prefix, which was packed into its disk image by "
           + "\(place): a path into it can't be reached once it's packed")
     }
-    return .path(resolved)
+    return resolved
   }
 
   /// The prefix's folder in the tree, from `Contents/`.

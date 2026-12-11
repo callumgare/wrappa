@@ -80,6 +80,9 @@ package protocol CorePlanContext: StepContext {
   /// Carries a value into its execute step's input, under `carried`, which its work
   /// reads as `CoreModuleStepContext.carried`, or a runner as its context's `carried`.
   func carry(_ key: String, _ value: JSONValue)
+  /// A warning, shown at the use's line in the plan's `warnings` (`handler-warning`),
+  /// failing nothing (docs/extensions/extension-protocol.md § "The actions" - warnings).
+  func warn(_ message: String)
 }
 
 /// A core module's refusal with a check id of its own (docs/cli.md § "Check ids"),

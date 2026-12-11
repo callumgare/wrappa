@@ -330,8 +330,7 @@ The slot decides how a word is read, never the word:
 - **A handle can't be a value**: it isn't stored in a state or written in a
   `CONST` ([types.md](types.md)).
 - **A `PARAM` of a handle's kind is a handle in its body, under its name**:
-  written bare in a handle slot (`ON PROCESS installer --end`,
-  `ON WINE::CPU-IDLE process`), its fields read as
+  written bare in a handle slot (`ON PROCESS installer --end`), its fields read as
   `${param.installer.output}`.
 - **Where a name and text could both be meant, there are two options**: a
   process filter is a started process's name, bare (`ON PROCESS wineserver

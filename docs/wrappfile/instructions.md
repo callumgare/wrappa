@@ -1337,7 +1337,7 @@ REGISTER INSTRUCTION busy-signal
   PARAM idle-after --option --kind=duration --default=10s
   RETURN SIGNAL
     PARAM process --kind=process
-    ON CPU-IDLE process --for=${param.idle-after}
+    ON CPU-IDLE ${param.idle-after}
   END
 END
 
@@ -2173,8 +2173,7 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   default must be of its kind.
 - **A `PARAM` of a handle's kind** (`process`, `signal`, `state`, `store`,
   …) **is a handle in the body, under its name**: written bare where a
-  handle is named (`ON PROCESS installer --end`,
-  `ON WINE::CPU-IDLE process`), and its fields read as
+  handle is named (`ON PROCESS installer --end`), and its fields read as
   `${param.installer.output}`. It's given by a handle's name, and has no
   default.
   In a custom instruction's body (clarified 2026-12-11), the name is

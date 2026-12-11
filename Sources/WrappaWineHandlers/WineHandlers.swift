@@ -10,7 +10,9 @@ package enum WineHandlers: WrappaHandlerProgram {
   package static let revision: String? = nil
   package static let handlers: [any WrappaHandler.Type] = [
     Install.self, PrefixForm.self, PrefixCreate.self, PrefixPack.self, PrefixUnpack.self,
-    PrefixDelete.self, WineRunner.self, WineScheme.self,
+    PrefixDelete.self, WineRunner.self, WineScheme.self, RegistryEditor.self, Drive.self,
+    DriveMount.self, LinkMount.self, RegistryMount.self, Winetricks.self, DXMT.self,
+    DXVK.self, CPUIdle.self,
   ]
 }
 
@@ -36,6 +38,8 @@ enum WineState {
   static let has = "has"
   /// Where the prefix was packed, `<file>:<line>`, which a later path into C: names.
   static let packedAt = "packed-at"
+  /// The drives at a path of the Mac's, by letter, as the record lists them.
+  static let macDrives = "mac-drives"
 
   /// The version laid in, from the states as they stand, or nil before any
   /// `WINE::INSTALL`.
@@ -98,6 +102,32 @@ enum WineState {
       $0.stringValue.flatMap(WineFeature.init(rawValue:))
     }
     return WineVersion(id: json?["id"]?.stringValue ?? "", has: Set(features))
+  }
+
+  /// The first Wine process alive beside the use, named as its START was, or nil: what a
+  /// step that changes the prefix's files can't be done beside.
+  static func aliveWine(_ step: any StepContext) -> String? {
+    aliveWine((step as? any CorePlanContext)?.requestContext["alive"])
+  }
+
+  static func aliveWine(_ alive: JSONValue?) -> String? {
+    for entry in alive?.arrayValue ?? [] {
+      guard let command = entry["command"]?.stringValue,
+        WineCommand.claims(command, in: WineTree.planned)
+      else { continue }
+      let name = entry["as"]?.stringValue.map { "\($0) (START \(command))" }
+      return name ?? "START \(command)"
+    }
+    return nil
+  }
+
+  /// Fails the plan while a Wine process is alive (`wine-alive`), naming it.
+  static func refuseAlive(_ step: any StepContext, _ what: String) throws {
+    guard step.phase == .plan, let alive = aliveWine(step) else { return }
+    throw CoreRefusal(
+      "wine-alive",
+      "\(what) can't be done while a Wine process is alive, as it changes the prefix's "
+        + "registry: \(alive) is still running; STOP it first")
   }
 
   /// `<file>:<line>` of the use, as the request's context gives it.
