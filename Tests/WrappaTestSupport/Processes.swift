@@ -73,11 +73,34 @@ public func waitForExit(_ process: Process, timeout: Duration = .seconds(60)) ->
 /// threads, so the other tests running meanwhile (their timers, and the builder's own)
 /// aren't starved of them, as they were with many launches each blocking a thread.
 public func awaitExit(_ process: Process, timeout: Duration = .seconds(60)) async -> Int32? {
+  await awaitTermination(process, timeout: timeout)?.status
+}
+
+/// How a process ended: its exit code, or the signal that ended it.
+public enum Termination: Equatable, Sendable {
+  case exit(Int32)
+  case signal(Int32)
+
+  /// The code, or the signal's number, as ``waitForExit(_:timeout:)`` gives it.
+  public var status: Int32 {
+    switch self {
+    case .exit(let code), .signal(let code): code
+    }
+  }
+}
+
+/// ``awaitExit(_:timeout:)``, saying whether the process exited or a signal ended it. Read
+/// this rather than `Process`'s own fields: when the exit is reaped here (below),
+/// Foundation's own watcher later finds nothing to reap and records an "uncaught signal"
+/// with status 0, though the process exited.
+public func awaitTermination(_ process: Process, timeout: Duration = .seconds(60)) async
+  -> Termination?
+{
   let clock = ContinuousClock()
   let deadline = clock.now + timeout
   let started = clock.now
   while clock.now < deadline {
-    if let status = exitStatus(of: process, lookedForSince: started) { return status }
+    if let ended = termination(of: process, lookedForSince: started) { return ended }
     try? await Task.sleep(for: .milliseconds(5))
   }
   return nil
@@ -87,7 +110,14 @@ public func awaitExit(_ process: Process, timeout: Duration = .seconds(60)) asyn
 private func exitStatus(of process: Process, lookedForSince started: ContinuousClock.Instant)
   -> Int32?
 {
-  if !process.isRunning { return process.terminationStatus }
+  termination(of: process, lookedForSince: started)?.status
+}
+
+/// How a process ended, or nil while it's running.
+private func termination(of process: Process, lookedForSince started: ContinuousClock.Instant)
+  -> Termination?
+{
+  if !process.isRunning { return foundations(process) }
   // Foundation learns of an exit from a dispatch source. If it hasn't after a second,
   // the kernel is asked: an exit Foundation missed is reaped here, and one it reaped
   // without saying so is gone (ECHILD).
@@ -97,12 +127,18 @@ private func exitStatus(of process: Process, lookedForSince started: ContinuousC
   let reaped = waitpid(pid, &status, WNOHANG)
   if reaped == pid {
     let signal = status & 0x7f
-    return signal == 0 ? (status >> 8) & 0xff : signal
+    return signal == 0 ? .exit((status >> 8) & 0xff) : .signal(signal)
   }
   if reaped == -1 && errno == ECHILD && kill(pid, 0) != 0 {
-    return process.isRunning ? -1 : process.terminationStatus
+    return process.isRunning ? .exit(-1) : foundations(process)
   }
   return nil
+}
+
+/// How Foundation says a process it reaped ended.
+private func foundations(_ process: Process) -> Termination {
+  process.terminationReason == .exit
+    ? .exit(process.terminationStatus) : .signal(process.terminationStatus)
 }
 
 /// The libraries a binary links, as `otool -L` lists them, for checking that a binary
