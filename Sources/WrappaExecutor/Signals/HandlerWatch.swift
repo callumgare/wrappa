@@ -155,25 +155,34 @@ package final class HandlerWatch: @unchecked Sendable {
     } catch {
       if !isUnwatched { fail("its watch failed: \(error)") }
     }
-    let sent = lock.withLock { () -> Bool in
+    // An unwatch sent ends the process once it's answered and this is.
+    if !watchHasEnded() { await process.end() }
+  }
+
+  /// Its `watch` is answered, or has failed: no `unwatch` is sent after this. Whether one
+  /// was sent before.
+  func watchHasEnded() -> Bool {
+    lock.withLock {
       watchEnded = true
       return unwatchSent
     }
-    // An unwatch sent ends the process once it's answered and this is.
-    if !sent { await process.end() }
   }
 
   /// The `watch`'s id, given once all of it is written: an `unwatch` asked for before
-  /// then is sent now, so it never goes ahead of its `watch`
-  /// (docs/extensions/extension-protocol.md § "Watching").
+  /// then is sent now, so it never goes ahead of its `watch`, unless the watch has
+  /// ended already (docs/extensions/extension-protocol.md § "Watching").
   private func assigned(_ id: String, _ process: HandlerProcess) {
-    let send = lock.withLock { () -> Bool in
+    if unwatchesOnAssignment(id) { sendUnwatch(process, id) }
+  }
+
+  /// Records the `watch`'s id: whether an `unwatch` asked for early is to be sent now.
+  func unwatchesOnAssignment(_ id: String) -> Bool {
+    lock.withLock { () -> Bool in
       watchID = id
-      guard unwatched, !unwatchSent else { return false }
+      guard unwatched, !unwatchSent, !watchEnded else { return false }
       unwatchSent = true
       return true
     }
-    if send { sendUnwatch(process, id) }
   }
 
   /// docs/extensions/extension-protocol.md § "Watching" - one that doesn't answer within
