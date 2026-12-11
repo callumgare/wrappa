@@ -72,11 +72,14 @@ public struct WinePrograms: Sendable {
   }
 
   /// Wine at the session's mount point, for shutting it down; `leftovers` are the programs
-  /// that never end by themselves, by Windows name.
-  public func server(leftovers: Set<String> = []) -> WineServer {
+  /// that never end by themselves, by Windows name, and `periods` how long each part of
+  /// the shutdown waits (the spec's, unless given).
+  public func server(
+    leftovers: Set<String> = [], periods: WineServer.Periods = WineServer.Periods()
+  ) -> WineServer {
     WineServer(
       installation: installation, runner: runner, environment: environment(),
-      leftovers: leftovers)
+      leftovers: leftovers, periods: periods)
   }
 
   // MARK: Windows processes
@@ -177,9 +180,12 @@ public struct WinePrograms: Sendable {
   }
 
   /// Shuts Wine down, a session counting as done once only system programs and
-  /// `leftovers` are left (docs/modules/wine.md § "Sharing a Wine server").
+  /// `leftovers` are left, each part waiting as long as `periods` say: the spec's grace
+  /// period and the rest, unless given (docs/modules/wine.md § "Sharing a Wine server").
   @discardableResult
-  public func shutDown(leftovers: Set<String> = []) async throws -> WineServer.Report {
-    try await server(leftovers: leftovers).shutDown()
+  public func shutDown(
+    leftovers: Set<String> = [], periods: WineServer.Periods = WineServer.Periods()
+  ) async throws -> WineServer.Report {
+    try await server(leftovers: leftovers, periods: periods).shutDown()
   }
 }
