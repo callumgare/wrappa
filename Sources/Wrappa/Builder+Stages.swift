@@ -177,20 +177,29 @@ extension Builder {
       throw cancelled
     } catch {
       await bus.stepStarted(step.number)
-      emit(.stepStarted, startedFields(given, step: step))
-      emit(.stepFinished, ["step": step.json, "outcome": "failed", "duration": 0])
+      let started = startedFields(given, step: step)
+      emit(.stepStarted, started)
+      var fields: [String: JSONValue] = ["step": step.json, "outcome": "failed", "duration": 0]
+      fields["handled-by"] = started["handled-by"]
+      emit(.stepFinished, fields)
       throw failure(error, step: step, lastLines: [])
     }
     await bus.stepStarted(step.number)
     emit(.stepStarted, startedFields(planned, step: step))
     let started = Date()
+    let handledAsItRan = Locked<[String]>([])
     func finished(_ outcome: JSONValue) {
-      emit(
-        .stepFinished,
-        [
-          "step": step.json, "outcome": outcome,
-          "duration": .number(Date().timeIntervalSince(started)),
-        ])
+      var fields: [String: JSONValue] = [
+        "step": step.json, "outcome": outcome,
+        "duration": .number(Date().timeIntervalSince(started)),
+      ]
+      // docs/wrappfile/states-and-signals.md § "The builder's events" - step-finished
+      // names every registered handler that took part, those chosen as it ran included.
+      let names = (planned.handledBy.map(\.by) + handledAsItRan.get()).reduce(into: [String]()) {
+        if !$0.contains($1) { $0.append($1) }
+      }
+      if !names.isEmpty { fields["handled-by"] = .array(names.map(JSONValue.string)) }
+      emit(.stepFinished, fields)
     }
     let hooks =
       planned.keyword == "START" || !planned.signals.isEmpty
@@ -199,10 +208,12 @@ extension Builder {
     var prefetched = built.keys.failed.mapValues { Result<Prefetched, any Error>.failure($0) }
     for (url, got) in built.keys.fetched { prefetched[url] = .success(got) }
     let running = Task {
-      try await self.run(
-        planned, step: step, contents: contents, work: run.work, stages: stages,
-        session: run.session, mounts: run.mounts, stage: stage, signals: hooks,
-        prefetched: prefetched, bus: bus)
+      try await HandledAsItRan.$names.withValue(handledAsItRan) {
+        try await self.run(
+          planned, step: step, contents: contents, work: run.work, stages: stages,
+          session: run.session, mounts: run.mounts, stage: stage, signals: hooks,
+          prefetched: prefetched, bus: bus)
+      }
     }
     // A START's --fail-when, or another failure of the signals, while the step runs
     // cancels it.

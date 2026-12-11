@@ -1,0 +1,9 @@
+REGISTER PATH-SCHEME mirror
+  RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "$SERVER/${handler.path}"
+END
+REGISTER UNPACKER --magic=50414b31
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.scheme-download-unpacked
+ADD --checksum=sha256:a2027ebec647dc8af62cc89ae4bdfdf0c10d258ce26d5c52774a6ac3e2707483 --unpack mirror://drift/patch.pak Resources/patch/
+LAUNCH /usr/bin/true

@@ -121,7 +121,7 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 | `stage-started` | a stage begins | `stage` |
 | `stage-finished` | it ends | `stage`, `outcome` (`built`, `restored`: every step from a layer, `failed` or `cancelled`) |
 | `step-started` | a step begins | `step` (below) |
-| `step-finished` | it ends | `step`, `outcome` (`ran`, `restored` from a layer, `skipped` where there's no tree, `failed` or `cancelled`), `duration` |
+| `step-finished` | it ends | `step`, `outcome` (`ran`, `restored` from a layer, `skipped` where there's no tree, `failed` or `cancelled`), `duration`, `handled-by` (below) |
 | `trigger` | a signal is triggered | `signal` (its name as the target's Wrappfile names it, a module's with its namespace: `wine::busy`), `data` (an object of its fields), `replayed` (`true` for a lasting trigger reported again for a restored layer) |
 | `lock-waiting` | a lock is taken by another, and the step waits | `lock` (below), `holder` (as the lock file records it, [stores.md § "How a lock is held"](stores.md#how-a-lock-is-held)) |
 | `lock-taken` | the lock it waited for is its | `lock` |
@@ -157,6 +157,13 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   scheme is named only for a download it makes: one that only resolves a
   path to another, or to a file, takes no part. wrappa's own, its `https`
   and its unpacking, are never named (clarified 2026-12-10).
+- **`step-finished` has `handled-by` too**, for a step that was run (one restored from a layer has none): every
+  handler that took part, named the same way, `step-started`'s first, then
+  those chosen only as the step ran, which `step-started` can't name: the
+  unpacker of an archive inside another, or of one a registered scheme
+  downloads, read only as the step unpacks it
+  ([extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used))
+  (clarified 2026-12-11).
 - **An end step is named by the stage whose `ON BUILD END` registered it**
   (`null` for a top level's), and positioned among the end steps:
   `position` and `of` count the end steps, in the order they run, not its

@@ -1,0 +1,4 @@
+[{"$inOrder": [
+  {"kind": "step-started", "step": {"at": {"line": 5}}, "handled-by": {"$absent": true}},
+  {"kind": "step-finished", "step": {"at": {"line": 5}}, "outcome": "ran", "handled-by": ["Wrappfile:1"]}
+]}]

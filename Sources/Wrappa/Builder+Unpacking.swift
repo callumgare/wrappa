@@ -11,6 +11,15 @@ import WrappaSyntax
 // - docs/extensions/extension-points.md § "REGISTER UNPACKER"
 // - docs/extensions/extension-points.md § "Which one is used"
 // - docs/extensions/executable-handlers.md § "Unpackers"
+
+/// The registered handlers chosen as a step runs, by name, for its `step-finished`: an
+/// unpacker of an archive inside another, or of one a registered scheme downloads, which
+/// `step-started` can't name. Set for the task running a step.
+/// See docs/wrappfile/states-and-signals.md § "The builder's events".
+enum HandledAsItRan {
+  @TaskLocal static var names: Locked<[String]>?
+}
+
 extension Builder {
   /// A level unpacked by the registered unpacker that handles it, chosen now if it's
   /// decided when built; nil for wrappa's own. It's handed the archive in the step's
@@ -27,6 +36,9 @@ extension Builder {
       found = try await decide(
         planned, level: level, archive: archive, stepTemp: place.stepTemp,
         at: place.execute.step.at)
+      // docs/wrappfile/states-and-signals.md § "The builder's events" - one chosen as the
+      // step runs is named in its step-finished.
+      if let found { HandledAsItRan.names?.update { $0.append(found.by) } }
     }
     guard let found, let source = found.source, let destination = found.destination else {
       return nil

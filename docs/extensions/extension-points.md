@@ -167,7 +167,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   downloaded into the download cache by its checksum, a file of the Mac's,
   or another stage's), so `step-started` names it. An archive inside
   another, or one a registered scheme downloads, is read only as the step
-  unpacks it, so the one chosen for it then isn't named there. A program
+  unpacks it, so the one chosen for it then isn't named there, but in `step-finished` (clarified 2026-12-11). A program
   chosen then is asked `describe` in the `build` phase, its `context` as the plan would have sent it, and may answer only
   execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a

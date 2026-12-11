@@ -1,0 +1,6 @@
+REGISTER UNPACKER --magic=50414b31
+  RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+END
+APP --default-id=com.example.nested-unpacker-named
+ADD --unpack=Drift/inner.bin --unpack outer.tar.gz Resources/game/
+LAUNCH /usr/bin/true
