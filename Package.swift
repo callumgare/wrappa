@@ -169,7 +169,7 @@ let package = Package(
       ]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "RosettaKitTests", dependencies: ["RosettaKit", "WrappaTestSupport"]),
-    .testTarget(name: "DiskImagesTests", dependencies: ["DiskImages"]),
+    .testTarget(name: "DiskImagesTests", dependencies: ["DiskImages", "WrappaTestSupport"]),
     .testTarget(
       name: "WineKitTests", dependencies: ["WineKit", "DiskImages", "WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),

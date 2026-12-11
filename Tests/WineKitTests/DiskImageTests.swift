@@ -1,8 +1,67 @@
 import DiskImages
 import Foundation
 import Testing
+import WrappaTestSupport
 
 @testable import WineKit
+
+/// Detaching the prefix's image against a fake `hdiutil` and `diskutil`: nothing is
+/// attached.
+///
+/// @see docs/implementation-notes.md § "Attaching disk images"
+@Suite struct DetachingTests {
+  let root: TemporaryFolder
+  let fake: FakeDiskTools
+  let imaging: HDIUtilImaging
+  let mount: URL
+  let image: URL
+
+  init() throws {
+    root = try TemporaryFolder("winekit-detach")
+    fake = try FakeDiskTools(in: root.url.appending(path: "tools", directoryHint: .isDirectory))
+    imaging = HDIUtilImaging(
+      tools: DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil))
+    mount = root.url.appending(path: "wine/com.example.drift/prefix", directoryHint: .isDirectory)
+    image = root.url.appending(path: "Drift.app/Contents/SharedSupport/wine-prefix.dmg")
+  }
+
+  /// An image whose volume isn't at the mount point (unmounted, or a killed session's
+  /// left elsewhere) is still found by the image's path, and detached.
+  @Test func findsTheImageByItsPathToo() throws {
+    try fake.attach(device: "/dev/disk7", image: image, mountPoint: nil)
+    try fake.attach(
+      device: "/dev/disk8", image: root.url.appending(path: "other.dmg"), mountPoint: nil)
+    #expect(try imaging.detach(mount, image: image))
+    #expect(fake.devices == ["/dev/disk8"])
+  }
+
+  @Test func findsTheImageByItsMountPoint() throws {
+    try fake.attach(device: "/dev/disk7", image: image, mountPoint: mount)
+    #expect(imaging.isAttached(at: mount))
+    #expect(try imaging.detach(mount, image: nil))
+    #expect(fake.devices.isEmpty)
+    #expect(!imaging.isAttached(at: mount))
+  }
+
+  /// `hdiutil info` failing is "can't tell", never "detached".
+  @Test func aFailedInfoIsAnError() throws {
+    try fake.attach(device: "/dev/disk7", image: image, mountPoint: mount)
+    fake.set("info-fails")
+    #expect(throws: WineError.self) { try imaging.detach(mount, image: image) }
+    #expect(!imaging.detach(mount))
+    #expect(imaging.isAttached(at: mount))
+    #expect(fake.devices == ["/dev/disk7"])
+  }
+
+  /// An escalation that only unmounts leaves the image attached.
+  @Test func anUnmountAloneIsntADetach() throws {
+    try fake.attach(device: "/dev/disk7", image: image, mountPoint: mount)
+    fake.set("detach-refused")
+    #expect(try !imaging.detach(mount, image: image))
+    #expect(fake.calls.contains("diskutil unmountDisk force /dev/disk7"))
+    #expect(fake.devices == ["/dev/disk7"])
+  }
+}
 
 /// Whether to make and attach real disk images: opt-in, as a stuck attach wedges every
 /// later attach on the Mac.

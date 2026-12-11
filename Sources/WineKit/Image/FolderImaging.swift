@@ -59,7 +59,7 @@ import Foundation
   }
 
   @discardableResult
-  public func detach(_ mountPoint: URL) -> Bool {
+  public func detach(_ mountPoint: URL, image: URL?) throws -> Bool {
     let manager = FileManager.default
     let marker = Self.marker(of: mountPoint)
     guard let data = try? Data(contentsOf: marker),

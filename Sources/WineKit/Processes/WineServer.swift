@@ -118,7 +118,7 @@ public struct WineServer: Sendable {
   }
 
   /// At launch, what a killed session left on the old mount: its server, told
-  /// `wineserver -k`, then its programs, found by their working folder.
+  /// `wineserver -k`, then the programs of its Wine left running.
   @discardableResult
   public func clearKilledSession() async throws -> [String] {
     if try await isRunning() {
@@ -140,10 +140,11 @@ public struct WineServer: Sendable {
     return WineProcesses.onlySystemPrograms(processes.list())
   }
 
-  /// Whether a server is running for the prefix (`wineserver -k0`, which signals
-  /// nothing, and succeeds only when it finds one).
+  /// Whether a server is running for the prefix: a `wineserver` process run from this
+  /// app's Wine, found in the Mac's process list. Never by asking `wineserver` itself,
+  /// which starts a server when it finds none.
   public func isRunning() async throws -> Bool {
-    try await wineserver(["-k0"], timeout: periods.stop) == 0
+    processes.list().contains(where: WineProcesses.isServer)
   }
 
   enum Waited { case serverEnded, idle, timedOut }

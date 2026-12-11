@@ -11,6 +11,17 @@ public struct WineLink: Codable, Sendable, Equatable {
     case files(folder: String, pattern: String)
   }
 
+  /// Where a link is in its life, as a session records it, so a launch killed at any
+  /// point is cleaned up from what it left.
+  public enum Stage: String, Codable, Sendable {
+    /// Recorded before anything's moved: a link that fails partway is still cleaned up.
+    case placing
+    case placed
+    /// Its links gone, and what it set aside being put back: what's in its folder then
+    /// is the build's, never a file a program made, so nothing is collected.
+    case removing
+  }
+
   /// The folder linked to: a store's, or one in the app.
   public var source: String
   public var target: Target
@@ -18,6 +29,8 @@ public struct WineLink: Codable, Sendable, Equatable {
   public var setAside: String
   /// Whether what the target held fills an empty store the first time.
   public var seeds: Bool
+  /// Where it is in its life, as a session records it; nil is placed.
+  public var stage: Stage?
 
   /// A link from a target's Mac path (`target`, the last segment a pattern for files when
   /// it holds `*` or `?`).
@@ -72,24 +85,25 @@ public struct WineLink: Codable, Sendable, Equatable {
       let folder = URL(fileURLWithPath: path, isDirectory: true)
       try manager.createDirectory(at: folder, withIntermediateDirectories: true)
       try manager.createDirectory(at: setAsideURL, withIntermediateDirectories: true)
-      var names = Set(try Self.matching(pattern, in: sourceURL))
+      // Names match without case, as Windows matches them: the store's name wins, as its
+      // copy does.
+      var names = Self.Names(try Self.matching(pattern, in: sourceURL))
       for name in try Self.matching(pattern, in: folder) {
         let file = folder.appending(path: name)
         if Self.isLink(file) {
           try manager.removeItem(at: file)
         } else {
           // The store's copy always wins; one it hasn't got is filled from the prefix's.
-          let stored = sourceURL.appending(path: name)
-          if seeds && !manager.fileExists(atPath: stored.path(percentEncoded: false)) {
-            try manager.copyItem(at: file, to: stored)
+          if seeds && names[name] == nil {
+            try manager.copyItem(at: file, to: sourceURL.appending(path: name))
           }
           let aside = setAsideURL.appending(path: name)
           try? manager.removeItem(at: aside)
           try manager.moveItem(at: file, to: aside)
         }
-        names.insert(name)
+        names.add(name)
       }
-      for name in names
+      for name in names.all
       where manager.fileExists(atPath: sourceURL.appending(path: name).path(percentEncoded: false))
       {
         try manager.createSymbolicLink(
@@ -99,52 +113,98 @@ public struct WineLink: Codable, Sendable, Equatable {
     }
   }
 
-  /// For a file-pattern link: moves the matching files a program made new in the folder
-  /// (not links) into the store, replacing the store's copy, and links them. At the
-  /// session's close, and after a crash at the next launch's start. Their names.
+  /// What a program wrote in place of the link, which it can't catch, moved into the
+  /// store, replacing the store's copy, as it's the newest the program saved, and linked
+  /// again: for a file-pattern link, each matching file that isn't a link (one the
+  /// program made, or wrote over its link); for a folder link, a folder of the program's
+  /// own in its place, its contents. At the session's close, and after a crash at the
+  /// next launch's start. Their names.
+  ///
+  /// Nothing is collected from a link being placed or removed, as what's in its folder
+  /// then is the build's.
   @discardableResult
   public func collectNewFiles() throws -> [String] {
-    guard case .files(let path, let pattern) = target else { return [] }
+    guard stage == nil || stage == .placed else { return [] }
     let manager = FileManager.default
-    let folder = URL(fileURLWithPath: path, isDirectory: true)
-    var moved: [String] = []
-    for name in try Self.matching(pattern, in: folder) {
-      let file = folder.appending(path: name)
-      guard !Self.isLink(file), !Self.isFolder(file) else { continue }
-      let stored = sourceURL.appending(path: name)
+    switch target {
+    case .folder(let path):
+      let folder = URL(fileURLWithPath: path)
+      guard !Self.isLink(folder), Self.isFolder(folder) else { return [] }
       try manager.createDirectory(at: sourceURL, withIntermediateDirectories: true)
-      try? manager.removeItem(at: stored)
-      try manager.moveItem(at: file, to: stored)
-      try manager.createSymbolicLink(
-        atPath: file.path(percentEncoded: false),
-        withDestinationPath: stored.path(percentEncoded: false))
-      moved.append(name)
+      var stored = Self.Names(
+        (try? manager.contentsOfDirectory(atPath: source)) ?? [])
+      var moved: [String] = []
+      for name in try manager.contentsOfDirectory(atPath: path) where name != ".DS_Store" {
+        let destination = sourceURL.appending(path: stored[name] ?? name)
+        try? manager.removeItem(at: destination)
+        try manager.moveItem(at: folder.appending(path: name), to: destination)
+        stored.add(name)
+        moved.append(name)
+      }
+      try manager.removeItem(at: folder)
+      try manager.createSymbolicLink(atPath: path, withDestinationPath: source)
+      return moved.sorted()
+    case .files(let path, let pattern):
+      let folder = URL(fileURLWithPath: path, isDirectory: true)
+      let stored = Self.Names(try Self.matching(pattern, in: sourceURL))
+      var moved: [String] = []
+      for name in try Self.matching(pattern, in: folder) {
+        let file = folder.appending(path: name)
+        guard !Self.isLink(file), !Self.isFolder(file) else { continue }
+        // Replacing the store's copy under the store's name, matched without case.
+        let destination = sourceURL.appending(path: stored[name] ?? name)
+        try manager.createDirectory(at: sourceURL, withIntermediateDirectories: true)
+        try? manager.removeItem(at: destination)
+        try manager.moveItem(at: file, to: destination)
+        try manager.createSymbolicLink(
+          atPath: folder.appending(path: stored[name] ?? name).path(percentEncoded: false),
+          withDestinationPath: destination.path(percentEncoded: false))
+        moved.append(name)
+      }
+      return moved.sorted()
     }
-    return moved.sorted()
   }
 
-  /// Removes the link and puts back what it set aside; for files, new ones are moved
-  /// into the store first.
+  /// Removes the link and puts back what it set aside; what a program wrote in its place
+  /// is moved into the store first.
   public func remove() throws {
+    try removeLinks()
+    try putBack()
+  }
+
+  /// Removing's first half: what a program wrote collected (`collectNewFiles`), then
+  /// the links removed. Nothing the build had is back yet.
+  public func removeLinks() throws {
+    try collectNewFiles()
     let manager = FileManager.default
     switch target {
     case .folder(let path):
       let folder = URL(fileURLWithPath: path)
       if Self.isLink(folder) { try manager.removeItem(at: folder) }
-      if manager.fileExists(atPath: setAside) {
-        if !manager.fileExists(atPath: path) {
-          try manager.moveItem(at: setAsideURL, to: folder)
-        } else {
-          try manager.removeItem(at: setAsideURL)
-        }
-      }
     case .files(let path, let pattern):
-      try collectNewFiles()
       let folder = URL(fileURLWithPath: path, isDirectory: true)
       for name in try Self.matching(pattern, in: folder) {
         let file = folder.appending(path: name)
         if Self.isLink(file) { try manager.removeItem(at: file) }
       }
+    }
+  }
+
+  /// Removing's second half: what the link set aside put back where nothing is now.
+  public func putBack() throws {
+    let manager = FileManager.default
+    switch target {
+    case .folder(let path):
+      let folder = URL(fileURLWithPath: path)
+      if manager.fileExists(atPath: setAside) {
+        if !manager.fileExists(atPath: path) && !Self.isLink(folder) {
+          try manager.moveItem(at: setAsideURL, to: folder)
+        } else {
+          try manager.removeItem(at: setAsideURL)
+        }
+      }
+    case .files(let path, _):
+      let folder = URL(fileURLWithPath: path, isDirectory: true)
       for name in (try? manager.contentsOfDirectory(atPath: setAside)) ?? [] {
         let file = folder.appending(path: name)
         if !manager.fileExists(atPath: file.path(percentEncoded: false)) && !Self.isLink(file) {
@@ -172,6 +232,25 @@ public struct WineLink: Codable, Sendable, Equatable {
   }
 
   // MARK: Files
+
+  /// Names matched without case, each kept as first given.
+  struct Names {
+    private var byLowercase: [String: String] = [:]
+
+    init(_ names: [String]) {
+      for name in names { add(name) }
+    }
+
+    /// The name kept for one, matched without case.
+    subscript(name: String) -> String? { byLowercase[name.lowercased()] }
+
+    /// Adds a name, unless one matching it without case is kept already.
+    mutating func add(_ name: String) {
+      if byLowercase[name.lowercased()] == nil { byLowercase[name.lowercased()] = name }
+    }
+
+    var all: [String] { byLowercase.values.sorted() }
+  }
 
   /// The names in a folder matching a pattern (`*` and `?`), without case, as Windows
   /// matches them.

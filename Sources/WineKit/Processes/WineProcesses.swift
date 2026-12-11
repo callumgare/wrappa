@@ -6,7 +6,7 @@ public struct WineProcess: Sendable, Hashable {
   public var pid: pid_t
   /// Its executable's real path, in the version's own files.
   public var executable: String
-  /// Its working folder's real path.
+  /// Its working folder's real path; empty when it can't be read.
   public var workingFolder: String
   /// Its Windows name, lower-cased: the last part of its first argument
   /// (`C:\windows\system32\services.exe` is `services.exe`).
@@ -20,7 +20,8 @@ public struct WineProcess: Sendable, Hashable {
 public struct WineProcesses: Sendable {
   /// The folder the version's own files are in (`SharedSupport/wine`), real.
   public var wineFolder: String
-  /// The prefix's folder and the folder it's in, real.
+  /// The prefix's folder and the folder it's in, real. Not used to find Wine's
+  /// processes: one app has one prefix, and its programs work anywhere.
   public var prefix: String
   public var prefixParent: String
 
@@ -41,8 +42,10 @@ public struct WineProcesses: Sendable {
     self.init(wineFolder: installation.wine, prefix: installation.prefix)
   }
 
-  /// Wine's processes in the prefix now: run from the version's own files, with their
-  /// working folder at or under the prefix or the folder it's in.
+  /// Wine's processes now: run from this app's own Wine (its executable in the version's
+  /// own files, by real path, so never another app's), wherever they work, as a program
+  /// on a drive works through the `app` link or under `/Volumes`. One app has one prefix,
+  /// so they're the prefix's.
   public func list() -> [WineProcess] {
     let mine = getpid()
     var found: [WineProcess] = []
@@ -50,16 +53,20 @@ public struct WineProcesses: Sendable {
     for pid in Self.allPIDs() where pid > 0 && pid != mine {
       guard let executable = Self.executable(of: pid), Self.isAtOrUnder(executable, wineFolder)
       else { continue }
-      guard let folder = Self.workingFolder(of: pid),
-        Self.isAtOrUnder(folder, prefixParent)
-      else { continue }
       let first = arguments.first(of: pid) ?? executable
       found.append(
         WineProcess(
-          pid: pid, executable: executable, workingFolder: folder,
+          pid: pid, executable: executable, workingFolder: Self.workingFolder(of: pid) ?? "",
           name: Self.windowsName(first)))
     }
     return found
+  }
+
+  /// Whether one of Wine's processes is its server: named `wineserver`, by its first
+  /// argument or its executable.
+  public static func isServer(_ process: WineProcess) -> Bool {
+    process.name == "wineserver"
+      || (process.executable as NSString).lastPathComponent == "wineserver"
   }
 
   /// Whether only system programs, and the leftovers named, are left (none at all

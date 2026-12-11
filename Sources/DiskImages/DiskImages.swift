@@ -21,6 +21,19 @@ package enum DiskImages {
   /// finished (docs/implementation-notes.md § "Attaching disk images").
   package static let attachLock = "/tmp/wrappa-disk-image-attach.lock"
 
+  /// The programs used: macOS's own, or stand-ins a test gives.
+  package struct Tools: Sendable, Equatable {
+    package var hdiutil: String
+    package var diskutil: String
+
+    package init(hdiutil: String = "/usr/bin/hdiutil", diskutil: String = "/usr/sbin/diskutil") {
+      self.hdiutil = hdiutil
+      self.diskutil = diskutil
+    }
+
+    package static let system = Tools()
+  }
+
   /// An image attached: its whole device and its first volume's folder.
   package struct Attached: Sendable, Equatable {
     /// The whole image's device, `/dev/diskN`, which detaching takes.
@@ -91,71 +104,73 @@ package enum DiskImages {
   /// given up on, or failing having attached something, has any disk it attached
   /// detached before this throws.
   package static func attach(
-    _ image: URL, options: [String], input: String? = nil, environment: [String: String] = [:]
+    _ image: URL, options: [String], input: String? = nil, environment: [String: String] = [:],
+    tools: Tools = .system
   ) throws -> Attached {
     let result = try SystemProgram.run(
-      "/usr/bin/hdiutil", ["attach", "-plist"] + options + [image.path(percentEncoded: false)],
+      tools.hdiutil, ["attach", "-plist"] + options + [image.path(percentEncoded: false)],
       timeout: attachTimeout, input: input, environment: environment)
     if result.status == 0, let attached = parseHdiutil(plistPart(of: result.output)) {
       return attached
     }
     var devices = Set(wholeDevice(in: result.output).map { [$0] } ?? [])
-    if result.timedOut { devices.formUnion(attachedDevices(of: image)) }
-    for device in devices { detach(device) }
+    if result.timedOut {
+      devices.formUnion((try? attachedDevices(of: image, tools: tools)) ?? [])
+    }
+    for device in devices { detach(device, tools: tools) }
     throw Failure(result: result)
   }
 
   /// Detaches an image, forcing it when asked nicely fails, each try with a deadline:
   /// `hdiutil detach`, then `-force`, then `diskutil unmountDisk force` and `eject`.
-  /// Whether one of them did.
+  /// Whether the device is gone: a try that succeeds counts only once `hdiutil info` no
+  /// longer lists the device, as an unmount alone leaves it attached.
   @discardableResult
-  package static func detach(_ device: String) -> Bool {
+  package static func detach(_ device: String, tools: Tools = .system) -> Bool {
     let tries: [(String, [String])] = [
-      ("/usr/bin/hdiutil", ["detach", device]),
-      ("/usr/bin/hdiutil", ["detach", device, "-force"]),
-      ("/usr/sbin/diskutil", ["unmountDisk", "force", device]),
-      ("/usr/sbin/diskutil", ["eject", device]),
+      (tools.hdiutil, ["detach", device]),
+      (tools.hdiutil, ["detach", device, "-force"]),
+      (tools.diskutil, ["unmountDisk", "force", device]),
+      (tools.diskutil, ["eject", device]),
     ]
     for (program, arguments) in tries
     where (try? SystemProgram.run(program, arguments, timeout: detachTimeout))?.status == 0 {
-      return true
+      if (try? isAttached(device: device, tools: tools)) == false { return true }
     }
     return false
   }
 
   /// Runs one of `hdiutil`'s verbs that makes an image (`create`, `convert`), failing
   /// with what it said.
-  package static func make(_ arguments: [String]) throws {
-    let result = try SystemProgram.run("/usr/bin/hdiutil", arguments, timeout: createTimeout)
+  package static func make(_ arguments: [String], tools: Tools = .system) throws {
+    let result = try SystemProgram.run(tools.hdiutil, arguments, timeout: createTimeout)
     guard result.status == 0 else { throw Failure(result: result) }
   }
 
-  /// The whole devices `hdiutil info` lists as attached from an image, by its path.
-  package static func attachedDevices(of image: URL) -> [String] {
-    guard let output = info() else { return [] }
-    return attachedDevices(of: image, in: output)
+  /// The whole devices `hdiutil info` lists as attached from an image, by its path;
+  /// failing when it can't be asked.
+  package static func attachedDevices(of image: URL, tools: Tools = .system) throws -> [String] {
+    attachedDevices(of: image, in: try info(tools: tools))
   }
 
-  /// The whole devices `hdiutil info` lists with a volume mounted at a folder.
-  package static func attachedDevices(mountedAt folder: URL) -> [String] {
-    guard let output = info() else { return [] }
-    return attachedDevices(mountedAt: folder, in: output)
+  /// The whole devices `hdiutil info` lists with a volume mounted at a folder; failing
+  /// when it can't be asked.
+  package static func attachedDevices(mountedAt folder: URL, tools: Tools = .system) throws
+    -> [String]
+  {
+    attachedDevices(mountedAt: folder, in: try info(tools: tools))
   }
 
-  /// Whether `hdiutil info` lists a whole device as attached from any image; true when
-  /// it can't be asked, as it may be.
-  package static func isAttached(device: String) -> Bool {
-    guard let output = info() else { return true }
-    return devices(in: output) { _ in true }.contains(device)
+  /// Whether `hdiutil info` lists a whole device as attached from any image; failing
+  /// when it can't be asked, which is never taken for "not attached".
+  package static func isAttached(device: String, tools: Tools = .system) throws -> Bool {
+    devices(in: try info(tools: tools)) { _ in true }.contains(device)
   }
 
-  /// `hdiutil info -plist`'s output, or nil when it failed.
-  static func info() -> String? {
-    guard
-      let result = try? SystemProgram.run(
-        "/usr/bin/hdiutil", ["info", "-plist"], timeout: detachTimeout),
-      result.status == 0
-    else { return nil }
+  /// `hdiutil info -plist`'s output, failing with what it said.
+  package static func info(tools: Tools = .system) throws -> String {
+    let result = try SystemProgram.run(tools.hdiutil, ["info", "-plist"], timeout: detachTimeout)
+    guard result.status == 0, !result.timedOut else { throw Failure(result: result) }
     return result.output
   }
 

@@ -27,6 +27,8 @@ source_folders=(
   Tests/WrappaTestcoreHandlers
   Sources/WrappaRosettaHandlers
   Sources/RosettaKit
+  Sources/WrappaWineHandlers
+  Sources/WineKit
   Sources/DiskImages
 )
 
