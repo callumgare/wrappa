@@ -2691,3 +2691,23 @@ load average about 11 on 8 performance cores.
   reads, and `WRAPPA_TEST_GIVEN` a fixture's own variable.
 - **wine.md's "Not decided yet"** now records what's been checked (attach time, owners,
   links, a read-only copy, labels, `USER`) and what's still open (clarified 2026-12-12).
+
+### The full check (2026-12-12, at 176df00)
+
+- `Scripts/format`, `Scripts/rebuild-core-modules --check` (current) and
+  `Scripts/rebuild-launcher`: no source changed. The launcher rebuilt to the same
+  revision (6790959623a293c0) but different bytes, which moved the builder's revision;
+  the checked-in launcher, already at that revision, was kept, rather than commit a
+  binary that only churned. main had nothing new to merge.
+- `Scripts/check`, run in an rsync copy named `wrappa` under the scratchpad: the CLI and
+  both linters can't run from the worktree (the CLI's package names `wrappa`). Its root
+  run failed 11 `plan/` fixtures only because the copy was under `/private/tmp`, which a
+  plan names as `/tmp` while the case expects `/private/tmp` (an artifact of where the
+  copy was, not of the code), so the script stopped there. Run in the worktree instead:
+- **Root `swift test`** (the worktree): every suite passed but one case,
+  `build/scheme-build-error-download-fails`, whose `ftp` handler was "exited (signal 9)
+  before it answered hello": the memory-pressure kill seen before (M6b, M6h, M6i). It
+  passed rerun alone 3 times out of 3: a **flake** under load (load average 13-17 on 8
+  performance cores). The 11 `plan/` cases passed here.
+- **CLI tests** (the copy): 43 tests in 7 suites passed.
+- **`swift format lint --strict`** and **`swiftlint lint --strict`**: clean.
