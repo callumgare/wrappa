@@ -50,7 +50,7 @@ extension Planning {
   mutating func launchDeclaration(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
     let syntax = node.syntax
     guard let name = Self.name(of: syntax), let options = launchOptions(node) else { return nil }
-    let value = syntax.assignment.map { evaluate($0) }
+    var value = syntax.assignment.map { evaluate($0) }
     if value == .unknown { return nil }
     let location = syntax.location
     // docs/building/planning.md § "Its schema" - the kind a value set when reached is
@@ -62,7 +62,10 @@ extension Planning {
         problems.append(scope.undeclared(lookup, at: location))
         return nil
       }
-      if let value, checked(value, state.schema, "SET \(name)", at: location) == .unknown {
+      if let given = value {
+        value = checked(given, state.schema, "SET \(name)", at: location)
+      }
+      if value == .unknown {
         return nil
       }
       declaredSchema = state.schema
@@ -78,7 +81,8 @@ extension Planning {
         return nil
       }
       let schema = kind(of: syntax, keyword, value: value).schema
-      if let value, checked(value, schema, "\(keyword) \(name)", at: location) == .unknown {
+      if let given = value { value = checked(given, schema, "\(keyword) \(name)", at: location) }
+      if value == .unknown {
         return nil
       }
       declaredSchema = schema
@@ -93,7 +97,10 @@ extension Planning {
       }
     }
     var planned = PlannedStep(
-      keyword: keyword, options: options, arguments: [["value": .string(scope.readPrefix + name)]],
+      keyword: keyword, options: options,
+      arguments: [
+        ["value": .string(keyword == "CONST" ? scope.readPrefix + name : stateLaunchName(name))]
+      ],
       at: location,
       via: expansion.via)
     planned.value = value.flatMap { tagged($0) }

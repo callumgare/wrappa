@@ -362,7 +362,7 @@ extension Planning {
         what: "\(namespace).\(name)")
     }
     if keyword.name == "SET", let name = syntax.firstPlainWord?.literal,
-      names[NameKey.value([], "state", name)] == nil
+      names[NameKey.value([], "state", name)] == nil, !params.contains(name)
     {
       problems.append(
         undeclared(
@@ -371,7 +371,7 @@ extension Planning {
     }
     if keyword.name == "ADD", let source = StageGraph.addSource(syntax),
       let (stage, _) = StagePath.split(source.text),
-      resolveStage(stage, file: file, names: names) == nil,
+      resolveStage(stage, file: file, names: names) == nil, !params.contains(stage),
       !Self.throughUnread(stage.components(separatedBy: "::").dropLast(), in: names)
     {
       problems.append(undeclaredStage(stage, at: source.location))

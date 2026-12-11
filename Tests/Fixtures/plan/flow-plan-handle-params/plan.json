@@ -1,0 +1,11 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "START", "as": "server", "at": {"line": 29}},
+  {"keyword": "MOUNT", "as": "files", "at": {"line": 30}},
+  {"keyword": "RUN", "alive": [{"mount": "files"}, {"process": "server"}], "at": {"line": 7, "via": ["STOP-LATER"]}},
+  {"keyword": "STOP", "at": {"line": 3, "via": ["STOP-LATER", "END-IT"]}},
+  {"keyword": "TRIGGER", "at": {"line": 12, "via": ["TELL"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "marked"}]}], "alive": [{"mount": "files"}], "at": {"line": 17, "via": ["MARK"]}},
+  {"keyword": "UNMOUNT", "at": {"line": 21, "via": ["DROP"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "marked"}]}], "alive": [], "at": {"line": 35}}
+]}],
+ "signals": [{"name": "progress", "triggers": [{"data": {"step": "told"}}]}]}

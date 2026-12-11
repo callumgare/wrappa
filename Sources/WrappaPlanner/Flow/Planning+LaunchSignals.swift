@@ -37,7 +37,7 @@ extension Planning {
   /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
   mutating func launchStart(_ node: BoundNode) async -> PlannedStep? {
     guard var step = await launchStep(node, "START") else { return nil }
-    step.asName = node.syntax.asName?.literal
+    step.asName = node.syntax.asName?.literal.flatMap(planName)
     if let name = step.asName { flow.launchStarted.insert(name) }
     return step
   }
@@ -45,7 +45,9 @@ extension Planning {
   /// `STOP`, `WAIT` or `UNMOUNT` in a launch: the process or mount it names, which it's
   /// given only if it's alive when reached; one that isn't does nothing.
   mutating func launchProcessEnd(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
-    guard let name = node.syntax.firstPlainWord?.literal else { return nil }
+    guard let written = node.syntax.firstPlainWord?.literal, let name = planName(written) else {
+      return nil
+    }
     var step = launchNodeShell(node, keyword)
     step.arguments = [["value": .string(name)]]
     return step
@@ -226,7 +228,7 @@ extension Planning {
             at: word.location))
         return nil
       }
-      listens = ["state": .string(scope.readPrefix + name)]
+      listens = ["state": .string(stateLaunchName(name))]
     case "ON CONDITION":
       guard let expression = syntax.expression, let condition = condition(expression) else {
         return nil

@@ -1397,10 +1397,20 @@ a started server.
   times in one stage. What else its body declares keeps inherited scope, so
   using one that declares more than it returns twice in a stage declares
   that twice, an error.
+  The plan, and a launch, know it by the caller's name too: a process
+  started as `server` in `SERVER AS api`'s body is `api`, and a signal or
+  state returned by a module's instruction is the caller's (`up`, not
+  `m::up`). A use with no `AS` leaves it with no name the caller can
+  write: a process or mount unnamed, as one started without `AS` is, and a
+  signal, state or lock declared under a name of the use's own
+  (clarified 2026-12-11).
 - **A returned store must give `--key`**, which says which store it is;
   the caller's `AS` name is its name in the caller's file. One without
   fails `lint`
-  ([stores.md § "A returned store"](stores.md#a-returned-store)).
+  ([stores.md § "A returned store"](stores.md#a-returned-store)). So must
+  a returned `LOCK` made by the `RETURN` (`RETURN LOCK --key=…`), as its
+  key would otherwise be its name (`store-key-needed`, clarified
+  2026-12-11).
 - **Handles only, for now**: a custom instruction can't return a value.
 
 ## RUN
@@ -2134,6 +2144,16 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   `ON WINE::CPU-IDLE process`), and its fields read as
   `${param.installer.output}`. It's given by a handle's name, and has no
   default.
+  In a custom instruction's body (clarified 2026-12-11), the name is
+  looked up where the instruction is used, as any handle's is there: one
+  nothing declares is `undeclared-name`, one of another kind (a lock given
+  for a process) `wrong-kind`, both at the use, and a `--default` is
+  `wrong-kind` at the `PARAM`. `${param.<name>…}` reads what the handle
+  it was given has to read, as its own namespace would: a process's fields
+  (`process.<name>…`), a state's, signal's or store's value; a lock, a
+  stage and a mount have none, so reading one is `wrong-kind`. A stage
+  given is named in the body's `stage://<name>/…` paths, and the plan,
+  like a launch, knows each handle by the name it has where it was given.
 - **An option of kind `bool` may be given bare**, `--<name>`, for `true`;
   left out, it's its default, or `false` without one (`--default=true`
   makes it on unless turned off). It may also be given a value,

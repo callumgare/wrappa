@@ -1,0 +1,125 @@
+# M6a: Kinds, handle params and returned handles
+
+*Claude, 2026-12-11.* Three specced v1 features M5g left `not-yet-supported`,
+"planned from M6, with the wine module…". They're v1 under the feature freeze,
+and the wine module needs them, so they're built ahead of it.
+
+## What it delivers
+
+- **`REGISTER KIND`** (types.md § "REGISTER KIND"): a kind of a Wrappfile's
+  own, a record of `FIELD`s, declared with inherited scope; named by its name
+  below it (`--kind=session`), and through a module's name from its importer
+  (`--kind=wine::session`), wherever `--kind` or `--of` is written (`INPUT`,
+  `CONST`, `STATE`, `PARAM`, `FIELD`). A value of it is checked against it
+  when planned (and by the launcher, when reached), its fields' defaults
+  filled in.
+- **Its JSON form**: `{"$ref": "#/$defs/<full name>"}`, each schema wrappa
+  writes (a launch's `CONST`, `STATE` and `SET` nodes' `schema`, a signal's
+  data `schema`) holding at its root the `$defs` its `$ref`s use. `Schema`
+  (the kit) takes `$ref` and `$defs`, so a handler's signature may use them
+  too.
+- **A `PARAM` of a handle's kind** in a `REGISTER INSTRUCTION` block
+  (instructions.md § "PARAM"): given by a handle's name where the
+  instruction is used, of its kind; in the body a handle under its name,
+  written bare wherever a handle of its kind is taken, its fields read as
+  `${param.<name>.…}`.
+- **Returned handles** (instructions.md § "RETURN", blocks-and-scope.md
+  § "Returning a handle"): `RETURN <handle>` (which planned only for a store:
+  a process returned by name failed `started-twice` and `not-alive` at its
+  uses) and `RETURN <node>` for every node that makes a handle (`START`,
+  `MOUNT`, `SIGNAL`, `STORE`, `LOCK`, `STATE`), in a build and in a launch:
+  the handle declared in the using stage under the use's `AS` name alone.
+
+## The spec it implements
+
+types.md § "Kinds", § "The JSON form", § "REGISTER KIND", § "Handles";
+instructions.md § "REGISTER KIND", § "RETURN", § "PARAM", § "FIELD";
+blocks-and-scope.md § "Lexical scope", § "Returning a handle";
+value-expressions.md § "Handles and values"; modules/overview.md (a module's
+things through its name); planning.md § "Its schema" (a launch's `schema`s).
+
+## Spec gaps, and the rulings made (each written into its doc, "clarified 2026-12-11")
+
+1. **A kind's record takes exactly its fields** (`"additionalProperties":
+   false`), as an object a `STATE` takes its kind from does; the example in
+   types.md § "REGISTER KIND" said nothing of extra fields.
+2. **A field left out is its default, filled in where the value is checked**
+   against the kind (when planned, or by the launcher when reached), so
+   `${param.session.drives}` reads `["C:"]` when the caller gave only
+   `prefix`.
+3. **A kind's name follows an instruction's rule, and isn't one of wrappa's
+   own kinds** (`text`, `process`, …): `bad-name`. Two of one name where one
+   is seen are `declared-twice`. A kind is declared once its block ends, so a
+   `FIELD` can't name its own kind.
+4. **`$defs`' keys are full names as the schema's own slot names them**:
+   `session` for the Wrappfile's own kind, `wine::session` for a module's
+   named from its importer, and a kind the module's kind names in turn
+   under the same prefix (`wine::drive`). Each schema is a document of its
+   own: a `$ref` is `#/$defs/<name>`, resolved in the `$defs` at that
+   schema's root; any other `$ref`, or `$defs` below the root, is a keyword
+   wrappa doesn't support.
+5. **`${param.<name>…}` of a handle reads what the handle's namespace
+   reads**: a process's fields (`${param.p.output}` as `${process.…}`), a
+   state's value, a store's folder (in a launch), a signal's data (in an `ON`
+   listening to it). A lock, stage or mount has nothing to read
+   (`wrong-kind`).
+6. **A handle `PARAM` given a name nothing declares is `undeclared-name`, one
+   of another kind `wrong-kind`**; one with `--default` is `wrong-kind` (it
+   "has no default").
+7. **A returned handle used without `AS` has no name**: a returned process or
+   mount runs unnamed, as a `START` without `AS` does, and a signal, state or
+   lock is declared under no name the caller can write.
+
+## Fixtures and tests
+
+Spec-first, in a commit of their own, held back by `PendingFixtures` until
+their part lands:
+
+- `lint/kinds-error-register-kind`: a `FIELD` of a handle's kind, a kind
+  declared twice, a kind named `text`, `--kind=nosuch`, `--kind=m::nosuch`, a
+  default of the wrong kind, a value missing a field or with one too many.
+- `lint/flow-error-handle-params`: a handle param given an undeclared name,
+  one of another kind, one with a default, `${param.l}` of a lock.
+- `plan/kinds-plan-own-kind`: the Wrappfile's kind used by a `CONST`, an
+  `INPUT` and an instruction's `PARAM`; a default filled in and read.
+- `plan/kinds-plan-module-kind`: a module's kind through its name, a launch
+  `STATE` of it with `$ref` and `$defs`, and a kind naming the module's
+  other kind (`wine::drive` under `$defs`).
+- `plan/flow-plan-returned-handles`: `RETURN server`, `RETURN START …`,
+  `RETURN MOUNT …`, `RETURN SIGNAL …` used twice under two `AS` names, each
+  stopped, unmounted or armed by its caller's name.
+- `plan/flow-plan-handle-params`: `PARAM` of kind process (`STOP`, `ON
+  PROCESS`, `${param.p.output}`), signal (`TRIGGER`), state (`SET`,
+  `${param.s}`), mount (`UNMOUNT`), passed on to another instruction.
+- `plan/flow-plan-launch-returned-handles`: a launch's `RETURN START` and
+  `RETURN SIGNAL`, and a state param `SET` in a launch, the plan's names the
+  caller's.
+- `launch/flow-launch-returned-process`: a launch block's instruction
+  returning a started helper, stopped by its `AS` name; the app runs.
+- `plan/code-plan-signature-kind-ref`: a code instruction's signature using
+  `$ref`/`$defs`, a use given a record, and one missing a field.
+- Unit tests: `Schema`'s `$ref`, `$defs`, filled defaults, refused refs.
+
+## Done when
+
+`PendingFixtures` is empty, no "planned from M6" is left in `Sources`, the
+docs say what's built (the rulings above, `bad-name`'s row, the glossary),
+and both lints are clean.
+
+## As built
+
+Rulings made while building it, beside those above (each in its doc,
+"clarified 2026-12-11"):
+
+- **The plan, and a launch, know a returned handle by the caller's name**: a
+  process started `AS server` in `SERVER AS api`'s body is `api`; a signal or
+  state a module's instruction returns is the caller's (`up`, not `m::up`).
+  A `TRIGGER` step names its signal as the plan does.
+- **`RETURN LOCK` gives `--key`**, as `RETURN STORE` does
+  (`store-key-needed`).
+- **A handle param's `--default`** is reported when its `REGISTER
+  INSTRUCTION` is planned, as the scope check's errors stop `lint` before
+  planning.
+- **A stage param** is named in the body's `stage://<param>/…` paths.
+- **`RETURN <INSTRUCTION> …` passes the handle on** to the outermost caller's
+  `AS` name; its kind is the kind the instruction it uses returns.

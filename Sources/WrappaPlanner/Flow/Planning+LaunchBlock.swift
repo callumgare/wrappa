@@ -140,12 +140,11 @@ extension Planning {
       if let use = returnedUse(node) {
         return await launchUse(use, name: use.syntax.keyword.uppercased())
       }
+      // docs/wrappfile/instructions.md § "RETURN" - the node it makes, as the caller names it.
       if let made = node.returned {
-        problems.append(
-          Problem(
-            check: "not-yet-supported",
-            message: "RETURN \(made.name) is planned from M6, with the wine module that "
-              + "first returns one", location: syntax.location))
+        guard takenInLaunch(made) else { return [] }
+        let planned = madeNode(node, made)
+        return await launchKeyword(made, planned)
       }
       return []
     default:

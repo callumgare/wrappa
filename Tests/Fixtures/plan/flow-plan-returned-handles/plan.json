@@ -1,0 +1,15 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 30"]}], "as": "api", "at": {"line": 2, "via": ["SERVER"]}},
+  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 30"]}], "as": "admin", "at": {"line": 2, "via": ["SERVER"]}},
+  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 20"]}], "as": "one", "at": {"line": 6, "via": ["WORKER"]}},
+  {"keyword": "MOUNT", "as": "assets", "at": {"line": 9, "via": ["FILES"]}},
+  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 10"]}], "as": "two", "at": {"line": 23}},
+  {"keyword": "RUN", "at": {"line": 24}},
+  {"keyword": "STOP", "at": {"line": 25}},
+  {"keyword": "STOP", "at": {"line": 26}},
+  {"keyword": "STOP", "at": {"line": 27}},
+  {"keyword": "STOP", "at": {"line": 28}},
+  {"keyword": "UNMOUNT", "at": {"line": 29}},
+  {"keyword": "RUN", "alive": [], "at": {"line": 30}}
+]}],
+ "signals": [{"name": "one-ended"}]}

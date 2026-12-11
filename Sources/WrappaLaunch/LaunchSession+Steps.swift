@@ -234,10 +234,12 @@ extension LaunchSession {
       if node.keyword == "STATE" { scope.states[name] = nil }
       return
     }
-    let value = try value(tagged, at: node)
+    var value = try value(tagged, at: node)
     if let schema = node.schema, let problem = schema.problem(with: value) {
       throw failure(node, "\(node.keyword) \(name) = \(value.jsonText): \(problem)")
     }
+    // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
+    if let schema = node.schema { value = schema.filled(value) }
     if node.keyword == "CONST" {
       scope.consts[name] = value
     } else {

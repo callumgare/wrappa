@@ -1,0 +1,20 @@
+REGISTER INSTRUCTION watch
+  PARAM p --kind=process
+  STOP p
+END
+REGISTER INSTRUCTION hold
+  PARAM l --kind=lock
+  RUN echo ${param.l}
+END
+REGISTER INSTRUCTION defaulted
+  PARAM p --kind=process --default=server
+  STOP p
+END
+APP --default-id=com.example.handles
+LOCK gate
+START /bin/sleep 30 AS server
+WATCH nothing
+WATCH gate
+HOLD gate
+WATCH server
+LAUNCH /usr/bin/true

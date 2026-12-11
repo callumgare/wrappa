@@ -164,7 +164,10 @@ struct Planning {
   var endBlocks: [EndBlock] = []
   /// Where planning is in custom instructions' bodies.
   var expansion = Expansion() {
-    didSet { scope.readPrefix = expansion.readPrefix }
+    didSet {
+      scope.readPrefix = expansion.readPrefix
+      scope.handles = expansion.handles
+    }
   }
 
   init(request: PlanningRequest, lint: Bool = false) {

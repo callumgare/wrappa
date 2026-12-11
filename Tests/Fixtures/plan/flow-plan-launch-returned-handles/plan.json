@@ -1,0 +1,8 @@
+{"launch": {"steps": [
+  {"keyword": "STATE", "arguments": [{"value": "phase"}]},
+  {"keyword": "START", "as": "api", "at": {"line": 3, "via": ["SERVER"]}},
+  {"keyword": "SET", "arguments": [{"value": "phase"}], "value": {"value": "marked"}, "at": {"line": 3, "via": ["M::MARK"]}},
+  {"keyword": "SIGNAL", "arguments": [{"value": "up"}], "at": {"line": 6, "via": ["M::READY"]}},
+  {"keyword": "TRIGGER", "arguments": [{"value": "up"}]},
+  {"keyword": "STOP", "arguments": [{"value": "api"}]}
+]}}

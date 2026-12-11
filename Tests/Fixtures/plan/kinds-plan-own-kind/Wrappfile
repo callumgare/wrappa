@@ -1,0 +1,17 @@
+REGISTER KIND window
+  FIELD width --kind=integer
+  FIELD height --kind=integer --default=600
+  FIELD title --default=Drift
+END
+INPUT size --kind=window
+CONST big --kind=window = {width: 1280, height: 720, title: "Big"}
+CONST sizes --kind=list --of=window = [{width: 320}]
+REGISTER INSTRUCTION show
+  PARAM w --kind=window
+  RUN echo ${param.w.width}x${param.w.height} ${param.w.title}
+END
+APP --default-id=com.example.kinds
+SHOW ${input.size}
+SHOW ${const.big}
+SHOW ${const.sizes[0]}
+LAUNCH /usr/bin/true

@@ -1,0 +1,10 @@
+{"errors": [
+  {"check": "declared-twice", "at": {"line": 5}},
+  {"check": "bad-name", "at": {"line": 8}},
+  {"check": "wrong-kind", "at": {"line": 12}},
+  {"check": "wrong-kind", "at": {"line": 13}},
+  {"check": "unknown-kind", "at": {"line": 15}},
+  {"check": "unknown-kind", "at": {"line": 16}},
+  {"check": "wrong-kind", "at": {"line": 17}},
+  {"check": "wrong-kind", "at": {"line": 18}}
+]}

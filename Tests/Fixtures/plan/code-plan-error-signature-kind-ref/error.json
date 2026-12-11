@@ -1,0 +1,3 @@
+{"code": "problems",
+ "problems": [{"check": "wrong-kind", "at": {"file": "Wrappfile", "line": 4}}],
+ "message-contains": ["width"]}

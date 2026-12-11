@@ -23,6 +23,16 @@ extension Planning {
       declare(
         "handle." + handle, file: file, at: syntax.location, names: &names,
         what: "the handle \(handle)")
+      // docs/wrappfile/instructions.md § "RETURN" - a returned state is the caller's,
+      // under its AS name, set and read as one declared there.
+      if let id = names[NameKey.instruction(name)]?.id,
+        let definition = checked.definitions[id],
+        returns(in: definition.node.body ?? [], names: definition.names).contains(where: {
+          $0.1 == .state
+        })
+      {
+        names[NameKey.value([], "state", handle)] = NameEntry(id: DeclID(file, syntax.location))
+      }
     }
   }
 
@@ -32,7 +42,10 @@ extension Planning {
     _ register: BoundNode, _ defined: NameTable, visiting: inout Set<DeclID>
   ) -> [String] {
     let body = register.body ?? []
-    let returned = Set(Self.returnedNames(body, depth: 0).map { "handle." + $0 })
+    let returned = Set(
+      Self.returnedNames(body, depth: 0).flatMap {
+        ["handle." + $0, NameKey.value([], "state", $0)]
+      })
     return declarations(in: body, defined, visiting: &visiting, depth: 0).filter {
       !returned.contains($0)
     }

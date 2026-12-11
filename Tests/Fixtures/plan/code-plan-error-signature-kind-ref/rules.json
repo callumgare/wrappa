@@ -1,0 +1,12 @@
+[{"when": {"action": "signature", "name": "SIZE"},
+  "answer": {"signature": {
+    "options": {"type": "object",
+      "properties": {"window": {"$ref": "#/$defs/window"}},
+      "required": ["window"], "additionalProperties": false,
+      "$defs": {"window": {"type": "object",
+        "properties": {"width": {"type": "integer"}, "height": {"type": "integer", "default": 600}},
+        "required": ["width"], "additionalProperties": false}}},
+    "arguments": {"type": "array", "maxItems": 0},
+    "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "SIZE"},
+  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["/usr/bin/true"]}]}}]

@@ -1,0 +1,6 @@
+{"errors": [
+  {"check": "wrong-kind", "at": {"line": 7}},
+  {"check": "wrong-kind", "at": {"line": 10}},
+  {"check": "undeclared-name", "at": {"line": 16}},
+  {"check": "wrong-kind", "at": {"line": 17}}
+]}

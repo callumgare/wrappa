@@ -44,7 +44,7 @@ extension Planning {
       return nil
     }
     var step = launchNodeShell(node, "MOUNT")
-    step.asName = node.syntax.asName?.literal
+    step.asName = node.syntax.asName?.literal.flatMap(planName)
     step.handledBy = [mount.handling]
     return step
   }

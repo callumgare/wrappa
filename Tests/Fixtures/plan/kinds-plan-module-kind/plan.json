@@ -1,0 +1,31 @@
+{"stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["mkdir -p ", {"read": "Resources/prefix"}]}], "at": {"line": 11, "via": ["WIN::PREFIX"]}}
+]}],
+ "launch": {"steps": [
+  {"keyword": "STATE",
+   "value": {"value": {"prefix": "Resources/other", "drives": []}},
+   "schema": {
+     "$ref": "#/$defs/win::session",
+     "$defs": {
+       "win::session": {
+         "type": "object",
+         "properties": {
+           "prefix": {"type": "string", "format": "wrappa:wrapp-relative-path"},
+           "drives": {"type": "array", "items": {"$ref": "#/$defs/win::drive"}, "default": []}
+         },
+         "required": ["prefix"],
+         "additionalProperties": false
+       },
+       "win::drive": {
+         "type": "object",
+         "properties": {
+           "letter": {"type": "string"},
+           "path": {"type": "string", "format": "wrappa:any-path"}
+         },
+         "required": ["letter", "path"],
+         "additionalProperties": false
+       }
+     }
+   }},
+  {"keyword": "RUN"}
+ ]}}

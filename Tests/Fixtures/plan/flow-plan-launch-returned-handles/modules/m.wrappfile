@@ -1,0 +1,9 @@
+REGISTER INSTRUCTION mark
+  PARAM s --kind=state
+  SET s = "marked"
+END
+REGISTER INSTRUCTION ready
+  RETURN SIGNAL
+    ON MANUAL TRIGGER
+  END
+END

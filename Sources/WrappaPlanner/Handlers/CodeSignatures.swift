@@ -68,17 +68,20 @@ struct CodeSignature: Sendable {
     let options = signature["options"] ?? ["type": "object", "properties": [:]]
     // An argument list is checked item by item: `prefixItems` is how a signature lists
     // its arguments, not a schema a value is checked against.
-    var checked: [(String, JSONValue)] = []
-    if let schema = signature["options"] { checked.append(("options", schema)) }
-    if let schema = signature["returns"] { checked.append(("returns", schema)) }
+    var checked: [(String, Schema)] = []
+    if let schema = signature["options"] { checked.append(("options", Schema(json: schema))) }
+    if let schema = signature["returns"] { checked.append(("returns", Schema(json: schema))) }
     if let arguments = signature["arguments"] {
-      for item in arguments["prefixItems"]?.arrayValue ?? [] { checked.append(("arguments", item)) }
+      let whole = Schema(json: arguments)
+      for item in arguments["prefixItems"]?.arrayValue ?? [] {
+        checked.append(("arguments", whole.part(item)))
+      }
       if let items = arguments["items"], items.objectValue != nil {
-        checked.append(("arguments", items))
+        checked.append(("arguments", whole.part(items)))
       }
     }
     for (keyword, schema) in checked {
-      if let unsupported = Schema(json: schema).unsupportedKeyword {
+      if let unsupported = schema.unsupportedKeyword {
         throw SignatureUnreadable("its \(keyword) use \(unsupported), which wrappa doesn't support")
       }
     }
@@ -89,7 +92,7 @@ struct CodeSignature: Sendable {
       guard property.objectValue != nil else {
         throw SignatureUnreadable("its option \(name) has no schema")
       }
-      let schema = Schema(json: property)
+      let schema = Schema(json: options).part(property)
       let repeats = property["wrappa:repeat"] == true
       slots.append(
         SlotDeclaration(
@@ -106,7 +109,8 @@ struct CodeSignature: Sendable {
     for (index, item) in fixed.enumerated() {
       slots.append(
         SlotDeclaration(
-          role: .argument, name: "argument \(index + 1)", schema: Schema(json: item),
+          role: .argument, name: "argument \(index + 1)",
+          schema: Schema(json: arguments).part(item),
           required: index < minimum))
     }
     if let items = arguments["items"], items != false,
@@ -114,7 +118,8 @@ struct CodeSignature: Sendable {
     {
       slots.append(
         SlotDeclaration(
-          role: .argument, name: "arguments", schema: .list(of: Schema(json: items)),
+          role: .argument, name: "arguments",
+          schema: .list(of: Schema(json: arguments).part(items)),
           required: false, variadic: true))
     }
     self.slots = slots

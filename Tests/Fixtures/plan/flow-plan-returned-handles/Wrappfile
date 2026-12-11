@@ -1,0 +1,31 @@
+REGISTER INSTRUCTION server
+  START /bin/sleep 30 AS server
+  RETURN server
+END
+REGISTER INSTRUCTION worker
+  RETURN START /bin/sleep 20
+END
+REGISTER INSTRUCTION files
+  RETURN MOUNT type=bind,source=assets,target=assets
+END
+REGISTER INSTRUCTION ended
+  RETURN SIGNAL
+    PARAM p --kind=process
+    ON PROCESS p --end
+  END
+END
+APP --default-id=com.example.returns
+SERVER AS api
+SERVER AS admin
+WORKER AS one
+ENDED AS one-ended
+FILES AS assets
+START --monitor-process=one-ended /bin/sleep 10 AS two
+RUN /usr/bin/true
+STOP api
+STOP admin
+STOP one
+STOP two
+UNMOUNT assets
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

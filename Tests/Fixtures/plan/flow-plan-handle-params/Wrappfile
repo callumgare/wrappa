@@ -1,0 +1,36 @@
+REGISTER INSTRUCTION end-it
+  PARAM p --kind=process
+  STOP p
+END
+REGISTER INSTRUCTION stop-later
+  PARAM p --kind=process
+  RUN /usr/bin/true
+  END-IT p
+END
+REGISTER INSTRUCTION tell
+  PARAM s --kind=signal
+  TRIGGER s --step=told
+END
+REGISTER INSTRUCTION mark
+  PARAM s --kind=state
+  SET s = "marked"
+  RUN echo ${param.s}
+END
+REGISTER INSTRUCTION drop
+  PARAM m --kind=mount
+  UNMOUNT m
+END
+APP --default-id=com.example.params
+STATE phase = "starting"
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD step
+END
+START /bin/sleep 30 AS server
+MOUNT type=bind,source=assets,target=assets AS files
+STOP-LATER server
+TELL progress
+MARK phase
+DROP files
+RUN echo ${state.phase}
+LAUNCH /usr/bin/true
