@@ -101,6 +101,9 @@ public struct AliveEntry: Sendable, Hashable {
   /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
   /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
+  /// For a `MOUNT` of a registered type, its removal's id among what's kept to describe
+  /// it again where it's removed (docs/extensions/extension-protocol.md § "Mount types").
+  package var removal: Int?
 
   package init(
     kind: Kind, name: String?, at: SourceLocation, via: [String] = [], node: JSONValue = .null

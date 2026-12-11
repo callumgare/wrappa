@@ -51,7 +51,8 @@ func text(at url: URL) -> String? {
     #expect(try PrefixRegistry(prefix: prefix).value(WineDrive.drivesKey, "d:") == nil)
 
     try drive.remove(from: prefix)
-    #expect(linkTarget(at: placed) == nil)
+    // The letter is blocked again, as WINE::PREFIX --create left it.
+    #expect(linkTarget(at: placed) == PrefixSetup.blocked)
   }
 
   @Test func writesTheLabelAndSerialWithNoLineBreak() throws {
@@ -73,7 +74,7 @@ func text(at url: URL) -> String? {
     let documents = try root.folder("prefix/drive_c/users/wrappa/Documents")
     try write("defaults", to: documents.appending(path: "settings.ini"))
     let store = root.url.appending(path: "store/saves")
-    let link = WineLink(
+    let link = try WineLink(
       source: store, windowsTarget: #"C:\users\wrappa\Documents"#, prefix: prefix,
       setAside: root.url.appending(path: "aside/1"))
     // Through dosdevices, as Wine reaches it.
@@ -222,5 +223,43 @@ func text(at url: URL) -> String? {
         .isEmpty)
     for link in links { try link.remove() }
     #expect(text(at: windowsTemp.appending(path: "left.tmp")) == "installer's")
+  }
+}
+
+/// @see docs/modules/wine.md § "Links" - a folder in the app, never collected into
+@Suite struct ReadOnlyLinkTests {
+  @Test func aLinkThatDoesntCollectLeavesWhatAProgramWroteWhereItIs() throws {
+    let root = try TemporaryFolder()
+    let folder = try root.folder("prefix/drive_c/Iji")
+    let source = try root.folder("app/defaults")
+    try write("shipped", to: source.appending(path: "iji.ini"))
+    let link = WineLink(
+      source: source, target: folder.appending(path: "*.ini"),
+      setAside: root.url.appending(path: "aside"), seeds: false, collects: false)
+    try link.place()
+    try write("new", to: folder.appending(path: "new.ini"))
+    #expect(try link.collectNewFiles().isEmpty)
+    try link.remove()
+    #expect(!FileManager.default.fileExists(atPath: source.appending(path: "new.ini").path))
+    #expect(text(at: source.appending(path: "iji.ini")) == "shipped")
+  }
+}
+
+/// @see docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix
+@Suite struct WindowsPathTests {
+  @Test func readsTheLetterAndFoldersWithDotsWorkedOut() throws {
+    let read = try WindowsPath.read(#"wine://D:\a\.\b\..\c/d"#)
+    #expect(read == WindowsPath(letter: "d", segments: ["a", "c", "d"]))
+    #expect(try WindowsPath.read("setup.exe") == nil)
+  }
+
+  @Test func refusesAPathThatClimbsAboveItsDrive() {
+    #expect(throws: WineError.self) { try WindowsPath.read(#"C:\..\..\..\Users"#) }
+    #expect(throws: WineError.self) { try WindowsPath.read(#"C:\a\..\..\b"#) }
+    #expect(throws: WineError.self) {
+      try WineLink(
+        source: URL(fileURLWithPath: "/tmp/s"), windowsTarget: #"C:\..\x"#,
+        prefix: URL(fileURLWithPath: "/tmp/p"), setAside: URL(fileURLWithPath: "/tmp/a"))
+    }
   }
 }

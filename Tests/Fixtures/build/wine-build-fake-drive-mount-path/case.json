@@ -1,8 +1,9 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: path is linked as it is, through the app link, and given the label and serial"
+    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: path is linked as it is, through the app link, and given the label and serial",
+    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: its remove step removes the label and serial it wrote into a path="
   ],
-  "about": "A MOUNT of wine::drive with path=, a folder already in the tree, lends it a letter until its UNMOUNT: linked through the app link, given its label, then the link removed and the folder left as it was.",
+  "about": "A MOUNT of wine::drive with path=, a folder already in the tree, lends it a letter until its UNMOUNT: linked through the app link, given its label and serial, then the link removed, the label and serial it wrote removed, and the folder's own label put back.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"
@@ -24,7 +25,7 @@
     "core-environment": {
       "WRAPPA_TEST_ROSETTA": "present",
       "WRAPPA_TEST_WINE_IMAGES": "folder",
-      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
     }
   }
 }

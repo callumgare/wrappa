@@ -72,12 +72,20 @@ public struct WineDrive: Codable, Sendable, Equatable {
     try registry.write(to: prefix, roots: [.machine])
   }
 
-  /// Removes the drive from a prefix: its link, and its type.
+  /// Removes the drive from a prefix: its link, the letter blocked again as `WINE::PREFIX
+  /// --create` left it (`PrefixSetup.blockLetters`), and its type.
   public func remove(from prefix: URL) throws {
-    try? FileManager.default.removeItem(at: linkURL(in: prefix))
+    try Self.block(linkURL(in: prefix))
     var registry = try PrefixRegistry(prefix: prefix)
     try registry.removeValue(Self.drivesKey, "\(letter):")
     try registry.write(to: prefix, roots: [.machine])
+  }
+
+  /// A letter's link in `dosdevices` made blocked again, whatever was there.
+  public static func block(_ link: URL) throws {
+    try? FileManager.default.removeItem(at: link)
+    try FileManager.default.createSymbolicLink(
+      atPath: link.path(percentEncoded: false), withDestinationPath: PrefixSetup.blocked)
   }
 
   /// Its type: the value `<letter>:`, `cdrom`, for a CD-ROM, which a drive without it

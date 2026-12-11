@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-plan-unmount-drive-alive
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  MOUNT type=wine::drive,letter=y,path=SharedSupport/lent AS lent-y
+  START wineserver AS server
+  RUN wine 'Y:\setup.exe'
+  UNMOUNT lent-y
+  STOP server
+  LAUNCH /usr/bin/true
+END

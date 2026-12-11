@@ -89,6 +89,22 @@ public struct WineProcesses: Sendable {
     list().reduce(0) { $0 + (Self.cpuTime(of: $1.pid) ?? 0) }
   }
 
+  /// Each of Wine's processes' CPU time so far, by pid.
+  public func cpuTimes() -> [pid_t: TimeInterval] {
+    var times: [pid_t: TimeInterval] = [:]
+    for process in list() { times[process.pid] = Self.cpuTime(of: process.pid) }
+    return times
+  }
+
+  /// The CPU time used between two readings of `cpuTimes`: each process still there, what
+  /// it used since; one new, all it used; one that ended, nothing, so its going never
+  /// hides what the others used.
+  public static func used(
+    from before: [pid_t: TimeInterval], to after: [pid_t: TimeInterval]
+  ) -> TimeInterval {
+    after.reduce(0) { total, entry in total + max(entry.value - (before[entry.key] ?? 0), 0) }
+  }
+
   /// A process's CPU time so far, user and system, in seconds.
   public static func cpuTime(of pid: pid_t) -> TimeInterval? {
     var info = proc_taskinfo()

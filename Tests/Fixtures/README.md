@@ -786,7 +786,12 @@ M6e's: the wine core module at build, `Modules/wine/`
   Wine's programs: run from Wine's folder, as the runner finds them, and
   named by its first argument (`services.exe`, a system program, or
   `game.exe`, not one). `wineserver --foreground` writes its socket where
-  Wine's server does, and removes it on `-k`.
+  Wine's server does, and removes it on `-k`, or, when the prefix holds
+  `.fake-server-lifetime`, after that many seconds by itself, logging
+  `wineserver exited by itself`. `wine regedit /S 'C:\windows\temp\<file>'`
+  appends the file, made UTF-8 from UTF-16 and its line breaks `\n`, to
+  `SharedSupport/regedit.log`, so a case checks each regedit file's
+  contents, in the order they were run (M6f's review).
 - Their `core-environment` gives the module's test hooks
   (docs/implementation-notes.md § "Testing core modules"):
   `WRAPPA_TEST_WINE_VERSIONS`, a table of versions with the fake's,
@@ -808,7 +813,9 @@ M6e's: the wine core module at build, `Modules/wine/`
   what the prefix holds while a step's mounts are placed:
   `link:<path>` a link's target, `file:<path>` a file's text,
   `write:<path>` writes `written` there, and `reg:<file>` copies one of
-  the registry's files beside the prefix as `during-<file>`. A Mac's
+  the registry's files beside the prefix as `during-<file>`, and, in a
+  case whose `check` has it, `sed:<file>:<script>` edits one of the
+  prefix's files with `sed`, as Wine saving a program's change would. A Mac's
   drive names `/Volumes/wrappa-fixture-drift`, which isn't there: only
   its link is checked.
 

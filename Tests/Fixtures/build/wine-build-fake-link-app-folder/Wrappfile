@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-link-app
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD check SharedSupport/wine/lib/fake/check
+  RUN mkdir -p SharedSupport/defaults "SharedSupport/wine-prefix/drive_c/Game" && echo shipped > SharedSupport/defaults/game.ini
+  RUN : > SharedSupport/wine-calls.log
+  RUN --mount=type=wine::link,source=SharedSupport/defaults,target="C:\Game\*.ini" wine 'C:\runs.exe' check file:drive_c/Game/game.ini write:drive_c/Game/new.ini
+  RUN rm -r SharedSupport/wine/lib/fake
+  LAUNCH /usr/bin/true
+END

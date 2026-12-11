@@ -30,12 +30,13 @@ struct CPUIdle: WrappaWatchable {
     let processes = WineProcesses(
       wineFolder: wine, prefix: wine.deletingLastPathComponent().appending(path: "wine-prefix"))
     var idleFor: TimeInterval = 0
-    var last = processes.cpuTime()
+    var last = processes.cpuTimes()
     while true {
       try await Task.sleep(for: .seconds(1))
-      let now = processes.cpuTime()
-      // A process that ended takes its time with it, so a fall counts as nothing used.
-      let used = max(now - last, 0)
+      let now = processes.cpuTimes()
+      // Counted per process: one that ended takes its time with it, which never hides
+      // what the others used.
+      let used = WineProcesses.used(from: last, to: now)
       last = now
       idleFor = used < Self.idleShare ? idleFor + 1 : 0
       if idleFor >= seconds {

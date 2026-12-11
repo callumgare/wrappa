@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-server-ends
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  WINE::DRIVE e /Volumes/wrappa-fixture-drift
+  RUN : > SharedSupport/wine-calls.log && echo 1 > SharedSupport/wine-prefix/.fake-server-lifetime
+  START wineserver AS server
+  WAIT server
+  RUN (test -e SharedSupport/.wine-session && echo open || echo closed) > SharedSupport/session.txt && readlink SharedSupport/wine-prefix/dosdevices/e: >> SharedSupport/session.txt && (test -L SharedSupport/wine-prefix/drive_c/windows/temp && echo linked || echo unlinked) >> SharedSupport/session.txt && rm SharedSupport/wine-prefix/.fake-server-lifetime
+  LAUNCH /usr/bin/true
+END

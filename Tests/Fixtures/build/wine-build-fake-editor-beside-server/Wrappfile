@@ -6,7 +6,8 @@ STAGE game
   WINE::PREFIX --create
   RUN : > SharedSupport/wine-calls.log
   START wineserver AS server
-  EDIT --registry="HKCU\Software\Fixture\Name=value"
+  EDIT --registry="HKCU\Software\Fixture\Name=Café" --registry-remove="HKCU\Software\Fixture\Old\"
+  EDIT --registry="HKLM\Software\Fixture\Second=2"
   STOP server
   LAUNCH /usr/bin/true
 END

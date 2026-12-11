@@ -9,5 +9,6 @@ for name in "$@"; do
   link:*) f="${name#link:}"; echo "check $f -> $(readlink "$p/$f")" >> "$log" ;;
   write:*) f="${name#write:}"; echo "written" > "$p/$f"; echo "check wrote $f" >> "$log" ;;
   reg:*) f="${name#reg:}"; cp "$p/$f" "$p/../during-$f" ;;
+  sed:*) rest="${name#sed:}"; f="${rest%%:*}"; sed -i '' -e "${rest#*:}" "$p/$f" ;;
   esac
 done

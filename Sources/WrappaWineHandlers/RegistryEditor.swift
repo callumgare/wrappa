@@ -41,9 +41,13 @@ struct RegistryEditor: WrappaEditor {
     let target = edit.target
     let imported = imports
     // Which it is was decided when planned, and carried: a build's context has no `alive`.
+    // Only the server's own prefix goes through regedit, as it's the tree the server
+    // holds; another prefix is edited directly (docs/modules/wine.md § "Editing the
+    // registry" - exactly, at build).
     let throughRegedit: Bool
     if step.phase == .plan {
-      throughRegedit = WineState.aliveWine(edit.context.json["alive"]) != nil
+      throughRegedit =
+        Self.isThePrefix(target) && WineState.aliveWine(edit.context.json["alive"]) != nil
       (step as? any CorePlanContext)?.carry("regedit", .bool(throughRegedit))
     } else {
       throughRegedit = (step as? any CoreModuleStepContext)?.carried["regedit"]?.boolValue ?? false
@@ -72,6 +76,15 @@ struct RegistryEditor: WrappaEditor {
     try await step.work(label) {
       try? FileManager.default.removeItem(at: try Self.temp(step, target).appending(path: name))
     }
+  }
+
+  /// Whether a target is the module's prefix, `SharedSupport/wine-prefix`, as written in
+  /// any of its forms (`./…`, a trailing `/`).
+  static func isThePrefix(_ target: String) -> Bool {
+    var path = target
+    while path.hasPrefix("./") { path.removeFirst(2) }
+    while path.hasSuffix("/") { path.removeLast() }
+    return path + "/" == WineScheme.prefixFolder
   }
 
   static func temp(_ step: any StepContext, _ target: String) throws -> URL {
@@ -114,9 +127,11 @@ struct RegistryEditor: WrappaEditor {
     }
   }
 
-  /// The change as a file regedit reads, `REGEDIT4`.
+  /// The change as a file regedit reads: `Windows Registry Editor Version 5.00`, which
+  /// `data` writes as UTF-16 with its byte-order mark, as Wine's regedit reads `REGEDIT4`
+  /// in the ANSI code page and would garble anything not ASCII.
   static func regeditFile(_ edits: [RegistryEdit]) -> RegistryFile {
-    var file = RegistryFile.emptyRegedit
+    var file = RegistryFile(dialect: .regedit5)
     func full(_ key: String) -> String {
       guard let (root, rest) = RegistryRoot.split(key) else { return key }
       return rest.isEmpty ? root.regeditName : "\(root.regeditName)\\\(rest)"

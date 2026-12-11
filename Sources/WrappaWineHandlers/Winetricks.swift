@@ -312,10 +312,13 @@ struct WinetricksRequests: Sendable {
   /// The SHA-256 on the first line of the script holding the URL, when there's one.
   static func sha256(of url: String, in script: URL) -> String? {
     guard let text = try? String(contentsOf: script, encoding: .utf8) else { return nil }
-    for line in text.split(separator: "\n") where line.contains(url) {
-      let after = line.range(of: url).map { line[$0.upperBound...] } ?? line[...]
-      let words = after.split(whereSeparator: { " \t\"'".contains($0) })
-      if let hash = words.first(where: { $0.count == 64 && $0.allSatisfy(\.isHexDigit) }) {
+    for line in text.split(separator: "\n") {
+      // The URL as a whole word, never part of a longer one.
+      let words = line.split(whereSeparator: { " \t\"'".contains($0) })
+      guard let index = words.firstIndex(where: { $0 == url }) else { continue }
+      if let hash = words[(index + 1)...].first(where: {
+        $0.count == 64 && $0.allSatisfy(\.isHexDigit)
+      }) {
         return hash.lowercased()
       }
     }

@@ -673,7 +673,15 @@ END
   letter whose drive's folder is in the prefix; another letter whose
   folder is elsewhere in the app resolves as ever once the prefix is
   packed. The build's end names itself as "the build's end", never the
-  line of the `WINE::PREFIX --create` whose `ON BUILD END` it is. A path is resolved by the module's own handler,
+  line of the `WINE::PREFIX --create` whose `ON BUILD END` it is. Exactly
+  (clarified 2026-12-12): `.` and `..` are worked out within the path, and
+  one whose `..` climbs above its drive's root (`C:\..\..\Users`) is
+  refused, so a Windows path never leads out of the prefix, nor out of its
+  drive's folder for another letter. That's every Windows path the module
+  turns into a Mac path, in one place: a `wine://` path, `WINE::DRIVE`'s
+  folder, `WINE::DXVK --into`, `wine::link`'s `target` and a Windows
+  program a runner runs. It fails the plan where the path is known when
+  planned, and the step otherwise. A path is resolved by the module's own handler,
   so it needs no `WINE::INSTALL` before it: `ADD setup.exe "C:\setup.exe"`
   ahead of `WINE::PREFIX --create` is the prefix's folder, made by the
   `ADD`.
@@ -717,17 +725,23 @@ EDIT --registry-import=assets/settings.reg
   `system.reg` (`HKLM`) itself, with no Wine, Rosetta or server. **With a
   Wine process alive**, it runs `wine regedit /S` with a `.reg` file of the
   change, so the running server takes it, and writes it when stopped. The
-  plan shows which.
+  plan shows which. Only the server's prefix is edited through regedit: a
+  target that's another prefix's folder is written directly, alive or not,
+  as the server doesn't hold it (clarified 2026-12-12).
 - **Exactly, at build** (clarified 2026-12-12): its default target is
   the prefix's folder, `${wine::const.prefix}`
   (`SharedSupport/wine-prefix`); a target named is another prefix's folder
   in the app. It needs `WINE::INSTALL` before it (`wine-not-installed`) and
   the prefix `created` (`prefix-not-created`), as it edits the prefix's
   files. "Alive" is a Wine process in the step's `alive`: a started
-  `wineserver`. With none, the `EDIT` is one execute step, "edit the
-  registry", which writes the files with no Wine. With one, it's a call,
+  `wineserver`. With none, or with a target other than the prefix, the
+  `EDIT` is one execute step, "edit the registry", which writes the files
+  with no Wine. With one, and the prefix its target, it's a call,
   `RUN wine regedit /S 'C:\windows\temp\wrappa-registry-<hash>.reg'`,
-  the file (`REGEDIT4`, the edits in order, `<hash>` the first 16 hex
+  the file (`Windows Registry Editor Version 5.00`, in UTF-16 with its
+  byte-order mark, as Wine's regedit reads a `REGEDIT4` file in the
+  Windows ANSI code page and would garble text that isn't ASCII; the edits
+  in order; `<hash>` the first 16 hex
   digits of the SHA-256 of its options as written) written there by the step's work first and removed
   after, so the plan shows the `RUN`. `--registry-import`'s file is read
   as the step's own, a path of the Mac's checked as an `ADD`'s source.
@@ -907,7 +921,10 @@ END
   - **a path of the Mac's** (`/Volumes/Drift`) can't be reached by a
     relative link, so it's listed in the prefix's record
     ([Packing](#packing)), and its link made each time Wine's session
-    opens, at build and at launch, and removed when it closes.
+    opens, at build and at launch, and removed when it closes. Exactly
+    (clarified 2026-12-12): at build, it replaces only the letter's blocked
+    link (or one to its own path a crash left); the letter is blocked again
+    when it's removed, as when any drive is.
 
   The `drives` state is kept at build only: `D:\…` paths resolve through
   it ([Windows paths](#windows-paths)), the record's Mac paths come from
@@ -981,8 +998,9 @@ UNMOUNT lent-y
 | `seed` | At launch, a folder in the app that fills an empty store the first time |
 
 - **It writes the registry**, so it's placed and removed only while
-  nothing of Wine's is alive: checked when planned at build, and failing
-  the step at launch.
+  nothing of Wine's is alive: checked when planned at build, its removal
+  where it's removed (its `UNMOUNT`, or its stage's end; clarified
+  2026-12-12), and failing the step at launch.
 - **At launch**, its `source=` may be any store, a kept one included.
 - **Exactly, at build** (clarified 2026-12-12): exactly one of `source`
   and `path` is given. Each `source` is a `bind` mount of the step's own,
@@ -990,11 +1008,18 @@ UNMOUNT lent-y
   them into `SharedSupport/.wine-drives/<letter>` (clones, the first given
   winning), writes `label` and `serial` there, and links the drive to it
   through the `app` link; `path` is linked as it is, through the `app`
-  link, and given the label and serial. Its remove step removes the link,
-  the registry type and the merged folder. Its `writes` are the drive's
-  link and its folder under `.wine-drives`, not the registry's files,
+  link, and given the label and serial. Its remove step removes the link
+  (the letter blocked again, as `WINE::PREFIX --create` left it), the
+  registry type and the merged folder; for `path`, the `.windows-label`
+  and `.windows-serial` it wrote into the folder are removed, and any the
+  folder had before put back (clarified 2026-12-12). Its `writes` are the
+  drive's link and its folder under `.wine-drives` (where a `path`'s own
+  label and serial are kept meanwhile), not the registry's files,
   which two drives on one step both change. `seed` at build fails the
-  plan.
+  plan. Its letter is never one the prefix has already (clarified
+  2026-12-12): `c` and `z` fail the plan, as `WINE::DRIVE`'s do, and so does
+  a letter in the `drives` or `mac-drives` state, as removing the mount
+  would remove that drive.
 
 ### Discs
 
@@ -1043,7 +1068,11 @@ END
 
 - **`source=`** is a store's folder (`store://saves`, or a folder in one,
   `store://sign-in/config`), which the link writes to, or a folder in the
-  app, linked read-only.
+  app. Exactly (clarified 2026-12-12): a folder in the app is never written
+  to by the link itself: what a program writes in place of the link isn't
+  collected into it, and stays where the program wrote it. Nothing stops a
+  program writing through a folder link into the linked folder, though,
+  which at build is in the tree the step may write.
 - **`target=`** is a Windows path, taken as text and resolved by the
   handler when the link is placed, against the prefix in the tree at build
   and the attached image at launch. It may exist, as the type replaces its
@@ -1108,7 +1137,9 @@ At build (clarified 2026-12-12, the M6 plan's Q30), that folder is
 `SharedSupport/.wine-session/temp`, in the tree, as a step's sandbox
 writes only its tree: a session opens before a Wine `RUN`'s desktop when
 no server is alive, and before a started `wineserver`, and closes once
-Wine is shut down after the `RUN`, or at the server's `STOP`. Its record
+Wine is shut down after the `RUN`, or at the server's `STOP`, or once the
+server has ended by itself and Wine's processes are gone (clarified
+2026-12-12). Its record
 is `SharedSupport/.wine-session`, removed with it when it closes, so it's
 never in a layer, as no layer is kept while a server lives and a `RUN`'s
 own session closes before its step ends.
@@ -1192,9 +1223,11 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
     a value in one, takes it.
 - **It's placed and removed only while nothing of Wine's is alive**, as
   edits to the files while a server runs aren't seen, and are overwritten
-  at its next save: checked when planned at build, and failing the step at
-  launch. What's alive is stopped newest first, so a server started after
-  the layers has written its files before they're split.
+  at its next save: checked when planned at build, its removal where it's
+  removed (its `UNMOUNT`, or its stage's end; clarified 2026-12-12), and
+  failing the step at launch. What's alive is stopped newest first, so a
+  server started after the layers has written its files before they're
+  split.
 - **Wine's own per-session keys** (fonts, displays, audio devices, mounted
   devices, the host name, `Volatile Environment`) stay in the shadow, and
   packing keeps them out of the image. They're listed exactly in

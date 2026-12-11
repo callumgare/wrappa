@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-build-editor-other-target
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN : > SharedSupport/wine-calls.log && mkdir SharedSupport/other-prefix && cp SharedSupport/wine-prefix/system.reg SharedSupport/wine-prefix/user.reg SharedSupport/wine-prefix/userdef.reg SharedSupport/other-prefix/
+  START wineserver AS server
+  EDIT SharedSupport/other-prefix --registry="HKCU\Software\Fixture\Name=other"
+  STOP server
+  LAUNCH /usr/bin/true
+END

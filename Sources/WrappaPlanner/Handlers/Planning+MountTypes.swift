@@ -196,6 +196,14 @@ extension Planning {
     handling.place = placed
     handling.remove = removed
     handling.writes = writes
+    // A RUN's mount is removed in its step, beside what was alive as it was placed, so
+    // this answer is its removal's; a MOUNT's is described again where it's removed.
+    if keyword == "MOUNT" {
+      keepRemoval(
+        MountRemoval(
+          implementation: implementation, registration: registration, name: name,
+          settings: checked.settings, useName: useName))
+    }
     return Self.lifted(handling)
   }
 

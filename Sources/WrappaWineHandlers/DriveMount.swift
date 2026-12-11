@@ -21,11 +21,17 @@ struct DriveMount: WrappaMountType {
   /// Where the drives' folders are made, from `Contents/`.
   static let drivesFolder = "SharedSupport/.wine-drives"
 
+  /// The label's and serial's files it writes into a drive's folder
+  /// (docs/modules/wine.md § "Drives" - `--label` and `--serial`).
+  var labelFiles: [String] {
+    (label == nil ? [] : [".windows-label"]) + (serial == nil ? [] : [".windows-serial"])
+  }
+
+  /// Its link, and its folder under `.wine-drives`: the merged sources, or, for `path`,
+  /// what the lent folder's label and serial were, set aside while it's lent.
   var writes: [String] {
     let letter = letter.lowercased()
-    var writes = ["\(WineScheme.prefixFolder)dosdevices/\(letter):"]
-    if path == nil { writes.append("\(Self.drivesFolder)/\(letter)") }
-    return writes
+    return ["\(WineScheme.prefixFolder)dosdevices/\(letter):", "\(Self.drivesFolder)/\(letter)"]
   }
 
   func place(_ step: any StepContext) async throws {
@@ -45,6 +51,15 @@ struct DriveMount: WrappaMountType {
       _ = try WineState.requireInstalled(step.states, for: "a wine::drive mount")
       try WineState.requireCreated(step.states, for: "a wine::drive mount")
       try WineState.refuseAlive(step, "placing a wine::drive mount")
+      // docs/modules/wine.md § "A drive for some steps" - exactly: never a letter the
+      // prefix has already, which its removal would take with it.
+      for state in [WineState.drives, WineState.macDrives]
+      where step.states[state]?[letter] != nil {
+        throw step.refuse(
+          "a wine::drive mount on \(letter.uppercased()): can't be placed, as WINE::DRIVE "
+            + "gave the prefix that letter already, and removing the mount would remove that "
+            + "drive: lend it another letter")
+      }
     }
     for (index, folder) in source.enumerated() {
       try await step.mount([
@@ -59,6 +74,11 @@ struct DriveMount: WrappaMountType {
         path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
       let inApp = path ?? "\(Self.drivesFolder)/\(letter)"
       let folder = tree.appending(path: inApp, directoryHint: .isDirectory)
+      if path != nil {
+        // What the lent folder had is set aside, and put back when it's removed.
+        try Self.setAside(
+          labelFiles, of: folder, into: tree.appending(path: Self.aside(letter)))
+      }
       if path == nil {
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         for index in 1...sources {
@@ -77,16 +97,54 @@ struct DriveMount: WrappaMountType {
   }
 
   func remove(_ step: any StepContext) async throws {
+    // docs/extensions/extension-protocol.md § "Mount types" - described again where it's
+    // removed, with what's alive there.
+    try WineState.refuseAlive(step, "removing a wine::drive mount")
     let letter = letter.lowercased()
-    let merged = path == nil
+    let (path, labelFiles) = (path, labelFiles)
     try await step.work("remove drive \(letter.uppercased()):") {
       let tree = try step.tree()
       let prefix = tree.appending(
         path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
       try WineDrive(letter: letter, link: "").remove(from: prefix)
-      if merged {
-        try? FileManager.default.removeItem(
-          at: tree.appending(path: "\(Self.drivesFolder)/\(letter)"))
+      // A lent folder loses the label and serial it was given, and gets back its own.
+      if let path {
+        try Self.putBack(
+          labelFiles, of: tree.appending(path: path, directoryHint: .isDirectory),
+          from: tree.appending(path: Self.aside(letter)))
+      }
+      try? FileManager.default.removeItem(
+        at: tree.appending(path: "\(Self.drivesFolder)/\(letter)"))
+      let drives = tree.appending(path: Self.drivesFolder, directoryHint: .isDirectory)
+      if (try? FileManager.default.contentsOfDirectory(atPath: drives.path))?.isEmpty == true {
+        try? FileManager.default.removeItem(at: drives)
+      }
+    }
+  }
+
+  /// Where a lent folder's own label and serial are set aside, from `Contents/`.
+  static func aside(_ letter: String) -> String { "\(drivesFolder)/\(letter)/lent-labels" }
+
+  /// Moves a folder's label or serial files aside, so the mount's own can be written.
+  static func setAside(_ names: [String], of folder: URL, into aside: URL) throws {
+    let manager = FileManager.default
+    try manager.createDirectory(at: aside, withIntermediateDirectories: true)
+    for name in names {
+      let file = folder.appending(path: name)
+      guard manager.fileExists(atPath: file.path(percentEncoded: false)) else { continue }
+      try manager.moveItem(at: file, to: aside.appending(path: name))
+    }
+  }
+
+  /// Removes the label or serial files the mount wrote, and puts back what was aside.
+  static func putBack(_ names: [String], of folder: URL, from aside: URL) throws {
+    let manager = FileManager.default
+    for name in names {
+      let file = folder.appending(path: name)
+      try? manager.removeItem(at: file)
+      let kept = aside.appending(path: name)
+      if manager.fileExists(atPath: kept.path(percentEncoded: false)) {
+        try manager.moveItem(at: kept, to: file)
       }
     }
   }

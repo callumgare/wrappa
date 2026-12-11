@@ -121,6 +121,7 @@ extension Planning {
     startStageSignals(key)
     let from = await planFrom(info)
     await planNodes(info.node.body ?? [])
+    await describeRemovalsAtEnd()
     warnAliveAtEnd()
     endListeners(of: key)
     let result = StageResult(

@@ -34,6 +34,14 @@ struct LinkMount: WrappaMountType {
   func place(_ step: any StepContext) async throws {
     if step.phase == .plan {
       try WineState.requireCreated(step.states, for: "a wine::link mount")
+      // docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix.
+      do {
+        guard try WindowsPath.read(target) != nil else {
+          throw step.refuse("a wine::link mount's target \(target) isn't a Windows path")
+        }
+      } catch let error as WineError {
+        throw step.refuse("a wine::link mount's target: \(error.message)")
+      }
     }
     let store = storePath(source)
     if store == nil, source.contains("://") || source.hasPrefix("/") {
@@ -57,24 +65,23 @@ struct LinkMount: WrappaMountType {
         }
       let record = tree.appending(path: folder, directoryHint: .isDirectory)
       try FileManager.default.createDirectory(at: record, withIntermediateDirectories: true)
+      // A folder in the app is linked read-only: nothing is ever collected into it.
       try WineSession(folder: record).place(
-        WineLink(
+        try WineLink(
           source: linked, windowsTarget: target, prefix: prefixIn(tree),
           setAside: record.appending(path: "set-aside", directoryHint: .isDirectory),
-          seeds: store != nil))
+          seeds: store != nil, collects: store != nil))
     }
   }
 
   func remove(_ step: any StepContext) async throws {
-    let (target, folder, collects) = (target, folder, storePath(source) != nil)
+    let (target, folder) = (target, folder)
     try await step.work("unlink \(target)") {
       let record = try step.tree().appending(path: folder, directoryHint: .isDirectory)
       let session = WineSession(folder: record)
-      for link in try session.read().links {
-        // A folder in the app is linked read-only: nothing is collected into it.
-        if collects { try link.collectNewFiles() }
-        try link.remove()
-      }
+      // What a program wrote is collected into a store's folder as the link is removed,
+      // never into a folder in the app (the link's `collects`).
+      for link in try session.read().links { try link.remove() }
       try FileManager.default.removeItem(at: record)
       // The last link's record takes `.wine-mounts` with it.
       let parent = record.deletingLastPathComponent()
@@ -123,6 +130,9 @@ struct RegistryMount: WrappaMountType {
   }
 
   func remove(_ step: any StepContext) async throws {
+    // docs/extensions/extension-protocol.md § "Mount types" - described again where it's
+    // removed, with what's alive there.
+    try WineState.refuseAlive(step, "removing a wine::registry mount")
     guard let store = storePath(source) else { return }
     let folder = try await step.store(store.root, write: true, rebuildOnContentsChange: true)
     let source = source

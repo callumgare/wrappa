@@ -1,0 +1,28 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The module's own links\" - at build: the session closes once its server has ended"
+  ],
+  "about": "A started wineserver that ends by itself (the fake's .fake-server-lifetime) closes its session once it has: by the step after a WAIT for it, .wine-session is gone, as are C:\\windows\\temp's link and a Mac drive's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  }
+}

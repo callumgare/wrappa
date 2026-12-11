@@ -457,6 +457,10 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
   It's given the mount's settings, resolved, and what's alive, and answers
   with what its steps need (the folders they read, through wrappa's own
   mounts, and the stores they reach) and the paths in the tree they write.
+  A `MOUNT`'s removal is asked about again where it's removed, with what's
+  alive there, so a type can refuse to be removed beside a process started
+  after it (clarified 2026-12-12;
+  [extension-protocol.md § "Mount types"](extension-protocol.md#mount-types)).
 - **Its steps' work is done as a code instruction's is**, in the sandbox
   its needs make at build, unsandboxed at launch.
 - **One that replaces its target** asks wrappa, as it's placed, to set

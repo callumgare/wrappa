@@ -1,0 +1,16 @@
+USE wine
+APP --default-id=com.example.wine-build-registry-layers-stacked
+
+STORE signin --retention=session
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD check SharedSupport/wine/lib/fake/check
+  ADD signin.reg Resources/signin.reg
+  ADD inner.reg Resources/inner.reg
+  RUN --mount=type=store,source=signin,target=Resources/signin cp Resources/signin.reg Resources/inner.reg Resources/signin/
+  RUN --mount=type=wine::registry,source=store://signin/signin.reg,owns="HKCU\Software\Fixture" --mount=type=wine::registry,source=store://signin/inner.reg,owns="HKCU\Software\Fixture\Inner" wine 'C:\runs.exe' check reg:user.reg 'sed:user.reg:s/"Level"="1"/"Level"="2"/;s/"Token"="secret"/"Token"="refreshed"/'
+  RUN --mount=type=store,source=signin,target=Resources/signin cp Resources/signin/signin.reg Resources/split-signin.reg && cp Resources/signin/inner.reg Resources/split-inner.reg
+  RUN rm -r SharedSupport/wine/lib/fake Resources/signin.reg Resources/inner.reg
+  LAUNCH /usr/bin/true
+END

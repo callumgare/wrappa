@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"Editing the registry\" - exactly, at build: with Wine alive, wine regedit /S on a .reg in C:\\windows\\temp"
+    "docs/modules/wine.md § \"Editing the registry\" - exactly, at build: with Wine alive, wine regedit /S on a .reg in C:\\windows\\temp, Version 5.00 in UTF-16, the edits in order"
   ],
-  "about": "EDIT --registry beside a started wineserver writes the change as a REGEDIT4 file in C:\\windows\\temp, runs wine regedit /S on it beside the server, and removes it.",
+  "about": "EDIT --registry beside a started wineserver writes each EDIT's change, its edits in order, as a Windows Registry Editor Version 5.00 file (UTF-16, so Café survives) in C:\\windows\\temp, runs wine regedit /S on it beside the server, in the EDITs' order, and removes it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"
@@ -22,7 +22,7 @@
     "core-environment": {
       "WRAPPA_TEST_ROSETTA": "present",
       "WRAPPA_TEST_WINE_IMAGES": "folder",
-      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
     }
   }
 }

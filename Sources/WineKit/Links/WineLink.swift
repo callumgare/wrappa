@@ -29,12 +29,17 @@ public struct WineLink: Codable, Sendable, Equatable {
   public var setAside: String
   /// Whether what the target held fills an empty store the first time.
   public var seeds: Bool
+  /// Whether what a program wrote in its place is collected into the source: false for a
+  /// folder in the app, linked read-only, which is never written to; nil is true.
+  public var collects: Bool?
   /// Where it is in its life, as a session records it; nil is placed.
   public var stage: Stage?
 
   /// A link from a target's Mac path (`target`, the last segment a pattern for files when
   /// it holds `*` or `?`).
-  public init(source: URL, target: URL, setAside: URL, seeds: Bool = true) {
+  public init(
+    source: URL, target: URL, setAside: URL, seeds: Bool = true, collects: Bool = true
+  ) {
     self.source = WineEnvironment.path(source.standardizedFileURL)
     let last = target.lastPathComponent
     if last.contains("*") || last.contains("?") {
@@ -46,14 +51,19 @@ public struct WineLink: Codable, Sendable, Equatable {
     }
     self.setAside = WineEnvironment.path(setAside.standardizedFileURL)
     self.seeds = seeds
+    self.collects = collects ? nil : false
   }
 
   /// A link to a target given as a Windows path (`C:\Iji\*.ini`), resolved against the
-  /// prefix where it is now.
-  public init(source: URL, windowsTarget: String, prefix: URL, setAside: URL, seeds: Bool = true) {
-    let path = WineCommand.macPath(of: windowsTarget, in: prefix)
+  /// prefix where it is now; one that leads out of its drive is refused (`WindowsPath`).
+  public init(
+    source: URL, windowsTarget: String, prefix: URL, setAside: URL, seeds: Bool = true,
+    collects: Bool = true
+  ) throws {
+    let path = try WineCommand.macPath(of: windowsTarget, in: prefix)
     self.init(
-      source: source, target: URL(fileURLWithPath: path), setAside: setAside, seeds: seeds)
+      source: source, target: URL(fileURLWithPath: path), setAside: setAside, seeds: seeds,
+      collects: collects)
   }
 
   var sourceURL: URL { URL(fileURLWithPath: source) }
@@ -124,7 +134,7 @@ public struct WineLink: Codable, Sendable, Equatable {
   /// then is the build's.
   @discardableResult
   public func collectNewFiles() throws -> [String] {
-    guard stage == nil || stage == .placed else { return [] }
+    guard stage == nil || stage == .placed, collects != false else { return [] }
     let manager = FileManager.default
     switch target {
     case .folder(let path):
@@ -222,11 +232,11 @@ public struct WineLink: Codable, Sendable, Equatable {
   /// docs/modules/wine.md § "The module's own links"
   public static func sessionTemp(prefix: URL, folder: URL, setAside: URL) -> [WineLink] {
     [
-      (#"C:\windows\temp"#, "windows"), (#"C:\users\\#(WinePrefix.user)\Temp"#, "user"),
+      ("windows/temp", "windows"), ("users/\(WinePrefix.user)/Temp", "user"),
     ].map { target, name in
       WineLink(
         source: folder.appending(path: name, directoryHint: .isDirectory),
-        windowsTarget: target, prefix: prefix,
+        target: prefix.appending(path: "dosdevices/c:/\(target)", directoryHint: .isDirectory),
         setAside: setAside.appending(path: name, directoryHint: .isDirectory), seeds: false)
     }
   }

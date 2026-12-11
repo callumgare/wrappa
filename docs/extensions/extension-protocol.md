@@ -160,7 +160,7 @@ Every message is an object with a `type`.
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
-| `mount-type` | `describe` | `lint` or `plan` | for each mount of the type | `settings`, `context` | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
+| `mount-type` | `describe` | `lint` or `plan` | for each mount of the type, and again where a `MOUNT`'s is removed | `settings`, `context`, and `part: "remove"` for its removal ([Mount types](#mount-types)) | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
 | `mount-type` | `execute` | `build` or `launch` | when one of its place or remove steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `tool` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `options`, `arguments` and `returns` ([Tools](#tools)) |
 | `tool` | `run` | `tool` | when it's run, by `wrappa module` or the Swift API | `options`, `arguments`, `params`, `temp` | `value`, or `error` |
@@ -636,6 +636,23 @@ mount of it is described, when it's linted and planned:
 - **It's asked again only when its request changes**, as any asking action
   is; what's alive is in its `context`, so a mount beside a running
   process is described for that process.
+- **A `MOUNT`'s removal is described again where it's removed**
+  (clarified 2026-12-12), as what's alive there may differ from where it
+  was placed: at its `UNMOUNT`, or, for one still in place, at its stage's
+  end. wrappa sends `describe` once more, with the same `settings`,
+  `"part": "remove"`, and the `context` as it stands there: the states
+  then, and `alive` without the mount itself; at a stage's end, only what's
+  older than the mount, as what's in place is stopped or removed newest
+  first. The handler describes only the removal, answering `place: []`;
+  an error fails the plan at the `UNMOUNT`, or, at a stage's end, at the
+  `MOUNT`. It's a check: the remove steps that run are those the first
+  `describe` answered, so a type's remove steps shouldn't depend on the
+  context. A `RUN`'s `--mount` is removed in its own step, beside what was
+  alive as it was placed, so its one `describe` covers its removal too. In
+  `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
+  a launch's type checks what's alive as its remove step runs.
+  (`wine::registry` and `wine::drive` refuse to be removed while a Wine
+  process is alive: [modules/wine.md § "Registry layers"](../modules/wine.md#registry-layers).)
 
 ### Tools
 

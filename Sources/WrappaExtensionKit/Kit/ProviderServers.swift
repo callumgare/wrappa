@@ -171,8 +171,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
     let mount = try Self.mount(settings, unknowns: true)
     let linting = Recording.linting(request)
     let phase: Phase = linting ? .lint : .plan
-    // A core module's body reads the states, the request's context and the environment
-    // its work would be given, as an instruction's and a runner's do.
+    // A core module's body reads the states, context and environment its work would get.
     let environment = (peer as? any HostingPeer)?.host.environment ?? [:]
     let place = KitRecordingContext(
       phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
@@ -180,8 +179,10 @@ struct MountTypeServer<MountType: WrappaMountType> {
     let remove = KitRecordingContext(
       phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
       context: context.json, environment: environment)
+    // docs/extensions/extension-protocol.md § "Mount types" - asked again: its removal alone.
+    let removalOnly = request.properties["part"]?.stringValue == "remove"
     let (unknown, failure) = await Recording.run {
-      try await mount.place(place)
+      if !removalOnly { try await mount.place(place) }
       try await mount.remove(remove)
     }
     var input = Recording.inputContext(context)
@@ -194,7 +195,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
       var removing = input
       removing["part"] = "remove"
       return [
-        "place": .array(place.steps(input: .object(placing))),
+        "place": .array(removalOnly ? [] : place.steps(input: .object(placing))),
         "remove": .array(remove.steps(input: .object(removing))),
         "writes": .array(mount.writes.map(JSONValue.string)),
       ]

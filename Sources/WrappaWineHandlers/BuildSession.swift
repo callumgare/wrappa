@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import WineKit
 import WrappaExtensionKit
@@ -33,7 +34,23 @@ struct BuildSession: Sendable {
     var placed: [String] = []
     for drive in macDrives {
       let link = WineDrive(letter: drive.letter, link: drive.path).linkURL(in: prefix)
-      try? manager.removeItem(at: link)
+      // Only the letter's blocked link, or a link to the drive's own path (one a session
+      // made and a crash left), is replaced; anything else at its letter is refused rather
+      // than lost. A wine::drive mount never lends that letter
+      // (docs/modules/wine.md § "A drive for some steps").
+      if let left = try? manager.destinationOfSymbolicLink(atPath: link.path(percentEncoded: false))
+      {
+        guard left == drive.path || left == PrefixSetup.blocked else {
+          throw WineError(
+            "the drive \(drive.letter.uppercased()): at \(drive.path) can't be linked, as its "
+              + "letter already links to \(left)")
+        }
+        try manager.removeItem(at: link)
+      } else if manager.fileExists(atPath: link.path(percentEncoded: false)) {
+        throw WineError(
+          "the drive \(drive.letter.uppercased()): at \(drive.path) can't be linked, as "
+            + "something that isn't a link is at its letter")
+      }
       try manager.createDirectory(
         at: link.deletingLastPathComponent(), withIntermediateDirectories: true)
       try manager.createSymbolicLink(
@@ -44,19 +61,32 @@ struct BuildSession: Sendable {
   }
 
   /// Closes it, once Wine has stopped: the links removed and what they set aside put
-  /// back, the drives' links removed, and its folder removed.
+  /// back, the drives' links removed, and its folder removed. Closing one that's closed
+  /// does nothing, and two closing at once (a server's stop, and its program's end) take
+  /// turns, the folder's `flock` held throughout.
   func close() throws {
     let manager = FileManager.default
-    guard manager.fileExists(atPath: folder.path(percentEncoded: false)) else { return }
+    let descriptor = Darwin.open(folder.path(percentEncoded: false), O_RDONLY)
+    guard descriptor >= 0 else { return }
+    defer { Darwin.close(descriptor) }
+    flock(descriptor, LOCK_EX)
+    // Closed while this one waited for the lock.
+    guard manager.fileExists(atPath: folder.path(percentEncoded: false)) else {
+      return
+    }
     if let data = try? Data(contentsOf: macDrivesFile),
       let links = try? JSONDecoder().decode([String].self, from: data)
     {
-      for link in links { try? manager.removeItem(atPath: link) }
+      for link in links { try? WineDrive.block(URL(fileURLWithPath: link)) }
     }
     // What Wine's shutdown killed may take a moment to be gone, and the session refuses
     // to close while any of Wine's processes is there.
     let wine = WineProcesses(installation)
-    for _ in 0..<100 where !wine.list().isEmpty { usleep(50_000) }
+    var waits = 0
+    while waits < 100, !wine.list().isEmpty {
+      usleep(50_000)
+      waits += 1
+    }
     try WineSession(folder: folder).close(
       prefix: installation.prefix, imaging: HDIUtilImaging(), wine: WineProcesses(installation))
     try manager.removeItem(at: folder)

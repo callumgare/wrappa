@@ -42,7 +42,7 @@ import Testing
     #expect(text(at: store.appending(path: "a.sav")) == "x")
     let shadow = root.url.appending(path: "shadow/x.shadow")
     #expect(linkTarget(at: shadow.appending(path: "drive_c/Saves")) == nil)
-    #expect(linkTarget(at: shadow.appending(path: "dosdevices/e:")) == nil)
+    #expect(linkTarget(at: shadow.appending(path: "dosdevices/e:")) == PrefixSetup.blocked)
     #expect(text(at: shadow.appending(path: "drive_c/Saves/a.sav")) == "x")
   }
 

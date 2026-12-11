@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-drive-mount-c
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN --mount=type=wine::drive,letter=c,path=SharedSupport/lent wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
+END

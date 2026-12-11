@@ -5,10 +5,10 @@ STAGE game
   WINE::INSTALL --version=fake-1.0-build1
   WINE::PREFIX --create
   ADD check SharedSupport/wine/lib/fake/check
-  RUN mkdir -p SharedSupport/her-download && echo setup > SharedSupport/her-download/setup.txt
+  RUN mkdir -p SharedSupport/her-download && echo setup > SharedSupport/her-download/setup.txt && printf OLD > SharedSupport/her-download/.windows-label
   RUN : > SharedSupport/wine-calls.log
-  MOUNT type=wine::drive,letter=y,path=SharedSupport/her-download,label=HER AS lent-y
-  RUN wine 'C:\runs.exe' check link:dosdevices/y: file:dosdevices/y:/setup.txt file:dosdevices/y:/.windows-label
+  MOUNT type=wine::drive,letter=y,path=SharedSupport/her-download,label=HER,serial=1a2b AS lent-y
+  RUN wine 'C:\runs.exe' check link:dosdevices/y: file:dosdevices/y:/setup.txt file:dosdevices/y:/.windows-label file:dosdevices/y:/.windows-serial
   UNMOUNT lent-y
   RUN rm -r SharedSupport/wine/lib/fake
   LAUNCH /usr/bin/true

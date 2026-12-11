@@ -2,6 +2,7 @@ import Darwin
 import Foundation
 import WineKit
 import WrappaExtensionKit
+import os
 
 // `START wineserver`: Wine's session at build, and its stop
 // (docs/modules/wine.md § "Sharing a Wine server").
@@ -14,15 +15,24 @@ extension WineRunner {
   ) async throws {
     try await wine.server.clearLeftovers()
     // docs/modules/wine.md § "The module's own links" - the server's session, closed at
-    // its stop.
-    try BuildSession(installation: wine.installation).open(macDrives: macDrives)
+    // its stop, or once its program has ended by itself and Wine's processes are gone.
+    let session = BuildSession(installation: wine.installation)
+    try session.open(macDrives: macDrives)
     let output = FileManager.default.temporaryDirectory.appending(
       path: "wrappa-wineserver-output-\(UUID().uuidString).log")
     defer { try? FileManager.default.removeItem(at: output) }
-    let program = try await wine.runner.start(
-      WineProgramLaunch(
-        executable: command.program, arguments: inForeground(command.arguments),
-        environment: wine.environment, output: output))
+    let program: any RunningWineProgram
+    do {
+      program = try await wine.runner.start(
+        WineProgramLaunch(
+          executable: command.program, arguments: inForeground(command.arguments),
+          environment: wine.environment, output: output))
+    } catch {
+      try? session.close()
+      throw error
+    }
+    Self.serverSessions.withLock { $0[program.processIdentifier] = wine.installation }
+    defer { _ = Self.serverSessions.withLock { $0.removeValue(forKey: program.processIdentifier) } }
     try await step.started(
       command.program.path(percentEncoded: false), pid: program.processIdentifier)
     let socket = WineAtBuild.serverSocket(for: wine.installation.prefix)
@@ -35,6 +45,10 @@ extension WineRunner {
     }
     let status = await program.wait(until: .distantFuture) ?? -1
     try Task.checkCancellation()
+    // Ended, by its stop or by itself: once Wine's processes are gone, its session closes
+    // (closing waits for them), whichever of this and the stop comes first. One that
+    // can't close yet is left to the stop, which closes it once Wine is shut down.
+    do { try session.close() } catch { wine.log("Wine's session isn't closed yet: \(error)") }
     if status != 0 {
       throw step.refuse("wineserver exited \(status)" + Self.lastLines(output))
     }
@@ -64,7 +78,13 @@ extension WineRunner {
   /// else is refused, and wrappa ends its own process itself.
   func stop(_ input: JSONValue, pid: Int32) async throws {
     guard let path = Self.serverProgram(of: pid) else {
-      if kill(pid, 0) != 0 && errno == ESRCH { return }
+      if kill(pid, 0) != 0 && errno == ESRCH {
+        // Gone already: its session closed, when its start is known here.
+        if let installation = Self.serverSessions.withLock({ $0[pid] }) {
+          try BuildSession(installation: installation).close()
+        }
+        return
+      }
       throw Refusal(
         "process \(pid) isn't the wineserver the runner started, so it isn't signalled")
     }
@@ -79,6 +99,10 @@ extension WineRunner {
     while Self.serverProgram(of: pid) == path { try await Task.sleep(for: .milliseconds(50)) }
     try BuildSession(installation: installation).close()
   }
+
+  /// The installation each started server's session is in, by its pid, while its start
+  /// runs: so a stop that finds the server gone closes its session.
+  static let serverSessions = OSAllocatedUnfairLock<[Int32: WineInstallation]>(initialState: [:])
 
   /// The path of the `bin/wineserver` a process runs: its executable, or, for a script
   /// run by its interpreter, the argument naming it; nil if it runs neither, or is gone.

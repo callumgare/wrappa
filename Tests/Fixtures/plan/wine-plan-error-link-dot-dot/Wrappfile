@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-plan-link-dots
+
+STORE saves --retention=cache
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN --mount=type=wine::link,source=store://saves,target="C:\..\..\..\Library" wine 'C:\game.exe'
+  LAUNCH /usr/bin/true
+END

@@ -271,6 +271,7 @@ struct Planning {
       // docs/execution-model.md § "Without one" - the top level is one stage, from an
       // empty tree, its stages planned where it needs them.
       await planTopLevel(hasTree: true)
+      await describeRemovalsAtEnd()
       warnAliveAtEnd()
       var top = PlannedStage(name: nil, from: nil, steps: steps)
       top.after = signals.pending

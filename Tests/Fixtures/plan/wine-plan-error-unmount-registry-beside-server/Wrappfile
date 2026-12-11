@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-plan-unmount-alive
+
+STORE signin --retention=cache
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  MOUNT type=wine::registry,source=store://signin/signin.reg,owns=HKCU\Software\Fixture AS layer
+  START wineserver AS server
+  RUN wine 'C:\game.exe'
+  UNMOUNT layer
+  STOP server
+  LAUNCH /usr/bin/true
+END

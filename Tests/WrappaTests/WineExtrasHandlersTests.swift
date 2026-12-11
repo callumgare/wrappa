@@ -31,6 +31,21 @@ import WrappaExtensionKit
     #expect(WinetricksRequests.sha256(of: "https://example.com/absent.zip", in: script) == nil)
   }
 
+  /// A URL that's the start of a longer one on another line isn't given that line's
+  /// checksum: the URL is matched as a whole word.
+  /// @see docs/modules/wine.md § "Winetricks" - exactly: the SHA-256 winetricks gives the same URL on its line in the script
+  @Test func aDownloadsChecksumIsReadOnlyForTheWholeURL() throws {
+    let folder = FileManager.default.temporaryDirectory.appending(
+      path: "wrappa-winetricks-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let script = folder.appending(path: "winetricks")
+    let hash = String(repeating: "cd", count: 32)
+    try Data("    w_download https://example.com/a.zip.sig \(hash)\n".utf8).write(to: script)
+    #expect(WinetricksRequests.sha256(of: "https://example.com/a.zip", in: script) == nil)
+    #expect(WinetricksRequests.sha256(of: "https://example.com/a.zip.sig", in: script) == hash)
+  }
+
   /// The stand-in curl takes curl's options as winetricks passes them: its URL the one
   /// argument that isn't an option's value, `-o` made absolute from where it runs, and
   /// the handler's answer its exit status.
@@ -96,18 +111,52 @@ import WrappaExtensionKit
     #expect(CPUIdle.wineFolder(of: "/usr/bin/true") == nil)
   }
 
-  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: the file (REGEDIT4, the edits in order)
+  /// CPU time is counted per process: one that exits in a second never hides what the
+  /// others used in it, and one new counts all it used.
+  /// @see docs/modules/wine.md § "Signals" - exactly: under 2% of one core over each second
+  @Test func cpuIdleCountsEachProcessOnItsOwn() {
+    // 1 ended, having used 5 s; 2 used 0.5 s more in the second; 3 is new, with 0.25 s.
+    let used = WineProcesses.used(from: [1: 5, 2: 1], to: [2: 1.5, 3: 0.25])
+    #expect(used == 0.75)
+    #expect(WineProcesses.used(from: [1: 5], to: [:]) == 0)
+  }
+
+  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
   @Test func theFileForRegeditHoldsTheEditsInOrder() throws {
     let file = RegistryEditor.regeditFile([
       try RegistryEdit.set(#"HKCU\Software\Fixture\Name=value"#),
       try RegistryEdit.remove(#"HKLM\Software\Gone\"#),
     ])
     let text = file.text
-    #expect(text.hasPrefix("REGEDIT4"))
+    #expect(text.hasPrefix("Windows Registry Editor Version 5.00"))
     let set = try #require(text.range(of: #"[HKEY_CURRENT_USER\Software\Fixture]"#))
     let removed = try #require(text.range(of: #"[-HKEY_LOCAL_MACHINE\Software\Gone]"#))
     #expect(set.upperBound <= removed.lowerBound)
     #expect(text.contains(#""Name"="value""#))
+  }
+
+  /// Wine's regedit reads `REGEDIT4` in the ANSI code page, so the file is Version 5.00,
+  /// UTF-16 little-endian with its byte-order mark, and text that isn't ASCII survives.
+  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: the file (Windows Registry Editor Version 5.00, UTF-16 with its byte-order mark, the edits in order)
+  @Test func theFileForRegeditIsUTF16WithItsByteOrderMark() throws {
+    let data = RegistryEditor.regeditFile([
+      try RegistryEdit.set(#"HKCU\Software\Fixture\Name=Café 東京"#)
+    ]).data
+    #expect(Array(data.prefix(2)) == [0xFF, 0xFE])
+    let text = try #require(String(data: data.dropFirst(2), encoding: .utf16LittleEndian))
+    #expect(text.hasPrefix("Windows Registry Editor Version 5.00\r\n"))
+    #expect(text.contains(#""Name"="Café 東京""#))
+    let read = try RegistryFile(data: data)
+    #expect(
+      read.key(#"HKEY_CURRENT_USER\Software\Fixture"#)?.value("Name")?.data
+        == .string("Café 東京"))
+  }
+
+  /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: through regedit only for the server's own prefix
+  @Test func onlyTheModulesPrefixIsEditedThroughRegedit() {
+    #expect(RegistryEditor.isThePrefix("SharedSupport/wine-prefix"))
+    #expect(RegistryEditor.isThePrefix("./SharedSupport/wine-prefix/"))
+    #expect(!RegistryEditor.isThePrefix("SharedSupport/other-prefix"))
   }
 
   /// @see docs/modules/wine.md § "Editing the registry" - exactly, at build: <hash> the first 16 hex digits of the SHA-256 of its options as written

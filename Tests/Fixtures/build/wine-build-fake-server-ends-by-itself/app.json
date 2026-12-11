@@ -1,0 +1,1 @@
+{"files": {"SharedSupport/session.txt": {"contents": "closed\nblocked\nunlinked\n"}, "SharedSupport/wine-calls.log": {"contents": {"$matches": "wineserver exited by itself\n"}}, "SharedSupport/.wine-session": {"$absent": true}}}

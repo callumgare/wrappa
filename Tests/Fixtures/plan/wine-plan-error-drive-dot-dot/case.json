@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Windows paths\" - exactly: a path whose .. leads out of its drive is refused"
+  ],
+  "about": "WINE::DRIVE's folder written as a Windows path whose .. climbs above C:\\ fails the plan, rather than leading out of the prefix.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

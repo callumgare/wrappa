@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-plan-drive-mount-mac
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::DRIVE e /Volumes/wrappa-fixture-drift --cdrom
+  RUN --mount=type=wine::drive,letter=e,path=SharedSupport/lent wine 'E:\setup.exe'
+  LAUNCH /usr/bin/true
+END

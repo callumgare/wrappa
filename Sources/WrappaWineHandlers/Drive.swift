@@ -103,17 +103,18 @@ struct Drive: WrappaInstruction {
   static func place(_ folder: String, _ step: any StepContext) throws -> Place {
     var text = folder
     if text.lowercased().hasPrefix("wine://") { text = String(text.dropFirst("wine://".count)) }
-    let characters = Array(text)
-    if characters.count >= 3, characters[1] == ":", characters[2] == "\\" || characters[2] == "/",
-      characters[0].isASCII, characters[0].isLetter
-    {
-      guard characters[0].lowercased() == "c" else {
+    // docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix.
+    let windows: WindowsPath?
+    do { windows = try WindowsPath.read(text) } catch let error as WineError {
+      throw step.refuse("WINE::DRIVE's folder: \(error.message)")
+    }
+    if let windows {
+      guard windows.letter == "c" else {
         throw step.refuse(
           "WINE::DRIVE's folder \(folder) is on another drive: a folder in the prefix is "
             + "written on C:")
       }
-      let rest = String(characters.dropFirst(3)).replacingOccurrences(of: "\\", with: "/")
-        .split(separator: "/").joined(separator: "/")
+      let rest = windows.relative
       return .app(
         WineScheme.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest), inPrefix: true)
     }

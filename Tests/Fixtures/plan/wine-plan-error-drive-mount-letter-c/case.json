@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: never a letter WINE::DRIVE gave"
+  ],
+  "about": "A wine::drive mount on C: fails the plan: it's the prefix's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

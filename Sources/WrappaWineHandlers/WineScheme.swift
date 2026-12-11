@@ -17,19 +17,25 @@ struct WineScheme: WrappaPathScheme {
   /// A Windows path's place in the tree, from `Contents/`, or nil when it isn't one.
   static func inTree(_ path: String, states: [String: JSONValue]) throws -> String? {
     let written = path.hasPrefix("wine://") ? String(path.dropFirst("wine://".count)) : path
-    let characters = Array(written)
-    guard characters.count >= 3, characters[0].isASCII, characters[0].isLetter,
-      characters[1] == ":", characters[2] == "\\" || characters[2] == "/"
-    else { return nil }
-    let letter = characters[0].lowercased()
-    let rest = String(characters.dropFirst(3)).replacingOccurrences(of: "\\", with: "/")
+    // docs/modules/wine.md § "Windows paths" - exactly: one whose `..` leads out of its
+    // drive, so out of the prefix or its drive's folder, is refused.
+    let read: WindowsPath
+    do {
+      guard let windows = try WindowsPath.read(written) else { return nil }
+      read = windows
+    } catch let error as WineError {
+      throw Refusal(error.message)
+    }
+    let letter = read.letter
+    let rest = read.relative
     let resolved: String
     if letter == "c" {
-      resolved = Self.prefixFolder + "drive_c/" + rest
+      resolved = Self.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest)
     } else if let folder = states[WineState.drives]?[letter]?.stringValue
       ?? states[WineState.drives]?[letter.uppercased()]?.stringValue
     {
-      resolved = folder.hasSuffix("/") ? folder + rest : folder + "/" + rest
+      let base = folder.hasSuffix("/") ? String(folder.dropLast()) : folder
+      resolved = rest.isEmpty ? base : base + "/" + rest
     } else {
       throw Refusal(
         "\(written) is on \(letter.uppercased()):, which the prefix has no drive for: add it "

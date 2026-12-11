@@ -8,7 +8,8 @@ STAGE game
   ADD check SharedSupport/wine/lib/fake/check
   ADD signin.reg Resources/signin.reg
   RUN --mount=type=store,source=signin,target=Resources/signin cp Resources/signin.reg Resources/signin/signin.reg
-  RUN --mount=type=wine::registry,source=store://signin/signin.reg,owns="HKCU\Software\Fixture" wine 'C:\runs.exe' check reg:user.reg
+  RUN --mount=type=wine::registry,source=store://signin/signin.reg,owns="HKCU\Software\Fixture" wine 'C:\runs.exe' check reg:user.reg 'sed:user.reg:s/"Token"="secret"/"Token"="refreshed"/;/"Gone"=/d'
+  RUN --mount=type=store,source=signin,target=Resources/signin cp Resources/signin/signin.reg Resources/split.reg
   RUN rm -r SharedSupport/wine/lib/fake Resources/signin.reg
   LAUNCH /usr/bin/true
 END

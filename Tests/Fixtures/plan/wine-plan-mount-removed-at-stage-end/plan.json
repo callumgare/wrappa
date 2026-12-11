@@ -1,0 +1,1 @@
+{"stages": [{}, {"name": "game", "steps": [{"keyword": "PREFIX-CREATE"}, {"keyword": "MOUNT"}, {"keyword": "START"}, {"keyword": "RUN"}]}]}

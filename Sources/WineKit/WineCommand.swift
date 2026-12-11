@@ -72,19 +72,23 @@ public struct WineCommand: Sendable, Equatable {
     if isWindowsPath(program) {
       return WineCommand(
         program: installation.wineProgram,
-        arguments: ["start", "/wait", "/unix", macPath(of: program, in: installation.prefix)]
+        arguments: [
+          "start", "/wait", "/unix", try macPath(of: program, in: installation.prefix),
+        ]
           + words.dropFirst())
     }
     return WineCommand(program: installation.wineProgram, arguments: words)
   }
 
   /// A Windows path's Mac path through the prefix's `dosdevices`:
-  /// `C:\setup\setup.exe` is `<prefix>/dosdevices/c:/setup/setup.exe`.
-  public static func macPath(of windowsPath: String, in prefix: URL) -> String {
-    let letter = windowsPath.prefix(1).lowercased()
-    let rest = windowsPath.dropFirst(3).split(separator: "\\", omittingEmptySubsequences: true)
-    var path = WineEnvironment.path(prefix) + "/dosdevices/\(letter):"
-    for part in rest { path += "/" + part }
+  /// `C:\setup\setup.exe` is `<prefix>/dosdevices/c:/setup/setup.exe`. One that isn't a
+  /// Windows path, or climbs above its drive's root, is refused (`WindowsPath`).
+  public static func macPath(of windowsPath: String, in prefix: URL) throws -> String {
+    guard let read = try WindowsPath.read(windowsPath) else {
+      throw WineError("\(windowsPath) isn't a Windows path")
+    }
+    var path = WineEnvironment.path(prefix) + "/dosdevices/\(read.letter):"
+    for part in read.segments { path += "/" + part }
     return path
   }
 

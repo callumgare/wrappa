@@ -16,6 +16,13 @@ struct AliveState {
   var unknown = false
   /// The signals armed by a started process, by their declarations, while it's alive.
   var armed: [String: ArmedBy] = [:]
+  /// Each `MOUNT` of a registered type's removal, by its id, until it's described.
+  var removals: [Int: MountRemoval] = [:]
+  var nextRemoval = 0
+  /// The removal of the type mount being planned, until its `MOUNT` is tracked.
+  var pendingRemoval: MountRemoval?
+  /// The mount an `UNMOUNT` just took out of what's in place, to describe its removal.
+  var unmounted: AliveEntry?
 }
 
 extension Planning {
@@ -65,6 +72,7 @@ extension Planning {
       // a mount placed beside it mustn't.
       if let typed = step.handledBy.first(where: { $0.point == .mountType }) {
         entry.writes = typed.writes
+        entry.removal = takePendingRemoval()
       } else if let value = step.arguments.first, let spec = try? MountSpec.parse(value) {
         entry.writes = Self.ownWrites(spec)
       }
@@ -72,7 +80,7 @@ extension Planning {
     case "UNMOUNT":
       guard let name = step.arguments.first?.stringValue else { return }
       if let index = processes.alive.firstIndex(where: { $0.kind == .mount && $0.name == name }) {
-        processes.alive.remove(at: index)
+        processes.unmounted = processes.alive.remove(at: index)
       } else if !processes.unknown && !processes.failedHandles.contains(name) {
         let ended =
           processes.mounted.contains(name) ? "it has already been unmounted" : "it wasn't mounted"
