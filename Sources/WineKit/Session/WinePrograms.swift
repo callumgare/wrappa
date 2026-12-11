@@ -257,7 +257,7 @@ public final class WineRun: Sendable {
     var pending = Data()
     while true {
       let ended = program.exitStatus != nil
-      let chunk = (try? handle.readToEnd()) ?? nil
+      let chunk = try? handle.readToEnd()
       if let chunk, !chunk.isEmpty {
         pending.append(chunk)
         while let end = pending.firstIndex(of: UInt8(ascii: "\n")) {
