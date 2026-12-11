@@ -2175,7 +2175,9 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   stage and a mount have none, so reading one is `wrong-kind`. A stage
   given is named in the body's `stage://<name>/…` paths, where it hides a
   stage of the same name, as the closest `PARAM` is the one read, and the
-  stage given is planned (clarified 2026-12-11); and the plan,
+  stage given is planned (clarified 2026-12-11); such a path is never the
+  file's stage of that name, so it's no `stage-cycle` and no need of that
+  stage (clarified 2026-12-11); and the plan,
   like a launch, knows each handle by the name it has where it was given.
 - **An option of kind `bool` may be given bare**, `--<name>`, for `true`;
   left out, it's its default, or `false` without one (`--default=true`
