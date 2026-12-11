@@ -258,3 +258,73 @@ private func echoed(_ command: String?) -> String? {
     #expect(standard(echoed(commands.first)) == full(flow.folder, "mods/assets/q"), "\(commands)")
   }
 }
+
+/// A path in the app with a scheme is left as written where it's given, not normalized as
+/// a relative one, so it's still that scheme's where a path is taken.
+/// @see docs/wrappfile/types.md § "Text with a meaning" - a path with a scheme stays as
+/// written where it's given
+@Suite struct GivenSchemePathTests {
+  /// A declarative scheme for paths in the app.
+  static let demo = """
+    REGISTER PATH-SCHEME demo --match=^ --to=Resources/demo/
+    APP --default-id=a.b
+
+    """
+
+  @Test(arguments: [
+    "CONST t --kind=wrapp-relative-path", "STATE t --kind=wrapp-relative-path",
+    "CONST t --kind=list --of=wrapp-relative-path",
+  ])
+  func aDeclarationsValueKeepsItsScheme(declaration: String) async throws {
+    let list = declaration.contains("list")
+    let namespace = declaration.hasPrefix("CONST") ? "const" : "state"
+    let flow = try FlowCase(
+      """
+      APP --default-id=a.b
+      \(declaration) = \(list ? "[\"stage://base/x\"]" : "\"stage://base/x\"")
+      RUN echo ${\(namespace).t\(list ? "[0]" : "")}
+      LAUNCH /usr/bin/true
+      """)
+    defer { flow.remove() }
+    let commands = try await flow.commands()
+    #expect(echoed(commands.first) == "stage://base/x", "\(commands)")
+  }
+
+  /// @see docs/wrappfile/instructions.md § "PARAM"
+  @Test func aParamsValueKeepsItsScheme() async throws {
+    let flow = try FlowCase(
+      """
+      APP --default-id=a.b
+      REGISTER INSTRUCTION show
+        PARAM p --kind=wrapp-relative-path
+        RUN echo ${param.p}
+      END
+      SHOW stage://base/x
+      LAUNCH /usr/bin/true
+      """)
+    defer { flow.remove() }
+    let commands = try await flow.commands()
+    #expect(echoed(commands.first) == "stage://base/x", "\(commands)")
+  }
+
+  /// @see docs/wrappfile/paths.md § "Where a path can have a scheme" - a code instruction's
+  /// options and arguments of a path's kind, resolved before its handler is asked
+  @Test func aValuePassedToACodeInstructionIsResolvedByItsScheme() async throws {
+    let flow = try FlowCase(
+      Self.demo + """
+        CONST t --kind=wrapp-relative-path = "demo://x.txt"
+        REGISTER INSTRUCTION put
+          PARAM to --kind=wrapp-relative-path
+          ADD f.txt ${param.to}
+        END
+        ADD f.txt ${const.t}
+        PUT demo://y.txt
+        LAUNCH /usr/bin/true
+        """, files: ["f.txt": "f\n"])
+    defer { flow.remove() }
+    let planned = try await flow.plan()
+    let plan = try #require(planned.plan, "\(planned.problems)")
+    let added = plan.steps.filter { $0.keyword == "ADD" }.map { $0.arguments.last?.stringValue }
+    #expect(added == ["Resources/demo/x.txt", "Resources/demo/y.txt"], "\(added)")
+  }
+}
