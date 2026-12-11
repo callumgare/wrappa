@@ -190,6 +190,17 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
   reference within the document, so a validator never tries to fetch one. A
   signature wrappa sends a handler holds the `$defs` its slots use
   ([REGISTER KIND](#register-kind)).
+  - **Each schema is a document of its own** (a slot's, a signature's
+    `options`, `arguments` or `returns`, a plan's `schema`): its `$ref`s are
+    `#/$defs/<name>`, naming one of the `$defs` at its own root, and one
+    written any other way, naming nothing there, or `$defs` below the root,
+    is a keyword wrappa doesn't support. A handler's signature may use them
+    too, its kinds named as it likes (clarified 2026-12-11).
+  - **A full name is the kind's name as the schema's own slot names it**:
+    `session` for the Wrappfile's own kind, `wine::session` for a module's
+    named from its importer, and a kind that one's fields name in turn under
+    the same prefix (`wine::drive`, which the module writes
+    `--kind=drive`) (clarified 2026-12-11).
 - **The subset is strict**: a keyword wrappa doesn't support is an error,
   naming it, never ignored. (JSON Schema's validators ignore keywords they
   don't know, which would let a schema written for a later wrappa be half
@@ -305,7 +316,8 @@ END
     "properties": {
       "prefix": { "type": "string", "format": "wrappa:wrapp-relative-path" },
       "drives": { "type": "array", "items": { "type": "string" }, "default": ["C:"] } },
-    "required": ["prefix"] } } }
+    "required": ["prefix"],
+    "additionalProperties": false } } }
 ```
 
 - **A kind holds values only**: each `FIELD` is of a value's kind, never a
@@ -314,9 +326,21 @@ END
   `PARAM` of its own beside the session
   (`PARAM server --kind=process`).
 
+- **A value of it takes exactly its fields**, as an object a `STATE` takes
+  its kind from does, so a misspelt field is an error
+  (`"additionalProperties": false`); **a field it leaves out is its
+  default**, filled in where the value is checked against the kind (when
+  planned, or by the launcher when it's reached), so
+  `${param.session.drives}` reads `["C:"]` for a session given only its
+  `prefix` (clarified 2026-12-11).
 - **It's used as a kind by its name**: `--kind=session` in the module, and
   `--kind=wine::session` where it's imported, as anything a module defines
-  is named ([modules/overview.md](../modules/overview.md)).
+  is named ([modules/overview.md](../modules/overview.md)). It's declared,
+  with inherited scope, once its block ends, so a `FIELD` can't name its own
+  kind, and a kind is declared once where it's seen (`declared-twice`). Its
+  name follows an instruction's rule, and is never one of wrappa's own kinds
+  (`text`, `process`, …), which `--kind=<name>` names first (`bad-name`)
+  (clarified 2026-12-11).
 - **A `FIELD` takes the same `--kind` and options as a `PARAM`**, and is
   written only in a `REGISTER KIND` block, a `SIGNAL` block, or another
   body whose [context](../glossary.md#context) takes one. A field with no

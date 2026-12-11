@@ -42,12 +42,8 @@ extension Planning {
     // build, so a build has nothing to plan for it; its signature was asked by the pre-pass.
     if keyword.name == "REGISTER TOOL" { return }
     guard keyword.name == "REGISTER INSTRUCTION" else {
-      // REGISTER KIND, the one left: with a module's kinds, read by --kind=<module>::<kind>.
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message: "\(keyword.name) is planned from M6, with the wine module that first "
-            + "registers a kind", location: syntax.location))
+      // REGISTER KIND, the one left: a kind, read by --kind=<name> below it.
+      planKind(node)
       return
     }
     if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }

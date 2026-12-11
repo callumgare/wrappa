@@ -101,7 +101,8 @@ extension Planning {
         Problem(check: "wrong-kind", message: "\(declaration): \(problem)", location: location))
       return .unknown
     }
-    return value
+    // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
+    return .value(schema.filled(known))
   }
 
   /// `SET <name> = <expression>`: the state's next value along the run order, of its kind
@@ -270,20 +271,20 @@ extension Planning {
         return nil
       }
       return schema
-    case .module(let name):
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message: "--\(option.name)=\(name): a module's kinds come with REGISTER KIND, "
-            + "planned from M6 with the wine module that first registers one",
-          location: option.location))
-      return nil
-    case .unknown:
+    case .module, .unknown:
+      // docs/wrappfile/types.md § "REGISTER KIND" - a kind of the Wrappfile's own, by its
+      // name, or a module's, through the module's name.
+      if let declared = declaredKind(name) { return declared }
+      if Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {
+        return nil
+      }
       problems.append(
         Problem(
           check: "unknown-kind",
           message: "--\(option.name)=\(name) isn't a kind: one of "
-            + Kinds.names.joined(separator: ", "), location: option.location))
+            + Kinds.names.joined(separator: ", ")
+            + ", or one a REGISTER KIND declares above it (a module's through its name)",
+          location: option.location))
       return nil
     }
   }
@@ -328,10 +329,11 @@ extension Planning {
 }
 
 extension Schema {
-  /// The schema with a keyword set.
+  /// The schema with a keyword set; the `$defs` of a kind set in it move to its root
+  /// (docs/wrappfile/types.md § "The JSON form").
   func with(_ keyword: String, _ value: JSONValue) -> Schema {
     var object = json.objectValue ?? [:]
     object[keyword] = value
-    return Schema(json: .object(object))
+    return Schema(json: .object(object)).hoistingDefs()
   }
 }

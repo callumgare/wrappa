@@ -27,6 +27,10 @@ final class Scope: ValueEnvironment {
   var inputs: [DeclID: InputSlot] = [:]
   var consts: [DeclID: Evaluated] = [:]
   var states: [DeclID: StateSlot] = [:]
+  /// Each `REGISTER KIND`'s record, by its declaration: its schema, the kinds its fields
+  /// name under its `$defs`, by their names where it's declared
+  /// (docs/wrappfile/types.md § "REGISTER KIND").
+  var kinds: [DeclID: Schema] = [:]
   /// The names the stage, or top level, being planned has where it's being planned.
   var names: NameTable = [:]
   /// The params of the file being planned: a module's, given on its `USE`

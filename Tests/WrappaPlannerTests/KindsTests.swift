@@ -97,3 +97,61 @@ import WrappaExtensionKit
     #expect(Schema.text.pattern("^a").oneOf(["a"]).unsupportedKeyword == nil)
   }
 }
+
+/// @see docs/wrappfile/types.md § "The JSON form" - a module's kinds are under the schema's $defs, and a slot of one is a $ref into them
+@Suite struct KindReferenceTests {
+  let session: JSONValue = [
+    "type": "object",
+    "properties": [
+      "prefix": ["type": "string"],
+      "drives": ["type": "array", "items": ["$ref": "#/$defs/drive"], "default": []],
+    ],
+    "required": ["prefix"], "additionalProperties": false,
+  ]
+  let drive: JSONValue = [
+    "type": "object",
+    "properties": ["letter": ["type": "string"], "label": ["type": "string", "default": "C"]],
+    "required": ["letter"], "additionalProperties": false,
+  ]
+
+  var schema: Schema {
+    Schema(json: ["$ref": "#/$defs/session", "$defs": ["session": session, "drive": drive]])
+  }
+
+  @Test func aReferenceIsCheckedAsTheKindItNames() {
+    #expect(schema.unsupportedKeyword == nil)
+    #expect(schema.problem(with: ["prefix": "p"]) == nil)
+    #expect(schema.problem(with: ["prefix": "p", "drives": [["letter": "D:"]]]) == nil)
+    #expect(schema.problem(with: ["drives": []]) != nil)
+    #expect(schema.problem(with: ["prefix": "p", "drives": [["path": "x"]]]) != nil)
+  }
+
+  /// docs/wrappfile/types.md § "Kinds" - --default=<value> is its value when it isn't given.
+  @Test func aFieldLeftOutTakesItsDefault() {
+    #expect(schema.filled(["prefix": "p"]) == ["prefix": "p", "drives": []])
+    #expect(
+      schema.filled(["prefix": "p", "drives": [["letter": "D:"]]])
+        == ["prefix": "p", "drives": [["letter": "D:", "label": "C"]]])
+    let list = Schema(json: ["type": "array", "items": schema.json])
+    #expect(list.filled([["prefix": "p"]]) == [["prefix": "p", "drives": []]])
+    #expect(schema.filled("not a record") == "not a record")
+  }
+
+  /// A `$ref` is resolved in the `$defs` at its schema's own root; any other is refused.
+  @Test func aReferenceOutsideTheDocumentIsRefused() {
+    #expect(Schema(json: ["$ref": "#/$defs/missing"]).unsupportedKeyword == "$ref")
+    #expect(Schema(json: ["$ref": "https://example.com/s.json"]).unsupportedKeyword == "$ref")
+    #expect(
+      Schema(json: ["type": "array", "items": ["$defs": ["a": [:]], "type": "string"]])
+        .unsupportedKeyword == "$defs")
+  }
+
+  /// A part of a schema keeps the `$defs` its `$ref`s need.
+  @Test func aPartKeepsItsDefinitions() {
+    let list = Schema(json: [
+      "type": "array", "items": ["$ref": "#/$defs/drive"], "$defs": ["drive": drive],
+    ])
+    #expect(list.items?.problem(with: ["letter": "D:"]) == nil)
+    #expect(list.items?.problem(with: ["letter": 1]) != nil)
+  }
+}

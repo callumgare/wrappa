@@ -1,5 +1,5 @@
 {"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["mkdir -p Resources/prefix"]}], "at": {"line": 11, "via": ["WIN::PREFIX"]}}
+  {"keyword": "RUN", "arguments": [{"command": ["mkdir -p ", {"read": "Resources/prefix"}]}], "at": {"line": 11, "via": ["WIN::PREFIX"]}}
 ]}],
  "launch": {"steps": [
   {"keyword": "STATE",

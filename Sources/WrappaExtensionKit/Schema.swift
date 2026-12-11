@@ -27,7 +27,7 @@ public struct Schema: Sendable, Hashable {
 
   /// A list, each item of one kind.
   public static func list(of item: Schema) -> Schema {
-    Schema(json: ["type": "array", "items": item.json])
+    Schema(json: ["type": "array", "items": item.json]).hoistingDefs()
   }
 
   /// Text with a meaning (docs/wrappfile/types.md § "Text with a meaning").
@@ -106,7 +106,7 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// The schema of a list's items.
-  public var items: Schema? { json["items"].map(Schema.init(json:)) }
+  public var items: Schema? { json["items"].map(part) }
 
   /// Whether a word given to this slot is kept as text rather than read as JSON
   /// (docs/wrappfile/types.md § "A value in a word"): text, and text with a meaning.
@@ -114,29 +114,137 @@ public struct Schema: Sendable, Hashable {
 
   /// The keywords the JSON form takes: a strict subset of JSON Schema 2020-12, and
   /// wrappa's own, prefixed `wrappa:` (docs/wrappfile/types.md § "The JSON form").
-  /// `$ref` and `$defs`, which a module's kinds are named by, are refused until those
-  /// are read, never taken unchecked.
+  /// `$ref` names one of the `$defs` at the schema's root, as a slot of a kind a module
+  /// declares does; `$defs` is taken only at the root.
   public static let keywords: Set<String> = [
     "type", "items", "properties", "required", "additionalProperties", "enum", "pattern",
-    "minimum", "maximum", "minItems", "maxItems", "default", "format", "wrappa:handle",
+    "minimum", "maximum", "minItems", "maxItems", "default", "format", "wrappa:handle", "$ref",
   ]
+
+  /// The kinds the schema's `$ref`s name: the `$defs` at its root, by name.
+  public var defs: [String: JSONValue] { json["$defs"]?.objectValue ?? [:] }
+
+  /// The name a `$ref` written `#/$defs/<name>` gives, or nil for any other.
+  static func referenced(_ ref: JSONValue?) -> String? {
+    guard let text = ref?.stringValue, text.hasPrefix("#/$defs/") else { return nil }
+    let name = String(text.dropFirst("#/$defs/".count))
+    return name.isEmpty || name.contains("/") ? nil : name
+  }
+
+  /// A part of the schema (its items' schema, a field's) as a schema of its own: with the
+  /// root's `$defs`, so a `$ref` in it still names its kind.
+  public func part(_ json: JSONValue) -> Schema {
+    let defs = defs
+    guard !defs.isEmpty, var object = json.objectValue, object["$defs"] == nil else {
+      return Schema(json: json)
+    }
+    object["$defs"] = .object(defs)
+    return Schema(json: .object(object))
+  }
+
+  /// The schema a `$ref` names, with the root's `$defs`, or itself; followed as far as
+  /// one leads to another, never round a loop.
+  public var dereferenced: Schema {
+    var schema = self
+    var seen: Set<String> = []
+    while let name = Self.referenced(schema.json["$ref"]), seen.insert(name).inserted,
+      let target = defs[name]
+    {
+      schema = part(target)
+    }
+    return schema
+  }
 
   /// The first keyword the schema uses that wrappa doesn't support, at any depth: the
   /// subset is strict, so one is an error naming it, never ignored
-  /// (docs/wrappfile/types.md § "The JSON form").
+  /// (docs/wrappfile/types.md § "The JSON form"). A `$ref` naming nothing in the root's
+  /// `$defs`, or written any other way, is one; so is `$defs` below the root.
   public var unsupportedKeyword: String? {
+    guard json.objectValue != nil else { return "a schema that isn't an object" }
+    let defs = defs
+    for name in defs.keys.sorted() {
+      if let unsupported = Self.unsupported(defs[name]!, defs: defs) { return unsupported }
+    }
+    var root = json.objectValue!
+    root["$defs"] = nil
+    return Self.unsupported(.object(root), defs: defs)
+  }
+
+  private static func unsupported(_ json: JSONValue, defs: [String: JSONValue]) -> String? {
     guard let object = json.objectValue else { return "a schema that isn't an object" }
     if let keyword = object.keys.sorted().first(where: { !Self.keywords.contains($0) }) {
       return keyword
     }
+    if let ref = object["$ref"], referenced(ref).flatMap({ defs[$0] }) == nil { return "$ref" }
     // `additionalProperties` is a schema, or `false`. (A `nil` here would be JSON's null.)
-    var nested = [items].compactMap { $0 }
+    var nested: [JSONValue] = []
+    if let items = object["items"] { nested.append(items) }
     if let additional = object["additionalProperties"], additional.objectValue != nil {
-      nested.append(Schema(json: additional))
+      nested.append(additional)
     }
-    nested += (object["properties"]?.objectValue ?? [:]).sorted { $0.key < $1.key }
-      .map { Schema(json: $0.value) }
-    return nested.lazy.compactMap(\.unsupportedKeyword).first
+    nested += (object["properties"]?.objectValue ?? [:]).sorted { $0.key < $1.key }.map(\.value)
+    return nested.lazy.compactMap { unsupported($0, defs: defs) }.first
+  }
+
+  /// The schema with each `$defs` below its root moved to its root, as a kind's schema
+  /// put in a list's `items` or a field brings the kinds it names with it.
+  public func hoistingDefs() -> Schema {
+    var found: [String: JSONValue] = [:]
+    let stripped = Self.strippingDefs(json, into: &found)
+    guard !found.isEmpty, var object = stripped.objectValue else { return self }
+    object["$defs"] = .object(found)
+    return Schema(json: .object(object))
+  }
+
+  private static func strippingDefs(_ json: JSONValue, into found: inout [String: JSONValue])
+    -> JSONValue
+  {
+    switch json {
+    case .object(var object):
+      if let defs = object.removeValue(forKey: "$defs")?.objectValue {
+        for (name, def) in defs { found[name] = strippingDefs(def, into: &found) }
+      }
+      for key in ["items", "additionalProperties"] where object[key]?.objectValue != nil {
+        object[key] = strippingDefs(object[key]!, into: &found)
+      }
+      if let properties = object["properties"]?.objectValue {
+        object["properties"] = .object(properties.mapValues { strippingDefs($0, into: &found) })
+      }
+      return .object(object)
+    default:
+      return json
+    }
+  }
+
+  /// A value with each field it leaves out that has a `default` filled in with it, in its
+  /// lists' items and fields too, as a kind's field is its default when it isn't given
+  /// (docs/wrappfile/types.md § "Kinds"). A value not of the kind is left as it is.
+  public func filled(_ value: JSONValue) -> JSONValue {
+    let schema = dereferenced
+    switch value {
+    case .array(let items):
+      guard let item = schema.json["items"], item.objectValue != nil else { return value }
+      let itemSchema = schema.part(item)
+      return .array(items.map { itemSchema.filled($0) })
+    case .object(var fields):
+      let properties = schema.json["properties"]?.objectValue ?? [:]
+      for (name, property) in properties {
+        if let field = fields[name] {
+          fields[name] = schema.part(property).filled(field)
+        } else if let given = property["default"] {
+          fields[name] = schema.part(property).filled(given)
+        }
+      }
+      if let additional = schema.json["additionalProperties"], additional.objectValue != nil {
+        let other = schema.part(additional)
+        for (name, field) in fields where properties[name] == nil {
+          fields[name] = other.filled(field)
+        }
+      }
+      return .object(fields)
+    default:
+      return value
+    }
   }
 
   /// Why a value doesn't match, or `nil` when it does, naming the kind and the value's.
@@ -148,6 +256,11 @@ public struct Schema: Sendable, Hashable {
     if let keyword = unsupportedKeyword {
       return "the kind uses \(keyword), which this wrappa doesn't support"
     }
+    return dereferenced.check(value)
+  }
+
+  /// Why a value doesn't match a schema whose keywords are all supported.
+  private func check(_ value: JSONValue) -> String? {
     // A handle is given by its name, bare, and which one it names is resolved where it's
     // planned: docs/wrappfile/syntax.md § "Handles and values".
     if let kind = handleKind {
@@ -202,7 +315,7 @@ public struct Schema: Sendable, Hashable {
   private func itemsProblem(with value: JSONValue) -> String? {
     guard let items, let array = value.arrayValue else { return nil }
     for (index, item) in array.enumerated() {
-      if let problem = items.problem(with: item) {
+      if let problem = items.dereferenced.check(item) {
         return "item \(index + 1): \(problem)"
       }
     }
@@ -218,7 +331,7 @@ public struct Schema: Sendable, Hashable {
     }
     for (name, field) in object.sorted(by: { $0.key < $1.key }) {
       if let schema = properties[name] {
-        if let problem = Schema(json: schema).problem(with: field) {
+        if let problem = part(schema).dereferenced.check(field) {
           return "field \(name): \(problem)"
         }
         continue
@@ -228,7 +341,7 @@ public struct Schema: Sendable, Hashable {
         let known = properties.keys.sorted().joined(separator: ", ")
         return "expected only the fields \(known), got \(name) in \(value)"
       case let schema? where schema.objectValue != nil:
-        if let problem = Schema(json: schema).problem(with: field) {
+        if let problem = part(schema).dereferenced.check(field) {
           return "field \(name): \(problem)"
         }
       default: break
@@ -264,6 +377,7 @@ public struct Schema: Sendable, Hashable {
       return kindName(of: Schema(json: schema.json.removing("type").adding("type", schema.type!)))
         + " or null"
     }
+    if let name = referenced(schema.json["$ref"]) { return name }
     if let meaning = schema.meaning { return meaning.rawValue }
     if let handle = schema.handleKind { return handle.rawValue }
     switch schema.type {

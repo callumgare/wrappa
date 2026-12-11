@@ -79,7 +79,7 @@ extension Planning {
     if let problem = schema.problem(with: value) { return wrong(problem) }
     var failed = false
     let resolved = resolvePaths(
-      in: value, schema, declaration: declaration, at: location, failed: &failed)
+      in: schema.filled(value), schema, declaration: declaration, at: location, failed: &failed)
     return failed ? .unknown : .value(resolved)
   }
 
