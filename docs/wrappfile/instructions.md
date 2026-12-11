@@ -2159,8 +2159,9 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   - **it's always an option**, so `--option` is implied, and needn't be
     written;
   - **it's a value only**, never a handle's kind, for now;
-  - **it isn't named `checksum`**, `USE`'s own option, **nor `format` or
-    `help`**, `wrappa module`'s;
+  - **it isn't named `checksum`**, `USE`'s own option, **nor `format`,
+    `help` or `allow-path`**, `wrappa module`'s (`allow-path` clarified
+    2026-12-11);
   - **in a file built rather than imported**, it's its default, and one
     without a default fails the build.
 - **Every param is read through `${param.<name>}`**, argument or option.

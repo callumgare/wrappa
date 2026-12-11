@@ -103,7 +103,7 @@ problem's line:
   its [context](glossary.md#context) takes (a `PARAM` only first in a `REGISTER INSTRUCTION`,
   `SIGNAL` or `REGISTER COMMAND-RUNNER` [block](glossary.md#block), or at a module's top level, a runner's only options, and none `RUN`
   or `START` has; a module's of no handle's kind, and none named `checksum`,
-  `format` or `help`; a `FIELD` only in a `REGISTER KIND` or `SIGNAL` block;
+  `format`, `help` or `allow-path`; a `FIELD` only in a `REGISTER KIND` or `SIGNAL` block;
   [wrappfile/blocks-and-scope.md § "Contexts"](wrappfile/blocks-and-scope.md#contexts)),
   every `RETURN` is the last node of its body, or of each branch of a final
   `IF`, each returning a handle of the same kind, and that of its
@@ -248,7 +248,7 @@ above are implemented:
 | `missing-until` | a `REPEAT` closed by `END`: it closes only with `UNTIL <condition>` |
 | `value-in-unsupported-quoting` | a `${…}` in a raw command inside `$'…'`, `$"…"` or backticks, where nothing says how to quote it |
 | `value-in-comment` | a `${…}` in a raw command's shell comment, which a line break in the value would end |
-| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, a node a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`) |
+| `wrong-context` | a node its context doesn't take: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, a node a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`) |
 | `unexpected-assignment` | an ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`) |
 | `missing-assignment` | no ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`) |
 | `missing-watcher` | a `SIGNAL` block with no `ON` line naming its watcher |
@@ -257,7 +257,7 @@ above are implemented:
 | `bad-pattern` | a `--pattern` that isn't a regular expression, as ICU reads one ([wrappfile/types.md § "Kinds"](wrappfile/types.md#kinds)), or a `REGISTER PATH-SCHEME`'s or `REGISTER COMMAND-RUNNER`'s `--match` or `--short` that isn't one |
 | `bad-capture` | a `REGISTER PATH-SCHEME --to` or `REGISTER COMMAND-RUNNER --to` whose `$1` to `$9` names a group its `--match` doesn't have ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `reserved-name` | a `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "The `stage` and `store` schemes"](extensions/extension-points.md#the-stage-and-store-schemes)) |
-| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type); clarified 2026-12-11) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
+| `reserved-option` | a command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type); clarified 2026-12-11), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([§ "wrappa module"](#wrappa-module); clarified 2026-12-11) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)) |
 | `scheme-no-match` | a path in a registered scheme its `--match` doesn't match, or that its program answers isn't its own, written in full, so no other scheme can take it ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)) |
 | `handler-cycle` | a chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)); or a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)) |
 | `number-too-large` | a whole number of ±2^53 or beyond, which a value can't keep exactly ([wrappfile/types.md § "Values"](wrappfile/types.md#values)) |

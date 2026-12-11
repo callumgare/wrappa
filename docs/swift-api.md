@@ -363,6 +363,7 @@ A failure is a `WrappaError`:
 | `destination-taken` | the destination holds an app `replacing` refuses, or is a symbolic link | what's there, its bundle id |
 | `app-running` | the app to replace is running | its processes |
 | `caller-is-sandboxed` | a program would have to run in a sandbox inside the caller's | |
+| `tool-failed` | a module's tool failed, or gave back a value its `returns` doesn't take ([Modules' tools](#modules-tools); clarified 2026-12-11) | the tool, its error, its last lines |
 | `invalid-request` | a call given something it can't take: a store key that breaks the rules, `remove` with a retention not needed or missing ([cli.md § "wrappa store"](cli.md#wrappa-store)), `AppInfo(at:)` given something that isn't an app, a `StagedApp` installed or discarded twice | |
 | `store-not-found` | `stores.remove` names a store that isn't there | |
 | `store-locked` | `stores.remove` finds a store's lock held: it's left alone, without waiting; its summary names the holder | |
@@ -477,13 +478,14 @@ As `wrappa store` and `wrappa clean layers` ([cli.md](cli.md)).
 
 ```swift
 let shadows = try await wrappa.modules.runTool("shadows", of: .core("wine"),
-                                               arguments: [appURL], options: [:])
+                                               arguments: [.hostRelativePath(appURL)], options: [:])
 // a JSON value, checked against the tool's `returns`
 let signOut = try await wrappa.modules.runTool("sign-out", of: .path(platformModuleURL),
                                                params: ["account": "alice"], arguments: [], options: [:])
-let tools = try await wrappa.modules.tools(of: .path(platformModuleURL))   // names and signatures, needing no params
+let tools = try await wrappa.modules.tools(of: .path(platformModuleURL))   // [ModuleTool], needing no params
 let audit = try await wrappa.modules.runTool("audit", of: .path(moduleURL, access: .init(paths: [toolsURL])),
-                                             arguments: [appURL], options: [:])
+                                             commandLine: ["--verbose", "Drift.app"],
+                                             currentFolder: URL.currentDirectory())
 ```
 
 As `wrappa module` ([cli.md § "wrappa module"](cli.md#wrappa-module)): a
@@ -497,6 +499,21 @@ any module it uses ([isolation.md § "Paths outside the app"](isolation.md#paths
 so a tool registered without `--checksum` can run; `.core(_:)` needs
 none, as a core module's are part of wrappa. It's `wrappa module`'s
 `--allow-path`.
+
+- **What it's given** is `BuildRequest.InputValue`s, as an input's value
+  is: params by name, arguments in order, options by name. Or
+  `commandLine:`, the words after the tool's name parsed by its signature
+  as `wrappa module` parses them, a relative path made absolute from
+  `currentFolder` (clarified 2026-12-11).
+- **`tools(of:)`** gives each tool's name, its options' and arguments'
+  schemas, its `returns`, and `help`, the usage `wrappa module <module>
+  <tool> --help` prints. It finds them as `wrappa module` does, so it
+  needs none of the module's params.
+- **What doesn't match the signature fails before the tool runs**, with
+  `invalid-request`: a tool the module doesn't have, an unknown or
+  missing param, an option or argument that isn't the tool's or isn't of
+  its kind. A tool that fails, or gives back a value its `returns`
+  doesn't take, fails with `tool-failed` (clarified 2026-12-11).
 
 ## Where it lives
 

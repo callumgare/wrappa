@@ -16,8 +16,9 @@ let package = Package(
   targets: [
     // The parser and the syntax tree.
     .target(name: "WrappaSyntax"),
-    // Writing code instructions and handlers: WrappaInstruction, StepContext, signatures,
-    // values, the protocol's messages and its server. A public product, on Foundation alone.
+    // Writing code instructions and handlers: WrappaInstruction and every other extension
+    // point's protocol, StepContext, signatures, values, the protocol's messages and its
+    // server, which answers in a program or in-process. A public product, on Foundation alone.
     .target(name: "WrappaExtensionKit"),
     // macOS's C libraries the SDK has no headers for (libarchive), declared by hand.
     // Everything it links is in /usr/lib, so the launcher may link it.

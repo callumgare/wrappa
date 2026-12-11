@@ -166,8 +166,9 @@ USE ./modules/platform.wrappfile --account=${input.account} AS platform
   importer gives them on its `USE`, `--<name>=<value>`
   ([PARAM](../wrappfile/instructions.md#param)). They're always options, so
   `--option` needn't be written, and values only, not handles, for now.
-  None is named `checksum`, `USE`'s own option, nor `format` or `help`,
-  which `wrappa module` takes.
+  None is named `checksum`, `USE`'s own option, nor `format`, `help` or
+  `allow-path`, which `wrappa module` takes (`allow-path` clarified
+  2026-12-11).
 - **They're read anywhere in the module's file** as `${param.<name>}`,
   inside its instructions' bodies too. Their scope is lexical: the
   closest `PARAM` of a name is the one read, so an instruction's own hides
