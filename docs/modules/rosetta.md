@@ -79,8 +79,14 @@ usable in a build and a launch, doing different things in each.
      Rosetta to be installed…"), and the step waits until the check
      passes, looking again every second, with no time limit, as other
      launch waits;
-  3. if the person declines (opening the helper fails), the launch fails,
-     saying the app needs Rosetta and how to get it.
+  3. if opening the helper fails, it checks for Rosetta once more, as an
+     open can fail after Rosetta got installed: there, the launch goes
+     on; if it still isn't, the person counts as having declined, and the
+     launch fails, saying the app needs Rosetta and how to get it
+     (clarified 2026-12-11). Whether declining fails the open at all isn't
+     known yet ([Not decided yet](#not-decided-yet)): when it doesn't,
+     the wait lasts until the person quits from the loading window, which
+     ends it as it ends any launch.
 
   Used in a launch whose app has no helper (no `ROSETTA::REQUIRE` in its
   build), it fails the plan (`rosetta-helper-missing`). The build's use
@@ -103,8 +109,10 @@ usable in a build and a launch, doing different things in each.
 - **It's a background app** (`LSUIElement`), so opening it never shows a
   Dock icon, and its program exits at once when it runs (clarified
   2026-12-11).
-- **It's signed with the rest of the app**, from the inside out
-  ([cli.md § "Signing"](../cli.md#signing)).
+- **It's signed with the rest of the app**, from the inside out, but with
+  no entitlements: the app's are for the app's own programs, and the
+  helper needs none
+  ([cli.md § "Signing"](../cli.md#signing); clarified 2026-12-11).
 - **It isn't a slice of a system program** such as `/usr/bin/true`, as
   that's Apple's to distribute.
 
@@ -114,7 +122,8 @@ An app with `APP --executable` has no launch of wrappa's
 ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)),
 so its own launcher does the launch half: it checks for Rosetta, and opens
 the helper the build put in the app. The module's library, `RosettaKit`,
-offers both, and the wait until Rosetta is there: plain Swift, with no
+offers both, and the wait until Rosetta is there, which cancelling its
+task ends at once, as quitting ends a launch's (clarified 2026-12-11): plain Swift, with no
 AppKit, depending on none of wrappa's other targets and named without
 "wrappa", as `WineKit` is. It's a product of its own, as is the module,
 `WrappaRosetta`, whose `Rosetta` a caller gives in `coreModules:`
@@ -133,7 +142,18 @@ clarified 2026-12-11).
 
 - **To check on a Mac without Rosetta** (a VM): that starting an x86_64
   program from a native one fails with `EBADARCH` rather than offering
-  Rosetta, that opening the helper does offer it, and that
-  `LSOpenFromURLSpec` returns an error when the person declines, rather
-  than succeeding (if it succeeds, a declined launch waits until it's
-  quit). Not yet checked: M6c had no VM to check in.
+  Rosetta, that opening the helper does offer it, and what
+  `LSOpenFromURLSpec` returns while macOS's prompt is up. It's asked to
+  open the helper without waiting for it (`kLSLaunchDefaults`), so it may
+  return before the person answers, and declining can't be told from the
+  open. Either:
+  - **it succeeds, with nothing installed**: a person who declines or
+    ignores the prompt waits until they quit from the loading window, as
+    a launch's wait has no time limit; or
+  - **it fails at once**, with `kLSNoRosettaEnvironmentErr` (-10665), say,
+    while the prompt is still up: the check once more finds no Rosetta,
+    and the launch fails wrongly, while the person may still accept.
+
+  A check in a VM decides which, and so whether a failed open should wait
+  as a successful one does (clarified 2026-12-11). Not yet checked: M6c
+  had no VM to check in.

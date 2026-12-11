@@ -1,0 +1,9 @@
+USE rosetta
+ROSETTA::REQUIRE
+STAGE game
+  APP --default-id=com.example.rosetta-plan-top-level-target
+  RUN /usr/bin/true
+  LAUNCH
+    ROSETTA::REQUIRE
+  END
+END

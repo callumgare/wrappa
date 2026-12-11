@@ -1,0 +1,12 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "rosetta-helper-missing",
+      "at": {
+        "file": "Wrappfile",
+        "line": 7
+      }
+    }
+  ]
+}

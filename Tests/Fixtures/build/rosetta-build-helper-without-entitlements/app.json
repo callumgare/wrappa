@@ -1,0 +1,13 @@
+{
+  "codesign-verify": "valid",
+  "signatures": {
+    ".": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]},
+    "MacOS/wrappa-launcher": {"ad-hoc": true, "entitlements": ["com.apple.security.cs.allow-jit"]},
+    "Helpers/Install Rosetta.app": {
+      "ad-hoc": true,
+      "identifier": "cafe.cals.wrappa.rosetta.install-rosetta",
+      "entitlements": []
+    },
+    "Helpers/Install Rosetta.app/Contents/MacOS/Install Rosetta": {"ad-hoc": true, "entitlements": []}
+  }
+}

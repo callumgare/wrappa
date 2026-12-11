@@ -223,6 +223,11 @@ SharedSupport/fonts/`), in order.
   build, each value is known when planning. This is how an instruction tells
   a path scheme about a new drive
   ([wrappfile/states-and-signals.md](../wrappfile/states-and-signals.md)).
+  A use whose execute step is skipped, where there's no tree (a target's
+  top level, a module's), sets nothing, as what it sets is what its step
+  did
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
+  clarified 2026-12-11).
 - **It names states as they're named where it was registered**, in what it's
   told and what it sets: a module's handler names its module's states by
   their short names (`drives`, not `wine::drives`), whatever the importer
@@ -681,8 +686,11 @@ import WrappaExtensionKit
   use (`context.states`, by the names its handler gives them), and set with
   `step.set(_:to:)`, answered as `sets`
   ([When the build is planned](#when-the-build-is-planned)). Both are the
-  plan's: `step.states` is empty when it's linted or built, and a set
-  outside the plan is refused (clarified 2026-12-11).
+  plan's: `step.states` is empty when it's linted or built. A set is
+  ignored when it's linted, so a body shares its plan's code with its
+  check, and refused when it's built or launched, before its work or in
+  it, so a body that sets a state does so only when `step.phase` is
+  `.plan` (clarified 2026-12-11).
 - **Its signals** are declared with `step.signal(_:fields:)`, recorded when
   it's planned, and triggered from its work with `trigger(_:)` on what that
   returns, at any point.

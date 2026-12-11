@@ -179,7 +179,11 @@ target is given.
 
 - **What runs a process or changes the tree needs a tree**: the steps
   (`ADD`, `RUN`, `EDIT`), and `START`, `STOP`, `WAIT`, `MOUNT` and
-  `UNMOUNT`. Where there's no tree, they're skipped.
+  `UNMOUNT`. Where there's no tree, they're skipped. So is a
+  [code instruction](glossary.md#code-instruction)'s use with an execute
+  step, which sets no state either: its `sets` say what its step did, and
+  it doesn't run (clarified 2026-12-11). One whose steps are all
+  instructions is expanded, each skipped or taken as written there.
 - **Everything else takes effect, in the run order**: declarations, `SET`,
   `IF`, `USE`, `REGISTER`. An `ON` is allowed, and listens; its body is held
   to the same rule, which a build's `ON` (`TRIGGER` only) already meets.
@@ -239,7 +243,9 @@ CONST title = "Drift"
   of the module, so a second `USE`, which must give it the same values,
   doesn't set its states again. A `USE` giving it other values fails the
   plan: a module has one instance in a build. Its
-  declarations and `SET`s take effect; its steps never run
+  declarations and `SET`s take effect; its steps never run, so a code
+  instruction's use with an execute step sets nothing there, as at a
+  target's top level (clarified 2026-12-11)
   ([modules/overview.md](modules/overview.md)).
 - **Its `APP`s and `LAUNCH`es are its own default build's**, and never the
   importer's.

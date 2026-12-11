@@ -102,6 +102,50 @@ import Testing
     }
   }
 
+  /// @see docs/modules/rosetta.md § "ROSETTA::REQUIRE" - after an open that fails, it checks once more: Rosetta installed by then goes on
+  @Test func aFailedOpenWithRosettaInstalledByThenGoesOn() async throws {
+    let checks = Mutex(0)
+    let rosetta = RosettaInstaller(
+      isAppleSilicon: { true },
+      check: { checks.withLock { $0 += 1; return $0 > 1 } },
+      open: { _ in throw RosettaError.declined(-10665) })
+    try await rosetta.waitUntilInstalled(openingHelper: try helper(), interval: .milliseconds(10))
+    #expect(checks.withLock { $0 } == 2)
+  }
+
+  /// @see docs/modules/rosetta.md § "ROSETTA::REQUIRE" - after an open that fails, it checks once more, and is declined only if Rosetta still isn't there
+  @Test func aFailedOpenIsCheckedOnceMoreBeforeItsDeclined() async throws {
+    let checks = Mutex(0)
+    let rosetta = RosettaInstaller(
+      isAppleSilicon: { true },
+      check: {
+        checks.withLock { $0 += 1 }
+        return false
+      }, open: { _ in throw RosettaError.declined(-10665) })
+    await #expect(throws: RosettaError.declined(-10665)) {
+      try await rosetta.waitUntilInstalled(openingHelper: try helper())
+    }
+    #expect(checks.withLock { $0 } == 2)
+  }
+
+  /// @see docs/modules/rosetta.md § "A caller's own launcher" - the wait lasts until its task is cancelled
+  @Test func cancellingEndsTheWait() async throws {
+    let rosetta = RosettaInstaller(isAppleSilicon: { true }, check: { false }, open: { _ in })
+    let helper = try helper()
+    let opened = AsyncStream<Void>.makeStream()
+    let waiting = Task {
+      try await rosetta.waitUntilInstalled(openingHelper: helper, interval: .seconds(60)) {
+        opened.continuation.yield()
+      }
+    }
+    for await _ in opened.stream { break }
+    let cancelled = ContinuousClock.now
+    waiting.cancel()
+    let result = await waiting.result
+    #expect(ContinuousClock.now - cancelled < .seconds(10))
+    #expect(throws: CancellationError.self) { try result.get() }
+  }
+
   /// @see docs/modules/rosetta.md § "ROSETTA::REQUIRE" - without Rosetta, an app whose helper is gone fails the launch, naming the helper's path
   @Test func aMissingHelperIsNamed() async throws {
     let rosetta = RosettaInstaller(isAppleSilicon: { true }, check: { false }, open: { _ in })
