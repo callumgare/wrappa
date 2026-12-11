@@ -34,12 +34,13 @@ source_folders=(
 
 # The revision: a hash of Package.swift and every file the launcher is built from, each
 # path and its contents, sorted by path. The generated revision file is left out, as it
-# holds the hash. Dotfiles (.DS_Store) are left out too.
+# holds the hash. Dotfiles (.DS_Store) and DocC catalogs (documentation, which builds
+# nothing) are left out too.
 source_hash() {
   local file
   {
     print -r -- Package.swift
-    find $source_folders -type f ! -name '.*' ! -path $revision_file
+    find $source_folders -type f ! -name '.*' ! -path $revision_file ! -path '*.docc/*'
   } | LC_ALL=C sort | while IFS= read -r file; do
     printf '%s\0' "$file"
     cat "$file"
