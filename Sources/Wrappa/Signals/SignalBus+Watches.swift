@@ -55,9 +55,10 @@ extension SignalBus {
     }
     let shown = implementation.shown
     let log = watching.log
-    // docs/extensions/executable-handlers.md § "Registering one" - the handler must be
-    // the file the build was planned with; docs/extensions/extension-protocol.md § "What
-    // it needs" - each path's checksum checked, and each program found, before it starts.
+    // - docs/extensions/executable-handlers.md § "Registering one" - the handler must be
+    //   the file the build was planned with.
+    // - docs/extensions/extension-protocol.md § "What it needs" - each path's checksum
+    //   checked, and each program found, before it starts.
     let made: (sandbox: SandboxProfile, searchPath: [String])?
     do {
       try Builder.checkUnchanged(implementation.program, sha256: registered.handler.sha256)
