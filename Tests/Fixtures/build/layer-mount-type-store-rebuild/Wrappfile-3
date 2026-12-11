@@ -1,0 +1,7 @@
+STORE defaults --retention=cache --key=com.example.layer-mount-type.other
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.layer-mount-type
+RUN mkdir Resources
+RUN --mount=type=marker,source=store://defaults/drift.ini,target=Resources/off.txt,rebuild-on-contents-change=false cat Resources/off.txt > Resources/seen-off.txt
+RUN --mount=type=marker,source=store://defaults/drift.ini,target=Resources/on.txt cat Resources/on.txt > Resources/seen-on.txt
+LAUNCH /usr/bin/true
