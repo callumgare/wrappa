@@ -3,11 +3,11 @@ import Testing
 
 @_spi(Testing) @testable import WineKit
 
-private func linkTarget(at url: URL) -> String? {
+func linkTarget(at url: URL) -> String? {
   try? FileManager.default.destinationOfSymbolicLink(atPath: url.path)
 }
 
-private func text(at url: URL) -> String? {
+func text(at url: URL) -> String? {
   try? String(contentsOf: url, encoding: .utf8)
 }
 
@@ -135,6 +135,55 @@ private func text(at url: URL) -> String? {
     #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "new.ini").path))
   }
 
+  /// The build's `IJI.INI` and the store's `iji.ini` are one file: the store's name wins,
+  /// as its copy does.
+  @Test func aFilePatternLinkMatchesNamesWithoutCase() throws {
+    let root = try TemporaryFolder()
+    let folder = try root.folder("prefix/drive_c/Iji")
+    try write("built", to: folder.appending(path: "IJI.INI"))
+    let store = try root.folder("store")
+    try write("the person's", to: store.appending(path: "iji.ini"))
+    let link = WineLink(
+      source: store, target: folder.appending(path: "*.ini"),
+      setAside: root.url.appending(path: "aside"))
+    try link.place()
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["iji.ini"])
+    #expect(linkTarget(at: folder.appending(path: "iji.ini")) != nil)
+    #expect(text(at: folder.appending(path: "iji.ini")) == "the person's")
+    #expect(try FileManager.default.contentsOfDirectory(atPath: store.path) == ["iji.ini"])
+
+    // Written afresh under the build's name, it replaces the store's copy, keeping its name.
+    try FileManager.default.removeItem(at: folder.appending(path: "iji.ini"))
+    try write("newer", to: folder.appending(path: "IJI.INI"))
+    try link.remove()
+    #expect(try FileManager.default.contentsOfDirectory(atPath: store.path) == ["iji.ini"])
+    #expect(text(at: store.appending(path: "iji.ini")) == "newer")
+    #expect(try FileManager.default.contentsOfDirectory(atPath: folder.path) == ["IJI.INI"])
+    #expect(text(at: folder.appending(path: "IJI.INI")) == "built")
+  }
+
+  /// A program that put a folder of its own in place of the link wrote what's in it
+  /// newest: it goes into the store, as a file written afresh does.
+  @Test func aFolderAProgramReplacedGoesToTheStore() throws {
+    let root = try TemporaryFolder()
+    let documents = try root.folder("prefix/drive_c/Saves")
+    try write("defaults", to: documents.appending(path: "settings.ini"))
+    let store = try root.folder("store")
+    try write("older", to: store.appending(path: "save1.dat"))
+    let link = WineLink(
+      source: store, target: documents, setAside: root.url.appending(path: "aside"))
+    try link.place()
+    try FileManager.default.removeItem(at: documents)
+    try write("newer", to: documents.appending(path: "save1.dat"))
+    try write("made", to: documents.appending(path: "save2.dat"))
+    try link.remove()
+    #expect(text(at: store.appending(path: "save1.dat")) == "newer")
+    #expect(text(at: store.appending(path: "save2.dat")) == "made")
+    #expect(linkTarget(at: documents) == nil)
+    #expect(text(at: documents.appending(path: "settings.ini")) == "defaults")
+    #expect(text(at: documents.appending(path: "save2.dat")) == nil)
+  }
+
   @Test func aFileAProgramReplacedGoesToTheStore() throws {
     let root = try TemporaryFolder()
     let folder = try root.folder("prefix/drive_c/Iji")
@@ -173,65 +222,5 @@ private func text(at url: URL) -> String? {
         .isEmpty)
     for link in links { try link.remove() }
     #expect(text(at: windowsTemp.appending(path: "left.tmp")) == "installer's")
-  }
-}
-
-/// @see docs/implementation-notes.md § "Testing Wine"
-@Suite struct WineSessionTests {
-  @Test func twoValuesFromOneFolderShareTheState() throws {
-    let root = try TemporaryFolder()
-    let folder = root.url.appending(path: "session")
-    let one = WineSession(folder: folder)
-    let other = WineSession(folder: folder)
-    try one.update { $0.drives.append(WineDrive(letter: "d", link: "/Volumes/Drift")) }
-    #expect(try other.read().drives.map(\.letter) == ["d"])
-    try other.update { $0.registrySaved["user.reg"] = 12 }
-    #expect(try one.read().registrySaved == ["user.reg": 12])
-  }
-
-  @Test func closingUndoesWhatWasPlacedAndDetaches() throws {
-    let root = try TemporaryFolder()
-    let imaging = FolderImaging()
-    let source = try root.folder("source")
-    try write("x", to: source.appending(path: "drive_c/Saves/a.sav"))
-    let image = root.url.appending(path: "prefix.dmg")
-    try imaging.makeImage(of: source, at: image)
-    let mount = root.url.appending(path: "mount", directoryHint: .isDirectory)
-    let session = WineSession(folder: root.url.appending(path: "session"))
-    try session.attach(
-      image, shadow: root.url.appending(path: "shadow/x.shadow"), at: mount, imaging: imaging)
-    let store = root.url.appending(path: "store")
-    try session.place(
-      WineLink(
-        source: store, target: mount.appending(path: "drive_c/Saves"),
-        setAside: root.url.appending(path: "aside")))
-    try session.place(WineDrive(letter: "e", link: "/Volumes/Drift"), in: mount)
-    // Another process, reading the same folder, closes it.
-    let later = WineSession(folder: root.url.appending(path: "session"))
-    #expect(try later.read().links.count == 1)
-    #expect(try later.close(prefix: mount, imaging: imaging))
-    #expect(try later.read().isEmpty)
-    #expect(!imaging.isAttached(at: mount))
-    #expect(text(at: store.appending(path: "a.sav")) == "x")
-    let shadow = root.url.appending(path: "shadow/x.shadow")
-    #expect(linkTarget(at: shadow.appending(path: "drive_c/Saves")) == nil)
-    #expect(linkTarget(at: shadow.appending(path: "dosdevices/e:")) == nil)
-    #expect(text(at: shadow.appending(path: "drive_c/Saves/a.sav")) == "x")
-  }
-
-  @Test func afterACrashTheNextLaunchCollectsNewFilesFirst() throws {
-    let root = try TemporaryFolder()
-    let folder = try root.folder("prefix/drive_c/Iji")
-    let store = try root.folder("store")
-    let session = WineSession(folder: root.url.appending(path: "session"))
-    try session.place(
-      WineLink(
-        source: store, target: folder.appending(path: "*.sav"),
-        setAside: root.url.appending(path: "aside")))
-    try write("made", to: folder.appending(path: "b.sav"))
-    // The launch was killed: the next one reads what it left.
-    let next = WineSession(folder: root.url.appending(path: "session"))
-    #expect(try next.collectNewFiles() == ["b.sav"])
-    #expect(text(at: store.appending(path: "b.sav")) == "made")
   }
 }

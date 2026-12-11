@@ -19,7 +19,8 @@ import WrappaTestSupport
   init() throws {
     root = try TemporaryFolder("winekit-detach")
     fake = try FakeDiskTools(in: root.url.appending(path: "tools", directoryHint: .isDirectory))
-    imaging = HDIUtilImaging(tools: DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil))
+    imaging = HDIUtilImaging(
+      tools: DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil))
     mount = root.url.appending(path: "wine/com.example.drift/prefix", directoryHint: .isDirectory)
     image = root.url.appending(path: "Drift.app/Contents/SharedSupport/wine-prefix.dmg")
   }
@@ -28,7 +29,8 @@ import WrappaTestSupport
   /// left elsewhere) is still found by the image's path, and detached.
   @Test func findsTheImageByItsPathToo() throws {
     try fake.attach(device: "/dev/disk7", image: image, mountPoint: nil)
-    try fake.attach(device: "/dev/disk8", image: root.url.appending(path: "other.dmg"), mountPoint: nil)
+    try fake.attach(
+      device: "/dev/disk8", image: root.url.appending(path: "other.dmg"), mountPoint: nil)
     #expect(try imaging.detach(mount, image: image))
     #expect(fake.devices == ["/dev/disk8"])
   }

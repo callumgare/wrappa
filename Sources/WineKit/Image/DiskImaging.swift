@@ -59,8 +59,8 @@ public struct HDIUtilImaging: DiskImaging {
         try DiskImages.make(
           [
             "create", "-quiet", "-srcfolder", folder.path(percentEncoded: false), "-fs", "APFS",
-          "-volname", Self.volumeName, "-format", "UDSP", "-size", "64g",
-          scratch.path(percentEncoded: false),
+            "-volname", Self.volumeName, "-format", "UDSP", "-size", "64g",
+            scratch.path(percentEncoded: false),
           ], tools: tools)
       }
       try DiskImages.make(

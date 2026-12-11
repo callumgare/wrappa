@@ -67,15 +67,25 @@ public struct WineSession: Sendable {
   }
 
   /// Changes the state under the lock, so two requests never change it at once, and
-  /// writes it back.
+  /// writes it back, however the change ends, as what it did on disk before failing is
+  /// recorded already. A failed write is reported, never passed over.
   @discardableResult
   public func update<T>(_ change: (inout State) throws -> T) throws -> T {
     try withLock {
       var state = try load()
-      // Written back however the change ends, as what it did on disk before failing is
-      // recorded already.
-      defer { try? save(state) }
-      return try change(&state)
+      let result: T
+      do {
+        result = try change(&state)
+      } catch {
+        do {
+          try save(state)
+        } catch let saving {
+          throw WineError("\(error); and then \(saving)")
+        }
+        throw error
+      }
+      try save(state)
+      return result
     }
   }
 
@@ -99,12 +109,26 @@ public struct WineSession: Sendable {
 
   func save(_ state: State) throws {
     if state.isEmpty && state.registry == nil && state.registrySaved.isEmpty {
-      try? FileManager.default.removeItem(at: file)
+      if FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
+        do {
+          try FileManager.default.removeItem(at: file)
+        } catch {
+          throw WineError(
+            "the Wine session's \(Self.fileName) in \(folder.path(percentEncoded: false)) couldn't be removed: \(error.localizedDescription)"
+          )
+        }
+      }
       return
     }
     let encoder = JSONEncoder()
     encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-    try encoder.encode(state).write(to: file, options: .atomic)
+    do {
+      try encoder.encode(state).write(to: file, options: .atomic)
+    } catch {
+      throw WineError(
+        "the Wine session's \(Self.fileName) in \(folder.path(percentEncoded: false)) couldn't be saved: \(error.localizedDescription)"
+      )
+    }
   }
 
   func withLock<T>(_ body: () throws -> T) throws -> T {
@@ -129,12 +153,21 @@ public struct WineSession: Sendable {
 
   // MARK: Placing and cleaning up
 
-  /// Places a link and records it.
+  /// Places a link and records it: recorded before anything's moved, so one that fails
+  /// partway is still cleaned up.
   public func place(_ link: WineLink) throws {
-    try update { state in
-      try link.place()
+    try withLock {
+      var state = try load()
+      var placing = link
+      placing.stage = .placing
       state.links.removeAll { $0.target == link.target }
-      state.links.append(link)
+      state.links.append(placing)
+      try save(state)
+      try placing.place()
+      if let index = state.links.firstIndex(where: { $0.target == link.target }) {
+        state.links[index].stage = .placed
+      }
+      try save(state)
     }
   }
 
@@ -157,47 +190,150 @@ public struct WineSession: Sendable {
     }
   }
 
-  /// For each file-pattern link, the new files a program made moved into the store and
-  /// linked: what the next launch does first after a crash.
+  /// For each placed link, what a program wrote in its place moved into the store and
+  /// linked (`WineLink.collectNewFiles`). Their names.
   @discardableResult
   public func collectNewFiles() throws -> [String] {
     try update { state in
-      try state.links.flatMap { try $0.collectNewFiles() }
+      try state.links.flatMap { try $0.collectNewFiles() }.sorted()
     }
   }
 
-  /// Closes what the state records, once Wine has shut down: the links removed (new
-  /// files moved into their stores), the drives removed, and the image detached. Whether
-  /// the image was detached (true when none was attached); the state keeps what couldn't
-  /// be undone, for the next try.
+  /// Closes what the state records, once Wine has stopped (refused while any of Wine's
+  /// processes runs, as nothing may change under it): the registry split into its
+  /// layers, what programs wrote collected, the links removed, the drives removed, and
+  /// the image detached. The state is saved after each step, so a close killed partway
+  /// leaves the next launch what's left. Whether the image was detached (true when none
+  /// was attached); fails, once it has done what it could, when a step failed, the state
+  /// keeping what's left for the next try.
+  ///
+  /// docs/modules/wine.md § "Sharing a Wine server" - closing Wine's session
   @discardableResult
-  public func close(prefix: URL?, imaging: any DiskImaging) throws -> Bool {
-    try update { state in
-      var failures: [String] = []
-      for link in state.links.reversed() {
-        do {
-          try link.remove()
-          state.links.removeAll { $0 == link }
-        } catch {
-          failures.append("\(error)")
-        }
-      }
-      if let prefix {
-        for drive in state.drives where (try? drive.remove(from: prefix)) != nil {
-          state.drives.removeAll { $0 == drive }
-        }
-      } else {
-        state.drives = []
-      }
+  public func close(prefix: URL?, imaging: any DiskImaging, wine: WineProcesses) throws -> Bool {
+    try withLock {
+      try Self.refuseWhileRunning(wine)
+      var state = try load()
+      var failures = try cleanUp(&state, prefix: prefix).failures
       var detached = true
       if let attached = state.attached {
-        detached = imaging.detach(URL(fileURLWithPath: attached.mountPoint, isDirectory: true))
-        if detached { state.attached = nil }
+        do {
+          detached = try imaging.detach(
+            URL(fileURLWithPath: attached.mountPoint, isDirectory: true),
+            image: URL(fileURLWithPath: attached.image))
+        } catch {
+          detached = false
+          failures.append("the image couldn't be detached: \(error)")
+        }
+        if detached {
+          state.attached = nil
+          try save(state)
+        }
       }
-      state.registry = nil
-      state.registrySaved = [:]
-      if let failure = failures.first { throw WineError("a link couldn't be removed: \(failure)") }
+      if !failures.isEmpty {
+        throw WineError("Wine's session didn't close cleanly: \(failures.joined(separator: "; "))")
+      }
       return detached
     }
+  }
+
+  /// A session found unclosed (the launch before was killed), recovered before anything
+  /// else once the image is attached again: its unsplit registry split first, then what
+  /// programs wrote collected, then its links and drives removed. The attachment is
+  /// left, as the launch has just made it. What was collected, by name.
+  ///
+  /// docs/modules/wine.md § "At launch"
+  @discardableResult
+  public func recover(prefix: URL, wine: WineProcesses) throws -> [String] {
+    try withLock {
+      try Self.refuseWhileRunning(wine)
+      var state = try load()
+      let (collected, failures) = try cleanUp(&state, prefix: prefix)
+      if !failures.isEmpty {
+        throw WineError(
+          "the Wine session a killed launch left couldn't be recovered: \(failures.joined(separator: "; "))"
+        )
+      }
+      return collected
+    }
+  }
+
+  /// Fails while any of Wine's processes runs, naming them.
+  static func refuseWhileRunning(_ wine: WineProcesses) throws {
+    let running = wine.list()
+    guard running.isEmpty else {
+      let names = Set(running.map(\.name)).sorted().joined(separator: ", ")
+      throw WineError("Wine's session can't be closed while Wine is running (\(names))")
+    }
+  }
+
+  /// Closing's steps but the detach, each saved as it's done: the registry split, what
+  /// programs wrote collected, the links removed (each recorded as being removed before
+  /// what it set aside is put back), and the drives removed. What was collected, and
+  /// what failed; a failed step leaves the state saying what's left.
+  func cleanUp(_ state: inout State, prefix: URL?) throws -> (
+    collected: [String], failures: [String]
+  ) {
+    var failures: [String] = []
+    if let composition = state.registry, let prefix {
+      var split = false
+      do {
+        _ = try RegistryLayers.splitIntoFiles(PrefixRegistry(prefix: prefix), from: composition)
+        split = true
+      } catch {
+        failures.append("the registry wasn't split: \(error)")
+      }
+      if split {
+        state.registry = nil
+        state.registrySaved = [:]
+        try save(state)
+      }
+    }
+    var collected: [String] = []
+    for link in state.links {
+      do {
+        collected += try link.collectNewFiles()
+      } catch {
+        failures.append("what a program wrote couldn't be collected: \(error)")
+      }
+    }
+    for link in state.links.reversed() {
+      guard let index = state.links.firstIndex(where: { $0.target == link.target }) else {
+        continue
+      }
+      if link.stage != .removing {
+        do {
+          try link.removeLinks()
+        } catch {
+          failures.append("a link couldn't be removed: \(error)")
+          continue
+        }
+        state.links[index].stage = .removing
+        try save(state)
+      }
+      do {
+        try link.putBack()
+      } catch {
+        failures.append("what a link set aside couldn't be put back: \(error)")
+        continue
+      }
+      state.links.remove(at: index)
+      try save(state)
+    }
+    if let prefix {
+      for drive in state.drives {
+        do {
+          try drive.remove(from: prefix)
+        } catch {
+          failures.append("drive \(drive.letter): couldn't be removed: \(error)")
+          continue
+        }
+        state.drives.removeAll { $0 == drive }
+        try save(state)
+      }
+    } else if !state.drives.isEmpty {
+      state.drives = []
+      try save(state)
+    }
+    return (collected.sorted(), failures)
   }
 }

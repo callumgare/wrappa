@@ -453,7 +453,9 @@ END
   ([The module's own links](#the-modules-own-links)).
 - **Closing it** shuts Wine down, splits the registry, removes the links,
   and detaches the image once nothing else of Wine's needs it: at a
-  `STOP`, the launch's end, a failed step, or the person quitting.
+  `STOP`, the launch's end, a failed step, or the person quitting. None
+  of that is done while any of Wine's processes runs: closing then is
+  refused, naming them (clarified 2026-12-11, M6d's review).
 - **A launch that never runs Wine** never asks for Rosetta or attaches the
   image.
 
@@ -770,7 +772,22 @@ END
   compared; each matching file the store holds is linked, whether or not
   the folder had one; and at close a matching file that isn't a link (one
   the program made, or wrote over its link) replaces the store's copy, as
-  it's the newest the program saved. Names match without case.
+  it's the newest the program saved. Names match without case: the
+  build's `IJI.INI` and the store's `iji.ini` are one file, kept under the
+  store's name, as the store's copy wins (clarified 2026-12-11, M6d's
+  review).
+- **A folder a program put in place of a folder link** (removing the link
+  and writing a folder of its own) holds what it saved newest: at close,
+  and after a crash, its contents go into the store, each replacing the
+  store's copy of that name, as a file written afresh does, and the folder
+  the build had is put back (clarified 2026-12-11, M6d's review).
+- **A person's file is never overwritten by the build's** (clarified
+  2026-12-11, M6d's review): a link is recorded before it's placed, so
+  one that fails partway is cleaned up, and recorded as being removed
+  before what it set aside is put back; nothing is collected from a link
+  being placed or removed, as what's in its folder then is the build's.
+  The session's record is saved after each step, so a close killed at
+  any point leaves the next launch what's left to do.
 - **At build**, a link takes a cache or session store, as a build never
   reaches a kept store, so the person's saves are linked at launch only.
 - **At launch**, a link is made in the attached image, so it writes to
@@ -830,7 +847,10 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   owns goes to the topmost layer that owns it, written under a lock and
   compare-and-set, so two apps sharing a layer don't overwrite each other.
   A difference no layer owns stays in the files. A save found unsplit at
-  the next launch is split first.
+  the next launch is split first. One of Wine's three files that's
+  missing, when something was composed into it, refuses the split, naming
+  the file: it's never read as Wine having deleted everything in it, and
+  the layers keep what they had (clarified 2026-12-11, M6d's review).
 - **Exactly** (clarified 2026-12-11):
   - **a key owned** owns its subkeys and every value in them; a
     `{key, value}` owns that one value. A key under `<root>\Software\` has
@@ -981,11 +1001,18 @@ Opening Wine's session first requires Rosetta, then:
    beside it, `~/Library/Caches/wrappa/wine/<app id>/app`, to the app's
    `Contents/`, through which the image's drives reach the app
    ([Drives](#drives)).
-4. Places the session's links, the drives at a path of the Mac's the
+4. Recovers a session found unclosed (the launch before was killed),
+   before anything else, from its record kept with the session: its
+   unsplit registry is split first, then the new files its file-pattern
+   links' folders hold are collected into their stores, then its links
+   and drives are removed (clarified 2026-12-11).
+5. Places the session's links, the drives at a path of the Mac's the
    record lists, and the launch's Wine mounts.
 
 Closing the session shuts Wine down, splits the registry, removes the
-links, and detaches the image.
+links, and detaches the image. Its record keeps what came from where in
+the registry until a split has succeeded, and whatever link, drive or
+attachment couldn't be undone, for the next launch's step 4.
 
 ### Shadows
 

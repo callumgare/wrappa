@@ -94,7 +94,9 @@ public final class FakeDiskTools {
   /// The devices listed as attached.
   public var devices: [String] {
     let text = (try? String(contentsOf: devicesFile, encoding: .utf8)) ?? ""
-    return text.split(separator: "\n").compactMap { $0.split(separator: "|").first.map(String.init) }
+    return text.split(separator: "\n").compactMap {
+      $0.split(separator: "|").first.map(String.init)
+    }
   }
 
   /// Turns a flag on or off.
