@@ -49,7 +49,8 @@ import WrappaTestSupport
     async throws -> HandlerProcess
   {
     try await HandlerProcess.start(
-      implementation: .executable(script), sandbox: nil, environment: [:], log: log)
+      implementation: .executable(script), sandbox: nil, environment: [:], log: log,
+      helloTimeLimit: .seconds(60))
   }
 
   /// @see docs/extensions/executable-handlers.md § "Registering one" - the file that
@@ -66,7 +67,8 @@ import WrappaTestSupport
       [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
     await #expect(throws: HandlerFailure.self) {
       try await HandlerProcess.start(
-        implementation: implementation, sandbox: nil, environment: [:], log: { _ in })
+        implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
+        helloTimeLimit: .seconds(60))
     }
     #expect(Self.marks(in: folder).isEmpty)
   }
@@ -243,7 +245,8 @@ import WrappaTestSupport
     let pool = HandlerPool(start: { implementation, _ in
       starts.increment()
       return try await HandlerProcess.start(
-        implementation: implementation, sandbox: nil, environment: [:], log: { _ in })
+        implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
+        helloTimeLimit: .seconds(60))
     })
     for name in ["INSTALL-FONTS", "GREET", "SET-RESOLUTION"] {
       _ = try await pool.ask(

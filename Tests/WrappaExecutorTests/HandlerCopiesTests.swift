@@ -55,7 +55,8 @@ import WrappaTestSupport
 
   static func signature(_ implementation: HandlerImplementation) async throws -> String? {
     let process = try await HandlerProcess.start(
-      implementation: implementation, sandbox: nil, environment: [:], log: { _ in })
+      implementation: implementation, sandbox: nil, environment: [:], log: { _ in },
+      helloTimeLimit: .seconds(60))
     defer { Task { await process.end(grace: .seconds(5)) } }
     let answer = try await HandlerClient(process: process, timeLimit: .seconds(60)).ask(
       provider: "instruction", action: "signature", phase: "lint", name: "INSTALL-FONTS",
