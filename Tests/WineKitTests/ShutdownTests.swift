@@ -18,16 +18,45 @@ import Testing
     #expect(found.first { $0.pid == services }?.name == "services.exe")
   }
 
-  @Test func leavesOutProgramsElsewhere() throws {
+  /// A program on a drive, through the `app` link or under `/Volumes`, works outside the
+  /// prefix: it's Wine's by its executable alone.
+  @Test func findsWinesProgramsWhereverTheyWork() throws {
     let wine = try FakeWine()
     let elsewhere = try TemporaryFolder()
-    // Wine's program, working outside the prefix and the folder it's in.
-    try wine.startProgram("other.exe", folder: elsewhere.url)
+    let game = try wine.startProgram("drift.exe", folder: elsewhere.url)
+    #expect(WineProcesses(wine.installation).list().map(\.pid) == [game])
+  }
+
+  @Test func leavesOutProgramsNotRunFromThisAppsWine() async throws {
+    let wine = try FakeWine()
+    let helper = wine.bin.appending(path: "wine-program")
     // A program not run from Wine's files, in the prefix.
+    let elsewhere = try TemporaryFolder()
     let copy = elsewhere.url.appending(path: "not-wine")
-    try FileManager.default.copyItem(at: wine.bin.appending(path: "wine-program"), to: copy)
+    try FileManager.default.copyItem(at: helper, to: copy)
     try wine.startProgram("stranger.exe", executable: copy)
+    // Another app's Wine, and a folder whose name only starts like Wine's.
+    for path in [
+      "Other.app/Contents/SharedSupport/wine/bin", "Test.app/Contents/SharedSupport/wine2",
+    ] {
+      let other = try wine.root.folder(path).appending(path: "wine-program")
+      try FileManager.default.copyItem(at: helper, to: other)
+      try wine.startProgram("other.exe", executable: other)
+      try wine.startProgram("wineserver", executable: other)
+    }
     #expect(WineProcesses(wine.installation).list().isEmpty)
+    #expect(try await !wine.server().isRunning())
+  }
+
+  /// A server is found by the process list, never by asking `wineserver`.
+  @Test func findsARunningServerByTheProcessList() async throws {
+    let wine = try FakeWine()
+    #expect(try await !wine.server().isRunning())
+    wine.serverRunning = true
+    #expect(try await wine.server().isRunning())
+    wine.serverRunning = false
+    #expect(try await !wine.server().isRunning())
+    #expect(wine.calls.isEmpty)
   }
 
   @Test func tellsSystemProgramsAndLeftoversFromARunningOne() {
@@ -48,9 +77,10 @@ import Testing
     wine.serverRunning = true
     let game = try wine.startProgram("game.exe")
     let running = wine.bin.appending(path: "running")
+    let server = try #require(wine.serverPID)
     Task {
       try await Task.sleep(for: .milliseconds(300))
-      try FileManager.default.removeItem(at: running)
+      FakeWine.stopServer(server, flag: running)
     }
     let report = try await wine.server(
       periods: WineServer.Periods(grace: 10, stop: 1, poll: 0.05)
@@ -144,7 +174,7 @@ import Testing
     wine.serverRunning = true
     let game = try wine.startProgram("game.exe")
     #expect(try await wine.server().clearKilledSession() == ["game.exe"])
-    #expect(wine.calls == ["-k0", "-k", "-w"])
+    #expect(wine.calls == ["-k", "-w"])
     #expect(!wine.serverRunning)
     #expect(wine.waitForEnd(game))
   }

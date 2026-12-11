@@ -683,10 +683,11 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   `WineSession` read from the same folder by another process, or by the
   next launch after a crash, carries on or cleans up.
 - **The shutdown's tests** use a fake `wineserver` (a `/bin/sh` script
-  answering `-k`, `-k9`, `-k0` and `-w` from files beside it, logging
-  each call) and copies of `wrappa-test-helper` in a fake Wine folder,
-  started with a Windows name as their `argv[0]` and the prefix as their
-  working folder, so the process list finds them as it finds Wine's.
+  answering `-k`, `-k9` and `-w`, logging each call) and copies of
+  `wrappa-test-helper` in a fake Wine folder, started with a Windows name
+  as their `argv[0]`, so the process list finds them as it finds Wine's;
+  a running server is such a copy too, daemonized, named `wineserver`
+  (M6d's review, 2026-12-11).
 
 ## Not reading Second Chance's code
 
@@ -713,7 +714,9 @@ a cleaner way we can architect things.
   `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`) from a program still
   running; then `wineserver -k`; then `wineserver -k9`; then kill any
   process still in the prefix, found by its working folder, as `-k9` kills
-  only the server.
+  only the server. (*M6d's review, 2026-12-11*: found by their executable
+  being the app's own Wine instead, wherever they work, as one app has one
+  prefix; [wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server).)
 - **A caller can name leftovers** (*agreed, Callum, 2026-12-09*, following
   Second Chance): programs that outlive the one that matters and never
   end by themselves, such as Steam's overlay and web helper. `WineKit`

@@ -27,9 +27,12 @@ final class TemporaryFolder {
 /// fake `wineserver` and copies of `wrappa-test-helper` that stand in for Wine's
 /// programs, with a prefix beside it (docs/implementation-notes.md § "Testing Wine").
 ///
-/// The fake `wineserver` is a `/bin/sh` script answering `-k0`, `-k`, `-k9` and `-w` from
-/// files beside it, logging each call to `calls.log`: `running` means a server is
-/// running; `ignore-k` keeps it running at `-k`.
+/// The fake `wineserver` is a `/bin/sh` script answering `-k`, `-k9` and `-w`, logging
+/// each call to `calls.log`. A running server is a real process, as the process list
+/// finds one: a daemon of the helper's copy in Wine's folder whose first argument is
+/// `wineserver`, its id in `running` beside the script. `-k` and `-k9` kill it (with
+/// `SIGKILL`, as a daemon started from a test may ignore `SIGTERM`) and wait until it's
+/// gone; `ignore-k` keeps it running at `-k`.
 final class FakeWine {
   let root: TemporaryFolder
   let installation: WineInstallation
@@ -46,12 +49,17 @@ final class FakeWine {
       #!/bin/sh
       here=$(dirname "$0")
       echo "$*" >> "$here/calls.log"
+      stop() {
+        pid=$(cat "$here/running")
+        kill "$1" "$pid" 2>/dev/null
+        while kill -0 "$pid" 2>/dev/null; do sleep 0.02; done
+        rm -f "$here/running"
+      }
       case "$1" in
-        -k0) [ -f "$here/running" ] && exit 0; exit 1 ;;
         -k) [ -f "$here/running" ] || exit 1
-            [ -f "$here/ignore-k" ] || rm -f "$here/running"; exit 0 ;;
+            [ -f "$here/ignore-k" ] || stop -KILL; exit 0 ;;
         -k9) [ -f "$here/running" ] || exit 1
-             rm -f "$here/running"; exit 0 ;;
+             stop -KILL; exit 0 ;;
         -w) while [ -f "$here/running" ]; do sleep 0.05; done; exit 0 ;;
       esac
       exit 2
@@ -63,6 +71,7 @@ final class FakeWine {
   }
 
   deinit {
+    if let server = serverPID { kill(server, SIGKILL) }
     for pid in started {
       kill(pid, SIGKILL)
       var status: Int32 = 0
@@ -76,10 +85,37 @@ final class FakeWine {
     WineEnvironment.make(for: installation, inherited: ["PATH": "/usr/bin:/bin"])
   }
 
-  /// The server's state.
+  /// The running server's process id.
+  var serverPID: pid_t? {
+    let text = try? String(contentsOf: bin.appending(path: "running"), encoding: .utf8)
+    return text.flatMap { pid_t($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
+  }
+
+  /// Whether a server is running: starting one runs the daemon and waits until it's on
+  /// its own; stopping one kills it.
   var serverRunning: Bool {
-    get { FileManager.default.fileExists(atPath: bin.appending(path: "running").path) }
-    set { setFlag("running", newValue) }
+    get { serverPID != nil }
+    set {
+      if newValue {
+        guard serverPID == nil else { return }
+        let ready = bin.appending(path: "running")
+        let first = try? startProgram(
+          "wineserver", folder: URL(fileURLWithPath: "/"),
+          ["--ready=\(ready.path)", "daemonize", "sleep", "600s"])
+        if let first { _ = waitForEnd(first) }
+        let deadline = Date().addingTimeInterval(10)
+        while serverPID == nil && Date() < deadline { usleep(20_000) }
+      } else if let pid = serverPID {
+        Self.stopServer(pid, flag: bin.appending(path: "running"))
+      }
+    }
+  }
+
+  /// Kills a server and waits until it's gone, then marks it stopped.
+  static func stopServer(_ pid: pid_t, flag: URL) {
+    kill(pid, SIGKILL)
+    while kill(pid, 0) == 0 { usleep(20_000) }
+    try? FileManager.default.removeItem(at: flag)
   }
 
   var ignoresK: Bool {

@@ -343,8 +343,8 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
 - **In a build, it waits its programs out itself**, before its step ends, as a build's `RUN`'s
   leftovers get only ten seconds
   ([processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
-  with a limit, then ends what's left, found by its working folder (an
-  installer hands off to a child). At launch, a step already waits for
+  with a limit, then ends what's left of Wine's processes (an installer
+  hands off to a child). At launch, a step already waits for
   everything its program started, with no limit, so it ends nothing early
   there
   ([processes-and-mounts.md § "In a `LAUNCH` block"](../wrappfile/processes-and-mounts.md#in-a-launch-block)). Beside a started server it waits until
@@ -400,19 +400,26 @@ STOP wineserver
   so the `RUN`'s clean-up leaves them, and they're stopped with the server.
 - **Shutting Wine down** waits a grace period for its programs, telling
   Wine's own system programs from one still running, then
-  `wineserver -k`, then `-k9`, then ends any process still in the prefix,
-  found by its working folder. A session counts as done once only system
+  `wineserver -k`, then `-k9`, then ends any of Wine's processes still
+  running. A session counts as done once only system
   programs and the leftovers a caller of `WineKit` names (Steam's overlay
   and web helper) remain; the module names none
   ([implementation-notes.md § "Shutting Wine down"](../implementation-notes.md#one-place-that-second-chances-code-should-be-consulted-shutting-wine-down)).
   Exactly (clarified 2026-12-11, following Second Chance):
   - **Wine's processes in the prefix** are the programs run from the
-    version's own files (their executable in `SharedSupport/wine`) whose
-    working folder is in the prefix or the folder it's in, at any depth, found from the
-    Mac's process list, never by asking the server, so they're found when
-    the server has gone. A program's name is its Windows one
+    app's own Wine (their executable, by its real path, in the app's
+    `SharedSupport/wine`, so never another app's), wherever they work, as
+    a program on a drive works through the `app` link or under `/Volumes`:
+    one app has one prefix (clarified 2026-12-11, M6d's review; the
+    working folder was the test before). They're found from the Mac's
+    process list, never by asking the server, so they're found when the
+    server has gone. A program's name is its Windows one
     (`C:\windows\system32\services.exe` is `services.exe`), matched
     without case.
+  - **A server is running** when that list holds Wine's `wineserver` (by
+    its first argument or its executable's name), never by asking
+    `wineserver` itself, which may start a server when it finds none
+    (clarified 2026-12-11, M6d's review).
   - **The grace period**, 5 seconds, ends at whichever comes first: the
     server ending (`wineserver -w`), or only system programs and named
     leftovers being left. The second, routine, goes straight on to
@@ -426,9 +433,8 @@ STOP wineserver
   - **On a heavily loaded Mac** (the one-minute load average at or above
     its number of active cores), each of those waits is three times as
     long.
-  - **Before a session opens**, at build or at launch, programs left in
-    the prefix by a session that was killed (with no server running) are
-    killed first, so nothing takes one of them for its own.
+  - **Before a session opens**, at build or at launch, programs left by a
+    session that was killed (with no server running) are killed first, so nothing takes one of them for its own.
   - **Beside a started server**, a `RUN`'s wait for its programs reads the
     same process list: it's done once only system programs are left.
 
@@ -964,7 +970,8 @@ Opening Wine's session first requires Rosetta, then:
 1. Takes the `prefix-data` store's lock, so a second launch of the app
    waits, and reads the prefix's record, checking its format.
 2. Clears what a killed session left: `wineserver -k` on the old mount,
-   then programs found by their working folder, then
+   then Wine's processes left
+   ([Sharing a Wine server](#sharing-a-wine-server)), then
    `hdiutil detach -force` of any old attachment.
 3. Attaches the image with
    `-shadow <prefix-data>/shadow/<image hash>.shadow -nobrowse -noautoopen`,
