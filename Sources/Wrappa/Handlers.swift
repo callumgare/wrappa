@@ -22,6 +22,8 @@ final class HandlerHost: Sendable {
   /// The pool `Wrappa`'s internal hooks (`handlerAsking`) ask through, until
   /// `endHandlers` ends it: one operation spanning the hooks' calls.
   private let hooks: Mutex<HandlerPool?> = Mutex(nil)
+  /// The caller's in-process types (docs/swift-api.md § "In-process handlers").
+  private let inProcess: [any WrappaHandler.Type]
 
   /// How long a handler has to answer `hello`, an asking action, and a runner's `stop`.
   struct TimeLimits: Sendable {
@@ -55,8 +57,12 @@ final class HandlerHost: Sendable {
     var name: String?
   }
 
-  init(limits: TimeLimits, log: @escaping @Sendable (LogEntry.Level, String) -> Void) {
+  init(
+    limits: TimeLimits, inProcess: [any WrappaHandler.Type] = [],
+    log: @escaping @Sendable (LogEntry.Level, String) -> Void
+  ) {
     self.limits = limits
+    self.inProcess = inProcess
     self.log = log
   }
 
@@ -138,12 +144,19 @@ final class HandlerHost: Sendable {
     if action == "signature", let key, let cached = signatures.withLock({ $0[key] }) {
       return cached
     }
-    log(.debug, "\(implementation.shown): sending \(action), \(name ?? provider.rawValue)")
     let answer: HandlerAnswer
     do {
-      answer = try await pool.ask(
-        implementation, sandbox: .planning, provider: provider, action: action, phase: phase,
-        name: provider.registersNames ? name : nil, properties: properties)
+      if let served = try await answerInProcess(
+        implementation, provider: provider, action: action, phase: phase, name: name,
+        properties: properties, in: pool)
+      {
+        answer = served
+      } else {
+        log(.debug, "\(implementation.shown): sending \(action), \(name ?? provider.rawValue)")
+        answer = try await pool.ask(
+          implementation, sandbox: .planning, provider: provider, action: action, phase: phase,
+          name: provider.registersNames ? name : nil, properties: properties)
+      }
     } catch let failure as HandlerFailure {
       throw failure
     } catch let broken as HandlerProtocolError {
@@ -164,6 +177,48 @@ final class HandlerHost: Sendable {
     }
     if action == "signature", let key { signatures.withLock { $0[key] = answer.response } }
     return answer.response
+  }
+}
+
+extension HandlerHost {
+  /// The actions answered in-process; `execute`, `download` and `watch` always go to the
+  /// program (docs/swift-api.md § "In-process handlers" - only the asking actions).
+  static let askingActions: Set<String> = ["signature", "describe", "match", "resolve"]
+
+  /// An asking action answered by a caller's own type, when one serves its provider and
+  /// name and its revision is the program's, the program started for its `hello`; or nil,
+  /// for the program to be asked (docs/swift-api.md § "In-process handlers").
+  func answerInProcess(
+    _ implementation: HandlerImplementation, provider: Provider, action: String,
+    phase: ProtocolPhase, name: String?, properties: [String: JSONValue], in pool: HandlerPool
+  ) async throws -> HandlerAnswer? {
+    guard Self.askingActions.contains(action) else { return nil }
+    let name = provider.registersNames ? name : nil
+    let candidates = inProcess.filter {
+      $0.revision != nil
+        && HandlerServer(handlers: [$0], revision: nil).serves(provider, name: name)
+    }
+    guard !candidates.isEmpty,
+      let revision = try await pool.revision(of: implementation, sandbox: .planning),
+      let type = candidates.first(where: { $0.revision == revision })
+    else { return nil }
+    log(.debug, "\(implementation.shown): answering \(action) in-process, at \(revision)")
+    let response = await HandlerServer(handlers: [type], revision: revision).answer(
+      HandlerRequest(
+        id: "in-process", provider: provider, action: action, phase: phase, name: name,
+        properties: properties),
+      peer: AskingPeer())
+    return HandlerAnswer(response: .object(response.properties), lastLines: [])
+  }
+}
+
+/// What an in-process type's asking action could send a request through: nothing, as
+/// only `execute`, `download` and `watch` send requests, and they're the program's.
+private struct AskingPeer: HandlerPeer {
+  func request(_ action: String, _ properties: [String: JSONValue]) async throws
+    -> [String: JSONValue]
+  {
+    throw HandlerFailure("handler-failed", "an asking action sends no \(action) request")
   }
 }
 

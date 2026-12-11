@@ -33,7 +33,8 @@ public final class Wrappa: Sendable {
   init(configuration: Configuration, handlerTimeLimits: HandlerHost.TimeLimits) throws {
     self.configuration = configuration
     let log = configuration.log
-    handlers = HandlerHost(limits: handlerTimeLimits) { level, message in
+    handlers = HandlerHost(limits: handlerTimeLimits, inProcess: configuration.inProcess) {
+      level, message in
       log?(LogEntry(build: nil, level: level, category: "handlers", message: message))
     }
     try Self.checkWritable(configuration.cachesFolder)

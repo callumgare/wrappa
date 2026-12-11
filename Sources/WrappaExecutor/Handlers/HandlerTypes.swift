@@ -42,6 +42,12 @@ package struct HandlerAnswer: Sendable {
   /// (docs/extensions/extension-protocol.md § "The handler's requests").
   package var unansweredWhenRead: [String] = []
 
+  package init(response: JSONValue, lastLines: [String], unansweredWhenRead: [String] = []) {
+    self.response = response
+    self.lastLines = lastLines
+    self.unansweredWhenRead = unansweredWhenRead
+  }
+
   /// The response's `error`, if it refuses or fails the request.
   package var error: String? {
     guard let error = response["error"] else { return nil }

@@ -149,6 +149,18 @@ package actor HandlerPool {
     }
   }
 
+  /// The revision a process of the implementation gave in its `hello`'s reply, one being
+  /// started if none is waiting, and kept for what's sent next
+  /// (docs/swift-api.md § "In-process handlers" - the program is always started).
+  package func revision(of implementation: HandlerImplementation, sandbox: HandlerSandbox?)
+    async throws -> String?
+  {
+    let key = Key(implementation: implementation, sandbox: sandbox)
+    let process = try await take(key)
+    give(process, back: key)
+    return process.revision
+  }
+
   /// The process a request for `key` is sent to, started if none is waiting.
   private func take(_ key: Key) async throws -> HandlerProcess {
     guard !closed else { throw CancellationError() }

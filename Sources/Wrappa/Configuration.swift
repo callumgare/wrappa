@@ -1,6 +1,7 @@
 import Foundation
 import WrappaCoreInstructions
 import WrappaExecutor
+import WrappaExtensionKit
 import WrappaRuntime
 
 /// How a `Wrappa` is set up (docs/swift-api.md § "Configuring").
@@ -23,6 +24,9 @@ public struct Configuration: Sendable {
   /// When the layer cache is pruned: after each build, in the background, by this policy
   /// (docs/building/layers.md § "Build layers" - pruned by use).
   public var layerPruning: LayerPruning
+  /// The caller's own kit types, answering their asking actions in its process when
+  /// their revision is the registered program's (docs/swift-api.md § "In-process handlers").
+  public var inProcess: [any WrappaHandler.Type]
   /// The Mac a plan is made for, given rather than read: for tests.
   package var mac: Mac?
   /// The account's home and the shared download cache, given rather than read: for tests.
@@ -37,7 +41,8 @@ public struct Configuration: Sendable {
     searchPath: SearchPath = .process,
     resourceFolder: URL? = nil,
     log: (@Sendable (LogEntry) -> Void)? = nil,
-    layerPruning: LayerPruning = .standard
+    layerPruning: LayerPruning = .standard,
+    inProcess: [any WrappaHandler.Type] = []
   ) {
     self.caches = caches
     self.downloadProviders = downloadProviders
@@ -45,6 +50,7 @@ public struct Configuration: Sendable {
     self.resourceFolder = resourceFolder
     self.log = log
     self.layerPruning = layerPruning
+    self.inProcess = inProcess
   }
 
   /// A search path: the caller's own process's `PATH`, or folders it gives, such as the
