@@ -559,10 +559,26 @@ Mac driver, which needs the window server's services
 ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)).
 The rules every Wine program at build is given for it (clarified
 2026-12-11, from the spike and M6e's check in a Screen Slots login, where
-denied them `wineboot` exits 53 and the next program hangs): every
-`mach-lookup`, `iokit-open` and `ipc-posix-shm`. They're as narrow as the
-check could make them; what was tried is in
-[isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox).
+denied them `wineboot` exits 53 and the next program hangs):
+
+- **every `mach-lookup`**: a list of the window server's, Launch Services',
+  preferences', fonts', the pasteboard's, input methods', audio's and
+  the other services an AppKit program looks up let `wineboot` finish
+  but left Notepad running with no window, so it isn't narrowed;
+- **`iokit-open` of the graphics' and window server's user clients**:
+  `IOSurfaceRootUserClient`, `AGXDeviceUserClient`,
+  `AGXSharedUserClient`, `IOAccelerator`, `AppleGraphicsControlClient`,
+  `IOFramebufferSharedUserClient`, `AppleMGPUPowerControlClient`,
+  `RootDomainUserClient` and `IOHIDParamUserClient`;
+- **`ipc-posix-shm`** named starting `wine` or `/wine`, and macOS's
+  `apple.shm.notification_center`, `apple.cfprefs.…` and
+  `com.apple.AppleDatabaseChanged`.
+
+They're as narrow as M6e's check could make them: with them, `wineboot`
+with the Mac driver finishes, and Notepad shows its window, takes typing
+and quits, in the step's sandbox. A program that needs more (Direct3D
+through DXMT or DXVK, an installer's own) may show what's missing, to
+be added here.
 
 At launch, Wine's session is a started server too, or a `RUN`'s own:
 

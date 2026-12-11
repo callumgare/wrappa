@@ -86,8 +86,14 @@ struct WineAtBuild: Sendable {
   /// window needs.
   static let windowServerRules = """
     (allow mach-lookup)
-    (allow iokit-open)
-    (allow ipc-posix-shm)
+    (allow iokit-open (iokit-user-client-class
+      "IOSurfaceRootUserClient" "AGXDeviceUserClient" "AGXSharedUserClient" "IOAccelerator"
+      "AppleGraphicsControlClient" "IOFramebufferSharedUserClient"
+      "AppleMGPUPowerControlClient" "RootDomainUserClient" "IOHIDParamUserClient"))
+    (allow ipc-posix-shm
+      (ipc-posix-name-prefix "wine") (ipc-posix-name-prefix "/wine")
+      (ipc-posix-name "apple.shm.notification_center") (ipc-posix-name-prefix "apple.cfprefs.")
+      (ipc-posix-name "com.apple.AppleDatabaseChanged"))
     """
 
   static var rules: String { serverRules + "\n" + windowServerRules }
