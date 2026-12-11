@@ -70,8 +70,13 @@ package actor SetAsides {
   package func putBack() -> [String] {
     var failed: [String] = []
     for (original, aside, entry) in moved.reversed() {
-      if let problem = Self.putBack(aside, at: original) {
+      switch Self.putBack(aside, at: original) {
+      case .back: break
+      case .failed(let problem):
         failed.append(problem)
+        continue
+      case .onAnotherDevice(let found):
+        failed.append(Self.stillAside(original, aside, found))
         continue
       }
       if let entry { try? FileManager.default.removeItem(at: entry) }
@@ -80,25 +85,47 @@ package actor SetAsides {
     return failed
   }
 
-  /// Puts one back: what's at its original path removed, then it renamed there. Nil when
-  /// it's back; what failed otherwise.
-  private static func putBack(_ aside: URL, at original: URL) -> String? {
+  /// What putting one back came to.
+  enum PutBack: Equatable {
+    case back
+    /// What failed.
+    case failed(String)
+    /// What's at its original path is, or holds, the path given, on another volume:
+    /// nothing was removed, and it's still set aside.
+    case onAnotherDevice(String)
+  }
+
+  /// Puts one back: what's at its original path removed, never crossing onto another
+  /// volume, then it renamed there.
+  static func putBack(
+    _ aside: URL, at original: URL, device: OneDeviceRemoval.Device = OneDeviceRemoval.device
+  ) -> PutBack {
+    let path = original.path(percentEncoded: false)
     var info = stat()
-    if lstat(original.path(percentEncoded: false), &info) == 0 {
+    if lstat(path, &info) == 0 {
       do {
-        try FileManager.default.removeItem(at: original)
+        try OneDeviceRemoval.remove(path, device: device)
+      } catch let found as OneDeviceRemoval.OnAnotherDevice {
+        return .onAnotherDevice(found.path)
       } catch {
-        return "\(original.path(percentEncoded: false)) couldn't be cleared to put back what "
-          + "was set aside: \(error.localizedDescription)"
+        return .failed("\(path) couldn't be cleared to put back what was set aside: \(error)")
       }
     }
     do {
       try FileManager.default.moveItem(at: aside, to: original)
     } catch {
-      return "what was set aside at \(original.path(percentEncoded: false)) couldn't be put "
-        + "back: \(error.localizedDescription)"
+      return .failed(
+        "what was set aside at \(path) couldn't be put back: \(error.localizedDescription)")
     }
-    return nil
+    return .back
+  }
+
+  /// Why one is still set aside: what's at its path is on another volume, or holds one.
+  static func stillAside(_ original: URL, _ aside: URL, _ found: String) -> String {
+    let path = original.path(percentEncoded: false)
+    return "\(path) is still set aside at \(aside.path(percentEncoded: false)): \(found) is on "
+      + "another volume (a mount point left attached), so what's at \(path) isn't removed to "
+      + "put it back"
   }
 
   /// Writes a journal entry, whole, before what it records is moved: written beside under
@@ -123,9 +150,12 @@ package actor SetAsides {
   /// records: each entry whose launch isn't still running (its session's `session.lock`
   /// held), its set-aside sibling put in place of whatever is at its original path, then
   /// the entry cleared. An entry whose sibling is gone has nothing to put back, and is
-  /// cleared. `contents` is the store's folder, which each path must be in. What was done
-  /// and what failed, each a line for the launch's log.
-  package static func recover(_ journal: URL, contents: URL) -> [String] {
+  /// cleared. `contents` is the store's folder, which each path must be in. What's at an
+  /// original path that is, or holds, a mount point (`device` says) isn't removed, and its
+  /// entry is kept. What was done and what failed, each a line for the launch's log.
+  package static func recover(
+    _ journal: URL, contents: URL, device: OneDeviceRemoval.Device = OneDeviceRemoval.device
+  ) -> [String] {
     let names =
       (try? FileManager.default.contentsOfDirectory(atPath: journal.path(percentEncoded: false)))
       ?? []
@@ -164,8 +194,15 @@ package actor SetAsides {
         try? FileManager.default.removeItem(at: entry)
         continue
       }
-      if let problem = putBack(asideURL, at: originalURL) {
+      switch putBack(asideURL, at: originalURL, device: device) {
+      case .back: break
+      case .failed(let problem):
         lines.append("a launch that ended early set \(original) aside: \(problem)")
+        continue
+      case .onAnotherDevice(let found):
+        lines.append(
+          "warning: a launch that ended early set \(original) aside, and "
+            + stillAside(originalURL, asideURL, found))
         continue
       }
       try? FileManager.default.removeItem(at: entry)

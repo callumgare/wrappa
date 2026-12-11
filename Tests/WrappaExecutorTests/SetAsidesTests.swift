@@ -123,6 +123,40 @@ import Testing
     #expect(entries(journal).isEmpty)
   }
 
+  /// What's at the path holds a volume the crash left attached: nothing's removed, what
+  /// was set aside stays aside, and the record is kept, with a warning saying where.
+  /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - never crossing onto another volume
+  @Test func aMountPointLeftAtThePathIsntRemoved() async throws {
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let config = contents.appending(path: "config")
+    try await SetAsides().setAside(
+      config, journal: SetAsideJournal(folder: journal, session: session))
+    let mount = config.appending(path: "volume")
+    try FileManager.default.createDirectory(at: mount, withIntermediateDirectories: true)
+    try Data("on the volume\n".utf8).write(to: mount.appending(path: "file.txt"))
+    let mounted = mount.path(percentEncoded: false)
+    let device: OneDeviceRemoval.Device = { path in
+      guard let real = OneDeviceRemoval.device(path) else { return nil }
+      return path == mounted || path.hasPrefix(mounted + "/") ? real &+ 1 : real
+    }
+
+    let lines = SetAsides.recover(journal, contents: contents, device: device)
+    #expect(lines.count == 1)
+    #expect(lines.first?.hasPrefix("warning: ") == true)
+    #expect(
+      lines.first?.contains("still set aside at \(contents.path(percentEncoded: false))") == true)
+    #expect(
+      FileManager.default.fileExists(
+        atPath: mount.appending(path: "file.txt").path(percentEncoded: false)))
+    #expect(entries(journal).count == 1)
+    let names = try FileManager.default.contentsOfDirectory(
+      atPath: contents.path(percentEncoded: false))
+    #expect(names.contains { $0.hasPrefix(".config\(SetAsides.marker)") })
+  }
+
   /// A record naming a path outside its store's folder puts nothing back.
   @Test func aRecordOutsideItsStoreIsLeft() async throws {
     let folders = try store()

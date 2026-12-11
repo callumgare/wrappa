@@ -847,6 +847,14 @@ a code instruction's work
   folder itself, which an older launch may have set aside, is put back
   (clarified 2026-12-11). A build needs
   none, as its tree is thrown away when it ends.
+- **Putting back never crosses onto another volume** (clarified
+  2026-12-11), at build, at launch and after a crash alike. What's at the
+  path is removed only if none of it is on another volume than the folder
+  it's in: if it is a mount point, or holds one (a volume a crash left
+  attached there), nothing is removed, what was set aside stays where it
+  was moved, and the record is kept, with a warning in the log naming
+  where it is and why. Recovery runs none of the type's `remove` steps
+  ([extension-points.md § "REGISTER MOUNT-TYPE"](extension-points.md#register-mount-type)).
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
   needs reach, in a folder they let it write but never that folder

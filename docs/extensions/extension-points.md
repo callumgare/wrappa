@@ -735,7 +735,13 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   as what's set aside is recorded in its store first, and the next launch
   puts back what a launch that crashed left
   ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside);
-  clarified 2026-12-11). It's the one exception to "a
+  clarified 2026-12-11). Putting back after a crash runs none of the
+  type's `remove` steps, as the handling that placed the mount ended with
+  the crash: what is in place of the target is removed (never crossing
+  onto another volume) and what was set aside renamed back, so anything
+  those steps would have saved from the crashed launch (changes written
+  through the mount, copied back to where they're kept) is lost
+  (clarified 2026-12-11). It's the one exception to "a
   mount never hides a file"
   ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)),
   for a type that replaces a folder (a link to a store in place of the
