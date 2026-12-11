@@ -1,0 +1,16 @@
+USE ./modules/net.wrappfile
+APP --default-id=com.example.watchable-launch-error-watch-fails-after-its-step
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL up
+    PARAM p --kind=process
+    ON NET::PORT-OPEN 8123
+  END
+  START --monitor-process=up $HELPER --tag=server-$RUN sleep 300 AS server
+  TRY
+    RUN $HELPER --tag=main-$RUN sleep 300
+  ELSE
+    RUN touch "$HOME/caught.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

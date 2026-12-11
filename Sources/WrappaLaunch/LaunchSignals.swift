@@ -139,6 +139,11 @@ struct LaunchSignalState: Sendable {
   /// How each step a signal ended was ended: by its `--done-when` (true), its
   /// `--fail-when`, and which signal.
   var endedBy: [Int: (done: Bool, signal: String)] = [:]
+  /// Each step a registered watchable's watch failed while it ran, by number: why. The
+  /// step is ended, and fails with it (docs/extensions/extension-protocol.md § "Watching").
+  var watchFailures: [Int: String] = [:]
+  /// The `START`s waiting for their `--ready-when`, by step: what each waits on.
+  var readyWaits: [Int: UUID] = [:]
   var failWhens: [UUID: FailWhen] = [:]
 }
 

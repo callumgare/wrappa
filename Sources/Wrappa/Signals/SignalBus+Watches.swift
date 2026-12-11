@@ -27,7 +27,7 @@ struct BusWatching: Sendable {
 extension SignalBus {
   func watchProbe(
     _ registered: RegisteredWatcher, at location: SourceLocation,
-    params: [String: MonitoredProcess]
+    params: [String: MonitoredProcess], step: Int?
   ) throws(Problem) -> any WatcherProbe {
     guard let implementation = registered.handler.implementation, let watching else {
       throw Problem(
@@ -65,10 +65,9 @@ extension SignalBus {
         registered.needs, implementation, access: watching.access,
         searchPath: watching.searchPath)
     } catch {
-      fail(
-        SignalFailure(
-          message: "the watchable \(registered.name)'s watch: its handler couldn't start: "
-            + "\(error)"))
+      watchFailed(
+        "the watchable \(registered.name)'s watch: its handler couldn't start: \(error)",
+        step: step)
       made = nil
     }
     let watch = HandlerWatch(
@@ -85,7 +84,7 @@ extension SignalBus {
         unwatchLimit: watching.unwatchLimit,
         output: { line in log(.info, "\(shown): \(line)") },
         warn: { message in log(.warning, message) },
-        failed: { message in Task { await self.fail(SignalFailure(message: message)) } }))
+        failed: { message in Task { await self.watchFailed(message, step: step) } }))
     // One that couldn't start has failed already: it's never begun.
     guard made != nil else { return HandlerWatchProbe(watch) }
     handlerWatches.append(watch)
@@ -140,6 +139,14 @@ extension SignalBus {
         exact: implementation.exact + links),
       resolver.stepSearchPath(programs: programs)
     )
+  }
+
+  /// docs/extensions/extension-protocol.md § "Watching" - a watch that fails while the
+  /// step that armed its signal runs fails that step; once that step has finished (or for
+  /// a signal no step armed), it fails the build, naming no step.
+  func watchFailed(_ message: String, step: Int?) {
+    let armedByStepRunning = step != nil && step == stepRunning
+    fail(SignalFailure(message: message, ofTheBuild: !armedByStepRunning))
   }
 
   /// Each watch's end, once the build is done with them: what's armed is disarmed, its

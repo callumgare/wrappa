@@ -114,7 +114,7 @@ extension Builder {
   /// What the build fails with when its signals fail it: naming the `START` whose
   /// `--fail-when` triggered, or else the step running then, if any.
   func signalError(_ failure: SignalFailure, running: BuildEvent.Step?) -> WrappaError {
-    guard let step = failure.step ?? running else {
+    guard !failure.ofTheBuild, let step = failure.step ?? running else {
       return WrappaError(code: .stepFailed, summary: failure.message)
     }
     return WrappaError(

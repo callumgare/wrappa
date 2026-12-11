@@ -31,7 +31,8 @@ extension LaunchSession {
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
     watchForTheFirstWindow()
-    let ready = try armStart(options, pid: process.pid, monitored: monitored, at: node)
+    let ready = try armStart(
+      options, pid: process.pid, monitored: monitored, step: step, at: node)
     // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
     // armed before it runs anything.
     process.resume()
@@ -41,7 +42,7 @@ extension LaunchSession {
       self.processEnded(process.pid)
     }
     if let ready {
-      try await waitUntilReady(node, ready) {
+      try await waitUntilReady(node, ready, step: step) {
         _ = await process.exit()
         await process.waitForOutput(SpawnedProcess.outputGrace)
       }
@@ -54,7 +55,7 @@ extension LaunchSession {
   /// `--ready-when` to wait for, if any.
   func armStart(
     _ options: [(String, LaunchSignalDecl)], pid: pid_t, monitored: MonitoredProcess,
-    at node: LaunchNode
+    step: Int, at node: LaunchNode
   ) throws(LaunchFailure) -> (id: UUID, signal: String)? {
     var ready: (id: UUID, signal: String)?
     for (role, decl) in options {
@@ -64,20 +65,22 @@ extension LaunchSession {
         if let watcher = decl.watcher {
           try arm(
             decl.key, watcher, owner: .process(pid), params: params, endsWith: monitored,
-            at: node)
+            step: step, at: node)
         }
       case "fail-when":
         let id = UUID()
         if decl.processParam != nil, let watcher = decl.watcher {
           try arm(
-            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored, at: node)
+            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored,
+            step: step, at: node)
         }
         signals.failWhens[id] = FailWhen(key: decl.key, signal: decl.name, node: node, pid: pid)
       case "ready-when":
         let id = signals.watchers.expect([decl.key])
         if decl.processParam != nil, let watcher = decl.watcher {
           try arm(
-            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored, at: node)
+            decl.key, watcher, owner: .once(id), params: params, endsWith: monitored,
+            step: step, at: node)
         }
         ready = (id, decl.name)
       default: continue
@@ -89,10 +92,12 @@ extension LaunchSession {
   /// docs/wrappfile/instructions.md § "START" - `--ready-when`: the step ends at its
   /// signal's first trigger; one whose process ends first fails.
   func waitUntilReady(
-    _ node: LaunchNode, _ ready: (id: UUID, signal: String),
+    _ node: LaunchNode, _ ready: (id: UUID, signal: String), step: Int,
     ended: @escaping @Sendable () async -> Void
   ) async throws(LaunchFailure) {
     let id = ready.id
+    signals.readyWaits[step] = id
+    defer { signals.readyWaits[step] = nil }
     let ender = Task {
       await ended()
       self.poll()
@@ -105,6 +110,11 @@ extension LaunchSession {
     ender.cancel()
     if quitSignal != nil { return }
     if let sideFailure { throw sideFailure }
+    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed while
+    // it waited.
+    if let message = signals.watchFailures.removeValue(forKey: step) {
+      throw failure(node, message)
+    }
     guard heard != nil else {
       throw failure(
         node,

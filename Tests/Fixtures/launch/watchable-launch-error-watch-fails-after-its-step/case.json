@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - a watch that fails once the step that armed its signal has finished fails the launch, not the step running then, so no TRY around that step catches it"
+  ],
+  "about": "A START arms its --monitor-process signal, watched by a registered watchable, and finishes; while a RUN in a TRY sleeps, the watch ends by itself. That fails the launch: the TRY's ELSE doesn't run, nor does the step after it, and the error window names why.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["server-$RUN", "main-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

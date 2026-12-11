@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - a watch that fails while the step that armed its signal runs fails that step, which a TRY catches, at launch as in a build",
+    "docs/wrappfile/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped and its ELSE runs, in place of the launch failing"
+  ],
+  "about": "In a TRY, a RUN arms its --done-when signal, watched by a registered watchable whose watch ends by itself at once: the RUN is ended and fails, the rest of the TRY's body is skipped, its ELSE reads the RUN's line and why, and the launch goes on, exiting 0.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "after": {"not-running": ["main-$RUN"]},
+  "rules-script": {"modules/bin/port-open": "rules.json"}
+}

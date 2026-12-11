@@ -12,7 +12,7 @@ import WrappaValues
 extension LaunchSession {
   /// The watch of a watcher the plan recorded with its `handler`.
   func watchProbe(
-    _ watcher: JSONValue, params: [String: MonitoredProcess], at node: LaunchNode
+    _ watcher: JSONValue, params: [String: MonitoredProcess], step: Int?, at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
     guard let program = watcher["handler"]?["program"]?.stringValue else {
       throw failure(node, "its watcher's handler isn't in the app")
@@ -53,12 +53,32 @@ extension LaunchSession {
         output: { line in log?.line("\(named): \(line)") },
         warn: { message in log?.line("warning: \(message)") },
         failed: { message in
-          Task { await self.failLaunch(LaunchFailure(message, step: at)) }
+          Task { await self.watchFailed(message, step: step, at: at) }
         }))
     handlerWatches.append(watch)
     log?.line("\(node.named): \(named) is watching")
     watch.begin()
     return HandlerWatchProbe(watch)
+  }
+
+  /// docs/extensions/extension-protocol.md § "Watching" - a watch that fails while the
+  /// step that armed its signal runs fails that step, which a `TRY` can catch: it's ended,
+  /// as its `--fail-when` would end it, and fails naming why. Once that step has finished
+  /// (or for a signal no step armed), it fails the launch.
+  func watchFailed(_ message: String, step: Int?, at: PlanLocation) {
+    if let step, signals.watchFailures[step] == nil {
+      if runnerSteps[step] != nil || running[step] != nil {
+        signals.watchFailures[step] = message
+        endRunningStep(step)
+        return
+      }
+      if let id = signals.readyWaits[step] {
+        signals.watchFailures[step] = message
+        cancelWait(id)
+        return
+      }
+    }
+    failLaunch(LaunchFailure(message, step: at))
   }
 
   /// Each watch's end, once the launch is done with them: `unwatch` sent, if it wasn't,

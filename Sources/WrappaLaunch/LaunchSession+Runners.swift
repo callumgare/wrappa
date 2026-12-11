@@ -174,6 +174,10 @@ extension LaunchSession {
     signals.endings[number] = nil
     await waitForBodies(of: Set(options.map(\.1.key)))
     if quitSignal != nil { return }
+    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed.
+    if let message = signals.watchFailures.removeValue(forKey: number) {
+      throw failure(node, message)
+    }
     if let (done, signal) = signals.endedBy.removeValue(forKey: number) {
       if done { return }
       throw failure(node, "its --fail-when signal \(signal) triggered, so it was ended")
@@ -261,9 +265,9 @@ extension LaunchSession {
       _ = await runner.wait()
       await self.processEnded(pid)
     }
-    let ready = try armStart(options, pid: pid, monitored: monitored, at: node)
+    let ready = try armStart(options, pid: pid, monitored: monitored, step: number, at: node)
     if let ready {
-      try await waitUntilReady(node, ready) { _ = await runner.wait() }
+      try await waitUntilReady(node, ready, step: number) { _ = await runner.wait() }
     } else if step.json["ready"]?.boolValue == true {
       let ready = await withTaskCancellationHandler {
         await runner.waitReady()

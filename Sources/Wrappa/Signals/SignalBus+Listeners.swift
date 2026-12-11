@@ -9,7 +9,8 @@ import WrappaValues
 // hearing them (docs/wrappfile/states-and-signals.md § "Signals").
 extension SignalBus {
   func makeProbe(
-    _ watcher: PlannedWatcher, key: String, contents: URL?, params: [String: MonitoredProcess]
+    _ watcher: PlannedWatcher, key: String, contents: URL?, params: [String: MonitoredProcess],
+    step: Int? = nil
   ) throws(Problem) -> any WatcherProbe {
     func path(_ tagged: JSONValue) throws(Problem) -> (URL, String) {
       let value = try ReachedValues.evaluate(tagged, at: watcher.at) { name in
@@ -72,7 +73,7 @@ extension SignalBus {
     case .quiet:
       throw Problem(check: "wrong-kind", message: "QUIET watches no file", location: nil)
     case .registered(let registered):
-      return try watchProbe(registered, at: watcher.at, params: params)
+      return try watchProbe(registered, at: watcher.at, params: params, step: step)
     }
   }
 

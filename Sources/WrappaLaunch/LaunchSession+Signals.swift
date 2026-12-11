@@ -28,10 +28,11 @@ extension LaunchSession {
 
   /// Arms a watcher for `key`, its paths worked out now with `params` given; a `QUIET`
   /// listens to its signals by their names.
+  /// `step` is the step arming it, if one does: a `RUN`'s or a `START`'s.
   func arm(
     _ key: String, _ watcher: JSONValue, owner: LaunchArmOwner,
     params: [String: MonitoredProcess] = [:], endsWith: MonitoredProcess? = nil,
-    at node: LaunchNode
+    step: Int? = nil, at node: LaunchNode
   ) throws(LaunchFailure) {
     if watcher["watchable"]?.stringValue == "QUIET" {
       let names = watcher["signals"]?.arrayValue?.compactMap(\.stringValue) ?? []
@@ -40,7 +41,9 @@ extension LaunchSession {
         seconds: watcher["for"]?.numberValue ?? 0)
       return
     }
-    let probe = try makeProbe(watcher, key: key, params: params, at: node)
+    var arming = step
+    if case .step(let number) = owner { arming = number }
+    let probe = try makeProbe(watcher, key: key, params: params, step: arming, at: node)
     signals.watchers.add(
       .init(key: key, owner: owner, probe: probe, endsWith: endsWith, at: node.at))
   }
@@ -51,7 +54,8 @@ extension LaunchSession {
   /// that process's, whose bodies its `STOP` or `WAIT` waits for
   /// (docs/wrappfile/states-and-signals.md § "Watching a process").
   private func makeProbe(
-    _ watcher: JSONValue, key: String, params: [String: MonitoredProcess], at node: LaunchNode
+    _ watcher: JSONValue, key: String, params: [String: MonitoredProcess], step: Int?,
+    at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
     func reads(_ process: (AliveProcess) -> Bool) {
       for index in alive.indices where process(alive[index]) {
@@ -128,7 +132,9 @@ extension LaunchSession {
       reads { $0.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
     default:
-      if watcher["handler"] != nil { return try watchProbe(watcher, params: params, at: node) }
+      if watcher["handler"] != nil {
+        return try watchProbe(watcher, params: params, step: step, at: node)
+      }
       throw failure(node, "its watcher can't be read: \(watcher.jsonText)")
     }
   }

@@ -700,6 +700,16 @@ then, each time a signal it's the watcher of is
 - **A `watch` that ends by itself**, with a response or an `error`, before
   `unwatch` fails what armed the signal: a watcher can't stop watching on
   its own, as a signal stays armed until what armed it ends.
+- **What a failed watch fails**, in a build and at launch alike (clarified
+  2026-12-11): a watch that fails (a `trigger` whose data doesn't fit, one
+  that ends by itself, one that can't start) while the step that armed its
+  signal is still running fails that step: it's ended, as its
+  `--fail-when` would end it, and fails naming why, which at launch a
+  [`TRY`](../wrappfile/instructions.md#try) around it catches. Once that
+  step has finished (a `START`'s `--monitor-process`, after it started),
+  or for a signal armed by its declaration, it fails the build or launch
+  itself, naming no step: not the step running then, which didn't arm it,
+  so no `TRY` around that step catches it.
 
 ## The handler's requests
 

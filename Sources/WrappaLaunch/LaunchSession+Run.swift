@@ -88,6 +88,10 @@ extension LaunchSession {
   ) throws(LaunchFailure) -> Flow {
     if quitSignal != nil { return .quit }
     if let sideFailure { throw sideFailure }
+    // docs/extensions/extension-protocol.md § "Watching" - a watch it armed failed.
+    if let message = signals.watchFailures.removeValue(forKey: step) {
+      throw failure(node, message)
+    }
     // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - --done-when
     // ends it as a success, --fail-when as a failure no command's status gives.
     if let (done, signal) = signals.endedBy.removeValue(forKey: step) {

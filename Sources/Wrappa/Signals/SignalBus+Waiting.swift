@@ -43,6 +43,7 @@ extension SignalBus {
   /// What cancels the step running, which a failure does.
   func running(_ cancel: (@Sendable () -> Void)?) {
     cancelRunning = cancel
+    if cancel == nil { stepRunning = nil }
     if failure != nil { cancel?() }
   }
 

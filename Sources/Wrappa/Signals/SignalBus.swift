@@ -29,6 +29,10 @@ struct SignalFailure: Error, Sendable {
   var message: String
   /// The step it's about: a `START`'s, for its `--fail-when`; nil for the step running.
   var step: BuildEvent.Step?
+  /// Whether it's the build's own, no step's: a watch that failed once the step that
+  /// armed its signal had finished, or one armed by its declaration
+  /// (docs/extensions/extension-protocol.md § "Watching").
+  var ofTheBuild = false
 }
 
 /// One build's signals as it runs: its watchers, polled, the triggers they find heard by
@@ -56,6 +60,8 @@ actor SignalBus {
   /// The number of the step started last: an `ON` hears what happens while the steps it
   /// listens through run.
   var step = 0
+  /// The step running now, if one is: from its start until it has finished.
+  var stepRunning: Int?
   var processes: [String: MonitoredProcess] = [:]
   /// The triggers waiting, each with the moment it comes from, which the triggers `ON`s
   /// make on hearing it share.
@@ -137,12 +143,14 @@ actor SignalBus {
 
   func stepStarted(_ number: Int) {
     step = number
+    stepRunning = number
   }
 
   /// A step has ended: every watcher read again, its own a last time, then disarmed
   /// (docs/wrappfile/states-and-signals.md § "Watching a process" - a step ends only once
   /// its signals' `ON`s are done).
   func stepFinished(_ number: Int) {
+    if stepRunning == number { stepRunning = nil }
     poll(finalFor: .step(number))
     watchers.disarm { $0.owner == .step(number) }
   }
@@ -222,8 +230,11 @@ actor SignalBus {
   ) {
     // QUIET is armed while any of its signals is: it's worked out as they're polled.
     if case .quiet = watcher.kind { return }
+    var arming = stepRunning
+    if case .step(let number) = owner { arming = number }
     do {
-      let probe = try makeProbe(watcher, key: key, contents: contents, params: params)
+      let probe = try makeProbe(
+        watcher, key: key, contents: contents, params: params, step: arming)
       watchers.add(
         BuildWatcher(
           key: key, owner: owner, probe: probe, endsWith: endsWith, contents: contents,

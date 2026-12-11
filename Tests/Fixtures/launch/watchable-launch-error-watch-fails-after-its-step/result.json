@@ -1,0 +1,13 @@
+{
+  "files": {
+    "$HOME/caught.txt": {"$absent": true},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "message": {"$matches": "ended by itself"}},
+      {"kind": "finished"}
+    ]}
+  ]
+}
