@@ -73,12 +73,8 @@ extension Planning {
   /// The values a branch not taken declares: in the stage, with no value, so reading one
   /// is an error; or unknown, when nothing decided the branch.
   private mutating func markUntaken(_ nodes: [BoundNode], known: Bool) {
-    // On a deep stack, as a chain of uses is followed as deep as it goes.
-    let planning = self
-    let declared = DeepStack.run {
-      var seen: Set<String> = []
-      return planning.untakenDeclarations(nodes, prefix: "", seen: &seen)
-    }
+    var seen: Set<String> = []
+    let declared = untakenDeclarations(nodes, prefix: "", seen: &seen, uses: 0)
     for (key, keyword, location) in declared {
       guard scope.names[key] == nil else { continue }
       let id = declID(location)
@@ -98,9 +94,11 @@ extension Planning {
   /// The values nodes declare, in their `IF`s and `LAYER-HINT`s, and through the custom
   /// instructions they use, a module's under its name. Each instruction's body is read once
   /// under each prefix: `seen` holds those read, so a cycle ends, and one used many times
-  /// over, in each branch of an `IF`, isn't read again for each way to reach it.
+  /// over, in each branch of an `IF`, isn't read again for each way to reach it. Every
+  /// eighth use deep it goes on on a deep stack, as a chain of uses is followed as deep as
+  /// it goes, so a shallow one, as most are, never pays for a thread.
   private func untakenDeclarations(
-    _ nodes: [BoundNode], prefix: String, seen: inout Set<String>
+    _ nodes: [BoundNode], prefix: String, seen: inout Set<String>, uses: Int
   ) -> [(String, String, SourceLocation)] {
     var found: [(String, String, SourceLocation)] = []
     for node in nodes {
@@ -110,9 +108,21 @@ extension Planning {
         let parts = name.components(separatedBy: "::").dropLast()
         let inner =
           definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
-        if seen.insert("\(id)|\(prefix + inner)").inserted {
-          found += untakenDeclarations(
-            definition.node.body ?? [], prefix: prefix + inner, seen: &seen)
+        guard seen.insert("\(id)|\(prefix + inner)").inserted else { continue }
+        let body = definition.node.body ?? []
+        if (uses + 1) % 8 == 0 {
+          let planning = self
+          let before = seen
+          let (deep, after) = DeepStack.run {
+            var seen = before
+            let found = planning.untakenDeclarations(
+              body, prefix: prefix + inner, seen: &seen, uses: uses + 1)
+            return (found, seen)
+          }
+          found += deep
+          seen = after
+        } else {
+          found += untakenDeclarations(body, prefix: prefix + inner, seen: &seen, uses: uses + 1)
         }
         continue
       }
@@ -127,7 +137,7 @@ extension Planning {
           ))
       case "IF", "LAYER-HINT":
         for body in [node.body ?? []] + node.branches {
-          found += untakenDeclarations(body, prefix: prefix, seen: &seen)
+          found += untakenDeclarations(body, prefix: prefix, seen: &seen, uses: uses)
         }
       default:
         continue
