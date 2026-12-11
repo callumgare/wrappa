@@ -3,9 +3,8 @@ import Foundation
 import WrappaExtensionKit
 
 // The code instructions WINE::PREFIX's block, in the module's Wrappfile, uses: one that
-// checks which form was given, then one for each form (docs/modules/wine.md § "The
-// prefix" - it's a block in the module's Wrappfile, its work done by code instructions it
-// uses).
+// checks which form was given, then one for each form.
+// docs/modules/wine.md § "The prefix" - a block, its work done by code instructions
 
 /// The four forms' options, each a bool.
 private enum Forms {
@@ -141,8 +140,8 @@ struct PrefixPack: WrappaInstruction {
   }
 
   /// How the prefix is imaged: `hdiutil`, or a folder for a test
-  /// (`WRAPPA_TEST_WINE_IMAGES=folder`: docs/implementation-notes.md § "Testing core
-  /// modules").
+  /// (`WRAPPA_TEST_WINE_IMAGES=folder`).
+  /// docs/implementation-notes.md § "Testing core modules"
   static func imaging(_ step: any StepContext) -> any DiskImaging {
     if WineTree.hook("WRAPPA_TEST_WINE_IMAGES", step) == "folder" { return FolderImaging() }
     return HDIUtilImaging()

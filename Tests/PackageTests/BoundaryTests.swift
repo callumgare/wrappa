@@ -16,7 +16,7 @@ import WrappaTestSupport
         "wrappa-launcher", "WrappaLaunch", "WrappaExecutor", "WrappaCoreInstructions",
         "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
         "WrappaLauncherRevision", "WrappaCoreModules", "WrappaTestcoreHandlers",
-        "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
+        "WrappaRosettaHandlers", "RosettaKit", "DiskImages", "WrappaWineHandlers", "WineKit",
       ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
@@ -138,6 +138,7 @@ import WrappaTestSupport
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
         "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
+        "WrappaWineHandlers", "WineKit",
       ])
     #expect(
       package.closure(of: "WrappaTestcoreHandlers") == [

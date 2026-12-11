@@ -63,8 +63,9 @@ REGISTER INSTRUCTION prefix
   END
 END
 
-# A stage for each version, named by its build id (docs/modules/wine.md § "Wine in the
-# app"), as Modules/wine/data/versions.json lists them.
+# A stage for each version, named by its build id, as Modules/wine/data/versions.json
+# lists them.
+# docs/modules/wine.md § "Wine in the app"
 STAGE macfixes-11.23-build7
   INSTALL --version=macfixes-11.23-build7
 END

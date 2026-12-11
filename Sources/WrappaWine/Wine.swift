@@ -6,7 +6,7 @@ import WrappaWineHandlers
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "f5844c3e57e870e5",
+    name: "wine", wrappfile: wrappfile, revision: "1bdf5ff835f80b25",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -76,8 +76,9 @@ public enum Wine: CoreModule {
       END
     END
 
-    # A stage for each version, named by its build id (docs/modules/wine.md § "Wine in the
-    # app"), as Modules/wine/data/versions.json lists them.
+    # A stage for each version, named by its build id, as Modules/wine/data/versions.json
+    # lists them.
+    # docs/modules/wine.md § "Wine in the app"
     STAGE macfixes-11.23-build7
       INSTALL --version=macfixes-11.23-build7
     END
