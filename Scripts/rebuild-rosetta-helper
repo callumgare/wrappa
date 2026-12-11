@@ -1,0 +1,66 @@
+#!/bin/zsh
+# Rebuilds the rosetta module's helper, Modules/rosetta/Install Rosetta.app, from
+# Modules/rosetta/helper/: an x86_64-only program that exits, and its Info.plist
+# (docs/modules/rosetta.md § "The helper"). It's checked in, and
+# Scripts/rebuild-core-modules embeds its files in the module's handlers, so nothing on a
+# Mac that builds an app compiles it. Run it whenever the helper's sources change: the
+# tests fail until it is. It needs Xcode's tools, as a script may; wrappa never does.
+#
+#   Scripts/rebuild-rosetta-helper            builds it, and records what it was built from
+#   Scripts/rebuild-rosetta-helper --check    exits non-zero if it was built from other sources
+#   Scripts/rebuild-rosetta-helper --hash     prints its sources' hash
+set -euo pipefail
+cd "${0:A:h}/.."
+
+sources=(Modules/rosetta/helper/main.c Modules/rosetta/helper/Info.plist Scripts/rebuild-rosetta-helper)
+app="Modules/rosetta/Install Rosetta.app"
+recorded=Modules/rosetta/helper/built-from
+
+# A hash of its sources, each path and its contents, sorted by path: this script among
+# them, as it holds the compiler's flags.
+source_hash() {
+  local file
+  for file in ${(o)sources}; do
+    printf '%s\0' "$file"
+    cat "$file"
+  done | shasum -a 256 | cut -c1-16
+}
+
+case "${1:-}" in
+  --hash)
+    source_hash
+    exit 0
+    ;;
+  --check)
+    current=$(source_hash)
+    built=$(cat $recorded 2>/dev/null || true)
+    if [[ "$current" != "$built" ]]; then
+      print -u2 "error: the Rosetta helper's sources are at $current, but it was built at ${built:-nothing}: run Scripts/rebuild-rosetta-helper"
+      exit 1
+    fi
+    print "the Rosetta helper is current at $current"
+    exit 0
+    ;;
+  "") ;;
+  *)
+    print -u2 "usage: Scripts/rebuild-rosetta-helper [--check | --hash]"
+    exit 2
+    ;;
+esac
+
+scratch=$(mktemp -d)
+trap 'rm -rf $scratch' EXIT
+# x86_64 alone, so Launch Services offers Rosetta when it's opened; stripped, unsigned (the
+# app that carries it signs it, inside out: docs/cli.md § "Signing"). The same sources
+# build the same bytes.
+xcrun clang -arch x86_64 -Os -mmacosx-version-min=11.0 -Wl,-dead_strip \
+  -o $scratch/program Modules/rosetta/helper/main.c
+xcrun strip $scratch/program
+rm -rf $app
+mkdir -p $app/Contents/MacOS
+cp Modules/rosetta/helper/Info.plist $app/Contents/Info.plist
+chmod 644 $app/Contents/Info.plist
+cp $scratch/program "$app/Contents/MacOS/Install Rosetta"
+chmod 755 "$app/Contents/MacOS/Install Rosetta"
+source_hash >$recorded
+print "built $app at $(cat $recorded); now run Scripts/rebuild-core-modules (Scripts/format does)"

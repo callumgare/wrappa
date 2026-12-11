@@ -22,6 +22,33 @@ package protocol CoreWorkHost: Sendable {
   ) async throws -> CoreStartedProgram
   /// A line in the step's log, as a program's standard error is.
   func log(_ line: String)
+  /// What a program handler would have been given as its environment, which the
+  /// programs its work runs get beneath their own.
+  var environment: [String: String] { get }
+  /// Says what a launch is waiting for, in its loading window, or that it no longer
+  /// waits (`nil`): only at launch, and only for a wait on the person
+  /// (docs/app-runtime.md § "The loading and error windows"). Elsewhere it does nothing.
+  func waiting(for text: String?) async
+}
+
+extension CoreWorkHost {
+  package var environment: [String: String] { [:] }
+  package func waiting(for text: String?) async {}
+}
+
+/// A core module's refusal with a check id of its own (docs/cli.md § "Check ids"),
+/// answered as an `error` with `check` beside it, which wrappa reads of a core module's
+/// handlers alone: a third party's refusals are all `refused`.
+package struct CoreRefusal: Error, Sendable, CustomStringConvertible {
+  package var check: String
+  package var message: String
+
+  package init(_ check: String, _ message: String) {
+    self.check = check
+    self.message = message
+  }
+
+  package var description: String { message }
 }
 
 /// A program a core module's work started: its pid, and its end.
@@ -54,6 +81,13 @@ package protocol CoreModuleStepContext: StepContext {
     async throws -> CoreStartedProgram
   /// A line in the step's log.
   func log(_ line: String)
+  /// What a program handler would have been given as its environment: at launch, the
+  /// launch's; at build, its `PATH`, and in a debug build what a test adds.
+  var environment: [String: String] { get }
+  /// Says what a launch is waiting for, in its loading window, or that it no longer
+  /// waits (`nil`): for a wait on the person, at launch alone
+  /// (docs/app-runtime.md § "The loading and error windows").
+  func waiting(for text: String?) async
 }
 
 /// A core module's work context: a work context whose reach outside the tree is checked
@@ -132,6 +166,13 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
 
   func log(_ line: String) {
     host.log(line)
+  }
+
+  var environment: [String: String] { host.environment }
+
+  func waiting(for text: String?) async {
+    guard phase == .launch else { return }
+    await host.waiting(for: text)
   }
 
   /// Where its programs start: the tree, or for a download, which has none, the host's

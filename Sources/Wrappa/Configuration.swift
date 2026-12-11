@@ -37,6 +37,10 @@ public struct Configuration: Sendable {
   /// How often a build's watchers are looked at, in seconds: once a second
   /// (docs/wrappfile/states-and-signals.md § "Signals"); tests look more often.
   package var watchInterval: Double = 1
+  /// What a core module's work is given in its environment at build besides its `PATH`:
+  /// tests' stand-ins, such as `WRAPPA_TEST_ROSETTA`, which a debug build's core modules
+  /// read (docs/implementation-notes.md § "Testing core modules").
+  package var coreModuleEnvironment: [String: String] = [:]
 
   public init(
     coreModules: [any CoreModule.Type] = [],

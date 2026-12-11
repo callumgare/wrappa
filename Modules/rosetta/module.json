@@ -1,0 +1,9 @@
+{
+  "handlers": "Sources/WrappaRosettaHandlers",
+  "revision-sources": ["Sources/WrappaExtensionKit", "Sources/RosettaKit"],
+  "embed": {
+    "folder": "Modules/rosetta/Install Rosetta.app",
+    "into": "Sources/WrappaRosettaHandlers/RosettaHelperFiles.swift",
+    "type": "RosettaHelperFiles"
+  }
+}

@@ -1,5 +1,6 @@
 // Written by Scripts/rebuild-core-modules. Don't edit.
 import WrappaCoreInstructions
+import WrappaRosettaHandlers
 
 #if DEBUG
   import WrappaTestcoreHandlers
@@ -11,10 +12,14 @@ import WrappaCoreInstructions
 package enum CoreModuleTable {
   package static var handlers: CoreHandlerTable {
     var sets: [CoreHandlerSet] = []
+    sets.append(
+      CoreHandlerSet(
+        module: "rosetta", path: "./Handlers/", revision: "36966767809df77c",
+        handlers: RosettaHandlers.handlers))
     #if DEBUG
       sets.append(
         CoreHandlerSet(
-          module: "testcore", path: "./Handlers/", revision: "bc765b6436980c70",
+          module: "testcore", path: "./Handlers/", revision: "dab0d9fdc0aa1912",
           handlers: TestcoreHandlers.handlers))
     #endif
     return CoreHandlerTable(sets)

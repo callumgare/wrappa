@@ -70,14 +70,15 @@ package enum HandlerChannels {
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
     output: (@Sendable (OutputStream, String) -> Void)? = nil,
     temporaryRoot: URL = FileManager.default.temporaryDirectory,
-    helloTimeLimit: Duration = .seconds(10)
+    helloTimeLimit: Duration = .seconds(10),
+    waitingFor: (@Sendable (String?) async -> Void)? = nil
   ) async throws -> any HandlerChannel {
     if let core = implementation.core {
       try Task.checkCancellation()
       return try CoreHandlerSession(
         set: core, implementation: implementation, sandbox: sandbox, environment: environment,
         log: log, output: output,
-        temporaryRoot: temporaryRoot)
+        temporaryRoot: temporaryRoot, waitingFor: waitingFor)
     }
     return try await HandlerProcess.start(
       implementation: implementation, sandbox: sandbox, environment: environment, log: log,

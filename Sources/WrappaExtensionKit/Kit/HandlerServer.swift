@@ -91,6 +91,11 @@ package struct HandlerServer: Sendable {
     do {
       let properties = try await answering(request, peer: peer)
       return HandlerResponse(id: request.id, properties: properties)
+    } catch let refusal as CoreRefusal {
+      // A core module's own check id, which wrappa reads of a core module's handlers alone.
+      var response = HandlerResponse.error(request.id, refusal.message)
+      response.properties["check"] = .string(refusal.check)
+      return response
     } catch {
       return .error(request.id, Self.message(error))
     }
@@ -264,7 +269,8 @@ struct InstructionServer<Instruction: WrappaInstruction> {
     let folder = context?["folder"]?.stringValue.map { URL(fileURLWithPath: $0) }
     let recorder = KitRecordingContext(
       phase: linting ? .lint : .plan, usedIn: usedIn, folder: folder,
-      isProcess: request.properties["process"] != nil)
+      isProcess: request.properties["process"] != nil,
+      states: context?["states"]?.objectValue ?? [:])
     let reads = UnknownReads()
     // A task of its own, which reading a value not known yet cancels.
     let failure: (any Error)? = await Task {

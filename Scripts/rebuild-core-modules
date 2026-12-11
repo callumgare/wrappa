@@ -1,7 +1,10 @@
 #!/bin/zsh
 # Writes the Swift wrappa compiles its core modules into, from each module's folder: its
 # Wrappfile, <name>.wrappfile, and module.json, which names its handlers' target folder
-# ("handlers") and what else its revision covers ("revision-sources"). See
+# ("handlers"), what else its revision covers ("revision-sources"), and optionally a
+# folder of files its handlers carry ("embed": {"folder", "into", "type"}: each file's
+# path, mode and bytes, written as the Swift enum "type" into the file "into", in the
+# handlers' folder; the rosetta module's helper app). See
 # docs/implementation-notes.md § "Core modules: generated Swift".
 #
 #   Modules/<name>/          a core module wrappa ships: its CoreModule type is written to
@@ -23,10 +26,11 @@ cd "${0:A:h}/.."
 table_file=Sources/WrappaCoreModules/CoreModuleTable.swift
 
 # A folder list's hash: each file's path and contents, sorted by path. Dotfiles are left
-# out (.DS_Store).
+# out (.DS_Store), and $skip, a file this script writes from what's hashed already.
+skip=""
 folders_hash() {
   local file
-  find "$@" -type f ! -name '.*' | LC_ALL=C sort | while IFS= read -r file; do
+  find "$@" -type f ! -name '.*' ! -path "${skip:-/}" | LC_ALL=C sort | while IFS= read -r file; do
     printf '%s\0' "$file"
     cat "$file"
   done | shasum -a 256 | cut -c1-16
@@ -83,9 +87,30 @@ check_registers() {
   done
 }
 
+# Writes the Swift for a module's embedded folder: an enum listing each file's path in the
+# folder, its mode and its bytes, base64 (a string literal compiles quickly; an array of
+# bytes doesn't).
+embed() {
+  local folder=$1 type=$2 out=$3 file relative mode
+  {
+    print -r -- "// Written by Scripts/rebuild-core-modules from $folder. Don't edit."
+    print
+    print -r -- "/// The files of \`${folder:t}\`, each by its path in it, its mode and its bytes."
+    print -r -- "enum $type {"
+    print -r -- "  static let files: [(path: String, mode: Int, base64: String)] = ["
+    find $folder -type f ! -name '.*' | LC_ALL=C sort | while IFS= read -r file; do
+      relative=${file#$folder/}
+      mode=$(stat -f '%Lp' "$file")
+      print -r -- "    (\"$relative\", 0o$mode, \"$(base64 -i "$file" | tr -d '\n')\"),"
+    done
+    print -r -- "  ]"
+    print -r -- "}"
+  } >$out
+}
+
 # Writes the generated files into a folder: the table and each module's type.
 generate() {
-  local out=$1 folder name type handlers revision sources debug file uses use
+  local out=$1 folder name type handlers revision sources debug file uses use embedded into used
   local -a table_imports table_sets
   mkdir -p $out/${table_file:h}
   for folder in Modules/*(N/) Tests/CoreModules/*(N/); do
@@ -97,6 +122,18 @@ generate() {
     handlers=$(json_value $folder/module.json handlers)
     [[ -n $handlers && -d $handlers ]] || fail "$folder/module.json names no handlers folder"
     sources=(${(f)"$(json_list $folder/module.json revision-sources)"})
+    embedded=$(json_value $folder/module.json embed.folder)
+    skip=""
+    if [[ -n $embedded ]]; then
+      [[ -d $embedded ]] || fail "$folder/module.json embeds $embedded, which isn't a folder"
+      into=$(json_value $folder/module.json embed.into)
+      [[ $into == $handlers/* ]] || fail "$folder/module.json embeds into $into, outside $handlers"
+      mkdir -p $out/${into:h}
+      embed $embedded $(json_value $folder/module.json embed.type) $out/$into
+      # What it writes is made from the module's folder, hashed already, so the revision
+      # doesn't depend on whether it was written yet.
+      skip=$into
+    fi
     revision=$(folders_hash $folder $handlers $sources)
     check_registers $file
     grep -q '"""#' $file && fail "$file holds \"\"\"#, which its Swift can't"
@@ -152,7 +189,9 @@ generate() {
         print -r -- "  public static let source = CoreModuleSource("
         print -r -- "    name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
         print -r -- "    handlers: ${type}Handlers.handlers,"
-        print -r -- "    uses: [${(j:, :)${uses/%/.self}}])"
+        used=""
+        for use in $uses; do used+="${used:+, }$(type_name $use).self"; done
+        print -r -- "    uses: [$used])"
         print
         print -r -- "  static let wrappfile = #\"\"\""
         cat $file

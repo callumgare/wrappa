@@ -61,6 +61,15 @@ package protocol LaunchUI: Sendable {
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool
   /// The launch has ended, and the launcher is about to exit.
   func finished(_ outcome: LaunchOutcome) async
+  /// What the loading window says the launch is waiting for, or that it no longer says
+  /// (`nil`): only where a core module says so, for a wait on the person
+  /// (docs/app-runtime.md § "The loading and error windows").
+  func showWaiting(_ text: String?) async
+}
+
+extension LaunchUI {
+  /// Shows nothing: for a UI that has no loading window.
+  package func showWaiting(_ text: String?) async {}
 }
 
 /// A UI that shows nothing and records what it was asked, one JSON object a line, to a
@@ -97,6 +106,10 @@ package final class RecordingUI: LaunchUI, @unchecked Sendable {
 
   package func finished(_ outcome: LaunchOutcome) async {
     record(["kind": "finished", "exit-status": .number(Double(outcome.exitStatus))])
+  }
+
+  package func showWaiting(_ text: String?) async {
+    record(["kind": "waiting", "text": text.map(JSONValue.string) ?? .null])
   }
 
   private func record(_ line: JSONValue) {

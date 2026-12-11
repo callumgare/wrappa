@@ -170,6 +170,11 @@ final class HandlerHost: Sendable {
         "handler-failed", "the handler \(implementation.shown) couldn't be asked: \(error)")
     }
     if let error = answer.error {
+      // A core module's refusal may carry a check id of its own (docs/cli.md § "Check ids"),
+      // its message its own; a third party's is always `refused`.
+      if implementation.core != nil, let check = answer.response["check"]?.stringValue {
+        throw HandlerFailure(check, error)
+      }
       var message = "the handler \(implementation.shown) refused \(action): \(error)"
       if !answer.lastLines.isEmpty {
         message +=

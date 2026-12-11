@@ -18,7 +18,9 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   let sandbox: HandlerSandbox?
   /// What a program's handler would have been given as its environment, which the
   /// programs its work runs get beneath their own: a launch's `WRAPPA_LAUNCH` among it.
-  let environment: [String: String]
+  package let environment: [String: String]
+  /// Tells the launch's loading window what it waits for: a launch's alone.
+  let waitingFor: (@Sendable (String?) async -> Void)?
   let temporary: URL
   let log: @Sendable (String) -> Void
   let output: (@Sendable (OutputStream, String) -> Void)?
@@ -37,9 +39,11 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   package init(
     set: CoreHandlerSet, implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
-    output: (@Sendable (OutputStream, String) -> Void)?, temporaryRoot: URL
+    output: (@Sendable (OutputStream, String) -> Void)?, temporaryRoot: URL,
+    waitingFor: (@Sendable (String?) async -> Void)? = nil
   ) throws {
     coreSet = set
+    self.waitingFor = waitingFor
     self.implementation = implementation
     self.sandbox = sandbox
     self.environment = environment
@@ -196,6 +200,10 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
 
   package func log(_ line: String) {
     outputLine(line)
+  }
+
+  package func waiting(for text: String?) async {
+    await waitingFor?(text)
   }
 
   /// A program started as a program handler's work would start it: in its sandbox, with

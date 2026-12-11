@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import WrappaExtensionKit
+import WrappaRosetta
 import WrappaRuntime
 import WrappaTestSupport
 
@@ -43,9 +44,20 @@ func fixtureWrappa(
   if case .object(let request)? = request ?? fixture.info.request?.replacing(fixture.placeholders),
     case .array(let names)? = request["core-modules"]
   {
-    let known: [String: any CoreModule.Type] = ["testcore": Testcore.self]
+    let known: [String: any CoreModule.Type] = [
+      "testcore": Testcore.self, "rosetta": Rosetta.self,
+    ]
     configuration.coreModules = names.compactMap {
       if case .string(let name) = $0 { known[name] } else { nil }
+    }
+  }
+  // The case's `core-environment`: tests' stand-ins a core module's work reads at build
+  // (Tests/Fixtures/README.md, under "The rosetta module").
+  if case .object(let request)? = request ?? fixture.info.request?.replacing(fixture.placeholders),
+    case .object(let environment)? = request["core-environment"]
+  {
+    for case (let name, .string(let value)) in environment {
+      configuration.coreModuleEnvironment[name] = value
     }
   }
   let wrappa = try Wrappa(configuration: configuration)

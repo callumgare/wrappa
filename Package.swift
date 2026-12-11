@@ -12,6 +12,10 @@ let package = Package(
     .library(name: "WrappaRuntime", targets: ["WrappaRuntime"]),
     // What an executable handler written in Swift links: docs/swift-api.md § "Where it lives".
     .library(name: "WrappaExtensionKit", targets: ["WrappaExtensionKit"]),
+    // The core module rosetta, and its library, which a caller's own launcher uses too:
+    // docs/swift-api.md § "Where it lives".
+    .library(name: "WrappaRosetta", targets: ["WrappaRosetta"]),
+    .library(name: "RosettaKit", targets: ["RosettaKit"]),
   ],
   targets: [
     // The parser and the syntax tree.
@@ -49,7 +53,18 @@ let package = Package(
     // (docs/implementation-notes.md § "Core modules: generated Swift").
     .target(
       name: "WrappaCoreModules",
-      dependencies: ["WrappaCoreInstructions", "WrappaExtensionKit", "WrappaTestcoreHandlers"]),
+      dependencies: [
+        "WrappaCoreInstructions", "WrappaExtensionKit", "WrappaTestcoreHandlers",
+        "WrappaRosettaHandlers",
+      ]),
+    // Rosetta on Apple silicon, as an app needs it: plain Swift, no AppKit, depending on no
+    // wrappa target (docs/modules/rosetta.md § "A caller's own launcher").
+    .target(name: "RosettaKit"),
+    // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
+    // helper's files, written by Scripts/rebuild-core-modules.
+    .target(name: "WrappaRosettaHandlers", dependencies: ["WrappaExtensionKit", "RosettaKit"]),
+    // The core module rosetta, `Rosetta`, written by Scripts/rebuild-core-modules.
+    .target(name: "WrappaRosetta", dependencies: ["Wrappa", "WrappaRosettaHandlers"]),
     // testcore's handlers, a core module only tests have, compiled in debug builds only
     // (docs/implementation-notes.md § "Testing core modules"); never a product.
     .target(
@@ -106,6 +121,11 @@ let package = Package(
     .executableTarget(
       name: "wrappa-testcore-handler", dependencies: ["WrappaTestcoreHandlers"],
       path: "Tests/WrappaTestcoreHandler"),
+    // The rosetta module's handlers as a program, for the handlers/rosetta-both-ways-*
+    // cases; never a product.
+    .executableTarget(
+      name: "wrappa-rosetta-handler", dependencies: ["WrappaRosettaHandlers"],
+      path: "Tests/WrappaRosettaHandler"),
 
     .testTarget(name: "WrappaSyntaxTests", dependencies: ["WrappaSyntax", "WrappaTestSupport"]),
     .testTarget(
@@ -125,9 +145,11 @@ let package = Package(
       name: "WrappaTests",
       dependencies: [
         "Wrappa", "WrappaLaunch", "WrappaTestSupport", "WrappaTestHandlerTypes",
-        "WrappaCoreModules", "WrappaTestcoreHandlers",
+        "WrappaCoreModules", "WrappaTestcoreHandlers", "WrappaRosetta", "WrappaRosettaHandlers",
+        "RosettaKit",
       ]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
+    .testTarget(name: "RosettaKitTests", dependencies: ["RosettaKit", "WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]
 )

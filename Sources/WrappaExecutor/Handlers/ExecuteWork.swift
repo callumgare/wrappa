@@ -328,12 +328,13 @@ package enum ExecuteWork {
     log: @escaping @Sendable (String) -> Void = { _ in },
     helloTimeLimit: Duration = .seconds(10),
     onStarted: @Sendable (pid_t) -> Void = { _ in },
-    sparing: (@Sendable () -> Set<pid_t>)? = nil
+    sparing: (@Sendable () -> Set<pid_t>)? = nil,
+    waitingFor: (@Sendable (String?) async -> Void)? = nil
   ) async throws -> JSONValue {
     let process = try await HandlerChannels.start(
       implementation: implementation, sandbox: sandbox.map(HandlerSandbox.step),
       environment: environment, log: log, output: output, temporaryRoot: request.temp,
-      helloTimeLimit: helloTimeLimit)
+      helloTimeLimit: helloTimeLimit, waitingFor: waitingFor)
     // What its work handed over outlives it, though it's in its session:
     // docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs"
     if let sparing { process.spare(sparing) }

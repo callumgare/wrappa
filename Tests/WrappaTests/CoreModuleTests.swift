@@ -1,6 +1,7 @@
 import Foundation
 import Testing
 import WrappaExtensionKit
+import WrappaRosetta
 import WrappaTestSupport
 
 @_spi(Testing) @testable import Wrappa
@@ -21,9 +22,11 @@ import WrappaTestSupport
 
   /// Every core module the program has lints clean, imported by its name alone.
   /// @see docs/modules/overview.md § "Core modules"
-  @Test(arguments: ["testcore"])
+  @Test(arguments: ["testcore", "rosetta"])
   func eachCoreModuleLintsClean(module name: String) async throws {
-    let modules: [String: any CoreModule.Type] = ["testcore": Testcore.self]
+    let modules: [String: any CoreModule.Type] = [
+      "testcore": Testcore.self, "rosetta": Rosetta.self,
+    ]
     let module = try #require(modules[name]).source
     let folder = try temporaryFolder("core-lint")
     defer { try? FileManager.default.removeItem(at: folder) }

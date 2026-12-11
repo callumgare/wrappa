@@ -6,7 +6,8 @@
         "step": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
-            "line": 4
+            "file": "engine.wrappfile",
+            "line": 3
           }
         },
         "outcome": "ran"
@@ -16,6 +17,7 @@
         "step": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
+            "file": "Wrappfile",
             "line": 5
           }
         },

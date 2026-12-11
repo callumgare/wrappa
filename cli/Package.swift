@@ -19,6 +19,7 @@ let package = Package(
       name: "WrappaCLI",
       dependencies: [
         .product(name: "Wrappa", package: "wrappa"),
+        .product(name: "WrappaRosetta", package: "wrappa"),
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
       ],
       path: "Sources/wrappa"

@@ -23,12 +23,24 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
   private let isProcess: Bool
   private var sendsReady = false
   private var stopInput: JSONValue?
+  /// `context.states`, in `plan`.
+  let states: [String: JSONValue]
+  private var sets: [String: JSONValue] = [:]
 
-  init(phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false) {
+  init(
+    phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
+    states: [String: JSONValue] = [:]
+  ) {
     self.phase = phase
     self.usedIn = usedIn
     self.folder = folder
     self.isProcess = isProcess
+    self.states = phase == .plan ? states : [:]
+  }
+
+  func set(_ state: String, to value: JSONValue) async throws {
+    try Task.checkCancellation()
+    lock.withLock { sets[state] = value }
   }
 
   func tree() throws -> URL {
@@ -131,6 +143,7 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
     var answer: [String: JSONValue] = ["steps": .array(steps(input: input))]
     lock.withLock {
       if !signals.isEmpty { answer["signals"] = .object(signals) }
+      if !sets.isEmpty { answer["sets"] = .object(sets) }
     }
     return answer
   }

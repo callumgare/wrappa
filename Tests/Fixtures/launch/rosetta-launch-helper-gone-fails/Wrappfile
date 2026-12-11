@@ -1,6 +1,7 @@
 USE rosetta
 STAGE other
   ROSETTA::REQUIRE
+  RUN /bin/mkdir -p Resources
   RUN /usr/bin/touch Resources/made
 END
 STAGE game

@@ -1,0 +1,8 @@
+# rosetta: x86_64 code on Apple silicon, through Rosetta (docs/modules/rosetta.md). Its
+# handlers are Sources/WrappaRosettaHandlers, its library Sources/RosettaKit.
+
+# Whether a build's ROSETTA::REQUIRE has put the helper in the app, which a launch's reads
+# when it's planned: the module's own, set only by its handlers.
+STATE helper-added = false
+
+REGISTER INSTRUCTION require ./Handlers/

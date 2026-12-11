@@ -1,9 +1,11 @@
 import Foundation
 @_spi(Testing) import Wrappa
+import WrappaRosetta
 
 /// Every core module wrappa ships, as the CLI includes them all
-/// (docs/cli.md § "wrappa module"). None ships yet.
-let shippedCoreModules: [any CoreModule.Type] = []
+/// (docs/cli.md § "wrappa module"; docs/swift-api.md § "Configuring" - the wrappa CLI gives
+/// them all).
+let shippedCoreModules: [any CoreModule.Type] = [Rosetta.self]
 
 /// The library, as every command uses it. In a debug build, as the CLI's tests use,
 /// `WRAPPA_TEST_ROOT` puts everything wrappa keeps of the account's and the Mac's (its

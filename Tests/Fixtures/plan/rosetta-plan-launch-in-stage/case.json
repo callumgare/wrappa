@@ -15,6 +15,7 @@
     "inputs": {},
     "core-modules": [
       "rosetta"
-    ]
+    ],
+    "target": "game"
   }
 }

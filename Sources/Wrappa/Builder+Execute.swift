@@ -107,12 +107,17 @@ extension Builder {
       if let container = runner.container { sandbox.containerRules = container.profileRules }
     }
     let searchPath = try await context.usePrograms([])
-    let environment = [
+    var environment = [
       "PATH": (implementation.pathFolders + needs.searchPath + searchPath)
         .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         .joined(separator: ":"),
       "LANG": "en_US.UTF-8",
     ]
+    #if DEBUG
+      if implementation.core != nil {
+        environment.merge(wrappa.configuration.coreModuleEnvironment) { $1 }
+      }
+    #endif
     return (sandbox, environment)
   }
 
