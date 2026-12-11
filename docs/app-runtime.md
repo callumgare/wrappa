@@ -84,6 +84,11 @@ the app or an absolute path on this Mac, it:
    the person quit shows nothing, as they asked for it to go
    ([Quitting](#quitting)). One
    that fails after its window appeared is logged and shows nothing.
+   Exactly (clarified 2026-12-12): a window counts once it's an ordinary
+   window (not a menu, a panel or the Dock's) on screen, owned by one of
+   the launch's processes, at least 2 points wide and 2 high, and not
+   wholly transparent. A program's hidden or 1×1 window (Wine's own,
+   which it makes before the game's) never closes the loading window.
 5. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
    in front, closing the loading window, or a SIGTERM, SIGINT or SIGHUP to
    the launcher) ends the program ([Quitting](#quitting)). That is a quit,

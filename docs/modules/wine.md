@@ -496,6 +496,66 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   `display_mode.exe` (it's built with MinGW, which wrappa's development
   has no way to build yet), so a step given it plans, and fails when built,
   saying so.
+- **The launch options, exactly** (clarified 2026-12-12, the M6 plan's
+  Q11, from Second Chance's documented behaviour, its `docs/wrappfile.md`
+  § "The launch, volumes and app" and `docs/wine-in-process-helpers.md`).
+  Each is one word, `--<name>=<value>`, and its value is text the runner
+  reads itself, so a Windows path in one is never resolved by wrappa. A
+  launch option on a build's `RUN` fails the plan, naming it as a
+  launch's, and so does any option on a `START wineserver`, which runs no
+  program of the game's. In Second Chance, five of them arm the
+  launcher's in-process helpers, code loaded into the game's own process
+  through Wine's Mac driver; the module has none
+  ([Deviations from Second Chance](#deviations-from-second-chance)), so
+  those are read and checked, change nothing yet, and the plan warns
+  (`handler-warning`) that they do nothing, saying why:
+  - **`--graphics=direct-draw|direct-3d`** says what the program draws
+    with. In Second Chance it chooses which helpers to arm, and whether a
+    quit before the first frame is a failure (the quit watch's frames).
+    Read and checked, any other value failing the plan; it does nothing
+    else, and warns of nothing, as it's a fact about the program rather
+    than something asked for.
+  - **`--window=fullscreen|windowed`** overrides native fullscreen, the
+    helper that puts the game's window in a fullscreen Space when it asks
+    for fullscreen: `windowed` leaves it unarmed, `fullscreen` makes every
+    window that can go fullscreen do so. A helper's: it warns.
+  - **`--display-mode=<w>x<h>[x<depth>]`** is the build's, set before the
+    program starts in its session, checked the same way, and, as at build,
+    fails the step when it's run, as the module doesn't carry
+    `display_mode.exe`.
+  - **`--mouse=grab-early|free`** says what cnc-ddraw does with the mouse.
+    `grab-early` is the cursor lock helper's (it has cnc-ddraw take hold of
+    the mouse at the start, so the first click counts); `free` has
+    cnc-ddraw never take hold, which Second Chance does with an `EDIT` of
+    `devmode` in the exe's own section of its `ddraw.ini`, whose place its
+    docs don't give. Neither is built: it warns.
+  - **`--quit-key=<keys>`** has the app's Quit press those keys in the
+    game's window instead, for a game that ignores Wine's quit, and
+    **`--quit-confirm-key=<keys>`**, beside it, presses its keys at a
+    second Quit within 10 seconds, for a game whose quit key asks first.
+    Both are the quit watch helper's, which presses the keys inside the
+    game's process: they warn. `--quit-confirm-key` without `--quit-key`
+    fails the plan. The keys are text, not checked against Second Chance's
+    key notation.
+  - **`--clean-exit-log=<file>` and `--clean-exit-line=<text>`**, given
+    together or the plan fails, are built: for a game whose exit status
+    means nothing (Her Interactive's later engine), a program that exits
+    with a status other than 0 has quit cleanly if `<file>`, a Windows
+    path resolved against the attached image, was written since the
+    program started and has a line holding `<text>`. The step then
+    succeeds, and the launch log says so, naming the log; otherwise the
+    status fails it as any `RUN`'s does.
+  - **`--fullscreen-setting=<file>:<key>`** names where the game keeps its
+    own fullscreen setting, so the person's last choice with the window's
+    green button is written back into it once the game has quit. Only the
+    native fullscreen helper sees that choice: it warns.
+  - **`--clear=<path>[;<path>…]`** is built: each path, split at `;`, is a
+    Windows path on `C:`, not `C:\` itself and with no `.` or `..` part,
+    or the plan fails; each is removed, a file or a folder, from the
+    attached image (so from the shadow) once the session has opened and
+    before the program starts, at every launch, for a game that leaves a
+    mark that stops its next start (Webmaster's `wmLaunch.tmp`). One
+    that isn't there is passed over.
 - **A program that needs fewer colours** gets an `EDIT --registry` of its
   `ColorDepth`, which needs `color-depth`:
   `EDIT --registry="HKCU\Software\Wine\AppDefaults\wm.exe\Mac Driver\ColorDepth=8"`.
@@ -973,6 +1033,24 @@ END
   session opens at build too, reaching only what the step's sandbox lets
   Wine read, so one the build may not read is empty. `--seed` in a build
   fails the plan, as it's a launch's.
+- **Exactly, at launch** (clarified 2026-12-12): the letter is one of `d`
+  to `y`, and not one the record lists as a drive at a path of the Mac's;
+  one the build gave the prefix (in the image) is replaced for the
+  launch. The folder is read by its form, as at build: a Windows path on
+  `C:` is in the attached image; a path starting `/` is the Mac's; a
+  `store://` path is a store's folder, any store, a kept one included; any
+  other is a path in the app. It's linked as a relative link from the
+  attached image wherever it can be (a store's folder, the app through
+  the `app` link) and by its path otherwise, with its registry type, and
+  kept in the session's record, which removes it when the session closes
+  at the launch's end. It's placed only while none of Wine's processes
+  runs, or it fails the step. `--seed=<folder>`, a folder in the app or a
+  Windows path in the attached image, copies that folder's contents into
+  the drive's folder when it's a store's folder and empty, and fails the
+  plan for any other folder. `--label` and `--serial` are written into a
+  store's folder; for a folder in the app or the image they fail the plan,
+  as the app is signed and the image's writes are the shadow's, and for a
+  path of the Mac's as at build.
 
 ### A drive for some steps
 
@@ -1002,6 +1080,16 @@ UNMOUNT lent-y
   where it's removed (its `UNMOUNT`, or its stage's end; clarified
   2026-12-12), and failing the step at launch.
 - **At launch**, its `source=` may be any store, a kept one included.
+  Exactly (clarified 2026-12-12): a launch can't clone into the signed
+  app, so at launch it takes one `source` (a store's folder, any store,
+  a folder in the app or a path of the Mac's), or `path` (a folder in the
+  app), and links the drive to it as `WINE::DRIVE` at launch does, with
+  its registry type; several `source`s fail the plan. `seed` fills an
+  empty store's folder from a folder in the app the first time, as
+  `WINE::DRIVE --seed` does. `label` and `serial` are written into a
+  store's folder only. Its letter is never one the record lists. It's
+  placed and removed only while none of Wine's processes runs, failing the
+  step otherwise, and its removal leaves the letter as the image has it.
 - **Exactly, at build** (clarified 2026-12-12): exactly one of `source`
   and `path` is given. Each `source` is a `bind` mount of the step's own,
   at `SharedSupport/.wine-drives/<letter>-<n>`, and its place step merges
@@ -1121,6 +1209,12 @@ END
   is that folder.
 - **At launch**, a link is made in the attached image, so it writes to
   the shadow, never the app, and it's made again at every launch.
+  Exactly (clarified 2026-12-12): its `source` is a store's folder, any
+  store, a kept one included, or a folder in the app; it's placed through
+  the session's record, so a crash's link is recovered at the next
+  launch, and its removal (its `UNMOUNT`, or the launch's end) collects
+  what the program wrote, removes it, and puts back what it set aside in
+  the image.
 - **A link may be placed while a Wine program runs**, which sees it from
   then on.
 
@@ -1238,6 +1332,13 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   with none, the module makes a new GUID and writes it there before
   composing: a new random GUID, lower-case with its dashes, written as
   `REGEDIT4` owning that one value (clarified 2026-12-11).
+- **At launch** (clarified 2026-12-12): `source` is a `.reg` file in any
+  store, a kept one included, and the layers placed are the session's
+  record's, beneath which `identity.reg` is always the first. Placing one
+  splits the layers already placed, then composes them all with it;
+  removing one splits them all, then composes the rest again; the
+  session's close splits what's left. Placing or removing one while any of
+  Wine's processes runs fails the step.
 - **At build**, a step can have layers too, for a sign-in that serves
   every app and belongs in no layer or app (in a cache store, as a build
   never reaches a kept one). Without a layer, a build step's registry
@@ -1370,6 +1471,56 @@ links, and detaches the image. Its record keeps what came from where in
 the registry until a split has succeeded, and whatever link, drive or
 attachment couldn't be undone, for the next launch's step 4.
 
+Exactly, in wrappa's launch (clarified 2026-12-12, the M6 plan's Q16):
+
+- **It's opened by the first of the module's steps that needs the
+  prefix**: a Wine `RUN` or `START`, a `wine::link`, `wine::registry` or
+  `wine::drive` mount, or a `WINE::DRIVE`. A launch that has none never
+  opens it. Once open, the next of them finds it open.
+- **Rosetta** is required as a launch's `ROSETTA::REQUIRE` requires it:
+  without it, the app's helper is opened and the loading window says the
+  launch waits for Rosetta ([rosetta.md](rosetta.md)).
+- **Step 1's lock is the caller's**: wrappa's launcher holds the
+  `prefix-data` store's lock through the `stores` need of each of the
+  module's steps in the launch, before the launch's first step, so a
+  second launch of the app waits there; a caller's own launcher holds it
+  through `WrappaRuntime`. The library is given the store's folder with
+  its lock held, and takes no lock of its own.
+- **Its record**, the session's as `WineKit` keeps it, is in
+  `~/Library/Caches/wrappa/wine/<app id>/session/`, beside the mount
+  point, with the launcher that opened it. One found there that another
+  launcher opened, now gone, is a killed session's (step 2 and step 4);
+  one this launcher opened is open.
+- **Step 2's old attachment** is the image the record says is attached,
+  or anything attached at the mount point.
+- **Step 5's links**: `C:\windows\temp` to the `temp` store's `windows`
+  folder and the user's `Temp` to its `user` folder; GStreamer's registry
+  is pointed into the `gstreamer` store by the runner's environment, not a
+  link. The drives at a path of the Mac's the record lists are linked
+  then; one whose folder isn't there is linked all the same, an empty
+  drive, and the launch log says so. Then `MachineGuid`'s layer,
+  `identity.reg` in the `prefix-data` store (made on the first launch),
+  is composed, before any Wine program starts.
+- **Wine's saves are watched** while the session is open: every two
+  seconds the three `.reg` files' modification times are compared with
+  the session's record, and a file newer than its last split is split
+  into the layers, which reads the files and writes only the layers' own,
+  so it's done while Wine runs.
+- **It's closed once nothing of the module's needs it**: after a Wine
+  `RUN` beside no started server, once Wine has been shut down after its
+  program; at a started server's `STOP`, or its end by itself; or at the
+  removal of the module's last mount, whichever comes last. A
+  `WINE::DRIVE` in a `LAUNCH` block needs it until the launch's end, and
+  so does a mount still in place. At the launch's end (by itself, by a
+  failure, or by a quit), once its processes have been stopped and its
+  mounts removed, whatever is still open is closed: Wine shut down if any
+  of it is left, then the close above, the `app` link removed, and the
+  record with it once nothing is left to undo.
+- **A split that fails** (one of Wine's files missing) is logged, and the
+  layers keep what they had; the record keeps what came from where for
+  the next launch, and a recovery whose split fails again drops it,
+  logging so, rather than failing every launch after.
+
 ### Shadows
 
 **A shadow only works with the image it was made against**: it's a record
@@ -1487,6 +1638,36 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
   and refuses the shadow of an image that's attached.
 - **They run unsandboxed**, as any tool does, and are the library's
   functions, which a caller's own tools can call too.
+- **Exactly** (clarified 2026-12-12, the M6 plan's Q20):
+  - **`<app>`** is the app's path; its bundle id says where its
+    `prefix-data` store is ([Its stores](#its-stores)), and its
+    `SharedSupport/wine-prefix.json` which image it has. An app with no
+    record, or whose store has never been made, has no shadows: `shadows`
+    lists none, and `audit` fails, saying the app hasn't been opened.
+  - **`shadows`** returns a list, sorted by hash, of
+    `{"hash": "<image hash>", "size": <bytes>, "path": "<shadow>",
+    "in-app": <bool>, "attached": <bool>}`: `in-app` when the hash is the
+    image of the app given, or of another copy of it Launch Services knows
+    by its bundle id; `attached` when the app's session record says the
+    image is attached with that shadow now. With `--remove=<hash>`, it
+    removes that one, then returns the list without it; a hash with no
+    shadow fails, naming it, and so does one that's `attached`.
+  - **The lock**: `--remove` and `audit` try the `prefix-data` store's
+    lock once, and fail at once when it's held (the app is open, or a
+    build is using the store), naming its holder, rather than waiting for
+    an app to quit; plain `shadows` takes none, as it only reads.
+  - **`audit`** returns `{"files": [{"path": "<path in the prefix>",
+    "change": "added" | "changed" | "removed"}], "registry": [{"key":
+    "<key>", "value": "<name>", "change": …}]}`, each list sorted, a
+    `registry` entry without `value` for a key added or removed whole. It
+    attaches the app's image read-only without a shadow, and again with a
+    copy of its shadow, so the person's is never written, and compares the
+    two: a file by its type, size and contents (`path` from the prefix's
+    root, `drive_c/…`), leaving out the three `.reg` files, which are
+    compared by key and value, and the volume's own files
+    (`.fseventsd`, `.Spotlight-V100`, `.Trashes`,
+    `.metadata_never_index`). Both attachments are detached before it
+    returns, however it ends.
 
 ## A caller's own launcher
 
@@ -1550,7 +1731,7 @@ APP --executable=MacOS/second-chance-launcher \
 | There's no `WINE.REGISTRY` or `WINE.REGISTRY-IMPORT`: `EDIT --registry`, `--registry-remove` and `--registry-import`. | Callum, 2026-11-16. |
 | There's no `WINE.RUN`: Wine is run by `RUN`, through the module's command runner, whose options replace `RUN --wine.*`. | Callum, 2026-11-16. |
 | End-of-build work is `ON BUILD END`, which `WINE::PREFIX --create` registers. In Second Chance, it's the module's `finalize`. | Callum, 2026-11-22. |
-| The module has no in-process helpers. | Callum, 2026-11-15. |
+| The module has no in-process helpers, so the runner's launch options that arm Second Chance's (`--window`, `--mouse`, `--quit-key`, `--quit-confirm-key`, `--fullscreen-setting`) are read and checked but do nothing, the plan warning so, and `--graphics` arms nothing ([Running programs](#running-programs); clarified 2026-12-12). | Callum, 2026-11-15. |
 | Rosetta is asked for through the [rosetta module](rosetta.md), only when Wine is about to run. | Callum, 2026-11-15. |
 | What a shadow holds is listed by the `audit` tool, read from the shadow after playing, and shadows are listed and removed by the `shadows` tool (`wrappa module wine …`). In Second Chance, a write audit records what a program writes while it runs. | Callum, 2026-12-04. |
 | Only exact builds have stages, for now: there's no stage for a major version that picks its newest build. In Second Chance, `wine@11` picks the newest build of 11 that isn't a preview. | Callum, 2026-12-09. |
