@@ -21,6 +21,10 @@ import WrappaTestSupport
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
     #expect(!closure.contains("Wrappa"))
+    // docs/modules/wine.md § "The libraries" - wrappa's launcher links WineKit, and would
+    // link WineHostKit only once its launch shows Wine's windows.
+    #expect(!closure.contains("WineHostKit"))
+    #expect(!closure.contains("WineHostProtocol"))
   }
 
   /// What the planner and the launcher both compute needs neither the parser nor the
@@ -101,6 +105,40 @@ import WrappaTestSupport
     #expect(package.closure(of: "DiskImages") == ["DiskImages"])
     for target in ["WineKit", "DiskImages"] {
       #expect(!target.lowercased().contains("wrappa"))
+    }
+  }
+
+  /// @see docs/modules/wine.md § "The libraries" - `WineHostKit` depends on `WineKit`, and adds Wine's host mode
+  @Test func wineHostKitStandsOnWineKitAlone() throws {
+    let package = try Self.package.get()
+    #expect(
+      Set(package.closure(of: "WineHostKit"))
+        == ["WineHostKit", "WineHostProtocol", "WineKit", "DiskImages"])
+    #expect(package.closure(of: "WineHostProtocol") == ["WineHostProtocol"])
+    #expect(package.productMemberships["WineHostKit"]?.contains("WineHostKit") == true)
+    for target in ["WineHostKit", "WineHostProtocol"] {
+      #expect(!target.lowercased().contains("wrappa"))
+    }
+    // It needs AppKit, so the module never links it.
+    for user in ["WrappaWineHandlers", "WrappaWine", "WrappaCoreModules", "Wrappa"] {
+      #expect(!package.closure(of: user).contains("WineHostKit"), "\(user) links WineHostKit")
+    }
+    let folder = Repo.root.appending(path: try #require(package.paths["WineHostKit"]))
+    for file in try swiftFiles(in: folder) {
+      let text = try String(contentsOf: file, encoding: .utf8)
+      for line in text.split(separator: "\n") {
+        let words = line.split(separator: " ").map(String.init)
+        guard let index = words.firstIndex(of: "import"), index + 1 < words.count else {
+          continue
+        }
+        #expect(
+          !words[index + 1].lowercased().contains("wrappa"),
+          "\(file.lastPathComponent) imports \(words[index + 1])")
+      }
+      for layout in ["Application Support/wrappa", "stores/", "cafe.cals.wrappa.wine."] {
+        #expect(
+          !text.contains(layout), "\(file.lastPathComponent) knows wrappa's stores (\(layout))")
+      }
     }
   }
 

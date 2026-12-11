@@ -80,9 +80,9 @@ let package = Package(
     // and receiving one message over Mach. C compiled at build time; libbsm is in /usr/lib.
     .target(name: "WineHostProtocol", linkerSettings: [.linkedLibrary("bsm")]),
     // Wine's host mode: the service Wine's Mac driver connects to, and the AppKit host that
-    // shows a program's windows as the app's own (docs/modules/wine.md § "A program's
-    // windows in the app's own"). Depends on WineKit and no wrappa target; the launcher
-    // doesn't link it.
+    // shows a program's windows as the app's own. Depends on WineKit and no wrappa target;
+    // the launcher doesn't link it.
+    // docs/modules/wine.md § "A program's windows in the app's own"
     .target(name: "WineHostKit", dependencies: ["WineKit", "WineHostProtocol"]),
     // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
     // helper's files, written by Scripts/rebuild-core-modules.

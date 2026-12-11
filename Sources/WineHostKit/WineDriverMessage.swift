@@ -1,6 +1,7 @@
 import Foundation
 import IOSurface
-import WineHostProtocol
+// The protocol's structs are this library's messages: a caller names them through it.
+@_exported import WineHostProtocol
 
 /// A message Wine's Mac driver sent the host, its payload the protocol header's own struct
 /// (`app_embedded_protocol.h`, version 1).

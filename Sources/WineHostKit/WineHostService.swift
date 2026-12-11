@@ -56,6 +56,15 @@ public final class WineHostService: @unchecked Sendable {
     UInt32(WMH_FEATURE_GDI_SURFACES) | UInt32(WMH_FEATURE_INPUT) | UInt32(WMH_FEATURE_GL_VIEWS)
     | UInt32(WMH_FEATURE_CURSOR) | UInt32(WMH_FEATURE_VIEW_LAYERS)
 
+  /// What a host takes unless told otherwise: every feature, view layers only where
+  /// another process's layer tree can be shown (`CALayerHost`).
+  ///
+  /// docs/modules/wine.md § "Metal views" - only where `CALayerHost` exists
+  public static var defaultFeatures: UInt32 {
+    NSClassFromString("CALayerHost") != nil
+      ? allFeatures : allFeatures & ~UInt32(WMH_FEATURE_VIEW_LAYERS)
+  }
+
   /// A name for this app's host: its bundle id, `wine-host` and its process id.
   public static func defaultName() -> String {
     "\(Bundle.main.bundleIdentifier ?? "wine-host").wine-host.\(getpid())"
@@ -64,7 +73,7 @@ public final class WineHostService: @unchecked Sendable {
   /// Checks the service in, not yet receiving. Fails when the name can't be checked in.
   public init(
     name: String = WineHostService.defaultName(), wineFolder: URL,
-    features: UInt32 = WineHostService.allFeatures,
+    features: UInt32 = WineHostService.defaultFeatures,
     log: @escaping @Sendable (String) -> Void = { _ in }
   ) throws {
     var port = mach_port_t(MACH_PORT_NULL)
