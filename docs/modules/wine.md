@@ -893,11 +893,314 @@ shows what the program draws in them.
 - **It needs a Wine with `app-embedded`**, and `view-layer` for a program
   that draws through Metal or Vulkan ([Direct3D 10 and 11](#direct3d-10-and-11)).
 - **Second Chance's launcher uses it.** wrappa's own launch shows Wine's
-  own windows, until its launcher uses host mode. The host's behaviour
-  (fullscreen Spaces, the pointer, the close button, the Window menu, a
-  display unplugged, input methods, Metal views) is written down then,
-  with Second Chance's `docs/wine.md` § "A program's windows in the
-  wrapp's own" as the reference.
+  own windows, until its launcher uses host mode.
+- **The host's behaviour is Second Chance's**, copied from its
+  `docs/wine.md` § "A program's windows in the wrapp's own" as the first
+  draft copies Second Chance (clarified 2026-12-12, the M6 plan's M6i).
+  What Second Chance's launch options and in-process helpers arm in its
+  host isn't `WineHostKit`'s
+  ([What the host leaves to its caller](#what-the-host-leaves-to-its-caller)).
+
+```swift
+import WineHostKit
+import WineKit
+
+try session.sendWindowsToHost(programs: ["Game.exe"])   // while Wine isn't running
+let service = try WineHostService(wineFolder: session.installation.wine)
+let host = WineWindowHost(service: service, clock: WineHostClock(features: features))
+host.onCloseRequested = { window in host.askToQuit(window, name: "Iji") }
+host.installWindowMenu()
+let programs = WinePrograms(session: session, gstreamer: gstreamer).hosted(by: service)
+let game = try await programs.start(#"C:\Iji\iji.exe"#)
+```
+
+### The service
+
+`WineHostService` is what Wine's Mac driver connects to. Exactly
+(clarified 2026-12-12):
+
+- **It checks a Mach service in** (`bootstrap_check_in`) under a name the
+  caller gives, by default the app's bundle id, `.wine-host.` and its
+  process id; one name for each host. A name already checked in is
+  refused.
+- **The environment**: a program is given `WINEMAC_HOST_SERVICE`, the
+  name, and `WINE_HOST_PID`, the app's process id (for in-process helpers
+  that ask whether the app is in front). `WinePrograms.hosted(by:)` adds
+  both to the caller's variables, so what a program starts reaches the
+  same host.
+- **Which programs go to the host** is the prefix's `HostWindows`:
+  `WineLaunchSession.sendWindowsToHost` sets it to `y` (or `n`) for every
+  program, or for the exes it names in their `AppDefaults` keys, in the
+  prefix's registry (so in the shadow), while Wine isn't running; it's
+  refused without `app-embedded`. Second Chance turns it on for the game's
+  program alone, so a launcher that starts it (Steam, Big Fish's Game
+  Manager) keeps Wine's own windows.
+- **Who may connect**: any process in the login session can look the name
+  up, so a `hello` is taken only from a process of the app's own user (its
+  audit token's effective user), naming its own process id, whose
+  executable (`proc_pidpath`) lies inside the Wine folder the host was
+  given (`SharedSupport/wine`). Wine re-parents its processes to launchd
+  and rewrites their argument area, so neither the parent nor the
+  environment can be checked. Anything else, and a `hello` of a version
+  other than 1, is answered with version 0, and the process uses the plain
+  driver.
+- **Each process taken gets a port of its own**, and the features both
+  offer: the host takes every feature of version 1, view layers only where
+  it can show them ([Metal views](#metal-views)).
+- **Its messages reach the host in order**, on the main actor. A call the
+  host has no answer for, or of a kind it doesn't know, is answered
+  unsupported, so the driver uses its fallback; replies keep the calls'
+  order. A message shorter than its kind's struct is dropped and logged.
+  The driver's answers to the host's own questions (a drag's steps) are
+  kept where the main thread's wait reads them, never through the main
+  queue, which is waiting.
+- **A connection ends when its process goes** (its port dies). Stopping
+  the service ends every connection, and each process's driver then asks
+  its program to quit.
+
+### The host's windows
+
+`WineWindowHost`, on the main actor, shows one window of the app's for each
+of a program's windows: its GDI surfaces as its picture, its OpenGL views as
+layers over it, its Metal views as the layer trees they draw in, with input
+and focus, the cursor and where the program confines it, minimising,
+zooming and fullscreen in a Space (each asked of the program, which answers
+with its window state, as the protocol's header lays out), files dragged
+onto a window, typing through an input method, the keyboard's layout
+changing, and quitting. The rules it keeps, each Second Chance's:
+
+- **AppKit never places a program's window**: a frame the driver sets is
+  taken as it is, and never sent back as a change. A window AppKit pushed
+  below the menu bar, reported to Wine, put a game's every click 66 points
+  off.
+- **A window's own picture goes at its frame-ready rect's origin at its
+  own size, over black**; a view covering the window hides the picture
+  beneath it, and the window is black where nothing is drawn. A surface is
+  given back once a newer picture has replaced it on screen and the
+  compositor is done with it; a frame whose size isn't its surface's is
+  dropped, and the surface given back.
+- **A window without a title bar that would show mostly off the screen**
+  waits up to 0.25 s for the program to move it before it's shown; a focus
+  the program asks for meanwhile is kept for when it shows.
+- **After the person restores a minimised window**, its frame goes to Wine
+  even unchanged: Wine restores the window's rect from the minimised one's,
+  which has no title bar.
+- **A window with a title bar has the traffic lights**, whatever buttons
+  the program gave it, the ones it lacks greyed. Minimise, zoom and close
+  ask the program ([The close button](#the-close-button)); a live resize
+  by the person is the program's `WM_ENTERSIZEMOVE` to its end.
+- **A window the program owns** (a dialog) is an AppKit child of its owner
+  while both are shown and both are topmost or neither is, so it stays
+  above it and in its fullscreen Space. A disabled window, or one the
+  program keeps out of the foreground (a menu, a tooltip, a game's hidden
+  owner window), takes neither key nor main unless the program focuses it.
+- **Focus**: a focus the driver asks for brings the app forward only when
+  it says so (`WMH_FOCUS_ACTIVATE`), as the plain driver decides. A key
+  change the program asked for isn't told back to it as gaining or losing
+  focus: told, Iji's runner focused its other window in answer, the two
+  taking key from each other 130 times a second. A program's window that
+  stops being key tells the program it lost focus, except when the program
+  is focusing another of its own or a sheet of the app's takes key.
+- **A drag onto a window** waits on the program's answer as the plain
+  driver does (0.1 s, 3 s, 180 s for the drop), running the main loop
+  meanwhile.
+- **The displays**: the host answers `displays_get` with the Mac's
+  displays in the protocol's space, the primary first at the origin, each
+  one's work area its part outside the menu bar and the Dock, and tells a
+  process that asked when they change (`DISPLAYS_CHANGED`).
+- **Quitting**: the caller's Quit (`requestQuit`) sends each process
+  Wine's quit request, which the program answers as a program on Windows
+  would; the caller then waits for it to go.
+- **Not done yet**, each answered as unsupported or left to the driver's
+  default, as in Second Chance: `APP_DEACTIVATED`, `CURSOR_GET` and
+  `window_get_frame`, Retina mode's halved units, a rejected focus
+  (`FOCUS_REJECTED`), and an owner in another process.
+
+### Fullscreen Spaces
+
+- **The person can put any window with a title bar in a fullscreen
+  Space** (its green button, ⌃⌘F, or Window ▸ Enter Full Screen), unless
+  the program owns it, as Wine's driver offers an owned window none (Iji's
+  game window, owned by GameMaker's hidden 1×1 window, went into one its
+  owner kept switching away from), or it's `MAXIMIZED` or `DISABLED`.
+- **A window the program lets resize is given the screen's frame**: the
+  host sends `WINDOW_FRAME_CHANGED` with `WMH_FRAME_FULLSCREEN` and the
+  screen's frame on the way in, and the frame it had before, without the
+  flag, on the way out.
+- **One it doesn't** (a game's fixed 640x480 window) keeps its size as the
+  program sees it: the host scales its picture to fit the screen, centred
+  over black, and maps the pointer back to the program's points. The
+  program is told nothing, and the window keeps the Space's frame whatever
+  frame the program gives it; the way out goes back to the program's
+  latest.
+- **The move into or out of a Space isn't the person resizing the
+  window**: AppKit runs it as a live resize, which the host doesn't pass on
+  (no `WM_ENTERSIZEMOVE`, no frames marked as a resize's). Meanwhile the
+  picture the program last drew is shown fitted to the changing window and
+  centred, until a frame of the new size comes or a second has passed.
+- **A program that makes itself fullscreen** (an unowned window without a
+  title bar covering the main screen, drawn in) goes into a fullscreen
+  Space, as native fullscreen puts Wine's own windows there, unless the
+  caller turns that off (`takesCoveringWindowsToSpaces`). It's given a
+  title bar and close button over its content for its Space (the content
+  never changes size, so the program is told nothing), added just before
+  the move and taken off as it leaves. It comes out once the window no
+  longer covers the screen, but only once the program draws in it again
+  (or after half a second without), and a window the program hides first
+  closes in its Space. With the switch off, such a window gets the menu
+  bar and the Dock hidden while the app is active, as the plain driver
+  hides them.
+
+### The pointer
+
+A program confines the pointer with `ClipCursor` and hides the Mac's
+cursor to draw its own. The host follows rules of its own for both,
+decided again at every move, and every change of key, Space, activation,
+clip or cursor:
+
+- **In a window** the pointer is free, to leave the window as any Mac
+  window's is. Over the window's content the program's cursor shows,
+  anywhere else (its title bar included) the arrow. The program is still
+  told the pointer is inside its clip, so its own cursor waits at the
+  edge while the real one is outside.
+- **Fullscreen** (in a Space, or covering the screen), over the picture,
+  it's held at the picture's left and right edges, the screen's whole
+  height, so it always reaches the menu bar and title bar at the top and
+  the Dock at the bottom. Over anything that isn't the program's window
+  (the revealed menu bar, the Space's title bar, the Dock, another
+  window), it's free and the arrow shows; back over the picture, it's held
+  again with the program's cursor.
+- **The screen's top and bottom edges**, fullscreen, free the pointer but
+  keep the program's cursor: macOS shows the menu bar or the Dock only for
+  a pointer pushed against the edge.
+- **Inactive, or the window not key**, nothing is held and the cursor is
+  macOS's.
+- **The program's warps** (`SetCursorPos`) are carried out only while the
+  pointer is held, or over the window of a program that confines it
+  nowhere; a drawing tablet's moves are never warped, as its pen puts the
+  pointer where it is.
+- **A key window too small to show anything stands in** for the program's
+  biggest one shown: the pointer is decided for that one, and ⌃⌘F takes
+  that one in or out of its Space.
+- **The hold is the window's mouse confinement**, which macOS keeps
+  without warping, and the arrow is set outright, as a cursor the program
+  hid otherwise stays hidden over the revealed menu bar.
+
+### The close button
+
+- **A program's own window's red button (or ⌘W) is the caller's to
+  answer** (`onCloseRequested`): Second Chance asks first, as a game saves
+  only from its own menu, with a sheet, "Quit (the game)?", saying to save
+  from the game's menu, Cancel the default and a destructive Quit, which
+  `WineWindowHost.askToQuit` shows. Quit closes the window as Windows
+  would (`WINDOW_CLOSE_REQUESTED`, the program's `WM_CLOSE`), which the
+  program answers as it always has. With no `onCloseRequested`, the window
+  is closed so at once.
+- **A dialog** (a window owned by a bigger one that's shown) closes at
+  once; a window owned by a smaller one (GameMaker's game window, owned by
+  a 1×1 one) asks.
+- **The sheet taking key isn't told to the program** as its window losing
+  focus: White Wolf, told so, minimised itself.
+
+### The Window menu
+
+`WineWindowHost.installWindowMenu()` gives the app's menu bar a Window menu
+with Minimize (⌘M), Zoom and Enter Full Screen (⌃⌘F), acting on the key
+window as its buttons do, so each is asked of the program.
+
+### A display unplugged
+
+- **A program's Space whose display goes** stays fullscreen on the display
+  macOS moves it to, the program's later frames scaled into it, until the
+  program gives the window a title bar or hides it, or the person takes it
+  out of its Space: Wine shrinks a game's window to a mode of its own,
+  which, taken as the game asking for a window, took White Wolf's out of
+  its Space and left it a box half off the screen. A display gone is one
+  missing from `CGGetOnlineDisplayList`.
+- **AppKit's overlay for the Space**, left where the display that went had
+  it, is ordered out as the window moves or the displays change, as it
+  goes on showing a blurred picture of the game in front of it.
+- **A window in a Space that AppKit refits** to the screen its Space moved
+  to tells Wine its new frame as fullscreen, as on the way in; and one
+  that's off its screen is put back over it, as AppKit keeps nothing on a
+  screen for the host.
+- **The displays' answer changes**, and a process that asked is told
+  ([The host's windows](#the-hosts-windows)).
+
+### Input methods
+
+- **Keys reach the program as key presses and releases**; the host gives
+  none to an input context itself.
+- **When the program has an IME open** and the input source is an input
+  method, the driver hands the host each key (`ime_key`): the host makes a
+  key-down event from it, gives it to its key window's input context, and
+  answers with what the input method composed (marked text and its
+  selection) or committed, and whether it took the key (not when it asked
+  for a command, as with the plain driver). Where the program shows its
+  composition (`ime_rect`) is where the candidate window goes, mapped as
+  the window's picture is; `ime_clear` discards the marked text.
+- **The keyboard's layout changing** is sent as `KEYBOARD_CHANGED`
+  whenever the input source changes, as macOS's own notice doesn't reach
+  the driver in host mode.
+- **Input methods only work in an app Launch Services opened**: a host
+  run from a shell, even inside an app bundle, gets every key swallowed.
+
+### Metal views
+
+A program drawing through Metal (DXMT's Direct3D 11, or Vulkan through
+MoltenVK: DXVK, vkd3d) presents to a `CAMetalLayer`, not through surfaces.
+A Wine with `view-layer` offers view layers in its `hello`, and a host
+that takes them is sent `view_layer` for such a view: the id of a Core
+Animation context the program's process exports the layer with.
+
+- **The host shows it with a `CALayerHost`** (Core Animation's class for
+  another process's layer tree, which Wine's own driver uses too) whose
+  context is that id, as the one sublayer of the view's layer, so it's
+  placed, hidden, stacked over the window's own picture and older views,
+  clipped and scaled as any view is. Its origin is its top left, its
+  bounds the view's size in points, sized again whenever the view's frame
+  changes.
+- **A view with a layer tree counts as having its picture** from then on
+  (the program draws without a message per frame). A new `view_layer`
+  replaces the tree; context 0, `view_destroy`, `window_destroy` and the
+  connection ending end it.
+- **The host takes view layers only where `CALayerHost` exists** (logging
+  when it doesn't), and the caller can turn them down: such a view then
+  shows nothing, as it does on a Wine without `view-layer`
+  ([Direct3D 10 and 11](#direct3d-10-and-11)).
+
+### Event times
+
+An event's time is sent on `-[NSEvent timestamp]`'s clock, which stops
+while the Mac sleeps, when the Wine has `host-event-time` (it turns the
+time into its ticks itself). Without it (`macfixes-11.22-build1`), the
+driver takes the time as its ticks' own, which go on through sleep, so the
+host sends each event's time on that clock, working the difference out for
+each event, so a sleep while a program runs is covered too
+(`WineHostClock`). Sent as they are, every click, key and move reached a
+program on Second Chance's 11.22 host as old as the Mac's sleeps, and a
+Nancy Drew game ignored every click.
+
+### What the host leaves to its caller
+
+Second Chance's host does more, armed by its launch options or done with
+its in-process helpers; none of it is `WineHostKit`'s, as the module has
+no in-process helpers and its runner's matching options do nothing
+([Running programs](#running-programs)). A caller's own launcher builds
+them on `WineHostKit`:
+
+- a window made fullscreen as it's first shown (`--wine.window=fullscreen`),
+  a fixed-size window the person resizes scaled (`--wine.resize=scale`),
+  the program not told when another app takes key (`--wine.focus=keep`),
+  and a picture a launch names (`--wine.picture`);
+- cnc-ddraw's: a resized window keeping the picture's shape (asking the
+  program at each step of a live resize), and a covering window held back
+  until the game draws in it;
+- cursor lock's middle clicks (`--wine.mouse=grab-early`), the launch's
+  quit and close keys pressed into the window for the person's Quit, and
+  puppet control;
+- the strip above a notch hidden from Wine (Second Chance's display below
+  the notch helper): the host's space starts at the top of the screen.
 
 ## Direct3D 10 and 11
 
@@ -1891,6 +2194,7 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
 | What a shadow holds is listed by the `audit` tool, read from the shadow after playing, and shadows are listed and removed by the `shadows` tool (`wrappa module wine …`). In Second Chance, a write audit records what a program writes while it runs. | Callum, 2026-12-04. |
 | Only exact builds have stages, for now: there's no stage for a major version that picks its newest build. In Second Chance, `wine@11` picks the newest build of 11 that isn't a preview. | Callum, 2026-12-09. |
 | A version is named by its `wine-mac-builds` build id (`macfixes-11.23-build4`, the stage `wine::macfixes-11.23-build4`). In Second Chance, it's `11.23-macfixes.4`. | Callum, 2026-12-09. |
+| `WineHostKit`'s host has none of what Second Chance's launch options and in-process helpers arm in its window host ([What the host leaves to its caller](#what-the-host-leaves-to-its-caller)): its space starts at the screen's top, with no strip hidden above a notch, and a window's red button closes it at once unless the caller answers it. In Second Chance, the wrapp's host does them, and always asks before closing a game's window. | Proposed in M6i (2026-12-12), as the module has no in-process helpers (Callum, 2026-11-15); for Callum to confirm. |
 
 ## Not decided yet
 

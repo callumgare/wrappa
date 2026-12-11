@@ -19,6 +19,9 @@ let package = Package(
     // The library the wine module is built on, which a caller's own launcher uses too:
     // docs/modules/wine.md § "The libraries".
     .library(name: "WineKit", targets: ["WineKit"]),
+    // Wine's host mode, which shows a program's windows as the app's own, for a caller's own
+    // launcher: docs/modules/wine.md § "The libraries".
+    .library(name: "WineHostKit", targets: ["WineHostKit"]),
     // The core module wine: docs/swift-api.md § "Where it lives".
     .library(name: "WrappaWine", targets: ["WrappaWine"]),
   ],
@@ -73,6 +76,14 @@ let package = Package(
     // Wine, as an app needs it: plain Swift, no AppKit, depending on no wrappa target
     // (docs/modules/wine.md § "The libraries").
     .target(name: "WineKit", dependencies: ["DiskImages"]),
+    // The app-embedded protocol's header, copied from wine-mac-builds unchanged, and sending
+    // and receiving one message over Mach. C compiled at build time; libbsm is in /usr/lib.
+    .target(name: "WineHostProtocol", linkerSettings: [.linkedLibrary("bsm")]),
+    // Wine's host mode: the service Wine's Mac driver connects to, and the AppKit host that
+    // shows a program's windows as the app's own (docs/modules/wine.md § "A program's
+    // windows in the app's own"). Depends on WineKit and no wrappa target; the launcher
+    // doesn't link it.
+    .target(name: "WineHostKit", dependencies: ["WineKit", "WineHostProtocol"]),
     // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
     // helper's files, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaRosettaHandlers", dependencies: ["WrappaExtensionKit", "RosettaKit"]),
@@ -174,6 +185,9 @@ let package = Package(
     .testTarget(name: "DiskImagesTests", dependencies: ["DiskImages", "WrappaTestSupport"]),
     .testTarget(
       name: "WineKitTests", dependencies: ["WineKit", "DiskImages", "WrappaTestSupport"]),
+    .testTarget(
+      name: "WineHostKitTests",
+      dependencies: ["WineHostKit", "WineHostProtocol", "WineKit", "WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]
 )
