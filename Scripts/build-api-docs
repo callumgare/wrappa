@@ -1,0 +1,93 @@
+#!/bin/zsh
+# Builds the Swift API reference with the toolchain's DocC, one archive per public product,
+# and checks it: DocC with --warnings-as-errors (a broken ``Symbol`` link, a parameter
+# documented under the wrong name), and each product's documentation coverage against its
+# threshold in Scripts/api-docs-coverage. Adds no dependency to the package: the symbol
+# graphs come from `swift package dump-symbol-graph`. See docs/documentation-tooling.md
+# § "Keeping it current".
+#
+#   Scripts/build-api-docs                  builds and checks (Scripts/check runs it)
+#   Scripts/build-api-docs --site <folder>  then merges the archives and writes them as a
+#                                           static site served under /api/ (the website's)
+#   Scripts/build-api-docs --coverage       prints each product's coverage, to raise a
+#                                           threshold
+set -euo pipefail
+cd "${0:A:h}/.."
+
+# The public products (docs/swift-api.md § "Where it lives"), each a target of its name
+# with a catalog, Sources/<name>/<name>.docc.
+products=(Wrappa WrappaRuntime WrappaExtensionKit WineKit WineHostKit RosettaKit WrappaWine WrappaRosetta)
+
+site=""
+print_only=false
+case "${1:-}" in
+  --site) site=${2:?"--site needs a folder"} ;;
+  --coverage) print_only=true ;;
+  "") ;;
+  *) print -u2 "usage: Scripts/build-api-docs [--site <folder> | --coverage]"; exit 2 ;;
+esac
+
+out=.build/api-docs
+rm -rf $out
+mkdir -p $out/graphs
+
+print "== api docs: symbol graphs"
+written=$(swift package dump-symbol-graph --minimum-access-level public --skip-synthesized-members 2>&1 | tee $out/dump.log | sed -n 's/^Files written to //p')
+if [[ -z $written ]]; then
+  cat $out/dump.log >&2
+  print -u2 "error: swift package dump-symbol-graph wrote no symbol graphs"
+  exit 1
+fi
+
+# A product's documented share: of its symbols, those with an abstract, as a whole percent.
+coverage() {
+  python3 -I -c '
+import json, sys
+entries = [e for e in json.load(open(sys.argv[1])) if e["kind"]["isSymbol"]]
+documented = sum(1 for e in entries if e["hasAbstract"])
+print(documented * 100 // max(len(entries), 1), documented, len(entries))
+' $1
+}
+
+failed=false
+for product in $products; do
+  print "== api docs: $product"
+  mkdir -p $out/graphs/$product
+  # Its own graph, and those of its extensions to other modules' types.
+  cp $written/$product.symbols.json $written/$product@*.symbols.json(N) $out/graphs/$product/
+  xcrun docc convert Sources/$product/$product.docc \
+    --additional-symbol-graph-dir $out/graphs/$product \
+    --output-path $out/$product.doccarchive \
+    --fallback-display-name $product \
+    --fallback-bundle-identifier cafe.cals.wrappa.$product \
+    --warnings-as-errors \
+    --experimental-documentation-coverage --coverage-summary-level brief >$out/$product.log 2>&1 \
+    || { cat $out/$product.log >&2; print -u2 "error: DocC failed for $product"; exit 1; }
+  read percent documented total < <(coverage $out/$product.doccarchive/documentation-coverage.json)
+  threshold=$(sed -n "s/^${product}[[:space:]]\{1,\}\([0-9]\{1,3\}\).*/\1/p" Scripts/api-docs-coverage)
+  if [[ -z $threshold ]]; then
+    print -u2 "error: Scripts/api-docs-coverage has no threshold for $product"
+    exit 1
+  fi
+  print "   coverage $percent% ($documented of $total symbols have an abstract), threshold $threshold%"
+  if ! $print_only && (( percent < threshold )); then
+    print -u2 "error: $product's documentation coverage fell to $percent%, below its threshold of $threshold%: document the public symbols it gained"
+    failed=true
+  fi
+done
+$failed && exit 1
+
+if [[ -n $site ]]; then
+  print "== api docs: one site under /api/"
+  xcrun docc merge $out/*.doccarchive(/) \
+    --synthesized-landing-page-name "wrappa's Swift API" \
+    --synthesized-landing-page-kind Package \
+    --output-path $out/merged.doccarchive >$out/merge.log 2>&1 \
+    || { cat $out/merge.log >&2; exit 1; }
+  rm -rf $site
+  mkdir -p ${site:h}
+  xcrun docc process-archive transform-for-static-hosting $out/merged.doccarchive \
+    --hosting-base-path api --output-path $site >$out/transform.log 2>&1 \
+    || { cat $out/transform.log >&2; exit 1; }
+  print "   written to $site"
+fi

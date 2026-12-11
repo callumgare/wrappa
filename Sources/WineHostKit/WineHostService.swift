@@ -339,7 +339,7 @@ public final class WineHostService: @unchecked Sendable {
 extension WinePrograms {
   /// The same programs, each given what reaches `service`: Wine's Mac driver then hands the
   /// windows of those the prefix's `HostWindows` names to the host
-  /// (``WineLaunchSession/sendWindowsToHost(_:)``).
+  /// (`WineLaunchSession.sendWindowsToHost(_:)`, in `WineKit`).
   public func hosted(by service: WineHostService) -> WinePrograms {
     var programs = self
     programs.variables.merge(service.environment) { _, host in host }

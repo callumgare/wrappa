@@ -190,6 +190,7 @@ public final class Wrappa: Sendable {
   /// are thrown, as a `WrappaError` with the code `problems`.
   ///
   /// - Parameters:
+  ///   - text: the Wrappfile's text.
   ///   - file: the file's name, which the notes' and problems' locations carry.
   ///   - access: what fmt may read to find a signature: a code instruction's program, or
   ///     a module the file uses. Until modules and programs are read, their lines are

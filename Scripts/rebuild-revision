@@ -16,12 +16,13 @@ revision_file=Sources/Wrappa/BuilderRevision.swift
 
 # A hash of Package.swift and every file under Sources/, each path and its contents,
 # sorted by path. The revision file itself is left out, as it holds the hash, and so are
+# the DocC catalogs (documentation, which builds nothing) and
 # dotfiles (.DS_Store).
 source_hash() {
   local file
   {
     print -r -- Package.swift
-    find Sources -type f ! -name '.*' ! -path $revision_file
+    find Sources -type f ! -name '.*' ! -path $revision_file ! -path '*.docc/*'
   } | LC_ALL=C sort | while IFS= read -r file; do
     printf '%s\0' "$file"
     cat "$file"

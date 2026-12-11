@@ -202,6 +202,7 @@ generate() {
         print
         print -r -- "/// The core module $name (docs/modules/$name.md)."
         print -r -- "public enum $type: CoreModule {"
+        print -r -- "  /// The module, as wrappa reads it: its Wrappfile, its handlers and the modules it uses."
         print -r -- "  public static let source = CoreModuleSource("
         print -r -- "    name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
         print -r -- "    handlers: ${type}Handlers.handlers,"

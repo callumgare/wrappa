@@ -22,7 +22,9 @@ public enum PrefixSetup {
 
   /// Everything after `wineboot`, in order.
   ///
-  /// - Parameter sharedSupport: the folder the prefix is in, where the `app` link goes.
+  /// - Parameters:
+  ///   - prefix: the prefix's folder.
+  ///   - sharedSupport: the folder the prefix is in, where the `app` link goes.
   public static func finish(prefix: URL, sharedSupport: URL) throws {
     try writeDefaults(into: prefix)
     try removeLinksOut(of: prefix)

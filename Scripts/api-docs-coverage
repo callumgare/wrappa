@@ -1,0 +1,16 @@
+# Each public product's documentation coverage threshold, in whole percent: the share of
+# its public symbols with an abstract (a `///` comment's first paragraph), which
+# Scripts/build-api-docs fails below. docs/documentation-tooling.md § "Keeping it current"
+# asks for 100%; these are what each had when the check was added (M7, 2026-12-12), so
+# coverage can only rise. Raise a product's when its coverage rises
+# (`Scripts/build-api-docs --coverage` prints it), until each is 100.
+#
+# product              threshold
+Wrappa                 30
+WrappaRuntime          85
+WrappaExtensionKit     55
+WineKit                90
+WineHostKit            13
+RosettaKit             100
+WrappaWine             100
+WrappaRosetta          100

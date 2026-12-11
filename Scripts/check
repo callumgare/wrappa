@@ -19,6 +19,11 @@ swift test
 print "== cli package: test"
 (cd cli && swift test)
 
+# docs/documentation-tooling.md § "Keeping it current" - DocC with --warnings-as-errors, and
+# each product's documentation coverage against its threshold.
+print "== api docs"
+Scripts/build-api-docs
+
 print "== swift format lint"
 swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests cli/Tools
 

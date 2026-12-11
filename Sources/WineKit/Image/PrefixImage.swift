@@ -40,6 +40,7 @@ public struct PrefixImage: Sendable {
   /// beside the image.
   ///
   /// - Parameters:
+  ///   - version: the Wine version installed, which the record names.
   ///   - home: the home folder of the Mac that packs, whose paths are removed from the
   ///     registry (`/Users/<name>`).
   ///   - drives: the drives at a path of the Mac's, which each session places.
@@ -87,6 +88,7 @@ public struct PrefixImage: Sendable {
   /// image and record removed.
   ///
   /// - Parameters:
+  ///   - version: the Wine version now installed, which the record is checked against.
   ///   - mountPoint: an empty folder to attach the image at while it's copied.
   ///   - migrations: the steps a prefix of an older format is migrated by.
   public func unpack(

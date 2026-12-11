@@ -50,6 +50,7 @@ public enum WineEnvironment {
   /// The environment for a Wine process.
   ///
   /// - Parameters:
+  ///   - installation: the Wine it runs.
   ///   - inherited: what it would otherwise be given: a step's, or the launch's.
   ///   - gstreamerStore: the folder GStreamer's registry is kept in (the `gstreamer`
   ///     store at launch, `gstreamer-build` at build).
