@@ -659,6 +659,13 @@ then, each time a signal it's the watcher of is
   with it. A `trigger` whose data doesn't match its `fields` is answered
   with an `error`, and fails the step that armed the signal, or, for one
   armed by its declaration, the build or launch.
+- **In a build, its needs are granted as an execute step's are**, as its
+  process starts (clarified 2026-12-11): its handler is checked against the
+  checksum it was planned with, each `fs-access` `path` with a `checksum`
+  against it, and each `program` found as a `RUN`'s `--uses` is, allowed
+  in its sandbox and its folder on its `PATH`. One that fails is never
+  started, and fails what armed the signal, as a watch that can't start
+  does.
 - **A signal given a process** (`START --ready-when`, `--monitor-process`)
   sends it as `process`, as a use run as a process is given it
   ([Processes](#processes)), its `pid` and, once known, its `path`.

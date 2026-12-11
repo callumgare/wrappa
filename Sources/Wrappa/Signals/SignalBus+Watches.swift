@@ -13,6 +13,10 @@ struct BusWatching: Sendable {
   var helloLimit: Duration
   var unwatchLimit: Duration
   var temporaryRoot: URL
+  /// What the build may read, and the search path programs are looked up on: a
+  /// `program` its needs name is found as a `RUN`'s `--uses` is.
+  var access: Access
+  var searchPath: [String]
   var log: @Sendable (LogEntry.Level, String) -> Void
 }
 
@@ -51,13 +55,30 @@ extension SignalBus {
     }
     let shown = implementation.shown
     let log = watching.log
+    // docs/extensions/executable-handlers.md § "Registering one" - the handler must be
+    // the file the build was planned with; docs/extensions/extension-protocol.md § "What
+    // it needs" - each path's checksum checked, and each program found, before it starts.
+    let made: (sandbox: SandboxProfile, searchPath: [String])?
+    do {
+      try Builder.checkUnchanged(implementation.program, sha256: registered.handler.sha256)
+      made = try Self.watchSandbox(
+        registered.needs, implementation, access: watching.access,
+        searchPath: watching.searchPath)
+    } catch {
+      fail(
+        SignalFailure(
+          message: "the watchable \(registered.name)'s watch: its handler couldn't start: "
+            + "\(error)"))
+      made = nil
+    }
     let watch = HandlerWatch(
       WatchStart(
         implementation: implementation, name: registered.name, phase: .build,
         arguments: arguments, context: registered.context, process: process,
-        fields: registered.fields, sandbox: Self.watchSandbox(registered.needs, implementation),
+        fields: registered.fields, sandbox: made?.sandbox,
         environment: [
-          "PATH": (implementation.pathFolders + ["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
+          "PATH": (implementation.pathFolders + (made?.searchPath ?? ProgramResolver.macOSFolders))
+            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
             .joined(separator: ":"),
           "LANG": "en_US.UTF-8",
         ], temporaryRoot: watching.temporaryRoot, helloLimit: watching.helloLimit,
@@ -65,6 +86,8 @@ extension SignalBus {
         output: { line in log(.info, "\(shown): \(line)") },
         warn: { message in log(.warning, message) },
         failed: { message in Task { await self.fail(SignalFailure(message: message)) } }))
+    // One that couldn't start has failed already: it's never begun.
+    guard made != nil else { return HandlerWatchProbe(watch) }
     handlerWatches.append(watch)
     watch.begin()
     return HandlerWatchProbe(watch)
@@ -72,17 +95,51 @@ extension SignalBus {
 
   /// docs/extensions/extension-points.md § "REGISTER WATCHABLE" - in a build, its watch
   /// runs in the sandbox its needs make, and nothing else: its own implementation, the
-  /// paths its `fs-access` names, and the network only with `network-access`.
-  static func watchSandbox(_ needs: JSONValue, _ implementation: HandlerImplementation)
-    -> SandboxProfile
-  {
-    let paths = (needs["fs-access"]?.arrayValue ?? []).compactMap { item -> URL? in
-      item["path"]?.stringValue.map { URL(fileURLWithPath: $0) }
+  /// paths and programs its `fs-access` names, and the network only with
+  /// `network-access`. Each path with a checksum is checked against it, and each program
+  /// found as a `RUN`'s `--uses` is, its folder on the `PATH`
+  /// (docs/extensions/extension-protocol.md § "What it needs").
+  static func watchSandbox(
+    _ needs: JSONValue, _ implementation: HandlerImplementation, access: Access,
+    searchPath: [String]
+  ) throws -> (sandbox: SandboxProfile, searchPath: [String]) {
+    var paths: [URL] = []
+    var links: [URL] = []
+    var programs: [ResolvedProgram] = []
+    let resolver = ProgramResolver(searchPath: searchPath, access: access)
+    for item in needs["fs-access"]?.arrayValue ?? [] {
+      if let path = item["path"]?.stringValue {
+        let url = URL(fileURLWithPath: path)
+        if let checksum = item["checksum"]?.stringValue {
+          do {
+            try FileChecksum.verify(url, matches: checksum)
+          } catch {
+            throw Refusal("its needed \(path): \(error)")
+          }
+        }
+        paths.append(url)
+      }
+      if let program = item["program"]?.stringValue {
+        let found: ResolvedProgram?
+        do {
+          found = try resolver.resolve(program)
+        } catch {
+          throw Refusal("its needed program \(program): \(error.message)")
+        }
+        guard let found else { continue }
+        programs.append(found)
+        let allowed = found.allowed
+        paths += allowed.paths.map { URL(fileURLWithPath: $0) }
+        links += allowed.exact.map { URL(fileURLWithPath: $0) }
+      }
     }
     let network = !(needs["network-access"]?.arrayValue ?? []).isEmpty
-    return SandboxProfile(
-      readWrite: [], readOnly: implementation.own + paths, network: network,
-      exact: implementation.exact)
+    return (
+      SandboxProfile(
+        readWrite: [], readOnly: implementation.own + paths, network: network,
+        exact: implementation.exact + links),
+      resolver.stepSearchPath(programs: programs)
+    )
   }
 
   /// Each watch's end, once the build is done with them: what's armed is disarmed, its

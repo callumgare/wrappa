@@ -98,6 +98,8 @@ extension Builder {
       watching: BusWatching(
         helloLimit: host.limits.hello, unwatchLimit: host.limits.unwatch,
         temporaryRoot: FileManager.default.temporaryDirectory,
+        access: (try? stepAccess()) ?? Access(),
+        searchPath: wrappa.configuration.searchPath.folders,
         log: { level, message in host.logLine(level, message) }))
   }
 

@@ -23,7 +23,12 @@ import WrappaTestSupport
       "do": [{"request": {"action": "trigger", "signal": "working", "data": {}}, "expect": {"ok": true}},
              {"sh": "sleep 2"}],
       "answer": {}},
-     {"when": {"action": "execute", "phase": "build", "name": "LATER"}, "answer": {}}]
+     {"when": {"action": "execute", "phase": "build", "name": "LATER"}, "answer": {}},
+     {"when": {"provider": "watchable", "action": "signature", "name": "PORT-OPEN"},
+      "answer": {"signature": {"arguments": {"type": "array", "maxItems": 0}, "fields": {"type": "object", "properties": {}}, "needs": {}}}},
+     {"when": {"provider": "watchable", "action": "watch"},
+      "do": [{"await": {"action": "unwatch", "watch": "${REQUEST_ID}"}}], "answer": {}},
+     {"when": {"provider": "watchable", "action": "unwatch"}, "answer": {}}]
     """
 
   /// Builds a Wrappfile whose `WORK` uses `bin/work`, appending a line to `changed` (a
@@ -40,7 +45,7 @@ import WrappaTestSupport
       to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")
     try Self.rules.write(to: rules, atomically: true, encoding: .utf8)
-    for handler in ["bin/work", "bin/later"] {
+    for handler in ["bin/work", "bin/later", "bin/watch"] {
       try HandlerUses.writeRulesScript(
         at: folder.appending(path: handler), rules: rules, placeholders: [:])
     }
@@ -101,6 +106,29 @@ import WrappaTestSupport
       END
       """, changing: "bin/later", in: "handler-changed-launch")
     #expect(error != nil)
+    #expect(
+      "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
+  }
+
+  /// @see docs/extensions/executable-handlers.md § "Registering one" - an unpinned
+  /// handler changed after the build was planned fails what would run it: a watchable's
+  /// watch is never started, and the step that armed its signal fails
+  @Test func aWatchableChangedSincePlanningFailsTheStepArmingIt() async throws {
+    let error = try await Self.build(
+      """
+      REGISTER INSTRUCTION work bin/work
+      REGISTER WATCHABLE port-open bin/watch
+      APP --default-id=com.example.handler-changed-watch
+      WORK
+      SIGNAL up
+        PARAM server --kind=process
+        ON PORT-OPEN
+      END
+      RUN --done-when=up /bin/sleep 30
+      LAUNCH /usr/bin/true
+      """, changing: "bin/watch", in: "handler-changed-watch")
+    #expect(error?.code == .stepFailed)
+    #expect(error?.step?.at.line == 9)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }

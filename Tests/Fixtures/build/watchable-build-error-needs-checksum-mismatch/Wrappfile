@@ -1,0 +1,9 @@
+USE ./modules/net.wrappfile
+APP --default-id=com.example.watchable-build-error-needs-checksum-mismatch
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL port-up
+  PARAM server --kind=process
+  ON NET::PORT-OPEN 8123
+END
+RUN --done-when=port-up MacOS/helper --tag=watchable-build-error-needs-checksum-mismatch-$RUN sleep 300
+LAUNCH /usr/bin/true

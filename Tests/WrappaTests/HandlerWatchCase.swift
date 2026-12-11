@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaTestSupport
@@ -49,7 +50,10 @@ struct HandlerWatchCase {
     let limits = wrappa.handlers.limits
     // The sandbox its needs make, and the transcript the test handler plays beside it,
     // which a handler's own file would hold.
-    var sandbox = SignalBus.watchSandbox(needs, implementation)
+    var sandbox = try SignalBus.watchSandbox(
+      needs, implementation, access: try wrappa.planningRequest(request).access,
+      searchPath: ProgramResolver.macOSFolders
+    ).sandbox
     sandbox.readOnly.append(
       URL(fileURLWithPath: implementation.program.path(percentEncoded: false) + ".replay.jsonl"))
     let watch = HandlerWatch(
