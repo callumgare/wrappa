@@ -101,6 +101,28 @@ import Testing
     #expect(await asides.putBack().isEmpty)
   }
 
+  /// A record an older launch left naming the store's folder itself, whose sibling is
+  /// beside the folder rather than in it, is put back all the same.
+  @Test func aRecordNamingTheStoresFolderItselfIsPutBack() async throws {
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
+    defer { try? FileManager.default.removeItem(at: root) }
+    // As a launch names it: its real path, with no trailing `/`.
+    let named = contents.deletingLastPathComponent().appending(path: "contents")
+    try await SetAsides().setAside(
+      named, journal: SetAsideJournal(folder: journal, session: session))
+    try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: false)
+    try Data("swapped\n".utf8).write(to: contents.appending(path: "swapped.txt"))
+
+    let lines = SetAsides.recover(journal, contents: contents)
+    #expect(lines.count == 1)
+    #expect(
+      (try? FileManager.default.contentsOfDirectory(atPath: contents.path(percentEncoded: false)))
+        == ["config"])
+    #expect(entries(journal).isEmpty)
+  }
+
   /// A record naming a path outside its store's folder puts nothing back.
   @Test func aRecordOutsideItsStoreIsLeft() async throws {
     let folders = try store()

@@ -28,4 +28,26 @@ import WrappaExecutor
         atPath: store.appending(path: "config").path(percentEncoded: false)))
     #expect(await asides.putBack().isEmpty)
   }
+
+  /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside" - never that folder itself (a store's `contents/`)
+  @Test(arguments: ["", "/../contents"])
+  func aFolderItsNeedsLetItWriteIsntItselfSetAside(_ suffix: String) async throws {
+    let root = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-launch-set-aside-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let store = root.appending(path: "store/contents")
+    let app = root.appending(path: "App.app", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(
+      at: store.appending(path: "config"), withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(at: app, withIntermediateDirectories: true)
+    let asides = SetAsides()
+    await #expect(throws: (any Error).self) {
+      try await LaunchSession.setAside(
+        store.path(percentEncoded: false) + suffix, writable: [store], app: app, asides)
+    }
+    #expect(
+      FileManager.default.fileExists(
+        atPath: store.appending(path: "config").path(percentEncoded: false)))
+    #expect(await asides.putBack().isEmpty)
+  }
 }

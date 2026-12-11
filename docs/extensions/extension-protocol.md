@@ -843,11 +843,15 @@ a code instruction's work
   puts back each one whose launch isn't still running (its session's
   `session.lock` isn't held): whatever is at the path is removed, what was
   set aside renamed back, and the record cleared. A record naming a path
-  outside the store's folder is left alone, and logged. A build needs
+  outside the store's folder is left alone, and logged; one naming the
+  folder itself, which an older launch may have set aside, is put back
+  (clarified 2026-12-11). A build needs
   none, as its tree is thrown away when it ends.
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
-  needs reach. Anything else is answered with an `error`, and so is one
+  needs reach, in a folder they let it write but never that folder
+  itself (a store's `contents/`), whose sibling would be outside the
+  store's folder (clarified 2026-12-11). Anything else is answered with an `error`, and so is one
   sent by a type whose signature doesn't have `replaces-target`, or by any
   other step; either fails the step, whatever the handler answers after
   (clarified 2026-12-11).

@@ -144,9 +144,11 @@ package actor SetAsides {
       if let session = json["session"]?.stringValue, sessionRunning(session) { continue }
       let originalURL = URL(fileURLWithPath: original)
       let asideURL = URL(fileURLWithPath: aside)
-      // Only a sibling named as wrappa names one, in the store's folder, is put back.
-      let inStore =
-        Access.realPath(originalURL.deletingLastPathComponent()).pathComponents.starts(with: base)
+      // Only a sibling named as wrappa names one, in the store's folder or the folder
+      // itself (which a launch no longer sets aside, but an older one's record may name),
+      // is put back.
+      let inStore = Access.realPath(originalURL.deletingLastPathComponent())
+        .appending(path: originalURL.lastPathComponent).pathComponents.starts(with: base)
       guard namesAPlace(original), inStore,
         asideURL.deletingLastPathComponent().standardizedFileURL
           == originalURL.deletingLastPathComponent().standardizedFileURL,

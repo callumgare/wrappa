@@ -199,6 +199,13 @@ extension LaunchSession {
         "asked to set aside \(path), which isn't outside the app in a folder its needs let "
           + "it write")
     }
+    // Only what's in such a folder: the folder itself would be moved out of it, beside
+    // its store's own files, where no later launch would put it back.
+    guard !writable.contains(where: { Access.realPath($0).pathComponents == parts }) else {
+      throw ExecuteFailed(
+        "asked to set aside \(path), which is a folder its needs let it write, not "
+          + "something in one: only what's in it may be set aside")
+    }
     let journal = journals.first { parts.starts(with: Access.realPath($0.contents).pathComponents) }
     try await asides.setAside(real, journal: journal?.journal)
   }
