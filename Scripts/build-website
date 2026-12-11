@@ -33,11 +33,13 @@ if [[ ${root:t} != wrappa ]]; then
     $root/ $copy/
   cli=$copy/cli
 fi
-(cd $cli && swift build --product wrappa >/dev/null && swift build --product gen-cli-docs >/dev/null)
+mkdir -p .build
+# Its output is kept in a log, shown only when it fails.
+(cd $cli && swift build --product wrappa && swift build --product gen-cli-docs) \
+  >.build/website-cli.log 2>&1 || { cat .build/website-cli.log >&2; exit 1; }
 bin=$(cd $cli && swift build --show-bin-path)
 reference=website/src/content/docs/cli-reference
 rm -rf $reference
-mkdir -p .build
 $bin/wrappa --experimental-dump-help >.build/dump-help.json
 $bin/gen-cli-docs .build/dump-help.json $reference --guide /cli/
 
