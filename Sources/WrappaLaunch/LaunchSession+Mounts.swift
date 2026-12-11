@@ -81,6 +81,7 @@ extension LaunchSession {
     let mount = LaunchTypeMount(
       name: nil, handling: handling, step: stepsStarted + 1, asides: SetAsides())
     let replaces = handling["replaces-target"]?.boolValue == true
+    try checkTargetOutsideApp(handling, at: node)
     do throws(LaunchFailure) {
       try await runTypeSteps(
         handling, "place", at: node, asides: replaces ? mount.asides : nil)
@@ -89,6 +90,29 @@ extension LaunchSession {
       throw error
     }
     return mount
+  }
+
+  /// docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a type used in a
+  /// launch has its target outside the app: a `target` setting that resolves inside the
+  /// app bundle fails the step before its place steps run. A target that isn't an
+  /// absolute path (a `store://` path, a Windows path the type reads its own way) is
+  /// outside the app, or the type's to read.
+  private func checkTargetOutsideApp(_ handling: JSONValue, at node: LaunchNode)
+    throws(LaunchFailure)
+  {
+    var target = handling["target"]?.stringValue
+    if target == nil, let expression = handling["target-reached"] {
+      target = try value(expression, at: node).stringValue
+    }
+    guard let target, target.hasPrefix("/") else { return }
+    let app = Self.real(settings.app.contents.deletingLastPathComponent()).pathComponents
+    guard Self.real(URL(fileURLWithPath: target)).pathComponents.starts(with: app) else {
+      return
+    }
+    throw failure(
+      node,
+      "its mount's target \(target) is in the app, which a launch never changes: a mount in "
+        + "a launch has its target outside the app")
   }
 
   /// Its remove steps, whatever happens, a quit included; then what was set aside put
@@ -167,7 +191,7 @@ extension LaunchSession {
     let parts = real.pathComponents
     let inApp = parts.starts(with: Access.realPath(app).pathComponents)
     let reached = writable.contains { parts.starts(with: Access.realPath($0).pathComponents) }
-    guard path.hasPrefix("/"), !inApp, reached else {
+    guard SetAsides.namesAPlace(path), !inApp, reached else {
       throw ExecuteFailed(
         "asked to set aside \(path), which isn't outside the app in a folder its needs let "
           + "it write")

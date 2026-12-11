@@ -747,6 +747,12 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
   ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+  A `target` setting that's a path in the app by its kind
+  (`wrappa:wrapp-relative-path`) fails the plan (`launch-writes-app`);
+  one that resolves inside the app bundle when the launch reaches it, as
+  an absolute path, fails its step before its place steps run. A target
+  that isn't an absolute path (a `store://` path, or text the type reads
+  its own way) isn't checked (clarified 2026-12-11).
 
 Not decided yet: a block form, with one body that places a mount and one
 that removes it.

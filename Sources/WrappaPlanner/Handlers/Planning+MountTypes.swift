@@ -133,6 +133,23 @@ extension Planning {
     handling.replacesTarget = signature.replacesTarget
     handling.mountName = keyword == "MOUNT" ? asName : nil
     handling.mountTarget = checked.settings["target"]?.stringValue
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a type used in a
+    // launch has its target outside the app: one that's a path in the app by its kind
+    // fails the plan; one known only when reached is checked by the launcher.
+    if flow.inLaunch, let schema = signature.settings["target"] {
+      if (schema.items ?? schema).meaning == .wrappRelativePath {
+        problems.append(
+          Problem(
+            check: "launch-writes-app",
+            message: "type=\(type): its target is a path in the app, which a launch never "
+              + "changes: a mount in a launch has its target outside the app",
+            location: location))
+        return nil
+      }
+      if let source = checked.settings["target"]?["unknown"]?.stringValue {
+        handling.mountTargetReached = checked.unknowns[source]
+      }
+    }
     // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a setting whose
     // value is a store:// path is a store the step reaches, in its key as a store mount's
     // is: its identity, and what it holds unless rebuild-on-contents-change=false.

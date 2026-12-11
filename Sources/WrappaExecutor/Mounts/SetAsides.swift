@@ -11,6 +11,15 @@ package actor SetAsides {
 
   package init() {}
 
+  /// Whether a path a handler asked to set aside names a place: absolute, and its last
+  /// component a name, never `.`, `..` or empty (`/a/b/`), which would name the folder
+  /// above, or the one itself by another spelling.
+  package static func namesAPlace(_ path: String) -> Bool {
+    guard path.hasPrefix("/") else { return false }
+    let last = path.split(separator: "/", omittingEmptySubsequences: false).last ?? ""
+    return ![".", "..", ""].contains(last)
+  }
+
   /// Moves what's at a path aside, so the path is free; nothing there is free already.
   package func setAside(_ path: URL) throws {
     var info = stat()

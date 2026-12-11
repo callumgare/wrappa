@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a type used in a launch has its target outside the app; a target that's a path in the app by its kind fails the plan (launch-writes-app)",
+    "docs/cli.md § \"Check ids\" - launch-writes-app"
+  ],
+  "about": "In a LAUNCH block, a MOUNT of a launch-usable type whose target setting is a path in the app by its kind (wrappa:wrapp-relative-path) fails the plan (launch-writes-app) at the MOUNT, before its type is described.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

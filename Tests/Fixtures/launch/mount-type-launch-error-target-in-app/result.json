@@ -1,0 +1,14 @@
+{
+  "exit-status": 1,
+  "files": {
+    "$HOME/placed.txt": {"$absent": true},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "error-shown", "message": {"$matches": "MOUNT at Wrappfile:5"}},
+      {"kind": "finished", "exit-status": 1}
+    ]}
+  ],
+  "log": [{"$inOrder": [{"$matches": "is in the app, which a launch never changes"}]}]
+}

@@ -215,6 +215,9 @@ public struct PlannedHandling: Sendable, Hashable {
   /// unless the type replaces its target (docs/extensions/extension-points.md
   /// § "REGISTER MOUNT-TYPE").
   public var mountTarget: String?
+  /// A mount type's in a launch: the expression of its `target` setting, known only when
+  /// reached, which the launcher checks is outside the app before its place steps run.
+  package var mountTargetReached: JSONValue?
   /// A mount type's, at build: the stores its settings name by `store://` paths, and
   /// whether what they hold is in its step's key (`rebuild-on-contents-change`, wrappa's
   /// own setting), as for a store mount (docs/extensions/extension-points.md
@@ -248,6 +251,7 @@ public struct PlannedHandling: Sendable, Hashable {
       if let typeName { json["name"] = .string(typeName) }
       if let mountName { json["as"] = .string(mountName) }
       if let mountTarget { json["target"] = .string(mountTarget) }
+      if let mountTargetReached { json["target-reached"] = mountTargetReached }
     } else {
       json["steps"] = .array(steps.map(\.json))
     }

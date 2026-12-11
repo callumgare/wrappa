@@ -181,6 +181,11 @@ extension Builder {
   static func setAside(
     _ path: String, of handling: PlannedHandling, _ asides: SetAsides, in contents: URL
   ) async throws {
+    guard SetAsides.namesAPlace(path) else {
+      throw ExecuteFailed(
+        "\(handling.typeName ?? handling.by) asked to set aside \(path), which doesn't name a "
+          + "file or folder: its last part is ., .. or empty")
+    }
     let asked = URL(fileURLWithPath: path)
     let real = Access.realPath(asked.deletingLastPathComponent()).appending(
       path: asked.lastPathComponent)

@@ -1,0 +1,9 @@
+STORE saves --key=com.example.mount-type-launch-reached-in-app.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-reached-in-app
+RUN /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true
+  MOUNT type=marker,target=${store.saves}/../../../../../../../Out/Built.app/Contents/Resources/marker.txt AS marker
+  RUN touch "$HOME/after.txt"
+END

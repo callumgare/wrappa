@@ -1,0 +1,6 @@
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-plan-in-app
+RUN /usr/bin/true
+LAUNCH
+  MOUNT type=marker,target=Resources/marker.txt AS marker
+END

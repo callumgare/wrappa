@@ -1,0 +1,7 @@
+[{"when": {"provider": "mount-type", "action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["launch"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "context": {"used-in": "launch"}},
+  "answer": {"place": [{"execute": {"do": "place"}, "needs": {}}], "remove": [{"execute": {"do": "remove"}, "needs": {}}], "writes": []}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "place"}},
+  "do": [{"sh": "touch \"$HOME/placed.txt\""}], "answer": {}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "remove"}},
+  "do": [{"sh": "touch \"$HOME/removed.txt\""}], "answer": {}}]

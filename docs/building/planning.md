@@ -370,7 +370,12 @@ there's nothing):
   and `steps` those its `describe` answered, part of this step. A mount
   type's has `place` and `remove` in place of `steps`, on the `RUN` whose
   `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
-  none; clarified 2026-12-11). An unpacker decided
+  none; clarified 2026-12-11), and `writes`, `replaces-target`, `name`
+  (the type's, as registered), `as` (a `MOUNT`'s name), `target` (its
+  `target` setting, when known when planned) and, in a launch,
+  `target-reached` (that setting's expression, when it's known only when
+  reached, for the launcher to check it's outside the app; clarified
+  2026-12-11). An unpacker decided
   when built has no entry, as the plan can't know its steps: `"unpacker":
   null` and `candidates` say which could. Its `key` is known all the same,
   as a step's key holds the unpackers that could unpack it, not which one
