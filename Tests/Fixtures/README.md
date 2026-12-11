@@ -772,15 +772,23 @@ M6e's: the wine core module at build, `Modules/wine/`
   `wine wineboot` makes a prefix's skeleton, with links out of it as
   Wine's own does (`z:` to `/`, the profile's folders to `$HOME`); `wine
   start /wait /unix <path>` runs nothing, but a program named
-  `*nodisplay-once.exe` prints Wine's no-display error the first time and
-  `*fails.exe` exits 3. `wineserver --foreground` writes its socket where
+  `*nodisplay-once.exe` prints Wine's no-display error the first time,
+  `*nodisplay.exe` every time, and `*fails.exe` exits 3; `*runs.exe
+  <name> <arguments>` runs `SharedSupport/wine/lib/fake/<name>` with the
+  arguments to its end, and `*spawns.exe` leaves it running. A case puts
+  a copy of the test helper there (`ADD $HELPER
+  SharedSupport/wine/lib/fake/services.exe`), so it stands in for one of
+  Wine's programs: run from Wine's folder, as the runner finds them, and
+  named by its first argument (`services.exe`, a system program, or
+  `game.exe`, not one). `wineserver --foreground` writes its socket where
   Wine's server does, and removes it on `-k`.
 - Their `core-environment` gives the module's test hooks
   (docs/implementation-notes.md § "Testing core modules"):
   `WRAPPA_TEST_WINE_VERSIONS`, a table of versions with the fake's,
   `$SERVER` its URL; `WRAPPA_TEST_WINE_IMAGES=folder`, packing a prefix
-  into a folder (`wine-prefix.dmg.folder`) instead of a disk image; and
-  `WRAPPA_TEST_ROSETTA=present`.
+  into a folder (`wine-prefix.dmg.folder`) instead of a disk image;
+  `WRAPPA_TEST_ROSETTA=present`; and, in a case about it,
+  `WRAPPA_TEST_WINE_WAIT`, the leftover wait's limit in seconds.
 
 Real Wine is never run by a fixture: `RealWineTests` does, when
 `WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.

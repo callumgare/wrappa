@@ -53,6 +53,9 @@ package struct ExecuteRequest: Sendable {
   /// A launch's command runner's `context`: what's alive as the request is sent
   /// (docs/extensions/extension-protocol.md § "The actions" - `alive`).
   package var context: JSONValue?
+  /// A command runner's work for a build's `RUN` given `--timeout`: the seconds its step
+  /// has left as it's asked (docs/extensions/extension-protocol.md § "Running a command").
+  package var timeLeft: Double?
 
   package init(
     name: String, phase: ProtocolPhase, input: JSONValue, tree: URL, temp: URL,
@@ -75,6 +78,7 @@ package struct ExecuteRequest: Sendable {
       "temp": .string(ExecuteWork.plain(temp)), "granted": granted,
     ]
     if let context { properties["context"] = context }
+    if let timeLeft { properties["time-left"] = .number(timeLeft) }
     return properties
   }
 }

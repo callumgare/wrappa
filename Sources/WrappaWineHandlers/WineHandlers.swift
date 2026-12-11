@@ -61,6 +61,33 @@ enum WineState {
     return version
   }
 
+  /// The prefix made and not packed, or the plan fails: a Wine `RUN` or `START` runs
+  /// in the prefix (docs/modules/wine.md § "Running programs" - the prefix is created).
+  static func requireCreated(_ states: [String: JSONValue], for what: String) throws {
+    let state = states[prefix]?.stringValue ?? "none"
+    guard state != "created" else { return }
+    let why =
+      state == "packed"
+      ? "it was packed into its disk image by "
+        + packedPlace(states[packedAt]?.stringValue) + ", and isn't a folder to run in"
+      : "there's none: add WINE::PREFIX --create before it"
+    throw CoreRefusal(
+      "prefix-not-created", "\(what) runs in Wine's prefix, which isn't created: \(why)")
+  }
+
+  /// Where the prefix was packed, as a failure names it: `WINE::PREFIX --pack at
+  /// <file>:<line>`, or the build's end.
+  static func packedPlace(_ packedAt: String?) -> String {
+    switch packedAt {
+    case nil, ""?: "an earlier line"
+    case endOfBuild?: endOfBuild
+    case let line?: "WINE::PREFIX --pack at \(line)"
+    }
+  }
+
+  /// `packed-at` once the build's end packed the prefix.
+  static let endOfBuild = "the build's end"
+
   /// The version as an execute step carries it.
   static func json(_ version: WineVersion) -> JSONValue {
     ["id": .string(version.id), "has": .array(version.has.sorted().map { .string($0.rawValue) })]

@@ -1,0 +1,2 @@
+{"files": {
+  "SharedSupport/wine-calls.log": {"contents": {"$matches": "^wineserver --foreground --persistent\nwineserver -k\n"}}}}

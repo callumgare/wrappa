@@ -6,7 +6,7 @@ import WrappaWineHandlers
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "1bdf5ff835f80b25",
+    name: "wine", wrappfile: wrappfile, revision: "351ae3a048385673",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -57,7 +57,7 @@ public enum Wine: CoreModule {
         PREFIX-CREATE
         ON BUILD END
           IF state.prefix == "created"
-            PREFIX-PACK
+            PREFIX-PACK --at-build-end
           END
         END
       ELSE IF param.pack
@@ -68,7 +68,7 @@ public enum Wine: CoreModule {
         PREFIX-UNPACK
         ON BUILD END
           IF state.prefix == "created"
-            PREFIX-PACK
+            PREFIX-PACK --at-build-end
           END
         END
       ELSE IF param.delete

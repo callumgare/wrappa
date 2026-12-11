@@ -288,6 +288,10 @@ public struct CommandUse: Sendable {
   /// process (`step.process(ready:stop:)`).
   public let process: JSONValue?
   public let context: RequestContext
+  /// In its work at build, the seconds a `RUN`'s `--timeout` left its step when the work
+  /// was asked (`time-left`); nil without one, and when it's planned
+  /// (docs/extensions/extension-protocol.md § "Running a command" - time-left).
+  public var timeLeft: TimeInterval?
 }
 
 /// Its options as a use's `options` hold them.

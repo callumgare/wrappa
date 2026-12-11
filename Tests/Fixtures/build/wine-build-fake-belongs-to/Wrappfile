@@ -1,0 +1,15 @@
+USE wine
+APP --default-id=com.example.wine-build-belongs-to
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $HELPER SharedSupport/wine/lib/fake/services.exe
+  START wineserver --foreground --persistent AS wineserver
+  RUN wine 'C:\spawns.exe' services.exe --tag=wine-svc-$RUN sleep 300
+  RUN wine cmd /c echo hello
+  STOP wineserver
+  RUN rm -r SharedSupport/wine/lib/fake
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

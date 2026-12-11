@@ -204,6 +204,27 @@ import WrappaTestSupport
       ], responder: TriggerResponder { _ in })
   }
 
+  /// Once a session has ended (its step cancelled, or done with), its work starts no
+  /// program: a cancelled step's work that carries on spawns nothing.
+  /// @see docs/extensions/extension-protocol.md § "Processes" - wrappa ends a process when its step is cancelled, and what it started ends with it
+  @Test func anEndedSessionStartsNoProgram() async throws {
+    let (session, folder) = try Self.session("ended")
+    defer { FixtureTree.remove(folder) }
+    await session.endChannel()
+    let marker = folder.appending(path: "ran")
+    await #expect(throws: (any Error).self) {
+      _ = try await session.startProgram(
+        "/usr/bin/touch", arguments: [marker.path(percentEncoded: false)], environment: [:],
+        in: folder)
+    }
+    await #expect(throws: (any Error).self) {
+      _ = try await session.runProgram(
+        "/usr/bin/touch", arguments: [marker.path(percentEncoded: false)], environment: [:],
+        in: folder)
+    }
+    #expect(!FileManager.default.fileExists(atPath: marker.path(percentEncoded: false)))
+  }
+
   // MARK: Handlers for these tests
 
   /// How long the stalling handlers' work ignores being cancelled: long enough that a

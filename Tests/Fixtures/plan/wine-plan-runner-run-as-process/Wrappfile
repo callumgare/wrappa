@@ -1,0 +1,14 @@
+USE wine
+APP --default-id=com.example.wine-plan-run-process
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  SIGNAL ended
+    PARAM p --kind=process
+    ON PROCESS p --end
+  END
+  SIGNAL stuck ON LOG "SharedSupport/setup.log" MATCHES "stuck"
+  RUN --monitor-process=ended wine 'C:\setup\setup.exe' /s
+  RUN --fail-when=stuck wine 'C:\setup\patch.exe' /s
+  LAUNCH /usr/bin/true
+END

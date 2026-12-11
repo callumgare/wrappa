@@ -2,6 +2,7 @@ import CryptoKit
 import Foundation
 import Testing
 import WrappaCoreModules
+import WrappaExecutor
 import WrappaRosetta
 import WrappaTestSupport
 import WrappaWine
@@ -41,9 +42,10 @@ private enum RealWine {
     "needs WRAPPA_TEST_WINE_ARCHIVE naming a local Wine archive, and Rosetta"))
 struct RealWineTests {
   /// Builds a Wrappfile's app with the archive's Wine as the version `real-1.0`, its
-  /// programs given the null driver unless asked not to (a check by hand's); the app.
+  /// programs given the null driver unless asked not to (a check by hand's); the app, and
+  /// the lines its steps wrote.
   func build(_ wrappfile: String, id: String, nullDriver: Bool = true) async throws -> (
-    app: URL, work: URL
+    app: URL, work: URL, lines: [String]
   ) {
     let archive = try #require(RealWine.archive)
     let work = try temporaryFolder("real-wine")
@@ -85,9 +87,13 @@ struct RealWineTests {
     request.app.id = id
     let app = work.appending(path: "Out/Built.app")
     request.destination = .init(app)
-    try await wrappa.build(request) { _ in }
+    let lines = Locked<[String]>([])
+    try await wrappa.build(request) { event in
+      guard event.kind == .output, case .string(let line)? = event.fields["line"] else { return }
+      lines.update { $0.append(line) }
+    }
     await wrappa.endHandlers()
-    return (app, work)
+    return (app, work, lines.get())
   }
 
   static func sha256(of file: URL) throws -> String {
@@ -109,11 +115,36 @@ struct RealWineTests {
     }
   }
 
+  /// Every symbolic link in a folder that leads out of it, but a blocked letter's.
+  static func linksOut(of folder: URL) -> [String] {
+    let root = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+    let manager = FileManager.default
+    var found: [String] = []
+    let paths = manager.enumerator(atPath: root)?.allObjects.compactMap { $0 as? String } ?? []
+    for path in paths {
+      let full = (root as NSString).appendingPathComponent(path)
+      guard let target = try? manager.destinationOfSymbolicLink(atPath: full),
+        target != "blocked"
+      else { continue }
+      let resolved =
+        target.hasPrefix("/")
+        ? target
+        : ((full as NSString).deletingLastPathComponent as NSString).appendingPathComponent(target)
+      let standard = (resolved as NSString).standardizingPath
+      if standard != root && !standard.hasPrefix(root + "/") {
+        found.append("\(path) -> \(target)")
+      }
+    }
+    return found
+  }
+
   /// @see docs/modules/wine.md § "The prefix"
+  /// @see docs/modules/wine.md § "The Windows user"
   /// @see docs/modules/wine.md § "Running programs"
   /// @see docs/modules/wine.md § "Sharing a Wine server"
+  /// @see docs/modules/wine.md § "Per-session and per-Mac keys"
   @Test func aPrefixIsMadeProgramsRunAndItsPackedAtTheEnd() async throws {
-    let (app, work) = try await build(
+    let (app, work, lines) = try await build(
       """
       USE wine
       APP --default-id=com.example.real-wine
@@ -123,6 +154,7 @@ struct RealWineTests {
       RUN wine reg add 'HKCU\\Software\\WrappaTest' /v Beside /d server /f
       STOP wineserver
       RUN wine reg add 'HKCU\\Software\\WrappaTest' /v Alone /d shut-down /f
+      RUN wine cmd /c echo wrappa-echo-read-back
       RUN grep -q '"Beside"="server"' SharedSupport/wine-prefix/user.reg
       RUN grep -q '"Alone"="shut-down"' SharedSupport/wine-prefix/user.reg
       LAUNCH /usr/bin/true
@@ -139,12 +171,26 @@ struct RealWineTests {
       (try? manager.destinationOfSymbolicLink(
         atPath: packed.appending(path: "dosdevices/z:").path)) == "blocked")
     #expect(manager.fileExists(atPath: packed.appending(path: "drive_c/windows/system32").path))
+    // The profile is wrappa's, with none under the Mac user's name.
+    let users = packed.appending(path: "drive_c/users")
+    #expect(manager.fileExists(atPath: users.appending(path: "wrappa").path))
+    #expect(!manager.fileExists(atPath: users.appending(path: NSUserName()).path))
+    // No link wineboot made out of the prefix is left, z: included (blocked instead).
+    #expect(Self.linksOut(of: packed).isEmpty, "\(Self.linksOut(of: packed))")
+    // The host name's values are gone from the packed registry.
+    let system = try String(contentsOf: packed.appending(path: "system.reg"), encoding: .utf8)
+    #expect(!system.contains(#""Hostname"="#))
+    #expect(!system.contains(#""NV Hostname"="#))
+    let host = ProcessInfo.processInfo.hostName.split(separator: ".").first.map(String.init) ?? ""
+    if host.count >= 6 { #expect(!system.lowercased().contains(host.lowercased())) }
+    // A program's output is read back, as the step's.
+    #expect(lines.contains { $0.contains("wrappa-echo-read-back") }, "\(lines.suffix(20))")
     #expect(try Self.wineProcesses(under: work).isEmpty)
   }
 
   /// @see docs/modules/wine.md § "The prefix" - --delete removes the prefix
   @Test func anInstallerOnlyBuildDeletesThePrefix() async throws {
-    let (app, work) = try await build(
+    let (app, work, _) = try await build(
       """
       USE wine
       APP --default-id=com.example.real-wine-delete

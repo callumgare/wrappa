@@ -462,6 +462,9 @@ spec:
     test runs opens a window.
   - **`WRAPPA_TEST_WINE_IMAGES=folder`**: packing and unpacking use
     `FolderImaging`, not `hdiutil`.
+  - **`WRAPPA_TEST_WINE_WAIT=<seconds>`**: the runner's leftover wait's
+    own limit, in place of 5 minutes, so a test reaches it (added in
+    M6e's review, 2026-12-12).
 
   The real-Wine tests (`RealWineTests`, one serialized suite) run only
   with `WRAPPA_TEST_WINE_ARCHIVE` naming a local `wine-mac-builds` archive

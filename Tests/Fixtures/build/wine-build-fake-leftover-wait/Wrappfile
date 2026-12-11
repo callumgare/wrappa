@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-leftover-wait
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $HELPER SharedSupport/wine/lib/fake/game.exe
+  RUN : > SharedSupport/wine-calls.log
+  RUN wine 'C:\spawns.exe' game.exe --tag=wine-left-$RUN sleep 300
+  RUN rm -r SharedSupport/wine/lib/fake
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

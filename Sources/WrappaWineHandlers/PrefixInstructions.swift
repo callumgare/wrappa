@@ -96,18 +96,14 @@ struct PrefixCreate: WrappaInstruction {
       if WineTree.hook("WRAPPA_TEST_WINE_GRAPHICS", step) == "null" {
         try PrefixSetup.seedNullDriver(prefix)
       }
-      try await wine.server.clearLeftovers()
-      let output = FileManager.default.temporaryDirectory.appending(
-        path: "wrappa-wineboot-output-\(UUID().uuidString).log")
-      defer { try? FileManager.default.removeItem(at: output) }
-      let status = try await wine.run(
-        wine.installation.wineProgram, ["wineboot", "--init"], output: output)
-      try await wine.shutDown()
-      guard status == 0 else {
-        throw step.refuse(
-          "wine wineboot --init exited \(status): the prefix wasn't made"
-            + WineRunner.lastLines(output, count: 20))
-      }
+      // Run as the runner runs any Wine program: no display retried, its leftovers waited
+      // for, Wine shut down after, and when it fails
+      // (docs/modules/wine.md § "The prefix" - wineboot).
+      try await WineRunner.runProgram(
+        WineCommand(program: wine.installation.wineProgram, arguments: ["wineboot", "--init"]),
+        wine, step, server: nil, wait: WineRunner.leftoverWait(step, timeLeft: nil),
+        desktop: false, named: "wine wineboot --init", failing: "the prefix wasn't made")
+      try Task.checkCancellation()
       try PrefixSetup.finish(prefix: prefix, sharedSupport: wine.installation.sharedSupport)
     }
   }
@@ -119,13 +115,17 @@ struct PrefixPack: WrappaInstruction {
   static let keyword = "PREFIX-PACK"
   static let usableIn: Set<Use> = [.build]
 
+  /// Given by the module's own `ON BUILD END`, so a later path names the build's end,
+  /// not the line that created the prefix (docs/modules/wine.md § "Windows paths").
+  @Option(name: "at-build-end") var atBuildEnd = false
+
   func body(_ step: any StepContext) async throws {
     if let version = try checkForm(step, form: "pack", needs: "created", aliveMatters: true) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
     }
     try await step.setWhenPlanned(WineState.prefix, to: "packed")
-    try await step.setWhenPlanned(
-      WineState.packedAt, to: .string(WineState.written(step) ?? "the build's end"))
+    let place = atBuildEnd ? WineState.endOfBuild : WineState.written(step)
+    try await step.setWhenPlanned(WineState.packedAt, to: .string(place ?? WineState.endOfBuild))
     try await step.work("pack the prefix") {
       let core = step as? any CoreModuleStepContext
       let version = WineState.version(from: core?.carried["version"])

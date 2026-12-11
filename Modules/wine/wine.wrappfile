@@ -44,7 +44,7 @@ REGISTER INSTRUCTION prefix
     PREFIX-CREATE
     ON BUILD END
       IF state.prefix == "created"
-        PREFIX-PACK
+        PREFIX-PACK --at-build-end
       END
     END
   ELSE IF param.pack
@@ -55,7 +55,7 @@ REGISTER INSTRUCTION prefix
     PREFIX-UNPACK
     ON BUILD END
       IF state.prefix == "created"
-        PREFIX-PACK
+        PREFIX-PACK --at-build-end
       END
     END
   ELSE IF param.delete

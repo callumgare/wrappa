@@ -268,7 +268,17 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     } catch {
       throw Refusal("couldn't start \(executable): \(error)")
     }
-    lock.withLock { programs[process.pid] = process }
+    // Ended while it started: it's ended at once, as the session's end ends its programs,
+    // and refused, so nothing runs once its step is done with.
+    let late = lock.withLock {
+      guard !ended else { return true }
+      programs[process.pid] = process
+      return false
+    }
+    if late {
+      process.signalGroup(SIGKILL)
+      throw Refusal("its step is done with: \(executable) wasn't started")
+    }
     return process
   }
 

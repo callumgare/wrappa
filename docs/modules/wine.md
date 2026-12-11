@@ -158,9 +158,12 @@ WINE::INSTALL [--version=<version>]
   install is the same steps from the same start, and shares the layer.
 - **Wine is in every app**, so the app is self-contained. Apps share Wine's
   blocks on disk through APFS clones (layers off layers, and the app off
-  the last layer). Signing rewrites what it signs, so an ad hoc build
-  leaves Wine's files, already signed ad hoc, as they are, and they stay
-  shared ([cli.md § "Signing"](../cli.md#signing)).
+  the last layer). Signing rewrites what it signs, and Wine's files,
+  signed ad hoc without the app's entitlements, are signed again with
+  them, so for now an ad hoc build re-signs Wine's files, and they aren't
+  shared between apps ([cli.md § "Signing"](../cli.md#signing)), until
+  `wine-mac-builds` signs them with exactly the set above (clarified
+  2026-12-12).
 
 ### Versions and their features
 
@@ -267,7 +270,11 @@ state `prefix` says which it is: `none`, `created` or `packed`.
   Exactly (clarified 2026-12-11):
   - **`wineboot`** is `wine wineboot --init`, run as the runner runs any
     Wine program at build ([Running programs](#running-programs)), then
-    Wine is shut down, so its `.reg` files are written, before the rest;
+    Wine is shut down, so its `.reg` files are written, before the rest.
+    Exactly (clarified 2026-12-12): with no desktop started first (it's
+    what makes one), "no display" tried again once, what it leaves running
+    waited for with the leftover wait's limit, and Wine shut down after,
+    and also when it fails;
   - **the defaults** are written into the registry files directly:
     `HKCU\Software\Wine\X11 Driver` `EmulateModeset`=`"Y"` (which Wine
     reads whatever its driver), `HKCU\Software\Wine\WineDbg`
@@ -409,21 +416,31 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   only Wine's own system programs are left (`services`, `winedevice`,
   `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`), as `wineserver -w`
   would wait for the server itself, which a `--persistent` one never ends.
-  The limit (clarified 2026-12-11, from Second Chance's documented wait
-  for what a step leaves running) is the `RUN`'s `--timeout` when it gives
-  one, and otherwise 5 minutes, a second counting as half while the Mac is
-  heavily loaded (as [Sharing a Wine server](#sharing-a-wine-server)
-  defines it). It counts from the step's own program ending. Reaching it
-  logs the Wine programs still running and ends them, Wine's own way
-  (shutting Wine down, below), without a server of its own, or, beside a
-  started server, by killing what's left that isn't a system program; it
-  doesn't fail the step, whose own program has finished.
+  The limit (clarified 2026-12-12, replacing 2026-12-11's, which took the
+  `RUN`'s `--timeout` as the limit) is the runner's own: 5 minutes, a
+  second counting as half while the Mac is heavily loaded (as
+  [Sharing a Wine server](#sharing-a-wine-server) defines it), counted
+  from the step's own program ending. The `RUN`'s `--timeout` stays
+  wrappa's, for the whole step, as for any `RUN`: the runner is told the
+  time the step has left
+  ([extensions/extension-protocol.md § "Running a command"](../extensions/extension-protocol.md#running-a-command)),
+  and its wait never goes past it. Reaching its own limit logs the Wine
+  programs still running and ends them, Wine's own way (shutting Wine
+  down, below), without a server of its own, or, beside a started server,
+  by killing what's left that isn't a system program and that the `RUN`
+  started; it doesn't fail the step, whose own program has finished. If
+  the step's `--timeout` runs out first, the step fails, as any `RUN`'s
+  timeout does, and what it was running is ended.
 - **No display** (`nodrv_CreateWindow`) fails the step, which is tried
   again once (on a Wine without `cocoa-start-wait`, a loaded Mac can cause
   it). Exactly (clarified 2026-12-11): the program's output holding
   `nodrv_CreateWindow` is "no display"; a `RUN` whose program printed it
   is run once more, from its start, whatever the version, and fails the
-  step if it prints it again, saying the program found no display.
+  step if it prints it again, saying the program found no display. Failing
+  so, what the `RUN` left running is ended at once, not waited for: Wine
+  is shut down, or, beside a started server, only the programs the `RUN`
+  started are ended, and the server and its session are left as they are
+  (clarified 2026-12-12).
 - **It starts the desktop first**, and waits as long as that takes.
   Exactly (clarified 2026-12-11): before its program, the runner runs
   `wine wineboot`, which starts Wine's services and its desktop
@@ -440,7 +457,20 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   server; and for the window server, what a program that may show a
   window needs, as [Wine's window server rules](#wine-and-the-window-server)
   list.
-- **`--monitor-process` works**, the program being the process.
+- **`--monitor-process` works**, the program being the process. Exactly
+  (clarified 2026-12-12): a `RUN` given a signal that takes its process
+  (`--monitor-process`, `--fail-when`, `--done-when`) is run as any `RUN`
+  is, the desktop first and its leftovers waited for, its one step marked
+  as the process; the process is the program's first run (`wine start
+  /wait /unix …`, or `wine` with what follows), so a "no display" retry
+  is part of the step, not a second process. `--fail-when` or
+  `--done-when` ends it, and what the step started, as for any `RUN` run
+  as a process.
+- **A Wine `RUN` or `START` needs the prefix `created`**: with it `none`
+  (no `WINE::PREFIX --create` yet, or after `--delete`) or `packed`, it
+  fails the plan (`prefix-not-created`), saying to create it or naming
+  the line whose `--pack` (or the build's end) packed it, as there's no
+  prefix folder to run in (clarified 2026-12-12).
 - **Its options**, given on the `RUN` or `START`
   ([extensions/extension-points.md § "Its options"](../extensions/extension-points.md#its-options)):
 
@@ -547,7 +577,18 @@ Exactly, at build (clarified 2026-12-11):
   shuts Wine down as above, beginning at `wineserver -k`, as its
   programs are the session's. A `START` of any other Wine program fails
   the plan, as only the server says when it's ready and how it's stopped
-  (clarified 2026-12-11).
+  (clarified 2026-12-11). Exactly (clarified 2026-12-12):
+  - **the runner adds `--foreground`** (first) when the arguments don't
+    already keep it in the foreground (`--foreground`, `-f`, or `f` among
+    short options run together), as a server that forks away leaves the
+    process wrappa started ended and the server untracked;
+  - **its `stop` begins at `wineserver -k`**, with no grace period first,
+    and never signals a process that isn't still the server it started:
+    the pid's executable, or for a script its argument, must still be
+    Wine's `bin/wineserver`. A pid that has gone is stopped already; one
+    that's something else fails the `stop`, so wrappa ends its own
+    process itself
+    ([extensions/extension-protocol.md § "Stopping a started process"](../extensions/extension-protocol.md#stopping-a-started-process)).
 - **A `RUN` beside it** hands the server Wine's system programs that are
   alive once its own program has ended and weren't before it started
   (`belongs-to`), and waits for the rest as above.
@@ -627,7 +668,12 @@ END
   it with `WINE::DRIVE`. With the prefix `packed`, a path into `C:\` fails
   the plan, naming the line whose `WINE::PREFIX --pack` (or the build's
   end) packed it (`prefix-not-created`); with it `none`, it resolves into
-  the tree as ever. A path is resolved by the module's own handler,
+  the tree as ever. Exactly (clarified 2026-12-12): what's refused is a
+  path that resolves into the prefix's folder, so `C:\…`, and another
+  letter whose drive's folder is in the prefix; another letter whose
+  folder is elsewhere in the app resolves as ever once the prefix is
+  packed. The build's end names itself as "the build's end", never the
+  line of the `WINE::PREFIX --create` whose `ON BUILD END` it is. A path is resolved by the module's own handler,
   so it needs no `WINE::INSTALL` before it: `ADD setup.exe "C:\setup.exe"`
   ahead of `WINE::PREFIX --create` is the prefix's folder, made by the
   `ADD`.

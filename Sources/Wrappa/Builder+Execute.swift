@@ -74,6 +74,9 @@ extension Builder {
             name: execute.name, phase: .build, input: execute.input, tree: contents,
             temp: temporary, granted: granted)
           request.provider = execute.provider
+          if runner != nil, execute.provider == .commandRunner, let deadline = Self.deadline {
+            request.timeLeft = max(0, deadline.timeIntervalSinceNow)
+          }
           return request
         }(), sandbox: sandbox, environment: environment,
         responder: responder,

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Windows paths\" - with the prefix packed, a path into C:\\ fails the plan"
+  ],
+  "about": "Once the prefix is packed, a path on another letter isn't refused as packed: it's resolved through the drives state as ever, so D: with no WINE::DRIVE fails as an unknown letter.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

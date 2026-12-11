@@ -34,8 +34,9 @@ struct WineAtBuild: Sendable {
     let environment = WineEnvironment.make(
       for: installation, inherited: inherited, gstreamerStore: store)
     let runner: any WineProgramRunner =
-      (step as? any CoreModuleStepContext).map { StepWineRunner(step: $0) }
-      ?? PlainWineProgramRunner()
+      (step as? any CoreModuleStepContext).map {
+        StepWineRunner(step: $0, rules: rules(for: version.has))
+      } ?? PlainWineProgramRunner()
     return WineAtBuild(
       step: step, installation: installation, environment: environment, runner: runner)
   }
@@ -48,14 +49,26 @@ struct WineAtBuild: Sendable {
     (step as? any CoreModuleStepContext)?.log(line)
   }
 
-  /// Runs one of Wine's programs to its end, with no limit: its exit status.
+  /// Runs one of Wine's programs to its end, with no limit: its exit status. `started`
+  /// is told its pid once it has started. Cancelled, the program is ended and it throws.
   @discardableResult
-  func run(_ executable: URL, _ arguments: [String], output: URL? = nil) async throws -> Int32 {
+  func run(
+    _ executable: URL, _ arguments: [String], output: URL? = nil,
+    started: (@Sendable (Int32) async throws -> Void)? = nil
+  ) async throws -> Int32 {
     let program = try await runner.start(
       WineProgramLaunch(
         executable: executable, arguments: arguments, environment: environment,
         workingFolder: installation.contents, output: output))
-    return await program.wait(until: .distantFuture) ?? -1
+    do {
+      try await started?(program.processIdentifier)
+    } catch {
+      await program.end()
+      throw error
+    }
+    let status = await program.wait(until: .distantFuture)
+    try Task.checkCancellation()
+    return status ?? -1
   }
 
   /// Shuts Wine down, logging what it came to.
@@ -69,17 +82,21 @@ struct WineAtBuild: Sendable {
   // MARK: The sandbox
 
   /// docs/modules/wine.md § "Running programs" - its server's rules: its folder under
-  /// /private/tmp, unix sockets there, Mach names starting with it, and msync's `wine-…`.
-  static var serverRules: String {
+  /// /private/tmp, unix sockets there, Mach names starting with it, and, for a version
+  /// with msync, its `wine-…`.
+  static func serverRules(for features: Set<WineFeature>) -> String {
     let uid = getuid()
-    return """
+    var rules = """
       (allow file-read* file-write* file-test-existence (subpath "/private/tmp/.wine-\(uid)"))
       (allow system-socket (socket-domain AF_UNIX))
       (allow network-bind (local unix-socket (subpath "/private/tmp/.wine-\(uid)")))
       (allow network-outbound (remote unix-socket (subpath "/private/tmp/.wine-\(uid)")))
       (allow mach-register mach-lookup (global-name-prefix "/tmp/.wine-\(uid)/"))
-      (allow mach-register mach-lookup (global-name-prefix "wine-"))
       """
+    if features.contains(.msync) {
+      rules += "\n(allow mach-register mach-lookup (global-name-prefix \"wine-\"))"
+    }
+    return rules
   }
 
   /// docs/modules/wine.md § "Wine and the window server" - what a program that may show a
@@ -96,7 +113,10 @@ struct WineAtBuild: Sendable {
       (ipc-posix-name "com.apple.AppleDatabaseChanged"))
     """
 
-  static var rules: String { serverRules + "\n" + windowServerRules }
+  /// Every rule a Wine program at build is given, for a version with these features.
+  static func rules(for features: Set<WineFeature>) -> String {
+    serverRules(for: features) + "\n" + windowServerRules
+  }
 
   // MARK: The server's socket
 
@@ -116,12 +136,14 @@ struct WineAtBuild: Sendable {
 /// Starts Wine's programs through the step: in its sandbox, with Wine's rules added.
 struct StepWineRunner: WineProgramRunner {
   let step: any CoreModuleStepContext
+  /// `WineAtBuild.rules(for:)`, for the version laid in.
+  let rules: String
 
   func start(_ launch: WineProgramLaunch) async throws -> any RunningWineProgram {
     let started = try await step.startProgram(
       launch.executable.path(percentEncoded: false), arguments: launch.arguments,
       environment: launch.environment,
-      options: CoreProgramOptions(sandboxRules: WineAtBuild.rules, output: launch.output))
+      options: CoreProgramOptions(sandboxRules: rules, output: launch.output))
     return StepWineProgram(started)
   }
 }

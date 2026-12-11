@@ -78,8 +78,10 @@ public struct WineServer: Sendable {
   /// Shuts Wine down: a grace period ending when the server ends or only system
   /// programs and leftovers are left, then `wineserver -k`, then `-k9` with every one of
   /// Wine's processes in the prefix killed; however it ends, any still there are killed
-  /// last.
-  public func shutDown() async throws -> Report {
+  /// last. `fromKill` begins at `wineserver -k`, with no grace period, as a started
+  /// server's stop does, its programs being the session's
+  /// (docs/modules/wine.md § "Sharing a Wine server" - its stop begins at wineserver -k).
+  public func shutDown(fromKill: Bool = false) async throws -> Report {
     let factor: Double = isHeavilyLoaded() ? 3 : 1
     var killed: [pid_t: String] = [:]
     defer {
@@ -88,7 +90,7 @@ public struct WineServer: Sendable {
       WineProcesses.kill(processes.list())
     }
     let ending: Report.Ending
-    if try await waitForServerOrIdle(for: periods.grace * factor) == .serverEnded {
+    if !fromKill, try await waitForServerOrIdle(for: periods.grace * factor) == .serverEnded {
       ending = .byItself
     } else {
       _ = try await wineserver(["-k"], timeout: periods.stop * factor)
@@ -133,7 +135,7 @@ public struct WineServer: Sendable {
   /// Beside a started server, a `RUN`'s wait for its programs: done once only system
   /// programs are left. Whether that came before the deadline.
   public func waitForPrograms(until deadline: Date = .distantFuture) async -> Bool {
-    while Date() < deadline {
+    while Date() < deadline, !Task.isCancelled {
       if WineProcesses.onlySystemPrograms(processes.list()) { return true }
       try? await Task.sleep(for: .seconds(periods.poll))
     }
@@ -155,7 +157,7 @@ public struct WineServer: Sendable {
     let waiting = try await runner.start(launch(["-w"]))
     let deadline = Date().addingTimeInterval(period)
     var waited = Waited.timedOut
-    while Date() < deadline {
+    while Date() < deadline, !Task.isCancelled {
       if waiting.exitStatus != nil {
         waited = .serverEnded
         break

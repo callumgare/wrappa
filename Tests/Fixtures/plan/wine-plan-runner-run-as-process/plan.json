@@ -1,0 +1,6 @@
+{"stages": [{}, {"name": "game", "steps": [
+   {"keyword": "PREFIX-CREATE"},
+   {"keyword": "RUN", "at": {"line": 11}, "handled-by": [{"point": "command-runner",
+     "steps": [{"label": "wine C:\\setup\\setup.exe", "process": true}]}]},
+   {"keyword": "RUN", "at": {"line": 12}, "handled-by": [{"point": "command-runner",
+     "steps": [{"label": "wine C:\\setup\\patch.exe", "process": true}]}]}]}]}

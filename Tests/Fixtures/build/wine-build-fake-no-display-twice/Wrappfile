@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-build-nodisplay-twice
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN wine 'C:\nodisplay.exe'
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

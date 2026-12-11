@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-fail-when
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $HELPER SharedSupport/wine/lib/fake/game.exe
+  RUN : > SharedSupport/wine-calls.log
+  SIGNAL stuck ON LOG "SharedSupport/wine-calls.log" MATCHES "runs.exe"
+  RUN --fail-when=stuck --timeout=60s wine 'C:\runs.exe' game.exe --tag=wine-hang-$RUN sleep 300
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

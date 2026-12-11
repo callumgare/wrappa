@@ -1,0 +1,14 @@
+USE wine
+APP --default-id=com.example.wine-build-monitor
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  SIGNAL ended
+    PARAM p --kind=process
+    ON PROCESS p --end
+  END
+  RUN --monitor-process=ended wine 'C:\setup.exe' /s
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

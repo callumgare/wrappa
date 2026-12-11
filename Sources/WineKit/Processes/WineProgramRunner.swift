@@ -44,22 +44,49 @@ public protocol WineProgramRunner: Sendable {
 
 extension RunningWineProgram {
   /// Waits for it to end, until the deadline; its exit status, or nil if it was still
-  /// running then.
+  /// running then. Cancelled, it ends the program and stops waiting: its status then, or
+  /// nil, so the caller, seeing it's cancelled, goes no further.
   public func wait(until deadline: Date) async -> Int32? {
     while true {
       if let status = exitStatus { return status }
+      if Task.isCancelled {
+        await end()
+        return exitStatus
+      }
       if Date() >= deadline { return nil }
       try? await Task.sleep(for: .milliseconds(50))
     }
   }
 
-  /// Ends it, `SIGTERM` then `SIGKILL` a second later, and waits for it.
+  /// Ends it, `SIGTERM` then `SIGKILL` a second later, and waits for it, cancelled or not.
   public func end() async {
     guard exitStatus == nil else { return }
     signal(SIGTERM)
-    if await wait(until: Date().addingTimeInterval(1)) == nil {
+    if await waitRegardless(until: Date().addingTimeInterval(1)) == nil {
       signal(SIGKILL)
-      _ = await wait(until: Date().addingTimeInterval(5))
+      _ = await waitRegardless(until: Date().addingTimeInterval(5))
+    }
+  }
+
+  /// Waits for it to end, until the deadline, whether or not the task is cancelled, as
+  /// ending it is done either way.
+  private func waitRegardless(until deadline: Date) async -> Int32? {
+    while true {
+      if let status = exitStatus { return status }
+      if Date() >= deadline { return nil }
+      await pause(.milliseconds(50))
+    }
+  }
+}
+
+/// A pause that a cancelled task still takes, so a loop that must finish doesn't spin.
+func pause(_ duration: Duration) async {
+  let nanoseconds =
+    Int(duration.components.seconds) * 1_000_000_000
+    + Int(duration.components.attoseconds / 1_000_000_000)
+  await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+    DispatchQueue.global().asyncAfter(deadline: .now() + .nanoseconds(nanoseconds)) {
+      done.resume()
     }
   }
 }

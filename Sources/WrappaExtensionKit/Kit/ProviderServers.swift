@@ -354,7 +354,9 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input)
       let work = try Recording.work(request, context: context, peer: peer)
-      try await Runner().body(work, running: Self.run(input.objectValue ?? [:], context: context))
+      var run = Self.run(input.objectValue ?? [:], context: context)
+      run.timeLeft = request.properties["time-left"]?.numberValue
+      try await Runner().body(work, running: run)
       return [:]
     case ("stop", _):
       let pid = request.properties["pid"]?.intValue ?? 0

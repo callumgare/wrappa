@@ -157,7 +157,7 @@ Every message is an object with a `type`.
 | `editor` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
 | `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
-| `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
+| `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
 | `mount-type` | `describe` | `lint` or `plan` | for each mount of the type | `settings`, `context` | in `plan`: `place`, `remove` and `writes`; in `lint`: [a check's answer](#the-lint-phase) |
@@ -528,6 +528,16 @@ value, or, in [the `lint` phase](#the-lint-phase), one that reads what
 `lint` doesn't know (an input, a state) (clarified 2026-12-10). A runner's
 `--match` is matched against the command with each unknown as its source
 text.
+
+**A build's `RUN` given `--timeout` keeps it wrappa's**: the runner isn't
+given the option, and running out ends its work and fails the step, as
+for any `RUN`. Each `execute` of its work is sent **`time-left`**, the
+seconds the step has left as the request is sent, so a runner that waits
+for what its command leaves running can wait no longer than that (the
+wine module's leftover wait;
+[modules/wine.md § "Running programs"](../modules/wine.md#running-programs)).
+A `RUN` with no `--timeout`, a `START` and a launch's steps send none
+(clarified 2026-12-12).
 
 `lint` asks the runners registered above a command in its file, and at the
 top level of each module imported above it, newest first, as a plan would

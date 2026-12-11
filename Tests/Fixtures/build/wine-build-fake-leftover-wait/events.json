@@ -1,0 +1,6 @@
+[
+  {"$inOrder": [
+    {"kind": "output", "line": {"$matches": "still running after the step's wait: game\\.exe; ending them"}}
+  ]},
+  {"$inOrder": [], "$only": {"kind": "warning"}}
+]

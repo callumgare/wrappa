@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-start-no-prefix
+
+STAGE game FROM wine::macfixes-11.23-build4
+  START wineserver --foreground --persistent AS wineserver
+  STOP wineserver
+  LAUNCH /usr/bin/true
+END
