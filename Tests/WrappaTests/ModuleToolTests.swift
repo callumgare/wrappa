@@ -271,6 +271,37 @@ import WrappaTestSupport
     #expect(error?.code == .invalidRequest)
   }
 
+  /// @see docs/extensions/extension-protocol.md § "Tools" - a path among its arguments or options is absolute
+  @Test func aPathInAListOrAnObjectIsMadeAbsolute() async throws {
+    let module = try Module(
+      """
+      REGISTER TOOL paths bin/tools
+
+      """,
+      rules: #"""
+        [{"when": {"action": "signature", "name": "paths"},
+          "answer": {"signature": {
+            "options": {"type": "object", "properties": {"where": {"type": "object", "properties": {"file": {"type": "string", "format": "wrappa:host-relative-path"}, "note": {"type": "string"}}}}, "additionalProperties": false},
+            "arguments": {"type": "array", "prefixItems": [{"type": "array", "items": {"type": "string", "format": "wrappa:host-relative-path"}}], "minItems": 1, "maxItems": 1},
+            "returns": {"type": "string"}}}},
+         {"when": {"action": "run", "name": "paths",
+                   "options": [{"name": "where", "value": {"file": {"$matches": "^/.+/notes\\.txt$"}, "note": "notes.txt"}}],
+                   "arguments": [[{"$matches": "^/.+/notes\\.txt$"}, {"$matches": "^/.+/sub/other\\.txt$"}]]},
+          "answer": {"value": "absolute"}},
+         {"when": {"action": "run"}, "answer": {"error": "a path wasn't made absolute"}}]
+        """#)
+    defer { module.cleanUp() }
+    let (wrappa, caches) = try Self.wrappa()
+    defer { FixtureTree.remove(caches) }
+    let value = try await wrappa.modules.runTool(
+      "paths", of: module.reference, params: [:],
+      commandLine: [
+        #"--where={"file": "notes.txt", "note": "notes.txt"}"#,
+        #"["notes.txt", "sub/other.txt"]"#,
+      ], currentFolder: module.folder)
+    #expect(value == .string("absolute"))
+  }
+
   /// @see docs/modules/overview.md § "Core modules"
   @Test func aCoreModuleThisWrappaDoesntHaveIsAProblem() async throws {
     let (wrappa, caches) = try Self.wrappa()

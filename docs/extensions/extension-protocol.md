@@ -625,7 +625,9 @@ mount of it is described, when it's linted and planned:
 - **Its signature** gives its `options` and `arguments`, as a code
   instruction's do ([Signatures](#signatures)), and `returns`, the schema
   of the value it gives back. A path among its arguments or options is
-  absolute, as the CLI makes every path it's given.
+  absolute, as the CLI makes every path it's given: one at any depth, an
+  item of a list or a field of an object, as its schema says (clarified
+  2026-12-11).
 - **`run`** is sent once, with what the person or caller gave, checked
   against the signature. Its `value` is checked against `returns`, and one
   that doesn't match is an error naming the tool.

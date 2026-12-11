@@ -271,7 +271,7 @@ struct ToolCommandLine {
     _ value: BuildRequest.InputValue, _ schema: Schema, folder: URL,
     refuse: (String) -> WrappaError
   ) throws -> JSONValue {
-    var json: JSONValue
+    let json: JSONValue
     switch value {
     case .text(let text): json = schema.takesText ? .string(text) : Kinds.read(text, as: schema)
     case .value(let given): json = given
@@ -280,12 +280,35 @@ struct ToolCommandLine {
     case .url(let url): json = .string(url.absoluteString)
     }
     if let problem = schema.problem(with: json) { throw refuse(problem) }
-    if case .string(let path) = json, [.hostRelativePath, .anyPath].contains(schema.meaning),
-      !path.contains("://")
-    {
-      json = .string(HostPath.full(path, folder: folder))
+    return absolute(json, schema, folder: folder)
+  }
+
+  /// A value with every path of the Mac's in it written in full from `folder`: the value
+  /// itself, a list's items and an object's fields, at any depth, as their schemas say
+  /// (docs/extensions/extension-protocol.md § "Tools" - paths absolute).
+  static func absolute(_ json: JSONValue, _ schema: Schema, folder: URL) -> JSONValue {
+    switch json {
+    case .string(let path):
+      guard [.hostRelativePath, .anyPath].contains(schema.meaning), !path.contains("://")
+      else { return json }
+      return .string(HostPath.full(path, folder: folder))
+    case .array(let items):
+      guard let itemSchema = schema.items else { return json }
+      return .array(items.map { absolute($0, itemSchema, folder: folder) })
+    case .object(let fields):
+      let properties = schema.json["properties"]?.objectValue ?? [:]
+      let additional = schema.json["additionalProperties"].flatMap {
+        $0.objectValue != nil ? Schema(json: $0) : nil
+      }
+      return .object(
+        fields.reduce(into: [:]) { result, field in
+          let fieldSchema = properties[field.key].map(Schema.init(json:)) ?? additional
+          result[field.key] =
+            fieldSchema.map { absolute(field.value, $0, folder: folder) } ?? field.value
+        })
+    default:
+      return json
     }
-    return json
   }
 }
 

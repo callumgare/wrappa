@@ -655,7 +655,8 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
     written, anything else as its kind reads it (`--port=8123` a number,
     `--fonts=["arial"]` a list). One of a path's format
     (`host-relative-path`, `any-path`) is made absolute from the current
-    directory, as every path on the command line is.
+    directory, as every path on the command line is, and so is one in a
+    list or an object (clarified 2026-12-11).
 - **It prints the value the tool returns**, as text, or as JSON with
   `--format json`. As text, a string is printed as it is, and any other
   value as JSON indented by two spaces. A tool that fails exits 1,
