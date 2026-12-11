@@ -25,7 +25,7 @@ extension Planning {
           guard case .option(let option) = item, let value = known[option.name] else { return nil }
           return PlannedStep.Option(name: option.name, value: value)
         },
-        arguments: [.string(name)], at: syntax.location, via: expansion.via))
+        arguments: [.string(decl.name)], at: syntax.location, via: expansion.via))
     fire(
       PlannedTrigger(
         signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,

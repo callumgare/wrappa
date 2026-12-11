@@ -23,8 +23,9 @@ extension Planning {
   /// adds its process, a `STOP` or `WAIT` ends one, which must be alive
   /// (docs/wrappfile/instructions.md § "STOP", § "WAIT", § "START" - a process is started
   /// once).
-  mutating func track(_ step: inout PlannedStep, asName: String?) {
+  mutating func track(_ step: inout PlannedStep, asName written: String?) {
     step.alive = processes.alive
+    let asName = planNames(&step, asName: written)
     checkArming(step, asName: asName)
     switch step.keyword {
     case "START":

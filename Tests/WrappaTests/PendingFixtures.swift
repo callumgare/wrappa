@@ -3,11 +3,7 @@ import WrappaTestSupport
 
 /// Cases written for a part that isn't built yet, by the prefix of their names, or of
 /// `<area>/<name>`. Each is taken off as its part lands.
-let pendingFixtures: [String] = [
-  // M6a: a PARAM of a handle's kind, and returned handles.
-  "flow-error-handle-params", "flow-plan-returned-handles", "flow-plan-handle-params",
-  "flow-plan-launch-returned-handles", "flow-launch-returned-process",
-]
+let pendingFixtures: [String] = []
 
 /// The cases in an area that the code is expected to pass now.
 /// `WRAPPA_TEST_FIXTURES`, a comma-separated list of name prefixes, runs only the cases it

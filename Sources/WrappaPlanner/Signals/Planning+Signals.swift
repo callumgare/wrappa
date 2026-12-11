@@ -82,7 +82,7 @@ extension Planning {
     guard manual || written != nil else { return }
     let key = Self.signalKey(id)
     var decl = SignalDecl(
-      key: key, id: id, name: scope.readPrefix + name, params: params, watcher: written,
+      key: key, id: id, name: signalPlanName(name), params: params, watcher: written,
       fields: fields, planned: nil, schema: [:], fieldKinds: [:], fieldDefaults: [:],
       context: signalContext, at: syntax.location, onAt: parts.onAt)
     // Its watcher worked out here: where it's armed for one with no parameters, and to

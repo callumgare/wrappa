@@ -74,6 +74,9 @@ final class Scope: ValueEnvironment {
   /// What a state read in a launch is written in front of: the module names the bodies
   /// being expanded are reached through (docs/building/planning.md § "Its schema").
   var readPrefix = ""
+  /// The handles the body being expanded names by names of its own, by those names
+  /// (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
+  var handles: [String: HandleAlias] = [:]
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
   var storesRead: [(DeclID, String)] = []
@@ -117,6 +120,8 @@ final class Scope: ValueEnvironment {
       return value
     case "state":
       return try readState(lookup, at: location)
+    case "param" where lookup.modules.isEmpty && handles[lookup.name]?.isParam == true:
+      return try readHandleParam(lookup, at: location)
     case "param" where lookup.modules.isEmpty, "handler" where lookup.modules.isEmpty:
       // A block's own values: its params, or `${handler.…}` in a REGISTER's block.
       let value =
@@ -140,21 +145,30 @@ final class Scope: ValueEnvironment {
       return try readFailure(lookup, at: location)
     case "signal":
       return try readSignal(lookup, at: location)
-    case "process":
-      // docs/wrappfile/states-and-signals.md § "Watching a process" - known once it has
-      // started, so only where a value known when reached is taken: a watcher, an ON's
-      // TRIGGER, or anything in a launch (docs/execution-model.md § "When a value is known").
-      guard reachedAllowed || inLaunch else {
-        throw Problem(
-          check: "known-when-reached",
-          message: "\(lookup.base) is known only once the process has started, as the build "
-            + "runs, so a build's step or SET can't read it: a watcher, or an ON's TRIGGER, can",
-          location: location)
-      }
-      return .reached(["read": .string(lookup.base)])
+    case "process": return try readProcess(lookup, at: location)
     default:
       throw undeclared(lookup, at: location)
     }
+  }
+
+  /// `${param.<name>…}` for a `PARAM` of a handle's kind: what the handle it was given
+  /// has to read, a process's fields or a state's, signal's or store's value, as read
+  /// through its own namespace; a lock, stage or mount has none
+  /// (docs/wrappfile/instructions.md § "PARAM").
+  private func readHandleParam(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
+    -> Evaluated
+  {
+    let alias = handles[lookup.name]!
+    let kind = alias.kind ?? .process
+    guard [.process, .state, .signal, .store].contains(kind) else {
+      throw Problem(
+        check: "wrong-kind",
+        message: "\(lookup.base) is a \(kind.rawValue), a handle with no value to read: it's "
+          + "named bare where a \(kind.rawValue) is", location: location)
+    }
+    var read = lookup
+    read.namespace = kind.rawValue
+    return try self.read(read, at: location)
   }
 
   /// docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error; in a
@@ -168,7 +182,7 @@ final class Scope: ValueEnvironment {
     case .atItsLine?: return .unknown
     case .atBuildEnd?: break
     case nil:
-      if inLaunch { return .reached(["read": .string(readPrefix + lookup.base)]) }
+      if inLaunch { return .reached(["read": .string(launchRead(lookup))]) }
     }
     if stateReads != nil {
       stateReads?[lookup.base] = id
@@ -231,8 +245,8 @@ final class Scope: ValueEnvironment {
         message: "\(lookup.base) is read only in a LAUNCH block: a build step mounts a store "
           + "instead (--mount=type=store,…)", location: location)
     }
-    storesRead.append((id, readPrefix + lookup.modules.map { $0 + "::" }.joined() + lookup.name))
-    return .reached(["read": .string(readPrefix + lookup.base)])
+    storesRead.append((id, launchName(lookup)))
+    return .reached(["read": .string(launchRead(lookup))])
   }
 
   /// docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at

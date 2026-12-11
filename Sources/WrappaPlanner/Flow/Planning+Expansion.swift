@@ -47,6 +47,7 @@ extension Planning {
       return
     }
     if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }
+    checkHandleDefaults(node.body ?? [])
     guard let name = syntax.firstPlainWord?.literal else { return }
     let id = declID(syntax.location)
     let key = NameKey.instruction(name)
@@ -102,16 +103,20 @@ extension Planning {
     }
     // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a value from where it's used
     // reaches the body only as a parameter, worked out there; a path in it is resolved
-    // there too (docs/wrappfile/paths.md § "Paths without a scheme").
+    // there too (docs/wrappfile/paths.md § "Paths without a scheme"). A handle is found
+    // there too, by its name.
+    guard let givenHandles = givenHandles(node, definition) else { return nil }
+    let handles = bodyHandles(node, definition, given: givenHandles)
+    let handleParams = Self.handleParams(of: definition)
     let kinds = Self.paramKinds(of: definition)
     var given: [String: (Evaluated, SourceLocation)] = [:]
-    for argument in node.arguments {
+    for argument in node.arguments where handleParams[argument.slot.name] == nil {
       given[argument.slot.name] = (
         resolved(evaluated(argument.value), kinds[argument.slot.name], at: argument.location),
         argument.location
       )
     }
-    for option in node.options where option.declared {
+    for option in node.options where option.declared && handleParams[option.name] == nil {
       let value = option.value.map { evaluated($0) } ?? .value(true)
       given[option.name] = (
         resolved(value, kinds[option.name], at: option.location), option.location
@@ -136,7 +141,8 @@ extension Planning {
       useSites: frame.expansion.useSites + [frame.names],
       uses: frame.expansion.uses + [node.syntax.location],
       expanding: frame.expansion.expanding + [id], code: frame.expansion.code,
-      readPrefix: frame.expansion.readPrefix + prefix)
+      readPrefix: frame.expansion.readPrefix + prefix, handles: handles)
+    expansion.aliasKeys = installHandles(handles)
     return frame
   }
 
@@ -198,16 +204,12 @@ extension Planning {
     }) {
       let line = ParamLine(param)
       guard let name = line.name else { continue }
+      // One of a handle's kind is a handle in the body, not a value
+      // (docs/wrappfile/instructions.md § "PARAM"): the expansion's handles have it.
       if let kind = line.options["kind"].flatMap({ $0 }),
         Schema.HandleKind(rawValue: kind.lowercased()) != nil
       {
-        problems.append(
-          Problem(
-            check: "not-yet-supported",
-            message: "PARAM \(name) --kind=\(kind): a PARAM of a handle's kind is planned "
-              + "from M6, with the wine module that first passes one",
-            location: param.location))
-        params[name] = .unknown
+        params[name] = nil
         continue
       }
       let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)
@@ -238,6 +240,7 @@ extension Planning {
   /// See docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block".
   mutating func endExpansion(_ frame: ExpansionFrame) {
     let declared = scope.names
+    let ended = expansion
     let returnedStore = stores.returned.removeValue(forKey: expansion.id)
     scope.names = frame.names
     scope.params = frame.params
@@ -247,8 +250,11 @@ extension Planning {
     let parts = frame.name.components(separatedBy: "::").dropLast()
     let prefix =
       frame.definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
+    // docs/wrappfile/instructions.md § "RETURN" - a returned handle's name in the body is
+    // the body's own, and so is a handle param's.
+    let own = returnToCaller(frame, ended: ended, declared: declared).union(ended.aliasKeys)
     for (key, entry) in declared.sorted(by: { $0.key < $1.key })
-    where frame.definition.names[key] != entry {
+    where frame.definition.names[key] != entry && !own.contains(key) {
       let name = prefix + key
       if let existing = scope.names[name], existing != entry {
         problems.append(
@@ -282,7 +288,7 @@ extension Planning {
 
   /// `RETURN` in a build: one returning what another instruction returns expands it; one
   /// naming a handle plans nothing; one making a `STORE` plans it; one making another
-  /// node is planned from M6, with the wine module that first returns one.
+  /// node plans it, as the caller names it.
   /// See docs/wrappfile/instructions.md § "RETURN".
   mutating func planReturn(_ node: BoundNode) async {
     if let use = returnedUse(node) {
@@ -290,17 +296,16 @@ extension Planning {
     } else if let made = node.returned, made.name == "STORE" {
       planReturnedStore(node)
     } else if let made = node.returned {
-      problems.append(
-        Problem(
-          check: "not-yet-supported",
-          message: "RETURN \(made.name) is planned from M6, with the wine module that first "
-            + "returns one", location: node.syntax.location))
+      await planNode(madeNode(node, made))
     }
   }
 
-  /// The use a `RETURN` of another instruction makes, bound as a use of its own.
+  /// The use a `RETURN` of another instruction makes, bound as a use of its own, the
+  /// handle it returns named as this body names what it returns.
   func returnedUse(_ node: BoundNode) -> BoundNode? {
-    guard let syntax = node.returnedUse else { return nil }
+    guard var syntax = node.returnedUse else { return nil }
+    syntax.asName = Word(
+      pieces: [.text(Self.returnKey)], text: Self.returnKey, location: syntax.location)
     var use = node
     use.syntax = syntax
     use.meaning = .custom(syntax.keyword.uppercased())

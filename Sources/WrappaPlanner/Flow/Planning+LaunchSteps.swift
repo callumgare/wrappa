@@ -97,7 +97,10 @@ extension Planning {
       }
     }
     var planned = PlannedStep(
-      keyword: keyword, options: options, arguments: [["value": .string(scope.readPrefix + name)]],
+      keyword: keyword, options: options,
+      arguments: [
+        ["value": .string(keyword == "CONST" ? scope.readPrefix + name : stateLaunchName(name))]
+      ],
       at: location,
       via: expansion.via)
     planned.value = value.flatMap { tagged($0) }

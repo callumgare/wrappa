@@ -13,7 +13,7 @@ extension Planning {
     // A MOUNT or START that fails to plan is reported there, not again at its UNMOUNT or
     // STOP.
     if ["MOUNT", "START"].contains(instruction.signature.keyword), steps.count == stepsBefore,
-      let name = bound.syntax.asName?.literal
+      let name = bound.syntax.asName?.literal.flatMap(planName)
     {
       processes.failedHandles.insert(name)
     }

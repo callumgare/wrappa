@@ -120,6 +120,7 @@ extension Planning {
       return
     }
     let options = KindOptions(node.syntax)
+    if keylessReturnedLock(name, options, at: node.syntax) { return }
     let sharedBy = sharing(options)
     let key = storeKey(
       options, name: name, sharedBy: sharedBy, what: "LOCK \(name)", at: node.syntax.location)

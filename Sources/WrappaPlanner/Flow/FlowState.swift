@@ -38,6 +38,28 @@ struct Expansion {
   /// What a name read in the body is written in front of in the launch: the module names
   /// the bodies being expanded are reached through, as the launch names their things.
   var readPrefix = ""
+  /// The handles the body names by names of its own: its `PARAM`s of a handle's kind, and
+  /// the handle it returns, by the name the body gives each
+  /// (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
+  var handles: [String: HandleAlias] = [:]
+  /// The keys of the names the body's handle params were given in its names, which are
+  /// the body's own, never declared where it's used.
+  var aliasKeys: Set<String> = []
+}
+
+/// What a name a body gives a handle stands for where the body is used: a `PARAM` of a
+/// handle's kind, given a handle by its name, or the handle the body returns, named by the
+/// use's `AS`.
+struct HandleAlias: Equatable {
+  /// Its kind; nil for what a use another instruction returns gives, known once it's planned.
+  var kind: Schema.HandleKind?
+  /// The name the plan knows it by: a process's or mount's (nil for an unnamed one), or a
+  /// state's as a launch reads it (`state.mode`, `tools::state.mode`).
+  var name: String?
+  /// Its declaration, for a state, signal, store, lock or stage.
+  var entry: NameEntry?
+  /// Whether it's a `PARAM`, read as `${param.<name>…}`, rather than a returned handle.
+  var isParam: Bool
 }
 
 /// A `LAUNCH` block reached by the build, planned once the target is, from the build's end

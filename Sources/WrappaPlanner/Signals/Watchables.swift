@@ -189,7 +189,7 @@ extension Planning {
       }
       return PlannedWatcher(kind: .process(.named(name), event: event), at: written.at)
     case (nil, 1):
-      guard let name = written.words[0].literal else {
+      guard var name = written.words[0].literal else {
         problems.append(
           Problem(
             check: "wrong-kind",
@@ -197,10 +197,17 @@ extension Planning {
             location: written.words[0].location))
         return nil
       }
-      let read = watcherScope.processParams.contains(name) ? "param.\(name)" : "process.\(name)"
+      let isParam = watcherScope.processParams.contains(name)
+      // A custom instruction's PARAM of kind process is the process it was given.
+      if !isParam, scope.handles[name]?.kind == .process,
+        let given = planName(name)
+      {
+        name = given
+      }
+      let read = isParam ? "param.\(name)" : "process.\(name)"
       let started =
         flow.inLaunch ? flow.launchStarted.contains(name) : processes.started.contains(name)
-      if !watcherScope.processParams.contains(name) && !started {
+      if !isParam && !started {
         problems.append(
           Problem(
             check: "undeclared-name",
