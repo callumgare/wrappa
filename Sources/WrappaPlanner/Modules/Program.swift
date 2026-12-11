@@ -36,6 +36,15 @@ struct LoadedFile {
   /// The instructions it registers, and those of the modules it imports, by the names an
   /// importer uses before its own module's name (`INSTALL`, `TOOLS::INSTALL`).
   var instructions: [String: CustomInstruction] = [:]
+  /// What each of them returns, by the same names, worked out once; those whose kind can't
+  /// be told are left out.
+  var returnedKinds: [String: String] = [:]
+
+  /// The kind of handle a use of an instruction returns, by its name as written in this
+  /// file; nil when it can't be told.
+  func returnedKind(of name: String) -> String? {
+    returnedKinds[name.uppercased()]
+  }
 
   /// The folder a relative path written in it is in: a module's own
   /// (docs/wrappfile/paths.md § "Paths without a scheme").
@@ -99,6 +108,7 @@ struct Program {
       }
     }
     files[index].instructions = instructions
+    files[index].returnedKinds = CustomInstruction.returnedKinds(in: instructions)
     files[index].bound = Binder.bind(
       tree, instructions: instructions, unresolvedModules: unresolved)
     return index

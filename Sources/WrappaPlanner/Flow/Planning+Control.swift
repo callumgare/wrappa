@@ -73,7 +73,13 @@ extension Planning {
   /// The values a branch not taken declares: in the stage, with no value, so reading one
   /// is an error; or unknown, when nothing decided the branch.
   private mutating func markUntaken(_ nodes: [BoundNode], known: Bool) {
-    for (key, keyword, location) in untakenDeclarations(nodes, prefix: "", visiting: []) {
+    // On a deep stack, as a chain of uses is followed as deep as it goes.
+    let planning = self
+    let declared = DeepStack.run {
+      var seen: Set<String> = []
+      return planning.untakenDeclarations(nodes, prefix: "", seen: &seen)
+    }
+    for (key, keyword, location) in declared {
       guard scope.names[key] == nil else { continue }
       let id = declID(location)
       scope.names[key] = NameEntry(id: id)
@@ -90,21 +96,24 @@ extension Planning {
   }
 
   /// The values nodes declare, in their `IF`s and `LAYER-HINT`s, and through the custom
-  /// instructions they use, a module's under its name.
-  private func untakenDeclarations(_ nodes: [BoundNode], prefix: String, visiting: Set<DeclID>)
-    -> [(String, String, SourceLocation)]
-  {
+  /// instructions they use, a module's under its name. Each instruction's body is read once
+  /// under each prefix: `seen` holds those read, so a cycle ends, and one used many times
+  /// over, in each branch of an `IF`, isn't read again for each way to reach it.
+  private func untakenDeclarations(
+    _ nodes: [BoundNode], prefix: String, seen: inout Set<String>
+  ) -> [(String, String, SourceLocation)] {
     var found: [(String, String, SourceLocation)] = []
     for node in nodes {
       if case .custom(let name) = node.meaning,
-        case (let id, let definition)?? = definition(named: name),
-        !visiting.contains(id)
+        case (let id, let definition)?? = definition(named: name)
       {
         let parts = name.components(separatedBy: "::").dropLast()
         let inner =
           definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
-        found += untakenDeclarations(
-          definition.node.body ?? [], prefix: prefix + inner, visiting: visiting.union([id]))
+        if seen.insert("\(id)|\(prefix + inner)").inserted {
+          found += untakenDeclarations(
+            definition.node.body ?? [], prefix: prefix + inner, seen: &seen)
+        }
         continue
       }
       guard case .keyword(let keyword) = node.meaning else { continue }
@@ -118,7 +127,7 @@ extension Planning {
           ))
       case "IF", "LAYER-HINT":
         for body in [node.body ?? []] + node.branches {
-          found += untakenDeclarations(body, prefix: prefix, visiting: visiting)
+          found += untakenDeclarations(body, prefix: prefix, seen: &seen)
         }
       default:
         continue

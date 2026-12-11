@@ -105,18 +105,46 @@ extension CustomInstruction {
   /// (docs/wrappfile/instructions.md § "RETURN" - what the instruction returns is worked
   /// out from its `RETURN`). A module's instruction's own uses are found through the
   /// module's name first.
-  static func returnedKind(
-    of name: String, in custom: [String: CustomInstruction], depth: Int = 0
+  static func returnedKind(of name: String, in custom: [String: CustomInstruction]) -> String? {
+    var known: [String: String?] = [:]
+    return returnedKind(of: name, in: custom, known: &known, depth: 0)
+  }
+
+  /// What each instruction returns, by its name in upper case, each worked out once; those
+  /// whose kind can't be told are left out.
+  static func returnedKinds(in custom: [String: CustomInstruction]) -> [String: String] {
+    var known: [String: String?] = [:]
+    for name in custom.keys.sorted() {
+      _ = returnedKind(of: name, in: custom, known: &known, depth: 0)
+    }
+    return known.compactMapValues { $0 }
+  }
+
+  /// The same, each instruction's worked out once: `known` holds what's found by its key,
+  /// and nil while it's being worked out, so a cycle, which `recursive-instruction`
+  /// reports, can't be told rather than recursing.
+  private static func returnedKind(
+    of name: String, in custom: [String: CustomInstruction], known: inout [String: String?],
+    depth: Int
   ) -> String? {
     let key = name.uppercased()
+    if let found = known[key] { return found }
     guard depth < Binder.deepest, let instruction = custom[key] else { return nil }
-    if let code = instruction.code { return code.signature?.returns?.handleKind?.rawValue }
+    if let code = instruction.code {
+      let found = code.signature?.returns?.handleKind?.rawValue
+      known[key] = .some(found)
+      return found
+    }
+    known[key] = .some(nil)
     let front = key.range(of: "::", options: .backwards).map { String(key[..<$0.upperBound]) }
-    return returnedKind(ofBody: instruction.body) { inner in
+    let found = returnedKind(ofBody: instruction.body) { inner in
       let prefixed = (front ?? "") + inner.uppercased()
       return returnedKind(
-        of: custom[prefixed] != nil ? prefixed : inner, in: custom, depth: depth + 1)
+        of: custom[prefixed] != nil ? prefixed : inner, in: custom, known: &known,
+        depth: depth + 1)
     }
+    known[key] = .some(found)
+    return found
   }
 
   /// The kind of handle a body as written returns: its first `RETURN`'s own `--kind`, the
@@ -181,32 +209,35 @@ extension CustomInstruction {
   }
 
   /// Each instruction's mode, from its body's lines and the instructions it uses.
+  /// Each is worked out once, either included: `known` holds it, and nil while it's being
+  /// worked out, so a cycle, which `recursive-instruction` reports, ends there.
   static func modes(of bodies: [String: [Node]]) -> [String: Mode] {
-    var modes: [String: Mode] = [:]
-    func mode(_ name: String, visiting: Set<String>) -> Mode? {
-      if let known = modes[name] { return known }
-      guard let body = bodies[name], !visiting.contains(name) else { return nil }
-      let found = mode(in: body, visiting: visiting.union([name]), depth: 0)
-      modes[name] = found
+    var known: [String: Mode?] = [:]
+    func mode(_ name: String) -> Mode? {
+      if let found = known[name] { return found }
+      guard let body = bodies[name] else { return nil }
+      known[name] = .some(nil)
+      let found = mode(in: body, depth: 0)
+      known[name] = .some(found)
       return found
     }
-    func mode(in nodes: [Node], visiting: Set<String>, depth: Int) -> Mode? {
+    func mode(in nodes: [Node], depth: Int) -> Mode? {
       guard depth <= Binder.deepest else { return nil }
       for node in nodes {
         let words = node.keyword.split(separator: " ").map { $0.uppercased() }
         if let keyword = KeywordTable.keyword(startingWith: words) {
           if let found = Self.mode(of: keyword) { return found }
           if keyword.words[0] == "REGISTER" { continue }
-        } else if let found = mode(node.keyword.uppercased(), visiting: visiting) {
+        } else if let found = mode(node.keyword.uppercased()) {
           return found
         }
         for body in [node.body ?? []] + node.branches.map(\.body) {
-          if let found = mode(in: body, visiting: visiting, depth: depth + 1) { return found }
+          if let found = mode(in: body, depth: depth + 1) { return found }
         }
       }
       return nil
     }
-    for name in bodies.keys { _ = mode(name, visiting: []) }
-    return modes
+    for name in bodies.keys { _ = mode(name) }
+    return known.compactMapValues { $0 }
   }
 }

@@ -187,47 +187,6 @@ extension Planning {
     return handles
   }
 
-  /// The names a body's `RETURN`s give what they return, with its kind where it's known:
-  /// a handle's own name, or ``returnKey`` for a node made, or a use's, whose kind is what
-  /// its instruction returns (worked out first, as nothing recurses).
-  func returns(in body: [BoundNode], names: NameTable, depth: Int = 0)
-    -> [(String, Schema.HandleKind?)]
-  {
-    var found: [(String, Schema.HandleKind?)] = []
-    func walk(_ nodes: [BoundNode], depth: Int) {
-      guard depth <= Binder.deepest, let last = nodes.last else { return }
-      guard case .keyword(let keyword) = last.meaning else { return }
-      if keyword.name == "IF" {
-        for branch in [last.body ?? []] + last.branches { walk(branch, depth: depth + 1) }
-        return
-      }
-      guard keyword.name == "RETURN" else { return }
-      var kind = Binder.returnedKind(last, in: body) {
-        returnedKind(ofUse: $0, names: names, depth: depth)?.rawValue
-      }.flatMap(Schema.HandleKind.init(rawValue:))
-      if let stated = Binder.statedKind(last.syntax) { kind = Schema.HandleKind(rawValue: stated) }
-      if last.returned != nil || last.returnedUse != nil {
-        found.append((Self.returnKey, kind))
-      } else if let name = last.syntax.firstPlainWord?.literal {
-        found.append((name, kind))
-      }
-    }
-    walk(body, depth: depth)
-    return found
-  }
-
-  /// The kind of handle a use of an instruction returns, found by its name where the body
-  /// using it is defined: a block's from its `RETURN`, a code instruction's from its
-  /// signature, worked out first, as nothing recurses; nil when it can't be told.
-  func returnedKind(ofUse name: String, names: NameTable, depth: Int) -> Schema.HandleKind? {
-    guard depth < Binder.deepest, let id = names[NameKey.instruction(name)]?.id,
-      let definition = flow.definitions[id]
-    else { return nil }
-    if let code = definition.code { return code.signature?.returns?.handleKind }
-    return returns(in: definition.node.body ?? [], names: definition.names, depth: depth + 1)
-      .compactMap(\.1).first
-  }
-
   /// The name the plan knows a process or mount by that a body names by a name of its
   /// own: a param's, or the one it returns, which has none when the use gives no `AS`.
   func planName(_ written: String) -> String? {

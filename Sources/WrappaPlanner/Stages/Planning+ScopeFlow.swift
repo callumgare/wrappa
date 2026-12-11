@@ -40,12 +40,10 @@ extension Planning {
     guard let id = names[NameKey.instruction(name)]?.id,
       let definition = checked.definitions[id], let body = definition.node.syntax.body
     else {
-      return CustomInstruction.returnedKind(of: name, in: program.files[file].instructions)
+      return program.files[file].returnedKind(of: name)
     }
-    let instructions = program.files[definition.file].instructions
-    return CustomInstruction.returnedKind(ofBody: body) {
-      CustomInstruction.returnedKind(of: $0, in: instructions)
-    }
+    let defining = program.files[definition.file]
+    return CustomInstruction.returnedKind(ofBody: body) { defining.returnedKind(of: $0) }
   }
 
   /// The keys a use's `AS` name is declared under here, by the kind it returns: a process's
@@ -65,12 +63,11 @@ extension Planning {
     _ register: BoundNode, _ defined: NameTable, visiting: inout Set<DeclID>, file: Int
   ) -> [String] {
     let body = register.body ?? []
-    let instructions = program.files[file].instructions
+    let defining = program.files[file]
     // Only the returned node's own name: another kind's of the same name is declared.
     let returned = Set(
-      Self.returnedNames(body, depth: 0) {
-        CustomInstruction.returnedKind(of: $0, in: instructions)
-      }.flatMap { name, kind -> [String] in
+      Self.returnedNames(body, depth: 0) { defining.returnedKind(of: $0) }.flatMap {
+        name, kind -> [String] in
         kind == nil
           ? ["handle." + name, NameKey.value([], "state", name)]
           : Self.useKeys(name, kind: kind)
