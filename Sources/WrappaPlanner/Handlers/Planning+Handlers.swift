@@ -19,6 +19,27 @@ extension Planning {
         location: at))
   }
 
+  /// docs/building/planning.md § "Its schema" - a use with an execute step is a node of
+  /// its own, naming its program, its steps under it: returned in a launch, and in a
+  /// build put in place of the steps the use added from `before` on.
+  mutating func codeUseNode(
+    _ useName: String, values: CodeUseValues, handler: PlannedHandler, at: SourceLocation,
+    launchSteps: [PlannedStep], from before: Int
+  ) -> [PlannedStep] {
+    var use = PlannedStep(
+      keyword: useName, options: values.shownOptions, arguments: values.shownArguments, at: at,
+      via: expansion.via)
+    use.handler = handler
+    if flow.inLaunch {
+      use.codeSteps = launchSteps
+      return [use]
+    }
+    use.codeSteps = Array(steps[before...])
+    steps.removeSubrange(before...)
+    steps.append(use)
+    return []
+  }
+
   /// A use's handler as the plan names it, the app's copy, by the file that runs' SHA-256.
   /// docs/extensions/executable-handlers.md § "In a launch"
   static func plannedHandler(_ implementation: HandlerImplementation) -> PlannedHandler {

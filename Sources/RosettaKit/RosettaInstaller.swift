@@ -72,7 +72,7 @@ public struct RosettaInstaller: Sendable {
 
   /// Opens the helper through Launch Services, which shows macOS's own offer to install
   /// Rosetta on a Mac without it. Throws ``RosettaError/helperMissing(_:)`` when there's
-  /// no helper there, and ``RosettaError/declined(_:)`` when opening it fails, as it does
+  /// no helper there, and ``RosettaError/declined(_:)`` when opening it fails, as it may
   /// when the person declines.
   public func openHelper(at helper: URL) async throws {
     guard FileManager.default.fileExists(atPath: helper.path(percentEncoded: false)) else {
@@ -82,16 +82,26 @@ public struct RosettaInstaller: Sendable {
   }
 
   /// Opens the helper when Rosetta isn't installed, then waits until it is, checking every
-  /// `interval`, with no time limit, until the task is cancelled. Returns at once when
-  /// Rosetta is there, or the Mac doesn't need it. `whileWaiting` is called once, before
-  /// the helper is opened, for whatever says the app is waiting for Rosetta.
+  /// `interval`, with no time limit, until the task is cancelled (throwing
+  /// `CancellationError`). Returns at once when Rosetta is there, or the Mac doesn't need
+  /// it. An open that fails is checked once more, and throws
+  /// ``RosettaError/declined(_:)`` only if Rosetta still isn't there. `whileWaiting` is
+  /// called once, before the helper is opened, for whatever says the app is waiting for
+  /// Rosetta.
   public func waitUntilInstalled(
     openingHelper helper: URL, interval: Duration = RosettaInstaller.checkInterval,
     whileWaiting: @Sendable () async -> Void = {}
   ) async throws {
     guard await !isInstalled() else { return }
     await whileWaiting()
-    try await openHelper(at: helper)
+    do {
+      try await openHelper(at: helper)
+    } catch RosettaError.declined(let status) {
+      // docs/modules/rosetta.md § "ROSETTA::REQUIRE" - an open can fail after Rosetta got
+      // installed, so it's checked once more before it counts as declined.
+      guard await isInstalled() else { throw RosettaError.declined(status) }
+      return
+    }
     while await !isInstalled() {
       try await Task.sleep(for: interval)
     }
@@ -124,8 +134,10 @@ public struct RosettaInstaller: Sendable {
   }
 
   /// Opens an app through Launch Services' CoreServices call, with no AppKit
-  /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE": clarified 2026-12-11). An error is
-  /// the person declining.
+  /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE": clarified 2026-12-11), without
+  /// waiting for it, so it may return before the person answers macOS's offer: an error
+  /// is thrown as ``RosettaError/declined(_:)``, though whether declining gives one isn't
+  /// known yet (docs/modules/rosetta.md § "Not decided yet").
   public static func openThroughLaunchServices(_ app: URL) throws {
     var spec = LSLaunchURLSpec(
       appURL: Unmanaged.passUnretained(app as CFURL), itemURLs: nil, passThruParams: nil,
@@ -140,8 +152,8 @@ public struct RosettaInstaller: Sendable {
 public enum RosettaError: Error, Sendable, Equatable, CustomStringConvertible {
   /// The helper isn't where it was looked for.
   case helperMissing(URL)
-  /// Opening the helper failed, as it does when the person declines macOS's offer: Launch
-  /// Services' status.
+  /// Opening the helper failed, and Rosetta still wasn't there when checked once more,
+  /// which counts as the person declining macOS's offer: Launch Services' status.
   case declined(OSStatus)
 
   public var description: String {

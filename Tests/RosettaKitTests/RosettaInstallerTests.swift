@@ -107,7 +107,11 @@ import Testing
     let checks = Mutex(0)
     let rosetta = RosettaInstaller(
       isAppleSilicon: { true },
-      check: { checks.withLock { $0 += 1; return $0 > 1 } },
+      check: {
+        checks.withLock {
+          $0 += 1; return $0 > 1
+        }
+      },
       open: { _ in throw RosettaError.declined(-10665) })
     try await rosetta.waitUntilInstalled(openingHelper: try helper(), interval: .milliseconds(10))
     #expect(checks.withLock { $0 } == 2)

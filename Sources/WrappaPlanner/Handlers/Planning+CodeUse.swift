@@ -85,6 +85,10 @@ extension Planning {
     expansion.code.insert(id)
     var launchSteps: [PlannedStep] = []
     var executes: [PlannedExecute] = []
+    // docs/execution-model.md § "The top level and the tree" - where there's no tree, an
+    // execute step is checked but skipped, and the use sets nothing: its sets say what
+    // its step did.
+    var skipped = false
     for (index, step) in answered.enumerated() {
       if step["execute"] != nil {
         guard
@@ -92,6 +96,10 @@ extension Planning {
             step, useName: useName, handler: handler, values: &values, definition: definition)
         else { continue }
         executes.append(planned.execute!)
+        if !hasTree && !flow.inLaunch {
+          skipped = true
+          continue
+        }
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
@@ -113,27 +121,17 @@ extension Planning {
     expansion = outside
     placeProblems(from: problemsBefore, at: at, useName: useName)
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
-    applySets(answer["sets"], definition: definition, useName: useName, at: at)
+    if !skipped {
+      applySets(answer["sets"], definition: definition, useName: useName, at: at)
+    }
     declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
     attachCodeSignals(
       answer["signals"], definition: definition, useName: useName, launchSteps: &launchSteps,
       from: before)
     await planHeldLaunchOns()
-    guard !executes.isEmpty else { return launchSteps }
-    // docs/building/planning.md § "Its schema" - a use with an execute step is a node of
-    // its own, naming its program, its steps under it.
-    var use = PlannedStep(
-      keyword: useName, options: values.shownOptions, arguments: values.shownArguments, at: at,
-      via: expansion.via)
-    use.handler = handler
-    if flow.inLaunch {
-      use.codeSteps = launchSteps
-      return [use]
-    }
-    use.codeSteps = Array(steps[before...])
-    steps.removeSubrange(before...)
-    steps.append(use)
-    return []
+    guard !executes.isEmpty, !skipped else { return launchSteps }
+    return codeUseNode(
+      useName, values: values, handler: handler, at: at, launchSteps: launchSteps, from: before)
   }
 
   /// The use's options and arguments as sent, each worked out where the use is, a path

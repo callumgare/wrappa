@@ -11,7 +11,6 @@ import Testing
   struct SetsMode: WrappaInstruction {
     static let keyword = "SETS-MODE"
     static let usableIn: Set<Use> = [.build, .launch]
-    init() {}
     func body(_ step: any StepContext) async throws {
       try await step.set("mode", to: "planned")
       try await step.work("work") {}
@@ -22,7 +21,6 @@ import Testing
   struct SetsModeInWork: WrappaInstruction {
     static let keyword = "SETS-MODE-IN-WORK"
     static let usableIn: Set<Use> = [.build, .launch]
-    init() {}
     func body(_ step: any StepContext) async throws {
       try await step.work("work") { try await step.set("mode", to: "worked") }
     }
