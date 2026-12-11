@@ -8,7 +8,7 @@ import WrappaExtensionKit
 struct LaunchDrive: Sendable {
   /// Where its folder is, by its form.
   enum Folder: Sendable, Equatable {
-    /// A Windows path on `C:`, in the attached image: its path from `C:\`.
+    /// A Windows path, on `C:` in the attached image, as written.
     case image(String)
     /// A path of the Mac's.
     case mac(String)
@@ -37,20 +37,12 @@ struct LaunchDrive: Sendable {
     }
   }
 
-  /// A folder by its form.
+  /// A folder by its form, read from its text alone: what a folder of each form may be is
+  /// checked by `WineLaunchDrive.check()`, as a caller's own launcher's drive is.
   static func folder(_ text: String, named: String, _ step: any StepContext) throws -> Folder {
     var path = text
     if path.lowercased().hasPrefix("wine://") { path = String(path.dropFirst("wine://".count)) }
-    let windows: WindowsPath?
-    do { windows = try WindowsPath.read(path) } catch let error as WineError {
-      throw step.refuse("\(named)'s folder: \(error.message)")
-    }
-    if let windows {
-      guard windows.letter == "c" else {
-        throw step.refuse("\(named)'s folder \(text) is on another drive: it's a folder on C:")
-      }
-      return .image(windows.relative)
-    }
+    if WindowsPath.isWritten(path) { return .image(path) }
     if path.hasPrefix("store://") {
       let rest = path.dropFirst("store://".count)
       let parts = rest.split(separator: "/", maxSplits: 1).map(String.init)
@@ -64,13 +56,7 @@ struct LaunchDrive: Sendable {
         "\(named)'s folder \(text) is a scheme's path: at launch it's a store's folder, a "
           + "Windows path on C:, a path of the Mac's or a folder in the app")
     }
-    if path.hasPrefix("/") { return .mac(path) }
-    while path.hasPrefix("./") { path.removeFirst(2) }
-    while path.hasSuffix("/") { path.removeLast() }
-    guard !path.isEmpty, !path.split(separator: "/").contains("..") else {
-      throw step.refuse("\(named)'s folder \(text) isn't a folder in the app")
-    }
-    return .app(path)
+    return path.hasPrefix("/") ? .mac(path) : .app(path)
   }
 
   /// What the plan checks, as `WineKit` checks it: `--seed` only for a store, from the app

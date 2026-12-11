@@ -194,6 +194,37 @@ import Testing
     try await session.close(server: app.server(session), log: app.log)
   }
 
+  /// The library refuses each folder `WINE::DRIVE` in a `LAUNCH` refuses, so a caller's
+  /// own launcher can't place one the module wouldn't.
+  /// @see docs/modules/wine.md § "Drives" - exactly, at launch
+  @Test(arguments: [
+    WineLaunchDrive.Folder.app("../Elsewhere"), .app("SharedSupport/../../x"), .app(""),
+    .app("./"), .app("/SharedSupport"), .mac("Volumes/Drift"), .image(#"..\x"#),
+    .image(#"C:\Game\..\..\x"#), .image(#"D:\Game"#), .image("wine://E:/Game"),
+  ])
+  func aLaunchDrivesFolderIsRefusedAsTheModuleRefusesIt(_ folder: WineLaunchDrive.Folder) {
+    #expect(throws: WineError.self) { try WineLaunchDrive(letter: "d", folder: folder) }
+    let store = URL(fileURLWithPath: "/tmp/store", isDirectory: true)
+    if case .mac = folder { return }
+    #expect(throws: WineError.self) {
+      try WineLaunchDrive(letter: "d", folder: .store(store), seed: folder)
+    }
+  }
+
+  /// @see docs/modules/wine.md § "Drives" - exactly, at launch
+  @Test func aLaunchDrivesFolderInTheAppOrImageMayClimbWithinIt() throws {
+    for folder: WineLaunchDrive.Folder in [
+      .app("SharedSupport/../SharedSupport/discs/"), .image(#"C:\Game\..\Discs"#),
+      .image(#"Game/Discs"#), .mac("/Volumes/Drift"),
+    ] {
+      _ = try WineLaunchDrive(letter: "d", folder: folder)
+    }
+    #expect(
+      try WineLaunchDrive.resolved(.app("./SharedSupport/../SharedSupport/discs/"), as: "")
+        == .app("SharedSupport/discs"))
+    #expect(try WineLaunchDrive.resolved(.image(#"C:\Game\..\Discs"#), as: "") == .image("Discs"))
+  }
+
   // MARK: Helpers
 
   /// A migration from a made-up format 0, whose record named the version

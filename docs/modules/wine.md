@@ -1815,7 +1815,13 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
   a store's (given as a folder), a Windows path on `C:`, a path of the
   Mac's or a folder in the app, with the same letters, seed, label, serial
   and refusals as `WINE::DRIVE` in a `LAUNCH` ([Drives](#drives)), placed
-  in the open session and removed at its close or by the caller.
+  in the open session and removed at its close or by the caller. Exactly
+  (clarified 2026-12-12): the library makes every check of a folder, and
+  the module's `WINE::DRIVE` and `wine::drive` mount rely on it, reading
+  only the form from the text: a Windows path not on `C:`, or whose `..`
+  climbs above `C:\`; a path of the Mac's that isn't absolute; a folder
+  in the app whose `..` leaves the app, or that's `Contents/` itself; each
+  refused, for the folder and for `--seed`'s.
 - **The runner's launch options as values**: `WineLaunchOptions`, read
   from the options' text (`["clear": "C:\\x.tmp"]`) and checked as the
   runner checks them, or set field by field. `clear` and `cleanExit` do

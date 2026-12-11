@@ -15,13 +15,15 @@ public struct WineLaunchDrive: Sendable, Equatable {
   /// Where its folder is, by its form.
   public enum Folder: Sendable, Equatable {
     /// A folder on `C:`, in the attached image: its path from `C:\`, `\` or `/` between
-    /// its parts (`Game\Discs\1`).
+    /// its parts (`Game\Discs\1`), or the whole Windows path (`C:\Game\Discs\1`). A
+    /// `..` that climbs above `C:\`, and another drive's letter, are refused.
     case image(String)
-    /// A path of the Mac's, absolute.
+    /// A path of the Mac's, absolute; one that isn't is refused.
     case mac(String)
     /// A store's folder, which the caller gives.
     case store(URL)
-    /// A folder in the app, by its path from `Contents/`.
+    /// A folder in the app, by its path from `Contents/`; one whose `..` leaves the app is
+    /// refused.
     case app(String)
   }
 
@@ -68,11 +70,15 @@ public struct WineLaunchDrive: Sendable, Equatable {
     return lower
   }
 
-  /// Refuses a seed for a folder that isn't a store's, or that comes from anywhere but the
-  /// app or the image, and a label or serial for one that isn't a store's: the app is
-  /// signed, the image's writes are the shadow's, and a path of the Mac's isn't the
-  /// launch's to write.
+  /// Refuses what `WINE::DRIVE` in a `LAUNCH` refuses: a folder on `C:` whose `..` climbs
+  /// above its root, or on another drive; a path of the Mac's that isn't absolute; a
+  /// folder in the app whose `..` leaves it, or that's the app's `Contents/` itself; a seed
+  /// for a folder that isn't a store's, or that comes from anywhere but the app or the
+  /// image; and a label or serial for one that isn't a store's: the app is signed, the
+  /// image's writes are the shadow's, and a path of the Mac's isn't the launch's to write.
   public func check() throws {
+    _ = try Self.resolved(folder, as: "\(named)'s folder")
+    if let seed { _ = try Self.resolved(seed, as: "\(named)'s seed") }
     let isStore = if case .store = folder { true } else { false }
     if let seed {
       guard isStore else {
@@ -99,6 +105,7 @@ public struct WineLaunchDrive: Sendable, Equatable {
   /// at a letter the prefix's record lists, nor one the session holds already. A store's
   /// folder is made, seeded when empty, and given its label and serial first.
   public func place(in session: WineLaunchSession) throws {
+    try check()
     guard WineProcesses(session.installation).list().isEmpty else {
       throw WineError(
         "\(named) on \(letter.uppercased()): writes the registry, so it's placed only while "
@@ -112,7 +119,7 @@ public struct WineLaunchDrive: Sendable, Equatable {
     let prefix = session.place.prefix
     let link: String
     var store: URL?
-    switch folder {
+    switch try Self.resolved(folder, as: "\(named)'s folder") {
     case .image(let relative):
       link = WineDrive.linkInPrefix("C:\\" + relative.replacingOccurrences(of: "/", with: "\\"))
     case .mac(let path): link = path
@@ -120,7 +127,9 @@ public struct WineLaunchDrive: Sendable, Equatable {
     case .store(let folder):
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       if let seed {
-        try Self.seed(folder, from: seed, prefix: prefix, contents: session.contents)
+        try Self.seed(
+          folder, from: try Self.resolved(seed, as: "\(named)'s seed"), prefix: prefix,
+          contents: session.contents)
       }
       link = WineDrive.linkTo(folder, fromPrefix: prefix)
       store = folder
@@ -135,6 +144,54 @@ public struct WineLaunchDrive: Sendable, Equatable {
   public func remove(from session: WineLaunchSession) throws {
     try session.refuseWhileWineRuns("removing \(named) on \(letter.uppercased()):")
     try session.removeDrive(letter)
+  }
+
+  /// A folder with its path worked out: one on `C:` as its path below `C:\`, `/` between
+  /// its parts; one in the app as its path from `Contents/`, `.` and `..` worked out.
+  /// What leaves the image's `C:` or the app, and a path of the Mac's that isn't
+  /// absolute, are refused, naming `what`.
+  static func resolved(_ folder: Folder, as what: String) throws -> Folder {
+    switch folder {
+    case .image(let path):
+      let read: WindowsPath
+      do {
+        if let whole = try WindowsPath.read(path) {
+          guard whole.letter == "c" else {
+            throw WineError(
+              "\(what) \(path) is on another drive: it's a folder on C:, in the attached image")
+          }
+          read = whole
+        } else {
+          read = try WindowsPath.read("C:\\" + path) ?? WindowsPath(letter: "c", segments: [])
+        }
+      } catch let error as WineError {
+        throw WineError("\(what): \(error.message)")
+      }
+      return .image(read.relative)
+    case .mac(let path):
+      guard path.hasPrefix("/") else {
+        throw WineError("\(what) \(path) isn't an absolute path, as a path of the Mac's is")
+      }
+      return folder
+    case .app(let path):
+      var segments: [Substring] = []
+      for part in path.split(separator: "/") {
+        switch part {
+        case ".": continue
+        case "..":
+          guard !segments.isEmpty else {
+            throw WineError("\(what) \(path) isn't a folder in the app: its .. leaves the app")
+          }
+          segments.removeLast()
+        default: segments.append(part)
+        }
+      }
+      guard !path.hasPrefix("/"), !segments.isEmpty else {
+        throw WineError("\(what) \(path) isn't a folder in the app")
+      }
+      return .app(segments.joined(separator: "/"))
+    case .store: return folder
+    }
   }
 
   /// Fills an empty store's folder with a copy of a folder's contents.
