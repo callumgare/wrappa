@@ -1,0 +1,7 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/stopped.txt": {"type": "file", "contents": "second-$RUN\nfirst-$RUN\n"},
+    "$HOME/done.txt": {"type": "file", "contents": "done\n"}
+  }
+}

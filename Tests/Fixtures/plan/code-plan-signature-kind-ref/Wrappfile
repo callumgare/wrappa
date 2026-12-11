@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION size bin/size
+CONST small = {width: 640}
+APP --default-id=com.example.code
+SIZE --window=${const.small}
+LAUNCH /usr/bin/true

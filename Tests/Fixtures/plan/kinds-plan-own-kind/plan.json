@@ -1,0 +1,6 @@
+{"inputs": {"size": {"width": 800, "height": 600, "title": "Drift"}},
+ "stages": [{"name": null, "steps": [
+  {"keyword": "RUN", "arguments": [{"command": ["echo 800x600 Drift"]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo 1280x720 Big"]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}},
+  {"keyword": "RUN", "arguments": [{"command": ["echo 320x600 Drift"]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}}
+]}]}

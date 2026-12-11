@@ -1,0 +1,18 @@
+APP --default-id=com.example.launch-flow-returned-process
+RUN true
+REGISTER INSTRUCTION helper
+  PARAM tag
+  RETURN START $HELPER --tag=${param.tag}-$RUN --on-term=$HOME/stopped.txt --ready=$HOME/${param.tag}.ready sleep 300
+END
+REGISTER INSTRUCTION stop-it
+  PARAM p --kind=process
+  STOP p
+END
+LAUNCH
+  HELPER first AS first
+  HELPER second AS second
+  RUN until [ -e "$HOME/first.ready" ] && [ -e "$HOME/second.ready" ]; do sleep 0.05; done
+  STOP-IT second
+  STOP first
+  RUN echo done > "$HOME/done.txt"
+END

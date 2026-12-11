@@ -1,0 +1,5 @@
+REGISTER INSTRUCTION size bin/size
+CONST tall = {height: 900}
+APP --default-id=com.example.code
+SIZE --window=${const.tall}
+LAUNCH /usr/bin/true
