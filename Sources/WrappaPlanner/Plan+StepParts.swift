@@ -215,6 +215,12 @@ public struct PlannedHandling: Sendable, Hashable {
   /// unless the type replaces its target (docs/extensions/extension-points.md
   /// § "REGISTER MOUNT-TYPE").
   public var mountTarget: String?
+  /// A mount type's, at build: the stores its settings name by `store://` paths, and
+  /// whether what they hold is in its step's key (`rebuild-on-contents-change`, wrappa's
+  /// own setting), as for a store mount (docs/extensions/extension-points.md
+  /// § "REGISTER MOUNT-TYPE").
+  package var settingStores: [String] = []
+  package var rebuildOnContentsChange = true
 
   /// Every step it takes part with: a mount type's place and remove steps, any other's
   /// steps.

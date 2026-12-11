@@ -26,6 +26,14 @@ extension KeyWorker {
     }
     guard let beside = mountAndNeedSources(node, uses: &storeUses) else { return nil }
     sources += beside
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a mount type's
+    // setting that's a store:// path: the store's identity, and what it holds unless
+    // rebuild-on-contents-change=false, as on a store mount.
+    for handling in node.handledBy where handling.point == .mountType {
+      for name in handling.settingStores {
+        storeUses[name] = (storeUses[name] ?? false) || handling.rebuildOnContentsChange
+      }
+    }
     for (name, fingerprinted) in storeUses.sorted(by: { $0.key < $1.key }) {
       guard let store = node.stores[name],
         let entry = storeInput(

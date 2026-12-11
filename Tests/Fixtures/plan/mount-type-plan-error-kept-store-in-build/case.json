@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - wrappa's rules hold on what it does: a kept store only at launch",
+    "docs/wrappfile/stores.md § \"Stores\" - a build never reaches a kept store: a mount of one fails the plan"
+  ],
+  "about": "At build, a mount of a registered type whose source setting is a kept store's store:// path fails the plan (kept-store-in-build) at the RUN, before its type is described.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

@@ -133,6 +133,20 @@ extension Planning {
     handling.replacesTarget = signature.replacesTarget
     handling.mountName = keyword == "MOUNT" ? asName : nil
     handling.mountTarget = checked.settings["target"]?.stringValue
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a setting whose
+    // value is a store:// path is a store the step reaches, in its key as a store mount's
+    // is: its identity, and what it holds unless rebuild-on-contents-change=false.
+    if !flow.inLaunch {
+      handling.rebuildOnContentsChange = checked.rebuild ?? true
+      for value in checked.settings.values.flatMap({ $0.arrayValue ?? [$0] }) {
+        guard let path = value.stringValue, let (name, _) = StorePath.split(path) else {
+          continue
+        }
+        guard let store = buildStore(name, at: location) else { return nil }
+        if handling.stores[name] == nil { handling.settingStores.append(name) }
+        handling.stores[name] = store
+      }
+    }
     // In lint, its type was asked by lint's own walk.
     guard !scope.lint else { return handling }
     let useName = "type=\(type) (mounted by \(registration.by))"
