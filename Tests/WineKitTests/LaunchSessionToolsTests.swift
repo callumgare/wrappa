@@ -133,6 +133,8 @@ struct ToolsApp {
       try write("saved\n", to: shadow.appending(path: "drive_c/game/save.txt"))
       try write("changed\n", to: shadow.appending(path: "drive_c/game/base.txt"))
       try write("", to: shadow.appending(path: ".fseventsd/x"))
+      // docs/modules/wine.md § "Tools" - the migration's marker is left out
+      try write("1\n", to: shadow.appending(path: PrefixMigration.markerName))
       try write(
         """
         WINE REGISTRY Version 2

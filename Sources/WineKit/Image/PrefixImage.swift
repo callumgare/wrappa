@@ -122,13 +122,35 @@ public struct WineLaunchPlace: Sendable, Equatable {
   /// The folder for the app: `<caches>/wine/<app id>`.
   public var folder: URL
 
-  /// - Parameter caches: wrappa's caches folder, `~/Library/Caches/wrappa` unless given.
-  public init(appID: String, caches: URL? = nil) {
-    let root =
-      caches
-      ?? FileManager.default.homeDirectoryForCurrentUser
+  /// The place for an app under `caches`, wrappa's caches folder.
+  public init(appID: String, caches: URL) {
+    folder = caches.appending(path: "wine/\(appID)", directoryHint: .isDirectory)
+  }
+
+  /// The place for an app under wrappa's caches folder in the home folder `environment`'s
+  /// `HOME` names (``caches(environment:)``); refused when `HOME` is missing or relative.
+  public init(
+    appID: String, environment: [String: String] = ProcessInfo.processInfo.environment
+  ) throws {
+    self.init(appID: appID, caches: try Self.caches(environment: environment))
+  }
+
+  /// wrappa's caches folder, `$HOME/Library/Caches/wrappa`, in the home folder
+  /// `environment`'s `HOME` names, as the wine module and its tools find it: never the
+  /// account's own home when `HOME` says otherwise, so a test's stays its own. A `HOME`
+  /// that's missing or not an absolute path is refused, rather than taken for the
+  /// account's home.
+  public static func caches(
+    environment: [String: String] = ProcessInfo.processInfo.environment
+  ) throws -> URL {
+    guard let home = environment["HOME"], home.hasPrefix("/") else {
+      let given = environment["HOME"].map { "\"\($0)\"" } ?? "not set"
+      throw WineError(
+        "HOME isn't an absolute path (it's \(given)), so where the app's Wine session is "
+          + "kept isn't known")
+    }
+    return URL(fileURLWithPath: home, isDirectory: true)
       .appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory)
-    folder = root.appending(path: "wine/\(appID)", directoryHint: .isDirectory)
   }
 
   /// The image's mount point.

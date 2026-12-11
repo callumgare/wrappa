@@ -35,10 +35,11 @@ public enum WineAudit {
     public var registry: [Value]
   }
 
-  /// The volume's own files, and the registry's, which are compared by key and value.
+  /// The volume's own files, the registry's, which are compared by key and value, and
+  /// the marker of the format a migration has reached, which is the library's own.
   static let leftOut: Set<String> = [
     ".fseventsd", ".Spotlight-V100", ".Trashes", ".metadata_never_index",
-    "system.reg", "user.reg", "userdef.reg",
+    "system.reg", "user.reg", "userdef.reg", PrefixMigration.markerName,
   ]
 
   /// What one attachment holds: its files and folders by path, and its registry's keys.

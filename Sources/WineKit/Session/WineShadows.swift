@@ -17,8 +17,12 @@ public struct WineAppPrefix: Sendable {
   public var place: WineLaunchPlace
 
   /// The app at `app`, its `prefix-data` store's folder `prefixData` (whether or not it
-  /// has been made), its place under `caches` (`~/Library/Caches/wrappa` unless given);
-  /// fails when it has no bundle id.
+  /// has been made), its place under `caches`, wrappa's caches folder; fails when it has no
+  /// bundle id.
+  ///
+  /// With no `caches`, it's `$HOME/Library/Caches/wrappa`, from the process's own `HOME`
+  /// (``WineLaunchPlace/caches(environment:)``): a `HOME` that's missing or relative is
+  /// refused, never taken for the account's home.
   public init(app: URL, prefixData: URL, caches: URL? = nil) throws {
     self.app = app
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
@@ -32,7 +36,7 @@ public struct WineAppPrefix: Sendable {
       FileManager.default.fileExists(atPath: recordFile.path(percentEncoded: false))
       ? try PrefixRecord.read(from: recordFile) : nil
     self.prefixData = prefixData
-    place = WineLaunchPlace(appID: appID, caches: caches)
+    place = WineLaunchPlace(appID: appID, caches: try caches ?? WineLaunchPlace.caches())
   }
 
   /// The folder the shadows are kept in.

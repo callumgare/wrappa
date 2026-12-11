@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import Synchronization
 import Testing
 
 @_spi(Testing) @testable import WineKit
@@ -82,6 +83,44 @@ import Testing
     try await session.close(server: app.server(session), log: app.log)
   }
 
+  /// Two steps, the second failing: the marker says the first was done, so the next try
+  /// goes on from the second, never running the first again.
+  /// @see docs/modules/wine.md § "Packing" - the marker is written after each step
+  @Test func aMigrationThatFailsPartwayGoesOnFromTheStepAfterTheLastDone() throws {
+    let folder = try TemporaryFolder()
+    let prefix = folder.url
+    let failing = Mutex(true)
+    let steps = [
+      PrefixMigration(from: 1, record: { _ in }, prefix: { try Self.count("first", in: $0) }),
+      PrefixMigration(
+        from: 2, record: { _ in },
+        prefix: { prefix in
+          if failing.withLock({ $0 }) { throw WineError("the second step failed") }
+          try Self.count("second", in: prefix)
+        }),
+    ]
+    #expect(throws: WineError.self) {
+      try PrefixMigration.migrate(prefix: prefix, from: 1, migrations: steps, to: 3)
+    }
+    let marker = prefix.appending(path: PrefixMigration.markerName)
+    #expect(try String(contentsOf: marker, encoding: .utf8) == "2\n")
+    failing.withLock { $0 = false }
+    #expect(try PrefixMigration.migrate(prefix: prefix, from: 1, migrations: steps, to: 3))
+    #expect(try String(contentsOf: marker, encoding: .utf8) == "3\n")
+    #expect(try Self.counted("first", in: prefix) == 1)
+    #expect(try Self.counted("second", in: prefix) == 1)
+    #expect(try !PrefixMigration.migrate(prefix: prefix, from: 1, migrations: steps, to: 3))
+  }
+
+  static func count(_ name: String, in prefix: URL) throws {
+    let file = prefix.appending(path: "\(name).txt")
+    try Data("\(((try? counted(name, in: prefix)) ?? 0) + 1)".utf8).write(to: file)
+  }
+
+  static func counted(_ name: String, in prefix: URL) throws -> Int {
+    Int(try String(contentsOf: prefix.appending(path: "\(name).txt"), encoding: .utf8)) ?? 0
+  }
+
   /// @see docs/modules/wine.md § "A caller's own launcher" - Windows processes found by their exe's name
   @Test func aWindowsProcessIsFoundByItsExesName() throws {
     let wine = try FakeWine()
@@ -154,7 +193,7 @@ import Testing
     let session = try app.session()
     try await session.open(server: app.server(session), log: app.log)
     let saves = try app.root.folder("stores/saves")
-    try session.placeLink(from: saves, to: #"C:\Iji\*.ini"#)
+    try session.placeLink(from: saves, to: #"C:\Iji\*.ini"#, fromStore: true)
     #expect(
       try String(contentsOf: saves.appending(path: "iji.ini"), encoding: .utf8) == "build default\n"
     )
@@ -166,6 +205,21 @@ import Testing
     try registry.write(to: session.place.prefix)
     try session.removeLayer(file: app.layerFile)
     #expect(try String(contentsOf: app.layerFile, encoding: .utf8).contains("00000005"))
+    try session.removeLink(at: #"C:\Iji\*.ini"#)
+    try await session.close(server: app.server(session), log: app.log)
+  }
+
+  /// @see docs/modules/wine.md § "A caller's own launcher" - a link from a store's folder inside the app is refused
+  @Test func aLinkFromAStoreInsideTheAppIsRefused() async throws {
+    let app = try LaunchedApp()
+    let session = try app.session()
+    try await session.open(server: app.server(session), log: app.log)
+    let inApp = app.contents.appending(path: "SharedSupport", directoryHint: .isDirectory)
+    let error = #expect(throws: WineError.self) {
+      try session.placeLink(from: inApp, to: #"C:\Iji\*.ini"#, fromStore: true)
+    }
+    #expect(error?.message.contains("fromStore: false") == true)
+    try session.placeLink(from: inApp, to: #"C:\Iji\*.ini"#, fromStore: false)
     try session.removeLink(at: #"C:\Iji\*.ini"#)
     try await session.close(server: app.server(session), log: app.log)
   }
