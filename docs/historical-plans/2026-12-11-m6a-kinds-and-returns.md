@@ -256,3 +256,50 @@ Recorded in the final report.
 - Full root `swift test`: one failure, build fixture `runner-build-process-end-code` (a process timing case), which passed rerun alone: a flake under load.
 - CLI tests (copy in a folder named `wrappa`): 35 tests; `withNoToolItListsTheModulesTools` timed out waiting for a handler's hello under load, passed rerun alone.
 - `swift format lint --strict` and `swiftlint lint --strict` clean.
+
+## Decided in M6a's third review
+
+1. **Finding 1 had four exponential walks, not one.** Besides `CustomInstruction.returnedKind`
+   (with `Binder.declaredKinds`), the same doubling per level was in
+   `CustomInstruction.modes(of:)` (its memo kept only a non-nil mode, so an instruction of
+   either mode was worked out again every time), the planner's `returns(in:names:)` /
+   `returnedKind(ofUse:)` and `untakenDeclarations` (a path-scoped visiting set). Each now
+   works out an instruction once: a memo whose in-progress entry (nil) ends a cycle, and a
+   shared `seen` set keyed by instruction and prefix for the untaken branch's declarations.
+   What each instruction returns is now worked out once per file at load
+   (`LoadedFile.returnedKinds`), after its modules' instructions are merged in, so the scope
+   check no longer recomputes it per use (that was cubic: depth 60 took 17 s, now 1 s).
+2. **A cycle's memo can leave a member's kind or mode unknown** (worked out while another
+   member was in progress). Only a recursive program, which `recursive-instruction` already
+   fails, can see that, so nothing else was done.
+3. **Two walks hop onto a deep stack every eighth use deep** (`DeepStack.run`): the
+   planner's `returns(in:names:)` chain and `untakenDeclarations`. With the exponential
+   gone, a 30-deep chain overflowed the cooperative thread's 512 KB stack in planning, and
+   a 60-deep one in the untaken branch's walk. A thread per call (tried first) slowed the
+   expansion-limit test to 36 s; hopping only past eight uses keeps it at the baseline's
+   (25 s vs 28 s before), and a 60-deep chain still plans in about 1 s.
+4. **Finding 2's guard is on the whole of `fullForm`**: text containing `://` is left as
+   written for every path kind, so a `wrapp-relative-path` with a scheme nothing registers
+   is no longer silently normalized into a relative path; it fails where it's taken, as the
+   spec says.
+5. **Finding 3's tests give an input of a `REGISTER KIND` as JSON** (`.value`) and as text;
+   the relative case is written from the test process's current directory (as many `../` as
+   its depth, then the absolute path), as `BuildRequest` has no current directory to set and
+   the shared test process can't `chdir`.
+6. **Finding 4: what gets a `folder`.** The planner tags a value known only when reached with
+   `folder` when its kind holds a path (`holdsPath`: a `host-relative-path`,
+   `wrapp-relative-path` or `any-path`, through lists, maps, records and `$ref`s), at the
+   sites where the launcher has the kind: a launch's `CONST`, `STATE`, `SET` (the node's
+   `schema`) and a `TRIGGER`'s fields (the signal's schema). The folder has no trailing `/`.
+   A value known when planned keeps no `folder`, being in full already.
+7. **Finding 4: what isn't covered.** A custom instruction's `PARAM` given a value known only
+   when a launch reaches it is neither checked nor resolved: the expression is spliced into
+   the body's reads, and the launcher never sees the param's kind. Covering it needs a new
+   expression form carrying the kind and folder (`{"resolve": <expression>, "schema": …,
+   "folder": …}`), which seemed beyond the ruling. Likewise a code instruction's option or
+   argument of a path kind known when reached, which paths.md already covers (one with a
+   scheme fails the step). (Callum?)
+8. **The planner and launcher share one walker**, `GivenPaths` in `WrappaCoreInstructions`
+   (which the launcher already links), so they can't drift; the planner's `fullPaths` and
+   `fullForm` now call it. A path in the app that leaves the app fails the launch's step
+   naming the value (`CONST w = "…": … leaves the app`), as a kind mismatch does.
