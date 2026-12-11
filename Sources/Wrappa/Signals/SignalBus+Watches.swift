@@ -14,8 +14,9 @@ struct BusWatching: Sendable {
   var unwatchLimit: Duration
   var temporaryRoot: URL
   /// What the build may read, and the search path programs are looked up on: a
-  /// `program` its needs name is found as a `RUN`'s `--uses` is.
-  var access: Access
+  /// `program` its needs name is found as a `RUN`'s `--uses` is. What working out the
+  /// access threw fails each watch as it's armed.
+  var access: Result<Access, any Error>
   var searchPath: [String]
   var log: @Sendable (LogEntry.Level, String) -> Void
 }
@@ -63,7 +64,7 @@ extension SignalBus {
     do {
       try Builder.checkUnchanged(implementation.program, sha256: registered.handler.sha256)
       made = try Self.watchSandbox(
-        registered.needs, implementation, access: watching.access,
+        registered.needs, implementation, access: try watching.access.get(),
         searchPath: watching.searchPath)
     } catch {
       watchFailed(

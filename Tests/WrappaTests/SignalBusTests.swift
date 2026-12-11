@@ -1,11 +1,18 @@
 import Foundation
 import Testing
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaSyntax
 import WrappaTestSupport
 
 @testable import Wrappa
+@testable import WrappaPlanner
+
+/// What working out the build's access threw, in a test.
+private struct NoAccess: Error, CustomStringConvertible {
+  var description: String { "the build's access couldn't be worked out" }
+}
 
 /// A probe whose process ends just after its first read, which finds nothing; its next
 /// read finds the line the process wrote last.
@@ -72,6 +79,43 @@ extension SignalBus {
     let failure = try #require(await bus.failure)
     #expect(failure.message.contains("broken"))
     #expect(failure.step?.keyword == "START")
+    await bus.close()
+  }
+
+  /// A watch armed when the build's access couldn't be worked out fails with why, rather
+  /// than running with no access at all.
+  /// @see docs/extensions/extension-protocol.md § "Watching" - one that can't start
+  /// fails what armed its signal
+  @Test func aWatchWhoseAccessCantBeWorkedOutFailsWithWhy() async throws {
+    let (wrappa, request, folder) = try building(
+      """
+      APP --default-id=com.example.events
+      RUN /usr/bin/true
+      LAUNCH /usr/bin/true
+      """)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let plan = try await wrappa.plan(request)
+    let program = URL(fileURLWithPath: "/usr/bin/true")
+    let sha256 = String(try Checksum.ofSynchronously(program).description.dropFirst(7))
+    let bus = SignalBus(
+      plan: plan, interval: 60, report: { _, _ in }, warn: { _, _ in },
+      watching: BusWatching(
+        helloLimit: .seconds(10), unwatchLimit: .seconds(60),
+        temporaryRoot: FileManager.default.temporaryDirectory, access: .failure(NoAccess()),
+        searchPath: ProgramResolver.macOSFolders, log: { _, _ in }))
+    let registered = RegisteredWatcher(
+      written: "PORT-OPEN", name: "PORT-OPEN",
+      handler: PlannedHandler(
+        program: program.path(percentEncoded: false), sha256: sha256,
+        implementation: HandlerImplementation(
+          program: program, shown: program.path(percentEncoded: false), checksum: nil,
+          reads: [])),
+      arguments: [], fields: [:], needs: [:], context: [:])
+    _ = try await bus.watchProbe(
+      registered, at: SourceLocation(file: "Wrappfile", line: 3, column: 3), params: [:],
+      step: nil)
+    let failure = try #require(await bus.failure)
+    #expect(failure.message.contains("the build's access couldn't be worked out"))
     await bus.close()
   }
 }
