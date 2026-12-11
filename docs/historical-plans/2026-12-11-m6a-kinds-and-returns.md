@@ -123,3 +123,35 @@ Rulings made while building it, beside those above (each in its doc,
 - **A stage param** is named in the body's `stage://<param>/…` paths.
 - **`RETURN <INSTRUCTION> …` passes the handle on** to the outermost caller's
   `AS` name; its kind is the kind the instruction it uses returns.
+
+## Decided in M6a
+
+*Claude, 2026-12-11, while building M6a.* Items marked **(Callum?)** are ones Callum may want to look at.
+
+### Kinds
+
+- **A kind's record takes exactly its fields** (`"additionalProperties": false`), as an object a `STATE` takes its kind from does. types.md's example JSON gained it (clarified 2026-12-11). **(Callum?)**
+- **A field left out is its default, filled in where the value is checked**: when planned (`CONST`, `STATE`, `SET`, `PARAM`, an `INPUT` given or defaulted, a module's param) and by the launcher for a launch's `CONST`/`STATE`/`SET` reached. JSON Schema's `default` is only an annotation, but types.md says `--default` "is its value when it isn't given". The fill is the kit's `Schema.filled(_:)`, through `$ref`s, lists' items and fields. **(Callum?)**
+- **A kind's name follows an instruction's rule and is never one of wrappa's own kinds** (`bad-name`), reported when planned (a binder error stops `lint` before planning, which would hide the case's other errors). cli.md's `bad-name` row says so.
+- **A kind is declared once its block ends**, with inherited scope like a `CONST`, so no `FIELD` names its own kind (no recursive kinds). Two of a name where one is seen: `declared-twice`.
+- **`$defs` keys are full names as the slot names them**: `session` for the Wrappfile's own, `win::session` from the importer, and the kinds that kind's fields name under the same prefix (`win::drive`, written `--kind=drive` in the module). Each schema is a document of its own: `$ref` is only `#/$defs/<name>`, naming one at its own root; `$defs` below the root, or any other `$ref`, is `unsupportedKeyword`. A handler's signature may use them, its kinds named as it likes; the planner gives each option or argument slot the signature's root `$defs` (`Schema.part(_:)`). wrappa doesn't resolve a handler's `$ref` against the Wrappfile's kinds: a handler's schema is self-contained. **(Callum?)**
+- **`Schema` (kit, public) gained** `defs`, `part(_:)`, `dereferenced`, `hoistingDefs()` and `filled(_:)`; `list(of:)` and the planner's `with(_:_:)` hoist a kind's `$defs` to the root. `kindName(of:)` names a `$ref`'s kind.
+- **A path in a kind's field isn't resolved where it's given** (a `wrapp-relative-path` field normalized, a `host-relative-path` made absolute), as a `PARAM`'s path is: the kinds a definition's params name are read statically (`paramKinds`), before the definition's names are known. Its kind is checked. **(Callum?)**
+
+### Handle params and returned handles
+
+- **A handle param is resolved where the instruction is used**, as any handle there: a body's own name for one (a param it was given, or what it returns) first, then what's declared. Nothing of that name: `undeclared-name`; a handle of another kind: `wrong-kind`; both at the use, and the body isn't expanded. Where lint doesn't know what's alive (an undecided `IF`), a process or mount isn't reported. instructions.md § "PARAM" (clarified 2026-12-11).
+- **A handle param's `--default` is `wrong-kind`, at the `PARAM`, reported when its `REGISTER INSTRUCTION` is planned** (not by the scope check, whose errors stop lint before planning). An instruction registered where lint doesn't plan isn't checked. **(Callum?)**
+- **`${param.<handle>…}` reads through the handle's own namespace**: a process's `process.<given>…` (known when reached), a state's, signal's or store's value. A lock, stage or mount has nothing to read: `wrong-kind`. **(Callum?)**
+- **A stage param works in `stage://<param>/…`** (the planner plans stages on demand; the static scope check and stage graph skip the param's name, which isn't a stage).
+- **The plan knows every handle by the caller's name**: a process `START`ed `AS server` in `SERVER AS api`'s body is `api` (its `START`'s `as`, `STOP`'s argument, what's alive); a returned signal's or launch state's plan name is the caller's, without the module prefix the body would give it (`M::READY AS up` is `up`). `TRIGGER`'s step argument is now the signal's plan name (it was the name as written, which differed only in a module's body).
+- **A use with no `AS` leaves what it returns unnamed**: a process or mount unnamed; a signal, state or lock declared under `<instruction>#<n>`, a name no Wrappfile can write. **(Callum?)**
+- **`RETURN LOCK` must give `--key`** (`store-key-needed`), as `RETURN STORE` must: its key would otherwise be the body's name for it. **(Callum?)**
+- **`RETURN <name>` of a declared signal/state/lock/store is declared at the caller under the AS name only**; the body's name isn't (this changes `STORE s … RETURN s`, which used to also declare `store.s` in the using stage, against the spec's "only the caller's AS name is declared").
+- **`RETURN <INSTRUCTION> …` passes the handle on**: the inner use is planned with the body's own name for what's returned, so a chain names it by the outermost caller's `AS`. The kind of a returned use is worked out from the instruction it uses.
+- **A returned state is declared at the use for the static scope check**, so `SET <as>` and `${state.<as>}` pass it.
+- Implementation: `HandleAlias` per expansion (`Expansion.handles`, mirrored in `Scope.handles`), names installed in the body's name table for name-keyed kinds; process and mount names mapped where the plan records them (`track`, launch `START`/`MOUNT`/`STOP`/`WAIT`/`UNMOUNT`, `PROCESS` watchers, `process.…` reads). A made node (`RETURN START …`, `RETURN SIGNAL …`) is planned as that node, named `return#` in the body.
+
+### Test runs
+
+- No full root `swift test` or `Scripts/check` (disk-image service): targeted suites instead. Planner, kit, WrappaLaunch, PackageTests (citations), LauncherResource, BuilderRevision, Lint/Plan/Launch/Store/Handler/Fmt fixtures, Flow, LaunchBlock, Lint, Values, ExpansionEdge, CodeInstruction, Stages, BuildSignals, ModuleLoading, LaunchDocumentAgreement, Inspect, Launcher, and the new ReturnedHandleTests/HandleParamTests all pass. CLI tests (35) pass from a copy in a folder named `wrappa`. Both lints are clean.
