@@ -33,12 +33,13 @@ public protocol RunningWineProgram: AnyObject, Sendable {
 }
 
 /// How `WineKit` starts Wine's programs: it runs nothing itself without being told how,
-/// so at build every one runs in the step's sandbox, and at launch plainly
+/// so at build every one runs in the step's sandbox, started by wrappa's own code, which is
+/// asynchronous, and at launch plainly
 /// (`PlainWineProgramRunner`).
 ///
 /// docs/implementation-notes.md § "Testing Wine" - `WineKit` runs nothing without being told how
 public protocol WineProgramRunner: Sendable {
-  func start(_ launch: WineProgramLaunch) throws -> any RunningWineProgram
+  func start(_ launch: WineProgramLaunch) async throws -> any RunningWineProgram
 }
 
 extension RunningWineProgram {
@@ -67,7 +68,7 @@ extension WineProgramRunner {
   /// Runs a program to its end, or until the deadline, when it's ended; its exit status,
   /// or nil if it was ended.
   public func run(_ launch: WineProgramLaunch, timeout: TimeInterval) async throws -> Int32? {
-    let program = try start(launch)
+    let program = try await start(launch)
     if let status = await program.wait(until: Date().addingTimeInterval(timeout)) {
       return status
     }

@@ -1,6 +1,10 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "ADD", "arguments": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"], "at": {"file": "Wrappfile", "line": 3}},
-  {"keyword": "ROSETTA::REQUIRE"},
-  {"keyword": "APP"},
-  {"keyword": "WINE::INSTALL", "steps": [{"label": "lay in Wine macfixes-11.23-build4"}]}
+{"app": {"entitlements": [
+   "com.apple.security.cs.allow-dyld-environment-variables",
+   "com.apple.security.cs.allow-unsigned-executable-memory",
+   "com.apple.security.cs.disable-library-validation"]},
+ "stages": [{"name": null, "steps": [
+  {"keyword": "WINE::INSTALL", "at": {"file": "Wrappfile", "line": 3}, "steps": [
+    {"keyword": "ADD", "arguments": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"]},
+    {"keyword": "WINE::ROSETTA::REQUIRE"},
+    {"label": "lay in Wine macfixes-11.23-build4"}]}
 ]}]}

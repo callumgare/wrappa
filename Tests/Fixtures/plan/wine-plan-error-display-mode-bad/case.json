@@ -4,5 +4,5 @@
   ],
   "about": "A --display-mode with a size under 320 fails the plan, naming the option.",
   "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

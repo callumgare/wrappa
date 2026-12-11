@@ -4,4 +4,5 @@ APP --default-id=com.example.wine-plan-drive
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   ADD notes.txt "E:\notes.txt"
+  LAUNCH /usr/bin/true
 END

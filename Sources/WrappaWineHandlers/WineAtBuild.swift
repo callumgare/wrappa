@@ -1,0 +1,141 @@
+import Darwin
+import Foundation
+import WineKit
+import WrappaExtensionKit
+
+/// Running Wine's programs at build: each in the step's sandbox, with the rules Wine's
+/// server and the window server need beside it, which only a core module's runner is
+/// given (docs/modules/wine.md § "Running programs" - in a build, each Wine program runs
+/// in the step's sandbox).
+struct WineAtBuild: Sendable {
+  let step: any StepContext
+  let installation: WineInstallation
+  let environment: [String: String]
+  let runner: any WineProgramRunner
+
+  /// The gstreamer-build store, which a Wine step at build needs
+  /// (docs/modules/wine.md § "Its stores").
+  static let gstreamerStore = "store://gstreamer-build"
+
+  /// Declares what a Wine step needs, when it's planned.
+  static func declareNeeds(_ step: any StepContext) async throws {
+    _ = try await step.store(gstreamerStore, write: true, rebuildOnContentsChange: false)
+  }
+
+  /// Wine in the step's tree, for its work.
+  static func make(_ step: any StepContext, version: WineVersion) async throws -> WineAtBuild {
+    let installation = WineTree.installation(try step.tree(), version: version)
+    let store = try await step.store(
+      gstreamerStore, write: true, rebuildOnContentsChange: false)
+    var inherited = (step as? any CoreModuleStepContext)?.environment ?? [:]
+    for name in inherited.keys where name.hasPrefix("WRAPPA_TEST_") {
+      inherited[name] = nil
+    }
+    let environment = WineEnvironment.make(
+      for: installation, inherited: inherited, gstreamerStore: store)
+    let runner: any WineProgramRunner =
+      (step as? any CoreModuleStepContext).map { StepWineRunner(step: $0) }
+      ?? PlainWineProgramRunner()
+    return WineAtBuild(
+      step: step, installation: installation, environment: environment, runner: runner)
+  }
+
+  var server: WineServer {
+    WineServer(installation: installation, runner: runner, environment: environment)
+  }
+
+  func log(_ line: String) {
+    (step as? any CoreModuleStepContext)?.log(line)
+  }
+
+  /// Runs one of Wine's programs to its end, with no limit: its exit status.
+  @discardableResult
+  func run(_ executable: URL, _ arguments: [String], output: URL? = nil) async throws -> Int32 {
+    let program = try await runner.start(
+      WineProgramLaunch(
+        executable: executable, arguments: arguments, environment: environment,
+        workingFolder: installation.contents, output: output))
+    return await program.wait(until: .distantFuture) ?? -1
+  }
+
+  /// Shuts Wine down, logging what it came to.
+  func shutDown() async throws {
+    let report = try await server.shutDown()
+    if !report.killed.isEmpty {
+      log("Wine's programs killed as it shut down: \(report.killed.joined(separator: ", "))")
+    }
+  }
+
+  // MARK: The sandbox
+
+  /// docs/modules/wine.md § "Running programs" - its server's rules: its folder under
+  /// /private/tmp, unix sockets there, and Mach names starting with it.
+  static var serverRules: String {
+    let uid = getuid()
+    return """
+      (allow file-read* file-write* file-test-existence (subpath "/private/tmp/.wine-\(uid)"))
+      (allow system-socket (socket-domain AF_UNIX))
+      (allow network-bind (local unix-socket (subpath "/private/tmp/.wine-\(uid)")))
+      (allow network-outbound (remote unix-socket (subpath "/private/tmp/.wine-\(uid)")))
+      (allow mach-register mach-lookup (global-name-prefix "/tmp/.wine-\(uid)/"))
+      """
+  }
+
+  /// docs/modules/wine.md § "Wine and the window server" - what a program that may show a
+  /// window needs.
+  static let windowServerRules = """
+    (allow mach-lookup)
+    (allow iokit-open)
+    (allow ipc-posix-shm)
+    """
+
+  static var rules: String { serverRules + "\n" + windowServerRules }
+
+  // MARK: The server's socket
+
+  /// Where Wine's server for a prefix keeps its socket: its folder under
+  /// `/private/tmp/.wine-<uid>/`, named by the prefix folder's device and inode in hex
+  /// (docs/modules/wine.md § "Sharing a Wine server").
+  static func serverSocket(for prefix: URL) -> URL? {
+    var status = stat()
+    guard stat(prefix.path(percentEncoded: false), &status) == 0 else { return nil }
+    let folder = String(
+      format: "server-%llx-%llx", UInt64(UInt32(bitPattern: status.st_dev)),
+      UInt64(status.st_ino))
+    return URL(fileURLWithPath: "/private/tmp/.wine-\(getuid())/\(folder)/socket")
+  }
+}
+
+/// Starts Wine's programs through the step: in its sandbox, with Wine's rules added.
+struct StepWineRunner: WineProgramRunner {
+  let step: any CoreModuleStepContext
+
+  func start(_ launch: WineProgramLaunch) async throws -> any RunningWineProgram {
+    let started = try await step.startProgram(
+      launch.executable.path(percentEncoded: false), arguments: launch.arguments,
+      environment: launch.environment,
+      options: CoreProgramOptions(sandboxRules: WineAtBuild.rules, output: launch.output))
+    return StepWineProgram(started)
+  }
+}
+
+/// A Wine program the step started: its end read as it comes.
+final class StepWineProgram: RunningWineProgram, @unchecked Sendable {
+  let processIdentifier: pid_t
+  private let lock = NSLock()
+  private var status: Int32?
+
+  init(_ started: CoreStartedProgram) {
+    processIdentifier = started.pid
+    Task { [weak self] in
+      let ended = await started.exit()
+      self?.lock.withLock { self?.status = ended }
+    }
+  }
+
+  var exitStatus: Int32? { lock.withLock { status } }
+
+  func signal(_ signal: Int32) {
+    if exitStatus == nil { _ = kill(processIdentifier, signal) }
+  }
+}

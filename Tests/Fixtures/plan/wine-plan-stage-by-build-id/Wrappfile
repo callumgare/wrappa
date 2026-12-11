@@ -3,4 +3,5 @@ APP --default-id=com.example.wine-plan-stage
 
 STAGE game FROM wine::macfixes-11.23-build4
   RUN /usr/bin/true
+  LAUNCH /usr/bin/true
 END

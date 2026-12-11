@@ -4,4 +4,5 @@ APP --default-id=com.example.wine-build-fails
 STAGE game FROM wine::fake-1.0-build1
   WINE::PREFIX --create
   RUN wine 'C:\fails.exe'
+  LAUNCH /usr/bin/true
 END

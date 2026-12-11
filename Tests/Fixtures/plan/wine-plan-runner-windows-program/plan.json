@@ -1,5 +1,5 @@
 {"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "WINE::PREFIX-CREATE"},
+   {"keyword": "PREFIX-CREATE"},
    {"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": {"$matches": "^wine:\\d+$"},
      "handler": {"core": "wine", "path": "./Handlers/"},
      "steps": [{"label": "wine C:\\setup\\setup.exe",

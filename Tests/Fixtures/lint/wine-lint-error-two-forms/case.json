@@ -1,8 +1,0 @@
-{
-  "cites": [
-    "docs/modules/wine.md § \"The prefix\" - exactly one of the four is given, or the plan fails"
-  ],
-  "about": "WINE::PREFIX given two forms at once is refused, as exactly one is given.",
-  "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
-}

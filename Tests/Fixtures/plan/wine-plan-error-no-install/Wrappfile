@@ -1,3 +1,4 @@
 USE wine
 APP --default-id=com.example.wine-plan-no-install
 RUN wine cmd /c echo hello
+LAUNCH /usr/bin/true

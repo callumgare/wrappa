@@ -5,5 +5,5 @@
   ],
   "about": "A stage built FROM a version's stage: the module's stage installs it, its ADD pinned by the table's URL and checksum into SharedSupport/.wine-unpacked/, ROSETTA::REQUIRE straight after, then the APP of Wine's entitlements, then the module's step laying Wine in.",
   "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

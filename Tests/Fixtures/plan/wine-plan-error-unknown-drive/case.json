@@ -5,5 +5,5 @@
   ],
   "about": "A Windows path on a letter the prefix has no drive for fails the plan, naming it and WINE::DRIVE.",
   "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

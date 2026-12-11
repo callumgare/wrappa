@@ -1,3 +1,4 @@
 USE wine
 APP --default-id=com.example.wine-plan-unknown
 WINE::INSTALL --version=macfixes-11.23-build2
+LAUNCH /usr/bin/true

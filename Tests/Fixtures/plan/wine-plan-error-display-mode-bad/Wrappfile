@@ -4,4 +4,5 @@ APP --default-id=com.example.wine-plan-display-bad
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   RUN --display-mode=100x480 wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
 END

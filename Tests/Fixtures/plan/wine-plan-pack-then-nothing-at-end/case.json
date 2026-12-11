@@ -4,5 +4,5 @@
   ],
   "about": "A prefix packed by --pack before the end isn't packed again: the ON BUILD END --create registered finds prefix packed, and adds no step.",
   "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

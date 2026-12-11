@@ -4,5 +4,5 @@
   ],
   "about": "--display-mode on a Wine RUN is the runner's option: taken, and kept in its step's input, so it's in the step's key.",
   "mac": {"arch": "arm64", "macos": "15.4"},
-  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

@@ -1,0 +1,102 @@
+// Written by Scripts/rebuild-core-modules from Modules/wine. Don't edit.
+import Wrappa
+import WrappaRosetta
+import WrappaWineHandlers
+
+/// The core module wine (docs/modules/wine.md).
+public enum Wine: CoreModule {
+  public static let source = CoreModuleSource(
+    name: "wine", wrappfile: wrappfile, revision: "424cc9857b3e91ee",
+    handlers: WineHandlers.handlers,
+    uses: [Rosetta.self])
+
+  static let wrappfile = #"""
+    # wine: Windows programs, through Wine under Rosetta (docs/modules/wine.md). Its handlers
+    # are Sources/WrappaWineHandlers, its library Sources/WineKit, and its table of versions
+    # Modules/wine/data/versions.json, which its stages below follow.
+    USE rosetta
+
+    # docs/modules/wine.md § "The Windows user"
+    CONST user = "wrappa"
+
+    # The module's own states, set only by its handlers (docs/modules/wine.md).
+    # none, created or packed (§ "The prefix").
+    STATE prefix = "none"
+    # Where the prefix was packed, which a later path into C: names.
+    STATE packed-at = ""
+    # The version WINE::INSTALL laid in, and its features (§ "Versions and their features").
+    STATE version = ""
+    STATE has --kind=list --of=text = []
+    # Each letter WINE::DRIVE gave, to its folder in the app (§ "Drives").
+    STATE drives --kind=object = {}
+
+    # docs/modules/wine.md § "Its stores"
+    STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
+    STORE temp --key=cafe.cals.wrappa.wine.temp --retention=cache
+    STORE gstreamer --key=cafe.cals.wrappa.wine.gstreamer --retention=cache
+    STORE gstreamer-build --key=cafe.cals.wrappa.wine.gstreamer-build --retention=session
+
+    REGISTER INSTRUCTION install ./Handlers/
+    REGISTER INSTRUCTION prefix-form ./Handlers/
+    REGISTER INSTRUCTION prefix-create ./Handlers/
+    REGISTER INSTRUCTION prefix-pack ./Handlers/
+    REGISTER INSTRUCTION prefix-unpack ./Handlers/
+    REGISTER INSTRUCTION prefix-delete ./Handlers/
+    REGISTER COMMAND-RUNNER ./Handlers/
+    REGISTER PATH-SCHEME wine --short=^[A-Za-z]:[\\/] ./Handlers/
+
+    # docs/modules/wine.md § "The prefix": a block, as a code instruction can't register an
+    # ON BUILD END; exactly one form, which PREFIX-FORM checks.
+    REGISTER INSTRUCTION prefix
+      PARAM create --option --kind=bool
+      PARAM pack --option --kind=bool
+      PARAM unpack --option --kind=bool
+      PARAM delete --option --kind=bool
+      PREFIX-FORM --create=${param.create} --pack=${param.pack} --unpack=${param.unpack} --delete=${param.delete}
+      IF param.create
+        PREFIX-CREATE
+        ON BUILD END
+          IF state.prefix == "created"
+            PREFIX-PACK
+          END
+        END
+      ELSE IF param.pack
+        PREFIX-PACK
+      ELSE IF param.unpack
+        PREFIX-UNPACK
+      ELSE IF param.delete
+        PREFIX-DELETE
+      END
+    END
+
+    # A stage for each version, named by its build id (docs/modules/wine.md § "Wine in the
+    # app"), as Modules/wine/data/versions.json lists them.
+    STAGE macfixes-11.23-build7
+      INSTALL --version=macfixes-11.23-build7
+    END
+
+    STAGE macfixes-11.23-build6
+      INSTALL --version=macfixes-11.23-build6
+    END
+
+    STAGE macfixes-11.23-build5
+      INSTALL --version=macfixes-11.23-build5
+    END
+
+    STAGE macfixes-11.23-build4
+      INSTALL --version=macfixes-11.23-build4
+    END
+
+    STAGE macfixes-11.23-build3
+      INSTALL --version=macfixes-11.23-build3
+    END
+
+    STAGE macfixes-11.23-build1
+      INSTALL --version=macfixes-11.23-build1
+    END
+
+    STAGE macfixes-11.22-build1
+      INSTALL --version=macfixes-11.22-build1
+    END
+    """#
+}

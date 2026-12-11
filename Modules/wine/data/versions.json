@@ -1,0 +1,55 @@
+[
+  {
+    "id": "macfixes-11.23-build7",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build7-macos-x86_64/wine-macfixes-11.23-build7-macos-x86_64.tar.xz",
+    "sha256": "59e6fd30f56aea6afacbcf47e0f54aad869939fecc9c3a1725bf4a12df5371c6",
+    "size": 215837492,
+    "preview": true,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes", "view-layer"]
+  },
+  {
+    "id": "macfixes-11.23-build6",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build6-macos-x86_64/wine-macfixes-11.23-build6-macos-x86_64.tar.xz",
+    "sha256": "9a7a7f9cf55d89182e0af272fef2f0b2646f2727fece4326049e77d281441acc",
+    "size": 215831616,
+    "preview": true,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes", "view-layer"]
+  },
+  {
+    "id": "macfixes-11.23-build5",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build5-macos-x86_64/wine-macfixes-11.23-build5-macos-x86_64.tar.xz",
+    "sha256": "63fe642e471bea38757be5ea9c8ed8fac2514ecf3d09b28f1ecff8fb77b7ea8a",
+    "size": 215854500,
+    "preview": true,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes", "view-layer"]
+  },
+  {
+    "id": "macfixes-11.23-build4",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz",
+    "sha256": "66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210",
+    "size": 215825176,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes", "view-layer"]
+  },
+  {
+    "id": "macfixes-11.23-build3",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build3-macos-x86_64/wine-macfixes-11.23-build3-macos-x86_64.tar.xz",
+    "sha256": "6a9f901498182494acb65fd34628b9776e0e573c469e1b4446a500e684b9a5a2",
+    "size": 215836940,
+    "preview": true,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes", "view-layer"]
+  },
+  {
+    "id": "macfixes-11.23-build1",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build1-macos-x86_64/wine-macfixes-11.23-build1-macos-x86_64.tar.xz",
+    "sha256": "b27cfbaf20e49bee7f534a90f391eeca3349528cd2ca556867c8716eb0bb3b3e",
+    "size": 215822008,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "host-event-time", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes"]
+  },
+  {
+    "id": "macfixes-11.22-build1",
+    "url": "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.22-build1-macos-x86_64/wine-macfixes-11.22-build1-macos-x86_64.tar.xz",
+    "sha256": "6df8e73d7ef0ae3974310bba656fa5f86564ec08eeb2d208c840b88fc93ddc5f",
+    "size": 215770752,
+    "has": ["activation-policy", "app-embedded", "cocoa-start-wait", "color-depth", "gdi-scaled-centred", "msync", "plugin-hook", "rosetta-fs-addr32", "rosetta-softice-probes"]
+  }
+]

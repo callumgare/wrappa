@@ -1,3 +1,4 @@
 USE wine
 APP --default-id=com.example.wine-plan-newest
 WINE::INSTALL
+LAUNCH /usr/bin/true

@@ -3,4 +3,5 @@ APP --default-id=com.example.wine-lint-two
 
 STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create --delete
+  LAUNCH /usr/bin/true
 END

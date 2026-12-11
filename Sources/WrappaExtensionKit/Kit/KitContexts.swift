@@ -7,7 +7,7 @@ import Foundation
 /// The instructions before the first `step.work` become instruction steps; from it on,
 /// everything is one execute step, and its instructions are its calls. One with no
 /// `step.work` is expanded.
-final class KitRecordingContext: StepContext, @unchecked Sendable {
+final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   let phase: Phase
   let usedIn: Use
   /// The folder a relative path of the Mac's is in: `context.folder`.
@@ -26,16 +26,29 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
   /// `context.states`, in `plan`.
   let states: [String: JSONValue]
   private var sets: [String: JSONValue] = [:]
+  /// The request's whole `context`, as sent: a core module's body reads it.
+  let requestContext: JSONValue
+  /// What a core module's work would be given as its environment.
+  let environment: [String: String]
+  /// What a core module's body carries into its execute step's input, under `carried`.
+  private var carried: [String: JSONValue] = [:]
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false,
-    states: [String: JSONValue] = [:]
+    states: [String: JSONValue] = [:], context: JSONValue = [:],
+    environment: [String: String] = [:]
   ) {
     self.phase = phase
     self.usedIn = usedIn
     self.folder = folder
     self.isProcess = isProcess
     self.states = phase == .plan ? states : [:]
+    self.requestContext = context
+    self.environment = environment
+  }
+
+  func carry(_ key: String, _ value: JSONValue) {
+    lock.withLock { carried[key] = value }
   }
 
   func set(_ state: String, to value: JSONValue) async throws {
@@ -154,6 +167,11 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
     lock.withLock {
       var all = steps
       if let workLabel {
+        var input = input
+        if !carried.isEmpty, case .object(var object) = input {
+          object["carried"] = .object(carried)
+          input = .object(object)
+        }
         var step: [String: JSONValue] = [
           "execute": input, "label": .string(workLabel), "needs": needsJSON,
           "calls": .array(calls),
@@ -215,6 +233,8 @@ class KitWorkContext: StepContext, @unchecked Sendable {
   private let peer: any HandlerPeer
   private let lock = NSLock()
   private var working = false
+  /// What its body carried from when it was planned: its execute input's `carried`.
+  var carried: [String: JSONValue] = [:]
 
   init(
     phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,

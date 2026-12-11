@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The prefix\" - exactly one of the four is given, or the plan fails"
+  ],
+  "about": "WINE::PREFIX given two forms at once fails the plan, at its line, as exactly one is given. lint can't tell: the forms reach the module's check through its block's PARAMs, known only when planned.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
+}

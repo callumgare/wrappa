@@ -5,4 +5,5 @@ STAGE game FROM wine::macfixes-11.23-build4
   WINE::PREFIX --create
   ADD notes.txt "C:\Program Files\Drift\notes.txt"
   ADD notes.txt "wine://c:\Drift/readme.txt"
+  LAUNCH /usr/bin/true
 END

@@ -4,6 +4,7 @@ import WrappaExtensionKit
 import WrappaRosetta
 import WrappaRuntime
 import WrappaTestSupport
+import WrappaWine
 
 @_spi(Testing) @testable import Wrappa
 
@@ -45,7 +46,7 @@ func fixtureWrappa(
     case .array(let names)? = request["core-modules"]
   {
     let known: [String: any CoreModule.Type] = [
-      "testcore": Testcore.self, "rosetta": Rosetta.self,
+      "testcore": Testcore.self, "rosetta": Rosetta.self, "wine": Wine.self,
     ]
     configuration.coreModules = names.compactMap {
       if case .string(let name) = $0 { known[name] } else { nil }

@@ -151,7 +151,7 @@ public struct WineServer: Sendable {
   /// Waits for the first of the server ending (`wineserver -w`) and only system
   /// programs and leftovers being left.
   func waitForServerOrIdle(for period: TimeInterval) async throws -> Waited {
-    let waiting = try runner.start(launch(["-w"]))
+    let waiting = try await runner.start(launch(["-w"]))
     let deadline = Date().addingTimeInterval(period)
     var waited = Waited.timedOut
     while Date() < deadline {

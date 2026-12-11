@@ -1,0 +1,103 @@
+// The wine module's handlers, which its Wrappfile (Modules/wine/wine.wrappfile) registers
+// at ./Handlers/: WINE::INSTALL, the code instructions WINE::PREFIX's block uses, the
+// command runner that runs Wine's commands, and the `wine` path scheme, adapters over
+// WineKit (docs/modules/wine.md). Served in-process by wrappa.
+import Foundation
+import WineKit
+import WrappaExtensionKit
+
+package enum WineHandlers: WrappaHandlerProgram {
+  package static let revision: String? = nil
+  package static let handlers: [any WrappaHandler.Type] = [
+    Install.self, PrefixForm.self, PrefixCreate.self, PrefixPack.self, PrefixUnpack.self,
+    PrefixDelete.self, WineRunner.self, WineScheme.self,
+  ]
+}
+
+/// The module's own states, by their short names (docs/modules/wine.md).
+enum WineState {
+  /// `none`, `created` or `packed` (docs/modules/wine.md § "The prefix").
+  static let prefix = "prefix"
+  /// The letters `WINE::DRIVE` gave, each to its folder in the app.
+  static let drives = "drives"
+  /// The version `WINE::INSTALL` laid in, and its features
+  /// (docs/modules/wine.md § "Versions and their features").
+  static let version = "version"
+  static let has = "has"
+  /// Where the prefix was packed, `<file>:<line>`, which a later path into C: names.
+  static let packedAt = "packed-at"
+
+  /// The version laid in, from the states as they stand, or nil before any
+  /// `WINE::INSTALL`.
+  static func installed(_ states: [String: JSONValue]) -> WineVersion? {
+    guard let id = states[version]?.stringValue, !id.isEmpty else { return nil }
+    let features = (states[has]?.arrayValue ?? []).compactMap {
+      $0.stringValue.flatMap(WineFeature.init(rawValue:))
+    }
+    return WineVersion(id: id, has: Set(features))
+  }
+
+  /// The version laid in, or the plan fails: a Wine step with no `WINE::INSTALL` before
+  /// it (docs/modules/wine.md § "Versions and their features").
+  static func requireInstalled(_ states: [String: JSONValue], for what: String) throws
+    -> WineVersion
+  {
+    guard let version = installed(states) else {
+      throw CoreRefusal(
+        "wine-not-installed",
+        "\(what) needs Wine, and no WINE::INSTALL comes before it to lay Wine in: add one, "
+          + "or build FROM one of the module's stages (FROM wine::<version>)")
+    }
+    return version
+  }
+
+  /// The version as an execute step carries it.
+  static func json(_ version: WineVersion) -> JSONValue {
+    ["id": .string(version.id), "has": .array(version.has.sorted().map { .string($0.rawValue) })]
+  }
+
+  static func version(from json: JSONValue?) -> WineVersion {
+    let features = (json?["has"]?.arrayValue ?? []).compactMap {
+      $0.stringValue.flatMap(WineFeature.init(rawValue:))
+    }
+    return WineVersion(id: json?["id"]?.stringValue ?? "", has: Set(features))
+  }
+
+  /// `<file>:<line>` of the use, as the request's context gives it.
+  static func written(_ step: any StepContext) -> String? {
+    guard let at = (step as? any CorePlanContext)?.requestContext["at"],
+      let file = at["file"]?.stringValue, let line = at["line"]?.intValue
+    else { return nil }
+    return "\(file):\(line)"
+  }
+}
+
+/// Where Wine and its prefix are in a build's tree (docs/modules/wine.md § "The prefix").
+enum WineTree {
+  /// The installation in a tree, `Contents/`.
+  static func installation(_ tree: URL, version: WineVersion) -> WineInstallation {
+    WineInstallation(
+      contents: tree,
+      prefix: tree.appending(path: "SharedSupport/wine-prefix", directoryHint: .isDirectory),
+      features: version.has, phase: .build)
+  }
+
+  /// The installation a planned command is read against: no tree yet, so nothing of a
+  /// version's own files (`wine64`) is found.
+  static var planned: WineInstallation {
+    installation(URL(fileURLWithPath: "/wrappa-tree-when-built"), version: WineVersion(id: ""))
+  }
+
+  /// A test hook, read from the environment a core module's work is given, in a debug
+  /// build only (docs/implementation-notes.md § "Testing core modules").
+  static func hook(_ name: String, _ step: any StepContext) -> String? {
+    #if DEBUG
+      let environment =
+        (step as? any CoreModuleStepContext)?.environment
+        ?? (step as? any CorePlanContext)?.environment ?? [:]
+      return environment[name]
+    #else
+      return nil
+    #endif
+  }
+}

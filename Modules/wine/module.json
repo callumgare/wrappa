@@ -1,0 +1,9 @@
+{
+  "handlers": "Sources/WrappaWineHandlers",
+  "revision-sources": ["Sources/WrappaExtensionKit", "Sources/WineKit", "Sources/DiskImages"],
+  "embed": {
+    "folder": "Modules/wine/data",
+    "into": "Sources/WrappaWineHandlers/WineData.swift",
+    "type": "WineData"
+  }
+}

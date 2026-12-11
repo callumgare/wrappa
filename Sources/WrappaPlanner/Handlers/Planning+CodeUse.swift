@@ -263,6 +263,17 @@ extension Planning {
     {
       context["states"] = .object(codeStates(definition))
     }
+    // A core module's handler is told where its use was written, outermost first, to name
+    // the line in what it records (docs/implementation-notes.md § "Testing core modules"
+    // - a core module's plan body).
+    // Its refusal is reported there too, as a line of a core module's own Wrappfile isn't
+    // one the person can change.
+    var reportedAt = at
+    if implementation.core != nil {
+      let written = expansion.uses.first ?? at
+      context["at"] = ["file": .string(written.file), "line": .number(Double(written.line))]
+      reportedAt = written
+    }
     var properties: [String: JSONValue] = [
       "instruction": .string(useName), "options": .array(values.options),
       "arguments": .array(values.arguments), "context": .object(context),
@@ -270,7 +281,7 @@ extension Planning {
     if values.process { properties["process"] = ["started-by": "instruction"] }
     return await ask(
       implementation, action: "describe", phase: .plan, name: definition.name,
-      properties: properties, useName: useName, at: at)
+      properties: properties, useName: useName, at: reportedAt)
   }
 
   /// Asks a handler, a failure reported at the use.

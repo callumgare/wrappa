@@ -19,6 +19,9 @@ package struct SandboxProfile: Sendable, Hashable {
   /// processes are found as a `RUN`'s are
   /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
   package var containerRules = ""
+  /// Rules only a core module's work is given for a program it starts, ending the profile
+  /// (docs/isolation.md § "Executable handlers' sandbox").
+  package var extraRules = ""
 
   package init(readWrite: [URL], readOnly: [URL] = [], network: Bool = false, exact: [URL] = []) {
     self.readWrite = readWrite
@@ -106,6 +109,7 @@ package struct SandboxProfile: Sendable, Hashable {
     var text = lines.joined(separator: "\n") + "\n"
     if let container { text += container.profileRules }
     text += containerRules
+    if !extraRules.isEmpty { text += extraRules + "\n" }
     return text
   }
 

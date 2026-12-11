@@ -4,6 +4,7 @@ import WrappaCoreModules
 import WrappaExtensionKit
 import WrappaRosetta
 import WrappaTestSupport
+import WrappaWine
 
 @_spi(Testing) @testable import Wrappa
 
@@ -82,7 +83,7 @@ import WrappaTestSupport
     // The CoreModule type of each module in the table: one missing here fails, so a new
     // module is never left unlinted.
     let modules: [String: any CoreModule.Type] = [
-      "testcore": Testcore.self, "rosetta": Rosetta.self,
+      "testcore": Testcore.self, "rosetta": Rosetta.self, "wine": Wine.self,
     ]
     let module = try #require(modules[name], "add \(name)'s CoreModule type here").source
     let folder = try temporaryFolder("core-lint")

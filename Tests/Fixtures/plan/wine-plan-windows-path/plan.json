@@ -1,4 +1,4 @@
 {"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "WINE::PREFIX-CREATE"},
+   {"keyword": "PREFIX-CREATE"},
    {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Program Files/Drift/notes.txt"]},
    {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Drift/readme.txt"]}]}]}

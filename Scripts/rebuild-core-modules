@@ -95,6 +95,10 @@ check_registers() {
     [[ $line == *--checksum* ]] && fail "$file:${line%%:*}: a core module's REGISTER has no --checksum"
     # A REGISTER of a handler that's a block, or one with --to, names no path.
     [[ $line == *--to=* || $line == *"{"* ]] && continue
+    # A block: an INSTRUCTION's name alone, or a scheme's or runner's options alone.
+    local words=(${=${line#*:}})
+    [[ ${words[2]} == INSTRUCTION && ${#words} == 3 ]] && continue
+    [[ ${words[2]} != INSTRUCTION && ${words[-1]} == --* ]] && continue
     [[ ${line##* } == ./Handlers/ ]] || fail "$file:${line%%:*}: a core module registers its handlers at ./Handlers/"
   done
 }

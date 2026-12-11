@@ -1,3 +1,4 @@
 USE wine
 APP --default-id=com.example.wine-plan-user
 RUN echo ${wine::const.user}
+LAUNCH /usr/bin/true

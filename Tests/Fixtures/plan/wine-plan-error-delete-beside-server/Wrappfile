@@ -6,4 +6,5 @@ STAGE game FROM wine::macfixes-11.23-build4
   START wineserver --foreground --persistent AS wineserver
   WINE::PREFIX --delete
   STOP wineserver
+  LAUNCH /usr/bin/true
 END

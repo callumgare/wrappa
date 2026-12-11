@@ -19,6 +19,8 @@ let package = Package(
     // The library the wine module is built on, which a caller's own launcher uses too:
     // docs/modules/wine.md § "The libraries".
     .library(name: "WineKit", targets: ["WineKit"]),
+    // The core module wine: docs/swift-api.md § "Where it lives".
+    .library(name: "WrappaWine", targets: ["WrappaWine"]),
   ],
   targets: [
     // The parser and the syntax tree.
@@ -63,7 +65,7 @@ let package = Package(
       name: "WrappaCoreModules",
       dependencies: [
         "WrappaCoreInstructions", "WrappaExtensionKit", "WrappaTestcoreHandlers",
-        "WrappaRosettaHandlers",
+        "WrappaRosettaHandlers", "WrappaWineHandlers",
       ]),
     // Rosetta on Apple silicon, as an app needs it: plain Swift, no AppKit, depending on no
     // wrappa target (docs/modules/rosetta.md § "A caller's own launcher").
@@ -76,6 +78,12 @@ let package = Package(
     .target(name: "WrappaRosettaHandlers", dependencies: ["WrappaExtensionKit", "RosettaKit"]),
     // The core module rosetta, `Rosetta`, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaRosetta", dependencies: ["Wrappa", "WrappaRosettaHandlers"]),
+    // The wine module's handlers: WINE::INSTALL, WINE::PREFIX's code instructions, its
+    // command runner and path scheme, adapters over WineKit, and its table of versions,
+    // written by Scripts/rebuild-core-modules.
+    .target(name: "WrappaWineHandlers", dependencies: ["WrappaExtensionKit", "WineKit"]),
+    // The core module wine, `Wine`, written by Scripts/rebuild-core-modules.
+    .target(name: "WrappaWine", dependencies: ["Wrappa", "WrappaWineHandlers", "WrappaRosetta"]),
     // testcore's handlers, a core module only tests have, compiled in debug builds only
     // (docs/implementation-notes.md § "Testing core modules"); never a product.
     .target(
@@ -157,7 +165,7 @@ let package = Package(
       dependencies: [
         "Wrappa", "WrappaLaunch", "WrappaTestSupport", "WrappaTestHandlerTypes",
         "WrappaCoreModules", "WrappaTestcoreHandlers", "WrappaRosetta", "WrappaRosettaHandlers",
-        "RosettaKit",
+        "RosettaKit", "WrappaWine", "WrappaWineHandlers", "WineKit",
       ]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "RosettaKitTests", dependencies: ["RosettaKit", "WrappaTestSupport"]),
