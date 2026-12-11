@@ -42,7 +42,7 @@ public struct RosettaInstaller: Sendable {
   /// opened through Launch Services.
   public init() {
     self.init(
-      isAppleSilicon: Self.isAppleSiliconMac, check: { Self.runsX86_64() },
+      isAppleSilicon: Self.isAppleSiliconMac, check: { Self.runsIntelCode() },
       open: { try Self.openThroughLaunchServices($0) })
   }
 
@@ -99,7 +99,7 @@ public struct RosettaInstaller: Sendable {
 
   /// Whether `arch -x86_64 /usr/bin/true` succeeds: it fails without Rosetta, with "Bad
   /// CPU type in executable". `arch` is given for tests.
-  public static func runsX86_64(arch: String = checkCommand.0) -> Bool {
+  public static func runsIntelCode(arch: String = checkCommand.0) -> Bool {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: arch)
     process.arguments = checkCommand.1

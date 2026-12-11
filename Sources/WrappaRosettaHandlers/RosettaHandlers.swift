@@ -27,8 +27,6 @@ struct Require: WrappaInstruction {
   /// What the loading window says while a launch waits for Rosetta.
   static let waitingText = "Waiting for Rosetta to be installed…"
 
-  init() {}
-
   func body(_ step: any StepContext) async throws {
     let (program, arguments) = RosettaInstaller.checkCommand
     try await step.fsAccess(program: program)

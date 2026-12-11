@@ -34,9 +34,9 @@ import Testing
       try? FileManager.default.removeItem(at: passing)
       try? FileManager.default.removeItem(at: failing)
     }
-    #expect(RosettaInstaller.runsX86_64(arch: passingArch.path(percentEncoded: false)))
-    #expect(!RosettaInstaller.runsX86_64(arch: failingArch.path(percentEncoded: false)))
-    #expect(!RosettaInstaller.runsX86_64(arch: "/nonexistent/arch"))
+    #expect(RosettaInstaller.runsIntelCode(arch: passingArch.path(percentEncoded: false)))
+    #expect(!RosettaInstaller.runsIntelCode(arch: failingArch.path(percentEncoded: false)))
+    #expect(!RosettaInstaller.runsIntelCode(arch: "/nonexistent/arch"))
     #expect(RosettaInstaller.checkCommand.0 == "/usr/bin/arch")
     #expect(RosettaInstaller.checkCommand.1 == ["-x86_64", "/usr/bin/true"])
   }
