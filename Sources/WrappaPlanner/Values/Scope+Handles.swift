@@ -42,6 +42,11 @@ extension Scope {
     {
       return name
     }
+    if let id = declaration(lookup.modules, lookup.namespace, lookup.name),
+      let name = launchNames[id]
+    {
+      return name
+    }
     return readPrefix + lookup.modules.map { $0 + "::" }.joined() + lookup.name
   }
 }

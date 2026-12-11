@@ -31,6 +31,9 @@ struct ScopeCheck {
   /// What `${handler.…}` gives in the `REGISTER` block being checked; nil outside one
   /// that gives it (docs/extensions/extension-points.md § "REGISTER").
   var handlerFields: Set<String>?
+  /// The handles each custom instruction's body being checked declares by name, innermost
+  /// last, for its `RETURN`.
+  var bodyHandles: [Set<String>] = []
 }
 
 // The scope check: every stage, every branch and every file, whatever the target, so a
@@ -262,8 +265,10 @@ extension Planning {
       checked.handlerDepth += 1
       let fields = checked.handlerFields
       checked.handlerFields = nil
+      checked.bodyHandles.append(Binder.handleNames(in: syntax.body ?? [], depth: 0))
       checkBody(
         node.body ?? [], file: file, names: &inner, params: params.union(own), topLevel: false)
+      checked.bodyHandles.removeLast()
       checked.handlerFields = fields
       checked.handlerDepth -= 1
       return
@@ -390,10 +395,4 @@ extension Planning {
       checkBody(body, file: file, names: &inner, params: params, topLevel: false)
     }
   }
-
-  /// What runs a process or changes the tree, which needs one
-  /// (docs/execution-model.md § "The top level and the tree").
-  static let treeKeywords: Set<String> = [
-    "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT",
-  ]
 }

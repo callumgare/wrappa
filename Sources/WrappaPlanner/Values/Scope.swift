@@ -77,6 +77,11 @@ final class Scope: ValueEnvironment {
   /// The handles the body being expanded names by names of its own, by those names
   /// (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
   var handles: [String: HandleAlias] = [:]
+  /// The name the plan and a launch know a state, store or signal by, by its declaration,
+  /// for one a use returned, which the caller names otherwise (`PASS phase AS other` is
+  /// `phase`; `MODE AS mode`'s body's state is `mode`)
+  /// (docs/wrappfile/instructions.md § "RETURN").
+  var launchNames: [DeclID: String] = [:]
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
   var storesRead: [(DeclID, String)] = []

@@ -369,9 +369,14 @@ extension Planning {
   /// Records a store's use, under the name it's used by; nil when its key isn't known.
   mutating func recordUse(_ store: DeclaredStore, as written: String) -> PlannedStore? {
     guard let folder = store.folder, store.lockKnown else { return nil }
-    stores.used[folder, default: []].insert(scope.readPrefix + written)
+    // As the launch knows it: a param's by the name it was given, a returned one's by the
+    // caller's (docs/wrappfile/instructions.md § "RETURN").
+    let parts = written.components(separatedBy: "::")
+    let name = scope.launchName(
+      Lookup(modules: Array(parts.dropLast()), namespace: "store", name: parts.last!, path: []))
+    stores.used[folder, default: []].insert(name)
     return PlannedStore(
-      names: [scope.readPrefix + written], key: folder.key, retention: store.retention,
+      names: [name], key: folder.key, retention: store.retention,
       sharedBy: store.sharedBy, lock: store.lock)
   }
 

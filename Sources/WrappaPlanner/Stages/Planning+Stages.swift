@@ -231,7 +231,12 @@ extension Planning {
   /// writes it: the stage as its `STAGE` declares it, the path in full.
   mutating func stageSource(_ source: String, at location: SourceLocation) async -> String? {
     guard let (name, path) = StagePath.split(source) else { return source }
-    guard let (key, _) = resolveStage(name, file: scope.file, names: scope.names) else {
+    // docs/wrappfile/instructions.md § "PARAM" - the closest PARAM of a name is the one
+    // read: a stage param hides a stage of its name.
+    let param = scope.handles[name].flatMap { $0.kind == .stage ? $0.entry?.stage : nil }
+    guard
+      let key = param ?? resolveStage(name, file: scope.file, names: scope.names)?.0
+    else {
       problems.append(undeclaredStage(name, at: location))
       return nil
     }

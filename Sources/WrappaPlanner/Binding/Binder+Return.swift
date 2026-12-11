@@ -66,7 +66,20 @@ extension Binder {
             "RETURN --kind=\(stated): a custom instruction returns a handle, never a value, "
               + "for now", at: node.syntax.location)
         }
-        let found = Self.returnedKind(node, in: body)
+        let declared = Self.returnedKinds(node, in: body)
+        // docs/wrappfile/instructions.md § "RETURN" - a name the body declares as more than
+        // one kind of node is ambiguous, unless its --kind says which (clarified 2026-12-11).
+        if declared.count > 1, stated == nil {
+          let name = node.syntax.firstPlainWord?.text ?? ""
+          report(
+            "ambiguous-return",
+            "RETURN \(name): the body declares \(name) as "
+              + declared.map(\.withArticle).joined(separator: " and ")
+              + ", so which is returned isn't clear: rename one, or say which with --kind",
+            at: node.syntax.location)
+          continue
+        }
+        let found = stated.flatMap { declared.contains($0) ? $0 : nil } ?? declared.first
         if let stated, let found, stated != found {
           report(
             "wrong-kind",
@@ -96,35 +109,52 @@ extension Binder {
 
   /// The kind of handle a `RETURN` returns: that of the node it makes, or of what its
   /// body declares under the name it gives; nil when it can't be told here.
+  /// The kind its own `--kind` says, when that's one the body declares under the name;
+  /// otherwise the first.
   static func returnedKind(_ node: BoundNode, in body: [BoundNode]) -> String? {
-    if let keyword = node.returned { return handleKind(made: keyword.words[0]) }
-    guard node.returnedUse == nil, let name = node.syntax.firstPlainWord?.literal else {
-      return nil
-    }
-    return declaredKind(of: name, in: body, depth: 0)
+    let kinds = returnedKinds(node, in: body)
+    if let stated = statedKind(node.syntax), kinds.contains(stated) { return stated }
+    return kinds.first
   }
 
-  private static func declaredKind(of name: String, in nodes: [BoundNode], depth: Int) -> String? {
-    guard depth <= deepest else { return nil }
+  /// Every kind a `RETURN` may return: the node it makes's, or each the body declares
+  /// under the name it gives, in the order declared.
+  static func returnedKinds(_ node: BoundNode, in body: [BoundNode]) -> [String] {
+    if let keyword = node.returned { return handleKind(made: keyword.words[0]).map { [$0] } ?? [] }
+    guard node.returnedUse == nil, let name = node.syntax.firstPlainWord?.literal else {
+      return []
+    }
+    var kinds: [String] = []
+    declaredKinds(of: name, in: body, into: &kinds, depth: 0)
+    return kinds
+  }
+
+  private static func declaredKinds(
+    of name: String, in nodes: [BoundNode], into kinds: inout [String], depth: Int
+  ) {
+    guard depth <= deepest else { return }
     for node in nodes {
       let keyword = keyword(of: node) ?? ""
+      var found: String?
       if keyword == "PARAM", ParamLine(node.syntax).name == name {
-        return ParamLine(node.syntax).options["kind"].flatMap { $0 }?.lowercased()
+        // A param of a value's kind is no handle: `${param.<name>}`, never returned.
+        found = ParamLine(node.syntax).options["kind"].flatMap { $0 }?.lowercased()
+        if let kind = found, Schema.HandleKind(rawValue: kind) == nil { found = nil }
       }
       if ["START", "MOUNT"].contains(keyword), node.syntax.asName?.literal == name {
-        return handleKind(made: keyword)
+        found = handleKind(made: keyword)
       }
       if ["SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword),
         node.syntax.firstPlainWord?.literal == name
       {
-        return handleKind(made: keyword)
+        found = handleKind(made: keyword)
       }
+      if let found, !kinds.contains(found) { kinds.append(found) }
       if isRegister(node) { continue }
       for inner in [node.body ?? []] + node.branches {
-        if let kind = declaredKind(of: name, in: inner, depth: depth + 1) { return kind }
+        declaredKinds(of: name, in: inner, into: &kinds, depth: depth + 1)
       }
     }
-    return nil
   }
 
   /// The kind of handle a keyword's node makes.
