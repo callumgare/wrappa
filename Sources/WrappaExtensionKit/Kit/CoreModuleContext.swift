@@ -4,12 +4,12 @@ import Foundation
 // held to their needs by code rather than a sandbox, and the capabilities only wrappa's own
 // code is given (docs/isolation.md § "Executable handlers' sandbox" - a core module's
 // handlers run inside wrappa, and wrappa's code holds them to their needs). Package
-// access, never the kit's public API (docs/implementation-notes.md § "The package's
-// layers").
+// access, never the kit's public API:
+// docs/implementation-notes.md § "The package's layers".
 
 /// What runs a core module's work's programs, in-process: in the step's sandbox at build,
-/// unsandboxed at launch, their output the step's (docs/isolation.md § "Executable
-/// handlers' sandbox").
+/// unsandboxed at launch, their output the step's.
+/// docs/isolation.md § "Executable handlers' sandbox".
 package protocol CoreWorkHost: Sendable {
   /// Runs a program, starting in `folder`, with exactly `environment`, and waits for it;
   /// its exit status, or 128 plus the signal that ended it.

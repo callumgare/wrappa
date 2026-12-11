@@ -89,8 +89,8 @@ package struct HandlerFailure: Error, Sendable, Hashable, CustomStringConvertibl
 
 extension HandlerImplementation {
   /// A core module's `REGISTER` names the module's own folder, `./Handlers/`, compiled
-  /// into wrappa: nothing is read (docs/extensions/executable-handlers.md § "Registering
-  /// one"). Nil when the registering file isn't a core module's.
+  /// into wrappa: nothing is read. Nil when the registering file isn't a core module's.
+  /// docs/extensions/executable-handlers.md § "Registering one".
   private static func coreHandlers(
     path: String, checksum: String?, folder: URL, core: [CoreHandlerSet]
   ) throws(HandlerFailure) -> HandlerImplementation? {

@@ -1,8 +1,8 @@
 // testcore's handlers: a core module only tests have, which its Wrappfile
 // (Tests/CoreModules/testcore/testcore.wrappfile) registers at ./Handlers/, served in-process
 // by a debug build of wrappa and its launcher, and as the program wrappa-testcore-handler
-// for the handlers/core-both-ways-* cases (docs/implementation-notes.md § "Testing core
-// modules"). What each type does is what Tests/Fixtures/README.md, under "Core modules",
+// for the handlers/core-both-ways-* cases
+// (docs/implementation-notes.md § "Testing core modules"). What each type does is what Tests/Fixtures/README.md, under "Core modules",
 // says, and what the core-* cases' expected files are written from. Debug builds only: a
 // release build of wrappa or its launcher has no testcore.
 #if DEBUG

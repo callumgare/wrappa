@@ -216,8 +216,8 @@ class KitWorkContext: StepContext, @unchecked Sendable {
   }
 
   /// A work context for a request's work: a core module's, held to its needs by code,
-  /// when the peer is wrappa's own in-process one (docs/isolation.md § "Executable
-  /// handlers' sandbox"); a plain one otherwise.
+  /// when the peer is wrappa's own in-process one; a plain one otherwise.
+  /// docs/isolation.md § "Executable handlers' sandbox".
   static func make(
     phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,
     peer: any HandlerPeer
