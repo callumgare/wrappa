@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Its namespace\"",
+    "docs/modules/overview.md § \"Its params\" - they're read anywhere in the module's file as ${param.<name>}",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A module's CONST is read through its name; its params are its own, read only in its file, so ${platform::param.account} is undeclared-name.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

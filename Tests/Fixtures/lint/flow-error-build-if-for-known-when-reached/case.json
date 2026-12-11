@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"When a value is known\" - each slot says the latest it accepts: a build's step takes a value known when planned; a value known later than its slot accepts is an error",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A build's IF is decided and its FOR unrolled when planned, so a condition or list reading a started process's fields, known only when reached, is known-when-reached.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

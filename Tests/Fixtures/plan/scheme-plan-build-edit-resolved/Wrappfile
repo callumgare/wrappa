@@ -1,0 +1,4 @@
+REGISTER PATH-SCHEME cfg --match=^(.*)$$ --to=Resources/$$1
+APP --default-id=com.example.scheme-plan-build-edit
+EDIT cfg://a.ini --create --ini=Video.Width=1280
+LAUNCH /usr/bin/true

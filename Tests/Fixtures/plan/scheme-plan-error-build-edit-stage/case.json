@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"EDIT\" - its target is a file or a folder, a path in the app as everywhere"
+  ],
+  "about": "In a build, EDIT changes a file in the app or on the Mac: a stage's path, which no registered scheme resolves, is wrong-kind.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

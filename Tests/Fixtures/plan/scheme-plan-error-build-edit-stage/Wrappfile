@@ -1,0 +1,6 @@
+APP --default-id=com.example.scheme-plan-build-edit-stage
+STAGE tools
+  RUN /bin/mkdir -p etc
+END
+EDIT stage://tools/etc/a.ini --create --ini=Video.Width=1280
+LAUNCH /usr/bin/true

@@ -1,0 +1,3 @@
+{"errors": [
+  {"check": "undeclared-name", "message": {"$matches": "platform::param\\.account"}, "at": {"file": "Wrappfile", "line": 4}}
+]}

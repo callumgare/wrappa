@@ -1,0 +1,2 @@
+PARAM account --default=default
+CONST greeting = "hello"

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Its options\" - an option neither RUN nor that runner takes fails the plan, and lint, naming the runner; so does one given to a command no runner runs itself",
+    "docs/cli.md § \"What it checks\" - every option a RUN or START doesn't have is declared by the runner that runs its command"
+  ],
+  "about": "With no command runner registered at all, an option RUN or START doesn't have is unknown-option, in a build and in a launch.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

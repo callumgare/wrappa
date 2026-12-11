@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for: a path in the app (EDIT's file)"
+  ],
+  "about": "In a build, EDIT cfg://a.ini is resolved while planning by cfg's --match and --to, and its step edits the path in the app it resolves to, Resources/a.ini.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

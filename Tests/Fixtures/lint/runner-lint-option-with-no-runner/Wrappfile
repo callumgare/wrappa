@@ -1,0 +1,7 @@
+APP --default-id=com.example.no-runner
+RUN --colour=red echo hi
+START --colour=red /bin/sleep 5 AS sleeper
+STOP sleeper
+LAUNCH
+  RUN --colour=red echo hi
+END

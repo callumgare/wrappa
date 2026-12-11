@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "unknown-option", "message": {"$matches": "colour"}, "at": {"line": 2}},
+  {"check": "unknown-option", "message": {"$matches": "colour"}, "at": {"line": 3}},
+  {"check": "unknown-option", "message": {"$matches": "colour"}, "at": {"line": 6}}
+]}

@@ -1,0 +1,10 @@
+APP --default-id=com.example.known-when-reached
+START /bin/sleep 5 AS server
+IF ${process.server.pid} == 1
+  RUN /usr/bin/true
+END
+FOR pid IN ${process.server.pid}
+  RUN /usr/bin/true
+END
+STOP server
+LAUNCH /usr/bin/true
