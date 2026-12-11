@@ -131,10 +131,13 @@ extension PlannedStep {
         case .unpacker: "unpacked"
         case .pathScheme: "downloaded"
         case .commandRunner: "run"
+        case .editor: "edited"
+        case .mountType: "mounted"
+        case .watchable: "watched"
         }
       lines.append(inner + "# \(what) by \(handling.by)")
-      if handling.point == .commandRunner {
-        for step in handling.steps {
+      if [.commandRunner, .editor, .mountType].contains(handling.point) {
+        for step in handling.allSteps {
           lines += step.lines(indent: inner + "  ").map { Self.marked($0, indent: inner + "  ") }
         }
       }

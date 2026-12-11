@@ -16,6 +16,7 @@ extension Planning {
   /// (docs/wrappfile/instructions.md § "EDIT").
   mutating func launchEdit(_ node: BoundNode) async -> PlannedStep? {
     let syntax = node.syntax
+    if let edited = await launchEditorEdit(node) { return edited }
     guard let options = launchOptions(node) else { return nil }
     var arguments: [JSONValue] = []
     for argument in node.arguments {

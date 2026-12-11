@@ -1,0 +1,166 @@
+import Foundation
+import WrappaCoreInstructions
+import WrappaExtensionKit
+import WrappaSyntax
+
+/// A mount type as lint sees it: registered above a mount in its file, or in a module the
+/// file imports above it, by the name a mount there writes.
+struct LintMountType {
+  var written: String
+  var by: String
+  var name: String
+  var signed: HandlerRegistration?
+}
+
+// `wrappa lint` checks each mount of a registered type against its signature, and asks
+// its type `describe` in the `lint` phase, in stages it can't plan and branches a plan
+// wouldn't take (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE",
+// docs/extensions/extension-protocol.md § "The `lint` phase").
+extension Planning {
+  /// Checks and asks about each well-formed mount of a registered type, in every file.
+  mutating func lintMountTypes() async {
+    guard !program.code.handlers.isEmpty else { return }
+    for index in program.files.indices {
+      var types: [LintMountType] = []
+      await lintMountTypes(
+        program.files[index].bound.nodes, file: index, LintPlace(), types: &types, depth: 0)
+    }
+  }
+
+  private mutating func lintMountTypes(
+    _ nodes: [BoundNode], file: Int, _ place: LintPlace, types: inout [LintMountType],
+    depth: Int
+  ) async {
+    guard depth <= Binder.deepest else { return }
+    for node in nodes {
+      var inner = place
+      guard case .keyword(let keyword) = node.meaning else { continue }
+      switch keyword.name {
+      case "REGISTER MOUNT-TYPE":
+        if let type = lintMountType(node.syntax, file: file, prefix: "") { types.append(type) }
+        continue
+      case "USE":
+        if let module = program.files[file].imports[node.syntax.location] {
+          let name = Program.isDirect(node.syntax) ? nil : Program.moduleName(of: node.syntax)
+          types += moduleMountTypes(module, prefix: name.map { $0 + "::" } ?? "")
+        }
+        continue
+      case "RUN", "MOUNT":
+        if node.isWellFormed {
+          for value in Self.mountValues(node, keyword.name) {
+            await lintMount(value, node: node, file: file, place, types: types)
+          }
+        }
+        continue
+      case _ where keyword.words[0] == "REGISTER":
+        continue
+      default:
+        inner = innerPlace(node, keyword.name, file: file, place)
+      }
+      for body in [node.body ?? []] + node.branches {
+        var scoped = types
+        await lintMountTypes(body, file: file, inner, types: &scoped, depth: depth + 1)
+      }
+    }
+  }
+
+  /// Where a block's body is: a STAGE's stage, or a LAUNCH's launch.
+  private func innerPlace(
+    _ node: BoundNode, _ keyword: String, file: Int, _ place: LintPlace
+  ) -> LintPlace {
+    var inner = place
+    if keyword == "STAGE", let name = node.syntax.firstPlainWord?.literal {
+      inner.stage = graph.stages[StageKey(file: file, name: name.lowercased())]?.display ?? name
+    } else if keyword == "LAUNCH" {
+      inner.inLaunch = true
+      inner.stage = nil
+    }
+    return inner
+  }
+
+  /// The types a module registers at its top level, by the names its importer writes.
+  private func moduleMountTypes(_ file: Int, prefix: String) -> [LintMountType] {
+    program.files[file].bound.nodes.compactMap { node in
+      guard case .keyword(let keyword) = node.meaning, keyword.name == "REGISTER MOUNT-TYPE"
+      else { return nil }
+      return lintMountType(node.syntax, file: file, prefix: prefix)
+    }
+  }
+
+  private func lintMountType(_ syntax: Node, file: Int, prefix: String) -> LintMountType? {
+    guard let name = syntax.firstPlainWord?.literal else { return nil }
+    return LintMountType(
+      written: prefix + name, by: registrationName(file: file, line: syntax.location.line),
+      name: name, signed: program.code.handler(in: program.files[file].url, at: syntax.location))
+  }
+
+  /// One mount checked, and its type asked: its error fails lint, its warnings are shown,
+  /// and `unchecked: true` lists the use.
+  private mutating func lintMount(
+    _ value: BoundValue, node: BoundNode, file: Int, _ place: LintPlace,
+    types: [LintMountType]
+  ) async {
+    let at = node.syntax.location
+    guard let written = writtenMount(value, .lint), let type = written.type,
+      !Self.ownMountTypeNames.contains(type)
+    else { return }
+    guard let found = types.last(where: { $0.written == type }) else {
+      problems.append(
+        Problem(
+          check: "wrong-kind",
+          message: "type=\(type) isn't a mount type registered where the mount is: wrappa's "
+            + "own are store, bind and fetch, and a module's is written through its name "
+            + "(type=<module>::<type>)", location: at))
+      return
+    }
+    let implementation: HandlerImplementation
+    let signature: MountTypeSignature
+    switch found.signed {
+    case .mountType(let program, let signed)?: (implementation, signature) = (program, signed)
+    case .unsigned(_, let problem)?:
+      problems.append(Problem(check: problem.check, message: problem.message, location: at))
+      return
+    default: return
+    }
+    let here: Use = place.inLaunch ? .launch : .build
+    guard signature.usedIn.contains(here) else {
+      problems.append(
+        Problem(
+          check: "wrong-context",
+          message: "type=\(type) is used in "
+            + signature.usedIn.map(\.rawValue).sorted().joined(separator: " and ")
+            + ", not in a \(here.rawValue): its handler (\(found.by)) says so", location: at))
+      return
+    }
+    let folder = program.files[file].folder
+    guard
+      let checked = checkMountSettings(
+        written, type: type, signature: signature, folder: folder, at: at, reading: .lint)
+    else { return }
+    let useName = "type=\(type) (mounted by \(found.by))"
+    guard
+      let answer = await ask(
+        implementation, provider: .mountType, action: "describe", phase: .lint, name: found.name,
+        properties: [
+          "settings": .object(checked.settings),
+          "context": [
+            "used-in": .string(here.rawValue),
+            "stage": place.stage.map(JSONValue.string) ?? .null,
+            "folder": .string(Self.folderText(folder)),
+          ],
+        ], useName: useName, at: at)
+    else { return }
+    for warning in answer["warnings"]?.arrayValue ?? [] {
+      warnings.append(
+        Problem(
+          check: "handler-warning",
+          message: "\(useName): \(warning.stringValue ?? warning.jsonText)", location: at))
+    }
+    if answer["unchecked"] == true {
+      unchecked.append(
+        UncheckedUse(
+          keyword: node.syntax.keyword,
+          reason: "its mount type can't check it without planning", location: at))
+    }
+  }
+}

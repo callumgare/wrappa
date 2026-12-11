@@ -241,20 +241,10 @@ struct Builder {
       await context.handle(handling)
     }
     do {
-      let body: () async throws -> Void
-      if let runner = Self.commandRunner(of: planned) {
-        let place = HandlingPlace(
-          execute: executePlace, context: context, temporary: temporary, lines: lines)
-        body = { try await self.runCommandRunner(planned, runner, at: place) }
-      } else if let execute = planned.execute {
-        body = {
-          try await self.runExecute(
-            planned, execute, context: context, at: executePlace, lines: lines)
-        }
-      } else {
-        let made = try instruction!.make(planned.use)
-        body = { try await made.body(context) }
-      }
+      let body = try stepBody(
+        planned, instruction: instruction, context: context,
+        at: HandlingPlace(
+          execute: executePlace, context: context, temporary: temporary, lines: lines))
       do {
         try await body()
       } catch {

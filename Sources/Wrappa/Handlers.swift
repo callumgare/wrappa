@@ -29,6 +29,8 @@ final class HandlerHost: Sendable {
     var asking: Duration
     /// A minute (docs/extensions/extension-protocol.md § "Stopping a started process").
     var stop: Duration = .seconds(60)
+    /// A minute (docs/extensions/extension-protocol.md § "Watching").
+    var unwatch: Duration = .seconds(60)
 
     /// 10 seconds for `hello`, 60 for an asking action
     /// (docs/extensions/extension-protocol.md § "Processes"). A debug build reads both
@@ -39,7 +41,8 @@ final class HandlerHost: Sendable {
           let seconds = Double(text)
         {
           return TimeLimits(
-            hello: .seconds(seconds), asking: .seconds(seconds), stop: .seconds(seconds))
+            hello: .seconds(seconds), asking: .seconds(seconds), stop: .seconds(seconds),
+            unwatch: .seconds(seconds))
         }
       #endif
       return TimeLimits(hello: .seconds(10), asking: .seconds(60))
@@ -55,6 +58,11 @@ final class HandlerHost: Sendable {
   init(limits: TimeLimits, log: @escaping @Sendable (LogEntry.Level, String) -> Void) {
     self.limits = limits
     self.log = log
+  }
+
+  /// A line in the `handlers` log: a watch's output, or a warning about one.
+  func logLine(_ level: LogEntry.Level, _ message: String) {
+    log(level, message)
   }
 
   deinit {
@@ -222,7 +230,8 @@ extension Wrappa {
   func withHandlerTimeLimit(_ limit: Duration) throws -> Wrappa {
     try Wrappa(
       configuration: configuration,
-      handlerTimeLimits: HandlerHost.TimeLimits(hello: limit, asking: limit, stop: limit))
+      handlerTimeLimits: HandlerHost.TimeLimits(
+        hello: limit, asking: limit, stop: limit, unwatch: limit))
   }
 }
 

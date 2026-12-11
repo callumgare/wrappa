@@ -19,6 +19,26 @@ extension Planning {
     }
   }
 
+  /// The instruction made from its use; nil when it can't be, with its problems reported
+  /// where they were written.
+  private mutating func made(
+    _ instruction: any WrappaInstruction.Type, _ planned: PlannedUse, at location: SourceLocation
+  ) -> (any WrappaInstruction)? {
+    do {
+      return try instruction.make(planned.use)
+    } catch {
+      for problem in error.problems {
+        let at =
+          problem.option.map { planned.options[$0] }
+          ?? problem.argument.flatMap {
+            $0 < planned.arguments.count ? planned.arguments[$0] : nil
+          } ?? location
+        problems.append(Problem(check: problem.check, message: problem.message, location: at))
+      }
+      return nil
+    }
+  }
+
   private mutating func planInstructionUse(
     _ instruction: any WrappaInstruction.Type, _ bound: BoundNode
   )
@@ -33,13 +53,19 @@ extension Planning {
       var planned = await use(of: bound),
       await addsFromStagePlanned(signature.keyword, bound, resolved: planned)
     else { return }
-    guard let stageSources = await planMounts(signature.keyword, &planned, node: node) else {
-      return
-    }
+    guard let (typed, stageSources) = await planAllMounts(signature.keyword, bound, &planned)
+    else { return }
     guard await planStageSources(signature.keyword, &planned) else { return }
     // docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER" - every RUN's and
     // START's command is asked about, and its options RUN doesn't have are its runner's.
     var handling: PlannedHandling?
+    // docs/extensions/extension-points.md § "REGISTER EDITOR" - an EDIT of a registered
+    // editor's options is its editor's steps, part of the step.
+    if signature.keyword == "EDIT",
+      await planEdited(bound, &planned, stageSources: stageSources)
+    {
+      return
+    }
     if ["RUN", "START"].contains(signature.keyword) {
       guard let outcome = await runCommandRunners(signature.keyword, bound, &planned) else {
         return
@@ -48,23 +74,8 @@ extension Planning {
       flow.rewrittenBy = outcome.rewrittenBy
       addRunOptions(&planned, at: node.location)
     }
-    let (use, optionLocations, argumentLocations) = (
-      planned.use, planned.options, planned.arguments
-    )
-    let made: any WrappaInstruction
-    do {
-      made = try instruction.make(use)
-    } catch {
-      for problem in error.problems {
-        let location =
-          problem.option.map { optionLocations[$0] }
-          ?? problem.argument.flatMap {
-            $0 < argumentLocations.count ? argumentLocations[$0] : nil
-          } ?? node.location
-        problems.append(Problem(check: problem.check, message: problem.message, location: location))
-      }
-      return
-    }
+    let use = planned.use
+    guard let made = made(instruction, planned, at: node.location) else { return }
     // docs/wrappfile/stores.md § "Stores" - the stores a step reaches, each one a build
     // may reach; APP --store's, each one the app's program may find.
     guard let reached = storesReached(by: signature.keyword, use, at: node.location) else {
@@ -87,14 +98,18 @@ extension Planning {
     }
     if let handling { flow.handlings.append(handling) }
     if handling == nil, reportForeign(signature.keyword, planned.foreign) { return }
+    flow.handlings += typed.handlings
+    var recorded = use
+    for (option, _) in typed.options { recorded.options.append(option) }
     if let record = await context.app {
       merge(record)
       return
     }
     // One wrong is reported, and the step still planned, so what follows it isn't.
-    signals.nextStepSignals = await stepSignals(signature.keyword, use, at: node.location) ?? []
+    signals.nextStepSignals =
+      await stepSignals(signature.keyword, recorded, at: node.location) ?? []
     await recordStep(
-      signature.keyword, use: use, node: node, context: context,
+      signature.keyword, use: recorded, node: node, context: context,
       mounts: (reached, stageSources))
   }
 
@@ -149,5 +164,102 @@ extension Planning {
       planned.use.options.append(option)
       planned.options.append(location)
     }
+  }
+
+  /// An `EDIT` of a registered editor's options, planned as its editor's steps: true when
+  /// it was one, planned or reported.
+  private mutating func planEdited(
+    _ bound: BoundNode, _ planned: inout PlannedUse, stageSources: [String: String]
+  ) async -> Bool {
+    let node = bound.syntax
+    guard let edited = await editorHandling(bound, &planned) else { return false }
+    guard let edited else { return true }
+    guard let reached = storesReached(by: "EDIT", planned.use, at: node.location) else {
+      return true
+    }
+    let context = PlanStepContext(
+      request: request, access: access, folder: folder, at: node.location,
+      handledDownloads: [], commandHandled: false)
+    flow.handlings.append(edited)
+    signals.nextStepSignals = await stepSignals("EDIT", planned.use, at: node.location) ?? []
+    await recordStep(
+      "EDIT", use: planned.use, node: node, context: context, mounts: (reached, stageSources))
+    return true
+  }
+
+  /// A step's mounts of registered types, planned, and taken out of its use, so only
+  /// wrappa's own are its instruction's: their handlings, and the options taken out, put
+  /// back when the step is recorded. Nil when one fails, which is reported.
+  private mutating func separateTypeMounts(
+    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+  ) async -> (
+    handlings: [PlannedHandling], options: [(InstructionUse.GivenOption, SourceLocation)]
+  )? {
+    guard ["RUN", "MOUNT"].contains(keyword) else { return ([], []) }
+    guard let found = await planTypeMounts(keyword, bound) else { return nil }
+    guard keyword == "RUN", !found.isEmpty else { return (found.map(\.handling), []) }
+    let indexes = Set(found.map(\.index))
+    var taken: [(InstructionUse.GivenOption, SourceLocation)] = []
+    var kept: [InstructionUse.GivenOption] = []
+    var keptAt: [SourceLocation] = []
+    var mount = 0
+    for (option, location) in zip(planned.use.options, planned.options) {
+      if option.name == "mount" {
+        defer { mount += 1 }
+        if indexes.contains(mount) {
+          taken.append((option, location))
+          continue
+        }
+      }
+      kept.append(option)
+      keptAt.append(location)
+    }
+    planned.use.options = kept
+    planned.options = keptAt
+    return (found.map(\.handling), taken)
+  }
+
+  /// A `MOUNT` of a registered type: a node of its own, its place and remove steps under
+  /// its `handled-by`, in place until its `UNMOUNT`.
+  private mutating func recordTypeMount(
+    _ bound: BoundNode, _ planned: PlannedUse, _ mount: PlannedHandling
+  ) async {
+    let node = bound.syntax
+    guard checkMountsCollide([mount.writes], at: node.location) else { return }
+    var use = planned.use
+    if use.arguments.isEmpty, let assignment = node.assignment,
+      let value = known(evaluate(assignment), schema: .any, slot: "MOUNT", at: assignment.location)
+    {
+      use.arguments = [value]
+    }
+    let context = PlanStepContext(
+      request: request, access: access, folder: folder, at: node.location,
+      handledDownloads: [], commandHandled: false)
+    flow.handlings.append(mount)
+    await recordStep("MOUNT", use: use, node: node, context: context)
+  }
+
+  /// A step's mounts: those of registered types planned and taken out of its use, then
+  /// wrappa's own, and none colliding. Nil when that fails, which is reported, or when
+  /// it's a `MOUNT` of a registered type, recorded here.
+  private mutating func planAllMounts(
+    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+  ) async -> (
+    typed: (handlings: [PlannedHandling], options: [(InstructionUse.GivenOption, SourceLocation)]),
+    stageSources: [String: String]
+  )? {
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a mount of a registered
+    // type is its type's place and remove steps: around the step, or a MOUNT's own.
+    guard let typed = await separateTypeMounts(keyword, bound, &planned) else { return nil }
+    if keyword == "MOUNT", let mount = typed.handlings.first {
+      await recordTypeMount(bound, planned, mount)
+      return nil
+    }
+    guard let stageSources = await planMounts(keyword, &planned, node: bound.syntax),
+      checkMountsCollide(
+        typed.handlings.map(\.writes) + mountSpecs(keyword, planned.use).map(Self.ownWrites),
+        at: bound.syntax.location)
+    else { return nil }
+    return (typed, stageSources)
   }
 }

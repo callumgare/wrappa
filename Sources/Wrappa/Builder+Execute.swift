@@ -11,7 +11,8 @@ import WrappaRuntime
 extension Builder {
   func runExecute(
     _ planned: PlannedStep, _ execute: PlannedExecute, context: BuildStepContext,
-    at place: ExecutePlace, lines: LastLines, runner: RunnerWork? = nil
+    at place: ExecutePlace, lines: LastLines, runner: RunnerWork? = nil,
+    typeMount: TypeMountWork? = nil
   ) async throws {
     let (step, contents, bus) = (place.step, place.contents, place.bus)
     guard let implementation = planned.handler?.implementation else {
@@ -23,7 +24,10 @@ extension Builder {
     let temporary = try runner?.temporary ?? context.temporaryFolder()
     let (granted, needs) = try await grant(execute.needs, context: context, contents: contents)
     var placed: [PlacedMount] = []
-    if !needs.mounts.isEmpty { placed = try await context.placeMounts(needs.mounts) }
+    // A mount type's mounts need is in place already, from before its first place step.
+    if !needs.mounts.isEmpty && typeMount == nil {
+      placed = try await context.placeMounts(needs.mounts)
+    }
     let (sandbox, environment) = try await workSandbox(
       implementation, needs: needs, context: context, runner: runner)
     runner?.made?(sandbox, environment)
@@ -52,6 +56,7 @@ extension Builder {
         await bus?.codeTriggered(key, data)
       })
     if let hooks = runner?.hooks { await responder.hook(hooks) }
+    if let setAside = typeMount?.setAside { await responder.allowSetAside(setAside) }
     let onEvent = self.onEvent
     let buildID = self.buildID
     var sparing: (@Sendable () -> Set<pid_t>)?
@@ -328,6 +333,12 @@ extension Builder {
 
 /// Where an execute step runs in its build: what `Builder.run` was given for it, which its
 /// calls are run with.
+/// A mount type's place or remove step's work: its mounts need placed already, and for a
+/// place step of a type that replaces its target, how it has a path set aside.
+struct TypeMountWork {
+  var setAside: ExecuteResponder.SetAside?
+}
+
 struct ExecutePlace {
   var step: BuildEvent.Step
   var contents: URL

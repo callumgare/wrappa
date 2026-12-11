@@ -74,6 +74,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   /// Disarms every watcher `which` picks.
   package mutating func disarm(where which: (Watcher) -> Bool) {
+    for watcher in armed where which(watcher) { watcher.probe.disarmed() }
     armed.removeAll(where: which)
   }
 
@@ -100,7 +101,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
       }
       if processEnded { ended.append(index) }
     }
-    for index in ended.reversed() { armed.remove(at: index) }
+    for index in ended.reversed() { armed.remove(at: index).probe.disarmed() }
     // What this read found is a trigger now: it restarts the count of each `QUIET`
     // listening before that's worked out, so a spell this read ends isn't a quiet one
     // (and a trigger found with the spell's end doesn't ready it to trigger again).
@@ -197,6 +198,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   /// Nothing's watched, and nothing waits any longer.
   package mutating func close() {
+    for watcher in armed { watcher.probe.disarmed() }
     armed = []
     for (id, wait) in waits {
       wait.continuation?.resume(returning: nil)
@@ -218,6 +220,8 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
       switch value {
       case .integer(let number):
         data[field] = .number(Double(number))
+      case .json(let value):
+        data[field] = value
       case .text(let text):
         let kind = kinds[field]?["type"]?.stringValue
         switch kind {

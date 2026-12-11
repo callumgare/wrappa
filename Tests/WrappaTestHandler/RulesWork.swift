@@ -24,6 +24,11 @@ import WrappaExtensionKit
 ///   `INPUT_FILE`, `-` as `_`), `REQUEST_<NAME>` for each of the request's own top-level
 ///   properties that's text (`source` as `REQUEST_SOURCE`, `temp` as `REQUEST_TEMP`),
 ///   `SCRIPT_PATH` (the handler's own path: a rules script's) and each `as`.
+/// - `{"await": <pattern>}`: waits for wrappa's next request to this process, which must
+///   match the pattern as a subset, filled in as a request is (so
+///   `{"action": "unwatch", "watch": "${REQUEST_ID}"}` names the request being worked
+///   on), answers it by the rules, as any request is (a rule for it counts), then goes on:
+///   how a `watch` rule waits for its `unwatch` before answering.
 /// - `{"stderr": "<line>"}`: a line written to standard error.
 /// - `{"hang": true}`: reads, answering nothing, until wrappa closes its end, then exits
 ///   0; or until it's ended by a signal.
@@ -36,16 +41,22 @@ struct RulesWork {
   let program: String
   let path: String
   let request: JSONValue
+  /// Answers a request by the rules, as the rules mode answers any: for `await`.
+  let answer: (JSONValue, String) -> Void
   /// The variables a script is given beyond its environment, and an answer's strings
   /// may name: the request's own (`REQUEST_<NAME>`) and each `as`.
   private(set) var variables: [String: String]
   private var sent = 0
 
-  init(channel: Channel, program: String, path: String, request: JSONValue) {
+  init(
+    channel: Channel, program: String, path: String, request: JSONValue,
+    answer: @escaping (JSONValue, String) -> Void = { _, _ in }
+  ) {
     self.channel = channel
     self.program = program
     self.path = path
     self.request = request
+    self.answer = answer
     self.variables = Self.requestVariables(request)
   }
 
@@ -127,6 +138,10 @@ struct RulesWork {
         case .failure(let why): return .failed("do \(number): \(why.text)")
         case .success(let output): if let name { variables[name] = output }
         }
+      } else if let pattern = step["await"] {
+        if let why = awaitRequest(Self.filling(pattern, from: variables)) {
+          return .failed("do \(number): \(why)")
+        }
       } else if case .string(let line)? = step["stderr"] {
         Replay.log(line)
       } else if step["hang"] != nil {
@@ -170,6 +185,30 @@ struct RulesWork {
         if let name {
           variables[name] = response["path"]?.stringValue ?? response.jsonText
         }
+        return nil
+      }
+    }
+  }
+
+  /// Waits for wrappa's next request, which must match the pattern, and answers it by
+  /// the rules. A response read meanwhile (to a request sent without waiting) is logged.
+  private func awaitRequest(_ pattern: JSONValue) -> String? {
+    while true {
+      switch channel.readLine() {
+      case .end: return "wrappa closed its end before sending what was awaited"
+      case .failed(let why): return why
+      case .line(let text):
+        guard let message = try? JSONValue(json: text) else {
+          return "not JSON, awaiting a request: \(text)"
+        }
+        if message["type"] == "response" {
+          Replay.log("rules: \(program) answered late \(text)")
+          continue
+        }
+        if let why = Rules.mismatch(pattern, message, path: "$") {
+          return "awaited \(pattern.jsonText), but wrappa sent \(text): \(why)"
+        }
+        answer(message, text)
         return nil
       }
     }

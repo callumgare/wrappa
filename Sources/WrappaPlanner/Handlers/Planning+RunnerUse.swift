@@ -254,8 +254,9 @@ extension Planning {
     }
     let handler = Self.plannedHandler(implementation)
     guard
-      let made = await plannedRunnerAnswer(
-        answered, keyword: keyword, registration: registration, handler: handler,
+      let made = await plannedHandlerAnswer(
+        answered, keyword: keyword, provider: .commandRunner, registration: registration,
+        handler: handler,
         values: &values, useName: useName, at: location)
     else { return nil }
     let executes = made.compactMap(\.execute)
@@ -278,17 +279,18 @@ extension Planning {
   /// (docs/extensions/extension-points.md § "Its forms").
   static func lifted(_ handling: PlannedHandling) -> PlannedHandling {
     var handling = handling
-    for step in handling.steps {
+    for step in handling.allSteps {
       handling.stores.merge(step.storesReached) { first, _ in first }
       handling.stageSources.merge(step.stageSourcesReached) { first, _ in first }
     }
     return handling
   }
 
-  /// A runner's answered steps, planned as a code instruction's are, as if written at the
-  /// use, but kept apart from the stage's: part of the step.
-  private mutating func plannedRunnerAnswer(
-    _ answered: [JSONValue], keyword: String, registration: Registration,
+  /// A runner's or editor's answered steps, planned as a code instruction's are, as if
+  /// written at the use, but kept apart from the stage's: part of the step.
+  mutating func plannedHandlerAnswer(
+    _ answered: [JSONValue], keyword: String, provider: Provider, name: String = "",
+    registration: Registration,
     handler: PlannedHandler, values: inout CodeUseValues, useName: String,
     at location: SourceLocation
   ) async -> [PlannedStep]? {
@@ -309,8 +311,8 @@ extension Planning {
           step, useName: useName, handler: handler, values: &values, definition: definition)
         {
           planned.keyword = keyword
-          planned.execute?.name = ""
-          planned.execute?.provider = .commandRunner
+          planned.execute?.name = name
+          planned.execute?.provider = provider
           made.append(planned)
         }
       } else if let bound = codeStep(

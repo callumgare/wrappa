@@ -98,10 +98,8 @@ extension LaunchSession {
   /// Runs one node. Each kind a launch's planner can't plan yet fails as one this
   /// launcher can't run.
   func run(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
+    if let flow = try await runByHandlers(node) { return flow }
     if try await runInPlace(node) { return .next }
-    if let handling = Self.commandRunner(of: node) {
-      return try await runHandled(node, by: handling)
-    }
     switch node.keyword {
     case "RUN": return try await runCommand(node)
     case "IF": return try await runIf(node)
@@ -112,10 +110,26 @@ extension LaunchSession {
     case "START": return try await start(node)
     case "STOP": return await stop(node)
     case "WAIT": return try await waitFor(node)
+    case "UNMOUNT": return try await unmount(node)
     default:
       if Self.isCode(node) { return try await runCodeUse(node) }
       throw failure(node, "\(node.keyword) can't be run at launch by this launcher")
     }
+  }
+
+  /// Runs a node registered handlers do: a registered editor's `EDIT`, a `MOUNT` of a
+  /// registered type or a `RUN` with one, a command runner's `RUN` or `START`; nil for
+  /// any other.
+  private func runByHandlers(_ node: LaunchNode) async throws(LaunchFailure) -> Flow? {
+    if let handling = Self.editor(of: node) { return try await runEdited(node, by: handling) }
+    if node.keyword == "MOUNT" { return try await mount(node) }
+    if node.keyword == "RUN", !Self.typeMounts(of: node).isEmpty {
+      return try await runMounted(node)
+    }
+    if let handling = Self.commandRunner(of: node) {
+      return try await runHandled(node, by: handling)
+    }
+    return nil
   }
 
   /// Runs a node that's done as soon as it's reached, which the launch goes on from:

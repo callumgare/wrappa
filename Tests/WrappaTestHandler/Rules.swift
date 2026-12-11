@@ -16,8 +16,9 @@ import WrappaExtensionKit
 ///   runner from the log, not here;
 /// - `do`, optionally: what it does before it answers, in order, as an execute step's
 ///   work does (`RulesWork.swift`): its own requests to wrappa (`call`, `download`,
-///   `trigger`, …) with the response each must get, `/bin/sh` scripts, a line to standard
-///   error, hanging until it's ended, or exiting with the request unanswered.
+///   `trigger`, …) with the response each must get, `/bin/sh` scripts, waiting for
+///   wrappa's next request (`await`) and answering it, a line to standard error, hanging
+///   until it's ended, or exiting with the request unanswered.
 ///
 /// It answers `hello` with `wrappa-extension/1`, writes `rules: <program> rule <n>` (n
 /// from 1) to standard error for each request a rule answers, and, for a request no rule
@@ -98,7 +99,9 @@ struct Rules {
       }
       if case .string(let line)? = rule["stderr"] { Replay.log(line) }
       Replay.log("rules: \(program) rule \(index + 1)")
-      var work = RulesWork(channel: channel, program: program, path: path, request: message)
+      var work = RulesWork(
+        channel: channel, program: program, path: path, request: message,
+        answer: { next, text in self.answer(next, text: text) })
       if case .array(let steps)? = rule["do"] {
         switch work.perform(steps) {
         case .done: break

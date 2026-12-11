@@ -156,7 +156,13 @@ struct CodeKey: Hashable, Sendable {
 /// and the problems their `REGISTER` lines have.
 struct CodeSignatures: Sendable {
   var registrations: [CodeKey: CodeRegistration] = [:]
+  /// Each mount type's and watchable's registration, by where its `REGISTER` is.
+  var handlers: [CodeKey: HandlerRegistration] = [:]
   var problems: [Problem] = []
+
+  func handler(in file: URL, at location: SourceLocation) -> HandlerRegistration? {
+    handlers[CodeKey(file, location)]
+  }
 
   func registration(in file: URL, at location: SourceLocation) -> CodeRegistration? {
     registrations[CodeKey(file, location)]
@@ -188,10 +194,17 @@ extension Program {
   static func load(
     _ wrappfile: URL, text: String, request: PlanningRequest
   ) async -> Program {
-    let first = load(wrappfile, text: text, access: request.access)
+    var first = load(wrappfile, text: text, access: request.access)
     let registers = first.codeRegisters()
-    guard !registers.isEmpty else { return first }
-    var code = CodeSignatures()
+    // docs/extensions/extension-protocol.md § "The actions" - a mount type's and a
+    // watchable's signatures are asked once, before anything uses them.
+    let signed = await first.readHandlerSignatures(request)
+    guard !registers.isEmpty else {
+      first.code = signed
+      first.problems += signed.problems
+      return first
+    }
+    var code = signed
     for (file, node) in registers {
       let key = CodeKey(first.files[file].url, node.location)
       if code.registrations[key] != nil { continue }

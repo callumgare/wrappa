@@ -38,6 +38,23 @@ package struct MountInPlace: Sendable {
   /// A `MOUNT`'s `AS` name, and its stage's place in the plan.
   var name: String?
   var stage: Int
+  /// When it was kept, so what's in place is removed newest first.
+  var seq = 0
+}
+
+/// A `MOUNT` of a registered type, kept: what removes it, its remove steps and all, which
+/// runs whatever happens (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
+package struct KeptTypeMount: Sendable {
+  package var name: String?
+  package var stage: Int
+  package var remove: @Sendable () async throws -> Void
+  var seq = 0
+
+  package init(name: String?, stage: Int, remove: @escaping @Sendable () async throws -> Void) {
+    self.name = name
+    self.stage = stage
+    self.remove = remove
+  }
 }
 
 /// What a build's steps share of stores and mounts: each store's folder, made once, each
@@ -62,6 +79,8 @@ package actor BuildMounts {
   private var locks: [StoreLockKey: (lock: StoreLock, count: Int)] = [:]
   /// The mounts `MOUNT`s placed, oldest first.
   private var kept: [MountInPlace] = []
+  private var keptTypes: [KeptTypeMount] = []
+  private var keptCount = 0
   /// A step's mounts, by the id its instruction is given.
   private var placed: [Int: MountInPlace] = [:]
   private var nextID = 0
@@ -162,7 +181,33 @@ package actor BuildMounts {
 
   /// A `MOUNT`'s mount, kept until its `UNMOUNT` or its stage's end.
   package func keep(_ mount: MountInPlace) {
+    var mount = mount
+    keptCount += 1
+    mount.seq = keptCount
     kept.append(mount)
+  }
+
+  /// A `MOUNT` of a registered type, kept until its `UNMOUNT` or its stage's end.
+  package func keep(_ mount: KeptTypeMount) {
+    var mount = mount
+    keptCount += 1
+    mount.seq = keptCount
+    keptTypes.append(mount)
+  }
+
+  /// The newest kept mount of a registered type with a name, taken off the list.
+  package func take(keptType name: String) -> KeptTypeMount? {
+    guard let index = keptTypes.lastIndex(where: { $0.name == name }) else { return nil }
+    return keptTypes.remove(at: index)
+  }
+
+  /// Removes a kept mount of a registered type, its failure a warning.
+  private func remove(_ mount: KeptTypeMount) async {
+    do {
+      try await mount.remove()
+    } catch {
+      onWarning("a mount of a registered type failed as it was removed: \(error)")
+    }
   }
 
   /// The newest kept mount with a name, taken off the list.
@@ -219,15 +264,25 @@ package actor BuildMounts {
 
   /// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's in place at a
   /// stage's end is removed there, newest first.
-  package func removeStage(_ stage: Int) {
-    while let index = kept.lastIndex(where: { $0.stage == stage }) {
-      remove(kept.remove(at: index))
+  package func removeStage(_ stage: Int) async {
+    while true {
+      let own = kept.lastIndex { $0.stage == stage }
+      let type = keptTypes.lastIndex { $0.stage == stage }
+      if let type, own.map({ kept[$0].seq < keptTypes[type].seq }) ?? true {
+        await remove(keptTypes.remove(at: type))
+      } else if let own {
+        remove(kept.remove(at: own))
+      } else {
+        return
+      }
     }
   }
 
   /// A failed or cancelled build removes everything in place, newest first, and lets go
   /// of every lock.
-  package func removeAll() {
+  package func removeAll() async {
+    // A registered type's remove steps first, while what they need is in place.
+    while let mount = keptTypes.popLast() { await remove(mount) }
     for id in placed.keys.sorted().reversed() {
       if let mount = placed.removeValue(forKey: id) { remove(mount) }
     }

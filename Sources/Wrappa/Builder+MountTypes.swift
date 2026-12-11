@@ -1,0 +1,202 @@
+import Darwin
+import Foundation
+import WrappaCoreInstructions
+import WrappaExecutor
+import WrappaExtensionKit
+import WrappaPlanner
+import WrappaRuntime
+
+/// A mount of a registered type in place: its handling, the mounts its steps need, and
+/// what its place steps had set aside.
+struct PlacedTypeMount: Sendable {
+  var handling: PlannedHandling
+  var needed: [PlacedMount]
+  var asides: SetAsides
+}
+
+// A mount of a registered type, built: its target checked, the mounts its steps need
+// placed, its place steps run, then, once its step is done or at its `UNMOUNT`, its remove
+// steps, whatever happened, and what was set aside put back.
+// - docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE"
+// - docs/extensions/executable-handlers.md § "Mount types"
+// - docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+extension Builder {
+  /// The step without its mounts of registered types: what its own instruction runs.
+  static func withoutTypeMounts(_ planned: PlannedStep) -> PlannedStep {
+    var own = planned
+    own.handledBy = planned.handledBy.filter { $0.point != .mountType }
+    own.options = planned.options.filter { option in
+      guard option.name == "mount", let value = option.value else { return true }
+      let type: String? =
+        switch value {
+        case .string(let word):
+          word.split(separator: ",").first { $0.hasPrefix("type=") }.map {
+            String($0.dropFirst("type=".count))
+          }
+        case .object(let fields): fields["type"]?.stringValue
+        default: nil
+        }
+      return type.map { ["store", "bind", "fetch"].contains($0) } ?? true
+    }
+    return own
+  }
+
+  /// A `RUN`'s body with its mounts of registered types in place around it, removed after
+  /// it whatever happens.
+  func withTypeMounts(
+    _ types: [PlannedHandling], at place: HandlingPlace,
+    _ body: @escaping () async throws -> Void
+  ) async throws {
+    var placed: [PlacedTypeMount] = []
+    do {
+      for handling in types { placed.append(try await placeTypeMount(handling, at: place)) }
+      try await body()
+    } catch {
+      for mount in placed.reversed() { try? await removeTypeMount(mount, at: place) }
+      throw error
+    }
+    var failure: (any Error)?
+    for mount in placed.reversed() {
+      do {
+        try await removeTypeMount(mount, at: place)
+      } catch {
+        failure = failure ?? error
+      }
+    }
+    if let failure { throw failure }
+  }
+
+  /// A `MOUNT` of a registered type: placed, and kept until its `UNMOUNT` or its stage's
+  /// end, removed there by its remove steps.
+  func keepTypeMount(_ handling: PlannedHandling, at place: HandlingPlace) async throws {
+    let placed = try await placeTypeMount(handling, at: place)
+    await place.execute.mounts.keep(
+      KeptTypeMount(name: handling.mountName, stage: place.execute.stage) {
+        // Its step's temporary folder is gone by now: its remove steps have one again.
+        try? FileManager.default.createDirectory(
+          at: place.temporary, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: place.temporary) }
+        do {
+          try await self.removeTypeMount(placed, at: place)
+        } catch {
+          await place.context.finish()
+          throw error
+        }
+        await place.context.finish()
+      })
+  }
+
+  /// Its target checked, the mounts its steps need placed, and its place steps run; when
+  /// one fails, what was placed is removed again.
+  private func placeTypeMount(_ handling: PlannedHandling, at place: HandlingPlace)
+    async throws -> PlacedTypeMount
+  {
+    let contents = place.execute.contents
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a target that already
+    // exists fails the step, naming it, unless the type replaces its target.
+    if let target = handling.mountTarget, !handling.replacesTarget {
+      let path = try AppPath.resolve(target, in: contents)
+      var info = stat()
+      if lstat(path.path(percentEncoded: false), &info) == 0 {
+        throw ExecuteFailed(
+          "the mount's target \(target) is already in the tree: a mount is placed where "
+            + "nothing is, unless its type (\(handling.typeName ?? handling.by)) replaces its "
+            + "target")
+      }
+    }
+    // docs/extensions/executable-handlers.md § "Mount types" - a mounts need of wrappa's
+    // own types is placed before the first place step and removed after the last remove
+    // step.
+    var specs: [MountSpec] = []
+    for step in handling.place + handling.remove {
+      for item in step.execute?.needs["mounts"]?.arrayValue ?? [] {
+        do {
+          specs.append(try MountSpec.parse(item))
+        } catch {
+          throw ExecuteFailed("its mounts need: \(error.message)")
+        }
+      }
+    }
+    let needed = try await place.context.placeMounts(specs)
+    let mount = PlacedTypeMount(handling: handling, needed: needed, asides: SetAsides())
+    do {
+      let asides = mount.asides
+      var setAside: ExecuteResponder.SetAside?
+      if handling.replacesTarget {
+        setAside = { @Sendable path in
+          try await Self.setAside(path, of: handling, asides, in: contents)
+        }
+      }
+      try await runTypeSteps(handling.place, at: place, setAside: setAside)
+    } catch {
+      try? await removeTypeMount(mount, at: place)
+      throw error
+    }
+    return mount
+  }
+
+  /// Its remove steps, whatever happens, a cancelled build's included; then what was set
+  /// aside put back and the mounts its steps needed removed.
+  func removeTypeMount(_ mount: PlacedTypeMount, at place: HandlingPlace) async throws {
+    // Not the build's task: a cancelled build removes what's in place all the same.
+    let removing = Task {
+      var failure: (any Error)?
+      do {
+        try await self.runTypeSteps(mount.handling.remove, at: place, setAside: nil)
+      } catch {
+        failure = error
+      }
+      let unplaced = await mount.asides.putBack()
+      await place.context.removeMounts(mount.needed)
+      if let failure { throw failure }
+      if let first = unplaced.first { throw ExecuteFailed(first) }
+    }
+    try await removing.value
+  }
+
+  /// A mount type's place or remove steps, in order, part of the step they're for.
+  private func runTypeSteps(
+    _ steps: [PlannedStep], at place: HandlingPlace, setAside: ExecuteResponder.SetAside?
+  ) async throws {
+    for node in steps.flatMap(\.runnable) {
+      let node = node.replacingStepTemp(with: place.stepTemp)
+      guard let execute = node.execute else {
+        try await run(
+          node, step: place.execute.step, contents: place.execute.contents,
+          work: place.execute.work, stages: place.execute.stages,
+          session: place.execute.session, mounts: place.execute.mounts,
+          stage: place.execute.stage, prefetched: place.execute.prefetched,
+          bus: place.execute.bus, lines: place.lines, sharing: place.temporary)
+        continue
+      }
+      try await runExecute(
+        node, execute, context: place.context, at: place.execute, lines: place.lines,
+        typeMount: TypeMountWork(setAside: setAside))
+    }
+  }
+
+  /// At build, a path in the tree that its writes name.
+  ///
+  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  static func setAside(
+    _ path: String, of handling: PlannedHandling, _ asides: SetAsides, in contents: URL
+  ) async throws {
+    let asked = URL(fileURLWithPath: path)
+    let real = Access.realPath(asked.deletingLastPathComponent()).appending(
+      path: asked.lastPathComponent)
+    let tree = Access.realPath(contents.deletingLastPathComponent()).pathComponents
+    let named = handling.writes.contains { write in
+      guard let written = try? AppPath.resolve(write, in: contents) else { return false }
+      let parts = Access.realPath(written.deletingLastPathComponent()).appending(
+        path: written.lastPathComponent
+      ).pathComponents
+      return real.pathComponents.starts(with: parts)
+    }
+    guard real.pathComponents.starts(with: tree), named else {
+      throw ExecuteFailed(
+        "\(handling.typeName ?? handling.by) asked to set aside \(path), which isn't a path "
+          + "its writes name: " + handling.writes.joined(separator: ", "))
+    }
+    try await asides.setAside(real)
+  }
+}

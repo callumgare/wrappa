@@ -72,6 +72,43 @@ extension Builder {
     return handling
   }
 
+  /// What runs a step: its command runner's steps, its editor's, its execute step, or its
+  /// instruction.
+  func stepBody(
+    _ planned: PlannedStep, instruction: (any WrappaInstruction.Type)?,
+    context: BuildStepContext, at place: HandlingPlace
+  ) throws -> () async throws -> Void {
+    // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a mount of a
+    // registered type is placed around its step, or is its MOUNT.
+    let types = planned.handledBy.filter { $0.point == .mountType }
+    if !types.isEmpty {
+      if planned.keyword == "MOUNT" {
+        return { try await self.keepTypeMount(types[0], at: place) }
+      }
+      let inner = try stepBody(
+        Self.withoutTypeMounts(planned), instruction: instruction, context: context, at: place)
+      return { try await self.withTypeMounts(types, at: place, inner) }
+    }
+    if let runner = Self.commandRunner(of: planned) {
+      return { try await self.runCommandRunner(planned, runner, at: place) }
+    }
+    if planned.execute == nil,
+      let editor = planned.handledBy.first(where: { $0.point == .editor })
+    {
+      // docs/extensions/extension-points.md § "REGISTER EDITOR" - its steps are part of
+      // the EDIT's step.
+      return { try await self.runHandling(editor, at: place) }
+    }
+    if let execute = planned.execute {
+      return {
+        try await self.runExecute(
+          planned, execute, context: context, at: place.execute, lines: place.lines)
+      }
+    }
+    let made = try instruction!.make(planned.use)
+    return { try await made.body(context) }
+  }
+
   /// Runs a handler's steps, part of the step: in its tree, sharing its temporary folder.
   func runHandling(_ handling: PlannedHandling, at place: HandlingPlace) async throws {
     let at = place.execute

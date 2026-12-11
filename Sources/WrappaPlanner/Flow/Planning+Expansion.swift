@@ -27,10 +27,10 @@ extension Planning {
   /// isn't planned yet.
   mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
-    if keyword.name == "REGISTER EDITOR" { editorRegistered = true }
-    if ["REGISTER UNPACKER", "REGISTER PATH-SCHEME", "REGISTER COMMAND-RUNNER"].contains(
-      keyword.name)
-    {
+    if [
+      "REGISTER UNPACKER", "REGISTER PATH-SCHEME", "REGISTER COMMAND-RUNNER", "REGISTER EDITOR",
+      "REGISTER MOUNT-TYPE", "REGISTER WATCHABLE",
+    ].contains(keyword.name) {
       await planHandlerRegister(node, keyword)
       return
     }

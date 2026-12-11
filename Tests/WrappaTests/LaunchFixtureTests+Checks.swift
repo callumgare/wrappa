@@ -87,7 +87,9 @@ extension LaunchFixtureRun {
     if case .object(let files)? = expected["files"] {
       let actual = WrappaTestSupport.JSONValue.object(describeFiles(Array(files.keys)))
       let difference = JSONSubset.difference(expected: .object(files), actual: actual)
-      #expect(difference == nil, "files: \(difference.map { "\($0)" } ?? "")\nfound: \(actual)")
+      #expect(
+        difference == nil,
+        "files: \(difference.map { "\($0)" } ?? "")\nfound: \(actual)\(context)")
     }
   }
 

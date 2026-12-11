@@ -10,8 +10,7 @@ import WrappaTestSupport
 @testable import Wrappa
 
 /// Spec-first cases for executable handlers and the extension protocol: what wrappa sends
-/// a handler, and concludes from what it answers (`"do": "ask"`), and what the kit
-/// answers (`"do": "kit"`), each case citing its requirement.
+/// and concludes (`"do": "ask"`, a watch: `"watch"`), and what the kit answers (`"kit"`).
 @Suite struct HandlerFixtureTests {
   @Test(arguments: try readyFixtures(in: "handlers"))
   func handlersAsTheSpecSays(fixture original: FixtureCase) async throws {
@@ -20,7 +19,8 @@ import WrappaTestSupport
     switch info["do"] {
     case .string("ask")?: try await HandlerAskCase(original: original).run()
     case .string("kit")?: try await HandlerKitCase(original: original, info: info).run()
-    default: Issue.record("\(original.name): `do` is ask or kit")
+    case .string("watch")?: try await HandlerWatchCase(original: original).run()
+    default: Issue.record("\(original.name): `do` is ask, kit or watch")
     }
   }
 }

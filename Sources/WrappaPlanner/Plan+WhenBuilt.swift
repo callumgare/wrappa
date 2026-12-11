@@ -11,7 +11,13 @@ extension PlannedHandling {
   package var keyJSON: JSONValue {
     var json = self.json.objectValue ?? [:]
     json["by"] = nil
-    json["steps"] = .array(steps.map(\.keyNode))
+    if point == .mountType {
+      json["place"] = .array(place.map(\.keyNode))
+      json["remove"] = .array(remove.map(\.keyNode))
+      json["as"] = nil
+    } else {
+      json["steps"] = .array(steps.map(\.keyNode))
+    }
     if !declared.isEmpty { json["calls"] = .array(calls.map(\.keyNode)) }
     return .object(json)
   }

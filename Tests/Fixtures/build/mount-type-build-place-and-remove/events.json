@@ -1,1 +1,2 @@
-[{"$inOrder": [{"kind": "step-started", "step": {"keyword": "RUN", "at": {"line": 3}}}, {"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "ran"}], "$only": {"kind": "step-started"}}]
+[{"$inOrder": [{"kind": "step-started", "step": {"keyword": "RUN", "at": {"line": 3}}}], "$only": {"kind": "step-started"}},
+ {"$inOrder": [{"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "ran"}], "$only": {"kind": "step-finished"}}]
