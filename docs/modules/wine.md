@@ -115,17 +115,42 @@ WINE::INSTALL [--version=<version>]
 
 - **Adds the version's build** of Wine, by its URL and checksum in the
   module's table of versions, with `ADD --checksum=… --unpack`, into
-  `SharedSupport/wine` and `Frameworks`, then prepares what's left for
-  the Mac that builds, if anything. What can be done once (the run paths,
-  the fixes for Armadillo under Rosetta) is done in `wine-mac-builds`
-  instead. `--version` is a build's id (`macfixes-11.23-build4`)
-  ([Versions and their features](#versions-and-their-features)).
+  `SharedSupport/wine`, then prepares what's left for the Mac that builds,
+  if anything. What can be done once (the run paths, the fixes for
+  Armadillo under Rosetta) is done in `wine-mac-builds` instead.
+  `--version` is a build's id (`macfixes-11.23-build4`)
+  ([Versions and their features](#versions-and-their-features)). Exactly
+  (clarified 2026-12-11):
+  - **without `--version`**, it lays in the newest build the table
+    doesn't mark a preview (the first such in the table, which lists the
+    newest first), and the plan shows which, in the `ADD`'s URL and the
+    version the module records; a version the table doesn't have fails
+    the plan, naming the versions it has;
+  - **the archive holds one folder**, `wine-<id>-macos-x86_64/`, with
+    `bin/`, `lib/` and `share/` (GStreamer's framework is in `lib/`, found
+    through Wine's run paths, so nothing goes in `Frameworks`). It's
+    unpacked into `SharedSupport/.wine-unpacked/`, and the module's step
+    after it moves that one folder to `SharedSupport/wine`, removing
+    `.wine-unpacked`;
+  - **its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, the `APP`
+    giving the entitlements, then the module's step that lays the folder
+    in and records the version and its features in the module's own
+    states.
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
 - **Gives the app Wine's [entitlements](../wrappfile/instructions.md#app)**:
   `com.apple.security.cs.allow-unsigned-executable-memory`,
   `allow-dyld-environment-variables` for its library paths, and what else
-  the hardened runtime refuses Wine.
+  the hardened runtime refuses Wine. Exactly (clarified 2026-12-11), with
+  one `APP --entitlement` each:
+  `com.apple.security.cs.allow-unsigned-executable-memory`,
+  `com.apple.security.cs.allow-dyld-environment-variables` and
+  `com.apple.security.cs.disable-library-validation` (Wine loads its own
+  ad hoc signed libraries, which an app signed with an identity would
+  otherwise refuse). `wine-mac-builds`' archives are signed ad hoc with
+  none of them today, so an ad hoc build signs Wine's files again rather
+  than leaving them shared ([cli.md § "Signing"](../cli.md#signing)), until
+  its builds are signed with exactly this set.
 - **The module has a stage for each version** to build `FROM`, named by
   its build id (`FROM wine::macfixes-11.23-build4`), so every Wrappfile's
   install is the same steps from the same start, and shares the layer.
@@ -158,8 +183,11 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
 - **Only exact builds have stages, for now.** There's no stage for a major
   version that picks its newest build. It may come later.
 - **A version may be marked a preview**: the build is still being tried.
-  With exact builds only, that's all it says. It matters once a stage for
-  a major version comes, which would never pick one.
+  `WINE::INSTALL` with no `--version` never picks one (clarified
+  2026-12-11), and nor would a stage for a major version, once one comes.
+- **The table is the module's `versions.json`**, each version's id, URL,
+  SHA-256, size, whether it's a preview and its features, the pins copied
+  from `wine-mac-builds`' published releases (clarified 2026-12-11).
 - **A version lists its features** (`has`), by name, so nothing guesses
   what a Wine has from its version number. Every version has every
   feature below but these: `macfixes-11.22-build1` lacks `host-event-time`
@@ -183,7 +211,10 @@ table (`macfixes-11.23-build2`) isn't offered. The module offers:
 - **The module's instructions check them when planning**, knowing the
   version `WINE::INSTALL` laid in: a step that needs a feature the version
   lacks fails the plan, naming it, such as an `EDIT --registry` of
-  `ColorDepth` without `color-depth`.
+  `ColorDepth` without `color-depth` (`feature-missing`). The version and
+  its features are the module's own states, which `WINE::INSTALL` sets as
+  it's planned; a Wine step with no `WINE::INSTALL` before it fails the
+  plan, saying so (`wine-not-installed`; clarified 2026-12-11).
 - **An update moves an app only to another Wine of the same major
   version**, naming the new build exactly: `WINE::PREFIX --unpack` takes
   a prefix whose record names the same major version as the Wine laid in,
@@ -230,6 +261,31 @@ state `prefix` says which it is: `none`, `created` or `packed`.
   It's a block in the module's Wrappfile, its work done by code
   instructions it uses, as a code instruction can't register an
   `ON BUILD END`. Its layer is keyed on Wine's version.
+
+  Exactly (clarified 2026-12-11):
+  - **`wineboot`** is `wine wineboot --init`, run as the runner runs any
+    Wine program at build ([Running programs](#running-programs)), then
+    Wine is shut down, so its `.reg` files are written, before the rest;
+  - **the defaults** are written into the registry files directly:
+    `HKCU\Software\Wine\X11 Driver` `EmulateModeset`=`"Y"` (which Wine
+    reads whatever its driver), `HKCU\Software\Wine\WineDbg`
+    `ShowCrashDialog`=`dword:0`, and `HKCU\Software\Wine\DllOverrides`
+    `winemenubuilder.exe`=`""` (turned off); home folders not linked is
+    the links' removal below;
+  - **a letter is blocked** by a link of its own name in `dosdevices`,
+    `x:` and `x::`, to `blocked`, a name nothing has: Wine takes a letter
+    whose entry is there as in use, and finds no drive at it;
+  - **every link out of the prefix** is one whose target, followed from
+    where it is, leads outside the prefix's folder; each is removed, and a
+    link `wineboot` made under `drive_c/users/` is replaced by an empty
+    folder of its name, so a program still finds `Documents`.
+- **Which form**: exactly one of the four is given, or the plan fails.
+  `--create` of a prefix that's already `created` or `packed`, `--pack` or
+  `--delete` of one that isn't `created`, and `--unpack` of one that isn't
+  `packed`, fail the plan (`prefix-not-created`); so does each form before
+  any `WINE::INSTALL` (`wine-not-installed`). `--pack`, `--unpack` and
+  `--delete` fail the plan while a Wine process is alive, naming its
+  `START` (`wine-alive`). (Clarified 2026-12-11.)
 - **`--pack`** packs the prefix into a disk image now, rather than at the
   end, and sets `prefix` to `packed`. A prefix that isn't `created` fails
   the plan. A later step that reaches into `C:\` fails, naming the line
@@ -351,10 +407,36 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   only Wine's own system programs are left (`services`, `winedevice`,
   `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`), as `wineserver -w`
   would wait for the server itself, which a `--persistent` one never ends.
+  The limit (clarified 2026-12-11, from Second Chance's documented wait
+  for what a step leaves running) is the `RUN`'s `--timeout` when it gives
+  one, and otherwise 5 minutes, a second counting as half while the Mac is
+  heavily loaded (as [Sharing a Wine server](#sharing-a-wine-server)
+  defines it). It counts from the step's own program ending. Reaching it
+  logs the Wine programs still running and ends them, Wine's own way
+  (shutting Wine down, below), without a server of its own, or, beside a
+  started server, by killing what's left that isn't a system program; it
+  doesn't fail the step, whose own program has finished.
 - **No display** (`nodrv_CreateWindow`) fails the step, which is tried
   again once (on a Wine without `cocoa-start-wait`, a loaded Mac can cause
-  it).
+  it). Exactly (clarified 2026-12-11): the program's output holding
+  `nodrv_CreateWindow` is "no display"; a `RUN` whose program printed it
+  is run once more, from its start, whatever the version, and fails the
+  step if it prints it again, saying the program found no display.
 - **It starts the desktop first**, and waits as long as that takes.
+  Exactly (clarified 2026-12-11): before its program, the runner runs
+  `wine wineboot`, which starts Wine's services and its desktop
+  (`explorer`), and waits for it to end with no limit; a `RUN` beside a
+  started server, whose desktop is up already, skips it.
+- **In a build, each Wine program runs in the step's sandbox**, its needs
+  the runner's (the `gstreamer-build` store), with the rules Wine's server
+  and the window server need beside them, which only a core module's
+  runner is given ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox);
+  clarified 2026-12-11): reading and writing `/private/tmp/.wine-<uid>`,
+  `AF_UNIX` sockets, binding and connecting a unix socket there, and
+  registering and looking up Mach names starting `/tmp/.wine-<uid>/`, for
+  the server; and for the window server, what a program that may show a
+  window needs, as [Wine's window server rules](#wine-and-the-window-server)
+  list.
 - **`--monitor-process` works**, the program being the process.
 - **Its options**, given on the `RUN` or `START`
   ([extensions/extension-points.md § "Its options"](../extensions/extension-points.md#its-options)):
@@ -368,6 +450,19 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   | `--fullscreen-setting=<file>:<key>` | launch | Where the person's fullscreen choice is written back into the game's settings |
   | `--clear=<path>` | launch | A file removed before the program starts (a lock file a game left) |
 
+- **`--display-mode=<w>x<h>[x<depth>]` at build** (clarified 2026-12-11,
+  from Second Chance's documented behaviour): the screen an installer
+  sees, as a launch's game would. Each size is 320 to 8192 and the depth,
+  if given, 8, 16 or 32; anything else fails the plan, naming the option.
+  It's set once Wine's desktop is up and before the program starts, in
+  the session the program runs in, by a small Windows program the module
+  carries, `display_mode.exe`, which calls `ChangeDisplaySettingsExW`
+  without `CDS_FULLSCREEN`, so the mode lasts the session; with
+  `EmulateModeset` the Mac's display is never touched. Being in the step's
+  options, it's in its key. **Not built yet**: the module doesn't carry
+  `display_mode.exe` (it's built with MinGW, which wrappa's development
+  has no way to build yet), so a step given it plans, and fails when built,
+  saying so.
 - **A program that needs fewer colours** gets an `EDIT --registry` of its
   `ColorDepth`, which needs `color-depth`:
   `EDIT --registry="HKCU\Software\Wine\AppDefaults\wm.exe\Mac Driver\ColorDepth=8"`.
@@ -432,6 +527,32 @@ STOP wineserver
   - **Beside a started server**, a `RUN`'s wait for its programs reads the
     same process list: it's done once only system programs are left.
 
+Exactly, at build (clarified 2026-12-11):
+
+- **`START wineserver …`** is the runner's process: it runs Wine's
+  `bin/wineserver` with the arguments as written (programs left in the
+  prefix by a killed session cleared first), and it's ready once the
+  server answers, its socket there in its folder under
+  `/private/tmp/.wine-<uid>/` (`server-<device>-<inode>/socket`, by the
+  prefix folder's device and inode, in hex, as Wine names it). Its `stop`
+  shuts Wine down as above, beginning at `wineserver -k`, as its
+  programs are the session's.
+- **A `RUN` beside it** hands the server Wine's system programs that are
+  alive once its own program has ended and weren't before it started
+  (`belongs-to`), and waits for the rest as above.
+
+### Wine and the window server
+
+A Wine program at build may show a window, an installer's, through the
+Mac driver, which needs the window server's services
+([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox)).
+The rules every Wine program at build is given for it (clarified
+2026-12-11, from the spike and M6e's check in a Screen Slots login, where
+denied them `wineboot` exits 53 and the next program hangs): every
+`mach-lookup`, `iokit-open` and `ipc-posix-shm`. They're as narrow as the
+check could make them; what was tried is in
+[isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox).
+
 At launch, Wine's session is a started server too, or a `RUN`'s own:
 
 ```dockerfile
@@ -470,6 +591,17 @@ END
   resolve it when used, against wherever the prefix is then. Anywhere else
   in a launch, the scheme fails the plan once the prefix is packed, which it
   reads from the `prefix` state.
+- **Exactly** (clarified 2026-12-11): the short form is any letter, `:`
+  and `\` (or `/`); `C:\a\b` is `SharedSupport/wine-prefix/drive_c/a/b`,
+  `\` and `/` both separators, the letter in either case. A letter
+  neither `C` nor in `drives` fails the plan, naming it and saying to add
+  it with `WINE::DRIVE`. With the prefix `packed`, a path into `C:\` fails
+  the plan, naming the line whose `WINE::PREFIX --pack` (or the build's
+  end) packed it (`prefix-not-created`); with it `none`, it resolves into
+  the tree as ever. A path is resolved by the module's own handler,
+  so it needs no `WINE::INSTALL` before it: `ADD setup.exe "C:\setup.exe"`
+  ahead of `WINE::PREFIX --create` is the prefix's folder, made by the
+  `ADD`.
 
 ## Editing the registry
 

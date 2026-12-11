@@ -1,0 +1,16 @@
+{"target": "game",
+ "stages": [
+  {"name": "wine::macfixes-11.23-build4", "steps": [
+    {"keyword": "ADD",
+     "options": [{"name": "checksum", "value": "sha256:66a8c9811fcc6089f305c47397136d98eafaa3ebf1feec8afca31af027bc1210"}, {"name": "unpack"}],
+     "arguments": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"]},
+    {"keyword": "ROSETTA::REQUIRE"},
+    {"keyword": "APP", "options": [
+      {"name": "entitlement", "value": "com.apple.security.cs.allow-unsigned-executable-memory"},
+      {"name": "entitlement", "value": "com.apple.security.cs.allow-dyld-environment-variables"},
+      {"name": "entitlement", "value": "com.apple.security.cs.disable-library-validation"}]},
+    {"keyword": "WINE::INSTALL", "handler": {"core": "wine", "path": "./Handlers/"},
+     "steps": [{"label": "lay in Wine macfixes-11.23-build4"}]}
+  ]},
+  {"name": "game", "from": {"stage": "wine::macfixes-11.23-build4"}}
+ ]}

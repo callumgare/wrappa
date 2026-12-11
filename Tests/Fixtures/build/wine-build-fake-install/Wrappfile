@@ -1,0 +1,4 @@
+USE wine
+APP --default-id=com.example.wine-build-install
+WINE::INSTALL --version=fake-1.0-build1
+LAUNCH /usr/bin/true

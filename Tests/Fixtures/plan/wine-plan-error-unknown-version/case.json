@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Wine in the app\" - a version the table doesn't have fails the plan, naming the versions it has",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A version the table doesn't have (build 2 was never published) fails the plan, naming the versions it has.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

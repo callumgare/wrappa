@@ -1,0 +1,5 @@
+{"stages": [{}, {"name": "game", "steps": [
+   {"keyword": "WINE::PREFIX-CREATE", "handler": {"core": "wine"}, "steps": [{"label": "make the prefix"}],
+    "at": {"via": ["WINE::PREFIX"]}}]}],
+ "build-end": {"steps": [
+   {"keyword": "WINE::PREFIX-PACK", "steps": [{"label": "pack the prefix"}], "at": {"via": ["WINE::PREFIX"]}}]}}

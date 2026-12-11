@@ -1,0 +1,3 @@
+{"stages": [{}, {"name": "game", "steps": [
+   {"keyword": "WINE::PREFIX-CREATE"}, {"keyword": "WINE::PREFIX-PACK"}]}],
+ "build-end": {"steps": []}}

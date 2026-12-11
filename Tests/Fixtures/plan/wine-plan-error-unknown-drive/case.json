@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Windows paths\" - a letter neither C nor in drives fails the plan, naming it",
+    "docs/extensions/extension-protocol.md § \"A path scheme that resolves from a state\""
+  ],
+  "about": "A Windows path on a letter the prefix has no drive for fails the plan, naming it and WINE::DRIVE.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Windows paths\""
+  ],
+  "about": "A Windows path, short form or full, resolves to the prefix's folder in the tree, its letter in either case and its separators made /.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

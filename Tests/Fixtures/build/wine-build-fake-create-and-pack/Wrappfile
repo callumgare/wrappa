@@ -1,0 +1,7 @@
+USE wine
+APP --default-id=com.example.wine-build-create
+
+STAGE game FROM wine::fake-1.0-build1
+  WINE::PREFIX --create
+  LAUNCH /usr/bin/true
+END

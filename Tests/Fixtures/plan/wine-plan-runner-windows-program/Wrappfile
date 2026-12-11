@@ -1,0 +1,7 @@
+USE wine
+APP --default-id=com.example.wine-plan-runner
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN wine 'C:\setup\setup.exe' /s
+END

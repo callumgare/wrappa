@@ -753,6 +753,38 @@ A `launch/` case's `ui` may hold **`{"kind": "waiting", "text": "<what
 the loading window says it's waiting for>"}`**, and `"text": null` when it
 stops saying so (docs/app-runtime.md § "The loading and error windows").
 
+### The wine module (`wine-*`)
+
+M6e's: the wine core module at build, `Modules/wine/`
+(docs/modules/wine.md). Its cases give `"core-modules": ["wine",
+"rosetta"]`, as the module uses rosetta.
+
+- **`lint/` and `plan/` cases** use the module's own table of versions,
+  so they name real build ids (`wine::macfixes-11.23-build4`) and its
+  real URLs and checksums; a plan downloads nothing.
+- **`build/` cases** (`wine-build-fake-*`) run a **fake Wine**: the
+  case's `server/` holds `wine-fake-1.0-build1-macos-x86_64.tar.xz`, a
+  Wine-shaped folder whose `bin/wine` and `bin/wineserver` are shell
+  scripts. Each logs what it was asked, a line per call and an
+  environment line after each `wine` (`WINEPREFIX`, made relative to
+  `Contents/`, `USER`, `WINEDEBUG`, `WINEMAC_ACTIVATION_POLICY`,
+  `WINEMSYNC`, `DYLD_LIBRARY_PATH`), to `SharedSupport/wine-calls.log`.
+  `wine wineboot` makes a prefix's skeleton, with links out of it as
+  Wine's own does (`z:` to `/`, the profile's folders to `$HOME`); `wine
+  start /wait /unix <path>` runs nothing, but a program named
+  `*nodisplay-once.exe` prints Wine's no-display error the first time and
+  `*fails.exe` exits 3. `wineserver --foreground` writes its socket where
+  Wine's server does, and removes it on `-k`.
+- Their `core-environment` gives the module's test hooks
+  (docs/implementation-notes.md § "Testing core modules"):
+  `WRAPPA_TEST_WINE_VERSIONS`, a table of versions with the fake's,
+  `$SERVER` its URL; `WRAPPA_TEST_WINE_IMAGES=folder`, packing a prefix
+  into a folder (`wine-prefix.dmg.folder`) instead of a disk image; and
+  `WRAPPA_TEST_ROSETTA=present`.
+
+Real Wine is never run by a fixture: `RealWineTests` does, when
+`WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.
+
 ## `wine/`
 
 M6d's: what the wine module's library, `WineKit`, does with no Wine

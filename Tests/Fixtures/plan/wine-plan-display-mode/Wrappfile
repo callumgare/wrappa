@@ -1,0 +1,7 @@
+USE wine
+APP --default-id=com.example.wine-plan-display
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN --display-mode=640x480x8 wine 'D:\setup.exe'
+END

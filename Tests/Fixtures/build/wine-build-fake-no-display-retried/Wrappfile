@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-build-nodisplay
+
+STAGE game FROM wine::fake-1.0-build1
+  WINE::PREFIX --create
+  RUN : > SharedSupport/wine-calls.log
+  RUN wine 'C:\nodisplay-once.exe'
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

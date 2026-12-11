@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\" - --display-mode at build: being in the step's options, it's in its key"
+  ],
+  "about": "--display-mode on a Wine RUN is the runner's option: taken, and kept in its step's input, so it's in the step's key.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

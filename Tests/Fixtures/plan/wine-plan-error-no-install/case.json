@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Versions and their features\" - a Wine step with no WINE::INSTALL before it fails the plan",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "A Wine RUN with no WINE::INSTALL before it fails the plan, saying WINE::INSTALL lays Wine in.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}

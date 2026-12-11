@@ -444,6 +444,39 @@ spec:
   the Mac it runs on ([Tests/Fixtures/README.md](../Tests/Fixtures/README.md),
   under "The rosetta module"). The rosetta module's handlers read it from
   their `environment`, or, built as a program, their own.
+- **The wine module's** (*agreed, M6e, 2026-12-11*; the M6 plan's D9, D10
+  and Q8), read the same way:
+  - **`WRAPPA_TEST_WINE_VERSIONS`**, a JSON list of versions as
+    `versions.json` writes them, added to the module's table (an id the
+    table has is replaced), so a test lays in a Wine its own server serves:
+    a fake one, a tiny archive whose `bin/wine` and `bin/wineserver` are
+    `/bin/sh` scripts, or a local real build
+    (`WRAPPA_TEST_WINE_ARCHIVE`, below). It's the seam
+    [Testing Wine](#testing-wine) asks for: `WINE::INSTALL`'s path is the
+    real one either way.
+  - **`WRAPPA_TEST_WINE_GRAPHICS=null`**: `WINE::PREFIX --create` seeds
+    `HKCU\Software\Wine\Drivers` `Graphics`=`"null"` in the prefix's
+    `user.reg` before `wineboot`, which keeps it, so no Wine program a
+    test runs opens a window.
+  - **`WRAPPA_TEST_WINE_IMAGES=folder`**: packing and unpacking use
+    `FolderImaging`, not `hdiutil`.
+
+  The real-Wine tests (`RealWineTests`, one serialized suite) run only
+  with `WRAPPA_TEST_WINE_ARCHIVE` naming a local `wine-mac-builds` archive
+  and on a Mac with Rosetta, skipped otherwise, saying so; they share one
+  download cache and layer cache, and must run in a Screen Slots login.
+- **What a core module's handlers are told and given beyond a third
+  party's** (*agreed, M6e, 2026-12-11*; the M6 plan's D3), package access
+  only: a core module's `describe` context also has `at`, the line the
+  outermost use was written on (`Wrappfile:7`), so a step's failure can
+  name the line that made a state what it is; its body, as it's planned,
+  reads the request's whole `context` (`alive` among it) and may carry
+  values into its execute step's input, read back in the work, so the
+  plan's facts (a version's features, a server alive) reach the build; its
+  programs may be started with the sandbox rules a capability names (Wine's
+  server, the window server) and with a copy of their output in a file of
+  its own; and a command runner's `stop` is given the host that runs
+  programs, as its `execute` was.
 - **A launch's** core module work is given the launch's environment, so
   the debug launcher passes it on as it is; **a build's** is given its
   `PATH` alone, so `Configuration.coreModuleEnvironment` (package access)

@@ -1,0 +1,2 @@
+{"files": {
+  "SharedSupport/wine-calls.log": {"contents": {"$matches": "(?s)wine start /wait /unix [^\n]*nodisplay-once.exe\n.*wine start /wait /unix [^\n]*nodisplay-once.exe\n"}}}}

@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"The prefix\" - --delete fails the plan while a Wine process is alive, naming its START",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "WINE::PREFIX --delete while a started wineserver is alive fails the plan, naming its START.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"]}
+}
