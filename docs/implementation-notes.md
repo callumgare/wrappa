@@ -444,6 +444,118 @@ its hash).
   (diskarbitration stalled on an earlier image), and a test attaching
   images held up other work on the Mac. It's for checking by hand.
 
+## Testing Wine
+
+*Leaning, from a spike, 2026-12-11 (macOS 27.2, a heavily loaded Mac).*
+What M6's tests can do with a real Wine, within the strategy's "no large
+downloads", and what the wine module's disk image needs. Code and every
+measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
+3x with the Mac's load.
+
+- **A test's Wine is a local build, through one seam**: a test-only
+  override of the module's [version table](modules/wine.md#versions-and-their-features)
+  adding an entry whose URL is the test HTTP server's and whose checksum is
+  the archive's. The archive comes from a variable naming a local build
+  (`wine-mac-builds/out/*.tar.xz`); with none, the real-Wine tests are
+  skipped, saying so (`.enabled(if:)`, as the `nix-hash` check is). The
+  same seam serves a fake Wine (a tiny archive with a `bin/wine` script),
+  so the module's `WINE::INSTALL` path is the same in both.
+- **One Wine costs** 15 s to unpack (276 MB `.tar.xz` to 960 MB; 432 MB
+  of it Mono and Gecko), 0.2 s to hash. A clone of the unpacked tree is
+  1.2 s and ~25 MB, so layers off it are cheap. **But Rosetta translates
+  again at every new path**: the first Wine process from a fresh clone (or
+  a moved copy) took 6-16 s rather than 2 s. Every build's tree pays it
+  once. So the real-Wine tests are few, run one at a time, and share one
+  download cache and layer cache for the run, so `WINE::INSTALL` and
+  `WINE::PREFIX --create` are each done once.
+- **A prefix is ~330 MB of real disk** and 7-25 s of `wineboot`: it copies
+  Wine's PE DLLs into `system32` and `syswow64` byte for byte, not as
+  clones. A clone of a made prefix is ~1 MB. A run of real-Wine tests
+  peaks near 1.5 GB (Wine, a prefix, its image of 115 MB, a shadow of
+  150 MB).
+- **Headless is Wine's null display driver**, chosen by
+  `HKCU\Software\Wine\Drivers\Graphics=null` in a `user.reg` written into
+  the prefix folder before `wineboot`, which keeps it. No window, explorer
+  starts, and it works in a step's sandbox. With the mac driver, `wineboot`
+  showed its "The Wine configuration is being updated" dialog for 5-18 s,
+  even with `WINEMAC_ACTIVATION_POLICY=accessory`; console programs
+  (`cmd /c echo`, `reg query`, `hostname`) never opened a window in any
+  mode, and their output reads from standard output. Disabling the driver
+  (`winemac.drv=d`) also shows nothing, but explorer fails to start and
+  `wineboot` is slower. The null driver is
+  a test setting the module has to take from its tests, not a spec
+  behaviour.
+- **Mono and Gecko never prompt**: they're in the build, and `wineboot`
+  installs them from `share/wine` in place (+6 MB). `WINEDLLOVERRIDES=mscoree,mshtml=`
+  skips them.
+- **Each step**: a warm `cmd` or `reg` 0.3-1 s, a cold one (starting the
+  server) 1.4-2.9 s.
+- **Under a [step's profile](#a-steps-sandbox-profile)**, Wine's server
+  needs five rules more, for `/private/tmp/.wine-<uid>`: reading and
+  writing it, `system-socket` for `AF_UNIX`, `network-bind` and
+  `network-outbound` of a unix socket in it, and `mach-register` and
+  `mach-lookup` of names starting `/tmp/.wine-<uid>/` (wineserver registers
+  its server folder's path as a bootstrap name). With those and the null
+  driver it works. **The mac driver needs WindowServer's services**: denied
+  them, `wineboot` exits 53 in under 2 s and the next program **hangs**
+  ("boot event wait timed out") until killed; with every `mach-lookup`,
+  `iokit-open` and `ipc-posix-shm` allowed it works. The rules a Wine step
+  showing an installer needs are M6's to narrow.
+- **Shutting down**: `wineserver -k` ended all nine of a fresh prefix's
+  processes in 0.2-0.4 s; left alone, the server ends 3.1-3.2 s after its
+  last program. A Wine command killed by a timeout leaves the server and
+  its programs running. Wine's programs show in `ps` as
+  `C:\windows\system32\…`, not by a path, and `ps` showed no environments,
+  so a test's teardown finds its own by the files they map from its Wine
+  folder (`lsof -d txt`), as well as by working folder
+  ([the shutdown notes](#one-place-that-second-chances-code-should-be-consulted-shutting-wine-down)).
+- **Wine leaves `/tmp/.wine-<uid>/server-<dev>-<ino>/`** (a lock file) per
+  prefix, forever; a test removes its own.
+- **Unsandboxed, `wineboot` gives drive letters to the Mac's mounted
+  disks**, other accounts' disc images included; sandboxed it gave only
+  `z:`. `hostname` gives the Mac's real name. Both are what `--create` and
+  [packing](modules/wine.md#packing) remove, so tests can check them.
+- **The disk image works, quickly**, with `hdiutil` under the
+  [attach lock](#attaching-disk-images) (here Second Chance's, as another
+  session was attaching): create sparse 5.8 s, attach 0.6-1.3 s (6.8 s
+  with a new shadow), copy a 337 MB prefix in 1.7 s, detach 0.7-3 s,
+  convert to ULFO 6.1 s (115 MB), `-nobrowse` with a mount point inside
+  the test's folder. A value written through the shadow survived detaching
+  and re-attaching twice. No attach hung.
+- **`.fseventsd/no_log` can't be written into the attached volume**:
+  `fseventsd` has made `.fseventsd` already, root's and mode 700. Made in
+  the source folder first and the image created from it
+  (`hdiutil create -srcfolder`), it's kept.
+- **A shadow is 45 MB once attached, ~150 MB after the first Wine
+  program** (though only the `.reg` files changed, 3.4 MB), then grows by
+  what's written (3.5 MB a launch, `system.reg`).
+- **Detaching with Wine still running** fails at once ("Resource busy",
+  wineserver holding 73 files); `-force` detaches in 1 s, Wine's programs
+  carry on, and `wineserver -k` can no longer find its server, its prefix
+  gone. Re-attaching at the same mount point let `-k` reach it again (the
+  server's folder is named by the volume's device and the root's inode).
+  So Wine is shut down before the detach, and leftovers are found by
+  process, not through the server.
+- **`hdiutil` can't run in a step's sandbox** ("Device not configured" at
+  once, for `create` and `attach`): packing and attaching are wrappa's own
+  unsandboxed code.
+- **Every `hdiutil` verb now prints a deprecation warning** (`create`,
+  `attach`, `convert`, `detach`) naming `diskutil image …`. They still
+  work; the hang above is why wrappa keeps `hdiutil`.
+- **What a fake `wine` can test** (no Wine, no Rosetta, seconds): the
+  version table and its stages, `WINE::INSTALL`'s steps and the feature
+  checks when planning, the runner's reading of a command (`start /wait
+  /unix`, Windows paths) and the environment it gives, `WINE::PREFIX`'s
+  states and its `ON BUILD END`, the shutdown sequence against a fake
+  `wineserver` (`-k`, `-k9`, `-w`) and `wrappa-test-helper` processes in a
+  folder, packing's registry clean-up on fixture `.reg` text, the record's
+  JSON and the shadow's name. Packing, attaching and detaching need no
+  Wine either: a small folder, under the attach lock, in seconds.
+  **What needs real Wine**: what `wineboot` makes (`--create`'s links
+  removed, C: only, the `app` link), running a program and reading its
+  output, the sandbox's Wine rules, the shutdown against Wine's own
+  services, registry edits through Wine, and a launch from the image.
+
 ## Not reading Second Chance's code
 
 *Agreed. Callum, 2026-11-21* (moved here from AGENTS.md, where it was a

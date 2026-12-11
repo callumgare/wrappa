@@ -140,10 +140,14 @@ WINE::INSTALL [--version=<version>]
 A version is named by its `wine-mac-builds` build id: the release
 `wine-macfixes-11.23-build4` is the version `macfixes-11.23-build4`, and
 its stage `wine::macfixes-11.23-build4`. The release's platform suffix
-(`-macos-x86_64`) isn't part of the id. The module offers:
+(`-macos-x86_64`) isn't part of the id: the module only offers x86_64
+builds, as Wine runs under Rosetta, though `wine-mac-builds` also
+publishes arm64 ones (clarified 2026-12-11). A build missing from the
+table (`macfixes-11.23-build2`) isn't offered. The module offers:
 
 | Version | Preview | What it is |
 | --- | --- | --- |
+| `macfixes-11.23-build7` | yes | Build 6's, and a screen given 8 bits a pixel by `ColorDepth` is a palette device, as 8-bit screens are on Windows (clarified 2026-12-11) |
 | `macfixes-11.23-build6` | yes | Build 5's, and a window resized without a redraw keeps its picture |
 | `macfixes-11.23-build5` | yes | Build 4's, gdiplus makes a picture of a DirectDraw surface, and the fixes otvdm's 16-bit programs need |
 | `macfixes-11.23-build4` | | Build 3's, and a program's sound follows a changed output |
@@ -201,7 +205,10 @@ build's end it's packed into a disk image
 ([The prefix in a disk image](#the-prefix-in-a-disk-image)). The module's
 state `prefix` says which it is: `none`, `created` or `packed`.
 
-- **`--create`** makes a 64-bit (WoW64) prefix with `wineboot`, then:
+- **`--create`** makes a 64-bit (WoW64) prefix with `wineboot`, which
+  installs the Mono and Gecko the build bundles, as Wine does by default
+  (the runner doesn't turn off `mscoree` or `mshtml`; clarified
+  2026-12-11), then:
   - **its defaults**, written directly rather than through winetricks:
     emulated display mode switches (`EmulateModeset`), no crash dialog,
     home folders not linked to the Mac's, no `winemenubuilder`;
@@ -755,10 +762,13 @@ only:
    builder's fonts and `/Users/<name>` paths, the host name, devices,
    `MachineGuid`), and the scratch folders (`windows\temp`, the user's
    `Temp`).
-2. Creates a sparse image with headroom (APFS, case-insensitive, as
-   Windows is, a volume of 64 GB costing only what it holds), copies the
-   prefix in, and writes `.metadata_never_index` and `.fseventsd/no_log`
-   into the volume, so Spotlight and `fseventsd` leave it alone.
+2. Writes `.metadata_never_index` and `.fseventsd/no_log` into the
+   prefix's folder, so Spotlight and `fseventsd` leave the volume alone,
+   then creates a sparse image from the folder with headroom (APFS,
+   case-insensitive, as Windows is, a volume of 64 GB costing only what
+   it holds). They're written before the image is made, not into the
+   attached volume, whose `.fseventsd` `fseventsd` has already made its
+   own (clarified 2026-12-11).
 3. Converts it to a compressed read-only image (`ULFO`, lzfse) at
    `SharedSupport/wine-prefix.dmg`, and removes the folder. The free space
    compresses to almost nothing, but the volume keeps its size, so a
