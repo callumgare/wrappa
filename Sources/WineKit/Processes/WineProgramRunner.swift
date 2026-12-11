@@ -1,0 +1,120 @@
+import Darwin
+import Foundation
+
+/// A Wine program to start: `wine`, `wineserver` or one of the version's own.
+public struct WineProgramLaunch: Sendable, Equatable {
+  public var executable: URL
+  public var arguments: [String]
+  /// Its whole environment, as `WineEnvironment.make` gives it.
+  public var environment: [String: String]
+  public var workingFolder: URL?
+  /// A file its output and errors are added to; nil sends them nowhere.
+  public var output: URL?
+
+  public init(
+    executable: URL, arguments: [String], environment: [String: String],
+    workingFolder: URL? = nil, output: URL? = nil
+  ) {
+    self.executable = executable
+    self.arguments = arguments
+    self.environment = environment
+    self.workingFolder = workingFolder
+    self.output = output
+  }
+}
+
+/// A Wine program started by a `WineProgramRunner`.
+public protocol RunningWineProgram: AnyObject, Sendable {
+  var processIdentifier: pid_t { get }
+  /// Its exit status once it has ended; nil while it runs.
+  var exitStatus: Int32? { get }
+  /// Sends it a signal.
+  func signal(_ signal: Int32)
+}
+
+/// How `WineKit` starts Wine's programs: it runs nothing itself without being told how,
+/// so at build every one runs in the step's sandbox, and at launch plainly
+/// (`PlainWineProgramRunner`).
+///
+/// docs/implementation-notes.md § "Testing Wine" - `WineKit` runs nothing without being told how
+public protocol WineProgramRunner: Sendable {
+  func start(_ launch: WineProgramLaunch) throws -> any RunningWineProgram
+}
+
+extension RunningWineProgram {
+  /// Waits for it to end, until the deadline; its exit status, or nil if it was still
+  /// running then.
+  public func wait(until deadline: Date) async -> Int32? {
+    while true {
+      if let status = exitStatus { return status }
+      if Date() >= deadline { return nil }
+      try? await Task.sleep(for: .milliseconds(50))
+    }
+  }
+
+  /// Ends it, `SIGTERM` then `SIGKILL` a second later, and waits for it.
+  public func end() async {
+    guard exitStatus == nil else { return }
+    signal(SIGTERM)
+    if await wait(until: Date().addingTimeInterval(1)) == nil {
+      signal(SIGKILL)
+      _ = await wait(until: Date().addingTimeInterval(5))
+    }
+  }
+}
+
+extension WineProgramRunner {
+  /// Runs a program to its end, or until the deadline, when it's ended; its exit status,
+  /// or nil if it was ended.
+  public func run(_ launch: WineProgramLaunch, timeout: TimeInterval) async throws -> Int32? {
+    let program = try start(launch)
+    if let status = await program.wait(until: Date().addingTimeInterval(timeout)) {
+      return status
+    }
+    await program.end()
+    return nil
+  }
+}
+
+/// Starts Wine's programs as plain processes: at launch, and in a caller's own launcher.
+public struct PlainWineProgramRunner: WineProgramRunner {
+  public init() {}
+
+  public func start(_ launch: WineProgramLaunch) throws -> any RunningWineProgram {
+    let process = Process()
+    process.executableURL = launch.executable
+    process.arguments = launch.arguments
+    process.environment = launch.environment
+    if let folder = launch.workingFolder { process.currentDirectoryURL = folder }
+    process.standardInput = FileHandle.nullDevice
+    if let output = launch.output {
+      let path = output.path(percentEncoded: false)
+      if !FileManager.default.fileExists(atPath: path) {
+        FileManager.default.createFile(atPath: path, contents: nil)
+      }
+      let handle = try FileHandle(forWritingTo: output)
+      try handle.seekToEnd()
+      process.standardOutput = handle
+      process.standardError = handle
+    } else {
+      process.standardOutput = FileHandle.nullDevice
+      process.standardError = FileHandle.nullDevice
+    }
+    try process.run()
+    return PlainWineProgram(process)
+  }
+}
+
+final class PlainWineProgram: RunningWineProgram, @unchecked Sendable {
+  private let process: Process
+
+  init(_ process: Process) { self.process = process }
+
+  var processIdentifier: pid_t { process.processIdentifier }
+
+  var exitStatus: Int32? { process.isRunning ? nil : process.terminationStatus }
+
+  func signal(_ signal: Int32) {
+    if process.isRunning { _ = kill(process.processIdentifier, signal) }
+  }
+}

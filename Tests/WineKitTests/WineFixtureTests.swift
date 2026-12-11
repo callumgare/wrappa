@@ -27,29 +27,29 @@ import WrappaTestSupport
     var files: [String]?
     var command: String?
 
-    struct Layer: Decodable {
-      var file: String
-      var owns: [RegistryOwner]
-      var includes32Bit: Bool?
-
-      enum CodingKeys: String, CodingKey {
-        case file, owns
-        case includes32Bit = "include-32-bit"
-      }
-    }
-
-    struct Record: Decodable {
-      var version: String
-      var has: [String]
-      var drives: [PrefixRecord.Drive]
-    }
-
     enum CodingKeys: String, CodingKey {
       case edits, layers, home, record, image, at, contents, prefix, has, inherited, variables
       case plugins, files, command
       case unpackWith = "unpack-with"
       case gstreamerStore = "gstreamer-store"
     }
+  }
+
+  struct Layer: Decodable {
+    var file: String
+    var owns: [RegistryOwner]
+    var includes32Bit: Bool?
+
+    enum CodingKeys: String, CodingKey {
+      case file, owns
+      case includes32Bit = "include-32-bit"
+    }
+  }
+
+  struct Record: Decodable {
+    var version: String
+    var has: [String]
+    var drives: [PrefixRecord.Drive]
   }
 
   struct Case: Decodable {

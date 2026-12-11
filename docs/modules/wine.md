@@ -758,7 +758,13 @@ END
   link can't catch a file the program makes new in the folder, so when the
   session closes, new files that match are moved into the store and
   linked; after a crash, the next launch does it first, from what the
-  shadow kept.
+  shadow kept. Exactly (clarified 2026-12-11, the M6 plan's Q17): a
+  matching file in the folder seeds the store when the store has no file
+  of that name, and otherwise the store's copy always wins, dates never
+  compared; each matching file the store holds is linked, whether or not
+  the folder had one; and at close a matching file that isn't a link (one
+  the program made, or wrote over its link) replaces the store's copy, as
+  it's the newest the program saved. Names match without case.
 - **At build**, a link takes a cache or session store, as a build never
   reaches a kept store, so the person's saves are linked at launch only.
 - **At launch**, a link is made in the attached image, so it writes to
@@ -771,7 +777,9 @@ END
 Unless turned off, Wine's session links `C:\windows\temp` and the user's
 `Temp` folder: at launch, to the module's `temp` store, which can be
 wiped; at build, to a temporary folder of the session's own, removed when
-it closes, so an installer's temp files never reach a layer.
+it closes, so an installer's temp files never reach a layer. Each goes to
+a folder of its own there, `windows` and `user`, and neither is seeded
+(clarified 2026-12-11).
 
 These, and the links of drives at a path of the Mac's, are the
 session's: made when it opens and removed when it closes. At launch, so

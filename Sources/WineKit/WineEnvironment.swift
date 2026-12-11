@@ -91,12 +91,6 @@ public enum WineEnvironment {
     return environment
   }
 
-  /// The variables Wine sets for itself, which the module sets or leaves alone.
-  static let set: Set<String> = [
-    "WINEPREFIX", "WINEDEBUG", "WINEMSYNC", "WINEESYNC", "WINEDLLPATH_DXMT",
-    "WINEMAC_ACTIVATION_POLICY", "WINEMAC_PLUGINS",
-  ]
-
   /// Whether a variable from what would be passed on is left out: every `DYLD_*`, every
   /// `WINE*` the module doesn't set, Vulkan's three driver variables, and GStreamer's.
   static func isLeftOut(_ name: String) -> Bool {

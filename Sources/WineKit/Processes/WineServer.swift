@@ -1,0 +1,188 @@
+import Darwin
+import Foundation
+
+/// Shutting Wine down, more forcefully at each stage, and clearing what a killed session
+/// left.
+///
+/// docs/modules/wine.md § "Sharing a Wine server" - Shutting Wine down
+public struct WineServer: Sendable {
+  /// How long each stage is waited for, before stretching on a loaded Mac.
+  public struct Periods: Sendable, Equatable {
+    /// For Wine's programs to end by themselves, or leave only system programs.
+    public var grace: TimeInterval
+    /// For the server to end after `wineserver -k`, and again after `-k9`.
+    public var stop: TimeInterval
+    /// How often the process list is read.
+    public var poll: TimeInterval
+
+    public init(grace: TimeInterval = 5, stop: TimeInterval = 5, poll: TimeInterval = 0.1) {
+      self.grace = grace
+      self.stop = stop
+      self.poll = poll
+    }
+  }
+
+  /// What shutting down came to.
+  public struct Report: Sendable, Equatable {
+    /// How the server ended: by itself in the grace period, at `-k`, at `-k9`, or not
+    /// seen to end at all.
+    public enum Ending: String, Sendable {
+      case byItself = "by-itself", killed, killed9, notSeen = "not-seen"
+    }
+
+    public var ending: Ending
+    /// The processes killed with `SIGKILL`, by Windows name.
+    public var killed: [String]
+    /// Whether the waits were stretched, the Mac being heavily loaded.
+    public var stretched: Bool
+  }
+
+  public var installation: WineInstallation
+  public var runner: any WineProgramRunner
+  /// The environment Wine's programs get (`WineEnvironment.make`), which names the
+  /// prefix.
+  public var environment: [String: String]
+  /// Programs that outlive the one that matters and never end by themselves (Steam's
+  /// overlay), by Windows name: a session with only these and system programs left is
+  /// done.
+  public var leftovers: Set<String>
+  public var periods: Periods
+  /// Whether the Mac is heavily loaded now; each wait is three times as long when it is.
+  public var isHeavilyLoaded: @Sendable () -> Bool
+  /// Where Wine's processes are found: its programs run from the version's files, in
+  /// the prefix.
+  public var processes: WineProcesses
+
+  public init(
+    installation: WineInstallation, runner: any WineProgramRunner,
+    environment: [String: String], leftovers: Set<String> = [], periods: Periods = Periods(),
+    isHeavilyLoaded: @escaping @Sendable () -> Bool = WineServer.macIsHeavilyLoaded
+  ) {
+    self.installation = installation
+    self.runner = runner
+    self.environment = environment
+    self.leftovers = leftovers
+    self.periods = periods
+    self.isHeavilyLoaded = isHeavilyLoaded
+    self.processes = WineProcesses(installation)
+  }
+
+  /// A heavily loaded Mac: its one-minute load average at or above its number of
+  /// active cores.
+  @Sendable public static func macIsHeavilyLoaded() -> Bool {
+    var loads = [Double](repeating: 0, count: 1)
+    guard getloadavg(&loads, 1) == 1 else { return false }
+    return loads[0] >= Double(ProcessInfo.processInfo.activeProcessorCount)
+  }
+
+  /// Shuts Wine down: a grace period ending when the server ends or only system
+  /// programs and leftovers are left, then `wineserver -k`, then `-k9` with every one of
+  /// Wine's processes in the prefix killed; however it ends, any still there are killed
+  /// last.
+  public func shutDown() async throws -> Report {
+    let factor: Double = isHeavilyLoaded() ? 3 : 1
+    var killed: [pid_t: String] = [:]
+    defer {
+      // Wine's processes still in the prefix are killed last, as a server that has gone
+      // can leave programs that never notice.
+      WineProcesses.kill(processes.list())
+    }
+    let ending: Report.Ending
+    if try await waitForServerOrIdle(for: periods.grace * factor) == .serverEnded {
+      ending = .byItself
+    } else {
+      _ = try await wineserver(["-k"], timeout: periods.stop * factor)
+      if try await waitForServer(for: periods.stop * factor) {
+        ending = .killed
+      } else {
+        _ = try await wineserver(["-k9"], timeout: periods.stop * factor)
+        let left = processes.list()
+        for process in left { killed[process.pid] = process.name }
+        WineProcesses.kill(left)
+        ending = try await waitForServer(for: periods.stop * factor) ? .killed9 : .notSeen
+      }
+    }
+    for process in processes.list() { killed[process.pid] = process.name }
+    return Report(ending: ending, killed: killed.values.sorted(), stretched: factor > 1)
+  }
+
+  /// Before a session opens: programs left in the prefix by a session that was killed
+  /// are killed, when no server is running, so nothing takes one of them for its own.
+  /// Their Windows names.
+  @discardableResult
+  public func clearLeftovers() async throws -> [String] {
+    guard try await !isRunning() else { return [] }
+    let left = processes.list()
+    WineProcesses.kill(left)
+    return left.map(\.name)
+  }
+
+  /// At launch, what a killed session left on the old mount: its server, told
+  /// `wineserver -k`, then its programs, found by their working folder.
+  @discardableResult
+  public func clearKilledSession() async throws -> [String] {
+    if try await isRunning() {
+      _ = try await wineserver(["-k"], timeout: periods.stop)
+      _ = try await waitForServer(for: periods.stop)
+    }
+    let left = processes.list()
+    WineProcesses.kill(left)
+    return left.map(\.name)
+  }
+
+  /// Beside a started server, a `RUN`'s wait for its programs: done once only system
+  /// programs are left. Whether that came before the deadline.
+  public func waitForPrograms(until deadline: Date = .distantFuture) async -> Bool {
+    while Date() < deadline {
+      if WineProcesses.onlySystemPrograms(processes.list()) { return true }
+      try? await Task.sleep(for: .seconds(periods.poll))
+    }
+    return WineProcesses.onlySystemPrograms(processes.list())
+  }
+
+  /// Whether a server is running for the prefix (`wineserver -k0`, which signals
+  /// nothing, and succeeds only when it finds one).
+  public func isRunning() async throws -> Bool {
+    try await wineserver(["-k0"], timeout: periods.stop) == 0
+  }
+
+  enum Waited { case serverEnded, idle, timedOut }
+
+  /// Waits for the first of the server ending (`wineserver -w`) and only system
+  /// programs and leftovers being left.
+  func waitForServerOrIdle(for period: TimeInterval) async throws -> Waited {
+    let waiting = try runner.start(launch(["-w"]))
+    let deadline = Date().addingTimeInterval(period)
+    var waited = Waited.timedOut
+    while Date() < deadline {
+      if waiting.exitStatus != nil {
+        waited = .serverEnded
+        break
+      }
+      if WineProcesses.onlySystemPrograms(processes.list(), leftovers: leftovers) {
+        waited = .idle
+        break
+      }
+      try? await Task.sleep(for: .seconds(periods.poll))
+    }
+    // The server may have ended in the same moment: a routine ending goes straight on
+    // to `-k`, which then finds nothing.
+    if waiting.exitStatus != nil { waited = .serverEnded }
+    await waiting.end()
+    return waited
+  }
+
+  /// Waits for the server to end (`wineserver -w`), for a while; whether it did.
+  func waitForServer(for period: TimeInterval) async throws -> Bool {
+    try await runner.run(launch(["-w"]), timeout: period) != nil
+  }
+
+  func wineserver(_ arguments: [String], timeout: TimeInterval) async throws -> Int32? {
+    try await runner.run(launch(arguments), timeout: timeout)
+  }
+
+  func launch(_ arguments: [String]) -> WineProgramLaunch {
+    WineProgramLaunch(
+      executable: installation.wineserver, arguments: arguments, environment: environment)
+  }
+}
