@@ -45,6 +45,13 @@ public final class WineProgramWindow: NSWindow {
   var focusPending = false
   /// When the program last drew in it.
   var lastDrawn: Date?
+  /// The person's live resize the program was told of, and the edges it drags.
+  var resizing: Resizing?
+
+  struct Resizing {
+    let fromLeft: Bool
+    let fromTop: Bool
+  }
 
   init(
     connection: WineHostConnection, windowID: wmh_window_id, created: wmh_window_create,
@@ -71,10 +78,15 @@ public final class WineProgramWindow: NSWindow {
   }
 
   /// The style for a program's features: a title bar has every traffic light, the ones
-  /// the program lacks greyed.
+  /// the program lacks greyed; the person may resize it only when the program lets them (a
+  /// sizing border, or a maximise box), as the plain driver decides.
+  ///
+  /// docs/modules/wine.md § "The host's windows" - resizable only when the program says
   static func styleMask(_ features: UInt32) -> NSWindow.StyleMask {
     guard features & WMH_WF_TITLE_BAR != 0 else { return [.borderless] }
-    return [.titled, .closable, .miniaturizable, .resizable]
+    let resizable = features & (WMH_WF_RESIZABLE | WMH_WF_MAXIMIZE_BUTTON) != 0
+    let mask: NSWindow.StyleMask = [.titled, .closable, .miniaturizable]
+    return resizable ? mask.union(.resizable) : mask
   }
 
   var has: (UInt32) -> Bool { { [features] in features & $0 != 0 } }
@@ -86,9 +98,10 @@ public final class WineProgramWindow: NSWindow {
 
   func apply(features new: UInt32) {
     features = new
-    if !inSpace || !coveringSpace {
+    // In a Space, or on the way, AppKit owns the style: it's put right on the way out.
+    if !inSpace, transitionStarted == nil {
       let mask = Self.styleMask(new)
-      if styleMask.contains(.titled) != mask.contains(.titled) {
+      if styleMask != mask {
         settingFrame = true
         let content = contentRect(forFrameRect: frame)
         styleMask = mask

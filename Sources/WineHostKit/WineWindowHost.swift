@@ -67,6 +67,8 @@ public final class WineWindowHost: WineHostDelegate {
     var clip: wmh_rect?
     var imeRect: wmh_rect?
     var askedForDisplays = false
+    /// It let a `QUERY_RESIZE_SIZE` go unanswered, and isn't asked again.
+    var leavesResizeSizeUnanswered = false
     var lastPointer: (x: Double, y: Double)?
 
     init(_ connection: WineHostConnection) { self.connection = connection }
@@ -168,10 +170,10 @@ public final class WineWindowHost: WineHostDelegate {
   }
 
   /// Asks the program something about a window, its frame with it (a minimise, a zoom, a
-  /// close).
-  func ask(_ type: Int, of window: WineProgramWindow, flags: UInt32 = 0) {
+  /// close): the program's latest, unless given.
+  func ask(_ type: Int, of window: WineProgramWindow, flags: UInt32 = 0, frame: wmh_rect? = nil) {
     guard var sent = event(type, for: window) else { return }
-    sent.frame = window.programFrame
+    sent.frame = frame ?? window.programFrame
     sent.flags = flags
     window.connection.send(sent)
   }

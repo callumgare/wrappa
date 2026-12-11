@@ -123,7 +123,7 @@ final class FakeDriver: @unchecked Sendable {
   /// The next message the host sent that `matches`, passing over the rest, waiting up to
   /// `limit` without blocking the main actor.
   func receive(
-    within limit: Duration = .seconds(5), where matches: (Received) -> Bool
+    within limit: Duration = .seconds(5), where matches: @Sendable (Received) -> Bool
   ) async -> Received? {
     let deadline = ContinuousClock.now + limit
     while ContinuousClock.now < deadline {

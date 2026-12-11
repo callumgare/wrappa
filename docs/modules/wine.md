@@ -1008,8 +1008,21 @@ changing, and quitting. The rules it keeps, each Second Chance's:
   which has no title bar.
 - **A window with a title bar has the traffic lights**, whatever buttons
   the program gave it, the ones it lacks greyed. Minimise, zoom and close
-  ask the program ([The close button](#the-close-button)); a live resize
-  by the person is the program's `WM_ENTERSIZEMOVE` to its end.
+  ask the program ([The close button](#the-close-button)).
+- **The person can resize a window only when the program lets them**: it
+  has a sizing border (`WMH_WF_RESIZABLE`) or a maximise box, as the plain
+  driver decides (clarified 2026-12-12). A fixed-size window can still go
+  into a fullscreen Space ([Fullscreen Spaces](#fullscreen-spaces)).
+- **A live resize by the person** is the program's `WM_ENTERSIZEMOVE` to
+  its end (`QUERY_RESIZE_START`, `WINDOW_RESIZE_ENDED`), and each step is
+  asked of the program before it's applied (`QUERY_RESIZE_SIZE`, its
+  `WM_SIZING`, the edge being dragged as `WMSZ_*`), which may keep a
+  minimum size or a shape: the host waits up to 0.1 s for its answer and
+  uses the size it proposed without one. A process that lets one go
+  unanswered isn't asked again, as in Second Chance. A maximised window
+  isn't asked: the person starting to resize it asks the program to
+  restore it, keeping the frame it has (`WINDOW_RESTORE_REQUESTED`, flags
+  1), as the protocol's header says (clarified 2026-12-12).
 - **A window the program owns** (a dialog) is an AppKit child of its owner
   while both are shown and both are topmost or neither is, so it stays
   above it and in its fullscreen Space. A disabled window, or one the
@@ -1023,8 +1036,13 @@ changing, and quitting. The rules it keeps, each Second Chance's:
   stops being key tells the program it lost focus, except when the program
   is focusing another of its own or a sheet of the app's takes key.
 - **A drag onto a window** waits on the program's answer as the plain
-  driver does (0.1 s, 3 s, 180 s for the drop), running the main loop
-  meanwhile.
+  driver does (0.1 s, 3 s, 180 s for the drop). Meanwhile the main run
+  loop runs in a mode of the wait's own, as the plain driver's wait does,
+  with nothing in it but what wakes the wait when the answer comes: no
+  AppKit event, timer or main-queue block, so none of the driver's other
+  messages, runs inside AppKit's dragging callbacks. They wait until the
+  step ends, so a call the driver makes meanwhile (`displays_get`,
+  `ime_key`) may go to its 2-second fallback (clarified 2026-12-12).
 - **The displays**: the host answers `displays_get` with the Mac's
   displays in the protocol's space, the primary first at the origin, each
   one's work area its part outside the menu bar and the Dock, and tells a
@@ -1106,6 +1124,11 @@ clip or cursor:
 - **The hold is the window's mouse confinement**, which macOS keeps
   without warping, and the arrow is set outright, as a cursor the program
   hid otherwise stays hidden over the revealed menu bar.
+- **A system cursor the driver names** (`cursor_set`) is `NSCursor`'s
+  class method of that name (`IBeamCursor`, `_moveCursor`), called only
+  when it's an identifier ending in `Cursor` that `NSCursor` answers with
+  an object, and kept only when that's a cursor; any other name shows the
+  arrow, as the name comes from another process (clarified 2026-12-12).
 
 ### The close button
 
@@ -1214,9 +1237,11 @@ them on `WineHostKit`:
   a fixed-size window the person resizes scaled (`--wine.resize=scale`),
   the program not told when another app takes key (`--wine.focus=keep`),
   and a picture a launch names (`--wine.picture`);
-- cnc-ddraw's: a resized window keeping the picture's shape (asking the
-  program at each step of a live resize), and a covering window held back
-  until the game draws in it;
+- cnc-ddraw's: a size the program puts back after the person resizes its
+  window kept as the window's minimum from then on (Second Chance's
+  `learnedMinimum`; asking the program at each step of a live resize is
+  the host's, [The host's windows](#the-hosts-windows)), and a covering
+  window held back until the game draws in it;
 - cursor lock's middle clicks (`--wine.mouse=grab-early`), the launch's
   quit and close keys pressed into the window for the person's Quit, and
   puppet control;
@@ -2258,6 +2283,8 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
 | Only exact builds have stages, for now: there's no stage for a major version that picks its newest build. In Second Chance, `wine@11` picks the newest build of 11 that isn't a preview. | Callum, 2026-12-09. |
 | A version is named by its `wine-mac-builds` build id (`macfixes-11.23-build4`, the stage `wine::macfixes-11.23-build4`). In Second Chance, it's `11.23-macfixes.4`. | Callum, 2026-12-09. |
 | `WineHostKit`'s host has none of what Second Chance's launch options and in-process helpers arm in its window host ([What the host leaves to its caller](#what-the-host-leaves-to-its-caller)): its space starts at the screen's top, with no strip hidden above a notch, and a window's red button closes it at once unless the caller answers it. In Second Chance, the wrapp's host does them, and always asks before closing a game's window. | Proposed in M6i (2026-12-12), as the module has no in-process helpers (Callum, 2026-11-15); for Callum to confirm. |
+| Every step of the person's live resize of a window is asked of its program (`QUERY_RESIZE_SIZE`), as the plain driver and the protocol's header ask ([The host's windows](#the-hosts-windows)). In Second Chance, the host asks only for a game drawing through cnc-ddraw (`keepsPictureShape`). | Ruled in M6i's review (2026-12-12); for Callum to confirm. |
+| A drag's wait runs the main run loop in a mode of its own, so none of the driver's other messages runs inside AppKit's dragging callbacks, and a call the driver makes meanwhile waits for the step to end. In Second Chance, the main loop runs meanwhile. | Ruled in M6i's review (2026-12-12); for Callum to confirm. |
 
 ## Not decided yet
 

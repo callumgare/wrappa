@@ -35,15 +35,16 @@ final class WineWindowDelegate: NSObject, NSWindowDelegate {
   }
 
   func windowWillStartLiveResize(_ notification: Notification) {
-    guard let window = program(notification), window.transitionStarted == nil, !window.inSpace
-    else { return }
-    host?.ask(WMH_EV_QUERY_RESIZE_START, of: window)
+    program(notification).map { host?.liveResizeStarts($0) }
+  }
+
+  func windowWillResize(_ sender: NSWindow, to frameSize: NSSize) -> NSSize {
+    guard let window = sender as? WineProgramWindow, let host else { return frameSize }
+    return host.resizeSize(window, proposed: frameSize)
   }
 
   func windowDidEndLiveResize(_ notification: Notification) {
-    guard let window = program(notification), window.transitionStarted == nil, !window.inSpace
-    else { return }
-    host?.ask(WMH_EV_WINDOW_RESIZE_ENDED, of: window)
+    program(notification).map { host?.liveResizeEnds($0) }
   }
 
   /// After the person restores a minimised window, its frame goes to Wine even unchanged.
@@ -126,8 +127,9 @@ extension WineWindowHost {
       window.settingFrame = true
       window.styleMask = WineProgramWindow.styleMask(window.features)
       window.settingFrame = false
-      window.apply(features: window.features)
     }
+    // Features that came while it was in its Space take effect now.
+    window.apply(features: window.features)
     if !wasCovering, window.isResizableByProgram, let before = window.frameBeforeSpace,
       window.isTitled
     {

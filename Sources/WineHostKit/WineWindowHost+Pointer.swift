@@ -102,14 +102,35 @@ extension WineWindowHost {
   ) {
     state.cursorHidden = set.type == WMH_CURSOR_HIDDEN
     switch set.type {
-    case WMH_CURSOR_SYSTEM:
-      state.cursor =
-        NSCursor.perform(NSSelectorFromString(name))?.takeUnretainedValue() as? NSCursor
+    case WMH_CURSOR_SYSTEM: state.cursor = Self.systemCursor(named: name)
     case WMH_CURSOR_IMAGE:
       state.cursor = image.flatMap { Self.cursor($0, hotSpot: NSPoint(x: set.hot_x, y: set.hot_y)) }
     default: break
     }
     decidePointer()
+  }
+
+  /// A system cursor the driver names as `NSCursor`'s class method (`IBeamCursor`,
+  /// `_moveCursor`); the arrow for any name that isn't one. The name comes from another
+  /// process, so it's called only when it's an identifier ending in `Cursor` that
+  /// `NSCursor` answers as a class method taking nothing and returning an object, and kept
+  /// only when that's an `NSCursor`.
+  ///
+  /// docs/modules/wine.md § "The pointer" - a system cursor the driver names
+  static func systemCursor(named name: String) -> NSCursor {
+    let identifier = name.unicodeScalars.allSatisfy {
+      $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_")
+    }
+    guard identifier, name.hasSuffix("Cursor") else { return .arrow }
+    let selector = NSSelectorFromString(name)
+    guard (NSCursor.self as AnyObject).responds(to: selector),
+      let method = class_getClassMethod(NSCursor.self, selector),
+      method_getNumberOfArguments(method) == 2
+    else { return .arrow }
+    var returns = [CChar](repeating: 0, count: 16)
+    method_getReturnType(method, &returns, returns.count)
+    guard returns.first == CChar(UInt8(ascii: "@")) else { return .arrow }
+    return NSCursor.perform(selector)?.takeUnretainedValue() as? NSCursor ?? .arrow
   }
 
   /// An image cursor: one point per image pixel, its hot spot in image pixels.
