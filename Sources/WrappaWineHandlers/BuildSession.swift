@@ -53,6 +53,10 @@ struct BuildSession: Sendable {
     {
       for link in links { try? manager.removeItem(atPath: link) }
     }
+    // What Wine's shutdown killed may take a moment to be gone, and the session refuses
+    // to close while any of Wine's processes is there.
+    let wine = WineProcesses(installation)
+    for _ in 0..<100 where !wine.list().isEmpty { usleep(50_000) }
     try WineSession(folder: folder).close(
       prefix: installation.prefix, imaging: HDIUtilImaging(), wine: WineProcesses(installation))
     try manager.removeItem(at: folder)
