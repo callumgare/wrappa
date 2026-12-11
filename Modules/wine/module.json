@@ -2,7 +2,7 @@
   "handlers": "Sources/WrappaWineHandlers",
   "revision-sources": [
     "Sources/WrappaExtensionKit", "Sources/WineKit", "Sources/DiskImages",
-    "Sources/WrappaRosettaHandlers", "Sources/RosettaKit"
+    "Sources/WrappaRosettaHandlers", "Sources/RosettaKit", "Sources/WrappaRuntime"
   ],
   "embed": {
     "folder": "Modules/wine/data",
