@@ -113,6 +113,7 @@ final class PreparedFixture: @unchecked Sendable {
           let file = copy.appending(path: name)
           let text = try String(contentsOf: file, encoding: .utf8)
           try text.replacingOccurrences(of: "$SERVER", with: started.origin)
+            .replacingOccurrences(of: "$LOCALHOST_SERVER", with: started.localhostOrigin)
             .write(to: file, atomically: true, encoding: .utf8)
         }
       }
@@ -243,7 +244,7 @@ final class PreparedFixture: @unchecked Sendable {
       manager.fileExists(atPath: fixture.file("requests.json").path(percentEncoded: false))
     {
       let actual = WrappaTestSupport.JSONValue.array(
-        server.requests.map { .object(["method": .string($0.method), "path": .string($0.path)]) })
+        server.requests.map(\.json))
       let difference = JSONSubset.difference(
         expected: try fixture.expectedJSON("requests.json"), actual: actual)
       #expect(difference == nil, "requests: \(difference.map { "\($0)" } ?? "")\nmade: \(actual)")

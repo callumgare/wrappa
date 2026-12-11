@@ -92,9 +92,7 @@ struct FixtureSequence {
         let expected = try read(checks.appending(path: "requests.json"), placeholders)
       {
         let made = WrappaTestSupport.JSONValue.array(
-          server.requests.dropFirst(requestsBefore).map {
-            .object(["method": .string($0.method), "path": .string($0.path)])
-          })
+          server.requests.dropFirst(requestsBefore).map(\.json))
         let difference = JSONSubset.difference(expected: expected, actual: made)
         #expect(
           difference == nil,

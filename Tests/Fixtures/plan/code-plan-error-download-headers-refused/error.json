@@ -1,0 +1,11 @@
+{"code": "problems",
+ "problems": [
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 7}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 8}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 9}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 10}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 11}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 12}},
+   {"check": "refused", "at": {"file": "Wrappfile", "line": 13}}
+ ],
+ "message-contains": ["data/table.txt", "stage://tools/table.txt", "ftp://files.example.com/a.zip", "headers are an object of header name to text", "Bad Name"]}

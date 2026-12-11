@@ -1012,6 +1012,10 @@ a code instruction's work
   [download cache](../building/caching.md#the-download-cache), and the
   request must be one the build allows
   ([isolation.md § "Requests wrappa makes"](../isolation.md#requests-wrappa-makes)).
+- **A declared download's `headers` are sent with it**, to its URL's own
+  origin only; the request names the path alone, and an unlisted download
+  has none (clarified 2026-12-12;
+  [A download's headers](#a-downloads-headers)).
 - **A path of the Mac's is a download too**, read as an `ADD` reads it,
   in a build only. The handler asks for it as it declared it (`data/table.txt`,
   relative to the use's folder, or written in full, as `granted` has it), and
@@ -1041,7 +1045,7 @@ word.
 | --- | --- | --- |
 | `fs-access` | Files of the Mac's, outside the app, to read and run. Either `{ "path", "checksum"? }`, a file or folder; or `{ "program" }`, a program by path or by name on the search path, for wrappa to find what it needs: the program, its interpreter, their installations and the libraries they load ([isolation.md § "Programs a step uses"](../isolation.md#programs-a-step-uses)) | A `path`: the [rules for a path outside the app](../isolation.md#paths-outside-the-app), an allowed path, inside an input's path, or pinned by its `checksum`. A `program`: always, as a `RUN`'s `--uses` is |
 | `network-access` | A URL it will request itself: `{ "url", "checksum"? }` | The [rules for a request wrappa makes](../isolation.md#requests-wrappa-makes) allow it: an allowed request, or beneath an input's URL. A `checksum` doesn't allow it, as wrappa never sees what the handler fetches, so can't check it (clarified 2026-12-11) |
-| `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"? }` | As for an `ADD` of the path |
+| `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"?, "headers"? }`. `headers` is an object of header name to text, sent with each request wrappa makes for it (clarified 2026-12-12; [A download's headers](#a-downloads-headers)) | As for an `ADD` of the path. `headers` only on an `http` or `https` URL wrappa downloads itself |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
 | `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrappfile/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrappfile/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
@@ -1120,6 +1124,45 @@ word.
 - **A core module's handlers**, run inside wrappa, declare their needs the
   same way, and wrappa holds them to them in its own code instead of a
   sandbox.
+
+### A download's headers
+
+A `downloads` need may carry **`headers`** (clarified 2026-12-12), for a
+server that answers an anonymous download only with one, such as a
+container registry's blob, which needs `Authorization: Bearer QQ==`:
+
+```json
+"downloads": [ { "path": "https://ghcr.io/v2/callumgare/wine-mac-builds/cabextract/blobs/sha256:6f1e…",
+                 "checksum": "sha256:6f1e…",
+                 "headers": { "Authorization": "Bearer QQ==" } } ]
+```
+
+- **It's an object of header name to text**, or the plan fails
+  (`refused`): each name an HTTP token (letters, digits and
+  ``!#$%&'*+-.^_`|~``), each value text with no line break.
+- **Only on an `http` or `https` URL wrappa downloads itself.** On a file
+  of the Mac's, another stage's (`stage://`), or a path a registered scheme
+  takes (an `http` or `https` one a registered scheme replaces included),
+  the plan fails (`refused`), as nothing there would send them.
+- **They're sent with each request wrappa makes for the download**, a
+  retry or a resume included, the work asking for it by its path alone, as
+  for any declared download. A header wrappa sets itself (`User-Agent`,
+  `Accept-Encoding`, `Range`, `If-Range`) stays wrappa's.
+- **They go only to the URL's own origin**, its scheme, host and port: a
+  redirect within it keeps them, and one to another origin is followed
+  without them, so a credential never follows a download elsewhere, such
+  as to the signed URL of a CDN a registry hands its blobs to, which would
+  refuse it or learn it.
+- **They aren't in the step's key**: they say how a file is fetched, not
+  what it is, as an `ADD`'s mirrors do, and a `checksum` pins what's
+  fetched. One that isn't pinned is cached on its path, as a `RUN` that
+  downloads is cached on its text
+  ([building/layers.md § "Build layers"](../building/layers.md#build-layers)).
+- **Only a declared download has them**: one asked for under
+  `unlisted-downloads` is sent none.
+- **They're in the plan as declared**, and so, for a launch's download, in
+  the app's `launch.json`: `headers` are for what a server asks of anyone,
+  not for a secret.
 
 ### The planning sandbox
 
@@ -1232,7 +1275,8 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   [download cache](../building/caching.md#the-download-cache) of the Mac
   opening the app, so it's fetched once; one that isn't is fetched each
   time it's asked for. It's downloaded by its scheme's handler, sent
-  `download` in the `launch` phase, or by wrappa's own for `https://`.
+  `download` in the `launch` phase, or by wrappa's own for `https://`,
+  with its `headers`, as in a build (clarified 2026-12-12).
 - **`tree` is the app's `Contents/`**, which the handler must not write to;
   it writes to a store through the store's folder, given in its input.
 - **There's no sandbox** ([isolation.md § "At launch"](../isolation.md#at-launch)):

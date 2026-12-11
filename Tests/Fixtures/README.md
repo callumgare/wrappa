@@ -87,10 +87,15 @@ takes the first three too):
   each request to a path taking the next response in its list, the last
   repeating. A response has `status` (200), `retry-after`, `file` (from the
   case's folder), `body` (text) and `location`. `$SERVER`, the server's
-  origin, is replaced in the Wrappfile, `case.json` and the expected files.
+  origin, is replaced in the Wrappfile, `case.json` and the expected files,
+  and so is `$LOCALHOST_SERVER`, the same server as another origin
+  (`http://localhost:<port>`), for a redirect that leaves the first.
 - `request`'s `allow-net-reqs`, as `--allow-net-req` gives them.
 - `requests.json`: every request the server got, in order, as
-  `[{"method": "GET", "path": "/x"}]`.
+  `[{"method": "GET", "path": "/x", "headers": {"authorization": "…"}}]`,
+  `headers` by their names lower-cased; each request's object, its
+  `headers` included, is compared as a subset, so a case names only the
+  headers it's about (`{"$absent": true}` for one that mustn't be sent).
 - `case.json`'s `download-cache` (a hash's hex to a file of the case's), put
   in the isolated download cache before the build, and `download-providers`,
   the same, given by a caller's download provider.

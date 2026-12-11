@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"A download's headers\" - they're sent with each request wrappa makes for the download, the work asking for it by its path alone",
+    "docs/extensions/extension-protocol.md § \"A download's headers\" - they go only to the URL's own origin: a redirect within it keeps them, and one to another origin is followed without them",
+    "docs/extensions/extension-protocol.md § \"A download's headers\" - only a declared download has them: one asked for under unlisted-downloads is sent none",
+    "docs/extensions/extension-protocol.md § \"`download`: getting a file\" - a declared download's headers are sent with it, to its URL's own origin only"
+  ],
+  "about": "An execute step declares a pinned download with an Authorization header, as a container registry's blob needs, and unlisted-downloads. The server redirects the blob within its origin, then to another origin (the same server as localhost, standing in for a CDN): the first two requests carry the header, the third doesn't. The unlisted download the work then asks for carries none.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/tools": "rules.json"
+  },
+  "server": {
+    "routes": {
+      "/v2/blobs/blob": [{"status": 307, "location": "$SERVER/v2/moved/blob"}],
+      "/v2/moved/blob": [{"status": 307, "location": "$LOCALHOST_SERVER/cdn/blob.txt"}]
+    }
+  }
+}

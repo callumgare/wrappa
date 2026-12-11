@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION install-tools bin/tools
+APP --default-id=com.example.code-build-layer-headers
+INSTALL-TOOLS --token=first
+LAUNCH /usr/bin/true

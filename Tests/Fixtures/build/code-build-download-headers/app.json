@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/blob.txt": {
+      "contents": "cabextract, a blob\n"
+    },
+    "Resources/other.txt": {
+      "contents": "another file\n"
+    }
+  }
+}

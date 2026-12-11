@@ -92,7 +92,9 @@ struct LaunchFixtureRun {
       "$RUN": runID,
       "$MAC_ARCH": Self.macArch, "$MAC_MACOS": Self.macOSVersion,
       "$HANDLER": try testHandlerProgram().path(percentEncoded: false),
-    ].merging(server.map { ["$SERVER": $0.origin] } ?? [:]) { $1 }
+    ].merging(
+      server.map { ["$SERVER": $0.origin, "$LOCALHOST_SERVER": $0.localhostOrigin] } ?? [:]
+    ) { $1 }
     try Self.replace(placeholders, in: copy)
     fixture = try FixtureCase(area: original.area, folder: copy)
     info = try WrappaTestSupport.JSONValue(

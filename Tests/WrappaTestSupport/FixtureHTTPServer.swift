@@ -61,7 +61,17 @@ public final class FixtureHTTPServer: @unchecked Sendable {
   public struct Request: Sendable, Equatable {
     public var method: String
     public var path: String
+    /// By their names, lower-cased.
     public var headers: [String: String]
+
+    /// As `requests.json` lists it: `{"method", "path", "headers"}`, the headers' names
+    /// lower-cased.
+    public var json: JSONValue {
+      .object([
+        "method": .string(method), "path": .string(path),
+        "headers": .object(headers.mapValues(JSONValue.string)),
+      ])
+    }
   }
 
   private let listener: NWListener
@@ -73,6 +83,9 @@ public final class FixtureHTTPServer: @unchecked Sendable {
   private var log: [Request] = []
   /// `http://127.0.0.1:<port>`.
   public private(set) var origin = ""
+  /// The same server as another origin, `http://localhost:<port>`, for a redirect that
+  /// leaves the first.
+  public private(set) var localhostOrigin = ""
 
   /// Starts serving a folder.
   public init(serving folder: URL) async throws {
@@ -95,6 +108,7 @@ public final class FixtureHTTPServer: @unchecked Sendable {
       listener.start(queue: queue)
     }
     origin = "http://127.0.0.1:\(port)"
+    localhostOrigin = "http://localhost:\(port)"
   }
 
   deinit {

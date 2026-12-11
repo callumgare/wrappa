@@ -1,0 +1,6 @@
+[
+  {"method": "GET", "path": "/v2/blobs/blob", "headers": {"authorization": "Bearer QQ=="}},
+  {"method": "GET", "path": "/v2/moved/blob", "headers": {"authorization": "Bearer QQ=="}},
+  {"method": "GET", "path": "/cdn/blob.txt", "headers": {"host": {"$matches": "^localhost:"}, "authorization": {"$absent": true}}},
+  {"method": "GET", "path": "/cdn/other.txt", "headers": {"authorization": {"$absent": true}}}
+]

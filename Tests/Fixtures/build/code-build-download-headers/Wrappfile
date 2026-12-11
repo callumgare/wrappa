@@ -1,0 +1,4 @@
+REGISTER INSTRUCTION install-tools bin/tools
+APP --default-id=com.example.code-build-download-headers
+INSTALL-TOOLS
+LAUNCH /usr/bin/true

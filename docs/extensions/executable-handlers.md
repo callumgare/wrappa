@@ -284,6 +284,10 @@ execute step asks the handler to do its work in the stage's tree.
   stage's file, or a file or folder of the Mac's, given as a copy. wrappa
   downloads it as an `ADD` of the path would, into the step's temporary
   folder ([extension-protocol.md § "`download`: getting a file"](extension-protocol.md#download-getting-a-file)).
+  An `http` or `https` one may be declared with `headers`, sent to its
+  URL's own origin alone, for a server that answers only with one
+  (clarified 2026-12-12;
+  [extension-protocol.md § "A download's headers"](extension-protocol.md#a-downloads-headers)).
   A step that only finds out what it needs as it goes declares
   `unlisted-downloads` instead, and then may ask for any path, each checked
   as it's asked for, and none of them covered by the step's key. A cached
@@ -522,7 +526,7 @@ it only with `--network=default`
 | `fs-access` with a `path`: a file or folder of the Mac's | read and run it | The rules for a path outside the app: allowed, inside an input's path, or pinned by a checksum it gives, checked before the step. Its sandbox allows nothing else. |
 | `fs-access` with a `program`: a path, or a name on the search path | run it: wrappa finds and allows its interpreter, installation and libraries | Always, as a `RUN`'s `--uses` |
 | `network-access`: a URL | request it itself | The rules for a request wrappa makes: allowed, or beneath an input's URL; a checksum on it doesn't allow it, as wrappa never sees what it fetches (clarified 2026-12-11). Declaring any gives its sandbox the whole network, as its sandbox can't tell one host from another, so a URL it didn't declare isn't stopped; declaring each lets wrappa refuse one this build doesn't allow before anything runs. |
-| `downloads`: a path in a scheme that downloads | have wrappa download it, on request | As for an `ADD` of the path |
+| `downloads`: a path in a scheme that downloads, an `http` or `https` one with `headers` if it needs them | have wrappa download it, on request | As for an `ADD` of the path |
 | `unlisted-downloads` | have wrappa download paths it couldn't list when planned, on request, in a build | Each as for an `ADD` of the path, checked when it's asked for |
 | A mount | have a store, a file or a download placed in its tree, in a build | As for a `RUN`'s `--mount` |
 
@@ -674,7 +678,8 @@ import WrappaExtensionKit
   `step.edit(_:ini:)` and `step.edit(_:plist:)`, or
   `step.call(_:options:arguments:)` for any instruction) and each need
   (`step.fsAccess(path, checksum:)`, `step.fsAccess(program:)`,
-  `step.networkAccess(url, checksum:)`, `step.download(path, checksum:)`,
+  `step.networkAccess(url, checksum:)`, `step.download(path, checksum:)`
+  and `step.download(path, checksum:, headers:)` (clarified 2026-12-12),
   `step.unlistedDownloads()`, `step.mount(…)`,
   `step.store(_:write:rebuildOnContentsChange:)`) is recorded, not made,
   and `step.work { … }` is skipped. What a need gives the work (the file

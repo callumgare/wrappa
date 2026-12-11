@@ -20,7 +20,10 @@ What a build makes that the next build would make the same is kept as a
     ([What a source adds to a key](#what-a-source-adds-to-a-key)), an
     execute step's included: each `fs-access` path, each `downloads` path
     but a URL it didn't pin (in its needs, as a `RUN`'s request is in its
-    command), and its mounts' sources;
+    command), and its mounts' sources. A download's `headers` are left out
+    of its needs there, as they say how it's fetched, not what
+    (clarified 2026-12-12;
+    [extensions/extension-protocol.md § "A download's headers"](../extensions/extension-protocol.md#a-downloads-headers));
   - for an execute step, each of its declared calls' own inputs, as the
     call written out as a step would have them: its sources (an `ADD`'s file,
     a call's unpinned download fetched while looking for the layer, which

@@ -51,7 +51,7 @@ extension LaunchFixtureRun {
       let expected = try? fixture.expectedJSON("requests.json").replacing(placeholders)
     {
       let made = WrappaTestSupport.JSONValue.array(
-        server.requests.map { .object(["method": .string($0.method), "path": .string($0.path)]) })
+        server.requests.map(\.json))
       let difference = JSONSubset.difference(expected: expected, actual: made)
       #expect(difference == nil, "requests: \(difference.map { "\($0)" } ?? "")\nmade: \(made)")
     }
