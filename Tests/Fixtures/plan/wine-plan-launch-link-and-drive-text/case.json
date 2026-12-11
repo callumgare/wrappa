@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Windows paths\" - in a LAUNCH block, only the module's own slots take one: the runner's command, wine::link's target=, and WINE::DRIVE's folder and --seed, taken as text, never resolved by wrappa",
+    "docs/modules/wine.md \u00a7 \"Drives\" - exactly, at launch",
+    "docs/modules/wine.md \u00a7 \"Links\" - at launch"
+  ],
+  "about": "Once the prefix is packed (by the build's end), a launch's wine::link target, WINE::DRIVE's --seed and a Windows path on another letter in the runner's command plan, kept as text, the drive's store and the module's stores needed by the launch.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,11 @@
+USE wine
+APP --default-id=com.example.wine-launch-quit
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  LAUNCH
+    RUN wine 'C:\runs.exe' check ready:$HOME/ready
+  END
+END

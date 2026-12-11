@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-launch-warn
+
+STORE saves --key=com.example.wine-launch-warn.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    RUN --graphics=direct-draw --window=fullscreen --mouse=grab-early --quit-key=f12:hold=5s --quit-confirm-key=escape --fullscreen-setting=C:\tower.cfg:16 wine 'C:\game.exe'
+  END
+END

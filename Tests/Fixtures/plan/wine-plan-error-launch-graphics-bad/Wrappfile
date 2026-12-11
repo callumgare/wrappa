@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-launch-graphics
+
+STORE saves --key=com.example.wine-launch-graphics.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    RUN --graphics=vulkan wine 'C:\game.exe'
+  END
+END

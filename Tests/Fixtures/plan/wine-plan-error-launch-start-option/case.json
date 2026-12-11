@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Running programs\" - the launch options, exactly: any option on a START wineserver fails the plan"
+  ],
+  "about": "A START wineserver runs no program of the game's, so the runner's options on it fail the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

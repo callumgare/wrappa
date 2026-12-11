@@ -1,0 +1,1 @@
+{"launch": {"steps": [{"keyword": "MOUNT"}, {"keyword": "WINE::DRIVE"}, {"keyword": "RUN", "arguments": [{"command": ["wine 'A:\\wm.exe'"]}]}]}}

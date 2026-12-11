@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Running programs\" - the launch options, exactly: a launch option on a build's RUN fails the plan, naming it as a launch's"
+  ],
+  "about": "--graphics is a launch's option: on a build's RUN it fails the plan, naming it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-launch-clear-dots
+
+STORE saves --key=com.example.wine-launch-clear-dots.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    RUN --clear=C:\game\..\x.tmp wine 'C:\game.exe'
+  END
+END

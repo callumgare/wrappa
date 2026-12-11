@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Running programs\" - --clean-exit-log and --clean-exit-line, given together or the plan fails"
+  ],
+  "about": "--clean-exit-log without --clean-exit-line fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

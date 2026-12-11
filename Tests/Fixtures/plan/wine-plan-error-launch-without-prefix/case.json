@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Running programs\" - a Wine RUN or START needs the prefix created: with it none, it fails the plan (prefix-not-created)"
+  ],
+  "about": "A launch's Wine RUN in an app with no prefix fails the plan: there's no image to attach.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/check.log": {
+      "contents": {
+        "$matches": "(?s)^check dosdevices/c: -> \\.\\./drive_c\ncheck drive_c/windows/temp -> [^\n]*Library/Caches/com\\.example\\.wine-launch-runner/stores/cafe\\.cals\\.wrappa\\.wine\\.temp/contents/windows\ncheck \\.\\./app/Info\\.plist: [^\n]*<\\?xml"
+      }
+    },
+    "$CASE_DIR/../Out/Built.app/Contents/SharedSupport/wine-calls.log": {
+      "contents": {
+        "$matches": "(?s)\nwine wineboot\n  WINEPREFIX=[^\n]*/Library/Caches/wrappa/wine/com\\.example\\.wine-launch-runner/prefix USER=wrappa [^\n]*DYLD_LIBRARY_PATH=\nwine start /wait /unix [^\n]*/Library/Caches/wrappa/wine/com\\.example\\.wine-launch-runner/prefix/dosdevices/c:/runs\\.exe check "
+      }
+    },
+    "$HOME/Library/Application Support/com.example.wine-launch-runner/stores/cafe.cals.wrappa.wine.prefix-data/contents/identity.reg": {
+      "contents": {
+        "$matches": "^REGEDIT4\n\n\\[HKEY_LOCAL_MACHINE\\\\Software\\\\Microsoft\\\\Cryptography\\]\n\"MachineGuid\"=\"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\"\n"
+      }
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-runner/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-runner/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-runner/session/session.json": {
+      "$absent": true
+    }
+  }
+}

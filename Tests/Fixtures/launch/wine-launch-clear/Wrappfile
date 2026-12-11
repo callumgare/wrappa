@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-launch-clear
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  RUN mkdir -p SharedSupport/wine-prefix/drive_c/game/locks && echo stale > SharedSupport/wine-prefix/drive_c/game/wmLaunch.tmp && echo kept > SharedSupport/wine-prefix/drive_c/game/kept.txt
+  LAUNCH
+    RUN --clear="C:\game\wmLaunch.tmp;C:\game\missing.tmp;C:\game\locks" wine 'C:\runs.exe' check file:drive_c/game/wmLaunch.tmp file:drive_c/game/kept.txt link:drive_c/game/locks
+  END
+END

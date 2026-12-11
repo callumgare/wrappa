@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-launch-stores
+
+STORE saves --key=com.example.wine-launch-stores.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    RUN wine 'C:\Program Files\Drift\Drift.exe' /fast
+  END
+END

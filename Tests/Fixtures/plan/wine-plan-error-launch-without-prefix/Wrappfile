@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-launch-no-prefix
+
+STAGE game FROM wine::macfixes-11.23-build4
+  LAUNCH
+    RUN wine 'C:\game.exe'
+  END
+END

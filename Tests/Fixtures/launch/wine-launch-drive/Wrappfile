@@ -1,0 +1,16 @@
+USE wine
+APP --default-id=com.example.wine-launch-drive
+
+STORE saves --key=com.example.wine-launch-drive.saves --retention=keep
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  RUN mkdir -p SharedSupport/wine-prefix/drive_c/seed && echo seed > SharedSupport/wine-prefix/drive_c/seed/seeded.txt
+  LAUNCH
+    WINE::DRIVE a store://saves --seed="C:\seed" --label=SAVES
+    RUN wine 'C:\runs.exe' check link:dosdevices/a: file:dosdevices/a:/seeded.txt write:dosdevices/a:/new.txt
+    RUN test -e "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-drive/.prefix.folder-imaging.json" && touch "$HOME/open-after-run"
+  END
+END

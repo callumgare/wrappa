@@ -1,0 +1,25 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/open-beside-server": {
+      "type": "file"
+    },
+    "$HOME/closed-at-stop": {
+      "type": "file"
+    },
+    "$CASE_DIR/../Out/Built.app/Contents/SharedSupport/wine-calls.log": {
+      "contents": {
+        "$matches": "(?s)^(?!.*wine wineboot\n.*wine wineboot\n).*wineserver --foreground --persistent\n.*wine cmd /c echo hello\n.*wineserver -k\n"
+      }
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/session/session.json": {
+      "$absent": true
+    }
+  }
+}

@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-launch-clean-exit-not-found
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  LAUNCH
+    RUN wine 'C:\runs.exe' check 'future-log:drive_c/game/game.log:Game crashed'
+    RUN --clean-exit-log="C:\game\game.log" --clean-exit-line="exited normally" wine 'C:\fails.exe'
+    RUN /usr/bin/touch "$HOME/after"
+  END
+END

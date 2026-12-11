@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-build-launch-option
+
+STORE saves --key=com.example.wine-build-launch-option.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  RUN --graphics=direct-draw wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
+END

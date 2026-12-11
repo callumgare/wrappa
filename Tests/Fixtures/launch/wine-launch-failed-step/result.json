@@ -1,0 +1,17 @@
+{
+  "exit-status": 1,
+  "files": {
+    "$HOME/after": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-failed-step/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-failed-step/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-failed-step/session/session.json": {
+      "$absent": true
+    }
+  }
+}

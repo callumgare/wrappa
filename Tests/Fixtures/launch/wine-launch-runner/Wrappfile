@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-launch-runner
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  LAUNCH
+    RUN wine 'C:\runs.exe' check link:dosdevices/c: link:drive_c/windows/temp file:../app/Info.plist
+    RUN cp "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-runner/check.log" "$HOME/check.log"
+  END
+END

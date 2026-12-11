@@ -1,0 +1,13 @@
+{
+  "files": {
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-quit/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-quit/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-quit/session/session.json": {
+      "$absent": true
+    }
+  }
+}

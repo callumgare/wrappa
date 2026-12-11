@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md \u00a7 \"Running programs\" - --clear: each path is a Windows path on C:, not C:\\ itself and with no . or .. part, or the plan fails"
+  ],
+  "about": "A --clear path with a .. part fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

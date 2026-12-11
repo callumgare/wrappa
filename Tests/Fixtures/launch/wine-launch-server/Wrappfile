@@ -1,0 +1,15 @@
+USE wine
+APP --default-id=com.example.wine-launch-server
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  LAUNCH
+    START wineserver --foreground --persistent AS wineserver
+    RUN wine cmd /c echo hello
+    RUN test -e "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/.prefix.folder-imaging.json" && touch "$HOME/open-beside-server"
+    STOP wineserver
+    RUN test -e "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-server/.prefix.folder-imaging.json" || touch "$HOME/closed-at-stop"
+  END
+END

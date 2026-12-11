@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-launch-text
+
+STORE saves --key=com.example.wine-launch-text.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    MOUNT type=wine::link,source=store://saves,target="C:\users\wrappa\Documents" AS docs
+    WINE::DRIVE a store://saves --seed="C:\webmaster-a"
+    RUN wine 'A:\wm.exe'
+  END
+END

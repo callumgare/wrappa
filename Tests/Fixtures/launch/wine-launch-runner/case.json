@@ -1,0 +1,38 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"At launch\" - it's opened by the first of the module's steps that needs the prefix",
+    "docs/modules/wine.md § \"At launch\" - step 5's links",
+    "docs/modules/wine.md § \"At launch\" - it's closed once nothing of the module's needs it",
+    "docs/modules/wine.md § \"Running programs\" - it starts the desktop first",
+    "docs/modules/wine.md § \"Running programs\" - it gives every Wine process Wine's whole environment"
+  ],
+  "about": "A Wine RUN in a LAUNCH block opens Wine's session: the image attached at the app's fixed mount point with the app link beside it, C:\\windows\\temp linked into the temp store's windows folder, MachineGuid's layer made in the prefix-data store; Wine's desktop, then the program with WINEPREFIX the mount point; and once Wine is shut down after it, the session closed: nothing attached, no app link, no record, the shadow kept in the prefix-data store.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  },
+  "environment": {
+    "WRAPPA_TEST_ROSETTA": "present",
+    "WRAPPA_TEST_WINE_IMAGES": "folder"
+  }
+}

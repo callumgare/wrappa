@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-launch-clean-exit
+
+STORE saves --key=com.example.wine-launch-clean-exit.saves
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  LAUNCH
+    RUN --clean-exit-log=C:\Debug.LOG wine 'C:\game.exe'
+  END
+END

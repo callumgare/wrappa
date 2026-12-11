@@ -1,0 +1,28 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/open-after-run": {
+      "type": "file"
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-drive/check.log": {
+      "contents": {
+        "$matches": "^check dosdevices/a: -> \\.\\./[^\n]*Application Support/com\\.example\\.wine-launch-drive/stores/com\\.example\\.wine-launch-drive\\.saves/contents\ncheck dosdevices/a:/seeded.txt: seed\ncheck wrote dosdevices/a:/new.txt\n$"
+      }
+    },
+    "$HOME/Library/Application Support/com.example.wine-launch-drive/stores/com.example.wine-launch-drive.saves/contents/new.txt": {
+      "contents": "written\n"
+    },
+    "$HOME/Library/Application Support/com.example.wine-launch-drive/stores/com.example.wine-launch-drive.saves/contents/.windows-label": {
+      "contents": "SAVES"
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-drive/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-drive/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-drive/session/session.json": {
+      "$absent": true
+    }
+  }
+}

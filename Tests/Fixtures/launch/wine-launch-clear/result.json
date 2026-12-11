@@ -1,0 +1,10 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-clear/check.log": {
+      "contents": {
+        "$matches": "^check drive_c/game/wmLaunch.tmp: cat: [^\n]*No such file[^\n]*\ncheck drive_c/game/kept.txt: kept\ncheck drive_c/game/locks -> \n$"
+      }
+    }
+  }
+}

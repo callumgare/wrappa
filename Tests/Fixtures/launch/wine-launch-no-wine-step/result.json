@@ -1,0 +1,14 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/after": {
+      "type": "file"
+    },
+    "$HOME/Library/Caches/wrappa/wine": {
+      "$absent": true
+    },
+    "$HOME/Library/Application Support/com.example.wine-launch-no-wine-step/stores/cafe.cals.wrappa.wine.prefix-data/contents/identity.reg": {
+      "$absent": true
+    }
+  }
+}

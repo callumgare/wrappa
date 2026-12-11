@@ -1,0 +1,27 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/Library/Application Support/com.example.wine-launch-link-and-layer/stores/com.example.wine-launch-link-and-layer.saves/contents/Game/save.txt": {
+      "contents": "written\n"
+    },
+    "$HOME/Library/Application Support/com.example.wine-launch-link-and-layer/stores/com.example.wine-launch-link-and-layer.saves/contents/signin.reg": {
+      "contents": {
+        "$matches": "^(?s)(?=.*\\[HKEY_CURRENT_USER\\\\Software\\\\Fixture\\]\n)(?=.*\"Token\"=\"refreshed\")(?!.*secret)"
+      }
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-link-and-layer/check.log": {
+      "contents": {
+        "$matches": "check wrote drive_c/users/wrappa/AppData/Roaming/Game/save.txt\ncheck user.reg:Token: 1\ncheck edited user.reg\n"
+      }
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-link-and-layer/.prefix.folder-imaging.json": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-link-and-layer/app": {
+      "$absent": true
+    },
+    "$HOME/Library/Caches/wrappa/wine/com.example.wine-launch-link-and-layer/session/session.json": {
+      "$absent": true
+    }
+  }
+}

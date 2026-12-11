@@ -1,0 +1,17 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/after": {
+      "type": "file"
+    }
+  },
+  "log": [
+    {
+      "$inOrder": [
+        {
+          "$matches": "C:\\\\game\\\\game\\.log"
+        }
+      ]
+    }
+  ]
+}

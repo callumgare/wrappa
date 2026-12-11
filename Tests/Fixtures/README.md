@@ -818,6 +818,21 @@ M6e's: the wine core module at build, `Modules/wine/`
   prefix's files with `sed`, as Wine saving a program's change would. A Mac's
   drive names `/Volumes/wrappa-fixture-drift`, which isn't there: only
   its link is checked.
+- M6g's **`launch/` cases** (`wine-launch-*`) build an app with the fake
+  Wine and open it headless, so the module's launch is followed with no
+  Wine and no disk image: the app's `launch` environment has the same
+  hooks, and Wine's session is placed under the case's `$HOME`
+  (`Library/Caches/wrappa/wine/<id>/`), its `prefix` a folder, as
+  `FolderImaging` lays it, with `.prefix.folder-imaging.json` beside it
+  while it's attached, so a case checks the session was closed by that
+  file's absence. Their `check` (made by the case's `Wrappfile` with
+  `ADD $CASE_DIR/check …`, so the build is given `allow-paths:
+  ["$CASE_DIR"]`) logs to `check.log` beside the prefix, and also has
+  `grep:<file>:<text>`, how many of a prefix file's lines hold the text,
+  `future-log:<path>:<line>`, which writes the line to a file dated an
+  hour ahead (a game's log written since its program started), and
+  `ready:<path>`, which touches the file and sleeps, for a case that
+  quits the app while a program runs.
 
 Real Wine is never run by a fixture: `RealWineTests` does, when
 `WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.

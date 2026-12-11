@@ -1,0 +1,16 @@
+#!/bin/sh
+# Run by the fake Wine as a Windows program (runs.exe) at launch: logs what the attached
+# prefix holds while the step runs, to check.log beside the mount point.
+p="$WINEPREFIX"
+log="$p/../check.log"
+for name in "$@"; do
+  case "$name" in
+  file:*) f="${name#file:}"; echo "check $f: $(cat "$p/$f" 2>&1)" >> "$log" ;;
+  link:*) f="${name#link:}"; echo "check $f -> $(readlink "$p/$f")" >> "$log" ;;
+  write:*) f="${name#write:}"; echo "written" > "$p/$f"; echo "check wrote $f" >> "$log" ;;
+  grep:*) f="${name#grep:}"; echo "check $f: $(grep -c "$(echo "$f" | cut -d: -f2-)" "$p/$(echo "$f" | cut -d: -f1)")" >> "$log" ;;
+  sed:*) rest="${name#sed:}"; f="${rest%%:*}"; sed -i '' "${rest#*:}" "$p/$f"; echo "check edited $f" >> "$log" ;;
+  future-log:*) rest="${name#future-log:}"; f="${rest%%:*}"; mkdir -p "$(dirname "$p/$f")"; echo "${rest#*:}" > "$p/$f"; touch -t "$(date -v+1H +%Y%m%d%H%M.%S)" "$p/$f"; echo "check logged $f" >> "$log" ;;
+  ready:*) : > "${name#ready:}"; sleep 300 ;;
+  esac
+done

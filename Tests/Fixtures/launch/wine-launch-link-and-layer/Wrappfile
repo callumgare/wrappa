@@ -1,0 +1,14 @@
+USE wine
+APP --default-id=com.example.wine-launch-link-and-layer
+
+STORE saves --key=com.example.wine-launch-link-and-layer.saves --retention=keep
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $CASE_DIR/check SharedSupport/wine/lib/fake/check
+  LAUNCH
+    RUN mkdir -p "${store.saves}/Game" && cp "$CASE_DIR/signin.reg" "${store.saves}/signin.reg"
+    RUN --mount=type=wine::link,source=store://saves/Game,target="C:\users\wrappa\AppData\Roaming\Game" --mount=type=wine::registry,source=store://saves/signin.reg,owns="HKCU\Software\Fixture" wine 'C:\runs.exe' check write:drive_c/users/wrappa/AppData/Roaming/Game/save.txt grep:user.reg:Token 'sed:user.reg:s/"Token"="secret"/"Token"="refreshed"/'
+  END
+END
