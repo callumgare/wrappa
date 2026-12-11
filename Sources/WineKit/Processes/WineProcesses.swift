@@ -6,7 +6,7 @@ public struct WineProcess: Sendable, Hashable {
   public var pid: pid_t
   /// Its executable's real path, in the version's own files.
   public var executable: String
-  /// Its working folder's real path.
+  /// Its working folder's real path; empty when it can't be read.
   public var workingFolder: String
   /// Its Windows name, lower-cased: the last part of its first argument
   /// (`C:\windows\system32\services.exe` is `services.exe`).
@@ -20,7 +20,8 @@ public struct WineProcess: Sendable, Hashable {
 public struct WineProcesses: Sendable {
   /// The folder the version's own files are in (`SharedSupport/wine`), real.
   public var wineFolder: String
-  /// The prefix's folder and the folder it's in, real.
+  /// The prefix's folder and the folder it's in, real. Not used to find Wine's
+  /// processes: one app has one prefix, and its programs work anywhere.
   public var prefix: String
   public var prefixParent: String
 

@@ -118,7 +118,7 @@ public struct WineServer: Sendable {
   }
 
   /// At launch, what a killed session left on the old mount: its server, told
-  /// `wineserver -k`, then its programs, found by their working folder.
+  /// `wineserver -k`, then the programs of its Wine left running.
   @discardableResult
   public func clearKilledSession() async throws -> [String] {
     if try await isRunning() {
