@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-build-reads
+TESTCORE::PEEK --declare data/needed.txt Resources/needed.txt
+LAUNCH /usr/bin/true

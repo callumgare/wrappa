@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/modules/overview.md § \"Core modules\" - DIRECTLY and --checksum aren't taken: USE --checksum=… wine fails unknown-option"
+  ],
+  "about": "A core module isn't pinned: a USE of one with --checksum fails unknown-option, as it's part of wrappa.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

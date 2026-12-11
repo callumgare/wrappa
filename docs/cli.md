@@ -266,7 +266,7 @@ above are implemented:
 | `stage-cycle` | a stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
 | `nothing-to-build` | a file with no top-level steps built without a `--target` ([wrappfile/blocks-and-scope.md § "The top level"](wrappfile/blocks-and-scope.md#the-top-level)) |
 | `unknown-target` | a `--target` that names no stage, of the file or, through its name, of a module it imports |
-| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…` ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>` |
+| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so (clarified 2026-12-11) ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>` |
 | `module-cycle` | a module that imports itself, directly or through others, at the `USE` that closes the cycle |
 | `module-name-needed` | a module imported without `AS` whose file's name makes no module name (`Wrappfile`, `app.wrappfile`) ([modules/overview.md § "Its name"](modules/overview.md#its-name)) |
 | `input-in-module` | an `INPUT` in a module, which is given values as params instead |

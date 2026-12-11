@@ -1,0 +1,33 @@
+{
+  "launch": {
+    "steps": [
+      {
+        "keyword": {
+          "$matches": "STAMP$"
+        },
+        "handler": {
+          "core": "testcore",
+          "path": "./Handlers/",
+          "revision": {
+            "$matches": "^[0-9a-f]{16}$"
+          },
+          "program": {
+            "$absent": true
+          },
+          "sha256": {
+            "$absent": true
+          }
+        },
+        "steps": [
+          {
+            "execute": {
+              "$any": true
+            },
+            "label": "stamp Resources/launched.txt",
+            "key": null
+          }
+        ]
+      }
+    ]
+  }
+}

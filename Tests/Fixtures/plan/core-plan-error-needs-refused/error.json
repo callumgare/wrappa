@@ -1,0 +1,15 @@
+{
+  "code": "problems",
+  "problems": [
+    {
+      "check": "path-not-allowed",
+      "at": {
+        "file": "Wrappfile",
+        "line": 3
+      }
+    }
+  ],
+  "message-contains": [
+    "/etc/hosts"
+  ]
+}

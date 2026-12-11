@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a core module's use names its implementation, compiled into the launcher, which checks the revision",
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a core module's is part of the launcher already, and nothing is copied for it; the launch records which, by its module, path and revision"
+  ],
+  "about": "A launch's use of a core module's instruction names its handler by module, folder and revision in the launch's steps.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

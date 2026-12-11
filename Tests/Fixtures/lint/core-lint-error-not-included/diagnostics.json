@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "check": "unknown-module",
+      "message": {
+        "$matches": "doesn't include"
+      },
+      "at": {
+        "file": "Wrappfile",
+        "line": 1
+      }
+    }
+  ]
+}

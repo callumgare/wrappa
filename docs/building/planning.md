@@ -315,8 +315,10 @@ there's nothing):
   [wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)
   says.
 - **A code instruction's use** names its implementation: a core module's
-  as `"handler": {"core": "wine", "path": "./Start/", "revision": "…"}`,
-  compiled into the launcher, which checks the revision; a third party's as
+  as `"handler": {"core": "wine", "path": "./Handlers/", "revision": "…"}`
+  (its module, the folder it registers its handlers at, and wrappa's
+  revision of that folder: clarified 2026-12-11), compiled into the
+  launcher, which checks the revision; a third party's as
   `"handler": {"program": "Resources/wrappa/handlers/<sha256>/…",
   "sha256": "…"}`, copied into the app once by its hash. The same naming is
   used in a layer's key. Its planned **`steps`** follow, in its node, in

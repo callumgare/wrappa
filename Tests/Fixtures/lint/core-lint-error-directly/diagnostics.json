@@ -1,0 +1,14 @@
+{
+  "errors": [
+    {
+      "check": "wrong-argument-count",
+      "message": {
+        "$matches": "DIRECTLY"
+      },
+      "at": {
+        "file": "Wrappfile",
+        "line": 1
+      }
+    }
+  ]
+}

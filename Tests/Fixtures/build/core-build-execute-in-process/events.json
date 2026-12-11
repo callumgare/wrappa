@@ -1,0 +1,1 @@
+[{"$inOrder": [{"kind": "step-started", "step": {"at": {"line": 3}}}, {"kind": "trigger", "data": {"file": "Resources/a.txt"}}, {"kind": "output", "line": "stamped Resources/a.txt"}, {"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "ran"}]}]

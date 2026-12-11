@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\"",
+    "docs/modules/overview.md § \"Core modules\" - its code instructions run inside wrappa"
+  ],
+  "about": "A core module's watchable watches in-process while its signal is armed: its first trigger ends the RUN given --done-when, and it's then unwatched.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "core-watch-$RUN"
+    ]
+  }
+}

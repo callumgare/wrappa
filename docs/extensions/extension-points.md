@@ -453,7 +453,7 @@ than an instruction of the module's own:
 ```dockerfile
 # Part of the wine module
 REGISTER EDITOR --option=registry --option=registry-remove --option=registry-import \
-    --default-target=${const.prefix} --checksum=sha256:… bin/wine-handler
+    --default-target=${const.prefix} ./Handlers/
 ```
 
 ```dockerfile
@@ -662,7 +662,7 @@ written for it:
 
 ```dockerfile
 # Part of the wine module
-REGISTER MOUNT-TYPE drive --checksum=sha256:… bin/wine-handler
+REGISTER MOUNT-TYPE drive ./Handlers/
 ```
 
 ```dockerfile
@@ -780,8 +780,8 @@ module's own way to look at, or tidy, what its apps leave on a Mac.
 
 ```dockerfile
 # Part of the wine module
-REGISTER TOOL audit --checksum=sha256:… bin/wine-handler
-REGISTER TOOL shadows --checksum=sha256:… bin/wine-handler
+REGISTER TOOL audit ./Handlers/
+REGISTER TOOL shadows ./Handlers/
 ```
 
 ```text

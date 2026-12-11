@@ -1,0 +1,49 @@
+{
+  "stages": [
+    {
+      "name": null,
+      "steps": [
+        {
+          "keyword": "RUN",
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": {
+                "$matches": "^testcore:\\d+$"
+              },
+              "handler": {
+                "core": "testcore",
+                "path": "./Handlers/",
+                "revision": {
+                  "$matches": "^[0-9a-f]{16}$"
+                },
+                "program": {
+                  "$absent": true
+                },
+                "sha256": {
+                  "$absent": true
+                }
+              },
+              "steps": [
+                {
+                  "label": "tc /bin/echo",
+                  "needs": {
+                    "fs-access": [
+                      {
+                        "program": "/bin/echo"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "at": {
+            "file": "Wrappfile",
+            "line": 3
+          }
+        }
+      ]
+    }
+  ]
+}

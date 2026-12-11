@@ -1,0 +1,16 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"When it's built\" - its calls show in the build's report under it",
+    "docs/extensions/extension-protocol.md § \"`call`: running an instruction\""
+  ],
+  "about": "A core module's work calls the RUN it declared: wrappa runs it as planned, part of the step, its output the step's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

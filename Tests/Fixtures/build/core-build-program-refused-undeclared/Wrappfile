@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-build-refused
+TESTCORE::PEEK data/secret.txt Resources/secret.txt
+LAUNCH /usr/bin/true

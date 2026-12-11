@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a core module's use names its implementation as {\"core\", \"path\", \"revision\"}",
+    "docs/extensions/executable-handlers.md § \"When the build is planned\"",
+    "docs/extensions/executable-handlers.md § \"Registering one\" - a core module's names the module's own folder, ./Handlers/"
+  ],
+  "about": "A core module's code instruction is planned as any: its execute step with its label, needs and call under its use, which names its handler by module, folder and revision, with no program or hash.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {}
+  }
+}

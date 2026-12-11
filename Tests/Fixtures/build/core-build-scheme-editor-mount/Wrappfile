@@ -1,0 +1,6 @@
+USE testcore
+APP --default-id=com.example.core-build-points
+ADD tc://files/a.txt Resources/a.txt
+EDIT --shout Resources/a.txt
+RUN --mount=type=testcore::scratch,target=Resources/scratch cat Resources/scratch/scratch > Resources/seen.txt
+LAUNCH /usr/bin/true

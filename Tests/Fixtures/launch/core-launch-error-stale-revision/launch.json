@@ -1,0 +1,88 @@
+{
+  "format": "wrappa-plan/1",
+  "launch": {
+    "steps": [
+      {
+        "keyword": "TESTCORE::STAMP",
+        "options": [],
+        "arguments": [
+          "Resources/stale.txt"
+        ],
+        "handler": {
+          "core": "testcore",
+          "path": "./Handlers/",
+          "revision": "0000000000000000"
+        },
+        "steps": [
+          {
+            "execute": {
+              "options": [],
+              "arguments": [
+                "Resources/stale.txt"
+              ],
+              "used-in": "launch"
+            },
+            "label": "stamp Resources/stale.txt",
+            "needs": {
+              "fs-access": [
+                {
+                  "program": "echo"
+                }
+              ]
+            },
+            "calls": [],
+            "process": false,
+            "ready": false,
+            "stop": null,
+            "unknowns": [],
+            "name": "STAMP",
+            "declared": [],
+            "signals": {},
+            "key": null,
+            "at": {
+              "file": "Wrappfile",
+              "line": 5,
+              "column": 3,
+              "via": [
+                "TESTCORE::STAMP"
+              ]
+            }
+          }
+        ],
+        "at": {
+          "file": "Wrappfile",
+          "line": 5,
+          "column": 3,
+          "via": []
+        }
+      },
+      {
+        "keyword": "RUN",
+        "options": [],
+        "arguments": [
+          {
+            "command": [
+              "touch \"$HOME/after\""
+            ]
+          }
+        ],
+        "at": {
+          "file": "Wrappfile",
+          "line": 6,
+          "column": 3,
+          "via": []
+        }
+      }
+    ]
+  },
+  "stores": [],
+  "app": {
+    "id": "com.example.core-launch-stale",
+    "name": "Built",
+    "icon": null,
+    "executable": {
+      "launcher": "0"
+    },
+    "entitlements": []
+  }
+}

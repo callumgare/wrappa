@@ -1,0 +1,37 @@
+{
+  "exit-status": 1,
+  "ui": [
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "testcore"
+          }
+        },
+        {
+          "kind": "finished",
+          "exit-status": 1
+        }
+      ]
+    },
+    {
+      "$inOrder": [
+        {
+          "kind": "error-shown",
+          "message": {
+            "$matches": "0000000000000000"
+          }
+        }
+      ]
+    }
+  ],
+  "files": {
+    "$HOME/after": {
+      "$absent": true
+    },
+    "$APP/Contents/Resources/stale.txt": {
+      "$absent": true
+    }
+  }
+}

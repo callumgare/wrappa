@@ -118,7 +118,8 @@ Every message is an object with a `type`.
   ([extension-points.md § "Which one is used"](extension-points.md#which-one-is-used)),
   and their requests have none. So one program can serve several
   registrations, telling them apart by `provider` and `name`: the wine
-  module's `bin/wine-handler` is two tools, an editor and mount types. A
+  module's `./Handlers/` is two tools, an editor and mount types, among
+  others (clarified 2026-12-11). A
   program asked for a name it doesn't serve answers with an `error`, and
   the registration fails where it's first asked.
 - **An action's properties sit beside them**, at the top level: `type`,

@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/isolation.md § \"Executable handlers' sandbox\" - a path of the Mac's, a URL or a program their work asks for that its step didn't declare is refused, as a sandbox would refuse it",
+    "docs/implementation-notes.md § \"Code instructions\" - files outside the tree reached only through StepContext, which refuses what the instruction didn't declare"
+  ],
+  "about": "A core module's work asking its step for a path it didn't declare is refused by wrappa's code, as it isn't sandboxed: the step fails, saying so.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

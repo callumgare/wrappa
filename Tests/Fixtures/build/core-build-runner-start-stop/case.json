@@ -1,0 +1,25 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Stopping a started process\"",
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\"",
+    "docs/extensions/extension-protocol.md § \"`ready`: the process is ready\"",
+    "docs/modules/overview.md § \"Core modules\" - its code instructions run inside wrappa"
+  ],
+  "about": "A core module's command runner runs a RUN's command, its output the step's, and a START's as a process: started and ready through its in-process work, the program in the step's sandbox; STOP sends its stop, which ends the program (its SIGTERM recorded in the tree).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "core-server-$RUN"
+    ]
+  }
+}

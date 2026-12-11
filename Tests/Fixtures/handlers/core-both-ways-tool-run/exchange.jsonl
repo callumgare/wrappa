@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "echo", "options": [{"name": "shout"}], "arguments": ["hi"], "params": {}, "temp": "$WORK/temp"}}
+{"←": {"type": "response", "id": "t1", "value": "HI"}}

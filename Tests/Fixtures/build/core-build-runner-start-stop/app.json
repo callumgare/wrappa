@@ -1,0 +1,7 @@
+{
+  "files": {
+    "Resources/after-stop.txt": {
+      "contents": "core-server-$RUN\n"
+    }
+  }
+}

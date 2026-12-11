@@ -1,0 +1,4 @@
+USE testcore DIRECTLY
+APP --default-id=com.example.core-lint-directly
+RUN echo hi
+LAUNCH /usr/bin/true

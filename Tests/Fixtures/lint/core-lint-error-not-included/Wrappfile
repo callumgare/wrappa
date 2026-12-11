@@ -1,0 +1,4 @@
+USE testcore
+APP --default-id=com.example.core-lint-not-included
+RUN echo hi
+LAUNCH /usr/bin/true

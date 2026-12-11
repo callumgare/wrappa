@@ -1,0 +1,9 @@
+USE testcore
+APP --default-id=com.example.core-build-watch
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL ticked
+  PARAM server --kind=process
+  ON TESTCORE::TICKS 2
+END
+RUN --done-when=ticked MacOS/helper --tag=core-watch-$RUN sleep 300
+LAUNCH /usr/bin/true

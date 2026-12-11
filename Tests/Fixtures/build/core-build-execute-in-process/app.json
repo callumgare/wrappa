@@ -1,0 +1,10 @@
+{
+  "files": {
+    "Resources/a.txt": {
+      "contents": "hello\n"
+    },
+    "Resources/wrappa/handlers": {
+      "$absent": true
+    }
+  }
+}
