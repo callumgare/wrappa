@@ -83,12 +83,14 @@ extension Planning {
     return failed ? .unknown : .value(resolved)
   }
 
-  /// Each path and URL a value holds, found by its kind: a `host-relative-path` resolved,
-  /// checked to be there and allowed; a `url` checked and allowed.
+  /// Each path and URL a value holds, found by its kind, through a kind a `REGISTER KIND`
+  /// declares too (docs/wrappfile/types.md § "REGISTER KIND"): a `host-relative-path`
+  /// resolved, checked to be there and allowed; a `url` checked and allowed.
   private mutating func resolvePaths(
-    in value: JSONValue, _ schema: Schema, declaration: String, at location: SourceLocation,
+    in value: JSONValue, _ given: Schema, declaration: String, at location: SourceLocation,
     failed: inout Bool
   ) -> JSONValue {
+    let schema = given.dereferenced
     func wrong(_ message: String) {
       problems.append(
         Problem(check: "wrong-kind", message: "\(declaration): \(message)", location: location))
@@ -124,11 +126,11 @@ extension Planning {
     case (.object(let fields), _):
       let properties = schema.json["properties"]?.objectValue ?? [:]
       let additional = schema.json["additionalProperties"].flatMap {
-        $0.objectValue != nil ? Schema(json: $0) : nil
+        $0.objectValue != nil ? schema.part($0) : nil
       }
       var resolved: [String: JSONValue] = [:]
       for (name, field) in fields {
-        let fieldSchema = properties[name].map(Schema.init(json:)) ?? additional
+        let fieldSchema = properties[name].map(schema.part) ?? additional
         resolved[name] =
           fieldSchema.map {
             resolvePaths(in: field, $0, declaration: declaration, at: location, failed: &failed)
