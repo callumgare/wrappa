@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "The tree's wine by its path is read as wine, so it can't start Wine without its environment.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "SharedSupport/wine/bin/wine 'C:\\x.exe'"
+  }
+}

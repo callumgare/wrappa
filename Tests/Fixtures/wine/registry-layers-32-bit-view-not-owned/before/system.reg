@@ -1,0 +1,13 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\Machine
+
+#arch=win64
+
+[Software\\Drift] 1733900000
+#time=1db4a2f3c4d5e6f
+"Old"="64"
+
+[Software\\Wow6432Node\\Drift] 1733900000
+#time=1db4a2f3c4d5e6f
+"Old"="32"
+

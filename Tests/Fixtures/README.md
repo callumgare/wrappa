@@ -753,6 +753,66 @@ A `launch/` case's `ui` may hold **`{"kind": "waiting", "text": "<what
 the loading window says it's waiting for>"}`**, and `"text": null` when it
 stops saying so (docs/app-runtime.md § "The loading and error windows").
 
+## `wine/`
+
+M6d's: what the wine module's library, `WineKit`, does with no Wine
+(docs/modules/wine.md), run by `WineKitTests` with no wrappa target in
+between. A case's `case.json` has `do`, saying which kind it is, and
+`$WORK` is replaced in it and its expected files by a temporary folder of
+the test's own, in which `request`'s `files` (paths, a folder's ending in
+`/`) are made empty before the case runs.
+
+A `.reg` file is compared **by keys and values, not formatting**: each
+file is read (Wine's `WINE REGISTRY Version 2` or `REGEDIT4`), and its
+keys, each with its values, compared as sets, keys and value names
+without case, a value's data by its type and contents, a deletion
+(`[-key]`, `"name"=-`) as one. A file the case doesn't list isn't
+compared.
+
+- **`registry-edit`**: `before/` holds the prefix's `.reg` files
+  (`system.reg`, `user.reg`, `userdef.reg`, those the case needs), and
+  `request`'s `edits` lists what `EDIT` gives, in order:
+  `{"registry": "<key>\\<name>=<data>"}`, `{"registry-remove": "…"}`,
+  `{"registry-import": "<a file of the case's>"}`. `after/` holds the
+  files as they must be, or `error.json`, with `message-contains`, the
+  failure.
+- **`registry-layers`**: `before/` the prefix's files, and `request`'s
+  `layers`, in the order placed, each `{"file": "<a .reg of the
+  case's>", "owns": [<key>, {"key": …, "value": …}], "include-32-bit":
+  false}` (`true` when left out). The layers are composed: `composed/`
+  holds the prefix's files after, and `record.json`, if there, what came
+  from where as a subset: `{"from": [{"key": …, "value": …, "layer":
+  "<file>"}]}`, one for each owned value written (`"value": null` for a
+  key's default). Then, with `wine-wrote/` (the files as Wine left them),
+  they're split: `split/` holds each layer's file after.
+- **`pack-registry`**: `before/` the prefix's files, `request`'s `home`
+  (the home folder of the Mac that packs), and `after/` the files once
+  packing's clean-up has run.
+- **`record-write`**: `request`'s `record` (`version`, `has`, `drives`)
+  and `image` (the text of the image file to hash); `wine-prefix.json`
+  is the record written, as a subset, and `shadow.txt`, if there, the
+  shadow's name and a line break.
+- **`record-read`**: `wine-prefix.json` is read, with `request`'s
+  `unpack-with` (the version laid in, for `--unpack`) if given;
+  `read.json` is what was read, as a subset, or `error.json` the failure.
+- **`environment`**: `request` gives `at` (`build` or `launch`),
+  `contents` (the app's `Contents`, at build the tree), `prefix`, `has`
+  (the version's features), and optionally `gstreamer-store`,
+  `inherited` (the environment otherwise passed on), `variables` and
+  `plugins` (a caller's own). `environment.json` is the environment a
+  Wine process gets, as a subset (`{"$absent": true}` for a variable it
+  mustn't have).
+- **`command`**: `request`'s `command` (a `RUN`'s raw command), `contents`
+  and `prefix`; `reading.json` is how it's read, as a subset:
+  `{"claimed": true, "program": "<path>", "arguments": […]}`, or
+  `{"claimed": false}` for a command that isn't Wine's; or `error.json`.
+
+The rest of `WineKit` (shutting Wine down against a fake `wineserver`,
+drives and links on disk, a session's state, the folder stand-in for disk
+images, and opt-in real disk images with `WRAPPA_TEST_DISK_IMAGES=1`) is
+tested by unit tests in `Tests/WineKitTests/`
+(docs/implementation-notes.md § "Testing Wine").
+
 ## `hash/`
 
 A `tree.json` describing a tree of files, made at test time (git can't hold

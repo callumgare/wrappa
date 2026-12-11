@@ -1,0 +1,9 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\Machine
+
+#arch=win64
+
+[Software\\Microsoft\\Cryptography] 1733900000
+#time=1db4a2f3c4d5e6f
+"MachineGuid"="11111111-2222-3333-4444-555555555555"
+

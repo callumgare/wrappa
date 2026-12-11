@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "HKU\\.Default is userdef.reg.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKU\\.Default\\Software\\Drift\\Seen=yes"
+      }
+    ]
+  }
+}

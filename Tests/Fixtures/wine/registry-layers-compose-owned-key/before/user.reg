@@ -1,0 +1,18 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\User\\S-1-5-21-0-0-0-1000
+
+#arch=win64
+
+[Software\\Her Interactive\\Nancy Drew] 1733900000
+#time=1db4a2f3c4d5e6f
+"Volume"=dword:00000005
+"Stale"="old"
+
+[Software\\Her Interactive\\Old Game] 1733900000
+#time=1db4a2f3c4d5e6f
+"x"="y"
+
+[Software\\Other] 1733900000
+#time=1db4a2f3c4d5e6f
+"Keep"="me"
+

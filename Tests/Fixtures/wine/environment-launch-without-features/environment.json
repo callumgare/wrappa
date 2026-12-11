@@ -1,0 +1,19 @@
+{
+  "WINEPREFIX": "$WORK/caches/wine/com.example.drift/prefix",
+  "USER": "wrappa",
+  "WINEMSYNC": {
+    "$absent": true
+  },
+  "WINEESYNC": {
+    "$absent": true
+  },
+  "WINEDLLPATH_DXMT": {
+    "$absent": true
+  },
+  "WINEMAC_ACTIVATION_POLICY": {
+    "$absent": true
+  },
+  "GST_REGISTRY": {
+    "$absent": true
+  }
+}

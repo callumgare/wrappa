@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "A value Wine added in an owned key goes to the layer; a difference no layer owns stays in the files.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "settings.reg",
+        "owns": [
+          "HKCU\\Software\\Drift"
+        ]
+      }
+    ]
+  }
+}

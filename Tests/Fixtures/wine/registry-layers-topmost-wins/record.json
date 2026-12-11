@@ -1,0 +1,9 @@
+{
+  "from": [
+    {
+      "key": "HKCU\\Software\\Drift",
+      "value": "Volume",
+      "layer": "upper.reg"
+    }
+  ]
+}

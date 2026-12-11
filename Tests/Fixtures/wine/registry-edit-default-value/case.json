@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "@ names the key's default value.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKEY_CURRENT_USER\\Software\\Drift\\@=Hello"
+      }
+    ]
+  }
+}

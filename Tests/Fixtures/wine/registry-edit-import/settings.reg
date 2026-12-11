@@ -1,0 +1,14 @@
+REGEDIT4
+
+[HKEY_CURRENT_USER\Software\Drift]
+"Volume"=dword:00000007
+"Name"="Nancy"
+
+[HKEY_CURRENT_USER\Software\Wine\Mac Driver]
+"RetinaMode"=-
+
+[-HKEY_CURRENT_USER\Software\Wine\AppDefaults]
+
+[HKEY_LOCAL_MACHINE\Software\Drift]
+@="installed"
+

@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\"",
+    "docs/modules/wine.md § \"Per-session and per-Mac keys\""
+  ],
+  "about": "A layer that names a per-session value itself takes it, as identity.reg takes MachineGuid.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "identity.reg",
+        "owns": [
+          {
+            "key": "HKLM\\Software\\Microsoft\\Cryptography",
+            "value": "MachineGuid"
+          }
+        ]
+      }
+    ]
+  }
+}

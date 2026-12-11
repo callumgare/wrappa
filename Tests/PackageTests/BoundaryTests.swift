@@ -16,7 +16,7 @@ import WrappaTestSupport
         "wrappa-launcher", "WrappaLaunch", "WrappaExecutor", "WrappaCoreInstructions",
         "WrappaExtensionKit", "WrappaValues", "WrappaRuntime", "CWrappaSystem",
         "WrappaLauncherRevision", "WrappaCoreModules", "WrappaTestcoreHandlers",
-        "WrappaRosettaHandlers", "RosettaKit",
+        "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
       ])
     #expect(!closure.contains("WrappaSyntax"))
     #expect(!closure.contains("WrappaPlanner"))
@@ -36,7 +36,7 @@ import WrappaTestSupport
     let package = try Self.package.get()
     for target in [
       "WrappaLaunch", "WrappaExecutor", "WrappaValues", "WrappaRuntime", "WrappaCoreModules",
-      "RosettaKit", "WrappaRosettaHandlers", "WrappaRosetta",
+      "RosettaKit", "WrappaRosettaHandlers", "WrappaRosetta", "WineKit", "DiskImages",
     ] {
       let folder = Repo.root.appending(path: try #require(package.paths[target]))
       for file in try swiftFiles(in: folder) {
@@ -88,6 +88,20 @@ import WrappaTestSupport
     // core module is built on.
     #expect(package.productMemberships["WrappaRosetta"]?.contains("WrappaRosetta") == true)
     #expect(package.productMemberships["RosettaKit"]?.contains("RosettaKit") == true)
+    #expect(package.productMemberships["WineKit"]?.contains("WineKit") == true)
+    // docs/implementation-notes.md § "Attaching disk images" - DiskImages is no product of
+    // its own, only part of those that use it.
+    #expect(package.productMemberships["DiskImages"]?.contains("DiskImages") != true)
+  }
+
+  /// @see docs/modules/wine.md § "The libraries" - plain Swift, with no AppKit, depending on none of wrappa's targets and named without "wrappa"
+  @Test func wineKitStandsAlone() throws {
+    let package = try Self.package.get()
+    #expect(package.closure(of: "WineKit") == ["WineKit", "DiskImages"])
+    #expect(package.closure(of: "DiskImages") == ["DiskImages"])
+    for target in ["WineKit", "DiskImages"] {
+      #expect(!target.lowercased().contains("wrappa"))
+    }
   }
 
   /// @see docs/modules/rosetta.md § "A caller's own launcher" - plain Swift, with no AppKit, depending on none of wrappa's other targets and named without "wrappa"
@@ -123,7 +137,7 @@ import WrappaTestSupport
     #expect(
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
-        "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit",
+        "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
       ])
     #expect(
       package.closure(of: "WrappaTestcoreHandlers") == [

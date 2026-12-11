@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "A value and a key Wine removed are split into the layer as deletions.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "settings.reg",
+        "owns": [
+          "HKCU\\Software\\Drift"
+        ]
+      }
+    ]
+  }
+}

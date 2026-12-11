@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "A key under a root that isn't one of the prefix's fails, naming it.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKCC\\Software\\Drift\\Level=1"
+      }
+    ]
+  }
+}

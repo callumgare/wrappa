@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Versions and their features\"",
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "Without plugin-hook a program runs with no plugins.",
+  "do": "environment",
+  "request": {
+    "at": "launch",
+    "contents": "$WORK/Drift.app/Contents",
+    "prefix": "$WORK/prefix",
+    "has": [],
+    "plugins": [
+      "$WORK/a.dylib"
+    ]
+  }
+}

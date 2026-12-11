@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Packing\""
+  ],
+  "about": "A record that isn't JSON is refused, naming the file.",
+  "do": "record-read",
+  "request": {}
+}

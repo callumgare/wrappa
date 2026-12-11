@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "HKLM is system.reg: a key that isn't there is made, with a dword from .reg's prefix.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKLM\\Software\\Drift\\Level=dword:0000000a"
+      }
+    ]
+  }
+}

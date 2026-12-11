@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "Split at the last \\ before the first =: the data may hold both.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKCU\\Software\\Drift\\Path=C:\\Games\\Drift=1"
+      }
+    ]
+  }
+}

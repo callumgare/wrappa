@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "--registry-remove=<key>\\<name> removes a value.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry-remove": "HKCU\\Software\\Wine\\Mac Driver\\RetinaMode"
+      }
+    ]
+  }
+}

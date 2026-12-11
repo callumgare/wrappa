@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "A command starting with a Windows path is as if wine came before it, and \\ is an ordinary character unquoted.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "C:\\game\\config.exe -x"
+  }
+}

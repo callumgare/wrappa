@@ -1,0 +1,9 @@
+{
+  "claimed": true,
+  "program": "$WORK/Contents/SharedSupport/wine/bin/wine",
+  "arguments": [
+    "regedit",
+    "/S",
+    "C:\\x.reg"
+  ]
+}

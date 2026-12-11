@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "wine": {
+    "version": "macfixes-11.22-build1",
+    "has": []
+  },
+  "image": {
+    "sha256": "abababababababababababababababababababababababababababababababab"
+  },
+  "drives": []
+}

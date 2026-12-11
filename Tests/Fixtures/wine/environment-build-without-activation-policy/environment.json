@@ -1,0 +1,6 @@
+{
+  "WINEMAC_ACTIVATION_POLICY": {
+    "$absent": true
+  },
+  "WINEMSYNC": "1"
+}

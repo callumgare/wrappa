@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "wine and a Windows path: start /wait /unix with its Mac path through dosdevices, the rest as Windows arguments.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "wine 'C:\\setup\\setup.exe' /s"
+  }
+}

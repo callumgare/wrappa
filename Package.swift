@@ -16,6 +16,9 @@ let package = Package(
     // docs/swift-api.md § "Where it lives".
     .library(name: "WrappaRosetta", targets: ["WrappaRosetta"]),
     .library(name: "RosettaKit", targets: ["RosettaKit"]),
+    // The library the wine module is built on, which a caller's own launcher uses too:
+    // docs/modules/wine.md § "The libraries".
+    .library(name: "WineKit", targets: ["WineKit"]),
   ],
   targets: [
     // The parser and the syntax tree.
@@ -27,9 +30,14 @@ let package = Package(
     // macOS's C libraries the SDK has no headers for (libarchive), declared by hand.
     // Everything it links is in /usr/lib, so the launcher may link it.
     .target(name: "CWrappaSystem", linkerSettings: [.linkedLibrary("archive")]),
+    // hdiutil's attach, detach, create and convert under the attach lock, shared by wrappa's
+    // unpacker and WineKit: docs/implementation-notes.md § "Attaching disk images". Named
+    // without wrappa and depending on no other target; never a product.
+    .target(name: "DiskImages"),
     // wrappa's own instructions that do work, written against WrappaExtensionKit.
     .target(
-      name: "WrappaCoreInstructions", dependencies: ["WrappaExtensionKit", "CWrappaSystem"]),
+      name: "WrappaCoreInstructions",
+      dependencies: ["WrappaExtensionKit", "CWrappaSystem", "DiskImages"]),
     // What both the planner and the launcher compute: operators, values written as text,
     // and the tagged expressions a plan keeps for a value known only when reached.
     .target(name: "WrappaValues", dependencies: ["WrappaExtensionKit"]),
@@ -60,6 +68,9 @@ let package = Package(
     // Rosetta on Apple silicon, as an app needs it: plain Swift, no AppKit, depending on no
     // wrappa target (docs/modules/rosetta.md § "A caller's own launcher").
     .target(name: "RosettaKit"),
+    // Wine, as an app needs it: plain Swift, no AppKit, depending on no wrappa target
+    // (docs/modules/wine.md § "The libraries").
+    .target(name: "WineKit", dependencies: ["DiskImages"]),
     // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
     // helper's files, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaRosettaHandlers", dependencies: ["WrappaExtensionKit", "RosettaKit"]),
@@ -150,6 +161,9 @@ let package = Package(
       ]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "RosettaKitTests", dependencies: ["RosettaKit", "WrappaTestSupport"]),
+    .testTarget(name: "DiskImagesTests", dependencies: ["DiskImages"]),
+    .testTarget(
+      name: "WineKitTests", dependencies: ["WineKit", "DiskImages", "WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]
 )

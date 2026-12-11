@@ -1,0 +1,11 @@
+{
+  "claimed": true,
+  "program": "$WORK/Contents/SharedSupport/wine/bin/wine",
+  "arguments": [
+    "start",
+    "/wait",
+    "/unix",
+    "$WORK/Contents/SharedSupport/wine-prefix/dosdevices/c:/Program Files (x86)/Nancy Drew/Game.exe",
+    "C:\\saves\\"
+  ]
+}

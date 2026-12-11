@@ -1,0 +1,29 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Packing\"",
+    "docs/modules/wine.md § \"Drives\""
+  ],
+  "about": "The drives at a path of the Mac's, each with cdrom, and a label and serial only when given.",
+  "do": "record-write",
+  "request": {
+    "record": {
+      "version": "macfixes-11.22-build1",
+      "has": [],
+      "drives": [
+        {
+          "letter": "d",
+          "path": "/Volumes/Drift",
+          "cdrom": true,
+          "label": "DRIFT",
+          "serial": "1A2B3C4D"
+        },
+        {
+          "letter": "e",
+          "path": "/Volumes/Extra",
+          "cdrom": false
+        }
+      ]
+    },
+    "image": "x"
+  }
+}

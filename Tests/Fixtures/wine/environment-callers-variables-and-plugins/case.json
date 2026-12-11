@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\"",
+    "docs/modules/wine.md § \"The libraries\""
+  ],
+  "about": "A caller's own variables are added last, over the rest but never WINEPREFIX or USER; its plugins are WINEMAC_PLUGINS, joined by :, with plugin-hook.",
+  "do": "environment",
+  "request": {
+    "at": "launch",
+    "contents": "$WORK/Drift.app/Contents",
+    "prefix": "$WORK/prefix",
+    "has": [
+      "plugin-hook"
+    ],
+    "variables": {
+      "WINEDEBUG": "+seh",
+      "WINEPREFIX": "/elsewhere",
+      "USER": "someone",
+      "STEAM_COMPAT": "1"
+    },
+    "plugins": [
+      "$WORK/Drift.app/Contents/Frameworks/a.dylib",
+      "$WORK/Drift.app/Contents/Frameworks/b.dylib"
+    ]
+  }
+}

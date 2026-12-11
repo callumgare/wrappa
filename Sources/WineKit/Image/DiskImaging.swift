@@ -1,0 +1,97 @@
+import DiskImages
+import Foundation
+
+/// Making, attaching and detaching the prefix's disk image: `HDIUtilImaging`, through
+/// `hdiutil`, or a stand-in for tests.
+///
+/// docs/implementation-notes.md § "Testing Wine" - Disk images behind `DiskImaging`
+public protocol DiskImaging: Sendable {
+  /// Makes a compressed read-only image of a folder at `image` (APFS, case-insensitive,
+  /// a 64 GB volume costing only what it holds), leaving the folder as it was.
+  func makeImage(of folder: URL, at image: URL) throws
+  /// Attaches the image at a mount point, which is made if it's missing: with `shadow`,
+  /// every write goes to the shadow, which is made if it's missing; without, read-only.
+  func attach(_ image: URL, shadow: URL?, at mountPoint: URL) throws
+  /// Detaches what's attached at a mount point, forcing it if it must; whether it's
+  /// detached now (true when nothing was).
+  @discardableResult
+  func detach(_ mountPoint: URL) -> Bool
+  /// Whether an image is attached at a mount point.
+  func isAttached(at mountPoint: URL) -> Bool
+}
+
+/// The real disk images, through `hdiutil` under wrappa's attach lock: held across the
+/// attach, again across the detach, and across making the image, which attaches one of
+/// its own while it copies (docs/implementation-notes.md § "Attaching disk images").
+public struct HDIUtilImaging: DiskImaging {
+  /// The volume's name, as Finder would show it.
+  public static let volumeName = "Wine prefix"
+
+  public init() {}
+
+  public func makeImage(of folder: URL, at image: URL) throws {
+    let scratch = image.deletingLastPathComponent()
+      .appending(path: ".\(image.lastPathComponent)-\(UUID().uuidString).sparseimage")
+    defer { try? FileManager.default.removeItem(at: scratch) }
+    try? FileManager.default.removeItem(at: image)
+    do {
+      try DiskImages.withAttachLock {
+        try DiskImages.make([
+          "create", "-quiet", "-srcfolder", folder.path(percentEncoded: false), "-fs", "APFS",
+          "-volname", Self.volumeName, "-format", "UDSP", "-size", "64g",
+          scratch.path(percentEncoded: false),
+        ])
+      }
+      try DiskImages.make([
+        "convert", "-quiet", scratch.path(percentEncoded: false), "-format", "ULFO", "-o",
+        image.path(percentEncoded: false),
+      ])
+    } catch let failure as DiskImages.Failure {
+      throw WineError("the prefix's disk image couldn't be made (\(failure))")
+    } catch let failure as DiskImages.LockFailure {
+      throw WineError("the prefix's disk image couldn't be made: \(failure)")
+    }
+  }
+
+  public func attach(_ image: URL, shadow: URL?, at mountPoint: URL) throws {
+    try FileManager.default.createDirectory(at: mountPoint, withIntermediateDirectories: true)
+    var options = ["-nobrowse", "-noautoopen"]
+    if let shadow {
+      try FileManager.default.createDirectory(
+        at: shadow.deletingLastPathComponent(), withIntermediateDirectories: true)
+      options += ["-shadow", shadow.path(percentEncoded: false)]
+    } else {
+      options.append("-readonly")
+    }
+    options += ["-mountpoint", mountPoint.path(percentEncoded: false)]
+    do {
+      _ = try DiskImages.withAttachLock { try DiskImages.attach(image, options: options) }
+    } catch let failure as DiskImages.Failure {
+      throw WineError(
+        "the prefix's disk image \(image.lastPathComponent) couldn't be attached (\(failure))")
+    } catch let failure as DiskImages.LockFailure {
+      throw WineError(
+        "the prefix's disk image \(image.lastPathComponent) couldn't be attached: \(failure)")
+    }
+  }
+
+  @discardableResult
+  public func detach(_ mountPoint: URL) -> Bool {
+    let devices = DiskImages.attachedDevices(mountedAt: mountPoint)
+    guard !devices.isEmpty else { return true }
+    // An APFS image lists two whole devices, the image's and the container synthesized
+    // on it: detaching the image's takes the container with it, so each is detached only
+    // while it's still attached.
+    let detached = try? DiskImages.withAttachLock {
+      for device in devices where DiskImages.isAttached(device: device) {
+        DiskImages.detach(device)
+      }
+      return devices.allSatisfy { !DiskImages.isAttached(device: $0) }
+    }
+    return detached ?? false
+  }
+
+  public func isAttached(at mountPoint: URL) -> Bool {
+    !DiskImages.attachedDevices(mountedAt: mountPoint).isEmpty
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "WINEDEBUG": "+seh",
+  "WINEPREFIX": "$WORK/prefix",
+  "USER": "wrappa",
+  "STEAM_COMPAT": "1",
+  "WINEMAC_PLUGINS": "$WORK/Drift.app/Contents/Frameworks/a.dylib:$WORK/Drift.app/Contents/Frameworks/b.dylib"
+}
