@@ -196,7 +196,9 @@ import WrappaTestSupport
   }
 
   /// The core modules' table depends on their handlers and what they're written against
-  /// alone, and the handlers on the kit alone, as a third party's program would.
+  /// alone, and the handlers on the kit and the public libraries alone, as a third party's
+  /// program would: the wine module's tools take a store's lock through `WrappaRuntime`, as
+  /// a caller's own tools would.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
   @Test func theCoreModulesTableNeedsOnlyTheirHandlers() throws {
     let package = try Self.package.get()
@@ -204,7 +206,12 @@ import WrappaTestSupport
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
         "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
-        "WrappaWineHandlers", "WineKit",
+        "WrappaWineHandlers", "WineKit", "WrappaRuntime",
+      ])
+    #expect(
+      Set(package.closure(of: "WrappaWineHandlers")) == [
+        "WrappaWineHandlers", "WrappaExtensionKit", "WineKit", "DiskImages",
+        "WrappaRosettaHandlers", "RosettaKit", "WrappaRuntime",
       ])
     #expect(
       package.closure(of: "WrappaTestcoreHandlers") == [
@@ -251,6 +258,34 @@ import WrappaTestSupport
           "\(file.lastPathComponent): \(trimmed)")
       }
     }
+  }
+
+  /// The test that plays a caller's own launcher reaches Wine through the libraries a
+  /// caller has, never wrappa's own launch: it imports nothing of `WrappaLaunch`, and names
+  /// none of its types.
+  /// @see docs/modules/wine.md § "A caller's own launcher" - through `WineKit`
+  @Test func theOwnLauncherTestUsesNothingOfWrappaLaunch() throws {
+    let package = try Self.package.get()
+    let test = Repo.root.appending(path: "Tests/WrappaTests/OwnLauncherTests.swift")
+    let text = try String(contentsOf: test, encoding: .utf8)
+    for line in text.split(separator: "\n") {
+      let words = line.split(separator: " ").map(String.init)
+      guard let index = words.firstIndex(of: "import"), index + 1 < words.count else { continue }
+      #expect(words[index + 1] != "WrappaLaunch", "it imports WrappaLaunch: \(line)")
+    }
+    let launch = Repo.root.appending(path: try #require(package.paths["WrappaLaunch"]))
+    let declaration =
+      /^(?:@\w+ )*(?:(?:public|package|internal|fileprivate|private|final) )*(?:struct|class|enum|protocol|actor|typealias) (\w+)/
+      .anchorsMatchLineEndings()
+    var names: Set<String> = []
+    for file in try swiftFiles(in: launch) {
+      let source = try String(contentsOf: file, encoding: .utf8)
+      for match in source.matches(of: declaration) { names.insert(String(match.1)) }
+    }
+    #expect(names.contains("LaunchSession"), "WrappaLaunch's types are found")
+    let used = Set(
+      text.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" }).map(String.init))
+    #expect(used.isDisjoint(with: names), "it names \(used.intersection(names).sorted())")
   }
 }
 

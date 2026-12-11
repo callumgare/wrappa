@@ -85,11 +85,11 @@ import WrappaTestSupport
     #expect(rest == ["line 2", "line 3", "ran runs.exe"])
     #expect(programs.processes(named: "overlay.exe").count == 1)
 
-    // Named as a leftover, the overlay doesn't hold Wine's shutdown for its grace period.
-    var shutdown = programs.server(leftovers: ["overlay.exe"])
-    shutdown.periods.grace = 120
+    // Named as a leftover, the overlay doesn't hold Wine's shutdown for its grace period,
+    // made long here so a wait for it would show.
     let started = Date()
-    let report = try await shutdown.shutDown()
+    let report = try await programs.shutDown(
+      leftovers: ["overlay.exe"], periods: WineServer.Periods(grace: 120))
     #expect(Date().timeIntervalSince(started) < 60)
     #expect(report.ending == .killed)
     #expect(report.killed == ["overlay.exe"])

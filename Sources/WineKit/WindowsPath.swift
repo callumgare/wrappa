@@ -22,11 +22,9 @@ public struct WindowsPath: Sendable, Equatable {
   /// A path read, or nil when it isn't a Windows path (a letter, `:`, then `\` or `/`),
   /// `wine://` before it allowed. Throws for one that climbs above its drive's root.
   public static func read(_ text: String) throws -> WindowsPath? {
+    guard isWritten(text) else { return nil }
     let written = text.lowercased().hasPrefix("wine://") ? String(text.dropFirst(7)) : text
     let characters = Array(written)
-    guard characters.count >= 3, characters[0].isASCII, characters[0].isLetter,
-      characters[1] == ":", characters[2] == "\\" || characters[2] == "/"
-    else { return nil }
     var segments: [String] = []
     let parts = characters.dropFirst(3).split(whereSeparator: { $0 == "\\" || $0 == "/" })
     for part in parts.map({ String($0) }) {
@@ -43,6 +41,15 @@ public struct WindowsPath: Sendable, Equatable {
       }
     }
     return WindowsPath(letter: characters[0].lowercased(), segments: segments)
+  }
+
+  /// Whether `text` is written as a Windows path (a letter, `:`, then `\\` or `/`),
+  /// `wine://` before it allowed, whether or not it can be read.
+  public static func isWritten(_ text: String) -> Bool {
+    let written = text.lowercased().hasPrefix("wine://") ? String(text.dropFirst(7)) : text
+    let characters = Array(written.prefix(3))
+    return characters.count == 3 && characters[0].isASCII && characters[0].isLetter
+      && characters[1] == ":" && (characters[2] == "\\" || characters[2] == "/")
   }
 
   /// The path below the drive's root, `/`-separated, empty for the root.

@@ -6,9 +6,13 @@ import Foundation
 // accessories in code (docs/modules/wine.md § "A caller's own launcher").
 extension WineLaunchSession {
   /// The session for an app at `app`, its place found by the app's bundle id under
-  /// `caches` (`~/Library/Caches/wrappa` unless given); `prefixData` and `temp` are the
-  /// `prefix-data` and `temp` stores' folders, the first with its lock held by the caller.
-  /// Fails when the app has no bundle id, or no prefix image.
+  /// `caches`, wrappa's caches folder; `prefixData` and `temp` are the `prefix-data` and
+  /// `temp` stores' folders, the first with its lock held by the caller. Fails when the app
+  /// has no bundle id, or no prefix image.
+  ///
+  /// With no `caches`, it's `$HOME/Library/Caches/wrappa`, from the process's own `HOME`,
+  /// as the wine module finds it (``WineLaunchPlace/caches(environment:)``): a `HOME` that's
+  /// missing or relative is refused, never taken for the account's home.
   public init(
     app: URL, caches: URL? = nil, prefixData: URL, temp: URL,
     imaging: any DiskImaging = HDIUtilImaging()
@@ -16,7 +20,8 @@ extension WineLaunchSession {
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     try self.init(
       contents: contents,
-      place: WineLaunchPlace(appID: try Self.bundleID(of: contents), caches: caches),
+      place: WineLaunchPlace(
+        appID: try Self.bundleID(of: contents), caches: try caches ?? WineLaunchPlace.caches()),
       prefixData: prefixData, temp: temp, imaging: imaging)
   }
 
@@ -99,15 +104,25 @@ extension WineLaunchSession {
   // MARK: Links
 
   /// Places a link at a Windows path (`C:\Iji\*.ini`, a folder or the files in it a pattern
-  /// matches) to `source`: a store's folder, which an empty one is seeded from what the
-  /// target held and what a program writes there is collected into, or a folder in the
-  /// app (`fromStore: false`), linked read-only.
+  /// matches) to `source`, which the caller says is one of two kinds, as nothing about a
+  /// folder tells:
+  ///
+  /// - `fromStore: true`: a store's folder, which an empty one is seeded from what the
+  ///   target held and what a program writes there is collected into. A `source` inside
+  ///   the app's bundle is refused, as the app is signed and never written.
+  /// - `fromStore: false`: a folder in the app, linked read-only.
   ///
   /// docs/modules/wine.md § "Links"
   @discardableResult
   public func placeLink(
-    from source: URL, to windowsTarget: String, fromStore: Bool = true
+    from source: URL, to windowsTarget: String, fromStore: Bool
   ) throws -> WineLink.Target {
+    if fromStore, Self.isInside(source, contents.deletingLastPathComponent()) {
+      throw WineError(
+        "a link from a store's folder can't be from \(source.path(percentEncoded: false)), "
+          + "which is in the app: the app is signed, so nothing is collected into it; a "
+          + "folder in the app is linked with fromStore: false")
+    }
     let name = Self.shortHash(
       source.standardizedFileURL.path(percentEncoded: false)
         + "\n" + windowsTarget)
@@ -162,13 +177,27 @@ extension WineLaunchSession {
           + "an accessory")
     }
     try refuseWhileWineRuns("keeping programs as accessories")
-    var registry = try PrefixRegistry(prefix: place.prefix)
-    for name in names {
-      try registry.set(
-        #"HKCU\Software\Wine\AppDefaults\"# + name + #"\Mac Driver"#, "ActivationPolicy",
-        .string("accessory"))
+    let prefix = place.prefix
+    // Under the session's lock, as the registry's layers are composed and split under it.
+    try state.update { _ in
+      var registry = try PrefixRegistry(prefix: prefix)
+      for name in names {
+        try registry.set(
+          #"HKCU\Software\Wine\AppDefaults\"# + name + #"\Mac Driver"#, "ActivationPolicy",
+          .string("accessory"))
+      }
+      try registry.write(to: prefix, roots: [.user])
     }
-    try registry.write(to: place.prefix, roots: [.user])
+  }
+
+  /// Whether `path` is `folder` or inside it, links on the way followed.
+  static func isInside(_ path: URL, _ folder: URL) -> Bool {
+    func parts(_ url: URL) -> [String] {
+      url.standardizedFileURL.resolvingSymlinksInPath().pathComponents.filter { $0 != "/" }
+    }
+    let inside = parts(path)
+    let outer = parts(folder)
+    return inside.count >= outer.count && Array(inside.prefix(outer.count)) == outer
   }
 
   static func shortHash(_ text: String) -> String {

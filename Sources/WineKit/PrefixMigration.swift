@@ -33,12 +33,15 @@ public struct PrefixMigration: Sendable {
   /// prefix attached with its shadow is migrated once, not at every launch.
   public static let markerName = ".wine-prefix-format"
 
-  /// The steps from `format` to the format this library reads, in order; nil when any is
-  /// missing, or `format` is newer.
-  static func steps(from format: Int, in migrations: [PrefixMigration]) -> [PrefixMigration]? {
-    guard format <= PrefixRecord.currentFormat else { return nil }
+  /// The steps from `format` to `target` (the format this library reads), in order; nil
+  /// when any is missing, or `format` is newer.
+  static func steps(
+    from format: Int, in migrations: [PrefixMigration],
+    to target: Int = PrefixRecord.currentFormat
+  ) -> [PrefixMigration]? {
+    guard format <= target else { return nil }
     var steps: [PrefixMigration] = []
-    for step in format..<PrefixRecord.currentFormat {
+    for step in format..<target {
       guard let found = migrations.first(where: { $0.from == step }) else { return nil }
       steps.append(found)
     }
@@ -47,22 +50,35 @@ public struct PrefixMigration: Sendable {
 
   /// Migrates a prefix's folder from `format` (its record's, as packed) to the format this
   /// library reads, by `migrations`' prefix steps, starting from the format its marker says
-  /// it has reached, if it has one; then writes the marker. Does nothing for a prefix of
-  /// the current format, or one migrated already. Whether it migrated it.
+  /// it has reached, if it has one. The marker is written after each step, so a migration
+  /// that fails or is killed partway goes on from the step after the last one done, never
+  /// running a step twice. Does nothing for a prefix of the current format, or one migrated
+  /// already. Whether it migrated it.
   @discardableResult
   public static func migrate(
     prefix: URL, from format: Int, migrations: [PrefixMigration] = PrefixRecord.migrations
+  ) throws -> Bool {
+    try migrate(
+      prefix: prefix, from: format, migrations: migrations, to: PrefixRecord.currentFormat)
+  }
+
+  /// Migrates a prefix's folder to `target`, the format this library reads unless a test
+  /// gives another.
+  static func migrate(
+    prefix: URL, from format: Int, migrations: [PrefixMigration], to target: Int
   ) throws -> Bool {
     let marker = prefix.appending(path: markerName)
     let reached =
       (try? String(contentsOf: marker, encoding: .utf8))
       .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) } ?? format
-    guard reached < PrefixRecord.currentFormat else { return false }
-    guard let steps = steps(from: reached, in: migrations) else {
+    guard reached < target else { return false }
+    guard let steps = steps(from: reached, in: migrations, to: target) else {
       throw PrefixRecord.unreadable(PrefixRecord.fileName, format: reached)
     }
-    for step in steps { try step.prefix(prefix) }
-    try Data("\(PrefixRecord.currentFormat)\n".utf8).write(to: marker, options: .atomic)
+    for step in steps {
+      try step.prefix(prefix)
+      try Data("\(step.from + 1)\n".utf8).write(to: marker, options: .atomic)
+    }
     return true
   }
 }

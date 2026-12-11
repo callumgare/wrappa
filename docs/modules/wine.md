@@ -1725,7 +1725,10 @@ The record is JSON (clarified 2026-12-11):
   missing (or it's newer). The prefix itself is migrated by the same
   steps once it's attached at launch, so in its shadow, which then holds
   `.wine-prefix-format`, the format it has reached, so it's migrated once
-  per shadow, not at every launch; and by `--unpack`, once copied out,
+  per shadow, not at every launch (the file is written after each step,
+  so a migration that fails or is killed partway goes on from the step
+  after the last one done, never running one twice; clarified
+  2026-12-12); and by `--unpack`, once copied out,
   the end of the build packing it again in the library's format. Format 1
   is the first, so there are no steps yet, and any other format is
   refused.
@@ -2014,7 +2017,14 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     lock once, and fail at once when it's held (the app is open, or a
     build is using the store), naming its holder, rather than waiting for
     an app to quit; plain `shadows` takes none, as it only reads, and
-    makes nothing (clarified 2026-12-12).
+    makes nothing (clarified 2026-12-12). They take it as
+    [wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)
+    says something taking it for a moment does, through `WrappaRuntime`
+    (its file's device and inode checked against the lock's file, and its
+    holder emptied), and fail, saying why, when it can't be opened (its
+    link missing, or leading where no file can be made) or isn't the
+    lock's file, never going ahead without it; a store never made has
+    nothing in it to lock (clarified 2026-12-12).
   - **`audit`** returns `{"files": [{"path": "<path in the prefix>",
     "change": "added" | "changed" | "removed"}], "registry": [{"key":
     "<key>", "value": "<name>", "change": …}]}`, each list sorted, a
@@ -2023,9 +2033,10 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     copy of its shadow, so the person's is never written, and compares the
     two: a file by its type, size and contents (`path` from the prefix's
     root, `drive_c/…`), leaving out the three `.reg` files, which are
-    compared by key and value, and the volume's own files
+    compared by key and value, the volume's own files
     (`.fseventsd`, `.Spotlight-V100`, `.Trashes`,
-    `.metadata_never_index`). Exactly (clarified 2026-12-12): one
+    `.metadata_never_index`), and a migration's `.wine-prefix-format`
+    ([Packing](#packing); clarified 2026-12-12). Exactly (clarified 2026-12-12): one
     attachment at a time, the image alone attached, read and detached,
     then the image with the copy, read and detached, each detached by its
     own mount point alone, never by the image's path, so a launch's
@@ -2072,11 +2083,18 @@ import WineKit
 import WrappaRuntime
 
 let app = Bundle.main.bundleURL
+// prefix-data has a lock, held while Wine runs; temp and gstreamer have none, so they're
+// only made (StoreLock refuses a store with no lock, .noLock).
 let prefixData = try StoreLocation(app: app, named: "wine::prefix-data")
 try prefixData.prepare()
-let lock = try await StoreLock.take(for: prefixData, holder: .app(bundleID))
+let lock = try await StoreLock.take(for: prefixData, holder: .app(prefixData.appID))
 try prefixData.complete()
-// … the same for wine::temp and wine::gstreamer
+let temp = try StoreLocation(app: app, named: "wine::temp")
+try temp.make()
+let gstreamer = try StoreLocation(app: app, named: "wine::gstreamer")
+try gstreamer.make()
+let saves = try StoreLocation(app: app, named: "saves")
+try saves.make()  // or its lock taken, as prefix-data's, if it's --exclusive
 let rosetta = RosettaInstaller()
 try await rosetta.waitUntilInstalled(
   openingHelper: app.appending(path: "Contents/" + RosettaInstaller.helperPath))
@@ -2084,7 +2102,7 @@ let session = try WineLaunchSession(
   app: app, prefixData: prefixData.contents, temp: temp.contents)
 try await session.open(log: log)
 let watching = session.watchSaves(log: log)
-try session.placeLink(from: saves.contents, to: #"C:\Game\Saves"#)
+try session.placeLink(from: saves.contents, to: #"C:\Game\Saves"#, fromStore: true)
 let programs = WinePrograms(
   session: session, gstreamer: gstreamer.contents, variables: ["SteamAppId": "1234"])
 try await programs.startDesktop()
@@ -2102,7 +2120,12 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
 - **The session** is `WineLaunchSession`, opened and closed by the same
   code the module's launch half runs ([At launch](#at-launch)): given the
   app, the `prefix-data` store's folder with its lock held, and the `temp`
-  store's folder. It takes no lock, and requires no Rosetta: the caller
+  store's folder. Its place is under wrappa's caches folder, which the
+  caller may give; with none given, it's `Library/Caches/wrappa` in the
+  home folder the process's `HOME` names, as the module finds it, and a
+  `HOME` that's missing or relative is refused rather than taken for the
+  account's home (clarified 2026-12-12). `WineAppPrefix` finds it the
+  same way. It takes no lock, and requires no Rosetta: the caller
   checks for Rosetta first, through `RosettaKit`, as the module does
   through the rosetta module. While it's open, the caller watches Wine's
   saves (`watchSaves`, every two seconds, as the module does) until it
@@ -2110,7 +2133,10 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
 - **Links and registry layers in code**: a link to a store's folder, or
   read-only to a folder in the app, at a Windows path (a folder, or the
   files in it a pattern matches), placed and removed through the
-  session's record as a `wine::link` mount's are; a registry layer (its
+  session's record as a `wine::link` mount's are. The caller always says
+  which of the two a link's source is, as nothing about a folder tells,
+  and a store's folder inside the app's bundle is refused, as the app is
+  signed and never written (clarified 2026-12-12); a registry layer (its
   file and what it owns) added and removed as a `wine::registry` mount's
   is, refused while any of Wine's processes runs ([Links](#links),
   [Registry layers](#registry-layers)).
@@ -2118,7 +2144,13 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
   a store's (given as a folder), a Windows path on `C:`, a path of the
   Mac's or a folder in the app, with the same letters, seed, label, serial
   and refusals as `WINE::DRIVE` in a `LAUNCH` ([Drives](#drives)), placed
-  in the open session and removed at its close or by the caller.
+  in the open session and removed at its close or by the caller. Exactly
+  (clarified 2026-12-12): the library makes every check of a folder, and
+  the module's `WINE::DRIVE` and `wine::drive` mount rely on it, reading
+  only the form from the text: a Windows path not on `C:`, or whose `..`
+  climbs above `C:\`; a path of the Mac's that isn't absolute; a folder
+  in the app whose `..` leaves the app, or that's `Contents/` itself; each
+  refused, for the folder and for `--seed`'s.
 - **The runner's launch options as values**: `WineLaunchOptions`, read
   from the options' text (`["clear": "C:\\x.tmp"]`) and checked as the
   runner checks them, or set field by field. `clear` and `cleanExit` do
@@ -2130,11 +2162,21 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
   ([Running programs](#running-programs)), with `GST_REGISTRY` in the
   `gstreamer` store's folder the caller gives, its own variables over it
   (never `WINEPREFIX` or `USER`) and its plugins in `WINEMAC_PLUGINS` with
-  `plugin-hook` (none without it). It starts Wine's desktop
+  `plugin-hook` (none without it). The caller is trusted, so its
+  variables override any the library sets, `WINEMAC_*` and `DYLD_*`
+  included (clarified 2026-12-12). It starts Wine's desktop
   (`wine wineboot`), and a program read as the runner reads a `RUN`'s
   command, its launch options' paths cleared first; a program's output
   and errors are streamed a line at a time as it writes them, and
   whether it found no display is told, for the caller to run it again.
+  Exactly (clarified 2026-12-12): the output is kept in a file, and
+  following it starts when the caller first asks for it, from the
+  start of the file; the stream keeps the newest 4096 lines for a
+  reader that's behind, the oldest lost past those, so a launcher never
+  grows without end; each line is given without its line break, and one
+  `\r` before it taken off; and the stream ends once `bin/wine` has
+  ended and what's in the file then has been read, so output a program
+  it started writes after that isn't streamed.
   It doesn't wait for leftovers by itself: the caller waits for a Windows
   process by its exe's name (matched without case, the last part of its
   Windows path), or until only system programs and the leftovers it names

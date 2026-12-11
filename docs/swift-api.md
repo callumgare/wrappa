@@ -432,6 +432,14 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   exactly: the order, the link to the lock's file, and the check that the
   link reached it. Making a store shared by app adds the app to the index
   of apps with stores ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+- **Taking a lock for a moment** (clarified 2026-12-12):
+  `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
+  store that's there, to read or change what's in it without being its
+  holder, as a tool does: the same open and check, the holder emptied
+  rather than written, and nothing of the store made, so a link that's
+  missing, or leads where no file can be made, fails, naming it. The wine
+  module's tools take `prefix-data`'s lock this way
+  ([modules/wine.md § "Tools"](modules/wine.md#tools)).
 
 ## In-process handlers
 

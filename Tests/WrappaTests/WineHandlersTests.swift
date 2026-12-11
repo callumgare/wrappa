@@ -3,6 +3,7 @@ import Foundation
 import Testing
 import WineKit
 import WrappaExtensionKit
+import WrappaRuntime
 import WrappaTestSupport
 
 @testable import WrappaWineHandlers
@@ -72,25 +73,78 @@ import WrappaTestSupport
     #expect(other.isRunning)
   }
 
-  /// The tools take the `prefix-data` store's lock themselves, as `WineKit` knows nothing
-  /// of wrappa's stores: held by a launch, it fails at once naming the holder; a store never
-  /// made has none to take.
+  /// The tools take the `prefix-data` store's lock themselves, through `WrappaRuntime`, as
+  /// `WineKit` knows nothing of wrappa's stores: held by a launch, it fails at once naming
+  /// the holder; taken, its holder is emptied; a store never made has none to take.
   /// @see docs/modules/wine.md § "Tools" - try the prefix-data store's lock once, and fail at once when it's held, naming its holder
   @Test func theToolsLockFailsAtOnceNamingItsHolder() throws {
-    let store = try temporaryFolder("wine-tools-lock")
-    defer { try? FileManager.default.removeItem(at: store) }
-    #expect(try WineTools.takeLock(store.appending(path: "never-made")) == -1)
-    let lock = store.appending(path: "lock")
-    try Data(#"{"pid": 42, "kind": "app", "app": "Drift"}"#.utf8).write(to: lock)
-    let held = open(lock.path(percentEncoded: false), O_RDWR)
+    let home = try temporaryFolder("wine-tools-lock")
+    defer { try? FileManager.default.removeItem(at: home) }
+    #expect(try WineTools.takeLock(appID: "com.example.drift", home: home) == nil)
+    let store = try Self.makeStore(home)
+    let lockFile = try #require(store.lockFile)
+    try Data(#"{"pid": 42, "kind": "app", "app": "Drift"}"#.utf8).write(to: lockFile)
+    let held = open(lockFile.path(percentEncoded: false), O_RDWR)
     defer { close(held) }
     #expect(flock(held, LOCK_EX) == 0)
-    let error = #expect(throws: Refusal.self) { try WineTools.takeLock(store) }
+    let error = #expect(throws: Refusal.self) {
+      try WineTools.takeLock(appID: "com.example.drift", home: home)
+    }
     #expect(error?.message.contains("Drift (pid 42)") == true, "\(String(describing: error))")
     flock(held, LOCK_UN)
-    let taken = try WineTools.takeLock(store)
-    #expect(taken >= 0)
-    close(taken)
-    #expect(try Data(contentsOf: lock).isEmpty)
+    let taken = try #require(try WineTools.takeLock(appID: "com.example.drift", home: home))
+    #expect(taken.isHeld)
+    taken.release()
+    #expect(try Data(contentsOf: lockFile).isEmpty)
+  }
+
+  /// A store whose lock can't be opened, or whose link leads elsewhere, is never gone ahead
+  /// with: the tool fails, saying why.
+  /// @see docs/wrappfile/stores.md § "How a lock is held" - its `fstat` device and inode must match a `stat` of the lock's file
+  @Test func theToolsLockFailsWhenItCantBeOpenedOrIsntTheLocksFile() throws {
+    let home = try temporaryFolder("wine-tools-lock-broken")
+    defer { try? FileManager.default.removeItem(at: home) }
+    let store = try Self.makeStore(home)
+    let link = store.lockLink.path(percentEncoded: false)
+    let lockFile = try #require(store.lockFile)
+
+    // The link gone: nothing is made, and the tool fails.
+    try FileManager.default.removeItem(atPath: link)
+    var error = #expect(throws: Refusal.self) {
+      try WineTools.takeLock(appID: "com.example.drift", home: home)
+    }
+    #expect(error?.message.contains("lock") == true)
+    #expect(!FileManager.default.fileExists(atPath: link))
+
+    // The link leading where no file can be made: the lock's folder gone.
+    try FileManager.default.createSymbolicLink(
+      atPath: link, withDestinationPath: try #require(store.lockLinkText))
+    try FileManager.default.removeItem(at: lockFile.deletingLastPathComponent())
+    error = #expect(throws: Refusal.self) {
+      try WineTools.takeLock(appID: "com.example.drift", home: home)
+    }
+    #expect(error?.message.contains("can't be opened") == true, "\(String(describing: error))")
+
+    // The link leading to another file: the device and inode don't match.
+    let elsewhere = home.appending(path: "elsewhere")
+    try Data().write(to: elsewhere)
+    try FileManager.default.removeItem(atPath: link)
+    try FileManager.default.createSymbolicLink(
+      atPath: link, withDestinationPath: elsewhere.path(percentEncoded: false))
+    try FileManager.default.createDirectory(
+      at: lockFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data().write(to: lockFile)
+    error = #expect(throws: Refusal.self) {
+      try WineTools.takeLock(appID: "com.example.drift", home: home)
+    }
+    #expect(error?.message.contains("doesn't lead to its lock's file") == true)
+  }
+
+  /// The app's `prefix-data` store, made in `home` as a launch makes it.
+  static func makeStore(_ home: URL) throws -> StoreLocation {
+    let store = try WineTools.location(appID: "com.example.drift", home: home)
+    try store.prepare()
+    try store.complete()
+    return store
   }
 }

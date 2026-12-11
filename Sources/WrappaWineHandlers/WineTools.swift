@@ -3,6 +3,7 @@ import Darwin
 import Foundation
 @_spi(Testing) import WineKit
 import WrappaExtensionKit
+import WrappaRuntime
 
 /// The module's tools, `shadows` and `audit`, run outside any build; adapters over
 /// `WineKit`, which is given the `prefix-data` store's folder and knows nothing of wrappa's
@@ -17,62 +18,66 @@ enum WineTools {
     try WineTree.home(ProcessInfo.processInfo.environment)
   }
 
-  /// The `prefix-data` store's own folder for an app (its `contents/`, its `lock` and the
-  /// rest): a kept store shared by the app, by its fixed key
-  /// (docs/wrappfile/stores.md § "Where each lives").
-  static func store(appID: String, home: URL) -> URL {
-    home.appending(
-      path: "Library/Application Support/\(appID)/stores/\(prefixDataKey)",
-      directoryHint: .isDirectory)
-  }
-
-  /// The app at `app`, and its store's own folder.
-  static func prefix(_ app: String) throws -> (prefix: WineAppPrefix, store: URL) {
+  /// The app at `app`, its `prefix-data` store's folder found as `WrappaRuntime` finds it,
+  /// and the home folder it's in.
+  static func prefix(_ app: String) throws -> (prefix: WineAppPrefix, home: URL) {
     do {
       let home = try home()
       let bundle = URL(fileURLWithPath: app, isDirectory: true).standardizedFileURL
       let appID = try WineLaunchSession.bundleID(
         of: bundle.appending(path: "Contents", directoryHint: .isDirectory))
-      let store = store(appID: appID, home: home)
+      let store = try location(appID: appID, home: home)
       let prefix = try WineAppPrefix(
-        app: bundle, prefixData: store.appending(path: "contents", directoryHint: .isDirectory),
+        app: bundle, prefixData: store.contents,
         caches: home.appending(path: "Library/Caches/wrappa", directoryHint: .isDirectory))
-      return (prefix, store)
+      return (prefix, home)
     } catch let error as WineError {
       throw Refusal(
         error.message.hasPrefix("the app's Info.plist")
           ? "\(app) isn't an app with a bundle id" : error.message)
+    } catch let error as StoreError {
+      throw Refusal(error.message)
     }
   }
 
-  /// Takes the store's lock for a moment, or fails at once naming its holder; the file
-  /// emptied rather than a holder written, as a moment's taker isn't one. Released when
-  /// the returned descriptor is closed. A store never made has no lock to take, and
-  /// nothing in it: -1.
+  /// The `prefix-data` store as `WrappaRuntime` finds it: kept, shared by the app, locked
+  /// by its own key (Modules/wine/wine.wrappfile), in the home folder given.
+  static func location(appID: String, home: URL) throws -> StoreLocation {
+    let lock = StoreLockKey(key: prefixDataKey, sharedBy: .appBundleID)
+    return try StoreLocation(
+      app: appID, key: prefixDataKey, retention: .keep, sharedBy: .appBundleID, lock: lock,
+      roots: Roots(home: home, sharedDownloads: home), session: nil)
+  }
+
+  /// Takes the store's lock for a moment, as stores.md says, through `WrappaRuntime`, or
+  /// fails at once: naming its holder when it's held, and saying why when it can't be
+  /// opened (its link missing or leading nowhere a file can be made) or isn't the lock's
+  /// file. A store never made has nothing in it, and no lock to take: nil.
   ///
   /// docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only
   /// for a moment
-  static func takeLock(_ store: URL) throws -> Int32 {
-    let lock = store.appending(path: "lock").path(percentEncoded: false)
-    let descriptor = open(lock, O_RDWR | O_CLOEXEC)
-    guard descriptor >= 0 else { return -1 }
-    guard flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
-      var holder = "someone"
-      if let data = FileManager.default.contents(atPath: lock),
-        let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-      {
-        let pid = (json["pid"] as? NSNumber)?.intValue.description ?? "?"
-        let kind = json["kind"] as? String ?? "?"
-        let app = json["app"] as? String ?? "?"
-        holder = kind == "build" ? "a build of \(app) (pid \(pid))" : "\(app) (pid \(pid))"
-      }
-      close(descriptor)
+  static func takeLock(appID: String, home: URL) throws -> StoreLock? {
+    let location = try location(appID: appID, home: home)
+    guard FileManager.default.fileExists(atPath: location.folder.path(percentEncoded: false))
+    else { return nil }
+    let result: StoreLock.TakeResult
+    do {
+      result = try StoreLock.tryTakeForAMoment(for: location)
+    } catch let error as StoreError {
+      throw Refusal("the prefix-data store's lock can't be taken: \(error.message)")
+    }
+    switch result {
+    case .taken(let lock): return lock
+    case .refused(let holder):
+      let named =
+        holder.map {
+          $0.kind == .build ? "a build of \($0.app) (pid \($0.pid))" : "\($0.app) (pid \($0.pid))"
+        }
+        ?? "someone"
       throw Refusal(
-        "the prefix-data store is in use by \(holder): quit the app, or wait for the build, "
+        "the prefix-data store is in use by \(named): quit the app, or wait for the build, "
           + "then try again")
     }
-    ftruncate(descriptor, 0)
-    return descriptor
   }
 
   /// The images' hashes of the app given and every other copy Launch Services knows by
@@ -120,10 +125,10 @@ struct ShadowsTool: WrappaTool {
   init() {}
 
   func run(_ tool: ToolContext) async throws -> JSONValue {
-    let (prefix, store) = try WineTools.prefix(app)
+    let (prefix, home) = try WineTools.prefix(app)
     if let remove {
-      let descriptor = try WineTools.takeLock(store)
-      defer { if descriptor >= 0 { close(descriptor) } }
+      let lock = try WineTools.takeLock(appID: prefix.appID, home: home)
+      defer { lock?.release() }
       do {
         try WineShadows.remove(remove, from: prefix, imaging: WineTools.imaging())
       } catch let error as WineError {
@@ -144,14 +149,14 @@ struct AuditTool: WrappaTool {
   init() {}
 
   func run(_ tool: ToolContext) async throws -> JSONValue {
-    let (prefix, store) = try WineTools.prefix(app)
+    let (prefix, home) = try WineTools.prefix(app)
     do {
       // Nothing to audit is said before a held lock is.
       if let shadow = prefix.shadow,
         FileManager.default.fileExists(atPath: shadow.path(percentEncoded: false))
       {
-        let descriptor = try WineTools.takeLock(store)
-        defer { if descriptor >= 0 { close(descriptor) } }
+        let lock = try WineTools.takeLock(appID: prefix.appID, home: home)
+        defer { lock?.release() }
         return try WineTools.json(
           WineAudit.run(prefix, imaging: WineTools.imaging(), temp: tool.temp))
       }

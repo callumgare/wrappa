@@ -191,6 +191,43 @@ public final class StoreLock: Sendable {
       key: location.key)
   }
 
+  /// Tries once to take a store's lock for a moment, to read or change what's in a store
+  /// that's there without being its holder (a tool's `--remove`, or an audit): opens
+  /// `<store>/lock` (the lock's file made if it's missing, mode `0644`, following the
+  /// link), checks it's the lock's file by its device and inode, then
+  /// `flock(LOCK_EX | LOCK_NB)`. Taken, the file's holder is emptied rather than one
+  /// written, so a taker refused meanwhile isn't told of a holder that's gone. Nothing of
+  /// the store is made: a link that's missing, or leads where no file can be made, fails,
+  /// naming it. Release it as soon as the moment's work is done.
+  ///
+  /// docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment
+  public static func tryTakeForAMoment(for location: StoreLocation) throws -> TakeResult {
+    guard let lockFile = location.lockFile, let lock = location.declaration.lock else {
+      throw StoreError(
+        .noLock, "the store \(location.key) has no lock file to take", key: location.key)
+    }
+    let link = location.lockLink.path(percentEncoded: false)
+    var info = stat()
+    guard lstat(link, &info) == 0 else {
+      throw StoreError.posix(
+        "the store \(location.key)'s lock isn't taken, as its link can't be read:", link,
+        key: location.key)
+    }
+    let descriptor = open(link, O_RDWR | O_CREAT | O_CLOEXEC, 0o644)
+    guard descriptor >= 0 else {
+      throw StoreError.posix(
+        "the store \(location.key)'s lock isn't taken, as it can't be opened:", link,
+        key: location.key)
+    }
+    switch try attempt(descriptor, link: link, expected: lockFile, key: location.key) {
+    case .free:
+      clearHolder(descriptor)
+      return .taken(StoreLock(file: lockFile, key: lock, descriptor: descriptor))
+    case .held(let holder):
+      return .refused(holder: holder)
+    }
+  }
+
   /// Takes a store's lock, trying again each second while another holds it: `onWaiting`
   /// is told the holder at the first refusal, and after `wait` (nil: never) it fails with
   /// `LockTimedOut`, naming the holder.
