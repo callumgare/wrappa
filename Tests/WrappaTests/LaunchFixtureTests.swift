@@ -272,15 +272,20 @@ extension LaunchFixtureRun {
     process.standardError = try FileHandle(forWritingTo: errors)
     try process.run()
     try await quitWhenAsked(process)
-    let status = await awaitExit(process, timeout: .seconds(120))
-    if status == nil {
+    var ended = await awaitTermination(process, timeout: .seconds(120))
+    if ended == nil {
       kill(process.processIdentifier, SIGKILL)
-      _ = await awaitExit(process, timeout: .seconds(10))
+      ended = await awaitTermination(process, timeout: .seconds(10))
       Issue.record("the launcher was still running after 120 s, and was killed")
     }
+    // How it ended, as the wait saw it, not `Process`'s fields, which can say "signal 0"
+    // for an exit the wait reaped first.
     let exitStatus: WrappaTestSupport.JSONValue =
-      process.isRunning || process.terminationReason == .exit
-      ? .number(Double(status ?? -1)) : .string("signal \(process.terminationStatus)")
+      switch ended {
+      case .signal(let signal)?: .string("signal \(signal)")
+      case .exit(let code)?: .number(Double(code))
+      case nil: .number(-1)
+      }
     let lines = String(decoding: (try? Data(contentsOf: record)) ?? Data(), as: UTF8.self)
       .split(separator: "\n").map {
         (try? WrappaTestSupport.JSONValue(text: String($0))) ?? .string(String($0))
