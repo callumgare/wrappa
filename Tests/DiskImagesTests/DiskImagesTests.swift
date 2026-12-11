@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaTestSupport
 
 @testable import DiskImages
 
@@ -66,6 +67,58 @@ import Testing
     let attached = DiskImages.parseHdiutil(DiskImages.plistPart(of: output))
     #expect(attached?.device == "/dev/disk9")
     #expect(attached?.volume.path == "/private/tmp/dmg-x")
+  }
+
+  /// @see docs/implementation-notes.md § "Attaching disk images" - an escalation that
+  /// only unmounts isn't a detach
+  @Test func aDetachSucceedsOnlyOnceTheDeviceIsGone() throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let fake = try FakeDiskTools(in: folder)
+    let tools = DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil)
+    try fake.attach(
+      device: "/dev/disk7", image: URL(fileURLWithPath: "/private/tmp/game.dmg"),
+      mountPoint: URL(fileURLWithPath: "/private/tmp/game"))
+
+    // Busy: hdiutil refuses, diskutil unmounts but the disk stays, and eject fails.
+    fake.set("detach-refused")
+    #expect(!DiskImages.detach("/dev/disk7", tools: tools))
+    #expect(fake.calls.contains("diskutil unmountDisk force /dev/disk7"))
+    #expect(fake.calls.contains("diskutil eject /dev/disk7"))
+    #expect(fake.devices == ["/dev/disk7"])
+
+    // hdiutil saying it did isn't enough.
+    fake.set("detach-refused", false)
+    fake.set("detach-lies")
+    #expect(!DiskImages.detach("/dev/disk7", tools: tools))
+
+    fake.set("eject-works")
+    #expect(DiskImages.detach("/dev/disk7", tools: tools))
+    #expect(fake.devices.isEmpty)
+  }
+
+  /// `hdiutil info` failing is "can't tell", never "nothing attached".
+  @Test func aFailedInfoIsUnknown() throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "fake-disk-tools-\(UUID().uuidString)", directoryHint: .isDirectory)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let fake = try FakeDiskTools(in: folder)
+    let tools = DiskImages.Tools(hdiutil: fake.hdiutil, diskutil: fake.diskutil)
+    let mount = URL(fileURLWithPath: "/private/tmp/game")
+    try fake.attach(
+      device: "/dev/disk7", image: URL(fileURLWithPath: "/private/tmp/game.dmg"),
+      mountPoint: mount)
+    #expect(try DiskImages.isAttached(device: "/dev/disk7", tools: tools))
+    #expect(try DiskImages.attachedDevices(mountedAt: mount, tools: tools) == ["/dev/disk7"])
+    fake.set("info-fails")
+    #expect(throws: DiskImages.Failure.self) {
+      try DiskImages.isAttached(device: "/dev/disk7", tools: tools)
+    }
+    #expect(throws: DiskImages.Failure.self) {
+      try DiskImages.attachedDevices(mountedAt: mount, tools: tools)
+    }
+    #expect(!DiskImages.detach("/dev/disk7", tools: tools))
   }
 
   /// The answer to hdiutil's question reaches it on standard input.

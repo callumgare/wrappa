@@ -532,7 +532,12 @@ its hash).
 - **Detaching is always deferred**, each try with a deadline: `hdiutil
   detach`, then `-force`, then `diskutil unmountDisk force` and `diskutil
   eject`. An attach given up on at its deadline has any disk `hdiutil info`
-  lists from its image detached too.
+  lists from its image detached too. *M6d's review, 2026-12-11*: a try
+  that succeeds counts only once `hdiutil info` no longer lists the
+  device (an unmount alone leaves it attached); `hdiutil info` failing is
+  "can't tell", an error, never "detached"; and an image attached for a
+  session is found by its image's path as well as its mount point, so one
+  whose volume isn't at the mount point any more is still detached.
 - **A disk image's licence agreement isn't accepted for anyone**: `hdiutil`
   reads no answer, so its attach fails, saying so where `hdiutil`'s output
   mentions the agreement. (Not yet tried on such an image.)

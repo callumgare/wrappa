@@ -79,7 +79,7 @@ import Testing
     let running = wine.bin.appending(path: "running")
     let server = try #require(wine.serverPID)
     Task {
-      try await Task.sleep(for: .milliseconds(300))
+      try? await Task.sleep(for: .milliseconds(300))
       FakeWine.stopServer(server, flag: running)
     }
     let report = try await wine.server(
