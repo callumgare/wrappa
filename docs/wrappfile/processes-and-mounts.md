@@ -20,8 +20,6 @@ RUN wine C:\setup\patch.exe /s
 STOP wineserver
 ```
 
-> **Status: draft spec, nothing implemented yet.**
-
 - **They're pairs of instructions, not blocks.** This is the escape hatch for
   what a line of `RUN`s can't do, so it's the most flexible shape: a process
   can be stopped in one branch of an `IF` and later in another, and two

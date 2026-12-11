@@ -5,8 +5,6 @@ where it comes from: `${const.install-dir}` in a word, or
 `const.install-dir` where a line expects a whole expression
 ([Expressions](#expressions)).
 
-> **Status: draft spec, nothing implemented yet.**
-
 | Namespace | What it is | Declared by |
 | --- | --- | --- |
 | `input.<name>` | a value from outside: whoever runs the build's (`--input`), or the `INPUT`'s default ([Inputs](input.md)) | [`INPUT`](instructions.md#input) |

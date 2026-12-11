@@ -9,14 +9,13 @@ decision to. The [Wrappfile](glossary.md#wrappfile) [instructions](glossary.md#i
 [wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch), [§ "APP"](wrappfile/instructions.md#app) and
 [§ "Stores"](wrappfile/stores.md).
 
-> **Status: built** (updated 2026-12-12, closing M6): a one-program
-> launch and a `LAUNCH` block, their windows, stores and locks, and core
-> modules' work at launch. A launch is a program the
-> app carries (`LAUNCH MacOS/tool`), or a `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
-> start programs of their own and run [code instructions](glossary.md#code-instruction). What Second
-> Chance's engines add at runtime (a Wine desktop, Steam, a save warning) is
-> set aside ([second-chance-modules.md](second-chance-modules.md)); a
-> [module](glossary.md#module) may do such things again with wrappa's own tools.
+A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
+`LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
+start programs of their own and run
+[code instructions](glossary.md#code-instruction). What Second Chance's
+engines add at runtime (a Wine desktop, Steam, a save warning) is set aside
+([second-chance-modules.md](second-chance-modules.md)); a
+[module](glossary.md#module) may do such things again with wrappa's own tools.
 
 ## The person's files
 

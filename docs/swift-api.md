@@ -9,9 +9,6 @@ comes from its documentation comments
 ([documentation-tooling.md](documentation-tooling.md)); this page is the
 shape, and what the rest of the spec means where it says "or the Swift API".
 
-> **Status: draft spec, nothing implemented yet.** Names are the shape, and
-> may still change before the first implementation.
-
 | CLI | API |
 | --- | --- |
 | `wrappa lint` | `wrappa.lint(_:) async throws -> LintReport` |

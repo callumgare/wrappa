@@ -7,8 +7,6 @@ says the meaning of. This page lists the schemes wrappa has of its own,
 and those its core modules add. How a module or Wrappfile adds one is
 [extensions/extension-points.md § "REGISTER PATH-SCHEME"](../extensions/extension-points.md#register-path-scheme).
 
-> **Status: draft spec, nothing implemented yet.**
-
 ## Paths without a scheme
 
 - **A relative path is in the app**, from its `Contents/`

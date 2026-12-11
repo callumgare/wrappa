@@ -9,8 +9,6 @@ with `check` named `lint`, plus the [store](glossary.md#store) and [layer](gloss
 package is the product, and everything the CLI does can be done from Swift
 ([swift-api.md](swift-api.md), which maps each command and flag).
 
-> **Status: draft spec, nothing implemented yet.**
-
 | Command | Second Chance's | Does |
 | --- | --- | --- |
 | [`wrappa lint`](#wrappa-lint) | `wrapp-builder check` | Checks a Wrappfile, planning its [target](glossary.md#target), without building it |

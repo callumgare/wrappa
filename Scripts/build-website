@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds the website into website/dist/, ready to deploy (docs/documentation-tooling.md
-# § "The website"): the published docs copied in, the CLI reference generated from
+# § "Building the site"): the published docs copied in, the CLI reference generated from
 # `wrappa --experimental-dump-help`, the Swift API reference built with DocC under /api/,
 # then the Astro Starlight build, with its search index, and a check of every page and
 # internal link. Needs Node (22 or later) and Xcode's toolchain; Scripts/check needs

@@ -7,8 +7,6 @@ declares each one it reads with [`INPUT`](instructions.md#input), and reads
 it as `${input.<name>}`, or `input.<name>` where a line expects a whole
 expression.
 
-> **Status: draft spec, nothing implemented yet.**
-
 ```dockerfile
 INPUT disc --kind=host-relative-path
 INPUT launch-mode --one-of=direct,steam --default=direct

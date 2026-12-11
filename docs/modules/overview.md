@@ -6,11 +6,9 @@ name, so Wrappfiles can share stages and steps (setting up an engine, a series'
 common install) without copying them. The Wrappfile language itself is
 [wrappfile/overview.md](../wrappfile/overview.md).
 
-> **Status: built**, core modules included (updated 2026-12-12, closing
-> M6). Second Chance's modules are
-> something else, a Swift engine with instructions, options and path types of
-> its own. Those are set aside for now
-> ([second-chance-modules.md](../second-chance-modules.md)).
+Second Chance's modules are something else, a Swift engine with
+instructions, options and path types of its own. Those are set aside for now
+([second-chance-modules.md](../second-chance-modules.md)).
 
 ```dockerfile
 # modules/wine.wrappfile

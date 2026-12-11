@@ -12,8 +12,6 @@ are three caches, in caches folders macOS may clear when it needs space:
 A cache only saves work. A build that finds one empty, or cleared, does the
 work again and gets the same result.
 
-> **Status: draft spec, nothing implemented yet.**
-
 ## The download cache
 
 The download cache holds the downloads that are pinned by their SHA-256: an

@@ -21,8 +21,6 @@ END
 
 A custom instruction whose handler is executable is a **code instruction**.
 
-> **Status: draft spec, nothing implemented yet.**
-
 This page says what an executable handler does and how a Wrappfile uses one.
 How wrappa talks to it, message by message, is the
 [extension protocol](extension-protocol.md).

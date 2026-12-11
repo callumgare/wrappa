@@ -5,8 +5,6 @@ files, the network, other apps' [stores](glossary.md#store). The [Wrappfile](glo
 are specified in [wrappfile/overview.md](wrappfile/overview.md), and what the app does when
 opened in [app-runtime.md](app-runtime.md).
 
-> **Status: draft spec, nothing implemented yet.**
-
 Isolation guards against accidents, not attacks
 ([goals-and-principles.md § 2](goals-and-principles.md#2-isolate-where-it-can-to-prevent-accidents)).
 Code that runs in a build or an app is trusted not to be malicious. wrappa

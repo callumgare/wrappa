@@ -7,8 +7,6 @@ is in [instructions.md](instructions.md); what a value can be, in
 [types.md](types.md); what an expression can do, in
 [value-expressions.md](value-expressions.md).
 
-> **Status: draft spec, nothing implemented yet.**
-
 ```dockerfile
 # A comment, on a line of its own
 INPUT disc --kind=host-relative-path

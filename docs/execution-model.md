@@ -6,8 +6,6 @@ level does, and what whoever runs a build can follow of it. The rules here
 are what the rest of the spec is checked against, as features are checked
 against [the goals](goals-and-principles.md).
 
-> **Status: draft spec, nothing implemented yet.**
-
 In short: a Wrappfile is parsed and checked, then **planned**, which works
 out everything that can be known before anything runs and leaves the rest
 as structure; the plan's steps are then **built**, in a fixed order, into an

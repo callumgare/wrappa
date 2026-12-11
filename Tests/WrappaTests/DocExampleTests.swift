@@ -1,11 +1,12 @@
 import Foundation
 import Testing
-@testable import Wrappa
 import WrappaPlanner
 import WrappaRosetta
 import WrappaSyntax
 import WrappaTestSupport
 import WrappaWine
+
+@testable import Wrappa
 
 /// The Wrappfiles the docs show are read as the parser reads them, so an example can't
 /// drift from the language it shows.

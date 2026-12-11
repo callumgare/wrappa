@@ -6,9 +6,8 @@ becomes what its sandbox allows. It's the contract a handler's author
 implements, in any language; `WrappaExtensionKit` implements it for Swift
 ([executable-handlers.md § "WrappaExtensionKit"](executable-handlers.md#wrappaextensionkit)).
 
-> **Status: implemented** (2026-12-11): every provider's actions, in
-> every phase, as this page gives them. It's `wrappa-extension/1`; a
-> change to it now is a new version, offered in `hello`.
+The protocol is `wrappa-extension/1`: a change to it is a new version,
+offered in `hello`.
 
 ## Messages
 

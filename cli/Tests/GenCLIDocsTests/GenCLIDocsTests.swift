@@ -107,7 +107,8 @@ func dumpHelp() throws -> Data {
 
   @Test func shapesMergeAcrossElements() throws {
     let shape = Self.shape(["a": [["x": 1], ["y": "s", "x": 2]], "b": true])
-    #expect(try Self.text(shape) == Self.text(["a": [["x": "number", "y": "string"]], "b": "boolean"]))
+    #expect(
+      try Self.text(shape) == Self.text(["a": [["x": "number", "y": "string"]], "b": "boolean"]))
   }
 }
 
@@ -225,7 +226,8 @@ func dumpHelp() throws -> Data {
   @Test func everyDocumentedCommandAndOptionIsTheCLIs() throws {
     let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
     let commands = Dictionary(
-      help.commands.map { ($0.path.joined(separator: " "), $0) }, uniquingKeysWith: { one, _ in one })
+      help.commands.map { ($0.path.joined(separator: " "), $0) },
+      uniquingKeysWith: { one, _ in one })
     for section in try Self.sections() {
       #expect(commands[section.heading] != nil, "§ \"\(section.heading)\" names no command")
       // The synopsis: the section's first fenced block, a line for each way to run it.

@@ -43,9 +43,9 @@ Wrappfiles imported by another, are
 [modules/overview.md](../modules/overview.md); the rules behind them all are
 [goals-and-principles.md](../goals-and-principles.md).
 
-> **Status: draft spec, nothing implemented yet.** Second Chance's module
-> features (engines, path types, module instructions and options) are set
-> aside for now ([second-chance-modules.md](../second-chance-modules.md)).
+Second Chance's module features (engines, path types, module instructions
+and options) are set aside for now
+([second-chance-modules.md](../second-chance-modules.md)).
 
 ```dockerfile
 # The inputs the build is given, the stores the app keeps, and a fixed value

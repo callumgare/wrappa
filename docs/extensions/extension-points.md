@@ -53,10 +53,9 @@ USE ./modules/zstd.wrappfile
 ADD --checksum=sha256:… --unpack https://example.com/data.tar.zst Resources/data/
 ```
 
-> **Status: draft spec, nothing implemented yet.** Second Chance's path
-> types (`wine:C:/…`), part of its set-aside module features
-> ([second-chance-modules.md](../second-chance-modules.md)), come back here
-> in a narrower form.
+Second Chance's path types (`wine:C:/…`), part of its set-aside module
+features ([second-chance-modules.md](../second-chance-modules.md)), come
+back here in a narrower form.
 
 ## REGISTER
 

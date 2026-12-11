@@ -8,8 +8,6 @@ answer to `signature`. How a value is written is in
 [value-expressions.md](value-expressions.md); when it's known, in
 [execution-model.md](../execution-model.md#when-a-value-is-known).
 
-> **Status: draft spec, nothing implemented yet.**
-
 ```dockerfile
 STATE attempt = 0                                # a number
 STATE renderer --one-of=metal,opengl = "metal"   # text, one of two

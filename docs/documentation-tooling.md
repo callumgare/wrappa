@@ -5,7 +5,9 @@ options and the decision. This covers the website's content, not contributor
 docs under `docs/` (though some of those are also published; see
 [Single sources](#single-sources)).
 
-> **Status: decided, not implemented yet.** Versions were checked on 2026-11-10.
+> **Status: built (M7, 2026-12-12)**, but for what [Gaps](#gaps) lists.
+> Versions were checked on 2026-11-10. [Building the site](#building-the-site) says how
+> it's built and deployed.
 
 ## What we need
 
@@ -60,8 +62,8 @@ docs under `docs/` (though some of those are also published; see
 | Layer | Tool | Where its source lives |
 | --- | --- | --- |
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
-| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app*, *Writing an engine* (if Second Chance's engines come back) | `Sources/<Target>/<Target>.docc/` |
-| CLI reference | **`wrappa --experimental-dump-help` → `Tools/gen-cli-docs`**, a small Swift executable that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
+| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s), *Writing an engine* (if Second Chance's engines come back) | `Sources/<Target>/<Target>.docc/` |
+| CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrappfile reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
 | Hosting | **Cloudflare**, deployed with the `cf` CLI (`cf build`, `cf deploy`) to **`wrappa.cals.cafe`** (decided 2026-12-11, Callum) | `website/` |
@@ -73,26 +75,58 @@ reads goes on a site built for reading, with search. Anything enumerable
 
 ## Keeping it current
 
-CI runs all of these, and any failure fails the pull request:
+`Scripts/check` (what CI runs) runs all of these but the site's own check,
+and any failure fails the pull request:
 
 - **DocC builds with `--warnings-as-errors`**, so a broken ``` ``Symbol`` ``` link in an
-  article, or a parameter documented under the wrong name, fails.
+  article, or a parameter documented under the wrong name, fails
+  (`Scripts/build-api-docs`).
 - **Every public symbol is documented**: DocC's documentation-coverage report
   (`--experimental-documentation-coverage`), checked by a script against a
-  threshold of 100% for public API.
+  threshold of 100% for public API. Each product's threshold is in
+  `Scripts/api-docs-coverage`, which `Scripts/build-api-docs` checks; until
+  every product reaches 100%, each is held at what it had, so coverage only
+  rises ([Gaps](#gaps)).
 - **Generated pages are never committed.** CLI pages are generated
   during the site build, so they can't be stale.
 - **Spec–parser agreement tests**: a test lists the instructions and flags the
   parser accepts and checks that each has a section in
-  [wrappfile/instructions.md](wrappfile/instructions.md), and the reverse. A similar test compares
-  `--help` with [cli.md](cli.md). Second Chance's grammar test
+  [wrappfile/instructions.md](wrappfile/instructions.md), and the reverse
+  (`KeywordTableTests`, `SpecAgreementTests`): each keyword's options are in
+  its section (a kind's companions, `--of` and the rest, in
+  [wrappfile/types.md](wrappfile/types.md)), and each option a section's
+  synopsis gives is one the parser takes. A similar test compares
+  `--help` with [cli.md](cli.md), both ways (`CLIDocAgreementTests`, in the
+  `cli/` package). Second Chance's grammar test
   (`WrappfileGrammarTests`) is the precedent.
+- **The dump-help JSON's shape** is kept as a snapshot
+  (`cli/Tests/GenCLIDocsTests/dump-help-shape.json`), so an ArgumentParser
+  update that changes it shows.
 - **Doc examples are tested**: every fenced `dockerfile` block in `docs/*.md` is
-  extracted and run through the parser. A block marked `<!-- lint-clean -->`
-  must also lint clean. DocC snippets are compiled with the package.
+  extracted and run through the parser (`DocExampleTests`). A block marked `<!-- lint-clean -->`
+  must also lint clean. DocC snippets are compiled with the package. A
+  synopsis (`REGISTER <extension point> [<options>]…`) isn't a Wrappfile, so
+  it's fenced as `text`.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
   shows which tests depend on it.
+- **The site's pages and links**: `Scripts/build-website` ends by checking
+  that every published doc has its page, that the CLI reference, the API
+  reference (every public product) and the search index are there, and that
+  every internal link in the site, and the heading it names, resolves. It
+  needs Node, so it isn't part of `Scripts/check`.
+
+### Gaps
+
+- **Documentation coverage is below 100%** for most products (when the
+  check was added: `Wrappa` 30%, `WrappaRuntime` 85%, `WrappaExtensionKit`
+  55%, `WineKit` 90%, `WineHostKit` 13%; `RosettaKit`, `WrappaWine` and
+  `WrappaRosetta` 100%). Reaching it is a pass of `///` comments over the
+  public API.
+- **Few doc examples lint clean alone**: most are part of a Wrappfile (a
+  line of `ON`, a stage that needs a module), so only whole ones are marked.
+- **There are no DocC snippets** (`Snippets/*.swift`) yet, nor man pages
+  from `generate-manual`, which are for releases.
 
 ## Single sources
 
@@ -100,13 +134,60 @@ Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
 via `AGENTS.md`) and the website. To keep it in one place:
 
 - `docs/wrappfile/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
-  `docs/execution-model.md`, `docs/glossary.md`, `docs/app-runtime.md`,
-  `docs/cli.md`, `docs/swift-api.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
-  `docs/modules/overview.md` and `docs/second-chance.md` are published on the
-  site. The site build copies them
-  into Starlight's content folder and rewrites relative links between them.
-  Their "Status" notes are removed once the feature ships.
+  `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
+  `docs/app-runtime.md`, `docs/cli.md`, `docs/swift-api.md`,
+  `docs/goals-and-principles.md`, `docs/isolation.md` and
+  `docs/second-chance.md` are published on the site (the core modules'
+  pages since M7, 2026-12-12, as a Wrappfile author using them reads them).
+  The site build copies them into Starlight's content folder, each page's
+  title its `# ` heading, and rewrites relative links between them. A link
+  to anything else in the repository is kept as its text, or, when the
+  build is given the repository's URL (`WRAPPA_REPO_URL`), made a link to
+  it there. Their "Status" notes are removed once the feature ships.
 - Everything else in `docs/` (this file, plans, internal design) is
   contributor-only and not published.
 - Published pages use only Markdown that renders correctly both on GitHub and
   in Starlight (no MDX components), so `docs/` stays readable in the repo.
+
+## Building the site
+
+`Scripts/build-website` builds the whole site into `website/dist/`, needing
+Node (22 or later) and Xcode's toolchain:
+
+1. `npm ci` in `website/`, from its committed lockfile.
+2. `website/scripts/sync-docs.mjs` copies the published docs in.
+3. `gen-cli-docs` writes the CLI reference
+   (`website/src/content/docs/cli-reference/`) from the built `wrappa`'s
+   `--experimental-dump-help`.
+4. `Scripts/build-api-docs --site website/public/api` builds each public
+   product's DocC archive from `swift package dump-symbol-graph` (no
+   dependency is added to the package), merges them (`docc merge`) and
+   writes them for static hosting under `/api/`
+   (`/api/documentation/<module>/`).
+5. `astro build`, with Starlight's search index (Pagefind).
+6. `website/scripts/check-links.mjs` checks the result
+   ([Keeping it current](#keeping-it-current)).
+
+What steps 2 to 4 write is git-ignored. `website/` holds by hand only its
+configuration, its scripts and the home page
+(`website/src/content/docs/index.md`).
+
+### Deploying
+
+The site is deployed to Cloudflare with the `cf` CLI (`npm install -g cf`,
+a technical preview; checked with 0.15.0), from `website/`:
+
+```text
+Scripts/build-website                  # writes everything cf build doesn't
+cd website
+cf build                               # detects the Astro project and runs astro build
+cf deploy                              # builds again by default, then uploads
+cf deploy --prebuilt                   # or uploads the existing build output
+```
+
+`cf deploy --dry-run` builds and checks without uploading. `cf` reads its
+credentials from `CLOUDFLARE_API_TOKEN` or a profile (`cf auth login`).
+`website/wrangler.jsonc` names the Worker (`wrappa-website`) and serves
+`dist/` as static assets on the custom domain `wrappa.cals.cafe`. `cf build`
+runs only the Astro build, so `Scripts/build-website` comes first: the
+copied docs, the CLI pages and `/api/` aren't committed.

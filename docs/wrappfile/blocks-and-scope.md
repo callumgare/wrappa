@@ -36,8 +36,6 @@ Blocks are of two kinds:
 The file's [**top level**](../glossary.md#top-level) is everything outside
 every scope block.
 
-> **Status: draft spec, nothing implemented yet.**
-
 ```dockerfile
 INPUT patches --kind=list --of=text --default=[]  # the top level's
 CONST install-dir = "Resources/game"
