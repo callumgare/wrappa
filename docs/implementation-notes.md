@@ -453,7 +453,9 @@ spec:
     `/bin/sh` scripts, or a local real build
     (`WRAPPA_TEST_WINE_ARCHIVE`, below). It's the seam
     [Testing Wine](#testing-wine) asks for: `WINE::INSTALL`'s path is the
-    real one either way.
+    real one either way. A version it adds has no stage of the module's,
+    whose stages are its file's, so a test installs it with
+    `WINE::INSTALL --version=<id>` in a stage of its own.
   - **`WRAPPA_TEST_WINE_GRAPHICS=null`**: `WINE::PREFIX --create` seeds
     `HKCU\Software\Wine\Drivers` `Graphics`=`"null"` in the prefix's
     `user.reg` before `wineboot`, which keeps it, so no Wine program a
@@ -475,8 +477,10 @@ spec:
   plan's facts (a version's features, a server alive) reach the build; its
   programs may be started with the sandbox rules a capability names (Wine's
   server, the window server) and with a copy of their output in a file of
-  its own; and a command runner's `stop` is given the host that runs
-  programs, as its `execute` was.
+  its own; and a command runner's `stop`, given no step, runs what it
+  runs itself, outside any sandbox (Wine's `wineserver -k`). A refusal
+  its body gives as it's planned is reported at that outermost use, not
+  at the line in the module's file that used it.
 - **A launch's** core module work is given the launch's environment, so
   the debug launcher passes it on as it is; **a build's** is given its
   `PATH` alone, so `Configuration.coreModuleEnvironment` (package access)

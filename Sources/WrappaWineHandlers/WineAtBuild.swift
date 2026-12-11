@@ -69,7 +69,7 @@ struct WineAtBuild: Sendable {
   // MARK: The sandbox
 
   /// docs/modules/wine.md § "Running programs" - its server's rules: its folder under
-  /// /private/tmp, unix sockets there, and Mach names starting with it.
+  /// /private/tmp, unix sockets there, Mach names starting with it, and msync's `wine-…`.
   static var serverRules: String {
     let uid = getuid()
     return """
@@ -78,6 +78,7 @@ struct WineAtBuild: Sendable {
       (allow network-bind (local unix-socket (subpath "/private/tmp/.wine-\(uid)")))
       (allow network-outbound (remote unix-socket (subpath "/private/tmp/.wine-\(uid)")))
       (allow mach-register mach-lookup (global-name-prefix "/tmp/.wine-\(uid)/"))
+      (allow mach-register mach-lookup (global-name-prefix "wine-"))
       """
   }
 

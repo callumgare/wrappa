@@ -132,10 +132,12 @@ WINE::INSTALL [--version=<version>]
     unpacked into `SharedSupport/.wine-unpacked/`, and the module's step
     after it moves that one folder to `SharedSupport/wine`, removing
     `.wine-unpacked`;
-  - **its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, the `APP`
-    giving the entitlements, then the module's step that lays the folder
-    in and records the version and its features in the module's own
-    states.
+  - **its steps, in order**: the `ADD`, `ROSETTA::REQUIRE`, then the
+    module's step that lays the folder in; the `APP` giving the
+    entitlements comes between them, as an `APP` does, as the app's
+    entitlements rather than a step of the plan, and the version and its
+    features are recorded in the module's own states as it's planned
+    (clarified 2026-12-11).
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
 - **Gives the app Wine's [entitlements](../wrappfile/instructions.md#app)**:
@@ -433,8 +435,9 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   runner is given ([isolation.md § "Executable handlers' sandbox"](../isolation.md#executable-handlers-sandbox);
   clarified 2026-12-11): reading and writing `/private/tmp/.wine-<uid>`,
   `AF_UNIX` sockets, binding and connecting a unix socket there, and
-  registering and looking up Mach names starting `/tmp/.wine-<uid>/`, for
-  the server; and for the window server, what a program that may show a
+  registering and looking up Mach names starting `/tmp/.wine-<uid>/`, and
+  with `msync` those starting `wine-` (its `wine-<hash>-msync`), for the
+  server; and for the window server, what a program that may show a
   window needs, as [Wine's window server rules](#wine-and-the-window-server)
   list.
 - **`--monitor-process` works**, the program being the process.
@@ -542,7 +545,9 @@ Exactly, at build (clarified 2026-12-11):
   `/private/tmp/.wine-<uid>/` (`server-<device>-<inode>/socket`, by the
   prefix folder's device and inode, in hex, as Wine names it). Its `stop`
   shuts Wine down as above, beginning at `wineserver -k`, as its
-  programs are the session's.
+  programs are the session's. A `START` of any other Wine program fails
+  the plan, as only the server says when it's ready and how it's stopped
+  (clarified 2026-12-11).
 - **A `RUN` beside it** hands the server Wine's system programs that are
   alive once its own program has ended and weren't before it started
   (`belongs-to`), and waits for the rest as above.

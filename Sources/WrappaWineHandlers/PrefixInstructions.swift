@@ -98,11 +98,16 @@ struct PrefixCreate: WrappaInstruction {
         try PrefixSetup.seedNullDriver(prefix)
       }
       try await wine.server.clearLeftovers()
+      let output = FileManager.default.temporaryDirectory.appending(
+        path: "wrappa-wineboot-output-\(UUID().uuidString).log")
+      defer { try? FileManager.default.removeItem(at: output) }
       let status = try await wine.run(
-        wine.installation.wineProgram, ["wineboot", "--init"])
+        wine.installation.wineProgram, ["wineboot", "--init"], output: output)
       try await wine.shutDown()
       guard status == 0 else {
-        throw step.refuse("wine wineboot --init exited \(status): the prefix wasn't made")
+        throw step.refuse(
+          "wine wineboot --init exited \(status): the prefix wasn't made"
+            + WineRunner.lastLines(output, count: 20))
       }
       try PrefixSetup.finish(prefix: prefix, sharedSupport: wine.installation.sharedSupport)
     }
