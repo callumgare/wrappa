@@ -172,3 +172,43 @@ findings were fixed in commits of their own; their rulings are in the docs,
   signal, state or lock was, so its body can name it.
 - "`RETURN <name>` of a declared signal/state/lock/store" was refused by the
   scope check, and is now accepted.
+
+## Decided in M6a's review
+
+*Claude, 2026-12-11, fixing what the review of M6a found.* Items marked **(Callum?)** are ones Callum may want to look at.
+
+### Names a use returns
+
+- **A use's `AS` name is declared in the caller as if the caller had declared the node**: one the caller has already (`SIGNAL up` then `READY AS up`, `STATE mode` then `MODE AS mode`, in a build or a launch) is `declared-twice`, at the use. The planner checks it for every returned kind (signal, state, lock, store, the `RETURN STORE` too); the static scope check for a state, as it tracks no signals, stores or locks. instructions.md § "RETURN" (clarified 2026-12-11).
+- **A returned node's launch name is kept by its declaration** (`Scope.launchNames`, keyed by `DeclID`), not by the name written: a param returned (`PASS phase AS other`) is `phase` for `SET`, `${state.…}`, `ON STATE`, `${store.…}` and the plan's `stores[].names`; one the body declares is the caller's `AS` name. The launch's `states` are keyed the same way, so `phase` isn't also recorded as `other`.
+- **A store's name in the plan's `stores` is now its launch name everywhere**, including inside a body that was given it as a param (was the param's name, `s`). **(Callum?)** It's what the ruling asks for ("a store's `names`"), but it changes what a body's `--mount=type=store,source=s` records.
+- **A use with no `AS` names its returned process or mount `<instruction>#<n>`** in the plan (as a signal, state or lock already was), so its body's `STOP`, `WAIT`, `ON PROCESS` and watchers name it. instructions.md § "RETURN" (clarified 2026-12-11) replaces "a process or mount unnamed".
+- **A build's process and mount aliases are dropped when a `LAUNCH` block is planned** (filtered from the expansion's handles at the launch's start): the launch's own `server` and `again` are its own. State, signal and store aliases are kept, as those reach a launch. Scoping aliases to their owning expansion would have been neater, but the top level's expansion is the owner of a top-level use's alias, and it's the one the launch starts from, so the filter is what's needed. **(Callum?)**
+- **A stage param hides a stage of its name in `stage://<name>/…`**: the planner looks at the body's handles before the file's stages, and plans the stage given. instructions.md § "PARAM" (clarified 2026-12-11).
+
+### `RETURN <name>`
+
+- **`RETURN <name>` takes a `STATE`, `SIGNAL`, `STORE` or `LOCK` the body declares**, not only a process or mount: the static scope check accepts any handle name the body declares (`Binder.handleNames`), and the planner returns it under the `AS` name alone (`store.s` isn't declared in the caller).
+- **A name the body declares as more than one kind of node is ambiguous: `ambiguous-return`**, a new check id (cli.md), a binder error so `lint` reports it. **`RETURN --kind=<kind> <name>` says which, and isn't an error.** **(Callum?)** The ruling said "RETURN <name> is ambiguous"; I read `--kind` as resolving it, since `--kind` exists to state what's returned, and it gives the "move only the returned kind" fix a case a Wrappfile can reach. If Callum wants it an error even with `--kind`, drop the `stated == nil` condition in `Binder.collectKinds`.
+- **`returnToCaller` and the static `bodyDeclarations` move only the returned node's kind**: another kind's node of the same name keeps inherited scope (`STATE server` stays `state.server` in the caller when `RETURN --kind=process server`).
+- A `PARAM` of a value's kind no longer counts as a declaration `RETURN` may name (it was counted, as `bool` or `text`, which made `half` in FlowTests ambiguous); returning one is as unchecked as before.
+- Noticed, not fixed: **`RETURN SIGNAL ON MANUAL TRIGGER` on one line fails `wrong-argument-count`**; the block form works. **(Callum?)** The one-line `SIGNAL <name> ON …` with its name left out reads `ON` as the name, so the one-line form may simply not exist for a returned signal; the spec doesn't say.
+
+### Kinds
+
+- **Every schema wrappa composes from kinds holds their `$defs` at its root**: a signal's data schema (`dataSchema`), and in the kit, `Signature.optionsSchema` and `argumentsSchema`, a watchable's `fields`, a code instruction's signal schema. Where the planner splits such a schema into parts (a mount type's settings, a watchable's arguments and fields, a code signal's field kinds), each part is given the root's `$defs` (`Schema.part`). `hoistingDefs` now walks `anyOf` and `prefixItems` too. Audited: nothing else wrappa sends a handler is composed from a Wrappfile's kinds (a watch request carries no schema).
+- **A `$ref` kind admits `null` as `{"anyOf": [{"$ref": …}, {"type": "null"}]}`**, the root's `$defs` kept at the root: the smallest addition to the subset, `anyOf` taken only in that form, beside nothing but a `default`. types.md § "The JSON form" has a row for it, and § "Left out" says other `anyOf`s are still out. **(Callum?)**
+- **Keywords beside a `$ref` apply** (JSON Schema 2020-12): `problem(with:)` checks the kind it names, then the siblings (`default` aside). `dereferenced` keeps a sibling the kind has none of (an `enum`), so `filled` and a schema's readers see it; where both have one, the check applies both but `dereferenced` shows the kind's. **(Callum?)** for the last part: a reader of `dereferenced.json` alone could miss a sibling that clashes with the kind's own.
+- **A path in a registered kind's field is resolved where the value is given**, recursively through fields, items and maps: `paramKinds` resolves a `--kind` a `REGISTER KIND` declares in the definition's names, and `fullPaths` walks a record's `properties` through its `$ref`. Replaces M6a's "(Callum?)" decision that it wasn't. types.md § "REGISTER KIND" (clarified 2026-12-11).
+- **Defaults are filled wherever a value is checked against its kind**: a planned `TRIGGER`'s field, the launcher's `trigger()`, a build `ON` body's `TRIGGER` as the build runs (`SignalBus`), and a watcher's data (`SignalWatchers.data`), each through the signal's data schema. types.md § "REGISTER KIND" (clarified 2026-12-11).
+- Fixed on the way, needed by the launch fixture: **`${signal.<name>.<field>.<field>}` reads through a record a field holds**, in a launch (`LaunchScope`) and in a build's `ON` body (`SignalBus.resolve`): both read only the first field, so `${signal.got.s.drives}` was null in a launch and the whole `s` in a build.
+
+### Corrections to M6a's plan
+
+- The plan's "Decided in M6a" said defaults are filled for "a module's param" of a kind: a module's `PARAM`s come before its `REGISTER KIND`, so none can be of the module's own kind. Noted in the plan's "As reviewed" section rather than rewritten.
+
+### Test runs
+
+Recorded in the final report.
+- CLI tests (copy in a folder named `wrappa`): 35 tests in 6 suites passed.
+- Committed as 2931a9a (returned names, findings 2-8) and d9cfc01 (kinds, findings 1 and 9-11, and the plan's "As reviewed" note).
