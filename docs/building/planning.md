@@ -500,6 +500,7 @@ reached, worked out as the launcher reaches it:
 | `{"index": <expression>, "key": <expression>}` | brackets: a key worked out from another value |
 | `{"value": <JSON value>}` | a value written in it |
 | `{"list": [ … ]}`, `{"object": { "<key>": … }}` | a list or object with expressions in it |
+| `{"given": <expression>, "schema": <schema>, "param": "<INSTRUCTION> <name>", "folder": "<folder>"}` | a value given a custom instruction's `PARAM`, below |
 
 So a launch is complete as recorded: the launcher reads no Wrappfile, and
 fills in only what's known when it's reached.
@@ -520,6 +521,21 @@ record's fields, a `REGISTER KIND`'s too
 A value of another kind, or one known when planned (already in full), has
 no `folder`. It's a field added within `wrappa-plan/1` (clarified
 2026-12-11).
+
+**A value given a custom instruction's `PARAM`**, known only when reached,
+is `{"given": <expression>, "schema": <its kind>, "param": "<INSTRUCTION>
+<name>"}`, wherever the instruction's body reads the param: once the
+launcher has worked the expression out, it checks it against the
+param's kind, the step reading it failing, naming the param and the value
+(`PICK mode = "gamma": expected one of "alpha", "beta", got "gamma"`), as
+planning reports one known when planned; then, for a kind that holds a
+path, it writes its paths in full from `folder`, the folder of the
+Wrappfile whose line uses the instruction (not the one defining it), as
+above; then it fills in the fields left out, as a kind's defaults do
+([wrappfile/types.md § "Text with a meaning"](../wrappfile/types.md#text-with-a-meaning);
+[wrappfile/blocks-and-scope.md § "Lexical scope"](../wrappfile/blocks-and-scope.md#lexical-scope)).
+It's worked out each time the body reads it. It's an expression added
+within `wrappa-plan/1` (clarified 2026-12-11).
 
 A launch's own `CONST` is filled in where it's read when its value is known
 when planned and it's declared at the launch's top; one declared in a block

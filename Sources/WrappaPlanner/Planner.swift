@@ -193,6 +193,13 @@ struct Planning {
       ? program.files[scope.file].folder : request.wrappfile.deletingLastPathComponent()
   }
 
+  /// A folder's path as a plan records it, with no `/` at its end.
+  static func folderPath(_ folder: URL) -> String {
+    var path = folder.path(percentEncoded: false)
+    if path.count > 1 && path.hasSuffix("/") { path.removeLast() }
+    return path
+  }
+
   mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
     let program = await Program.load(request.wrappfile, text: text, request: request)
     prepare(program)

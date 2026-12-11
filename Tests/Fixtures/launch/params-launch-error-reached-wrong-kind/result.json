@@ -1,0 +1,14 @@
+{
+  "exit-status": 1,
+  "files": {
+    "$HOME/mode.txt": {"$absent": true},
+    "$HOME/after.txt": {"$absent": true}
+  },
+  "ui": [
+    {"$inOrder": [
+      {"kind": "loading-shown"},
+      {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "PICK mode = \"gamma\": expected one of"}},
+      {"kind": "finished", "exit-status": 1}
+    ]}
+  ]
+}

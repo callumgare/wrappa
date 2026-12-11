@@ -1,0 +1,11 @@
+REGISTER INSTRUCTION pick
+  PARAM mode --one-of=alpha,beta
+  RUN echo "${param.mode}" > "$HOME/mode.txt"
+END
+APP --default-id=com.example.launch-params-error-reached-wrong-kind
+RUN true
+LAUNCH
+  STATE mode = "gamma"
+  PICK "${state.mode}"
+  RUN touch "$HOME/after.txt"
+END

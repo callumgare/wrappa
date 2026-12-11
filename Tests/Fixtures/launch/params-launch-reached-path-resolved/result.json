@@ -1,0 +1,4 @@
+{
+  "exit-status": 0,
+  "files": {"$HOME/disc.txt": {"type": "file", "contents": "$CASE_DIR/rel/d\n"}}
+}

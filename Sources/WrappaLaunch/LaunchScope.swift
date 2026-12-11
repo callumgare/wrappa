@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
@@ -95,6 +96,8 @@ struct LaunchScope: Sendable {
   /// A tagged value worked out here: `{"value": …}` known when planned, or
   /// `{"expression": …}` (docs/building/planning.md § "Its schema" - a value).
   func evaluate(_ tagged: JSONValue, at location: PlanLocation) throws(ValueProblem) -> JSONValue {
-    try TaggedValues.evaluate(tagged["expression"] ?? tagged, at: location) { resolve($0) }
+    try TaggedValues.evaluate(
+      tagged["expression"] ?? tagged, at: location, paths: GivenPaths.full
+    ) { resolve($0) }
   }
 }

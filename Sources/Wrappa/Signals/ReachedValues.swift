@@ -1,4 +1,5 @@
 import Foundation
+import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaPlanner
 import WrappaSyntax
@@ -14,7 +15,8 @@ enum ReachedValues {
     _ tagged: JSONValue, at location: SourceLocation, resolve: (String) -> JSONValue?
   ) throws(Problem) -> JSONValue {
     do {
-      return try TaggedValues.evaluate(tagged, at: location.plan, resolve: resolve)
+      return try TaggedValues.evaluate(
+        tagged, at: location.plan, paths: GivenPaths.full, resolve: resolve)
     } catch {
       throw Problem(error)
     }

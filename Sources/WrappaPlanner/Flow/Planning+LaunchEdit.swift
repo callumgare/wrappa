@@ -134,7 +134,9 @@ extension Planning {
   /// when planned. One whose whole path is a value (`${state.file}`) names no store the
   /// plan can see, and works only with a store the launch has for another reason
   /// (docs/wrappfile/paths.md § "`store://`").
-  mutating func markReachedStore(_ expression: JSONValue, at location: SourceLocation) -> Bool {
+  mutating func markReachedStore(_ given: JSONValue, at location: SourceLocation) -> Bool {
+    // A param's value is the expression given it.
+    let expression = given["given"] ?? given
     guard let first = expression["text"]?.arrayValue?.first?.stringValue,
       first.hasPrefix("store://")
     else { return true }

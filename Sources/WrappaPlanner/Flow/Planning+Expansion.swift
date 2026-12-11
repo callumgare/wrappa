@@ -1,3 +1,4 @@
+import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
@@ -130,9 +131,10 @@ extension Planning {
       definition: definition, name: name.uppercased(), at: node.syntax.location,
       tryElses: scope.tryElses, asName: node.syntax.asName?.literal)
     flow.expansions += 1
+    let useFolder = folder
     scope.names = definition.names
     scope.file = definition.file
-    scope.params = params(of: definition, given: given)
+    scope.params = params(of: definition, given: given, folder: useFolder)
     // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a failure is read only in its
     // TRY's ELSE, never in a body that ELSE uses.
     scope.tryElses = 0
@@ -148,10 +150,14 @@ extension Planning {
 
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
   /// `bool` option left out without one is `false` (docs/wrappfile/instructions.md
-  /// § "PARAM"). One not given with no default was reported by binding.
+  /// § "PARAM"). One not given with no default was reported by binding. One given a value
+  /// known only when reached is checked and resolved where it's worked out, against
+  /// `folder`, the use's (the folder of the file planning is in, by default).
   mutating func params(
-    of definition: Definition, given: [String: (Evaluated, SourceLocation)]
+    of definition: Definition, given: [String: (Evaluated, SourceLocation)],
+    folder useFolder: URL? = nil
   ) -> [String: Evaluated] {
+    let useFolder = useFolder ?? folder
     var params = definition.params
     for param in (definition.node.syntax.body ?? []).prefix(while: {
       $0.keyword.uppercased() == "PARAM"
@@ -168,6 +174,20 @@ extension Planning {
       }
       let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)
       if let (value, at) = given[name] {
+        // docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where
+        // it's given: one known only when reached as it's worked out
+        // (docs/building/planning.md § "Its schema" - `given`, clarified 2026-12-11).
+        if case .reached(let expression) = value, let schema {
+          var tagged: JSONValue = [
+            "given": expression, "schema": schema.json,
+            "param": .string("\(definition.name) \(name)"),
+          ]
+          if Self.holdsPath(schema) {
+            tagged = tagged.setting("folder", .string(Self.folderPath(useFolder)))
+          }
+          params[name] = .reached(tagged)
+          continue
+        }
         params[name] = checked(value, schema, "\(definition.name) \(name)", at: at)
       } else if let defaultValue {
         params[name] = defaultValue

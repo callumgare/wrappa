@@ -209,9 +209,7 @@ extension Planning {
     guard case .reached(let expression) = value, let kind, Self.holdsPath(kind) else {
       return tagged(value)
     }
-    var path = folder.path(percentEncoded: false)
-    if path.count > 1 && path.hasSuffix("/") { path.removeLast() }
-    return ["expression": expression, "folder": .string(path)]
+    return ["expression": expression, "folder": .string(Self.folderPath(folder))]
   }
 
   /// A condition, tagged: one known when planned is true or false.

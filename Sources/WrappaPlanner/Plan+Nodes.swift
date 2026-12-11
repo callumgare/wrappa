@@ -23,12 +23,7 @@ extension PlannedStep {
     }
     return [
       "keyword": .string(keyword),
-      "options": .array(
-        options.filter { $0.name != "mirror" }.map { option in
-          var json: [String: JSONValue] = ["name": .string(option.name)]
-          if let value = option.value { json["value"] = value }
-          return .object(json)
-        }),
+      "options": Self.optionsJSON(options.filter { $0.name != "mirror" }),
       "arguments": .array(arguments),
     ]
   }
@@ -48,12 +43,7 @@ extension PlannedStep {
     if let execute { return executeJSON(execute) }
     var json: [String: JSONValue] = [
       "keyword": .string(keyword),
-      "options": .array(
-        options.map { option in
-          var json: [String: JSONValue] = ["name": .string(option.name)]
-          if let value = option.value { json["value"] = value }
-          return .object(json)
-        }),
+      "options": Self.optionsJSON(options),
       "arguments": .array(arguments),
       "as": asName.map(JSONValue.string) ?? .null,
       "at": atJSON,
@@ -118,17 +108,18 @@ extension PlannedStep {
     }
     // docs/wrappfile/states-and-signals.md § "Arming a signal" - a launch's code
     // instruction run as a process keeps the signals its --monitor-process names.
-    if !options.isEmpty {
-      json = json.setting(
-        "options",
-        .array(
-          options.map { option in
-            var json: [String: JSONValue] = ["name": .string(option.name)]
-            if let value = option.value { json["value"] = value }
-            return .object(json)
-          }))
-    }
+    if !options.isEmpty { json = json.setting("options", Self.optionsJSON(options)) }
     return json
+  }
+
+  /// Options as the plan's JSON gives them: each `{"name", "value"}`, a flag's without.
+  static func optionsJSON(_ options: [Option]) -> JSONValue {
+    .array(
+      options.map { option in
+        var json: [String: JSONValue] = ["name": .string(option.name)]
+        if let value = option.value { json["value"] = value }
+        return .object(json)
+      })
   }
 
   /// Which handlers handle the node, or the candidates when that's decided when built.
@@ -290,6 +281,7 @@ extension PlannedStep {
   static func expressionText(_ expression: JSONValue) -> String {
     if let name = expression["read"]?.stringValue { return name }
     if let value = expression["value"] { return value.jsonText }
+    if let given = expression["given"] { return expressionText(given) }
     if let name = expression["op"]?.stringValue, let args = expression["args"]?.arrayValue {
       let operands = args.map(expressionText)
       return operands.count == 1

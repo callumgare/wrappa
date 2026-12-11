@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"Text with a meaning\" - checked, and resolved, where it's given: a custom instruction's PARAM given a value known only when reached is resolved once the launch works it out",
+    "docs/wrappfile/blocks-and-scope.md § \"Lexical scope\" - a value from where it's used reaches the body only as a parameter, worked out there",
+    "docs/building/planning.md § \"Its schema\" - a param's value known only when reached is tagged with its kind and the folder of the file that gives it"
+  ],
+  "about": "In a LAUNCH block, a module's instruction is given a host-relative path known only when reached: the launcher resolves it from the folder of the Wrappfile that uses it, not the module's.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}
