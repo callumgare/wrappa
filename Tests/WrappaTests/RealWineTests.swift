@@ -117,7 +117,9 @@ struct RealWineTests {
 
   /// Every symbolic link in a folder that leads out of it, but a blocked letter's.
   static func linksOut(of folder: URL) -> [String] {
-    let root = folder.resolvingSymlinksInPath().path(percentEncoded: false)
+    // Standardized as each target is, which drops a leading /private.
+    let root = (folder.resolvingSymlinksInPath().path(percentEncoded: false) as NSString)
+      .standardizingPath
     let manager = FileManager.default
     var found: [String] = []
     let paths = manager.enumerator(atPath: root)?.allObjects.compactMap { $0 as? String } ?? []

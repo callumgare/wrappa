@@ -63,8 +63,8 @@ public enum PerSessionKeys {
 
   /// Whether a key is one of the whole keys, or beneath one.
   public static func isPerSessionKey(_ path: String) -> Bool {
-    let full = canonical(path)
-    return keys.flatMap(withView).contains { RegistryPath.isAtOrUnder(full, $0) }
+    let full = controlSet(canonical(path))
+    return keys.map(controlSet).flatMap(withView).contains { RegistryPath.isAtOrUnder(full, $0) }
   }
 
   /// Whether a value is the Mac's or the session's, by its key, its name and its data:
@@ -73,11 +73,11 @@ public enum PerSessionKeys {
   public static func isPerSession(
     key path: String, value: RegistryValue, includingIdentity: Bool = false
   ) -> Bool {
-    let full = canonical(path)
+    let full = controlSet(canonical(path))
     if isPerSessionKey(full) { return true }
     let singles = values + (includingIdentity ? [machineGuid] : [])
     for single in singles
-    where withView(single.key).contains(where: { RegistryPath.same($0, full) })
+    where withView(controlSet(single.key)).contains(where: { RegistryPath.same($0, full) })
       && RegistryPath.sameName(single.name, value.name)
     {
       return true
@@ -131,6 +131,18 @@ public enum PerSessionKeys {
   static func canonical(_ path: String) -> String {
     guard let (root, rest) = RegistryRoot.split(path) else { return path }
     return root.full(rest)
+  }
+
+  /// `HKLM\System\CurrentControlSet` is a link to `ControlSet001`, which Wine's
+  /// `system.reg` holds its keys under, so a path through the link is the set's
+  /// (docs/modules/wine.md § "Per-session and per-Mac keys" - CurrentControlSet is ControlSet001).
+  static func controlSet(_ path: String) -> String {
+    let link = "HKLM\\System\\CurrentControlSet"
+    let lower = path.lowercased()
+    guard lower == link.lowercased() || lower.hasPrefix(link.lowercased() + "\\") else {
+      return path
+    }
+    return "HKLM\\System\\ControlSet001" + path.dropFirst(link.count)
   }
 
   /// Packing's clean-up of the registry: every per-session and per-Mac key and value,

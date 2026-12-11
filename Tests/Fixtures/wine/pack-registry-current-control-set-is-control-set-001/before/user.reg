@@ -1,0 +1,30 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\User\\S-1-5-21-0-0-0-1000
+
+#arch=win64
+
+[Software\\Wine\\Fonts\\Cache] 1733900000
+#time=1db4a2f3c4d5e6f
+"Arial"="x"
+
+[Software\\Wine\\Fonts\\External Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Arial"="/Library/Fonts/Arial.ttf"
+
+[Software\\Wine\\Drivers\\winecoreaudio.drv\\devices] 1733900000
+#time=1db4a2f3c4d5e6f
+"x"="y"
+
+[Software\\Wine\\Mac Driver] 1733900000
+#time=1db4a2f3c4d5e6f
+"RetinaMode"="n"
+
+[Volatile Environment] 1733900000
+#time=1db4a2f3c4d5e6f
+"APPDATA"="C:\\users\\wrappa\\AppData\\Roaming"
+
+[Software\\Drift] 1733900000
+#time=1db4a2f3c4d5e6f
+"LastSave"="Z:\\Users\\builder\\Desktop\\save.dat"
+"Player"="wrappa"
+

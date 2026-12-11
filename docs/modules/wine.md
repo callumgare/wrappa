@@ -1169,7 +1169,10 @@ packing removes, and which a registry layer takes only by naming it
 `MachineGuid` (clarified 2026-12-11;
 written from what Wine is known to write, and to be checked against a
 real prefix once wrappa runs Wine). Each key goes with its subkeys and,
-under `Software`, its 32-bit view:
+under `Software`, its 32-bit view. A key under
+`HKLM\System\CurrentControlSet` is matched as the
+`HKLM\System\ControlSet001` key it links to, which is where Wine's
+`system.reg` keeps it (clarified 2026-12-12: found in a real prefix):
 
 | What | Keys, or values in a key |
 | --- | --- |

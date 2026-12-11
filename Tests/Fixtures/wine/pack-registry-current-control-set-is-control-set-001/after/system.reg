@@ -1,0 +1,30 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\Machine
+
+#arch=win64
+
+[Software\\Microsoft\\Cryptography] 1733900000
+#time=1db4a2f3c4d5e6f
+"Other"="kept"
+
+[Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Tahoma (TrueType)"="C:\\windows\\Fonts\\tahoma.ttf"
+
+[Software\\Wow6432Node\\Microsoft\\Windows NT\\CurrentVersion\\Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Tahoma (TrueType)"="C:\\windows\\Fonts\\tahoma.ttf"
+
+[System\\ControlSet001\\Services\\Tcpip\\Parameters] 1733900000
+#time=1db4a2f3c4d5e6f
+"SearchList"="kept"
+
+[System\\ControlSet001\\Enum\\Root\\LEGACY_X] 1733900000
+#time=1db4a2f3c4d5e6f
+"Kept"="1"
+
+[Software\\Drift] 1733900000
+#time=1db4a2f3c4d5e6f
+"InstallDir"="C:\\Program Files\\Drift"
+"Neighbour"="/Users/builder2/kept"
+
