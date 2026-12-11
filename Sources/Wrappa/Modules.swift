@@ -148,17 +148,13 @@ public struct Modules: Sendable {
     let (file, access): (URL, BuildRequest.Access)
     switch module {
     case .core(let name):
-      // docs/modules/overview.md § "Core modules" - a core module this wrappa doesn't
-      // have fails, saying so, as a USE of it does (and, for what looks like a file, how
+      // docs/modules/overview.md § "Core modules" - one the program using wrappa doesn't
+      // include fails, saying so, as a USE of it does (and, for what looks like a file, how
       // a file is written).
-      let file = name.contains("/") || name.lowercased().hasSuffix(".wrappfile")
-      throw WrappaError.problems([
-        Problem(
-          check: "unknown-module",
-          message: "\(name) is a core module's name, and this wrappa has no core module \(name)"
-            + (file ? ": a module's file is written ./\(name)" : ""),
-          location: nil)
-      ])
+      guard let source = wrappa.configuration.includedCoreModules[name.lowercased()] else {
+        throw WrappaError.problems([CoreModuleSource.notIncluded(name)])
+      }
+      (file, access) = (source.text.url, .init())
     case .path(let url, let given):
       (file, access) = (url, given)
     }
@@ -329,9 +325,9 @@ extension Wrappa {
     defer { try? FileManager.default.removeItem(at: temporary) }
     let shown = tool.implementation.shown
     let log = configuration.log
-    let process: HandlerProcess
+    let process: any HandlerChannel
     do {
-      process = try await HandlerProcess.start(
+      process = try await HandlerChannels.start(
         implementation: tool.implementation, sandbox: nil,
         // It finds an app's stores as the launcher does, from the account's home
         // (docs/extensions/extension-points.md § "REGISTER TOOL").
@@ -354,10 +350,10 @@ extension Wrappa {
           "params": .object(params), "temp": .string(temporary.path(percentEncoded: false)),
         ])
     } catch {
-      await process.end()
+      await process.endChannel()
       throw WrappaError(code: .toolFailed, summary: "the tool \(tool.name) failed: \(error)")
     }
-    await process.end()
+    await process.endChannel()
     if let error = answer.error {
       throw WrappaError(code: .toolFailed, summary: "the tool \(tool.name) failed: \(error)")
     }

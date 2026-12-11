@@ -66,7 +66,7 @@ package final class HandlerWatch: @unchecked Sendable {
   private let start: WatchStart
   private let lock = NSLock()
   private var triggers: [JSONValue] = []
-  private var process: HandlerProcess?
+  private var process: (any HandlerChannel)?
   private var watchID: String?
   private var unwatched = false
   private var unwatchSent = false
@@ -96,7 +96,7 @@ package final class HandlerWatch: @unchecked Sendable {
   /// Its signal is disarmed: `unwatch` is sent, once, to the process handling its
   /// `watch`, unless that has ended already.
   package func unwatch() {
-    let ready = lock.withLock { () -> (HandlerProcess, String)? in
+    let ready = lock.withLock { () -> ((any HandlerChannel), String)? in
       guard !unwatched else { return nil }
       unwatched = true
       guard !watchEnded, let process, let watchID else { return nil }
@@ -118,9 +118,9 @@ package final class HandlerWatch: @unchecked Sendable {
   private var isUnwatched: Bool { lock.withLock { unwatched } }
 
   private func run() async {
-    let process: HandlerProcess
+    let process: any HandlerChannel
     do {
-      process = try await HandlerProcess.start(
+      process = try await HandlerChannels.start(
         implementation: start.implementation, sandbox: start.sandbox.map(HandlerSandbox.step),
         environment: start.environment, log: start.output,
         temporaryRoot: start.temporaryRoot, helloTimeLimit: start.helloLimit)
@@ -133,7 +133,7 @@ package final class HandlerWatch: @unchecked Sendable {
       return unwatched
     }
     if early {
-      await process.end()
+      await process.endChannel()
       return
     }
     var properties: [String: JSONValue] = [
@@ -156,7 +156,7 @@ package final class HandlerWatch: @unchecked Sendable {
       if !isUnwatched { fail("its watch failed: \(error)") }
     }
     // An unwatch sent ends the process once it's answered and this is.
-    if !watchHasEnded() { await process.end() }
+    if !watchHasEnded() { await process.endChannel() }
   }
 
   /// Its `watch` is answered, or has failed: no `unwatch` is sent after this. Whether one
@@ -171,7 +171,7 @@ package final class HandlerWatch: @unchecked Sendable {
   /// The `watch`'s id, given once all of it is written: an `unwatch` asked for before
   /// then is sent now, so it never goes ahead of its `watch`, unless the watch has
   /// ended already (docs/extensions/extension-protocol.md § "Watching").
-  private func assigned(_ id: String, _ process: HandlerProcess) {
+  private func assigned(_ id: String, _ process: any HandlerChannel) {
     if unwatchesOnAssignment(id) { sendUnwatch(process, id) }
   }
 
@@ -187,7 +187,7 @@ package final class HandlerWatch: @unchecked Sendable {
 
   /// docs/extensions/extension-protocol.md § "Watching" - one that doesn't answer within
   /// its time is ended as a process wrappa stops is, with a warning, failing nothing.
-  private func sendUnwatch(_ process: HandlerProcess, _ id: String) {
+  private func sendUnwatch(_ process: any HandlerChannel, _ id: String) {
     let start = self.start
     let task = Task {
       do {
@@ -208,7 +208,7 @@ package final class HandlerWatch: @unchecked Sendable {
           "the watchable \(start.name)'s handler didn't answer unwatch within "
             + "\(Self.shown(start.unwatchLimit)), so it was ended: \(error)")
       }
-      await process.end()
+      await process.endChannel()
     }
     lock.withLock { unwatching = task }
   }

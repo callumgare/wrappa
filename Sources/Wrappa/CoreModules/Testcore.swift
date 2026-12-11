@@ -1,0 +1,27 @@
+// Written by Scripts/rebuild-core-modules from Tests/CoreModules/testcore. Don't edit.
+#if DEBUG
+  import WrappaExtensionKit
+  import WrappaTestcoreHandlers
+
+  /// testcore: a core module only tests have, in debug builds
+  /// (docs/implementation-notes.md § "Testing core modules").
+  @_spi(Testing) public enum Testcore: CoreModule {
+    public static let source = CoreModuleSource(
+      name: "testcore", wrappfile: wrappfile, revision: "8ded786613bfe153",
+      handlers: TestcoreHandlers.handlers, uses: [])
+
+    static let wrappfile = #"""
+      # testcore: a core module only tests have, its handlers in
+      # Tests/WrappaTestcoreHandlers (docs/implementation-notes.md § "Testing core modules").
+      REGISTER INSTRUCTION stamp ./Handlers/
+      REGISTER INSTRUCTION peek ./Handlers/
+      REGISTER INSTRUCTION fetch ./Handlers/
+      REGISTER COMMAND-RUNNER --match=^tc\s ./Handlers/
+      REGISTER PATH-SCHEME tc ./Handlers/
+      REGISTER EDITOR --option=shout ./Handlers/
+      REGISTER MOUNT-TYPE scratch ./Handlers/
+      REGISTER WATCHABLE TICKS ./Handlers/
+      REGISTER TOOL echo ./Handlers/
+      """#
+  }
+#endif

@@ -89,10 +89,12 @@ final class HandlerHost: Sendable {
     let log = log
     return HandlerPool(timeLimit: limits.asking) { implementation, sandbox in
       let shown = implementation.shown
-      let process = try await HandlerProcess.start(
+      let process = try await HandlerChannels.start(
         implementation: implementation, sandbox: sandbox, environment: [:],
         log: { line in log(.info, "\(shown): \(line)") }, helloTimeLimit: limits.hello)
-      log(.debug, "\(shown): started, as process \(process.pid)")
+      log(
+        .debug,
+        "\(shown): started" + (process.processID.map { ", as process \($0)" } ?? ", in-process"))
       return process
     }
   }
@@ -263,7 +265,8 @@ extension Wrappa {
       return try HandlerImplementation.read(
         path: path, checksum: checksum, folder: folder, access: planning,
         arch: (configuration.mac ?? Mac.this).arch, searchPath: configuration.searchPath.folders,
-        copies: handlers.copies)
+        copies: handlers.copies,
+        core: configuration.includedCoreModules.values.map(\.handlerSet))
     } catch {
       throw WrappaError.problems([error.problem])
     }

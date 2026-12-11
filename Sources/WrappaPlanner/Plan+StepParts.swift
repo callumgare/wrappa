@@ -3,41 +3,6 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A code instruction's program, as the app holds it: in `Resources/wrappa/handlers/`, in a
-/// folder named by its SHA-256 (docs/building/planning.md § "Its schema").
-public struct PlannedHandler: Sendable, Hashable {
-  /// Its path in the app, from `Contents/`.
-  public var program: String
-  /// Its SHA-256, in hex: the file that runs, which the app's copy is named by.
-  public var sha256: String
-  /// What runs it when the app is built: the implementation its `REGISTER` read. Nil in
-  /// a plan read back from JSON, which names only the app's copy.
-  package var implementation: HandlerImplementation?
-
-  public init(program: String, sha256: String) {
-    self.program = program
-    self.sha256 = sha256
-  }
-
-  package init(program: String, sha256: String, implementation: HandlerImplementation?) {
-    self.program = program
-    self.sha256 = sha256
-    self.implementation = implementation
-  }
-
-  var json: JSONValue { ["program": .string(program), "sha256": .string(sha256)] }
-
-  /// Two are the same handler when the app holds the same copy, however it was read.
-  public static func == (left: PlannedHandler, right: PlannedHandler) -> Bool {
-    left.program == right.program && left.sha256 == right.sha256
-  }
-
-  public func hash(into hasher: inout Hasher) {
-    hasher.combine(program)
-    hasher.combine(sha256)
-  }
-}
-
 /// An execute step: the input its handler's `execute` is sent, what `wrappa plan` calls
 /// it, what its work needs and the instructions it calls, each planned
 /// (docs/extensions/extension-protocol.md § "Steps").

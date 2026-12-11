@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaValues
@@ -210,8 +211,9 @@ extension LaunchSession {
     let number = stepsStarted
     let temp = try handlerTemp(number, at: step)
     let stop = step.json["stop"].flatMap { $0 == .null ? nil : $0 }
-    let program = handler["program"]?.stringValue ?? ""
-    let executable = settings.app.contents.appending(path: program)
+    guard let executable = try launchHandler(handler, at: step) else {
+      throw failure(step, "its handler isn't in the app")
+    }
     let (log, environment) = (self.log, environment(step: number))
     let runner = RunnerProcess(
       stopInput: stop, stopLimit: .seconds(60), container: nil,
@@ -335,7 +337,7 @@ extension LaunchSession {
   /// The runner's `stop`, sent to a fresh process of the app's copy of its handler, in the
   /// `launch` phase; answered once the process has ended.
   static func askStop(
-    _ executable: URL, input: JSONValue, pid: pid_t, temp: URL,
+    _ executable: HandlerImplementation, input: JSONValue, pid: pid_t, temp: URL,
     environment: [String: String], log: LaunchLog?
   ) async throws {
     let folder = temp.appending(path: "stop-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -354,7 +356,7 @@ extension LaunchSession {
       fetch: { _, _, _ in throw ExecuteFailed("a stop downloads nothing") },
       trigger: { _, _ in })
     try await ExecuteWork.run(
-      .executable(executable), request: request, sandbox: nil, environment: environment,
+      executable, request: request, sandbox: nil, environment: environment,
       responder: responder, output: { _, line in log?.line("stop: \(line)") })
   }
 

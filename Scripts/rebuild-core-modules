@@ -1,0 +1,224 @@
+#!/bin/zsh
+# Writes the Swift wrappa compiles its core modules into, from each module's folder: its
+# Wrappfile, <name>.wrappfile, and module.json, which names its handlers' target folder
+# ("handlers") and what else its revision covers ("revision-sources"). See
+# docs/implementation-notes.md § "Core modules: generated Swift".
+#
+#   Modules/<name>/          a core module wrappa ships: its CoreModule type is written to
+#                            Sources/Wrappa<Name>/<Name>.swift, a product of its own
+#   Tests/CoreModules/<name>/  a core module only tests have (testcore): its CoreModule
+#                            type is written into Wrappa, for debug builds only
+#
+# Every module's handlers are listed in Sources/WrappaCoreModules/CoreModuleTable.swift,
+# which the launcher serves them from. A module's revision is a hash of its folder, its
+# handlers' folder and its revision-sources, each path and its contents, sorted by path:
+# what its handlers are compiled from and against. Its Wrappfile must register every
+# handler at ./Handlers/, with no --checksum.
+#
+#   Scripts/rebuild-core-modules            writes the generated files
+#   Scripts/rebuild-core-modules --check    exits non-zero if any written file is stale
+set -euo pipefail
+cd "${0:A:h}/.."
+
+table_file=Sources/WrappaCoreModules/CoreModuleTable.swift
+
+# A folder list's hash: each file's path and contents, sorted by path. Dotfiles are left
+# out (.DS_Store).
+folders_hash() {
+  local file
+  find "$@" -type f ! -name '.*' | LC_ALL=C sort | while IFS= read -r file; do
+    printf '%s\0' "$file"
+    cat "$file"
+  done | shasum -a 256 | cut -c1-16
+}
+
+# A value of module.json, as text; empty when it has none.
+json_value() {
+  plutil -extract "$2" raw -o - "$1" 2>/dev/null || true
+}
+
+# A list in module.json, one item a line.
+json_list() {
+  local count index
+  count=$(plutil -extract "$2" raw -o - "$1" 2>/dev/null || print 0)
+  for ((index = 0; index < count; index++)); do
+    plutil -extract "$2.$index" raw -o - "$1"
+  done
+}
+
+# A module's name as a Swift type's: testcore is Testcore, some-thing SomeThing.
+type_name() {
+  local part result=""
+  for part in ${(s:-:)1}; do
+    result+="${(U)part[1]}${part[2,-1]}"
+  done
+  print -r -- "$result"
+}
+
+fail() {
+  print -u2 "error: $1"
+  exit 1
+}
+
+# The core modules a Wrappfile USEs: a USE's first word that isn't an option or a file.
+uses_of() {
+  local line word
+  { grep -E '^[[:space:]]*USE[[:space:]]' "$1" || true; } | while IFS= read -r line; do
+    for word in ${=line}; do
+      [[ $word == USE || $word == --* ]] && continue
+      [[ $word == ./* || $word == ../* || $word == /* ]] || print -r -- "${(L)word}"
+      break
+    done
+  done
+}
+
+# Checks every REGISTER of a handler names ./Handlers/, with no --checksum.
+check_registers() {
+  local file=$1 line word
+  grep -nE '^[[:space:]]*REGISTER[[:space:]]+(INSTRUCTION|UNPACKER|PATH-SCHEME|EDITOR|COMMAND-RUNNER|MOUNT-TYPE|TOOL|WATCHABLE)\b' "$file" | while IFS= read -r line; do
+    [[ $line == *--checksum* ]] && fail "$file:${line%%:*}: a core module's REGISTER has no --checksum"
+    # A REGISTER of a handler that's a block, or one with --to, names no path.
+    [[ $line == *--to=* || $line == *"{"* ]] && continue
+    [[ ${line##* } == ./Handlers/ ]] || fail "$file:${line%%:*}: a core module registers its handlers at ./Handlers/"
+  done
+}
+
+# Writes the generated files into a folder: the table and each module's type.
+generate() {
+  local out=$1 folder name type handlers revision sources debug file uses use
+  local -a table_imports table_sets
+  mkdir -p $out/${table_file:h}
+  for folder in Modules/*(N/) Tests/CoreModules/*(N/); do
+    name=${folder:t}
+    type=$(type_name $name)
+    file=$folder/$name.wrappfile
+    [[ -f $file ]] || fail "$folder has no $name.wrappfile"
+    [[ -f $folder/module.json ]] || fail "$folder has no module.json"
+    handlers=$(json_value $folder/module.json handlers)
+    [[ -n $handlers && -d $handlers ]] || fail "$folder/module.json names no handlers folder"
+    sources=(${(f)"$(json_list $folder/module.json revision-sources)"})
+    revision=$(folders_hash $folder $handlers $sources)
+    check_registers $file
+    grep -q '"""#' $file && fail "$file holds \"\"\"#, which its Swift can't"
+    uses=(${(f)"$(uses_of $file)"})
+    debug=false
+    [[ $folder == Tests/* ]] && debug=true
+    $debug && (( ${#uses} > 0 )) && fail "$folder: a module only tests have uses no other"
+    local handler_module=${handlers:t}
+    local set="CoreHandlerSet(
+        module: \"$name\", path: \"./Handlers/\", revision: \"$revision\",
+        handlers: ${type}Handlers.handlers)"
+    if $debug; then
+      table_imports+=("#if DEBUG
+  import $handler_module
+#endif")
+      table_sets+=("    #if DEBUG
+      sets.append(
+        $set)
+    #endif")
+      mkdir -p $out/Sources/Wrappa/CoreModules
+      {
+        print -r -- "// Written by Scripts/rebuild-core-modules from $folder. Don't edit."
+        print -r -- "#if DEBUG"
+        print -r -- "  import WrappaExtensionKit"
+        print -r -- "  import $handler_module"
+        print
+        print -r -- "  /// $name: a core module only tests have, in debug builds"
+        print -r -- "  /// (docs/implementation-notes.md § \"Testing core modules\")."
+        print -r -- "  @_spi(Testing) public enum $type: CoreModule {"
+        print -r -- "    public static let source = CoreModuleSource("
+        print -r -- "      name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
+        print -r -- "      handlers: ${type}Handlers.handlers, uses: [])"
+        print
+        print -r -- "    static let wrappfile = #\"\"\""
+        cat $file
+        print -r -- "\"\"\"#"
+        print -r -- "  }"
+        print -r -- "#endif"
+      } >$out/Sources/Wrappa/CoreModules/$type.swift
+    else
+      table_imports+=("import $handler_module")
+      table_sets+=("    sets.append(
+      $set)")
+      mkdir -p $out/Sources/Wrappa$type
+      {
+        print -r -- "// Written by Scripts/rebuild-core-modules from $folder. Don't edit."
+        print -r -- "import Wrappa"
+        print -r -- "import $handler_module"
+        for use in $uses; do print -r -- "import Wrappa$(type_name $use)"; done
+        print
+        print -r -- "/// The core module $name (docs/modules/$name.md)."
+        print -r -- "public enum $type: CoreModule {"
+        print -r -- "  public static let source = CoreModuleSource("
+        print -r -- "    name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
+        print -r -- "    handlers: ${type}Handlers.handlers,"
+        print -r -- "    uses: [${(j:, :)${uses/%/.self}}])"
+        print
+        print -r -- "  static let wrappfile = #\"\"\""
+        cat $file
+        print -r -- "\"\"\"#"
+        print -r -- "}"
+      } >$out/Sources/Wrappa$type/$type.swift
+    fi
+  done
+  {
+    print -r -- "// Written by Scripts/rebuild-core-modules. Don't edit."
+    print -r -- "import WrappaCoreInstructions"
+    local import
+    for import in $table_imports; do print -r -- "$import"; done
+    print
+    print -r -- "/// Every core module's handlers wrappa has, by module: what the launcher serves a"
+    print -r -- "/// plan's core handlers from, and checks their revision against"
+    print -r -- "/// (docs/extensions/executable-handlers.md § \"In a launch\")."
+    print -r -- "package enum CoreModuleTable {"
+    print -r -- "  package static var handlers: CoreHandlerTable {"
+    print -r -- "    var sets: [CoreHandlerSet] = []"
+    local entry
+    for entry in $table_sets; do print -r -- "$entry"; done
+    print -r -- "    return CoreHandlerTable(sets)"
+    print -r -- "  }"
+    print -r -- "}"
+  } >$out/$table_file
+}
+
+# The files it writes, as paths from the repository's root.
+generated_files() {
+  (cd $1 && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
+}
+
+scratch=$(mktemp -d)
+trap 'rm -rf $scratch' EXIT
+generate $scratch
+# Formatted as Scripts/format formats them, so they're compared as checked in.
+if command -v swift >/dev/null; then
+  swift format format --in-place --configuration .swift-format \
+    ${(f)"$(cd $scratch && find . -name '*.swift' | sed "s|^\.|$scratch|")"} 2>/dev/null || true
+fi
+
+case "${1:-}" in
+  --check)
+    stale=0
+    for file in ${(f)"$(generated_files $scratch)"}; do
+      if ! cmp -s $scratch/$file $file; then
+        print -u2 "error: $file is stale: run Scripts/rebuild-core-modules"
+        stale=1
+      fi
+    done
+    (( stale == 0 )) && print "the core modules' generated Swift is current"
+    exit $stale
+    ;;
+  "") ;;
+  *)
+    print -u2 "usage: Scripts/rebuild-core-modules [--check]"
+    exit 2
+    ;;
+esac
+
+for file in ${(f)"$(generated_files $scratch)"}; do
+  mkdir -p ${file:h}
+  if ! cmp -s $scratch/$file $file; then
+    cp $scratch/$file $file
+    print "wrote $file"
+  fi
+done
+print "the core modules' generated Swift is current"

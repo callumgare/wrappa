@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import WrappaCoreInstructions
 import WrappaExecutor
 import WrappaExtensionKit
 import WrappaRuntime
@@ -28,6 +29,9 @@ package struct LaunchSettings: Sendable {
   /// How often the windows are read while the loading window waits for the first
   /// (docs/implementation-notes.md § "The launcher's windows").
   package var windowPoll: Duration = .milliseconds(100)
+  /// The core modules' handlers the launcher has, which a plan's core handlers are served
+  /// from (docs/extensions/executable-handlers.md § "In a launch").
+  package var coreHandlers = CoreHandlerTable([])
 
   package init(app: LaunchApp, roots: Roots, environment: [String: String]) {
     self.app = app

@@ -47,10 +47,10 @@ extension HandlerResponder {
 
 /// Asks one handler process, giving the whole response.
 package struct HandlerClient: Sendable {
-  package let process: HandlerProcess
+  package let process: any HandlerChannel
   package var timeLimit: Duration?
 
-  package init(process: HandlerProcess, timeLimit: Duration? = nil) {
+  package init(process: any HandlerChannel, timeLimit: Duration? = nil) {
     self.process = process
     self.timeLimit = timeLimit
   }
@@ -90,7 +90,7 @@ package struct HandlerClient: Sendable {
 /// (docs/implementation-notes.md § "A handler's socket" - a pool for each operation).
 package actor HandlerPool {
   package typealias Starter =
-    @Sendable (HandlerImplementation, HandlerSandbox?) async throws -> HandlerProcess
+    @Sendable (HandlerImplementation, HandlerSandbox?) async throws -> any HandlerChannel
 
   private struct Key: Hashable {
     var implementation: HandlerImplementation
@@ -99,9 +99,9 @@ package actor HandlerPool {
 
   private let start: Starter
   private let timeLimit: Duration?
-  private var idle: [Key: [HandlerProcess]] = [:]
+  private var idle: [Key: [any HandlerChannel]] = [:]
   /// The processes it started that it hasn't begun to end.
-  private var live: [ObjectIdentifier: HandlerProcess] = [:]
+  private var live: [ObjectIdentifier: any HandlerChannel] = [:]
   /// Those it's ending, until they've ended: closing waits for them too.
   private var ending: [ObjectIdentifier: Task<Void, Never>] = [:]
   /// How many it's starting: one started as it closes is ended before closing returns.
@@ -163,7 +163,7 @@ package actor HandlerPool {
   }
 
   /// The process a request for `key` is sent to, started if none is waiting.
-  private func take(_ key: Key) async throws -> HandlerProcess {
+  private func take(_ key: Key) async throws -> any HandlerChannel {
     guard !closed else { throw CancellationError() }
     try Task.checkCancellation()
     // Any that ended while idle are done with.
@@ -194,7 +194,7 @@ package actor HandlerPool {
     return process
   }
 
-  private func give(_ process: HandlerProcess, back key: Key) {
+  private func give(_ process: any HandlerChannel, back key: Key) {
     if process.isOpen && !closed {
       idle[key, default: []].append(process)
     } else {
@@ -203,12 +203,12 @@ package actor HandlerPool {
   }
 
   /// Ends a process, in the background, and forgets it once it's ended.
-  private func retire(_ process: HandlerProcess) {
+  private func retire(_ process: any HandlerChannel) {
     let id = ObjectIdentifier(process)
     live[id] = nil
     guard ending[id] == nil else { return }
     ending[id] = Task {
-      await process.end()
+      await process.endChannel()
       await self.forget(id)
     }
   }

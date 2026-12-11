@@ -199,7 +199,7 @@ extension Program {
   static func load(
     _ wrappfile: URL, text: String, request: PlanningRequest
   ) async -> Program {
-    var first = load(wrappfile, text: text, access: request.access)
+    var first = load(wrappfile, text: text, access: request.access, cores: request.coreModules)
     let registers = first.codeRegisters()
     // docs/extensions/extension-protocol.md § "The actions" - a mount type's and a
     // watchable's signatures are asked once, before anything uses them.
@@ -217,7 +217,8 @@ extension Program {
       code.registrations[key] = registration
       if let problem { code.problems.append(problem) }
     }
-    var program = load(wrappfile, text: text, access: request.access, code: code)
+    var program = load(
+      wrappfile, text: text, access: request.access, code: code, cores: request.coreModules)
     program.problems += code.problems
     return program
   }
@@ -250,7 +251,7 @@ extension Program {
       implementation = try HandlerImplementation.read(
         path: path, checksum: Self.checksum(of: node), folder: file.folder,
         access: request.access, arch: request.mac.arch, searchPath: request.searchPath,
-        copies: request.handlerCopies)
+        copies: request.handlerCopies, core: request.coreHandlers)
     } catch {
       let problem = Problem(
         check: error.check, message: error.message, location: words[1].location)

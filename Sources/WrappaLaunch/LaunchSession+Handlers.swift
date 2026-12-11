@@ -99,11 +99,10 @@ extension LaunchSession {
     context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil,
     provider: Provider? = nil, providerName: String = "", asides: SetAsides? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
-    guard let program = handler["program"]?.stringValue else {
+    guard let implementation = try launchHandler(handler, at: node) else {
       throw failure(node, "its handler isn't in the app")
     }
     let input = try filledIn(node)
-    let executable = settings.app.contents.appending(path: program)
     let json = node.json
     let needs = json["needs"] ?? [:]
     let granted = try granted(needs, at: node)
@@ -159,7 +158,7 @@ extension LaunchSession {
     }
     request.context = context
     let log = self.log
-    log?.line("\(named) started its handler, \(program)")
+    log?.line("\(named) started its handler, \(implementation.shown)")
     let environment = environment(step: number)
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let handed { sparing = { Set(handed.handedMembers()) } }
@@ -167,7 +166,7 @@ extension LaunchSession {
       if let hooks { await responder.hook(hooks) }
       if let setAside { await responder.allowSetAside(setAside) }
       _ = try await ExecuteWork.run(
-        .executable(executable), request: request, sandbox: nil, environment: environment,
+        implementation, request: request, sandbox: nil, environment: environment,
         responder: responder, output: { _, line in log?.line("\(named): \(line)") },
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing)
@@ -186,10 +185,15 @@ extension LaunchSession {
         shared: settings.roots.sharedDownloads, accountCaches: settings.roots.accountCaches),
       access: Access(paths: [], requests: ["*"]), userAgent: "wrappa-launcher")
     for handling in json["handled-by"]?.arrayValue ?? [] {
-      guard handling["point"] == "path-scheme", let url = handling["url"]?.stringValue,
-        let scheme = handling["handler"]?["program"]?.stringValue
+      guard handling["point"] == "path-scheme", let url = handling["url"]?.stringValue
       else { continue }
-      let program = settings.app.contents.appending(path: scheme)
+      let found = launchHandler(handling["handler"])
+      guard case .success(let named) = found, let program = named else {
+        if case .failure(let unusable) = found {
+          downloader.handlers[url] = { _ in throw unusable }
+        }
+        continue
+      }
       downloader.handlers[url] = { file in
         try await self.schemeDownload(
           url, program: program, handling: handling, into: file, temp: temp,
@@ -304,7 +308,8 @@ extension LaunchSession {
   /// answers, which must be its own in that folder, moved to where wrappa takes it from.
   /// docs/extensions/extension-protocol.md § "A path scheme that downloads"
   func schemeDownload(
-    _ url: String, program: URL, handling: JSONValue, into file: URL, temp: URL,
+    _ url: String, program: HandlerImplementation, handling: JSONValue, into file: URL,
+    temp: URL,
     environment: [String: String],
     fetch: @escaping @Sendable (String, String?) async throws -> URL
   ) async throws {
@@ -324,7 +329,7 @@ extension LaunchSession {
       $0.append($0.last! + Int($1["nodes"]?.numberValue ?? 1))
     }
     let answer = try await ExecuteWork.run(
-      .executable(program), request: request, sandbox: nil, environment: environment,
+      program, request: request, sandbox: nil, environment: environment,
       responder: ExecuteResponder(
         rules: ExecuteRules(
           calls: declared.map { .object(($0.objectValue ?? [:]).filter { $0.key != "nodes" }) },

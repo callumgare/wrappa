@@ -1,0 +1,151 @@
+import Foundation
+
+// What a core module's handlers get that a third party's can't: their work run in-process,
+// held to their needs by code rather than a sandbox, and the capabilities only wrappa's own
+// code is given (docs/isolation.md § "Executable handlers' sandbox" - a core module's
+// handlers run inside wrappa, and wrappa's code holds them to their needs). Package
+// access, never the kit's public API (docs/implementation-notes.md § "The package's
+// layers").
+
+/// What runs a core module's work's programs, in-process: in the step's sandbox at build,
+/// unsandboxed at launch, their output the step's (docs/isolation.md § "Executable
+/// handlers' sandbox").
+package protocol CoreWorkHost: Sendable {
+  /// Runs a program, starting in `folder`, with exactly `environment`, and waits for it;
+  /// its exit status, or 128 plus the signal that ended it.
+  func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL
+  ) async throws -> Int32
+  /// Starts a program as `runProgram` does, but doesn't wait for it.
+  func startProgram(
+    _ executable: String, arguments: [String], environment: [String: String], in folder: URL
+  ) async throws -> CoreStartedProgram
+  /// A line in the step's log, as a program's standard error is.
+  func log(_ line: String)
+}
+
+/// A program a core module's work started: its pid, and its end.
+package struct CoreStartedProgram: Sendable {
+  package let pid: Int32
+  private let ending: @Sendable () async -> Int32
+
+  package init(pid: Int32, exit: @escaping @Sendable () async -> Int32) {
+    self.pid = pid
+    ending = exit
+  }
+
+  /// Waits for it to end: its exit status, or 128 plus the signal that ended it.
+  package func exit() async -> Int32 { await ending() }
+}
+
+/// What carries a core module's handler's own requests to wrappa, in-process, with what
+/// runs its programs.
+package protocol HostingPeer: HandlerPeer {
+  var host: any CoreWorkHost { get }
+}
+
+/// What a core module's work is given beside a third party's `StepContext`. Only wrappa
+/// serves a type with one; a program built from the same source gets a plain context, so
+/// its code asks `step as? CoreModuleStepContext` and does without it otherwise.
+package protocol CoreModuleStepContext: StepContext {
+  /// Starts a program as `runProgram` does, in the step's sandbox at build, without
+  /// waiting for it: a command runner's process.
+  func startProgram(_ executable: String, arguments: [String], environment: [String: String])
+    async throws -> CoreStartedProgram
+  /// A line in the step's log.
+  func log(_ line: String)
+}
+
+/// A core module's work context: a work context whose reach outside the tree is checked
+/// against its step's needs as granted, at build, as its code isn't sandboxed; whose
+/// programs run through the host (docs/isolation.md § "Executable handlers' sandbox").
+final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked Sendable {
+  private let host: any CoreWorkHost
+
+  init(
+    phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,
+    peer: any HandlerPeer, host: any CoreWorkHost
+  ) {
+    self.host = host
+    super.init(
+      phase: phase, usedIn: usedIn, folder: folder, tree: tree, granted: granted, peer: peer)
+  }
+
+  /// Held at build: a launch is unsandboxed, as a program's is
+  /// (docs/isolation.md § "At launch").
+  private var holds: Bool { phase == .build }
+
+  override func fsAccess(_ path: String, checksum: String?) async throws -> URL {
+    let url = try await super.fsAccess(path, checksum: checksum)
+    guard holds else { return url }
+    let wanted = Self.real(url)
+    let declared = (grantedItems("fs-access")).compactMap { item -> String? in
+      guard let declared = item["path"]?.stringValue else { return nil }
+      return Self.real(resolved(declared))
+    }
+    guard
+      declared.contains(where: {
+        wanted == $0 || wanted.hasPrefix($0.hasSuffix("/") ? $0 : $0 + "/")
+      })
+    else {
+      throw Refusal(
+        "its work asked to read \(path), which its step didn't declare (fs-access): a core "
+          + "module's code is held to what it declared")
+    }
+    return url
+  }
+
+  override func fsAccess(program: String) async throws {
+    guard holds else { return }
+    let declared = grantedItems("fs-access").contains {
+      $0["program"]?.stringValue == program || $0["found"]?.stringValue == program
+    }
+    guard declared else {
+      throw Refusal(
+        "its work asked to run \(program), which its step didn't declare (fs-access): a core "
+          + "module's code is held to what it declared")
+    }
+  }
+
+  override func networkAccess(_ url: String, checksum: String?) async throws {
+    guard holds else { return }
+    guard grantedItems("network-access").contains(where: { $0["url"]?.stringValue == url }) else {
+      throw Refusal(
+        "its work asked to reach \(url), which its step didn't declare (network-access): a "
+          + "core module's code is held to what it declared")
+    }
+  }
+
+  override func runProgram(
+    _ executable: String, arguments: [String], environment: [String: String]
+  ) async throws -> Int32 {
+    try await host.runProgram(
+      executable, arguments: arguments, environment: environment, in: workingFolder)
+  }
+
+  func startProgram(_ executable: String, arguments: [String], environment: [String: String])
+    async throws -> CoreStartedProgram
+  {
+    try await host.startProgram(
+      executable, arguments: arguments, environment: environment, in: workingFolder)
+  }
+
+  func log(_ line: String) {
+    host.log(line)
+  }
+
+  /// Where its programs start: the tree, or for a download, which has none, the host's
+  /// own folder (its `temp`).
+  private var workingFolder: URL {
+    (try? tree()) ?? FileManager.default.temporaryDirectory
+  }
+
+  private func grantedItems(_ need: String) -> [JSONValue] {
+    grantedNeeds[need]?.arrayValue ?? []
+  }
+
+  /// A path as the kernel sees it: links resolved, `/var` as `/private/var`.
+  private static func real(_ url: URL) -> String {
+    url.standardizedFileURL.resolvingSymlinksInPath().path(percentEncoded: false)
+  }
+}

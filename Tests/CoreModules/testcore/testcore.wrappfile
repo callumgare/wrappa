@@ -1,0 +1,11 @@
+# testcore: a core module only tests have, its handlers in
+# Tests/WrappaTestcoreHandlers (docs/implementation-notes.md § "Testing core modules").
+REGISTER INSTRUCTION stamp ./Handlers/
+REGISTER INSTRUCTION peek ./Handlers/
+REGISTER INSTRUCTION fetch ./Handlers/
+REGISTER COMMAND-RUNNER --match=^tc\s ./Handlers/
+REGISTER PATH-SCHEME tc ./Handlers/
+REGISTER EDITOR --option=shout ./Handlers/
+REGISTER MOUNT-TYPE scratch ./Handlers/
+REGISTER WATCHABLE TICKS ./Handlers/
+REGISTER TOOL echo ./Handlers/

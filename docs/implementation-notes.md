@@ -347,13 +347,14 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   its own product's target (`Sources/Wrappa<Name>/`), its Wrappfile
   embedded as a raw string with enough `#`s that the file can't end it,
   its name, its file (`wine`, for messages: `wine:12`) and the core modules
-  its `USE`s name; and `Sources/WrappaCoreModules/CoreHandlerTable.swift`,
+  its `USE`s name; and `Sources/WrappaCoreModules/CoreModuleTable.swift`,
   every module's handler folder with its kit types and revision, which the
-  builder serves `.core` handlers from and the launcher checks a plan's
-  revision against.
-- **`revision` is a hash of the handler target's folder and what it
-  compiles against** (the kit, the module's library: `module.json`'s
-  `revision-sources`), so a change to `WineKit` changes it. A layer's key
+  launcher serves `.core` handlers from and checks a plan's revision
+  against (the builder serves them from the `CoreModule`s it's given).
+- **`revision` is a hash of the module's folder, its handler target's
+  folder (`module.json`'s `handlers`) and what it compiles against** (the
+  kit, the module's library: `module.json`'s `revision-sources`), so a
+  change to `WineKit` changes it. A layer's key
   holds it, as well as the builder's revision, which changes with any of
   wrappa: coarser than the spec allows, so nothing goes stale either way.
 - **The script checks each `REGISTER` path** in a module's Wrappfile is

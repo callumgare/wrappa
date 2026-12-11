@@ -3,14 +3,18 @@ import Testing
 // The handlers/ runner (Tests/Fixtures/README.md, under `handlers/`), driving a handler
 // through `Wrappa`'s handler hooks (`handlerImplementation`, `handlerAsking`, the one the
 // planner asks through, and `endHandlers`) and the kit's `HandlerServer` in-process.
+import WrappaCoreInstructions
+import WrappaExecutor
 import WrappaExtensionKit
 import WrappaTestHandlerTypes
 import WrappaTestSupport
+import WrappaTestcoreHandlers
 
-@testable import Wrappa
+@_spi(Testing) @testable import Wrappa
 
 /// Spec-first cases for executable handlers and the extension protocol: what wrappa sends
-/// and concludes (`"do": "ask"`, a watch: `"watch"`), and what the kit answers (`"kit"`).
+/// and concludes (`"do": "ask"`, a watch: `"watch"`), and what the kit answers (`"kit"`),
+/// testcore's handlers too, as a program and as a core module's are served (`"core"`).
 @Suite struct HandlerFixtureTests {
   @Test(arguments: try readyFixtures(in: "handlers"))
   func handlersAsTheSpecSays(fixture original: FixtureCase) async throws {
@@ -19,8 +23,10 @@ import WrappaTestSupport
     switch info["do"] {
     case .string("ask")?: try await HandlerAskCase(original: original).run()
     case .string("kit")?: try await HandlerKitCase(original: original, info: info).run()
+    case .string("core")?:
+      try await HandlerKitCase(original: original, info: info, testcore: true).run()
     case .string("watch")?: try await HandlerWatchCase(original: original).run()
-    default: Issue.record("\(original.name): `do` is ask, kit or watch")
+    default: Issue.record("\(original.name): `do` is ask, kit, core or watch")
     }
   }
 }
@@ -312,89 +318,5 @@ final class LogLines: @unchecked Sendable {
         "message": .string(entry.message),
       ])
     }
-  }
-}
-
-/// A `"do": "kit"` case: the exchange played with the test handler's kit types, as a
-/// program and in-process, matching the same lines either way.
-struct HandlerKitCase {
-  let original: FixtureCase
-  let info: WrappaTestSupport.JSONValue
-
-  func run() async throws {
-    let work = try temporaryFolder("kit")
-    defer { FixtureTree.remove(work) }
-    for folder in ["tree", "temp"] {
-      try FileManager.default.createDirectory(
-        at: work.appending(path: folder), withIntermediateDirectories: true)
-    }
-    let placeholders = ["$WORK": work.path(percentEncoded: false).trimmingSuffix("/")]
-    let exchange = try Exchange.read(original.file("exchange.jsonl"))
-      .map { $0.replacing(placeholders) }
-    var transports = ["program", "in-process"]
-    if case .array? = info["transports"] { transports = info["transports"]!.strings }
-
-    if transports.contains("program") {
-      let handler = try HandlerDriver(
-        program: try testHandlerProgram().path(percentEncoded: false))
-      let difference = try handler.play(exchange)
-      #expect(difference == nil, "as a program: \(difference!)\n\(handler.standardError)")
-      if case .string(let status)? = info["exit-status"] {
-        #expect(handler.waitForExit() == status, "\(handler.standardError)")
-      }
-    }
-    if transports.contains("in-process") {
-      // M5a: the kit's HandlerServer serving the same types directly (D5), with a peer
-      // that answers the handler's own requests from the exchange.
-      let difference = try await InProcessExchange(program: TestHandlerProgram.self)
-        .play(exchange)
-      #expect(difference == nil, "in-process: \(difference!)")
-    }
-  }
-}
-
-/// Plays an exchange with `HandlerServer` in-process, as `HandlerDriver.play` does with
-/// a program: `hello` given to its handshake, requests to it, the handler's own requests
-/// matched against the exchange's `←` lines and answered from its `→` lines.
-struct InProcessExchange {
-  let program: any WrappaHandlerProgram.Type
-
-  func play(_ exchange: [WrappaTestSupport.JSONValue]) async throws -> String? {
-    // M5a: a server and a peer whose sent messages come back as lines, so the exchange
-    // reads the same as over descriptor 3.
-    let channel = InProcessChannel(server: HandlerServer(program: program))
-    var captures: [String: WrappaTestSupport.JSONValue] = [:]
-    for (index, line) in exchange.enumerated() {
-      if let message = line["→"] {
-        try await channel.send(Exchange.replacingRefs(message, captures))
-      } else if let pattern = line["←"] {
-        guard let message = try await channel.receive() else {
-          return "line \(index + 1): nothing more came; expected \(pattern)"
-        }
-        let expected = Exchange.capturing(pattern, from: message, into: &captures)
-        if let difference = JSONSubset.difference(
-          expected: Exchange.replacingRefs(expected, captures), actual: message)
-        {
-          return "line \(index + 1): \(difference); got \(message)"
-        }
-      } else if line["→end"] != nil {
-        await channel.close()
-      }
-    }
-    return nil
-  }
-}
-
-extension WrappaTestSupport.JSONValue {
-  var stringValue: String? { if case .string(let text) = self { text } else { nil } }
-  var numberValue: Double? { if case .number(let number) = self { number } else { nil } }
-  var strings: [String] {
-    if case .array(let items) = self { items.compactMap(\.stringValue) } else { [] }
-  }
-}
-
-extension String {
-  fileprivate func trimmingSuffix(_ suffix: String) -> String {
-    hasSuffix(suffix) && count > suffix.count ? String(dropLast(suffix.count)) : self
   }
 }

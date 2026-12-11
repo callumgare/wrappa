@@ -14,7 +14,7 @@ extension LaunchSession {
   func watchProbe(
     _ watcher: JSONValue, params: [String: MonitoredProcess], step: Int?, at node: LaunchNode
   ) throws(LaunchFailure) -> any WatcherProbe {
-    guard let program = watcher["handler"]?["program"]?.stringValue else {
+    guard let implementation = try launchHandler(watcher["handler"], at: node) else {
       throw failure(node, "its watcher's handler isn't in the app")
     }
     var scope = self.scope
@@ -36,14 +36,13 @@ extension LaunchSession {
       if !given.path.isEmpty { sent["path"] = .string(given.path) }
       return .object(sent)
     }
-    let executable = settings.app.contents.appending(path: program)
     let name = watcher["name"]?.stringValue ?? watcher["watchable"]?.stringValue ?? ""
     let log = self.log
     let named = "the watchable \(watcher["watchable"]?.stringValue ?? name)"
     let at = node.at
     let watch = HandlerWatch(
       WatchStart(
-        implementation: .executable(executable), name: name, phase: .launch,
+        implementation: implementation, name: name, phase: .launch,
         arguments: arguments,
         context: watcher["context"] ?? ["used-in": "launch", "stage": .null],
         process: process, fields: watcher["fields"] ?? ["type": "object"], sandbox: nil,

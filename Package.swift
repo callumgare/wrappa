@@ -44,6 +44,17 @@ let package = Package(
       dependencies: [
         "WrappaRuntime", "WrappaExtensionKit", "WrappaCoreInstructions", "CWrappaSystem",
       ]),
+    // Every core module's handlers, written by Scripts/rebuild-core-modules: what the
+    // launcher serves a plan's core handlers from
+    // (docs/implementation-notes.md § "Core modules: generated Swift").
+    .target(
+      name: "WrappaCoreModules",
+      dependencies: ["WrappaCoreInstructions", "WrappaExtensionKit", "WrappaTestcoreHandlers"]),
+    // testcore's handlers, a core module only tests have, compiled in debug builds only
+    // (docs/implementation-notes.md § "Testing core modules"); never a product.
+    .target(
+      name: "WrappaTestcoreHandlers", dependencies: ["WrappaExtensionKit"],
+      path: "Tests/WrappaTestcoreHandlers"),
     // The launcher's revision, a hash of its sources, written by Scripts/rebuild-launcher.
     .target(name: "WrappaLauncherRevision"),
     // The public API.
@@ -52,6 +63,7 @@ let package = Package(
       dependencies: [
         "WrappaSyntax", "WrappaExtensionKit", "WrappaCoreInstructions", "WrappaPlanner",
         "WrappaRuntime", "WrappaExecutor", "WrappaLauncherRevision", "WrappaValues",
+        "WrappaTestcoreHandlers",
       ],
       // The launcher, built universal by Scripts/rebuild-launcher and checked in:
       // docs/implementation-notes.md § "The package's layers" - the launcher ships compiled.
@@ -68,7 +80,7 @@ let package = Package(
     // The launcher every app carries: no parser, no planner.
     .executableTarget(
       name: "wrappa-launcher",
-      dependencies: ["WrappaLaunch", "WrappaLauncherRevision"]
+      dependencies: ["WrappaLaunch", "WrappaLauncherRevision", "WrappaCoreModules"]
     ),
 
     // Shared by the test targets only; never a product.
@@ -89,6 +101,12 @@ let package = Package(
       dependencies: ["WrappaExtensionKit", "WrappaTestHandlerTypes"],
       path: "Tests/WrappaTestHandler"),
 
+    // testcore's handlers as a program, which the handlers/core-both-ways-* cases compare
+    // with the same types served in-process; never a product.
+    .executableTarget(
+      name: "wrappa-testcore-handler", dependencies: ["WrappaTestcoreHandlers"],
+      path: "Tests/WrappaTestcoreHandler"),
+
     .testTarget(name: "WrappaSyntaxTests", dependencies: ["WrappaSyntax", "WrappaTestSupport"]),
     .testTarget(
       name: "WrappaExtensionKitTests", dependencies: ["WrappaExtensionKit", "WrappaTestSupport"]),
@@ -105,7 +123,10 @@ let package = Package(
     .testTarget(name: "WrappaLaunchTests", dependencies: ["WrappaLaunch", "WrappaTestSupport"]),
     .testTarget(
       name: "WrappaTests",
-      dependencies: ["Wrappa", "WrappaLaunch", "WrappaTestSupport", "WrappaTestHandlerTypes"]),
+      dependencies: [
+        "Wrappa", "WrappaLaunch", "WrappaTestSupport", "WrappaTestHandlerTypes",
+        "WrappaCoreModules", "WrappaTestcoreHandlers",
+      ]),
     .testTarget(name: "WrappaTestSupportTests", dependencies: ["WrappaTestSupport"]),
     .testTarget(name: "PackageTests", dependencies: ["WrappaTestSupport"]),
   ]

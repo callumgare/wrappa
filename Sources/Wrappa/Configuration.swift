@@ -6,6 +6,9 @@ import WrappaRuntime
 
 /// How a `Wrappa` is set up (docs/swift-api.md § "Configuring").
 public struct Configuration: Sendable {
+  /// The core modules the program includes, each bringing those it uses: what a
+  /// Wrappfile's `USE <name>` may import (docs/swift-api.md § "Configuring").
+  public var coreModules: [any CoreModule.Type]
   /// Where builds keep what they keep between builds.
   public var caches: Caches
   /// Asked for a pinned file by its checksum before the download cache and the network
@@ -36,6 +39,7 @@ public struct Configuration: Sendable {
   package var watchInterval: Double = 1
 
   public init(
+    coreModules: [any CoreModule.Type] = [],
     caches: Caches = .standard,
     downloadProviders: [any DownloadProvider] = [],
     searchPath: SearchPath = .process,
@@ -44,6 +48,7 @@ public struct Configuration: Sendable {
     layerPruning: LayerPruning = .standard,
     inProcess: [any WrappaHandler.Type] = []
   ) {
+    self.coreModules = coreModules
     self.caches = caches
     self.downloadProviders = downloadProviders
     self.searchPath = searchPath

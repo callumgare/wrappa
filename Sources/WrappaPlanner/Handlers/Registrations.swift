@@ -259,7 +259,7 @@ extension Planning {
         registration.implementation = try HandlerImplementation.read(
           path: path, checksum: options["checksum"]?.first, folder: folder,
           access: request.access, arch: request.mac.arch, searchPath: request.searchPath,
-          copies: request.handlerCopies)
+          copies: request.handlerCopies, core: request.coreHandlers)
       } catch {
         problems.append(
           Problem(check: error.check, message: error.message, location: pathWord.location))
