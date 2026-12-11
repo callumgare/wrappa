@@ -98,10 +98,7 @@ extension Planner {
     let program = await Program.load(request.wrappfile, text: text, request: request)
     planning.prepare(program)
     let tools = planning.moduleTools()
-    let before = planning.problems.count
-    let params = planning.moduleParams(given)
-    let paramProblems = Array(planning.problems[before...])
-    planning.problems.removeSubrange(before...)
+    let (params, paramProblems) = planning.moduleParams(given)
     // What a build needs and a module's file needn't have (a target, a LAUNCH) isn't
     // looked for: only what reading it found wrong.
     let problems = Planning.once(planning.problems).filter { $0.check != "nothing-to-build" }
@@ -134,22 +131,29 @@ extension Planning {
   }
 
   /// The module's params: each its value given, read by its kind as `--input` reads one,
-  /// or its default; nil for one with neither. One given that it doesn't declare is a
-  /// problem.
-  mutating func moduleParams(_ given: [String: GivenInput]) -> [String: JSONValue?] {
-    guard let file = program.files.first else { return [:] }
+  /// or its default; nil for one with neither. What's wrong with what was given (a value
+  /// not of its param's kind, a param the module doesn't declare) is the caller's, and
+  /// comes back on its own; what's wrong with a `PARAM` line itself (a default not of
+  /// its kind) is the module's, among `problems`.
+  mutating func moduleParams(_ given: [String: GivenInput]) -> (
+    values: [String: JSONValue?], givenProblems: [Problem]
+  ) {
+    guard let file = program.files.first else { return ([:], []) }
     scope.file = 0
     let declared = file.tree.nodes.prefix { $0.keyword.uppercased() == "PARAM" }
     var values: [String: JSONValue?] = [:]
+    var givenProblems: [Problem] = []
     for param in declared {
       guard let name = ParamLine(param).name else { continue }
       let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)
       if let value = given[name] {
-        if case .value(let read) = readGiven(
-          value, name: name, schema: schema ?? .text, at: param.location)
-        {
-          values[name] = read
-        }
+        let before = problems.count
+        let read = readGiven(
+          value, name: name, schema: schema ?? .text, at: param.location, keyword: "PARAM")
+        givenProblems += problems[before...]
+        problems.removeSubrange(before...)
+        // One given that can't be read is declared all the same: its problem is enough.
+        if case .value(let read) = read { values[name] = read } else { values[name] = .some(nil) }
       } else if case .value(let value)? = defaultValue {
         values[name] = value
       } else if schema?.type == "boolean" {
@@ -159,11 +163,11 @@ extension Planning {
       }
     }
     for name in given.keys.sorted() where values[name] == nil {
-      problems.append(
+      givenProblems.append(
         Problem(
           check: "unknown-option",
           message: "the module declares no PARAM \(name)", location: nil))
     }
-    return values
+    return (values, givenProblems)
   }
 }

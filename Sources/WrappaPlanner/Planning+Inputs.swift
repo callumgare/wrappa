@@ -26,10 +26,13 @@ extension Planning {
   /// A given input read by its kind, and checked: a value that doesn't parse as its kind
   /// fails the plan at its `INPUT`; each path in it must be there; each path or URL in it,
   /// at any depth (`--kind=list --of=host-relative-path`), allows reaching what it names.
+  /// `keyword` is the declaration's, as its problems name it: `INPUT`, or a module's
+  /// `PARAM` given to `wrappa module`.
   mutating func readGiven(
-    _ given: GivenInput, name: String, schema: Schema, at location: SourceLocation
+    _ given: GivenInput, name: String, schema: Schema, at location: SourceLocation,
+    keyword: String = "INPUT"
   ) -> Evaluated {
-    let declaration = "INPUT \(name), of kind \(Schema.kindName(of: schema))"
+    let declaration = "\(keyword) \(name), of kind \(Schema.kindName(of: schema))"
     func wrong(_ message: String) -> Evaluated {
       problems.append(
         Problem(check: "wrong-kind", message: "\(declaration): \(message)", location: location))

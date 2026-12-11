@@ -199,6 +199,55 @@ import WrappaTestSupport
     #expect(!module.wasRun)
   }
 
+  /// @see docs/cli.md § "wrappa module" - params are read by kind as --input reads one
+  @Test func aParamOfTheWrongKindIsOneProblemNamingThePARAM() async throws {
+    let module = try Module(
+      """
+      PARAM count --kind=integer
+      REGISTER TOOL sweep bin/tools
+
+      """, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": []}"#))
+    defer { module.cleanUp() }
+    let (wrappa, caches) = try Self.wrappa()
+    defer { FixtureTree.remove(caches) }
+    let error = await Self.failure {
+      _ = try await wrappa.modules.runTool(
+        "sweep", of: module.reference, params: ["count": .text("many")], arguments: [],
+        options: [:])
+    }
+    #expect(error?.code == .invalidRequest, "\(error?.summary ?? "")")
+    #expect(error?.problems.map(\.check) == ["wrong-kind"], "\(error?.summary ?? "")")
+    #expect(error?.summary.contains("PARAM count") == true, "\(error?.summary ?? "")")
+    #expect(error?.summary.contains("INPUT") == false, "\(error?.summary ?? "")")
+    #expect(!module.wasRun)
+  }
+
+  /// What's wrong with the module's own PARAM line is the module's problem, not the
+  /// caller's, whatever's given.
+  @Test(arguments: [[:], ["count": .text("3")]] as [[String: BuildRequest.InputValue]])
+  func aParamsBadDefaultIsTheModulesProblem(params: [String: BuildRequest.InputValue])
+    async throws
+  {
+    let module = try Module(
+      """
+      PARAM count --kind=integer --default=many
+      REGISTER TOOL sweep bin/tools
+
+      """, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": []}"#))
+    defer { module.cleanUp() }
+    let (wrappa, caches) = try Self.wrappa()
+    defer { FixtureTree.remove(caches) }
+    let error = await Self.failure {
+      _ = try await wrappa.modules.runTool(
+        "sweep", of: module.reference, params: params, arguments: [], options: [:])
+    }
+    #expect(error?.code == .problems, "\(error?.summary ?? "")")
+    #expect(error?.problems.isEmpty == false)
+    let listing = await Self.failure { _ = try await wrappa.modules.tools(of: module.reference) }
+    #expect(listing?.code == .problems, "\(listing?.summary ?? "")")
+    #expect(!module.wasRun)
+  }
+
   /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is read only after wrappa module and the module
   @Test func aToolTheModuleDoesntHaveIsRefused() async throws {
     let module = try Module(
