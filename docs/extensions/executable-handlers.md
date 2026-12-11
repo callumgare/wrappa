@@ -234,7 +234,10 @@ SharedSupport/fonts/`), in order.
   called the module, and a handler the Wrappfile registered names a
   module's as the Wrappfile does (`wine::drives`). So with the stores its
   steps need: a module's handler names its module's by their short names
-  (`store://gstreamer-build`), wherever it's used (clarified 2026-12-11). A module's handler may set
+  (`store://gstreamer-build`), wherever it's used (clarified 2026-12-11),
+  and a store its module doesn't have by its name where it's used, as a
+  store an importer's mount gives its type in a setting
+  (`source=store://saves`) is (clarified 2026-12-12). A module's handler may set
   its own module's states, even used in an importer's stage, as the module's
   instructions are how its states change; another's handler may only set
   the states it could `SET`

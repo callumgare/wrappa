@@ -794,6 +794,23 @@ M6e's: the wine core module at build, `Modules/wine/`
   into a folder (`wine-prefix.dmg.folder`) instead of a disk image;
   `WRAPPA_TEST_ROSETTA=present`; and, in a case about it,
   `WRAPPA_TEST_WINE_WAIT`, the leftover wait's limit in seconds.
+- M6f's cases add **`WRAPPA_TEST_WINE_DOWNLOADS`**, the module's pins
+  (`winetricks`, `cabextract`, `dxmt`, `dxvk`) in place of its own, each
+  `{"url": "$SERVER/…", "sha256": …}`, served from the case's `server/`:
+  a fake `cabextract` archive (its `bin/cabextract` a script printing
+  `cabextract fake 1.12`), DXMT's and DXVK's laid out as theirs are with
+  text for DLLs, and a fake `winetricks` script (`WINE::WINETRICKS
+  --script=$SERVER/winetricks`) that logs what it's given and found to
+  `wine-calls.log`, downloads with `curl` into its cache by a relative
+  path, runs `wine start`, and waits with `$WINESERVER -w`; the verb
+  `refused` asks for a URL nothing allows instead. A case's `check`, a
+  script put in Wine's `lib/fake` and run as `*runs.exe check …`, logs
+  what the prefix holds while a step's mounts are placed:
+  `link:<path>` a link's target, `file:<path>` a file's text,
+  `write:<path>` writes `written` there, and `reg:<file>` copies one of
+  the registry's files beside the prefix as `during-<file>`. A Mac's
+  drive names `/Volumes/wrappa-fixture-drift`, which isn't there: only
+  its link is checked.
 
 Real Wine is never run by a fixture: `RealWineTests` does, when
 `WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.

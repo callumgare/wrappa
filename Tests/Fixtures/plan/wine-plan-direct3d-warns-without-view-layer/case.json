@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Direct3D 10 and 11\" - exactly: planning warns (handler-warning) whenever WINE::DXMT or WINE::DXVK is used with a version lacking view-layer"
+  ],
+  "about": "WINE::DXMT and WINE::DXVK with a Wine lacking view-layer each warn when planned, naming view-layer, and the plan succeeds.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

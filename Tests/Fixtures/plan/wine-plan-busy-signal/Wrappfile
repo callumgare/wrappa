@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-plan-busy
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::BUSY-SIGNAL --idle-after=5s AS installer-busy
+  RUN --done-when=installer-busy wine 'C:\setup.exe'
+  LAUNCH /usr/bin/true
+END

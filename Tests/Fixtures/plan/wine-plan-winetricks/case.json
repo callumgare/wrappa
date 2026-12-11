@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Winetricks\"",
+    "docs/extensions/extension-protocol.md § \"A download's headers\""
+  ],
+  "about": "WINE::WINETRICKS declares the pinned script and wine-mac-builds' cabextract, the latter with the registry's anonymous Authorization header, unlisted downloads for what winetricks asks for, and the gstreamer-build store, as a Wine RUN does.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

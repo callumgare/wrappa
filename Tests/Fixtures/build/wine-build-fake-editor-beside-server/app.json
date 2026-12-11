@@ -1,0 +1,1 @@
+{"files": {"SharedSupport/wine-calls.log": {"contents": {"$matches": "wine regedit /S C:.windows.{1,2}emp.wrappa-registry-[0-9a-f]{16}\\.reg\n"}}, "SharedSupport/wine-prefix.dmg.folder/drive_c/windows/temp": {"mode": "755", "link": {"$absent": true}}, "SharedSupport/.wine-session": {"$absent": true}}}

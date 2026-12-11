@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"A drive for some steps\" - it's placed and removed only while nothing of Wine's is alive: checked when planned at build"
+  ],
+  "about": "A wine::drive mount beside a started wineserver fails the plan (wine-alive).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Drives\" - in a build, it's kept",
+    "docs/modules/wine.md § \"Drives\" - exactly, at build",
+    "docs/modules/wine.md § \"Packing\""
+  ],
+  "about": "WINE::DRIVE in a build: a folder in the prefix linked inside it, a folder elsewhere in the app linked through the app link, a CD-ROM's type in the registry, --label and --serial written into the folder, and a path of the Mac's listed in the prefix's record, its link made only while a session is open.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  }
+}

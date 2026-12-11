@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-plan-editor-server
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  START wineserver AS server
+  EDIT --registry="HKCU\Software\Wine\Direct3D\renderer=gl"
+  STOP server
+  LAUNCH /usr/bin/true
+END

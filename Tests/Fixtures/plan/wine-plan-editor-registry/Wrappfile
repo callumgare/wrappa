@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-editor
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  EDIT --registry="HKCU\Software\Wine\Direct3D\renderer=gl" --registry-remove="HKCU\Software\Wine\X11 Driver" --registry-import=settings.reg
+  LAUNCH /usr/bin/true
+END

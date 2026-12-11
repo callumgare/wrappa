@@ -1,0 +1,13 @@
+#!/bin/sh
+# Run by the fake Wine as a Windows program (runs.exe): logs what the prefix holds while
+# the step's mounts are placed.
+p="$WINEPREFIX"
+log="$p/../wine-calls.log"
+for name in "$@"; do
+  case "$name" in
+  file:*) f="${name#file:}"; echo "check $f: $(cat "$p/$f" 2>&1)" >> "$log" ;;
+  link:*) f="${name#link:}"; echo "check $f -> $(readlink "$p/$f")" >> "$log" ;;
+  write:*) f="${name#write:}"; echo "written" > "$p/$f"; echo "check wrote $f" >> "$log" ;;
+  reg:*) f="${name#reg:}"; cp "$p/$f" "$p/../during-$f" ;;
+  esac
+done

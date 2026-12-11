@@ -1,0 +1,30 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Direct3D 10 and 11\"",
+    "docs/modules/wine.md § \"Direct3D 10 and 11\" - exactly"
+  ],
+  "about": "WINE::DXMT lays DXMT's archive's one top folder in as SharedSupport/dxmt; WINE::DXVK copies the x64 d3d11.dll and d3d10core.dll into its --into, a Windows path, and nothing else; neither leaves its archive's folder behind.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]",
+      "WRAPPA_TEST_WINE_DOWNLOADS": "{\"dxmt\": {\"url\": \"$SERVER/dxmt.tar.gz\", \"sha256\": \"daeb56e363735cb1c39c457870101a24e4b4a5f0f4f34a2aaf6e5f5699d1f892\"}, \"dxvk\": {\"url\": \"$SERVER/dxvk.tar.gz\", \"sha256\": \"02e2efe5d23c546ccbc8c08f7670a2b9562d573eace4bad9a3d1da68dfed0382\"}}"
+    }
+  }
+}

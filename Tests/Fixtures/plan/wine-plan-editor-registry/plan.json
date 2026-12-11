@@ -1,0 +1,1 @@
+{"stages": [{}, {"name": "game", "steps": [{"keyword": "PREFIX-CREATE"}, {"keyword": "EDIT", "handled-by": [{"point": "editor", "handler": {"core": "wine", "path": "./Handlers/"}, "steps": [{"label": "edit the registry"}]}], "at": {"file": "Wrappfile", "line": 6}}]}]}

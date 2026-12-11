@@ -465,6 +465,11 @@ spec:
   - **`WRAPPA_TEST_WINE_WAIT=<seconds>`**: the runner's leftover wait's
     own limit, in place of 5 minutes, so a test reaches it (added in
     M6e's review, 2026-12-12).
+  - **`WRAPPA_TEST_WINE_DOWNLOADS`**, a JSON object of the module's pins
+    by name (`winetricks`, `cabextract`, `dxmt`, `dxvk`), each `{"url",
+    "sha256"}`, in place of the module's own, so a test's server serves
+    them (M6f, 2026-12-12). A pin keeps its headers (`cabextract`'s
+    `Authorization`), so a test sees them sent.
 
   The real-Wine tests (`RealWineTests`, one serialized suite) run only
   with `WRAPPA_TEST_WINE_ARCHIVE` naming a local `wine-mac-builds` archive
@@ -477,7 +482,10 @@ spec:
   name the line that made a state what it is; its body, as it's planned,
   reads the request's whole `context` (`alive` among it) and may carry
   values into its execute step's input, read back in the work, so the
-  plan's facts (a version's features, a server alive) reach the build; its
+  plan's facts (a version's features, a server alive) reach the build, and
+  may warn, shown as `handler-warning` at that outermost use (M6f,
+  2026-12-12); an editor's and a mount type's body is told the states and
+  the request's context as an instruction's is (M6f); its
   programs may be started with the sandbox rules a capability names (Wine's
   server, the window server) and with a copy of their output in a file of
   its own; and a command runner's `stop`, given no step, runs what it

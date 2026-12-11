@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-plan-direct3d-warn
+
+STAGE game FROM wine::macfixes-11.23-build1
+  WINE::PREFIX --create
+  WINE::DXMT
+  WINE::DXVK --into="C:\Program Files\Key Fairy"
+  LAUNCH /usr/bin/true
+END

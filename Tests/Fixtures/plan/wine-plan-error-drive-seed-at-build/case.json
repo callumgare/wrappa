@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Drives\" - exactly, at build: --seed in a build fails the plan"
+  ],
+  "about": "WINE::DRIVE --seed in a build fails the plan, as seeding a store is a launch's.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

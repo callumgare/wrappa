@@ -212,6 +212,13 @@ public enum RegistryLayers {
       layers: layers, from: from, owned: owned, ownedKeys: ownedKeys, leftOut: leftOut)
   }
 
+  /// Clears what each layer owns from the files, leaving none of it: what a build's layer
+  /// was, once it's split and removed (docs/modules/wine.md § "Registry layers" - at
+  /// build).
+  public static func clear(_ layers: [RegistryLayer], in registry: inout PrefixRegistry) {
+    for layer in layers { clear(layer, in: &registry) }
+  }
+
   /// Clears what a layer owns: its values, then the keys it owns whole that are left
   /// empty, deepest first.
   static func clear(_ layer: RegistryLayer, in registry: inout PrefixRegistry) {

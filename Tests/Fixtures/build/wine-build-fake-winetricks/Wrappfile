@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-build-winetricks
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN echo "$SERVER" > SharedSupport/server-url
+  RUN : > SharedSupport/wine-calls.log
+  WINE::WINETRICKS thing --script=$SERVER/winetricks --checksum=sha256:fdf6d0549c67ecc84bda4bf135f9f5a03524b29f7f385a73ccfabbc15e723b91
+  RUN rm SharedSupport/server-url
+  LAUNCH /usr/bin/true
+END

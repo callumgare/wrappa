@@ -1,0 +1,15 @@
+USE wine
+APP --default-id=com.example.wine-build-drives
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  WINE::DRIVE d "C:\discs\disc-1" --cdrom --label=DISC1 --serial=1234abcd
+  WINE::DRIVE e SharedSupport/discs/disc-2
+  WINE::DRIVE f /Volumes/wrappa-fixture-drift --cdrom
+  ADD check SharedSupport/wine/lib/fake/check
+  RUN : > SharedSupport/wine-calls.log
+  RUN wine 'C:\runs.exe' check link:dosdevices/f:
+  RUN rm -r SharedSupport/wine/lib/fake
+  LAUNCH /usr/bin/true
+END

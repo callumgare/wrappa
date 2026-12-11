@@ -111,6 +111,17 @@ struct MountTypeServer<MountType: WrappaMountType> {
       let signature = Signature.declared(by: MountType(), name: MountType.name)
       var settings = signature.optionsSchema.objectValue ?? [:]
       if settings["required"]?.arrayValue?.isEmpty == true { settings["required"] = nil }
+      // A setting whose schema is an array is a list however often it's given, so a
+      // repeating one needs no `wrappa:repeat`, an option's alone
+      // (docs/extensions/extension-protocol.md § "Mount types").
+      if var properties = settings["properties"]?.objectValue {
+        for (name, property) in properties {
+          guard var object = property.objectValue, object["wrappa:repeat"] != nil else { continue }
+          object["wrappa:repeat"] = nil
+          properties[name] = .object(object)
+        }
+        settings["properties"] = .object(properties)
+      }
       return [
         "signature": [
           "settings": .object(settings),
@@ -120,7 +131,7 @@ struct MountTypeServer<MountType: WrappaMountType> {
         ]
       ]
     case ("describe", .lint?), ("describe", .plan?):
-      return try await describe(request)
+      return try await describe(request, peer: peer)
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input)
@@ -139,8 +150,14 @@ struct MountTypeServer<MountType: WrappaMountType> {
 
   static func mount(_ settings: JSONValue?, unknowns: Bool) throws -> MountType {
     let mount = MountType()
-    let options = (settings?.objectValue ?? [:]).sorted { $0.key < $1.key }.map {
-      InstructionUse.GivenOption(name: $0.key, value: $0.value)
+    // A setting given as a list (an array's, however often it was written) fills its
+    // repeating slot item by item.
+    let options = (settings?.objectValue ?? [:]).sorted { $0.key < $1.key }.flatMap {
+      setting -> [InstructionUse.GivenOption] in
+      guard case .array(let items) = setting.value else {
+        return [InstructionUse.GivenOption(name: setting.key, value: setting.value)]
+      }
+      return items.map { InstructionUse.GivenOption(name: setting.key, value: $0) }
     }
     try SlotFilling.fill(
       mount, from: InstructionUse(options: options, arguments: []), unknowns: unknowns,
@@ -148,16 +165,24 @@ struct MountTypeServer<MountType: WrappaMountType> {
     return mount
   }
 
-  private func describe(_ request: HandlerRequest) async throws -> [String: JSONValue] {
+  private func describe(_ request: HandlerRequest, peer: any HandlerPeer) async throws
+    -> [String: JSONValue]
+  {
     let context = RequestContext(request.properties["context"])
     try Recording.checkUsable(MountType.name, usableIn: MountType.usableIn, in: context.usedIn)
     let settings = request.properties["settings"] ?? [:]
     let mount = try Self.mount(settings, unknowns: true)
     let linting = Recording.linting(request)
     let phase: Phase = linting ? .lint : .plan
-    let place = KitRecordingContext(phase: phase, usedIn: context.usedIn, folder: context.folder)
+    // A core module's body reads the states, the request's context and the environment
+    // its work would be given, as an instruction's and a runner's do.
+    let environment = (peer as? any HostingPeer)?.host.environment ?? [:]
+    let place = KitRecordingContext(
+      phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
+      context: context.json, environment: environment)
     let remove = KitRecordingContext(
-      phase: phase, usedIn: context.usedIn, folder: context.folder)
+      phase: phase, usedIn: context.usedIn, folder: context.folder, states: context.states,
+      context: context.json, environment: environment)
     let (unknown, failure) = await Recording.run {
       try await mount.place(place)
       try await mount.remove(remove)
@@ -192,7 +217,9 @@ struct EditorServer<Editor: WrappaEditor> {
       let edit = Self.edit(request.properties, context: context)
       let linting = Recording.linting(request)
       let recorder = KitRecordingContext(
-        phase: linting ? .lint : .plan, usedIn: context.usedIn, folder: context.folder)
+        phase: linting ? .lint : .plan, usedIn: context.usedIn, folder: context.folder,
+        states: context.states, context: context.json,
+        environment: (peer as? any HostingPeer)?.host.environment ?? [:])
       let editor = Editor()
       let (unknown, failure) = await Recording.run {
         try await editor.body(recorder, editing: edit)

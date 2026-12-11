@@ -40,7 +40,15 @@ struct RegistryEditor: WrappaEditor {
     }
     let target = edit.target
     let imported = imports
-    guard WineState.aliveWine(edit.context.json["alive"]) != nil else {
+    // Which it is was decided when planned, and carried: a build's context has no `alive`.
+    let throughRegedit: Bool
+    if step.phase == .plan {
+      throughRegedit = WineState.aliveWine(edit.context.json["alive"]) != nil
+      (step as? any CorePlanContext)?.carry("regedit", .bool(throughRegedit))
+    } else {
+      throughRegedit = (step as? any CoreModuleStepContext)?.carried["regedit"]?.boolValue ?? false
+    }
+    guard throughRegedit else {
       try await step.work("edit the registry") {
         let prefix = try step.tree().appending(path: target, directoryHint: .isDirectory)
         var registry = try PrefixRegistry(prefix: prefix)

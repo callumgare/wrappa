@@ -76,6 +76,11 @@ struct LinkMount: WrappaMountType {
         try link.remove()
       }
       try FileManager.default.removeItem(at: record)
+      // The last link's record takes `.wine-mounts` with it.
+      let parent = record.deletingLastPathComponent()
+      if (try? FileManager.default.contentsOfDirectory(atPath: parent.path))?.isEmpty == true {
+        try? FileManager.default.removeItem(at: parent)
+      }
     }
   }
 }
@@ -151,14 +156,15 @@ struct RegistryMount: WrappaMountType {
     let session = WineSession(folder: folder)
     try session.update { state in
       var layers = state.registry?.layers ?? []
+      var registry = try PrefixRegistry(prefix: prefix)
       if let composition = state.registry {
-        _ = try RegistryLayers.splitIntoFiles(PrefixRegistry(prefix: prefix), from: composition)
+        // Split, then cleared: the tree keeps nothing a layer owns.
+        _ = try RegistryLayers.splitIntoFiles(registry, from: composition)
+        RegistryLayers.clear(layers, in: &registry)
         state.registry = nil
       }
       change(&layers)
-      guard !layers.isEmpty else { return }
-      var registry = try PrefixRegistry(prefix: prefix)
-      state.registry = try RegistryLayers.compose(layers, into: &registry)
+      if !layers.isEmpty { state.registry = try RegistryLayers.compose(layers, into: &registry) }
       try registry.write(to: prefix)
     }
     if try session.read().registry == nil { try FileManager.default.removeItem(at: folder) }

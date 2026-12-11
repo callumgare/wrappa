@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\" - beside a started server, a .reg given to wine regedit /S"
+  ],
+  "about": "EDIT --registry beside a started wineserver writes the change to a .reg in C:\\windows\\temp, named by a hash of the options as written, and runs wine regedit /S on it, then removes it.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

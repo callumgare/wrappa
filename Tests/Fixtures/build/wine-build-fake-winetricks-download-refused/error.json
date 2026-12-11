@@ -1,0 +1,1 @@
+{"code": "step-failed", "step": {"keyword": "WINE::WINETRICKS", "at": {"line": 8}}, "message-contains": ["$SERVER/missing.cab", "--allow-net-req"]}

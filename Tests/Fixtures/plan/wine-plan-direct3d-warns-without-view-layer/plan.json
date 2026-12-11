@@ -1,0 +1,1 @@
+{"warnings": [{"check": "handler-warning", "message": {"$matches": "WINE::DXMT.*view-layer"}, "at": {"file": "Wrappfile", "line": 6}}, {"check": "handler-warning", "message": {"$matches": "WINE::DXVK.*view-layer"}, "at": {"file": "Wrappfile", "line": 7}}]}

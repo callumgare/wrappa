@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Winetricks\" - the script is pinned, which --script and --checksum override"
+  ],
+  "about": "WINE::WINETRICKS --script without --checksum fails the plan: the script is pinned by its checksum.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

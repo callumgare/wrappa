@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-drive-label
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::DRIVE d /Volumes/Drift --label=DRIFT
+  LAUNCH /usr/bin/true
+END

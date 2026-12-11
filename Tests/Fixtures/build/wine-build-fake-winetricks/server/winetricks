@@ -1,0 +1,19 @@
+#!/bin/sh
+# A fake winetricks, for wrappa's tests (Tests/Fixtures/README.md, "The wine module"):
+# logs what it was given and found, downloads with curl as winetricks does (into its
+# cache, by a path relative to it), runs Wine, and waits with $WINESERVER -w.
+log="$(dirname "$WINE")/../../wine-calls.log"
+echo "winetricks $*" >> "$log"
+echo "  WINETRICKS_DOWNLOADER=$WINETRICKS_DOWNLOADER WINETRICKS_LATEST_VERSION_CHECK=$WINETRICKS_LATEST_VERSION_CHECK cabextract=$(cabextract --version)" >> "$log"
+base=$(cat "$(dirname "$WINE")/../../server-url")
+mkdir -p "$XDG_CACHE_HOME/winetricks/thing" && cd "$XDG_CACHE_HOME/winetricks/thing" || exit 1
+curl --connect-timeout 30 -L -o thing.cab -C - --header "Accept: */*" "$base/thing.cab"
+echo "  curl thing.cab exited $?: $(cat thing.cab)" >> "$log"
+if [ "$2" = refused ]; then
+  curl -L -o missing.cab "$base/missing.cab" 2>/dev/null
+  echo "  curl missing.cab exited $?" >> "$log"
+  exit 1
+fi
+"$WINE" start /wait /unix "$XDG_CACHE_HOME/winetricks/thing/thing.exe"
+"$WINESERVER" -w
+echo "  wineserver -w exited $?" >> "$log"

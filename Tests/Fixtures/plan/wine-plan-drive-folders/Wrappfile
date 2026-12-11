@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-plan-drives
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::DRIVE d "C:\discs\disc-1" --cdrom
+  WINE::DRIVE E SharedSupport/discs/disc-2
+  WINE::DRIVE f /Volumes/Drift --cdrom
+  ADD notes.txt "D:\notes.txt"
+  ADD notes.txt "E:\notes.txt"
+  LAUNCH /usr/bin/true
+END

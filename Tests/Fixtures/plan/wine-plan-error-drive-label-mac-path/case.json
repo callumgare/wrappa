@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Drives\" - where the folder can't be written when the drive is set up, the plan fails, naming the option"
+  ],
+  "about": "WINE::DRIVE --label on a path of the Mac's fails the plan, naming --label, as a build can't write the Mac's folder.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,14 @@
+USE wine
+APP --default-id=com.example.wine-build-registry-layer
+
+STORE signin --retention=session
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD check SharedSupport/wine/lib/fake/check
+  ADD signin.reg Resources/signin.reg
+  RUN --mount=type=store,source=signin,target=Resources/signin cp Resources/signin.reg Resources/signin/signin.reg
+  RUN --mount=type=wine::registry,source=store://signin/signin.reg,owns="HKCU\Software\Fixture" wine 'C:\runs.exe' check reg:user.reg
+  RUN rm -r SharedSupport/wine/lib/fake Resources/signin.reg
+  LAUNCH /usr/bin/true
+END

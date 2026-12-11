@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\" - a program's ColorDepth needs color-depth"
+  ],
+  "about": "EDIT --registry of a Mac Driver's ColorDepth with a Wine that lacks color-depth fails the plan (feature-missing), naming the feature and the version.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"https://example.com/wine-fake.tar.xz\", \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"has\": [\"msync\"]}]"
+    }
+  }
+}

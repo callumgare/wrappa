@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-build-drive-mount
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD check SharedSupport/wine/lib/fake/check
+  RUN : > SharedSupport/wine-calls.log
+  RUN --mount=type=wine::drive,letter=y,cdrom,source=disc-a,source=disc-b wine 'C:\runs.exe' check link:dosdevices/y: file:dosdevices/y:/both.txt file:dosdevices/y:/b-only.txt
+  RUN rm -r SharedSupport/wine/lib/fake
+  LAUNCH /usr/bin/true
+END

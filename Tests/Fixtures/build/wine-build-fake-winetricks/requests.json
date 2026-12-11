@@ -1,0 +1,1 @@
+[{"path": "/wine-fake-1.0-build1-macos-x86_64.tar.xz"}, {"path": "/winetricks", "headers": {"authorization": {"$absent": true}}}, {"path": "/cabextract.tar.xz", "headers": {"authorization": "Bearer QQ=="}}, {"path": "/thing.cab", "headers": {"authorization": {"$absent": true}}}]

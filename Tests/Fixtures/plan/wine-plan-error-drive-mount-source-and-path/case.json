@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"A drive for some steps\" - exactly, at build: exactly one of source and path"
+  ],
+  "about": "A wine::drive mount given both source and path fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

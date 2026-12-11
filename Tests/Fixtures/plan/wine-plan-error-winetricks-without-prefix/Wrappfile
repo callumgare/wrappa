@@ -1,0 +1,7 @@
+USE wine
+APP --default-id=com.example.wine-plan-winetricks-prefix
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::WINETRICKS cnc_ddraw
+  LAUNCH /usr/bin/true
+END

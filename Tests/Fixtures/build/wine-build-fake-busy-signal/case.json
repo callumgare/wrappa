@@ -1,0 +1,36 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Signals\"",
+    "docs/wrappfile/instructions.md § \"RUN\" - --done-when ends the process when the signal is triggered, and the step succeeds"
+  ],
+  "about": "A Wine RUN given WINE::BUSY-SIGNAL as --done-when: once Wine's processes have used no CPU for its --idle-after, the signal triggers with no data, the program is ended, and the step succeeds.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$HELPER"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"28ffedeb8832c098a3a1dba08fbc6da10c71128784db7496dad8ad5b90c4e70a\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  },
+  "after": {
+    "not-running": [
+      "wine-busy-$RUN"
+    ]
+  }
+}

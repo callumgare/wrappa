@@ -1,0 +1,13 @@
+USE wine
+APP --default-id=com.example.wine-build-busy
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  ADD $HELPER SharedSupport/wine/lib/fake/game.exe
+  WINE::BUSY-SIGNAL --idle-after=1s AS installer-busy
+  RUN --done-when=installer-busy --timeout=60s wine 'C:\runs.exe' game.exe --tag=wine-busy-$RUN sleep 300
+  RUN rm -r SharedSupport/wine/lib/fake
+  WINE::PREFIX --delete
+  LAUNCH /usr/bin/true
+END

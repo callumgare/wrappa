@@ -1,0 +1,12 @@
+USE wine
+APP --default-id=com.example.wine-build-editor-server
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  RUN : > SharedSupport/wine-calls.log
+  START wineserver AS server
+  EDIT --registry="HKCU\Software\Fixture\Name=value"
+  STOP server
+  LAUNCH /usr/bin/true
+END

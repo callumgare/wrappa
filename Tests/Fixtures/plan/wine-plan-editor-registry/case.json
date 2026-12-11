@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\" - with nothing of Wine's alive, one step of the registry's files"
+  ],
+  "about": "EDIT --registry, --registry-remove and --registry-import with nothing of Wine's alive is the module's editor's: one step, editing the prefix, its default target, with the import read as the step's own file.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -1,0 +1,9 @@
+USE wine
+APP --default-id=com.example.wine-plan-color-depth
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  EDIT --registry="HKCU\Software\Wine\AppDefaults\game.exe\Mac Driver\ColorDepth=dword:00000010"
+  LAUNCH /usr/bin/true
+END

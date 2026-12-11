@@ -788,9 +788,13 @@ Runs a [winetricks](https://github.com/Winetricks/winetricks) verb
     `-o <file>` (or `--output`) where it's written. It hands the URL to
     the handler, which asks wrappa for it as an unlisted download, with
     the SHA-256 winetricks gives the same URL on its line in the script,
-    when that line holds one, and writes it to the file; a download
+    when that line holds one, and writes it to the file. A download
     refused or failing makes `curl` exit 22, as curl does for an HTTP
-    error, and the step's log says why;
+    error, and fails the step, naming it, as any download a handler asks
+    for that's refused or fails does
+    ([extensions/extension-protocol.md § "`download`"](../extensions/extension-protocol.md#download-getting-a-file)):
+    a URL winetricks asks for is allowed when its line in the script
+    gives its SHA-256, or by `--allow-net-req`;
   - with no `--script`, the module pins Sikarugir's macOS fork of
     winetricks, as Second Chance uses, by its URL and SHA-256.
 

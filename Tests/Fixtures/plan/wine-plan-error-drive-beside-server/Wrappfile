@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-plan-drive-alive
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  START wineserver AS server
+  WINE::DRIVE d SharedSupport/disc
+  STOP server
+  LAUNCH /usr/bin/true
+END

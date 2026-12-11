@@ -1,0 +1,11 @@
+USE wine
+APP --default-id=com.example.wine-build-editor
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  EDIT --registry="HKCU\Software\Gone\Value=dword:00000001"
+  RUN : > SharedSupport/wine-calls.log
+  EDIT --registry="HKCU\Software\Fixture\Name=value" --registry-remove="HKCU\Software\Gone\" --registry-import=settings.reg
+  LAUNCH /usr/bin/true
+END

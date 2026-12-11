@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.wine-plan-dxvk-into
+
+STAGE game FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  WINE::DXVK --into=SharedSupport/game
+  LAUNCH /usr/bin/true
+END

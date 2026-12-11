@@ -1,0 +1,10 @@
+USE wine
+APP --default-id=com.example.wine-build-direct3d
+
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
+  WINE::PREFIX --create
+  WINE::DXMT
+  WINE::DXVK --into="C:\Program Files\Key Fairy"
+  LAUNCH /usr/bin/true
+END
