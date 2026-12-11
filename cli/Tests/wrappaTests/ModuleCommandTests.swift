@@ -258,7 +258,8 @@ import Testing
   }
 
   /// Linting and planning a Wrappfile whose handlers are all core modules' starts no
-  /// program: under a profile that lets the CLI run nothing but itself, both succeed.
+  /// program: under a profile that lets the CLI start no process, both succeed, while a
+  /// program's handler can't be asked under it.
   /// @see docs/swift-api.md § "Building" - inspect, lint, plan and format work for a Wrappfile whose handlers are all core modules'
   @Test(arguments: ["lint", "plan"])
   func aCoreOnlyWrappfileIsCheckedWithoutRunningAProgram(command: String) throws {
@@ -276,17 +277,27 @@ import Testing
     END
 
     """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
-    let binary = try wrappaBinary().resolvingSymlinksInPath().path(percentEncoded: false)
-    let profile = """
-      (version 1)
-      (allow default)
-      (deny process-exec)
-      (allow process-exec (literal "\(binary)"))
-      """
-    let unsandboxed = try runWrappa([command, "Wrappfile"], in: folder)
-    #expect(unsandboxed.status == 0, "\(unsandboxed.errorOutput)")
+    // A program's handler, which only a process can answer.
+    try """
+    APP --default-id=com.example.program-sandboxed
+    REGISTER INSTRUCTION hi ./hi.sh
+    HI
+
+    """.write(to: folder.appending(path: "Programs"), atomically: true, encoding: .utf8)
+    let script = folder.appending(path: "hi.sh")
+    try "#!/bin/sh\nexit 1\n".write(to: script, atomically: true, encoding: .utf8)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
+    // Not denying process-exec, which macOS also checks for a file's being executable
+    // (access(2)'s X_OK), so a program on the PATH would look missing.
+    let profile = "(version 1)\n(allow default)\n(deny process-fork)\n"
+
     let ran = try runWrappa([command, "Wrappfile"], in: folder, sandbox: profile)
     #expect(ran.status == 0, "\(ran.errorOutput)")
+    let program = try runWrappa(
+      ["lint", "Programs", "--allow-path", "."], in: folder, sandbox: profile)
+    let said = program.output + program.errorOutput
+    #expect(said.contains("Operation not permitted"), "\(said)")
   }
 
   /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /
