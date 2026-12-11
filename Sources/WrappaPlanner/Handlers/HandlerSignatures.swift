@@ -173,7 +173,7 @@ extension Program {
   ) async -> (HandlerRegistration, Problem?) {
     let words = node.items.compactMap { if case .word(let word) = $0 { word } else { nil } }
     guard words.count == 2 else { return (.failed, nil) }
-    for (word, what) in [(words[0], "its name"), (words[1], "its handler's path")]
+    for (word, what) in [(words[0], "name"), (words[1], "handler's path")]
     where word.literal == nil {
       return (
         .failed,

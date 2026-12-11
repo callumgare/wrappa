@@ -228,7 +228,7 @@ extension Program {
     // docs/extensions/executable-handlers.md § "Registering one" - the path is read as
     // `USE`'s is, written out, never worked out from a value, as the signature is known
     // without running the Wrappfile; and so is the name its uses are bound by.
-    for (word, what) in [(words[0], "its name"), (words[1], "its handler's path")]
+    for (word, what) in [(words[0], "name"), (words[1], "handler's path")]
     where word.literal == nil {
       return (
         .failed,

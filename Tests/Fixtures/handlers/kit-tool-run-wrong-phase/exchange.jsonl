@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "build", "name": "echo", "options": [], "arguments": ["hello"], "params": {}, "temp": "$WORK/temp"}}
+{"←": {"type": "response", "id": "t1", "error": {"$matches": "isn't asked run in build"}, "value": {"$absent": true}}}

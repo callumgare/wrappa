@@ -101,6 +101,11 @@ enum Recording {
 struct ToolServer<Tool: WrappaTool> {
   func answer(_ request: HandlerRequest) async throws -> [String: JSONValue] {
     switch request.action {
+    // docs/extensions/extension-protocol.md § "The actions" - a tool's run is sent only in
+    // the tool phase.
+    case "run" where request.phase != .tool:
+      throw Refusal(
+        "\(Tool.name) isn't asked run in \(request.phase?.rawValue ?? "no phase")")
     case "signature":
       let signature = Signature.declared(by: Tool(), name: Tool.name, returns: Tool.returns)
       var json: [String: JSONValue] = [
