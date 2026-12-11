@@ -1,0 +1,22 @@
+{
+  "cites": [
+    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
+    "docs/wrappfile/types.md § \"REGISTER KIND\" - a path in one of its fields is resolved where the value is given, in its lists' items and its fields' own records too"
+  ],
+  "about": "A code instruction's option of a record kind, its signature naming it with a $ref into $defs: the paths in the record's fields, and in a list of them, written with registered schemes, are resolved through their kinds before its handler is asked. describe is sent the resolved paths.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules-script": {
+    "bin/place": "rules.json"
+  }
+}

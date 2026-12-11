@@ -78,6 +78,34 @@ takes a path without reading or writing it then (a folder a launch will
 link to). The names say what each is
 relative to.
 
+Where a value is given, and so which folder a relative path in it is in,
+is the line that writes it (clarified 2026-12-11):
+
+- **A value written on a line is given there**, in that Wrappfile's
+  folder: a `CONST`'s, `STATE`'s or `SET`'s value, a `TRIGGER`'s fields, a
+  use's options and arguments (a custom or code instruction's, in the
+  caller's folder, not the folder of the module defining it), and a
+  module's params on its `USE` (the importer's folder), in a build and in
+  a launch alike.
+- **A `--default` is given where it's declared**, in the declaring file's
+  folder: an `INPUT`'s, a `PARAM`'s (a module's or an instruction's, in the
+  module's folder), a `FIELD`'s, a `REGISTER KIND` field's (so a field of a
+  module's kind left out is in the module's folder, one given in the
+  giver's).
+- **An input given by whoever runs the build** is from the current
+  directory ([input.md § "Its value"](input.md#its-value)), and **a
+  watcher's data** is what it found, never resolved.
+- **Through what holds it**: a list's items, a map's values, and a
+  record's fields, by each field's kind, a `REGISTER KIND`'s too
+  ([REGISTER KIND](#register-kind)).
+- **A path with a scheme stays as written where it's given**
+  (`stage://…`, `store://…`, `wine://…`), and is resolved where a path is
+  taken
+  ([paths.md § "Where a path can have a scheme"](paths.md#where-a-path-can-have-a-scheme)):
+  a code instruction's option or argument, in a record's fields and a
+  list's items too, through the schemes visible at its use, before its
+  handler is asked.
+
 ## Kinds
 
 A slot's **kind** says what it takes. It's written with `--kind=` and the

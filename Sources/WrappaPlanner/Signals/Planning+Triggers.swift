@@ -86,9 +86,11 @@ extension Planning {
       }
       if value == .unknown { good = false }
       // docs/wrappfile/types.md § "Kinds" - a field left out is its default, wherever the
-      // value is checked against its kind (clarified 2026-12-11).
+      // value is checked against its kind (clarified 2026-12-11); its paths are resolved
+      // where it's given (docs/wrappfile/types.md § "Text with a meaning").
       if case .value(let known) = value {
-        data[field.name] = .value(field.schema.filled(known))
+        data[field.name] = resolved(
+          .value(field.schema.filled(known)), field.schema, at: option.location)
         continue
       }
       data[field.name] = value

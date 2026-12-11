@@ -15,27 +15,38 @@ extension Planning {
   /// is never the next step's: a value isn't a step's source. Nil when resolving fails,
   /// which is reported (docs/wrappfile/paths.md § "Where a path can have a scheme";
   /// docs/wrappfile/types.md § "Text with a meaning").
-  mutating func schemesResolved(_ value: JSONValue, schema: Schema, at location: SourceLocation)
-    async -> JSONValue?
-  {
+  /// A record's fields, through a kind a `$ref` names, by their own kinds, and a map's
+  /// values, are resolved too (docs/wrappfile/types.md § "REGISTER KIND" - in its lists'
+  /// items and its fields' own records too).
+  mutating func schemesResolved(
+    _ value: JSONValue, schema given: Schema, at location: SourceLocation, depth: Int = 0
+  ) async -> JSONValue? {
+    guard depth <= Binder.deepest else { return value }
+    let schema = given.dereferenced
     switch value {
     case .array(let items):
       guard let item = schema.items else { return value }
       var resolved: [JSONValue] = []
       for each in items {
-        guard let made = await schemesResolved(each, schema: item, at: location) else {
-          return nil
-        }
+        guard
+          let made = await schemesResolved(each, schema: item, at: location, depth: depth + 1)
+        else { return nil }
         resolved.append(made)
       }
       return .array(resolved)
     case .object(let fields):
-      guard let json = schema.json["additionalProperties"], json.objectValue != nil else {
-        return value
+      let properties = schema.json["properties"]?.objectValue ?? [:]
+      let other = schema.json["additionalProperties"].flatMap {
+        $0.objectValue == nil ? nil : schema.part($0)
       }
       var resolved: [String: JSONValue] = [:]
       for (key, each) in fields {
-        guard let made = await schemesResolved(each, schema: Schema(json: json), at: location)
+        guard let kind = properties[key].map(schema.part) ?? other else {
+          resolved[key] = each
+          continue
+        }
+        guard
+          let made = await schemesResolved(each, schema: kind, at: location, depth: depth + 1)
         else { return nil }
         resolved[key] = made
       }
@@ -57,14 +68,20 @@ extension Planning {
     }
   }
 
-  /// Whether a value of this schema is, or holds, a path of a kind a scheme may claim.
-  static func holdsPath(_ schema: Schema) -> Bool {
+  /// Whether a value of this schema is, or holds, a path of a kind a scheme may claim: in a
+  /// list's items, a map's values, or a record's fields, through a kind a `$ref` names.
+  static func holdsPath(_ given: Schema, depth: Int = 0) -> Bool {
+    guard depth <= Binder.deepest else { return false }
+    let schema = given.dereferenced
     if [.wrappRelativePath, .hostRelativePath, .anyPath].contains(schema.meaning) { return true }
-    if let items = schema.items, holdsPath(items) { return true }
-    if let json = schema.json["additionalProperties"], json.objectValue != nil {
-      return holdsPath(Schema(json: json))
+    if let items = schema.items, holdsPath(items, depth: depth + 1) { return true }
+    if let json = schema.json["additionalProperties"], json.objectValue != nil,
+      holdsPath(schema.part(json), depth: depth + 1)
+    {
+      return true
     }
-    return false
+    let properties = schema.json["properties"]?.objectValue ?? [:]
+    return properties.values.contains { holdsPath(schema.part($0), depth: depth + 1) }
   }
 
   /// A path that isn't a step's own source resolved, what resolving it adds to the step
