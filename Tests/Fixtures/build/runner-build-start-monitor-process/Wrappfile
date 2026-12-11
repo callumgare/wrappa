@@ -1,0 +1,10 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-start-monitor
+SIGNAL copying
+  PARAM server --kind=process
+  ON LOG "${param.server.output}" MATCHES "Copying (?<done>\d+)"
+  FIELD done --kind=number
+END
+START --monitor-process=copying wine server AS wineserver
+STOP wineserver
+LAUNCH /usr/bin/true

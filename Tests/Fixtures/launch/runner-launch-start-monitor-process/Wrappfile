@@ -1,0 +1,17 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-launch-start-monitor
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL copying
+    PARAM server --kind=process
+    ON LOG "${param.server.output}" MATCHES "Copying (?<done>\d+)"
+    FIELD done --kind=number
+  END
+  ON SIGNAL copying
+    RUN echo "copying ${signal.copying.done}" > "$HOME/copying.txt"
+  END
+  START --monitor-process=copying wine server AS wineserver
+  RUN until [ -e "$HOME/copying.txt" ]; do sleep 0.05; done
+  STOP wineserver
+  RUN cp "$HOME/copying.txt" "$HOME/seen.txt"
+END

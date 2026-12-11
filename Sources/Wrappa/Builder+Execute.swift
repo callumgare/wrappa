@@ -59,6 +59,9 @@ extension Builder {
     if let setAside = typeMount?.setAside { await responder.allowSetAside(setAside) }
     let onEvent = self.onEvent
     let buildID = self.buildID
+    // docs/extensions/executable-handlers.md § "As a process" - its standard output and
+    // standard error are the process's stdout and stderr, and so its output.
+    let outputFiles = runner?.outputFiles
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let container = runner?.container {
       sparing = { Set(container.handedMembers()) }
@@ -76,6 +79,7 @@ extension Builder {
         responder: responder,
         output: { stream, line in
           lines.append(line)
+          outputFiles?.write(stream, line)
           onEvent(
             BuildEvent(
               kind: .output, build: buildID, time: Date(),
@@ -370,6 +374,9 @@ struct RunnerWork: Sendable {
   var hooks: ProcessHooks
   var temporary: URL?
   var made: (@Sendable (SandboxProfile, [String: String]) -> Void)?
+  /// For work run as a process, the process's `stdout`, `stderr` and `output`, which its
+  /// work's lines are written to.
+  var outputFiles: ProcessOutputFiles?
 }
 
 /// What an execute step's needs make of its work: its mounts, its network, the search path

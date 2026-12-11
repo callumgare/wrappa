@@ -1,0 +1,9 @@
+REGISTER COMMAND-RUNNER --match=^wine\s bin/wine
+APP --default-id=com.example.runner-build-monitor-output
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying (?<done>\d+)"
+  FIELD done --kind=number
+END
+RUN --monitor-process=copying wine setup.exe
+LAUNCH /usr/bin/true

@@ -127,10 +127,12 @@ extension LaunchSession {
 
   /// A runner's work for a `RUN` given a signal that takes its process: the program it
   /// says it started is the process its signals watch, and a `--done-when` or
-  /// `--fail-when` ends it.
+  /// `--fail-when` ends it. With no runner (`by` nil), a code instruction's execute step run
+  /// as a process, given `--monitor-process`: the same, its work its own.
   /// - docs/wrappfile/processes-and-mounts.md § "Ending a process early"
-  private func runRunnerProcess(
-    _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, by: String
+  /// - docs/extensions/executable-handlers.md § "As a process"
+  func runRunnerProcess(
+    _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, by: String?
   ) async throws(LaunchFailure) {
     let options = try stepSignals(node)
     stepsStarted += 1
@@ -147,8 +149,8 @@ extension LaunchSession {
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
-    let (snapshot, context) = aliveContext(by: by)
-    let hooks = ProcessHooks(
+    let outputFiles = try processOutput(folder, at: step)
+    var hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: runner, step: handed) { return why }
         let monitored = MonitoredProcess(
@@ -156,11 +158,16 @@ extension LaunchSession {
           exitStatus: { runner.exitStatus })
         await self.armRunnerStep(options, number: number, monitored: monitored, at: node)
         return nil
-      },
-      belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
+      })
+    var context: JSONValue?
+    if let by {
+      let (snapshot, alive) = aliveContext(by: by)
+      context = alive
+      hooks.belongsTo = handOver(by: by, snapshot: snapshot, into: handed)
+    }
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
-      handlerPid: handlerPid, handed: handed)
+      handlerPid: handlerPid, handed: handed, runner: by != nil, outputFiles: outputFiles)
     var failed: LaunchFailure?
     do throws(LaunchFailure) {
       try await awaitWork(work, number: number, at: step)
@@ -228,8 +235,11 @@ extension LaunchSession {
     let hooks = ProcessHooks(
       started: { path, pid in Self.started(pid, path: path, runner: runner, step: own) },
       ready: { runner.ready() })
+    let outputFiles = try processOutput(
+      temp.appending(path: "process", directoryHint: .isDirectory), at: step)
     let work = try executeWork(
-      step, handler: handler, number: number, temp: temp, hooks: hooks, handlerPid: handlerPid)
+      step, handler: handler, number: number, temp: temp, hooks: hooks, handlerPid: handlerPid,
+      outputFiles: outputFiles)
     handlerWork[number] = work
     Task {
       do {
@@ -285,6 +295,18 @@ extension LaunchSession {
           "its process ended before its command runner said it was ready"
             + (runner.failure.map { ": \($0)" } ?? ""))
       }
+    }
+  }
+
+  /// A process's output files, in its folder: what its work writes, its `stdout`,
+  /// `stderr` and `output` (docs/extensions/executable-handlers.md § "As a process").
+  private func processOutput(_ folder: URL, at node: LaunchNode) throws(LaunchFailure)
+    -> ProcessOutputFiles
+  {
+    do {
+      return try ProcessOutputFiles(folder: folder)
+    } catch {
+      throw failure(node, "its process's output files can't be made: \(error)")
     }
   }
 

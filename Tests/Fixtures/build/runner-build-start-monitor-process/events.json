@@ -1,0 +1,1 @@
+[{"$inOrder": [{"kind": "trigger", "signal": "copying", "data": {"done": 5}, "replayed": false}], "$only": {"kind": "trigger"}}]

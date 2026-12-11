@@ -343,7 +343,11 @@ there's nothing):
     custom instruction's several); `signals` is the signals its use
     declared, by the handler's names, each as the plan names it and its
     data's schema, which its `trigger`s are checked against
-    ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests));
+    ([extensions/extension-protocol.md § "The handler's requests"](../extensions/extension-protocol.md#the-handlers-requests)).
+    In a launch, the step that's the process a use given `--monitor-process`
+    runs also has `"options"`: one `{"name": "monitor-process", "value":
+    {"value": <signal>}}` for each signal it arms with the process
+    (clarified 2026-12-11);
   - **`unknowns`**, in a launch, pair each `{"unknown": "<source text>"}`
     its `input` holds with the value it stands for:
     `[{"unknown": "${store.settings}/drift.ini", "expression": <expression>}]`,

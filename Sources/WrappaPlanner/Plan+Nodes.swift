@@ -116,6 +116,18 @@ extension PlannedStep {
     if !handledBy.isEmpty {
       json = json.setting("handled-by", .array(handledBy.map(\.json)))
     }
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - a launch's code
+    // instruction run as a process keeps the signals its --monitor-process names.
+    if !options.isEmpty {
+      json = json.setting(
+        "options",
+        .array(
+          options.map { option in
+            var json: [String: JSONValue] = ["name": .string(option.name)]
+            if let value = option.value { json["value"] = value }
+            return .object(json)
+          }))
+    }
     return json
   }
 

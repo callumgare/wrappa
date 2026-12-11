@@ -6,10 +6,12 @@ import WrappaSyntax
 extension Planning {
   /// The signals a step's options name, each checked: one given a process must take one,
   /// first, any parameters after it with defaults. Nil when one's wrong, which is reported.
-  mutating func stepSignals(_ keyword: String, _ use: InstructionUse, at location: SourceLocation)
+  mutating func stepSignals(
+    _ keyword: String, _ use: InstructionUse, at location: SourceLocation, code: Bool = false
+  )
     async -> [StepSignal]?
   {
-    guard keyword == "RUN" || keyword == "START" else { return [] }
+    guard keyword == "RUN" || keyword == "START" || code else { return [] }
     var result: [StepSignal] = []
     var good = true
     for option in use.options {
@@ -52,6 +54,22 @@ extension Planning {
           role: role, key: decl.key, name: decl.name, watcher: watcher, processParam: process))
     }
     return good ? result : nil
+  }
+
+  /// The signals a code instruction's use run as a process names by `--monitor-process`,
+  /// each by its name as written: armed with the program its execute step marked as the
+  /// process starts, until that program ends
+  /// (docs/extensions/executable-handlers.md § "Code instructions" - `--monitor-process` is
+  /// wrappa's, as for a `RUN`).
+  static func monitoredSignals(of node: BoundNode) -> [String] {
+    node.options.compactMap { option in
+      guard option.declared, option.name == "monitor-process" else { return nil }
+      switch option.value {
+      case .literal(.string(let name))?: return name
+      case .word(let word)?: return word.literal
+      default: return nil
+      }
+    }
   }
 
   /// The parameter a step gives its process: the first, of kind `process`, with any after it

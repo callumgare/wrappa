@@ -85,6 +85,25 @@ extension Planning {
     expansion.code.insert(id)
     var launchSteps: [PlannedStep] = []
     var executes: [PlannedExecute] = []
+    // docs/wrappfile/states-and-signals.md § "Arming a signal" - a code instruction run as
+    // a process arms what its --monitor-process names with the process, while it runs:
+    // its execute step marked as the process, in a build its step's signals, in a launch
+    // its options, as a RUN's are.
+    let monitored = values.process ? Self.monitoredSignals(of: node) : []
+    var buildSignals: [StepSignal] = []
+    if !monitored.isEmpty {
+      if flow.inLaunch {
+        let options = monitored.map {
+          PlannedStep.Option(name: "monitor-process", value: ["value": .string($0)])
+        }
+        _ = checkLaunchStepSignals(useName, options, at: at)
+      } else {
+        let use = InstructionUse(
+          options: monitored.map { .init(name: "monitor-process", value: .string($0)) },
+          arguments: [])
+        buildSignals = await stepSignals(useName, use, at: at, code: true) ?? []
+      }
+    }
     // docs/execution-model.md § "The top level and the tree" - where there's no tree, an
     // execute step is checked but skipped, and the use sets nothing: its sets say what
     // its step did.
@@ -96,6 +115,12 @@ extension Planning {
             step, useName: useName, handler: handler, values: &values, definition: definition)
         else { continue }
         executes.append(planned.execute!)
+        let isProcess = values.process && planned.execute!.process
+        if isProcess && flow.inLaunch {
+          planned.options = monitored.map {
+            PlannedStep.Option(name: "monitor-process", value: ["value": .string($0)])
+          }
+        }
         if !hasTree && !flow.inLaunch {
           skipped = true
           continue
@@ -103,6 +128,7 @@ extension Planning {
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
+          if isProcess { signals.nextStepSignals = buildSignals }
           countStep(&planned)
           track(&planned, asName: nil)
           steps.append(planned)

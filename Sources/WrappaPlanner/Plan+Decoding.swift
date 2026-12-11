@@ -191,7 +191,11 @@ private struct PlanReader {
     // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
     // the last of its via.
     var step = PlannedStep(
-      keyword: via.last ?? "", options: [], arguments: [], at: at, via: via)
+      keyword: via.last ?? "",
+      options: try array(value["options"] ?? [], "options").map {
+        PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
+      },
+      arguments: [], at: at, via: via)
     step.execute = PlannedExecute(
       input: input, label: value["label"]?.stringValue, needs: value["needs"] ?? [:],
       calls: try array(value["calls"], "calls").map(self.step),

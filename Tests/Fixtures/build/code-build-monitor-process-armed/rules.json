@@ -1,0 +1,5 @@
+[{"when": {"action": "signature", "name": "RUN-INSTALLER"},
+  "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
+ {"when": {"action": "describe", "phase": "plan", "name": "RUN-INSTALLER", "options": [], "process": {"started-by": "instruction"}},
+  "answer": {"steps": [{"execute": {"run": "setup"}, "label": "run the installer", "needs": {"fs-access": [{"program": "$HELPER"}]}, "calls": [], "process": true}]}},
+ {"when": {"action": "execute", "phase": "build", "name": "RUN-INSTALLER", "input": {"run": "setup"}}, "do": [{"sh": "\"$HELPER\" --ready=\"$TEMP/installer.ready\" sleep 300 >/dev/null 2>&1 & until [ -s \"$TEMP/installer.ready\" ]; do sleep 0.05; done; cat \"$TEMP/installer.ready\"", "as": "PID_INSTALLER"}, {"request": {"action": "started", "path": "$HELPER", "pid": {"$number": "${PID_INSTALLER}"}}, "expect": {"ok": true}}, {"sh": "echo 'Copying 5'; kill \"$PID_INSTALLER\"; while kill -0 \"$PID_INSTALLER\" 2>/dev/null; do sleep 0.1; done"}], "answer": {}, "times": 1}]

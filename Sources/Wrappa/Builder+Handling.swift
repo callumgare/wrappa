@@ -99,6 +99,9 @@ extension Builder {
       // the EDIT's step.
       return { try await self.runHandling(editor, at: place) }
     }
+    if let execute = planned.execute, execute.process, !planned.signals.isEmpty {
+      return { try await self.runCodeProcess(planned, execute, at: place) }
+    }
     if let execute = planned.execute {
       return {
         try await self.runExecute(

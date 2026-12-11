@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"As a process\" - a command a runner runs itself in a RUN given a signal that takes its process is a process; its work says which program it started; its standard output and standard error are the process's stdout and stderr, and so its output",
+    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - RUN --monitor-process arms a signal with the process the step runs, while the step runs",
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - its exit status is its work's: 0 once the program has ended and its work has answered"
+  ],
+  "about": "In a LAUNCH block, a RUN the wine runner runs as a process, given two --monitor-process: a LOG on the process's output hears the work's line, a PROCESS --end triggers with code 0, and both ONs' bodies have run before the next step.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR", "$HELPER"], "inputs": {}},
+  "rules-script": {"bin/wine": "rules.json"}
+}

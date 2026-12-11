@@ -22,7 +22,15 @@ extension LaunchSession {
   {
     if node.json["execute"] != nil {
       guard let handler else { throw failure(node, "its execute step names no handler") }
-      try await runExecute(node, handler: handler)
+      // docs/wrappfile/states-and-signals.md § "Arming a signal" - a code instruction run as
+      // a process arms what its --monitor-process names with the process, while it runs.
+      if node.json["process"]?.boolValue == true,
+        node.allOptions.contains(where: { $0.name == "monitor-process" })
+      {
+        try await runRunnerProcess(node, node, handler: handler, by: nil)
+      } else {
+        try await runExecute(node, handler: handler)
+      }
       return quitSignal != nil ? .quit : .next
     }
     guard let handler = node.json["handler"] else { return .next }
@@ -93,12 +101,17 @@ extension LaunchSession {
   /// An execute step's work, started: a command runner's (`hooks` given) sent with no
   /// name, as the command runner's, its process steps telling the launch of the process.
   /// `context`, a runner's, is sent with it; `handlerPid` is given its handler's process
-  /// once it has started.
+  /// once it has started. `runner` says whether it's a command runner's, which by default
+  /// work given `hooks` is. Work run as a process writes its lines to `outputFiles`, its
+  /// process's `stdout`, `stderr` and `output`
+  /// (docs/extensions/executable-handlers.md § "As a process").
   func executeWork(
     _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil,
     context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil,
-    provider: Provider? = nil, providerName: String = "", asides: SetAsides? = nil
+    provider: Provider? = nil, providerName: String = "", asides: SetAsides? = nil,
+    runner: Bool? = nil, outputFiles: ProcessOutputFiles? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
+    let isRunner = runner ?? (hooks != nil)
     guard let implementation = try launchHandler(handler, at: node) else {
       throw failure(node, "its handler isn't in the app")
     }
@@ -135,11 +148,11 @@ extension LaunchSession {
         await self.codeTriggered(names[signal] ?? signal, data)
       })
     var request = ExecuteRequest(
-      name: hooks == nil ? json["name"]?.stringValue ?? node.keyword : "", phase: .launch,
+      name: isRunner ? "" : json["name"]?.stringValue ?? node.keyword, phase: .launch,
       input: input, tree: settings.app.contents, temp: temp, granted: granted)
     // docs/extensions/extension-protocol.md § "Running a command" - a command runner's
     // execute step is sent as the runner's.
-    if hooks != nil { request.provider = .commandRunner }
+    if isRunner { request.provider = .commandRunner }
     // docs/extensions/extension-protocol.md § "The actions" - an editor's is sent as the
     // editor's, with no name; a mount type's as the type's, by its name.
     if let provider {
@@ -168,7 +181,11 @@ extension LaunchSession {
       if let setAside { await responder.allowSetAside(setAside) }
       _ = try await ExecuteWork.run(
         implementation, request: request, sandbox: nil, environment: environment,
-        responder: responder, output: { _, line in log?.line("\(named): \(line)") },
+        responder: responder,
+        output: { stream, line in
+          log?.line("\(named): \(line)")
+          outputFiles?.write(stream, line)
+        },
         helloTimeLimit: settings.helloLimit,
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing,
