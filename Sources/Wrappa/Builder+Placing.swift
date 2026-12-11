@@ -38,7 +38,9 @@ extension Builder {
             + (step.execute?.calls ?? []) + step.handledBy.flatMap(\.calls))
       }
     }
-    collect(steps)
+    // The signals declared outside the launch that it names: a registered watchable's
+    // program they watch with is in the app too.
+    collect(steps + (plan.launch?.signals ?? []))
     for (path, handler) in handlers.sorted(by: { $0.key < $1.key }) {
       let target = contents.appending(path: path)
       // A handler registered through a link: the file it points to, whose bytes were

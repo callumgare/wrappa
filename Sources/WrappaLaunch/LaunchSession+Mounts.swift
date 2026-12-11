@@ -154,9 +154,10 @@ extension LaunchSession {
     }
   }
 
-  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents
-  /// aside" - at launch, a path outside the app that its needs reach: in a store's folder
-  /// its `stores` need lets it write.
+  /// At launch, a path outside the app that its needs reach: in a store's folder its
+  /// `stores` need lets it write.
+  ///
+  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
   static func setAside(
     _ path: String, writable: [URL], app: URL, _ asides: SetAsides
   ) async throws {

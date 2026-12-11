@@ -3,8 +3,9 @@ import Foundation
 
 /// What a mount type's place steps had set aside: each moved beside where it was, on the
 /// same volume, and put back once the mount's last remove step has run, whatever
-/// happened (docs/extensions/extension-protocol.md § "`set-aside`: moving a target's
-/// contents aside").
+/// happened.
+///
+/// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
 package actor SetAsides {
   private var moved: [(original: URL, aside: URL)] = []
 

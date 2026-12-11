@@ -211,11 +211,12 @@ package final class HandlerProcess: @unchecked Sendable {
   /// handler breaks the protocol, and a ``HandlerFailure`` when it's sent and not
   /// answered: the process exits, or takes longer than `timeLimit`, which ends it.
   /// Cancelled, it throws `CancellationError` and ends the process, as a request can't be
-  /// left half done (docs/extensions/extension-protocol.md § "Processes").
+  /// left half done (docs/extensions/extension-protocol.md § "Processes"). `assigned` is
+  /// told the request's id before it's written, as a `watch`'s `unwatch` names it.
   package func send(
     provider: Provider?, action: String, phase: ProtocolPhase?, name: String?,
     properties: [String: JSONValue], responder: (any HandlerResponder)? = nil,
-    timeLimit: Duration? = nil
+    timeLimit: Duration? = nil, assigned: (@Sendable (String) -> Void)? = nil
   ) async throws -> HandlerAnswer {
     let id = lock.withLock { () -> String in
       defer { nextID += 1 }
@@ -229,6 +230,7 @@ package final class HandlerProcess: @unchecked Sendable {
       pending[id] = entry
       return id
     }
+    assigned?(id)
     let line = HandlerMessage.request(
       HandlerRequest(
         id: id, provider: provider, action: action, phase: phase, name: name,

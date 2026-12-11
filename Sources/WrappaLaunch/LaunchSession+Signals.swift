@@ -128,6 +128,7 @@ extension LaunchSession {
       reads { $0.pid == process.pid }
       return ProcessProbe(target: .started(process), event: event)
     default:
+      if watcher["handler"] != nil { return try watchProbe(watcher, params: params, at: node) }
       throw failure(node, "its watcher can't be read: \(watcher.jsonText)")
     }
   }

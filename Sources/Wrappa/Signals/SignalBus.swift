@@ -69,6 +69,9 @@ actor SignalBus {
   var cancelRunning: (@Sendable () -> Void)?
   var polling: Task<Void, Never>?
   var closed = false
+  /// What registered watchables' watches are started with; and each started.
+  let watching: BusWatching?
+  var handlerWatches: [HandlerWatch] = []
 
   struct Queued {
     var key: String
@@ -87,8 +90,9 @@ actor SignalBus {
 
   init(
     plan: Plan, interval: Double, report: @escaping @Sendable (String, JSONValue) -> Void,
-    warn: @escaping @Sendable (String, SourceLocation?) -> Void
+    warn: @escaping @Sendable (String, SourceLocation?) -> Void, watching: BusWatching? = nil
   ) {
+    self.watching = watching
     var signals: [String: PlannedSignal] = [:]
     var quiet: [String: (members: Set<String>, seconds: Double)] = [:]
     for signal in plan.signals {
@@ -148,7 +152,7 @@ actor SignalBus {
   func stageFinished(_ name: String?) {
     poll()
     let owner = ArmOwner.stage(name ?? "")
-    for watcher in watchers.armed where watcher.owner == owner {
+    for watcher in watchers.armed where watcher.owner == owner && watcher.probe.carriesOn {
       parked[watcher.key] = (watcher.probe, watcher.contents)
     }
     watchers.disarm { $0.owner == owner }

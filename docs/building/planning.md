@@ -427,10 +427,11 @@ there's nothing):
   `PROCESS` with `"event"` and the process it watches as read,
   `"process": "param.p"`, or `"named"`; `{"watchable": "MANUAL TRIGGER"}`
   for one with none; a registered watchable's as
-  `{"watchable": "NET::PORT-OPEN", "handler": <its implementation, as a
-  code instruction's>, "arguments": [ <value>, … ], "fields": <its signature's fields>}`,
-  its `fields` kept so the launcher checks each trigger of a watcher written
-  in place too; clarified 2026-12-11); and a `FIELD` node
+  `{"watchable": "NET::PORT-OPEN", "name": "PORT-OPEN", "handler": <its
+  implementation, as a code instruction's>, "arguments": [ <value>, … ],
+  "fields": <its signature's fields>, "context": <the context its `watch` is
+  sent>}`, `name` as registered, its `fields` kept so the launcher checks
+  each trigger of a watcher written in place too; clarified 2026-12-11); and a `FIELD` node
   for each field, with `schema` and its default as `value`.
 - **In a launch, an `ON` node has `"listens"`**: `{"signal": <name>}`,
   `{"state": <name>}`, `{"condition": <value>}` or `{"watcher": …}`, a

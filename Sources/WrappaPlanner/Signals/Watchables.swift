@@ -99,10 +99,15 @@ extension Planning {
     case "PROCESS":
       return processWatcher(written, watcherScope)
     default:
+      // docs/extensions/extension-points.md § "REGISTER WATCHABLE" - a registered one's,
+      // a module's through its name.
+      if let registered = await registeredWatcher(written) { return registered }
       return wrong(
         "unknown-instruction",
         "\(written.watchable) isn't a watchable: wrappa's own are "
-          + (WatcherWords.watchables + ["MANUAL TRIGGER"]).joined(separator: ", "))
+          + (WatcherWords.watchables + ["MANUAL TRIGGER"]).joined(separator: ", ")
+          + ", and none is registered by that keyword here (a module's is written through "
+          + "its name, <module>::<keyword>)")
     }
   }
 
@@ -308,6 +313,7 @@ extension Planning {
     case .file: return [("path", .text)]
     case .grows: return [("size", .integer)]
     case .process(_, .end): return [("code", .integer)]
+    case .registered(let registered): return registeredFields(registered)
     default: return []
     }
   }

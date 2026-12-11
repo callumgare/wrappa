@@ -71,6 +71,8 @@ extension SignalBus {
       }
     case .quiet:
       throw Problem(check: "wrong-kind", message: "QUIET watches no file", location: nil)
+    case .registered(let registered):
+      return try watchProbe(registered, at: watcher.at, params: params)
     }
   }
 

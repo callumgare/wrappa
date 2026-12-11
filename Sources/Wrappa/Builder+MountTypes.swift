@@ -175,8 +175,9 @@ extension Builder {
     }
   }
 
-  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents
-  /// aside" - at build, a path in the tree that its writes name.
+  /// At build, a path in the tree that its writes name.
+  ///
+  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
   static func setAside(
     _ path: String, of handling: PlannedHandling, _ asides: SetAsides, in contents: URL
   ) async throws {

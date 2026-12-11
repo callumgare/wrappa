@@ -78,6 +78,8 @@ struct FlowState {
   var tooMany = false
   /// The names a launch's `START`s give their processes, for a `PROCESS` watcher there.
   var launchStarted: Set<String> = []
+  /// The registered watchable's program an `ON` in a launch listens with, as it's planned.
+  var launchListenHandler: PlannedHandler?
   /// The signals the launch being planned declares itself.
   var launchSignalKeys: Set<String> = []
   /// The signals declared outside the launch that it names, in the order first named

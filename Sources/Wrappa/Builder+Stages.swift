@@ -61,11 +61,13 @@ extension Builder {
       try await checkSignals(bus)
     } catch {
       await bus.close()
+      await bus.endWatches()
       await session.processes.stopAll()
       await mounts.removeAll()
       throw error
     }
     await bus.close()
+    await bus.endWatches()
     await mounts.removeAll()
     return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
   }
@@ -75,6 +77,7 @@ extension Builder {
   func makeBus() -> SignalBus {
     let onEvent = self.onEvent
     let buildID = self.buildID
+    let host = wrappa.handlers
     return SignalBus(
       plan: plan, interval: wrappa.configuration.watchInterval,
       report: { signal, data in
@@ -92,7 +95,11 @@ extension Builder {
               "at": at.map { ["file": .string($0.file), "line": .number(Double($0.line))] }
                 ?? .null,
             ]))
-      })
+      },
+      watching: BusWatching(
+        helloLimit: host.limits.hello, unwatchLimit: host.limits.unwatch,
+        temporaryRoot: FileManager.default.temporaryDirectory,
+        log: { level, message in host.logLine(level, message) }))
   }
 
   /// Fails the build if its signals have, while no step was running: a `START`'s

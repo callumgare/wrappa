@@ -131,6 +131,9 @@ extension Planning {
       keyword: "ON", options: [], arguments: [], at: decl.onAt ?? decl.at, via: step.via)
     if let planned = decl.planned {
       on.launchFields["watcher"] = launchWatcherJSON(planned)
+      if case .registered(let registered) = planned.kind {
+        step.launchHandlers = [registered.handler]
+      }
     } else {
       on.launchFields["watcher"] = ["watchable": "MANUAL TRIGGER"]
     }
@@ -178,6 +181,15 @@ extension Planning {
       case .named(let name): json["named"] = .string(name)
       }
       return .object(json)
+    // docs/building/planning.md § "Its schema" - a registered watchable's, with its
+    // program as the app holds it.
+    case .registered(let registered):
+      return [
+        "watchable": .string(registered.written), "name": .string(registered.name),
+        "handler": registered.handler.json,
+        "arguments": .array(registered.arguments),
+        "fields": registered.fields, "context": registered.context,
+      ]
     }
   }
 
@@ -249,6 +261,9 @@ extension Planning {
         return nil
       }
       listens = ["watcher": launchWatcherJSON(planned)]
+      if case .registered(let registered) = planned.kind {
+        flow.launchListenHandler = registered.handler
+      }
     }
     return (listens, heard)
   }
@@ -260,7 +275,9 @@ extension Planning {
   mutating func launchOn(_ node: BoundNode, _ keyword: Keyword) async -> PlannedStep? {
     let syntax = node.syntax
     if let held = holdLaunchOn(node, keyword) { return held }
+    flow.launchListenHandler = nil
     guard let (listens, heard) = await launchListens(node, keyword) else { return nil }
+    let handler = flow.launchListenHandler
     let saved = scope.heard
     scope.heard = heard.map { ($0, .reached([:])) }
     defer { scope.heard = saved }
@@ -281,6 +298,9 @@ extension Planning {
     var planned = launchNodeShell(node, "ON")
     planned.options = options
     planned.launchFields["listens"] = listens
+    // docs/extensions/executable-handlers.md § "In a launch" - a registered watchable's
+    // program is in the app.
+    planned.launchHandlers = handler.map { [$0] } ?? []
     planned.body = body.first ?? []
     return planned
   }

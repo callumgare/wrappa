@@ -121,5 +121,6 @@ extension LaunchSession {
       await stopProcess(alive.removeLast())
     }
     signals.watchers.close()
+    await endWatches()
   }
 }

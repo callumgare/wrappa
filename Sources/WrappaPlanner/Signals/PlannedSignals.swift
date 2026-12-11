@@ -66,6 +66,8 @@ package struct PlannedWatcher: Sendable, Hashable {
     /// `QUIET <signal>… --for=<duration>`: the signals' declarations.
     case quiet(signals: [String], seconds: Double)
     case process(ProcessTarget, event: ProcessEvent)
+    /// A registered watchable's: its handler asked to `watch`.
+    case registered(RegisteredWatcher)
   }
 
   /// Which process a `PROCESS` watches.
@@ -89,7 +91,7 @@ package struct PlannedWatcher: Sendable, Hashable {
     case .log(let path, _, _), .file(let path), .grows(let path), .stalled(let path, _):
       guard let text = path["value"]?.stringValue else { return false }
       return !text.hasPrefix("/")
-    case .quiet, .process: return false
+    case .quiet, .process, .registered: return false
     }
   }
 }

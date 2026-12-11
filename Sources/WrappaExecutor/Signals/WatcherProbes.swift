@@ -1,5 +1,6 @@
 import Darwin
 import Foundation
+import WrappaExtensionKit
 
 /// What a watcher found on one read: each trigger's data, its fields as found (a regex
 /// group's text, a file's path, a folder's size, an exit code)
@@ -10,6 +11,8 @@ package typealias Found = [String: JSONFound]
 package enum JSONFound: Sendable, Hashable {
   case text(String)
   case integer(Int64)
+  /// A registered watchable's, checked already against its fields.
+  case json(JSONValue)
 }
 
 /// One of wrappa's own watchables, read each time it's polled: what it found since the
@@ -23,10 +26,17 @@ package protocol WatcherProbe: Sendable {
   /// found so far: a signal with no parameters is one signal in every stage built `FROM`
   /// its own (docs/wrappfile/states-and-signals.md § "Arming a signal").
   mutating func rebase(from old: URL, to new: URL)
+  /// It's disarmed: a registered watchable's watch is sent `unwatch`.
+  func disarmed()
+  /// Whether a stage built `FROM` the one that armed it carries on with it: a registered
+  /// watchable's watch, ended with its stage, doesn't.
+  var carriesOn: Bool { get }
 }
 
 extension WatcherProbe {
   package mutating func rebase(from old: URL, to new: URL) {}
+  package func disarmed() {}
+  package var carriesOn: Bool { true }
 }
 
 /// `FILE <path>`: triggers once, when the file is there.
