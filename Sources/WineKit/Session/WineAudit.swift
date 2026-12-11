@@ -38,7 +38,8 @@ public enum WineAudit {
     _ prefix: WineAppPrefix, imaging: any DiskImaging, temp: URL
   ) throws -> Report {
     guard let record = prefix.record else {
-      throw WineError("the app has no prefix image, so it has no shadow to audit")
+      throw WineError(
+        "the app hasn't been opened with a prefix: it has no prefix image, so no shadow to audit")
     }
     let shadow = WineLaunchPlace.shadow(for: record, prefixData: prefix.contents)
     guard FileManager.default.fileExists(atPath: shadow.path(percentEncoded: false)) else {

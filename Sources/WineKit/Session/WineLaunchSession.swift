@@ -127,7 +127,7 @@ public struct WineLaunchSession: Sendable {
           serial: drive.serial), in: place.prefix)
     }
     try makeIdentity()
-    try recompose(log: log) { _ in }
+    try recompose(log: log, change: { _ in })
   }
 
   /// Recovers what a killed session's record lists; a split that fails again drops what
@@ -171,7 +171,7 @@ public struct WineLaunchSession: Sendable {
   /// placed split first (a split that fails is logged, the layers keeping what they had),
   /// then cleared, changed and composed.
   public func recompose(
-    log: @Sendable (String) -> Void, _ change: (inout [RegistryLayer]) -> Void
+    log: @Sendable (String) -> Void, change: (inout [RegistryLayer]) -> Void
   ) throws {
     let prefix = place.prefix
     let identityLayer = RegistryLayer(file: identity, owns: [Self.identityOwner])
@@ -252,7 +252,8 @@ public struct WineLaunchSession: Sendable {
     try state.place(try drive.replacing(in: place.prefix), in: place.prefix)
   }
 
-  /// Removes a drive the session placed, leaving its letter blocked.
+  /// Removes a drive the session placed: its letter blocked again, or the drive it
+  /// replaced put back.
   public func removeDrive(_ letter: String) throws {
     let prefix = place.prefix
     try state.update { state in

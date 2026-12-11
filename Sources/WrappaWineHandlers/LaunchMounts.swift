@@ -84,7 +84,7 @@ extension RegistryMount {
       let session = try await WineLaunch.hold(holder, step)
       try LaunchMounts.refuseWhileWineRuns(session, "placing a wine::registry mount", step)
       let core = step as? any CoreModuleStepContext
-      try session.recompose(log: { core?.log($0) }) { $0.append(layer) }
+      try session.recompose(log: { core?.log($0) }, change: { $0.append(layer) })
     }
   }
 
@@ -98,9 +98,11 @@ extension RegistryMount {
         try LaunchMounts.refuseWhileWineRuns(session, "removing a wine::registry mount", step)
         let core = step as? any CoreModuleStepContext
         let removed = file.standardizedFileURL
-        try session.recompose(log: { core?.log($0) }) { layers in
-          layers.removeAll { $0.file.standardizedFileURL == removed }
-        }
+        try session.recompose(
+          log: { core?.log($0) },
+          change: { layers in
+            layers.removeAll { $0.file.standardizedFileURL == removed }
+          })
       }
       try await WineLaunch.release(holder, session, step)
     }

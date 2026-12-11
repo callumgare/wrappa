@@ -36,6 +36,17 @@ final class LaunchHanded: HandingOwner {
     }
   }
 
+  /// A step's, with its handler's pid and its core module's programs, none started yet.
+  static func forStep(_ step: Int, _ processes: LaunchProcesses)
+    -> (LaunchHanded, Locked<pid_t?>, CoreProgramRoots)
+  {
+    let (handler, programs) = (Locked<pid_t?>(nil), CoreProgramRoots())
+    return (
+      LaunchHanded(step: step, processes: processes, handler: handler, programs: programs),
+      handler, programs
+    )
+  }
+
   private static func roots(_ handler: Locked<pid_t?>, _ programs: CoreProgramRoots?)
     -> [pid_t]
   {

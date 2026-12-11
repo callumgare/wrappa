@@ -55,7 +55,8 @@ func removeFolder(_ folder: URL) {
 /// keeps under `root`: a folder of the caller's, or one of its own, removed after; under
 /// `sandbox`, a `sandbox-exec` profile, when it's given.
 func runWrappa(
-  _ arguments: [String], in workingFolder: URL?, root: URL? = nil, sandbox: String? = nil
+  _ arguments: [String], in workingFolder: URL?, root: URL? = nil, sandbox: String? = nil,
+  environment: [String: String] = [:]
 ) throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
@@ -74,6 +75,7 @@ func runWrappa(
   }
   process.arguments = (process.arguments ?? []) + arguments
   process.environment = testEnvironment(root: root ?? folder.appending(path: "root"))
+    .merging(environment) { _, given in given }
   if let workingFolder { process.currentDirectoryURL = workingFolder }
   process.standardOutput = try FileHandle(forWritingTo: outputFile)
   process.standardError = try FileHandle(forWritingTo: errorFile)
