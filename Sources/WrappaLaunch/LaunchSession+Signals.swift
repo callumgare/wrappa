@@ -266,7 +266,9 @@ extension LaunchSession {
     {
       throw failure(node, "TRIGGER \(name)'s data doesn't fit its fields: \(problem)")
     }
-    deliver(decl.key, .object(data), root: bodyRoot)
+    // docs/wrappfile/types.md § "Kinds" - a field of a record left out is its default,
+    // wherever the value is checked against its kind (clarified 2026-12-11).
+    deliver(decl.key, Schema(json: decl.schema).filled(.object(data)), root: bodyRoot)
   }
 
   /// The root of the trigger whose body is making a trigger now (a `TRIGGER` or a `SET` in

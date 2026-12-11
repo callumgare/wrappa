@@ -250,7 +250,8 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
     if let problem = problem(.object(data), schema: schema) {
       return .failure(DataMismatch(problem))
     }
-    return .success(.object(data))
+    // docs/wrappfile/types.md § "Kinds" - a record's field left out is its default.
+    return .success(Schema(json: schema).filled(.object(data)))
   }
 
   /// Why a trigger's data doesn't fit its signal's schema (its fields' kinds, `--one-of`,

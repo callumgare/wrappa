@@ -147,7 +147,9 @@ extension SignalBus {
         if let signal = signals[key], let problem = Self.dataProblem(.object(data), of: signal) {
           throw Problem(check: "wrong-kind", message: "TRIGGER \(name): \(problem)", location: at)
         }
-        queue.append(Queued(key: key, data: .object(data), moment: current))
+        // docs/wrappfile/types.md § "Kinds" - a record's field left out is its default.
+        let filled = signals[key].map { Schema(json: $0.schema).filled(.object(data)) }
+        queue.append(Queued(key: key, data: filled ?? .object(data), moment: current))
       case .branches(let branches):
         for branch in branches {
           guard let condition = branch.condition else {
@@ -175,7 +177,8 @@ extension SignalBus {
     switch namespace {
     case "signal":
       guard let data else { return nil }
-      return parts.count >= 3 ? data[parts[2]] : data
+      // A field of a record a field holds is read through it (`s.drives`).
+      return parts.dropFirst(2).reduce(Optional(data)) { $0?[$1] }
     case "param", "process":
       guard parts.count >= 2 else { return nil }
       let process =

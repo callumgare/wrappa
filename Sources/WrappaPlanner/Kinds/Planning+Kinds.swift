@@ -62,10 +62,11 @@ extension Planning {
   /// The kind `--kind=<name>` names when a `REGISTER KIND` declares it, seen here: its own
   /// by its name, a module's through the module's name (`wine::session`); as a `$ref` to
   /// it under its full name, with the `$defs` it needs. Nil when nothing declares it.
-  func declaredKind(_ written: String) -> Schema? {
+  func declaredKind(_ written: String, names: NameTable? = nil) -> Schema? {
     let parts = written.components(separatedBy: "::")
     let modules = Array(parts.dropLast())
-    guard let id = scope.declaration(modules, "kind", parts.last!), let record = scope.kinds[id]
+    guard let id = (names ?? scope.names)[NameKey.value(modules, "kind", parts.last!)]?.id,
+      let record = scope.kinds[id]
     else { return nil }
     // A kind's own `$defs` are named where it's declared; here, under the same prefix.
     let prefix = modules.map { $0.lowercased() + "::" }.joined()

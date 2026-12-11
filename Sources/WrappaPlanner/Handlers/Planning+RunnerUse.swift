@@ -126,7 +126,7 @@ extension Planning {
     let definition = Definition(
       name: "the command runner \(registration.by)", node: registration.node,
       file: registration.file, names: scope.names, params: registration.params)
-    let own = Set(Self.paramKinds(of: definition).keys)
+    let own = Set(paramKinds(of: definition).keys)
     var failed = false
     var givenParams: [String: (Evaluated, SourceLocation)] = [:]
     for option in given where !option.wrappas {

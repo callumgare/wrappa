@@ -119,7 +119,7 @@ extension Planning {
   /// A registered watchable's fields, each with its kind, as its signature gives them.
   static func registeredFields(_ watcher: RegisteredWatcher) -> [(String, Schema)] {
     (watcher.fields["properties"]?.objectValue ?? [:]).sorted { $0.key < $1.key }.map {
-      ($0.key, Schema(json: $0.value))
+      ($0.key, Schema(json: watcher.fields).part($0.value))
     }
   }
 }

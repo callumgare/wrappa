@@ -180,11 +180,15 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 | `--kind=state`, `signal`, `process`, `store`, `lock`, `stage`, `mount` | `{"wrappa:handle": "process"}`, and so on | a handle: a bare name resolved to a declared thing of that kind |
 | `--kind=wine::session` | `{"$ref": "#/$defs/wine::session"}`, the kind itself under the schema's `$defs` | a kind a module declares |
 | `--kind=text`, with `null` as its value or default | `{"type": ["string", "null"]}` | its kind, or `null` ([A state's or constant's kind](#a-states-or-constants-kind)); a `type` list only ever adds `"null"` to a kind |
+| `--kind=wine::session`, with `null` as its value or default | `{"anyOf": [{"$ref": "#/$defs/wine::session"}, {"type": "null"}]}` | a kind a `REGISTER KIND` declares, or `null`: as a `$ref` has no `type` to add `"null"` to, `anyOf` is taken in this one form, a `$ref` (with any keywords beside it) and `{"type": "null"}`, beside nothing but a `default` (clarified 2026-12-11) |
 
 - **Each keyword taken means what JSON Schema 2020-12 says it means**, so a
   schema an ordinary validator checks gets the same answer from wrappa,
   handles aside, and `pattern`'s dialect, which is ICU's
-  ([Kinds](#kinds)).
+  ([Kinds](#kinds)). So a keyword beside a `$ref` applies as well as the
+  kind it names: `--kind=session --one-of=[{prefix: "a"}]` is
+  `{"$ref": "#/$defs/session", "enum": [{"prefix": "a"}]}`, which refuses
+  `{prefix: "zzz"}` (clarified 2026-12-11).
 - **A module's kinds are under the schema's `$defs`**, by their full names,
   and a slot of one is a `$ref` into them (`"#/$defs/wine::session"`), a
   reference within the document, so a validator never tries to fetch one. A
@@ -195,7 +199,10 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
     `#/$defs/<name>`, naming one of the `$defs` at its own root, and one
     written any other way, naming nothing there, or `$defs` below the root,
     is a keyword wrappa doesn't support. A handler's signature may use them
-    too, its kinds named as it likes (clarified 2026-12-11).
+    too, its kinds named as it likes (clarified 2026-12-11). A schema wrappa
+    puts together from kinds, such as a signal's data's from its `FIELD`s,
+    gathers the `$defs` they bring at its root, as does one the kit puts
+    together for a handler (clarified 2026-12-11).
   - **A full name is the kind's name as the schema's own slot names it**:
     `session` for the Wrappfile's own kind, `wine::session` for a module's
     named from its importer, and a kind that one's fields name in turn under
@@ -214,9 +221,9 @@ subset of [JSON Schema 2020-12](https://json-schema.org/draft/2020-12)**:
 
 To keep what a kind can say easy to check and to explain, these are left
 out for now: unions beyond optional (having a default) and `null` (having
-`null` as a value or default, a `type` list that only adds `"null"`);
-JSON Schema's
-`oneOf`, `allOf` and `if`/`then`; custom validators; and generics beyond
+`null` as a value or default, a `type` list that only adds `"null"`, or
+for a kind a `$ref` names, `anyOf` it and `null`); JSON Schema's other
+`anyOf`s, `oneOf`, `allOf` and `if`/`then`; custom validators; and generics beyond
 `--of=`. Each is an error if written, by the strict subset's rule.
 
 ## A state's or constant's kind
@@ -237,7 +244,9 @@ A `STATE` or `CONST` needn't say its kind:
 - **A declared kind admits `null` only when the declaration's value or
   default is `null`**: `answer` above is text or `null`, and a state
   declared `--kind=text = "none"` can't later be `SET` to `null`. In the
-  JSON form, its `type` is a list: `["string", "null"]`.
+  JSON form, its `type` is a list: `["string", "null"]`; for a kind a
+  `REGISTER KIND` declares, `anyOf` its `$ref` and `{"type": "null"}`
+  ([The JSON form](#the-json-form), clarified 2026-12-11).
 - **A `STATE` with neither a value nor `--kind` is an error**, as there's
   nothing to take its kind from: `STATE answer`.
 
@@ -329,10 +338,17 @@ END
 - **A value of it takes exactly its fields**, as an object a `STATE` takes
   its kind from does, so a misspelt field is an error
   (`"additionalProperties": false`); **a field it leaves out is its
-  default**, filled in where the value is checked against the kind (when
+  default**, filled in wherever the value is checked against the kind (when
   planned, or by the launcher when it's reached), so
   `${param.session.drives}` reads `["C:"]` for a session given only its
-  `prefix` (clarified 2026-12-11).
+  `prefix` (clarified 2026-12-11). That includes a trigger's data: a
+  `FIELD` of the kind, given by a `TRIGGER` or found by a watcher, has its
+  defaults filled in, in a build and in a launch (clarified 2026-12-11).
+- **A path in one of its fields is resolved where the value is given**, as
+  any text with a meaning is ([Text with a meaning](#text-with-a-meaning)),
+  in its lists' items and its fields' own records too: a session given by
+  an importer, `{prefix: "assets/p"}`, has its `host-relative-path` in the
+  importer's folder, not the module's (clarified 2026-12-11).
 - **It's used as a kind by its name**: `--kind=session` in the module, and
   `--kind=wine::session` where it's imported, as anything a module defines
   is named ([modules/overview.md](../modules/overview.md)). It's declared,

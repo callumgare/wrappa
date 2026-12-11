@@ -46,10 +46,12 @@ public struct Signature: Sendable {
       properties[option.name] = .object(schema)
       if option.required { required.append(.string(option.name)) }
     }
-    return [
+    // docs/wrappfile/types.md § "The JSON form" - a schema is a document of its own, the
+    // `$defs` its slots bring at its root.
+    return Schema(json: [
       "type": "object", "properties": .object(properties), "required": .array(required),
       "additionalProperties": false,
-    ]
+    ]).hoistingDefs().json
   }
 
   /// Its arguments, a list of each in order.
@@ -63,7 +65,7 @@ public struct Signature: Sendable {
     } else {
       arguments["maxItems"] = .number(Double(fixed.count))
     }
-    return .object(arguments)
+    return Schema(json: .object(arguments)).hoistingDefs().json
   }
 
   /// Slots alone, as a tool's signature has them, for their schemas.

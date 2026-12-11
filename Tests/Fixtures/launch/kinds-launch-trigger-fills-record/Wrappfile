@@ -1,0 +1,18 @@
+REGISTER KIND session
+  FIELD prefix
+  FIELD drives --kind=list --of=text --default=["C:"]
+END
+APP --default-id=com.example.launch-kinds-trigger-fills-record
+RUN true
+LAUNCH
+  SIGNAL got
+    ON MANUAL TRIGGER
+    FIELD s --kind=session
+  END
+  ON SIGNAL got
+    RUN echo "${signal.got.s.prefix} ${signal.got.s.drives[0]}" > "$HOME/got.txt"
+  END
+  STATE pre = "p"
+  TRIGGER got --s={prefix: state.pre}
+  RUN until [ -e "$HOME/got.txt" ]; do sleep 0.05; done
+END

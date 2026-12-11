@@ -155,3 +155,20 @@ Rulings made while building it, beside those above (each in its doc,
 ### Test runs
 
 - No full root `swift test` or `Scripts/check` (disk-image service): targeted suites instead. Planner, kit, WrappaLaunch, PackageTests (citations), LauncherResource, BuilderRevision, Lint/Plan/Launch/Store/Handler/Fmt fixtures, Flow, LaunchBlock, Lint, Values, ExpansionEdge, CodeInstruction, Stages, BuildSignals, ModuleLoading, LaunchDocumentAgreement, Inspect, Launcher, and the new ReturnedHandleTests/HandleParamTests all pass. CLI tests (35) pass from a copy in a folder named `wrappa`. Both lints are clean.
+
+## As reviewed
+
+*Post-implementation, 2026-12-11, Claude, after a review of M6a.* The review's
+findings were fixed in commits of their own; their rulings are in the docs,
+"clarified 2026-12-11". Corrections to what this plan says above:
+
+- "Decided in M6a" says a field left out is filled in for "a module's
+  param": a module's `PARAM`s come before its `REGISTER KIND`, so none can be
+  of the module's own kind, and that case can't happen.
+- "A path in a kind's field isn't resolved where it's given" was reversed:
+  it is, recursively, as types.md says of text with a meaning.
+- "A use with no `AS` leaves what it returns unnamed" was changed: a
+  returned process or mount is named `<instruction>#<n>` in the plan, as a
+  signal, state or lock was, so its body can name it.
+- "`RETURN <name>` of a declared signal/state/lock/store" was refused by the
+  scope check, and is now accepted.

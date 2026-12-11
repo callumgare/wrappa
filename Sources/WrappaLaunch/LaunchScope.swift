@@ -43,13 +43,7 @@ struct LaunchScope: Sendable {
     case "state": return states[key]
     case "const": return consts[key]
     case "error": return failures.last.flatMap { Self.field(key, of: $0) }
-    case "signal":
-      // docs/wrappfile/states-and-signals.md § "A trigger's data" - read in the body of an
-      // `ON` that heard it.
-      guard let heard else { return nil }
-      let (name, field) = Self.nameAndField(key)
-      guard name == heard.name else { return nil }
-      return field.map { heard.data[$0] ?? .null } ?? heard.data
+    case "signal": return heardData(key)
     case "process", "param":
       let (name, field) = Self.nameAndField(key)
       guard let process = namespace == "param" ? params[name] : processes[name] else {
@@ -66,6 +60,17 @@ struct LaunchScope: Sendable {
       return .string(path)
     default: return nil
     }
+  }
+
+  /// `${signal.<name>…}`: the data of the trigger an `ON`'s body is running for, read only
+  /// there (docs/wrappfile/states-and-signals.md § "A trigger's data"); a field of a record
+  /// a field holds is read through it (`s.drives`).
+  private func heardData(_ key: String) -> JSONValue? {
+    guard let heard else { return nil }
+    let (name, field) = Self.nameAndField(key)
+    guard name == heard.name else { return nil }
+    guard let field else { return heard.data }
+    return field.split(separator: ".").reduce(heard.data) { $0[String($1)] ?? .null }
   }
 
   /// A read's name, with the module names it's read through, and the field after it:

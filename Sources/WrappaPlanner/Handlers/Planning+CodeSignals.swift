@@ -72,7 +72,9 @@ extension Planning {
     let modules = definition.file == scope.file ? [] : parts.map { $0.lowercased() }
     for (own, schema) in declared.sorted(by: { $0.key < $1.key }) {
       let name = (modules.map { $0 + "::" }.joined() + own).lowercased()
-      let fields = schema["properties"]?.objectValue ?? [:]
+      let fields = (schema["properties"]?.objectValue ?? [:]).mapValues {
+        Schema(json: schema).part($0).json
+      }
       guard schema.objectValue != nil else {
         refuse(useName, "the signal \(own)'s schema isn't an object", at: location)
         continue

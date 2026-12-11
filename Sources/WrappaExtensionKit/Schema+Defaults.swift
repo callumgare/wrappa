@@ -27,6 +27,12 @@ extension Schema {
       if let properties = object["properties"]?.objectValue {
         object["properties"] = .object(properties.mapValues { strippingDefs($0, into: &found) })
       }
+      // A kind or `null`, and a signature's arguments in order.
+      for key in ["anyOf", "prefixItems"] {
+        if let list = object[key]?.arrayValue {
+          object[key] = .array(list.map { strippingDefs($0, into: &found) })
+        }
+      }
       return .object(object)
     default:
       return json

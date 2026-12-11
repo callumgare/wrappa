@@ -80,16 +80,33 @@ public struct Schema: Sendable, Hashable {
   /// Whether `null` is one of its values besides its kind's: its `type` a list with
   /// `"null"` in it (docs/wrappfile/types.md § "A state's or constant's kind").
   public var admitsNull: Bool {
-    json["type"]?.arrayValue?.contains("null") ?? false
+    json["type"]?.arrayValue?.contains("null") ?? (nullableBranch != nil)
   }
 
-  /// The same kind, admitting `null` too: its `type` a list that adds `"null"`.
+  /// The same kind, admitting `null` too: its `type` a list that adds `"null"`; for a
+  /// kind a `$ref` names, which has no `type`, `anyOf` it and `{"type": "null"}`
+  /// (docs/wrappfile/types.md § "The JSON form", clarified 2026-12-11).
   public func admittingNull() -> Schema {
-    guard var object = json.objectValue, let type = object["type"]?.stringValue else {
-      return self
+    guard var object = json.objectValue else { return self }
+    if let type = object["type"]?.stringValue {
+      object["type"] = [.string(type), "null"]
+      return Schema(json: .object(object))
     }
-    object["type"] = [.string(type), "null"]
-    return Schema(json: .object(object))
+    guard object["$ref"] != nil else { return self }
+    let defs = object.removeValue(forKey: "$defs")
+    var result: [String: JSONValue] = ["anyOf": [.object(object), ["type": "null"]]]
+    if let defs { result["$defs"] = defs }
+    return Schema(json: .object(result))
+  }
+
+  /// The kind `anyOf` admits besides `null`, with the root's `$defs`: the one form of
+  /// `anyOf` the subset takes, a `$ref`'s kind or `null`
+  /// (docs/wrappfile/types.md § "The JSON form").
+  var nullableBranch: Schema? {
+    guard let branches = json["anyOf"]?.arrayValue, branches.count == 2,
+      branches[1] == ["type": "null"], branches[0]["$ref"] != nil
+    else { return nil }
+    return part(branches[0])
   }
 
   /// The `wrappa:` meaning of text, if it has one.
@@ -119,6 +136,7 @@ public struct Schema: Sendable, Hashable {
   public static let keywords: Set<String> = [
     "type", "items", "properties", "required", "additionalProperties", "enum", "pattern",
     "minimum", "maximum", "minItems", "maxItems", "default", "format", "wrappa:handle", "$ref",
+    "anyOf",
   ]
 
   /// The kinds the schema's `$ref`s name: the `$defs` at its root, by name.
@@ -143,14 +161,21 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// The schema a `$ref` names, with the root's `$defs`, or itself; followed as far as
-  /// one leads to another, never round a loop.
+  /// one leads to another, never round a loop. The keywords beside a `$ref` are kept
+  /// where the kind it names has none of their own; ``problem(with:)`` applies both in
+  /// full, as JSON Schema 2020-12 does. A kind or `null` is its kind.
   public var dereferenced: Schema {
-    var schema = self
+    var schema = nullableBranch ?? self
     var seen: Set<String> = []
     while let name = Self.referenced(schema.json["$ref"]), seen.insert(name).inserted,
       let target = defs[name]
     {
-      schema = part(target)
+      var merged = target.objectValue ?? [:]
+      for (key, value) in schema.json.objectValue ?? [:]
+      where key != "$ref" && key != "$defs" && merged[key] == nil {
+        merged[key] = value
+      }
+      schema = part(.object(merged))
     }
     return schema
   }
@@ -176,8 +201,16 @@ public struct Schema: Sendable, Hashable {
       return keyword
     }
     if let ref = object["$ref"], referenced(ref).flatMap({ defs[$0] }) == nil { return "$ref" }
-    // `additionalProperties` is a schema, or `false`. (A `nil` here would be JSON's null.)
+    // `anyOf` only as a `$ref`'s kind or `null`, beside nothing but a `default`
+    // (docs/wrappfile/types.md § "The JSON form").
     var nested: [JSONValue] = []
+    if let branches = object["anyOf"] {
+      guard let list = branches.arrayValue, list.count == 2, list[1] == ["type": "null"],
+        list[0]["$ref"] != nil, Set(object.keys).isSubset(of: ["anyOf", "default"])
+      else { return "anyOf" }
+      nested.append(list[0])
+    }
+    // `additionalProperties` is a schema, or `false`. (A `nil` here would be JSON's null.)
     if let items = object["items"] { nested.append(items) }
     if let additional = object["additionalProperties"], additional.objectValue != nil {
       nested.append(additional)
@@ -195,11 +228,28 @@ public struct Schema: Sendable, Hashable {
     if let keyword = unsupportedKeyword {
       return "the kind uses \(keyword), which this wrappa doesn't support"
     }
-    return dereferenced.check(value)
+    return checked(value, depth: 0)
+  }
+
+  /// Why a value doesn't match, through `$ref`s and the `anyOf` that adds `null`: a `$ref`'s
+  /// kind and the keywords beside it both apply, as in JSON Schema 2020-12.
+  private func checked(_ value: JSONValue, depth: Int) -> String? {
+    if value == .null && admitsNull { return nil }
+    if let branch = nullableBranch { return branch.checked(value, depth: depth + 1) }
+    guard let name = Self.referenced(json["$ref"]), let target = defs[name], depth < 64 else {
+      return check(value, depth: depth)
+    }
+    if let problem = part(target).checked(value, depth: depth + 1) { return problem }
+    var rest = json.objectValue ?? [:]
+    rest["$ref"] = nil
+    rest["$defs"] = nil
+    rest["default"] = nil
+    guard !rest.isEmpty else { return nil }
+    return part(.object(rest)).check(value, depth: depth)
   }
 
   /// Why a value doesn't match a schema whose keywords are all supported.
-  private func check(_ value: JSONValue) -> String? {
+  private func check(_ value: JSONValue, depth: Int) -> String? {
     // A handle is given by its name, bare, and which one it names is resolved where it's
     // planned: docs/wrappfile/syntax.md § "Handles and values".
     if let kind = handleKind {
@@ -226,8 +276,8 @@ public struct Schema: Sendable, Hashable {
         return "\(value) doesn't match \(pattern)"
       }
     }
-    return boundsProblem(with: value) ?? itemsProblem(with: value)
-      ?? fieldsProblem(with: value)
+    return boundsProblem(with: value) ?? itemsProblem(with: value, depth: depth)
+      ?? fieldsProblem(with: value, depth: depth)
   }
 
   /// `minimum` and `maximum` for a number, `minItems` and `maxItems` for a list's length.
@@ -251,10 +301,10 @@ public struct Schema: Sendable, Hashable {
     return nil
   }
 
-  private func itemsProblem(with value: JSONValue) -> String? {
+  private func itemsProblem(with value: JSONValue, depth: Int) -> String? {
     guard let items, let array = value.arrayValue else { return nil }
     for (index, item) in array.enumerated() {
-      if let problem = items.dereferenced.check(item) {
+      if let problem = items.checked(item, depth: depth + 1) {
         return "item \(index + 1): \(problem)"
       }
     }
@@ -262,7 +312,7 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// `properties`, `required` and `additionalProperties`: an object's fields.
-  private func fieldsProblem(with value: JSONValue) -> String? {
+  private func fieldsProblem(with value: JSONValue, depth: Int) -> String? {
     guard let object = value.objectValue else { return nil }
     let properties = json["properties"]?.objectValue ?? [:]
     for case .string(let name) in json["required"]?.arrayValue ?? [] where object[name] == nil {
@@ -270,7 +320,7 @@ public struct Schema: Sendable, Hashable {
     }
     for (name, field) in object.sorted(by: { $0.key < $1.key }) {
       if let schema = properties[name] {
-        if let problem = part(schema).dereferenced.check(field) {
+        if let problem = part(schema).checked(field, depth: depth + 1) {
           return "field \(name): \(problem)"
         }
         continue
@@ -280,7 +330,7 @@ public struct Schema: Sendable, Hashable {
         let known = properties.keys.sorted().joined(separator: ", ")
         return "expected only the fields \(known), got \(name) in \(value)"
       case let schema? where schema.objectValue != nil:
-        if let problem = part(schema).dereferenced.check(field) {
+        if let problem = part(schema).checked(field, depth: depth + 1) {
           return "field \(name): \(problem)"
         }
       default: break
@@ -312,6 +362,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The kind's name as a Wrappfile writes it (`text`, `wrapp-relative-path`, `list`).
   public static func kindName(of schema: Schema) -> String {
+    if let branch = schema.nullableBranch { return kindName(of: branch) + " or null" }
     if schema.admitsNull, schema.type != nil {
       return kindName(of: Schema(json: schema.json.removing("type").adding("type", schema.type!)))
         + " or null"
