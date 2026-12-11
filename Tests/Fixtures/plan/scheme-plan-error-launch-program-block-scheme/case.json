@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/extensions/extension-points.md § \"Downloading\" - a path that resolves to its own scheme is the scheme's to download; it's only read, never written, so it's only taken where something is read from",
+    "docs/cli.md § \"Check ids\" - wrong-kind: a path a registered scheme resolves to a download where a path in the app is taken"
+  ],
+  "about": "A one-program LAUNCH's program in a block scheme, which only downloads, is wrong-kind, and that's the one problem: the block's steps (an IF reading ${platform.arch}) aren't planned for a download that's refused.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

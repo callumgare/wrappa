@@ -87,13 +87,15 @@ extension Planning {
     case .unknown:
       return nil
     case .reached:
-      // docs/execution-model.md § "When a value is known" - a build's steps read only what's
-      // known when planned.
+      // docs/execution-model.md § "When a value is known" - a slot worked out when planned
+      // (a build's step's, or a kind's option, even in a launch: docs/wrappfile/types.md
+      // § "Kinds" - a kind's options are known when planned) reads only what's known when
+      // planned.
       problems.append(
         Problem(
           check: "known-when-reached",
-          message: "\(slot): a value known only when reached, which a build's step can't read",
-          location: location))
+          message: "\(slot) is worked out when planned, so it can't read a value known only "
+            + "when reached", location: location))
       return nil
     case .value(let value):
       if let problem = schema.problem(with: value) {

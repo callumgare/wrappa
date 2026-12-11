@@ -163,6 +163,12 @@ FIELD renderer --kind=text --one-of=metal,opengl --default=metal
   slot's kind and the value's: in a build, when planning, so it fails the
   plan rather than the step; and in `wrappa lint` wherever the value is
   known.
+- **A kind's options are known when planned**, even on a declaration in a
+  `LAUNCH` block: the plan records the kind as a schema
+  ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  so an option reading a value known only when reached
+  (`--one-of=${platform.arch}` in a launch) is an error
+  (`known-when-reached`) (clarified 2026-12-11).
 
 ### Booleans given bare
 

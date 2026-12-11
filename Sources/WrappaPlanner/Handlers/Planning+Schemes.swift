@@ -237,7 +237,17 @@ extension Planning {
     }
     guard let implementation = registration.implementation else {
       // docs/extensions/extension-points.md § "Resolving" - a block can't resolve: each
-      // path is its own, to download.
+      // path is its own, to download. Its steps, a build's, are planned only where its
+      // download can be taken: read from, in a build. Where it's refused (a path in the
+      // app, or anything in a launch, which only a scheme's program downloads for), they
+      // aren't, so nothing in them is reported but the refusal
+      // (docs/extensions/extension-points.md § "Downloading").
+      guard use == .source && !scope.inLaunch else {
+        var refused = PlannedHandling(
+          point: .pathScheme, by: registration.by, handler: nil, steps: [])
+        refused.url = full
+        return .download(refused)
+      }
       return .download(await blockDownload(full, registration: registration, at: location))
     }
     // docs/building/layers.md § "Build layers" - what a program resolved is keyed on the

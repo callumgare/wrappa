@@ -1,0 +1,6 @@
+APP --default-id=com.example.kind-option
+RUN /usr/bin/true
+LAUNCH
+  STATE renderer --one-of=${platform.arch} = "arm64"
+  RUN /usr/bin/true
+END

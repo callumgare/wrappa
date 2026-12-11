@@ -59,12 +59,16 @@ extension Planning {
           location: condition.location))
       return nil
     case .reached:
-      problems.append(
-        Problem(
-          check: "known-when-reached",
-          message: "a build's IF is decided when planned, so its condition can't be known only "
-            + "when reached (docs/execution-model.md)", location: condition.location))
-      return nil
+      // Never reached: a build's IF, and an ON body's where the run order reaches what it
+      // hears, are planned in a build's scope, where `Scope` refuses every read known only
+      // when reached first (`known-when-reached`): a process's fields, read only where
+      // `reachedAllowed` is set, which a watcher's arguments and a build's `ON` body
+      // compiled for the build (whose IFs `compiledNodes` keeps) set; a launch's values,
+      // read only once `inLaunch` is set, while launch nodes are planned, or a block
+      // scheme's download, which a launch never plans (`resolve`). See
+      // docs/execution-model.md § "When a value is known" - an IF is decided when its
+      // context's values are known: while planning, in a build.
+      preconditionFailure("a build's IF condition known only when reached")
     case .unknown:
       return nil
     }
@@ -172,12 +176,10 @@ extension Planning {
           location: list.location))
       return
     case .reached:
-      problems.append(
-        Problem(
-          check: "known-when-reached",
-          message: "a build's FOR is unrolled when planned, so its list can't be known only "
-            + "when reached", location: list.location))
-      return
+      // Never reached, as for `decide`'s: a build's FOR is planned in a build's scope,
+      // where `Scope` refuses every read known only when reached first. See
+      // docs/wrappfile/instructions.md § "FOR" - known when planned, in a build.
+      preconditionFailure("a build's FOR list known only when reached")
     case .unknown:
       return
     }

@@ -1,0 +1,8 @@
+APP --default-id=com.example.block-scheme-program
+REGISTER PATH-SCHEME tool
+  IF ${platform.arch} == "arm64"
+    RUN --uses=curl --network=default curl -fsS -o "${handler.destination}" "https://example.com/${handler.path}"
+  END
+END
+RUN /usr/bin/true
+LAUNCH tool://bin/game
