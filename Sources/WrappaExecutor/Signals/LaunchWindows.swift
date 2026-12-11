@@ -10,11 +10,30 @@ package struct ScreenWindow: Sendable, Equatable {
   /// 0 for an ordinary window; menus, the Dock and panels above are on others.
   package var layer: Int
   package var number: UInt32
+  /// Its size in points.
+  package var width: Double
+  package var height: Double
+  /// How opaque it is, 0 wholly transparent to 1.
+  package var alpha: Double
 
-  package init(owner: pid_t, layer: Int = 0, number: UInt32 = 0) {
+  package init(
+    owner: pid_t, layer: Int = 0, number: UInt32 = 0, width: Double = 640, height: Double = 480,
+    alpha: Double = 1
+  ) {
     self.owner = owner
     self.layer = layer
     self.number = number
+    self.width = width
+    self.height = height
+    self.alpha = alpha
+  }
+
+  /// Whether it counts as one of the launch's windows: an ordinary window, at least 2
+  /// points wide and 2 high, and not wholly transparent, so a program's hidden or 1×1
+  /// window (Wine's own) never closes the loading window
+  /// (docs/app-runtime.md § "Launching", step 4 - exactly).
+  package var counts: Bool {
+    layer == 0 && width >= 2 && height >= 2 && alpha > 0
   }
 }
 
@@ -39,15 +58,19 @@ package struct WindowServerWindows: WindowSource {
       guard let owner = (window[kCGWindowOwnerPID as String] as? NSNumber)?.int32Value else {
         return nil
       }
+      let bounds = window[kCGWindowBounds as String] as? [String: Any]
       return ScreenWindow(
         owner: owner, layer: (window[kCGWindowLayer as String] as? NSNumber)?.intValue ?? 0,
-        number: (window[kCGWindowNumber as String] as? NSNumber)?.uint32Value ?? 0)
+        number: (window[kCGWindowNumber as String] as? NSNumber)?.uint32Value ?? 0,
+        width: (bounds?["Width"] as? NSNumber)?.doubleValue ?? 0,
+        height: (bounds?["Height"] as? NSNumber)?.doubleValue ?? 0,
+        alpha: (window[kCGWindowAlpha as String] as? NSNumber)?.doubleValue ?? 1)
     }
   }
 }
 
-/// The launch's windows on screen: ordinary windows (layer 0) whose owner is one of the
-/// launch's processes (docs/app-runtime.md § "Launching", step 4; § "The Dock"). It's
+/// The launch's windows on screen: ordinary windows (layer 0, at least 2×2 points, not
+/// wholly transparent) whose owner is one of the launch's processes (docs/app-runtime.md § "Launching", step 4; § "The Dock"). It's
 /// read every 100 ms while the loading window waits, so whether an owner is the launch's
 /// is worked out once for each process (its pid and when it started), from that process
 /// and its parents alone, never the whole process table: a process is the launch's, or
@@ -76,7 +99,7 @@ package struct LaunchWindows: Sendable {
   /// `isMember` says whether a process is the launch's, asked once for each process.
   package mutating func owners(isMember: (pid_t) -> Bool) -> [pid_t] {
     var owners: [pid_t] = []
-    for window in source.onScreen() where window.layer == 0 && !owners.contains(window.owner) {
+    for window in source.onScreen() where window.counts && !owners.contains(window.owner) {
       if isLaunchs(window.owner, isMember) { owners.append(window.owner) }
     }
     return owners

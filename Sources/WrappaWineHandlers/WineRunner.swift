@@ -32,19 +32,14 @@ struct WineRunner: WrappaCommandRunner {
   func body(_ step: any StepContext, running run: CommandUse) async throws {
     let text = run.command.stringValue ?? ""
     let words = WineCommand.words(text)
-    guard step.usedIn == .build else {
-      throw step.refuse(
-        "the wine module runs Wine in a launch from a later milestone: only a build's RUN and "
-          + "START of Wine's commands are run yet")
-    }
     let isServer =
       words.first.map { $0 == "wineserver" || $0.hasSuffix("/bin/wineserver") }
       ?? false
-    try Self.checkOptions(run.options, step)
+    let isStart = run.process?["started-by"]?.stringValue == "START"
+    try Self.checkOptions(run.options, step, isStart: isStart && isServer)
     // A START's command is the session's server; a RUN given a signal that takes its
     // process (--monitor-process, --fail-when, --done-when) is run as any RUN is, its
     // program the process (docs/modules/wine.md § "Running programs" - --monitor-process).
-    let isStart = run.process?["started-by"]?.stringValue == "START"
     let asProcess = run.process != nil && !isStart
     if isStart {
       guard isServer else {
@@ -54,17 +49,29 @@ struct WineRunner: WrappaCommandRunner {
       }
       try await step.process(ready: true, stop: ["wine": "shut-down"])
     }
+    let what = isStart ? "START \(text)" : "RUN \(text)"
     if step.phase == .plan, let plan = step as? any CorePlanContext {
       let version = try WineState.requireInstalled(step.states, for: text)
-      try WineState.requireCreated(step.states, for: isStart ? "START \(text)" : "RUN \(text)")
+      if step.usedIn == .launch {
+        try WineState.requireMade(step.states, for: what)
+      } else {
+        try WineState.requireCreated(step.states, for: what)
+      }
       plan.carry("version", WineState.json(version))
       plan.carry("mac-drives", step.states[WineState.macDrives] ?? [:])
       if let server = Self.startedServer(plan.requestContext) {
         plan.carry("server", .number(Double(server)))
       }
     }
-    try await WineAtBuild.declareNeeds(step)
     let label = words.prefix(2).joined(separator: " ")
+    if step.usedIn == .launch {
+      try await WineLaunch.declareNeeds(step, runner: true)
+      try await step.work(label.isEmpty ? "wine" : label) {
+        try await Self.runAtLaunch(text, run, step, isStart: isStart, asProcess: asProcess)
+      }
+      return
+    }
+    try await WineAtBuild.declareNeeds(step)
     try await step.work(label.isEmpty ? "wine" : label) {
       let carried = run.context.json["carried"]
       let version = WineState.version(from: carried?["version"])
@@ -77,25 +84,15 @@ struct WineRunner: WrappaCommandRunner {
       let command = try WineCommand.read(text, in: wine.installation)
       let macDrives = BuildSession.macDrives(carried?["mac-drives"])
       if isStart {
-        try await Self.startServer(command, wine, step, macDrives: macDrives)
+        let session = BuildSession(installation: wine.installation)
+        try await Self.startServer(
+          command, wine, step, open: { try session.open(macDrives: macDrives) },
+          close: { try session.close() })
       } else {
         try await Self.runProgram(
           command, wine, step, server: carried?["server"]?.intValue,
           wait: Self.leftoverWait(step, timeLeft: run.timeLeft), asProcess: asProcess,
           session: macDrives)
-      }
-    }
-  }
-
-  /// Every option is `RUN`'s own or the runner's: any other fails the plan, naming it.
-  static func checkOptions(_ options: [CallOption], _ step: any StepContext) throws {
-    for option in options where !runsOwn.contains(option.name) {
-      guard ownAtBuild.contains(option.name) else {
-        throw step.refuse(
-          "the wine module's runner takes no --\(option.name): at build it takes --display-mode")
-      }
-      if option.name == "display-mode" {
-        try checkDisplayMode(option.value?.stringValue ?? "", step)
       }
     }
   }

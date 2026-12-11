@@ -197,7 +197,10 @@ struct MountTypeServer<MountType: WrappaMountType> {
       return [
         "place": .array(removalOnly ? [] : place.steps(input: .object(placing))),
         "remove": .array(remove.steps(input: .object(removing))),
-        "writes": .array(mount.writes.map(JSONValue.string)),
+        // At launch a mount writes outside the app, so it says it writes nothing there
+        // (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
+        "writes": .array(
+          context.usedIn == .launch ? [] : mount.writes.map(JSONValue.string)),
       ]
     }
   }
@@ -374,7 +377,14 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
       for key in ["command", "options", "process"] { input[key] = request.properties[key] }
       return try Recording.describeAnswer(
         subject: "the command runner", linting: linting, unknown: unknown, failure: failure
-      ) { ["steps": .array(recorder.steps(input: .object(input)))] }
+      ) {
+        // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings.
+        var answer: [String: JSONValue] = ["steps": .array(recorder.steps(input: .object(input)))]
+        if let warnings = recorder.answer(input: .object(input))["warnings"] {
+          answer["warnings"] = warnings
+        }
+        return answer
+      }
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input)

@@ -13,6 +13,12 @@ public struct WineDrive: Codable, Sendable, Equatable {
   public var cdrom: Bool
   public var label: String?
   public var serial: String?
+  /// What its letter linked to before it was placed, when it replaced a drive the image
+  /// has (a launch's drive over a build's), which its removal puts back; nil when the
+  /// letter was blocked.
+  public var replaced: String?
+  /// Whether the drive it replaced was a CD-ROM.
+  public var replacedCDROM: Bool?
 
   public init(
     letter: String, link: String, cdrom: Bool = false, label: String? = nil,
@@ -75,10 +81,33 @@ public struct WineDrive: Codable, Sendable, Equatable {
   /// Removes the drive from a prefix: its link, the letter blocked again as `WINE::PREFIX
   /// --create` left it (`PrefixSetup.blockLetters`), and its type.
   public func remove(from prefix: URL) throws {
-    try Self.block(linkURL(in: prefix))
     var registry = try PrefixRegistry(prefix: prefix)
-    try registry.removeValue(Self.drivesKey, "\(letter):")
+    if let replaced {
+      let link = linkURL(in: prefix)
+      try? FileManager.default.removeItem(at: link)
+      try FileManager.default.createSymbolicLink(
+        atPath: link.path(percentEncoded: false), withDestinationPath: replaced)
+      try WineDrive(letter: letter, link: replaced, cdrom: replacedCDROM ?? false)
+        .record(in: &registry)
+    } else {
+      try Self.block(linkURL(in: prefix))
+      try registry.removeValue(Self.drivesKey, "\(letter):")
+    }
     try registry.write(to: prefix, roots: [.machine])
+  }
+
+  /// The drive, noting what its letter links to in a prefix now, unless that's blocked
+  /// or itself: what its removal puts back.
+  public func replacing(in prefix: URL) throws -> WineDrive {
+    var drive = self
+    let link = linkURL(in: prefix).path(percentEncoded: false)
+    guard let left = try? FileManager.default.destinationOfSymbolicLink(atPath: link),
+      left != PrefixSetup.blocked, left != self.link
+    else { return drive }
+    drive.replaced = left
+    drive.replacedCDROM =
+      try PrefixRegistry(prefix: prefix).value(Self.drivesKey, "\(letter):") != nil
+    return drive
   }
 
   /// A letter's link in `dosdevices` made blocked again, whatever was there.

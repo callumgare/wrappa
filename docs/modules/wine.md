@@ -1033,8 +1033,10 @@ END
   session opens at build too, reaching only what the step's sandbox lets
   Wine read, so one the build may not read is empty. `--seed` in a build
   fails the plan, as it's a launch's.
-- **Exactly, at launch** (clarified 2026-12-12): the letter is one of `d`
-  to `y`, and not one the record lists as a drive at a path of the Mac's;
+- **Exactly, at launch** (clarified 2026-12-12): the letter is one of `a`,
+  `b` or `d` to `y` (`a` and `b`, which a build blocks as any other,
+  for a game that wants its saves on a floppy's letter, as Webmaster's on
+  `A:`), and not one the record lists as a drive at a path of the Mac's;
   one the build gave the prefix (in the image) is replaced for the
   launch. The folder is read by its form, as at build: a Windows path on
   `C:` is in the attached image; a path starting `/` is the Mac's; a

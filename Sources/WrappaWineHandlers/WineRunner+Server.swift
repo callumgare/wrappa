@@ -11,13 +11,13 @@ extension WineRunner {
   /// kept in the foreground, ready once its socket is there.
   static func startServer(
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext,
-    macDrives: [PrefixRecord.Drive]
+    open: () async throws -> Void, close: @escaping @Sendable () async throws -> Void,
+    launch: LaunchServer? = nil
   ) async throws {
     try await wine.server.clearLeftovers()
     // docs/modules/wine.md § "The module's own links" - the server's session, closed at
     // its stop, or once its program has ended by itself and Wine's processes are gone.
-    let session = BuildSession(installation: wine.installation)
-    try session.open(macDrives: macDrives)
+    try await open()
     let output = FileManager.default.temporaryDirectory.appending(
       path: "wrappa-wineserver-output-\(UUID().uuidString).log")
     defer { try? FileManager.default.removeItem(at: output) }
@@ -28,10 +28,11 @@ extension WineRunner {
           executable: command.program, arguments: inForeground(command.arguments),
           environment: wine.environment, output: output))
     } catch {
-      try? session.close()
+      try? await close()
       throw error
     }
-    Self.serverSessions.withLock { $0[program.processIdentifier] = wine.installation }
+    let started = StartedServer(installation: wine.installation, close: close, launch: launch)
+    Self.serverSessions.withLock { $0[program.processIdentifier] = started }
     defer { _ = Self.serverSessions.withLock { $0.removeValue(forKey: program.processIdentifier) } }
     try await step.started(
       command.program.path(percentEncoded: false), pid: program.processIdentifier)
@@ -48,7 +49,9 @@ extension WineRunner {
     // Ended, by its stop or by itself: once Wine's processes are gone, its session closes
     // (closing waits for them), whichever of this and the stop comes first. One that
     // can't close yet is left to the stop, which closes it once Wine is shut down.
-    do { try session.close() } catch { wine.log("Wine's session isn't closed yet: \(error)") }
+    if !Task.isCancelled {
+      do { try await close() } catch { wine.log("Wine's session isn't closed yet: \(error)") }
+    }
     if status != 0 {
       throw step.refuse("wineserver exited \(status)" + Self.lastLines(output))
     }
@@ -80,29 +83,35 @@ extension WineRunner {
     guard let path = Self.serverProgram(of: pid) else {
       if kill(pid, 0) != 0 && errno == ESRCH {
         // Gone already: its session closed, when its start is known here.
-        if let installation = Self.serverSessions.withLock({ $0[pid] }) {
-          try BuildSession(installation: installation).close()
+        if let started = Self.serverSessions.withLock({ $0[pid] }) {
+          try await started.close()
         }
         return
       }
       throw Refusal(
         "process \(pid) isn't the wineserver the runner started, so it isn't signalled")
     }
+    let started = Self.serverSessions.withLock { $0[pid] }
     // <Contents>/SharedSupport/wine/bin/wineserver
     let contents = URL(fileURLWithPath: path).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-    let installation = WineTree.installation(contents, version: WineVersion(id: ""))
+    let installation =
+      started?.installation ?? WineTree.installation(contents, version: WineVersion(id: ""))
     let server = WineServer(
       installation: installation, runner: PlainWineProgramRunner(),
       environment: WineEnvironment.make(for: installation))
     _ = try await server.shutDown(fromKill: true)
     while Self.serverProgram(of: pid) == path { try await Task.sleep(for: .milliseconds(50)) }
-    try BuildSession(installation: installation).close()
+    if let started {
+      try await started.close()
+    } else {
+      try BuildSession(installation: installation).close()
+    }
   }
 
-  /// The installation each started server's session is in, by its pid, while its start
+  /// Each started server's Wine and how its session closes, by its pid, while its start
   /// runs: so a stop that finds the server gone closes its session.
-  static let serverSessions = OSAllocatedUnfairLock<[Int32: WineInstallation]>(initialState: [:])
+  static let serverSessions = OSAllocatedUnfairLock<[Int32: StartedServer]>(initialState: [:])
 
   /// The path of the `bin/wineserver` a process runs: its executable, or, for a script
   /// run by its interpreter, the argument naming it; nil if it runs neither, or is gone.
@@ -133,4 +142,12 @@ extension WineRunner {
     strings.removeFirst()  // the executable's path
     return Array(strings.prefix(count))
   }
+}
+
+/// A server the runner started: its Wine, and how its session closes (at build its own
+/// session's close, at launch letting go of the launch's).
+struct StartedServer: Sendable {
+  let installation: WineInstallation
+  let close: @Sendable () async throws -> Void
+  let launch: LaunchServer?
 }

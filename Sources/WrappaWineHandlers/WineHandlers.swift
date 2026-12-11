@@ -12,7 +12,7 @@ package enum WineHandlers: WrappaHandlerProgram {
     Install.self, PrefixForm.self, PrefixCreate.self, PrefixPack.self, PrefixUnpack.self,
     PrefixDelete.self, WineRunner.self, WineScheme.self, RegistryEditor.self, Drive.self,
     DriveMount.self, LinkMount.self, RegistryMount.self, Winetricks.self, DXMT.self,
-    DXVK.self, CPUIdle.self,
+    DXVK.self, CPUIdle.self, ShadowsTool.self, AuditTool.self,
   ]
 }
 
@@ -77,6 +77,17 @@ enum WineState {
       : "there's none: add WINE::PREFIX --create before it"
     throw CoreRefusal(
       "prefix-not-created", "\(what) runs in Wine's prefix, which isn't created: \(why)")
+  }
+
+  /// The prefix made, or the plan fails: at launch, a Wine `RUN` or `START` runs in the
+  /// app's packed prefix, attached (docs/modules/wine.md § "At launch").
+  static func requireMade(_ states: [String: JSONValue], for what: String) throws {
+    let state = states[prefix]?.stringValue ?? "none"
+    guard state == "none" else { return }
+    throw CoreRefusal(
+      "prefix-not-created",
+      "\(what) runs in Wine's prefix, and the app has none: add WINE::PREFIX --create to its "
+        + "build")
   }
 
   /// Where the prefix was packed, as a failure names it: `WINE::PREFIX --pack at

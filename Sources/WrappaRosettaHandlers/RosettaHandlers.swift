@@ -16,9 +16,11 @@ package enum RosettaHandlers: WrappaHandlerProgram {
 /// tree and checks the Mac that builds; in a launch, it checks the Mac the app is opened
 /// on, and without Rosetta opens the helper and waits until it's installed
 /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE").
-struct Require: WrappaInstruction {
-  static let keyword = "REQUIRE"
-  static let usableIn: Set<Use> = [.build, .launch]
+package struct Require: WrappaInstruction {
+  package static let keyword = "REQUIRE"
+  package static let usableIn: Set<Use> = [.build, .launch]
+
+  package init() {}
 
   /// The module's state saying a build's use has put the helper in the app, which a
   /// launch's use reads when it's planned.
@@ -27,7 +29,7 @@ struct Require: WrappaInstruction {
   /// What the loading window says while a launch waits for Rosetta.
   static let waitingText = "Waiting for Rosetta to be installed…"
 
-  func body(_ step: any StepContext) async throws {
+  package func body(_ step: any StepContext) async throws {
     let (program, arguments) = RosettaInstaller.checkCommand
     try await step.fsAccess(program: program)
     try await step.fsAccess(program: arguments[1])
@@ -51,7 +53,7 @@ struct Require: WrappaInstruction {
     try await step.work("require Rosetta") {
       switch usedIn {
       case .build: try await Self.build(step)
-      case .launch: try await Self.launch(step)
+      case .launch: try await Self.requireAtLaunch(step)
       }
     }
   }
@@ -82,8 +84,9 @@ struct Require: WrappaInstruction {
 
   /// docs/modules/rosetta.md § "ROSETTA::REQUIRE" - in a launch, on Apple silicon without
   /// Rosetta: the helper opened, the loading window saying what the launch waits for, and
-  /// a wait with no time limit until the check passes.
-  private static func launch(_ step: any StepContext) async throws {
+  /// a wait with no time limit until the check passes. The wine module's session requires
+  /// it so too (docs/modules/wine.md § "At launch" - Rosetta).
+  package static func requireAtLaunch(_ step: any StepContext) async throws {
     let rosetta = standIn(for: step) ?? RosettaInstaller()
     guard await !rosetta.isInstalled() else { return }
     let core = step as? any CoreModuleStepContext

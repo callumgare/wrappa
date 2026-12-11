@@ -495,7 +495,24 @@ spec:
 - **A launch's** core module work is given the launch's environment, so
   the debug launcher passes it on as it is; **a build's** is given its
   `PATH` alone, so `Configuration.coreModuleEnvironment` (package access)
-  adds a test's stand-ins to it, in a debug build only.
+  adds a test's stand-ins to it, in a debug build only. At launch (*M6g,
+  2026-12-12*) the wine module reads `WRAPPA_TEST_WINE_IMAGES` and
+  `WRAPPA_TEST_WINE_GRAPHICS` from that environment, and leaves every
+  `WRAPPA_TEST_*` out of the environment Wine's programs are given, so a
+  game never sees a test's hooks.
+- **What a core module's launch work is given** (*M6g, 2026-12-12*),
+  package access only (`CoreLaunchHooks`): `atLaunchEnd(key, body)` has
+  `body` run once the launch has ended, after its processes have been
+  stopped and its mounts removed, newest first, once for each key (the
+  wine module's session, closed whichever of its steps opened it); and
+  the programs it starts are told to the launch as its step's
+  ([Finding a launch's processes](#finding-a-launchs-processes)).
+- **A command runner's and a mount type's `describe` at launch**
+  (*M6g, 2026-12-12*): a module's registration is given the module's
+  states, as its instruction's is, so `wine` at launch knows the prefix
+  was made; a mount type at launch sends no `writes`, as a launch has
+  no tree to write; and a runner's body's warnings at `describe` are
+  shown as `handler-warning`, as an instruction's are.
 
 ### A launch: the plan's JSON, in the app
 
@@ -1137,6 +1154,15 @@ started no earlier than the launcher. One is the launch's when, best first:
   (*post-review, 2026-12-10*). The launcher's other
   children aren't the launch's: run in a test, the launcher is the test
   runner, whose children are other tests' (*post-review, 2026-12-10*).
+- **a core module's programs are roots** (*M6g, 2026-12-12*): its work
+  is served in the launcher, so it has no handler's process for its
+  programs to descend from, and macOS shows no other process the
+  environment of one of its own programs (`/bin/sh` running a script, as
+  the fake Wine's `wineserver` is): `KERN_PROCARGS2` returns only their
+  arguments. So `CoreHandlerSession` tells the launch each program it
+  starts, and its end (`CoreProgramRoots`, in `CoreLaunchHooks`), and
+  `LaunchHanded` counts them as its step's roots beside a handler's
+  process, an ended one matched by its session alone.
 
 A launch's wait for what its program left ends when two looks in a row
 find nothing, as a process that's forking may be between its parent and

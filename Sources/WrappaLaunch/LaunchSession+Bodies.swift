@@ -122,5 +122,16 @@ extension LaunchSession {
     }
     signals.watchers.close()
     await endWatches()
+    // docs/modules/wine.md § "At launch" - once its processes are stopped and its mounts
+    // removed, what a core module left open for the launch is closed, newest first.
+    while let closer = launchClosers.popLast() {
+      await closer.body()
+    }
+  }
+
+  /// Keeps a core module's closer for the launch's end, once for each key.
+  func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) {
+    guard !launchClosers.contains(where: { $0.key == key }) else { return }
+    launchClosers.append((key, body))
   }
 }

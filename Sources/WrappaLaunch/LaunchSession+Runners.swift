@@ -68,14 +68,16 @@ extension LaunchSession {
     let temp = try handlerTemp(number, at: step)
     defer { try? FileManager.default.removeItem(at: temp) }
     let handlerPid = Locked<pid_t?>(nil)
-    let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
+    let programs = CoreProgramRoots()
+    let handed = LaunchHanded(
+      step: number, processes: processes, handler: handlerPid, programs: programs)
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let (snapshot, context) = aliveContext(by: by)
     let hooks = ProcessHooks(belongsTo: handOver(by: by, snapshot: snapshot, into: handed))
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
-      handlerPid: handlerPid, handed: handed)
+      handlerPid: handlerPid, programs: programs, handed: handed)
     try await awaitWork(work, number: number, at: step)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
     // Once what's its own has ended, what's left of its step is the started process's it
@@ -145,7 +147,9 @@ extension LaunchSession {
     runnerSteps[number] = runner
     defer { runnerSteps[number] = nil }
     let handlerPid = Locked<pid_t?>(nil)
-    let handed = LaunchHanded(step: number, processes: processes, handler: handlerPid)
+    let programs = CoreProgramRoots()
+    let handed = LaunchHanded(
+      step: number, processes: processes, handler: handlerPid, programs: programs)
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
@@ -167,7 +171,8 @@ extension LaunchSession {
     }
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
-      handlerPid: handlerPid, handed: handed, runner: by != nil, outputFiles: outputFiles)
+      handlerPid: handlerPid, programs: programs, handed: handed, runner: by != nil,
+      outputFiles: outputFiles)
     var failed: LaunchFailure?
     do throws(LaunchFailure) {
       try await awaitWork(work, number: number, at: step)
@@ -231,12 +236,15 @@ extension LaunchSession {
           helloLimit: hello)
       }, onWarning: { log?.line("\(node.named): \($0)") })
     let handlerPid = Locked<pid_t?>(nil)
-    let own = LaunchHanded(step: number, processes: processes, handler: handlerPid)
+    let programs = CoreProgramRoots()
+    let own = LaunchHanded(
+      step: number, processes: processes, handler: handlerPid, programs: programs)
     let hooks = ProcessHooks(
       started: { path, pid in Self.started(pid, path: path, runner: runner, step: own) },
       ready: { runner.ready() })
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, handlerPid: handlerPid,
+      programs: programs,
       outputFiles: try processOutput(in: temp, at: step))
     handlerWork[number] = work
     Task {

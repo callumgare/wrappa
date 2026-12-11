@@ -15,16 +15,16 @@ package enum CoreModuleTable {
     var sets: [CoreHandlerSet] = []
     sets.append(
       CoreHandlerSet(
-        module: "rosetta", path: "./Handlers/", revision: "f63d8235a5698772",
+        module: "rosetta", path: "./Handlers/", revision: "1824b83d36c26674",
         handlers: RosettaHandlers.handlers))
     sets.append(
       CoreHandlerSet(
-        module: "wine", path: "./Handlers/", revision: "ebcbf47884db1c70",
+        module: "wine", path: "./Handlers/", revision: "8ab16c7afd83fd5e",
         handlers: WineHandlers.handlers))
     #if DEBUG
       sets.append(
         CoreHandlerSet(
-          module: "testcore", path: "./Handlers/", revision: "e37bc3bc34890b04",
+          module: "testcore", path: "./Handlers/", revision: "7c3a874979bb7bfd",
           handlers: TestcoreHandlers.handlers))
     #endif
     return CoreHandlerTable(sets)

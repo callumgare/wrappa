@@ -8,7 +8,7 @@ import WrappaExtensionKit
 /// (docs/modules/wine.md § "A drive for some steps").
 struct DriveMount: WrappaMountType {
   static let name = "drive"
-  static let usableIn: Set<Use> = [.build]
+  static let usableIn: Set<Use> = [.build, .launch]
 
   @Option(name: "letter") var letter: String
   @Option(name: "source", repeating: .text(.hostRelativePath)) var source: [String]
@@ -35,6 +35,7 @@ struct DriveMount: WrappaMountType {
   }
 
   func place(_ step: any StepContext) async throws {
+    if step.usedIn == .launch { return try await placeAtLaunch(step) }
     let letter = try Drive.letter(letter, step)
     if seed != nil {
       throw step.refuse("a wine::drive mount's seed fills a store at launch: a build has none")
@@ -100,6 +101,7 @@ struct DriveMount: WrappaMountType {
     // docs/extensions/extension-protocol.md § "Mount types" - described again where it's
     // removed, with what's alive there.
     try WineState.refuseAlive(step, "removing a wine::drive mount")
+    if step.usedIn == .launch { return try await removeAtLaunch(step) }
     let letter = letter.lowercased()
     let (path, labelFiles) = (path, labelFiles)
     try await step.work("remove drive \(letter.uppercased()):") {

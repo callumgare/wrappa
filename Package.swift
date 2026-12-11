@@ -81,7 +81,9 @@ let package = Package(
     // The wine module's handlers: WINE::INSTALL, WINE::PREFIX's code instructions, its
     // command runner and path scheme, adapters over WineKit, and its table of versions,
     // written by Scripts/rebuild-core-modules.
-    .target(name: "WrappaWineHandlers", dependencies: ["WrappaExtensionKit", "WineKit"]),
+    .target(
+      name: "WrappaWineHandlers",
+      dependencies: ["WrappaExtensionKit", "WineKit", "WrappaRosettaHandlers"]),
     // The core module wine, `Wine`, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaWine", dependencies: ["Wrappa", "WrappaWineHandlers", "WrappaRosetta"]),
     // testcore's handlers, a core module only tests have, compiled in debug builds only

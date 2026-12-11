@@ -257,6 +257,14 @@ extension Planning {
       refuse(useName, "its handler answered with no steps", at: location)
       return nil
     }
+    // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in
+    // the plan too.
+    for warning in answer["warnings"]?.arrayValue ?? [] {
+      warnings.append(
+        Problem(
+          check: "handler-warning",
+          message: "\(useName): \(warning.stringValue ?? warning.jsonText)", location: location))
+    }
     let handler = Self.plannedHandler(implementation)
     guard
       let made = await plannedHandlerAnswer(

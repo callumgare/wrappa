@@ -156,7 +156,7 @@ Every message is an object with a `type`.
 | `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
 | `editor` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
-| `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
+| `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
@@ -245,6 +245,9 @@ Every message is an object with a `type`.
   `handler-warning`, failing nothing, as in [the `lint` phase](#the-lint-phase)
   (clarified 2026-12-12: the wine module warns of DXMT and DXVK on a version
   without `view-layer`). A skipped use's are dropped with its `sets`.
+  A command runner's `describe` may answer `warnings` too, shown at the
+  `RUN`'s or `START`'s line the same way (clarified 2026-12-12: the wine
+  module's runner warns of launch options whose helpers aren't built).
 - **`returns`**, from an instruction's `describe` in `plan`, is the step
   whose [handle](../glossary.md#handle) the use returns, by its position in
   `steps`, counting from 0: `"returns": 0`. It's given when, and only when,

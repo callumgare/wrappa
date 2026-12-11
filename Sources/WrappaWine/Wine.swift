@@ -6,7 +6,7 @@ import WrappaWineHandlers
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "ebcbf47884db1c70",
+    name: "wine", wrappfile: wrappfile, revision: "8ab16c7afd83fd5e",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -58,6 +58,9 @@ public enum Wine: CoreModule {
     REGISTER MOUNT-TYPE link ./Handlers/
     REGISTER MOUNT-TYPE registry ./Handlers/
     REGISTER WATCHABLE CPU-IDLE ./Handlers/
+    # docs/modules/wine.md § "Tools"
+    REGISTER TOOL shadows ./Handlers/
+    REGISTER TOOL audit ./Handlers/
 
     # docs/modules/wine.md § "Direct3D 10 and 11": Wine's own Direct3D first, prefix-wide.
     REGISTER INSTRUCTION builtin-direct3d

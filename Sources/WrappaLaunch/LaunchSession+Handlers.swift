@@ -101,13 +101,14 @@ extension LaunchSession {
   /// An execute step's work, started: a command runner's (`hooks` given) sent with no
   /// name, as the command runner's, its process steps telling the launch of the process.
   /// `context`, a runner's, is sent with it; `handlerPid` is given its handler's process
-  /// once it has started. `runner` says whether it's a command runner's, which by default
+  /// once it has started, and `programs` a core module's programs as they start. `runner` says whether it's a command runner's, which by default
   /// work given `hooks` is. Work run as a process writes its lines to `outputFiles`, its
   /// process's `stdout`, `stderr` and `output`
   /// (docs/extensions/executable-handlers.md § "As a process").
   func executeWork(
     _ node: LaunchNode, handler: JSONValue, number: Int, temp: URL, hooks: ProcessHooks? = nil,
-    context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil, handed: LaunchHanded? = nil,
+    context: JSONValue? = nil, handlerPid: Locked<pid_t?>? = nil,
+    programs: CoreProgramRoots? = nil, handed: LaunchHanded? = nil,
     provider: Provider? = nil, providerName: String = "", asides: SetAsides? = nil,
     runner: Bool? = nil, outputFiles: ProcessOutputFiles? = nil
   ) throws(LaunchFailure) -> Task<Void, any Error> {
@@ -190,9 +191,14 @@ extension LaunchSession {
         helloTimeLimit: settings.helloLimit,
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing,
-        // docs/app-runtime.md § "The loading and error windows" - what a core module's
-        // work says the launch waits for.
-        waitingFor: { text in await ui.showWaiting(text) })
+        launch: CoreLaunchHooks(
+          // docs/app-runtime.md § "The loading and error windows" - what a core module's
+          // work says the launch waits for.
+          waitingFor: { text in await ui.showWaiting(text) },
+          // docs/modules/wine.md § "At launch" - what a core module closes at the
+          // launch's end.
+          launchEnd: { [weak self] key, body in await self?.atLaunchEnd(key, body) },
+          programs: programs))
     }
   }
 

@@ -351,6 +351,12 @@ extension Planning {
       ]
       context["states"] = .object(codeStates(file: registration.file))
       context["alive"] = .array(codeAlive("", runner: registration.by))
+    } else if program.files.indices.contains(registration.file),
+      program.files[registration.file].isModule
+    {
+      // A module's own states are known when its launch use is planned
+      // (docs/extensions/extension-protocol.md § "The actions" - the exceptions).
+      context["states"] = .object(codeStates(file: registration.file))
     }
     return context
   }

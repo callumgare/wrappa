@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// A store a mount's `source` names: `store://<name>[/<path>]`, its root and the path in
 /// it; nil for any other path.
-private func storePath(_ source: String) -> (root: String, inside: String)? {
+func storePath(_ source: String) -> (root: String, inside: String)? {
   guard source.hasPrefix("store://") else { return nil }
   let rest = source.dropFirst("store://".count)
   let parts = rest.split(separator: "/", maxSplits: 1).map(String.init)
@@ -21,7 +21,7 @@ private func prefixIn(_ tree: URL) -> URL {
 /// store's folder, or a folder in the app, while it lasts (docs/modules/wine.md § "Links").
 struct LinkMount: WrappaMountType {
   static let name = "link"
-  static let usableIn: Set<Use> = [.build]
+  static let usableIn: Set<Use> = [.build, .launch]
 
   @Option(name: "source") var source: String
   @Option(name: "target") var target: String
@@ -33,7 +33,11 @@ struct LinkMount: WrappaMountType {
 
   func place(_ step: any StepContext) async throws {
     if step.phase == .plan {
-      try WineState.requireCreated(step.states, for: "a wine::link mount")
+      if step.usedIn == .launch {
+        try WineState.requireMade(step.states, for: "a wine::link mount")
+      } else {
+        try WineState.requireCreated(step.states, for: "a wine::link mount")
+      }
       // docs/modules/wine.md § "Windows paths" - exactly: never out of the prefix.
       do {
         guard try WindowsPath.read(target) != nil else {
@@ -53,6 +57,9 @@ struct LinkMount: WrappaMountType {
       if let store {
         try await step.store(store.root, write: true, rebuildOnContentsChange: true)
       } else { nil }
+    if step.usedIn == .launch {
+      return try await placeAtLaunch(step, store: store, storeFolder: storeFolder)
+    }
     let (source, target, folder) = (source, target, folder)
     try await step.work("link \(target)") {
       let tree = try step.tree()
@@ -75,6 +82,7 @@ struct LinkMount: WrappaMountType {
   }
 
   func remove(_ step: any StepContext) async throws {
+    if step.usedIn == .launch { return try await removeAtLaunch(step) }
     let (target, folder) = (target, folder)
     try await step.work("unlink \(target)") {
       let record = try step.tree().appending(path: folder, directoryHint: .isDirectory)
@@ -97,7 +105,7 @@ struct LinkMount: WrappaMountType {
 /// (docs/modules/wine.md § "Registry layers").
 struct RegistryMount: WrappaMountType {
   static let name = "registry"
-  static let usableIn: Set<Use> = [.build]
+  static let usableIn: Set<Use> = [.build, .launch]
 
   @Option(name: "source") var source: String
   @Option(name: "owns", repeating: .any) var owns: [JSONValue]
@@ -111,7 +119,11 @@ struct RegistryMount: WrappaMountType {
   func place(_ step: any StepContext) async throws {
     let owners = try owners(step)
     if step.phase == .plan {
-      try WineState.requireCreated(step.states, for: "a wine::registry mount")
+      if step.usedIn == .launch {
+        try WineState.requireMade(step.states, for: "a wine::registry mount")
+      } else {
+        try WineState.requireCreated(step.states, for: "a wine::registry mount")
+      }
       try WineState.refuseAlive(step, "placing a wine::registry mount")
     }
     guard let store = storePath(source), !store.inside.isEmpty else {
@@ -120,6 +132,11 @@ struct RegistryMount: WrappaMountType {
           + "not \(source)")
     }
     let folder = try await step.store(store.root, write: true, rebuildOnContentsChange: true)
+    if step.usedIn == .launch {
+      let layer = RegistryLayer(
+        file: folder.appending(path: store.inside), owns: owners, includes32Bit: include32Bit)
+      return try await placeAtLaunch(step, layer: layer)
+    }
     let include32Bit = include32Bit
     try await step.work("compose the registry layer \(source)") {
       let tree = try step.tree()
@@ -135,6 +152,9 @@ struct RegistryMount: WrappaMountType {
     try WineState.refuseAlive(step, "removing a wine::registry mount")
     guard let store = storePath(source) else { return }
     let folder = try await step.store(store.root, write: true, rebuildOnContentsChange: true)
+    if step.usedIn == .launch {
+      return try await removeAtLaunch(step, file: folder.appending(path: store.inside))
+    }
     let source = source
     try await step.work("split the registry layer \(source)") {
       let file = folder.appending(path: store.inside).standardizedFileURL

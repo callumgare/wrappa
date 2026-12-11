@@ -47,6 +47,19 @@ final class MembershipAsked: @unchecked Sendable {
     #expect(windows.owners(isMember: asked.isMember) == [700])
   }
 
+  /// @see docs/app-runtime.md § "Launching" - exactly: a window counts once it's at least 2 points wide and 2 high, and not wholly transparent
+  @Test func aHiddenOrTinyWindowDoesntCount() {
+    let asked = MembershipAsked(members: [700, 701, 702, 703])
+    var windows = LaunchWindows(
+      source: FakeWindows(windows: [
+        ScreenWindow(owner: 700, width: 1, height: 1),
+        ScreenWindow(owner: 701, width: 640, height: 1),
+        ScreenWindow(owner: 702, alpha: 0),
+        ScreenWindow(owner: 703, width: 2, height: 2, alpha: 0.01),
+      ]), started: started)
+    #expect(windows.owners(isMember: asked.isMember) == [703])
+  }
+
   /// docs/implementation-notes.md § "The launcher's windows" - the list is read every
   /// 100 ms, so each owner is worked out once, not at every read.
   @Test func eachOwnerIsAskedAboutOnce() {

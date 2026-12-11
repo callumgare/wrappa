@@ -32,7 +32,8 @@ extension WineRunner {
   static func runProgram(
     _ command: WineCommand, _ wine: WineAtBuild, _ step: any StepContext, server: Int?,
     wait: LeftoverWait, desktop: Bool = true, asProcess: Bool = false, named: String? = nil,
-    failing: String? = nil, session macDrives: [PrefixRecord.Drive]? = []
+    failing: String? = nil, session macDrives: [PrefixRecord.Drive]? = [],
+    cleanExit: CleanExit? = nil
   ) async throws {
     let processes = WineProcesses(wine.installation)
     let output = FileManager.default.temporaryDirectory.appending(
@@ -41,6 +42,7 @@ extension WineRunner {
     var status: Int32 = 0
     var noDisplayTwice = false
     var shutDown = false
+    var programStarted = Date()
     // docs/modules/wine.md § "The module's own links" - a RUN with no server alive is
     // a session of its own; `wineboot --init`, which makes the prefix, opens none.
     let session =
@@ -53,6 +55,7 @@ extension WineRunner {
         try await wine.run(wine.installation.wineProgram, ["wineboot"])
       }
       let before = Set(processes.list().map(\.pid))
+      programStarted = Date()
       let path = command.program.path(percentEncoded: false)
       var started: (@Sendable (Int32) async throws -> Void)?
       if asProcess {
@@ -98,6 +101,16 @@ extension WineRunner {
     let why = failing.map { ": \($0)" } ?? ""
     if noDisplayTwice {
       throw step.refuse("\(what): the program found no display (\(noDisplay)), twice\(why)")
+    }
+    // docs/modules/wine.md § "Running programs" - --clean-exit-log: a status other than 0 is
+    // a clean quit when the log, written since the program started, says so.
+    if status != 0, let cleanExit,
+      cleanExit.says(started: programStarted, prefix: wine.installation.prefix)
+    {
+      wine.log(
+        "\(what) exited \(status), and quit cleanly: its log \(cleanExit.log) has a line "
+          + "holding \(cleanExit.line)")
+      return
     }
     if status != 0 {
       throw step.refuse(

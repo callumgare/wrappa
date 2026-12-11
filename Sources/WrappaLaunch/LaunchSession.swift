@@ -131,6 +131,8 @@ package actor LaunchSession {
   var stores: LaunchStores?
   /// The execute steps' work going on, by step number, which a quit ends.
   var handlerWork: [Int: Task<Void, any Error>] = [:]
+  /// What core modules' work asked to run at the launch's end, in the order asked.
+  var launchClosers: [(key: String, body: @Sendable () async -> Void)] = []
 
   package init(_ settings: LaunchSettings, ui: any LaunchUI) {
     self.settings = settings

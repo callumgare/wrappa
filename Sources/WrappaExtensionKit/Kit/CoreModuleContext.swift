@@ -39,7 +39,17 @@ package protocol CoreWorkHost: Sendable {
   /// waits (`nil`): only at launch, and only for a wait on the person
   /// (docs/app-runtime.md § "The loading and error windows"). Elsewhere it does nothing.
   func waiting(for text: String?) async
+  /// Has `body` run once the launch has ended, after its processes have been stopped and
+  /// its mounts removed: at launch alone, once for each `key` (a second with the same key
+  /// is passed over), so a core module closes what its steps left open for the launch
+  /// (docs/modules/wine.md § "At launch" - at the launch's end, whatever is still open is
+  /// closed). Elsewhere it does nothing.
+  func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async
 }
+
+/// What a launch is given to run at its end, by key: `CoreWorkHost.atLaunchEnd`.
+package typealias CoreLaunchEnd =
+  @Sendable (String, @escaping @Sendable () async -> Void) async -> Void
 
 extension CoreWorkHost {
   package func startProgram(
@@ -50,6 +60,7 @@ extension CoreWorkHost {
   }
   package var environment: [String: String] { [:] }
   package func waiting(for text: String?) async {}
+  package func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async {}
 }
 
 /// How a core module's work starts a program beyond what a third party's may: rules added
@@ -145,6 +156,8 @@ package protocol CoreModuleStepContext: StepContext {
   /// waits (`nil`): for a wait on the person, at launch alone
   /// (docs/app-runtime.md § "The loading and error windows").
   func waiting(for text: String?) async
+  /// `CoreWorkHost.atLaunchEnd`: at launch alone.
+  func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async
 }
 
 /// A core module's work context: a work context whose reach outside the tree is checked
@@ -258,6 +271,11 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
   func waiting(for text: String?) async {
     guard phase == .launch else { return }
     await host.waiting(for: text)
+  }
+
+  func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async {
+    guard phase == .launch else { return }
+    await host.atLaunchEnd(key, body)
   }
 
   /// Where its programs start: the tree, or for a download, which has none, the host's

@@ -20,8 +20,8 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   /// programs its work runs get only a launch's `WRAPPA_LAUNCH`, beside exactly what the
   /// work gives them, as the kit's `runProgram` gives a program's.
   package let environment: [String: String]
-  /// Tells the launch's loading window what it waits for: a launch's alone.
-  let waitingFor: (@Sendable (String?) async -> Void)?
+  /// What it's given at launch alone (`CoreLaunchHooks`).
+  let launch: CoreLaunchHooks
 
   /// What a program its work runs is started with: exactly what the work gives, as in a
   /// program, but at launch the launch's marker, which is how a launch finds a step's
@@ -53,10 +53,10 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     set: CoreHandlerSet, implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
     output: (@Sendable (OutputStream, String) -> Void)?, temporaryRoot: URL,
-    waitingFor: (@Sendable (String?) async -> Void)? = nil
+    launch: CoreLaunchHooks = CoreLaunchHooks()
   ) throws {
     coreSet = set
-    self.waitingFor = waitingFor
+    self.launch = launch
     self.implementation = implementation
     self.sandbox = sandbox
     self.environment = environment
@@ -219,7 +219,11 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   }
 
   package func waiting(for text: String?) async {
-    await waitingFor?(text)
+    await launch.waitingFor?(text)
+  }
+
+  package func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async {
+    await launch.launchEnd?(key, body)
   }
 
   /// A program started as a program handler's work would start it: in its sandbox, with
@@ -278,6 +282,13 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     if late {
       process.signalGroup(SIGKILL)
       throw Refusal("its step is done with: \(executable) wasn't started")
+    }
+    if let roots = launch.programs {
+      roots.add(process.pid)
+      Task {
+        _ = await process.exit()
+        roots.end(process.pid)
+      }
     }
     return process
   }

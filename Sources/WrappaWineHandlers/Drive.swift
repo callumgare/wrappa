@@ -7,7 +7,7 @@ import WrappaExtensionKit
 /// (docs/modules/wine.md § "Drives").
 struct Drive: WrappaInstruction {
   static let keyword = "DRIVE"
-  static let usableIn: Set<Use> = [.build]
+  static let usableIn: Set<Use> = [.build, .launch]
 
   @Argument(name: "letter") var letter: String
   @Argument(name: "folder") var folder: String
@@ -25,6 +25,7 @@ struct Drive: WrappaInstruction {
   }
 
   func body(_ step: any StepContext) async throws {
+    if step.usedIn == .launch { return try await atLaunch(step) }
     let letter = try Self.letter(letter, step)
     if seed != nil {
       throw step.refuse(

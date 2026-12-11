@@ -13,25 +13,39 @@ final class LaunchHanded: HandingOwner {
   let step: Int
   private let processes: LaunchProcesses
   private let handler: Locked<pid_t?>
+  /// A core module's programs, its roots as a handler's process is.
+  private let programs: CoreProgramRoots?
   private let handing: Handing
   /// The started processes holding some of it.
   private let holders = Locked(0)
 
-  /// `handler` is the pid of the step's handler process, once it's started.
-  init(step: Int, processes: LaunchProcesses, handler: Locked<pid_t?>) {
+  /// `handler` is the pid of the step's handler process, once it's started; `programs`,
+  /// a core module's work's, served in-process, the programs it started.
+  init(
+    step: Int, processes: LaunchProcesses, handler: Locked<pid_t?>,
+    programs: CoreProgramRoots? = nil
+  ) {
     self.step = step
     self.processes = processes
     self.handler = handler
+    self.programs = programs
     handing = Handing { sealed in
-      let roots = handler.get().map { [$0] } ?? []
-      return processes.members(step: step, roots: roots, exited: sealed ? Set(roots) : [])
+      let roots = Self.roots(handler, programs)
+      return processes.members(
+        step: step, roots: roots, exited: sealed ? Set(roots) : programs?.exited ?? [])
     }
+  }
+
+  private static func roots(_ handler: Locked<pid_t?>, _ programs: CoreProgramRoots?)
+    -> [pid_t]
+  {
+    (handler.get().map { [$0] } ?? []) + (programs?.roots ?? [])
   }
 
   /// Whether a process is the step's: its handler, or one it started.
   func isStepMember(_ pid: pid_t) -> Bool {
-    let roots = handler.get().map { [$0] } ?? []
-    return processes.isMember(pid, step: step, roots: roots)
+    processes.isMember(
+      pid, step: step, roots: Self.roots(handler, programs), exited: programs?.exited ?? [])
   }
 
   /// A process of the step's, read once and checked to be the step's, so the process kept
@@ -46,8 +60,9 @@ final class LaunchHanded: HandingOwner {
     let named = pids.map { ($0, member($0)) }
     let refused = named.filter { $0.1 == nil }.map(\.0)
     guard refused.isEmpty else { return refused }
-    let roots = handler.get().map { [$0] } ?? []
-    let rest = processes.members(step: step, roots: roots).filter { !pids.contains($0) }
+    let rest = processes.members(
+      step: step, roots: Self.roots(handler, programs), exited: programs?.exited ?? []
+    ).filter { !pids.contains($0) }
     return handing.handOver(
       pids, to: key, among: named.compactMap(\.1) + rest.compactMap(ProcessRelations.init))
   }
