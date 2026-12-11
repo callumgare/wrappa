@@ -146,7 +146,7 @@ the helper the build put at `Contents/Helpers/Install Rosetta.app`
 (`RosettaInstaller.helperPath`), failing when it isn't there, and
 `waitUntilInstalled(openingHelper:)` does both, then waits, telling the
 caller once that it's waiting, so it can say so as the loading window
-does. Opening Wine's session (`WineKit`) doesn't check for Rosetta itself:
+does. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
 a caller's own launcher does this first
 ([wine.md § "A caller's own launcher"](wine.md#a-callers-own-launcher)).
 

@@ -444,7 +444,7 @@ that isn't signed, and the build has changed what it copied in (the
   that ends the last of what was
   ([wrappfile/processes-and-mounts.md § "Layers"](wrappfile/processes-and-mounts.md#layers)).
   So a link that's gone by then passes, as a mount's is: one a process
-  makes for as long as it runs, such as a Wine session's links to its
+  makes for as long as it runs, such as a [Wine session](glossary.md#wine-session)'s links to its
   drives, removed when Wine's server stops. One that's still there fails
   the build, naming the link and the steps since the last check. A link
   inside the app is fine.

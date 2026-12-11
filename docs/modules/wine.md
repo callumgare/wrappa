@@ -2315,3 +2315,25 @@ To check on real Macs, any of which could change the design:
 - **`cabextract`**: that `wine-mac-builds`' x86_64 standalone build, run
   under Rosetta, extracts every `.cab` the verbs we use ask for (decided
   2026-12-12, in place of a stand-in on macOS's `tar`).
+
+Checked so far in a Screen Slots login, with one Wine build
+(`macfixes-11.23`, a local quick build; clarified 2026-12-12, the M6
+plan's M6g and M6j):
+
+- **Attach time with a shadow**: 0.70 s with a new shadow, 0.45 s with
+  one kept, for a 112 MB image.
+- **Files on the volume** appear owned by the person: it's mounted
+  `noowners`.
+- **Wine's writes through links** on the mounted image reach the store,
+  as on a folder.
+- **A read-only copy of the app** (on a read-only volume) opens Wine and
+  ends cleanly.
+- **Disc labels**: `vol d:` shows the drive's `.windows-label` and
+  `.windows-serial`.
+- **The Windows user** is `wrappa`, from `USER`.
+
+Still open: notarizing with the nested image, and a quarantined or
+translocated copy (Gatekeeper refuses an ad hoc signed one before it
+runs); random reads on a large game; Wine's own DLLs; discs in the image
+or beside it; `cabextract`; and the labels and `USER` on the other
+versions.
