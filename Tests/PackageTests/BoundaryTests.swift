@@ -44,11 +44,11 @@ import WrappaTestSupport
     ] {
       let folder = Repo.root.appending(path: try #require(package.paths[target]))
       for file in try swiftFiles(in: folder) {
-        let text = try String(contentsOf: file, encoding: .utf8)
+        let modules = importedModules(in: try String(contentsOf: file, encoding: .utf8))
         // Cocoa and SwiftUI bring AppKit with them.
         for framework in ["AppKit", "Cocoa", "SwiftUI"] {
           #expect(
-            !text.contains("import \(framework)"),
+            !modules.contains(framework),
             "\(target)'s \(file.lastPathComponent) imports \(framework)")
         }
       }
@@ -70,12 +70,10 @@ import WrappaTestSupport
     #expect(package.closure(of: "WrappaRuntime") == ["WrappaRuntime"])
     let folder = Repo.root.appending(path: try #require(package.paths["WrappaRuntime"]))
     for file in try swiftFiles(in: folder) {
-      let text = try String(contentsOf: file, encoding: .utf8)
+      let modules = importedModules(in: try String(contentsOf: file, encoding: .utf8))
       // Cocoa and SwiftUI bring AppKit with them.
       for framework in ["AppKit", "Cocoa", "SwiftUI"] {
-        #expect(
-          !text.contains("import \(framework)"),
-          "\(file.lastPathComponent) imports \(framework)")
+        #expect(!modules.contains(framework), "\(file.lastPathComponent) imports \(framework)")
       }
     }
   }
@@ -126,14 +124,9 @@ import WrappaTestSupport
     let folder = Repo.root.appending(path: try #require(package.paths["WineHostKit"]))
     for file in try swiftFiles(in: folder) {
       let text = try String(contentsOf: file, encoding: .utf8)
-      for line in text.split(separator: "\n") {
-        let words = line.split(separator: " ").map(String.init)
-        guard let index = words.firstIndex(of: "import"), index + 1 < words.count else {
-          continue
-        }
+      for module in importedModules(in: text) {
         #expect(
-          !words[index + 1].lowercased().contains("wrappa"),
-          "\(file.lastPathComponent) imports \(words[index + 1])")
+          !module.lowercased().contains("wrappa"), "\(file.lastPathComponent) imports \(module)")
       }
       for layout in ["Application Support/wrappa", "stores/", "cafe.cals.wrappa.wine."] {
         #expect(
@@ -158,12 +151,7 @@ import WrappaTestSupport
     let folder = Repo.root.appending(path: try #require(package.paths[target]))
     for file in try swiftFiles(in: folder) {
       let text = try String(contentsOf: file, encoding: .utf8)
-      for line in text.split(separator: "\n") {
-        let words = line.split(separator: " ").map(String.init)
-        guard let index = words.firstIndex(of: "import"), index + 1 < words.count else {
-          continue
-        }
-        let module = words[index + 1]
+      for module in importedModules(in: text) {
         #expect(
           !module.lowercased().contains("wrappa"), "\(file.lastPathComponent) imports \(module)")
         #expect(
@@ -175,6 +163,24 @@ import WrappaTestSupport
           !text.contains(layout), "\(file.lastPathComponent) knows wrappa's stores (\(layout))")
       }
     }
+  }
+
+  /// The import scans find a module however it's imported.
+  @Test func importsAreFoundHoweverTheyreWritten() {
+    let source = """
+      import Foundation
+      import struct AppKit.NSRect
+      @testable import WrappaLaunch
+      @_exported import WineHostProtocol
+      public import Cocoa.Something
+      import class SwiftUI.View
+      // import Commented
+      let important = "import Nothing"
+      """
+    #expect(
+      importedModules(in: source) == [
+        "Foundation", "AppKit", "WrappaLaunch", "WineHostProtocol", "Cocoa", "SwiftUI",
+      ])
   }
 
   /// The test handler and its kit types are the tests' alone: in no library, only the
@@ -250,12 +256,9 @@ import WrappaTestSupport
     let folder = Repo.root.appending(path: try #require(package.paths["WrappaExtensionKit"]))
     for file in try swiftFiles(in: folder) {
       let text = try String(contentsOf: file, encoding: .utf8)
-      for line in text.split(separator: "\n") {
-        let trimmed = line.trimmingCharacters(in: .whitespaces)
-        guard trimmed.hasPrefix("import ") || trimmed.contains(" import ") else { continue }
+      for module in importedModules(in: text) {
         #expect(
-          trimmed.hasSuffix(" Foundation") || trimmed.hasSuffix(" Darwin"),
-          "\(file.lastPathComponent): \(trimmed)")
+          ["Foundation", "Darwin"].contains(module), "\(file.lastPathComponent) imports \(module)")
       }
     }
   }
@@ -268,11 +271,7 @@ import WrappaTestSupport
     let package = try Self.package.get()
     let test = Repo.root.appending(path: "Tests/WrappaTests/OwnLauncherTests.swift")
     let text = try String(contentsOf: test, encoding: .utf8)
-    for line in text.split(separator: "\n") {
-      let words = line.split(separator: " ").map(String.init)
-      guard let index = words.firstIndex(of: "import"), index + 1 < words.count else { continue }
-      #expect(words[index + 1] != "WrappaLaunch", "it imports WrappaLaunch: \(line)")
-    }
+    #expect(!importedModules(in: text).contains("WrappaLaunch"), "it imports WrappaLaunch")
     let launch = Repo.root.appending(path: try #require(package.paths["WrappaLaunch"]))
     let declaration =
       /^(?:@\w+ )*(?:(?:public|package|internal|fileprivate|private|final) )*(?:struct|class|enum|protocol|actor|typealias) (\w+)/
@@ -287,6 +286,28 @@ import WrappaTestSupport
       text.split(whereSeparator: { !$0.isLetter && !$0.isNumber && $0 != "_" }).map(String.init))
     #expect(used.isDisjoint(with: names), "it names \(used.intersection(names).sorted())")
   }
+}
+
+/// The modules a Swift file imports, however each import is written: `import X`,
+/// `import X.Y`, `import struct X.Y`, `@testable import X`, `public import X`.
+func importedModules(in source: String) -> [String] {
+  let modifiers: Set = ["public", "package", "internal", "fileprivate", "private"]
+  let kinds: Set = ["typealias", "struct", "class", "enum", "protocol", "let", "var", "func"]
+  var modules: [String] = []
+  for line in source.split(separator: "\n") {
+    var words = line.split(whereSeparator: \.isWhitespace).map(String.init)[...]
+    while let first = words.first, first.hasPrefix("@") || modifiers.contains(first) {
+      words = words.dropFirst()
+    }
+    guard words.first == "import" else { continue }
+    words = words.dropFirst()
+    if let kind = words.first, kinds.contains(kind) { words = words.dropFirst() }
+    guard let path = words.first?.split(separator: ";").first,
+      let module = path.split(separator: ".").first
+    else { continue }
+    modules.append(String(module))
+  }
+  return modules
 }
 
 func swiftFiles(in folder: URL) throws -> [URL] {
