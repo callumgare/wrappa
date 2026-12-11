@@ -1,7 +1,8 @@
 USE wine
 APP --default-id=com.example.wine-build-pack
 
-STAGE game FROM wine::fake-1.0-build1
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
   WINE::PREFIX --create
   WINE::PREFIX --pack
   RUN test -f SharedSupport/wine-prefix.json && test ! -e SharedSupport/wine-prefix

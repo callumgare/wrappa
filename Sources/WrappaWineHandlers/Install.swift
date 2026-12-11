@@ -70,8 +70,8 @@ struct Install: WrappaInstruction {
     try await step.call(
       "APP", options: Self.entitlements.map { CallOption("entitlement", .string($0)) },
       arguments: [])
-    try await step.set(WineState.version, to: .string(picked.id))
-    try await step.set(
+    try await step.setWhenPlanned(WineState.version, to: .string(picked.id))
+    try await step.setWhenPlanned(
       WineState.has, to: .array(picked.has.sorted().map { .string($0.rawValue) }))
     try await step.work("lay in Wine \(picked.id)") {
       try Self.layIn(try step.tree())

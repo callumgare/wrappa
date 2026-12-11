@@ -50,7 +50,14 @@ REGISTER INSTRUCTION prefix
   ELSE IF param.pack
     PREFIX-PACK
   ELSE IF param.unpack
+    # "sets prefix to created, so the end packs it again": a build FROM an older app
+    # runs none of that app's ON BUILD ENDs.
     PREFIX-UNPACK
+    ON BUILD END
+      IF state.prefix == "created"
+        PREFIX-PACK
+      END
+    END
   ELSE IF param.delete
     PREFIX-DELETE
   END

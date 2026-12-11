@@ -138,10 +138,13 @@ struct WineRunner: WrappaCommandRunner {
     async throws
   {
     try await wine.server.clearLeftovers()
+    let output = FileManager.default.temporaryDirectory.appending(
+      path: "wrappa-wineserver-output-\(UUID().uuidString).log")
+    defer { try? FileManager.default.removeItem(at: output) }
     let program = try await wine.runner.start(
       WineProgramLaunch(
         executable: command.program, arguments: command.arguments,
-        environment: wine.environment))
+        environment: wine.environment, output: output))
     try await step.started(
       command.program.path(percentEncoded: false), pid: program.processIdentifier)
     let socket = WineAtBuild.serverSocket(for: wine.installation.prefix)
@@ -153,13 +156,27 @@ struct WineRunner: WrappaCommandRunner {
       try await Task.sleep(for: .milliseconds(50))
     }
     let status = await program.wait(until: .distantFuture) ?? -1
-    if status != 0 { throw step.refuse("wineserver exited \(status)") }
+    if status != 0 {
+      throw step.refuse("wineserver exited \(status)" + Self.lastLines(output))
+    }
+  }
+
+  /// The last lines a program wrote, to end a failure's message with, or nothing.
+  static func lastLines(_ output: URL, count: Int = 10) -> String {
+    guard let data = FileManager.default.contents(atPath: output.path(percentEncoded: false))
+    else { return "" }
+    let lines = String(decoding: data, as: UTF8.self).split(separator: "\n").suffix(count)
+    return lines.isEmpty ? "" : ":\n" + lines.joined(separator: "\n")
   }
 
   /// Stops a started server: Wine shut down, from its `wineserver -k`
   /// (docs/modules/wine.md § "Sharing a Wine server").
   func stop(_ input: JSONValue, pid: Int32) async throws {
-    guard let path = Self.executable(of: pid) else { return }
+    guard let path = Self.serverProgram(of: pid) else {
+      // Not a wineserver the runner knows: ended as any process is.
+      _ = kill(pid, SIGTERM)
+      return
+    }
     // <Contents>/SharedSupport/wine/bin/wineserver
     let contents = URL(fileURLWithPath: path).deletingLastPathComponent()
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -171,11 +188,34 @@ struct WineRunner: WrappaCommandRunner {
     while kill(pid, 0) == 0 { try await Task.sleep(for: .milliseconds(50)) }
   }
 
-  static func executable(of pid: pid_t) -> String? {
+  /// The path of the `bin/wineserver` a process runs: its executable, or, for a script
+  /// run by its interpreter, the argument naming it; nil if it runs neither.
+  static func serverProgram(of pid: pid_t) -> String? {
     var buffer = [CChar](repeating: 0, count: Int(MAXPATHLEN) * 4)
     let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
-    guard length > 0 else { return nil }
-    return String(decoding: buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }, as: UTF8.self)
+    let executable =
+      length > 0
+      ? String(decoding: buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }, as: UTF8.self)
+      : nil
+    return ([executable].compactMap { $0 } + arguments(of: pid)).first {
+      $0.hasSuffix("/bin/wineserver")
+    }
+  }
+
+  /// A process's arguments, from `KERN_PROCARGS2`: `argc`, the executable's path,
+  /// padding, then each argument ending in a 0; empty if they can't be read.
+  static func arguments(of pid: pid_t) -> [String] {
+    var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+    var size = 0
+    guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > 4 else { return [] }
+    var bytes = [UInt8](repeating: 0, count: size)
+    guard sysctl(&name, 3, &bytes, &size, nil, 0) == 0, size > 4 else { return [] }
+    let count = bytes.withUnsafeBytes { Int($0.loadUnaligned(as: Int32.self)) }
+    var strings = bytes[4..<size].split(separator: 0, omittingEmptySubsequences: true)
+      .map { String(decoding: $0, as: UTF8.self) }
+    guard !strings.isEmpty else { return [] }
+    strings.removeFirst()  // the executable's path
+    return Array(strings.prefix(count))
   }
 
   // MARK: RUN
@@ -227,7 +267,8 @@ struct WineRunner: WrappaCommandRunner {
       try await wine.shutDown()
     }
     if status != 0 {
-      throw step.refuse("\(command.program.lastPathComponent) exited \(status)")
+      throw step.refuse(
+        "\(command.program.lastPathComponent) exited \(status)" + Self.lastLines(output))
     }
   }
 

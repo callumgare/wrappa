@@ -1,7 +1,8 @@
 USE wine
 APP --default-id=com.example.wine-build-runner
 
-STAGE game FROM wine::fake-1.0-build1
+STAGE game
+  WINE::INSTALL --version=fake-1.0-build1
   WINE::PREFIX --create
   RUN : > SharedSupport/wine-calls.log
   RUN wine 'C:\setup\setup.exe' /s /f1'C:\setup.iss'

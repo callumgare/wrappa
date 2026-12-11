@@ -87,7 +87,7 @@ struct PrefixCreate: WrappaInstruction {
     if let version = try checkForm(step, form: "create", needs: "none", aliveMatters: false) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
     }
-    try await step.set(WineState.prefix, to: "created")
+    try await step.setWhenPlanned(WineState.prefix, to: "created")
     try await WineAtBuild.declareNeeds(step)
     try await step.work("make the prefix") {
       let core = step as? any CoreModuleStepContext
@@ -119,8 +119,8 @@ struct PrefixPack: WrappaInstruction {
     if let version = try checkForm(step, form: "pack", needs: "created", aliveMatters: true) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
     }
-    try await step.set(WineState.prefix, to: "packed")
-    try await step.set(
+    try await step.setWhenPlanned(WineState.prefix, to: "packed")
+    try await step.setWhenPlanned(
       WineState.packedAt, to: .string(WineState.written(step) ?? "the build's end"))
     try await step.work("pack the prefix") {
       let core = step as? any CoreModuleStepContext
@@ -154,7 +154,7 @@ struct PrefixUnpack: WrappaInstruction {
     if let version = try checkForm(step, form: "unpack", needs: "packed", aliveMatters: true) {
       (step as? any CorePlanContext)?.carry("version", WineState.json(version))
     }
-    try await step.set(WineState.prefix, to: "created")
+    try await step.setWhenPlanned(WineState.prefix, to: "created")
     try await step.work("unpack the prefix") {
       let core = step as? any CoreModuleStepContext
       let version = WineState.version(from: core?.carried["version"])
@@ -178,7 +178,7 @@ struct PrefixDelete: WrappaInstruction {
 
   func body(_ step: any StepContext) async throws {
     _ = try checkForm(step, form: "delete", needs: "created", aliveMatters: true)
-    try await step.set(WineState.prefix, to: "none")
+    try await step.setWhenPlanned(WineState.prefix, to: "none")
     try await step.work("delete the prefix") {
       let prefix = try step.tree().appending(
         path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
