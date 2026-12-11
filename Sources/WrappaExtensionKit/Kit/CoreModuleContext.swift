@@ -11,8 +11,12 @@ import Foundation
 /// unsandboxed at launch, their output the step's.
 /// docs/isolation.md § "Executable handlers' sandbox".
 package protocol CoreWorkHost: Sendable {
-  /// Runs a program, starting in `folder`, with exactly `environment`, and waits for it;
-  /// its exit status, or 128 plus the signal that ended it.
+  /// Runs a program, starting in `folder`, and waits for it; its exit status, or 128 plus
+  /// the signal that ended it. It's started as the kit's `runProgram` starts one in a
+  /// program: `executable` as given (a bare name in `folder`, never looked for on a
+  /// `PATH`), with exactly `environment`, but at launch the launch's marker,
+  /// `WRAPPA_LAUNCH`, added, how a launch finds a step's processes
+  /// (docs/app-runtime.md § "The launch's processes").
   func runProgram(
     _ executable: String, arguments: [String], environment: [String: String], in folder: URL
   ) async throws -> Int32
@@ -114,6 +118,25 @@ final class HeldWorkContext: KitWorkContext, CoreModuleStepContext, @unchecked S
         "its work asked to reach \(url), which its step didn't declare (network-access): a "
           + "core module's code is held to what it declared")
     }
+  }
+
+  /// A store its step's `stores` need doesn't let it write is given to read only: asking
+  /// to write it is refused, as the sandbox would refuse the write.
+  override func store(_ path: String, write: Bool, rebuildOnContentsChange: Bool)
+    async throws -> URL
+  {
+    let folder = try await super.store(
+      path, write: write, rebuildOnContentsChange: rebuildOnContentsChange)
+    guard holds, write else { return folder }
+    let writable = grantedItems("stores").contains {
+      $0["path"]?.stringValue == path && $0["write"] == true
+    }
+    guard writable else {
+      throw Refusal(
+        "its work asked to write the store \(path), which its step may only read (stores): "
+          + "a core module's code is held to what it declared")
+    }
+    return folder
   }
 
   override func runProgram(

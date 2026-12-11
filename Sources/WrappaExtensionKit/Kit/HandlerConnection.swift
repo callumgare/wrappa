@@ -15,16 +15,9 @@ package final class HandlerConnection: @unchecked Sendable {
   private var waiting: [String: CheckedContinuation<HandlerResponse, any Error>] = [:]
   private var nextID = 1
   private var ended = false
-  /// What runs a core module's work's programs, when it serves one in-process
-  /// (docs/isolation.md § "Executable handlers' sandbox").
-  private let host: (any CoreWorkHost)?
 
-  package init(
-    server: HandlerServer, host: (any CoreWorkHost)? = nil,
-    send: @escaping @Sendable (String) -> Void
-  ) {
+  package init(server: HandlerServer, send: @escaping @Sendable (String) -> Void) {
     self.server = server
-    self.host = host
     self.send = send
   }
 
@@ -45,10 +38,8 @@ package final class HandlerConnection: @unchecked Sendable {
       log("wrappa-extension: a hello that isn't an offer: \(HandlerMessage.shown(line))")
     case .request(let request):
       let server = server
-      let peer: any HandlerPeer =
-        host.map { HostedPeer(connection: self, host: $0) } ?? Peer(connection: self)
       Task {
-        let response = await server.answer(request, peer: peer)
+        let response = await server.answer(request, peer: Peer(connection: self))
         self.send(HandlerMessage.response(response).line)
         server.didSend(responseTo: response.id)
       }
@@ -103,18 +94,6 @@ package final class HandlerConnection: @unchecked Sendable {
 
   private func log(_ text: String) {
     FileHandle.standardError.write(Data((text + "\n").utf8))
-  }
-
-  /// The handler's requests, through this connection, for a core module's work.
-  private struct HostedPeer: HostingPeer {
-    let connection: HandlerConnection
-    let host: any CoreWorkHost
-
-    func request(_ action: String, _ properties: [String: JSONValue]) async throws
-      -> [String: JSONValue]
-    {
-      try await Peer(connection: connection).request(action, properties)
-    }
   }
 
   /// The handler's requests, through this connection.

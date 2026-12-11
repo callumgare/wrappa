@@ -233,6 +233,62 @@ import Testing
     #expect(ran.output.contains("HELLO"), "\(ran.output)")
   }
 
+  /// @see docs/cli.md § "wrappa module" - as text, any other value as JSON indented by two spaces; or as JSON with --format json
+  @Test func aCoreModulesToolPrintsJSONWithFormatJSON() throws {
+    let ran = try runWrappa(
+      ["module", "testcore", "echo", "--shout", "hello", "--format", "json"], in: nil)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    let value = try JSONSerialization.jsonObject(
+      with: Data(ran.output.utf8), options: .fragmentsAllowed)
+    #expect(value as? String == "HELLO", "\(ran.output)")
+  }
+
+  /// @see docs/cli.md § "wrappa module" - a tool that fails exits 1, printing its error
+  @Test func aCoreModulesToolThatFailsExits1() throws {
+    let ran = try runWrappa(["module", "testcore", "fail"], in: nil)
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.contains("as it always does"), "\(ran.errorOutput)")
+  }
+
+  /// @see docs/cli.md § "wrappa module" - refused with exit code 2 if they don't match, before the tool runs
+  @Test func aCoreModulesToolGivenWhatItDoesntTakeExits2() throws {
+    let ran = try runWrappa(["module", "testcore", "echo", "--whisper", "hello"], in: nil)
+    #expect(ran.status == 2, "\(ran.errorOutput)")
+    #expect(ran.errorOutput.hasPrefix("error: "), "\(ran.errorOutput)")
+  }
+
+  /// Linting and planning a Wrappfile whose handlers are all core modules' starts no
+  /// program: under a profile that lets the CLI run nothing but itself, both succeed.
+  /// @see docs/swift-api.md § "Building" - inspect, lint, plan and format work for a Wrappfile whose handlers are all core modules'
+  @Test(arguments: ["lint", "plan"])
+  func aCoreOnlyWrappfileIsCheckedWithoutRunningAProgram(command: String) throws {
+    let folder = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-core-sandboxed-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { removeFolder(folder) }
+    try """
+    USE testcore
+    APP --default-id=com.example.core-sandboxed
+    TESTCORE::STAMP Resources/a.txt
+    EDIT --shout Resources/a.txt
+    LAUNCH
+      TESTCORE::STAMP Resources/b.txt
+    END
+
+    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    let binary = try wrappaBinary().resolvingSymlinksInPath().path(percentEncoded: false)
+    let profile = """
+      (version 1)
+      (allow default)
+      (deny process-exec)
+      (allow process-exec (literal "\(binary)"))
+      """
+    let unsandboxed = try runWrappa([command, "Wrappfile"], in: folder)
+    #expect(unsandboxed.status == 0, "\(unsandboxed.errorOutput)")
+    let ran = try runWrappa([command, "Wrappfile"], in: folder, sandbox: profile)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+  }
+
   /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /
   @Test func aModulesFileWithoutDotSlashIsShownHowItsWritten() throws {
     let module = try Module()

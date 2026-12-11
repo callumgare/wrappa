@@ -337,26 +337,40 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
 
 - **Each core module is a folder, `Modules/<name>/`**, holding its
   Wrappfile, `<name>.wrappfile`, and `module.json`, which names the
-  folders its handlers' revision covers. Its handler code is one ordinary
-  target, `Wrappa<Name>Handlers`, whose `<Name>Handlers` is a
+  folders its handlers' revision covers (`module.json`'s `handlers`, its
+  handler target's folder, and `revision-sources`). Its handler code is
+  one ordinary target, `Sources/Wrappa<Name>Handlers/` (a test checks the
+  name for each module under `Modules/`; testcore's is
+  `Tests/WrappaTestcoreHandlers/`), whose `<Name>Handlers` is a
   `WrappaHandlerProgram` listing every kit type the module registers; the
   module registers them all at one folder, `./Handlers/` (the M6 plan's Q3
   and D2), so one table entry serves every registration, told apart by
   `provider` and `name` as one program's are.
 - **The script writes**, checked in: each module's `CoreModule` type, in
-  its own product's target (`Sources/Wrappa<Name>/`), its Wrappfile
-  embedded as a raw string with enough `#`s that the file can't end it,
-  its name, its file (`wine`, for messages: `wine:12`) and the core modules
-  its `USE`s name; and `Sources/WrappaCoreModules/CoreModuleTable.swift`,
-  every module's handler folder with its kit types and revision, which the
-  launcher serves `.core` handlers from and checks a plan's revision
-  against (the builder serves them from the `CoreModule`s it's given).
-- **`revision` is a hash of the module's folder, its handler target's
-  folder (`module.json`'s `handlers`) and what it compiles against** (the
-  kit, the module's library: `module.json`'s `revision-sources`), so a
-  change to `WineKit` changes it. A layer's key
-  holds it, as well as the builder's revision, which changes with any of
+  its own product's target (`Sources/Wrappa<Name>/`), whose `source` is
+  its name (which messages also show as its file: `wine:12`), its
+  Wrappfile, embedded as a raw string with more `#`s than any run of `#`
+  after a `"` or a `\` in the file, so nothing in it ends the string or is
+  an escape there, its revision, its handlers' kit types and the core
+  modules its `USE`s name; and
+  `Sources/WrappaCoreModules/CoreModuleTable.swift`, every module's
+  handler folder with its kit types and revision, which the launcher
+  serves `.core` handlers from and checks a plan's revision against (the
+  builder serves them from the `CoreModule`s it's given). A generated file
+  no module writes any more (a removed or renamed module's) is removed,
+  and `--check` fails while it's there.
+- **`revision` is a hash of `Package.swift`, the module's folder, its
+  handler target's folder and what it compiles against** (the kit, the
+  module's library: `module.json`'s `revision-sources`), so a change to
+  `WineKit`, or to a target's dependencies or settings, changes it. A
+  package test checks `revision-sources` holds every target in the
+  handler target's dependencies within the package. A layer's key holds
+  it, as well as the builder's revision, which changes with any of
   wrappa: coarser than the spec allows, so nothing goes stale either way.
+  The builder's revision (`Scripts/rebuild-revision`) hashes
+  `Package.swift` and `Sources/` alone, not `Modules/`: a module's
+  Wrappfile and revision reach it through the generated Swift under
+  `Sources/` (clarified 2026-12-11).
 - **The script checks each `REGISTER` path** in a module's Wrappfile is
   `./Handlers/` and its target is there. It can't run the parser, so
   linting the Wrappfile is a test's.

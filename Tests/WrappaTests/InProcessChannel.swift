@@ -16,8 +16,8 @@ final class InProcessChannel: @unchecked Sendable {
   private var waiter: CheckedContinuation<Void, Never>?
   private var connection: HandlerConnection!
 
-  init(server: HandlerServer, host: (any CoreWorkHost)? = nil) {
-    connection = HandlerConnection(server: server, host: host) { [weak self] line in
+  init(server: HandlerServer) {
+    connection = HandlerConnection(server: server) { [weak self] line in
       self?.handlerSent(line)
     }
   }

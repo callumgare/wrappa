@@ -1,0 +1,9 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/after-stop.txt": {
+      "type": "file",
+      "contents": "core-launch-server-$RUN\n"
+    }
+  }
+}

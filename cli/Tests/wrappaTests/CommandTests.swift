@@ -52,8 +52,11 @@ func removeFolder(_ folder: URL) {
 }
 
 /// Runs the built `wrappa` in a folder, its output read from files, with everything it
-/// keeps under `root`: a folder of the caller's, or one of its own, removed after.
-func runWrappa(_ arguments: [String], in workingFolder: URL?, root: URL? = nil) throws -> Ran {
+/// keeps under `root`: a folder of the caller's, or one of its own, removed after; under
+/// `sandbox`, a `sandbox-exec` profile, when it's given.
+func runWrappa(
+  _ arguments: [String], in workingFolder: URL?, root: URL? = nil, sandbox: String? = nil
+) throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-cli-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -65,7 +68,11 @@ func runWrappa(_ arguments: [String], in workingFolder: URL?, root: URL? = nil) 
   FileManager.default.createFile(atPath: errorFile.path(percentEncoded: false), contents: nil)
   let process = Process()
   process.executableURL = try wrappaBinary()
-  process.arguments = arguments
+  if let sandbox {
+    process.arguments = ["-p", sandbox, try wrappaBinary().path(percentEncoded: false)]
+    process.executableURL = URL(fileURLWithPath: "/usr/bin/sandbox-exec")
+  }
+  process.arguments = (process.arguments ?? []) + arguments
   process.environment = testEnvironment(root: root ?? folder.appending(path: "root"))
   if let workingFolder { process.currentDirectoryURL = workingFolder }
   process.standardOutput = try FileHandle(forWritingTo: outputFile)

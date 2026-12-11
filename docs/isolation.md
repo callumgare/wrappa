@@ -378,7 +378,11 @@ holds them to it (clarified 2026-12-11):
 - **What they reach outside the tree, they reach through what wrappa
   gives them.** A path of the Mac's, a URL or a program their work asks
   for that its step didn't declare is refused, as a sandbox would refuse
-  it; a download is wrappa's, as anyone's is.
+  it; a download is wrappa's, as anyone's is. A store its `stores` need
+  doesn't let it write is given to it to read only: asking to write it is
+  refused, as a sandbox would refuse the write (clarified 2026-12-11).
+  What their watching reaches is held to their watchable's `needs` the
+  same way (clarified 2026-12-11).
 - **The programs they start run under `sandbox-exec`**, with the profile
   their step's needs make, as a third party's whole process does, their
   output the step's. At launch, as any launch step's, they run

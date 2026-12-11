@@ -16,9 +16,22 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   let coreSet: CoreHandlerSet
   let server: HandlerServer
   let sandbox: HandlerSandbox?
-  /// What a program's handler would have been given as its environment, which the
-  /// programs its work runs get beneath their own: a launch's `WRAPPA_LAUNCH` among it.
+  /// What a program's handler would have been given as its environment. Of it, the
+  /// programs its work runs get only a launch's `WRAPPA_LAUNCH`, beside exactly what the
+  /// work gives them, as the kit's `runProgram` gives a program's.
   let environment: [String: String]
+
+  /// What a program its work runs is started with: exactly what the work gives, as in a
+  /// program, but at launch the launch's marker, which is how a launch finds a step's
+  /// processes when no handler's pid is their parent
+  /// (docs/app-runtime.md § "The launch's processes").
+  func programEnvironment(_ given: [String: String]) -> [String: String] {
+    var environment = given
+    if let marker = self.environment[LaunchProcesses.variable] {
+      environment[LaunchProcesses.variable] = marker
+    }
+    return environment
+  }
   let temporary: URL
   let log: @Sendable (String) -> Void
   let output: (@Sendable (OutputStream, String) -> Void)?
@@ -27,7 +40,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   private var ended = false
   private var lines: [String] = []
   /// The requests it's answering, which ending it cancels.
-  private var answering: [Int: Task<HandlerResponse, Never>] = [:]
+  private var answering: [Int: Task<Void, Never>] = [:]
   /// Its handlers' own requests still being answered, by the order they came in.
   private var asked: [Int: String] = [:]
   /// The programs its work started, running or not yet seen to end.
@@ -93,35 +106,38 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     guard let (key, request) = request else { throw HandlerNotRunning() }
     let server = server
     let peer = CorePeer(session: self, responder: responder)
-    let task = Task { await server.answer(request, peer: peer) }
-    lock.withLock { answering[key] = task }
-    defer { _ = lock.withLock { answering.removeValue(forKey: key) } }
+    // Resolved once: by the answer, the time limit or cancellation, whichever is first,
+    // so neither of the others waits for work that's slow to stop.
+    let outcome = CoreOutcome()
+    let task = Task {
+      outcome.resolve(.success(await server.answer(request, peer: peer)))
+      _ = self.lock.withLock { self.answering.removeValue(forKey: key) }
+    }
+    lock.withLock { if !outcome.isResolved { answering[key] = task } }
     // It's as good as written: an unwatch may name it now.
     assigned?(request.id)
-    let response: HandlerResponse? = try await withTaskCancellationHandler {
-      guard let timeLimit else { return await task.value }
-      return try await withThrowingTaskGroup(of: HandlerResponse?.self) { group in
-        group.addTask { await task.value }
-        group.addTask {
-          try await Task.sleep(for: timeLimit)
-          return nil
-        }
-        let first = try await group.next().flatMap { $0 }
-        group.cancelAll()
-        return first
+    // docs/extensions/extension-protocol.md § "Processes" - one that doesn't answer in
+    // time fails, as a program's late answer does; its work is cancelled, but what
+    // ignores that can't be stopped in-process, and isn't waited for.
+    let deadline = timeLimit.map { limit in
+      Task { [weak self] in
+        do { try await Task.sleep(for: limit) } catch { return }
+        guard let self else { return }
+        let failure = self.failure("didn't answer \(action) within \(HandlerProcess.shown(limit))")
+        if outcome.resolve(.failure(failure)) { await self.endChannel() }
       }
-    } onCancel: {
-      task.cancel()
     }
-    if Task.isCancelled {
+    defer { deadline?.cancel() }
+    let response: HandlerResponse
+    do {
+      response = try await withTaskCancellationHandler {
+        try await outcome.value()
+      } onCancel: {
+        outcome.resolve(.failure(CancellationError()))
+      }
+    } catch is CancellationError {
       await endChannel()
       throw CancellationError()
-    }
-    guard let response else {
-      task.cancel()
-      let failure = failure("didn't answer \(action) within \(HandlerProcess.shown(timeLimit!))")
-      await endChannel()
-      throw failure
     }
     let unanswered = lock.withLock { asked.sorted { $0.key < $1.key }.map(\.value) }
     server.didSend(responseTo: response.id)
@@ -136,31 +152,31 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
       return Array(answering.values)
     }
     for task in tasks { task.cancel() }
-    for task in tasks { _ = await task.value }
+    // Work that ignores its cancellation can't be stopped in-process: it's given the
+    // time a program is given to end, then left.
+    // docs/isolation.md § "Executable handlers' sandbox" - they can't be ended as a process can
+    let stopped = await RunnerProcess.within(Self.workGrace) {
+      for task in tasks { _ = await task.value }
+    }
+    if stopped == nil {
+      log("the handler \(implementation.shown)'s work didn't stop when it was cancelled")
+    }
     let (left, spared) = lock.withLock { (Array(programs.values), sparing) }
     let keep = spared?() ?? []
     let ending = left.filter { !keep.contains($0.pid) }
     for program in ending { program.signalGroup(SIGTERM) }
     for program in ending {
-      guard await Self.exited(program, within: .seconds(10)) == nil else { continue }
+      guard await RunnerProcess.within(.seconds(Container.grace), { await program.exit() }) == nil
+      else { continue }
       program.signalGroup(SIGKILL)
       _ = await program.exit()
     }
     try? FileManager.default.removeItem(at: temporary)
   }
 
-  private static func exited(_ program: SpawnedProcess, within limit: Duration) async -> Int32? {
-    await withTaskGroup(of: Int32?.self) { group in
-      group.addTask { await program.exit() }
-      group.addTask {
-        try? await Task.sleep(for: limit)
-        return nil
-      }
-      let first = await group.next().flatMap { $0 }
-      group.cancelAll()
-      return first
-    }
-  }
+  /// How long ending it waits for its work to stop once cancelled, as a program is given
+  /// between `SIGTERM` and `SIGKILL`.
+  static let workGrace: Duration = .seconds(Container.grace)
 
   // MARK: Its handlers' own requests
 
@@ -203,16 +219,27 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
   private func spawn(
     _ executable: String, arguments: [String], environment: [String: String], in folder: URL
   ) throws -> SpawnedProcess {
-    var command = (executable, arguments)
+    // Started as the kit's `runProgram` starts one in a program: the path as given, a bare
+    // name in the folder it starts in, never looked for on a `PATH` (which sandbox-exec
+    // would do).
+    let path =
+      executable.contains("/")
+      ? executable
+      : folder.appending(path: executable).path(
+        percentEncoded: false)
+    if !FileManager.default.isExecutableFile(atPath: path) {
+      throw Refusal("couldn't start \(executable): \(String(cString: strerror(ENOENT)))")
+    }
+    var command = (path, arguments)
     switch sandbox {
     case .planning?:
       let profile = SandboxProfile(
         readWrite: [temporary], readOnly: implementation.reads, network: false,
         exact: implementation.exact)
-      command = ("/usr/bin/sandbox-exec", ["-p", profile.text, executable] + arguments)
+      command = ("/usr/bin/sandbox-exec", ["-p", profile.text, path] + arguments)
     case .step(var profile)?:
       profile.readWrite.append(temporary)
-      command = ("/usr/bin/sandbox-exec", ["-p", profile.text, executable] + arguments)
+      command = ("/usr/bin/sandbox-exec", ["-p", profile.text, path] + arguments)
     case nil:
       break
     }
@@ -223,7 +250,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     do {
       process = try SpawnedProcess.spawn(
         command.0, arguments: command.1,
-        environment: self.environment.merging(environment) { $1 }, workingDirectory: folder
+        environment: programEnvironment(environment), workingDirectory: folder
       ) { [weak self] stream, line in
         self?.outputLine(line, stream: stream)
       }
@@ -305,6 +332,42 @@ private struct CorePeer: HostingPeer {
     } catch {
       if action == "call" { return ["error": .string("\(error)")] }
       throw Refusal("wrappa refused \(action): \(error)")
+    }
+  }
+}
+
+/// A request's outcome in-process, given once, by whichever comes first: its answer, its
+/// time limit, or its cancellation; whoever waits for it is resumed then, as a program's
+/// request is by ``HandlerProcess/resolve(_:with:)``.
+private final class CoreOutcome: @unchecked Sendable {
+  private let lock = NSLock()
+  private var result: Result<HandlerResponse, any Error>?
+  private var waiter: CheckedContinuation<HandlerResponse, any Error>?
+
+  var isResolved: Bool { lock.withLock { result != nil } }
+
+  /// Gives it its outcome, unless it has one: whether this was it.
+  @discardableResult
+  func resolve(_ outcome: Result<HandlerResponse, any Error>) -> Bool {
+    let (resolved, waiting) = lock.withLock {
+      () -> (Bool, CheckedContinuation<HandlerResponse, any Error>?) in
+      guard result == nil else { return (false, nil) }
+      result = outcome
+      defer { waiter = nil }
+      return (true, waiter)
+    }
+    waiting?.resume(with: outcome)
+    return resolved
+  }
+
+  func value() async throws -> HandlerResponse {
+    try await withCheckedThrowingContinuation { continuation in
+      let known = lock.withLock { () -> Result<HandlerResponse, any Error>? in
+        if let result { return result }
+        waiter = continuation
+        return nil
+      }
+      if let known { continuation.resume(with: known) }
     }
   }
 }

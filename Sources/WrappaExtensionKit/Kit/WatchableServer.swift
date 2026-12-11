@@ -47,9 +47,16 @@ struct WatchableServer<Watchable: WrappaWatchable> {
         options: [], arguments: request.properties["arguments"]?.arrayValue ?? []),
       subject: Watchable.keyword)
     let id = request.id
+    let context = RequestContext(request.properties["context"])
+    // A core module's, in-process: held to what its watchable declares it needs.
+    let held = (peer as? any HostingPeer).map { hosting in
+      HeldWorkContext(
+        phase: request.phase == .launch ? .launch : .build, usedIn: context.usedIn,
+        folder: context.folder, tree: nil, granted: Watchable.needs, peer: peer,
+        host: hosting.host)
+    }
     let watching = Watching(
-      context: RequestContext(request.properties["context"]),
-      process: request.properties["process"]
+      context: context, process: request.properties["process"], held: held
     ) { data in
       _ = try await peer.request("trigger", ["watch": .string(id), "data": .object(data)])
     }

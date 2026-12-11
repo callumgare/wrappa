@@ -49,12 +49,14 @@ struct HandlerKitCase {
       // that answers the handler's own requests from the exchange.
       var exchanged = InProcessExchange(program: TestHandlerProgram.self)
       if testcore {
+        // As the builder serves them: its session given the environment a program's
+        // handler would have, which the programs its work runs mustn't get.
         let set = Testcore.source.handlerSet
         exchanged = InProcessExchange(
-          server: set.server,
-          host: try CoreHandlerSession(
-            set: set, implementation: .core(set), sandbox: nil, environment: [:], log: { _ in },
-            output: nil, temporaryRoot: work.appending(path: "temp")))
+          session: try CoreHandlerSession(
+            set: set, implementation: .core(set), sandbox: nil,
+            environment: ["PATH": "/usr/bin:/bin", "WRAPPA_TEST_HANDLER_ONLY": "1"],
+            log: { _ in }, output: nil, temporaryRoot: work.appending(path: "temp")))
       }
       let difference = try await exchanged.play(exchange)
       #expect(difference == nil, "in-process: \(difference!)")
@@ -62,33 +64,48 @@ struct HandlerKitCase {
   }
 }
 
-/// Plays an exchange with `HandlerServer` in-process, as `HandlerDriver.play` does with
-/// a program: `hello` given to its handshake, requests to it, the handler's own requests
-/// matched against the exchange's `←` lines and answered from its `→` lines.
+/// Plays an exchange in-process, as `HandlerDriver.play` does with a program: with
+/// `HandlerServer` through the kit's connection (`hello` given to its handshake), or with
+/// a core module's `CoreHandlerSession` as wrappa asks one (no `hello`, so the exchange's
+/// are left out); requests to it, the handler's own requests matched against the
+/// exchange's `←` lines and answered from its `→` lines.
 struct InProcessExchange {
-  let server: HandlerServer
-  /// What runs a core module's work's programs, when it serves one.
-  var host: (any CoreWorkHost)?
+  let server: HandlerServer?
+  /// A core module's handlers, asked as wrappa asks them, when it plays with those.
+  var session: CoreHandlerSession?
 
   init(program: any WrappaHandlerProgram.Type) {
     server = HandlerServer(program: program)
   }
 
-  init(server: HandlerServer, host: any CoreWorkHost) {
-    self.server = server
-    self.host = host
+  init(session: CoreHandlerSession) {
+    server = nil
+    self.session = session
   }
 
   func play(_ exchange: [WrappaTestSupport.JSONValue]) async throws -> String? {
     // M5a: a server and a peer whose sent messages come back as lines, so the exchange
     // reads the same as over descriptor 3.
-    let channel = InProcessChannel(server: server, host: host)
+    let channel: any ExchangeChannel =
+      if let session { CoreSessionChannel(session: session) } else {
+        InProcessChannel(server: server!)
+      }
+    let difference = try await play(exchange, through: channel)
+    // A session is ended as a step's end ends it, whatever the exchange did.
+    if session != nil { await channel.close() }
+    return difference
+  }
+
+  private func play(
+    _ exchange: [WrappaTestSupport.JSONValue], through channel: any ExchangeChannel
+  ) async throws -> String? {
     var captures: [String: WrappaTestSupport.JSONValue] = [:]
     for (index, line) in exchange.enumerated() {
+      if session != nil, (line["→"] ?? line["←"])?["type"]?.stringValue == "hello" { continue }
       if let message = line["→"] {
         try await channel.send(Exchange.replacingRefs(message, captures))
       } else if let pattern = line["←"] {
-        guard let message = try await channel.receive() else {
+        guard let message = try await channel.receive(backstop: .seconds(300)) else {
           return "line \(index + 1): nothing more came; expected \(pattern)"
         }
         let expected = Exchange.capturing(pattern, from: message, into: &captures)

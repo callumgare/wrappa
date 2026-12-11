@@ -1,0 +1,7 @@
+{
+  "cites": [
+    "docs/implementation-notes.md § \"Code instructions\" - tests run each core instruction both ways, in-process and built as an executable from the same source, comparing the results"
+  ],
+  "about": "A program the work runs gets exactly the environment it's given, nothing of the handler's (printenv finds no PATH), and a bare name isn't looked for on a PATH, the same either way: in-process its session has an environment it mustn't pass on.",
+  "do": "core"
+}

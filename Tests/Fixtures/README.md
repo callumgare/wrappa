@@ -698,13 +698,24 @@ with `USE testcore`.
   - **the watchable `TICKS`**: one argument, `count` (an integer), and the
     field `tick` (an integer); watching, it triggers `{"tick": 1}` up to
     `{"tick": <count>}`, then waits to be unwatched.
+  - **the watchable `REACHES`**: one argument, `program` (text), the field
+    `program` (text), and the needs `{"fs-access": [{"program": "true"}]}`;
+    watching, it asks its held context for the program (served in-process;
+    a program asks nothing), triggers `{"program": <program>}`, then waits
+    to be unwatched.
   - **the tool `echo`**: `--shout` (bool) and one argument, `word` (text);
     returns the word, in upper case with `--shout`.
+  - **the tool `fail`**: no arguments; fails, "testcore's fail tool
+    failed, as it always does".
 - **`handlers/core-both-ways-*`** (`"do": "core"`): an `exchange.jsonl`,
   as a kit case's, played with `testcore`'s handlers as a program
   (`wrappa-testcore-handler`, started as a handler is) and in-process, as
-  a core module's are served, through its held context, unsandboxed; the
-  same lines must match either way
+  the builder serves a core module's: each request sent through a
+  `CoreHandlerSession` (its held context, unsandboxed, its environment one
+  a program's handler would have, which its work's programs mustn't get),
+  the handler's own requests answered from the exchange, and its `hello`
+  lines left out, as in-process has none; each response read under the
+  exchange's id. The same lines must match either way
   (docs/implementation-notes.md § "Code instructions": "Tests run each
   core instruction both ways"). `$WORK` is replaced as in a kit case.
 

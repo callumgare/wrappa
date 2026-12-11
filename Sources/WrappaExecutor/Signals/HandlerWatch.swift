@@ -240,23 +240,12 @@ package final class HandlerWatch: @unchecked Sendable {
     if first { start.failed("the watchable \(start.name)'s watch: \(message)") }
   }
 
-  /// Whether `body` ended within `limit`.
+  /// Whether `body` ended within `limit`: not waiting longer for one that doesn't, as a
+  /// task group would.
   private static func within(_ limit: Duration, _ body: @escaping @Sendable () async -> Void)
     async -> Bool
   {
-    await withTaskGroup(of: Bool.self) { group in
-      group.addTask {
-        await body()
-        return true
-      }
-      group.addTask {
-        try? await Task.sleep(for: limit)
-        return false
-      }
-      let first = await group.next() ?? false
-      group.cancelAll()
-      return first
-    }
+    await RunnerProcess.within(limit, body) != nil
   }
 
   private static func shown(_ duration: Duration) -> String {

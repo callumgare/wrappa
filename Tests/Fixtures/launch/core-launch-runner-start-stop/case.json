@@ -1,0 +1,26 @@
+{
+  "cites": [
+    "docs/extensions/executable-handlers.md § \"In a launch\" - a core module's is part of the launcher already; it runs as a launch's RUN does",
+    "docs/extensions/extension-protocol.md § \"`started`: the process's program\"",
+    "docs/extensions/extension-protocol.md § \"`ready`: the process is ready\"",
+    "docs/extensions/extension-protocol.md § \"Stopping a started process\"",
+    "docs/app-runtime.md § \"The launch's processes\""
+  ],
+  "about": "In a LAUNCH block, testcore's command runner runs a START's command as a process, in-process with no handler's pid: its work starts the program (with the launch's marker, so the launch finds it as the step's), says started (its pid, a process of the step, found by the marker as no handler is its parent) and ready; STOP sends stop, which ends the program (its SIGTERM recorded).",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$HELPER"
+    ],
+    "inputs": {}
+  },
+  "after": {
+    "not-running": [
+      "core-launch-server-$RUN"
+    ]
+  }
+}

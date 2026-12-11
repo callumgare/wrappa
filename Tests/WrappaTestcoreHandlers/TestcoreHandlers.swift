@@ -14,7 +14,7 @@
     package static let revision: String? = nil
     package static let handlers: [any WrappaHandler.Type] = [
       Stamp.self, Peek.self, Fetch.self, TestcoreRunner.self, TestcoreScheme.self,
-      ShoutEditor.self, Scratch.self, Ticks.self, EchoTool.self,
+      ShoutEditor.self, Scratch.self, Ticks.self, Reaches.self, EchoTool.self, FailTool.self,
     ]
   }
 
@@ -251,6 +251,36 @@
         try await watching.trigger(["tick": .number(Double(tick))])
       }
       while true { try await Task.sleep(for: .seconds(3600)) }
+    }
+  }
+
+  /// The watchable `REACHES <program>`: asks for the program, which it declares it needs
+  /// only `true` of, then triggers `program` with it and waits to be unwatched. Served
+  /// in-process, it asks its held context, which refuses any other at build; as a
+  /// program, its sandbox would hold it, so it asks nothing.
+  struct Reaches: WrappaWatchable {
+    static let keyword = "REACHES"
+    static let fields: [String: Schema] = ["program": .text]
+    static let needs: JSONValue = ["fs-access": [["program": "true"]]]
+
+    @Argument(name: "program") var program: String
+
+    init() {}
+
+    func watch(_ watching: Watching) async throws {
+      try await watching.held?.fsAccess(program: program)
+      try await watching.trigger(["program": .string(program)])
+      while true { try await Task.sleep(for: .seconds(3600)) }
+    }
+  }
+
+  /// The tool `fail`: fails, saying so.
+  struct FailTool: WrappaTool {
+    static let name = "fail"
+    static let returns: Schema? = .text
+
+    func run(_ tool: ToolContext) async throws -> JSONValue {
+      throw Refusal("testcore's fail tool failed, as it always does")
     }
   }
 

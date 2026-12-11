@@ -10,10 +10,13 @@
 #                            type is written into Wrappa, for debug builds only
 #
 # Every module's handlers are listed in Sources/WrappaCoreModules/CoreModuleTable.swift,
-# which the launcher serves them from. A module's revision is a hash of its folder, its
-# handlers' folder and its revision-sources, each path and its contents, sorted by path:
-# what its handlers are compiled from and against. Its Wrappfile must register every
-# handler at ./Handlers/, with no --checksum.
+# which the launcher serves them from. A module's revision is a hash of Package.swift, its
+# folder, its handlers' folder and its revision-sources, each path and its contents, sorted
+# by path: what its handlers are compiled from and against, and how. Its Wrappfile must
+# register every handler at ./Handlers/, with no --checksum. It's embedded as a raw string
+# with more #s than any run of # after a " or a \ in it, so nothing in it ends the string
+# or is an escape there. A generated file no module writes any more (a removed or renamed
+# module's) is removed, and --check fails on it.
 #
 #   Scripts/rebuild-core-modules            writes the generated files
 #   Scripts/rebuild-core-modules --check    exits non-zero if any written file is stale
@@ -44,6 +47,15 @@ json_list() {
   for ((index = 0; index < count; index++)); do
     plutil -extract "$2.$index" raw -o - "$1"
   done
+}
+
+# The #s of the raw string a file is embedded in: one more than the longest run of # after
+# a " or a \ in it, so nothing in it ends the string or is an escape there.
+raw_hashes() {
+  local longest
+  longest=$({ grep -oE '["\\]#+' "$1" || true; } |
+    awk '{ if (length($0) - 1 > m) m = length($0) - 1 } END { print m + 0 }')
+  printf '%*s' $((longest + 1)) '' | tr ' ' '#'
 }
 
 # A module's name as a Swift type's: testcore is Testcore, some-thing SomeThing.
@@ -85,7 +97,7 @@ check_registers() {
 
 # Writes the generated files into a folder: the table and each module's type.
 generate() {
-  local out=$1 folder name type handlers revision sources debug file uses use
+  local out=$1 folder name type handlers revision sources debug file uses use hashes
   local -a table_imports table_sets
   mkdir -p $out/${table_file:h}
   for folder in Modules/*(N/) Tests/CoreModules/*(N/); do
@@ -97,9 +109,9 @@ generate() {
     handlers=$(json_value $folder/module.json handlers)
     [[ -n $handlers && -d $handlers ]] || fail "$folder/module.json names no handlers folder"
     sources=(${(f)"$(json_list $folder/module.json revision-sources)"})
-    revision=$(folders_hash $folder $handlers $sources)
+    revision=$(folders_hash Package.swift $folder $handlers $sources)
     check_registers $file
-    grep -q '"""#' $file && fail "$file holds \"\"\"#, which its Swift can't"
+    hashes=$(raw_hashes $file)
     uses=(${(f)"$(uses_of $file)"})
     debug=false
     [[ $folder == Tests/* ]] && debug=true
@@ -130,9 +142,9 @@ generate() {
         print -r -- "      name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
         print -r -- "      handlers: ${type}Handlers.handlers, uses: [])"
         print
-        print -r -- "    static let wrappfile = #\"\"\""
+        print -r -- "    static let wrappfile = $hashes\"\"\""
         cat $file
-        print -r -- "\"\"\"#"
+        print -r -- "\"\"\"$hashes"
         print -r -- "  }"
         print -r -- "#endif"
       } >$out/Sources/Wrappa/CoreModules/$type.swift
@@ -154,9 +166,9 @@ generate() {
         print -r -- "    handlers: ${type}Handlers.handlers,"
         print -r -- "    uses: [${(j:, :)${uses/%/.self}}])"
         print
-        print -r -- "  static let wrappfile = #\"\"\""
+        print -r -- "  static let wrappfile = $hashes\"\"\""
         cat $file
-        print -r -- "\"\"\"#"
+        print -r -- "\"\"\"$hashes"
         print -r -- "}"
       } >$out/Sources/Wrappa$type/$type.swift
     fi
@@ -186,6 +198,16 @@ generated_files() {
   (cd $1 && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
 }
 
+# Generated files here that it no longer writes: a removed or renamed module's.
+leftover_files() {
+  local file
+  for file in Sources/*/*.swift(N) Sources/Wrappa/CoreModules/*.swift(N); do
+    [[ -f $scratch/$file ]] && continue
+    [[ $(head -1 $file) == "// Written by Scripts/rebuild-core-modules"* ]] && print -r -- $file
+  done
+  return 0
+}
+
 scratch=$(mktemp -d)
 trap 'rm -rf $scratch' EXIT
 generate $scratch
@@ -204,6 +226,10 @@ case "${1:-}" in
         stale=1
       fi
     done
+    for file in ${(f)"$(leftover_files)"}; do
+      print -u2 "error: $file is no core module's any more: run Scripts/rebuild-core-modules"
+      stale=1
+    done
     (( stale == 0 )) && print "the core modules' generated Swift is current"
     exit $stale
     ;;
@@ -220,5 +246,10 @@ for file in ${(f)"$(generated_files $scratch)"}; do
     cp $scratch/$file $file
     print "wrote $file"
   fi
+done
+for file in ${(f)"$(leftover_files)"}; do
+  rm $file
+  rmdir ${file:h} 2>/dev/null || true
+  print "removed $file"
 done
 print "the core modules' generated Swift is current"

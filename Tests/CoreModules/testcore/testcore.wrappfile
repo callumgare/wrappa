@@ -8,4 +8,7 @@ REGISTER PATH-SCHEME tc ./Handlers/
 REGISTER EDITOR --option=shout ./Handlers/
 REGISTER MOUNT-TYPE scratch ./Handlers/
 REGISTER WATCHABLE TICKS ./Handlers/
+REGISTER WATCHABLE REACHES ./Handlers/
 REGISTER TOOL echo ./Handlers/
+REGISTER TOOL fail ./Handlers/
+# Embedded as written, whatever a raw string would make of it: \#n, \#(x), """# and \##t.

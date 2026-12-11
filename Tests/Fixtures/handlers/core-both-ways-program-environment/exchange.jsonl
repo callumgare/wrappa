@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "x1", "provider": "command-runner", "action": "execute", "phase": "build", "input": {"command": "tc /usr/bin/printenv PATH", "used-in": "build", "folder": "$WORK"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {"fs-access": [{"program": "/usr/bin/printenv", "found": "/usr/bin/printenv"}]}}}
+{"←": {"type": "response", "id": "x1", "error": {"$matches": "printenv exited 1"}}}
+{"→": {"type": "request", "id": "x2", "provider": "command-runner", "action": "execute", "phase": "build", "input": {"command": "tc printenv PATH", "used-in": "build", "folder": "$WORK"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {"fs-access": [{"program": "printenv", "found": "/usr/bin/printenv"}]}}}
+{"←": {"type": "response", "id": "x2", "error": {"$matches": "couldn't start printenv: No such file or directory"}}}

@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import WrappaCoreModules
 import WrappaExtensionKit
 import WrappaTestSupport
 
@@ -19,12 +20,68 @@ import WrappaTestSupport
       result.status == 0, "\(result.errorOutput): run Scripts/rebuild-core-modules")
   }
 
-  /// Every core module the program has lints clean, imported by its name alone.
+  /// A core module's Wrappfile is compiled in as its file has it, whatever a raw string
+  /// would read in it (`\#n`, `\#(x)`, `"""#`): testcore's has each.
+  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  @Test func theEmbeddedWrappfileIsItsFileExactly() throws {
+    let file = Repo.root.appending(path: "Tests/CoreModules/testcore/testcore.wrappfile")
+    var text = try String(contentsOf: file, encoding: .utf8)
+    #expect(text.contains(##"\#n"##) && text.contains(##"\#(x)"##) && text.contains(##""""#"##))
+    if text.hasSuffix("\n") { text.removeLast() }
+    #expect(Testcore.source.wrappfile == text)
+  }
+
+  /// A generated file no module writes any more (a removed or renamed module's) is stale
+  /// too: `--check` fails on it, and writing removes it. Run on a copy of what the script
+  /// reads and writes.
+  /// @see docs/implementation-notes.md § "Core modules: generated Swift"
+  @Test func theCheckFailsOnAGeneratedFileNoModuleWrites() throws {
+    let copy = try temporaryFolder("core-modules-script")
+    defer { FixtureTree.remove(copy) }
+    let manager = FileManager.default
+    for path in ["Scripts", "Sources", "Tests/CoreModules", "Tests/WrappaTestcoreHandlers"]
+      + ["Modules", "Package.swift", ".swift-format"]
+    {
+      let source = Repo.root.appending(path: path)
+      guard manager.fileExists(atPath: source.path(percentEncoded: false)) else { continue }
+      let target = copy.appending(path: path)
+      try manager.createDirectory(
+        at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try manager.copyItem(at: source, to: target)
+    }
+    let script = copy.appending(path: "Scripts/rebuild-core-modules").path(percentEncoded: false)
+    #expect(try runProgram("/bin/zsh", [script, "--check"]).status == 0)
+
+    let gone = [
+      "Sources/Wrappa/CoreModules/Gone.swift", "Sources/WrappaRenamed/Renamed.swift",
+    ]
+    for path in gone {
+      let file = copy.appending(path: path)
+      try manager.createDirectory(
+        at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+      try "// Written by Scripts/rebuild-core-modules from Modules/renamed. Don't edit.\n"
+        .write(to: file, atomically: true, encoding: .utf8)
+    }
+    let checked = try runProgram("/bin/zsh", [script, "--check"])
+    #expect(checked.status != 0)
+    for path in gone { #expect(checked.errorOutput.contains(path), "\(checked.errorOutput)") }
+
+    #expect(try runProgram("/bin/zsh", [script]).status == 0)
+    for path in gone {
+      #expect(!manager.fileExists(atPath: copy.appending(path: path).path(percentEncoded: false)))
+    }
+    #expect(try runProgram("/bin/zsh", [script, "--check"]).status == 0)
+  }
+
+  /// Every core module the program has lints clean, imported by its name alone: each in the
+  /// launcher's table, which the script writes from every module's folder.
   /// @see docs/modules/overview.md § "Core modules"
-  @Test(arguments: ["testcore"])
+  @Test(arguments: CoreModuleTable.handlers.sets.map(\.module))
   func eachCoreModuleLintsClean(module name: String) async throws {
+    // The CoreModule type of each module in the table: one missing here fails, so a new
+    // module is never left unlinted.
     let modules: [String: any CoreModule.Type] = ["testcore": Testcore.self]
-    let module = try #require(modules[name]).source
+    let module = try #require(modules[name], "add \(name)'s CoreModule type here").source
     let folder = try temporaryFolder("core-lint")
     defer { try? FileManager.default.removeItem(at: folder) }
     let file = folder.appending(path: "Wrappfile")
@@ -52,7 +109,7 @@ import WrappaTestSupport
     configuration.roots = try fixtureRoots(under: caches.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration)
     let tools = try await wrappa.modules.tools(of: .core("testcore"))
-    #expect(tools.map(\.name) == ["echo"])
+    #expect(tools.map(\.name) == ["echo", "fail"])
     let value = try await wrappa.modules.runTool(
       "echo", of: .core("testcore"), commandLine: ["--shout", "hello"],
       currentFolder: caches)

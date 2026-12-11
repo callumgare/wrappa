@@ -14,7 +14,7 @@ package enum CoreModuleTable {
     #if DEBUG
       sets.append(
         CoreHandlerSet(
-          module: "testcore", path: "./Handlers/", revision: "bc765b6436980c70",
+          module: "testcore", path: "./Handlers/", revision: "17687edd2e1417c7",
           handlers: TestcoreHandlers.handlers))
     #endif
     return CoreHandlerTable(sets)

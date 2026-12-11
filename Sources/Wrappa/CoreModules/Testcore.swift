@@ -7,10 +7,10 @@
   /// (docs/implementation-notes.md § "Testing core modules").
   @_spi(Testing) public enum Testcore: CoreModule {
     public static let source = CoreModuleSource(
-      name: "testcore", wrappfile: wrappfile, revision: "bc765b6436980c70",
+      name: "testcore", wrappfile: wrappfile, revision: "17687edd2e1417c7",
       handlers: TestcoreHandlers.handlers, uses: [])
 
-    static let wrappfile = #"""
+    static let wrappfile = ###"""
       # testcore: a core module only tests have, its handlers in
       # Tests/WrappaTestcoreHandlers (docs/implementation-notes.md § "Testing core modules").
       REGISTER INSTRUCTION stamp ./Handlers/
@@ -21,7 +21,10 @@
       REGISTER EDITOR --option=shout ./Handlers/
       REGISTER MOUNT-TYPE scratch ./Handlers/
       REGISTER WATCHABLE TICKS ./Handlers/
+      REGISTER WATCHABLE REACHES ./Handlers/
       REGISTER TOOL echo ./Handlers/
-      """#
+      REGISTER TOOL fail ./Handlers/
+      # Embedded as written, whatever a raw string would make of it: \#n, \#(x), """# and \##t.
+      """###
   }
 #endif
