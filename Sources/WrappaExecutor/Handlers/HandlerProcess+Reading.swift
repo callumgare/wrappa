@@ -325,6 +325,10 @@ private struct Reader {
         return (count, errno, process.socket)
       }
       if count > 0 {
+        // What it wrote before this was sent is in its pipes by now, though it may not
+        // have been when they were last read: read them again first, so it's among its
+        // last lines when this is handled.
+        drainOutput()
         do {
           for line in try protocolLines.append(Array(chunk[..<count])) {
             process.protocolLine(line, unwritten: &unwritten)
