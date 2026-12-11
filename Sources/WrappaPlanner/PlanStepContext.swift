@@ -87,9 +87,10 @@ actor PlanStepContext: CoreStepContext {
     }
   }
 
-  nonisolated func download(_ url: String, checksum: String?, mirrors: [String], name: String)
-    async throws -> URL
-  {
+  nonisolated func download(
+    _ url: String, checksum: String?, mirrors: [String], name: String,
+    headers: [String: String]
+  ) async throws -> URL {
     throw Refusal("a download is made from a step's work, which isn't done when it's planned")
   }
 

@@ -74,10 +74,13 @@ package struct Downloader: Sendable {
   /// URL and each mirror are tried in order, and what one gives is checked and kept in
   /// the cache. Not pinned, it's downloaded each time and never cached, each redirect
   /// checked as a request of its own. When every URL fails, it throws `DownloadFailed`
-  /// listing each URL and why.
+  /// listing each URL and why. `headers`, a declared download's, are sent with each
+  /// request for `url` itself, not its mirrors, but one redirected to another origin
+  /// (docs/extensions/extension-protocol.md § "A download's headers").
   @discardableResult
   package func download(
-    _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL
+    _ url: String, checksum: Checksum?, mirrors: [String], to target: URL, scratch: URL,
+    headers: [String: String] = [:]
   ) async throws -> Checksum {
     let manager = FileManager.default
     try manager.createDirectory(
@@ -86,7 +89,7 @@ package struct Downloader: Sendable {
       let partial = target.deletingLastPathComponent()
         .appending(path: ".partial-\(UUID().uuidString)")
       do {
-        try await fetch(url, into: partial, pinned: false)
+        try await fetch(url, into: partial, pinned: false, headers: headers)
       } catch let failure as FetchFailure {
         try? manager.removeItem(at: partial)
         throw DownloadFailed(failures: [.init(url: url, reason: failure.reason)])
@@ -116,7 +119,8 @@ package struct Downloader: Sendable {
     for candidate in [url] + mirrors {
       let partial = cache.partial(checksum, in: root)
       do {
-        try await fetch(candidate, into: partial, pinned: true)
+        try await fetch(
+          candidate, into: partial, pinned: true, headers: candidate == url ? headers : [:])
         // docs/extensions/extension-points.md § "Downloading" - a folder a handler
         // downloaded is checked by its folder checksum, as ADD checks one, and isn't kept
         // in the download cache, which holds files: it's got again each time.
@@ -194,7 +198,9 @@ package struct Downloader: Sendable {
   /// Last-Modified) and takes a 206 only when its `Content-Range` starts where the file
   /// ended; anything else starts again. Unpinned, it's resumed only where the server
   /// named the file so, as no checksum would catch two files spliced together.
-  func fetch(_ url: String, into file: URL, pinned: Bool) async throws {
+  func fetch(_ url: String, into file: URL, pinned: Bool, headers: [String: String] = [:])
+    async throws
+  {
     if let handler = handlers[url] {
       // docs/extensions/extension-points.md § "Downloading" - a handler's failure is the
       // download's, with its text (clarified 2026-12-10).
@@ -222,7 +228,8 @@ package struct Downloader: Sendable {
         try Task.checkCancellation()
         let outcome = try await Transfer.run(
           parsed, into: file, from: offset, validator: offset > 0 ? validator : nil,
-          pinned: pinned, access: access, userAgent: userAgent, onProgress: onProgress)
+          pinned: pinned, access: access, userAgent: userAgent, headers: headers,
+          onProgress: onProgress)
         switch outcome {
         case .finished:
           return

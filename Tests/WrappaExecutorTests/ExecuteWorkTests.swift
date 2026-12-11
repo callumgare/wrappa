@@ -41,7 +41,7 @@ import WrappaTestSupport
         calls: Array(repeating: runTrue, count: calls), downloads: [],
         unlistedDownloads: false, signals: signals, process: false, ready: false),
       named: "INSTALL-FONTS", runCall: runCall,
-      fetch: { _, _, _ in throw ExecuteFailed("nothing is fetched here") },
+      fetch: { _, _, _, _ in throw ExecuteFailed("nothing is fetched here") },
       trigger: { _, _ in })
     let outcome = await finishing(within: .seconds(60)) {
       _ = try await ExecuteWork.run(
@@ -169,7 +169,7 @@ import WrappaTestSupport
         calls: [Self.runTrue], downloads: [], unlistedDownloads: false, signals: [:],
         process: false, ready: false),
       named: "INSTALL-FONTS", runCall: Self.waitingCall(marks),
-      fetch: { _, _, _ in throw ExecuteFailed("nothing is fetched here") },
+      fetch: { _, _, _, _ in throw ExecuteFailed("nothing is fetched here") },
       trigger: { _, _ in })
     let work = Task {
       _ = try await ExecuteWork.run(

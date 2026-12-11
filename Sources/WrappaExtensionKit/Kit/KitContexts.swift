@@ -74,7 +74,17 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
   }
 
   func download(_ path: String, checksum: String?) async throws -> URL {
-    try record("downloads", Self.object(["path": .string(path)], checksum: checksum))
+    try await download(path, checksum: checksum, headers: [:])
+  }
+
+  /// docs/extensions/extension-protocol.md § "A download's headers" - recorded with the
+  /// need, when there are any.
+  func download(_ path: String, checksum: String?, headers: [String: String]) async throws
+    -> URL
+  {
+    var need: [String: JSONValue] = ["path": .string(path)]
+    if !headers.isEmpty { need["headers"] = .object(headers.mapValues(JSONValue.string)) }
+    try record("downloads", Self.object(need, checksum: checksum))
     // Never read when planned: the work that reads it is skipped.
     return URL(fileURLWithPath: "/wrappa-downloaded-when-built")
       .appending(path: URL(string: path)?.lastPathComponent ?? "download")
@@ -283,6 +293,14 @@ class KitWorkContext: StepContext, @unchecked Sendable {
   func networkAccess(_ url: String, checksum: String?) async throws {}
   func unlistedDownloads() async throws {}
   func mount(_ mount: JSONValue) async throws {}
+
+  /// Its headers were declared when it was planned: the request names the path alone
+  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  func download(_ path: String, checksum: String?, headers: [String: String]) async throws
+    -> URL
+  {
+    try await download(path, checksum: checksum)
+  }
 
   func download(_ path: String, checksum: String?) async throws -> URL {
     var properties: [String: JSONValue] = ["path": .string(path)]

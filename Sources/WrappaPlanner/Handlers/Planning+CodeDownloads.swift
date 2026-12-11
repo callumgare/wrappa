@@ -12,9 +12,11 @@ extension Planning {
     _ item: JSONValue, useName: String, at location: SourceLocation, checked: inout CheckedNeeds
   ) async -> JSONValue? {
     guard let path = item["path"]?.stringValue, !path.isEmpty else {
-      malformedNeed(useName, "a downloads need is {\"path\", \"checksum\"?}", at: location)
+      malformedNeed(
+        useName, "a downloads need is {\"path\", \"checksum\"?, \"headers\"?}", at: location)
       return nil
     }
+    guard headersAllowed(item, path: path, useName: useName, at: location) else { return nil }
     if StagePath.split(path) != nil {
       if flow.inLaunch {
         malformedNeed(
@@ -73,4 +75,46 @@ extension Planning {
     }
     return item.setting("path", .string(full))
   }
+
+  /// docs/extensions/extension-protocol.md § "A download's headers" - an object of header
+  /// name (an HTTP token) to text with no line break, and only on an `http` or `https` URL
+  /// wrappa downloads itself, as nothing else would send them; false, reported, when not.
+  private mutating func headersAllowed(
+    _ item: JSONValue, path: String, useName: String, at location: SourceLocation
+  ) -> Bool {
+    guard let given = item["headers"] else { return true }
+    guard let headers = given.objectValue, headers.values.allSatisfy({ $0.stringValue != nil })
+    else {
+      malformedNeed(
+        useName, "a download's headers are an object of header name to text, not \(given.jsonText)",
+        at: location)
+      return false
+    }
+    for (name, value) in headers.sorted(by: { $0.key < $1.key }) {
+      guard !name.isEmpty, name.unicodeScalars.allSatisfy(Self.tokenCharacters.contains) else {
+        malformedNeed(
+          useName, "a download's header name is an HTTP token, not \"\(name)\"", at: location)
+        return false
+      }
+      guard let text = value.stringValue, !text.contains(where: \.isNewline) else {
+        malformedNeed(
+          useName, "a download's header \(name) is text with no line break", at: location)
+        return false
+      }
+    }
+    guard !headers.isEmpty else { return true }
+    let scheme = Self.schemeName(of: path)?.lowercased()
+    guard scheme == "http" || scheme == "https", !mayResolve(path, use: .source) else {
+      malformedNeed(
+        useName,
+        "a download's headers are sent only with an http or https URL wrappa downloads "
+          + "itself, not \(path): nothing there would send them", at: location)
+      return false
+    }
+    return true
+  }
+
+  /// What an HTTP token, a header's name, is written with.
+  private static let tokenCharacters = CharacterSet(
+    charactersIn: "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!#$%&'*+-.^_`|~")
 }

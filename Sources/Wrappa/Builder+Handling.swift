@@ -261,10 +261,7 @@ extension Builder {
         await self.runCall(
           Array(calls[offsets[index]..<offsets[index + 1]]), index: index, at: execute)
       },
-      fetch: { path, checksum, declared in
-        try await Self.fetch(
-          path, checksum: checksum, declared: declared, access: access, context: context)
-      },
+      fetch: Self.fetcher(access: access, context: context),
       trigger: { _, _ in })
     let (step, onEvent, buildID, lines) = (place.execute.step, onEvent, buildID, place.lines)
     return try await ExecuteWork.run(

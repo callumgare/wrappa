@@ -141,8 +141,9 @@ extension LaunchSession {
           offsets.count > index + 1 ? Array(calls[offsets[index]..<offsets[index + 1]]) : []
         return await self.runCall(nodes)
       },
-      fetch: { [downloader] path, checksum, _ in
-        try await Self.fetch(path, checksum: checksum, into: temp, downloader: downloader)
+      fetch: { [downloader] path, checksum, headers, _ in
+        try await Self.fetch(
+          path, checksum: checksum, headers: headers, into: temp, downloader: downloader)
       },
       trigger: { signal, data in
         await self.codeTriggered(names[signal] ?? signal, data)
@@ -220,13 +221,13 @@ extension LaunchSession {
         try await self.schemeDownload(
           url, program: program, handling: handling, into: file, temp: temp,
           environment: environment,
-          fetch: { path, checksum in
+          fetch: { path, checksum, headers in
             // Its own declared downloads, fetched as the step's are, through the same
             // schemes.
             let downloader = await self.schemeDownloader(
               json, temp: temp, environment: environment)
             return try await Self.fetch(
-              path, checksum: checksum, into: temp, downloader: downloader)
+              path, checksum: checksum, headers: headers, into: temp, downloader: downloader)
           })
       }
     }
@@ -294,10 +295,12 @@ extension LaunchSession {
 
   /// A declared download, fetched as the build allowed it: a pinned one checked and kept
   /// in the Mac's download cache, one that isn't fetched each time
-  /// (docs/extensions/executable-handlers.md § "In a launch").
-  static func fetch(_ path: String, checksum: String?, into temp: URL, downloader: Downloader)
-    async throws -> URL
-  {
+  /// (docs/extensions/executable-handlers.md § "In a launch"), with its headers
+  /// (docs/extensions/extension-protocol.md § "At launch").
+  static func fetch(
+    _ path: String, checksum: String?, headers: [String: String] = [:], into temp: URL,
+    downloader: Downloader
+  ) async throws -> URL {
     let lower = path.lowercased()
     guard
       lower.hasPrefix("https://") || lower.hasPrefix("http://") || downloader.handlers[path] != nil
@@ -317,7 +320,8 @@ extension LaunchSession {
     let target = try Downloader.target(named: Downloader.name(of: path), in: folder)
     try await downloader.download(
       path, checksum: pinned, mirrors: [], to: target,
-      scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory))
+      scratch: temp.appending(path: "cache-clones", directoryHint: .isDirectory),
+      headers: headers)
     return target
   }
 }
@@ -333,7 +337,7 @@ extension LaunchSession {
     _ url: String, program: HandlerImplementation, handling: JSONValue, into file: URL,
     temp: URL,
     environment: [String: String],
-    fetch: @escaping @Sendable (String, String?) async throws -> URL
+    fetch: @escaping @Sendable (String, String?, [String: String]) async throws -> URL
   ) async throws {
     let scheme = String(url[..<(url.range(of: "://")?.lowerBound ?? url.endIndex)])
     let folder = temp.appending(
@@ -365,7 +369,7 @@ extension LaunchSession {
         },
         // docs/extensions/extension-protocol.md § "At launch" - its declared downloads
         // fetched as a launch's own, as the build fetches them.
-        fetch: { path, checksum, _ in try await fetch(path, checksum) },
+        fetch: { path, checksum, headers, _ in try await fetch(path, checksum, headers) },
         trigger: { _, _ in }),
       output: { _, _ in }, helloTimeLimit: settings.helloLimit)
     guard let path = answer["path"]?.stringValue, path.hasPrefix("/") else {

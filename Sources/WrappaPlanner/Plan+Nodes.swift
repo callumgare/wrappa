@@ -11,7 +11,7 @@ extension PlannedStep {
     // covers what it was planned with: its input, needs and calls.
     if let execute {
       return [
-        "execute": execute.input, "needs": execute.needs,
+        "execute": execute.input, "needs": Self.keyNeeds(execute.needs),
         "calls": .array(execute.calls.map(\.keyNode)), "process": .bool(execute.process),
         "ready": .bool(execute.ready), "stop": execute.stop ?? .null,
         "handler": handler?.json ?? .null,

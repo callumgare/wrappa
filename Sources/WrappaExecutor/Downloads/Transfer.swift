@@ -28,6 +28,8 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
   private let validator: String?
   private let pinned: Bool
   private let access: Access
+  /// A declared download's own, sent only to its URL's origin.
+  private let headers: [String: String]
   private let onProgress: @Sendable (String, Int64, Int64?) -> Void
   private var handle: FileHandle?
   private var received: Int64 = 0
@@ -40,7 +42,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
 
   private init(
     url: URL, file: URL, offset: Int64, validator: String?, pinned: Bool, access: Access,
-    onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
+    headers: [String: String], onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
   ) {
     self.url = url
     self.file = file
@@ -48,17 +50,21 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     self.validator = validator
     self.pinned = pinned
     self.access = access
+    self.headers = headers
     self.onProgress = onProgress
   }
 
   static func run(
     _ url: URL, into file: URL, from offset: Int64, validator: String?, pinned: Bool,
-    access: Access, userAgent: String,
+    access: Access, userAgent: String, headers: [String: String] = [:],
     onProgress: @escaping @Sendable (String, Int64, Int64?) -> Void
   ) async throws -> Outcome {
+    // docs/extensions/extension-protocol.md § "A download's headers" - a header wrappa
+    // sets itself stays wrappa's.
+    let headers = headers.filter { !ownHeaders.contains($0.key.lowercased()) }
     let transfer = Transfer(
       url: url, file: file, offset: offset, validator: validator, pinned: pinned,
-      access: access, onProgress: onProgress)
+      access: access, headers: headers, onProgress: onProgress)
     let configuration = URLSessionConfiguration.ephemeral
     configuration.urlCache = nil
     configuration.requestCachePolicy = .reloadIgnoringLocalAndRemoteCacheData
@@ -67,6 +73,7 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     let session = URLSession(configuration: configuration, delegate: transfer, delegateQueue: nil)
     defer { session.finishTasksAndInvalidate() }
     var request = URLRequest(url: url)
+    for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
     request.setValue(userAgent, forHTTPHeaderField: "User-Agent")
     // The bytes as the server stores them: URLSession would otherwise decode a gzip
     // response, and offsets and checksums would be of something else.
@@ -95,6 +102,13 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
     // the download is pinned, when the checksum alone decides.
     let to = request.url?.absoluteString ?? ""
     if pinned || access.allowsRequest(to) {
+      // docs/extensions/extension-protocol.md § "A download's headers" - they go only to
+      // the URL's own origin: a redirect elsewhere is followed without them.
+      var request = request
+      let sameOrigin = request.url.map { Self.origin(of: $0) == Self.origin(of: url) } ?? false
+      for (name, value) in headers {
+        request.setValue(sameOrigin ? value : nil, forHTTPHeaderField: name)
+      }
       completionHandler(request)
     } else {
       lock.withLock { refused = to }
@@ -198,6 +212,17 @@ final class Transfer: NSObject, URLSessionDataDelegate, @unchecked Sendable {
       return (continuation, result)
     }
     continuation?.resume(returning: outcome)
+  }
+
+  /// The headers wrappa sets itself, by their names lower-cased.
+  static let ownHeaders: Set<String> = ["user-agent", "accept-encoding", "range", "if-range"]
+
+  /// A URL's origin: its scheme and host, lower-cased, and its port, the scheme's own
+  /// when it gives none.
+  static func origin(of url: URL) -> String {
+    let scheme = url.scheme?.lowercased() ?? ""
+    let port = url.port ?? (scheme == "https" ? 443 : scheme == "http" ? 80 : -1)
+    return "\(scheme)://\(url.host?.lowercased() ?? ""):\(port)"
   }
 
   /// Where a `Content-Range` (`bytes <first>-<last>/<length>`) starts.

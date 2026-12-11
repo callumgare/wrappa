@@ -109,7 +109,7 @@ extension Planning {
   /// `RUN`'s mount's.
   static let needFields: [String: Set<String>] = [
     "fs-access": ["path", "checksum", "program"],
-    "downloads": ["path", "checksum"],
+    "downloads": ["path", "checksum", "headers"],
     "network-access": ["url", "checksum"],
     "stores": ["path", "write", "rebuild-on-contents-change"],
   ]

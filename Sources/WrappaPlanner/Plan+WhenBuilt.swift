@@ -3,6 +3,23 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
+extension PlannedStep {
+  /// An execute step's needs as its key holds them: each download's `headers` left out,
+  /// as they say how it's fetched, not what, as an `ADD`'s mirrors do
+  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  static func keyNeeds(_ needs: JSONValue) -> JSONValue {
+    guard case .object(var fields) = needs, case .array(let downloads)? = fields["downloads"]
+    else { return needs }
+    fields["downloads"] = .array(
+      downloads.map { item in
+        guard case .object(var object) = item else { return item }
+        object["headers"] = nil
+        return .object(object)
+      })
+    return .object(fields)
+  }
+}
+
 // A handling in a step's key, and what a handler answers when the build is run, held to the
 // rules the plan's answers are (docs/extensions/extension-points.md § "Which one is used").
 extension PlannedHandling {
@@ -11,6 +28,8 @@ extension PlannedHandling {
   package var keyJSON: JSONValue {
     var json = self.json.objectValue ?? [:]
     json["by"] = nil
+    // A path scheme's download's own downloads' headers, as an execute step's.
+    if let needs = json["needs"] { json["needs"] = PlannedStep.keyNeeds(needs) }
     if point == .mountType {
       json["place"] = .array(place.map(\.keyNode))
       json["remove"] = .array(remove.map(\.keyNode))

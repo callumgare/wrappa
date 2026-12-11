@@ -12,9 +12,12 @@ package actor ExecuteResponder: HandlerResponder {
   /// How a declared call is run: by its position among the declared, giving the
   /// response's properties (`ok`, and on a failure `error` and `log`).
   package typealias CallRunner = @Sendable (Int) async -> [String: JSONValue]
-  /// How a download is fetched: its path, its checksum, and whether it was declared (one
-  /// that wasn't is checked against the build's rules first), giving the file.
-  package typealias Fetcher = @Sendable (String, String?, Bool) async throws -> URL
+  /// How a download is fetched: its path, its checksum, its headers (a declared one's,
+  /// docs/extensions/extension-protocol.md § "A download's headers"), and whether it was
+  /// declared (one that wasn't is checked against the build's rules first), giving the
+  /// file.
+  package typealias Fetcher =
+    @Sendable (String, String?, [String: String], Bool) async throws -> URL
   /// How a trigger reaches the signals: the signal's name, as the handler gives it, and
   /// its data, checked already.
   package typealias Trigger = @Sendable (String, JSONValue) async throws -> Void
@@ -217,23 +220,11 @@ package actor ExecuteResponder: HandlerResponder {
     }
     let checksum =
       declared?["checksum"]?.stringValue ?? properties["checksum"]?.stringValue
-    let got = try await fetch(declared?["path"]?.stringValue ?? full, checksum, declared != nil)
+    let got = try await fetch(
+      declared?["path"]?.stringValue ?? full, checksum, Self.headers(of: declared),
+      declared != nil)
     fetched[path] = got
     return ["path": .string(got.path(percentEncoded: false))]
-  }
-
-  /// Whether a path is a URL an unlisted download may be: any with a scheme but a stage's
-  /// or a store's.
-  static func isURL(_ path: String) -> Bool {
-    let lower = path.lowercased()
-    return path.contains("://") && !lower.hasPrefix("stage://") && !lower.hasPrefix("store://")
-  }
-
-  /// A path as a download is fetched by: one of the Mac's written in full from the use's
-  /// folder, any other as it is.
-  static func full(_ path: String, folder: URL?) -> String {
-    guard let folder, !path.contains("://") else { return path }
-    return HostPath.full(path, folder: folder)
   }
 
   /// docs/extensions/extension-protocol.md § "`trigger`: a code instruction's signal".

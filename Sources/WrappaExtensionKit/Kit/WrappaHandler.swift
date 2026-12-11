@@ -105,6 +105,15 @@ extension StepContext {
     throw NotOffered(what: "download(_:checksum:)")
   }
 
+  /// With no headers, `download(_:checksum:)`; a context that doesn't send them offers
+  /// none.
+  public func download(_ path: String, checksum: String?, headers: [String: String])
+    async throws -> URL
+  {
+    guard headers.isEmpty else { throw NotOffered(what: "download(_:checksum:headers:)") }
+    return try await download(path, checksum: checksum)
+  }
+
   public func unlistedDownloads() async throws {
     throw NotOffered(what: "unlistedDownloads()")
   }

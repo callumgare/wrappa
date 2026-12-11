@@ -47,10 +47,7 @@ extension Builder {
         await self.runCall(
           Array(execute.calls[offsets[index]..<offsets[index + 1]]), index: index, at: place)
       },
-      fetch: { path, checksum, declared in
-        try await Self.fetch(
-          path, checksum: checksum, declared: declared, access: access, context: context)
-      },
+      fetch: Self.fetcher(access: access, context: context),
       trigger: { signal, data in
         guard let key = keys[signal] else { return }
         await bus?.codeTriggered(key, data)
@@ -222,13 +219,22 @@ extension Builder {
     return (.object(granted), made)
   }
 
+  /// How the work's downloads are fetched: as `fetch` does, with what the build allows.
+  static func fetcher(access: Access, context: BuildStepContext) -> ExecuteResponder.Fetcher {
+    { path, checksum, headers, declared in
+      try await fetch(
+        path, checksum: checksum, headers: headers, declared: declared, access: access,
+        context: context)
+    }
+  }
+
   /// A download the work asks for, as an `ADD` of its path: one it didn't list checked
   /// against the build's rules now (allowed, or pinned by the checksum it gives), then
   /// downloaded into its temporary folder, a pinned one through the download cache
   /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
   static func fetch(
-    _ path: String, checksum: String?, declared: Bool, access: Access,
-    context: BuildStepContext
+    _ path: String, checksum: String?, headers: [String: String] = [:], declared: Bool,
+    access: Access, context: BuildStepContext
   ) async throws -> URL {
     let lower = path.lowercased()
     // docs/extensions/extension-protocol.md § "What it needs" - a downloads need is
@@ -279,8 +285,10 @@ extension Builder {
         "\(path) isn't allowed: nothing allows the request (--allow-net-req), and no "
           + "checksum pins it")
     }
+    // docs/extensions/extension-protocol.md § "A download's headers" - only an http or
+    // https URL wrappa downloads itself has them, as planned.
     return try await context.download(
-      path, checksum: checksum, mirrors: [], name: Downloader.name(of: path))
+      path, checksum: checksum, mirrors: [], name: Downloader.name(of: path), headers: headers)
   }
 
   /// A download of a file or folder of the Mac's, by its path written in full, as an `ADD`

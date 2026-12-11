@@ -43,7 +43,7 @@ struct RunnerStop: Sendable {
         calls: [], downloads: [], unlistedDownloads: false, signals: [:], process: false,
         ready: false),
       named: "the command runner's stop", runCall: { _ in ["ok": false] },
-      fetch: { _, _, _ in throw ExecuteFailed("a stop downloads nothing") },
+      fetch: { _, _, _, _ in throw ExecuteFailed("a stop downloads nothing") },
       trigger: { _, _ in })
     do {
       try await ExecuteWork.run(

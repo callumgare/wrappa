@@ -65,6 +65,13 @@ public protocol StepContext: Sendable {
   /// (docs/extensions/extension-protocol.md § "`download`: getting a file").
   func download(_ path: String, checksum: String?) async throws -> URL
 
+  /// Declares an `http` or `https` URL wrappa will download for the work, as
+  /// `download(_:checksum:)` does, each request for it sent `headers`, but a redirect to
+  /// another origin; none, the same as `download(_:checksum:)`
+  /// (docs/extensions/extension-protocol.md § "A download's headers").
+  func download(_ path: String, checksum: String?, headers: [String: String]) async throws
+    -> URL
+
   /// Declares that the work may ask for downloads it can't list when planned: a build's
   /// only (docs/extensions/extension-protocol.md § "What it needs").
   func unlistedDownloads() async throws
@@ -164,10 +171,14 @@ package protocol CoreStepContext: StepContext {
   func requestAccess(_ url: String, pinned: Bool) async throws
   /// Downloads a URL, or one of its mirrors, in order, into the step's temporary folder
   /// under `name`, and returns the file. A pinned one is looked for in the download cache
-  /// first and kept there (docs/building/caching.md § "The download cache"). Only from
-  /// the work.
-  func download(_ url: String, checksum: String?, mirrors: [String], name: String) async throws
-    -> URL
+  /// first and kept there (docs/building/caching.md § "The download cache"). Each request
+  /// for the URL itself, but one redirected to another origin, is sent `headers`, a
+  /// declared download's (docs/extensions/extension-protocol.md § "A download's headers").
+  /// Only from the work.
+  func download(
+    _ url: String, checksum: String?, mirrors: [String], name: String,
+    headers: [String: String]
+  ) async throws -> URL
   /// Declares the programs a step uses, as written: its command's first word and each
   /// `--uses` (docs/isolation.md § "Which programs"). When planned, each is resolved, and
   /// one that isn't found fails the plan; when built, each is allowed in the step's
@@ -218,6 +229,13 @@ package protocol CoreStepContext: StepContext {
 }
 
 extension CoreStepContext {
+  /// A download sent no headers of its own.
+  package func download(_ url: String, checksum: String?, mirrors: [String], name: String)
+    async throws -> URL
+  {
+    try await download(url, checksum: checksum, mirrors: mirrors, name: name, headers: [:])
+  }
+
   /// Whether a registered path scheme's handler downloads a path or URL the step reads,
   /// rather than wrappa (docs/extensions/extension-points.md § "Downloading").
   package func downloadedByHandler(_ url: String) async -> Bool { false }

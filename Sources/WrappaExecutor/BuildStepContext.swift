@@ -140,9 +140,10 @@ package actor BuildStepContext: CoreStepContext {
     }
   }
 
-  package func download(_ url: String, checksum: String?, mirrors: [String], name: String)
-    async throws -> URL
-  {
+  package func download(
+    _ url: String, checksum: String?, mirrors: [String], name: String,
+    headers: [String: String]
+  ) async throws -> URL {
     guard var downloader else { throw Refusal("nothing may be downloaded here") }
     downloader.handlers = handling?.downloads ?? [:]
     var pinned: Checksum?
@@ -155,7 +156,8 @@ package actor BuildStepContext: CoreStepContext {
     let folder = temporary.appending(
       path: "downloads/\(UUID().uuidString)", directoryHint: .isDirectory)
     let target = try Downloader.target(named: name, in: folder)
-    if pinned == nil, let result = prefetched[url] {
+    // One fetched for the step's key was fetched with no headers of its own.
+    if pinned == nil, headers.isEmpty, let result = prefetched[url] {
       let fetched = try result.get()
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       try FileManager.default.copyItem(at: fetched.file, to: target)
@@ -172,7 +174,8 @@ package actor BuildStepContext: CoreStepContext {
     }
     let got = try await downloader.download(
       url, checksum: pinned, mirrors: mirrors, to: target,
-      scratch: temporary.appending(path: "cache-clones", directoryHint: .isDirectory))
+      scratch: temporary.appending(path: "cache-clones", directoryHint: .isDirectory),
+      headers: headers)
     downloaded[url] = got
     return target
   }
