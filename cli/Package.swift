@@ -9,7 +9,12 @@ let package = Package(
   platforms: [.macOS(.v15)],
   // The command is `wrappa`; its module is WrappaCLI, as a module named `wrappa` can't
   // sit beside the library's `Wrappa` on a case-insensitive file system.
-  products: [.executable(name: "wrappa", targets: ["WrappaCLI"])],
+  products: [
+    .executable(name: "wrappa", targets: ["WrappaCLI"]),
+    // The website's CLI reference, from `wrappa --experimental-dump-help`: a development
+    // tool, run by Scripts/build-website (docs/documentation-tooling.md § "Decision").
+    .executable(name: "gen-cli-docs", targets: ["GenCLIDocs"]),
+  ],
   dependencies: [
     .package(path: ".."),
     .package(url: "https://github.com/apple/swift-argument-parser", exact: "1.8.1"),
@@ -26,5 +31,8 @@ let package = Package(
       path: "Sources/wrappa"
     ),
     .testTarget(name: "wrappaTests", dependencies: ["WrappaCLI"]),
+    // Foundation alone: it reads the JSON the built `wrappa` prints.
+    .executableTarget(name: "GenCLIDocs", path: "Tools/gen-cli-docs"),
+    .testTarget(name: "GenCLIDocsTests", dependencies: ["GenCLIDocs"]),
   ]
 )

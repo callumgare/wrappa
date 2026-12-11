@@ -2,7 +2,7 @@
 # Formats every Swift file in both packages in place, with swift format (.swift-format).
 set -euo pipefail
 cd "${0:A:h}/.."
-swift format --in-place --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests
+swift format --in-place --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests cli/Tools
 # A core module's generated Swift follows its files and handlers (written formatted),
 # and what's under Sources/ may have changed: the builder's revision follows it.
 Scripts/rebuild-core-modules

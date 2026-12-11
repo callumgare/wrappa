@@ -5,6 +5,7 @@ included:
   - Tests
   - cli/Sources
   - cli/Tests
+  - cli/Tools
   - Package.swift
   - cli/Package.swift
 excluded:

@@ -1166,7 +1166,7 @@ packed into a disk image.
 
 ## REGISTER
 
-```dockerfile
+```text
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 
 REGISTER <extension point> [<options>]…

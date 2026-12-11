@@ -532,6 +532,7 @@ END
 Steps at the top level, outside every stage, are the file's own build.
 They're what makes the simplest Wrappfile:
 
+<!-- lint-clean -->
 ```dockerfile
 ADD --chmod=755 --checksum=sha256:4c13… https://example.com/tool MacOS/
 LAUNCH MacOS/tool

@@ -1,0 +1,113 @@
+{
+  "command" : {
+    "abstract" : "string",
+    "arguments" : [
+      {
+        "abstract" : "string",
+        "isOptional" : "boolean",
+        "isRepeating" : "boolean",
+        "kind" : "string",
+        "names" : [
+          {
+            "kind" : "string",
+            "name" : "string"
+          }
+        ],
+        "parsingStrategy" : "string",
+        "preferredName" : {
+          "kind" : "string",
+          "name" : "string"
+        },
+        "shouldDisplay" : "boolean",
+        "valueName" : "string"
+      }
+    ],
+    "commandName" : "string",
+    "shouldDisplay" : "boolean",
+    "subcommands" : [
+      {
+        "abstract" : "string",
+        "arguments" : [
+          {
+            "abstract" : "string",
+            "allValues" : [
+              "string"
+            ],
+            "completionKind" : {
+              "list" : {
+                "values" : [
+                  "string"
+                ]
+              }
+            },
+            "defaultValue" : "string",
+            "isOptional" : "boolean",
+            "isRepeating" : "boolean",
+            "kind" : "string",
+            "names" : [
+              {
+                "kind" : "string",
+                "name" : "string"
+              }
+            ],
+            "parsingStrategy" : "string",
+            "preferredName" : {
+              "kind" : "string",
+              "name" : "string"
+            },
+            "shouldDisplay" : "boolean",
+            "valueName" : "string"
+          }
+        ],
+        "commandName" : "string",
+        "shouldDisplay" : "boolean",
+        "subcommands" : [
+          {
+            "abstract" : "string",
+            "arguments" : [
+              {
+                "abstract" : "string",
+                "allValues" : [
+                  "string"
+                ],
+                "completionKind" : {
+                  "list" : {
+                    "values" : [
+                      "string"
+                    ]
+                  }
+                },
+                "defaultValue" : "string",
+                "isOptional" : "boolean",
+                "isRepeating" : "boolean",
+                "kind" : "string",
+                "names" : [
+                  {
+                    "kind" : "string",
+                    "name" : "string"
+                  }
+                ],
+                "parsingStrategy" : "string",
+                "preferredName" : {
+                  "kind" : "string",
+                  "name" : "string"
+                },
+                "shouldDisplay" : "boolean",
+                "valueName" : "string"
+              }
+            ],
+            "commandName" : "string",
+            "shouldDisplay" : "boolean",
+            "superCommands" : [
+              "string"
+            ]
+          }
+        ],
+        "superCommands" : [
+          "string"
+        ]
+      }
+    ]
+  },
+  "serializationVersion" : "number"
+}

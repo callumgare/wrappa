@@ -34,6 +34,7 @@ import WrappaTestSupport
     let rootPath = Repo.root.path(percentEncoded: false)
     for top in [
       "Package.swift", "Sources", "Tests", "cli/Package.swift", "cli/Sources", "cli/Tests",
+      "cli/Tools",
     ] {
       let url = Repo.root.appending(path: top)
       guard manager.fileExists(atPath: url.path(percentEncoded: false)) else { continue }

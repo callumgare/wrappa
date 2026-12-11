@@ -20,7 +20,7 @@ print "== cli package: test"
 (cd cli && swift test)
 
 print "== swift format lint"
-swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests
+swift format lint --strict --recursive --parallel Package.swift Sources Tests cli/Package.swift cli/Sources cli/Tests cli/Tools
 
 print "== swiftlint"
 if ! command -v swiftlint >/dev/null; then

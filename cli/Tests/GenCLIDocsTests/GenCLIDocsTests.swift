@@ -1,0 +1,258 @@
+import Foundation
+import Testing
+
+@testable import GenCLIDocs
+
+/// Marks this test bundle, so the built `wrappa` beside it can be found.
+private final class BundleMarker {}
+
+/// This folder, where the snapshot is kept.
+private let testsFolder = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+/// The repository's `docs/`.
+private let docsFolder =
+  testsFolder
+  .deletingLastPathComponent()  // Tests
+  .deletingLastPathComponent()  // cli
+  .deletingLastPathComponent()
+  .appending(path: "docs")
+
+/// What the built `wrappa --experimental-dump-help` prints.
+func dumpHelp() throws -> Data {
+  let binary = Bundle(for: BundleMarker.self).bundleURL
+    .deletingLastPathComponent().appending(path: "wrappa")
+  try #require(FileManager.default.isExecutableFile(atPath: binary.path(percentEncoded: false)))
+  let process = Process()
+  process.executableURL = binary
+  process.arguments = ["--experimental-dump-help"]
+  let output = Pipe()
+  process.standardOutput = output
+  process.standardInput = FileHandle.nullDevice
+  try process.run()
+  let data = output.fileHandleForReading.readDataToEndOfFile()
+  process.waitUntilExit()
+  try #require(process.terminationStatus == 0)
+  return data
+}
+
+/// The CLI reference is generated from `--experimental-dump-help`, whose JSON is marked
+/// experimental: a snapshot of its shape shows when an ArgumentParser update changes it.
+///
+/// @see docs/documentation-tooling.md § "CLI documentation"
+@Suite struct DumpHelpShapeTests {
+  /// The JSON's shape: each object's keys, merged over every object in the same place (each
+  /// command, each argument), each with the shape of its values; an array's elements
+  /// merged into one; a scalar by its type. Which commands and options there are, and
+  /// what they say, isn't part of it.
+  static func shape(_ value: Any) -> Any {
+    switch value {
+    case let object as [String: Any]:
+      return object.mapValues(shape)
+    case let array as [Any]:
+      let shapes = array.map(shape)
+      // Scalars by their type; objects merged into one.
+      guard shapes.contains(where: { $0 is [String: Any] }) else {
+        return Array(shapes.prefix(1))
+      }
+      return [shapes.reduce(into: [String: Any]()) { merge(&$0, $1) }]
+    case let number as NSNumber:
+      return CFGetTypeID(number) == CFBooleanGetTypeID() ? "boolean" : "number"
+    case is String:
+      return "string"
+    default:
+      return "null"
+    }
+  }
+
+  /// Merges a shape into an accumulated one: objects key by key, arrays by their element.
+  static func merge(_ into: inout [String: Any], _ shape: Any) {
+    guard let object = shape as? [String: Any] else {
+      into["<scalar>"] = shape
+      return
+    }
+    for (key, value) in object {
+      if let existing = into[key] as? [String: Any], let new = value as? [String: Any] {
+        var merged = existing
+        for (inner, innerValue) in new { merge(&merged, [inner: innerValue]) }
+        into[key] = merged
+      } else if let existing = into[key] as? [Any], let new = value as? [Any],
+        let first = existing.first as? [String: Any]
+      {
+        var merged = first
+        if let element = new.first { merge(&merged, element) }
+        into[key] = [merged]
+      } else if into[key] == nil || (into[key] as? [Any])?.isEmpty == true {
+        into[key] = value
+      }
+    }
+  }
+
+  static func text(_ shape: Any) throws -> String {
+    let data = try JSONSerialization.data(
+      withJSONObject: shape, options: [.prettyPrinted, .sortedKeys])
+    return String(decoding: data, as: UTF8.self) + "\n"
+  }
+
+  /// To update the snapshot after a deliberate change, run with
+  /// `WRAPPA_UPDATE_SNAPSHOTS=1`, then read the difference before committing it.
+  @Test func theShapeIsTheSnapshot() throws {
+    let json = try JSONSerialization.jsonObject(with: try dumpHelp())
+    let shape = try Self.text(Self.shape(json))
+    let snapshot = testsFolder.appending(path: "dump-help-shape.json")
+    if ProcessInfo.processInfo.environment["WRAPPA_UPDATE_SNAPSHOTS"] == "1" {
+      try shape.write(to: snapshot, atomically: true, encoding: .utf8)
+    }
+    let kept = try String(contentsOf: snapshot, encoding: .utf8)
+    #expect(shape == kept, "the dump-help JSON's shape changed:\n\(shape)")
+  }
+
+  @Test func shapesMergeAcrossElements() throws {
+    let shape = Self.shape(["a": [["x": 1], ["y": "s", "x": 2]], "b": true])
+    #expect(try Self.text(shape) == Self.text(["a": [["x": "number", "y": "string"]], "b": "boolean"]))
+  }
+}
+
+/// gen-cli-docs writes a page per command, so a new flag can't go undocumented.
+///
+/// @see docs/documentation-tooling.md § "Decision"
+@Suite struct PagesTests {
+  @Test func everyCommandGetsAPage() throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+    let pages = Pages(help: help, guide: "/cli/").pages()
+    let names = pages.map(\.name)
+    #expect(Set(names).count == names.count)
+    for name in [
+      "wrappa.md", "wrappa-lint.md", "wrappa-plan.md", "wrappa-build.md", "wrappa-fmt.md",
+      "wrappa-store.md", "wrappa-store-list.md", "wrappa-store-remove.md", "wrappa-clean.md",
+      "wrappa-clean-layers.md", "wrappa-hash.md", "wrappa-module.md",
+    ] {
+      #expect(names.contains(name), "no page \(name)")
+    }
+    #expect(!names.contains("wrappa-help.md"))
+    let build = try #require(pages.first { $0.name == "wrappa-build.md" }).text
+    #expect(build.hasPrefix("---\ntitle: \"wrappa build\"\n"))
+    for option in ["--out", "--target", "--input", "--force", "--events", "--cache"] {
+      #expect(build.contains("`\(option)"), "wrappa build's page lacks \(option)")
+    }
+    #expect(!build.contains("--help"))
+  }
+
+  @Test func textIsEscapedForMarkdown() throws {
+    let json = """
+      {"serializationVersion": 0, "command": {"commandName": "wrappa", "subcommands": [
+        {"commandName": "lint", "superCommands": ["wrappa"], "abstract": "Checks <it>.",
+         "arguments": [
+          {"kind": "positional", "valueName": "wrappfile", "isOptional": false,
+           "isRepeating": false, "abstract": "A file, or * for any."},
+          {"kind": "option", "names": [{"kind": "long", "name": "format"}],
+           "preferredName": {"kind": "long", "name": "format"}, "valueName": "format",
+           "isOptional": true, "isRepeating": true, "allValues": ["plain", "json"],
+           "defaultValue": "plain"}]}]}}
+      """
+    let help = try JSONDecoder().decode(DumpHelp.self, from: Data(json.utf8))
+    let pages = Pages(help: help, guide: nil).pages()
+    #expect(pages.map(\.name) == ["wrappa.md", "wrappa-lint.md"])
+    let lint = pages[1].text
+    #expect(lint.contains("description: \"Checks <it>.\""))
+    #expect(lint.contains("\nChecks &lt;it&gt;.\n"))
+    #expect(lint.contains("wrappa lint <wrappfile> [--format <format> …]"))
+    #expect(lint.contains("- `<wrappfile>`: A file, or \\* for any."))
+    #expect(
+      lint.contains("- `--format <format>` One of `plain`, `json`. Default: `plain`."))
+    #expect(pages[0].text.contains("- [`wrappa lint`](../wrappa-lint/): Checks &lt;it&gt;."))
+  }
+}
+
+/// docs/cli.md, written by hand, and the commands and options the CLI has agree, both
+/// ways: each command and option is in its section, and each option a section's synopsis
+/// gives is the command's.
+///
+/// @see docs/documentation-tooling.md § "Keeping it current"
+@Suite struct CLIDocAgreementTests {
+  struct Section {
+    var heading: String
+    var text: String
+  }
+
+  /// cli.md's `## wrappa …` sections.
+  static func sections() throws -> [Section] {
+    let text = try String(contentsOf: docsFolder.appending(path: "cli.md"), encoding: .utf8)
+    var sections: [Section] = []
+    var inFence = false
+    for line in text.components(separatedBy: "\n") {
+      if line.hasPrefix("```") { inFence.toggle() }
+      if !inFence && line.hasPrefix("## ") {
+        sections.append(Section(heading: String(line.dropFirst(3)), text: ""))
+      } else if !sections.isEmpty {
+        sections[sections.count - 1].text += line + "\n"
+      }
+    }
+    return sections.filter { $0.heading.hasPrefix("wrappa ") }
+  }
+
+  /// The section of the longest heading that starts a command's words.
+  static func section(for command: DumpHelp.Command, in sections: [Section]) -> Section? {
+    let words = command.path
+    return sections.filter { section in
+      let heading = section.heading.split(separator: " ").map(String.init)
+      return heading.count <= words.count && Array(words.prefix(heading.count)) == heading
+    }.max { $0.heading.count < $1.heading.count }
+  }
+
+  static func longOptions(_ command: DumpHelp.Command) -> [String] {
+    (command.arguments ?? []).filter { $0.kind != .positional && !$0.isHelp && $0.shown }
+      .compactMap { $0.names?.first { $0.kind == .long }?.name }
+  }
+
+  @Test func everyCommandAndOptionIsDocumented() throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+    let sections = try Self.sections()
+    // A group with no options of its own (`wrappa clean`) is documented by its commands'.
+    for command in help.commands.dropFirst()
+    where command.subcommands?.isEmpty ?? true || !Self.longOptions(command).isEmpty {
+      let name = command.path.joined(separator: " ")
+      guard let section = Self.section(for: command, in: sections) else {
+        Issue.record("\(name) has no section in docs/cli.md")
+        continue
+      }
+      for option in Self.longOptions(command) {
+        #expect(
+          section.text.contains("--\(option)"),
+          "\(name)'s --\(option) isn't in § \"\(section.heading)\"")
+      }
+    }
+  }
+
+  @Test func everyDocumentedCommandAndOptionIsTheCLIs() throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+    let commands = Dictionary(
+      help.commands.map { ($0.path.joined(separator: " "), $0) }, uniquingKeysWith: { one, _ in one })
+    for section in try Self.sections() {
+      #expect(commands[section.heading] != nil, "§ \"\(section.heading)\" names no command")
+      // The synopsis: the section's first fenced block, a line for each way to run it.
+      let blocks = section.text.components(separatedBy: "```")
+      guard blocks.count > 1 else { continue }
+      for line in blocks[1].split(separator: "\n") where line.hasPrefix("wrappa ") {
+        let words = line.split(separator: " ").map(String.init)
+        // The command a line runs: the longest run of its first words that names one.
+        guard
+          let path = (1...words.count).reversed().map({ words.prefix($0).joined(separator: " ") })
+            .first(where: { commands[$0] != nil }), let command = commands[path]
+        else { continue }
+        // A command that passes what follows it on is parsed by what it runs (a module's
+        // tool, for `wrappa module`): its options aren't ArgumentParser's.
+        if command.arguments?.contains(where: { $0.kind == .positional && $0.isRepeating })
+          == true && Self.longOptions(command).isEmpty
+        {
+          continue
+        }
+        let accepted = Set(Self.longOptions(command))
+        for match in line.matches(of: /--([a-z][a-z0-9-]*)/) {
+          let option = String(match.1)
+          #expect(
+            accepted.contains(option),
+            "§ \"\(section.heading)\" gives \(path) --\(option), which the CLI doesn't take")
+        }
+      }
+    }
+  }
+}

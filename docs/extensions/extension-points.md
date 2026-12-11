@@ -60,7 +60,7 @@ ADD --checksum=sha256:… --unpack https://example.com/data.tar.zst Resources/da
 
 ## REGISTER
 
-```dockerfile
+```text
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 
 REGISTER <extension point> [<options>]…
@@ -206,7 +206,7 @@ and, for an executable handler, in
 
 ## REGISTER UNPACKER
 
-```dockerfile
+```text
 REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]…
   <instructions>
 END
@@ -249,7 +249,7 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 
 ## REGISTER PATH-SCHEME
 
-```dockerfile
+```text
 REGISTER PATH-SCHEME <name> [--short=<pattern>] --match=<pattern> --to=<path> [--separator=<character>]
 
 REGISTER PATH-SCHEME <name> [--short=<pattern>]
