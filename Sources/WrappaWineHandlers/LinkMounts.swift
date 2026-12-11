@@ -138,7 +138,8 @@ struct RegistryMount: WrappaMountType {
   func owners(_ step: any StepContext) throws -> [RegistryOwner] {
     guard !owns.isEmpty else { throw step.refuse("a wine::registry mount owns nothing: give owns") }
     return try owns.map { owner in
-      guard let owned = try? JSONDecoder().decode(RegistryOwner.self, from: Data(owner.jsonText.utf8))
+      guard
+        let owned = try? JSONDecoder().decode(RegistryOwner.self, from: Data(owner.jsonText.utf8))
       else {
         throw step.refuse(
           "a wine::registry mount's owns is a key, or {key, value}, not \(owner.jsonText)")

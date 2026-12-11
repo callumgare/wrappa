@@ -15,6 +15,19 @@ extension Planning {
     return (id, definition)
   }
 
+  /// A use's `sets` and `warnings`, unless it was skipped: docs/extensions/extension-protocol.md
+  /// § "The actions" - a describe's warnings, in the plan too (clarified 2026-12-12).
+  private mutating func applySetsAndWarnings(
+    _ answer: JSONValue, definition: Definition, useName: String,
+    at: SourceLocation
+  ) {
+    applySets(answer["sets"], definition: definition, useName: useName, at: at)
+    for case .string(let warning) in answer["warnings"]?.arrayValue ?? [] {
+      warnings.append(
+        Problem(check: "handler-warning", message: "\(useName): \(warning)", location: at))
+    }
+  }
+
   /// A code instruction's use: in a build, its steps are added to the stage's, under its
   /// node unless they're all instructions (then expanded); in a launch, its nodes are
   /// returned.
@@ -99,15 +112,7 @@ extension Planning {
     expansion = outside
     placeProblems(from: problemsBefore, at: at, useName: useName)
     checkProcessStep(values: values, executes: executes, useName: useName, at: at)
-    if !skipped {
-      applySets(answer["sets"], definition: definition, useName: useName, at: at)
-      // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in
-      // the plan too (clarified 2026-12-12).
-      for case .string(let warning) in answer["warnings"]?.arrayValue ?? [] {
-        warnings.append(
-          Problem(check: "handler-warning", message: "\(useName): \(warning)", location: at))
-      }
-    }
+    if !skipped { applySetsAndWarnings(answer, definition: definition, useName: useName, at: at) }
     declareCodeSignals(answer["signals"], definition: definition, useName: useName, at: at)
     attachCodeSignals(
       answer["signals"], definition: definition, useName: useName, launchSteps: &launchSteps,

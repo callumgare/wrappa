@@ -43,7 +43,8 @@ extension WineRunner {
     var shutDown = false
     // docs/modules/wine.md § "The module's own links" - a RUN with no server alive is
     // a session of its own; `wineboot --init`, which makes the prefix, opens none.
-    let session = server == nil ? macDrives.map { _ in BuildSession(installation: wine.installation) } : nil
+    let session =
+      server == nil ? macDrives.map { _ in BuildSession(installation: wine.installation) } : nil
     if server == nil { try await wine.server.clearLeftovers() }
     do {
       try session?.open(macDrives: macDrives ?? [])

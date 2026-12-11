@@ -111,16 +111,13 @@ struct MountTypeServer<MountType: WrappaMountType> {
       let signature = Signature.declared(by: MountType(), name: MountType.name)
       var settings = signature.optionsSchema.objectValue ?? [:]
       if settings["required"]?.arrayValue?.isEmpty == true { settings["required"] = nil }
-      // A setting whose schema is an array is a list however often it's given, so a
-      // repeating one needs no `wrappa:repeat`, an option's alone
-      // (docs/extensions/extension-protocol.md § "Mount types").
-      if var properties = settings["properties"]?.objectValue {
-        for (name, property) in properties {
-          guard var object = property.objectValue, object["wrappa:repeat"] != nil else { continue }
-          object["wrappa:repeat"] = nil
-          properties[name] = .object(object)
-        }
-        settings["properties"] = .object(properties)
+      // An array setting is a list however often it's given: no `wrappa:repeat`, an
+      // option's alone (docs/extensions/extension-protocol.md § "Mount types").
+      settings["properties"] = settings["properties"]?.objectValue.map { properties in
+        .object(
+          properties.mapValues {
+            $0.objectValue.map { .object($0.filter { $0.key != "wrappa:repeat" }) } ?? $0
+          })
       }
       return [
         "signature": [

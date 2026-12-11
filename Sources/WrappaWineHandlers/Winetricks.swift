@@ -143,9 +143,11 @@ struct WinetricksFolder {
     try tar.run()
     tar.waitUntilExit()
     guard tar.terminationStatus == 0 else {
-      throw Refusal("cabextract's archive couldn't be unpacked (tar exited \(tar.terminationStatus))")
+      throw Refusal(
+        "cabextract's archive couldn't be unpacked (tar exited \(tar.terminationStatus))")
     }
-    let found = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
+    let found =
+      FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
       .compactMap { $0 as? URL }
       .filter {
         $0.lastPathComponent == "cabextract"
@@ -185,40 +187,40 @@ struct WinetricksFolder {
     # makes every download.
 
     """# + ask
-    + #"""
+      + #"""
 
-    url=""
-    out=""
-    while [ $# -gt 0 ]; do
-      case "$1" in
-      -o|--output) out="$2"; shift 2; continue ;;
-      --output=*) out="${1#--output=}" ;;
-      -A|--user-agent|-H|--header|-e|--referer|-u|--user|-C|--continue-at|-m|--max-time|\
-      --connect-timeout|--retry|--retry-delay|--retry-max-time|-w|--write-out|-x|--proxy|\
-      -b|--cookie|-c|--cookie-jar|-d|--data|-r|--range|-K|--config|-z|--time-cond|\
-      --limit-rate|-Y|--speed-limit|-y|--speed-time|--max-redirs|--cacert|--capath)
-        shift 2; continue ;;
-      -*) ;;
-      *) url="$1" ;;
-      esac
-      shift
-    done
-    if [ -z "$url" ]; then echo "curl: no URL given" >&2; exit 2; fi
-    body=""
-    if [ -z "$out" ] || [ "$out" = "-" ]; then
-      body="$WRAPPA_WINETRICKS_REQUESTS/body-$$"
-      out="$body"
-    fi
-    case "$out" in /*) ;; *) out="$(pwd)/$out" ;; esac
-    ask download "$url" "$out"
-    if [ -n "$body" ]; then
-      [ "$status" = 0 ] && cat "$body"
-      rm -f "$body"
-    fi
-    [ "$status" = 0 ] || echo "curl: (22) wrappa couldn't download $url" >&2
-    exit "$status"
+      url=""
+      out=""
+      while [ $# -gt 0 ]; do
+        case "$1" in
+        -o|--output) out="$2"; shift 2; continue ;;
+        --output=*) out="${1#--output=}" ;;
+        -A|--user-agent|-H|--header|-e|--referer|-u|--user|-C|--continue-at|-m|--max-time|\
+        --connect-timeout|--retry|--retry-delay|--retry-max-time|-w|--write-out|-x|--proxy|\
+        -b|--cookie|-c|--cookie-jar|-d|--data|-r|--range|-K|--config|-z|--time-cond|\
+        --limit-rate|-Y|--speed-limit|-y|--speed-time|--max-redirs|--cacert|--capath)
+          shift 2; continue ;;
+        -*) ;;
+        *) url="$1" ;;
+        esac
+        shift
+      done
+      if [ -z "$url" ]; then echo "curl: no URL given" >&2; exit 2; fi
+      body=""
+      if [ -z "$out" ] || [ "$out" = "-" ]; then
+        body="$WRAPPA_WINETRICKS_REQUESTS/body-$$"
+        out="$body"
+      fi
+      case "$out" in /*) ;; *) out="$(pwd)/$out" ;; esac
+      ask download "$url" "$out"
+      if [ -n "$body" ]; then
+        [ "$status" = 0 ] && cat "$body"
+        rm -f "$body"
+      fi
+      [ "$status" = 0 ] || echo "curl: (22) wrappa couldn't download $url" >&2
+      exit "$status"
 
-    """#
+      """#
 
   /// The stand-in `wineserver`: `-w` beside a started server waits by Wine's process
   /// list, through the handler; every other call is Wine's own.
@@ -228,15 +230,15 @@ struct WinetricksFolder {
     # wrappa's stand-in wineserver, for winetricks (docs/modules/wine.md, "Winetricks").
 
     """# + ask
-    + #"""
+      + #"""
 
-    if [ "$1" = "-w" ] && [ -n "$WRAPPA_WINETRICKS_BESIDE_SERVER" ]; then
-      ask wait
-      exit "$status"
-    fi
-    exec "$WRAPPA_WINESERVER" "$@"
+      if [ "$1" = "-w" ] && [ -n "$WRAPPA_WINETRICKS_BESIDE_SERVER" ]; then
+        ask wait
+        exit "$status"
+      fi
+      exec "$WRAPPA_WINESERVER" "$@"
 
-    """#
+      """#
 }
 
 /// The handler's side of the stand-ins: each request found in the folder answered, until
@@ -251,7 +253,8 @@ struct WinetricksRequests: Sendable {
   func serve() async {
     let manager = FileManager.default
     while !Task.isCancelled {
-      let found = (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
+      let found =
+        (try? manager.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil))
         ?? []
       let requests = found.filter { $0.pathExtension == "request" }
       if requests.isEmpty {
@@ -259,7 +262,8 @@ struct WinetricksRequests: Sendable {
         continue
       }
       for request in requests {
-        let lines = (try? String(contentsOf: request, encoding: .utf8))?
+        let lines =
+          (try? String(contentsOf: request, encoding: .utf8))?
           .split(separator: "\n", omittingEmptySubsequences: false).map(String.init) ?? []
         try? manager.removeItem(at: request)
         let status = await answer(lines)

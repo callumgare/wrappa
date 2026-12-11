@@ -98,7 +98,8 @@ struct DriveMount: WrappaMountType {
       let source = from.appending(path: name)
       let destination = into.appending(path: name)
       var isFolder: ObjCBool = false
-      if !manager.fileExists(atPath: destination.path(percentEncoded: false), isDirectory: &isFolder)
+      if !manager.fileExists(
+        atPath: destination.path(percentEncoded: false), isDirectory: &isFolder)
       {
         try manager.copyItem(at: source, to: destination)
       } else if isFolder.boolValue, wineIsFolder(source) {

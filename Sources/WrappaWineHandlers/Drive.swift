@@ -37,7 +37,9 @@ struct Drive: WrappaInstruction {
         throw step.refuse(error.message)
       }
     }
-    if case .mac(let path) = place, let option = label != nil ? "label" : serial != nil ? "serial" : nil {
+    if case .mac(let path) = place,
+      let option = label != nil ? "label" : serial != nil ? "serial" : nil
+    {
       throw step.refuse(
         "WINE::DRIVE --\(option) writes into the drive's folder, and \(path) is a path of the "
           + "Mac's, which a build can't write: give the folder its .windows-\(option) itself")
@@ -54,7 +56,9 @@ struct Drive: WrappaInstruction {
         macDrives[letter] = nil
       case .mac(let path):
         drives[letter] = .string(path)
-        macDrives[letter] = ["letter": .string(letter), "path": .string(path), "cdrom": .bool(cdrom)]
+        macDrives[letter] = [
+          "letter": .string(letter), "path": .string(path), "cdrom": .bool(cdrom),
+        ]
       }
       try await step.set(WineState.drives, to: .object(drives))
       try await step.set(WineState.macDrives, to: .object(macDrives))
@@ -62,7 +66,8 @@ struct Drive: WrappaInstruction {
     let (cdrom, label) = (cdrom, label)
     try await step.work("drive \(letter.uppercased()):") {
       let tree = try step.tree()
-      let prefix = tree.appending(path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
+      let prefix = tree.appending(
+        path: "SharedSupport/\(PrefixImage.folderName)", directoryHint: .isDirectory)
       switch place {
       case .app(let path, let inPrefix):
         let drive = WineDrive(
@@ -109,7 +114,8 @@ struct Drive: WrappaInstruction {
       }
       let rest = String(characters.dropFirst(3)).replacingOccurrences(of: "\\", with: "/")
         .split(separator: "/").joined(separator: "/")
-      return .app(WineScheme.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest), inPrefix: true)
+      return .app(
+        WineScheme.prefixFolder + "drive_c" + (rest.isEmpty ? "" : "/" + rest), inPrefix: true)
     }
     if text.contains("://") {
       throw step.refuse(

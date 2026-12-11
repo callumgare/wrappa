@@ -93,7 +93,8 @@ struct RegistryEditor: WrappaEditor {
       case "registry": try parse { try RegistryEdit.set(item.value) }
       case "registry-remove": try parse { try RegistryEdit.remove(item.value) }
       default:
-        .importFile(try RegistryFile(contentsOf: imports[item.value] ?? URL(fileURLWithPath: item.value)))
+        .importFile(
+          try RegistryFile(contentsOf: imports[item.value] ?? URL(fileURLWithPath: item.value)))
       }
     }
   }
@@ -123,9 +124,11 @@ struct RegistryEditor: WrappaEditor {
     for edit in edits {
       switch edit {
       case .set(let key, let name, let data):
-        file.entries.append(.key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: data)])))
+        file.entries.append(
+          .key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: data)])))
       case .removeValue(let key, let name):
-        file.entries.append(.key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: .delete)])))
+        file.entries.append(
+          .key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: .delete)])))
       case .removeKey(let key):
         file.entries.append(.deleteKey(full(key)))
       case .importFile(let imported):

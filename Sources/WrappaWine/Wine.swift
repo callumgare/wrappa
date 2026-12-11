@@ -6,7 +6,7 @@ import WrappaWineHandlers
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "bf2100266dfde885",
+    name: "wine", wrappfile: wrappfile, revision: "bbf6462035cb1196",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
