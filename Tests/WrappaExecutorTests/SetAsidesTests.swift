@@ -172,4 +172,54 @@ import Testing
     #expect(!FileManager.default.fileExists(atPath: outside.path(percentEncoded: false)))
     #expect(entries(journal).count == 1)
   }
+
+  /// Launches of a store without `--exclusive` recovering at once: each record is claimed
+  /// by one of them only, so nothing one puts back is removed by another.
+  /// @see docs/wrappfile/stores.md § "Where each lives" - a record is claimed before it's acted on
+  @Test func launchesRecoveringAtOnceLoseNothing() async throws {
+    var lost = 0
+    for round in 0..<200 {
+      let folders = try store()
+      defer { try? FileManager.default.removeItem(at: folders.root) }
+      let config = folders.contents.appending(path: "config")
+      try await SetAsides().setAside(
+        config, journal: SetAsideJournal(folder: folders.journal, session: folders.session))
+      try FileManager.default.createDirectory(at: config, withIntermediateDirectories: false)
+      try Data("swapped\n".utf8).write(to: config.appending(path: "swapped.txt"))
+      let (journal, contents) = (folders.journal, folders.contents)
+      // Each starts a little apart from the others, so each round interleaves them anew.
+      DispatchQueue.concurrentPerform(iterations: 2 + round % 3) { _ in
+        usleep(UInt32.random(in: 0...300))
+        _ = SetAsides.recover(journal, contents: contents)
+      }
+      let names = try? FileManager.default.contentsOfDirectory(
+        atPath: config.path(percentEncoded: false))
+      if names != ["original.txt"] { lost += 1 }
+      #expect(entries(journal).isEmpty)
+    }
+    #expect(lost == 0)
+  }
+
+  /// A claim whose launch has ended (a crash during recovery) is claimed again; one whose
+  /// launch is running is left to it.
+  /// @see docs/wrappfile/stores.md § "Where each lives" - a claim left by a launch that has ended is claimed again
+  @Test(arguments: [true, false])
+  func aClaimIsLeftOnlyWhileItsLaunchRuns(_ running: Bool) async throws {
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
+    defer { try? FileManager.default.removeItem(at: root) }
+    let config = contents.appending(path: "config")
+    try await SetAsides().setAside(
+      config, journal: SetAsideJournal(folder: journal, session: session))
+    let name = try #require(entries(journal).first)
+    let claimant = running ? SetAsides.claimant : "\(getpid())-1-0"
+    let claimed = name.dropLast(".json".count) + ".claimed-\(claimant).json"
+    try FileManager.default.moveItem(
+      at: journal.appending(path: name), to: journal.appending(path: String(claimed)))
+
+    _ = SetAsides.recover(journal, contents: contents)
+    #expect(FileManager.default.fileExists(atPath: config.path(percentEncoded: false)) != running)
+    #expect(entries(journal).count == (running ? 1 : 0))
+  }
 }

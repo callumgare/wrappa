@@ -260,6 +260,21 @@ A store's folder holds these:
   ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](../extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
   It's made when first needed, and is empty, or missing, while nothing is
   set aside (clarified 2026-12-11).
+- **A record is claimed before it's acted on** (clarified 2026-12-11), as
+  two launches of a store without `--exclusive` hold no lock and may
+  recover it at once. A record is `<id>.json`; a launch recovering it
+  renames it to `<id>.claimed-<pid>-<started>.json`, its own process id
+  and when that process started (seconds and microseconds, as macOS
+  records it), a rename only one launch can make, as the record's old
+  name is gone once it's made. Only the launch whose rename succeeded goes
+  on: it reads the record again, checks again that what was set aside is
+  still there (gone, it was put back already, and the record is just
+  cleared), puts it back and clears the record; one it can't put back is
+  renamed back to `<id>.json`, for a later launch. A claim whose process
+  isn't running, or is a later process given the same id (it started at
+  another time), was left by a launch that ended while recovering, and is
+  claimed again the same way by the next launch that reads the folder.
+  Others' claims are left alone while their process runs.
 - **Nothing a key could be named shares a level with a store's own
   files**, and a step is given `contents/` only, so it can't reach the lock
   or the declaration.

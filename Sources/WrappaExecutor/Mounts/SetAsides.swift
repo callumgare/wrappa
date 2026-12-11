@@ -146,13 +146,23 @@ package actor SetAsides {
     return entry
   }
 
+  /// What a claimed record's name has between its id and its claimant:
+  /// `<id>.claimed-<claimant>.json`.
+  static let claimedMarker = ".claimed-"
+
   /// Puts back what a launch a crash ended had set aside in a store, as its journal
   /// records: each entry whose launch isn't still running (its session's `session.lock`
-  /// held), its set-aside sibling put in place of whatever is at its original path, then
-  /// the entry cleared. An entry whose sibling is gone has nothing to put back, and is
-  /// cleared. `contents` is the store's folder, which each path must be in. What's at an
-  /// original path that is, or holds, a mount point (`device` says) isn't removed, and its
-  /// entry is kept. What was done and what failed, each a line for the launch's log.
+  /// held) is claimed, then its set-aside sibling put in place of whatever is at its
+  /// original path, and the entry cleared. An entry whose sibling is gone has nothing to
+  /// put back, and is cleared. `contents` is the store's folder, which each path must be
+  /// in. What's at an original path that is, or holds, a mount point (`device` says) isn't
+  /// removed, and its entry is kept. What was done and what failed, each a line for the
+  /// launch's log.
+  ///
+  /// docs/wrappfile/stores.md § "Where each lives" - a record is claimed before it's acted
+  /// on, as two launches of a store without `--exclusive` may recover it at once: renamed
+  /// to a name of this process's, which only one of them can do. A claim whose process
+  /// has ended (a crash during recovery) is claimed again.
   package static func recover(
     _ journal: URL, contents: URL, device: OneDeviceRemoval.Device = OneDeviceRemoval.device
   ) -> [String] {
@@ -160,55 +170,132 @@ package actor SetAsides {
       (try? FileManager.default.contentsOfDirectory(atPath: journal.path(percentEncoded: false)))
       ?? []
     var lines: [String] = []
-    let base = Access.realPath(contents).pathComponents
     for name in names.sorted() where name.hasSuffix(".json") && !name.hasPrefix(".") {
-      let entry = journal.appending(path: name)
-      guard let data = try? Data(contentsOf: entry),
-        let json = try? JSONDecoder().decode(JSONValue.self, from: data),
-        json["format"]?.stringValue == format, let original = json["original"]?.stringValue,
-        let aside = json["aside"]?.stringValue
-      else {
-        lines.append("the set-aside record \(name) can't be read, so it's left as it is")
-        continue
+      let stem = String(name.dropLast(".json".count))
+      let id: String
+      if let range = stem.range(of: claimedMarker) {
+        // Left to its claimant while that runs.
+        guard !claimantRunning(String(stem[range.upperBound...])) else { continue }
+        id = String(stem[..<range.lowerBound])
+      } else {
+        id = stem
+        guard let record = Record(journal.appending(path: name)) else {
+          lines.append("the set-aside record \(name) can't be read, so it's left as it is")
+          continue
+        }
+        // Its own launch puts it back, and clears it, while it runs.
+        if let session = record.session, sessionRunning(session) { continue }
       }
-      if let session = json["session"]?.stringValue, sessionRunning(session) { continue }
-      let originalURL = URL(fileURLWithPath: original)
-      let asideURL = URL(fileURLWithPath: aside)
-      // Only a sibling named as wrappa names one, in the store's folder or the folder
-      // itself (which a launch no longer sets aside, but an older one's record may name),
-      // is put back.
-      let inStore = Access.realPath(originalURL.deletingLastPathComponent())
-        .appending(path: originalURL.lastPathComponent).pathComponents.starts(with: base)
-      guard namesAPlace(original), inStore,
-        asideURL.deletingLastPathComponent().standardizedFileURL
-          == originalURL.deletingLastPathComponent().standardizedFileURL,
-        asideURL.lastPathComponent.hasPrefix(".\(originalURL.lastPathComponent)\(marker)")
-      else {
-        lines.append(
-          "the set-aside record \(name) names \(original), which isn't in its store's folder, "
-            + "so it's left as it is")
-        continue
-      }
-      var info = stat()
-      if lstat(aside, &info) != 0 {
-        try? FileManager.default.removeItem(at: entry)
-        continue
-      }
-      switch putBack(asideURL, at: originalURL, device: device) {
-      case .back: break
-      case .failed(let problem):
-        lines.append("a launch that ended early set \(original) aside: \(problem)")
-        continue
-      case .onAnotherDevice(let found):
-        lines.append(
-          "warning: a launch that ended early set \(original) aside, and "
-            + stillAside(originalURL, asideURL, found))
-        continue
-      }
-      try? FileManager.default.removeItem(at: entry)
-      lines.append("put back \(original), which a launch that ended early had set aside")
+      let claimed = journal.appending(path: "\(id)\(claimedMarker)\(claimant).json")
+      // rename(2) is atomic: of launches claiming one at once, only one finds it.
+      guard
+        rename(
+          journal.appending(path: name).path(percentEncoded: false),
+          claimed.path(percentEncoded: false)) == 0
+      else { continue }
+      let line = recoverClaimed(
+        claimed, unclaimed: journal.appending(path: "\(id).json"), name: name,
+        contents: contents, device: device)
+      if let line { lines.append(line) }
     }
     return lines
+  }
+
+  /// What a record holds.
+  private struct Record {
+    var original: String
+    var aside: String
+    var session: String?
+
+    init?(_ file: URL) {
+      guard let data = try? Data(contentsOf: file),
+        let json = try? JSONDecoder().decode(JSONValue.self, from: data),
+        json["format"]?.stringValue == SetAsides.format,
+        let original = json["original"]?.stringValue, let aside = json["aside"]?.stringValue
+      else { return nil }
+      self.original = original
+      self.aside = aside
+      session = json["session"]?.stringValue
+    }
+  }
+
+  /// Puts back what a record this process has claimed names, read again now it's this
+  /// process's: one that can't be, or isn't to be, is given back its unclaimed name, for a
+  /// later launch. What was done or failed, a line for the launch's log.
+  private static func recoverClaimed(
+    _ claimed: URL, unclaimed: URL, name: String, contents: URL,
+    device: OneDeviceRemoval.Device
+  ) -> String? {
+    let unclaim = {
+      _ = rename(claimed.path(percentEncoded: false), unclaimed.path(percentEncoded: false))
+    }
+    guard let record = Record(claimed) else {
+      unclaim()
+      return "the set-aside record \(name) can't be read, so it's left as it is"
+    }
+    if let session = record.session, sessionRunning(session) {
+      unclaim()
+      return nil
+    }
+    let original = record.original
+    let originalURL = URL(fileURLWithPath: original)
+    let asideURL = URL(fileURLWithPath: record.aside)
+    // Only a sibling named as wrappa names one, in the store's folder or the folder
+    // itself (which a launch no longer sets aside, but an older one's record may name), is
+    // put back.
+    let inStore = Access.realPath(originalURL.deletingLastPathComponent())
+      .appending(path: originalURL.lastPathComponent).pathComponents
+      .starts(with: Access.realPath(contents).pathComponents)
+    guard namesAPlace(original), inStore,
+      asideURL.deletingLastPathComponent().standardizedFileURL
+        == originalURL.deletingLastPathComponent().standardizedFileURL,
+      asideURL.lastPathComponent.hasPrefix(".\(originalURL.lastPathComponent)\(marker)")
+    else {
+      unclaim()
+      return "the set-aside record \(name) names \(original), which isn't in its store's "
+        + "folder, so it's left as it is"
+    }
+    // Checked again now it's claimed: gone, it was put back by whoever had it before.
+    var info = stat()
+    if lstat(record.aside, &info) != 0 {
+      try? FileManager.default.removeItem(at: claimed)
+      return nil
+    }
+    switch putBack(asideURL, at: originalURL, device: device) {
+    case .back:
+      try? FileManager.default.removeItem(at: claimed)
+      return "put back \(original), which a launch that ended early had set aside"
+    case .failed(let problem):
+      unclaim()
+      return "a launch that ended early set \(original) aside: \(problem)"
+    case .onAnotherDevice(let found):
+      unclaim()
+      return "warning: a launch that ended early set \(original) aside, and "
+        + stillAside(originalURL, asideURL, found)
+    }
+  }
+
+  /// This process, as a claim names it: its pid and when it started, so a claim isn't
+  /// taken for a live one's when its pid is used again.
+  static let claimant = "\(getpid())-\(startTime(of: getpid()) ?? "0-0")"
+
+  /// When a process started, `<seconds>-<microseconds>`: nil when there's no such process.
+  private static func startTime(of pid: pid_t) -> String? {
+    var info = kinfo_proc()
+    var size = MemoryLayout<kinfo_proc>.stride
+    var name: [Int32] = [CTL_KERN, KERN_PROC, KERN_PROC_PID, pid]
+    guard sysctl(&name, 4, &info, &size, nil, 0) == 0, size > 0 else { return nil }
+    let start = info.kp_proc.p_un.__p_starttime
+    return "\(start.tv_sec)-\(start.tv_usec)"
+  }
+
+  /// Whether the process a claim names is running still: one with its pid, started when
+  /// it says.
+  private static func claimantRunning(_ claimant: String) -> Bool {
+    guard let dash = claimant.firstIndex(of: "-"), let pid = pid_t(claimant[..<dash]) else {
+      return false
+    }
+    return startTime(of: pid) == String(claimant[claimant.index(after: dash)...])
   }
 
   /// Whether the launch of a session folder is still running: its `session.lock` is held.

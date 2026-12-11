@@ -841,8 +841,11 @@ a code instruction's work
   it back (the launcher killed, the Mac losing power) leaves the record,
   and the next launch of an app with the store, before its first step,
   puts back each one whose launch isn't still running (its session's
-  `session.lock` isn't held): whatever is at the path is removed, what was
-  set aside renamed back, and the record cleared. A record naming a path
+  `session.lock` isn't held): the record claimed, so no other launch acts
+  on it at once
+  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives);
+  clarified 2026-12-11), whatever is at the path removed, what was set
+  aside renamed back, and the record cleared. A record naming a path
   outside the store's folder is left alone, and logged; one naming the
   folder itself, which an older launch may have set aside, is put back
   (clarified 2026-12-11). A build needs
