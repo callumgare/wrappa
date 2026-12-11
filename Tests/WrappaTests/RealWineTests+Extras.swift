@@ -9,7 +9,7 @@ extension RealWineTests {
   /// alive and through `regedit` beside a started server, text that isn't ASCII too.
   /// @see docs/modules/wine.md § "Editing the registry"
   @Test func theEditorsValuesAreReadBackByWine() async throws {
-    let (_, work, lines) = try await build(
+    let (app, work, lines) = try await build(
       """
       USE wine
       APP --default-id=com.example.real-wine-edit
@@ -27,8 +27,17 @@ extension RealWineTests {
     defer { FixtureTree.remove(work) }
     #expect(lines.contains { $0.contains("written-alone") }, "\(lines.suffix(20))")
     #expect(lines.contains { $0.contains("written-beside") }, "\(lines.suffix(20))")
-    // regedit's file is UTF-16, so text that isn't ASCII survives (M6f's review).
-    #expect(lines.contains { $0.contains("written-Café-東京") }, "\(lines.suffix(20))")
+    // regedit's file is UTF-16, so text that isn't ASCII survives (M6f's review). `reg
+    // query` prints it in the console's code page, which can't show it, so it's read from
+    // the registry Wine saved, which writes a character past ASCII as `\x` and its code.
+    let user = try String(
+      contentsOf: app.appending(path: "Contents/SharedSupport/wine-prefix.dmg.folder/user.reg"),
+      encoding: .utf8)
+    let wide = user.split(separator: "\n").first { $0.hasPrefix(#""Wide"="#) }.map(String.init)
+    #expect(wide?.contains("written-Caf") == true, "\(wide ?? "no Wide")")
+    #expect(wide?.lowercased().contains("6771") == true, "\(wide ?? "no Wide")")
+    #expect(wide?.lowercased().contains("4eac") == true, "\(wide ?? "no Wide")")
+    #expect(wide?.lowercased().contains("e9") == true, "\(wide ?? "no Wide")")
     #expect(try Self.wineProcesses(under: work).isEmpty)
   }
 

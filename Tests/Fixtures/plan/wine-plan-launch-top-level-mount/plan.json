@@ -1,0 +1,1 @@
+{"launch": {"steps": [{"keyword": "RUN", "arguments": [{"command": ["wine cmd /c echo hi"]}]}]}}

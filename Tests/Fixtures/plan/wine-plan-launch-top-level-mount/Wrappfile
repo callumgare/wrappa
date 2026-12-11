@@ -1,0 +1,8 @@
+USE wine
+APP --default-id=com.example.t
+STORE saves --key=com.example.t.saves
+WINE::INSTALL --version=macfixes-11.23-build4
+WINE::PREFIX --create
+LAUNCH
+  RUN --mount=type=wine::link,source=store://saves/Game,target="C:\users\wrappa\Game" wine cmd /c echo hi
+END

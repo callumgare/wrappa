@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/wrappfile/blocks-and-scope.md § \"In a `LAUNCH` block\" - A launch starts from the build's end",
+    "docs/modules/wine.md § \"Links\" - exactly, at launch"
+  ],
+  "about": "A LAUNCH block at the top level of a Wrappfile with no stages finds the module's mount type it USEs, as the build's end has it, though the module's own build-end planning came last.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": null
+  }
+}

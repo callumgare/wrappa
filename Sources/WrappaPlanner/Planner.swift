@@ -271,13 +271,16 @@ struct Planning {
       // docs/execution-model.md § "Without one" - the top level is one stage, from an
       // empty tree, its stages planned where it needs them.
       await planTopLevel(hasTree: true)
+      // The top level's names at its end, as planning its build-end blocks may leave
+      // another file's in scope.
+      let endNames = scope.names
       await describeRemovalsAtEnd()
       warnAliveAtEnd()
       var top = PlannedStage(name: nil, from: nil, steps: steps)
       top.after = signals.pending
       signals.pending = []
       buildEnd = await planBuildEnd(endBlocks)
-      await planLaunchBlock(endNames: scope.names)
+      await planLaunchBlock(endNames: endNames)
       stages = planned + [top]
     }
     endHeldSignals()

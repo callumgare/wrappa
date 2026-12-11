@@ -79,8 +79,8 @@ struct AuditTool: WrappaTool {
 
   func run(_ tool: ToolContext) async throws -> JSONValue {
     let prefix = try WineTools.prefix(app)
-    // A test's stand-in for disk images (docs/implementation-notes.md § "Testing core
-    // modules"), read from the process's own environment.
+    // A test's stand-in for disk images, read from the process's own environment:
+    // docs/implementation-notes.md § "Testing core modules"
     var imaging: any DiskImaging = HDIUtilImaging()
     #if DEBUG
       if ProcessInfo.processInfo.environment["WRAPPA_TEST_WINE_IMAGES"] == "folder" {
