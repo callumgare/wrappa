@@ -83,7 +83,9 @@ let package = Package(
     // written by Scripts/rebuild-core-modules.
     .target(
       name: "WrappaWineHandlers",
-      dependencies: ["WrappaExtensionKit", "WineKit", "WrappaRosettaHandlers"]),
+      dependencies: [
+        "WrappaExtensionKit", "WineKit", "WrappaRosettaHandlers", "WrappaRuntime",
+      ]),
     // The core module wine, `Wine`, written by Scripts/rebuild-core-modules.
     .target(name: "WrappaWine", dependencies: ["Wrappa", "WrappaWineHandlers", "WrappaRosetta"]),
     // testcore's handlers, a core module only tests have, compiled in debug builds only

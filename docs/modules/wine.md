@@ -1714,7 +1714,14 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     lock once, and fail at once when it's held (the app is open, or a
     build is using the store), naming its holder, rather than waiting for
     an app to quit; plain `shadows` takes none, as it only reads, and
-    makes nothing (clarified 2026-12-12).
+    makes nothing (clarified 2026-12-12). They take it as
+    [wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)
+    says something taking it for a moment does, through `WrappaRuntime`
+    (its file's device and inode checked against the lock's file, and its
+    holder emptied), and fail, saying why, when it can't be opened (its
+    link missing, or leading where no file can be made) or isn't the
+    lock's file, never going ahead without it; a store never made has
+    nothing in it to lock (clarified 2026-12-12).
   - **`audit`** returns `{"files": [{"path": "<path in the prefix>",
     "change": "added" | "changed" | "removed"}], "registry": [{"key":
     "<key>", "value": "<name>", "change": …}]}`, each list sorted, a

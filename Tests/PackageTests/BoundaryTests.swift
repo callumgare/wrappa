@@ -158,7 +158,9 @@ import WrappaTestSupport
   }
 
   /// The core modules' table depends on their handlers and what they're written against
-  /// alone, and the handlers on the kit alone, as a third party's program would.
+  /// alone, and the handlers on the kit and the public libraries alone, as a third party's
+  /// program would: the wine module's tools take a store's lock through `WrappaRuntime`, as
+  /// a caller's own tools would.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
   @Test func theCoreModulesTableNeedsOnlyTheirHandlers() throws {
     let package = try Self.package.get()
@@ -166,7 +168,12 @@ import WrappaTestSupport
       package.closure(of: "WrappaCoreModules") == [
         "WrappaCoreModules", "WrappaCoreInstructions", "WrappaExtensionKit", "CWrappaSystem",
         "WrappaTestcoreHandlers", "WrappaRosettaHandlers", "RosettaKit", "DiskImages",
-        "WrappaWineHandlers", "WineKit",
+        "WrappaWineHandlers", "WineKit", "WrappaRuntime",
+      ])
+    #expect(
+      Set(package.closure(of: "WrappaWineHandlers")) == [
+        "WrappaWineHandlers", "WrappaExtensionKit", "WineKit", "DiskImages",
+        "WrappaRosettaHandlers", "RosettaKit", "WrappaRuntime",
       ])
     #expect(
       package.closure(of: "WrappaTestcoreHandlers") == [
