@@ -1,0 +1,20 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "A {key, value} owner owns that one value, its name holding : and ,; the key's other values are left; a change to it is split into the layer.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "slot.reg",
+        "owns": [
+          {
+            "key": "HKCU\\Software\\Drift\\Saves",
+            "value": "slot:1,a"
+          }
+        ]
+      }
+    ]
+  }
+}

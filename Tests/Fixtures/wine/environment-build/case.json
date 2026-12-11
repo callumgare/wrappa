@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\"",
+    "docs/modules/wine.md § \"The Windows user\"",
+    "docs/modules/wine.md § \"Direct3D 10 and 11\""
+  ],
+  "about": "At build with every feature and DXMT laid in: the prefix, the user, GStreamer's, the debug channels, msync, DXMT and the activation policy.",
+  "do": "environment",
+  "request": {
+    "at": "build",
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "has": [
+      "activation-policy",
+      "app-embedded",
+      "cocoa-start-wait",
+      "color-depth",
+      "gdi-scaled-centred",
+      "host-event-time",
+      "msync",
+      "plugin-hook",
+      "rosetta-fs-addr32",
+      "rosetta-softice-probes",
+      "view-layer"
+    ],
+    "gstreamer-store": "$WORK/gstreamer-build",
+    "files": [
+      "Contents/SharedSupport/dxmt/"
+    ]
+  }
+}

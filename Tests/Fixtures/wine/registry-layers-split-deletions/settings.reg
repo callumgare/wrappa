@@ -1,0 +1,9 @@
+REGEDIT4
+
+[HKEY_CURRENT_USER\Software\Drift]
+"Keep"="1"
+"Gone"="2"
+
+[HKEY_CURRENT_USER\Software\Drift\Cache]
+"x"="y"
+

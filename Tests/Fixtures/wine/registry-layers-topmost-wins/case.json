@@ -1,0 +1,23 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "Two layers owning one key: the one placed last has the final say, and a difference goes to it alone.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "lower.reg",
+        "owns": [
+          "HKCU\\Software\\Drift"
+        ]
+      },
+      {
+        "file": "upper.reg",
+        "owns": [
+          "HKCU\\Software\\Drift"
+        ]
+      }
+    ]
+  }
+}

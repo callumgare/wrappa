@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "A key under Software owns its 32-bit view, under Wow6432Node, too: both are cleared.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "drift.reg",
+        "owns": [
+          "HKLM\\Software\\Drift"
+        ]
+      }
+    ]
+  }
+}

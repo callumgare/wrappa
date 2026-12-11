@@ -1,0 +1,15 @@
+{
+  "WINEPREFIX": "$WORK/Contents/SharedSupport/wine-prefix",
+  "USER": "wrappa",
+  "GST_PLUGIN_SYSTEM_PATH": "$WORK/Contents/SharedSupport/wine/lib/GStreamer.framework/Versions/1.0/lib/gstreamer-1.0",
+  "GST_PLUGIN_SCANNER": "$WORK/Contents/SharedSupport/wine/lib/GStreamer.framework/Versions/1.0/libexec/gstreamer-1.0/gst-plugin-scanner",
+  "GST_REGISTRY": "$WORK/gstreamer-build/registry.x86_64.bin",
+  "WINEDEBUG": "-all,err+all,trace+msgbox",
+  "WINEMSYNC": "1",
+  "WINEESYNC": "1",
+  "WINEDLLPATH_DXMT": "$WORK/Contents/SharedSupport/dxmt",
+  "WINEMAC_ACTIVATION_POLICY": "accessory",
+  "WINEMAC_PLUGINS": {
+    "$absent": true
+  }
+}

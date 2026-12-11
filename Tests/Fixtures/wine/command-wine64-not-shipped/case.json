@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "wine64 isn't Wine's when the version doesn't ship it.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "wine64 cmd /c echo hi"
+  }
+}

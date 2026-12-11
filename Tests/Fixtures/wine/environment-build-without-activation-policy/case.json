@@ -1,0 +1,15 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "At build, a version without activation-policy gets no WINEMAC_ACTIVATION_POLICY.",
+  "do": "environment",
+  "request": {
+    "at": "build",
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "has": [
+      "msync"
+    ]
+  }
+}

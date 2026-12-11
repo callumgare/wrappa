@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "wineserver is Wine's own, given the rest as written.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "wineserver --foreground --persistent"
+  }
+}

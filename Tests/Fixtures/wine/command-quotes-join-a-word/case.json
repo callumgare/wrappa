@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "A quoted part joins the rest of its word, and another letter's path follows its drive.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "wine 'D:\\setup.exe' /s /f1'C:\\setup.iss'"
+  }
+}

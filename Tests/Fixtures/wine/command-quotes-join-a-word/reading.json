@@ -1,0 +1,12 @@
+{
+  "claimed": true,
+  "program": "$WORK/Contents/SharedSupport/wine/bin/wine",
+  "arguments": [
+    "start",
+    "/wait",
+    "/unix",
+    "$WORK/Contents/SharedSupport/wine-prefix/dosdevices/d:/setup.exe",
+    "/s",
+    "/f1C:\\setup.iss"
+  ]
+}

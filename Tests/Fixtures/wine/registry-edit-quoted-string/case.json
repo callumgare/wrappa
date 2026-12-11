@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "Data in quotes is a string, for one that starts like a prefix.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKCU\\Software\\Drift\\Note=\"dword:1\""
+      }
+    ]
+  }
+}

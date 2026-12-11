@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "wine": {
+    "version": "macfixes-11.23-build4",
+    "has": [
+      "msync"
+    ]
+  },
+  "image": {
+    "sha256": "abababababababababababababababababababababababababababababababab"
+  }
+}

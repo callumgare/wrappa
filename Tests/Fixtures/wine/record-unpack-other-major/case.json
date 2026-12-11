@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Versions and their features\"",
+    "docs/modules/wine.md § \"The prefix\""
+  ],
+  "about": "--unpack fails for a prefix packed with another major version, naming both builds.",
+  "do": "record-read",
+  "request": {
+    "unpack-with": "macfixes-11.23-build4"
+  }
+}

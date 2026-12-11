@@ -1,0 +1,31 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "No DYLD_*, no WINE* it doesn't set, none of Vulkan's three or GStreamer's, from what would be passed on; the rest passes.",
+  "do": "environment",
+  "request": {
+    "at": "build",
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "has": [],
+    "inherited": {
+      "DYLD_LIBRARY_PATH": "/opt/lib",
+      "DYLD_INSERT_LIBRARIES": "/opt/x.dylib",
+      "DYLD_FALLBACK_LIBRARY_PATH": "/opt/lib",
+      "WINEPREFIX": "/Users/dev/.wine",
+      "WINEDLLOVERRIDES": "mscoree=",
+      "WINESERVER": "/opt/wineserver",
+      "WINELOADER": "/opt/wine",
+      "WINEDEBUG": "+all",
+      "VK_ICD_FILENAMES": "/x.json",
+      "VK_DRIVER_FILES": "/y",
+      "VK_ADD_DRIVER_FILES": "/z",
+      "GST_PLUGIN_PATH": "/opt/gst",
+      "GST_REGISTRY_UPDATE": "no",
+      "PATH": "/usr/bin:/bin",
+      "HOME": "/Users/dev",
+      "LANG": "en_AU.UTF-8"
+    }
+  }
+}

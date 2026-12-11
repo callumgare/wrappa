@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "Composing clears what a layer owns, then writes its keys; what it doesn't own is left as it was; what came from where is recorded.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "settings.reg",
+        "owns": [
+          "HKCU\\Software\\Her Interactive"
+        ]
+      }
+    ]
+  }
+}

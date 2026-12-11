@@ -1,0 +1,8 @@
+{
+  "claimed": true,
+  "program": "$WORK/Contents/SharedSupport/wine/bin/wineserver",
+  "arguments": [
+    "--foreground",
+    "--persistent"
+  ]
+}

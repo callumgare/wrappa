@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "<key>\\ removes the whole key, its subkeys with it.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry-remove": "HKCU\\Software\\Wine\\AppDefaults\\"
+      }
+    ]
+  }
+}

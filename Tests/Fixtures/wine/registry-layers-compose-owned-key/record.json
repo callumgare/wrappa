@@ -1,0 +1,14 @@
+{
+  "from": [
+    {
+      "key": "HKCU\\Software\\Her Interactive\\Nancy Drew",
+      "value": "Volume",
+      "layer": "settings.reg"
+    },
+    {
+      "key": "HKCU\\Software\\Her Interactive\\Nancy Drew",
+      "value": "Name",
+      "layer": "settings.reg"
+    }
+  ]
+}

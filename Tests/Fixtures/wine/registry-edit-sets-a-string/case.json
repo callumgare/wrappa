@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "A value's data replaced, split at the last \\ before the first =; the rest of user.reg is as it was.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKCU\\Software\\Wine\\AppDefaults\\Game.exe\\DllOverrides\\comdlg32=native,builtin"
+      }
+    ]
+  }
+}

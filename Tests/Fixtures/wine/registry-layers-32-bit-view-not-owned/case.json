@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Registry layers\""
+  ],
+  "about": "include-32-bit=false leaves the 32-bit view alone.",
+  "do": "registry-layers",
+  "request": {
+    "layers": [
+      {
+        "file": "drift.reg",
+        "owns": [
+          "HKLM\\Software\\Drift"
+        ],
+        "include-32-bit": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "Keys and value names match without case: the value is replaced, not added beside.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "hkcu\\software\\WINE\\appdefaults\\game.exe\\dlloverrides\\COMDLG32=native"
+      }
+    ]
+  }
+}

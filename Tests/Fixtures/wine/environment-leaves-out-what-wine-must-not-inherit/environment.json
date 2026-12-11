@@ -1,0 +1,40 @@
+{
+  "DYLD_LIBRARY_PATH": {
+    "$absent": true
+  },
+  "DYLD_INSERT_LIBRARIES": {
+    "$absent": true
+  },
+  "DYLD_FALLBACK_LIBRARY_PATH": {
+    "$absent": true
+  },
+  "WINEPREFIX": "$WORK/Contents/SharedSupport/wine-prefix",
+  "WINEDLLOVERRIDES": {
+    "$absent": true
+  },
+  "WINESERVER": {
+    "$absent": true
+  },
+  "WINELOADER": {
+    "$absent": true
+  },
+  "WINEDEBUG": "-all,err+all,trace+msgbox",
+  "VK_ICD_FILENAMES": {
+    "$absent": true
+  },
+  "VK_DRIVER_FILES": {
+    "$absent": true
+  },
+  "VK_ADD_DRIVER_FILES": {
+    "$absent": true
+  },
+  "GST_PLUGIN_PATH": {
+    "$absent": true
+  },
+  "GST_REGISTRY_UPDATE": {
+    "$absent": true
+  },
+  "PATH": "/usr/bin:/bin",
+  "HOME": "/Users/dev",
+  "LANG": "en_AU.UTF-8"
+}

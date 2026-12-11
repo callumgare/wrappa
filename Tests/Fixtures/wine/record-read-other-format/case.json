@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Packing\""
+  ],
+  "about": "A record of another format is refused, naming both formats.",
+  "do": "record-read",
+  "request": {}
+}

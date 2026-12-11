@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "A Version 5.00 file in UTF-16 with its byte-order mark is imported too.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry-import": "settings.reg"
+      }
+    ]
+  }
+}

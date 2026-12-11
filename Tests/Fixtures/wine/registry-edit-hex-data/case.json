@@ -1,0 +1,14 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "hex: takes bytes as .reg writes them.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry": "HKCU\\Software\\Drift\\Blob=hex:01,02,ff"
+      }
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Running programs\""
+  ],
+  "about": "Double quotes keep spaces, with nothing escaped inside: a \\ before the closing quote is the path's.",
+  "do": "command",
+  "request": {
+    "contents": "$WORK/Contents",
+    "prefix": "$WORK/Contents/SharedSupport/wine-prefix",
+    "command": "wine \"C:\\Program Files (x86)\\Nancy Drew\\Game.exe\" \"C:\\saves\\\""
+  }
+}

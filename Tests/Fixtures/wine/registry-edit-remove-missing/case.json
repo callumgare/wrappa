@@ -1,0 +1,17 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Editing the registry\""
+  ],
+  "about": "Removing what isn't there changes nothing.",
+  "do": "registry-edit",
+  "request": {
+    "edits": [
+      {
+        "registry-remove": "HKCU\\Software\\Nothing\\Here"
+      },
+      {
+        "registry-remove": "HKCU\\Software\\Nothing\\"
+      }
+    ]
+  }
+}

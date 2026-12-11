@@ -514,7 +514,21 @@ its hash).
   for 120 s. Second Chance's lock covered only the attach, and didn't stop
   that latch. The lock is opened without following a link and made
   writable by everyone only by its owner; another image is waited for for
-  30 minutes at most. (A name shared with Second Chance's lock is pending.)
+  30 minutes at most. *Agreed, the M6 plan's Q26, 2026-12-11*: the name
+  stays wrappa's; Second Chance takes it up when it moves onto `WineKit`,
+  and until then the two may attach at once, each serialised only against
+  itself (a known risk).
+- **The code is the `DiskImages` target** (*agreed, the M6 plan's D5,
+  2026-12-11*): `hdiutil`'s `attach`, `create`, `convert` and the escalating
+  detach under the lock, named without wrappa and depending on no other
+  target, so `WrappaCoreInstructions` (unpacking) and `WineKit` (the
+  prefix's image) share one lock and one detach. It's no product.
+- **An image attached for a session** (the wine module's prefix, attached
+  for a whole launch) can't hold the lock for as long as it's attached:
+  the lock is held across its attach, and again across its detach, and
+  across `hdiutil create -srcfolder`, which attaches an image of its own
+  while it copies (*M6d, 2026-12-11*). An unpack's attach, copy and detach
+  still hold it throughout.
 - **Detaching is always deferred**, each try with a deadline: `hdiutil
   detach`, then `-force`, then `diskutil unmountDisk force` and `diskutil
   eject`. An attach given up on at its deadline has any disk `hdiutil info`
@@ -522,6 +536,13 @@ its hash).
 - **A disk image's licence agreement isn't accepted for anyone**: `hdiutil`
   reads no answer, so its attach fails, saying so where `hdiutil`'s output
   mentions the agreement. (Not yet tried on such an image.)
+- **Tests that make or attach real images are opt-in**
+  (`WRAPPA_TEST_DISK_IMAGES=1`; *agreed, the M6 plan's Q27, 2026-12-11*),
+  run in each part's done pass, as a stuck attach wedges every later
+  attach on the Mac; `WineKit`'s folder stand-in
+  ([Testing Wine](#testing-wine)) covers the logic by default. They run
+  `hdiutil` with a deadline, `-nobrowse`, mount points inside the test's
+  own folder, under the attach lock, and detach everything they attached.
 - **The dmg fixture (`build/unpack-dmg`) is skipped by default**: on the
   Mac M3a was built on, disk images couldn't be made or attached reliably
   (diskarbitration stalled on an earlier image), and a test attaching
@@ -638,6 +659,34 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   removed, C: only, the `app` link), running a program and reading its
   output, the sandbox's Wine rules, the shutdown against Wine's own
   services, registry edits through Wine, and a launch from the image.
+
+*Agreed, as built in M6d, 2026-12-11* (the M6 plan's D4, D6 and D7):
+
+- **`WineKit` runs nothing without being told how**: Wine's programs
+  through a `WineProgramRunner` the caller gives (the step's sandboxed
+  programs at build, plainly at launch and in a caller's own launcher,
+  `PlainWineProgramRunner`), and `hdiutil` through a `DiskImaging`.
+- **Disk images behind `DiskImaging`**: `HDIUtilImaging`, the real one
+  (on `DiskImages`), and `FolderImaging`, a stand-in for tests
+  (`@_spi(Testing)`): packing copies the folder to
+  `wine-prefix.dmg.folder` beside an image file of a few random bytes (so
+  each packing has a new hash, as `hdiutil` gives each image new ids);
+  attaching clones the folder, or the shadow's when there is one, to the
+  mount point; detaching moves the mount point's contents into the
+  shadow, a folder at the shadow's path. It's a test hook, never spec.
+- **A Wine session's state is on disk** (`WineSession`), in a folder the
+  caller gives (beside the mount point at launch, the tree's session folder
+  at build), as `session.json` under an `flock` on `session.lock`: what's
+  attached, the links placed and what each set aside, the drives at a path
+  of the Mac's, and what came from where in the registry. Each request
+  stands alone (extensions/extension-protocol.md § "Processes"), so a
+  `WineSession` read from the same folder by another process, or by the
+  next launch after a crash, carries on or cleans up.
+- **The shutdown's tests** use a fake `wineserver` (a `/bin/sh` script
+  answering `-k`, `-k9`, `-k0` and `-w` from files beside it, logging
+  each call) and copies of `wrappa-test-helper` in a fake Wine folder,
+  started with a Windows name as their `argv[0]` and the prefix as their
+  working folder, so the process list finds them as it finds Wine's.
 
 ## Not reading Second Chance's code
 

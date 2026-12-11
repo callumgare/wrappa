@@ -1,0 +1,23 @@
+{
+  "format": 1,
+  "drives": [
+    {
+      "letter": "d",
+      "path": "/Volumes/Drift",
+      "cdrom": true,
+      "label": "DRIFT",
+      "serial": "1A2B3C4D"
+    },
+    {
+      "letter": "e",
+      "path": "/Volumes/Extra",
+      "cdrom": false,
+      "label": {
+        "$absent": true
+      },
+      "serial": {
+        "$absent": true
+      }
+    }
+  ]
+}

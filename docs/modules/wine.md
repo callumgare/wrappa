@@ -278,25 +278,68 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
 
 - **It reads the command its own way**: a Windows path, `\` and all, and
   Windows arguments, run with `start /wait /unix` so the program finds its
-  own folder.
+  own folder. Exactly (clarified 2026-12-11):
+  - **Words** are split at spaces and tabs. `\` is an ordinary character
+    everywhere. `'…'` and `"…"` quote, with nothing escaped inside either
+    (a `"` is quoted with `'…'`, and a `'` with `"…"`), and a quoted part
+    joins the rest of its word: `/f1'C:\setup.iss'` is `/f1C:\setup.iss`.
+  - **The first word says what runs**: `wine`, `wine64` (when the version
+    ships `bin/wine64`) or the tree's `wine` by its path is Wine's
+    `bin/wine`; `wineserver` is Wine's `bin/wineserver`, given the rest as
+    written; a Windows path (`C:\…`, any letter) is as if `wine` came
+    before it.
+  - **A Windows program**, the word after `wine` being a Windows path, is
+    run as `wine start /wait /unix <its Mac path> <the rest>`, its Mac path
+    through the prefix's `dosdevices`: `C:\setup\setup.exe` is
+    `<prefix>/dosdevices/c:/setup/setup.exe`, so `D:\…` follows the
+    drive's link. Anything else after `wine` (`wine regedit /S x.reg`,
+    `wine cmd /c echo`) is given to `wine` as written.
+  - **A command with no program** (only spaces, or a lone `wine`) fails
+    the step, saying so.
 - **It gives every Wine process Wine's whole environment**, worked out for
   where it runs (the tree at build, the attached image at launch), and
   nothing inherited from `DYLD_*`. wrappa has no `ENV`, and a build-wide
-  one would reach steps that aren't Wine's. It sets:
-  - `WINEPREFIX`, `USER` ([The Windows user](#the-windows-user)), the
-    library paths, MoltenVK's and GStreamer's settings;
+  one would reach steps that aren't Wine's. `SharedSupport/wine` is the
+  build's archive as `wine-mac-builds` lays it out (`bin/`, `lib/`,
+  `share/`), and every library it bundles, GStreamer and MoltenVK among
+  them, is found through its own `@loader_path` run paths. It sets
+  (clarified 2026-12-11, from `wine-mac-builds`' layout):
+  - `WINEPREFIX`, the prefix's folder: `SharedSupport/wine-prefix` in the
+    tree at build, the attached image's mount point at launch;
+  - `USER=wrappa` ([The Windows user](#the-windows-user));
+  - no library paths: no `DYLD_*` at all, as the run paths find the
+    build's libraries;
+  - for MoltenVK, nothing: Wine itself points `VK_DRIVER_FILES` at the
+    build's own `share/vulkan/icd.d` when none of `VK_DRIVER_FILES`,
+    `VK_ICD_FILENAMES` and `VK_ADD_DRIVER_FILES` is set, so none of those
+    is passed on;
+  - for GStreamer, its plugins and its scanner in the build's framework,
+    `GST_PLUGIN_SYSTEM_PATH=<wine>/lib/GStreamer.framework/Versions/1.0/lib/gstreamer-1.0`
+    and `GST_PLUGIN_SCANNER=<wine>/lib/GStreamer.framework/Versions/1.0/libexec/gstreamer-1.0/gst-plugin-scanner`,
+    and its registry, `GST_REGISTRY=<store>/registry.x86_64.bin`, in the
+    store that keeps it ([Its stores](#its-stores));
   - `WINEDEBUG=-all,err+all,trace+msgbox`, so a message box's text reaches
     the log;
-  - msync's and esync's variables, with `msync`;
-  - `WINEDLLPATH_DXMT`, whenever `SharedSupport/dxmt` is there
-    ([Direct3D 10 and 11](#direct3d-10-and-11));
+  - `WINEMSYNC=1` and `WINEESYNC=1`, with `msync`;
+  - `WINEDLLPATH_DXMT=<SharedSupport>/dxmt`, whenever `SharedSupport/dxmt`
+    is there ([Direct3D 10 and 11](#direct3d-10-and-11));
   - at build, `WINEMAC_ACTIVATION_POLICY=accessory`, with
     `activation-policy`, as a build runs unattended: in Wine's processes
     only, so no installer takes a Dock icon or the front.
 
+  Of the environment it would otherwise pass on (a step's, or the
+  launch's), it leaves out every `DYLD_*`, every `WINE*` it doesn't set
+  itself (a developer's own `WINEPREFIX`, `WINEDLLOVERRIDES`,
+  `WINESERVER`, `WINELOADER`), the three Vulkan variables above, and
+  GStreamer's `GST_PLUGIN_PATH`, `GST_PLUGIN_SYSTEM_PATH`,
+  `GST_PLUGIN_SCANNER` and `GST_REGISTRY*`, so a Wine process sees the
+  build's own of each (clarified 2026-12-11).
+
   A caller's own launcher adds its own variables and in-process plugins
-  through `WineKit` (`WINEMAC_PLUGINS`, with `plugin-hook`); the module
-  adds none.
+  through `WineKit` (`WINEMAC_PLUGINS`, the plugins' paths joined by `:`,
+  with `plugin-hook`); the module adds none. A caller's variables are
+  added last, over the rest, but never replace `WINEPREFIX` or `USER`
+  (clarified 2026-12-11).
 - **In a build, it waits its programs out itself**, before its step ends, as a build's `RUN`'s
   leftovers get only ten seconds
   ([processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
@@ -362,6 +405,32 @@ STOP wineserver
   programs and the leftovers a caller of `WineKit` names (Steam's overlay
   and web helper) remain; the module names none
   ([implementation-notes.md § "Shutting Wine down"](../implementation-notes.md#one-place-that-second-chances-code-should-be-consulted-shutting-wine-down)).
+  Exactly (clarified 2026-12-11, following Second Chance):
+  - **Wine's processes in the prefix** are the programs run from the
+    version's own files (their executable in `SharedSupport/wine`) whose
+    working folder is the prefix or the folder it's in, found from the
+    Mac's process list, never by asking the server, so they're found when
+    the server has gone. A program's name is its Windows one
+    (`C:\windows\system32\services.exe` is `services.exe`), matched
+    without case.
+  - **The grace period**, 5 seconds, ends at whichever comes first: the
+    server ending (`wineserver -w`), or only system programs and named
+    leftovers being left. The second, routine, goes straight on to
+    `wineserver -k` rather than waiting out the server's linger.
+  - **Then `wineserver -k`**, and 5 seconds for the server to end; **then
+    `wineserver -k9`**, every one of Wine's processes left in the prefix
+    killed (`SIGKILL`), as `-k9` kills only the server, and 5 seconds
+    more. However it ends, Wine's processes still in the prefix are
+    killed last, as a server that has gone can leave programs that never
+    notice.
+  - **On a heavily loaded Mac** (the one-minute load average at or above
+    its number of active cores), each of those waits is three times as
+    long.
+  - **Before a session opens**, at build or at launch, programs left in
+    the prefix by a session that was killed (with no server running) are
+    killed first, so nothing takes one of them for its own.
+  - **Beside a started server**, a `RUN`'s wait for its programs reads the
+    same process list: it's done once only system programs are left.
 
 At launch, Wine's session is a started server too, or a `RUN`'s own:
 
@@ -420,6 +489,23 @@ EDIT --registry-import=assets/settings.reg
   `hex:`) for the rest.
 - **`--registry-remove=<key>\<name>`** removes a value, and `<key>\` the
   whole key. **`--registry-import=<file.reg>`** imports a file.
+- **Exactly** (clarified 2026-12-11):
+  - a key starts with its root, `HKCU` or `HKEY_CURRENT_USER` (in
+    `user.reg`), `HKLM` or `HKEY_LOCAL_MACHINE` (in `system.reg`),
+    `HKU\.Default` or `HKEY_USERS\.Default` (in `userdef.reg`), or `HKCR`
+    or `HKEY_CLASSES_ROOT` (`HKLM\Software\Classes`); any other root
+    fails the plan, naming it. Keys and value names match without case;
+  - `dword:` takes up to eight hex digits, and `hex:` and `hex(<type>):`
+    bytes in hex separated by commas, as `.reg` writes them. Data in
+    `"…"` is a string, the quotes removed, for a string that starts like
+    a prefix (`"dword:1"`); anything else is a string as written;
+  - a file imported is `REGEDIT4` or `Windows Registry Editor Version 5.00`
+    (UTF-8, or UTF-16 with its byte-order mark), deletions (`[-key]`,
+    `"name"=-`) included;
+  - removing a value or key that isn't there changes nothing;
+  - only what's edited changes: every other key and value, and Wine's own
+    lines in the file (its header, a key's time and `#` lines), are written
+    back as they were read, though not always byte for byte.
 - **With nothing of Wine's alive**, it writes `user.reg` (`HKCU`) and
   `system.reg` (`HKLM`) itself, with no Wine, Rosetta or server. **With a
   Wine process alive**, it runs `wine regedit /S` with a `.reg` file of the
@@ -531,7 +617,9 @@ END
 ```
 
 - **In a build, it's kept**: recorded in the prefix's registry (a CD-ROM
-  with `--cdrom`) and the `drives` state, and its link made in the prefix
+  with `--cdrom`: the value `<letter>:`, `cdrom`, in
+  `HKLM\Software\Wine\Drives`, which a drive without it doesn't have;
+  clarified 2026-12-11) and the `drives` state, and its link made in the prefix
   then, a relative link that's packed into the image and never remade:
   - **a folder in the prefix** is linked inside it;
   - **a folder elsewhere in the app** is linked through the `app` link
@@ -571,7 +659,8 @@ END
   first time.
 - **`--label` and `--serial`** write the drive's `.windows-label` and
   `.windows-serial` at its root, which Wine reads for a drive that isn't
-  a device. Where the folder can't be written when the drive is set up (a
+  a device: the label as given, and the serial as eight upper-case hex
+  digits, each with no line break (clarified 2026-12-11). Where the folder can't be written when the drive is set up (a
   path of the Mac's, or a store at build), the plan fails, naming the
   option.
 - **Its folder is an [any path](../glossary.md#any-path)**: relative, in
@@ -728,6 +817,36 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   compare-and-set, so two apps sharing a layer don't overwrite each other.
   A difference no layer owns stays in the files. A save found unsplit at
   the next launch is split first.
+- **Exactly** (clarified 2026-12-11):
+  - **a key owned** owns its subkeys and every value in them; a
+    `{key, value}` owns that one value. A key under `<root>\Software\` has
+    its 32-bit view under `<root>\Software\Wow6432Node\` (the view of
+    `HKLM\Software\Drift` is `HKLM\Software\Wow6432Node\Drift`); any other
+    key has none;
+  - **composing writes only what the layer owns** from its file: a key or
+    value in the file the layer doesn't own is left out, and the plan's
+    or step's log says so. A deletion in the file deletes what it names;
+  - **what came from where** is the composed files' owned keys and values
+    as they were once every layer was written, kept with the session, so a
+    split compares Wine's files with them, not with the layers' files;
+  - **a split** writes each difference into the layer's file as `REGEDIT4`:
+    a value changed or added is written; a value or key Wine removed is
+    written as a deletion (`"name"=-`, `[-key]`), and a key or value the
+    layer already had is replaced. Then what came from where is updated to
+    Wine's files, so the next split takes only what's new;
+  - **the lock** is an `flock` on a file beside the layer's,
+    `<file>.lock` (`registry.reg.lock`), held from reading the layer's file
+    to writing it. **The compare-and-set** reads the file's SHA-256 with
+    it, and writes (a temporary file renamed over it) only if the hash is
+    unchanged just before, so a writer that doesn't take the lock isn't
+    overwritten; otherwise the split is done again from a fresh read,
+    once, and fails the second time, naming the file;
+  - **per-session and per-Mac keys**
+    ([Per-session and per-Mac keys](#per-session-and-per-mac-keys)) are
+    never composed from or split into a layer that owns them only through
+    a key above them (one owning `HKCU\Software\Wine` doesn't take
+    `HKCU\Software\Wine\Fonts\Cache`); a layer that names one itself, or
+    a value in one, takes it.
 - **It's placed and removed only while nothing of Wine's is alive**, as
   edits to the files while a server runs aren't seen, and are overwritten
   at its next save: checked when planned at build, and failing the step at
@@ -735,12 +854,14 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   the layers has written its files before they're split.
 - **Wine's own per-session keys** (fonts, displays, audio devices, mounted
   devices, the host name, `Volatile Environment`) stay in the shadow, and
-  packing keeps them out of the image.
+  packing keeps them out of the image. They're listed exactly in
+  [Per-session and per-Mac keys](#per-session-and-per-mac-keys).
 - **`MachineGuid` is the module's own layer**, in its `prefix-data`
   store, as a DRM check or a trial may key on it: the same for one person
   across rebuilds, and different between people. On the first launch,
   with none, the module makes a new GUID and writes it there before
-  composing.
+  composing: a new random GUID, lower-case with its dashes, written as
+  `REGEDIT4` owning that one value (clarified 2026-12-11).
 - **At build**, a step can have layers too, for a sign-in that serves
   every app and belongs in no layer or app (in a cache store, as a build
   never reaches a kept one). Without a layer, a build step's registry
@@ -760,8 +881,10 @@ only:
 
 1. Removes Wine's per-session and per-Mac keys from the registry (the
    builder's fonts and `/Users/<name>` paths, the host name, devices,
-   `MachineGuid`), and the scratch folders (`windows\temp`, the user's
-   `Temp`).
+   `MachineGuid`; exactly, [Per-session and per-Mac keys](#per-session-and-per-mac-keys)),
+   and empties the scratch folders (`windows\temp`, the user's `Temp`,
+   `users\wrappa\AppData\Local\Temp`), leaving each folder there
+   (clarified 2026-12-11).
 2. Writes `.metadata_never_index` and `.fseventsd/no_log` into the
    prefix's folder, so Spotlight and `fseventsd` leave the volume alone,
    then creates a sparse image from the folder with headroom (APFS,
@@ -782,6 +905,49 @@ only:
    naming the shadow needs, and it's the library's, so whoever opens the
    prefix reads the same record. The app's signature covers the image and
    the record.
+
+The record is JSON (clarified 2026-12-11):
+
+```json
+{"format": 1,
+ "wine": {"version": "macfixes-11.23-build4", "has": ["msync", "plugin-hook", "app-embedded"]},
+ "image": {"sha256": "4c13…"},
+ "drives": [{"letter": "d", "path": "/Volumes/Drift", "cdrom": true, "label": "DRIFT", "serial": "1A2B3C4D"}]}
+```
+
+- **`format`** is the library's format version, 1 for now. A record of
+  another format, or none, is refused when the prefix is opened, naming
+  both formats ("wine-prefix.json is format 2, and this WineKit reads
+  format 1"), unless the library can migrate it
+  ([The prefix](#the-prefix): `--unpack`). A record that isn't JSON, or
+  lacks a field, is refused, naming the file.
+- **`wine`** is the version packed with and its features, by name, sorted.
+- **`image`'s `sha256`** is the SHA-256 of `wine-prefix.dmg`'s bytes, in
+  lower-case hex.
+- **`drives`** lists the drives at a path of the Mac's, by letter, each
+  with `cdrom`, and `label` and `serial` only when given; an empty list
+  when there are none.
+
+### Per-session and per-Mac keys
+
+What Wine writes about the Mac it runs on and the session it's in, which
+packing removes, and which a registry layer takes only by naming it
+([Registry layers](#registry-layers)), as `identity.reg` names
+`MachineGuid` (clarified 2026-12-11;
+written from what Wine is known to write, and to be checked against a
+real prefix once wrappa runs Wine). Each key goes with its subkeys and,
+under `Software`, its 32-bit view:
+
+| What | Keys, or values in a key |
+| --- | --- |
+| Fonts | `HKCU\Software\Wine\Fonts\Cache`, `HKCU\Software\Wine\Fonts\External Fonts`, `HKLM\Software\Wine\Fonts\External Fonts`; and, in `HKLM\Software\Microsoft\Windows NT\CurrentVersion\Fonts` and `HKLM\Software\Microsoft\Windows\CurrentVersion\Fonts`, each value whose data is a path outside the prefix (starting `/`, `Z:\` or `\\?\unix\`) |
+| Paths of the builder's | Any value whose data holds the home folder of the Mac that packs, as `/Users/<name>`, `Z:\Users\<name>` or `\\?\unix\Users\<name>` (matched without case, and only as a whole folder: `/Users/<name>2` isn't it) |
+| The host name | `HKLM\System\CurrentControlSet\Control\ComputerName\ComputerName` and `…\ActiveComputerName`; the values `Hostname` and `NV Hostname` of `HKLM\System\CurrentControlSet\Services\Tcpip\Parameters` |
+| Displays | `HKLM\System\CurrentControlSet\Control\Video`, `HKLM\System\CurrentControlSet\Enum\DISPLAY`, `HKLM\System\CurrentControlSet\Enum\PCI` |
+| Audio devices | `HKLM\Software\Microsoft\Windows\CurrentVersion\MMDevices`, `HKCU\Software\Wine\Drivers\winecoreaudio.drv` |
+| Mounted devices | `HKLM\System\MountedDevices`; `HKLM\System\CurrentControlSet\Enum\HID`, `…\Enum\USB`, `…\Enum\WINEBUS`, `…\Enum\SCSI`, `…\Enum\STORAGE` |
+| The session | `HKCU\Volatile Environment` |
+| The Mac's identity (packing only) | The value `MachineGuid` of `HKLM\Software\Microsoft\Cryptography`, which `identity.reg` gives back ([Registry layers](#registry-layers)) |
 
 ### At launch
 

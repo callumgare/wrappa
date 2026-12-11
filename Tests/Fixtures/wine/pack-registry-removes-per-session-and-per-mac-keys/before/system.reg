@@ -1,0 +1,67 @@
+WINE REGISTRY Version 2
+;; All keys relative to \\Machine
+
+#arch=win64
+
+[Software\\Microsoft\\Cryptography] 1733900000
+#time=1db4a2f3c4d5e6f
+"MachineGuid"="11111111-2222-3333-4444-555555555555"
+"Other"="kept"
+
+[Software\\Microsoft\\Windows NT\\CurrentVersion\\Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Arial (TrueType)"="Z:\\Library\\Fonts\\Arial.ttf"
+"Menlo (TrueType)"="/System/Library/Fonts/Menlo.ttc"
+"Tahoma (TrueType)"="C:\\windows\\Fonts\\tahoma.ttf"
+"Unix (TrueType)"="\\\\?\\unix\\Library\\Fonts\\Unix.ttf"
+
+[Software\\Wow6432Node\\Microsoft\\Windows NT\\CurrentVersion\\Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Arial (TrueType)"="Z:\\Library\\Fonts\\Arial.ttf"
+"Tahoma (TrueType)"="C:\\windows\\Fonts\\tahoma.ttf"
+
+[Software\\Wine\\Fonts\\External Fonts] 1733900000
+#time=1db4a2f3c4d5e6f
+"Helvetica"="/System/Library/Fonts/Helvetica.ttc"
+
+[System\\CurrentControlSet\\Control\\ComputerName\\ComputerName] 1733900000
+#time=1db4a2f3c4d5e6f
+"ComputerName"="BUILDERS-MAC"
+
+[System\\CurrentControlSet\\Services\\Tcpip\\Parameters] 1733900000
+#time=1db4a2f3c4d5e6f
+"Hostname"="builders-mac"
+"NV Hostname"="builders-mac"
+"SearchList"="kept"
+
+[System\\CurrentControlSet\\Control\\Video\\{01234567-89ab-cdef-0123-456789abcdef}\\0000] 1733900000
+#time=1db4a2f3c4d5e6f
+"Device Description"="Display"
+
+[System\\CurrentControlSet\\Enum\\DISPLAY\\Default_Monitor] 1733900000
+#time=1db4a2f3c4d5e6f
+
+[System\\CurrentControlSet\\Enum\\USB\\VID_05AC] 1733900000
+#time=1db4a2f3c4d5e6f
+"DeviceDesc"="Keyboard"
+
+[System\\CurrentControlSet\\Enum\\Root\\LEGACY_X] 1733900000
+#time=1db4a2f3c4d5e6f
+"Kept"="1"
+
+[System\\MountedDevices] 1733900000
+#time=1db4a2f3c4d5e6f
+"\\DosDevices\\E:"=hex:01,02,03
+
+[Software\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render\\{0.0.0.00000000}] 1733900000
+#time=1db4a2f3c4d5e6f
+"DeviceState"=dword:00000001
+
+[Software\\Drift] 1733900000
+#time=1db4a2f3c4d5e6f
+"InstallDir"="C:\\Program Files\\Drift"
+"Downloads"="/Users/builder/Downloads/drift"
+"Docs"="Z:\\Users\\builder\\Documents\\drift"
+"Unix"="\\\\?\\unix\\Users\\Builder\\x"
+"Neighbour"="/Users/builder2/kept"
+
