@@ -42,8 +42,8 @@ struct RegistryEditor: WrappaEditor {
     let imported = imports
     // Which it is was decided when planned, and carried: a build's context has no `alive`.
     // Only the server's own prefix goes through regedit, as it's the tree the server
-    // holds; another prefix is edited directly (docs/modules/wine.md § "Editing the
-    // registry" - exactly, at build).
+    // holds; another prefix is edited directly:
+    // docs/modules/wine.md § "Editing the registry" - exactly, at build
     let throughRegedit: Bool
     if step.phase == .plan {
       throughRegedit =

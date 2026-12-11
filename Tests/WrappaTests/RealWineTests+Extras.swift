@@ -6,7 +6,7 @@ import WrappaTestSupport
 // RealWineTests, in a Screen Slots login only.
 extension RealWineTests {
   /// What the editor wrote is what Wine's own `reg query` reads, written with no Wine
-  /// alive and through `regedit` beside a started server.
+  /// alive and through `regedit` beside a started server, text that isn't ASCII too.
   /// @see docs/modules/wine.md § "Editing the registry"
   @Test func theEditorsValuesAreReadBackByWine() async throws {
     let (_, work, lines) = try await build(
@@ -18,6 +18,7 @@ extension RealWineTests {
       EDIT --registry="HKCU\\Software\\WrappaTest\\Alone=written-alone"
       START wineserver --foreground --persistent AS wineserver
       EDIT --registry="HKCU\\Software\\WrappaTest\\Beside=written-beside"
+      EDIT --registry="HKCU\\Software\\WrappaTest\\Wide=written-Café-東京"
       RUN wine reg query 'HKCU\\Software\\WrappaTest'
       STOP wineserver
       RUN grep -q '"Beside"="written-beside"' SharedSupport/wine-prefix/user.reg
@@ -26,6 +27,8 @@ extension RealWineTests {
     defer { FixtureTree.remove(work) }
     #expect(lines.contains { $0.contains("written-alone") }, "\(lines.suffix(20))")
     #expect(lines.contains { $0.contains("written-beside") }, "\(lines.suffix(20))")
+    // regedit's file is UTF-16, so text that isn't ASCII survives (M6f's review).
+    #expect(lines.contains { $0.contains("written-Café-東京") }, "\(lines.suffix(20))")
     #expect(try Self.wineProcesses(under: work).isEmpty)
   }
 
