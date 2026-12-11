@@ -25,11 +25,20 @@ struct Module: WrappaRunnable {
     var help = false
     var json = false
 
-    /// A module's param, `--<name>=<value>`, given before the tool's name.
+    /// A module's param, `--<name>=<value>`, given before the tool's name; or `--<name>`
+    /// bare, `true`, for one of kind `bool`, as `USE` takes it
+    /// (docs/wrappfile/types.md § "Booleans given bare"). The library reads it by the
+    /// param's kind, so one of another kind given bare is refused there.
     mutating func param(_ word: String) throws {
       let body = word.dropFirst(2)
-      guard let equals = body.firstIndex(of: "="), equals != body.startIndex else {
+      guard !body.isEmpty, body.first != "=" else {
         throw ValidationError("a module's param is --<name>=<value>, not \(word)")
+      }
+      guard let equals = body.firstIndex(of: "=") else {
+        let name = String(body)
+        guard params[name] == nil else { throw ValidationError("--\(name) is given twice") }
+        params[name] = .value(.bool(true))
+        return
       }
       let name = String(body[..<equals])
       guard params[name] == nil else { throw ValidationError("--\(name) is given twice") }

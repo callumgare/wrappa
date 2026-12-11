@@ -149,11 +149,14 @@ public struct Modules: Sendable {
     switch module {
     case .core(let name):
       // docs/modules/overview.md § "Core modules" - a core module this wrappa doesn't
-      // have fails, saying so.
+      // have fails, saying so, as a USE of it does (and, for what looks like a file, how
+      // a file is written).
+      let file = name.contains("/") || name.lowercased().hasSuffix(".wrappfile")
       throw WrappaError.problems([
         Problem(
-          check: "file-missing",
-          message: "\(name) is a core module's name, and this wrappa has no core module \(name)",
+          check: "unknown-module",
+          message: "\(name) is a core module's name, and this wrappa has no core module \(name)"
+            + (file ? ": a module's file is written ./\(name)" : ""),
           location: nil)
       ])
     case .path(let url, let given):

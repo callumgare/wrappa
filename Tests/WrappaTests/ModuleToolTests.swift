@@ -357,6 +357,20 @@ import WrappaTestSupport
     defer { FixtureTree.remove(caches) }
     let error = await Self.failure { _ = try await wrappa.modules.tools(of: .core("wine")) }
     #expect(error?.code == .problems)
+    #expect(error?.problems.map(\.check) == ["unknown-module"])
     #expect(error?.summary.contains("wine") == true, "\(error?.summary ?? "")")
+  }
+
+  /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /
+  @Test func aCoreModulesNameThatLooksLikeAFileSaysHowAFileIsWritten() async throws {
+    let (wrappa, caches) = try Self.wrappa()
+    defer { FixtureTree.remove(caches) }
+    let error = await Self.failure {
+      _ = try await wrappa.modules.tools(of: .core("m.wrappfile"))
+    }
+    #expect(error?.problems.map(\.check) == ["unknown-module"])
+    #expect(
+      error?.summary.contains("a module's file is written ./m.wrappfile") == true,
+      "\(error?.summary ?? "")")
   }
 }

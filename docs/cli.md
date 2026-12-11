@@ -266,7 +266,7 @@ above are implemented:
 | `stage-cycle` | a stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrappfile/blocks-and-scope.md § "Inherited scope"](wrappfile/blocks-and-scope.md#inherited-scope)) |
 | `nothing-to-build` | a file with no top-level steps built without a `--target` ([wrappfile/blocks-and-scope.md § "The top level"](wrappfile/blocks-and-scope.md#the-top-level)) |
 | `unknown-target` | a `--target` that names no stage, of the file or, through its name, of a module it imports |
-| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…` ([modules/overview.md § "Importing"](modules/overview.md#importing)) |
+| `unknown-module` | a `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…` ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>` |
 | `module-cycle` | a module that imports itself, directly or through others, at the `USE` that closes the cycle |
 | `module-name-needed` | a module imported without `AS` whose file's name makes no module name (`Wrappfile`, `app.wrappfile`) ([modules/overview.md § "Its name"](modules/overview.md#its-name)) |
 | `input-in-module` | an `INPUT` in a module, which is given values as params instead |
@@ -630,7 +630,10 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
 ```
 
 - **`<module>` is named as `USE` names one**: a core module by its name
-  (`wine`), any other by its path (with `./`, `../` or `/`). A module's
+  (`wine`), any other by its path (with `./`, `../` or `/`). A bare name
+  that isn't a core module this wrappa has fails as `USE` fails,
+  `unknown-module`, saying a file is written `./…` when it looks like one
+  (`m.wrappfile`) (clarified 2026-12-11). A module's
   file named here is read as the Wrappfile given to `wrappa lint` is, and
   a handler it registers as `USE` reads one, allowed or pinned by its
   `--checksum`. Its top level is run, without a tree, to find its tools.

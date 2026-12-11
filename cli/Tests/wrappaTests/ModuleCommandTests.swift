@@ -180,10 +180,46 @@ import Testing
     #expect(ran.errorOutput.contains("format"), "\(ran.errorOutput)")
   }
 
+  /// @see docs/wrappfile/types.md § "Booleans given bare"
+  @Test func aBoolParamGivenBareIsTrue() throws {
+    let module = try Module(params: "PARAM account\nPARAM verbose --kind=bool\n")
+    defer { module.remove() }
+    let ran = try module.run("--account=alice", "--verbose", "echo", "notes.txt")
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    let request = try #require(module.runRequest)
+    let json = try #require(
+      try JSONSerialization.jsonObject(with: Data(request.utf8)) as? [String: Any])
+    #expect((json["params"] as? [String: Any])?["verbose"] as? Bool == true)
+  }
+
+  /// A param of another kind needs its value.
+  @Test func aTextParamGivenBareExits2() throws {
+    let module = try Module()
+    defer { module.remove() }
+    let ran = try module.run("--account", "echo", "notes.txt")
+    #expect(ran.status == 2, "\(ran.errorOutput)")
+    #expect(ran.errorOutput.contains("PARAM account"), "\(ran.errorOutput)")
+    #expect(module.runRequest == nil)
+  }
+
   /// @see docs/modules/overview.md § "Core modules"
+  /// @see docs/cli.md § "wrappa module" - a bare name that isn't a core module this wrappa has fails as USE fails, unknown-module
   @Test func aCoreModuleThisWrappaDoesntHaveFails() throws {
     let ran = try runWrappa(["module", "wine", "audit", "--format", "json"], in: nil)
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.contains("wine"), "\(ran.errorOutput)")
+    #expect(
+      ran.errorOutput.contains("this wrappa has no core module wine"), "\(ran.errorOutput)")
+  }
+
+  /// @see docs/modules/overview.md § "Importing" - a file starts with ./, ../ or /
+  @Test func aModulesFileWithoutDotSlashIsShownHowItsWritten() throws {
+    let module = try Module()
+    defer { module.remove() }
+    let ran = try runWrappa(
+      ["module", "module.wrappfile", "--allow-path", "."], in: module.folder)
+    #expect(ran.status == 1)
+    #expect(
+      ran.errorOutput.contains("a module's file is written ./module.wrappfile"),
+      "\(ran.errorOutput)")
   }
 }
