@@ -239,12 +239,13 @@ extension Planning {
       kinds[field.name] = field.schema.json
     }
     for field in fields where field.defaultValue == nil { required.append(field.name) }
-    return (
-      [
-        "type": "object", "properties": .object(properties),
-        "required": .array(required.map(JSONValue.string)),
-      ], kinds, defaults
-    )
+    // docs/wrappfile/types.md § "The JSON form" - a schema is a document of its own, the
+    // `$defs` its fields' kinds bring at its root.
+    let schema = Schema(json: [
+      "type": "object", "properties": .object(properties),
+      "required": .array(required.map(JSONValue.string)),
+    ]).hoistingDefs()
+    return (schema.json, kinds, defaults)
   }
 
 }

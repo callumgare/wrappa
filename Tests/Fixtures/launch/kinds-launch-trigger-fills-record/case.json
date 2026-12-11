@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrappfile/types.md § \"The JSON form\" - each schema is a document of its own, the $defs its slots use at its root",
+    "docs/wrappfile/types.md § \"Kinds\" - a field left out is its default, filled in wherever the value is checked against its kind",
+    "docs/wrappfile/instructions.md § \"TRIGGER\" - its data is checked against its FIELDs' kinds"
+  ],
+  "about": "A launch's TRIGGER gives a field of a kind a REGISTER KIND declares a record known only when reached; the launcher checks it against the signal's schema and fills in the field it leaves out with its default, which the ON body reads.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

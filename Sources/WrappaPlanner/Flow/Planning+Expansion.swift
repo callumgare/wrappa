@@ -108,7 +108,7 @@ extension Planning {
     guard let givenHandles = givenHandles(node, definition) else { return nil }
     let handles = bodyHandles(node, definition, given: givenHandles)
     let handleParams = Self.handleParams(of: definition)
-    let kinds = Self.paramKinds(of: definition)
+    let kinds = paramKinds(of: definition)
     var given: [String: (Evaluated, SourceLocation)] = [:]
     for argument in node.arguments where handleParams[argument.slot.name] == nil {
       given[argument.slot.name] = (
@@ -144,52 +144,6 @@ extension Planning {
       readPrefix: frame.expansion.readPrefix + prefix, handles: handles)
     expansion.aliasKeys = installHandles(handles)
     return frame
-  }
-
-  /// The kinds a definition's `PARAM`s name, for resolving what's given to them.
-  static func paramKinds(of definition: Definition) -> [String: Schema] {
-    var kinds: [String: Schema] = [:]
-    for param in (definition.node.syntax.body ?? []).prefix(while: {
-      $0.keyword.uppercased() == "PARAM"
-    }) {
-      let line = ParamLine(param)
-      guard let name = line.name else { continue }
-      let written = line.options["kind"].flatMap { $0 } ?? "text"
-      guard case .schema(var schema) = Kinds.named(written) else { continue }
-      if let of = line.options["of"].flatMap({ $0 }), case .schema(let item) = Kinds.named(of) {
-        schema = schema.with(schema.type == "object" ? "additionalProperties" : "items", item.json)
-      }
-      kinds[name] = schema
-    }
-    return kinds
-  }
-
-  /// A value given for a kind with its paths written in full where it's given: a path of
-  /// the Mac's in the folder of the file whose line gives it, one in the app normalized; in
-  /// a list's items and an object's values too.
-  mutating func resolved(_ value: Evaluated, _ schema: Schema?, at location: SourceLocation)
-    -> Evaluated
-  {
-    guard let schema, case .value(let known) = value else { return value }
-    return .value(fullPaths(known, schema: schema, at: location))
-  }
-
-  private mutating func fullPaths(_ value: JSONValue, schema: Schema, at location: SourceLocation)
-    -> JSONValue
-  {
-    switch value {
-    case .array(let items):
-      guard let item = schema.items else { return value }
-      return .array(items.map { fullPaths($0, schema: item, at: location) })
-    case .object(let fields):
-      guard let json = schema.json["additionalProperties"], json.objectValue != nil else {
-        return value
-      }
-      let item = Schema(json: json)
-      return .object(fields.mapValues { fullPaths($0, schema: item, at: location) })
-    default:
-      return fullForm(value, schema: schema, at: location)
-    }
   }
 
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
@@ -271,7 +225,13 @@ extension Planning {
     // docs/wrappfile/stores.md § "A returned store" - declared where the caller names it,
     // by its AS name alone.
     if let returnedStore, let name = frame.asName {
-      scope.names[NameKey.value([], "store", name)] = returnedStore
+      let key = NameKey.value([], "store", name)
+      if let existing = scope.names[key], existing != returnedStore {
+        problems.append(declaredTwice(frame, "store." + name))
+      } else {
+        scope.names[key] = returnedStore
+        scope.launchNames[returnedStore.id] = scope.readPrefix + name
+      }
     }
   }
 

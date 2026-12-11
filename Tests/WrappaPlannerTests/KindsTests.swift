@@ -155,3 +155,64 @@ import WrappaExtensionKit
     #expect(list.items?.problem(with: ["letter": 1]) != nil)
   }
 }
+
+/// @see docs/wrappfile/types.md § "The JSON form" - each keyword taken means what JSON Schema 2020-12 says it means
+@Suite struct KindReferenceSiblingTests {
+  let record: JSONValue = [
+    "type": "object", "properties": ["prefix": ["type": "string"]], "required": ["prefix"],
+    "additionalProperties": false,
+  ]
+
+  /// A keyword beside a `$ref` applies as well as the kind it names (clarified 2026-12-11).
+  @Test func aKeywordBesideAReferenceApplies() {
+    let schema = Schema(json: [
+      "$ref": "#/$defs/session", "enum": [["prefix": "a"]], "$defs": ["session": record],
+    ])
+    #expect(schema.unsupportedKeyword == nil)
+    #expect(schema.problem(with: ["prefix": "a"]) == nil)
+    #expect(schema.problem(with: ["prefix": "zzz"]) != nil)
+    #expect(schema.problem(with: ["other": "a"]) != nil)
+    #expect(schema.dereferenced.json["enum"] == [["prefix": "a"]])
+  }
+
+  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
+  @Test func aReferencedKindAdmitsNullThroughAnyOf() {
+    let schema = Schema(json: ["$ref": "#/$defs/session", "$defs": ["session": record]])
+    #expect(schema.problem(with: .null) != nil)
+    let nullable = schema.admittingNull()
+    #expect(
+      nullable.json == [
+        "anyOf": [["$ref": "#/$defs/session"], ["type": "null"]], "$defs": ["session": record],
+      ])
+    #expect(nullable.unsupportedKeyword == nil)
+    #expect(nullable.admitsNull)
+    #expect(nullable.problem(with: .null) == nil)
+    #expect(nullable.problem(with: ["prefix": "p"]) == nil)
+    #expect(nullable.problem(with: ["prefix": 1]) != nil)
+    #expect(Schema.kindName(of: nullable) == "session or null")
+  }
+
+  /// `anyOf` is taken only as a kind a `$ref` names, or `null` (clarified 2026-12-11).
+  @Test func anyOtherAnyOfIsRefused() {
+    #expect(
+      Schema(json: ["anyOf": [["type": "string"], ["type": "number"]]]).unsupportedKeyword
+        == "anyOf")
+    #expect(
+      Schema(json: [
+        "anyOf": [["$ref": "#/$defs/s"], ["type": "null"]], "type": "object",
+        "$defs": ["s": record],
+      ]).unsupportedKeyword == "anyOf")
+  }
+
+  /// A kind's `$defs` below a schema's root, as a field's or an item's, move to its root.
+  @Test func definitionsBelowTheRootAreHoisted() {
+    let field = Schema(json: ["$ref": "#/$defs/session", "$defs": ["session": record]])
+    let data = Schema(json: [
+      "type": "object", "properties": ["s": field.admittingNull().json],
+    ]).hoistingDefs()
+    #expect(data.unsupportedKeyword == nil)
+    #expect(data.defs["session"] == record)
+    #expect(data.problem(with: ["s": ["prefix": "p"]]) == nil)
+    #expect(data.problem(with: ["s": .null]) == nil)
+  }
+}

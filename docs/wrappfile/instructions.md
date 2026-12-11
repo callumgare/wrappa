@@ -1401,9 +1401,30 @@ a started server.
   started as `server` in `SERVER AS api`'s body is `api`, and a signal or
   state returned by a module's instruction is the caller's (`up`, not
   `m::up`). A use with no `AS` leaves it with no name the caller can
-  write: a process or mount unnamed, as one started without `AS` is, and a
-  signal, state or lock declared under a name of the use's own
+  write: what it returns is named by the use, `<instruction>#<n>`, which
+  no Wrappfile can write, and that's the plan's name for it, a process's
+  or mount's as a signal's, state's or lock's. The body still names it by
+  its own name, whether or not the use has an `AS`: `STOP server`,
+  `WAIT server`, `ON PROCESS server` and a watcher of it work in its body,
+  in a build and in a launch (clarified 2026-12-11).
+- **The caller's `AS` name is declared as if the caller had declared the
+  node itself**, with the same rules: one the caller has already is
+  `declared-twice`, in a build and in a launch, as `STATE mode` then
+  `MODE AS mode` would be, since nothing is ever shadowed
+  ([blocks-and-scope.md § "Finding a name"](blocks-and-scope.md#finding-a-name)).
+  A returned param is the node it was given: `PASS phase AS other` sets
+  and reads `phase` wherever the caller writes `other`, and a store's is
+  the store it was given, in the plan's `stores` by that name. A build's
+  names for its processes and mounts never reach a launch
   (clarified 2026-12-11).
+- **`RETURN <name>` takes any node the body declares that makes a
+  handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
+  or `MOUNT`'s `AS` name, or a `PARAM` of a handle's kind. A name the body
+  declares as more than one kind of node (`STATE server` and
+  `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
+  (`ambiguous-return`), unless `--kind` says which
+  (`RETURN --kind=process server`); the other keeps inherited scope, as
+  anything else the body declares does (clarified 2026-12-11).
 - **A returned store must give `--key`**, which says which store it is;
   the caller's `AS` name is its name in the caller's file. One without
   fails `lint`
@@ -2152,7 +2173,9 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
   it was given has to read, as its own namespace would: a process's fields
   (`process.<name>…`), a state's, signal's or store's value; a lock, a
   stage and a mount have none, so reading one is `wrong-kind`. A stage
-  given is named in the body's `stage://<name>/…` paths, and the plan,
+  given is named in the body's `stage://<name>/…` paths, where it hides a
+  stage of the same name, as the closest `PARAM` is the one read, and the
+  stage given is planned (clarified 2026-12-11); and the plan,
   like a launch, knows each handle by the name it has where it was given.
 - **An option of kind `bool` may be given bare**, `--<name>`, for `true`;
   left out, it's its default, or `false` without one (`--default=true`

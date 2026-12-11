@@ -31,7 +31,7 @@ struct MountTypeSignature: Sendable {
       guard property.objectValue != nil else {
         throw SignatureUnreadable("its setting \(name) has no schema")
       }
-      settings[name] = Schema(json: property)
+      settings[name] = Schema(json: schema).part(property)
     }
     self.settings = settings
     required = Set((schema["required"]?.arrayValue ?? []).compactMap(\.stringValue))
@@ -83,16 +83,16 @@ struct WatchableSignature: Sendable {
         throw SignatureUnreadable("it uses \(unsupported), which wrappa doesn't support")
       }
     }
-    self.arguments = fixed.map(Schema.init(json:))
+    self.arguments = fixed.map(Schema(json: arguments).part)
     minimum = arguments["minItems"]?.intValue ?? 0
     if let items = arguments["items"], items.objectValue != nil,
       arguments["maxItems"]?.intValue != fixed.count
     {
-      rest = Schema(json: items)
+      rest = Schema(json: arguments).part(items)
     }
     fieldsJSON = fields
     self.fields = (fields["properties"]?.objectValue ?? [:]).keys.sorted().map {
-      ($0, Schema(json: fields["properties"]![$0]!))
+      ($0, Schema(json: fields).part(fields["properties"]![$0]!))
     }
     needs = json["needs"] ?? [:]
     guard needs.objectValue != nil else {

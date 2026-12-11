@@ -85,6 +85,12 @@ extension Planning {
         continue
       }
       if value == .unknown { good = false }
+      // docs/wrappfile/types.md § "Kinds" - a field left out is its default, wherever the
+      // value is checked against its kind (clarified 2026-12-11).
+      if case .value(let known) = value {
+        data[field.name] = .value(field.schema.filled(known))
+        continue
+      }
       data[field.name] = value
     }
     for field in decl.fields where data[field.name] == nil {

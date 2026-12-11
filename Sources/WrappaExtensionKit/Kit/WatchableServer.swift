@@ -17,9 +17,9 @@ struct WatchableServer<Watchable: WrappaWatchable> {
       return [
         "signature": [
           "arguments": signature.argumentsSchema,
-          "fields": [
+          "fields": Schema(json: [
             "type": "object", "properties": .object(Watchable.fields.mapValues(\.json)),
-          ],
+          ]).hoistingDefs().json,
           "needs": Watchable.needs,
         ]
       ]

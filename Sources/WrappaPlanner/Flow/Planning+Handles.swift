@@ -169,15 +169,18 @@ extension Planning {
     for (returned, kind) in returns(in: body, names: definition.names)
     where handles[returned] == nil {
       var alias = HandleAlias(kind: kind, name: nil, entry: nil, isParam: false)
+      // Without an AS, it has a name of the use's own, the plan's, which no Wrappfile can
+      // write: the body still names it by its own (clarified 2026-12-11).
+      let unnamed = "\(definition.name.lowercased())#\(flow.expansions + 1)"
       switch kind {
       case .process?, .mount?, nil:
         // Named as the caller names it; a name the caller's body gives it of its own is
         // that one's.
-        alias.name = asName.map { scope.handles[$0]?.name ?? $0 }
+        alias.name = asName.map { scope.handles[$0]?.name ?? $0 } ?? unnamed
       default:
         alias.name =
           asName.map { scope.handles[$0]?.name ?? scope.readPrefix + $0 }
-          ?? scope.readPrefix + "\(definition.name.lowercased())#\(flow.expansions + 1)"
+          ?? scope.readPrefix + unnamed
       }
       handles[returned] = alias
     }
@@ -262,6 +265,9 @@ extension Planning {
     if let alias = scope.handles[written], alias.kind == .state, let name = alias.name {
       return name
     }
+    if let id = scope.declaration([], "state", written), let name = scope.launchNames[id] {
+      return name
+    }
     return scope.readPrefix + written
   }
 
@@ -317,11 +323,27 @@ extension Planning {
     var own: Set<String> = []
     let body = frame.definition.node.body ?? []
     for (returned, kind) in returns(in: body, names: frame.definition.names) {
-      for kind in ["signal", "state", "lock", "store"] {
-        let key = NameKey.value([], kind, returned)
+      // Only the returned node's kind: another kind's of the same name is declared as the
+      // body's other declarations are.
+      let kinds: [Schema.HandleKind] =
+        kind.map { [.signal, .state, .lock, .store].contains($0) ? [$0] : [] }
+        ?? [.signal, .state, .lock, .store]
+      for kind in kinds {
+        let key = NameKey.value([], kind.rawValue, returned)
         guard let entry = declared[key] else { continue }
         own.insert(key)
-        if let asName = frame.asName { scope.names[NameKey.value([], kind, asName)] = entry }
+        // Whatever the caller names it by, a launch knows it by one name: the caller's for
+        // one the body declares, the name it has where it was given for a param's.
+        if let name = ended.handles[returned]?.name { scope.launchNames[entry.id] = name }
+        guard let asName = frame.asName else { continue }
+        // docs/wrappfile/blocks-and-scope.md § "Finding a name" - declared in the caller as
+        // if it had declared it, so never shadowing one of its name (clarified 2026-12-11).
+        let callerKey = NameKey.value([], kind.rawValue, asName)
+        if let existing = scope.names[callerKey], existing != entry {
+          problems.append(declaredTwice(frame, kind.rawValue + "." + asName))
+          continue
+        }
+        scope.names[callerKey] = entry
       }
       let stage = NameKey.stage(returned)
       if let entry = declared[stage], ended.handles[returned] != nil {
@@ -339,5 +361,14 @@ extension Planning {
       }
     }
     return own
+  }
+
+  /// A use's `AS` name, declared where it's used already.
+  func declaredTwice(_ frame: ExpansionFrame, _ shown: String) -> Problem {
+    Problem(
+      check: "declared-twice",
+      message: "\(frame.name) AS \(frame.asName ?? ""): \(shown) is declared here already, and "
+        + "what a use returns is declared under its AS name as if the caller declared it",
+      location: frame.at)
   }
 }

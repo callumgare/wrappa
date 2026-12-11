@@ -137,3 +137,31 @@ private struct InstallFonts: WrappaInstruction {
     #expect(RawCommand(json: command.json) == command)
   }
 }
+
+/// A slot whose kind a `$ref` names, its `$defs` with it.
+private let sessionKind = Schema(json: [
+  "$ref": "#/$defs/session",
+  "$defs": ["session": ["type": "object", "properties": ["prefix": ["type": "string"]]]],
+])
+
+private struct UseSession: WrappaInstruction {
+  static let keyword = "USE-SESSION"
+  static let usableIn: Set<Use> = [.build]
+  @Option(name: "session", kind: sessionKind) var session: JSONValue?
+  @Argument(name: "other", kind: sessionKind) var other: JSONValue
+
+  func body(_ step: any StepContext) async throws {}
+}
+
+/// @see docs/wrappfile/types.md § "The JSON form" - each schema is a document of its own, the $defs its $refs use at its root
+@Suite struct SignatureDefinitionsTests {
+  @Test func aSlotsDefinitionsAreAtItsSchemasRoot() {
+    let json = UseSession.signature.json
+    let options = Schema(json: json["options"] ?? .null)
+    #expect(options.unsupportedKeyword == nil, "\(options.json.jsonText)")
+    #expect(options.defs["session"] != nil)
+    let arguments = Schema(json: json["arguments"] ?? .null)
+    #expect(arguments.defs["session"] != nil, "\(arguments.json.jsonText)")
+    #expect(json["arguments"]?["prefixItems"]?.arrayValue?.first?["$defs"] == nil)
+  }
+}

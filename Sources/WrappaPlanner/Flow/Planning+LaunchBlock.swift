@@ -35,7 +35,7 @@ extension Planning {
     for (key, entry) in endNames {
       guard let name = Self.stateName(key), case .value(let value)? = scope.states[entry.id]?.value
       else { continue }
-      states[name] = value
+      states[scope.launchNames[entry.id] ?? name] = value
     }
     let outside = place
     // One in a custom instruction's body finds names where the instruction is defined,
@@ -45,6 +45,11 @@ extension Planning {
     scope.params = pending.params
     scope.file = pending.file
     expansion = pending.expansion
+    // docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block" - the build's processes
+    // and mounts never reach the launch, nor the names a use gave one there.
+    expansion.handles = expansion.handles.filter {
+      ![.process, .mount, nil].contains($0.value.kind)
+    }
     flow.launchDepth = expansion.via.count
     flow.inLaunch = true
     scope.inLaunch = true

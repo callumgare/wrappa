@@ -78,8 +78,7 @@ import WrappaExtensionKit
     #expect(command?.last?["read"] == ["expression": ["read": "state.mode"]])
   }
 
-  /// @see docs/wrappfile/stores.md § "A returned store" - its key says which it is; a
-  /// returned lock's too (clarified 2026-12-11)
+  /// @see docs/wrappfile/instructions.md § "RETURN" - a returned LOCK made by the RETURN must give --key, as its key would otherwise be its name
   @Test func aReturnedLockGivesItsKey() async throws {
     let flow = try FlowCase(
       """
@@ -119,7 +118,7 @@ import WrappaExtensionKit
     #expect(added?.hasPrefix("stage://base/") == true)
   }
 
-  @Test func aSignalParamIsListenedToByItsName() async throws {
+  @Test func aSignalParamIsTriggeredByTheNameItWasGiven() async throws {
     let flow = try FlowCase(
       """
       REGISTER INSTRUCTION tell

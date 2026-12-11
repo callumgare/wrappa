@@ -85,9 +85,9 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
 
   func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
     try Task.checkCancellation()
-    let schema: JSONValue = [
+    let schema = Schema(json: [
       "type": "object", "properties": .object(fields.mapValues(\.json)),
-    ]
+    ]).hoistingDefs().json
     lock.withLock { signals[name] = schema }
     return SignalHandle(name: name) { _ in
       throw Refusal("a signal is triggered only by the work, which isn't done when it's planned")
