@@ -75,6 +75,8 @@ extension LaunchSession {
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
       handlerPid: handlerPid, programs: programs, handed: handed)
+    // docs/app-runtime.md § "Launching", step 4 - what its programs show counts.
+    watchForTheFirstWindow()
     try await awaitWork(work, number: number, at: step)
     await waitForWhatItStarted(started: [], step: number, leaving: handed)
     // Once what's its own has ended, what's left of its step is the started process's it
@@ -167,6 +169,7 @@ extension LaunchSession {
       step, handler: handler, number: number, temp: temp, hooks: hooks, context: context,
       handlerPid: handlerPid, programs: programs, handed: handed, runner: by != nil,
       outputFiles: outputFiles)
+    watchForTheFirstWindow()
     var failed: LaunchFailure?
     do throws(LaunchFailure) {
       try await awaitWork(work, number: number, at: step)
