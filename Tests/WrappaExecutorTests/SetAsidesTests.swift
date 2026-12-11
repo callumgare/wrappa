@@ -8,8 +8,16 @@ import Testing
 /// launch a crash ended has it put back by the next.
 /// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
 @Suite struct SetAsidesJournalTests {
+  /// A test's folders: its root, the store's contents and journal, and a session folder.
+  private struct Folders {
+    var root: URL
+    var contents: URL
+    var journal: URL
+    var session: URL
+  }
+
   /// A store's folder holding `contents/config/original.txt`, and a session folder.
-  private func store() throws -> (root: URL, contents: URL, journal: URL, session: URL) {
+  private func store() throws -> Folders {
     let root = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-set-asides-\(UUID().uuidString)", directoryHint: .isDirectory)
     let contents = root.appending(path: "store/contents", directoryHint: .isDirectory)
@@ -18,7 +26,9 @@ import Testing
     try Data("original\n".utf8).write(to: contents.appending(path: "config/original.txt"))
     let session = root.appending(path: "sessions/S", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: session, withIntermediateDirectories: true)
-    return (root, contents, root.appending(path: "store/set-asides"), session)
+    return Folders(
+      root: root, contents: contents, journal: root.appending(path: "store/set-asides"),
+      session: session)
   }
 
   private func entries(_ journal: URL) -> [String] {
@@ -27,7 +37,9 @@ import Testing
   }
 
   @Test func itsRecordedBeforeItsMovedAndClearedOncePutBack() async throws {
-    let (root, contents, journal, session) = try store()
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
     defer { try? FileManager.default.removeItem(at: root) }
     let asides = SetAsides()
     let config = contents.appending(path: "config")
@@ -46,7 +58,9 @@ import Testing
   /// A launch that ended without putting back: what's at the path is replaced by what was
   /// set aside, and the record cleared.
   @Test func whatAnEndedLaunchLeftIsPutBack() async throws {
-    let (root, contents, journal, session) = try store()
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
     defer { try? FileManager.default.removeItem(at: root) }
     let config = contents.appending(path: "config")
     try await SetAsides().setAside(
@@ -68,7 +82,9 @@ import Testing
 
   /// A launch still running (its session's lock held) is left alone.
   @Test func aRunningLaunchsIsLeft() async throws {
-    let (root, contents, journal, session) = try store()
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
     defer { try? FileManager.default.removeItem(at: root) }
     let lock = open(
       session.appending(path: "session.lock").path(percentEncoded: false),
@@ -87,7 +103,9 @@ import Testing
 
   /// A record naming a path outside its store's folder puts nothing back.
   @Test func aRecordOutsideItsStoreIsLeft() async throws {
-    let (root, contents, journal, session) = try store()
+    let folders = try store()
+    let (root, contents) = (folders.root, folders.contents)
+    let (journal, session) = (folders.journal, folders.session)
     defer { try? FileManager.default.removeItem(at: root) }
     let outside = root.appending(path: "outside", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
