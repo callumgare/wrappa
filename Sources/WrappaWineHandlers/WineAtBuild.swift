@@ -56,12 +56,34 @@ struct WineAtBuild: Sendable {
     _ executable: URL, _ arguments: [String], output: URL? = nil,
     started: (@Sendable (Int32) async throws -> Void)? = nil
   ) async throws -> Int32 {
+    guard let started else {
+      let program = try await runner.start(
+        WineProgramLaunch(
+          executable: executable, arguments: arguments, environment: environment,
+          workingFolder: installation.contents, output: output))
+      let status = await program.wait(until: .distantFuture)
+      try Task.checkCancellation()
+      return status ?? -1
+    }
+    // A process's program must still be running when wrappa is told of it, and a quick
+    // one may not be: so it's held at its start, a shell waiting for a file in the tree
+    // and then replaced by the program (`exec`, the same pid), until it has been told.
+    let go = installation.prefix.appending(path: ".wrappa-go-\(UUID().uuidString)")
+    defer { try? FileManager.default.removeItem(at: go) }
+    var held = environment
+    held["WRAPPA_WINE_GO"] = go.path(percentEncoded: false)
     let program = try await runner.start(
       WineProgramLaunch(
-        executable: executable, arguments: arguments, environment: environment,
-        workingFolder: installation.contents, output: output))
+        executable: URL(fileURLWithPath: "/bin/sh"),
+        arguments: [
+          "-c",
+          #"while [ ! -e "$WRAPPA_WINE_GO" ]; do sleep 0.02; done; unset WRAPPA_WINE_GO; exec "$0" "$@""#,
+          executable.path(percentEncoded: false),
+        ] + arguments,
+        environment: held, workingFolder: installation.contents, output: output))
     do {
-      try await started?(program.processIdentifier)
+      try await started(program.processIdentifier)
+      try Data().write(to: go)
     } catch {
       await program.end()
       throw error

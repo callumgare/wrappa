@@ -49,9 +49,12 @@ extension WineRunner {
       }
       let before = Set(processes.list().map(\.pid))
       let path = command.program.path(percentEncoded: false)
-      status = try await wine.run(command.program, command.arguments, output: output) { pid in
-        if asProcess { try await step.started(path, pid: pid) }
+      var started: (@Sendable (Int32) async throws -> Void)?
+      if asProcess {
+        started = { @Sendable pid in try await step.started(path, pid: pid) }
       }
+      status = try await wine.run(
+        command.program, command.arguments, output: output, started: started)
       if Self.foundNoDisplay(output) {
         wine.log("the program found no display (\(noDisplay)): running it once more")
         try? FileManager.default.removeItem(at: output)
