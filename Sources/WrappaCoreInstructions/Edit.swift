@@ -4,8 +4,8 @@ import WrappaExtensionKit
 /// `EDIT`: changes settings in `.ini` files or a property list
 /// (docs/wrappfile/instructions.md § "EDIT").
 ///
-/// wrappa's own editors, `--ini` and `--plist`, are declared here; the options of an
-/// editor a module registers come in M5.
+/// wrappa's own editors, `--ini` and `--plist`, are declared here; a registered editor's
+/// options are its signature's, planned by the planner.
 public struct Edit: WrappaInstruction {
   public static let keyword = "EDIT"
 
@@ -38,8 +38,14 @@ public struct Edit: WrappaInstruction {
     if keysMustExist && ini.isEmpty {
       throw core.problem("unknown-option", "--keys-must-exist is --ini's, not --plist's")
     }
+    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a registered scheme's
+    // path was resolved when planned; what's left with a scheme (a stage's, a store's, a
+    // URL) isn't a file in the app or the Mac's for a build's EDIT to change.
     if target.contains("://") {
-      throw core.notYetSupported("EDIT of \(target)")
+      throw core.problem(
+        "wrong-kind",
+        "EDIT of \(target): a build's EDIT changes a file in the app or on the Mac, not a "
+          + "stage's, a store's or a URL")
     }
     let iniSettings = try ini.map { option in
       guard let setting = IniSetting(option) else {
@@ -311,12 +317,4 @@ package enum Glob {
     }
     return reached.contains(name.count)
   }
-}
-
-/// The refusal of an instruction declared before its milestone does its work.
-func notYet(_ step: any StepContext, _ keyword: String) -> any Error {
-  guard let core = step as? any CoreStepContext else {
-    return step.refuse("\(keyword) is wrappa's own")
-  }
-  return core.notYetSupported("\(keyword) (M3)")
 }

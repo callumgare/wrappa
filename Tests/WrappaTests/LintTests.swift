@@ -23,11 +23,7 @@ private func lint(_ text: String) async throws -> [String] {
   /// @see docs/cli.md § "Check ids" - not-written-out
   @Test func aUsesPathIsWrittenOut() async throws {
     let text = "CONST p = \"x\"\nUSE ${const.p}\nLAUNCH /usr/bin/true"
-    #if M5G_PENDING
-      #expect(try await lint(text) == ["not-written-out@2"])
-    #else
-      #expect(try await lint(text) == ["not-yet-supported@2"])
-    #endif
+    #expect(try await lint(text) == ["not-written-out@2"])
   }
 
   /// Lint runs on a task's small stack: nothing deep may recurse past the limit.

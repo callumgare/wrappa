@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 /// `START`: starts a process that runs beside the lines after it
-/// (docs/wrappfile/instructions.md § "START"). Its signals come with M3e.
+/// (docs/wrappfile/instructions.md § "START").
 public struct Start: WrappaInstruction {
   public static let keyword = "START"
   public static let returns: Schema? = .handle(.process)
@@ -76,7 +76,7 @@ public struct Wait: WrappaInstruction {
 
 /// `TRIGGER`: triggers a signal by hand, with its data
 /// (docs/wrappfile/instructions.md § "TRIGGER"). Its options are the signal's fields,
-/// so they're checked against the signal it names, which comes in M3 with its work.
+/// so they're checked against the signal it names, when it's planned.
 public struct Trigger: WrappaInstruction {
   public static let keyword = "TRIGGER"
 

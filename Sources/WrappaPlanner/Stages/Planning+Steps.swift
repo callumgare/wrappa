@@ -57,13 +57,21 @@ extension Planning {
         }
         return
       }
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(name) can't be planned yet",
-          location: node.syntax.location))
+      reportUnregistered(name, at: node.syntax.location)
     case .unknown:
       return
     }
+  }
+
+  /// A use of an instruction nothing registers: one through a module that wasn't read was
+  /// reported where its `USE` failed; any other is undeclared
+  /// (docs/wrappfile/blocks-and-scope.md § "Finding a name").
+  mutating func reportUnregistered(_ name: String, at location: SourceLocation) {
+    guard !name.contains("::") else { return }
+    problems.append(
+      Problem(
+        check: "undeclared-name", message: "\(name) isn't an instruction registered here",
+        location: location))
   }
 
   /// A node of a keyword with no instruction of its own: a block, a `USE`, a `REGISTER`,
@@ -95,7 +103,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "not-yet-supported",
-          message: "\(keyword.name)\(form) is planned from \(keyword.milestone)",
+          message: "\(keyword.name)\(form) isn't planned by this version of wrappa",
           location: node.syntax.location))
     }
   }

@@ -46,19 +46,19 @@ extension Planning {
       }
       return true
     }
-    // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is its command
-    // runner's; EDIT's are its editors'. Neither is planned until M3.
-    if let option = foreign.first {
+    // docs/extensions/extension-points.md § "Its options" - an option RUN or START doesn't
+    // have is the runner's that runs its command; given to a command no runner runs
+    // itself, it fails the plan.
+    for option in foreign {
       problems.append(
         Problem(
-          check: "not-yet-supported",
+          check: "unknown-option",
           message:
-            "\(keyword) --\(option.name): a command runner's, editor's or signal's "
-            + "options are planned from M3",
+            "\(keyword) --\(option.name): \(keyword) has no such option, and no command "
+            + "runner runs this command to take it",
           location: option.location))
-      return true
     }
-    return false
+    return !foreign.isEmpty
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up

@@ -302,7 +302,8 @@ extension Planning {
       checked.handlerFields = fields
       return
     case _ where keyword.words[0] == "REGISTER":
-      // Another extension point's handler: what it's given comes with M3.
+      // Another extension point's handler: its own checks were made above, or are its
+      // signature's, asked when the file is loaded.
       return
     case "USE":
       checkUse(node, file: file, names: &names, params: params)

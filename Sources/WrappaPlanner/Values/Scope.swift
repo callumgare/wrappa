@@ -122,10 +122,13 @@ final class Scope: ValueEnvironment {
       return value
     case "store":
       return try readStore(lookup, at: location)
-    case _ where !lookup.modules.isEmpty:
+    case _ where !lookup.modules.isEmpty && lookup.namespace != "signal":
+      // docs/modules/overview.md § "Its namespace" - a module's declared values are
+      // read through its name; a param, a handler's value, a failure and the Mac are no
+      // module's, so through one they're undeclared.
       throw Problem(
-        check: "not-yet-supported",
-        message: "\(lookup.base): a module's \(lookup.namespace)s are read from M3",
+        check: "undeclared-name",
+        message: "\(lookup.base): a module's \(lookup.namespace)s aren't read through its name",
         location: location)
     case "platform":
       return try readPlatform(lookup, at: location)

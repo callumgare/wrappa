@@ -11,7 +11,7 @@ extension Keyword {
     forms: [
       KeywordForm(slots: [.argument("name")] + SlotDeclaration.kindOptions, assignment: .required)
     ],
-    declares: true, milestone: "M2b")
+    declares: true)
 
   /// `STATE <name> [--kind=<kind>…] [= <expression>]`.
   static let state = Keyword(
@@ -19,13 +19,12 @@ extension Keyword {
     forms: [
       KeywordForm(slots: [.argument("name")] + SlotDeclaration.kindOptions, assignment: .optional)
     ],
-    declares: true, milestone: "M2b")
+    declares: true)
 
   /// `SET <name> = <expression>`: a state, written bare.
   static let set = Keyword(
     name: "SET", contexts: ContextKind.declarations.union([.buildEnd]),
-    forms: [KeywordForm(slots: [.argument("name", .handle(.state))], assignment: .required)],
-    milestone: "M2b")
+    forms: [KeywordForm(slots: [.argument("name", .handle(.state))], assignment: .required)])
 
   /// `INPUT <name> [--kind=<kind>…] [--default=<value>]`.
   static let input = Keyword(
@@ -34,7 +33,7 @@ extension Keyword {
       KeywordForm(
         slots: [.argument("name")] + SlotDeclaration.kindOptions + [.option("default", .any)])
     ],
-    declares: true, milestone: "M2b")
+    declares: true)
 
   /// `STORE <name> [--retention=…] [--shared-by=…] [--key=<key>] [--exclusive[=<lock>]]`.
   static let store = Keyword(
@@ -46,7 +45,7 @@ extension Keyword {
         .option("exclusive", .any),
       ])
     ],
-    declares: true, milestone: "M3")
+    declares: true)
 
   /// `LOCK <name> [--shared-by=app-bundle-id|key] [--key=<key>]`.
   static let lock = Keyword(
@@ -57,7 +56,7 @@ extension Keyword {
         .option("key"),
       ])
     ],
-    declares: true, milestone: "M3")
+    declares: true)
 
   /// `USE [--checksum=sha256:<hash>] <path> [--<param>=<value>]… [AS <name> | DIRECTLY]`:
   /// its other options are the module's params.
@@ -68,7 +67,7 @@ extension Keyword {
         slots: [.option("checksum", .text(.checksum)), .argument("path")], words: .use,
         named: true, openOptions: true)
     ],
-    declares: true, milestone: "M2c")
+    declares: true)
 
   /// `SIGNAL <name> ON <watcher>`, or `SIGNAL <name>` opening a block.
   static let signal = Keyword(
@@ -78,7 +77,7 @@ extension Keyword {
         opensBody: true, slots: [.argument("name")], matches: { plainWords($0).count == 1 }),
       KeywordForm(slots: [.argument("name")], words: .signalLine, openOptions: true),
     ],
-    body: .context(.signal), declares: true, milestone: "M3")
+    body: .context(.signal), declares: true)
 
   /// `LAUNCH <program> [<argument>…]`, or `LAUNCH` alone opening a block.
   static let launch = Keyword(
@@ -89,7 +88,7 @@ extension Keyword {
         rest: .arguments,
         slots: [.argument("program", .text(.anyPath)), .argument("arguments", variadic: true)]),
     ],
-    body: .context(.launch), milestone: "M2d")
+    body: .context(.launch))
 
   /// `PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]`: a node of a signature.
   static let param = Keyword(
@@ -99,8 +98,7 @@ extension Keyword {
         slots: [.argument("name")] + SlotDeclaration.kindOptions + [
           .option("option", .bool), .option("default", .any),
         ])
-    ],
-    milestone: "M2d")
+    ])
 
   /// `FIELD <name> [--kind=<kind>…] [--default=<value>]`: a node of a kind or a signal.
   static let field = Keyword(
@@ -108,15 +106,13 @@ extension Keyword {
     forms: [
       KeywordForm(
         slots: [.argument("name")] + SlotDeclaration.kindOptions + [.option("default", .any)])
-    ],
-    milestone: "M3")
+    ])
 
   /// `RETURN [--kind=<kind>] <handle>`; its other form, `RETURN [--kind=<kind>] <a node
   /// that makes one>`, is read as that node (`Signatures.returnShape`).
   static let returnHandle = Keyword(
     name: "RETURN", contexts: [.handler],
-    forms: [KeywordForm(slots: [.option("kind"), .argument("handle")])],
-    milestone: "M2d")
+    forms: [KeywordForm(slots: [.option("kind"), .argument("handle")])])
 
   /// A code instruction's keyword: its slots and where it's used from its signature
   /// (docs/wrappfile/blocks-and-scope.md § "Contexts" - a code instruction's says
@@ -150,9 +146,7 @@ extension Keyword {
     case "APP": contexts.remove(.buildEnd)
     default: break
     }
-    let planned = ["ADD", "RUN", "APP"].contains(signature.keyword)
     return Keyword(
-      name: signature.keyword, contexts: contexts, forms: [form],
-      milestone: planned ? "M1" : "M3", instruction: instruction)
+      name: signature.keyword, contexts: contexts, forms: [form], instruction: instruction)
   }
 }

@@ -114,10 +114,6 @@ actor PlanStepContext: CoreStepContext {
     app = record
   }
 
-  nonisolated func notYetSupported(_ what: String) -> any Error {
-    Problem(check: "not-yet-supported", message: "\(what) isn't supported yet", location: at)
-  }
-
   nonisolated func problem(_ check: String, _ message: String) -> any Error {
     Problem(check: check, message: message, location: at)
   }

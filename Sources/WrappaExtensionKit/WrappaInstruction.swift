@@ -132,8 +132,6 @@ package protocol CoreStepContext: StepContext {
   func networkAccess() async throws
   /// Records what an `APP` says of the app (docs/wrappfile/instructions.md § "APP").
   func recordApp(_ record: AppRecord) async throws
-  /// Fails the use: something the spec has that this version doesn't do yet.
-  func notYetSupported(_ what: String) -> any Error
   /// Fails the use with a check of its own (docs/cli.md § "Check ids"): a problem with
   /// the line when planned, a refusal when built.
   func problem(_ check: String, _ message: String) -> any Error

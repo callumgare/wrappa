@@ -275,8 +275,7 @@ package struct Binder {
     let use = Keyword(
       name: name,
       contexts: contexts,
-      forms: [KeywordForm(slots: custom?.slots ?? [], named: custom?.returns ?? true)],
-      milestone: "M2d")
+      forms: [KeywordForm(slots: custom?.slots ?? [], named: custom?.returns ?? true)])
     if checkingContext {
       guard accept(use, node, in: &frame) else { return .custom(name) }
     }

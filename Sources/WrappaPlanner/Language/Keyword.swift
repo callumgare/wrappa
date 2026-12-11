@@ -19,8 +19,6 @@ package struct Keyword: Sendable {
   package var body: BodyRule = .none
   /// Whether it declares a name (`CONST`, `STORE`, `SIGNAL`, …), which a loop's body may not.
   package var declares = false
-  /// Which part of the work plans it, for the problem a plan reports until then.
-  package var milestone: String
   /// The code instruction that does its work, for an instruction that does some.
   package var instruction: (any WrappaInstruction.Type)?
 
@@ -48,7 +46,8 @@ package enum Presence: Sendable {
 package enum WordsRule: Sendable {
   /// Each word an argument, in order.
   case slots
-  /// Not checked yet: a watcher's words, which its watchable's signature says (M3).
+  /// Not checked by binding: a watcher's words, which its watchable's signature says,
+  /// checked when its signal is planned.
   case unchecked
   /// `<name> [FROM <stage or path>]`: `STAGE`'s.
   case stage

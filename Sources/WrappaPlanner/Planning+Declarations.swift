@@ -275,7 +275,8 @@ extension Planning {
         Problem(
           check: "not-yet-supported",
           message: "--\(option.name)=\(name): a module's kinds come with REGISTER KIND, "
-            + "which isn't planned yet", location: option.location))
+            + "planned from M6 with the wine module that first registers one",
+          location: option.location))
       return nil
     case .unknown:
       problems.append(

@@ -61,8 +61,9 @@ extension Planning {
     case .reached:
       problems.append(
         Problem(
-          check: "not-yet-supported",
-          message: "a condition known only when reached, in a build", location: condition.location))
+          check: "known-when-reached",
+          message: "a build's IF is decided when planned, so its condition can't be known only "
+            + "when reached (docs/execution-model.md)", location: condition.location))
       return nil
     case .unknown:
       return nil
@@ -154,8 +155,9 @@ extension Planning {
     case .reached:
       problems.append(
         Problem(
-          check: "not-yet-supported", message: "a list known only when reached, in a build",
-          location: list.location))
+          check: "known-when-reached",
+          message: "a build's FOR is unrolled when planned, so its list can't be known only "
+            + "when reached", location: list.location))
       return
     case .unknown:
       return

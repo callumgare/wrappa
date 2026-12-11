@@ -357,10 +357,6 @@ package actor BuildStepContext: CoreStepContext {
 
   package func recordApp(_ record: AppRecord) async throws {}
 
-  package nonisolated func notYetSupported(_ what: String) -> any Error {
-    Refusal("\(what) isn't supported yet")
-  }
-
   package nonisolated func problem(_ check: String, _ message: String) -> any Error {
     Refusal(message)
   }

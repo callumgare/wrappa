@@ -57,10 +57,15 @@ extension Planning {
       }
       var written = value
       if let text = value.stringValue,
-        let use: PathUse = schema.meaning == .wrappRelativePath
+        let use: PathUse = [.wrappRelativePath, .anyPath].contains(schema.meaning)
           ? .app : schema.meaning == .hostRelativePath ? .source : nil
       {
-        guard let resolved = await schemePath(text, use: use, at: argument.location) else {
+        // docs/wrappfile/paths.md § "Where a path can have a scheme" - an any-path as a
+        // path in the app or the Mac's (EDIT's file).
+        guard
+          let resolved = await schemePath(
+            text, use: use, anywhere: schema.meaning == .anyPath, at: argument.location)
+        else {
           failed = true
           continue
         }
@@ -86,11 +91,12 @@ extension Planning {
   /// A path a registered scheme may claim, resolved; a download one does recorded for the
   /// step (docs/extensions/extension-points.md § "Resolving"). Nil when resolving fails,
   /// which is reported.
-  mutating func schemePath(_ text: String, use: PathUse, at location: SourceLocation) async
-    -> String?
-  {
+  mutating func schemePath(
+    _ text: String, use: PathUse, anywhere: Bool = false, at location: SourceLocation
+  ) async -> String? {
     guard mayResolve(text, use: use) else { return text }
-    guard let resolved = await resolvedPath(text, use: use, at: location) else { return nil }
+    guard let resolved = await resolvedPath(text, use: use, anywhere: anywhere, at: location)
+    else { return nil }
     if let download = resolved.download { flow.handlings.append(download) }
     return resolved.path
   }

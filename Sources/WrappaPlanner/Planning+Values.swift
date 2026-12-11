@@ -87,11 +87,13 @@ extension Planning {
     case .unknown:
       return nil
     case .reached:
+      // docs/execution-model.md § "When a value is known" - a build's steps read only what's
+      // known when planned.
       problems.append(
         Problem(
-          check: "not-yet-supported",
-          message: "\(slot): a value known only when reached, in a build's step", location: location
-        ))
+          check: "known-when-reached",
+          message: "\(slot): a value known only when reached, which a build's step can't read",
+          location: location))
       return nil
     case .value(let value):
       if let problem = schema.problem(with: value) {

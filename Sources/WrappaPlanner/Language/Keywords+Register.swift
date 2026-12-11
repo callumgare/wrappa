@@ -11,11 +11,11 @@ extension Keyword {
   /// A `REGISTER` keyword's: written where a stage's instructions are, and declaring.
   private static func register(
     _ point: String, _ forms: [KeywordForm], body: BodyRule = .context(.handler),
-    contexts: Set<ContextKind> = ContextKind.build, milestone: String = "M3"
+    contexts: Set<ContextKind> = ContextKind.build
   ) -> Keyword {
     Keyword(
       name: "REGISTER " + point, contexts: contexts, forms: forms, body: body,
-      declares: true, milestone: milestone)
+      declares: true)
   }
 
   /// A form ending with a handler's path, on one line.
@@ -37,7 +37,7 @@ extension Keyword {
     [
       block([.argument("name")]) { plainWords($0).count == 1 },
       line([.argument("name")]) { _ in true },
-    ], milestone: "M2d")
+    ])
 
   static let registerUnpacker = register(
     "UNPACKER",
@@ -96,5 +96,5 @@ extension Keyword {
   /// `REGISTER KIND <name>`, a block of `FIELD`s: a declaration, registering no handler.
   static let registerKind = register(
     "KIND", [KeywordForm(opensBody: true, slots: [.argument("name")])],
-    body: .context(.kind), milestone: "M2b")
+    body: .context(.kind))
 }

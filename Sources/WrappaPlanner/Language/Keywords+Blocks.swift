@@ -16,7 +16,7 @@ extension Keyword {
         opensBody: true, slots: [.argument("name"), .argument("from", required: false)],
         words: .stage)
     ],
-    body: .context(.stage), milestone: "M2c")
+    body: .context(.stage))
 
   /// `IF <condition>`, with `ELSE IF <condition>` and `ELSE`.
   static let ifBlock = Keyword(
@@ -26,7 +26,7 @@ extension Keyword {
         opensBody: true, rest: .expression,
         closings: [Closing(["ELSE", "IF"], rest: .expression), Closing(["ELSE"])])
     ],
-    body: .plain(.ifBlock), milestone: "M2d")
+    body: .plain(.ifBlock))
 
   /// `FOR <name> IN <list>`: anywhere but a build's `ON` body, which holds only `TRIGGER`s.
   static let forLoop = Keyword(
@@ -36,7 +36,7 @@ extension Keyword {
         opensBody: true, rest: .expression, wordsBeforeRest: 2, slots: [.argument("name")],
         words: .forLoop)
     ],
-    body: .plain(.forLoop), milestone: "M2d")
+    body: .plain(.forLoop))
 
   /// `REPEAT` … `UNTIL <condition>`, in a launch only.
   static let repeatLoop = Keyword(
@@ -47,28 +47,28 @@ extension Keyword {
         closings: [Closing(["UNTIL"], rest: .expression, opensBranch: false)],
         closedByEnd: false)
     ],
-    body: .plain(.repeatLoop), milestone: "M2d")
+    body: .plain(.repeatLoop))
 
   /// `WHILE <condition>`, in a launch only.
   static let whileLoop = Keyword(
     name: "WHILE", contexts: ContextKind.launches,
     forms: [KeywordForm(opensBody: true, rest: .expression)],
-    body: .plain(.whileLoop), milestone: "M2d")
+    body: .plain(.whileLoop))
 
   /// `TRY` … `ELSE` …, in a launch only.
   static let tryBlock = Keyword(
     name: "TRY", contexts: ContextKind.launches,
     forms: [KeywordForm(opensBody: true, closings: [Closing(["ELSE"])])],
-    body: .plain(.tryBlock), milestone: "M2d")
+    body: .plain(.tryBlock))
 
   /// `BREAK`, in a launch's loop only.
   static let breakLoop = Keyword(
-    name: "BREAK", contexts: ContextKind.launches, forms: [KeywordForm()], milestone: "M2d")
+    name: "BREAK", contexts: ContextKind.launches, forms: [KeywordForm()])
 
   /// `LAYER-HINT`, never in an `ON`'s body, a launch or another `LAYER-HINT`.
   static let layerHint = Keyword(
     name: "LAYER-HINT", contexts: ContextKind.build, forms: [KeywordForm(opensBody: true)],
-    body: .plain(.layerHint), milestone: "M2d")
+    body: .plain(.layerHint))
 
   /// Where an `ON` is written: never in an `ON`'s body or a build's end; in a `SIGNAL`
   /// block, its one line names the signal's watcher.
@@ -77,34 +77,32 @@ extension Keyword {
   /// `ON SIGNAL <signal> [--when=<condition>] [--latest]`.
   static let onSignal = Keyword(
     name: "ON SIGNAL", contexts: onContexts,
-    forms: [onForm([.argument("signal", .handle(.signal))])], body: .on, milestone: "M3")
+    forms: [onForm([.argument("signal", .handle(.signal))])], body: .on)
 
   /// `ON STATE CHANGE <state> [--when=<condition>] [--latest]`.
   static let onStateChange = Keyword(
     name: "ON STATE CHANGE", contexts: onContexts,
-    forms: [onForm([.argument("state", .handle(.state))])], body: .on, milestone: "M3")
+    forms: [onForm([.argument("state", .handle(.state))])], body: .on)
 
   /// `ON CONDITION <expression>`.
   static let onCondition = Keyword(
     name: "ON CONDITION", contexts: onContexts,
-    forms: [KeywordForm(opensBody: true, rest: .expression)], body: .on, milestone: "M3")
+    forms: [KeywordForm(opensBody: true, rest: .expression)], body: .on)
 
   /// `ON MANUAL TRIGGER`: the watcher of a signal only `TRIGGER` triggers.
   static let onManualTrigger = Keyword(
-    name: "ON MANUAL TRIGGER", contexts: onContexts, forms: [onForm([])], body: .on,
-    milestone: "M3")
+    name: "ON MANUAL TRIGGER", contexts: onContexts, forms: [onForm([])], body: .on)
 
   /// `ON BUILD END`: steps at the build's end, in a build only.
   static let onBuildEnd = Keyword(
     name: "ON BUILD END", contexts: ContextKind.build, forms: [KeywordForm(opensBody: true)],
-    body: .context(.buildEnd), milestone: "M3")
+    body: .context(.buildEnd))
 
   /// `ON <watcher> [--when=<condition>] [--latest]`: a watcher written in place, its words
-  /// its watchable's to check (M3).
+  /// its watchable's to check.
   static let onWatcher = Keyword(
     name: "ON", contexts: onContexts,
-    forms: [KeywordForm(opensBody: true, words: .unchecked, openOptions: true)], body: .on,
-    milestone: "M3")
+    forms: [KeywordForm(opensBody: true, words: .unchecked, openOptions: true)], body: .on)
 
   private static func onForm(_ slots: [SlotDeclaration]) -> KeywordForm {
     KeywordForm(

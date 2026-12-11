@@ -23,8 +23,8 @@ struct ExpansionFrame {
 // - docs/execution-model.md § "What may be computed when" - custom instructions are macros
 extension Planning {
   /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
-  /// the names its body reads, a program's as a code instruction; another extension point
-  /// isn't planned yet.
+  /// the names its body reads, a program's as a code instruction; another extension
+  /// point's handler is registered as its own; a tool has nothing to plan.
   mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
     if [
@@ -42,11 +42,12 @@ extension Planning {
     // build, so a build has nothing to plan for it; its signature was asked by the pre-pass.
     if keyword.name == "REGISTER TOOL" { return }
     guard keyword.name == "REGISTER INSTRUCTION" else {
+      // REGISTER KIND, the one left: with a module's kinds, read by --kind=<module>::<kind>.
       problems.append(
         Problem(
           check: "not-yet-supported",
-          message: "\(keyword.name) is planned from \(keyword.milestone)",
-          location: syntax.location))
+          message: "\(keyword.name) is planned from M6, with the wine module that first "
+            + "registers a kind", location: syntax.location))
       return
     }
     if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }
@@ -207,7 +208,8 @@ extension Planning {
         problems.append(
           Problem(
             check: "not-yet-supported",
-            message: "PARAM \(name) --kind=\(kind): a PARAM of a handle's kind is planned from M3",
+            message: "PARAM \(name) --kind=\(kind): a PARAM of a handle's kind is planned "
+              + "from M6, with the wine module that first passes one",
             location: param.location))
         params[name] = .unknown
         continue
@@ -283,7 +285,8 @@ extension Planning {
   }
 
   /// `RETURN` in a build: one returning what another instruction returns expands it; one
-  /// naming a handle plans nothing; one making a node plans it, from M3.
+  /// naming a handle plans nothing; one making a `STORE` plans it; one making another
+  /// node is planned from M6, with the wine module that first returns one.
   /// See docs/wrappfile/instructions.md § "RETURN".
   mutating func planReturn(_ node: BoundNode) async {
     if let use = returnedUse(node) {
@@ -293,8 +296,9 @@ extension Planning {
     } else if let made = node.returned {
       problems.append(
         Problem(
-          check: "not-yet-supported", message: "RETURN \(made.name) is planned from M3",
-          location: node.syntax.location))
+          check: "not-yet-supported",
+          message: "RETURN \(made.name) is planned from M6, with the wine module that first "
+            + "returns one", location: node.syntax.location))
     }
   }
 

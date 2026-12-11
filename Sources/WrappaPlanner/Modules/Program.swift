@@ -279,11 +279,13 @@ extension Program {
   /// The path a `USE` names, written out, of a file: a bare name is a core module's
   /// (docs/modules/overview.md § "Importing").
   fileprivate mutating func filePath(of word: Word) -> String? {
+    // docs/modules/overview.md § "Importing" - written out, never worked out from a value.
     guard let path = word.literal else {
       problems.append(
         Problem(
-          check: "not-yet-supported",
-          message: "a module's path is written out: one worked out from a value isn't read yet",
+          check: "not-written-out",
+          message: "a module's path is written out, never worked out from a value (${…}), "
+            + "as its module is read before the Wrappfile runs",
           location: word.location))
       return nil
     }

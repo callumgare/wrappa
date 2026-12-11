@@ -18,12 +18,16 @@ extension Planning {
       // docs/extensions/extension-points.md § "Its options" - a RUN's or START's options
       // RUN doesn't have are its command runner's.
       if !option.declared && runners { continue }
+      // docs/wrappfile/instructions.md § "EDIT" - an option no editor takes is an error
+      // (a registered editor's edit was planned before this).
       guard option.declared else {
+        let keyword = node.syntax.keyword.uppercased()
         problems.append(
           Problem(
-            check: "not-yet-supported",
-            message: "\(node.syntax.keyword.uppercased()) --\(option.name): a command runner's "
-              + "or editor's options are planned from M3", location: option.location))
+            check: "unknown-option",
+            message: keyword == "EDIT"
+              ? "EDIT --\(option.name): no editor in the launch takes it"
+              : "\(keyword) has no option --\(option.name)", location: option.location))
         failed = true
         continue
       }

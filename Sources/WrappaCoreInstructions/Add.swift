@@ -37,7 +37,9 @@ public struct Add: WrappaInstruction {
     // that a build may reach it, is the planner's.
     let store = StorePath.split(source)
     if stage == nil && !download && store == nil && source.contains("://") {
-      throw core.notYetSupported("ADD from \(source)")
+      // docs/wrappfile/paths.md § "Paths with a scheme" - a scheme no registration names.
+      throw core.problem(
+        "undeclared-name", "\(source): nothing registers its path scheme here")
     }
     let levels = try unpackLevels(core)
     try checkOptions(core, levels: levels, download: download)

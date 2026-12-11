@@ -1,9 +1,8 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `RUN`: runs a shell command, sandboxed (docs/wrappfile/instructions.md § "RUN").
-///
-/// Signals and a command runner's options come later in M3 and in M5.
+/// `RUN`: runs a shell command, sandboxed (docs/wrappfile/instructions.md § "RUN"). A
+/// command runner's options are its signature's, planned by the planner.
 public struct Run: WrappaInstruction {
   public static let keyword = "RUN"
 

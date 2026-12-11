@@ -111,10 +111,7 @@ extension Planning {
         _ = found
         return []
       }
-      problems.append(
-        Problem(
-          check: "not-yet-supported", message: "\(name) can't be planned yet",
-          location: syntax.location))
+      reportUnregistered(name, at: syntax.location)
       return []
     case .custom(let name):
       return await launchUse(node, name: name)
@@ -146,8 +143,9 @@ extension Planning {
       if let made = node.returned {
         problems.append(
           Problem(
-            check: "not-yet-supported", message: "RETURN \(made.name) is planned from M3",
-            location: syntax.location))
+            check: "not-yet-supported",
+            message: "RETURN \(made.name) is planned from M6, with the wine module that "
+              + "first returns one", location: syntax.location))
       }
       return []
     default:
@@ -155,7 +153,7 @@ extension Planning {
       problems.append(
         Problem(
           check: "not-yet-supported",
-          message: "\(keyword.name) in a launch is planned from \(keyword.milestone)",
+          message: "\(keyword.name) in a launch isn't planned by this version of wrappa",
           location: syntax.location))
       return []
     }
