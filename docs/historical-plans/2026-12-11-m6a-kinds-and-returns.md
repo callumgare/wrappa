@@ -212,3 +212,47 @@ findings were fixed in commits of their own; their rulings are in the docs,
 Recorded in the final report.
 - CLI tests (copy in a folder named `wrappa`): 35 tests in 6 suites passed.
 - Committed as 2931a9a (returned names, findings 2-8) and d9cfc01 (kinds, findings 1 and 9-11, and the plan's "As reviewed" note).
+
+## Decided in M6a's second review
+
+*Claude, 2026-12-11, fixing what the second review of M6a found.* Items marked **(Callum?)** are ones Callum may want to look at.
+
+### A stage param in the stage graph (ruling 1)
+
+- **The static walk (`StageGraph.stageSources`) hides a name a stage `PARAM` declares in the body it heads and every block inside it**, lexically, case-insensitively, so neither `stage-cycle` nor `findCuts`' need of the file's stage sees it. A `PARAM` counts as a stage param when its `--kind` is `stage` in any case. instructions.md § "PARAM" says so (clarified 2026-12-11).
+- Tested also that a top-level `REGISTER`'s stage param is no need of the file's stage of its name (that stage then sees the whole top level, not the top level as it stood at the `REGISTER`).
+
+### A use's AS name, by the kind it returns (ruling 2)
+
+- **What a use returns is worked out from the instruction**, in three places that each had their own: the binder (`CustomInstruction.returnedKind(of:in:)`, from the body as written, or a code instruction's signature; a module's own uses found through its name first), the scope check (`useReturnedKind`, the definition it finds by scope, else the file's instruction map), and the planner (`returnedKind(ofUse:names:depth:)`, by `flow.definitions`). `Binder.declaredKinds` now walks syntax and takes a `useKind` closure.
+- **The scope check declares a use's AS name as `handle.<name>` for a process or mount, `state.<name>` for a state, nothing for a signal, store or lock** (it tracks none of those; the plan checks them). **One whose kind can't be told is still a handle**, as before, so its `STOP` isn't reported again; that covers an ambiguous return and an unsigned code instruction.
+- **A returned signal named as a state, or a returned state named as a signal, is `signal-and-state-share-name`** at the use, in a build and a launch, as declaring the node would be (the ruling's "same rules"); it's the plan's check, not lint's scope check, as signals aren't tracked there.
+- **A launch checks no process name twice**: a direct `START … AS p` twice in a `LAUNCH` block isn't `started-twice` today, so a use returning a process named as one the launch started isn't either, by the ruling's "exactly when declaring K directly would be". The clash tests check process-vs-process in a build only. **(Callum?)** whether a launch should check `started-twice` at all (instructions.md § "START" says "in a target").
+
+### Nested returns (ruling 3)
+
+- **`Binder.handleNames` counts a use's `AS`**, so `RETURN x` of a use's name is a handle the body declares even where an instruction is named `X`.
+- **`returnedKinds` now gives a `RETURN <INSTRUCTION> …`'s kind too** (it gave none before and the planner worked it out itself), so the binder's checks across branches and against `RETURN --kind=` now see it (instructions.md § "RETURN": a stated kind that differs is an error at the `RETURN`). Not covered by a test of its own.
+- Tested state, signal, store and process through two levels (state and signal in a build and a launch; a store's launch read through `${store.c}`), and `ambiguous-return` when the body also declares the use's name as another kind. Signal and store already worked; state and the ambiguity didn't.
+
+### Paths where a value is given (ruling 4)
+
+- **One resolver for a value given for a declared kind, `given(_:_:_:at:)`**: checked, then `resolved` (`fullPaths`, through `$ref`, records, lists, maps), in the folder of `scope.file`. Used for `CONST`, `STATE`, `SET` (build and launch), every `--default` through `kind(of:)` (`INPUT`, `PARAM`, `FIELD`, a `REGISTER KIND` field), a module's params on `USE`, and a `TRIGGER`'s fields (build, an `ON` body's, a launch's: all go through `triggerData`). Custom instruction uses already resolved their params at the use; code uses resolve through schemes and then `resolved`.
+- **A module's param defaults are worked out with `scope.file` the module's**, so a relative default is in the module's folder; given values on the `USE` stay the importer's.
+- **Registered-scheme resolution of values stays where a path is taken** (code instruction options and arguments), as paths.md § "Where a path can have a scheme" says; a `CONST`, `STATE` or `TRIGGER` field keeps `wine://…` as written. `schemesResolved` and `holdsPath` now follow `$ref`, `properties`, `items` and maps. **`stage://…` and `store://…` in a value aren't resolved where given** (they're reserved, so `schemesResolved` leaves them, as it does a top-level one): a `stage://base/x` given from a caller to a module's instruction is still read in the module where it's taken. The ruling's "(e.g. `stage://…`)" reads as wanting that resolved through the kind; I made the record's field go through the same path as a top-level value of its kind, which for `stage://` is "as written". **(Callum?)** whether a `stage://` path in a value should name the giver's stage (it would need the plan to write it as `stage://<display>/…` and the body to accept a module-qualified display name).
+- **A value only a launch knows when reached** (`SET st = {disc: "${state.x}"}`) isn't resolved: there's nothing known at plan time, and the launcher doesn't resolve paths in values. **(Callum?)** if that should be specced.
+- **An input given by whoever runs the build is unchanged** (from the current directory, input.md); a record input's fields given that way aren't resolved by the planner.
+- types.md § "Text with a meaning" now lists where each kind of value is given (clarified 2026-12-11); paths.md § "Where a path can have a scheme" says records' fields too.
+
+### Smaller (ruling 5)
+
+- `ReturnedNameClashTests` cite instructions.md § "RETURN" (the "same rules" bullet).
+- **`RETURN SIGNAL ON <watcher>` on one line works**: instructions.md § "RETURN" says a returned node is written "with its name left out wherever it would be", and § "SIGNAL" has a one-line form, so the grammar allows it. The binder's `signalLine` reads `ON` first when the form has no name slot; `RETURN SIGNAL r ON …` is `wrong-argument-count`. instructions.md § "RETURN" names the one-line form (clarified 2026-12-11).
+- The stage param tests moved from ReturnedNameTests.swift to StageParamTests.swift (file length).
+
+### Test runs
+
+- Targeted suites (planner, returned names/nodes, stage params, given paths, kinds, lint/plan/launch/handler fixtures, flow, expansion, code instructions, modules, PackageTests) pass.
+- Full root `swift test`: one failure, build fixture `runner-build-process-end-code` (a process timing case), which passed rerun alone: a flake under load.
+- CLI tests (copy in a folder named `wrappa`): 35 tests; `withNoToolItListsTheModulesTools` timed out waiting for a handler's hello under load, passed rerun alone.
+- `swift format lint --strict` and `swiftlint lint --strict` clean.
