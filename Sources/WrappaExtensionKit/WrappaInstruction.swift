@@ -97,6 +97,31 @@ public protocol StepContext: Sendable {
 
   /// An error refusing the use, with a message for the person.
   func refuse(_ message: String) -> any Error
+
+  /// For a use run as a process, whose execute step is the process: whether its work
+  /// sends `ready()`, and the input a command runner's `stop` is sent to stop it
+  /// (docs/extensions/extension-protocol.md § "Steps" - `process`, `ready`, `stop`).
+  /// Recorded when it's planned; nothing when it's built.
+  func process(ready: Bool, stop: JSONValue?) async throws
+
+  /// From the work of a step that's a process: the program it started, by its path on
+  /// this Mac and its pid (docs/extensions/extension-protocol.md § "`started`: the
+  /// process's program").
+  func started(_ path: String, pid: Int32) async throws
+
+  /// From the work of a `START`'s step that declared `ready`: the process is ready
+  /// (docs/extensions/extension-protocol.md § "`ready`: the process is ready").
+  func ready() async throws
+
+  /// From a command runner's work for a `RUN`: programs its command started that serve
+  /// a started process, by its position among `context.alive`'s processes
+  /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
+  func belongsTo(_ pids: [Int32], process: Int) async throws
+
+  /// From a mount type's `place` work, for a type that replaces its target: moves
+  /// what's at the path aside until the mount is removed
+  /// (docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside").
+  func setAside(_ path: String) async throws
 }
 
 /// What wrappa's own instructions may also do, which a third party's can't.

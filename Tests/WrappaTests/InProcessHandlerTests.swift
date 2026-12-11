@@ -12,7 +12,7 @@
   /// the rest.
   /// @see docs/swift-api.md § "In-process handlers"
   @Suite struct InProcessHandlerTests {
-    /// MARK, as the test handler's, but another revision: what it would plan shows it was
+    /// The test handler's instruction, but another revision: what it would plan shows it was
     /// asked.
     struct OlderMark: WrappaInstruction {
       static let keyword = "MARK"

@@ -5,9 +5,7 @@ import WrappaTestSupport
 /// `<area>/<name>`. Each is taken off as its part lands.
 let pendingFixtures: [String] = [
   // M5g: the kit's other extension points, and tools.
-  "handlers/kit-tool", "handlers/kit-watchable", "handlers/kit-mount-type", "handlers/kit-editor",
-  "handlers/kit-unpacker", "handlers/kit-path-scheme", "handlers/kit-runner",
-  "lint/tool-",
+  "lint/tool-"
 ]
 
 /// The cases in an area that the code is expected to pass now.

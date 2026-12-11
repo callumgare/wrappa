@@ -40,8 +40,8 @@ extension WrappaHandlerProgram {
   }
 }
 
-extension WrappaInstruction {
-  /// Serves the instruction alone over the protocol's descriptor until wrappa closes it,
+extension WrappaHandler {
+  /// Serves the type alone over the protocol's descriptor until wrappa closes it,
   /// whatever name it's registered under.
   public static func main() async {
     await HandlerMain.serve(HandlerServer(handler: Self.self))
@@ -127,6 +127,26 @@ extension StepContext {
 
   public func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle {
     throw NotOffered(what: "signal(_:fields:)")
+  }
+
+  public func process(ready: Bool, stop: JSONValue?) async throws {
+    throw NotOffered(what: "process(ready:stop:)")
+  }
+
+  public func started(_ path: String, pid: Int32) async throws {
+    throw NotOffered(what: "started(_:pid:)")
+  }
+
+  public func ready() async throws {
+    throw NotOffered(what: "ready()")
+  }
+
+  public func belongsTo(_ pids: [Int32], process: Int) async throws {
+    throw NotOffered(what: "belongsTo(_:process:)")
+  }
+
+  public func setAside(_ path: String) async throws {
+    throw NotOffered(what: "setAside(_:)")
   }
 
   /// `ADD`: a file, folder or URL into the app (docs/wrappfile/instructions.md § "ADD").

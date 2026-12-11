@@ -41,6 +41,7 @@ package final class HandlerConnection: @unchecked Sendable {
       Task {
         let response = await server.answer(request, peer: Peer(connection: self))
         self.send(HandlerMessage.response(response).line)
+        server.didSend(responseTo: response.id)
       }
     case .response(let response):
       let continuation = lock.withLock { waiting.removeValue(forKey: response.id) }

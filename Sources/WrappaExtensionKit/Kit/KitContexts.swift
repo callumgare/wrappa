@@ -19,11 +19,16 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
   private var needs: [String: [JSONValue]] = [:]
   private var unlisted = false
   private var signals: [String: JSONValue] = [:]
+  /// For a use given `process`: its execute step is the process.
+  private let isProcess: Bool
+  private var sendsReady = false
+  private var stopInput: JSONValue?
 
-  init(phase: Phase, usedIn: Use, folder: URL?) {
+  init(phase: Phase, usedIn: Use, folder: URL?, isProcess: Bool = false) {
     self.phase = phase
     self.usedIn = usedIn
     self.folder = folder
+    self.isProcess = isProcess
   }
 
   func tree() throws -> URL {
@@ -102,23 +107,67 @@ final class KitRecordingContext: StepContext, @unchecked Sendable {
 
   func refuse(_ message: String) -> any Error { Refusal(message) }
 
+  func process(ready: Bool, stop: JSONValue?) async throws {
+    try Task.checkCancellation()
+    lock.withLock {
+      sendsReady = ready
+      stopInput = stop
+    }
+  }
+
+  func started(_ path: String, pid: Int32) async throws { throw Self.onlyFromTheWork("started") }
+  func ready() async throws { throw Self.onlyFromTheWork("ready") }
+  func belongsTo(_ pids: [Int32], process: Int) async throws {
+    throw Self.onlyFromTheWork("belongs-to")
+  }
+  func setAside(_ path: String) async throws { throw Self.onlyFromTheWork("set-aside") }
+
+  private static func onlyFromTheWork(_ what: String) -> Refusal {
+    Refusal("\(what) is sent only by the work, which isn't done when it's planned")
+  }
+
   /// The steps, as `describe` answers in `plan`, the execute step's input given.
   func answer(input: JSONValue) -> [String: JSONValue] {
+    var answer: [String: JSONValue] = ["steps": .array(steps(input: input))]
     lock.withLock {
-      var answer: [String: JSONValue] = [:]
+      if !signals.isEmpty { answer["signals"] = .object(signals) }
+    }
+    return answer
+  }
+
+  /// The steps recorded: the instruction steps before the first work, then one execute
+  /// step, its input given, if there was work.
+  func steps(input: JSONValue) -> [JSONValue] {
+    lock.withLock {
       var all = steps
       if let workLabel {
-        var needsJSON = needs.mapValues { JSONValue.array($0) }
-        if unlisted { needsJSON["unlisted-downloads"] = true }
-        all.append([
-          "execute": input, "label": .string(workLabel), "needs": .object(needsJSON),
+        var step: [String: JSONValue] = [
+          "execute": input, "label": .string(workLabel), "needs": needsJSON,
           "calls": .array(calls),
-        ])
+        ]
+        if isProcess {
+          step["process"] = true
+          if sendsReady { step["ready"] = true }
+          if let stopInput { step["stop"] = stopInput }
+        }
+        all.append(.object(step))
       }
-      answer["steps"] = .array(all)
-      if !signals.isEmpty { answer["signals"] = .object(signals) }
-      return answer
+      return all
     }
+  }
+
+  /// What a path scheme's download declared, as `resolve` answers for a path that's its
+  /// own: its needs, and every instruction it records as a call, as a download has no
+  /// steps of its own (docs/extensions/extension-protocol.md § "Resolving").
+  func download() -> (needs: JSONValue, calls: [JSONValue]) {
+    lock.withLock { (needsJSON, steps + calls) }
+  }
+
+  /// The needs recorded, as an execute step's; read with the lock held.
+  private var needsJSON: JSONValue {
+    var json = needs.mapValues { JSONValue.array($0) }
+    if unlisted { json["unlisted-downloads"] = true }
+    return .object(json)
   }
 
   private func record(_ need: String, _ value: JSONValue) throws {
@@ -146,7 +195,8 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
   let phase: Phase
   let usedIn: Use
   let folder: URL?
-  private let treeFolder: URL
+  /// None for a path scheme's download, which is given only `temp`.
+  private let treeFolder: URL?
   /// The step's needs as checked: `granted`.
   private let granted: JSONValue
   private let peer: any HandlerPeer
@@ -154,7 +204,7 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
   private var working = false
 
   init(
-    phase: Phase, usedIn: Use, folder: URL?, tree: URL, granted: JSONValue,
+    phase: Phase, usedIn: Use, folder: URL?, tree: URL?, granted: JSONValue,
     peer: any HandlerPeer
   ) {
     self.phase = phase
@@ -165,7 +215,10 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
     self.peer = peer
   }
 
-  func tree() throws -> URL { treeFolder }
+  func tree() throws -> URL {
+    guard let treeFolder else { throw Refusal("a download is given no tree, only temp") }
+    return treeFolder
+  }
 
   func fsAccess(_ path: String, checksum: String?) async throws -> URL {
     if path.hasPrefix("/") || folder == nil { return URL(fileURLWithPath: path) }
@@ -225,10 +278,32 @@ final class KitWorkContext: StepContext, @unchecked Sendable {
     async throws -> Int32
   {
     try await ChildProgram.run(
-      executable, arguments: arguments, environment: environment, in: treeFolder)
+      executable, arguments: arguments, environment: environment,
+      in: treeFolder ?? FileManager.default.temporaryDirectory)
   }
 
   func refuse(_ message: String) -> any Error { Refusal(message) }
+
+  /// Declared when it's planned: nothing more when it's built.
+  func process(ready: Bool, stop: JSONValue?) async throws {}
+
+  func started(_ path: String, pid: Int32) async throws {
+    _ = try await peer.request("started", ["path": .string(path), "pid": .number(Double(pid))])
+  }
+
+  func ready() async throws {
+    _ = try await peer.request("ready", [:])
+  }
+
+  func belongsTo(_ pids: [Int32], process: Int) async throws {
+    _ = try await peer.request(
+      "belongs-to",
+      ["pids": .array(pids.map { .number(Double($0)) }), "process": .number(Double(process))])
+  }
+
+  func setAside(_ path: String) async throws {
+    _ = try await peer.request("set-aside", ["path": .string(path)])
+  }
 }
 
 /// A program the work starts, in its own sandbox (the handler's), inheriting its output.

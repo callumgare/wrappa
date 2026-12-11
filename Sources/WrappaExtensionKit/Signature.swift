@@ -27,6 +27,16 @@ public struct Signature: Sendable {
   /// The answer to the protocol's `signature` action
   /// (docs/extensions/extension-protocol.md § "Signatures").
   public var json: JSONValue {
+    var signature: [String: JSONValue] = [
+      "options": optionsSchema, "arguments": argumentsSchema,
+      "used-in": .array(Use.allCases.filter(usedIn.contains).map { .string($0.rawValue) }),
+    ]
+    if let returns { signature["returns"] = returns.json }
+    return .object(signature)
+  }
+
+  /// Its options, an object with a property for each: also a mount type's `settings`.
+  package var optionsSchema: JSONValue {
     var properties: [String: JSONValue] = [:]
     var required: [JSONValue] = []
     for option in options {
@@ -36,6 +46,14 @@ public struct Signature: Sendable {
       properties[option.name] = .object(schema)
       if option.required { required.append(.string(option.name)) }
     }
+    return [
+      "type": "object", "properties": .object(properties), "required": .array(required),
+      "additionalProperties": false,
+    ]
+  }
+
+  /// Its arguments, a list of each in order.
+  package var argumentsSchema: JSONValue {
     var arguments: [String: JSONValue] = ["type": "array"]
     let fixed = self.arguments.filter { !$0.variadic && $0.role == .argument }
     arguments["prefixItems"] = .array(fixed.map(\.schema.json))
@@ -45,25 +63,22 @@ public struct Signature: Sendable {
     } else {
       arguments["maxItems"] = .number(Double(fixed.count))
     }
-    var signature: [String: JSONValue] = [
-      "options": [
-        "type": "object", "properties": .object(properties), "required": .array(required),
-        "additionalProperties": false,
-      ],
-      "arguments": .object(arguments),
-      "used-in": .array(Use.allCases.filter(usedIn.contains).map { .string($0.rawValue) }),
-    ]
-    if let returns { signature["returns"] = returns.json }
-    return .object(signature)
+    return .object(arguments)
+  }
+
+  /// The signature a kit type's declarations make, by the name it's asked under.
+  package static func declared(
+    by value: Any, name: String, usedIn: Set<Use> = [.build, .launch], returns: Schema? = nil
+  ) -> Signature {
+    Signature(
+      keyword: name, slots: SlotFilling.slots(of: value).map(\.declaration), usedIn: usedIn,
+      returns: returns)
   }
 }
 
 extension WrappaInstruction {
   /// The instruction's signature, read from its declarations.
   public static var signature: Signature {
-    let slots = Mirror(reflecting: Self()).children.compactMap {
-      ($0.value as? any DeclaredSlot)?.declaration
-    }
-    return Signature(keyword: keyword, slots: slots, usedIn: usableIn, returns: returns)
+    .declared(by: Self(), name: keyword, usedIn: usableIn, returns: returns)
   }
 }

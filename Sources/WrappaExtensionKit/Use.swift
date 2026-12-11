@@ -44,20 +44,38 @@ extension WrappaInstruction {
     -> Self
   {
     let instruction = Self()
-    let slots = Mirror(reflecting: instruction).children.compactMap {
-      $0.value as? any DeclaredSlot
-    }
+    try SlotFilling.fill(instruction, from: use, unknowns: unknowns, subject: keyword)
+    return instruction
+  }
+
+  /// Whether a value is `{"unknown": "<source text>"}`.
+  package static func isUnknown(_ value: JSONValue) -> Bool { SlotFilling.isUnknown(value) }
+}
+
+/// Sets a kit type's declared options and arguments from a use, checked against its
+/// declarations: an instruction's, and any other kit type's (a tool's, a mount type's
+/// settings, a watchable's arguments). `subject` is what messages name it by.
+package enum SlotFilling {
+  /// The slots a value of a kit type declares, in order.
+  package static func slots(of value: Any) -> [any DeclaredSlot] {
+    Mirror(reflecting: value).children.compactMap { $0.value as? any DeclaredSlot }
+  }
+
+  /// Sets a fresh value's slots from a use.
+  package static func fill(
+    _ value: Any, from use: InstructionUse, unknowns: Bool = false, subject: String
+  ) throws(UseProblems) {
+    let slots = slots(of: value)
     var problems: [UseProblem] = []
     setOptions(
       use.options, on: slots.filter { $0.declaration.role == .option }, unknowns: unknowns,
-      &problems)
+      subject: subject, &problems)
     setArguments(
       use.arguments, on: slots.filter { $0.declaration.role != .option }, unknowns: unknowns,
-      &problems)
+      subject: subject, &problems)
     if !problems.isEmpty {
       throw UseProblems(problems: problems)
     }
-    return instruction
   }
 
   /// Whether a value is `{"unknown": "<source text>"}`.
@@ -70,14 +88,14 @@ extension WrappaInstruction {
 
   private static func setOptions(
     _ given: [InstructionUse.GivenOption], on slots: [any DeclaredSlot], unknowns: Bool,
-    _ problems: inout [UseProblem]
+    subject: String, _ problems: inout [UseProblem]
   ) {
     var byName: [String: [(Int, JSONValue?)]] = [:]
     for (index, option) in given.enumerated() {
       guard slots.contains(where: { $0.declaration.name == option.name }) else {
         problems.append(
           UseProblem(
-            check: "unknown-option", message: "\(keyword) has no option --\(option.name)",
+            check: "unknown-option", message: "\(subject) has no option --\(option.name)",
             option: index))
         continue
       }
@@ -90,7 +108,7 @@ extension WrappaInstruction {
         if declaration.required && declaration.schema.type != "boolean" {
           problems.append(
             UseProblem(
-              check: "missing-option", message: "\(keyword) needs --\(declaration.name)"))
+              check: "missing-option", message: "\(subject) needs --\(declaration.name)"))
         }
         continue
       }
@@ -167,7 +185,7 @@ extension WrappaInstruction {
 
   private static func setArguments(
     _ given: [JSONValue], on slots: [any DeclaredSlot], unknowns: Bool,
-    _ problems: inout [UseProblem]
+    subject: String, _ problems: inout [UseProblem]
   ) {
     var index = 0
     for slot in slots {
@@ -193,7 +211,7 @@ extension WrappaInstruction {
           problems.append(
             UseProblem(
               check: "wrong-argument-count",
-              message: "\(keyword) needs \(declaration.name)", argument: index))
+              message: "\(subject) needs \(declaration.name)", argument: index))
         }
         continue
       }
@@ -215,7 +233,7 @@ extension WrappaInstruction {
         UseProblem(
           check: "wrong-argument-count",
           message:
-            "\(keyword) takes \(index) argument\(index == 1 ? "" : "s"), given \(given.count)",
+            "\(subject) takes \(index) argument\(index == 1 ? "" : "s"), given \(given.count)",
           argument: index))
     }
   }

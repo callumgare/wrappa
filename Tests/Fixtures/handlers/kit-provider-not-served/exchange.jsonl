@@ -1,4 +1,4 @@
 {"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
 {"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
-{"→": {"type": "request", "id": "m1", "provider": "unpacker", "action": "match", "phase": "plan", "name": "data.cab", "file": "$WORK/data.cab"}}
+{"→": {"type": "request", "id": "m1", "provider": "frobnicator", "action": "match", "phase": "plan", "name": "data.cab", "file": "$WORK/data.cab"}}
 {"←": {"type": "response", "id": "m1", "error": {"$any": true}, "matches": {"$absent": true}}}

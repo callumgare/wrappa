@@ -21,11 +21,19 @@ package struct HandlerServer: Sendable {
   package let revision: String?
   /// Whether it serves one type alone, whatever name it's registered under.
   let alone: Bool
+  /// The watches it's answering, which an `unwatch` ends.
+  let watches = Watches()
 
   /// A program's types (`WrappaHandlerProgram`), each answering its own provider and name.
   package init(program: any WrappaHandlerProgram.Type) {
-    handlers = program.handlers
-    revision = program.revision
+    self.init(handlers: program.handlers, revision: program.revision)
+  }
+
+  /// Types answering each its own provider and name: a program's, or a caller's
+  /// in-process ones (docs/swift-api.md § "In-process handlers").
+  package init(handlers: [any WrappaHandler.Type], revision: String?) {
+    self.handlers = handlers
+    self.revision = revision
     alone = false
   }
 
@@ -34,6 +42,16 @@ package struct HandlerServer: Sendable {
     handlers = [handler]
     revision = handler.revision
     alone = true
+  }
+
+  /// Whether it has a type serving a provider and name.
+  package func serves(_ provider: Provider, name: String?) -> Bool {
+    (try? handler(for: provider, name: name)) != nil
+  }
+
+  /// A response was sent, so a watch waiting to follow its unwatch's may be answered.
+  package func didSend(responseTo id: String) {
+    watches.didSend(id)
   }
 
   /// The reply to wrappa's `hello`: the best version both speak, or a refusal.
@@ -64,10 +82,26 @@ package struct HandlerServer: Sendable {
       throw Refusal("a request of wrappa's names its provider")
     }
     let type = try handler(for: provider, name: request.name)
-    if let instruction = type as? any WrappaInstruction.Type {
+    switch type {
+    case let instruction as any WrappaInstruction.Type:
       return try await Self.answer(instruction, request, peer: peer)
+    case let tool as any WrappaTool.Type:
+      return try await Self.answer(tool, request)
+    case let watchable as any WrappaWatchable.Type:
+      return try await Self.answer(watchable, request, peer: peer, watches: watches)
+    case let mountType as any WrappaMountType.Type:
+      return try await Self.answer(mountType, request, peer: peer)
+    case let editor as any WrappaEditor.Type:
+      return try await Self.answer(editor, request, peer: peer)
+    case let unpacker as any WrappaUnpacker.Type:
+      return try await Self.answer(unpacker, request, peer: peer)
+    case let scheme as any WrappaPathScheme.Type:
+      return try await Self.answer(scheme, request, peer: peer)
+    case let runner as any WrappaCommandRunner.Type:
+      return try await Self.answer(runner, request, peer: peer)
+    default:
+      throw Refusal("this program serves no \(provider)")
     }
-    throw Refusal("this program serves no \(provider)")
   }
 
   private static func answer<Instruction: WrappaInstruction>(
@@ -76,11 +110,55 @@ package struct HandlerServer: Sendable {
     try await InstructionServer<Instruction>().answer(request, peer: peer)
   }
 
+  private static func answer<Tool: WrappaTool>(_ type: Tool.Type, _ request: HandlerRequest)
+    async throws -> [String: JSONValue]
+  {
+    try await ToolServer<Tool>().answer(request)
+  }
+
+  private static func answer<Watchable: WrappaWatchable>(
+    _ type: Watchable.Type, _ request: HandlerRequest, peer: any HandlerPeer, watches: Watches
+  ) async throws -> [String: JSONValue] {
+    try await WatchableServer<Watchable>(watches: watches).answer(request, peer: peer)
+  }
+
+  private static func answer<MountType: WrappaMountType>(
+    _ type: MountType.Type, _ request: HandlerRequest, peer: any HandlerPeer
+  ) async throws -> [String: JSONValue] {
+    try await MountTypeServer<MountType>().answer(request, peer: peer)
+  }
+
+  private static func answer<Editor: WrappaEditor>(
+    _ type: Editor.Type, _ request: HandlerRequest, peer: any HandlerPeer
+  ) async throws -> [String: JSONValue] {
+    try await EditorServer<Editor>().answer(request, peer: peer)
+  }
+
+  private static func answer<Unpacker: WrappaUnpacker>(
+    _ type: Unpacker.Type, _ request: HandlerRequest, peer: any HandlerPeer
+  ) async throws -> [String: JSONValue] {
+    try await UnpackerServer<Unpacker>().answer(request, peer: peer)
+  }
+
+  private static func answer<Scheme: WrappaPathScheme>(
+    _ type: Scheme.Type, _ request: HandlerRequest, peer: any HandlerPeer
+  ) async throws -> [String: JSONValue] {
+    try await PathSchemeServer<Scheme>().answer(request, peer: peer)
+  }
+
+  private static func answer<Runner: WrappaCommandRunner>(
+    _ type: Runner.Type, _ request: HandlerRequest, peer: any HandlerPeer
+  ) async throws -> [String: JSONValue] {
+    try await CommandRunnerServer<Runner>().answer(request, peer: peer)
+  }
+
   /// The type serving a provider and name.
   private func handler(for provider: Provider, name: String?) throws -> any WrappaHandler.Type {
     let ofProvider = handlers.filter { Self.provider(of: $0) == provider }
     guard !ofProvider.isEmpty else { throw Refusal("this program serves no \(provider)") }
-    if alone { return ofProvider[0] }
+    // An unpacker, an editor and a command runner register no name: an unpacker's
+    // `match` has a `name` of its own, the archive's.
+    if alone || !provider.registersNames { return ofProvider[0] }
     guard
       let found = ofProvider.first(where: { type in
         Self.name(of: type).map { $0.uppercased() == name?.uppercased() } ?? (name == nil)
@@ -91,14 +169,30 @@ package struct HandlerServer: Sendable {
     return found
   }
 
-  static func provider(of type: any WrappaHandler.Type) -> Provider? {
-    if type is any WrappaInstruction.Type { return .instruction }
-    return nil
+  package static func provider(of type: any WrappaHandler.Type) -> Provider? {
+    switch type {
+    case is any WrappaInstruction.Type: .instruction
+    case is any WrappaTool.Type: .tool
+    case is any WrappaWatchable.Type: .watchable
+    case is any WrappaMountType.Type: .mountType
+    case is any WrappaEditor.Type: .editor
+    case is any WrappaUnpacker.Type: .unpacker
+    case is any WrappaPathScheme.Type: .pathScheme
+    case is any WrappaCommandRunner.Type: .commandRunner
+    default: nil
+    }
   }
 
   /// The name a type serves, for a provider whose registrations have names.
-  static func name(of type: any WrappaHandler.Type) -> String? {
-    (type as? any WrappaInstruction.Type)?.keyword
+  package static func name(of type: any WrappaHandler.Type) -> String? {
+    switch type {
+    case let instruction as any WrappaInstruction.Type: instruction.keyword
+    case let tool as any WrappaTool.Type: tool.name
+    case let watchable as any WrappaWatchable.Type: watchable.keyword
+    case let mountType as any WrappaMountType.Type: mountType.name
+    case let scheme as any WrappaPathScheme.Type: scheme.name
+    default: nil
+    }
   }
 
   /// An error's text, as a response's `error` gives it.
@@ -148,7 +242,8 @@ struct InstructionServer<Instruction: WrappaInstruction> {
       Self.use(options: options, arguments: arguments), unknowns: true)
     let folder = context?["folder"]?.stringValue.map { URL(fileURLWithPath: $0) }
     let recorder = KitRecordingContext(
-      phase: linting ? .lint : .plan, usedIn: usedIn, folder: folder)
+      phase: linting ? .lint : .plan, usedIn: usedIn, folder: folder,
+      isProcess: request.properties["process"] != nil)
     let reads = UnknownReads()
     // A task of its own, which reading a value not known yet cancels.
     let failure: (any Error)? = await Task {
