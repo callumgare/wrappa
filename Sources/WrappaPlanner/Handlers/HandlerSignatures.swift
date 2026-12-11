@@ -104,11 +104,14 @@ struct WatchableSignature: Sendable {
   var maximum: Int? { rest == nil ? arguments.count : nil }
 }
 
-/// A `REGISTER MOUNT-TYPE` or `REGISTER WATCHABLE` as the pre-pass read it: its program,
-/// and its signature, or why it has none.
+/// A `REGISTER MOUNT-TYPE`, `REGISTER WATCHABLE` or `REGISTER TOOL` as the pre-pass read
+/// it: its program, and its signature, or why it has none.
 enum HandlerRegistration: Sendable {
   case mountType(HandlerImplementation, MountTypeSignature)
   case watchable(HandlerImplementation, WatchableSignature)
+  /// A tool's: its options and arguments as a code instruction's are, and `returns`
+  /// (docs/extensions/extension-protocol.md § "Tools").
+  case tool(HandlerImplementation, CodeSignature)
   /// No signature: the program is missing, or gave none, or one wrappa can't read. A
   /// plan reaching a use of it fails there, with why.
   case unsigned(HandlerImplementation?, Problem)
@@ -117,7 +120,8 @@ enum HandlerRegistration: Sendable {
 
   var implementation: HandlerImplementation? {
     switch self {
-    case .mountType(let implementation, _), .watchable(let implementation, _):
+    case .mountType(let implementation, _), .watchable(let implementation, _),
+      .tool(let implementation, _):
       implementation
     case .unsigned(let implementation, _): implementation
     case .failed: nil
@@ -126,15 +130,16 @@ enum HandlerRegistration: Sendable {
 }
 
 extension Program {
-  /// Each `REGISTER MOUNT-TYPE` and `REGISTER WATCHABLE` in the files, at any depth, whose
-  /// programs say their signatures.
+  /// Each `REGISTER MOUNT-TYPE`, `REGISTER WATCHABLE` and `REGISTER TOOL` in the files, at
+  /// any depth, whose programs say their signatures.
   func signedRegisters() -> [(file: Int, node: Node, point: String)] {
     var found: [(Int, Node, String)] = []
     func walk(_ nodes: [Node], _ file: Int, _ depth: Int) {
       guard depth <= Binder.deepest else { return }
       for node in nodes {
         let words = node.keyword.split(separator: " ").map { $0.uppercased() }
-        if words.count == 2, words[0] == "REGISTER", ["MOUNT-TYPE", "WATCHABLE"].contains(words[1])
+        if words.count == 2, words[0] == "REGISTER",
+          ["MOUNT-TYPE", "WATCHABLE", "TOOL"].contains(words[1])
         {
           found.append((file, node, words[1]))
         }
@@ -205,8 +210,10 @@ extension Program {
     at location: SourceLocation, _ request: PlanningRequest
   ) async -> (HandlerRegistration, Problem?) {
     let isMount = point == "MOUNT-TYPE"
-    let name = isMount ? written : written.uppercased()
-    let what = isMount ? "the mount type \(name)" : "the watchable \(name)"
+    let isTool = point == "TOOL"
+    let name = isMount || isTool ? written : written.uppercased()
+    let what =
+      isMount ? "the mount type \(name)" : isTool ? "the tool \(name)" : "the watchable \(name)"
     guard let handlers = request.handlers else {
       return (
         .unsigned(
@@ -219,10 +226,13 @@ extension Program {
     }
     do {
       let answer = try await handlers.ask(
-        implementation, provider: isMount ? .mountType : .watchable, action: "signature",
-        phase: .lint, name: name, properties: [:])
+        implementation, provider: isMount ? .mountType : isTool ? .tool : .watchable,
+        action: "signature", phase: .lint, name: name, properties: [:])
       guard let json = answer["signature"] else {
         throw SignatureUnreadable("it answered with no signature")
+      }
+      if isTool {
+        return toolRegistration(implementation, json, what: what, at: location)
       }
       if isMount {
         let signature = try MountTypeSignature(json: json)

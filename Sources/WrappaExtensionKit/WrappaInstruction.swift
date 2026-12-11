@@ -105,8 +105,8 @@ public protocol StepContext: Sendable {
   func process(ready: Bool, stop: JSONValue?) async throws
 
   /// From the work of a step that's a process: the program it started, by its path on
-  /// this Mac and its pid (docs/extensions/extension-protocol.md § "`started`: the
-  /// process's program").
+  /// this Mac and its pid
+  /// (docs/extensions/extension-protocol.md § "`started`: the process's program").
   func started(_ path: String, pid: Int32) async throws
 
   /// From the work of a `START`'s step that declared `ready`: the process is ready

@@ -101,7 +101,8 @@ struct Frame {
     }
     if !signatureOpen || watcherSeen { return "a PARAM comes before every other node of its block" }
     // docs/cli.md § "What it checks" - a runner's PARAMs are only options, and none RUN or
-    // START has; a module's are of no handle's kind, and none named checksum, format or help.
+    // START has; a module's are of no handle's kind, and none named checksum, format, help
+    // or allow-path (docs/cli.md § "wrappa module" - nor a module a param of their names).
     if point == "COMMAND-RUNNER" {
       if !param.options.keys.contains("option") {
         return "a command runner's PARAMs are options: give it --option"
@@ -111,7 +112,7 @@ struct Frame {
       }
     }
     if isFile {
-      if let name = param.name, ["checksum", "format", "help"].contains(name) {
+      if let name = param.name, ["checksum", "format", "help", "allow-path"].contains(name) {
         return "a module's PARAM can't be named \(name), which USE or wrappa module takes"
       }
       if let kind = param.options["kind"].flatMap { $0 }, Schema.HandleKind(rawValue: kind) != nil {
@@ -135,6 +136,9 @@ struct Frame {
       return "a \(words[0]) is never inside an IF, a FOR, a REPEAT, a WHILE or a TRY"
     }
     if words[0] == "LAYER-HINT" && inLayerHint { return "a LAYER-HINT is never in another" }
+    if keyword.name == "REGISTER TOOL" && !isFile {
+      return "a REGISTER TOOL is written only at a file's top level, outside every block"
+    }
     if words[0] == "BREAK" && !inLoop {
       return "BREAK leaves the loop around it, a FOR, REPEAT or WHILE, and there's none"
     }

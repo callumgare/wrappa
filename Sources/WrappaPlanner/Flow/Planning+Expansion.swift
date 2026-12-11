@@ -38,6 +38,9 @@ extension Planning {
       planCodeRegister(node)
       return
     }
+    // docs/extensions/extension-points.md § "REGISTER TOOL" - a tool runs outside any
+    // build, so a build has nothing to plan for it; its signature was asked by the pre-pass.
+    if keyword.name == "REGISTER TOOL" { return }
     guard keyword.name == "REGISTER INSTRUCTION" else {
       problems.append(
         Problem(
@@ -381,19 +384,5 @@ extension Planning {
       return false
     }
     return walk(start) ? path : nil
-  }
-}
-
-extension Planning {
-  /// A name's key as a message says it: `const.dir`, the instruction `INNER`, the handle
-  /// `server`.
-  static func shown(_ key: String) -> String {
-    if let range = key.range(of: "instruction.") {
-      return "the instruction " + key[..<range.lowerBound] + key[range.upperBound...]
-    }
-    if let range = key.range(of: "handle.") {
-      return "the handle " + key[..<range.lowerBound] + key[range.upperBound...]
-    }
-    return key
   }
 }

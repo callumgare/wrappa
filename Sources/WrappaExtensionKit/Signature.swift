@@ -66,6 +66,18 @@ public struct Signature: Sendable {
     return .object(arguments)
   }
 
+  /// Slots alone, as a tool's signature has them, for their schemas.
+  package init(slots: [SlotDeclaration]) {
+    self.init(keyword: "", slots: slots, usedIn: [.build, .launch], returns: nil)
+  }
+
+  package init(keyword: String, slots: [SlotDeclaration], usedIn: Set<Use>, returns: Schema?) {
+    self.keyword = keyword
+    self.slots = slots
+    self.usedIn = usedIn
+    self.returns = returns
+  }
+
   /// The signature a kit type's declarations make, by the name it's asked under.
   package static func declared(
     by value: Any, name: String, usedIn: Set<Use> = [.build, .launch], returns: Schema? = nil

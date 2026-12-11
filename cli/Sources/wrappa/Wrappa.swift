@@ -20,16 +20,6 @@ protocol WrappaRunnable: ParsableCommand {
   func execute() async throws
 }
 
-/// What a command that isn't written yet does: says so, and fails.
-protocol NotImplemented: WrappaRunnable {}
-
-extension NotImplemented {
-  func execute() async throws {
-    FileHandle.standardError.write(Data("error: not implemented\n".utf8))
-    throw ExitCode(ExitCodes.failed)
-  }
-}
-
 /// The options `lint`, `plan` and `build` share (docs/cli.md § "wrappa plan").
 struct PlanningOptions: ParsableArguments {
   @Argument(help: "The Wrappfile.") var wrappfile: String
@@ -365,26 +355,5 @@ struct Hash: WrappaRunnable {
   func execute() async throws {
     let checksum = try await reportingFailure { try await Checksum.of(absolute(path)) }
     print(checksum)
-  }
-}
-
-/// Its arguments pass through untouched: the module's params come before the tool's
-/// name, and what follows is parsed by the tool's own signature (docs/cli.md § "wrappa module").
-struct Module: WrappaRunnable {
-  static let configuration = CommandConfiguration(abstract: "Runs a module's tool.")
-  @Argument(parsing: .captureForPassthrough) var arguments: [String] = []
-
-  func execute() async throws {
-    // Passing everything through swallows `--help`, so `wrappa module --help` is
-    // answered here; a tool's own `--help` comes after the module and the tool.
-    if let first = arguments.first, first == "--help" || first == "-h" {
-      print(Module.helpMessage())
-      return
-    }
-    if arguments.isEmpty {
-      throw ValidationError("missing module")
-    }
-    FileHandle.standardError.write(Data("error: not implemented\n".utf8))
-    throw ExitCode(ExitCodes.failed)
   }
 }

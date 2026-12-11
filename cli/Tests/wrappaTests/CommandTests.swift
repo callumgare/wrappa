@@ -115,22 +115,8 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
   return nil
 }
 
-/// Every command in docs/cli.md exists, and isn't written yet.
+/// The command lines every command refuses, and what they all share.
 @Suite struct CommandTests {
-  #if !M5G_PENDING
-    static let commands: [[String]] = [
-      ["module", "wine", "audit", "--format", "json"]
-    ]
-
-    /// @see docs/cli.md § "The `wrappa` CLI" - exit code 1 for a command that failed.
-    @Test(arguments: commands)
-    func eachCommandSaysItIsNotImplemented(arguments: [String]) throws {
-      let ran = try wrappa(arguments)
-      #expect(ran.status == 1)
-      #expect(ran.errorOutput == "error: not implemented\n")
-    }
-  #endif
-
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong.
   @Test(arguments: [
     ["frobnicate"], ["clean", "everything"], ["store", "list", "--bogus"], ["lint", "--bogus"],

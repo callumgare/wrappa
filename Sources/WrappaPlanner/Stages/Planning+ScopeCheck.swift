@@ -274,6 +274,14 @@ extension Planning {
     case "REGISTER MOUNT-TYPE", "REGISTER WATCHABLE":
       checkSignedRegistration(keyword.name, syntax, file: file, names: &names)
       return
+    case "REGISTER TOOL":
+      // docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is registered as an
+      // instruction's is, so one file's two of a name are declared twice.
+      if let name = syntax.firstPlainWord?.literal {
+        declare(
+          "tool." + name, file: file, at: syntax.location, names: &names, what: "the tool \(name)")
+      }
+      return
     case "REGISTER PATH-SCHEME", "REGISTER UNPACKER", "REGISTER COMMAND-RUNNER":
       checkReads(syntax, file: file, names: names, params: params)
       checkRegistration(keyword, node, file: file, names: &names)
@@ -386,13 +394,4 @@ extension Planning {
   static let treeKeywords: Set<String> = [
     "ADD", "RUN", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT",
   ]
-}
-
-/// A custom instruction registered with a block, as the scope check found it: its body, its
-/// file, and the names and params where it's defined.
-struct ScopeDefinition {
-  var node: BoundNode
-  var file: Int
-  var names: NameTable
-  var params: Set<String>
 }

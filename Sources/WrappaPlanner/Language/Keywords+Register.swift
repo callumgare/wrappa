@@ -11,10 +11,10 @@ extension Keyword {
   /// A `REGISTER` keyword's: written where a stage's instructions are, and declaring.
   private static func register(
     _ point: String, _ forms: [KeywordForm], body: BodyRule = .context(.handler),
-    milestone: String = "M3"
+    contexts: Set<ContextKind> = ContextKind.build, milestone: String = "M3"
   ) -> Keyword {
     Keyword(
-      name: "REGISTER " + point, contexts: ContextKind.build, forms: forms, body: body,
+      name: "REGISTER " + point, contexts: contexts, forms: forms, body: body,
       declares: true, milestone: milestone)
   }
 
@@ -85,7 +85,10 @@ extension Keyword {
   static let registerMountType = register(
     "MOUNT-TYPE", [line([.argument("name")]) { _ in true }], body: .none)
 
-  static let registerTool = register("TOOL", [line([.argument("name")]) { _ in true }], body: .none)
+  /// docs/extensions/extension-points.md § "REGISTER TOOL" - registered at a file's top
+  /// level, as a tool belongs to the module, not to a stage or a build.
+  static let registerTool = register(
+    "TOOL", [line([.argument("name")]) { _ in true }], body: .none, contexts: [.topLevel])
 
   static let registerWatchable = register(
     "WATCHABLE", [line([.argument("keyword")]) { _ in true }], body: .none)

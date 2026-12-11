@@ -213,24 +213,22 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER EDITOR ./e") == ["missing-option@1"])
   }
 
-  #if M5G_PENDING
-    /// @see docs/cli.md § "wrappa module" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them, nor a module a param of their names
-    @Test func aModulesParamIsntNamedWhatWrappaModuleTakes() {
-      #expect(bound("PARAM allow-path --option") == ["wrong-context@1"])
-      #expect(bound("PARAM help\nPARAM format") == ["wrong-context@1", "wrong-context@2"])
-    }
+  /// @see docs/cli.md § "wrappa module" - --format, --help and --allow-path are wrappa's, so a tool can't declare any of them, nor a module a param of their names
+  @Test func aModulesParamIsntNamedWhatWrappaModuleTakes() {
+    #expect(bound("PARAM allow-path --option") == ["wrong-context@1"])
+    #expect(bound("PARAM help\nPARAM format") == ["wrong-context@1", "wrong-context@2"])
+  }
 
-    /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - it's registered at a file's top level; one registered anywhere else (a stage, a block) fails lint
-    @Test func aToolIsRegisteredAtAFilesTopLevel() {
-      #expect(bound("REGISTER TOOL audit bin/tools") == [])
-      #expect(bound("STAGE s\n  REGISTER TOOL audit bin/tools\nEND") == ["wrong-context@2"])
-      #expect(bound("LAUNCH\n  REGISTER TOOL audit bin/tools\nEND") == ["wrong-context@2"])
-      #expect(
-        bound("REGISTER INSTRUCTION X\n  REGISTER TOOL audit bin/tools\nEND") == [
-          "wrong-context@2"
-        ])
-    }
-  #endif
+  /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - it's registered at a file's top level; one registered anywhere else (a stage, a block) fails lint
+  @Test func aToolIsRegisteredAtAFilesTopLevel() {
+    #expect(bound("REGISTER TOOL audit bin/tools") == [])
+    #expect(bound("STAGE s\n  REGISTER TOOL audit bin/tools\nEND") == ["wrong-context@2"])
+    #expect(bound("LAUNCH\n  REGISTER TOOL audit bin/tools\nEND") == ["wrong-context@2"])
+    #expect(
+      bound("REGISTER INSTRUCTION X\n  REGISTER TOOL audit bin/tools\nEND") == [
+        "wrong-context@2"
+      ])
+  }
 
   /// @see docs/wrappfile/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
   @Test func aLoopsBodyMaySet() {
