@@ -64,6 +64,7 @@ docs under `docs/` (though some of those are also published; see
 | CLI reference | **`wrappa --experimental-dump-help` → `Tools/gen-cli-docs`**, a small Swift executable that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrappfile reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
+| Hosting | **Cloudflare**, deployed with the `cf` CLI (`cf build`, `cf deploy`) to **`wrappa.cals.cafe`** (decided 2026-12-11, Callum) | `website/` |
 
 Why this split: the API reference and the article text that names symbols stay
 in DocC, where a renamed type breaks the build. Everything a Wrappfile author
