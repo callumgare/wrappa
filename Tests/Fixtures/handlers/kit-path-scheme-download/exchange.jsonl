@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "p1", "provider": "path-scheme", "action": "download", "phase": "build", "name": "mem", "path": "mem://files/patch.txt", "temp": "$WORK/temp", "granted": {"network-access": [{"url": "https://mem.example.com/"}]}}}
+{"←": {"type": "response", "id": "p1", "error": {"$absent": true}, "path": "$WORK/temp/patch.txt"}}

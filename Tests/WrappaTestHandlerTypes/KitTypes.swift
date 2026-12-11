@@ -27,9 +27,26 @@ import WrappaExtensionKit
 
 public struct TestHandlerProgram: WrappaHandlerProgram {
   public static let revision: String? = "test-handler-1"
-  public static let handlers: [any WrappaHandler.Type] = [
-    InstallFonts.self, Greet.self, ChildDescriptor.self,
-  ]
+  public static let handlers: [any WrappaHandler.Type] =
+    [InstallFonts.self, Greet.self, ChildDescriptor.self, Mark.self] + providerTypes
+}
+
+public struct Mark: WrappaInstruction {
+  public static let keyword = "MARK"
+  public static let usableIn: Set<Use> = [.build]
+  public static let revision: String? = "test-handler-1"
+
+  @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+
+  public init() {}
+
+  public func body(_ step: any StepContext) async throws {
+    let file = file
+    try await step.work("mark \(file)") {
+      try "marked".write(
+        to: try step.tree().appending(path: file), atomically: true, encoding: .utf8)
+    }
+  }
 }
 
 public struct InstallFonts: WrappaInstruction {

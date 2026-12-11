@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "d1", "provider": "command-runner", "action": "describe", "phase": "plan", "command": "count 3", "options": [], "process": {"started-by": "START", "as": "counter"}, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "d1", "error": {"$absent": true}, "steps": [{"execute": {"$any": true}, "label": "count to 3", "process": true, "ready": true, "stop": {"stop": "count"}}]}}
+{"→": {"type": "request", "id": "d2", "provider": "command-runner", "action": "describe", "phase": "plan", "command": "count 3", "options": [], "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "d2", "error": {"$absent": true}, "steps": [{"execute": {"$any": true}, "label": "count to 3", "process": {"$absent": true}, "stop": {"$absent": true}}]}}

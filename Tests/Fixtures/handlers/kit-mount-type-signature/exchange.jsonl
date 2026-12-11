@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "s1", "provider": "mount-type", "action": "signature", "phase": "lint", "name": "scratch"}}
+{"←": {"type": "response", "id": "s1", "error": {"$absent": true}, "signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}, "size": {"type": "integer", "default": 1}}, "required": ["target"]}, "used-in": ["build", "launch"], "replaces-target": false}}}

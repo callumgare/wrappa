@@ -1,0 +1,5 @@
+{"errors": [
+  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 2}},
+  {"check": "reserved-option", "at": {"file": "Wrappfile", "line": 3}},
+  {"check": "reserved-option", "at": {"file": "Wrappfile", "line": 4}}
+]}

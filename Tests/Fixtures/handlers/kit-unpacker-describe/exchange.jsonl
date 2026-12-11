@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "u1", "provider": "unpacker", "action": "describe", "phase": "build", "source": "$WORK/temp/data.tst", "destination": "Resources/data/", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "u1", "error": {"$absent": true}, "steps": [{"execute": {"$any": true}, "label": "unpack $WORK/temp/data.tst", "needs": {"fs-access": [{"program": "ditto"}]}}]}}

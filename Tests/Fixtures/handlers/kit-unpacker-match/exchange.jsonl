@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "u1", "provider": "unpacker", "action": "match", "phase": "plan", "file": "$WORK/temp/data.tst", "name": "data.tst"}}
+{"←": {"type": "response", "id": "u1", "error": {"$absent": true}, "matches": true}}
+{"→": {"type": "request", "id": "u2", "provider": "unpacker", "action": "match", "phase": "build", "file": "$WORK/temp/data.zip", "name": "data.zip"}}
+{"←": {"type": "response", "id": "u2", "error": {"$absent": true}, "matches": false}}

@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Tools\" - run is sent once, with what the person or caller gave, checked against the signature",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses or fails the request"
+  ],
+  "about": "A run the tool's declarations don't take, an option it doesn't have, is answered with an error naming it, and its run isn't called.",
+  "do": "kit"
+}

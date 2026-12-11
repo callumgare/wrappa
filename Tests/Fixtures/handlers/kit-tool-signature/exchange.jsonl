@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "g1", "provider": "tool", "action": "signature", "phase": "lint", "name": "echo"}}
+{"←": {"type": "response", "id": "g1", "error": {"$absent": true}, "signature": {"options": {"type": "object", "properties": {"shout": {"type": "boolean", "default": false}}, "additionalProperties": false}, "arguments": {"type": "array", "prefixItems": [{"type": "string"}], "minItems": 1, "maxItems": 1}, "returns": {"type": "string"}, "used-in": {"$absent": true}}}}

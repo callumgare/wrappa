@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "x1", "provider": "command-runner", "action": "stop", "phase": "build", "input": {"stop": "count"}, "pid": 4182}}
+{"←": {"type": "response", "id": "x1", "error": {"$absent": true}}}

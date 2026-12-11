@@ -1,0 +1,8 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "c1", "provider": "command-runner", "action": "resolve", "phase": "plan", "command": "shout hello", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "c1", "error": {"$absent": true}, "command": "echo HELLO", "handle": {"$absent": true}}}
+{"→": {"type": "request", "id": "c2", "provider": "command-runner", "action": "resolve", "phase": "plan", "command": "count 3", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "c2", "error": {"$absent": true}, "handle": true, "command": {"$absent": true}}}
+{"→": {"type": "request", "id": "c3", "provider": "command-runner", "action": "resolve", "phase": "plan", "command": "ls", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "c3", "error": {"$absent": true}, "command": null}}

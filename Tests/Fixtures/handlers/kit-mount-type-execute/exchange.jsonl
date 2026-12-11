@@ -1,0 +1,10 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan", "name": "scratch", "settings": {"target": "scratch"}, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "m1", "place": [{"execute": {"$capture": "place"}}], "remove": [{"execute": {"$capture": "remove"}}]}}
+{"→": {"type": "request", "id": "e1", "provider": "mount-type", "action": "execute", "phase": "build", "name": "scratch", "input": {"$ref": "place"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {"fs-access": [{"program": "/usr/bin/ditto"}]}}}
+{"←": {"type": "response", "id": "e1", "error": {"$absent": true}}}
+{"→": {"type": "request", "id": "e2", "provider": "mount-type", "action": "execute", "phase": "build", "name": "scratch", "input": {"$ref": "remove"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {}}}
+{"←": {"type": "response", "id": "e2", "error": {"$absent": true}}}
+{"→": {"type": "request", "id": "e3", "provider": "mount-type", "action": "execute", "phase": "build", "name": "scratch", "input": {"$ref": "remove"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {}}}
+{"←": {"type": "response", "id": "e3", "error": {"$matches": "scratch"}}}

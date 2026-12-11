@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "t1", "provider": "tool", "action": "run", "phase": "tool", "name": "echo", "options": [{"name": "shout"}], "arguments": ["hello"], "params": {"account": "alice"}, "temp": "$WORK/temp"}}
+{"←": {"type": "response", "id": "t1", "error": {"$absent": true}, "value": "HELLO alice, temp"}}
+{"→": {"type": "request", "id": "t2", "provider": "tool", "action": "run", "phase": "tool", "name": "echo", "options": [], "arguments": ["hello"], "params": {}, "temp": "$WORK/temp"}}
+{"←": {"type": "response", "id": "t2", "error": {"$absent": true}, "value": "hello nobody, temp"}}

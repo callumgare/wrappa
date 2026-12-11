@@ -1,0 +1,6 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "mem", "path": "mem://app/notes.txt", "use": "app", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "r1", "error": {"$absent": true}, "path": "Resources/notes.txt", "needs": {"$absent": true}}}
+{"→": {"type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "mem", "path": "mem://elsewhere/x", "use": "app", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "r2", "error": {"$absent": true}, "path": null}}

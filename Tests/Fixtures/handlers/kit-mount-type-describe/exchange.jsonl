@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "m1", "provider": "mount-type", "action": "describe", "phase": "plan", "name": "scratch", "settings": {"target": "SharedSupport/scratch"}, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
+{"←": {"type": "response", "id": "m1", "error": {"$absent": true}, "place": [{"execute": {"$any": true}, "label": "make scratch SharedSupport/scratch", "needs": {"fs-access": [{"program": "ditto"}]}}], "remove": [{"execute": {"$any": true}, "label": "remove scratch SharedSupport/scratch"}], "writes": ["SharedSupport/scratch"]}}

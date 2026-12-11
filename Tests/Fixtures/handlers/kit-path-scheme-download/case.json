@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - its download answers the file or folder it wrote in temp",
+    "docs/extensions/extension-protocol.md § \"The actions\" - a path scheme's download, given path, temp and granted, answers path: the file or folder it wrote in temp"
+  ],
+  "about": "A WrappaPathScheme sent download runs its download body's work, writing the file in temp, and answers its path.",
+  "do": "kit"
+}

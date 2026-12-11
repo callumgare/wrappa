@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"The actions\" - an editor's execute, when one of its execute steps runs, given input, tree, temp and granted",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - editors conform to WrappaEditor, with a body"
+  ],
+  "about": "Built, a WrappaEditor's execute step runs its body's work from the input its describe gave: with create, it makes the target, then edits it.",
+  "do": "kit"
+}

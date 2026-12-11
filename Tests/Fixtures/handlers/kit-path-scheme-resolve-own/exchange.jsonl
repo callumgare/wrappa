@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "r1", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "mem", "path": "mem://files/patch.txt", "use": "source", "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
+{"←": {"type": "response", "id": "r1", "error": {"$absent": true}, "path": "mem://files/patch.txt", "needs": {"network-access": [{"url": "https://mem.example.com/"}], "fs-access": [{"program": "ditto"}]}, "calls": []}}

@@ -19,12 +19,15 @@ private func lint(_ text: String) async throws -> [String] {
 
 /// What lint's planning finds, through the bound tree.
 @Suite struct LintPlanningTests {
-  /// @see docs/cli.md § "Check ids" - not-yet-supported, never silently
-  @Test func whatIsntPlannedYetIsSaidSo() async throws {
-    // A RUN's foreign option was the example until M5e: it's now a command runner's, or
-    // unknown-option (docs/extensions/extension-points.md § "Its options").
+  /// @see docs/modules/overview.md § "Importing" - it's written out, never worked out from a value
+  /// @see docs/cli.md § "Check ids" - not-written-out
+  @Test func aUsesPathIsWrittenOut() async throws {
     let text = "CONST p = \"x\"\nUSE ${const.p}\nLAUNCH /usr/bin/true"
-    #expect(try await lint(text) == ["not-yet-supported@2"])
+    #if M5G_PENDING
+      #expect(try await lint(text) == ["not-written-out@2"])
+    #else
+      #expect(try await lint(text) == ["not-yet-supported@2"])
+    #endif
   }
 
   /// Lint runs on a task's small stack: nothing deep may recurse past the limit.

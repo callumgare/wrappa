@@ -383,7 +383,7 @@ pending.
     `bin/fonts.rules.json` (`wrappa-test-handler rules <file>` reads one
     given). Under "Handlers in a Wrappfile", below.
   - **its kit mode** (no transcript or rules beside it) serves the kit types
-    in `Tests/WrappaTestHandlerTypes/KitTypes.swift` as one
+    in `Tests/WrappaTestHandlerTypes/` (instructions in `KitTypes.swift`, the other extension points in `KitProviders.swift`) as one
     `WrappaHandlerProgram`.
   - `$HANDLER`, in a Wrappfile, a `.wrappfile` or a `.json` file of the
     case's, is replaced by its path, as `$HELPER` is; a case that writes it

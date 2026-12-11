@@ -1,0 +1,10 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "w1", "provider": "watchable", "action": "watch", "phase": "build", "name": "TICKS", "arguments": [2], "context": {"used-in": "build", "stage": "game", "folder": "$WORK"}}}
+{"←": {"type": "request", "id": {"$capture": "t1"}, "action": "trigger", "watch": "w1", "data": {"tick": 1}}}
+{"→": {"type": "response", "id": {"$ref": "t1"}, "ok": true}}
+{"←": {"type": "request", "id": {"$capture": "t2"}, "action": "trigger", "watch": "w1", "data": {"tick": 2}}}
+{"→": {"type": "response", "id": {"$ref": "t2"}, "ok": true}}
+{"→": {"type": "request", "id": "u1", "provider": "watchable", "action": "unwatch", "phase": "build", "name": "TICKS", "watch": "w1"}}
+{"←": {"type": "response", "id": "u1", "error": {"$absent": true}}}
+{"←": {"type": "response", "id": "w1", "error": {"$absent": true}}}

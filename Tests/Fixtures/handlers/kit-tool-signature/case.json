@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Tools\" - its signature gives its options and arguments, as a code instruction's do, and returns, the schema of the value it gives back",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - tools conform to WrappaTool: its options, arguments and returns"
+  ],
+  "about": "A WrappaTool answers signature from its @Option and @Argument declarations and its returns, with no used-in, as a tool is used in neither a build nor a launch.",
+  "do": "kit"
+}

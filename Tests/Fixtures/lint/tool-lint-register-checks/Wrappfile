@@ -1,0 +1,7 @@
+REGISTER TOOL audit bin/tools
+REGISTER TOOL audit bin/tools
+REGISTER TOOL helpful bin/tools
+REGISTER TOOL sweep bin/tools
+APP --default-id=com.example.tool-register
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

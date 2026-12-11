@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Mount types\" - place and remove are steps, as a code instruction's are; writes is every path in the tree its steps change",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - mount types conform to WrappaMountType: the steps that place and remove a mount"
+  ],
+  "about": "Planned, a WrappaMountType's place and remove bodies are recorded as steps, each an execute step with its label and needs, and its writes is its target.",
+  "do": "kit"
+}

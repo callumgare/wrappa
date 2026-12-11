@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Watching\" - signature gives its arguments and fields in the schema language's JSON form, and the needs its watching has",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - watchables conform to WrappaWatchable: its arguments and fields"
+  ],
+  "about": "A WrappaWatchable answers signature with its @Argument declarations as arguments, its fields as an object schema, and its needs, none.",
+  "do": "kit"
+}

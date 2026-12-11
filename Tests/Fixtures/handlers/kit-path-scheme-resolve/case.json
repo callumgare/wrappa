@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/extensions/extension-protocol.md § \"Resolving\" - it answers with a path as if written where the original was, or null, not its own",
+    "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - path schemes conform to WrappaPathScheme: resolve(_:) and download(_:)"
+  ],
+  "about": "A WrappaPathScheme answers resolve with the path its resolve gives, or null for one that isn't its own.",
+  "do": "kit"
+}

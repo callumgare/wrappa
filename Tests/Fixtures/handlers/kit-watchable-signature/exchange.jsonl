@@ -1,0 +1,4 @@
+{"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
+{"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
+{"→": {"type": "request", "id": "g1", "provider": "watchable", "action": "signature", "phase": "lint", "name": "TICKS"}}
+{"←": {"type": "response", "id": "g1", "error": {"$absent": true}, "signature": {"arguments": {"type": "array", "prefixItems": [{"type": "integer"}], "minItems": 1, "maxItems": 1}, "fields": {"type": "object", "properties": {"tick": {"type": "integer"}}}, "needs": {}}}}
