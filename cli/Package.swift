@@ -33,6 +33,7 @@ let package = Package(
     .testTarget(name: "wrappaTests", dependencies: ["WrappaCLI"]),
     // Foundation alone: it reads the JSON the built `wrappa` prints.
     .executableTarget(name: "GenCLIDocs", path: "Tools/gen-cli-docs"),
-    .testTarget(name: "GenCLIDocsTests", dependencies: ["GenCLIDocs"]),
+    .testTarget(
+      name: "GenCLIDocsTests", dependencies: ["GenCLIDocs"], exclude: ["dump-help-shape.json"]),
   ]
 )

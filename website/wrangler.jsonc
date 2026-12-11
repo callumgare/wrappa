@@ -1,0 +1,11 @@
+// How Cloudflare serves the site: the built dist/ as static assets, on wrappa.cals.cafe
+// (docs/documentation-tooling.md § "Deploying"). Scripts/build-website writes dist/.
+{
+  "name": "wrappa-website",
+  "compatibility_date": "2026-12-12",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "wrappa.cals.cafe", "custom_domain": true }]
+}

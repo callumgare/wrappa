@@ -4,3 +4,11 @@
 .swiftpm/
 cli/.build/
 cli/.swiftpm/
+# The website's packages and everything its build writes (Scripts/build-website): the
+# copied docs, the CLI reference, the API reference and the built site.
+website/node_modules/
+website/dist/
+website/.astro/
+website/public/api/
+website/src/content/docs/*
+!website/src/content/docs/index.md

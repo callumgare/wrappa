@@ -1,0 +1,53 @@
+#!/bin/zsh
+# Builds the website into website/dist/, ready to deploy (docs/documentation-tooling.md
+# § "The website"): the published docs copied in, the CLI reference generated from
+# `wrappa --experimental-dump-help`, the Swift API reference built with DocC under /api/,
+# then the Astro Starlight build, with its search index, and a check of every page and
+# internal link. Needs Node (22 or later) and Xcode's toolchain; Scripts/check needs
+# neither Node nor this.
+#
+#   Scripts/build-website
+set -euo pipefail
+cd "${0:A:h}/.."
+root=$PWD
+
+if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+  print -u2 "error: the website needs Node.js 22 or later, with npm"
+  exit 1
+fi
+
+print "== website: its packages"
+(cd website && npm ci --no-audit --no-fund)
+
+print "== website: the published docs"
+node website/scripts/sync-docs.mjs
+
+print "== website: the CLI reference"
+# The cli/ package names the root package `wrappa`, the folder's name, so it's built
+# from a copy in a folder of that name when this checkout's is another (a worktree's).
+cli=$root/cli
+if [[ ${root:t} != wrappa ]]; then
+  copy=$root/.build/website-cli/wrappa
+  mkdir -p $copy
+  rsync -a --delete --exclude .build --exclude cli/.build --exclude website --exclude .git \
+    $root/ $copy/
+  cli=$copy/cli
+fi
+(cd $cli && swift build --product wrappa >/dev/null && swift build --product gen-cli-docs >/dev/null)
+bin=$(cd $cli && swift build --show-bin-path)
+reference=website/src/content/docs/cli-reference
+rm -rf $reference
+mkdir -p .build
+$bin/wrappa --experimental-dump-help >.build/dump-help.json
+$bin/gen-cli-docs .build/dump-help.json $reference --guide /cli/
+
+print "== website: the Swift API reference"
+Scripts/build-api-docs --site website/public/api
+
+print "== website: the site"
+rm -rf website/dist
+(cd website && npx astro build)
+
+print "== website: its pages and links"
+node website/scripts/check-links.mjs dist
+print "== website built in website/dist/"

@@ -408,11 +408,11 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
 - **A handler that fails to download, or writes a file that doesn't match
   the checksum, fails the download as a server would**: `download-failed`,
   with the scheme's path as the failure's `url` and the handler's error as
-  its `reason` ([swift-api.md § "Errors"](../swift-api.md#errors)). A
+  its `reason` ([swift-api.md § "Failing"](../swift-api.md#failing)). A
   `--mirror` is tried after it, as for a URL, each mirror by the
   registration that takes it. (Clarified 2026-12-10.)
 - **One no checksum pins is got only as its step runs**, by its handler, so
-  its step's [layer key](../glossary.md#layer-key) isn't known before: no
+  its step's [layer](../glossary.md#layer) key isn't known before: no
   layer is restored for it or the steps after it in its stage, and none kept
   (clarified 2026-12-10;
   [building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
