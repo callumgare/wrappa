@@ -76,8 +76,10 @@ extension Planning {
   }
 
   /// The values a `USE` gives its module's `PARAM`s, each worked out where the `USE` is
-  /// and checked against its kind; one left out is its default. One the module doesn't
-  /// declare, or one with no default left out, the scope check reports.
+  /// and checked against its kind, its paths in the importer's folder; one left out is its
+  /// default, its paths in the module's (docs/wrappfile/types.md § "Text with a meaning" -
+  /// resolved where it's given). One the module doesn't declare, or one with no default
+  /// left out, the scope check reports.
   private mutating func paramValues(of module: Int, given use: Node) -> [String: Evaluated] {
     let declared = program.files[module].tree.nodes.prefix { $0.keyword.uppercased() == "PARAM" }
     var values: [String: Evaluated] = [:]
@@ -87,8 +89,11 @@ extension Planning {
       }
       let schema = kind(of: param, "PARAM", value: nil).schema ?? .text
       let value = optionEvaluated(option, schema)
-      values[option.name] = checked(value, schema, "--\(option.name)", at: option.location)
+      values[option.name] = given(value, schema, "--\(option.name)", at: option.location)
     }
+    let importer = scope.file
+    scope.file = module
+    defer { scope.file = importer }
     for param in declared {
       guard let name = ParamLine(param).name, values[name] == nil else { continue }
       let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)

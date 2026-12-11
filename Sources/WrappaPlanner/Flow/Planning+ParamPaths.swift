@@ -29,6 +29,17 @@ extension Planning {
     return kinds
   }
 
+  /// A value given where a declaration's kind takes it (a `CONST`'s, `STATE`'s or `SET`'s,
+  /// a default, a module's param, a `TRIGGER`'s field): checked against its kind, then its
+  /// paths written in full, in the folder of the file whose line gives it
+  /// (docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where it's
+  /// given).
+  mutating func given(
+    _ value: Evaluated, _ schema: Schema?, _ declaration: String, at location: SourceLocation
+  ) -> Evaluated {
+    resolved(checked(value, schema, declaration, at: location), schema, at: location)
+  }
+
   /// A value given for a kind with its paths written in full where it's given: a path of
   /// the Mac's in the folder of the file whose line gives it, one in the app normalized; in
   /// a list's items and an object's values too.

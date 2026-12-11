@@ -168,19 +168,39 @@ struct StageGraph {
   }
 
   /// The stages `ADD stage://<stage>/…` sources name in nodes, at any depth, as written.
-  static func stageSources(in nodes: [Node], depth: Int = 0) -> [(String, SourceLocation)] {
+  /// A name a stage `PARAM` declares is the stage given, not the file's, in its body and
+  /// the blocks inside it (docs/wrappfile/instructions.md § "PARAM" - a stage given hides
+  /// a stage of the same name).
+  static func stageSources(
+    in nodes: [Node], depth: Int = 0, hidden: Set<String> = []
+  ) -> [(String, SourceLocation)] {
     guard depth <= Binder.deepest else { return [] }
     var found: [(String, SourceLocation)] = []
     for node in nodes {
       if node.keyword.uppercased() == "ADD", let source = addSource(node),
-        let (stage, _) = StagePath.split(source.text)
+        let (stage, _) = StagePath.split(source.text), !hidden.contains(stage.lowercased())
       {
         found.append((stage, source.location))
       }
-      found += stageSources(in: node.body ?? [], depth: depth + 1)
-      for branch in node.branches { found += stageSources(in: branch.body, depth: depth + 1) }
+      let body = node.body ?? []
+      found += stageSources(in: body, depth: depth + 1, hidden: hidden.union(stageParams(body)))
+      for branch in node.branches {
+        found += stageSources(in: branch.body, depth: depth + 1, hidden: hidden)
+      }
     }
     return found
+  }
+
+  /// The names a body's stage `PARAM`s declare, in lower case, as a stage's name is found
+  /// in any case.
+  static func stageParams(_ body: [Node]) -> Set<String> {
+    Set(
+      body.prefix { $0.keyword.uppercased() == "PARAM" }.compactMap { node -> String? in
+        let param = ParamLine(node)
+        guard let kind = param.options["kind"].flatMap({ $0 }), kind.lowercased() == "stage"
+        else { return nil }
+        return param.name?.lowercased()
+      })
   }
 
   /// An `ADD`'s source, written out: its first word.

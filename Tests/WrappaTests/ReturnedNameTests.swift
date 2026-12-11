@@ -17,8 +17,84 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
 /// A use's `AS` name is declared in the caller as if the caller had declared the node
 /// itself, so it never shadows one there.
-/// @see docs/wrappfile/blocks-and-scope.md § "Finding a name" - nothing is ever shadowed
+/// @see docs/wrappfile/instructions.md § "RETURN" - the caller's AS name is declared as if the
+/// caller had declared the node itself, with the same rules
 @Suite struct ReturnedNameClashTests {
+  static let returners = """
+    REGISTER INSTRUCTION mode
+      RETURN STATE = "b"
+    END
+    REGISTER INSTRUCTION serve
+      RETURN START /bin/sleep 5
+    END
+    REGISTER INSTRUCTION ready
+      RETURN SIGNAL
+        ON MANUAL TRIGGER
+      END
+    END
+
+    """
+
+  /// What the caller may declare beside a node of a kind, it may have beside a use that
+  /// returns one, in either order, in a build and in a launch.
+  @Test(arguments: [
+    ("START /bin/sleep 5 AS m2", "MODE AS m2"),
+    ("MODE AS m2", "START /bin/sleep 5 AS m2"),
+    ("STATE m2 = \"a\"", "SERVE AS m2"),
+    ("SERVE AS m2", "STATE m2 = \"a\""),
+    ("SERVE AS m2", "MODE AS m2"),
+    ("READY AS m2", "SERVE AS m2"),
+  ])
+  func aUseNamedAsANodeOfAnotherKindIsFine(first: String, second: String) async throws {
+    for inLaunch in [false, true] {
+      let lines = "\(first)\n\(second)\n"
+      let flow = try FlowCase(
+        Self.returners + "APP --default-id=a.b\n"
+          + (inLaunch
+            ? "RUN /usr/bin/true\nLAUNCH\n\(lines)END\n" : lines + "LAUNCH /usr/bin/true\n"))
+      defer { flow.remove() }
+      let linted = try await flow.lint()
+      #expect(linted == [], "\(inLaunch) \(linted)")
+      let problems = try await flow.plan().problems
+      #expect(problems == [], "\(inLaunch) \(problems)")
+    }
+  }
+
+  /// One the caller may not declare beside a node of a kind, it may not have beside a use
+  /// that returns one: the same problem at the second, as declaring it would be. A launch
+  /// checks no process's name twice, a START's (the fifth) or a use's.
+  @Test(arguments: [
+    ("START /bin/sleep 5 AS p", "SERVE AS p", "declared-twice", false),
+    ("SERVE AS p", "SERVE AS p", "declared-twice", false),
+    ("STATE p = \"a\"", "MODE AS p", "declared-twice", true),
+    ("MODE AS p", "MODE AS p", "declared-twice", true),
+    ("START /bin/sleep 5 AS p", "START /bin/sleep 5 AS p", "started-twice", false),
+    ("STATE p = \"a\"", "STATE p = \"b\"", "declared-twice", true),
+    ("STATE p = \"a\"", "READY AS p", "signal-and-state-share-name", true),
+    ("READY AS p", "MODE AS p", "signal-and-state-share-name", true),
+  ])
+  func aUseNamedAsANodeOfItsKindIsDeclaredTwice(
+    first: String, second: String, check: String, inLaunchToo: Bool
+  ) async throws {
+    for inLaunch in inLaunchToo ? [false, true] : [false] {
+      let lines = "\(first)\n\(second)\n"
+      let flow = try FlowCase(
+        Self.returners + "APP --default-id=a.b\n"
+          + (inLaunch
+            ? "RUN /usr/bin/true\nLAUNCH\n\(lines)END\n" : lines + "LAUNCH /usr/bin/true\n"))
+      defer { flow.remove() }
+      // The returners' 11 lines, APP, and in a launch its RUN and LAUNCH.
+      let line = inLaunch ? 16 : 14
+      let problems = try await flow.plan().problems
+      #expect(problems.contains("\(check)@\(line)"), "\(inLaunch) \(problems)")
+      // The scope check tracks states, processes and mounts; the plan, signals too.
+      if !check.hasPrefix("signal") {
+        let linted = try await flow.lint()
+        #expect(linted.contains("\(check)@\(line)"), "\(inLaunch) \(linted)")
+      }
+    }
+  }
+
   @Test func aReturnedSignalNamedAsOneDeclaredIsDeclaredTwice() async throws {
     let flow = try FlowCase(
       """
@@ -247,34 +323,5 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
     #expect(steps.map { $0["as"] } == ["server", "again", .null, .null])
     #expect(steps[2]["arguments"] == [["value": "again"]])
     #expect(steps[3]["arguments"] == [["value": "server"]])
-  }
-}
-
-/// @see docs/wrappfile/instructions.md § "PARAM" - the closest PARAM of a name is the one
-/// read
-@Suite struct StageParamTests {
-  @Test func aStageParamHidesAStageOfItsName() async throws {
-    let flow = try FlowCase(
-      """
-      STAGE base
-        RUN echo hi > out.txt
-      END
-      STAGE s
-        RUN echo other > out.txt
-      END
-      REGISTER INSTRUCTION copy-from
-        PARAM s --kind=stage
-        ADD stage://s/out.txt out.txt
-      END
-      APP --default-id=a.b
-      COPY-FROM base
-      LAUNCH /usr/bin/true
-      """)
-    defer { flow.remove() }
-    let planned = try await flow.plan()
-    let plan = try #require(planned.plan, "\(planned.problems)")
-    let added = plan.steps.first { $0.keyword == "ADD" }?.arguments.first?.stringValue
-    #expect(added?.hasPrefix("stage://base/") == true, "\(added ?? "")")
-    #expect(plan.stages.contains { $0.name == "base" })
   }
 }

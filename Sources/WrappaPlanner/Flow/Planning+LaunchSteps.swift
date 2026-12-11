@@ -63,7 +63,7 @@ extension Planning {
         return nil
       }
       if let given = value {
-        value = checked(given, state.schema, "SET \(name)", at: location)
+        value = self.given(given, state.schema, "SET \(name)", at: location)
       }
       if value == .unknown {
         return nil
@@ -81,7 +81,7 @@ extension Planning {
         return nil
       }
       let schema = kind(of: syntax, keyword, value: value).schema
-      if let given = value { value = checked(given, schema, "\(keyword) \(name)", at: location) }
+      if let given = value { value = self.given(given, schema, "\(keyword) \(name)", at: location) }
       if value == .unknown {
         return nil
       }

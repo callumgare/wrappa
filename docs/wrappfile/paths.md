@@ -71,7 +71,10 @@ does: `stage://prefix/drive_c`, `wine://C:\setup.exe`, `https://…`.
   asked: a `wrapp-relative-path` as a path in the app, a
   `host-relative-path` as where something is read from, an `any-path` as
   either ([types.md § "Text with a meaning"](types.md#text-with-a-meaning);
-  clarified 2026-12-11).
+  clarified 2026-12-11), in a list's items, a map's values and a record's
+  fields of those kinds too, through a `$ref` to a kind
+  ([types.md § "REGISTER KIND"](types.md#register-kind), clarified
+  2026-12-11).
 - **Its short form, only where a path in the app is taken.** Where a path is
   the Mac's, `C:\…` is just a name.
 - **Never `USE`'s or `REGISTER`'s own path**, which are always the Mac's.

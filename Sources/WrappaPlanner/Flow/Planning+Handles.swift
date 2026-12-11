@@ -202,16 +202,10 @@ extension Planning {
         return
       }
       guard keyword.name == "RETURN" else { return }
-      var kind = Binder.returnedKind(last, in: body).flatMap(Schema.HandleKind.init(rawValue:))
+      var kind = Binder.returnedKind(last, in: body) {
+        returnedKind(ofUse: $0, names: names, depth: depth)?.rawValue
+      }.flatMap(Schema.HandleKind.init(rawValue:))
       if let stated = Binder.statedKind(last.syntax) { kind = Schema.HandleKind(rawValue: stated) }
-      if let use = last.returnedUse, kind == nil, depth < Binder.deepest,
-        let id = names[NameKey.instruction(use.keyword)]?.id,
-        let definition = flow.definitions[id]
-      {
-        kind =
-          returns(in: definition.node.body ?? [], names: definition.names, depth: depth + 1)
-          .compactMap(\.1).first
-      }
       if last.returned != nil || last.returnedUse != nil {
         found.append((Self.returnKey, kind))
       } else if let name = last.syntax.firstPlainWord?.literal {
@@ -220,6 +214,18 @@ extension Planning {
     }
     walk(body, depth: depth)
     return found
+  }
+
+  /// The kind of handle a use of an instruction returns, found by its name where the body
+  /// using it is defined: a block's from its `RETURN`, a code instruction's from its
+  /// signature, worked out first, as nothing recurses; nil when it can't be told.
+  func returnedKind(ofUse name: String, names: NameTable, depth: Int) -> Schema.HandleKind? {
+    guard depth < Binder.deepest, let id = names[NameKey.instruction(name)]?.id,
+      let definition = flow.definitions[id]
+    else { return nil }
+    if let code = definition.code { return code.signature?.returns?.handleKind }
+    return returns(in: definition.node.body ?? [], names: definition.names, depth: depth + 1)
+      .compactMap(\.1).first
   }
 
   /// The name the plan knows a process or mount by that a body names by a name of its
@@ -342,6 +348,17 @@ extension Planning {
         if let existing = scope.names[callerKey], existing != entry {
           problems.append(declaredTwice(frame, kind.rawValue + "." + asName))
           continue
+        }
+        // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a
+        // state are never named alike, a returned one's AS name as a declared one's.
+        let other = kind == .signal ? "state" : kind == .state ? "signal" : nil
+        if let other, isDeclared(other, asName) {
+          problems.append(
+            Problem(
+              check: "signal-and-state-share-name",
+              message: "\(frame.name) AS \(asName): it returns a \(kind.rawValue), and a "
+                + "\(other) is named \(asName) here already: a signal and a state are never "
+                + "named alike", location: frame.at))
         }
         scope.names[callerKey] = entry
       }

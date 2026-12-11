@@ -31,7 +31,7 @@ extension Planning {
     case "CONST":
       let value = node.syntax.assignment.map { evaluate($0) } ?? .unknown
       let schema = kind(of: node.syntax, keyword, value: value).schema
-      scope.consts[id] = checked(value, schema, "CONST \(name)", at: node.syntax.location)
+      scope.consts[id] = given(value, schema, "CONST \(name)", at: node.syntax.location)
     case "STATE":
       // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a state
       // are never named alike.
@@ -46,7 +46,7 @@ extension Planning {
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.states[id] = Scope.StateSlot(
         schema: schema,
-        value: value.map { checked($0, schema, "STATE \(name)", at: node.syntax.location) })
+        value: value.map { given($0, schema, "STATE \(name)", at: node.syntax.location) })
     default:
       planSet(name, node.syntax)
       return
@@ -115,7 +115,7 @@ extension Planning {
       return
     }
     let old = state.value
-    scope.states[id]?.value = checked(value, state.schema, "SET \(name)", at: node.location)
+    scope.states[id]?.value = given(value, state.schema, "SET \(name)", at: node.location)
     stateSet(id, from: old)
   }
 
@@ -167,14 +167,10 @@ extension Planning {
     if defaultValue == .value(.null) || (options["kind"] != nil && value == .value(.null)) {
       schema = schema.admittingNull()
     }
-    if let option = options["default"], let given = defaultValue {
-      defaultValue = checked(given, schema, "--default", at: option.location)
-      if case .value(.string(let path)) = defaultValue, schema.meaning == .hostRelativePath,
-        !path.contains("://")
-      {
-        // A default is the Wrappfile's, so a relative one is in its folder.
-        defaultValue = .value(.string(HostPath.full(path, folder: folder)))
-      }
+    if let option = options["default"], let value = defaultValue {
+      // A default is the Wrappfile's that declares it, so a relative path in it, in its
+      // records and lists too, is in its folder.
+      defaultValue = given(value, schema, "--default", at: option.location)
     }
     return (schema, defaultValue)
   }

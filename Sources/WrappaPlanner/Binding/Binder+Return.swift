@@ -66,7 +66,9 @@ extension Binder {
             "RETURN --kind=\(stated): a custom instruction returns a handle, never a value, "
               + "for now", at: node.syntax.location)
         }
-        let declared = Self.returnedKinds(node, in: body)
+        let declared = Self.returnedKinds(node, in: body) {
+          CustomInstruction.returnedKind(of: $0, in: custom)
+        }
         // docs/wrappfile/instructions.md § "RETURN" - a name the body declares as more than
         // one kind of node is ambiguous, unless its --kind says which (clarified 2026-12-11).
         if declared.count > 1, stated == nil {
@@ -111,48 +113,55 @@ extension Binder {
   /// body declares under the name it gives; nil when it can't be told here.
   /// The kind its own `--kind` says, when that's one the body declares under the name;
   /// otherwise the first.
-  static func returnedKind(_ node: BoundNode, in body: [BoundNode]) -> String? {
-    let kinds = returnedKinds(node, in: body)
+  static func returnedKind(
+    _ node: BoundNode, in body: [BoundNode], useKind: (String) -> String? = { _ in nil }
+  ) -> String? {
+    let kinds = returnedKinds(node, in: body, useKind: useKind)
     if let stated = statedKind(node.syntax), kinds.contains(stated) { return stated }
     return kinds.first
   }
 
-  /// Every kind a `RETURN` may return: the node it makes's, or each the body declares
-  /// under the name it gives, in the order declared.
-  static func returnedKinds(_ node: BoundNode, in body: [BoundNode]) -> [String] {
+  /// Every kind a `RETURN` may return: the node it makes's, the instruction's it uses, or
+  /// each the body declares under the name it gives, in the order declared. `useKind`
+  /// says what a use of an instruction, by its name as written, returns.
+  static func returnedKinds(
+    _ node: BoundNode, in body: [BoundNode], useKind: (String) -> String? = { _ in nil }
+  ) -> [String] {
     if let keyword = node.returned { return handleKind(made: keyword.words[0]).map { [$0] } ?? [] }
-    guard node.returnedUse == nil, let name = node.syntax.firstPlainWord?.literal else {
-      return []
-    }
+    if let use = node.returnedUse { return useKind(use.keyword).map { [$0] } ?? [] }
+    guard let name = node.syntax.firstPlainWord?.literal else { return [] }
     var kinds: [String] = []
-    declaredKinds(of: name, in: body, into: &kinds, depth: 0)
+    declaredKinds(of: name, in: body.map(\.syntax), into: &kinds, useKind: useKind, depth: 0)
     return kinds
   }
 
-  private static func declaredKinds(
-    of name: String, in nodes: [BoundNode], into kinds: inout [String], depth: Int
+  /// The kinds of the nodes making a handle that nodes declare under a name, at any depth
+  /// but inside a `REGISTER`: a `PARAM` of a handle's kind, a `START`'s or `MOUNT`'s `AS`,
+  /// a `SIGNAL`, `STORE`, `LOCK` or `STATE`, and a use's `AS`, of the kind its instruction
+  /// returns (docs/wrappfile/instructions.md § "RETURN", clarified 2026-12-11).
+  static func declaredKinds(
+    of name: String, in nodes: [Node], into kinds: inout [String],
+    useKind: (String) -> String?, depth: Int
   ) {
     guard depth <= deepest else { return }
     for node in nodes {
-      let keyword = keyword(of: node) ?? ""
+      let keyword = node.keyword.uppercased()
       var found: String?
-      if keyword == "PARAM", ParamLine(node.syntax).name == name {
+      if keyword == "PARAM", ParamLine(node).name == name {
         // A param of a value's kind is no handle: `${param.<name>}`, never returned.
-        found = ParamLine(node.syntax).options["kind"].flatMap { $0 }?.lowercased()
+        found = ParamLine(node).options["kind"].flatMap { $0 }?.lowercased()
         if let kind = found, Schema.HandleKind(rawValue: kind) == nil { found = nil }
-      }
-      if ["START", "MOUNT"].contains(keyword), node.syntax.asName?.literal == name {
-        found = handleKind(made: keyword)
-      }
-      if ["SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword),
-        node.syntax.firstPlainWord?.literal == name
-      {
-        found = handleKind(made: keyword)
+      } else if ["START", "MOUNT"].contains(keyword) {
+        if node.asName?.literal == name { found = handleKind(made: keyword) }
+      } else if ["SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword) {
+        if node.firstPlainWord?.literal == name { found = handleKind(made: keyword) }
+      } else if node.asName?.literal == name, KeywordTable.keyword(startingWith: [keyword]) == nil {
+        found = useKind(node.keyword)
       }
       if let found, !kinds.contains(found) { kinds.append(found) }
-      if isRegister(node) { continue }
-      for inner in [node.body ?? []] + node.branches {
-        declaredKinds(of: name, in: inner, into: &kinds, depth: depth + 1)
+      if keyword.hasPrefix("REGISTER") { continue }
+      for inner in [node.body ?? []] + node.branches.map(\.body) {
+        declaredKinds(of: name, in: inner, into: &kinds, useKind: useKind, depth: depth + 1)
       }
     }
   }
@@ -202,16 +211,15 @@ extension Binder {
 }
 
 extension Binder {
-  /// The handles a body declares by name: its `PARAM`s, a `START`'s or `MOUNT`'s `AS`, a
-  /// `SIGNAL`'s, `STORE`'s, `LOCK`'s or `STATE`'s name, in its blocks too.
+  /// The handles a body declares by name: its `PARAM`s, a `START`'s, `MOUNT`'s or use's
+  /// `AS`, a `SIGNAL`'s, `STORE`'s, `LOCK`'s or `STATE`'s name, in its blocks too.
   static func handleNames(in nodes: [Node], depth: Int) -> Set<String> {
     guard depth <= deepest else { return [] }
     var names: Set<String> = []
     for node in nodes {
       let keyword = node.keyword.uppercased()
-      if ["START", "MOUNT"].contains(keyword), let name = node.asName?.literal {
-        names.insert(name)
-      }
+      // A START's, a MOUNT's, or a use's, which names what it returns.
+      if let name = node.asName?.literal { names.insert(name) }
       if ["PARAM", "SIGNAL", "STORE", "LOCK", "STATE"].contains(keyword),
         let name = node.firstPlainWord?.literal
       {

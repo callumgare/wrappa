@@ -100,6 +100,56 @@ struct CustomInstruction {
 }
 
 extension CustomInstruction {
+  /// The kind of handle a use of an instruction returns, by its name as written, read from
+  /// its body as written, or a code instruction's signature; nil when it can't be told
+  /// (docs/wrappfile/instructions.md § "RETURN" - what the instruction returns is worked
+  /// out from its `RETURN`). A module's instruction's own uses are found through the
+  /// module's name first.
+  static func returnedKind(
+    of name: String, in custom: [String: CustomInstruction], depth: Int = 0
+  ) -> String? {
+    let key = name.uppercased()
+    guard depth < Binder.deepest, let instruction = custom[key] else { return nil }
+    if let code = instruction.code { return code.signature?.returns?.handleKind?.rawValue }
+    let front = key.range(of: "::", options: .backwards).map { String(key[..<$0.upperBound]) }
+    return returnedKind(ofBody: instruction.body) { inner in
+      let prefixed = (front ?? "") + inner.uppercased()
+      return returnedKind(
+        of: custom[prefixed] != nil ? prefixed : inner, in: custom, depth: depth + 1)
+    }
+  }
+
+  /// The kind of handle a body as written returns: its first `RETURN`'s own `--kind`, the
+  /// node it makes, what the body declares under the name it gives, or the instruction it
+  /// uses. Nil when it can't be told, a name the body declares as two kinds of node
+  /// included (`ambiguous-return`, which binding reports).
+  static func returnedKind(ofBody body: [Node], useKind: (String) -> String?) -> String? {
+    func kind(of node: Node) -> String? {
+      let words = node.keyword.split(separator: " ").map { $0.uppercased() }
+      if let stated = Binder.statedKind(node) { return stated }
+      if let made = words.dropFirst().first(where: { !$0.hasPrefix("--") }) {
+        return Binder.handleKind(made: made)
+      }
+      guard let name = node.firstPlainWord?.literal else { return nil }
+      var kinds: [String] = []
+      Binder.declaredKinds(of: name, in: body, into: &kinds, useKind: useKind, depth: 0)
+      return kinds.isEmpty ? useKind(name) : kinds.count == 1 ? kinds[0] : nil
+    }
+    func walk(_ nodes: [Node], depth: Int) -> String?? {
+      guard depth <= Binder.deepest else { return nil }
+      for node in nodes {
+        let keyword = node.keyword.uppercased()
+        if keyword == "RETURN" || keyword.hasPrefix("RETURN ") { return .some(kind(of: node)) }
+        if keyword.hasPrefix("REGISTER") { continue }
+        for inner in [node.body ?? []] + node.branches.map(\.body) {
+          if let found = walk(inner, depth: depth + 1) { return found }
+        }
+      }
+      return nil
+    }
+    return walk(body, depth: 0).flatMap { $0 }
+  }
+
   /// Whether a body has a `RETURN`, as its last node or in its `IF`s' branches.
   static func returns(in body: [Node], depth: Int = 0) -> Bool {
     guard depth <= Binder.deepest else { return false }
