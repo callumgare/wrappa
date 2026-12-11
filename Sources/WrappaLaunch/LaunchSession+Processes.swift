@@ -133,6 +133,20 @@ extension LaunchSession {
     signals.failWhens = signals.failWhens.filter { $0.value.pid != pid }
   }
 
+  /// The output files of a process a handler's work runs, in `process` in its step's
+  /// temporary folder, which its signals' watchers read
+  /// (docs/extensions/executable-handlers.md § "As a process").
+  func processOutput(in temp: URL, at node: LaunchNode) throws(LaunchFailure)
+    -> ProcessOutputFiles
+  {
+    do {
+      return try ProcessOutputFiles(
+        folder: temp.appending(path: "process", directoryHint: .isDirectory))
+    } catch {
+      throw failure(node, "its process's output files can't be made: \(error)")
+    }
+  }
+
   /// Starts a step's command with its output kept, as a started process's always is and a
   /// `RUN`'s is when a signal is armed with it: written to `stdout`, `stderr` and `output`
   /// in the session folder, and to the log
@@ -296,5 +310,31 @@ extension LaunchSession {
     killer?.cancel()
     await process.waitForOutput(SpawnedProcess.outputGrace)
     poll(final: .process(process.pid))
+  }
+}
+
+/// The last lines a call's commands wrote, for its failure's `log`, as a build keeps a
+/// step's (docs/extensions/extension-protocol.md § "`call`: running an instruction").
+final class CallLines: @unchecked Sendable {
+  private let lock = NSLock()
+  private var kept: [String] = []
+  static let count = 20
+
+  func append(_ line: String) {
+    lock.withLock {
+      kept.append(line)
+      if kept.count > Self.count { kept.removeFirst(kept.count - Self.count) }
+    }
+  }
+
+  var lines: [String] { lock.withLock { kept } }
+}
+
+extension LaunchNode {
+  /// An execute step, which records no keyword of its own, named by its use's.
+  func named(as keyword: String) -> LaunchNode {
+    var fields = json.objectValue ?? [:]
+    fields["keyword"] = .string(keyword)
+    return LaunchNode(.object(fields))
   }
 }

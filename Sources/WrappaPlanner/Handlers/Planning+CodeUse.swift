@@ -85,25 +85,7 @@ extension Planning {
     expansion.code.insert(id)
     var launchSteps: [PlannedStep] = []
     var executes: [PlannedExecute] = []
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - a code instruction run as
-    // a process arms what its --monitor-process names with the process, while it runs:
-    // its execute step marked as the process, in a build its step's signals, in a launch
-    // its options, as a RUN's are.
-    let monitored = values.process ? Self.monitoredSignals(of: node) : []
-    var buildSignals: [StepSignal] = []
-    if !monitored.isEmpty {
-      if flow.inLaunch {
-        let options = monitored.map {
-          PlannedStep.Option(name: "monitor-process", value: ["value": .string($0)])
-        }
-        _ = checkLaunchStepSignals(useName, options, at: at)
-      } else {
-        let use = InstructionUse(
-          options: monitored.map { .init(name: "monitor-process", value: .string($0)) },
-          arguments: [])
-        buildSignals = await stepSignals(useName, use, at: at, code: true) ?? []
-      }
-    }
+    let process = await codeProcessSignals(node, values: values, useName: useName, at: at)
     // docs/execution-model.md § "The top level and the tree" - where there's no tree, an
     // execute step is checked but skipped, and the use sets nothing: its sets say what
     // its step did.
@@ -115,20 +97,14 @@ extension Planning {
             step, useName: useName, handler: handler, values: &values, definition: definition)
         else { continue }
         executes.append(planned.execute!)
-        let isProcess = values.process && planned.execute!.process
-        if isProcess && flow.inLaunch {
-          planned.options = monitored.map {
-            PlannedStep.Option(name: "monitor-process", value: ["value": .string($0)])
-          }
-        }
         if !hasTree && !flow.inLaunch {
           skipped = true
           continue
         }
+        markProcess(&planned, process, values: values)
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
-          if isProcess { signals.nextStepSignals = buildSignals }
           countStep(&planned)
           track(&planned, asName: nil)
           steps.append(planned)
@@ -160,51 +136,8 @@ extension Planning {
       useName, values: values, handler: handler, at: at, launchSteps: launchSteps, from: before)
   }
 
-  /// The use's options and arguments as sent, each worked out where the use is, a path
-  /// written in full; a value only a launch knows marked unknown. Nil when one isn't
-  /// known (lint without the inputs, or a value whose problem was reported).
-  mutating func codeUseValues(_ node: BoundNode, signature: CodeSignature) async
-    -> CodeUseValues?
-  {
-    var values = CodeUseValues()
-    let wrappas = Set(CodeSignature.wrappasOptions.map(\.name))
-    for option in node.options where option.declared {
-      // docs/extensions/extension-protocol.md § "The actions" - the options wrappa handles
-      // aren't among them: a use run as a process is given `process` instead.
-      if wrappas.contains(option.name) {
-        if option.name == "monitor-process" { values.process = true }
-        continue
-      }
-      guard let given = option.value else {
-        values.options.append(["name": .string(option.name)])
-        values.shownOptions.append(.init(name: option.name, value: nil))
-        continue
-      }
-      let slot = signature.slots.first { $0.role == .option && $0.name == option.name }
-      let schema = slot.map { $0.repeats ? ($0.schema.items ?? .any) : $0.schema } ?? .any
-      guard
-        let (sent, shown) = await codeValue(
-          given, schema: schema, slot: "--\(option.name)", at: option.location, &values)
-      else { return nil }
-      values.options.append(["name": .string(option.name), "value": sent])
-      values.shownOptions.append(.init(name: option.name, value: shown))
-    }
-    for argument in node.arguments {
-      let schema =
-        argument.slot.variadic ? (argument.slot.schema.items ?? .any) : argument.slot.schema
-      guard
-        let (sent, shown) = await codeValue(
-          argument.value, schema: schema, slot: argument.slot.name, at: argument.location,
-          &values)
-      else { return nil }
-      values.arguments.append(sent)
-      values.shownArguments.append(shown)
-    }
-    return values
-  }
-
   /// A value as sent, and as the plan shows it: in a launch, tagged.
-  private mutating func codeValue(
+  mutating func codeValue(
     _ value: BoundValue, schema: Schema, slot: String, at location: SourceLocation,
     _ values: inout CodeUseValues
   ) async -> (JSONValue, JSONValue)? {

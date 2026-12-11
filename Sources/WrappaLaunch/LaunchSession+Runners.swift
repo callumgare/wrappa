@@ -149,7 +149,7 @@ extension LaunchSession {
     handedSteps[number] = handed
     defer { handedSteps[number] = nil }
     let folder = temp.appending(path: "process", directoryHint: .isDirectory)
-    let outputFiles = try processOutput(folder, at: step)
+    let outputFiles = try processOutput(in: temp, at: step)
     var hooks = ProcessHooks(
       started: { path, pid in
         if let why = Self.started(pid, path: path, runner: runner, step: handed) { return why }
@@ -235,11 +235,9 @@ extension LaunchSession {
     let hooks = ProcessHooks(
       started: { path, pid in Self.started(pid, path: path, runner: runner, step: own) },
       ready: { runner.ready() })
-    let outputFiles = try processOutput(
-      temp.appending(path: "process", directoryHint: .isDirectory), at: step)
     let work = try executeWork(
       step, handler: handler, number: number, temp: temp, hooks: hooks, handlerPid: handlerPid,
-      outputFiles: outputFiles)
+      outputFiles: try processOutput(in: temp, at: step))
     handlerWork[number] = work
     Task {
       do {
@@ -295,18 +293,6 @@ extension LaunchSession {
           "its process ended before its command runner said it was ready"
             + (runner.failure.map { ": \($0)" } ?? ""))
       }
-    }
-  }
-
-  /// A process's output files, in its folder: what its work writes, its `stdout`,
-  /// `stderr` and `output` (docs/extensions/executable-handlers.md § "As a process").
-  private func processOutput(_ folder: URL, at node: LaunchNode) throws(LaunchFailure)
-    -> ProcessOutputFiles
-  {
-    do {
-      return try ProcessOutputFiles(folder: folder)
-    } catch {
-      throw failure(node, "its process's output files can't be made: \(error)")
     }
   }
 

@@ -383,29 +383,3 @@ extension LaunchSession {
     try FileManager.default.moveItem(at: taken, to: file)
   }
 }
-
-/// The last lines a call's commands wrote, for its failure's `log`, as a build keeps a
-/// step's (docs/extensions/extension-protocol.md § "`call`: running an instruction").
-final class CallLines: @unchecked Sendable {
-  private let lock = NSLock()
-  private var kept: [String] = []
-  static let count = 20
-
-  func append(_ line: String) {
-    lock.withLock {
-      kept.append(line)
-      if kept.count > Self.count { kept.removeFirst(kept.count - Self.count) }
-    }
-  }
-
-  var lines: [String] { lock.withLock { kept } }
-}
-
-extension LaunchNode {
-  /// An execute step, which records no keyword of its own, named by its use's.
-  func named(as keyword: String) -> LaunchNode {
-    var fields = json.objectValue ?? [:]
-    fields["keyword"] = .string(keyword)
-    return LaunchNode(.object(fields))
-  }
-}
