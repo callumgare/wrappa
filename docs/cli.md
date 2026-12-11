@@ -447,6 +447,11 @@ that isn't signed, and the build has changed what it copied in (the
   drives, removed when Wine's server stops. One that's still there fails
   the build, naming the link and the steps since the last check. A link
   inside the app is fine.
+- **Finder information and resource forks are removed first**
+  (`com.apple.FinderInfo` and `com.apple.ResourceFork`, on any file or
+  folder in the app), as codesign refuses them in a bundle it seals: a disk
+  image `hdiutil` makes, such as a Wine prefix's, has Finder information
+  (clarified 2026-12-12).
 - **Everything executable in it is signed, from the inside out**: each
   program and library in the tree, each executable handler copied in
   ([extensions/executable-handlers.md § "In a launch"](extensions/executable-handlers.md#in-a-launch)),

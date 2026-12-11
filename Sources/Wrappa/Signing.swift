@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Writing the app's `Info.plist` (docs/wrappfile/instructions.md § "APP" - it isn't a
@@ -78,6 +79,9 @@ enum Signing {
     // signed before what holds it.
     let contents = app.appending(path: "Contents")
     let executable = contents.appending(path: executablePath)
+    // docs/cli.md § "Signing" - what codesign refuses in a bundle as detritus is removed
+    // first: a disk image `hdiutil` made has Finder information.
+    removeDetritus(in: app)
     // codesign counts whatever is in MacOS/ as code, so a script there is signed too; a
     // bundle inside (an app, a framework) is signed as one, after what's in it.
     let programs =
@@ -109,6 +113,22 @@ enum Signing {
     }
     for file in [executable, app] {
       try codesign(file, entitlements: entitlementsFile, signing: signing)
+    }
+  }
+
+  /// The extended attributes codesign refuses on a file in a bundle it seals.
+  static let detritus = ["com.apple.FinderInfo", "com.apple.ResourceFork"]
+
+  /// Removes ``detritus`` from everything in a folder, the folder too, links left alone.
+  static func removeDetritus(in folder: URL) {
+    var paths = [folder.path(percentEncoded: false)]
+    if let enumerator = FileManager.default.enumerator(atPath: paths[0]) {
+      for case let relative as String in enumerator {
+        paths.append((paths[0] as NSString).appendingPathComponent(relative))
+      }
+    }
+    for path in paths {
+      for name in detritus { removexattr(path, name, XATTR_NOFOLLOW) }
     }
   }
 
