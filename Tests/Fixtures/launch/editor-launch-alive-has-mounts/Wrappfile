@@ -1,0 +1,10 @@
+STORE saves --key=com.example.editor-launch-mounts.saves
+REGISTER MOUNT-TYPE marker bin/handler
+REGISTER EDITOR --option=registry bin/handler
+APP --default-id=com.example.editor-launch-mounts
+RUN /usr/bin/true
+LAUNCH
+  MOUNT type=marker,file=${store.saves}/marker.txt AS marker
+  EDIT ${store.saves}/user.reg --registry=drift.mode=fast --create
+  UNMOUNT marker
+END

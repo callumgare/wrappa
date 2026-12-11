@@ -45,7 +45,7 @@ extension LaunchSession {
 
   /// The store a target is in, and its path there: `store://<store>/…`, or a path in a
   /// store's folder (`${store.<name>}/…`).
-  private func storePlace(_ target: String, _ node: LaunchNode) throws(LaunchFailure)
+  func storePlace(_ target: String, _ node: LaunchNode) throws(LaunchFailure)
     -> (folder: URL, path: String)
   {
     if let (store, path) = StorePath.split(target) {

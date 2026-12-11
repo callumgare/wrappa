@@ -21,6 +21,16 @@ extension LaunchSession {
   {
     let handler = handling["handler"].flatMap { $0 == .null ? nil : $0 }
     let by = handling["by"]?.stringValue ?? ""
+    // docs/extensions/extension-points.md § "REGISTER EDITOR" - a target known only when
+    // reached must be in one of the launch's stores, checked before its editor's work is
+    // sent; one that climbs out of the store's folder (`..`) isn't in it.
+    if let tagged = node.arguments.first, tagged["expression"] != nil {
+      let given = try value(tagged, at: node)
+      guard let target = given.stringValue else {
+        throw failure(node, "its target is a path, not \(given.kindName.withArticle)")
+      }
+      _ = try storePlace(try await resolvedPath(target, use: "app", at: node), node)
+    }
     for json in handling["steps"]?.arrayValue ?? [] {
       if quitSignal != nil { return .quit }
       if let sideFailure { throw sideFailure }
@@ -34,7 +44,7 @@ extension LaunchSession {
       let number = stepsStarted
       let temp = try handlerTemp(number, at: step)
       defer { try? FileManager.default.removeItem(at: temp) }
-      let (_, context) = aliveContext(by: by)
+      let (_, context) = aliveContext(by: by, mounts: true)
       let work = try executeWork(
         step, handler: handler, number: number, temp: temp, context: context,
         provider: .editor)

@@ -1,0 +1,8 @@
+STORE saves --key=com.example.editor-launch-escape.saves
+REGISTER EDITOR --option=registry bin/reg
+APP --default-id=com.example.editor-launch-escape
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.saves}/../../escaped --registry=drift.mode=fast --create
+  RUN touch "$HOME/after.txt"
+END
