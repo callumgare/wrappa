@@ -192,7 +192,15 @@ What's here is how they might be built.
   run under `sandbox-exec` with the profile its needs make, as a third
   party's whole process does; a fresh instruction value for each step, with no
   static state (Swift 6's strict concurrency catches most); cooperating with
-  `Task` cancellation in long loops, as it can't be killed.
+  `Task` cancellation in long loops, as it can't be killed. *The one
+  exception, agreed as built in M6d–M6g, 2026-12-12* (the M6 plan's Q9):
+  a core module's code may run what can't run in a step's sandbox from
+  wrappa itself, outside any sandbox, each through a capability of its
+  own, never a need: `hdiutil` (the attach lock's, through `DiskImages`),
+  and Wine's shutdown (`wineserver -k` and signals to its own Wine
+  processes), as
+  [isolation.md § "Executable handlers' sandbox"](isolation.md#executable-handlers-sandbox)
+  says.
 - **What a core module's code gets beyond a third party's** (*agreed, as
   built in M6b and M6c, 2026-12-11*; the M6 plan's D3): a context of its own,
   `CoreModuleStepContext`, package access, never the kit's public API, each
@@ -340,8 +348,8 @@ built, a launch when each app is.
 
 ### Core modules: generated Swift
 
-*Reversed, 2026-12-11* (the M6 plan's Q1, kept locally until it's moved to
-`historical-plans/`): **not a build-tool plugin but a script,
+*Reversed, 2026-12-11* (the M6 plan's Q1,
+[historical-plans/2026-12-11-m6-core-modules.md](historical-plans/2026-12-11-m6-core-modules.md)): **not a build-tool plugin but a script,
 `Scripts/rebuild-core-modules`, whose Swift is checked in**, with a test
 that fails while it's stale, as the launcher, its revision and the
 builder's revision already are. A build-tool plugin in a package depended
@@ -564,7 +572,8 @@ its hash).
 ## Attaching disk images
 
 *Agreed, from M3a. Claude, 2026-12-09* (Second Chance traced the hang in its
-`.local/notes/disc-mount-slowdown/report.md`).
+`.local/notes/disc-mount-slowdown/report.md`). *Agreed as built, M3a and
+M6d, 2026-12-12*: as below, in `DiskImages`.
 
 - **`hdiutil attach`, never `diskutil image attach`**: a stuck `diskutil
   image attach` hangs for good, its disk served by `diskimagesiod` (running
@@ -620,7 +629,8 @@ its hash).
 
 ## Testing Wine
 
-*Leaning, from a spike, 2026-12-11 (macOS 27.2, a heavily loaded Mac).*
+*Agreed, as built in M6d–M6g, 2026-12-12* (the M6 plan's D6, D9 and
+D11), *from a spike, 2026-12-11 (macOS 27.2, a heavily loaded Mac).*
 What M6's tests can do with a real Wine, within the strategy's "no large
 downloads", and what the wine module's disk image needs. Code and every
 measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
@@ -673,8 +683,10 @@ measurement: `.local/spikes/2026-12-11-testing-wine/`. Times varied up to
   driver it works. **The mac driver needs WindowServer's services**: denied
   them, `wineboot` exits 53 in under 2 s and the next program **hangs**
   ("boot event wait timed out") until killed; with every `mach-lookup`,
-  `iokit-open` and `ipc-posix-shm` allowed it works. The rules a Wine step
-  showing an installer needs are M6's to narrow.
+  `iokit-open` and `ipc-posix-shm` allowed it works. M6e narrowed
+  `iokit-open` and `ipc-posix-shm`, but not `mach-lookup`
+  ([modules/wine.md § "Wine and the window server"](modules/wine.md#wine-and-the-window-server)).
+  Msync's Mach names (`wine-<hash>-msync`) are allowed too.
 - **Shutting down**: `wineserver -k` ended all nine of a fresh prefix's
   processes in 0.2-0.4 s; left alone, the server ends 3.1-3.2 s after its
   last program. A Wine command killed by a timeout leaves the server and

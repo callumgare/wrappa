@@ -85,6 +85,7 @@ Swift API alike.
 | [Watchable](#watchable) | extensions | A kind of thing that can be watched, such as `LOG` |
 | [Watcher](#watcher) | Wrappfile language | A watchable written with its arguments |
 | [Wine feature](#wine-feature) | modules | A capability a Wine version lists in its `has`, by name |
+| [Wine session](#wine-session) | modules | Wine running for an app's prefix: opened with its links and (at launch) its image, closed when Wine is shut down |
 | [Wrapp-relative path](#wrapp-relative-path) | Wrappfile language | A path in the app being built, relative to its `Contents/` |
 | [Word](#word) | Wrappfile language | One item of a line, split on spaces |
 | [Wrappfile](#wrappfile) | Wrappfile language | A file saying how to build an app |
@@ -743,6 +744,17 @@ A capability a version of Wine lists in its `has`, by name (`color-depth`,
 what a build of Wine can do. The wine module's instructions check them
 when planning, and `WineKit` acts on them
 ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
+
+### Wine session
+
+Wine running for an app's prefix, from its opening to its close: a
+started `wineserver`, or a Wine `RUN`'s own server when none is alive.
+Opening it requires Rosetta, attaches the prefix's disk image at launch,
+and makes its links; closing it shuts Wine down, splits the
+[registry layers](#registry-layer), removes the links and, at launch,
+detaches the image. Not a build's or launch's own [session](#session)
+(clarified 2026-12-12, the M6 plan's Q31)
+([modules/wine.md § "Sharing a Wine server"](modules/wine.md#sharing-a-wine-server)).
 
 ### Word
 

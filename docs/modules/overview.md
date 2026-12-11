@@ -6,7 +6,8 @@ name, so Wrappfiles can share stages and steps (setting up an engine, a series'
 common install) without copying them. The Wrappfile language itself is
 [wrappfile/overview.md](../wrappfile/overview.md).
 
-> **Status: draft spec, nothing implemented yet.** Second Chance's modules are
+> **Status: built**, core modules included (updated 2026-12-12, closing
+> M6). Second Chance's modules are
 > something else, a Swift engine with instructions, options and path types of
 > its own. Those are set aside for now
 > ([second-chance-modules.md](../second-chance-modules.md)).
@@ -247,9 +248,9 @@ one.
 - **A core module and a file can share a name**: `USE wine` is the core
   module, `USE ./wine` the file. A file is never found by a bare name.
 
-Specified so far: [wine](wine.md), for Windows programs through Wine,
-not built yet, and [rosetta](rosetta.md), for x86_64 code on Apple
-silicon, which wine uses, built (M6c).
+Specified and built (M6): [wine](wine.md), for Windows programs through
+Wine, and [rosetta](rosetta.md), for x86_64 code on Apple silicon, which
+wine uses.
 
 ## Importing directly
 

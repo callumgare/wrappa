@@ -329,6 +329,10 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   so a launch never reaches the real one. A case expecting a file there
   (`files`' `$WORK/shared-downloads/<hex>`) also fails if that file reached
   the real one.
+- **A handler's `hello`**: the runner gives every launch
+  `WRAPPA_TEST_HELLO_LIMIT=60`, the seconds a debug launcher gives a
+  handler it starts to answer `hello` in place of ten, as a full run
+  starts many programs at once.
 - **`case.json`'s keys**:
   - `prepare`: `write` (`{"<path>": "<text>"}`, its folders made) then
     `age` (`{"<path>": <seconds>}`, its modification time that long ago),
@@ -835,7 +839,11 @@ M6e's: the wine core module at build, `Modules/wine/`
   quits the app while a program runs.
 
 Real Wine is never run by a fixture: `RealWineTests` does, when
-`WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive.
+`WRAPPA_TEST_WINE_ARCHIVE` names a Wine archive, in a Screen Slots login
+only. It gives the module `WRAPPA_TEST_WINE_GRAPHICS=null` (Wine's null
+display driver, seeded into the prefix's `user.reg` before `wineboot`, so
+no program opens a window) and `WRAPPA_TEST_WINE_IMAGES=folder`, and its
+launch test gives the debug launcher the same.
 
 ## `own-launcher/`
 

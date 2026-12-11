@@ -611,9 +611,12 @@ the `RUN` or `START` beside `RUN`'s own, not namespaced, as a custom
 instruction's are:
 
 ```dockerfile
-# Part of the wine module
-REGISTER COMMAND-RUNNER --match=^wine\b
-  PARAM display-mode --option --default=native
+# Part of the wine module: its program declares --display-mode and the rest
+REGISTER COMMAND-RUNNER ./Handlers/
+
+# A block runner declares its own
+REGISTER COMMAND-RUNNER --match=^dosbox\b
+  PARAM machine --option --default=svga_s3
   …
 END
 ```

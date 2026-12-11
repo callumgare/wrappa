@@ -9,9 +9,9 @@ decision to. The [Wrappfile](glossary.md#wrappfile) [instructions](glossary.md#i
 [wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch), [§ "APP"](wrappfile/instructions.md#app) and
 [§ "Stores"](wrappfile/stores.md).
 
-> **Status: draft spec, partly implemented.** A one-program launch runs as
-> this page says, but without its windows or stores yet; a `LAUNCH` block
-> isn't run yet. A launch is a program the
+> **Status: built** (updated 2026-12-12, closing M6): a one-program
+> launch and a `LAUNCH` block, their windows, stores and locks, and core
+> modules' work at launch. A launch is a program the
 > app carries (`LAUNCH MacOS/tool`), or a `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
 > start programs of their own and run [code instructions](glossary.md#code-instruction). What Second
 > Chance's engines add at runtime (a Wine desktop, Steam, a save warning) is

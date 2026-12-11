@@ -43,8 +43,13 @@ the installer's `RUN` instead
 (`--mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1}`), and
 keeps nothing.
 
-> **Status: draft spec, nothing implemented yet.** Planned in
-> [historical-plans/2026-11-15-wine-module.md](../historical-plans/2026-11-15-wine-module.md).
+> **Status: built (M6d–M6i, 2026-12-12)**, `WineKit` and `WineHostKit`
+> included, but for `--display-mode` at build (below) and the checks on
+> real Macs that are still open ([Not decided yet](#not-decided-yet)).
+> Planned in
+> [historical-plans/2026-11-15-wine-module.md](../historical-plans/2026-11-15-wine-module.md),
+> built from
+> [historical-plans/2026-12-11-m6-core-modules.md](../historical-plans/2026-12-11-m6-core-modules.md).
 
 ## What it is
 
@@ -439,7 +444,8 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   step if it prints it again, saying the program found no display. Failing
   so, what the `RUN` left running is ended at once, not waited for: Wine
   is shut down, or, beside a started server, only the programs the `RUN`
-  started are ended, and the server and its session are left as they are
+  started are ended, and the server and its
+  [Wine session](../glossary.md#wine-session) are left as they are
   (clarified 2026-12-12).
 - **It starts the desktop first**, and waits as long as that takes.
   Exactly (clarified 2026-12-11): before its program, the runner runs
