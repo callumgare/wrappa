@@ -40,7 +40,8 @@ final class Check: NSObject, NSApplicationDelegate {
       let service = try WineHostService(
         wineFolder: wineFolder, log: { [weak self] in self?.log($0) })
       let clock = WineHostClock(hostEventTime: environment["WINE_HOST_EVENT_TIME"] != "0")
-      let host = WineWindowHost(service: service, clock: clock, log: { [weak self] in self?.log($0) })
+      let host = WineWindowHost(
+        service: service, clock: clock, log: { [weak self] in self?.log($0) })
       host.onCloseRequested = { window in host.askToQuit(window, name: "Notepad") }
       host.onWindowShown = { [weak self] window in
         self?.log("shown: \(window.programTitle) \(window.frame) key=\(window.isKeyWindow)")
