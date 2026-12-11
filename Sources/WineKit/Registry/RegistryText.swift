@@ -238,16 +238,19 @@ enum RegistryText {
     ]
     if let replacement = simple[next] { return (replacement, 2) }
     if next == "x" {
-      var digits = ""
-      var at = index + 2
-      while at < characters.count, digits.count < 4, characters[at].isHexDigit {
-        digits.append(characters[at])
-        at += 1
+      guard let (value, at) = hexUnit(characters, at: index) else { return ("x", 2) }
+      if (0xD800..<0xDC00).contains(value), let (low, end) = hexUnit(characters, at: at),
+        (0xDC00..<0xE000).contains(low),
+        let scalar = Unicode.Scalar(0x10000 + ((value - 0xD800) << 10) + (low - 0xDC00))
+      {
+        // A surrogate pair, as Wine writes a character beyond the Basic Multilingual
+        // Plane: one character.
+        return (String(Character(scalar)), end - index)
       }
-      if let value = UInt32(digits, radix: 16), let scalar = Unicode.Scalar(value) {
-        return (String(Character(scalar)), at - index)
-      }
-      return ("x", 2)
+      if let scalar = Unicode.Scalar(value) { return (String(Character(scalar)), at - index) }
+      // A lone surrogate, which no Swift string holds: kept as a stand-in that's written
+      // back as it was read.
+      return (String(Character(loneSurrogate(value))), at - index)
     }
     if ("0"..."7").contains(next) {
       var digits = ""
@@ -263,6 +266,29 @@ enum RegistryText {
     return (String(next), 2)
   }
 
+  /// `\x` and up to four hex digits at a backslash: the code unit, and where it ends.
+  static func hexUnit(_ characters: [Character], at index: Int) -> (UInt32, Int)? {
+    guard index + 1 < characters.count, characters[index] == "\\", characters[index + 1] == "x"
+    else { return nil }
+    var digits = ""
+    var at = index + 2
+    while at < characters.count, digits.count < 4, characters[at].isHexDigit {
+      digits.append(characters[at])
+      at += 1
+    }
+    guard let value = UInt32(digits, radix: 16) else { return nil }
+    return (value, at)
+  }
+
+  /// Where lone surrogates (`\xd800` to `\xdfff` with no partner) are kept while read:
+  /// the last 2,048 code points of Supplementary Private Use Area-B, so each is written
+  /// back as it was read.
+  static let loneSurrogates: ClosedRange<UInt32> = 0x10F800...0x10FFFF
+
+  static func loneSurrogate(_ unit: UInt32) -> Unicode.Scalar {
+    Unicode.Scalar(loneSurrogates.lowerBound + (unit - 0xD800)) ?? "?"
+  }
+
   /// Text escaped as Wine writes it: `\\`, `\"`, and anything outside printable ASCII as
   /// `\x` and four hex digits, which Wine reads back whatever follows.
   static func escape(_ text: String) -> String {
@@ -275,7 +301,9 @@ enum RegistryText {
       case "\r": out += "\\r"
       case "\t": out += "\\t"
       default:
-        if scalar.value < 0x20 || scalar.value > 0x7E {
+        if loneSurrogates.contains(scalar.value) {
+          out += String(format: "\\x%04x", scalar.value - loneSurrogates.lowerBound + 0xD800)
+        } else if scalar.value < 0x20 || scalar.value > 0x7E {
           if scalar.value > 0xFFFF {
             for unit in String(scalar).utf16 { out += String(format: "\\x%04x", unit) }
           } else {

@@ -9,11 +9,27 @@ extension RegistryLayers {
   public static func splitIntoFiles(
     _ registry: PrefixRegistry, from composition: RegistryComposition
   ) throws -> RegistryComposition {
+    try checkComposedFiles(registry, from: composition)
     let (splits, next) = split(registry, from: composition)
     for split in splits {
       try update(split.layer.file) { split.applied(to: $0) }
     }
     return next
+  }
+
+  /// Refuses a split when a file that held what was composed isn't there: a missing file
+  /// is never read as Wine having deleted everything in it, which would empty the layers.
+  public static func checkComposedFiles(
+    _ registry: PrefixRegistry, from composition: RegistryComposition
+  ) throws {
+    let paths =
+      composition.owned.map(\.key) + composition.ownedKeys + composition.from.map(\.key)
+    let roots = Set(paths.compactMap { RegistryRoot.split($0)?.0 })
+    for root in RegistryRoot.allCases where roots.contains(root) && registry.files[root] == nil {
+      throw WineError(
+        "the prefix's \(root.fileName) isn't there, though registry layers were composed into it: the registry wasn't split, so the layers keep what they had"
+      )
+    }
   }
 
   /// Changes a layer's file under its lock and compare-and-set: an `flock` on

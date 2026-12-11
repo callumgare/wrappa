@@ -87,6 +87,34 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     #expect(second.shadowName == "\(second.image.sha256).shadow")
   }
 
+  /// Every Wine 11 prefix has a key named with emoji outside the Basic Multilingual
+  /// Plane, which Wine writes as surrogate pairs; a lone surrogate is kept as written.
+  @Test func packingKeepsSurrogatePairsAndLoneSurrogates() throws {
+    let root = try TemporaryFolder()
+    let prefix = try root.folder("Contents/SharedSupport/wine-prefix")
+    let user = """
+      WINE REGISTRY Version 2
+      ;; All keys relative to \\\\User\\\\S-1-5-21-0-0-0-1000
+
+      [Control Panel\\\\International\\\\\\xd83c\\xdf0e\\xd83c\\xdf0f\\xd83c\\xdf0d] 1700000000
+      "\\xd83c\\xdf0e"="\\xd83c\\xdf0f"
+      "Lone"="a\\xd800b\\xdc00"
+
+      """
+    try write(user, to: prefix.appending(path: "user.reg"))
+    try PrefixImage.clean(prefix, home: "/Users/builder")
+    let registry = try PrefixRegistry(prefix: prefix)
+    let key = #"HKCU\Control Panel\International\🌎🌏🌍"#
+    #expect(registry.key(key) != nil)
+    #expect(registry.value(key, "🌎") == .string("🌏"))
+    let after = try String(contentsOf: prefix.appending(path: "user.reg"), encoding: .utf8)
+    #expect(
+      after.contains(
+        #"[Control Panel\\International\\\xd83c\xdf0e\xd83c\xdf0f\xd83c\xdf0d]"#))
+    #expect(after.contains(#""\xd83c\xdf0e"="\xd83c\xdf0f""#))
+    #expect(after.contains(#""Lone"="a\xd800b\xdc00""#))
+  }
+
   @Test func packingNeedsAPrefix() throws {
     let root = try TemporaryFolder()
     let image = PrefixImage(sharedSupport: root.url, imaging: FolderImaging())
