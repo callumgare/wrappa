@@ -71,6 +71,8 @@ extension LaunchSession {
       // Waited for, uncancelled, as a quit waits: TERM, then KILL after the grace.
       await Task { await self.waitForWhatItStarted(started: [process], step: step) }.value
       if !options.isEmpty { await stepEnded(step, process, signals: Set(options.map(\.1.key))) }
+      // A watch it armed that failed as it was cancelled is its, and ends with it.
+      signals.watchFailures[step] = nil
       log?.line("\(node.named) was cancelled: its command was ended")
       throw failure(node, "it was cancelled, so its command was ended")
     }
