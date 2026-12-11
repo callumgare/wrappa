@@ -1,0 +1,24 @@
+#!/bin/zsh
+# Deploys website/dist/, as Scripts/build-website left it, to wrappa.cals.cafe with the
+# cf CLI (docs/documentation-tooling.md § "Deploying"). Needs cf's credentials
+# (`cf auth login`, or CLOUDFLARE_API_TOKEN). --dry-run checks without uploading.
+#
+#   Scripts/build-website && Scripts/deploy-website [--dry-run]
+set -euo pipefail
+cd "${0:A:h}/../website/deploy"
+
+if [[ ! -f ../dist/index.html ]]; then
+  print -u2 "error: website/dist/ isn't built; run Scripts/build-website first"
+  exit 1
+fi
+
+npm ci --no-audit --no-fund
+rm -rf .cloudflare/output
+# cf's build writes its Build Output; deploying it as prebuilt reads that output's
+# format, which a plain `cf deploy` (1.1.0) doesn't yet.
+npx cf build
+if [[ ${1:-} == --dry-run ]]; then
+  npx cf deploy --prebuilt --dry-run
+else
+  npx cf deploy --prebuilt
+fi

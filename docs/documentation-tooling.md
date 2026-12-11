@@ -174,20 +174,22 @@ configuration, its scripts and the home page
 
 ### Deploying
 
-The site is deployed to Cloudflare with the `cf` CLI (`npm install -g cf`,
-a technical preview; checked with 0.15.0), from `website/`:
+The site is deployed to Cloudflare with the `cf` CLI, as an assets-only Worker
+(`wrappa-website`) on the custom domain `wrappa.cals.cafe`:
 
 ```text
-Scripts/build-website                  # writes everything cf build doesn't
-cd website
-cf build                               # detects the Astro project and runs astro build
-cf deploy                              # builds again by default, then uploads
-cf deploy --prebuilt                   # or uploads the existing build output
+Scripts/build-website                  # builds website/dist/
+Scripts/deploy-website --dry-run       # cf build, then checks without uploading
+Scripts/deploy-website                 # cf build, then uploads
 ```
 
-`cf deploy --dry-run` builds and checks without uploading. `cf` reads its
-credentials from `CLOUDFLARE_API_TOKEN` or a profile (`cf auth login`).
-`website/wrangler.jsonc` names the Worker (`wrappa-website`) and serves
-`dist/` as static assets on the custom domain `wrappa.cals.cafe`. `cf build`
-runs only the Astro build, so `Scripts/build-website` comes first: the
-copied docs, the CLI pages and `/api/` aren't committed.
+`website/deploy/` holds the deploy's own `cf` and `wrangler` (pinned, with a
+lockfile) and its config: `cloudflare.config.ts` names the Worker, its domain
+and the 404 page, and `wrangler.config.ts` points its assets at `../dist`. It's
+a folder of its own because `cf`, run in `website/`, takes the Astro project
+for an app to serve and rewrites it with the Cloudflare adapter. The script
+deploys `cf build`'s output with `--prebuilt`, since a plain `cf deploy` (1.1.0)
+looks for an older format of that output than `cf build` writes (clarified
+2026-12-12, at the first deploy). `cf` reads its credentials from
+`CLOUDFLARE_API_TOKEN` or a profile (`cf auth login`). The copied docs, the CLI
+pages and `/api/` aren't committed, so `Scripts/build-website` comes first.

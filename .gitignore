@@ -12,3 +12,5 @@ website/.astro/
 website/public/api/
 website/src/content/docs/*
 !website/src/content/docs/index.md
+website/deploy/node_modules/
+website/deploy/.cloudflare/

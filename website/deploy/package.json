@@ -1,0 +1,9 @@
+{
+  "name": "wrappa-website-deploy",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "cf": "1.1.0",
+    "wrangler": "4.173.1"
+  }
+}
