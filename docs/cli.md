@@ -425,6 +425,12 @@ that isn't signed, and the build has changed what it copied in (the
 - **Either way, with the entitlements the Wrappfile's `APP`s add up to**
   (`APP --entitlement`), and none it doesn't name
   ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
+  They're the app's own programs': the app, its executable, and what's in
+  its tree. A bundle wrappa adds itself, such as the
+  [rosetta module](modules/rosetta.md)'s helper (one whose bundle
+  identifier starts `cafe.cals.wrappa.`), is signed with none, and what's
+  in it too, as it's no part of what the Wrappfile asked for; with
+  `--sign`, still with the hardened runtime (clarified 2026-12-11).
 - **A symlink that leads out of the app fails the build**, as signing
   would refuse it at the end (a Wine prefix's `dosdevices/z:`, pointing at
   `/`, is one). It's checked wherever a layer could be kept: after a step

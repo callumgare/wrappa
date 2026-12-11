@@ -1,0 +1,5 @@
+USE rosetta
+APP --default-id=com.example.rosetta-build-entitlements
+APP --entitlement=com.apple.security.cs.allow-jit
+ROSETTA::REQUIRE
+LAUNCH /usr/bin/true

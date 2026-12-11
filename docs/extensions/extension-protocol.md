@@ -236,6 +236,10 @@ Every message is an object with a `type`.
   (`steam::mode`) is set only by its own module's handlers, as a `SET`
   can't change one
   ([wrappfile/states-and-signals.md § "States"](../wrappfile/states-and-signals.md#states)).
+  Where there's no tree, a use with an execute step is skipped, and its
+  `sets` with it
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
+  clarified 2026-12-11).
 - **`returns`**, from an instruction's `describe` in `plan`, is the step
   whose [handle](../glossary.md#handle) the use returns, by its position in
   `steps`, counting from 0: `"returns": 0`. It's given when, and only when,

@@ -88,18 +88,24 @@ enum Signing {
       programs
       .filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
       .sorted { $0.pathComponents.count > $1.pathComponents.count }
-    let wanted = Set(entitlements)
+    // docs/cli.md § "Signing" - a bundle wrappa adds itself, and what's in it, is signed
+    // with no entitlements: the Wrappfile's are the app's own programs'.
+    let wrappasOwn = try bundles(in: contents).filter(isWrappasOwn)
+      .map { $0.standardizedFileURL.pathComponents }
     for file in inside {
+      let components = file.standardizedFileURL.pathComponents
+      let entitled = !wrappasOwn.contains { components.starts(with: $0) }
       // In an ad hoc build, a file already signed ad hoc with exactly the entitlements it
       // would be given is left as it is, so it keeps sharing its blocks with its clones,
       // as long as its signature still matches its contents: one a RUN or an EDIT changed
       // since it was signed is signed again, or macOS would refuse it.
-      if signing == .adHoc, MachOSignature.adHocEntitlements(of: file) == wanted,
+      if signing == .adHoc,
+        MachOSignature.adHocEntitlements(of: file) == (entitled ? Set(entitlements) : []),
         MachOSignature.isValid(file)
       {
         continue
       }
-      try codesign(file, entitlements: entitlementsFile, signing: signing)
+      try codesign(file, entitlements: entitled ? entitlementsFile : nil, signing: signing)
     }
     for file in [executable, app] {
       try codesign(file, entitlements: entitlementsFile, signing: signing)
@@ -124,10 +130,29 @@ enum Signing {
     return found
   }
 
-  private static func codesign(_ file: URL, entitlements: URL, signing: BuildRequest.Signing)
+  /// The start of the bundle identifier of a bundle wrappa adds to an app itself (a core
+  /// module's, such as the rosetta module's helper): wrappa's own.
+  static let wrappasOwnIdentifierPrefix = "cafe.cals.wrappa."
+
+  /// Whether a bundle is one wrappa adds itself, by its `Info.plist`'s identifier.
+  static func isWrappasOwn(_ bundle: URL) -> Bool {
+    let plist = bundle.appending(path: "Contents/Info.plist")
+    guard let data = try? Data(contentsOf: plist),
+      let info = try? PropertyListSerialization.propertyList(from: data, format: nil)
+        as? [String: Any],
+      let identifier = info["CFBundleIdentifier"] as? String
+    else { return false }
+    return identifier.hasPrefix(wrappasOwnIdentifierPrefix)
+  }
+
+  /// Signs one file, with the entitlements file given, or none.
+  private static func codesign(_ file: URL, entitlements: URL?, signing: BuildRequest.Signing)
     throws
   {
-    var arguments = ["--force", "--entitlements", entitlements.path(percentEncoded: false)]
+    var arguments = ["--force"]
+    if let entitlements {
+      arguments += ["--entitlements", entitlements.path(percentEncoded: false)]
+    }
     switch signing {
     case .adHoc: arguments += ["--sign", "-"]
     case .identity(let identity):

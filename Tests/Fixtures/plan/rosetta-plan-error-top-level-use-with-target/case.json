@@ -1,0 +1,21 @@
+{
+  "cites": [
+    "docs/execution-model.md § \"The top level and the tree\" - where there's no tree, a code instruction's use whose step is skipped sets nothing",
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - used in a launch whose app has no helper, it fails the plan (rosetta-helper-missing)"
+  ],
+  "about": "With a target, the top level runs without a tree, so its ROSETTA::REQUIRE adds no helper and sets nothing: the target's launch use fails the plan.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "rosetta"
+    ],
+    "target": "game"
+  }
+}

@@ -5,7 +5,7 @@ import WrappaRosettaHandlers
 /// The core module rosetta (docs/modules/rosetta.md).
 public enum Rosetta: CoreModule {
   public static let source = CoreModuleSource(
-    name: "rosetta", wrappfile: wrappfile, revision: "74d3a7bbab805cd1",
+    name: "rosetta", wrappfile: wrappfile, revision: "c9963d3d612e5d42",
     handlers: RosettaHandlers.handlers,
     uses: [])
 
