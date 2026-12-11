@@ -1,4 +1,5 @@
 import Foundation
+import Synchronization
 
 /// A process a `START` started, in a sandbox of its own, and what it writes, kept in the
 /// build's session folder as `stdout`, `stderr` and `output`, both streams merged in the
@@ -116,22 +117,37 @@ package final class StartedProcess: Sendable {
   }
 }
 
+/// The order things came alive in a build, its processes and its mounts alike, so what's
+/// alive at an end is ended newest first, whichever it is
+/// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+package enum AliveOrder {
+  private static let counter = Mutex(0)
+
+  /// The next place in the order: greater than every one given before.
+  package static func next() -> Int {
+    counter.withLock { count in
+      count += 1
+      return count
+    }
+  }
+}
+
 /// What's alive in a build: its started processes, newest last
 /// (docs/wrappfile/processes-and-mounts.md § "What ends them").
 package actor ProcessTable {
-  private var alive: [StartedProcess] = []
+  private var alive: [(order: Int, process: StartedProcess)] = []
 
   package init() {}
 
   package func add(_ process: StartedProcess) {
-    alive.append(process)
+    alive.append((AliveOrder.next(), process))
   }
 
   /// Takes the newest alive process of a name out of the table, to be stopped or waited
   /// for.
   package func take(_ name: String) -> StartedProcess? {
-    guard let index = alive.lastIndex(where: { $0.name == name }) else { return nil }
-    return alive.remove(at: index)
+    guard let index = alive.lastIndex(where: { $0.process.name == name }) else { return nil }
+    return alive.remove(at: index).process
   }
 
   /// The alive process a runner runs that its `START`'s plan names so, named or not, left
@@ -139,31 +155,30 @@ package actor ProcessTable {
   /// that place it is, oldest first, as what's alive beside the step lists them: a
   /// `START` in a loop is planned at one place more than once.
   package func started(at origin: String, occurrence: Int) -> StartedProcess? {
-    let found = alive.filter { $0.origin == origin }
+    let found = alive.map(\.process).filter { $0.origin == origin }
     return found.indices.contains(occurrence) ? found[occurrence] : nil
   }
 
   /// Takes a process out of the table, if it's still there: for one a signal ends.
   package func remove(_ process: StartedProcess) -> Bool {
-    guard let index = alive.firstIndex(where: { $0 === process }) else { return false }
+    guard let index = alive.firstIndex(where: { $0.process === process }) else { return false }
     alive.remove(at: index)
     return true
   }
 
-  /// Stops what a stage started that's still alive at its end, newest first, each ended
-  /// before the next is stopped.
-  package func stopStage(_ stage: Int) async {
-    while let index = alive.lastIndex(where: { $0.stage == stage }) {
-      let process = alive.remove(at: index)
-      await process.stop()
-    }
+  /// Where the newest process alive came alive in the build's order, of a stage's, or of
+  /// any with `stage` nil.
+  package func newest(stage: Int?) -> Int? {
+    alive.last { stage == nil || $0.process.stage == stage }?.order
   }
 
-  /// Stops everything alive, newest first: for a failed step or a cancelled build.
-  package func stopAll() async {
-    while let process = alive.popLast() {
-      await process.stop()
-    }
+  /// Stops the newest process alive, of a stage's, or of any with `stage` nil, and waits
+  /// until it has ended.
+  package func stopNewest(stage: Int?) async {
+    guard let index = alive.lastIndex(where: { stage == nil || $0.process.stage == stage })
+    else { return }
+    let process = alive.remove(at: index).process
+    await process.stop()
   }
 }
 

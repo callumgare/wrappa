@@ -1,0 +1,10 @@
+STORE saves --key=com.example.mount-type-launch-failed.saves
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-launch-failed
+RUN /usr/bin/true
+LAUNCH
+  START /bin/sleep 300 AS server
+  MOUNT type=marker,file=${store.saves}/marker.txt AS marker
+  RUN cat "${store.saves}/marker.txt" > "$HOME/seen.txt" && exit 3
+  UNMOUNT marker
+END

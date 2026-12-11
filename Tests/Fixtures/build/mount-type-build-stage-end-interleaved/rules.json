@@ -1,0 +1,9 @@
+[{"when": {"action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "marker", "settings": {"target": "Resources/marker.txt"}},
+  "answer": {"place": [{"execute": {"write": "Resources/marker.txt"}, "label": "place the marker", "needs": {}}],
+             "remove": [{"execute": {"remove": "Resources/marker.txt"}, "label": "remove the marker", "needs": {}}],
+             "writes": ["Resources/marker.txt"]}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "build", "name": "marker", "input": {"write": "Resources/marker.txt"}},
+  "do": [{"sh": "echo placed > \"$TREE/$INPUT_WRITE\""}], "answer": {}, "times": 1},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "build", "name": "marker", "input": {"remove": "Resources/marker.txt"}},
+  "do": [{"sh": "rm -f \"$TREE/$INPUT_REMOVE\" && echo removed >> \"$TREE/Resources/order.txt\""}], "answer": {}, "times": 1}]

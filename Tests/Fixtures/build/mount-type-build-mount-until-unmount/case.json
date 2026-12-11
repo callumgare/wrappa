@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/instructions.md § \"MOUNT\" - AS <name> names it, for its UNMOUNT",
+    "docs/extensions/executable-handlers.md § \"Mount types\" - the steps that place it run at its MOUNT, those that remove it at its UNMOUNT",
+    "docs/extensions/extension-protocol.md § \"Mount types\" - place's steps run where the mount is placed, at its MOUNT; remove's where it's removed, at its UNMOUNT"
+  ],
+  "about": "At build, a MOUNT of a registered type is placed by its place step, which the next RUN sees, and removed at its UNMOUNT by its remove step (each run once), so the RUN after finds it gone.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

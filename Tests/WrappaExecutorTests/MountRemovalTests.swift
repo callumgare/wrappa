@@ -53,7 +53,7 @@ import WrappaRuntime
       at: contents.appending(path: "dir"), withDestinationURL: outside)
     try Data("theirs\n".utf8).write(to: outside.appending(path: "made/m"))
 
-    await mounts.removeStage(0)
+    await endAlive(stage: 0, processes: ProcessTable(), mounts: mounts)
     #expect(FileManager.default.fileExists(atPath: outside.appending(path: "made/m").path))
     #expect(FileManager.default.fileExists(atPath: outside.appending(path: "made").path))
     #expect(FileManager.default.fileExists(atPath: outside.appending(path: "m").path))
@@ -86,7 +86,7 @@ import WrappaRuntime
     try await context.keepMount(
       try MountSpec.parse(
         .string("type=bind,source=\(source.path(percentEncoded: false)),target=dir/made/m")))
-    await mounts.removeStage(0)
+    await endAlive(stage: 0, processes: ProcessTable(), mounts: mounts)
     #expect(!FileManager.default.fileExists(atPath: contents.appending(path: "dir").path))
   }
 }

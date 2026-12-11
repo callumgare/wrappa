@@ -1,0 +1,11 @@
+{
+  "cites": [
+    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed, newest first: when a step fails too, as a build's failed step stops what's alive",
+    "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - its remove steps run whatever happens, as any mount's removal does",
+    "docs/extensions/extension-protocol.md § \"Mount types\" - remove's steps run wherever wrappa removes what's in place, whatever happened"
+  ],
+  "about": "In a LAUNCH block, a MOUNT of a launch-usable type is in place when the step after it fails, so its UNMOUNT is never reached: the launch fails, and the mount's remove step still runs, before the process started before it is stopped, removing the file from the store.",
+  "mac": {"arch": "arm64", "macos": "15.4"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
+  "rules-script": {"bin/marker": "rules.json"}
+}

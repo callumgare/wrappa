@@ -80,7 +80,6 @@ package actor BuildMounts {
   /// The mounts `MOUNT`s placed, oldest first.
   private var kept: [MountInPlace] = []
   private var keptTypes: [KeptTypeMount] = []
-  private var keptCount = 0
   /// A step's mounts, by the id its instruction is given.
   private var placed: [Int: MountInPlace] = [:]
   private var nextID = 0
@@ -171,6 +170,8 @@ package actor BuildMounts {
   /// A step's mount, placed, by the id its instruction holds it by.
   package func add(_ mount: MountInPlace) -> Int {
     nextID += 1
+    var mount = mount
+    mount.seq = AliveOrder.next()
     placed[nextID] = mount
     return nextID
   }
@@ -182,16 +183,14 @@ package actor BuildMounts {
   /// A `MOUNT`'s mount, kept until its `UNMOUNT` or its stage's end.
   package func keep(_ mount: MountInPlace) {
     var mount = mount
-    keptCount += 1
-    mount.seq = keptCount
+    if mount.seq == 0 { mount.seq = AliveOrder.next() }
     kept.append(mount)
   }
 
   /// A `MOUNT` of a registered type, kept until its `UNMOUNT` or its stage's end.
   package func keep(_ mount: KeptTypeMount) {
     var mount = mount
-    keptCount += 1
-    mount.seq = keptCount
+    mount.seq = AliveOrder.next()
     keptTypes.append(mount)
   }
 
@@ -262,32 +261,56 @@ package actor BuildMounts {
     return now.standardizedFileURL.pathComponents == path.standardizedFileURL.pathComponents
   }
 
-  /// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's in place at a
-  /// stage's end is removed there, newest first.
-  package func removeStage(_ stage: Int) async {
-    while true {
-      let own = kept.lastIndex { $0.stage == stage }
-      let type = keptTypes.lastIndex { $0.stage == stage }
-      if let type, own.map({ kept[$0].seq < keptTypes[type].seq }) ?? true {
-        await remove(keptTypes.remove(at: type))
-      } else if let own {
-        remove(kept.remove(at: own))
-      } else {
-        return
-      }
+  /// Where the newest mount in place came alive in the build's order: a `MOUNT`'s of a
+  /// stage's; with `stage` nil, any, a step's own included.
+  package func newest(stage: Int?) -> Int? {
+    let ofStage = { (of: Int) in stage == nil || of == stage }
+    var orders = kept.filter { ofStage($0.stage) }.map(\.seq)
+    orders += keptTypes.filter { ofStage($0.stage) }.map(\.seq)
+    if stage == nil { orders += placed.values.map(\.seq) }
+    return orders.max()
+  }
+
+  /// Removes the newest mount in place, as ``newest(stage:)`` finds it: a registered
+  /// type's by its remove steps, which remove the mounts they needed with them.
+  package func removeNewest(stage: Int?) async {
+    guard let order = newest(stage: stage) else { return }
+    if let index = keptTypes.firstIndex(where: { $0.seq == order }) {
+      await remove(keptTypes.remove(at: index))
+    } else if let index = kept.firstIndex(where: { $0.seq == order }) {
+      remove(kept.remove(at: index))
+    } else if let id = placed.first(where: { $0.value.seq == order })?.key,
+      let mount = placed.removeValue(forKey: id)
+    {
+      remove(mount)
     }
   }
 
-  /// A failed or cancelled build removes everything in place, newest first, and lets go
-  /// of every lock.
-  package func removeAll() async {
-    // A registered type's remove steps first, while what they need is in place.
-    while let mount = keptTypes.popLast() { await remove(mount) }
-    for id in placed.keys.sorted().reversed() {
-      if let mount = placed.removeValue(forKey: id) { remove(mount) }
-    }
-    while let mount = kept.popLast() { remove(mount) }
+  /// Lets go of every lock the build holds: once a failed or cancelled build has removed
+  /// everything in place.
+  package func releaseLocks() {
     for (_, held) in locks { held.lock.release() }
     locks = [:]
   }
+}
+
+/// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's alive at a stage's
+/// end, or everything alive when a step fails or the build is cancelled, is ended newest
+/// first, processes and mounts interleaved by when each came alive: a mount placed after a
+/// process started is removed before that process is stopped, so its remove steps see it
+/// alive, and a process started beside a mount is stopped before the mount goes.
+/// With `stage` nil, everything, and then every lock is let go.
+package func endAlive(stage: Int?, processes: ProcessTable, mounts: BuildMounts) async {
+  while true {
+    let process = await processes.newest(stage: stage)
+    let mount = await mounts.newest(stage: stage)
+    if let process, process > (mount ?? .min) {
+      await processes.stopNewest(stage: stage)
+    } else if mount != nil {
+      await mounts.removeNewest(stage: stage)
+    } else {
+      break
+    }
+  }
+  if stage == nil { await mounts.releaseLocks() }
 }

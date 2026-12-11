@@ -62,13 +62,12 @@ extension Builder {
     } catch {
       await bus.close()
       await bus.endWatches()
-      await session.processes.stopAll()
-      await mounts.removeAll()
+      await endAlive(stage: nil, processes: session.processes, mounts: mounts)
       throw error
     }
     await bus.close()
     await bus.endWatches()
-    await mounts.removeAll()
+    await endAlive(stage: nil, processes: session.processes, mounts: mounts)
     return (built.trees[last]!.deletingLastPathComponent(), built.byName(plan))
   }
 
@@ -329,8 +328,7 @@ extension Builder {
       // A process an end step starts is stopped, and a mount removed, when its body ends.
       let next = offset + 1 < nodes.count ? nodes[offset + 1].end : nil
       if next?.body != planned.end?.body {
-        await run.session.processes.stopStage(index)
-        await run.mounts.removeStage(index)
+        await endAlive(stage: index, processes: run.session.processes, mounts: run.mounts)
       }
       if offset < layout.aliveAfter.count, !layout.aliveAfter[offset] {
         try checkLinks(in: contents.deletingLastPathComponent(), since: sinceCheck)

@@ -1,0 +1,9 @@
+[{"when": {"provider": "mount-type", "action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"file": {"type": "string"}}, "required": ["file"], "additionalProperties": false}, "used-in": ["launch"], "replaces-target": false}}},
+ {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "context": {"used-in": "launch"}},
+  "answer": {"place": [{"execute": {"do": "place", "file": {"unknown": "${store.saves}/marker.txt"}}, "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "remove": [{"execute": {"do": "remove", "file": {"unknown": "${store.saves}/marker.txt"}}, "needs": {"stores": [{"path": "store://saves", "write": true}]}}],
+             "writes": []}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "place"}},
+  "do": [{"sh": "echo placed > \"$INPUT_FILE\""}], "answer": {}},
+ {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "remove"}, "context": {"alive": [{"as": "server"}]}},
+  "do": [{"sh": "rm -f \"$INPUT_FILE\" && echo removed > \"$HOME/removed.txt\""}], "answer": {}}]

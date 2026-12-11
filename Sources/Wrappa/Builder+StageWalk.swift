@@ -186,9 +186,9 @@ extension Builder {
   private func closeStage(_ walk: StageWalk, run: StageRun, built: BuiltStages) async throws {
     await reach(walk.stage.after, bus: run.bus, built: built, replayed: walk.restoredAll)
     // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
-    // the end of a stage is stopped, newest first, before a stage built FROM it starts.
-    await run.session.processes.stopStage(walk.index)
-    await run.mounts.removeStage(walk.index)
+    // the end of a stage is stopped or removed, newest first, before a stage built FROM it
+    // starts.
+    await endAlive(stage: walk.index, processes: run.session.processes, mounts: run.mounts)
     await run.bus.stageFinished(walk.stage.name)
     try await checkSignals(run.bus)
     try Task.checkCancellation()

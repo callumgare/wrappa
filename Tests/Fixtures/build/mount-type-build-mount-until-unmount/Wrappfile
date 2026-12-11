@@ -1,0 +1,8 @@
+REGISTER MOUNT-TYPE marker bin/marker
+APP --default-id=com.example.mount-type-build-unmount
+RUN mkdir Resources
+MOUNT type=marker,target=Resources/marker.txt AS marker
+RUN cat Resources/marker.txt > Resources/seen.txt
+UNMOUNT marker
+RUN [ ! -e Resources/marker.txt ] && echo removed > Resources/after.txt
+LAUNCH /usr/bin/true

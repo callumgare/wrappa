@@ -1,0 +1,8 @@
+{
+  "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "RUN at Wrappfile:8"}}], "$only": {"kind": "error-shown"}}],
+  "files": {
+    "$HOME/seen.txt": {"type": "file", "contents": "placed\n"},
+    "$HOME/removed.txt": {"type": "file", "contents": "removed\n"},
+    "$HOME/Library/Application Support/com.example.mount-type-launch-failed/stores/com.example.mount-type-launch-failed.saves/contents/marker.txt": {"$absent": true}
+  }
+}
