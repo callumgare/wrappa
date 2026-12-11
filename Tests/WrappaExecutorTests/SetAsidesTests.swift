@@ -1,0 +1,101 @@
+import Darwin
+import Foundation
+import Testing
+
+@testable import WrappaExecutor
+
+/// What a launch sets aside is recorded in its store's journal before it's moved, and a
+/// launch a crash ended has it put back by the next.
+/// @see docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+@Suite struct SetAsidesJournalTests {
+  /// A store's folder holding `contents/config/original.txt`, and a session folder.
+  private func store() throws -> (root: URL, contents: URL, journal: URL, session: URL) {
+    let root = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-set-asides-\(UUID().uuidString)", directoryHint: .isDirectory)
+    let contents = root.appending(path: "store/contents", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(
+      at: contents.appending(path: "config"), withIntermediateDirectories: true)
+    try Data("original\n".utf8).write(to: contents.appending(path: "config/original.txt"))
+    let session = root.appending(path: "sessions/S", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: session, withIntermediateDirectories: true)
+    return (root, contents, root.appending(path: "store/set-asides"), session)
+  }
+
+  private func entries(_ journal: URL) -> [String] {
+    ((try? FileManager.default.contentsOfDirectory(atPath: journal.path(percentEncoded: false)))
+      ?? []).sorted()
+  }
+
+  @Test func itsRecordedBeforeItsMovedAndClearedOncePutBack() async throws {
+    let (root, contents, journal, session) = try store()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let asides = SetAsides()
+    let config = contents.appending(path: "config")
+    try await asides.setAside(config, journal: SetAsideJournal(folder: journal, session: session))
+    let recorded = entries(journal)
+    #expect(recorded.count == 1)
+    let entry =
+      try JSONSerialization.jsonObject(
+        with: Data(contentsOf: journal.appending(path: recorded[0]))) as? [String: String]
+    #expect(entry?["original"] == config.path(percentEncoded: false))
+    #expect(entry?["session"] == session.path(percentEncoded: false))
+    #expect(await asides.putBack().isEmpty)
+    #expect(entries(journal).isEmpty)
+  }
+
+  /// A launch that ended without putting back: what's at the path is replaced by what was
+  /// set aside, and the record cleared.
+  @Test func whatAnEndedLaunchLeftIsPutBack() async throws {
+    let (root, contents, journal, session) = try store()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let config = contents.appending(path: "config")
+    try await SetAsides().setAside(
+      config, journal: SetAsideJournal(folder: journal, session: session))
+    // The mount's own, in its place, as the crash left it.
+    try FileManager.default.createDirectory(at: config, withIntermediateDirectories: false)
+    try Data("swapped\n".utf8).write(to: config.appending(path: "swapped.txt"))
+
+    let lines = SetAsides.recover(journal, contents: contents)
+    #expect(lines.count == 1)
+    #expect(
+      (try? FileManager.default.contentsOfDirectory(atPath: config.path(percentEncoded: false)))
+        == ["original.txt"])
+    #expect(
+      (try? FileManager.default.contentsOfDirectory(atPath: contents.path(percentEncoded: false)))
+        == ["config"])
+    #expect(entries(journal).isEmpty)
+  }
+
+  /// A launch still running (its session's lock held) is left alone.
+  @Test func aRunningLaunchsIsLeft() async throws {
+    let (root, contents, journal, session) = try store()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let lock = open(
+      session.appending(path: "session.lock").path(percentEncoded: false),
+      O_RDWR | O_CREAT | O_CLOEXEC | O_EXLOCK | O_NONBLOCK, 0o644)
+    #expect(lock >= 0)
+    defer { close(lock) }
+    let asides = SetAsides()
+    let config = contents.appending(path: "config")
+    try await asides.setAside(config, journal: SetAsideJournal(folder: journal, session: session))
+
+    #expect(SetAsides.recover(journal, contents: contents).isEmpty)
+    #expect(!FileManager.default.fileExists(atPath: config.path(percentEncoded: false)))
+    #expect(entries(journal).count == 1)
+    #expect(await asides.putBack().isEmpty)
+  }
+
+  /// A record naming a path outside its store's folder puts nothing back.
+  @Test func aRecordOutsideItsStoreIsLeft() async throws {
+    let (root, contents, journal, session) = try store()
+    defer { try? FileManager.default.removeItem(at: root) }
+    let outside = root.appending(path: "outside", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: outside, withIntermediateDirectories: true)
+    try await SetAsides().setAside(
+      outside, journal: SetAsideJournal(folder: journal, session: session))
+    let lines = SetAsides.recover(journal, contents: contents)
+    #expect(lines.count == 1)
+    #expect(!FileManager.default.fileExists(atPath: outside.path(percentEncoded: false)))
+    #expect(entries(journal).count == 1)
+  }
+}

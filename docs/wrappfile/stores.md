@@ -238,13 +238,14 @@ runs.
   isn't there: a launch's own folder appears under its name only once its
   lock is held.
 
-A store's folder holds three things:
+A store's folder holds these:
 
 ```text
 <key>/
   contents/     the store's folder, as everything that reaches the store sees it
   lock          its lock, a link (How a lock is held); only if it's --exclusive
   store.json    its recorded declaration
+  set-asides/   what a launch's mount set aside in contents/ and hasn't put back yet
 ```
 
 - **`store.json`** records the declaration, so a program that has only
@@ -253,6 +254,12 @@ A store's folder holds three things:
   `app` is the app id for a store shared by `app-bundle-id`, and `null`
   for one shared by `key` and for a build's session store, which has no
   app id; `lock` is `null` for a store without `--exclusive`.
+- **`set-asides/`** holds a record for each path in `contents/` that a
+  launch's mount type has set aside and not yet put back, so the next
+  launch can put it back after a crash
+  ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](../extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside)).
+  It's made when first needed, and is empty, or missing, while nothing is
+  set aside (clarified 2026-12-11).
 - **Nothing a key could be named shares a level with a store's own
   files**, and a step is given `contents/` only, so it can't reach the lock
   or the declaration.

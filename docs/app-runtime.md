@@ -151,6 +151,11 @@ Before it starts the program, or a block's first step, the launcher:
   A lock another holds is waited for without end, the loading window staying
   up and the log naming the holder; nothing on screen says what it's
   waiting for.
+- **Puts back what a crashed launch set aside** in those stores: what a
+  mount type's `set-aside` moved, recorded in the store's `set-asides/`,
+  whose launch isn't still running
+  ([extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"](extensions/extension-protocol.md#set-aside-moving-a-targets-contents-aside);
+  clarified 2026-12-11).
 - **Checks the programs the launch is sure to use**, for a block: each
   program a `RUN` or `START` uses (its first word and its `--uses`, as its
   node's `programs` record them), and, for a script, the interpreter its

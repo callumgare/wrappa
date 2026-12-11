@@ -1,0 +1,10 @@
+{
+  "exit-status": 0,
+  "files": {
+    "$HOME/seen.txt": {"type": "file", "contents": "original\n"},
+    "$HOME/Library/Application Support/com.example.set-aside-recover/stores/com.example.set-aside-recover.saves/contents": {"type": "folder", "entries": ["config"]},
+    "$HOME/Library/Application Support/com.example.set-aside-recover/stores/com.example.set-aside-recover.saves/contents/config": {"type": "folder", "entries": ["original.txt"]},
+    "$HOME/Library/Application Support/com.example.set-aside-recover/stores/com.example.set-aside-recover.saves/set-asides": {"type": "folder", "entries": []}
+  },
+  "log": [{"$inOrder": [{"$matches": "put back .*/contents/config, which a launch that ended early had set aside"}]}]
+}

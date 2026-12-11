@@ -1,0 +1,6 @@
+STORE saves --key=com.example.set-aside-recover.saves
+APP --default-id=com.example.set-aside-recover
+RUN /usr/bin/true
+LAUNCH
+  RUN cat "${store.saves}/config/original.txt" > "$HOME/seen.txt"
+END

@@ -6,7 +6,7 @@
  {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "swap"}},
   "do": [{"sh": "printf %s \"$INPUT_FOLDER\"", "as": "FOLDER"},
          {"request": {"action": "set-aside", "path": "${FOLDER}"}, "expect": {"ok": true}},
-         {"sh": "[ ! -e \"$FOLDER\" ] && mkdir \"$FOLDER\" && echo swapped > \"$FOLDER/swapped.txt\""}],
+         {"sh": "[ ! -e \"$FOLDER\" ] && ls \"$(dirname \"$(dirname \"$FOLDER\")\")/set-asides/\"*.json >/dev/null && mkdir \"$FOLDER\" && echo swapped > \"$FOLDER/swapped.txt\""}],
   "answer": {}},
  {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "unswap"}},
   "do": [{"sh": "rm -rf \"$INPUT_FOLDER\""}], "answer": {}}]

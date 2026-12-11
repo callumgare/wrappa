@@ -225,6 +225,7 @@ package actor LaunchSession {
         log: log, quitting: { await self.isQuitting })
     else { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
     self.stores = stores
+    recoverSetAsides()
     switch launch {
     case .program(let path, let arguments):
       return try await runProgram(path, arguments: arguments)

@@ -24,6 +24,11 @@ public struct StoreLocation: Sendable, Hashable {
   public var lockLink: URL { folder.appending(path: "lock") }
   /// `<store>/store.json`, the recorded declaration.
   public var declarationFile: URL { folder.appending(path: "store.json") }
+  /// `<store>/set-asides/`, what a launch's mount set aside in the store and hasn't yet
+  /// put back (docs/wrappfile/stores.md § "Where each lives").
+  package var setAsidesFolder: URL {
+    folder.appending(path: "set-asides", directoryHint: .isDirectory)
+  }
 
   /// The text of the lock link, or nil when the store has none: relative for a kept or
   /// cache store, so it survives the home folder moving; absolute for a session store.

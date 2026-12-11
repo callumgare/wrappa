@@ -731,7 +731,11 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
 - **A type may replace its target**, saying so in its signature. Its
   target may then exist, unlike any other mount's: as the mount is placed,
   the handler asks wrappa to set the target aside, and wrappa puts it back
-  when the mount is removed, whatever happens. It's the one exception to "a
+  when the mount is removed, whatever happens: at launch, a crash included,
+  as what's set aside is recorded in its store first, and the next launch
+  puts back what a launch that crashed left
+  ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside);
+  clarified 2026-12-11). It's the one exception to "a
   mount never hides a file"
   ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)),
   for a type that replaces a folder (a link to a store in place of the

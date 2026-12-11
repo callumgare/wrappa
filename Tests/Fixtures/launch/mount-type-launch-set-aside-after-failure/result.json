@@ -2,6 +2,7 @@
   "files": {
     "$HOME/seen.txt": {"type": "file", "contents": "swapped\n"},
     "$HOME/Library/Application Support/com.example.mount-type-launch-aside/stores/com.example.mount-type-launch-aside.saves/contents/config/original.txt": {"type": "file", "contents": "original\n"},
-    "$HOME/Library/Application Support/com.example.mount-type-launch-aside/stores/com.example.mount-type-launch-aside.saves/contents/config/swapped.txt": {"$absent": true}
+    "$HOME/Library/Application Support/com.example.mount-type-launch-aside/stores/com.example.mount-type-launch-aside.saves/contents/config/swapped.txt": {"$absent": true},
+    "$HOME/Library/Application Support/com.example.mount-type-launch-aside/stores/com.example.mount-type-launch-aside.saves/set-asides": {"type": "folder", "entries": []}
   }
 }

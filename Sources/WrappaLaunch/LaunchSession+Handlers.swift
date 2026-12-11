@@ -151,7 +151,11 @@ extension LaunchSession {
     if let asides {
       let writable = Self.writableFolders(granted)
       let app = settings.app.contents.deletingLastPathComponent()
-      setAside = { path in try await Self.setAside(path, writable: writable, app: app, asides) }
+      let journals = setAsideJournals()
+      setAside = { path in
+        try await Self.setAside(
+          path, writable: writable, app: app, asides, journals: journals)
+      }
     }
     request.context = context
     let log = self.log

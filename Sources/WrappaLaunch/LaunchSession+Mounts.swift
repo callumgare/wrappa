@@ -182,8 +182,11 @@ extension LaunchSession {
   /// `stores` need lets it write.
   ///
   /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  /// Each is recorded first in the journal of the store it's in, so a launch a crash ends
+  /// has it put back by the next.
   static func setAside(
-    _ path: String, writable: [URL], app: URL, _ asides: SetAsides
+    _ path: String, writable: [URL], app: URL, _ asides: SetAsides,
+    journals: [(contents: URL, journal: SetAsideJournal)] = []
   ) async throws {
     let asked = URL(fileURLWithPath: path)
     let real = Access.realPath(asked.deletingLastPathComponent()).appending(
@@ -196,7 +199,32 @@ extension LaunchSession {
         "asked to set aside \(path), which isn't outside the app in a folder its needs let "
           + "it write")
     }
-    try await asides.setAside(real)
+    let journal = journals.first { parts.starts(with: Access.realPath($0.contents).pathComponents) }
+    try await asides.setAside(real, journal: journal?.journal)
+  }
+
+  /// The journals of the launch's stores, where what's set aside in each is recorded.
+  func setAsideJournals() -> [(contents: URL, journal: SetAsideJournal)] {
+    guard let session = sessionFolder?.folder else { return [] }
+    return (stores?.locations ?? []).map { named in
+      (
+        named.location.contents,
+        SetAsideJournal(folder: named.location.setAsidesFolder, session: session)
+      )
+    }
+  }
+
+  /// docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
+  /// - what a launch a crash ended had set aside in one of this launch's stores is put
+  /// back before the first step.
+  func recoverSetAsides() {
+    for named in stores?.locations ?? [] {
+      for line in SetAsides.recover(
+        named.location.setAsidesFolder, contents: named.location.contents)
+      {
+        log?.line(line)
+      }
+    }
   }
 
   /// The folders a step's granted needs let it write: each `stores` need's with `write`.

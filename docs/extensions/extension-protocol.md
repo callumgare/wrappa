@@ -812,6 +812,19 @@ a code instruction's work
 - **wrappa moves what's at the path aside**, beside it on the same volume,
   and puts it back once the mount's last `remove` step has run, whatever
   happened. It's answered once the path is free.
+- **At launch, a crash can't lose it** (clarified 2026-12-11). Before it's
+  moved, wrappa records it in the `set-asides/` folder of the store it's
+  in, beside the store's `contents/`
+  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)):
+  where it was, where it was moved, and the launch's session folder. The
+  record is cleared once it's put back. A launch that ends without putting
+  it back (the launcher killed, the Mac losing power) leaves the record,
+  and the next launch of an app with the store, before its first step,
+  puts back each one whose launch isn't still running (its session's
+  `session.lock` isn't held): whatever is at the path is removed, what was
+  set aside renamed back, and the record cleared. A record naming a path
+  outside the store's folder is left alone, and logged. A build needs
+  none, as its tree is thrown away when it ends.
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
   needs reach. Anything else is answered with an `error`, and so is one
