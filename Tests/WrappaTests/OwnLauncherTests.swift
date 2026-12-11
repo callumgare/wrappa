@@ -73,12 +73,14 @@ import WrappaTestSupport
     // A leftover, which never ends by itself, then the game, its output streamed.
     let overlay = try await programs.start(#"C:\spawns.exe overlay.exe sleep 60s"#)
     #expect(await overlay.wait() == 0)
-    let game = try await programs.start(#"C:\runs.exe game.exe lines 3 300ms /dev/stdout"#)
-    var output = game.output.makeAsyncIterator()
-    #expect(await output.next() == "line 1")
+    // Lines 2 s apart, so the game outlives the search for it on a loaded Mac; it's
+    // looked for before its output is read, as that's tailed from a file and can lag.
+    let game = try await programs.start(#"C:\runs.exe game.exe lines 3 2s /dev/stdout"#)
     let found = await programs.waitForProcess(
       named: "GAME.EXE", until: Date().addingTimeInterval(30))
     #expect(found?.name == "game.exe")
+    var output = game.output.makeAsyncIterator()
+    #expect(await output.next() == "line 1")
     #expect(await game.wait() == 0)
     var rest: [String] = []
     while let line = await output.next() { rest.append(line) }
