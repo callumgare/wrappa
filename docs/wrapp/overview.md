@@ -76,8 +76,8 @@ The words this spec, the CLI and the [Swift API](../swift-api.md) use each have 
 and are defined in [glossary.md](../glossary.md), the [Wrapp
 language's](../glossary.md#wrapp) among them: an
 [instruction](../glossary.md#instruction) and the
-[statement](../glossary.md#statement) that uses one, a [node](../glossary.md#node) and
-the [context](../glossary.md#context) that says what it is, a
+[statement](../glossary.md#statement) that uses one, the
+[context](../glossary.md#context) that says which instructions a statement may use, a
 [step](../glossary.md#step), a [stage](../glossary.md#stage), the
 [top level](../glossary.md#top-level), a [target](../glossary.md#target) and
 its [tree](../glossary.md#tree), a [handle](../glossary.md#handle) and a
@@ -88,7 +88,7 @@ Dockerfile.
 
 The syntax is specified in [syntax.md](syntax.md). In short:
 
-- **One node a line**: a keyword, then its words and options, then an
+- **A statement**: a keyword, then its words and options, then an
   `= <expression>` and an `AS <name>` where it takes them, and a body ending
   with `END` where it opens one. A lone `\` ending a line continues it, and
   `\` is special nowhere else, so Windows paths are written as they are

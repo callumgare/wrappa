@@ -1,11 +1,11 @@
 # Blocks and scope
 
-A [**node**](../glossary.md#node) is any line in the `.wap` file's one shape
-([syntax.md](syntax.md)), with its body if it has one. A
-[**context**](../glossary.md#context) is a kind of body: it says which nodes
-may be written in it, what each is there, and when its values must be
-known. A [**block**](../glossary.md#block) is a node with a body, from its
-opening line to its `END`. A [**scope**](../glossary.md#scope) is where
+A [**statement**](../glossary.md#statement) is one use of an instruction in
+a `.wap` file, with the body it opens, if it opens one. A
+[**context**](../glossary.md#context) is a kind of body: it says which
+instructions may be used in it, and when its values must be known. A
+[**block**](../glossary.md#block) is a statement with a body, up to its
+`END`. A [**scope**](../glossary.md#scope) is where
 something declared can be used. What a declaration's scope is depends on
 its instruction, not on the block it's written in. There are two types:
 
@@ -60,15 +60,15 @@ END
 
 ## Contexts
 
-What a node is, and whether it may be written where it is, depends on its
-context, never on a list of exceptions:
+Which instructions a statement may use depends on its context, never on a
+list of exceptions:
 
-| A node in… | Is a… |
+| A statement in… | May use… |
 | --- | --- |
-| the top level, a stage, a handler, a launch, an `ON`'s body | **statement** |
-| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | **parameter** ([`PARAM`](instructions.md#param)) |
-| a signal (a `SIGNAL` block) | **watcher** (its one-line `ON`), or **field** (`FIELD`, the data of a signal triggered by hand) |
-| a kind (a `REGISTER KIND` block) | **field** (`FIELD`) |
+| the top level, a stage, a handler, a launch, an `ON`'s body | the build's and launch's instructions, as the table below says |
+| a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | [`PARAM`](instructions.md#param) |
+| a signal (a `SIGNAL` block) | its signature's `PARAM`s, then `ON` naming its [watcher](../glossary.md#watcher), then [`FIELD`](instructions.md#field) (the data of a signal triggered by hand) |
+| a kind (a `REGISTER KIND` block) | `FIELD` |
 
 | Context | Opened by | Holds | Values known |
 | --- | --- | --- | --- |
@@ -86,14 +86,19 @@ context, never on a list of exceptions:
 When a value is known, and what may be computed then, is
 [execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known).
 
-- **A keyword exists only in the contexts that take it.** `FIELD` written
-  in a stage is an error, saying where `FIELD` is written, and takes up no
-  instruction name, so a context's own keywords never clash with an
-  instruction's or a module's names.
-- **`PARAM` is a node of the signature context**, not a statement, so it's
-  written first in its block by definition.
+- **An instruction belongs to the contexts that take it.** `FIELD` used in
+  a stage is an error (`wrong-context`), naming the contexts that take it.
+  Within a context, its own instructions come first. Outside it, their names
+  are free for a custom instruction, though one named like another
+  context's instruction is a warning (`name-of-another-context`), so a
+  module's element or field names never take a name from the language.
+  **`PARAM` is reserved** everywhere: no custom instruction may be named
+  `PARAM`.
+- **`PARAM` is the signature context's**, written first in its block. In a
+  body that opens with a signature, `PARAM` is always the signature's: one
+  after another statement is `wrong-context`.
 - **An instruction's signature lists the contexts it may be used in**, and
-  `wrappa lint` checks each node against its context. A code instruction's
+  `wrappa lint` checks each statement against its context. A code instruction's
   says `build` and/or `launch`, which wrappa expands to contexts: `build` to
   the top level, a stage and a handler, `launch` to a launch
   ([extensions/extension-protocol.md § "Signatures"](../extensions/extension-protocol.md#signatures)). A build-only step in
@@ -160,10 +165,10 @@ When a value is known, and what may be computed then, is
 ## Ending a block
 
 - **`END` closes the innermost open block**, unless its signature names
-  another closing line: `UNTIL <condition>` closes a `REPEAT`. A closing
-  line is part of the block's node, not a statement of its own. A block
-  left open at the end of a file is an error, naming the line that opened
-  it.
+  another closing word: `UNTIL <condition>` closes a `REPEAT`. A closing
+  word, with what follows it on its line, belongs to the block's statement,
+  not a statement of its own. A block left open at the end of a file is an
+  error, naming the statement that opened it.
 - **`wrappa fmt` indents each block's body two spaces**
   ([cli.md § "The style"](../cli.md#the-style)).
 
@@ -465,7 +470,7 @@ using it, and its steps change that stage's tree.
 #### Returning a handle
 
 A custom instruction can make something for its caller to name, a
-started process or a signal, and return it with `RETURN`, the last node of
+started process or a signal, and return it with `RETURN`, the last statement of
 its body; the caller names it with `AS`
 ([instructions.md](instructions.md)):
 

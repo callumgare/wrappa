@@ -39,16 +39,16 @@ anything: what it needs is given before it starts.
 Besides these, a `.wap` file can use the instructions it defines with
 [`REGISTER INSTRUCTION`](#register-instruction), its modules', and [code instructions](../extensions/executable-handlers.md).
 
-**Each line is a [node](../glossary.md#node)**, and what it is depends on its
-[context](../glossary.md#context), the kind of body it's in. In a stage, a
-handler, a launch or the top level, a node is a
-[statement](../glossary.md#statement), of an instruction listed here.
-Some lines are nodes of other contexts, not statements: a
-[`PARAM`](#param) is a node of a [signature](../glossary.md#signature), a
-[`FIELD`](#field) of a kind or a signal, and a `SIGNAL`'s `ON` is its
-[watcher](../glossary.md#watcher). Each instruction's signature lists the
-contexts it may be used in, and one used in another fails the plan, and
-`lint` ([Blocks and scope](blocks-and-scope.md)).
+**A `.wap` file is made of [statements](../glossary.md#statement)**, each a
+use of an instruction, and which instructions a statement may use depends on
+its [context](../glossary.md#context), the kind of body it's in. A stage, a
+handler, a launch and the top level take the instructions listed here; a
+[signature](../glossary.md#signature) takes [`PARAM`](#param); a kind or a
+signal takes [`FIELD`](#field), and a `SIGNAL`'s body its
+[watcher](../glossary.md#watcher)'s `ON` too
+([Instructions of other contexts](#instructions-of-other-contexts)). Each
+instruction's signature lists the contexts it may be used in, and one used in
+another fails the plan, and `lint` ([Blocks and scope](blocks-and-scope.md)).
 
 **How a line is written** (its words, quoting, options, `=` and `AS`) is in
 [syntax.md](syntax.md); what kinds of value there are, and `--kind`, in
@@ -685,7 +685,7 @@ END
   ([execution-model.md § "When a value is known"](../execution-model.md#when-a-value-is-known)).
 - **It makes no scope**: what's declared in a branch belongs to the stage,
   or top level, around it ([Plain blocks](blocks-and-scope.md#plain-blocks)).
-- **As the last node of a custom instruction's body**, each branch ends with
+- **As the last statement of a custom instruction's body**, each branch ends with
   a [`RETURN`](#return).
 
 ## INPUT
@@ -1219,9 +1219,14 @@ END
   instruction's is.
   - **By convention it's written in lower case here**, and in upper case
     where it's used, as any instruction is.
-  - **It can't be a core instruction's name** (`ADD`, `ELSE`), nor one the
-    stage already has: defined above, inherited, or brought in with
-    `USE … DIRECTLY`.
+  - **It can't be `PARAM` or a closing word** (`END`, `ELSE`, `ELSE IF`,
+    `UNTIL`) (`reserved-name`), nor one the stage already has: defined
+    above, inherited, or brought in with `USE … DIRECTLY`.
+  - **It may share a core instruction's name**, but where that instruction's
+    contexts take it, the core one is used: a custom `TRY` is used in a
+    stage, where `TRY` isn't taken, and never in a launch. Such a name is a
+    warning (`name-of-another-context`)
+    ([blocks-and-scope.md § "Contexts"](blocks-and-scope.md#contexts)).
 - **It's used like any instruction**,
   `<NAME> [<argument>]… [--<option>=<value>]… [AS <name>]`, and planned
   where it's used, as if its body were written there. What its body records
@@ -1327,7 +1332,7 @@ pass, so the body runs at least once.
 
 ```dockerfile
 RETURN [--kind=<kind>] <handle>
-RETURN [--kind=<kind>] <a node that makes one>
+RETURN [--kind=<kind>] <a use that makes one>
 ```
 
 ```dockerfile
@@ -1361,7 +1366,8 @@ with `AS`. It's how something to reuse is defined: a module's "busy" signal,
 a started server.
 
 - **It has two forms**: `RETURN <handle>`, one the body made and named; or
-  `RETURN <a node that makes one>`, with its name left out wherever it
+  `RETURN <a use that makes one>`, an instruction's use that's part of the
+  `RETURN` statement, with its name left out wherever it
   would be (`RETURN SIGNAL …`, `RETURN START …`,
   `RETURN STORE --retention=cache`), a one-line `SIGNAL`'s too
   (`RETURN SIGNAL ON MANUAL TRIGGER`, clarified 2026-12-11). Returning what another instruction
@@ -1369,7 +1375,7 @@ a started server.
   A word naming a handle the body declares is that handle, even where an
   instruction has the same name (`RETURN server` in `SERVER`'s own body).
 - **What the instruction returns is worked out from its `RETURN`**: from
-  the node it returns (`RETURN SIGNAL …` is a signal), the declaration it
+  the use it returns (`RETURN SIGNAL …` is a signal), the declaration it
   names (`RETURN server`), or the instruction it uses
   (`RETURN WINE::BUSY-SIGNAL …`, worked out first, as nothing recurses).
   It's known without running the `.wap` file, so `lint`, the plan, an editor
@@ -1384,8 +1390,8 @@ a started server.
   `.wap` file. It's worth writing where the kind isn't on the line
   (`RETURN --kind=process server`,
   `RETURN --kind=signal WINE::BUSY-SIGNAL …`). `RETURN`'s own options come
-  before the node it returns, which has options of its own.
-- **It's the last node of the body, or of each branch of a final `IF`**, so
+  before the use it returns, which has options of its own.
+- **It's the last statement of the body, or of each branch of a final `IF`**, so
   it's never an early exit: every path returns one handle, and every branch
   the same kind, checked whether it's taken or not.
   A final `IF` returning in some branches returns in every one, with an
@@ -1408,30 +1414,30 @@ a started server.
   `WAIT server`, `ON PROCESS server` and a watcher of it work in its body,
   in a build and in a launch (clarified 2026-12-11).
 - **The caller's `AS` name is declared as if the caller had declared the
-  node itself**, with the same rules: one the caller has already is
+  handle itself**, with the same rules: one the caller has already is
   `declared-twice`, in a build and in a launch, as `STATE mode` then
   `MODE AS mode` would be, since nothing is ever shadowed
   ([blocks-and-scope.md § "Finding a name"](blocks-and-scope.md#finding-a-name)).
-  It's declared as the kind of node the use returns, so whatever the
-  caller may declare beside that node it may have beside the use, and the
+  It's declared as the kind of handle the use returns, so whatever the
+  caller may declare beside that handle it may have beside the use, and the
   reverse: `START … AS m` then `MODE AS m` (`MODE` returning a state) is
   fine, as `START … AS m` then `STATE m` is; `START … AS p` then
   `SERVE AS p` (`SERVE` returning a process) is `declared-twice`; and a
   returned signal and a state, or a returned state and a signal, named
   alike are `signal-and-state-share-name`, as declaring them would be
   (clarified 2026-12-11).
-  A returned param is the node it was given: `PASS phase AS other` sets
+  A returned param is the handle it was given: `PASS phase AS other` sets
   and reads `phase` wherever the caller writes `other`, and a store's is
   the store it was given, in the plan's `stores` by that name. A build's
   names for its processes and mounts never reach a launch
   (clarified 2026-12-11).
-- **`RETURN <name>` takes any node the body declares that makes a
+- **`RETURN <name>` takes any statement in the body that makes a
   handle**: a `STATE`, `SIGNAL`, `STORE` or `LOCK` as well as a `START`'s
   or `MOUNT`'s `AS` name, a `PARAM` of a handle's kind, or a use's `AS`
   name, of the kind that use returns (`INNER AS x` then `RETURN x`), so a
   handle of any kind is passed on through any number of instructions
   (clarified 2026-12-11). A name the body
-  declares as more than one kind of node (`STATE server` and
+  declares as more than one kind of handle (`STATE server` and
   `START … AS server`) is ambiguous: `RETURN server` is an error at `lint`
   (`ambiguous-return`), unless `--kind` says which
   (`RETURN --kind=process server`); the other keeps inherited scope, as
@@ -2115,11 +2121,13 @@ body may not run at all.
   would be made again on each pass, as in a [`FOR`](#for).
 - **[`BREAK`](#break) leaves it** while its condition still holds.
 
-## Nodes of other contexts
+## Instructions of other contexts
 
-These are written in a body, as statements are, but aren't statements:
-each is a node of the contexts that take it, and anywhere else is an
-error. They take up no instruction name.
+These instructions belong to contexts other than a stage's, a handler's, a
+launch's and the top level's: each may be used only in the contexts that
+take it, and anywhere else is an error (`wrong-context`). `FIELD`'s name is
+free outside its contexts, for a custom instruction; `PARAM` is reserved
+everywhere.
 
 ### PARAM
 
@@ -2127,7 +2135,7 @@ error. They take up no instruction name.
 PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]
 ```
 
-A parameter, a node of a signature: the start of a
+A parameter of a signature, used at the start of a
 [`REGISTER INSTRUCTION`](#register-instruction), `REGISTER COMMAND-RUNNER` or
 [`SIGNAL`](#signal) block, or of a module's top level. It's read
 there as `${param.<name>}`, or `param.<name>` in an expression. It has
@@ -2153,7 +2161,15 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
 ```
 
 - **It's written only at the start of a signature**, before every other
-  node there. Two `PARAM`s of one name are an error.
+  statement there. Two `PARAM`s of one name are an error. In a body that
+  opens with a signature, `PARAM` is always the signature's: one after
+  another statement is `wrong-context`.
+- **It's reported where it's given its value**, as an `INPUT` is, with that
+  value as its `result`
+  ([states-and-signals.md § "The builder's events"](states-and-signals.md#the-builders-events)):
+  a custom instruction's at each use, after the use's own events; a module's
+  at its first `USE`; a signal's where a step arms it; a command runner's
+  first among its statements in the `RUN`'s `handled-by`.
 - **Without `--option`, it's an argument**, given by position. The
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.
@@ -2232,7 +2248,7 @@ how a signal's `--option` is given, which for now always takes its default.
 FIELD <name> [--kind=<kind>…] [--default=<value>]
 ```
 
-A field, a node of a kind ([`REGISTER KIND`](#register-kind)) or of a
+A field of a kind ([`REGISTER KIND`](#register-kind)) or of a
 [`SIGNAL`](#signal) block, saying what one of its values is, in the schema
 language ([types.md](types.md)).
 

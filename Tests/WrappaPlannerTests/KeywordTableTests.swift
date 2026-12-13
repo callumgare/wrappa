@@ -33,7 +33,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     }
   }
 
-  /// @see docs/wrapp/instructions.md § "Nodes of other contexts"
+  /// @see docs/wrapp/instructions.md § "Instructions of other contexts"
   @Test func theNodesOfOtherContextsAreInTheTable() {
     #expect(KeywordTable.keyword(startingWith: ["PARAM"])?.name == "PARAM")
     #expect(KeywordTable.keyword(startingWith: ["FIELD"])?.name == "FIELD")

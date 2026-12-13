@@ -26,8 +26,9 @@ END
 
 ## Lines
 
-Every line is a [node](../glossary.md#node), in one shape, whatever its
-keyword:
+The parser reads a `.wap` file as [nodes](../architecture-glossary.md#node),
+in one shape, whatever their keyword; each node of a correct file is a
+[statement](../glossary.md#statement):
 
 ```text
 node    := keyword item* [ "=" expression ] [ "AS" name ] [ body ]
@@ -39,8 +40,10 @@ closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 - **The parser knows nothing about any instruction except what its
   [signature](../glossary.md#signature) tells it**
   ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
-  What a node *is* (a [statement](../glossary.md#statement), a field, a parameter) is
-  its [context](../glossary.md#context)'s to say, not the syntax's
+  Which instruction a node uses, and whether its
+  [context](../glossary.md#context) takes it, is binding's to say, not the
+  syntax's: a node that passes is a statement; one that doesn't is
+  `unknown-instruction` or `wrong-context`
   ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=` and `AS` are the only infix words the grammar reserves.** Every
   other connecting word stays where it reads naturally (`FROM`, `MATCHES`,

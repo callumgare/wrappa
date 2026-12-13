@@ -144,7 +144,7 @@ Before it starts the program, or a block's first step, the launcher:
   clarified 2026-12-11).
 - **Checks the programs the launch is sure to use**, for a block: each
   program a `RUN` or `START` uses (its first word and its `--uses`, as its
-  node's `programs` record them), and, for a script, the interpreter its
+  statement's `programs` record them), and, for a script, the interpreter its
   first line names, read as the app is opened, a script in the app
   included, as its interpreter is the Mac's (`#!/usr/bin/env python3`
   looks for `python3`); each reached whatever happens, outside every `IF`,

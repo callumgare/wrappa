@@ -135,10 +135,10 @@ via `AGENTS.md`) and the website. To keep it in one place:
 
 - `docs/wrapp/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
-  `docs/app-runtime.md`, `docs/cli.md`, `docs/swift-api.md`,
-  `docs/goals-and-principles.md`, `docs/isolation.md` and
-  `docs/second-chance.md` are published on the site (the core modules'
-  pages since M7, 2026-12-12, as a `.wap` file author using them reads them).
+  `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
+  `docs/swift-api.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
+  `docs/second-chance.md`, `docs/second-chance-modules.md`,
+  `docs/implementation-notes.md` and this file are published on the site.
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A link
   to anything else in the repository is made a link to it in the
@@ -147,8 +147,23 @@ via `AGENTS.md`) and the website. To keep it in one place:
   may be set to another; without it, such a link is kept as its text), and
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
-- Everything else in `docs/` (this file, plans, internal design) is
-  contributor-only and not published.
+- Everything else in `docs/` (plans) is contributor-only and not published.
+- **The site is in four topics**, each with a sidebar of its own and a
+  switcher between them (the `starlight-sidebar-topics` plugin), by whom a
+  page is for:
+  - **Guide**, for people writing `.wap` files and building apps: the
+    language (but its syntax's grammar), building in general terms, the app
+    runtime, isolation, modules, the CLI and the glossary.
+  - **Creating Modules & Extensions**, for module and extension authors:
+    `docs/extensions/`.
+  - **Library API Reference**, for apps that embed wrappa's Swift library:
+    `docs/swift-api.md` and the DocC reference.
+  - **Architecture**, for people working on wrappa itself: the syntax
+    (`docs/wrapp/syntax.md`), the plan's schema (`docs/building/planning.md`),
+    the goals and principles, the implementation notes, this file, the Second
+    Chance history and the architecture glossary. Only these pages, and any
+    other that uses an architecture term, link to the architecture glossary;
+    the Guide never says "node".
 - Published pages use only Markdown that renders correctly both on GitHub and
   in Starlight (no MDX components), so `docs/` stays readable in the repo.
 

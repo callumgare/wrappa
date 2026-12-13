@@ -1316,7 +1316,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   signals.) The app's copy of its program is asked, as for `download`, a
   process of its own for the one request, with the `context` the plan
   would have sent there (`used-in` `launch`, its `folder`); the plan
-  records the schemes visible where the path is written in the node's
+  records the schemes visible where the path is written in the statement's
   `path-schemes`
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
   and the launcher resolves through them as the plan does: `--match` and

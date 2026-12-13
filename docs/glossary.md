@@ -12,13 +12,13 @@ Swift API alike.
 | [App-relative path](#app-relative-path) | Wrapp language | A path in the app being built, relative to its `Contents/` |
 | [Argument](#argument) | Wrapp language | A word given in a statement that isn't an option |
 | [Armed](#armed) | Wrapp language | Of a signal: able to be triggered |
-| [Block](#block) | Wrapp language | A node with a body, up to its `END` |
-| [Body](#body) | Wrapp language | The nodes between a line that opens a body and its closing line |
+| [Block](#block) | Wrapp language | A statement with a body, up to its `END` |
+| [Body](#body) | Wrapp language | The statements inside a statement that opens a body, up to its closing word |
 | [Build end](#build-end) | Wrapp language | Where `ON BUILD END`'s steps run: after the target's last step, before signing |
 | [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the [Swift API](swift-api.md) |
 | [Code instruction](#code-instruction) | extensions | A custom instruction implemented by a program |
 | [Command runner](#command-runner) | extensions | A way to run a `RUN`'s command, registered with `REGISTER COMMAND-RUNNER` |
-| [Context](#context) | Wrapp language | A kind of body, saying which nodes it holds and when its values must be known |
+| [Context](#context) | Wrapp language | A kind of body, saying which instructions it takes and when its values must be known |
 | [Core module](#core-module) | modules | A module that comes with wrappa, imported by its name |
 | [Custom instruction](#custom-instruction) | Wrapp language | An instruction a `.wap` file or module defines |
 | [Default build](#default-build) | building | What a `.wap` file builds with no target: its top level |
@@ -37,7 +37,7 @@ Swift API alike.
 | [Inherited scope](#inherited-scope) | Wrapp language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
 | [Input](#input) | Wrapp language | A value a build is given from outside |
 | [Instruction](#instruction) | Wrapp language | What a statement does, named by its keyword: `ADD`, `RUN`, `IF`, a custom instruction |
-| [Keyword](#keyword) | Wrapp language | The word a node starts with |
+| [Keyword](#keyword) | Wrapp language | The word a statement starts with, naming its instruction |
 | [Kind](#kind) | Wrapp language | What a slot takes, written `--kind=` |
 | [Known when planned](#known-when-planned) | Wrapp language | Of a value: worked out once, while planning |
 | [Known when reached](#known-when-reached) | Wrapp language | Of a value: worked out once, when the line reading it is reached |
@@ -51,7 +51,6 @@ Swift API alike.
 | [Mount](#mount) | Wrapp language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Mount type](#mount-type) | extensions | A kind of mount a module adds, with `REGISTER MOUNT-TYPE` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
-| [Node](#node) | Wrapp language | Any line in the generic shape, with its body |
 | [Option](#option) | Wrapp language | A `--name` or `--name=<value>` word |
 | [Parameter](#parameter) | Wrapp language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
@@ -141,19 +140,20 @@ arms a signal: it only listens
 
 ### Block
 
-A [node](#node) with a [body](#body), from its opening line to its `END`.
+A [statement](#statement) with a [body](#body), up to its `END`.
 A **scope block** (`STAGE`, `REGISTER`, `SIGNAL`) has a scope of its own: a
 stage passes what it declares on to the stages built `FROM` it, and a
 `REGISTER` or `SIGNAL` block gives its body its [parameters](#parameter). A
 **plain block** (`IF`, `LAUNCH`'s block form, `LAYER-HINT`, `ON`, `TRY`, and the
-loops) only groups nodes
+loops) only groups statements
 ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Body
 
-The nodes after a line that opens one, up to its closing line: `END`, or
-another its [signature](#signature) names (`ELSE`, `ELSE IF`, `UNTIL`).
-Which nodes a body may hold is its [context](#context)'s to say
+The [statements](#statement) inside a statement that opens one, up to its
+closing word: `END`, or another its [signature](#signature) names (`ELSE`,
+`ELSE IF`, `UNTIL`). Which instructions a body may hold is its
+[context](#context)'s to say
 ([wrapp/syntax.md](wrapp/syntax.md#lines)).
 
 ### Build end
@@ -191,13 +191,15 @@ itself, such as with a bundled program: one of the
 
 ### Context
 
-A kind of [body](#body). It says which [nodes](#node) may be written in it,
-what each is there, and when its values must be known. A node at the top level, in a stage, a
-handler, a launch or an `ON`'s body is a [statement](#statement); in a
-`REGISTER KIND`, a [field](#field); in a [signature](#signature), a
-[parameter](#parameter); in a signal, its [watcher](#watcher) and its
-fields. A keyword exists only in the contexts that take it, so
-`FIELD` in a stage is an error, and an extension can add a context of its own
+A kind of [body](#body). It says which [instructions](#instruction) may be
+used in it, and when its values must be known: the top level, a stage, a
+handler's body, a launch and an `ON`'s body take the build's and launch's
+instructions; a [signature](#signature) takes `PARAM`; a `REGISTER KIND`'s
+body takes `FIELD`; a `SIGNAL`'s body takes `PARAM`, its watcher's `ON` and
+`FIELD`. Each instruction belongs to the contexts that take it, so `FIELD` in
+a stage is an error, and an extension can add a context with instructions of
+its own. Within a context its own instructions come first; outside it their
+names are free for custom instructions, but `PARAM`
 ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md),
 [execution-model.md](execution-model.md#when-a-value-is-known)).
 
@@ -209,7 +211,7 @@ than a path (`USE wine`) ([modules/overview.md](modules/overview.md)).
 ### Custom instruction
 
 An instruction a `.wap` file or module defines, used by its name
-(`PRE-INSTALL-SETUP`): made of the nodes in its body
+(`PRE-INSTALL-SETUP`): made of the statements in its body
 (`REGISTER INSTRUCTION <name>` … `END`), as if they were written where it's
 used, or implemented by a program, a [code instruction](#code-instruction).
 It's a macro, expanded while planning, and never recursive. One may return a
@@ -277,7 +279,7 @@ adds a [handler](#handler) to: `INSTRUCTION`
 One named part of an object's [kind](#kind), declared with
 `FIELD <name> --kind=…`: in a `REGISTER KIND`, a field of the kind it
 declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
-It's a node of those [contexts](#context) only, never a statement
+`FIELD` belongs to those [contexts](#context) only
 ([wrapp/types.md](wrapp/types.md#register-kind)).
 
 ### Handle
@@ -294,7 +296,7 @@ such as a handle's fields (`${process.wineserver.output}`). A handle isn't a
 ### Handler
 
 What's registered for an [extension point](#extension-point): a block of
-nodes, or a program, an [executable handler](#executable-handler)
+statements, or a program, an [executable handler](#executable-handler)
 ([extensions/extension-points.md](extensions/extension-points.md)).
 
 ### Host
@@ -347,11 +349,15 @@ something (`INPUT`, `STORE`, `CONST`), [record](#record) something
 (`LAUNCH`, `APP`), import a module (`USE`), or open a [block](#block)
 (`STAGE`, `IF`) ([wrapp/instructions.md](wrapp/instructions.md)).
 An instruction is the kind; each use of it is a statement. Docker's
-"instruction" names both; wrappa keeps the word for the kind.
+"instruction" names both; wrappa keeps the word for the kind. An instruction
+belongs to the [contexts](#context) that take it: `PARAM` to signatures,
+`FIELD` to a `REGISTER KIND`'s and a `SIGNAL`'s bodies, most to a build's and
+a launch's.
 
 ### Keyword
 
-The word a [node](#node) starts with, naming it: `ADD` in
+The word a [statement](#statement) starts with, naming its
+[instruction](#instruction): `ADD` in
 `ADD assets/a.icns Resources/`. Keywords are case-insensitive, upper case by
 convention ([wrapp/syntax.md](wrapp/syntax.md#case)).
 
@@ -382,7 +388,7 @@ process's fields, a store's folder at launch, a state or `${platform.…}` at la
 ### Launch
 
 What the [app](#app) does when someone opens it: starts one program
-(`LAUNCH <program>`), or runs the nodes of a `LAUNCH` block. It's recorded
+(`LAUNCH <program>`), or runs the statements of a `LAUNCH` block. It's recorded
 with the app, not run by the build, and the last `LAUNCH` a stage reaches
 wins ([app-runtime.md](app-runtime.md),
 [wrapp/instructions.md](wrapp/instructions.md#launch)). `launch` is
@@ -391,7 +397,7 @@ also the [phase](#phase) in which it runs.
 ### Launcher
 
 The app's executable, which carries out its [launch](#launch): it starts the
-program, or runs the launch's nodes, and shows the error window if it fails. An app
+program, or runs the launch's statements, and shows the error window if it fails. An app
 built with `APP --executable` has another program in its place, and no
 launcher ([app-runtime.md](app-runtime.md)).
 
@@ -458,17 +464,9 @@ A module's name and `::`, written before each name it provides:
 `wine::macfixes-11.23-build4`, `WINE::INSTALL`, `${wine::const.bin}`. Names nest
 (`b::c::helper`) ([modules/overview.md](modules/overview.md)).
 
-### Node
-
-Any line in the generic shape, `keyword item* [= expression] [AS name]
-[body]`, with its [body](#body) if it has one. It's the word for syntax
-only: what a node *is* (a [statement](#statement), a
-[field](#field), a [parameter](#parameter), a [watcher](#watcher)) is its
-[context](#context)'s to say ([wrapp/syntax.md](wrapp/syntax.md#lines)).
-
 ### Option
 
-A `--name` or `--name=<value>` [word](#word) given to a node, as a
+A `--name` or `--name=<value>` [word](#word) given in a statement, as a
 Dockerfile's flags are (`ADD --checksum=…`, `RUN --mount=…`). An option of
 kind `bool` given bare is `true`, and left out is its default, or `false`
 without one; it may also be given a value (`--create=${param.create}`)
@@ -478,11 +476,13 @@ without one; it may also be given a value (`--create=${param.create}`)
 
 A slot of a [signature](#signature), declared with
 `PARAM <name> [--kind=…] [--option] [--default=…]` first in a
-`REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, and
-read there as `${param.<name>}`. It's a node of the signature
-[context](#context), not an instruction, and has
+`REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or at a
+module's top level, and read there as `${param.<name>}`. `PARAM` belongs to
+the signature [context](#context), is reserved everywhere else, and has
 [lexical scope](#lexical-scope). One of a handle's kind is a
-[handle](#handle) in the body, under its name.
+[handle](#handle) in the body, under its name. A `PARAM` is reported where
+it's given its value: at a use, at a module's `USE`, where a step arms its
+signal, or among a command runner's statements where a `RUN` uses it.
 
 ### Path scheme
 
@@ -632,13 +632,15 @@ at launch, read as it stands when it's reached
 
 ### Statement
 
-One use of an [instruction](#instruction): a [node](#node) at the top
-level, in a stage, a handler's body, a launch or an `ON`'s body, its
-[keyword](#keyword), then its options and arguments. A `.wap` file is made up
-of statements, and a build runs them in the [run order](#run-order); some
-are [steps](#step). `PARAM`, `FIELD` and a signal's watcher are nodes of
-other [contexts](#context), not statements
-([wrapp/syntax.md](wrapp/syntax.md#lines)).
+One use of an [instruction](#instruction), in any
+[context](#context): its [keyword](#keyword), then its options and
+arguments, and the [body](#body) it opens, if it opens one, up to its
+closing words (`END`, `ELSE`, `ELSE IF`, `UNTIL`), which belong to it. A
+`.wap` file is made up of statements, and so is a handler's answer. A build
+reports each statement each time the [run order](#run-order) reaches it; the
+statements of a definition (a `SIGNAL`'s body, a `REGISTER KIND`'s) are
+reached only through what uses it. Some are [steps](#step)
+([wrapp/syntax.md](wrapp/syntax.md)).
 
 ### Step
 

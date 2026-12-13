@@ -227,8 +227,11 @@ there's nothing):
   `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a `TRIGGER`, an `ON`. An `IF`
   decided while planning is followed by the statements of the branch it
   took, a `FOR` by each round's, and a custom instruction's use by its
+  `PARAM`s, each with the value it was given as its `result`, then its
   body's, each with `via` naming the custom instructions it was expanded
-  from. A step's `alive` lists what's alive as it starts, not its own
+  from. A `USE` is followed by its module's `PARAM`s, the first time it's
+  used, and the step that arms a `SIGNAL` with parameters is preceded by
+  the signal's `PARAM`s, each with what it was given. A step's `alive` lists what's alive as it starts, not its own
   `RUN --mount`, which is the step's.
 - **`top-level`** is, with a target, the top level's statements, which run
   first without a tree, so it isn't among `stages`: `{"statements": [ … ]}`,
@@ -402,7 +405,9 @@ has ([wrapp/syntax.md § "Lines"](../wrapp/syntax.md#lines)), as is
   or null for a block>, "statements": [ <statement>, … ]}`, `by` named as the text
   form names a registration
   ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)),
-  and `statements` those its `describe` answered, part of this step. A mount
+  and `statements` those its `describe` answered, part of this step; a
+  command runner's block's, its `PARAM`s first, each with the value the
+  `RUN` gave it as its `result`. A mount
   type's has `place` and `remove` in place of `statements`, on the `RUN` whose
   `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
   none; clarified 2026-12-11), and `writes`, `replaces-target`, `name`

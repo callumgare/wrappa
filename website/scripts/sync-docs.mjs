@@ -25,12 +25,16 @@ export const published = [
   'modules/',
   'execution-model.md',
   'glossary.md',
+  'architecture-glossary.md',
   'app-runtime.md',
   'cli.md',
   'swift-api.md',
   'goals-and-principles.md',
   'isolation.md',
   'second-chance.md',
+  'second-chance-modules.md',
+  'implementation-notes.md',
+  'documentation-tooling.md',
 ];
 
 /** What the site keeps in the content folder that isn't a copied doc. */

@@ -179,7 +179,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 REGISTER INSTRUCTION <name>
   [PARAM <name> [--option] [--kind=<kind>] [--default=<value>]]…
   <statements>
-  [RETURN [--kind=<kind>] <handle, or a node that makes one>]
+  [RETURN [--kind=<kind>] <handle, or a use that makes one>]
 END
 
 REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
@@ -200,7 +200,7 @@ and, for an executable handler, in
   `lint`, `fmt`, the plan and generated reference pages read it.
 - **It may return a handle**, which the line using it names with `AS`
   (`WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`): a block with its
-  last node, `RETURN`, and a code instruction with its plan's answer
+  last statement, `RETURN`, and a code instruction with its plan's answer
   ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
 
 ## REGISTER UNPACKER
@@ -572,7 +572,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   itself. It's given **`${handler.command}`**, the whole command, and
   **`${handler.rest}`**, what follows the match. Its statements take the
   `RUN`'s place, as a custom instruction's body does, each planned as if
-  written there, under the `RUN`'s node, and run in turn as part of the
+  written there, under the `RUN`'s statement in the plan, and run in turn as part of the
   `RUN`'s step, so they're kept and restored as one layer (clarified
   2026-12-10). The `RUN`'s options apply to them: its mounts are in place
   for all of them, and its `--uses` and `--network` are added to each

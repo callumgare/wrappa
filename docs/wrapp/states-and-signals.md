@@ -162,12 +162,31 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
     outermost first, as the plan's does.
   - **`planned`** is a step's line as planned, its values filled in and
     its paths in full; `null` for a statement that isn't a step.
-- **Every statement the run order reaches is reported**, where it reaches
-  it, but a `STAGE`, which has `stage-started` and `stage-finished`, and a
-  step at the top level with a target, skipped there as there's no tree,
-  which has no effect at all
+- **A statement is reported each time the run order reaches it**, but a
+  `STAGE`, which has `stage-started` and `stage-finished`, and a step at the
+  top level with a target, skipped there as there's no tree, which has no
+  effect at all
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
-  `PARAM`, `FIELD` and a signal's watcher aren't statements.
+  A branch not taken, and a stage the build doesn't build, aren't reached.
+  A statement's closing words (`END`, `ELSE`) belong to it, and have no
+  events of their own.
+- **A definition's statements are reached only through what uses it**: a
+  `SIGNAL`'s body where a step arms the signal, a `REGISTER INSTRUCTION`'s
+  where a use expands it, a `REGISTER KIND`'s never (it's a kind's schema).
+  A handler block's statements (an unpacker's, a path scheme's, an
+  editor's, a command runner's, a mount type's) are part of the step they
+  take part in, listed under its `handled-by` in the plan, with no events of
+  their own.
+- **A `PARAM` is reported where it's given its value**, with that value as
+  its `result`, as an `INPUT`'s is: a custom instruction's at each use,
+  after the use's own events and before its body's statements; a module's
+  at its first `USE`, with the value the `USE` gives or its default; a
+  `SIGNAL`'s just before the `statement-started` of the step that arms it,
+  once each time it's armed, its `result` the handle's name, or `null` for a
+  `RUN`'s own process (in a restored stretch, where the signal is armed
+  when a step runs again). A command runner's `PARAM`s are listed first
+  among its statements in the `RUN`'s `handled-by`, with their values, and
+  have no events of their own. A `PARAM` given no value has its default.
 - **A statement worked out while planning** has its two events one after
   the other, its outcome `planned`: nothing runs, and they say where in the
   run order it took effect. **`decided`** is what an `IF` decided

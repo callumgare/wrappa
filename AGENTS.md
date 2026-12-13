@@ -71,7 +71,11 @@ Command Line Tools alone); wrappa's users need neither.
 - **An instruction is a kind, a statement one use of it**: `RUN` is an
   instruction; the `RUN …` on line 3 is a statement, and a `.wap` file is made
   of statements ([docs/glossary.md § "Statement"](docs/glossary.md#statement)).
-  Docker's "instruction" covers both; wrappa's docs and code don't.
+  Docker's "instruction" covers both; wrappa's docs and code don't. Every
+  statement uses an instruction of its context (`PARAM` is a signature's).
+  "Node" (the parser's view, before it's known to be a statement) is said
+  only in the Architecture topic's docs and the code, never in the Guide;
+  nor is "line" used for a statement, which can span several.
 
 ### Commit messages
 
@@ -144,11 +148,12 @@ Principles:
 | [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision or deviation: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
 | [docs/second-chance.md](docs/second-chance.md) | Comparing wrappa with Second Chance, or proposing or recording a deviation: why the first draft copies it, the rules for differing, the Wrapp language's deviations, Second Chance's updates, and which of its docs became which of ours |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a `.wap` file may compute where: how a `.wap` file is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached), what may be computed when, the top level and the tree, following a build |
-| [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (node, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
+| [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (statement, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
+| [docs/architecture-glossary.md](docs/architecture-glossary.md) | Using a term only wrappa's architecture docs need (node), or adding one: it extends docs/glossary.md, for the Architecture topic's pages and any other page using such a term |
 | [docs/wrapp/overview.md](docs/wrapp/overview.md) | Touching the parser or anything that reads `.wap` files, as a starting point: what a `.wap` file is, a summary of its syntax, and a map of the other `docs/wrapp/` pages |
 | [docs/wrapp/syntax.md](docs/wrapp/syntax.md) | Touching the lexer, the parser or `fmt`, or anything about how a line is read: the one line shape (`keyword item* [= expression] [AS name] [body]`), what a signature tells the parser, words and quoting, options, what follows `=`, a raw command, names and `AS`, handles and values, case, how the syntax may change |
 | [docs/wrapp/paths.md](docs/wrapp/paths.md) | Touching anything that reads or resolves a path, or adding a path scheme to a module: a path in the app or on the Mac, paths with a scheme and where one can be written, wrappa's own schemes (`stage://`, `store://`, `http`, `https`), and a list of those core modules add |
-| [docs/wrapp/instructions.md](docs/wrapp/instructions.md) | Touching any instruction's parsing, checking or running: every instruction, from `ADD` to `WHILE`, with its options, and the nodes of other contexts (`PARAM`, `FIELD`) |
+| [docs/wrapp/instructions.md](docs/wrapp/instructions.md) | Touching any instruction's parsing, checking or running: every instruction, from `ADD` to `WHILE`, with its options, and the instructions of other contexts (`PARAM`, `FIELD`) |
 | [docs/wrapp/input.md](docs/wrapp/input.md) | Touching `INPUT`, `--input` or anything that reads an input: declaring and giving one, its kinds of value, what an input's path or URL allows |
 | [docs/extensions/extension-points.md](docs/extensions/extension-points.md) | Touching `REGISTER`, custom instructions' lookup, unpacking, paths like `wine://C:\…` and `stage://…`, `EDIT`'s editors, how a `RUN`'s command is run, or what a watcher can watch: the extension points (`INSTRUCTION`, `UNPACKER`, `PATH-SCHEME`, `EDITOR`, `COMMAND-RUNNER`, `MOUNT-TYPE`, `TOOL`, `WATCHABLE`), a command runner's options, a mount type's settings and replacing its target, a module's tools, a handler as a block or a program, `${handler.…}`, which handler is used (newest first), resolving, running and downloading a scheme's paths, `http`/`https` as replaceable schemes, wrappa's own watchables |
 | [docs/extensions/executable-handlers.md](docs/extensions/executable-handlers.md) | Touching a handler that's a program (an executable handler: `REGISTER INSTRUCTION <name> <path>`, an unpacker's, path scheme's, editor's, command runner's, mount type's, tool's or watchable's) or `WrappaExtensionKit`: what it's asked when (lint, plan, build, launch), a code instruction's signature and the handle it returns, its steps, declared calls and downloads, what it may reach and call, where it can be used, and running in a launch |
@@ -179,7 +184,10 @@ Principles:
 A doc links a term to its section in [docs/glossary.md](docs/glossary.md)
 where it first uses it (`[trigger](glossary.md#trigger)`), so a reader
 can look up any word the spec gives a meaning of its own. A new term gets a
-row and a section there.
+row and a section there. A term only the architecture docs need (`node`) is
+in [docs/architecture-glossary.md](docs/architecture-glossary.md) instead,
+which extends the glossary; the site's four topics, and which docs are in
+each, are in [docs/documentation-tooling.md § "Single sources"](docs/documentation-tooling.md#single-sources).
 
 ### Citing the documentation
 
