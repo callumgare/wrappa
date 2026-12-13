@@ -2,19 +2,39 @@
 # Builds and tests both packages, then lints. What CI runs. Exits non-zero on the
 # first failure.
 #
-#   Scripts/check [--clean]    --clean removes both packages' .build folders after.
+#   Scripts/check [--clean] [--per-target]
+#
+# --clean removes both packages' .build folders after. --per-target runs the root
+# package's test targets one at a time, as Swift 6.4's `swift test` does by itself: CI's
+# Swift 6.3 runs all of them at once, too many for a small runner's cores to keep within
+# the tests' time limits.
 set -euo pipefail
 cd "${0:A:h}/.."
 
 clean=false
-[[ "${1:-}" == "--clean" ]] && clean=true
+perTarget=false
+for argument in "$@"; do
+  case $argument in
+    --clean) clean=true ;;
+    --per-target) perTarget=true ;;
+    *) print -u2 "error: unknown option $argument"; exit 1 ;;
+  esac
+done
 
 # Development uses Xcode's toolchain: Swift Testing has failed under the Command
 # Line Tools alone. wrappa's users need neither.
 print "toolchain: $(xcode-select -p) ($(swift --version 2>&1 | head -1))"
 
 print "== root package: test"
-swift test
+if $perTarget; then
+  swift build --build-tests
+  for target in Tests/*Tests(/:t); do
+    print "== root package: test $target"
+    swift test --skip-build --filter "^$target\\."
+  done
+else
+  swift test
+fi
 
 print "== cli package: test"
 (cd cli && swift test)

@@ -26,4 +26,4 @@ jobs:
       - name: swiftlint
         run: command -v swiftlint || brew install swiftlint
       - name: Scripts/check
-        run: Scripts/check
+        run: Scripts/check --per-target
