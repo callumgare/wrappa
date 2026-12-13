@@ -7,6 +7,12 @@ Build apps from Wrappfiles in your own app, as the `wrappa` CLI does.
 A *caller* is an app that builds apps with wrappa. It depends on the package
 by URL and links the products it needs:
 
+```swift
+dependencies: [
+  .package(url: "https://github.com/callumgare/wrappa", branch: "main")
+],
+```
+
 - term `Wrappa`: checking, planning, building and installing, and reading a
   built app. The launcher every built app carries ships compiled inside it,
   so a caller adds nothing to its own build for it.

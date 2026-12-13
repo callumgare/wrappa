@@ -20,6 +20,8 @@ print "== website: its packages"
 (cd website && npm ci --no-audit --no-fund)
 
 print "== website: the published docs"
+# Links to what isn't published go to the repository, and each page links to its source.
+export WRAPPA_REPO_URL=${WRAPPA_REPO_URL:-https://github.com/callumgare/wrappa}
 node website/scripts/sync-docs.mjs
 
 print "== website: the CLI reference"

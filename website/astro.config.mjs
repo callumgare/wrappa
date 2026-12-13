@@ -12,6 +12,7 @@ export default defineConfig({
     starlight({
       title: 'wrappa',
       description: 'Build macOS apps from Wrappfiles, a Dockerfile-like language.',
+      social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
       sidebar: [
         {
           label: 'Start here',

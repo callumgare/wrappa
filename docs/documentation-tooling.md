@@ -141,9 +141,12 @@ via `AGENTS.md`) and the website. To keep it in one place:
   pages since M7, 2026-12-12, as a Wrappfile author using them reads them).
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A link
-  to anything else in the repository is kept as its text, or, when the
-  build is given the repository's URL (`WRAPPA_REPO_URL`), made a link to
-  it there. Their "Status" notes are removed once the feature ships.
+  to anything else in the repository is made a link to it in the
+  repository, [github.com/callumgare/wrappa](https://github.com/callumgare/wrappa)
+  (`Scripts/build-website` gives the build its URL as `WRAPPA_REPO_URL`, which
+  may be set to another; without it, such a link is kept as its text), and
+  each page links to its source there. Their "Status" notes are removed once
+  the feature ships.
 - Everything else in `docs/` (this file, plans, internal design) is
   contributor-only and not published.
 - Published pages use only Markdown that renders correctly both on GitHub and
