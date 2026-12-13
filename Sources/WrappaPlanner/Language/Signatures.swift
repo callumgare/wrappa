@@ -83,7 +83,8 @@ package struct Signatures: SignatureLookup {
     // docs/wrapp/blocks-and-scope.md § "Contexts" - outside the contexts that take it, a
     // keyword's name is free for a custom instruction.
     if keyword.words.count == 1, custom.contains(keyword.name),
-      !keyword.isTaken(in: KeywordTable.context(context), instructionBody: true)
+      !keyword.isTaken(
+        in: KeywordTable.context(context), instructionBody: Self.inInstructionBody(context))
     {
       return LineShape()
     }
@@ -95,6 +96,14 @@ package struct Signatures: SignatureLookup {
       shape.opensBody = false
     }
     return shape
+  }
+
+  /// Whether the innermost `REGISTER` block around a line is a `REGISTER INSTRUCTION`'s,
+  /// whose body may hold what a launch does too (docs/wrapp/blocks-and-scope.md
+  /// § "Contexts").
+  static func inInstructionBody(_ context: [String]) -> Bool {
+    let register = context.last { $0.uppercased().hasPrefix("REGISTER ") }
+    return register?.uppercased().hasPrefix("REGISTER INSTRUCTION") ?? false
   }
 
   /// `RETURN [--kind=<kind>] <a node that makes one>` is read as the node it returns, its

@@ -38,6 +38,7 @@
         {"keyword": "FILES", "when": "planned"},
         {"keyword": "RETURN MOUNT", "when": "planned"},
         {"keyword": "MOUNT", "as": "assets", "at": {"line": 9, "via": ["FILES"]}},
+        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "two"},
         {"keyword": "START", "arguments": [{"command": ["/bin/sleep 10"]}], "as": "two", "at": {"line": 23}},
         {"keyword": "RUN", "at": {"line": 24}},
         {"keyword": "STOP", "at": {"line": 25}},

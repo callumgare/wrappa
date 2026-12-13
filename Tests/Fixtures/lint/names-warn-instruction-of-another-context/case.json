@@ -4,7 +4,7 @@
     "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\"",
     "docs/cli.md § \"Check ids\""
   ],
-  "about": "A custom instruction may be named like an instruction of another context: TRY isn't taken in a stage, so the custom one is used there, while a launch's TRY is still the core one. The name is a warning.",
+  "about": "A custom instruction may be named like an instruction of another context: TRY isn't taken in a stage, so the custom one is used there, a command runner's block included, while a launch's TRY is still the core one. The name is a warning.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

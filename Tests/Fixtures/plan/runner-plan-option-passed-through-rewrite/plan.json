@@ -16,6 +16,7 @@
               "by": "app.wap:1",
               "handler": null,
               "statements": [
+                {"keyword": "PARAM", "written": "PARAM display-mode --option --default=native", "result": "640x480"},
                 {
                   "keyword": "RUN",
                   "arguments": [

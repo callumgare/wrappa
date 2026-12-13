@@ -72,6 +72,7 @@ extension Planning {
   mutating func planTopLevel(hasTree: Bool) async {
     self.hasTree = hasTree
     scope.params = rootParams()
+    noteParams(of: program.files[0].bound.nodes)
     await planNodes(program.files[0].bound.nodes)
   }
 

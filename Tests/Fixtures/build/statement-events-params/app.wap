@@ -1,0 +1,16 @@
+PARAM edition --default=standard
+APP --default-id=com.example.stparams
+USE ./mod.wap --region=us AS tools
+USE ./mod.wap --region=us AS again
+REGISTER INSTRUCTION greet
+  PARAM who
+  PARAM greeting --option --default=hello
+  RUN echo ${param.greeting} ${param.who}
+END
+GREET world
+SIGNAL finished
+  PARAM installer --kind=process
+  ON PROCESS installer --end
+END
+RUN --monitor-process=finished true
+LAUNCH /usr/bin/true

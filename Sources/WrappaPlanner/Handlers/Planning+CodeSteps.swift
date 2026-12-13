@@ -59,7 +59,10 @@ extension Planning {
     let text =
       String(repeating: "\n", count: max(at.line - 1, 0))
       + String(repeating: " ", count: max(at.column - 1, 0)) + line
-    let tree = Parser.parse(text, file: at.file, signatures: Signatures())
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // keyword is one line of words where the keyword isn't taken.
+    let custom = Signatures.sharingKeywords(program.files[scope.file].instructions.keys)
+    let tree = Parser.parse(text, file: at.file, signatures: Signatures(custom: custom))
     guard tree.problems.isEmpty, tree.nodes.count == 1 else {
       let why = tree.problems.first?.message ?? "it isn't one line"
       refuse(useName, "its step \(line) can't be read: \(why)", at: at)

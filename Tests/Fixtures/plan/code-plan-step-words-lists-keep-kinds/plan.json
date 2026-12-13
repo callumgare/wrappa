@@ -7,6 +7,8 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM v --option --kind=any", "result": ["a b", 1, {"k": "$x \"q\""}]},
+        {"keyword": "PARAM", "written": "PARAM w --kind=any", "result": {"n": null, "t": true}},
         {
           "keyword": "RUN",
           "arguments": [

@@ -108,7 +108,9 @@ extension Planning {
     }
     // One wrong is reported, and the step still planned, so what follows it isn't.
     signals.nextStepSignals =
-      await stepSignals(signature.keyword, recorded, at: node.location) ?? []
+      await stepSignals(
+        signature.keyword, recorded, at: node.location, asName: node.asName?.literal)
+      ?? []
     await recordStep(
       signature.keyword, use: recorded, node: node, context: context,
       mounts: (reached, stageSources), written: writtenLine(bound))

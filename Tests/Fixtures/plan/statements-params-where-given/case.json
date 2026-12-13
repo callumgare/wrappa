@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a custom instruction's use is followed by its PARAMs, each with the value it was given as its result, then its body's",
+    "docs/building/planning.md § \"Its schema\" - a USE is followed by its module's PARAMs, the first time it's used, and the step that arms a SIGNAL with parameters is preceded by the signal's PARAMs"
+  ],
+  "about": "A plan's statements list each PARAM where it's given its value: the built file's own first, a module's after its first USE only, a custom instruction's after its use, and a SIGNAL's just before the RUN arming it, null for the RUN's own process.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

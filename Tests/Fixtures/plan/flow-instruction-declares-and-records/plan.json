@@ -7,6 +7,7 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "INSTALL-TOOL", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM version --option --default=1.0", "result": "2.1"},
         {"keyword": "CONST", "when": "planned"},
         {
           "keyword": "RUN",

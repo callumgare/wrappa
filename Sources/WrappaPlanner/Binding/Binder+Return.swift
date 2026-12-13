@@ -5,7 +5,7 @@ import WrappaValues
 // `RETURN` in a custom instruction's body: where it's written, and what it returns.
 // docs/wrapp/instructions.md § "RETURN"
 extension Binder {
-  /// Checks a `REGISTER INSTRUCTION` body's `RETURN`s: each the last node of the body, or
+  /// Checks a `REGISTER INSTRUCTION` body's `RETURN`s: each the last statement of the body, or
   /// of each branch of a final `IF`, never an early exit (`return-not-last`); a final `IF`
   /// returning in one branch returns in every one, `ELSE` included (`missing-return`); and
   /// every one returns the same kind of handle, the one its `--kind` says (`wrong-kind`).

@@ -4,7 +4,7 @@
     "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\"",
     "docs/cli.md § \"Check ids\""
   ],
-  "about": "No custom instruction may be named PARAM, which a signature's PARAM always is, or a closing word (END, ELSE, UNTIL): each is reserved-name.",
+  "about": "No custom instruction may be named PARAM or RETURN, which a signature's PARAM and a body's RETURN always are, or a closing word (END, ELSE, UNTIL): each is reserved-name.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

@@ -9,6 +9,7 @@
         {
           "keyword": "RUN-INSTALLER",
           "statements": [
+            {"keyword": "PARAM", "written": "PARAM installer --kind=process"},
             {
               "execute": {"run": "setup"},
               "label": "run the installer",

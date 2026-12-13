@@ -71,7 +71,8 @@ extension Planning {
       options: monitored.map { .init(name: "monitor-process", value: .string($0)) },
       arguments: [])
     return CodeProcessSignals(
-      build: await stepSignals(useName, use, at: at, code: true) ?? [])
+      build: await stepSignals(
+        useName, use, at: at, code: true, asName: node.syntax.asName?.literal) ?? [])
   }
 
   /// The execute step that's the use's process, marked with what it arms: in a launch,

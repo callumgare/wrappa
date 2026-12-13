@@ -6,6 +6,8 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "GREET", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM who", "result": "world"},
+        {"keyword": "PARAM", "written": "PARAM greeting --option --default=hello", "result": "hello"},
         {
           "keyword": "RUN",
           "arguments": [
@@ -16,6 +18,8 @@
           "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["GREET"]}
         },
         {"keyword": "GREET", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM who", "result": "moon"},
+        {"keyword": "PARAM", "written": "PARAM greeting --option --default=hello", "result": "hi"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "hi", "quoted": "none"}, " ", {"read": "moon", "quoted": "none"}]}],

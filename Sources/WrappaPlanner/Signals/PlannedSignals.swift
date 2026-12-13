@@ -146,6 +146,10 @@ package struct StepSignal: Sendable, Hashable {
   package var watcher: PlannedWatcher?
   /// The parameter given the process.
   package var processParam: String?
+  /// The signal's `PARAM`s, worked out while planning, each with what it was given, which
+  /// are reported just before the step arming it starts, when it runs
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  package var params: [PlannedStatement] = []
 }
 
 /// An `ON` that hears moments as the build runs: what it listens to, the steps it listens

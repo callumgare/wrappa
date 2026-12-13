@@ -14,16 +14,20 @@
         {"keyword": "START", "as": "server", "at": {"line": 29}},
         {"keyword": "MOUNT", "as": "files", "at": {"line": 30}},
         {"keyword": "STOP-LATER", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "server"},
         {
           "keyword": "RUN",
           "alive": [{"mount": "files"}, {"process": "server"}],
           "at": {"line": 7, "via": ["STOP-LATER"]}
         },
         {"keyword": "END-IT", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM p --kind=process", "result": "p"},
         {"keyword": "STOP", "at": {"line": 3, "via": ["STOP-LATER", "END-IT"]}},
         {"keyword": "TELL", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM s --kind=signal", "result": "progress"},
         {"keyword": "TRIGGER", "at": {"line": 12, "via": ["TELL"]}},
         {"keyword": "MARK", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM s --kind=state", "result": "phase"},
         {"keyword": "SET", "when": "planned"},
         {
           "keyword": "RUN",
@@ -32,6 +36,7 @@
           "at": {"line": 17, "via": ["MARK"]}
         },
         {"keyword": "DROP", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM m --kind=mount", "result": "files"},
         {"keyword": "UNMOUNT", "at": {"line": 21, "via": ["DROP"]}},
         {
           "keyword": "RUN",

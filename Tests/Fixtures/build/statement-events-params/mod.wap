@@ -1,0 +1,2 @@
+PARAM region --default=eu
+CONST where = "${param.region}"

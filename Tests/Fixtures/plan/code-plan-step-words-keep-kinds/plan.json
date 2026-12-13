@@ -7,12 +7,18 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM v --option --kind=any", "result": "123"},
+        {"keyword": "PARAM", "written": "PARAM w --kind=any", "result": "="},
+        {"keyword": "PARAM", "written": "PARAM x --kind=any", "result": "true"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "123"}, " ", {"read": "="}, " ", {"read": "true"}]}],
           "at": {"file": "app.wap", "line": 5, "via": ["CHOOSE", "SHOW"]}
         },
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM v --option --kind=any", "result": "{\"a\": \"$x}\"}"},
+        {"keyword": "PARAM", "written": "PARAM w --kind=any", "result": 42},
+        {"keyword": "PARAM", "written": "PARAM x --kind=any", "result": "=x"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "{\"a\": \"$x}\"}"}, " ", {"read": 42}, " ", {"read": "=x"}]}],

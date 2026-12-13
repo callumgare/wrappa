@@ -53,9 +53,9 @@ extension Binder {
 }
 
 extension Binder {
-  /// The instructions no custom instruction may be named: a signature's `PARAM`, and
-  /// the closing words (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
-  static let reservedInstructionNames: Set<String> = ["PARAM", "END", "ELSE", "UNTIL"]
+  /// The instructions no custom instruction may be named: a signature's `PARAM`, a body's
+  /// `RETURN`, and the closing words (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
+  static let reservedInstructionNames: Set<String> = ["PARAM", "RETURN", "END", "ELSE", "UNTIL"]
 
   /// A custom instruction's name that's reserved (`reserved-name`), or a keyword of
   /// contexts where the language's is used instead (`name-of-another-context`, a warning).
@@ -66,8 +66,10 @@ extension Binder {
     if Self.reservedInstructionNames.contains(upper) {
       report(
         "reserved-name",
-        "No custom instruction can be named \(upper): "
-          + (upper == "PARAM" ? "a signature's PARAM always is one" : "it closes a block"),
+        "no custom instruction can be named \(upper): "
+          + (upper == "PARAM"
+            ? "a signature's PARAM always is one"
+            : upper == "RETURN" ? "a body's RETURN always is one" : "it closes a block"),
         at: location)
     } else if let keyword = KeywordTable.keyword(startingWith: [upper]), keyword.words == [upper] {
       let places = ContextKind.allCases.filter { keyword.contexts.contains($0) }.map(\.rawValue)

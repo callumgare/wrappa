@@ -2,5 +2,6 @@
   {"check": "reserved-name", "at": {"line": 2}},
   {"check": "reserved-name", "at": {"line": 5}},
   {"check": "reserved-name", "at": {"line": 8}},
-  {"check": "reserved-name", "at": {"line": 11}}
+  {"check": "reserved-name", "at": {"line": 11}},
+  {"check": "reserved-name", "at": {"line": 14}}
 ]}

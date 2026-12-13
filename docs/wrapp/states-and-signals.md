@@ -178,13 +178,14 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   take part in, listed under its `handled-by` in the plan, with no events of
   their own.
 - **A `PARAM` is reported where it's given its value**, with that value as
-  its `result`, as an `INPUT`'s is: a custom instruction's at each use,
-  after the use's own events and before its body's statements; a module's
-  at its first `USE`, with the value the `USE` gives or its default; a
+  its `result`, as an `INPUT`'s is: the built file's own as its top level
+  starts, each its default; a custom instruction's at each use, after the
+  use's own events and before its body's statements; a module's at its
+  first `USE`, with the value the `USE` gives or its default; a
   `SIGNAL`'s just before the `statement-started` of the step that arms it,
   once each time it's armed, its `result` the handle's name, or `null` for a
-  `RUN`'s own process (in a restored stretch, where the signal is armed
-  when a step runs again). A command runner's `PARAM`s are listed first
+  `RUN`'s own process (never for a step restored from a layer, which
+  doesn't run, so arms nothing). A command runner's `PARAM`s are listed first
   among its statements in the `RUN`'s `handled-by`, with their values, and
   have no events of their own. A `PARAM` given no value has its default.
 - **A statement worked out while planning** has its two events one after

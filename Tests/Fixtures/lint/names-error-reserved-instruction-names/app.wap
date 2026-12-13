@@ -11,6 +11,9 @@ STAGE game
   REGISTER INSTRUCTION until
     RUN echo until
   END
+  REGISTER INSTRUCTION return
+    RUN echo return
+  END
   RUN echo game
   LAUNCH MacOS/tool
 END

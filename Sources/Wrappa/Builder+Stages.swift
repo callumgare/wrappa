@@ -143,6 +143,9 @@ extension Builder {
     try Task.checkCancellation()
     placeNow.set(step.place)
     await reach(given.before, bus: bus, built: built, place: step.place)
+    // docs/wrapp/states-and-signals.md § "The builder's events" - a signal's PARAMs
+    // just before the step arming it starts, as it runs.
+    for param in given.signals.flatMap(\.params) { reported(param, place: step.place) }
     try await checkSignals(bus)
     // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided
     // when built is decided before the step starts, where its archive can be had.

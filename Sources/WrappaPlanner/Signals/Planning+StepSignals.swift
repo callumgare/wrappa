@@ -5,9 +5,11 @@ import WrappaSyntax
 // `--fail-when`, `--done-when` (docs/wrapp/states-and-signals.md § "Arming a signal").
 extension Planning {
   /// The signals a step's options name, each checked: one given a process must take one,
-  /// first, any parameters after it with defaults. Nil when one's wrong, which is reported.
+  /// first, any parameters after it with defaults. `asName` is the `AS` name the step
+  /// gives its process, as written. Nil when one's wrong, which is reported.
   mutating func stepSignals(
-    _ keyword: String, _ use: InstructionUse, at location: SourceLocation, code: Bool = false
+    _ keyword: String, _ use: InstructionUse, at location: SourceLocation, code: Bool = false,
+    asName: String? = nil
   )
     async -> [StepSignal]?
   {
@@ -49,9 +51,12 @@ extension Planning {
         good = false
         continue
       }
-      result.append(
-        StepSignal(
-          role: role, key: decl.key, name: decl.name, watcher: watcher, processParam: process))
+      var signal = StepSignal(
+        role: role, key: decl.key, name: decl.name, watcher: watcher, processParam: process)
+      // The process by the name the plan knows it by: the caller's, through a body's own
+      // name for it (docs/wrapp/blocks-and-scope.md § "Lexical scope").
+      signal.params = armedParams(decl, process: asName.flatMap(planName))
+      result.append(signal)
     }
     return good ? result : nil
   }
@@ -69,6 +74,26 @@ extension Planning {
       case .word(let word)?: return word.literal
       default: return nil
       }
+    }
+  }
+
+  /// A signal's `PARAM`s as a step arming it gives them: its process, by the handle's
+  /// name, or `null` for a `RUN`'s own; the rest their defaults
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  func armedParams(_ decl: SignalDecl, process: String?) -> [PlannedStatement] {
+    decl.params.compactMap { param in
+      guard let at = param.at else { return nil }
+      let result: JSONValue? =
+        if param.isProcess {
+          process.map(JSONValue.string) ?? .null
+        } else if case .value(let value)? = param.value {
+          value
+        } else {
+          nil
+        }
+      return .planned(
+        keyword: "PARAM", written: param.written, at: at, via: decl.context.expansion.via,
+        result: result)
     }
   }
 

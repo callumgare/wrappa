@@ -174,19 +174,38 @@ extension Planning {
     defer { (flow.handlings, flow.resolvedBy, flow.rewrittenBy) = use }
     flow.runOptionsAdded = added
     flow.runnersPlanning.append(registration.seq)
-    let made: [PlannedStatement]
+    var made: [PlannedStatement]
     let found: [Problem]
     let worked = params(of: definition, given: givenParams)
     if flow.inLaunch {
       (made, found) = await launchBlock(registration, given: values, params: worked)
     } else {
       (made, found) = await plannedBlock(registration, given: values, params: worked)
+      // docs/building/planning.md § "Its schema" - a command runner's block's PARAMs
+      // first among its statements, each with the value the RUN gave it.
+      made = runnerParams(registration.node.body ?? [], values: worked) + made
     }
     (flow.runOptionsAdded, flow.runnersPlanning) = saved
     problems += found
     guard found.isEmpty else { return nil }
     return Self.lifted(
       PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: made))
+  }
+
+  /// A runner block's `PARAM`s as a use gives them, each worked out while planning, with
+  /// its value as its `result`.
+  private func runnerParams(_ body: [BoundStatement], values: [String: Evaluated])
+    -> [PlannedStatement]
+  {
+    body.prefix { $0.syntax.keyword.uppercased() == "PARAM" }.map { param in
+      var result: JSONValue?
+      if let name = ParamLine(param.syntax).name, case .value(let value)? = values[name] {
+        result = value
+      }
+      return .planned(
+        keyword: "PARAM", written: writtenLine(param), at: param.syntax.location,
+        via: expansion.via, result: result)
+    }
   }
 
   /// A block's steps in a launch, as launch nodes, given its `${handler.…}` and params.

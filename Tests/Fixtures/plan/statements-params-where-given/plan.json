@@ -1,0 +1,24 @@
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "PARAM", "when": "planned", "written": "PARAM edition --default=standard", "result": "standard"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "USE", "when": "planned", "at": {"line": 3}},
+        {"keyword": "PARAM", "when": "planned", "at": {"file": "mod.wap", "line": 1}, "result": "us"},
+        {"keyword": "CONST", "when": "planned", "at": {"file": "mod.wap", "line": 2}},
+        {"keyword": "USE", "when": "planned", "at": {"line": 4}},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "GREET", "when": "planned"},
+        {"keyword": "PARAM", "when": "planned", "at": {"line": 6, "via": ["GREET"]}, "result": "world"},
+        {"keyword": "PARAM", "when": "planned", "at": {"line": 7, "via": ["GREET"]}, "result": "hello"},
+        {"keyword": "RUN", "when": "built", "number": 1},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {"keyword": "PARAM", "when": "planned", "written": "PARAM installer --kind=process", "at": {"line": 12}, "result": null},
+        {"keyword": "RUN", "when": "built", "number": 2},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

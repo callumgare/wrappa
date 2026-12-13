@@ -252,6 +252,10 @@ struct PlanReader {
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
     step.written = value["written"]?.stringValue
+    if value["when"]?.stringValue == "planned" {
+      step.when = .planned
+      step.result = value["result"].flatMap { $0 == .null ? nil : $0 }
+    }
     if let body = value["body"], body != .null {
       // A build's LAYER-HINT lists its body as statements; a launch's blocks as nodes.
       step.body = try statements(body, "body").steps

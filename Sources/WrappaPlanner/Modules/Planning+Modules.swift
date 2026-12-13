@@ -69,6 +69,9 @@ extension Planning {
       PlanningPlace(
         names: [:], params: values, file: module, steps: [], app: AppRecord(), launch: nil,
         hasTree: false, stage: nil, expansion: Expansion()))
+    // docs/wrapp/states-and-signals.md § "The builder's events" - a module's PARAMs at
+    // its first USE.
+    noteParams(of: program.files[module].bound.nodes)
     await planNodes(program.files[module].bound.nodes)
     let names = scope.names
     instances[module]?.names = names

@@ -11,18 +11,21 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM w --kind=window", "result": {"height": 600, "title": "Drift", "width": 800}},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 800}, "x", {"read": 600}, " ", {"read": "Drift"}]}],
           "at": {"file": "app.wap", "line": 11, "via": ["SHOW"]}
         },
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM w --kind=window", "result": {"height": 720, "title": "Big", "width": 1280}},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 1280}, "x", {"read": 720}, " ", {"read": "Big"}]}],
           "at": {"file": "app.wap", "line": 11, "via": ["SHOW"]}
         },
         {"keyword": "SHOW", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM w --kind=window", "result": {"height": 600, "title": "Drift", "width": 320}},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 320}, "x", {"read": 600}, " ", {"read": "Drift"}]}],

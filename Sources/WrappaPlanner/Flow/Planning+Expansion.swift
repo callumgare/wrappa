@@ -262,6 +262,11 @@ extension Planning {
       return
     }
     guard let frame = beginExpansion(node, name: name) else { return }
+    // docs/wrapp/states-and-signals.md § "The builder's events" - its PARAMs after the
+    // use's own events, before its body's.
+    noteParams(
+      of: frame.definition.node.body ?? [],
+      handles: Self.givenHandleNames(node, frame.definition))
     await planNodes(frame.definition.node.body ?? [])
     endExpansion(frame)
   }

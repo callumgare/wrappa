@@ -12,6 +12,8 @@ extension PlannedStatement {
     var list: [PlannedStatement] = []
     for node in nodes {
       list += node.before.compactMap(\.statement)
+      // A signal's PARAMs where the step arms it (docs/building/planning.md § "Its schema").
+      list += node.signals.flatMap(\.params)
       list.append(node)
     }
     return list + after.compactMap(\.statement)
@@ -68,18 +70,7 @@ extension Plan {
     _ nodes: [PlannedStatement], after: [PlannedPoint],
     number: (PlannedStatement) -> (number: Int?, position: Int?)
   ) -> [JSONValue] {
-    var list: [JSONValue] = []
-    func points(_ points: [PlannedPoint]) {
-      for case .statement(let statement) in points {
-        list.append(statement.statementJSON(number: number))
-      }
-    }
-    for node in nodes {
-      points(node.before)
-      list.append(node.statementJSON(number: number))
-    }
-    points(after)
-    return list
+    PlannedStatement.listed(nodes, after: after).map { $0.statementJSON(number: number) }
   }
 
   /// What the app keeps as `Contents/Resources/wrappa/launch.json`: the parts of the plan

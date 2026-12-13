@@ -7,6 +7,7 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "TOOLS::INSTALL", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "drift"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo installing ", {"read": "drift", "quoted": "none"}]}],

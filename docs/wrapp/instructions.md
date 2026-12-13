@@ -1219,8 +1219,8 @@ END
   instruction's is.
   - **By convention it's written in lower case here**, and in upper case
     where it's used, as any instruction is.
-  - **It can't be `PARAM` or a closing word** (`END`, `ELSE`, `ELSE IF`,
-    `UNTIL`) (`reserved-name`), nor one the stage already has: defined
+  - **It can't be `PARAM`, `RETURN` or a closing word** (`END`, `ELSE`,
+    `ELSE IF`, `UNTIL`) (`reserved-name`), nor one the stage already has: defined
     above, inherited, or brought in with `USE … DIRECTLY`.
   - **It may share a core instruction's name**, but where that instruction's
     contexts take it, the core one is used: a custom `TRY` is used in a
@@ -2167,9 +2167,10 @@ ADD-ICON assets/drift-hd.icns --name=drift-hd
 - **It's reported where it's given its value**, as an `INPUT` is, with that
   value as its `result`
   ([states-and-signals.md § "The builder's events"](states-and-signals.md#the-builders-events)):
-  a custom instruction's at each use, after the use's own events; a module's
-  at its first `USE`; a signal's where a step arms it; a command runner's
-  first among its statements in the `RUN`'s `handled-by`.
+  the built file's own as its top level starts; a custom instruction's at
+  each use, after the use's own events; a module's at its first `USE`; a
+  signal's where a step arms it; a command runner's first among its
+  statements in the `RUN`'s `handled-by`.
 - **Without `--option`, it's an argument**, given by position. The
   instruction's arguments are its `PARAM`s without `--option`, in the order
   they're declared.

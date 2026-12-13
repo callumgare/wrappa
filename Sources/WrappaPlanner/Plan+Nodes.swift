@@ -68,6 +68,13 @@ extension PlannedStatement {
     if let handler { json["handler"] = handler.json }
     if let codeSteps { json["statements"] = .array(codeSteps.map(\.json)) }
     if let written { json["written"] = .string(written) }
+    // One worked out while planning says so, with what it came to: a command runner's
+    // PARAM among its statements, with what it was given (docs/building/planning.md
+    // § "Its schema").
+    if when == .planned {
+      json["when"] = .string(when.rawValue)
+      json["result"] = result ?? .null
+    }
     if keyed {
       json["key"] = key.map(JSONValue.string) ?? .null
     } else if keyWorkedOutWhenBuilt {
@@ -142,7 +149,11 @@ extension PlannedStatement {
       lines.append(inner + "# \(what) by \(handling.by)")
       if [.commandRunner, .editor, .mountType].contains(handling.point) {
         for step in handling.allSteps {
-          lines += step.lines(indent: inner + "  ").map { Self.marked($0, indent: inner + "  ") }
+          // A runner's PARAM as written, with what it was given.
+          let written =
+            step.when == .planned && step.body == nil && step.arguments.isEmpty
+            ? [inner + "  " + step.plannedText] : step.lines(indent: inner + "  ")
+          lines += written.map { Self.marked($0, indent: inner + "  ") }
         }
       }
     }

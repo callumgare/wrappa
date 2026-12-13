@@ -10,6 +10,7 @@
         {"keyword": "CONST", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "WIN::PREFIX", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM session --kind=session", "result": {"drives": [], "prefix": "Resources/prefix"}},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["mkdir -p ", {"read": "Resources/prefix"}]}],

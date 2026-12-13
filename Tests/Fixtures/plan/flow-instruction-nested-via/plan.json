@@ -7,7 +7,9 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "OUTER", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "drift"},
         {"keyword": "INNER", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM what", "result": "drift-inner"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "drift-inner", "quoted": "none"}]}],

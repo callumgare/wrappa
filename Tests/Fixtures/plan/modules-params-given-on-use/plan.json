@@ -4,6 +4,8 @@
       "name": null,
       "statements": [
         {"keyword": "USE", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM account", "result": "alice"},
+        {"keyword": "PARAM", "written": "PARAM region --default=eu", "result": "eu"},
         {"keyword": "CONST", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {

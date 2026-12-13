@@ -92,8 +92,8 @@ When a value is known, and what may be computed then, is
   are free for a custom instruction, though one named like another
   context's instruction is a warning (`name-of-another-context`), so a
   module's element or field names never take a name from the language.
-  **`PARAM` is reserved** everywhere: no custom instruction may be named
-  `PARAM`.
+  **`PARAM` and `RETURN` are reserved** everywhere: no custom instruction
+  may be named either.
 - **`PARAM` is the signature context's**, written first in its block. In a
   body that opens with a signature, `PARAM` is always the signature's: one
   after another statement is `wrong-context`.

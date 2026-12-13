@@ -1,0 +1,20 @@
+[
+  {"$inOrder": [
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "written": "PARAM edition --default=standard", "when": "planned", "at": {"file": "app.wap", "line": 1}}, "outcome": "planned", "result": "standard"},
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "written": "PARAM region --default=eu", "at": {"file": "mod.wap", "line": 1}}, "outcome": "planned", "result": "us"},
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "written": "PARAM who", "at": {"line": 6}, "via": ["GREET"]}, "outcome": "planned", "result": "world"},
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "written": "PARAM greeting --option --default=hello", "at": {"line": 7}, "via": ["GREET"]}, "outcome": "planned", "result": "hello"},
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "written": "PARAM installer --kind=process", "at": {"line": 12}}, "outcome": "planned", "result": null}
+  ], "$only": {"kind": "statement-finished", "statement": {"keyword": "PARAM"}}},
+  {"$inOrder": [
+    {"kind": "statement-finished", "statement": {"keyword": "GREET", "at": {"line": 10}}, "outcome": "planned"},
+    {"kind": "statement-started", "statement": {"keyword": "PARAM", "at": {"line": 6}}},
+    {"kind": "statement-started", "statement": {"keyword": "PARAM", "at": {"line": 7}}},
+    {"kind": "statement-started", "statement": {"keyword": "RUN", "number": 1, "at": {"line": 8}}},
+    {"kind": "statement-finished", "statement": {"keyword": "SIGNAL", "at": {"line": 11}}, "outcome": "planned"},
+    {"kind": "statement-started", "statement": {"keyword": "PARAM", "at": {"line": 12}}},
+    {"kind": "statement-finished", "statement": {"keyword": "PARAM", "at": {"line": 12}}},
+    {"kind": "statement-started", "statement": {"keyword": "RUN", "number": 2, "at": {"line": 15}}},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]}
+]

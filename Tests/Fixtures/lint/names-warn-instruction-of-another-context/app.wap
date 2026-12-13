@@ -4,6 +4,10 @@ STAGE game
     RUN cp ${param.file} Resources/
   END
   TRY drift.icns
+  REGISTER COMMAND-RUNNER --match=^setup\s
+    TRY ${handler.rest}
+  END
+  RUN setup other.icns
   RUN echo game
   LAUNCH
     TRY

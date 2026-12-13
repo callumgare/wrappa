@@ -206,7 +206,10 @@ package struct Binder {
       let name = option.dropFirst(2).prefix { $0 != "=" }.lowercased()
       report("unknown-option", "RETURN has no option --\(name)", at: node.location)
     }
-    guard let keyword = KeywordTable.keyword(startingWith: returned) else {
+    // A custom instruction named like a keyword not taken here is a use, as anywhere else.
+    guard let keyword = KeywordTable.keyword(startingWith: returned),
+      !usesCustom(keyword, in: frame)
+    else {
       returnHandleOrUse(node, into: &bound)
       return .none
     }

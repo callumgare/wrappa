@@ -198,13 +198,16 @@ extension Planning {
     let line = ParamLine(node)
     let kind = line.options["kind"].flatMap { $0 }
     if kind == Schema.HandleKind.process.rawValue {
-      return SignalParam(name: line.name ?? "", isProcess: true, value: nil, at: node.location)
+      return SignalParam(
+        name: line.name ?? "", isProcess: true, value: nil, at: node.location,
+        written: writtenLine(node))
     }
     let (_, defaultValue) =
       kind.flatMap(Schema.HandleKind.init(rawValue:)) == nil
       ? self.kind(of: node, "PARAM", value: nil) : (nil, nil)
     return SignalParam(
-      name: line.name ?? "", isProcess: false, value: defaultValue, at: node.location)
+      name: line.name ?? "", isProcess: false, value: defaultValue, at: node.location,
+      written: writtenLine(node))
   }
 
   mutating func signalField(_ node: Node) -> SignalField? {

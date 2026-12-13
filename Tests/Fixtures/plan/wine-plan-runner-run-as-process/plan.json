@@ -5,11 +5,16 @@
       "name": "game",
       "statements": [
         {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM create --option --kind=bool", "result": true},
+        {"keyword": "PARAM", "written": "PARAM pack --option --kind=bool", "result": false},
+        {"keyword": "PARAM", "written": "PARAM unpack --option --kind=bool", "result": false},
+        {"keyword": "PARAM", "written": "PARAM delete --option --kind=bool", "result": false},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "PREFIX-CREATE"},
         {"keyword": "ON BUILD END", "when": "planned"},
         {"keyword": "SIGNAL", "when": "planned"},
         {"keyword": "SIGNAL", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM p --kind=process"},
         {
           "keyword": "RUN",
           "at": {"line": 11},

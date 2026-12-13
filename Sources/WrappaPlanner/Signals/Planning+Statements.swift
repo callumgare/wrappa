@@ -36,6 +36,32 @@ extension Planning {
     signals.pending[index] = .statement(statement)
   }
 
+  /// Notes the `PARAM`s a body opens with where they're given their values, each with
+  /// its value as its `result`; one of a handle's kind, the name it was given, from
+  /// `handles` (docs/wrapp/instructions.md § "PARAM" - reported where it's given its value).
+  mutating func noteParams(of body: [BoundStatement], handles: [String: String] = [:]) {
+    for param in body.prefix(while: { $0.syntax.keyword.uppercased() == "PARAM" }) {
+      let noted = noteStatement(param)
+      guard let name = ParamLine(param.syntax).name else { continue }
+      let value = handles[name].map { Evaluated.value(.string($0)) } ?? scope.params[name]
+      noteResult(at: noted, value, written: nil)
+    }
+  }
+
+  /// The names a use gives its definition's `PARAM`s of a handle's kind, as written.
+  static func givenHandleNames(_ use: BoundStatement, _ definition: Definition) -> [String: String]
+  {
+    let kinds = handleParams(of: definition)
+    var names: [String: String] = [:]
+    let given =
+      use.arguments.map { ($0.slot.name, $0.value) }
+      + use.options.filter(\.declared).map { ($0.name, $0.value) }
+    for (name, value) in given where kinds[name] != nil {
+      if case .literal(.string(let text))? = value { names[name] = text }
+    }
+    return names
+  }
+
   /// The statements pending, taken out of the points, which keep the rest: for a node
   /// listed among the steps (a `MOUNT`, a `TRIGGER`, a `LAYER-HINT`), whose `before` they
   /// go in, so they're listed and reported before it.

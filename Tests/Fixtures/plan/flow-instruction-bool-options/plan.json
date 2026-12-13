@@ -6,6 +6,9 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "PACK", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "a"},
+        {"keyword": "PARAM", "written": "PARAM compress --option --kind=bool", "result": true},
+        {"keyword": "PARAM", "written": "PARAM verify --option --kind=bool --default=true", "result": true},
         {"keyword": "IF", "when": "planned"},
         {
           "keyword": "RUN",
@@ -19,6 +22,9 @@
           "at": {"file": "app.wap", "line": 9, "column": 5, "via": ["PACK"]}
         },
         {"keyword": "PACK", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "b"},
+        {"keyword": "PARAM", "written": "PARAM compress --option --kind=bool", "result": false},
+        {"keyword": "PARAM", "written": "PARAM verify --option --kind=bool --default=true", "result": true},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "IF", "when": "planned"},
         {
@@ -27,9 +33,15 @@
           "at": {"file": "app.wap", "line": 9, "column": 5, "via": ["PACK"]}
         },
         {"keyword": "PACK", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "c"},
+        {"keyword": "PARAM", "written": "PARAM compress --option --kind=bool", "result": false},
+        {"keyword": "PARAM", "written": "PARAM verify --option --kind=bool --default=true", "result": false},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "PACK", "when": "planned"},
+        {"keyword": "PARAM", "written": "PARAM name", "result": "d"},
+        {"keyword": "PARAM", "written": "PARAM compress --option --kind=bool", "result": false},
+        {"keyword": "PARAM", "written": "PARAM verify --option --kind=bool --default=true", "result": true},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "IF", "when": "planned"},
         {

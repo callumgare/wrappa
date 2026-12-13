@@ -82,8 +82,8 @@ extension KeyWorker {
     for handling in node.handledBy where Self.runsSteps(handling) {
       guard
         let found = await callInputs(
-          handling.allSteps, before: parent, index: index, position: position, written: written,
-          contents: contents)
+          handling.allSteps.filter { $0.when != .planned }, before: parent, index: index,
+          position: position, written: written, contents: contents)
       else { return nil }
       runnerSteps.append(.array(found))
     }
@@ -101,7 +101,7 @@ extension KeyWorker {
   /// calls and a command runner's steps, each as the steps it runs.
   static func partsRun(_ node: PlannedStatement) -> [PlannedStatement] {
     let handled = node.handledBy.flatMap {
-      $0.calls + (runsSteps($0) ? $0.allSteps : [])
+      $0.calls + (runsSteps($0) ? $0.allSteps.filter { $0.when != .planned } : [])
     }
     return ((node.execute?.calls ?? []) + handled).flatMap(\.executed)
   }

@@ -44,6 +44,8 @@ struct SignalParam {
   /// Its default, which an arming that gives only the process leaves it.
   var value: Evaluated?
   var at: SourceLocation?
+  /// Its line as written, for the statement reported where a step arms the signal.
+  var written: String = "PARAM"
 }
 
 struct SignalField {
