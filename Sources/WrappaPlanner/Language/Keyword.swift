@@ -22,6 +22,15 @@ package struct Keyword: Sendable {
   /// The code instruction that does its work, for an instruction that does some.
   package var instruction: (any WrappaInstruction.Type)?
 
+  /// Whether a context takes it, whatever the blocks around narrow it by.
+  /// `instructionBody`: the context is a `REGISTER INSTRUCTION`'s body, which holds what
+  /// a stage holds, or what a launch holds, as its body decides
+  /// (docs/wrapp/blocks-and-scope.md § "Contexts").
+  package func isTaken(in context: ContextKind, instructionBody: Bool) -> Bool {
+    contexts.contains(context)
+      || (instructionBody && context == .handler && contexts.contains(.launch))
+  }
+
   /// Its words, upper-case.
   package var words: [String] { name.split(separator: " ").map(String.init) }
 

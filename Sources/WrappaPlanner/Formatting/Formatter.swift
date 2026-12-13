@@ -37,8 +37,16 @@ package enum Formatter {
   static func format(
     _ text: String, file: String, instructions: [String: CustomInstruction]
   ) throws(FormatFailed) -> FormatResult {
-    let signatures = Signatures()
-    let tree = Parser.parse(text, file: file, signatures: signatures)
+    var signatures = Signatures()
+    var tree = Parser.parse(text, file: file, signatures: signatures)
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // keyword is one line of words where the keyword isn't taken.
+    let sharing = Signatures.sharingKeywords(
+      Set(instructions.keys).union(CustomInstruction.registered(in: tree.nodes).keys))
+    if !sharing.isEmpty {
+      signatures = Signatures(custom: sharing)
+      tree = Parser.parse(text, file: file, signatures: signatures)
+    }
     if !tree.problems.isEmpty {
       throw FormatFailed(problems: tree.problems.map(Problem.init))
     }

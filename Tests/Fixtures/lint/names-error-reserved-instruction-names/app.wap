@@ -1,0 +1,16 @@
+STAGE game
+  REGISTER INSTRUCTION param
+    RUN echo param
+  END
+  REGISTER INSTRUCTION end
+    RUN echo end
+  END
+  REGISTER INSTRUCTION else
+    RUN echo else
+  END
+  REGISTER INSTRUCTION until
+    RUN echo until
+  END
+  RUN echo game
+  LAUNCH MacOS/tool
+END

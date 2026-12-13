@@ -268,7 +268,7 @@ extension Planning {
     problems.append(
       Problem(
         check: "too-many-steps",
-        message: "the plan holds more than \(Self.mostNodes) nodes here: custom instructions "
+        message: "the plan holds more than \(Self.mostNodes) statements here: custom instructions "
           + "using each other many times over expand to more than wrappa plans",
         location: location))
     return false

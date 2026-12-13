@@ -1,0 +1,10 @@
+{
+  "cites": [
+    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\"",
+    "docs/cli.md § \"Check ids\""
+  ],
+  "about": "No custom instruction may be named PARAM, which a signature's PARAM always is, or a closing word (END, ELSE, UNTIL): each is reserved-name.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": "com.example.x", "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

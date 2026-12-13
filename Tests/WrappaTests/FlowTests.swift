@@ -245,7 +245,7 @@ struct FlowCase {
     #expect(report.problems.first?.message.contains("A › B › C › A") == true)
   }
 
-  /// @see docs/wrapp/instructions.md § "RETURN" - it's the last node of the body, or of
+  /// @see docs/wrapp/instructions.md § "RETURN" - it's the last statement of the body, or of
   /// each branch of a final IF, so every path returns one handle, every branch the same kind
   @Test func everyPathReturnsOneKindOfHandle() async throws {
     let flow = try FlowCase(

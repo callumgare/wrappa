@@ -1,0 +1,18 @@
+STAGE game
+  REGISTER INSTRUCTION try
+    PARAM file
+    RUN cp ${param.file} Resources/
+  END
+  TRY drift.icns
+  RUN echo game
+  LAUNCH
+    TRY
+      RUN echo try
+    ELSE
+      RUN echo else
+    END
+  END
+END
+
+RUN echo hi
+LAUNCH MacOS/tool

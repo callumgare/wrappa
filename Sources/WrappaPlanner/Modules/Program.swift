@@ -91,7 +91,7 @@ struct Program {
     _ url: URL, name: String, text: String, isModule: Bool, stack: [URL]
   ) -> Int {
     let index = files.count
-    let tree = Parser.parse(text, file: name, signatures: Signatures())
+    var tree = Parser.parse(text, file: name, signatures: Signatures())
     files.append(LoadedFile(url: url, name: name, tree: tree, isModule: isModule))
     var unresolved = false
     let code = self.code
@@ -111,6 +111,13 @@ struct Program {
           instructions[(front ?? "") + name] = instructions[(front ?? "") + name] ?? instruction
         }
       }
+    }
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction named like a
+    // keyword of the language is read as one line of words where the keyword isn't taken.
+    let sharing = Signatures.sharingKeywords(instructions.keys)
+    if !sharing.isEmpty {
+      tree = Parser.parse(text, file: name, signatures: Signatures(custom: sharing))
+      files[index].tree = tree
     }
     files[index].instructions = instructions
     files[index].returnedKinds = CustomInstruction.returnedKinds(in: instructions)

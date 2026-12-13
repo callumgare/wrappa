@@ -41,6 +41,7 @@ extension Binder {
     default: defined = nil
     }
     guard let (word, rule) = defined, let name = word.literal else { return }
+    if keyword.name == "REGISTER INSTRUCTION" { checkInstructionName(name, at: word.location) }
     // docs/wrapp/syntax.md § "Names' rules" - a module's name can't be app.
     if keyword.name == "USE" && name.lowercased() == "app" {
       report("bad-name", "a module can't be named app", at: word.location)
@@ -48,6 +49,36 @@ extension Binder {
     }
     guard !rule.allows(name) else { return }
     report("bad-name", "`\(name)` isn't a name: a name is \(rule.description)", at: word.location)
+  }
+}
+
+extension Binder {
+  /// The instructions no custom instruction may be named: a signature's `PARAM`, and
+  /// the closing words (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
+  static let reservedInstructionNames: Set<String> = ["PARAM", "END", "ELSE", "UNTIL"]
+
+  /// A custom instruction's name that's reserved (`reserved-name`), or a keyword of
+  /// contexts where the language's is used instead (`name-of-another-context`, a warning).
+  ///
+  /// docs/wrapp/blocks-and-scope.md § "Contexts"
+  mutating func checkInstructionName(_ name: String, at location: SourceLocation) {
+    let upper = name.uppercased()
+    if Self.reservedInstructionNames.contains(upper) {
+      report(
+        "reserved-name",
+        "No custom instruction can be named \(upper): "
+          + (upper == "PARAM" ? "a signature's PARAM always is one" : "it closes a block"),
+        at: location)
+    } else if let keyword = KeywordTable.keyword(startingWith: [upper]), keyword.words == [upper] {
+      let places = ContextKind.allCases.filter { keyword.contexts.contains($0) }.map(\.rawValue)
+      warnings.append(
+        Problem(
+          check: "name-of-another-context",
+          message: "\(upper) is the language's instruction in "
+            + places.joined(separator: ", ")
+            + ": there it's used, and this one only where it isn't taken",
+          location: location))
+    }
   }
 }
 

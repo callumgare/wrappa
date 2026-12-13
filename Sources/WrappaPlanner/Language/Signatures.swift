@@ -58,7 +58,17 @@ package enum KeywordTable {
 /// The signatures the parser and the binder read: the keyword table's, by context
 /// (docs/wrapp/syntax.md § "What a signature tells the parser").
 package struct Signatures: SignatureLookup {
-  package init() {}
+  /// The custom instructions a file can use that are named like one of the language's
+  /// keywords, in upper case: where that keyword isn't taken, such a line is a use of the
+  /// custom one, one line of words (docs/wrapp/blocks-and-scope.md § "Contexts").
+  let custom: Set<String>
+
+  package init(custom: Set<String> = []) { self.custom = custom }
+
+  /// The custom instructions' names, of those given, that a keyword of the language has.
+  static func sharingKeywords(_ names: some Sequence<String>) -> Set<String> {
+    Set(names.filter { KeywordTable.keyword(startingWith: [$0])?.words == [$0] })
+  }
 
   /// The instruction that does work with a keyword, if one has it.
   package func instruction(_ keyword: String) -> (any WrappaInstruction.Type)? {
@@ -70,6 +80,13 @@ package struct Signatures: SignatureLookup {
       return returnShape(words, in: context)
     }
     guard let keyword = KeywordTable.keyword(startingWith: words) else { return nil }
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - outside the contexts that take it, a
+    // keyword's name is free for a custom instruction.
+    if keyword.words.count == 1, custom.contains(keyword.name),
+      !keyword.isTaken(in: KeywordTable.context(context), instructionBody: true)
+    {
+      return LineShape()
+    }
     let rest = Array(words.dropFirst(keyword.words.count))
     var shape = keyword.form(for: rest).shape(keywordWords: keyword.words.count)
     // docs/wrapp/syntax.md § "What a signature tells the parser" - `ON` opens a body

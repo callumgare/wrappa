@@ -71,14 +71,15 @@ struct Frame {
     default:
       break
     }
-    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body holds
-    // what a stage holds, or what a launch holds, as its body decides.
-    let launchBody =
-      context == .handler && point == "INSTRUCTION" && keyword.contexts.contains(.launch)
-    if !keyword.contexts.contains(context) && !launchBody {
+    if !takes(keyword) {
       return "\(keyword.name) isn't taken in \(context.rawValue)\(Self.whereTaken(keyword))"
     }
     return narrowing(of: keyword)
+  }
+
+  /// Whether this context takes a keyword, whatever the blocks around narrow it by.
+  func takes(_ keyword: Keyword) -> Bool {
+    keyword.isTaken(in: context, instructionBody: context == .handler && point == "INSTRUCTION")
   }
 
   /// Why a `PARAM` isn't taken here, with its check: a runner's named like one of `RUN`'s
@@ -99,7 +100,9 @@ struct Frame {
         "a PARAM is written only first in a REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER "
         + "or SIGNAL block, or at a module's top level"
     }
-    if !signatureOpen || watcherSeen { return "a PARAM comes before every other node of its block" }
+    if !signatureOpen || watcherSeen {
+      return "a PARAM comes before every other statement of its block"
+    }
     // docs/cli.md § "What it checks" - a runner's PARAMs are only options, and none RUN or
     // START has; a module's are of no handle's kind, and none named checksum, format, help
     // or allow-path (docs/cli.md § "wrappa module" - nor a module a param of their names).

@@ -78,7 +78,7 @@ package struct Binder {
     if words.first == "RETURN" {
       bodyRule = bindReturn(node, words: words, frame: &frame, into: &bound)
     } else if let keyword = KeywordTable.keyword(startingWith: words),
-      keyword.words.count == words.count
+      keyword.words.count == words.count, !usesCustom(keyword, in: frame)
     {
       bound.meaning = .keyword(keyword)
       checkName(of: node, keyword: keyword)
@@ -166,6 +166,14 @@ package struct Binder {
       }
     }
     return true
+  }
+
+  /// Whether a node with a keyword of the language is a custom instruction's use instead:
+  /// one of its name the file can use, where the keyword isn't taken. `PARAM` is always
+  /// the language's (docs/wrapp/blocks-and-scope.md § "Contexts").
+  func usesCustom(_ keyword: Keyword, in frame: Frame) -> Bool {
+    keyword.words.count == 1 && keyword.name != "PARAM" && custom[keyword.name] != nil
+      && !frame.takes(keyword)
   }
 
   /// The form a node is: one opening a body if it has one, by its words.

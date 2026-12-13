@@ -29,7 +29,7 @@ extension Binder {
         if !last {
           report(
             "return-not-last",
-            "RETURN is the last node of its instruction's body, or of each branch of a final "
+            "RETURN is the last statement of its instruction's body, or of each branch of a final "
               + "IF: it's never an early exit", at: node.syntax.location)
         }
         continue
