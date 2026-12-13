@@ -1,6 +1,6 @@
 #!/bin/zsh
-# The launcher's GUI checks: what only a login's window server shows (the loading and
-# error windows, handing the program the front, the Dock, quitting), which the tests,
+# The launcher's GUI checks: what only a login's window server shows (the error window,
+# the Dock bringing the program forward, quitting), which the tests,
 # run headless, can't see. See the M4 plan's D9 and "What can only be checked by hand",
 # and docs/implementation-notes.md § "The launcher's windows".
 #
@@ -162,28 +162,22 @@ program_with_window() {
   return 1
 }
 
-# docs/app-runtime.md § "Launching", steps 1 and 4; § "The Dock"; § "Quitting".
+# docs/app-runtime.md § "Launching"; § "The error window"; § "The Dock"; § "Quitting".
 check_window() {
   build_app window || return
   print "\n== window: a program whose window opens after 2 s"
   local launcher=$(open_app window)
   [[ -n $launcher ]] || { fail "window: the app opens"; return }
-  wait_until 2 has_window $launcher \
-    && pass "window: the loading window shows at once" \
-    || fail "window: the loading window shows at once"
-  look "window: the loading window (the app's icon and name, a spinner, Quit)"
+  sleep 1
+  has_window $launcher && fail "window: the launcher shows no window as it starts" \
+    || pass "window: the launcher shows no window as it starts"
   local program=""
   wait_until 10 eval 'program=$(program_with_window $launcher)'
   [[ -n $program ]] && pass "window: the program's window appears (pid $program)" \
     || { fail "window: the program's window appears"; return }
-  wait_until 2 eval '! has_window $launcher' \
-    && pass "window: the loading window closes" || fail "window: the loading window closes"
-  wait_until 2 front_is $program \
-    && pass "window: the program is brought to the front" \
-    || fail "window: the program is brought to the front (front: $(probe front))"
-  recorded window window-appeared && pass "window: window-appeared is recorded" \
-    || fail "window: window-appeared is recorded"
-  look "window: the program's window, in front"
+  has_window $launcher && fail "window: the launcher still shows no window" \
+    || pass "window: the launcher still shows no window"
+  look "window: the program's window"
 
   # Going elsewhere, then choosing the app again: a reopen, as a click in the Dock.
   probe activate com.apple.finder
@@ -209,7 +203,7 @@ check_window() {
     || pass "window: a quit shows no error window"
 }
 
-# docs/app-runtime.md § "The loading and error windows".
+# docs/app-runtime.md § "The error window".
 check_exits() {
   build_app exits || return
   print "\n== exits: a program that exits 3 at once"
@@ -239,10 +233,12 @@ check_detached() {
   [[ -n $program ]] && pass "detached: its window is found (pid $program)" \
     || { fail "detached: its window is found"; return }
   [[ $(ps -o ppid= -p $program | tr -d ' ') == 1 ]] && note "it was reparented to launchd"
-  wait_until 2 eval '! has_window $launcher' \
-    && pass "detached: the loading window closes" || fail "detached: the loading window closes"
-  wait_until 2 front_is $program && pass "detached: it's brought to the front" \
-    || fail "detached: it's brought to the front (front: $(probe front))"
+  probe activate com.apple.finder
+  wait_until 3 eval '! front_is $program' && note "Finder is in front"
+  open $work/apps/detached.app
+  wait_until 3 front_is $program \
+    && pass "detached: choosing the app again (a reopen) brings it forward" \
+    || fail "detached: choosing the app again brings it forward (front: $(probe front))"
   probe quit $launcher
   wait_until 15 gone $program && pass "detached: a quit ends it" || fail "detached: a quit ends it"
   wait_until 5 gone $launcher && pass "detached: the app quits" || fail "detached: the app quits"
@@ -265,8 +261,8 @@ check_exits_after_window() {
     && pass "exits-after-window: the launcher exits with it, XPC services or not" \
     || fail "exits-after-window: the launcher exits with it (still running: $(probe responsible-for $launcher | tr '\n' ';'))"
   recorded exits-after-window error-shown \
-    && fail "exits-after-window: no error window once a window appeared" \
-    || pass "exits-after-window: no error window once a window appeared"
+    && fail "exits-after-window: no error window for a program that exits 0" \
+    || pass "exits-after-window: no error window for a program that exits 0"
 }
 
 # docs/app-runtime.md § "Quitting" - ten seconds, then SIGKILL.
@@ -306,11 +302,10 @@ wanted exits-after-window && check_exits_after_window
 wanted ignores-term && check_ignores_term
 
 manual+=(
-  "the loading window: the app's icon and name, a spinner and Quit; its Quit button, and closing it, quit the app"
-  "the app menu: About, Hide, Hide Others and Quit; ⌘Q while the launcher is in front (loading) quits"
+  "the app menu: About, Hide, Hide Others and Quit; ⌘Q while the launcher is in front (before the program's window) quits"
   "⌘Q once the program is in front is the program's own"
   "⌘-Tab to the app once the program has its window hands the program the front"
-  "going to Finder while loading: the program's window opens behind it; a click in the Dock then brings it forward"
+  "a click in the Dock brings the program's window forward"
   "Quit in the Dock menu quits the app"
   "two Dock icons: the launcher's and the program's (a bare AppKit program)"
   "App Nap: Activity Monitor's App Nap column says No for the launcher while the program is in front"

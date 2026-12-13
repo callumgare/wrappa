@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Before the first step\" - it fails the launch if launch.json can't be read",
-    "docs/app-runtime.md § \"The loading and error windows\" - every failure before a window appears shows it, one in reading the launch included: nothing fails with the app just vanishing",
+    "docs/app-runtime.md § \"The error window\" - every failure shows it, one in reading the launch included: nothing fails with the app just vanishing",
     "docs/app-runtime.md § \"When a launch ends\" - a launch it can't read exits 1"
   ],
   "about": "A launch.json that isn't JSON fails the launch: the error window is shown, the log has the launcher's line, and the launcher exits 1.",

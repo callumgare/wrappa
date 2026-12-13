@@ -30,7 +30,6 @@ extension LaunchSession {
         signals: Set(options.map(\.1.key))))
     if let name = node.asName { startedByName[name] = monitored }
     log?.line("\(node.named) started (pid \(process.pid))")
-    watchForTheFirstWindow()
     let ready = try armStart(
       options, pid: process.pid, monitored: monitored, step: step, at: node)
     // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is

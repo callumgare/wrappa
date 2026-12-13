@@ -4,7 +4,7 @@
     "docs/app-runtime.md § \"Quitting\" - a quit sends the signal the launcher was given to every process of the launch",
     "docs/app-runtime.md § \"Launching\" - quitting ends the one running",
     "docs/app-runtime.md § \"When a launch ends\" - quit by the person: 0",
-    "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no error window is shown, even before any window appeared"
+    "docs/app-runtime.md § \"Quitting\" - a quit isn't a failure: no error window is shown"
   ],
   "about": "SIGTERM to the launcher during the second of three steps reaches that step's process as SIGTERM; the third step never runs, no error window is shown, and the launcher exits 0.",
   "mac": {"arch": "arm64", "macos": "15.4"},

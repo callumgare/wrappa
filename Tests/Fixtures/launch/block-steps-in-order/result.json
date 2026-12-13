@@ -4,7 +4,8 @@
     "$HOME/order.txt": {"type": "file", "contents": "first\nsecond\nthird\n"}
   },
   "ui": [
-    {"$inOrder": [{"kind": "loading-shown"}, {"kind": "error-shown", "log": "$LOG"}, {"kind": "finished", "exit-status": 0}]}
+    {"$inOrder": [], "$only": {"kind": "error-shown"}},
+    {"$inOrder": [{"kind": "finished", "exit-status": 0}]}
   ],
   "log": [
     {"$inOrder": [

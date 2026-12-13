@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Quitting\" - a quit sends the signal the launcher was given (SIGTERM) to every process of the launch, and the launcher exits with 0 once everything has ended",
-    "docs/app-runtime.md § \"The loading and error windows\" - a quit never shows the error window",
+    "docs/app-runtime.md § \"The error window\" - a quit never shows the error window",
     "docs/app-runtime.md § \"Launching\" - a SIGTERM, SIGINT or SIGHUP to the launcher ends the program, a quit, not a failure, whatever signal the program got",
     "docs/app-runtime.md § \"When a launch ends\" - quit by the person: 0",
     "docs/app-runtime.md § \"Logs\" - the launcher's own lines include a quit"

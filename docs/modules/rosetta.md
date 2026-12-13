@@ -75,8 +75,8 @@ usable in a build and a launch, doing different things in each.
      `LSOpenFromURLSpec`, so no AppKit is needed: clarified 2026-12-11),
      which shows macOS's own prompt to install Rosetta, asking for an
      administrator's password itself;
-  2. the loading window says it's waiting for Rosetta ("Waiting for
-     Rosetta to be installed…"), and the step waits until the check
+  2. the launch's log says it's waiting for Rosetta ("waiting for
+     Rosetta to be installed"), and the step waits until the check
      passes, looking again every second, with no time limit, as other
      launch waits;
   3. if opening the helper fails, it checks for Rosetta once more, as an
@@ -85,8 +85,8 @@ usable in a build and a launch, doing different things in each.
      launch fails, saying the app needs Rosetta and how to get it
      (clarified 2026-12-11). Whether declining fails the open at all isn't
      known yet ([Not decided yet](#not-decided-yet)): when it doesn't,
-     the wait lasts until the person quits from the loading window, which
-     ends it as it ends any launch.
+     the wait lasts until the person quits the app from its Dock menu,
+     which ends it as it ends any launch.
 
   Used in a launch whose app has no helper (no `ROSETTA::REQUIRE` in its
   build), it fails the plan (`rosetta-helper-missing`). The build's use
@@ -145,8 +145,8 @@ Exactly (clarified 2026-12-12): `isInstalled()` is the check
 the helper the build put at `Contents/Helpers/Install Rosetta.app`
 (`RosettaInstaller.helperPath`), failing when it isn't there, and
 `waitUntilInstalled(openingHelper:)` does both, then waits, telling the
-caller once that it's waiting, so it can say so as the loading window
-does. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
+caller once that it's waiting, so it can say so, as wrappa's launcher
+does in its log. Opening a [Wine session](../glossary.md#wine-session) (`WineKit`) doesn't check for Rosetta itself:
 a caller's own launcher does this first
 ([wine.md § "A caller's own launcher"](wine.md#a-callers-own-launcher)).
 
@@ -168,8 +168,8 @@ a caller's own launcher does this first
   return before the person answers, and declining can't be told from the
   open. Either:
   - **it succeeds, with nothing installed**: a person who declines or
-    ignores the prompt waits until they quit from the loading window, as
-    a launch's wait has no time limit; or
+    ignores the prompt waits until they quit the app from its Dock menu,
+    as a launch's wait has no time limit; or
   - **it fails at once**, with `kLSNoRosettaEnvironmentErr` (-10665), say,
     while the prompt is still up: the check once more finds no Rosetta,
     and the launch fails wrongly, while the person may still accept.

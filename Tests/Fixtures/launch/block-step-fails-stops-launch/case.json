@@ -3,7 +3,7 @@
     "docs/wrappfile/instructions.md § \"The block form\" - a step that fails fails the launch, as a program that fails does, unless it's in a TRY",
     "docs/wrappfile/instructions.md § \"RUN\" - a non-zero exit fails the step",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status",
-    "docs/app-runtime.md § \"The loading and error windows\" - the error window says the step that failed, by its line, with its message",
+    "docs/app-runtime.md § \"The error window\" - the error window says the step that failed, by its line, with its message",
     "docs/app-runtime.md § \"Logs\" - the launcher's own lines include each failure"
   ],
   "about": "A block whose second RUN exits 3: the third never runs, the error window names the failed step's line (5), and the launcher exits 3.",

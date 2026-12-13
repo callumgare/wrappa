@@ -52,14 +52,9 @@ recorded it (`Contents/Resources/wrappa/launch.json`, from the Wrappfile's
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
 the app or an absolute path on this Mac, it:
 
-1. **Shows its [loading window](glossary.md#loading-window)** at once, and
-   keeps it up until the program's first window appears: its own, or that
-   of a process it started, however far down (Wine's windows are a
-   grandchild's, which may have left its session)
-   ([The loading and error windows](#the-loading-and-error-windows)). It
-   stays up while the launch's stores are made and their
-   [locks](glossary.md#lock) taken, a wait for a lock included
-   ([Before the first step](#before-the-first-step)).
+1. **Makes the launch's stores** and takes their [locks](glossary.md#lock)
+   ([Before the first step](#before-the-first-step)), its Dock icon
+   showing meanwhile ([The Dock](#the-dock)).
 2. **Starts the program**: the file at its place under the app's `Contents/`,
    or at its absolute path, which the launcher first checks is on this Mac
    and can be run, failing the launch naming it if it isn't, with the launch's [arguments](glossary.md#argument). It starts in the
@@ -71,25 +66,14 @@ the app or an absolute path on this Mac, it:
    Its output goes to the launch's log ([Logs](#logs)). A program that isn't there, or can't
    be run, fails the launch.
 3. **The program is the game's own [process](glossary.md#process).** The core shows no save warning.
-4. **When the program's window appears**, the loading window closes and the
-   program is brought to the front, if the app is still in front: if the
-   person has gone to another app meanwhile, macOS doesn't let the launcher
-   take the front from it, and the program's window opens behind; choosing
-   the app again brings it forward ([The Dock](#the-dock)). A launch that
-   ends before any window appeared gets the
-   [error window](glossary.md#error-window) in the loading window's place,
-   rather than the app vanishing: whatever it ended with, an exit status
-   of 0 included, as the person opened an app and nothing appeared. One
-   the person quit shows nothing, as they asked for it to go
-   ([Quitting](#quitting)). One
-   that fails after its window appeared is logged and shows nothing.
-   Exactly (clarified 2026-12-12): a window counts once it's an ordinary
-   window (not a menu, a panel or the Dock's) on screen, owned by one of
-   the launch's processes, at least 2 points wide and 2 high, and not
-   wholly transparent. A program's hidden or 1×1 window (Wine's own,
-   which it makes before the game's) never closes the loading window.
+4. **A launch that fails** (its program exiting non-zero or ended by a
+   signal it wasn't sent by a quit, or the launcher failing before it, as
+   below) gets the [error window](glossary.md#error-window), rather than
+   the app vanishing ([The error window](#the-error-window)). One the
+   person quit shows nothing, as they asked for it to go
+   ([Quitting](#quitting)).
 5. **Quitting the app** (Quit in its Dock menu, ⌘Q while the launcher is
-   in front, closing the loading window, or a SIGTERM, SIGINT or SIGHUP to
+   in front, or a SIGTERM, SIGINT or SIGHUP to
    the launcher) ends the program ([Quitting](#quitting)). That is a quit,
    not a failure, whatever signal the program got. Once the program is in
    front, ⌘Q is the program's own, and quitting it is the program ending.
@@ -103,9 +87,7 @@ order, each when the one before it ends, in place of starting one program
 ([wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form)).
 The launch is all of them: the stores its steps read are made or checked
 once, before the first, and their [locks](glossary.md#lock) held until the last ends
-([Before the first step](#before-the-first-step)); the
-loading window waits for the first window any of them opens, or a process
-one of them started, or an `ON` body's step; quitting ends
+([Before the first step](#before-the-first-step)); quitting ends
 the one running; a step that fails is a program that fails, unless it's in
 a [`TRY`](wrappfile/instructions.md#try), whose `ELSE` runs instead,
 reading the failure as `${error.…}`; and the launch
@@ -152,9 +134,9 @@ Before it starts the program, or a block's first step, the launcher:
   reads one. A store declared otherwise than it was made fails the launch,
   naming the store's key and both declarations (what its `store.json`
   records, and what the launch declares).
-  A lock another holds is waited for without end, the loading window staying
-  up and the log naming the holder; nothing on screen says what it's
-  waiting for.
+  A lock another holds is waited for without end, the log naming the
+  holder; nothing on screen says what it's waiting for, and Quit in the
+  Dock menu ends the wait.
 - **Puts back what a crashed launch set aside** in those stores: what a
   mount type's `set-aside` moved, recorded in the store's `set-asides/`,
   whose launch isn't still running
@@ -202,40 +184,30 @@ Before it starts the program, or a block's first step, the launcher:
   ends
   ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)).
 
-### The loading and error windows
+### The error window
 
-- **The loading window** shows the app's icon and its name, a spinner
-  that says nothing of how far along the launch is, and a Quit button. It's
-  shown as the launch starts, and closes when the launch's first window
-  appears. Closing it quits. It says what the launch is waiting for only
-  where a core module says so, for a wait on the person
-  ([modules/rosetta.md](modules/rosetta.md): Rosetta being installed); a
-  wait for a lock shows nothing more than the spinner, its holder named in
-  the log.
-- **The error window** is an alert in the loading window's place, shown
-  when the launch ends before any window appeared, by a failure or not. It
+- **The error window** is an alert shown when a launch fails. It
   says what happened: the program and its exit status or the signal that
   ended it, or the step that failed, by its keyword and its line, as
   `${error.step}` gives it (`RUN at Wrappfile:12 failed: its command
   exited with status 3`), with its message, or the
   launcher's own message (a launch it can't read, a store refused, a
-  program missing), or, for a launch that succeeded, that the app ended
-  before it opened a window. Its buttons are **Show Log**, which shows the
+  program missing). Its buttons are **Show Log**, which shows the
   launch's log in the Finder, and **Quit**. The launcher exits once it's
-  dismissed, however it is. A quit never shows it: the launch the person
-  quit ends with the loading window closing
+  dismissed, however it is. A quit never shows it
   ([Quitting](#quitting)).
-- **Every failure before a window appears shows it**: one in reading the
-  launch, making its stores or checking its programs, as much as a step's.
-  Nothing fails with the app just vanishing. A launch that only opens
-  something else (`open https://…`) and ends shows it too, as it opened
-  nothing of its own.
+- **Every failure shows it**: one in reading the launch, making its stores
+  or checking its programs, as much as a step's or the program's. Nothing
+  fails with the app just vanishing.
+- **It's the launcher's only window.** What a launch waits for (a lock, or
+  a core module's wait on the person, such as [Rosetta](modules/rosetta.md)
+  being installed) is written to the log ([Logs](#logs)), and Quit in the
+  Dock menu ends the wait ([The Dock](#the-dock)).
 
 ### Quitting
 
 - **A quit sends the signal the launcher was given to every process of
-  the launch**: SIGTERM for Quit in the Dock menu, ⌘Q, closing the loading
-  window or the quit Apple event macOS sends at log out, and SIGINT or
+  the launch**: SIGTERM for Quit in the Dock menu, ⌘Q or the quit Apple event macOS sends at log out, and SIGINT or
   SIGHUP as the launcher got it. Ten seconds later, whatever is left gets
   SIGKILL, as a [`STOP`](wrappfile/instructions.md#stop) does. The one
   exception is a step an `ON`'s body is running, below: it gets nothing at
@@ -249,14 +221,14 @@ Before it starts the program, or a block's first step, the launcher:
   the same way: SIGTERM, then SIGKILL ten seconds later. Nothing after it
   in the body runs, and the triggers still waiting are dropped.
 - **A quit isn't a failure**: no `TRY`'s `ELSE` runs for it, no error
-  window is shown, even before any window appeared, and the launcher exits
+  window is shown, and the launcher exits
   with 0 once everything has ended.
 
 ### When a launch ends
 
 The launcher exits once everything the launch started has ended, its locks
 released and its session's folder removed, with the status below. A launch
-that shows the [error window](#the-loading-and-error-windows) keeps its
+that shows the [error window](#the-error-window) keeps its
 locks and its session's folder until the window is dismissed, however it
 failed, then lets them go.
 
@@ -275,10 +247,15 @@ window is shown is a quit, and shows none.
 
 ### The Dock
 
-The launcher stays in the Dock beside the program. Clicked
-there, or chosen in ⌘-Tab, it brings forward the newest process of the
-launch with a window on screen; with none, the launcher's own window, if
-one is showing; otherwise nothing. A program that
+The launcher stays in the Dock beside the program, from the moment the app
+is opened, with Quit in its Dock menu. Clicked there, or chosen in ⌘-Tab, it brings forward the newest process of
+the launch with a window on screen; with none, the error window, if one is
+showing; otherwise nothing. Exactly (clarified 2026-12-12): a window counts
+once it's an ordinary window (not a menu, a panel or the Dock's) on screen,
+owned by one of the launch's processes (its own, or that of a process it
+started, however far down: Wine's windows are a grandchild's, which may have
+left its session), at least 2 points wide and 2 high, and not wholly
+transparent, so a program's hidden or 1×1 window (Wine's own) never counts. A program that
 has a Dock icon of its own (Wine's does) shows it as well: the launcher
 can't hide another program's. It keeps App Nap off
 for as long as it runs, as a napped launcher behind the program couldn't see the
@@ -377,8 +354,9 @@ decision behind it. Nothing else may differ.
 
 | Deviation | Decided |
 | --- | --- |
-| Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection beyond the window appearing, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
+| Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
 | A launch mounts nothing into the app, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)), or through a module's [mount type](glossary.md#mount-type) whose target is outside the app (a Wine prefix's attached image). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15; a module's mount types at launch, Callum, 2026-11-22. |
 | A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
 | An app can have another executable in place of wrappa's launcher (`APP --executable`), which then does everything at launch, holding stores' locks as wrappa's builds do ([Another executable](#another-executable)). In Second Chance, the app's executable is always its own launcher. | Callum, 2026-11-21: so Second Chance can move to wrappa keeping its own launcher (the save warning, starting Wine after it) until wrappa's launch can do what it does. |
+| The launcher shows no loading window, and nothing waits for the program's first window: a launch shows nothing of its own while it starts but its Dock icon, and the [error window](#the-error-window) is shown for a failure, whenever it comes, and never for a launch that succeeded without opening a window. In Second Chance, a loading window stays up until the game's window appears, and a launch that ends before then shows the error window. | Callum, 2026-12-13: a window while launching becomes something an app opts into, through the ui module, rather than the core's. Until then, a script that only shows a dialog, or opens something else, is a launch that worked. |
 | What is Second Chance's own is left out: its reports, its update check, its puppet control, its moving of files from older bundle ids (`former-bundle-ids`). Folders named after Second Chance are named after wrappa (`~/Library/Logs/wrappa/`). | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |

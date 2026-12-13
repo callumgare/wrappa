@@ -10,9 +10,6 @@
     {
       "$inOrder": [
         {
-          "kind": "loading-shown"
-        },
-        {
           "kind": "finished",
           "exit-status": 0
         }

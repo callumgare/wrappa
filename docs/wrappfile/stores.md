@@ -195,7 +195,7 @@ END
   keys' order ([How a lock is held](#how-a-lock-is-held)), and held until
   the launch ends, being released before the launcher exits. A lock another
   holds is waited for without end, each refusal named with its holder in
-  the launch's log, while the loading window stays up
+  the launch's log, until the person quits
   ([app-runtime.md § "Before the first step"](../app-runtime.md#before-the-first-step)).
 - **A launch seeds a store itself**, with a step, from what the build put
   in the app: a build never reaches a kept store, and one it could reach

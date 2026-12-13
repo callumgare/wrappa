@@ -6,7 +6,7 @@
     "$HOME/after.txt": {"$absent": true}
   },
   "ui": [
-    {"$inOrder": [{"kind": "loading-shown"}, {"kind": "finished", "exit-status": 0}]},
+    {"$inOrder": [{"kind": "finished", "exit-status": 0}]},
     {"$inOrder": [], "$only": {"kind": "error-shown"}}
   ]
 }

@@ -46,7 +46,6 @@ extension LaunchSession {
     }
     started.append(process)
     log?.line("\(node.named) started (pid \(process.pid))")
-    watchForTheFirstWindow()
     let timer = timeout.map { seconds in
       Task {
         do { try await Task.sleep(for: .seconds(seconds)) } catch { return }

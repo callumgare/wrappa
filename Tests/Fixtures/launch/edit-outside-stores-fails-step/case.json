@@ -2,7 +2,7 @@
   "cites": [
     "docs/wrappfile/instructions.md § \"EDIT\" - a target known when reached must be inside the folder (contents/) of one of the launch's stores when it's reached, or the step fails, naming it",
     "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's: an EDIT that failed: 1",
-    "docs/app-runtime.md § \"The loading and error windows\" - the error window says the step that failed, by its keyword and its line"
+    "docs/app-runtime.md § \"The error window\" - the error window says the step that failed, by its keyword and its line"
   ],
   "about": "A launch EDIT whose path, worked out when reached, is a file in the home folder rather than in one of the launch's stores fails its step: the file is left as it was, the step after never runs, the error window names EDIT at line 6, and the launcher exits 1.",
   "mac": {"arch": "arm64", "macos": "15.4"},

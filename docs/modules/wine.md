@@ -1856,7 +1856,7 @@ Exactly, in wrappa's launch (clarified 2026-12-12, the M6 plan's Q16):
   `wine::drive` mount, or a `WINE::DRIVE`. A launch that has none never
   opens it. Once open, the next of them finds it open.
 - **Rosetta** is required as a launch's `ROSETTA::REQUIRE` requires it:
-  without it, the app's helper is opened and the loading window says the
+  without it, the app's helper is opened and the launch's log says the
   launch waits for Rosetta ([rosetta.md](rosetta.md)).
 - **Step 1's lock is the caller's**: wrappa's launcher holds the
   `prefix-data` store's lock through the `stores` need of each of the

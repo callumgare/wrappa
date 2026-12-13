@@ -860,9 +860,7 @@ in the app, the first time only.
   in a [`TRY`](#try). A process
   it `START`s runs beside the steps after it, until its `STOP` or the
   launch's end ([processes-and-mounts.md § "In a `LAUNCH` block"](processes-and-mounts.md#in-a-launch-block)).
-- **The launch is all of them**: the loading window waits for the first
-  window any of its steps opens, or a started process or an `ON` body's
-  step opens, quitting the
+- **The launch is all of them**: quitting the
   app ends the step running and every started process, and the launch ends
   when its last step does
   ([app-runtime.md § "Launching"](../app-runtime.md#launching)).

@@ -4,30 +4,29 @@
     {
       "$inOrder": [
         {
-          "kind": "loading-shown"
-        },
-        {
-          "kind": "waiting",
-          "text": {
-            "$matches": "Rosetta"
-          }
-        },
-        {
-          "kind": "waiting",
-          "text": null
-        },
-        {
           "kind": "finished",
           "exit-status": 0
         }
       ]
+    },
+    {
+      "$inOrder": [],
+      "$only": {
+        "kind": "error-shown"
+      }
     }
   ],
   "log": [
     {
       "$inOrder": [
         {
-          "$matches": "Rosetta"
+          "$matches": "Rosetta isn't installed"
+        },
+        {
+          "$matches": "waiting for Rosetta to be installed"
+        },
+        {
+          "$matches": "no longer waiting"
         }
       ]
     }

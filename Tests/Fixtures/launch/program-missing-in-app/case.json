@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Launching\" - a program that isn't there, or can't be run, fails the launch",
-    "docs/app-runtime.md § \"The loading and error windows\" - every failure before a window appears shows the error window, with the launcher's own message (a program missing)",
+    "docs/app-runtime.md § \"The error window\" - every failure shows the error window, with the launcher's own message (a program missing)",
     "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's (a program missing) exits 1"
   ],
   "about": "A launch.json whose program isn't in the app fails the launch: the error window names it, the log says so, and the launcher exits 1.",

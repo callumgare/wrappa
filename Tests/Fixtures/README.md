@@ -298,11 +298,9 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   their turn (without holding a thread), so a loaded Mac isn't asked to run
   every case at once.
   `--headless` runs the launch with no `NSApplication`: no Dock icon, and
-  no window ever appears, so every launch that ends by itself ends before
-  any window. `--record-ui` appends one JSON object a line for each thing
+  no window. `--record-ui` appends one JSON object a line for each thing
   the launcher's UI is asked to do (implementation-notes.md § "Running the
   launcher headless"):
-  - `{"kind": "loading-shown"}`: the loading window;
   - `{"kind": "error-shown", "message": "<what it says>", "log": "<the
     launch's log>"}`: the error window, dismissed at once;
   - `{"kind": "finished", "exit-status": <n>}`: the launcher about to exit.
@@ -758,9 +756,9 @@ so no case leaves it out where the check could fail. It's given:
 - **to a launch**, as `case.json`'s `environment`, which the debug
   launcher passes to a core module's work as the launch's environment.
 
-A `launch/` case's `ui` may hold **`{"kind": "waiting", "text": "<what
-the loading window says it's waiting for>"}`**, and `"text": null` when it
-stops saying so (docs/app-runtime.md § "The loading and error windows").
+What a core module says a launch waits for goes to the launch's `log`,
+which a `launch/` case checks there (docs/app-runtime.md § "The error
+window" - what a launch waits for is written to the log).
 
 ### The wine module (`wine-*`)
 

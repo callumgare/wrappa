@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - the loading window says it's waiting for Rosetta, and the step waits until the check passes",
-    "docs/app-runtime.md § \"The loading and error windows\" - it says what the launch is waiting for only where a core module says so"
+    "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - the launch's log says it's waiting for Rosetta, and the step waits until the check passes",
+    "docs/app-runtime.md § \"The error window\" - what a launch waits for (a core module's wait on the person) is written to the log"
   ],
-  "about": "Without Rosetta (WRAPPA_TEST_ROSETTA=installs-after=2 standing in), the helper is opened, the loading window says it's waiting for Rosetta, and once the check passes the launch goes on.",
+  "about": "Without Rosetta (WRAPPA_TEST_ROSETTA=installs-after=2 standing in), the helper is opened, the log says it's waiting for Rosetta, and once the check passes the launch goes on, showing nothing.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

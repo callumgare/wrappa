@@ -30,8 +30,8 @@ package struct ScreenWindow: Sendable, Equatable {
 
   /// Whether it counts as one of the launch's windows: an ordinary window, at least 2
   /// points wide and 2 high, and not wholly transparent, so a program's hidden or 1×1
-  /// window (Wine's own) never closes the loading window
-  /// (docs/app-runtime.md § "Launching", step 4 - exactly).
+  /// window (Wine's own) never counts
+  /// (docs/app-runtime.md § "The Dock" - exactly).
   package var counts: Bool {
     layer == 0 && width >= 2 && height >= 2 && alpha > 0
   }
@@ -70,9 +70,9 @@ package struct WindowServerWindows: WindowSource {
 }
 
 /// The launch's windows on screen: ordinary windows (layer 0, at least 2×2 points, not
-/// wholly transparent) whose owner is one of the launch's processes (docs/app-runtime.md § "Launching", step 4; § "The Dock"). It's
-/// read every 100 ms while the loading window waits, so whether an owner is the launch's
-/// is worked out once for each process (its pid and when it started), from that process
+/// wholly transparent) whose owner is one of the launch's processes
+/// (docs/app-runtime.md § "The Dock"). It's read whenever the Dock asks, so whether an
+/// owner is the launch's is worked out once for each process (its pid and when it started), from that process
 /// and its parents alone, never the whole process table: a process is the launch's, or
 /// not, from when it starts.
 package struct LaunchWindows: Sendable {

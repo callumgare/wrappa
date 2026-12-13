@@ -22,7 +22,7 @@ Swift API alike.
 | [Custom instruction](#custom-instruction) | Wrappfile language | An instruction a Wrappfile or module defines |
 | [Default build](#default-build) | building | What a Wrappfile builds with no target: its top level |
 | [Editor](#editor) | extensions | A kind of change `EDIT` makes, registered with `REGISTER EDITOR` |
-| [Error window](#error-window) | launching | The alert the launcher shows when a launch ends before any window appeared |
+| [Error window](#error-window) | launching | The alert the launcher shows when a launch fails |
 | [Event](#event) | building | Something the builder reports doing: a step starting, a layer restored |
 | [Executable handler](#executable-handler) | extensions | A handler implemented by a program |
 | [Expression](#expression) | Wrappfile language | What works a value out: names, values and operators |
@@ -44,7 +44,6 @@ Swift API alike.
 | [Launcher](#launcher) | launching | The app's executable, which carries out its launch |
 | [Layer](#layer) | building | A tree as it was after a step, kept for a later build |
 | [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
-| [Loading window](#loading-window) | launching | The launcher's window from when the app is opened until the launch's first window appears |
 | [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
 | [Mirror](#mirror) | building | Another URL for the same pinned download, tried after the main one fails |
 | [Module](#module) | modules | A Wrappfile imported by another with `USE` |
@@ -222,11 +221,9 @@ A kind of change `EDIT` makes, chosen by the options it's given (`--ini`,
 
 ### Error window
 
-The alert the [launcher](#launcher) shows in its
-[loading window](#loading-window)'s place when a [launch](#launch) ends
-before any window appeared, whether it failed or not: what happened, with
-Show Log and Quit
-([app-runtime.md § "The loading and error windows"](app-runtime.md#the-loading-and-error-windows)).
+The alert the [launcher](#launcher) shows when a [launch](#launch) fails:
+what happened, with Show Log and Quit
+([app-runtime.md § "The error window"](app-runtime.md#the-error-window)).
 
 ### Event
 
@@ -381,7 +378,7 @@ also the [phase](#phase) in which it runs.
 ### Launcher
 
 The app's executable, which carries out its [launch](#launch): it starts the
-program, or runs the launch's nodes, and shows the loading window. An app
+program, or runs the launch's nodes, and shows the error window if it fails. An app
 built with `APP --executable` has another program in its place, and no
 launcher ([app-runtime.md](app-runtime.md)).
 
@@ -398,13 +395,6 @@ The [scope](#scope) a [parameter](#parameter), a handler's
 returning it, and a failure's `${error.…}` have, as in most programming languages: it belongs to the
 block it's written in, and ends at that block's `END`
 ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
-
-### Loading window
-
-The [launcher](#launcher)'s window, with the app's icon and name, a spinner
-and Quit, shown as soon as the app is opened and until the first window of
-its [launch](#launch) appears, a wait for a store's [lock](#lock) included
-([app-runtime.md § "The loading and error windows"](app-runtime.md#the-loading-and-error-windows)).
 
 ### Lock
 

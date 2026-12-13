@@ -1,6 +1,6 @@
 {
   "exit-status": 0,
-  "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "ended before it opened a window: its launch.s steps all ran"}}], "$only": {"kind": "error-shown"}}],
+  "ui": [{"$inOrder": [], "$only": {"kind": "error-shown"}}],
   "files": {
     "$HOME/seen.txt": {"type": "file", "contents": "placed\n"},
     "$HOME/after.txt": {"type": "file", "contents": "removed\n"}

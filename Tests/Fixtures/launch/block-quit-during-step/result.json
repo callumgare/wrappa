@@ -5,7 +5,7 @@
     "$HOME/quit.txt": {"type": "file", "contents": "quit-$RUN TERM\n"}
   },
   "ui": [
-    {"$inOrder": [{"kind": "loading-shown"}, {"kind": "finished", "exit-status": 0}]},
+    {"$inOrder": [{"kind": "finished", "exit-status": 0}]},
     {"$inOrder": [], "$only": {"kind": "error-shown"}}
   ]
 }

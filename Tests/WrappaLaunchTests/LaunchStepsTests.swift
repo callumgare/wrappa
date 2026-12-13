@@ -32,49 +32,6 @@ func readPart(_ name: String, quoted: String = "none") -> String {
 
 /// @see docs/wrappfile/instructions.md § "The block form"
 @Suite struct LaunchStepsTests {
-  /// @see docs/app-runtime.md § "Launching" - one that fails after its window appeared is
-  /// logged and shows nothing
-  /// @see docs/app-runtime.md § "When a launch ends" - a block whose step failed, outside a
-  /// TRY: the failed command's status
-  @Test(.timeLimit(.minutes(1)))
-  func aStepThatFailsAfterAWindowAppearedShowsNothing() async throws {
-    let app = try SessionApp(
-      launchJSON: blockLaunch([
-        runNode(#""until [ -e go ]; do sleep 0.05; done; exit 3""#, line: 4),
-        runNode(#""touch after""#, line: 5),
-      ]))
-    defer { app.remove() }
-    let windows = TestWindows()
-    var settings = app.settings
-    settings.windows = windows
-    settings.windowPoll = .milliseconds(20)
-    let session = LaunchSession(settings, ui: app.ui)
-    let running = Task { await session.run() }
-    // The deadlines are only backstops.
-    let deadline = Date().addingTimeInterval(60)
-    var program: pid_t?
-    while program == nil, Date() < deadline {
-      program = await session.programs.first
-      try await Task.sleep(for: .milliseconds(10))
-    }
-    windows.show([ScreenWindow(owner: try #require(program))])
-    // The step fails once the window has been seen, whatever the load.
-    while await !session.windowSeen, Date() < deadline {
-      try await Task.sleep(for: .milliseconds(10))
-    }
-    #expect(await session.windowSeen)
-    FileManager.default.createFile(
-      atPath: app.contents.appending(path: "go").path(percentEncoded: false), contents: nil)
-    let outcome = await running.value
-    #expect(outcome.exitStatus == 3)
-    #expect(outcome.failure?.step?.line == 4)
-    let kinds = app.ui.recorded.compactMap { $0["kind"]?.stringValue }
-    #expect(kinds == ["loading-shown", "window-appeared", "finished"])
-    #expect(
-      !FileManager.default.fileExists(
-        atPath: app.contents.appending(path: "after").path(percentEncoded: false)))
-  }
-
   /// @see docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
   @Test(.timeLimit(.minutes(1)))
   func aTryInAnElseReadsItsOwnFailure() async throws {

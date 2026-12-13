@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"When a launch ends\" - one program, ended by itself, exits with 128 + n when signal n ended it",
-    "docs/app-runtime.md § \"The loading and error windows\" - the error window says the signal that ended the program"
+    "docs/app-runtime.md § \"The error window\" - the error window says the signal that ended the program"
   ],
   "about": "A program killed by SIGKILL it wasn't sent by a quit: the launcher exits 137 and the error window names the signal.",
   "mac": {

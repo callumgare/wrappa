@@ -177,7 +177,6 @@ extension LaunchSession {
     let environment = environment(step: number)
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let handed { sparing = { Set(handed.handedMembers()) } }
-    let ui = self.ui
     return Task { [request, sparing, setAside] in
       if let hooks { await responder.hook(hooks) }
       if let setAside { await responder.allowSetAside(setAside) }
@@ -192,9 +191,9 @@ extension LaunchSession {
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing,
         launch: CoreLaunchHooks(
-          // docs/app-runtime.md § "The loading and error windows" - what a core module's
-          // work says the launch waits for.
-          waitingFor: { text in await ui.showWaiting(text) },
+          // docs/app-runtime.md § "The error window" - what a core module's work says the
+          // launch waits for is written to the log.
+          waitingFor: { text in log?.line(LaunchLog.waitingLine(text)) },
           // docs/modules/wine.md § "At launch" - what a core module closes at the
           // launch's end.
           launchEnd: { [weak self] key, body in await self?.atLaunchEnd(key, body) },

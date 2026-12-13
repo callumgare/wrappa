@@ -4,13 +4,6 @@
     {
       "$inOrder": [
         {
-          "kind": "loading-shown"
-        },
-        {
-          "kind": "error-shown",
-          "log": "$LOG"
-        },
-        {
           "kind": "finished",
           "exit-status": 0
         }
@@ -19,7 +12,7 @@
     {
       "$inOrder": [],
       "$only": {
-        "kind": "window-appeared"
+        "kind": "error-shown"
       }
     }
   ]

@@ -84,7 +84,7 @@ import WrappaTestSupport
     let outcome = await running.value
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
     let kinds = app.ui.recorded.compactMap { $0["kind"]?.stringValue }
-    #expect(kinds == ["loading-shown", "finished"])
+    #expect(kinds == ["finished"])
     // docs/wrappfile/stores.md § "Where each lives" - its session folder is removed
     // however it ends.
     let sessions = settings.roots.temporary.appending(path: "com.example.session/sessions")
@@ -169,8 +169,6 @@ final class LookingUI: LaunchUI, @unchecked Sendable {
 
   var sawWhileShown: Bool? { lock.withLock { seen } }
 
-  func showLoading() async {}
-  func windowAppeared(owner: pid_t) async {}
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     let saw = look()
     lock.withLock { seen = saw }

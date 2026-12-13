@@ -32,32 +32,17 @@ extension LaunchSession {
     } catch {
       await endTheLaunch(failure: error)
       let error = sideFailure ?? error
-      watching?.cancel()
       if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: error, wasQuit: true) }
-      // docs/app-runtime.md § "Launching" - one that fails after its window appeared is
-      // logged and shows nothing.
-      guard windowSeen else { throw error }
-      log?.line("the launch failed: \(error.message)")
-      return LaunchOutcome(exitStatus: error.exitCode ?? 1, failure: error)
+      // docs/app-runtime.md § "The error window" - every failure shows it, whenever it
+      // comes.
+      throw error
     }
     await endTheLaunch(failure: nil)
-    if let sideFailure, quitSignal == nil {
-      watching?.cancel()
-      guard windowSeen else { throw sideFailure }
-      log?.line("the launch failed: \(sideFailure.message)")
-      return LaunchOutcome(exitStatus: sideFailure.exitCode ?? 1, failure: sideFailure)
-    }
-    watching?.cancel()
+    if let sideFailure, quitSignal == nil { throw sideFailure }
     if flow == .quit || quitSignal != nil { return LaunchOutcome(exitStatus: 0, wasQuit: true) }
     log?.line("the launch's steps have all run")
-    if windowSeen { return LaunchOutcome(exitStatus: 0) }
-    // docs/app-runtime.md § "The loading and error windows" - for a launch that
-    // succeeded, that the app ended before it opened a window.
-    let report = LaunchFailure(
-      "\(settings.app.name) ended before it opened a window: its launch's steps all ran")
-    guard await ui.showError(report, log: log?.file) else {
-      return quitBeforeTheErrorWindow(nil)
-    }
+    // docs/app-runtime.md § "When a launch ends" - a block whose steps all ran: 0, and no
+    // error window, as it didn't fail.
     return LaunchOutcome(exitStatus: 0)
   }
 
@@ -296,7 +281,7 @@ extension LaunchSession {
 
   /// A step's failure, naming it by its line, as the error window and the log name it,
   /// and as `${error.step}` reads it:
-  /// - docs/app-runtime.md § "The loading and error windows"
+  /// - docs/app-runtime.md § "The error window"
   /// - docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
   func failure(_ node: LaunchNode, _ message: String, exitCode: Int32? = nil) -> LaunchFailure {
     LaunchFailure("\(node.named) failed: \(message)", step: node.at, exitCode: exitCode)

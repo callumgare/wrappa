@@ -391,7 +391,7 @@ holds them to it (clarified 2026-12-11):
   and the window server need beside a step's own, for the Wine programs
   the wine module starts; running `hdiutil`, which can't run in a step's
   sandbox, and signalling its own Wine processes to shut Wine down, from
-  wrappa itself; and telling a launch's loading window what it waits for.
+  wrappa itself; and writing in a launch's log what it waits for.
   What a capability allows is listed with the module that uses it
   ([modules/wine.md](modules/wine.md)), and none is recorded in the plan.
   Wine's server's rules are a folder, a socket and Mach names of its own;

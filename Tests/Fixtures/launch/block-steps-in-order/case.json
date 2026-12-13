@@ -5,7 +5,7 @@
     "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0",
     "docs/app-runtime.md § \"Logs\" - the launcher's own lines include each step starting and ending with its line"
   ],
-  "about": "A block of three RUNs runs them in order, the log names each step's line in that order, and the launcher exits 0 once the last has ended (headless, no window appears, so the error window says it ended before opening one).",
+  "about": "A block of three RUNs runs them in order, the log names each step's line in that order, and the launcher exits 0 once the last has ended, with no error window, though none of them opened a window.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

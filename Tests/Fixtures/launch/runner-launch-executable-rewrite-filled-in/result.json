@@ -1,1 +1,1 @@
-{"exit-status": 0, "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "ended before it opened a window: its launch.s steps all ran"}}], "$only": {"kind": "error-shown"}}], "files": {"$HOME/ran.txt": {"type": "file", "contents": "setup.exe\n"}}}
+{"exit-status": 0, "ui": [{"$inOrder": [], "$only": {"kind": "error-shown"}}], "files": {"$HOME/ran.txt": {"type": "file", "contents": "setup.exe\n"}}}

@@ -4,9 +4,6 @@
     {
       "$inOrder": [
         {
-          "kind": "loading-shown"
-        },
-        {
           "kind": "error-shown",
           "log": "$LOG"
         },

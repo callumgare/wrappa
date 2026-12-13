@@ -31,8 +31,8 @@ final class MembershipAsked: @unchecked Sendable {
 
 /// The launch's windows are its processes' ordinary windows, read from the window list.
 ///
-/// @see docs/app-runtime.md § "Launching" - the loading window stays up until the
-/// program's first window appears: its own, or that of a process it started
+/// @see docs/app-runtime.md § "The Dock" - a window counts once it's an ordinary window
+/// owned by one of the launch's processes: its own, or that of a process it started
 @Suite struct LaunchWindowsTests {
   /// Every process started at its pid's time, so later pids are newer.
   let started: @Sendable (pid_t) -> Double? = { Double($0) }

@@ -36,7 +36,6 @@ struct WindowedLaunch {
         """)
     var settings = app.settings
     settings.windows = windows
-    settings.windowPoll = .milliseconds(20)
     session = LaunchSession(settings, ui: app.ui)
   }
 
@@ -52,44 +51,63 @@ struct WindowedLaunch {
     throw LaunchFailure("the program didn't start")
   }
 
-  /// Waits until the UI was asked to do `kind`, or a while has passed.
-  func waitFor(_ kind: String) async throws {
+  /// Waits until the Dock would find a window of the launch, owned by `owner`, or a while
+  /// has passed.
+  func waitForWindow(of owner: pid_t) async throws {
     let deadline = Date().addingTimeInterval(60)
-    while !kinds.contains(kind), Date() < deadline {
+    while await session.newestWindowOwner() != owner, Date() < deadline {
       try await Task.sleep(for: .milliseconds(10))
     }
   }
 }
 
-/// The loading window waits for the launch's first window; once one has appeared the
-/// launch's end shows no error window.
-///
-/// @see docs/app-runtime.md § "Launching"
+/// The error window is for a failure, with a window on screen or not, and the windows on
+/// screen are read for the Dock.
 @Suite struct LaunchWindowTests {
-  /// @see docs/app-runtime.md § "Launching" - when the program's window appears, the
-  /// loading window closes and the program is brought to the front
-  /// @see docs/app-runtime.md § "Launching" - one that fails after its window appeared is
-  /// logged and shows nothing
+  /// @see docs/app-runtime.md § "Launching" - a launch that fails gets the error window
   @Test(.timeLimit(.minutes(1)))
-  func theFirstWindowClosesTheLoadingWindowAndTheEndShowsNoError() async throws {
+  func aFailureAfterAWindowAppearedShowsTheErrorWindow() async throws {
     let launch = try WindowedLaunch("/bin/sh", ["-c", "sleep 1; exit 3"])
     defer { launch.app.remove() }
     let running = Task { await launch.session.run() }
     let program = try await launch.program()
     launch.windows.show([ScreenWindow(owner: program)])
+    try await launch.waitForWindow(of: program)
     let outcome = await running.value
     #expect(outcome.exitStatus == 3)
-    #expect(launch.kinds == ["loading-shown", "window-appeared", "finished"])
-    let appeared = launch.app.ui.recorded.first { $0["kind"]?.stringValue == "window-appeared" }
-    #expect(appeared?["owner"] == .number(Double(program)))
+    #expect(launch.kinds == ["error-shown", "finished"])
     let log = try #require(await launch.session.logFile)
     #expect(try String(contentsOf: log, encoding: .utf8).contains("exited with status 3"))
   }
 
+  /// @see docs/app-runtime.md § "The error window" - an alert shown when a launch fails
+  /// @see docs/app-runtime.md § "When a launch ends" - one program, ended by itself: its
+  /// exit status
+  @Test(.timeLimit(.minutes(1)))
+  func aProgramThatEndsWithoutAWindowShowsNothing() async throws {
+    let launch = try WindowedLaunch("/bin/sh", ["-c", "exit 0"])
+    defer { launch.app.remove() }
+    let outcome = await launch.session.run()
+    #expect(outcome == LaunchOutcome(exitStatus: 0))
+    #expect(launch.kinds == ["finished"])
+  }
+
+  /// @see docs/app-runtime.md § "The error window" - every failure shows it
+  @Test(.timeLimit(.minutes(1)))
+  func aProgramThatFailsWithoutAWindowGetsTheErrorWindow() async throws {
+    let launch = try WindowedLaunch("/bin/sh", ["-c", "exit 4"])
+    defer { launch.app.remove() }
+    let outcome = await launch.session.run()
+    #expect(outcome.exitStatus == 4)
+    #expect(launch.kinds == ["error-shown", "finished"])
+  }
+
   /// A window of a process outside the launch isn't its window.
+  /// @see docs/app-runtime.md § "The Dock" - a window counts once it's owned by one of
+  /// the launch's processes
   @Test(.timeLimit(.minutes(1)))
   func aWindowOfAProcessOutsideTheLaunchIsIgnored() async throws {
-    let launch = try WindowedLaunch("/bin/sleep", ["1"])
+    let launch = try WindowedLaunch("/bin/sleep", ["30"])
     defer { launch.app.remove() }
     let other = Process()
     other.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -104,18 +122,18 @@ struct WindowedLaunch {
     launch.windows.show([
       ScreenWindow(owner: other.processIdentifier), ScreenWindow(owner: getpid()),
     ])
-    let outcome = await running.value
-    #expect(outcome.exitStatus == 0)
-    #expect(launch.kinds == ["loading-shown", "error-shown", "finished"])
+    #expect(await launch.session.newestWindowOwner() == nil)
+    await launch.session.quit(signal: SIGTERM)
+    _ = await running.value
   }
 
   /// A program a core module's work started is the launch's, though its `WRAPPA_LAUNCH`
-  /// can't be read (real Wine overwrites its programs' environment), so its window closes
-  /// the loading window.
+  /// can't be read (real Wine overwrites its programs' environment), so its window is the
+  /// launch's.
   /// @see docs/implementation-notes.md § "Finding a launch's processes"
   @Test(.timeLimit(.minutes(1)))
-  func aWindowOfACoreModulesProgramClosesTheLoadingWindow() async throws {
-    let launch = try WindowedLaunch("/bin/sleep", ["1"])
+  func aWindowOfACoreModulesProgramIsTheLaunchs() async throws {
+    let launch = try WindowedLaunch("/bin/sleep", ["30"])
     defer { launch.app.remove() }
     let other = Process()
     other.executableURL = URL(fileURLWithPath: "/bin/sleep")
@@ -129,35 +147,27 @@ struct WindowedLaunch {
     let running = Task { await launch.session.run() }
     _ = try await launch.program()
     launch.windows.show([ScreenWindow(owner: other.processIdentifier)])
+    #expect(await launch.session.newestWindowOwner() == other.processIdentifier)
+    await launch.session.quit(signal: SIGTERM)
     _ = await running.value
-    #expect(launch.kinds == ["loading-shown", "window-appeared", "finished"])
   }
 
   /// Only an ordinary window (layer 0) counts: not a menu, a panel or the like above it.
+  /// @see docs/app-runtime.md § "The Dock" - exactly
   @Test(.timeLimit(.minutes(1)))
   func aWindowOnAnotherLayerIsIgnored() async throws {
-    let launch = try WindowedLaunch("/bin/sleep", ["1"])
+    let launch = try WindowedLaunch("/bin/sleep", ["30"])
     defer { launch.app.remove() }
     let running = Task { await launch.session.run() }
     let program = try await launch.program()
     launch.windows.show([ScreenWindow(owner: program, layer: 25)])
+    #expect(await launch.session.newestWindowOwner() == nil)
+    await launch.session.quit(signal: SIGTERM)
     _ = await running.value
-    #expect(launch.kinds == ["loading-shown", "error-shown", "finished"])
-  }
-
-  /// @see docs/app-runtime.md § "Launching" - a launch that ends before any window
-  /// appeared gets the error window
-  @Test(.timeLimit(.minutes(1)))
-  func aProgramThatEndsBeforeAWindowGetsTheErrorWindow() async throws {
-    let launch = try WindowedLaunch("/bin/sh", ["-c", "exit 4"])
-    defer { launch.app.remove() }
-    let outcome = await launch.session.run()
-    #expect(outcome.exitStatus == 4)
-    #expect(launch.kinds == ["loading-shown", "error-shown", "finished"])
   }
 
   /// @see docs/app-runtime.md § "The Dock" - it brings forward the newest process of the
-  /// launch with a window on screen; with none, the launcher's own window
+  /// launch with a window on screen
   @Test(.timeLimit(.minutes(1)))
   func reopeningGoesToTheNewestOwnerWithAWindow() async throws {
     let launch = try WindowedLaunch(
@@ -181,7 +191,7 @@ struct WindowedLaunch {
     launch.windows.show([
       ScreenWindow(owner: program), ScreenWindow(owner: getpid()), ScreenWindow(owner: child),
     ])
-    try await launch.waitFor("window-appeared")
+    try await launch.waitForWindow(of: child)
     #expect(await launch.session.newestWindowOwner() == child)
     await launch.session.quit(signal: SIGTERM)
     #expect(await running.value == LaunchOutcome(exitStatus: 0, wasQuit: true))

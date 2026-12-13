@@ -123,7 +123,7 @@ extension LaunchSession {
   }
 
   /// A failure before or during the launch: logged, and shown in the error window
-  /// unless the person quit (docs/app-runtime.md § "The loading and error windows").
+  /// unless the person quit (docs/app-runtime.md § "The error window").
   func failed(_ failure: LaunchFailure) async -> LaunchOutcome {
     log?.line("the launch failed: \(failure.message)")
     if quitSignal != nil { return LaunchOutcome(exitStatus: 0, failure: failure, wasQuit: true) }

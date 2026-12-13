@@ -5,7 +5,6 @@
   },
   "ui": [
     {"$inOrder": [
-      {"kind": "loading-shown"},
       {"kind": "error-shown", "message": {"$matches": "RUN at Wrappfile:6"}},
       {"kind": "finished", "exit-status": 5}
     ]}

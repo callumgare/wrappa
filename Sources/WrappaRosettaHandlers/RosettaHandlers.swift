@@ -26,8 +26,8 @@ package struct Require: WrappaInstruction {
   /// launch's use reads when it's planned.
   static let helperAdded = "helper-added"
 
-  /// What the loading window says while a launch waits for Rosetta.
-  static let waitingText = "Waiting for Rosetta to be installed…"
+  /// What the launch's log says it waits for while it waits for Rosetta.
+  static let waitingText = "Rosetta to be installed"
 
   package func body(_ step: any StepContext) async throws {
     let (program, arguments) = RosettaInstaller.checkCommand
@@ -83,7 +83,7 @@ package struct Require: WrappaInstruction {
   }
 
   /// docs/modules/rosetta.md § "ROSETTA::REQUIRE" - in a launch, on Apple silicon without
-  /// Rosetta: the helper opened, the loading window saying what the launch waits for, and
+  /// Rosetta: the helper opened, the launch's log saying what it waits for, and
   /// a wait with no time limit until the check passes. The wine module's session requires
   /// it so too (docs/modules/wine.md § "At launch" - Rosetta).
   package static func requireAtLaunch(_ step: any StepContext) async throws {

@@ -5,7 +5,6 @@
   },
   "ui": [
     {"$inOrder": [
-      {"kind": "loading-shown"},
       {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "\\b5\\b"}},
       {"kind": "finished", "exit-status": 3}
     ]}

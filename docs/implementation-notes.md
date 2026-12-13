@@ -207,9 +207,10 @@ What's here is how they might be built.
   part a named capability: `startProgram` (a process started into the
   step's sandbox), `log`, `environment` (what a program handler would have
   been given: the launch's, or at build its `PATH`), and `waiting(for:)`,
-  which says in the loading window what a launch waits for, or that it no
+  which says in the launch's log what a launch waits for, or that it no
   longer does (`nil`), and does nothing outside a launch
-  ([app-runtime.md § "The loading and error windows"](app-runtime.md#the-loading-and-error-windows)).
+  ([app-runtime.md § "The error window"](app-runtime.md#the-error-window); until
+  2026-12-13 it said so in the loading window).
   Its code may also throw `CoreRefusal(check, message)`, answered as an
   `error` with `check` beside it, which wrappa reads of a core module's
   handlers alone, so a core module's problems have ids of their own
@@ -928,6 +929,13 @@ deny `/var/db/xcode_select_link`, which gives a different error.
 
 ## The launcher's windows
 
+*Changed 2026-12-13 (Callum): the launcher has no loading window, and
+nothing waits for the launch's first window
+([app-runtime.md § "Launching"](app-runtime.md#launching)). What follows
+is kept for the window list, still read for the Dock, and the error
+window; where it speaks of the loading window or of the first window
+being handed the front, it says what M4 built, since taken out.*
+
 *Leaning, from a spike, 2026-12-10 (macOS 27.2.1)*, for M4: how the
 [launcher](glossary.md#launcher) finds the program's first window and hands
 it the front ([app-runtime.md § "Launching"](app-runtime.md#launching)).
@@ -1028,8 +1036,9 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
 
 - **The window list is read through a `WindowSource`**: the window
   server's in an app, a list a test gives in `WrappaLaunchTests`, none
-  headless. `LaunchWindows` (`WrappaExecutor/Signals/`) reads it every
-  100 ms from the program's start until the launch's first window, keeping
+  headless. `LaunchWindows` (`WrappaExecutor/Signals/`) reads it when the
+  Dock asks for the launch's newest window (until 2026-12-13, every
+  100 ms from the program's start until the launch's first window), keeping
   layer-0 windows whose owner is the launch's. Whether an owner is the
   launch's is worked out once for each process (its pid and when it
   started), from that process and its parents alone
@@ -1078,7 +1087,7 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   (`applicationDidBecomeActive`)** ask the session for the newest process
   of the launch with a window on screen (by start time), and hand it the
   front with `activate(from:)` while the launcher is active; with none, a
-  Dock click brings the loading window forward, if it's showing.
+  Dock click brings the error window forward, if it's showing.
 - **The GUI checks** are `Scripts/check-launcher-gui`, run in a Screen
   Slots login only, with the apps in `Tests/LauncherGUI/`.
 
@@ -1091,18 +1100,17 @@ flag is something an app does: LaunchServices never passes them, and the
 spec doesn't mention them.
 
 - **`--headless`** runs the launch with no `NSApplication`, on
-  `dispatchMain()`: no Dock icon, no window. No window source is used, so
-  no window of the launch ever appears, and a launch that ends by itself
-  always ends before one (it gets the error window, recorded). What
-  depends on windows is tested with fakes, and by hand.
+  `dispatchMain()`: no Dock icon, no window. No window source is used.
+  A launch that fails gets the error window, recorded and dismissed at
+  once. What depends on windows (the Dock) is tested with fakes, and by
+  hand.
 - **`--record-ui=<file>`** appends one JSON object a line for each thing
-  the launch asks its UI to do: `{"kind": "loading-shown"}`,
+  the launch asks its UI to do:
   `{"kind": "error-shown", "message": "…", "log": "<the log's path>"}`
   (dismissed at once when headless) and
-  `{"kind": "finished", "exit-status": <n>}`, `{"kind": "waiting", "text":
-  "…"}` (`null` once it no longer waits) for what a core module says the
-  launch waits for (M6c), and outside headless mode
-  `{"kind": "window-appeared", "owner": <pid>}`. It records outside
+  `{"kind": "finished", "exit-status": <n>}`. Until 2026-12-13 it also
+  recorded `loading-shown`, `window-appeared` and `waiting`, for the
+  loading window since taken out. It records outside
   headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
   (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is), replaces a quit's ten
@@ -1179,8 +1187,8 @@ started no earlier than the launcher. One is the launch's when, best first:
   Dock and a quit: real Wine overwrites its programs' environment, so
   `notepad.exe`'s `WRAPPA_LAUNCH` can't be read either, and its parent is
   `launchd` once `start.exe` has gone; its session is still the root's.
-  Found by hand in a Screen Slots login, where the loading window stayed
-  up in front of Notepad's window (*M6g, 2026-12-12*).
+  Found by hand in a Screen Slots login, where the loading window (since
+  taken out) stayed up in front of Notepad's window (*M6g, 2026-12-12*).
 
 A launch's wait for what its program left ends when two looks in a row
 find nothing, as a process that's forking may be between its parent and
@@ -1369,8 +1377,8 @@ that ever proves too little.
 *Idea. Callum and Claude, 2026-12-06.* From
 [the store sharing plan](historical-plans/2026-12-06-store-sharing-and-module-params.md).
 *Parked for v1 by Callum, 2026-12-10*: v1.x at the earliest. Until then
-the loading window stays up through the wait, and the wait and its holder
-go to the launch's log
+the wait and its holder go to the launch's log, with nothing on screen but
+the launcher's Dock icon (no loading window since 2026-12-13)
 ([app-runtime.md § "Before the first step"](app-runtime.md#before-the-first-step)).
 
 - **What happens now**: a launch that needs a store whose

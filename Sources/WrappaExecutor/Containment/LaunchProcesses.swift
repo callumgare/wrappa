@@ -86,8 +86,8 @@ package struct LaunchProcesses: Sendable {
 
   /// Whether one process, alive now, is the launch's (`step` nil) or one step's: as
   /// `members` would find it, reading only that process and its parents rather than the
-  /// whole table. For a window's owner, looked at every 100 ms while the loading window
-  /// is up (docs/implementation-notes.md § "The launcher's windows").
+  /// whole table. For a window's owner, looked at whenever the Dock asks for the
+  /// launch's newest window (docs/implementation-notes.md § "The launcher's windows").
   package func isMember(
     _ pid: pid_t, step: Int? = nil, roots: [pid_t] = [], exited: Set<pid_t> = []
   ) -> Bool {

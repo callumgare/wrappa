@@ -4,7 +4,15 @@
     {
       "$inOrder": [],
       "$only": {
-        "kind": "waiting"
+        "kind": "error-shown"
+      }
+    }
+  ],
+  "log": [
+    {
+      "$inOrder": [],
+      "$only": {
+        "$matches": "Rosetta isn't installed|waiting for"
       }
     }
   ],

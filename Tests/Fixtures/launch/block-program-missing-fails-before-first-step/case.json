@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Before the first step\" - checks the programs the launch is sure to use, for a block: each program a RUN uses outside the app, reached whatever happens; one that isn't on this Mac fails the launch, naming it",
-    "docs/app-runtime.md § \"The loading and error windows\" - every failure before a window appears shows it: one in checking its programs as much as a step's",
+    "docs/app-runtime.md § \"The error window\" - every failure shows it: one in checking its programs as much as a step's",
     "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's (a program missing): 1"
   ],
   "about": "A block whose second step's program is an absolute path missing from this Mac fails before its first step runs, naming the path in the error window and the log, and exits 1.",

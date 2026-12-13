@@ -1333,8 +1333,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   declared calls are run, and its declared `downloads` fetched as a
   launch's own (clarified 2026-12-11).
 - **A failed step fails the launch**: an `error` shows the error window with
-  its text, if no window of the launch has appeared yet (after one, it's
-  logged, [app-runtime.md § "The loading and error windows"](../app-runtime.md#the-loading-and-error-windows)),
+  its text ([app-runtime.md § "The error window"](../app-runtime.md#the-error-window)),
   and the steps after it, the game included, don't run. It isn't a
   command's failure, so the launcher exits 1
   ([app-runtime.md § "When a launch ends"](../app-runtime.md#when-a-launch-ends)).

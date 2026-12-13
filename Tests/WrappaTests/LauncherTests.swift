@@ -187,13 +187,14 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   }
 
   /// @see docs/app-runtime.md § "When a launch ends" - a block whose steps all ran: 0
+  /// @see docs/app-runtime.md § "The error window" - an alert shown when a launch fails
   @Test func aLaunchOfNoStepsEndsWithZero() throws {
     let app = try FakeApp(
       launchJSON: #"{"format": "wrappa-plan/1", "launch": {"steps": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 0)
-    #expect(app.errorShown()?.contains("ended before it opened a window") == true)
+    #expect(app.errorShown() == nil)
   }
 
   @Test func anAppWithNoLaunchFails() throws {

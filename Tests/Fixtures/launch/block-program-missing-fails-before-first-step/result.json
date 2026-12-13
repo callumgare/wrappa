@@ -3,7 +3,6 @@
   "files": {"$HOME/first.txt": {"$absent": true}},
   "ui": [
     {"$inOrder": [
-      {"kind": "loading-shown"},
       {"kind": "error-shown", "log": "$LOG", "message": {"$matches": "/nonexistent/wrappa/tool"}},
       {"kind": "finished", "exit-status": 1}
     ]}

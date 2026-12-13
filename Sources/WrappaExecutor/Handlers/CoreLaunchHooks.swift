@@ -2,8 +2,8 @@ import Darwin
 import Foundation
 import WrappaExtensionKit
 
-/// What a core module's work served in-process is given at launch alone: what its
-/// loading window says it waits for, what it closes at the launch's end, and the
+/// What a core module's work served in-process is given at launch alone: what the
+/// launch's log says it waits for, what it closes at the launch's end, and the
 /// programs it starts, told to the launch as they start and end.
 package struct CoreLaunchHooks: Sendable {
   package var waitingFor: (@Sendable (String?) async -> Void)?

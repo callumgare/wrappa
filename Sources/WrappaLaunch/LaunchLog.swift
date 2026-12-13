@@ -102,3 +102,12 @@ package final class LaunchLog: Sendable {
     if file != nil { close(descriptor) }
   }
 }
+
+extension LaunchLog {
+  /// The line for what a core module's work says the launch waits for, or that it no
+  /// longer waits (docs/app-runtime.md § "The error window" - what a launch waits for is
+  /// written to the log).
+  static func waitingLine(_ text: String?) -> String {
+    text.map { "waiting for \($0)" } ?? "no longer waiting"
+  }
+}

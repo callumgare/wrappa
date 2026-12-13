@@ -1,28 +1,22 @@
 import AppKit
 import WrappaLaunch
 
-/// The launcher's windows, its Dock icon and its menu: what a launch asks to show,
+/// The launcher's error window, its Dock icon and its menu: what a launch asks to show,
 /// shown with AppKit. The launch's logic is `LaunchSession`'s, which never calls AppKit;
 /// this only shows what it's asked, and tells the session when the person quits or comes
-/// back to the app. Its windows are plain AppKit, made in code.
+/// back to the app. Its one window is a plain AppKit alert, made in code.
 ///
-/// See docs/app-runtime.md § "The loading and error windows",
+/// See docs/app-runtime.md § "The error window",
 /// docs/app-runtime.md § "The Dock" and
 /// docs/implementation-notes.md § "The launcher's windows".
 @MainActor
-final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegate {
+final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
   private let name: String
   /// What it's asked, recorded too when the launcher is given `--record-ui`, for
   /// Scripts/check-launcher-gui.
   private let recording: RecordingUI?
   /// The session it shows, set once both are made.
   var session: LaunchSession?
-  private var loading: NSWindow?
-  /// The loading window's line saying what the launch waits for, hidden while it says
-  /// nothing.
-  private var waitingLabel: NSTextField?
-  /// What it says, kept for a loading window not shown yet.
-  private var waitingText: String?
   /// The error window while it's up, so a quit can dismiss it, and what's waiting for it
   /// to be dismissed.
   private var errorAlert: NSAlert?
@@ -37,74 +31,8 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
 
   // MARK: LaunchUI
 
-  /// docs/app-runtime.md § "The loading and error windows" - the app's icon and name, a
-  /// spinner, and Quit; shown at once, and closing it quits.
-  func showLoading() async {
-    await recording?.showLoading()
-    guard !quitting else { return }
-    let window = NSWindow(
-      contentRect: NSRect(x: 0, y: 0, width: 320, height: 220),
-      styleMask: [.titled, .closable], backing: .buffered, defer: false)
-    window.title = name
-    window.isReleasedWhenClosed = false
-    window.delegate = self
-
-    let icon = NSImageView(image: NSApp.applicationIconImage ?? NSImage())
-    icon.imageScaling = .scaleProportionallyUpOrDown
-    icon.translatesAutoresizingMaskIntoConstraints = false
-    let title = NSTextField(labelWithString: name)
-    title.font = .boldSystemFont(ofSize: NSFont.systemFontSize + 2)
-    title.alignment = .center
-    title.lineBreakMode = .byTruncatingTail
-    let spinner = NSProgressIndicator()
-    spinner.style = .spinning
-    spinner.controlSize = .small
-    spinner.isIndeterminate = true
-    spinner.startAnimation(nil)
-    let quit = NSButton(title: "Quit", target: self, action: #selector(quitPressed(_:)))
-    quit.keyEquivalent = "\u{1b}"
-    let waiting = NSTextField(wrappingLabelWithString: waitingText ?? "")
-    waiting.alignment = .center
-    waiting.textColor = .secondaryLabelColor
-    waiting.isHidden = waitingText == nil
-    waitingLabel = waiting
-
-    let stack = NSStackView(views: [icon, title, spinner, waiting, quit])
-    stack.orientation = .vertical
-    stack.alignment = .centerX
-    stack.spacing = 12
-    stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-    stack.translatesAutoresizingMaskIntoConstraints = false
-    let content = NSView()
-    content.addSubview(stack)
-    NSLayoutConstraint.activate([
-      icon.widthAnchor.constraint(equalToConstant: 64),
-      icon.heightAnchor.constraint(equalToConstant: 64),
-      title.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
-      waiting.widthAnchor.constraint(lessThanOrEqualToConstant: 280),
-      stack.leadingAnchor.constraint(equalTo: content.leadingAnchor),
-      stack.trailingAnchor.constraint(equalTo: content.trailingAnchor),
-      stack.topAnchor.constraint(equalTo: content.topAnchor),
-      stack.bottomAnchor.constraint(equalTo: content.bottomAnchor),
-    ])
-    window.contentView = content
-    window.center()
-    loading = window
-    NSApp.activate()
-    window.makeKeyAndOrderFront(nil)
-  }
-
-  /// docs/app-runtime.md § "Launching", step 4 - the loading window closes, and the
-  /// window's owner is handed the front if the app is still in front. If the person has
-  /// gone to another app meanwhile, macOS refuses, rightly, and the window opens behind.
-  func windowAppeared(owner: pid_t) async {
-    await recording?.windowAppeared(owner: owner)
-    closeLoading()
-    if NSApp.isActive { bringForward(owner) }
-  }
-
-  /// docs/app-runtime.md § "The loading and error windows" - an alert in the loading
-  /// window's place, with what happened, Show Log and Quit. It returns once the alert is
+  /// docs/app-runtime.md § "The error window" - an alert, for a launch that failed, with
+  /// what happened, Show Log and Quit. It returns once the alert is
   /// dismissed, however it is: Quit, or a quit while it's up. A quit that came before it
   /// could be shown shows nothing, and the launch is a quit.
   ///
@@ -115,7 +43,6 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   /// (docs/implementation-notes.md § "The launcher's windows").
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     await recording?.showError(failure, log: log)
-    closeLoading()
     // Checked after the await above, nothing else coming between it and the alert.
     guard !quitting else { return false }
     self.log = log
@@ -132,23 +59,11 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
 
   func finished(_ outcome: LaunchOutcome) async {
     await recording?.finished(outcome)
-    closeLoading()
-  }
-
-  /// docs/app-runtime.md § "The loading and error windows" - what the launch waits for,
-  /// under the spinner, where a core module says so; hidden again once it doesn't.
-  func showWaiting(_ text: String?) async {
-    await recording?.showWaiting(text)
-    waitingText = text
-    guard let label = waitingLabel else { return }
-    label.stringValue = text ?? ""
-    label.isHidden = text == nil
   }
 
   // MARK: Quitting
 
-  /// docs/app-runtime.md § "Quitting" - Quit in the loading window, closing it, ⌘Q or the
-  /// app menu's Quit, the Dock menu's Quit, the quit Apple event, or a quitting signal.
+  /// docs/app-runtime.md § "Quitting" - ⌘Q or the app menu's Quit, the Dock menu's Quit, the quit Apple event, or a quitting signal.
   /// The session ends the launch's processes; the launcher exits once it has.
   func quit(signal: Int32 = SIGTERM) {
     if errorAlert != nil {
@@ -158,13 +73,8 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
     }
     guard !quitting else { return }
     quitting = true
-    closeLoading()
     guard let session else { return }
     Task { await session.quit(signal: signal) }
-  }
-
-  @objc private func quitPressed(_ sender: Any?) {
-    quit()
   }
 
   // MARK: NSApplicationDelegate
@@ -177,7 +87,8 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   }
 
   /// docs/app-runtime.md § "The Dock" - clicked in the Dock: the newest process of the
-  /// launch with a window on screen comes forward; with none, the launcher's own window.
+  /// launch with a window on screen comes forward; with none, the error window, if it's
+  /// up.
   func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool)
     -> Bool
   {
@@ -186,25 +97,13 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
       errorAlert.window.makeKeyAndOrderFront(nil)
       return false
     }
-    handFront(orOwnWindow: true)
+    handFront()
     return false
   }
 
   /// docs/app-runtime.md § "The Dock" - chosen in ⌘-Tab, as for a click in the Dock.
   func applicationDidBecomeActive(_ notification: Notification) {
-    handFront(orOwnWindow: false)
-  }
-
-  // MARK: NSWindowDelegate
-
-  /// docs/app-runtime.md § "The loading and error windows" - closing the loading window
-  /// quits.
-  func windowShouldClose(_ sender: NSWindow) -> Bool {
-    if sender === loading {
-      loading = nil
-      quit()
-    }
-    return true
+    handFront()
   }
 
   // MARK: The menu
@@ -236,24 +135,12 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
 
   // MARK: Helpers
 
-  private func closeLoading() {
-    guard let window = loading else { return }
-    loading = nil
-    waitingLabel = nil
-    // `close`, not `performClose`: the window's delegate isn't asked, so it doesn't quit.
-    window.close()
-  }
-
-  /// Hands the front to the newest process of the launch with a window on screen, or
-  /// brings the launcher's own window forward when there's none.
-  private func handFront(orOwnWindow: Bool) {
+  /// Hands the front to the newest process of the launch with a window on screen, if
+  /// there's one.
+  private func handFront() {
     guard let session, errorAlert == nil else { return }
     Task {
-      if let owner = await session.newestWindowOwner() {
-        if NSApp.isActive { bringForward(owner) }
-      } else if orOwnWindow, let loading {
-        loading.makeKeyAndOrderFront(nil)
-      }
+      if let owner = await session.newestWindowOwner(), NSApp.isActive { bringForward(owner) }
     }
   }
 
@@ -268,7 +155,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
   private func makeErrorAlert(_ failure: LaunchFailure, log: URL?) -> NSAlert {
     let alert = NSAlert()
     alert.alertStyle = .warning
-    alert.messageText = "\(name) didn't open"
+    alert.messageText = "\(name) ended with an error"
     alert.informativeText = failure.message
     let quit = alert.addButton(withTitle: "Quit")
     quit.target = self
@@ -298,7 +185,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate, NSWindowDelegat
     errorDismissed = nil
   }
 
-  /// docs/app-runtime.md § "The loading and error windows" - Show Log shows the launch's
+  /// docs/app-runtime.md § "The error window" - Show Log shows the launch's
   /// log in the Finder.
   @objc private func showLog(_ sender: Any?) {
     guard let log else { return }

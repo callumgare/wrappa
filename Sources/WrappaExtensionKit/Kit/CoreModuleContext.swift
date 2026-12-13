@@ -35,9 +35,11 @@ package protocol CoreWorkHost: Sendable {
   /// What a program handler would have been given as its environment, which the
   /// programs its work runs get beneath their own.
   var environment: [String: String] { get }
-  /// Says what a launch is waiting for, in its loading window, or that it no longer
-  /// waits (`nil`): only at launch, and only for a wait on the person
-  /// (docs/app-runtime.md § "The loading and error windows"). Elsewhere it does nothing.
+  /// Says what a launch is waiting for, in its log, or that it no longer waits (`nil`):
+  /// only at launch, and only for a wait on the person
+  /// (docs/app-runtime.md § "The error window" - what a launch waits for is written to
+  /// the log).
+  /// Elsewhere it does nothing.
   func waiting(for text: String?) async
   /// Has `body` run once the launch has ended, after its processes have been stopped and
   /// its mounts removed: at launch alone, once for each `key` (a second with the same key
@@ -152,9 +154,10 @@ package protocol CoreModuleStepContext: StepContext {
   /// What a program handler would have been given as its environment: at launch, the
   /// launch's; at build, its `PATH`, and in a debug build what a test adds.
   var environment: [String: String] { get }
-  /// Says what a launch is waiting for, in its loading window, or that it no longer
-  /// waits (`nil`): for a wait on the person, at launch alone
-  /// (docs/app-runtime.md § "The loading and error windows").
+  /// Says what a launch is waiting for, in its log, or that it no longer waits (`nil`):
+  /// for a wait on the person, at launch alone
+  /// (docs/app-runtime.md § "The error window" - what a launch waits for is written to
+  /// the log).
   func waiting(for text: String?) async
   /// `CoreWorkHost.atLaunchEnd`: at launch alone.
   func atLaunchEnd(_ key: String, _ body: @escaping @Sendable () async -> Void) async

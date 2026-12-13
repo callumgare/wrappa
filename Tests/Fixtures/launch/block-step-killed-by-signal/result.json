@@ -2,6 +2,6 @@
   "exit-status": 137,
   "files": {"$HOME/after.txt": {"$absent": true}},
   "ui": [
-    {"$inOrder": [{"kind": "loading-shown"}, {"kind": "error-shown", "log": "$LOG"}, {"kind": "finished", "exit-status": 137}]}
+    {"$inOrder": [{"kind": "error-shown", "log": "$LOG"}, {"kind": "finished", "exit-status": 137}]}
   ]
 }
