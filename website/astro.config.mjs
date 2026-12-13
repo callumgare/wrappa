@@ -15,7 +15,7 @@ export default defineConfig({
       description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
       plugins: [
-        // docs/documentation-tooling.md § "Single sources" - four topics, each with a sidebar
+        // docs/documentation-tooling.md § "Single sources" - five topics, each with a sidebar
         // of its own, by whom a page is for.
         starlightSidebarTopics(
           [
@@ -42,17 +42,15 @@ export default defineConfig({
                 { label: 'Building', items: ['building/layers', 'building/caching'] },
                 { label: 'Apps', items: ['app-runtime', 'isolation'] },
                 { label: 'Modules', items: ['modules/overview', 'modules/wine', 'modules/rosetta'] },
-                {
-                  label: 'Reference',
-                  items: [
-                    'cli',
-                    {
-                      label: 'CLI commands',
-                      collapsed: true,
-                      items: [{ autogenerate: { directory: 'cli-reference' } }],
-                    },
-                  ],
-                },
+              ],
+            },
+            {
+              label: 'CLI Reference',
+              link: '/cli/',
+              icon: 'seti:shell',
+              items: [
+                'cli',
+                { label: 'Commands', items: [{ autogenerate: { directory: 'cli-reference' } }] },
               ],
             },
             {

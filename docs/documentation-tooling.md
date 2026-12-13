@@ -148,12 +148,14 @@ via `AGENTS.md`) and the website. To keep it in one place:
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
 - Everything else in `docs/` (plans) is contributor-only and not published.
-- **The site is in four topics**, each with a sidebar of its own and a
+- **The site is in five topics**, each with a sidebar of its own and a
   switcher between them (the `starlight-sidebar-topics` plugin), by whom a
   page is for:
   - **Guide**, for people writing `.wap` files and building apps: the
     language (but its syntax's grammar), building in general terms, the app
-    runtime, isolation, modules, the CLI and the glossary.
+    runtime, isolation, modules and the glossary.
+  - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
+    per command, generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
     `docs/extensions/`.
   - **Library API Reference**, for apps that embed wrappa's Swift library:

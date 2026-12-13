@@ -186,7 +186,7 @@ where it first uses it (`[trigger](glossary.md#trigger)`), so a reader
 can look up any word the spec gives a meaning of its own. A new term gets a
 row and a section there. A term only the architecture docs need (`node`) is
 in [docs/architecture-glossary.md](docs/architecture-glossary.md) instead,
-which extends the glossary; the site's four topics, and which docs are in
+which extends the glossary; the site's five topics, and which docs are in
 each, are in [docs/documentation-tooling.md § "Single sources"](docs/documentation-tooling.md#single-sources).
 
 ### Citing the documentation
