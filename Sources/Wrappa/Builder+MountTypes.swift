@@ -22,7 +22,7 @@ struct PlacedTypeMount: Sendable {
 // - docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
 extension Builder {
   /// The step without its mounts of registered types: what its own instruction runs.
-  static func withoutTypeMounts(_ planned: PlannedStep) -> PlannedStep {
+  static func withoutTypeMounts(_ planned: PlannedStatement) -> PlannedStatement {
     var own = planned
     own.handledBy = planned.handledBy.filter { $0.point != .mountType }
     own.options = planned.options.filter { option in
@@ -156,7 +156,7 @@ extension Builder {
 
   /// A mount type's place or remove steps, in order, part of the step they're for.
   private func runTypeSteps(
-    _ steps: [PlannedStep], at place: HandlingPlace, setAside: ExecuteResponder.SetAside?
+    _ steps: [PlannedStatement], at place: HandlingPlace, setAside: ExecuteResponder.SetAside?
   ) async throws {
     for node in steps.flatMap(\.runnable) {
       let node = node.replacingStepTemp(with: place.stepTemp)

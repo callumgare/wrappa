@@ -9,7 +9,7 @@ extension Binder {
   /// of each branch of a final `IF`, never an early exit (`return-not-last`); a final `IF`
   /// returning in one branch returns in every one, `ELSE` included (`missing-return`); and
   /// every one returns the same kind of handle, the one its `--kind` says (`wrong-kind`).
-  mutating func checkReturns(in body: [BoundNode]) {
+  mutating func checkReturns(in body: [BoundStatement]) {
     placeReturns(body, final: true, depth: 0)
     var kinds: [(String, SourceLocation)] = []
     collectKinds(body, all: body, into: &kinds, depth: 0)
@@ -21,7 +21,7 @@ extension Binder {
     }
   }
 
-  private mutating func placeReturns(_ nodes: [BoundNode], final: Bool, depth: Int) {
+  private mutating func placeReturns(_ nodes: [BoundStatement], final: Bool, depth: Int) {
     guard depth <= Self.deepest else { return }
     for (index, node) in nodes.enumerated() {
       let last = final && index == nodes.count - 1
@@ -52,7 +52,8 @@ extension Binder {
   /// The kind each `RETURN` returns, where it can be told: from the node it returns, or
   /// the declaration in the body it names; with its own `--kind`, checked against it.
   private mutating func collectKinds(
-    _ nodes: [BoundNode], all body: [BoundNode], into kinds: inout [(String, SourceLocation)],
+    _ nodes: [BoundStatement], all body: [BoundStatement],
+    into kinds: inout [(String, SourceLocation)],
     depth: Int
   ) {
     guard depth <= Self.deepest else { return }
@@ -114,7 +115,7 @@ extension Binder {
   /// The kind its own `--kind` says, when that's one the body declares under the name;
   /// otherwise the first.
   static func returnedKind(
-    _ node: BoundNode, in body: [BoundNode], useKind: (String) -> String? = { _ in nil }
+    _ node: BoundStatement, in body: [BoundStatement], useKind: (String) -> String? = { _ in nil }
   ) -> String? {
     let kinds = returnedKinds(node, in: body, useKind: useKind)
     if let stated = statedKind(node.syntax), kinds.contains(stated) { return stated }
@@ -125,7 +126,7 @@ extension Binder {
   /// each the body declares under the name it gives, in the order declared. `useKind`
   /// says what a use of an instruction, by its name as written, returns.
   static func returnedKinds(
-    _ node: BoundNode, in body: [BoundNode], useKind: (String) -> String? = { _ in nil }
+    _ node: BoundStatement, in body: [BoundStatement], useKind: (String) -> String? = { _ in nil }
   ) -> [String] {
     if let keyword = node.returned { return handleKind(made: keyword.words[0]).map { [$0] } ?? [] }
     if let use = node.returnedUse { return useKind(use.keyword).map { [$0] } ?? [] }
@@ -179,18 +180,18 @@ extension Binder {
     }
   }
 
-  static func keyword(of node: BoundNode) -> String? {
+  static func keyword(of node: BoundStatement) -> String? {
     if case .keyword(let keyword) = node.meaning { keyword.name } else { nil }
   }
 
-  static func isReturn(_ node: BoundNode) -> Bool { keyword(of: node) == "RETURN" }
+  static func isReturn(_ node: BoundStatement) -> Bool { keyword(of: node) == "RETURN" }
 
-  static func isRegister(_ node: BoundNode) -> Bool {
+  static func isRegister(_ node: BoundStatement) -> Bool {
     keyword(of: node)?.hasPrefix("REGISTER") ?? false
   }
 
   /// Whether a body returns on some path.
-  private static func mayReturn(_ body: [BoundNode]) -> Bool {
+  private static func mayReturn(_ body: [BoundStatement]) -> Bool {
     body.contains { node in
       isReturn(node)
         || (keyword(of: node) == "IF"
@@ -200,7 +201,7 @@ extension Binder {
 
   /// Whether a body returns on every path: it ends with a `RETURN`, or a final `IF` that
   /// does in every branch, `ELSE` included.
-  private static func alwaysReturns(_ body: [BoundNode]) -> Bool {
+  private static func alwaysReturns(_ body: [BoundStatement]) -> Bool {
     guard let last = body.last else { return false }
     if isReturn(last) { return true }
     guard keyword(of: last) == "IF",

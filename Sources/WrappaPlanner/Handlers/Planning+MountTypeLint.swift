@@ -28,7 +28,7 @@ extension Planning {
   }
 
   private mutating func lintMountTypes(
-    _ nodes: [BoundNode], file: Int, _ place: LintPlace, types: inout [LintMountType],
+    _ nodes: [BoundStatement], file: Int, _ place: LintPlace, types: inout [LintMountType],
     depth: Int
   ) async {
     guard depth <= Binder.deepest else { return }
@@ -66,7 +66,7 @@ extension Planning {
 
   /// Where a block's body is: a STAGE's stage, or a LAUNCH's launch.
   private func innerPlace(
-    _ node: BoundNode, _ keyword: String, file: Int, _ place: LintPlace
+    _ node: BoundStatement, _ keyword: String, file: Int, _ place: LintPlace
   ) -> LintPlace {
     var inner = place
     if keyword == "STAGE", let name = node.syntax.firstPlainWord?.literal {
@@ -97,7 +97,7 @@ extension Planning {
   /// One mount checked, and its type asked: its error fails lint, its warnings are shown,
   /// and `unchecked: true` lists the use.
   private mutating func lintMount(
-    _ value: BoundValue, node: BoundNode, file: Int, _ place: LintPlace,
+    _ value: BoundValue, node: BoundStatement, file: Int, _ place: LintPlace,
     types: [LintMountType]
   ) async {
     let at = node.syntax.location

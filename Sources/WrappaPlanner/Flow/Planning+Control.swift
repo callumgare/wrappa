@@ -18,7 +18,7 @@ extension Planning {
   /// branches declare is unknown.
   /// See docs/wrapp/instructions.md § "IF", docs/wrapp/blocks-and-scope.md
   /// § "In an `IF`".
-  mutating func planIf(_ node: BoundNode) async {
+  mutating func planIf(_ node: BoundStatement) async {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
     let bodies = [node.body ?? []] + node.branches
     var taken: Int?
@@ -84,7 +84,7 @@ extension Planning {
 
   /// The values a branch not taken declares: in the stage, with no value, so reading one
   /// is an error; or unknown, when nothing decided the branch.
-  private mutating func markUntaken(_ nodes: [BoundNode], known: Bool) {
+  private mutating func markUntaken(_ nodes: [BoundStatement], known: Bool) {
     var seen: Set<String> = []
     let declared = untakenDeclarations(nodes, prefix: "", seen: &seen, uses: 0)
     for (key, keyword, location) in declared {
@@ -110,7 +110,7 @@ extension Planning {
   /// eighth use deep it goes on on a deep stack, as a chain of uses is followed as deep as
   /// it goes, so a shallow one, as most are, never pays for a thread.
   private func untakenDeclarations(
-    _ nodes: [BoundNode], prefix: String, seen: inout Set<String>, uses: Int
+    _ nodes: [BoundStatement], prefix: String, seen: inout Set<String>, uses: Int
   ) -> [(String, String, SourceLocation)] {
     var found: [(String, String, SourceLocation)] = []
     for node in nodes {
@@ -163,7 +163,7 @@ extension Planning {
   /// already has is declared twice.
   /// See docs/wrapp/instructions.md § "FOR", docs/wrapp/blocks-and-scope.md
   /// § "In a `FOR`".
-  mutating func planFor(_ node: BoundNode) async {
+  mutating func planFor(_ node: BoundStatement) async {
     guard let name = node.syntax.firstPlainWord?.literal, let list = node.syntax.expression else {
       return
     }
@@ -213,7 +213,7 @@ extension Planning {
   /// A `LAYER-HINT`, kept as a node with its body's steps, as its layer is the build's to
   /// keep; where there's no tree its steps are skipped, and it's dropped
   /// (docs/wrapp/instructions.md § "LAYER-HINT").
-  mutating func planLayerHint(_ node: BoundNode) async {
+  mutating func planLayerHint(_ node: BoundStatement) async {
     // docs/wrapp/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
     if let outer = flow.layerHints.last {
       let chain = ["LAYER-HINT"] + expansion.via.dropFirst(outer) + ["LAYER-HINT"]
@@ -226,8 +226,9 @@ extension Planning {
       return
     }
     // docs/wrapp/states-and-signals.md § "The builder's events" - its statement, before
-    // its body's; the node takes what the run order reached before it.
-    noteStatement(node, isNode: hasTree)
+    // its body's; the node takes what the run order reached before it, and the builder
+    // reaches the node itself after that. Where there's no tree its statement is noted.
+    if !hasTree { noteStatement(node) }
     let reached = signals.pending
     signals.pending = []
     let outside = steps
@@ -241,10 +242,11 @@ extension Planning {
       signals.pending = reached + signals.pending
       return
     }
-    var hint = PlannedStep(
+    var hint = PlannedStatement(
       keyword: "LAYER-HINT", options: [], arguments: [], at: node.syntax.location,
       via: expansion.via, body: body)
     hint.written = writtenLine(node)
+    hint.when = .planned
     hint.before = reached
     steps.append(hint)
   }

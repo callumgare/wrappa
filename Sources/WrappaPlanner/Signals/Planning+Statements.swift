@@ -12,15 +12,13 @@ extension Planning {
   /// among the points pending, to fill in what it came to once it's planned. Nil in a
   /// launch, which reports nothing.
   @discardableResult
-  mutating func noteStatement(
-    _ node: BoundNode, decided: String? = nil, isNode: Bool = false
-  ) -> Int? {
+  mutating func noteStatement(_ node: BoundStatement, decided: String? = nil) -> Int? {
     guard !flow.inLaunch else { return nil }
-    var statement = PlannedStatement(
-      keyword: node.syntax.keyword.uppercased(), written: writtenLine(node),
-      at: node.syntax.location, via: expansion.via, decided: decided)
-    statement.isNode = isNode
-    signals.pending.append(.statement(statement))
+    signals.pending.append(
+      .statement(
+        .planned(
+          keyword: node.syntax.keyword.uppercased(), written: writtenLine(node),
+          at: node.syntax.location, via: expansion.via, decided: decided)))
     return signals.pending.count - 1
   }
 
@@ -62,7 +60,7 @@ extension Planning {
   /// A statement's line as written, continuation lines joined; a block's first line. The
   /// line its handler gave, for a code instruction's statement; its keyword alone where its
   /// file's text isn't to hand.
-  func writtenLine(_ node: BoundNode) -> String {
+  func writtenLine(_ node: BoundStatement) -> String {
     node.written ?? writtenLine(node.syntax)
   }
 

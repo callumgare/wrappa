@@ -73,7 +73,7 @@ extension Planning {
 
   /// A use's options in the order written: `RUN`'s own as planned (`values`, in order),
   /// the rest worked out where the use is; nil when one fails, which is reported.
-  mutating func runnerOptions(_ node: BoundNode, declared values: [JSONValue?]?)
+  mutating func runnerOptions(_ node: BoundStatement, declared values: [JSONValue?]?)
     -> [RunnerOption]?
   {
     var options: [RunnerOption] = []
@@ -174,7 +174,7 @@ extension Planning {
     defer { (flow.handlings, flow.resolvedBy, flow.rewrittenBy) = use }
     flow.runOptionsAdded = added
     flow.runnersPlanning.append(registration.seq)
-    let made: [PlannedStep]
+    let made: [PlannedStatement]
     let found: [Problem]
     let worked = params(of: definition, given: givenParams)
     if flow.inLaunch {
@@ -193,7 +193,7 @@ extension Planning {
   private mutating func launchBlock(
     _ registration: Registration, given values: [String: Evaluated],
     params: [String: Evaluated]
-  ) async -> (steps: [PlannedStep], problems: [Problem]) {
+  ) async -> (steps: [PlannedStatement], problems: [Problem]) {
     let saved = (scope.handler, scope.file, scope.params)
     let problemsBefore = problems.count
     scope.handler = values
@@ -306,7 +306,7 @@ extension Planning {
     registration: Registration,
     handler: PlannedHandler, values: inout CodeUseValues, useName: String,
     at location: SourceLocation
-  ) async -> [PlannedStep]? {
+  ) async -> [PlannedStatement]? {
     let definition = Definition(
       name: "", node: registration.node, file: registration.file, names: scope.names,
       params: registration.params)
@@ -317,7 +317,7 @@ extension Planning {
     let outside = expansion
     steps = []
     expansion.uses.append(location)
-    var made: [PlannedStep] = []
+    var made: [PlannedStatement] = []
     for (index, step) in answered.enumerated() {
       if step["execute"] != nil {
         if var planned = await executeStep(

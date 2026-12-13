@@ -15,7 +15,7 @@ actor StepSignalHooks: StepSignals {
   private var endingWait: UUID?
   private var readyWait: UUID?
 
-  init(bus: SignalBus, planned: PlannedStep, step: BuildStep, contents: URL) {
+  init(bus: SignalBus, planned: PlannedStatement, step: BuildStep, contents: URL) {
     self.bus = bus
     signals = planned.signals
     keyword = planned.keyword

@@ -9,7 +9,7 @@ extension Planning {
 
   /// `TRIGGER` between steps: a node among the stage's steps, but no step, its trigger
   /// reported where the run order reaches it (docs/wrapp/instructions.md § "TRIGGER").
-  mutating func planTrigger(_ node: BoundNode) {
+  mutating func planTrigger(_ node: BoundStatement) {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,
       let decl = manualSignal(name, at: word.location, line: syntax.location),
@@ -20,24 +20,26 @@ extension Planning {
     guard known.count == data.count else { return }
     // docs/wrapp/states-and-signals.md § "The builder's events" - its statement, then
     // its trigger. The node takes what the run order reached before it, which the builder
-    // reaches before the next node it runs. Where there's no tree (a top level with a
-    // target, a module's), no node is kept, and nothing is taken.
-    noteStatement(node, isNode: hasTree)
+    // reaches, and the node itself, before the next node it runs. Where there's no tree
+    // (a top level with a target, a module's), no node is kept, nothing is taken, and its
+    // statement is noted where it is.
     guard hasTree else {
+      noteStatement(node)
       fire(
         PlannedTrigger(
           signal: decl.name, data: .object(known), afterStep: signals.counter,
           at: syntax.location, via: expansion.via, key: decl.key))
       return
     }
-    var step = PlannedStep(
+    var step = PlannedStatement(
       keyword: "TRIGGER",
       options: syntax.items.compactMap { item in
         guard case .option(let option) = item, let value = known[option.name] else { return nil }
-        return PlannedStep.Option(name: option.name, value: value)
+        return PlannedStatement.Option(name: option.name, value: value)
       },
       arguments: [.string(decl.name)], at: syntax.location, via: expansion.via)
     step.written = writtenLine(node)
+    step.when = .planned
     step.before = signals.pending
     signals.pending = []
     steps.append(step)
@@ -181,7 +183,7 @@ extension Planning {
 
   /// A build's `ON` body's nodes where the run order reaches what it hears: every value
   /// known, each `IF` decided.
-  mutating func lastingNodes(_ nodes: [BoundNode]) {
+  mutating func lastingNodes(_ nodes: [BoundStatement]) {
     for node in nodes where node.isWellFormed {
       switch node.syntax.keyword.uppercased() {
       case "IF":

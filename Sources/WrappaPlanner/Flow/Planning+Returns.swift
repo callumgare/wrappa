@@ -8,7 +8,7 @@ extension Planning {
   /// The names a body's `RETURN`s give what they return, with its kind where it's known:
   /// a handle's own name, or ``returnKey`` for a node made, or a use's, whose kind is what
   /// its instruction returns (worked out first, as nothing recurses).
-  func returns(in body: [BoundNode], names: NameTable) -> [(String, Schema.HandleKind?)] {
+  func returns(in body: [BoundStatement], names: NameTable) -> [(String, Schema.HandleKind?)] {
     var known: [DeclID: Schema.HandleKind?] = [:]
     return returns(in: body, names: names, known: &known, depth: 0, uses: 0)
   }
@@ -22,11 +22,11 @@ extension Planning {
   /// definition, and nil while it's being worked out, so a cycle can't be told rather than
   /// recursing.
   private func returns(
-    in body: [BoundNode], names: NameTable, known: inout [DeclID: Schema.HandleKind?],
+    in body: [BoundStatement], names: NameTable, known: inout [DeclID: Schema.HandleKind?],
     depth: Int, uses: Int
   ) -> [(String, Schema.HandleKind?)] {
     var found: [(String, Schema.HandleKind?)] = []
-    func walk(_ nodes: [BoundNode], depth: Int) {
+    func walk(_ nodes: [BoundStatement], depth: Int) {
       guard depth <= Binder.deepest, let last = nodes.last else { return }
       guard case .keyword(let keyword) = last.meaning else { return }
       if keyword.name == "IF" {

@@ -26,7 +26,7 @@ struct PlanningPlace {
   var names: NameTable
   var params: [String: Evaluated]
   var file: Int
-  var steps: [PlannedStep]
+  var steps: [PlannedStatement]
   var app: AppRecord
   var launch: PlannedLaunch?
   var hasTree: Bool
@@ -76,7 +76,7 @@ extension Planning {
   }
 
   /// Plans nodes in order; one binding found wrong is reported once, by binding.
-  mutating func planNodes(_ nodes: [BoundNode]) async {
+  mutating func planNodes(_ nodes: [BoundStatement]) async {
     for node in nodes {
       guard countNode(at: node.syntax.location) else { return }
       if node.isWellFormed {

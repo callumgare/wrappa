@@ -61,14 +61,15 @@ package struct Binder {
   /// nothing recurses past it on a task's small stack.
   static let deepest = 64
 
-  mutating func bindBody(_ nodes: [Node], in frame: inout Frame, depth: Int = 0) -> [BoundNode] {
+  mutating func bindBody(_ nodes: [Node], in frame: inout Frame, depth: Int = 0) -> [BoundStatement]
+  {
     nodes.map { bindNode($0, in: &frame, depth: depth) }
   }
 
-  mutating func bindNode(_ node: Node, in frame: inout Frame, depth: Int) -> BoundNode {
+  mutating func bindNode(_ node: Node, in frame: inout Frame, depth: Int) -> BoundStatement {
     let before = problems.count
     let words = node.keyword.split(separator: " ").map { $0.uppercased() }
-    var bound = BoundNode(
+    var bound = BoundStatement(
       syntax: node, meaning: .unknown, returned: nil, returnedUse: nil, context: frame.context,
       options: [],
       arguments: [], form: nil, body: nil, branches: [], isWellFormed: true)
@@ -111,7 +112,7 @@ package struct Binder {
   /// A node's body and branches, in the frame its keyword opens.
   private mutating func bindBody(
     of node: Node, _ body: [Node], rule: BodyRule, point: String?, frame: Frame, depth: Int,
-    into bound: inout BoundNode
+    into bound: inout BoundStatement
   ) {
     guard depth < Self.deepest else {
       report(
@@ -185,7 +186,7 @@ package struct Binder {
   /// node with its name left out, or a use of an instruction that returns one
   /// (docs/wrapp/instructions.md § "RETURN").
   mutating func bindReturn(
-    _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundNode
+    _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundStatement
   ) -> BodyRule {
     let own = words.dropFirst().prefix { $0.hasPrefix("--") }
     let returned = Array(words.dropFirst(1 + own.count))
@@ -213,7 +214,7 @@ package struct Binder {
 
   /// `RETURN [--kind=<kind>] <handle>`, or `RETURN [--kind=<kind>] <INSTRUCTION> …`, a
   /// use of a custom or module instruction, its own `--kind` coming before it.
-  private mutating func returnHandleOrUse(_ node: Node, into bound: inout BoundNode) {
+  private mutating func returnHandleOrUse(_ node: Node, into bound: inout BoundStatement) {
     guard let first = node.items.firstIndex(where: { if case .word = $0 { true } else { false } }),
       case .word(let word) = node.items[first]
     else {
@@ -244,8 +245,8 @@ package struct Binder {
   /// A line whose keyword isn't the language's: a registered instruction's use, one
   /// nothing can check yet, or an unknown keyword.
   mutating func bindUse(
-    _ node: Node, in frame: inout Frame, into bound: inout BoundNode, checkingContext: Bool
-  ) -> BoundNode.Meaning {
+    _ node: Node, in frame: inout Frame, into bound: inout BoundStatement, checkingContext: Bool
+  ) -> BoundStatement.Meaning {
     let name = node.keyword.uppercased()
     if name.hasPrefix("REGISTER ") || name == "REGISTER" {
       report(

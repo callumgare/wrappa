@@ -7,7 +7,7 @@ import WrappaSyntax
 // - docs/modules/overview.md § "Its params"
 // - docs/execution-model.md § "A module's top level"
 extension Planning {
-  mutating func planUse(_ node: BoundNode) async {
+  mutating func planUse(_ node: BoundStatement) async {
     let syntax = node.syntax
     guard let module = program.files[scope.file].imports[syntax.location] else {
       Self.markUnread(syntax, in: &scope.names)

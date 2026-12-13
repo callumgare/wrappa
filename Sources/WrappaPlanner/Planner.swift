@@ -132,7 +132,7 @@ struct Planning {
   let lookups = ProgramLookups()
   var problems: [Problem] = []
   /// The steps of the stage, or top level, being planned.
-  var steps: [PlannedStep] = []
+  var steps: [PlannedStatement] = []
   /// What the stage, or top level, being planned records.
   var app = AppRecord()
   var launch: PlannedLaunch?
@@ -184,7 +184,7 @@ struct Planning {
   /// Signals, `ON`s and triggers along the run order.
   var signals = SignalPlanning()
   /// The end steps planned.
-  var buildEnd: [PlannedStep] = []
+  var buildEnd: [PlannedStatement] = []
   /// The watchers armed in the stage being planned, which a stage built `FROM` it arms again.
   var armings: [PlannedArming] = []
   /// The `ON BUILD END` blocks the stage being planned has reached, its parent's included.

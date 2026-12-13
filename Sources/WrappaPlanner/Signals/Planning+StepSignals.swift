@@ -61,7 +61,7 @@ extension Planning {
   /// process starts, until that program ends
   /// (docs/extensions/executable-handlers.md § "Code instructions" - `--monitor-process` is
   /// wrappa's, as for a `RUN`).
-  static func monitoredSignals(of node: BoundNode) -> [String] {
+  static func monitoredSignals(of node: BoundStatement) -> [String] {
     node.options.compactMap { option in
       guard option.declared, option.name == "monitor-process" else { return nil }
       switch option.value {
@@ -84,7 +84,7 @@ extension Planning {
   /// docs/wrapp/states-and-signals.md § "Arming a signal" - arming a signal while it's
   /// armed is an error, naming both causes. A `START`'s `--monitor-process` and
   /// `--fail-when` keep it armed while its process is alive.
-  mutating func checkArming(_ step: PlannedStep, asName: String?) {
+  mutating func checkArming(_ step: PlannedStatement, asName: String?) {
     var here: Set<String> = []
     for signal in step.signals where signal.watcher != nil {
       let cause =

@@ -185,7 +185,7 @@ struct BuildStep: Sendable, Hashable {
   }
 
   /// A planned node's, numbered and positioned as the builder runs it.
-  init(_ node: PlannedStep, number: Int, stage: String?, position: Int, of: Int) {
+  init(_ node: PlannedStatement, number: Int, stage: String?, position: Int, of: Int) {
     self.init(
       number: number, stage: stage, position: position, of: of, keyword: node.keyword,
       at: node.at, written: node.written ?? node.text, via: node.via, planned: node.text)

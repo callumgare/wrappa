@@ -4,7 +4,7 @@ import WrappaSyntax
 /// What a code instruction's use run as a process arms with it: in a launch, the options
 /// its process step carries; in a build, its step's signals.
 struct CodeProcessSignals {
-  var options: [PlannedStep.Option] = []
+  var options: [PlannedStatement.Option] = []
   var build: [StepSignal] = []
 }
 
@@ -12,7 +12,7 @@ extension Planning {
   /// The use's options and arguments as sent, each worked out where the use is, a path
   /// written in full; a value only a launch knows marked unknown. Nil when one isn't
   /// known (lint without the inputs, or a value whose problem was reported).
-  mutating func codeUseValues(_ node: BoundNode, signature: CodeSignature) async
+  mutating func codeUseValues(_ node: BoundStatement, signature: CodeSignature) async
     -> CodeUseValues?
   {
     var values = CodeUseValues()
@@ -56,13 +56,13 @@ extension Planning {
   /// --monitor-process names, armed with the process while it runs, as a RUN's are.
   /// - docs/wrapp/states-and-signals.md § "Arming a signal"
   mutating func codeProcessSignals(
-    _ node: BoundNode, values: CodeUseValues, useName: String, at: SourceLocation
+    _ node: BoundStatement, values: CodeUseValues, useName: String, at: SourceLocation
   ) async -> CodeProcessSignals {
     let monitored = values.process ? Self.monitoredSignals(of: node) : []
     guard !monitored.isEmpty else { return CodeProcessSignals() }
     if flow.inLaunch {
       let options = monitored.map {
-        PlannedStep.Option(name: "monitor-process", value: ["value": .string($0)])
+        PlannedStatement.Option(name: "monitor-process", value: ["value": .string($0)])
       }
       _ = checkLaunchStepSignals(useName, options, at: at)
       return CodeProcessSignals(options: options)
@@ -77,7 +77,7 @@ extension Planning {
   /// The execute step that's the use's process, marked with what it arms: in a launch,
   /// its options; in a build, the signals its step is counted with.
   mutating func markProcess(
-    _ planned: inout PlannedStep, _ process: CodeProcessSignals, values: CodeUseValues
+    _ planned: inout PlannedStatement, _ process: CodeProcessSignals, values: CodeUseValues
   ) {
     guard values.process, planned.execute?.process == true else { return }
     if flow.inLaunch {

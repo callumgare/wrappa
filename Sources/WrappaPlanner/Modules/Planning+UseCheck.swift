@@ -7,8 +7,9 @@ import WrappaSyntax
 // - docs/modules/overview.md § "Its params"
 // - docs/modules/overview.md § "Importing directly"
 extension Planning {
-  mutating func checkUse(_ node: BoundNode, file: Int, names: inout NameTable, params: Set<String>)
-  {
+  mutating func checkUse(
+    _ node: BoundStatement, file: Int, names: inout NameTable, params: Set<String>
+  ) {
     let syntax = node.syntax
     checkReads(syntax, file: file, names: names, params: params)
     guard let module = program.files[file].imports[syntax.location] else {

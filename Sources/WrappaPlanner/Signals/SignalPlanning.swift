@@ -74,7 +74,7 @@ struct ActiveListener {
   }
 
   var hears: Hears
-  var node: BoundNode
+  var node: BoundStatement
   /// The stage it's written in; nil for a top level.
   var owner: StageKey?
   var context: SignalContext
@@ -87,7 +87,7 @@ struct ActiveListener {
 /// An `ON BUILD END` reached: its body, planned at the build's end
 /// (docs/wrapp/instructions.md § "`ON BUILD END`").
 struct EndBlock {
-  var node: BoundNode
+  var node: BoundStatement
   var context: SignalContext
   /// The stage it belongs to, as the plan names it; nil for a top level's.
   var stage: String?

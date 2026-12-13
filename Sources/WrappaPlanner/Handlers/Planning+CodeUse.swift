@@ -32,8 +32,9 @@ extension Planning {
   /// node unless they're all instructions (then expanded); in a launch, its nodes are
   /// returned.
   @discardableResult
-  mutating func planCodeUse(_ node: BoundNode, code: (id: DeclID, definition: Definition)) async
-    -> [PlannedStep]
+  mutating func planCodeUse(_ node: BoundStatement, code: (id: DeclID, definition: Definition))
+    async
+    -> [PlannedStatement]
   {
     let (id, definition, at) = (code.id, code.definition, node.syntax.location)
     let useName = node.syntax.keyword.uppercased()
@@ -65,7 +66,7 @@ extension Planning {
     expansion.uses.append(at)
     expansion.expanding.append(id)
     expansion.code.insert(id)
-    var launchSteps: [PlannedStep] = []
+    var launchSteps: [PlannedStatement] = []
     var executes: [PlannedExecute] = []
     let process = await codeProcessSignals(node, values: values, useName: useName, at: at)
     // docs/execution-model.md § "The top level and the tree" - where there's no tree, an
@@ -156,7 +157,8 @@ extension Planning {
   /// A build's code instruction's use, once its node is made: the statements held from
   /// before it in its `before`, and its line as written
   /// (docs/building/planning.md § "Its schema").
-  private mutating func placeUseNode(_ node: BoundNode, held: [PlannedPoint], from before: Int) {
+  private mutating func placeUseNode(_ node: BoundStatement, held: [PlannedPoint], from before: Int)
+  {
     guard !flow.inLaunch, steps.count > before else { return }
     steps[steps.count - 1].before = held + steps[steps.count - 1].before
     steps[steps.count - 1].written = writtenLine(node)
@@ -224,7 +226,7 @@ extension Planning {
   /// (docs/extensions/extension-protocol.md § "The actions"). Its failure is reported at
   /// the use.
   private mutating func describe(
-    _ node: BoundNode, definition: Definition, implementation: HandlerImplementation,
+    _ node: BoundStatement, definition: Definition, implementation: HandlerImplementation,
     values: CodeUseValues
   ) async -> JSONValue? {
     let at = node.syntax.location

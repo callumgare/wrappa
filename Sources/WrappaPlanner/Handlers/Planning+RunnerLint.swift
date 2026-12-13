@@ -30,7 +30,8 @@ extension Planning {
   }
 
   private mutating func lintRunners(
-    _ nodes: [BoundNode], file: Int, _ place: LintPlace, runners: inout [LintRunner], depth: Int
+    _ nodes: [BoundStatement], file: Int, _ place: LintPlace, runners: inout [LintRunner],
+    depth: Int
   ) async {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
@@ -89,7 +90,7 @@ extension Planning {
 
   /// A registration as lint uses it; nil for one whose line is wrong, which the scope
   /// check reports, or whose program can't be read, which planning reports.
-  private func lintRunner(_ node: BoundNode, file: Int) -> LintRunner? {
+  private func lintRunner(_ node: BoundStatement, file: Int) -> LintRunner? {
     let syntax = node.syntax
     guard Registration.problems("REGISTER COMMAND-RUNNER", syntax).isEmpty else { return nil }
     let options = Registration.written(syntax)
@@ -138,7 +139,7 @@ extension Planning {
   /// it; a runner that runs it is asked for its steps. What fails is reported, and what
   /// planning would report (a cycle, a block's options) is left to it.
   private mutating func lintCommand(
-    _ node: BoundNode, file: Int, _ place: LintPlace, runners: [LintRunner]
+    _ node: BoundStatement, file: Int, _ place: LintPlace, runners: [LintRunner]
   ) async {
     guard let raw = node.syntax.raw, !runners.isEmpty else { return }
     let at = node.syntax.location
@@ -195,7 +196,7 @@ extension Planning {
   /// `describe` in the `lint` phase: its error fails lint, its warnings are shown, and
   /// `unchecked: true` lists the use.
   private mutating func lintDescribe(
-    _ node: BoundNode, keyword: String, command: RunnerCommand, runner: LintRunner,
+    _ node: BoundStatement, keyword: String, command: RunnerCommand, runner: LintRunner,
     implementation: HandlerImplementation, context: JSONValue
   ) async {
     let at = node.syntax.location

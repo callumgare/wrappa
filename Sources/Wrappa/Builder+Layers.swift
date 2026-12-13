@@ -157,7 +157,7 @@ extension Builder {
   /// docs/building/layers.md § "Build layers" - every layer keeps its key's inputs, so a
   /// miss is explained
   func explainMiss(
-    _ planned: PlannedStep, step: BuildStep, key: String?, inputs: JSONValue?,
+    _ planned: PlannedStatement, step: BuildStep, key: String?, inputs: JSONValue?,
     built: BuiltStages
   ) {
     if let session = inputs?["session"], session != .null {
@@ -366,7 +366,7 @@ final class BuiltStages {
 
   /// A step's slot: the same step of the same build, by the built `.wap` file's real path,
   /// the target, the stage, and the step's `at` with its `via`.
-  func slot(_ step: PlannedStep, stage: String?) -> JSONValue {
+  func slot(_ step: PlannedStatement, stage: String?) -> JSONValue {
     var slot = slotBase
     slot["stage"] = stage.map(JSONValue.string) ?? .null
     slot["at"] = [
@@ -377,7 +377,8 @@ final class BuiltStages {
   }
 
   /// Records a step's key and inputs for its slot, to explain the next build's miss.
-  func recordSlot(_ step: PlannedStep, key: String?, inputs: JSONValue? = nil, stage: String?) {
+  func recordSlot(_ step: PlannedStatement, key: String?, inputs: JSONValue? = nil, stage: String?)
+  {
     guard let key, let inputs = inputs ?? self.inputs(for: key) else { return }
     store.recordSlot(slot(step, stage: stage), key: key, inputs: inputs)
   }

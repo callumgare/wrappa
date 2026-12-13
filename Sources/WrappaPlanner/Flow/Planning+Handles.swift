@@ -15,7 +15,7 @@ extension Planning {
 
   /// A custom instruction's `PARAM`s of a handle's kind take no `--default`: each is given
   /// by a handle's name where it's used (docs/wrapp/instructions.md § "PARAM").
-  mutating func checkHandleDefaults(_ body: [BoundNode]) {
+  mutating func checkHandleDefaults(_ body: [BoundStatement]) {
     for param in body.prefix(while: { $0.syntax.keyword.uppercased() == "PARAM" }) {
       let line = ParamLine(param.syntax)
       guard let kind = line.options["kind"].flatMap({ $0 }),
@@ -46,7 +46,7 @@ extension Planning {
 
   /// The handles given to a use's `PARAM`s of a handle's kind, each found where the use
   /// is; nil when one names nothing of its kind, which is reported.
-  mutating func givenHandles(_ node: BoundNode, _ definition: Definition)
+  mutating func givenHandles(_ node: BoundStatement, _ definition: Definition)
     -> [String: HandleAlias]?
   {
     let kinds = Self.handleParams(of: definition)
@@ -161,7 +161,7 @@ extension Planning {
   /// params', and the one it returns, by the name the use's `AS` gives it there (none
   /// without one).
   mutating func bodyHandles(
-    _ node: BoundNode, _ definition: Definition, given: [String: HandleAlias]
+    _ node: BoundStatement, _ definition: Definition, given: [String: HandleAlias]
   ) -> [String: HandleAlias] {
     var handles = given
     let asName = node.syntax.asName?.literal
@@ -200,7 +200,7 @@ extension Planning {
   /// a `STOP`, `WAIT` or `UNMOUNT` names, rewritten.
   /// docs/wrapp/blocks-and-scope.md § "Lexical scope" - a body names a process or
   /// mount it's given, or returns, by a name of its own; the plan, by the caller's.
-  func planNames(_ step: inout PlannedStep, asName written: String?) -> String? {
+  func planNames(_ step: inout PlannedStatement, asName written: String?) -> String? {
     if ["STOP", "WAIT", "UNMOUNT"].contains(step.keyword),
       let name = step.arguments.first?.stringValue, let renamed = planName(name), renamed != name
     {
@@ -264,7 +264,7 @@ extension Planning {
 
   /// `RETURN <a node that makes one>`: the node, planned as written in the body, named by
   /// ``returnKey``, as the use's `AS` names it in the caller.
-  func madeNode(_ node: BoundNode, _ made: Keyword) -> BoundNode {
+  func madeNode(_ node: BoundStatement, _ made: Keyword) -> BoundStatement {
     var planned = node
     planned.meaning = .keyword(made)
     planned.returned = nil

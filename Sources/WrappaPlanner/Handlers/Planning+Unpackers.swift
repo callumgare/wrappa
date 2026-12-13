@@ -21,7 +21,7 @@ extension Planning {
   /// when it's decided when built; `unpacker` names the registered one that handles a
   /// level, the last if several do, or `wrappa`.
   mutating func planUnpacking(
-    _ step: inout PlannedStep, use: InstructionUse, at location: SourceLocation
+    _ step: inout PlannedStatement, use: InstructionUse, at location: SourceLocation
   ) async {
     step.unpacker = "wrappa"
     let registered = visibleRegistrations(.unpacker)
@@ -113,7 +113,7 @@ extension Planning {
   /// checks kept for if it's chosen.
   private mutating func addCandidates(
     _ registrations: [Registration], level: Int, values: [String: JSONValue],
-    to step: inout PlannedStep
+    to step: inout PlannedStatement
   ) async {
     var candidates = step.candidates ?? []
     for registration in registrations {
@@ -152,7 +152,7 @@ extension Planning {
   /// from there. One that would be read only when built is left to wrappa's own.
   /// docs/extensions/extension-points.md § "REGISTER UNPACKER" - used for a `fetch` mount.
   mutating func planFetchUnpacking(
-    _ step: inout PlannedStep, use: InstructionUse, at location: SourceLocation
+    _ step: inout PlannedStatement, use: InstructionUse, at location: SourceLocation
   ) async {
     let registered = visibleRegistrations(.unpacker)
     guard !registered.isEmpty, !scope.lint else { return }
@@ -325,7 +325,7 @@ extension Planning {
   private mutating func plannedAnswer(
     _ answered: [JSONValue], registration: Registration, handler: PlannedHandler,
     useName: String, at location: SourceLocation
-  ) async -> [PlannedStep]? {
+  ) async -> [PlannedStatement]? {
     let definition = Definition(
       name: "", node: registration.node, file: registration.file, names: scope.names,
       params: registration.params)

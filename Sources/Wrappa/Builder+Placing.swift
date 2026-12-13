@@ -25,7 +25,7 @@ extension Builder {
   func placeHandlers(in contents: URL, tree: AppTree) throws {
     guard case .steps(let steps, _)? = plan.launch?.form else { return }
     var handlers: [String: PlannedHandler] = [:]
-    func collect(_ steps: [PlannedStep]) {
+    func collect(_ steps: [PlannedStatement]) {
       for step in steps {
         // docs/extensions/executable-handlers.md § "In a launch" - a scheme's program that
         // downloads what a launch's work declared is in the app too.

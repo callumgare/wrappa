@@ -130,7 +130,7 @@ extension Planning {
 /// A custom instruction registered with a block, as the scope check found it: its body, its
 /// file, and the names and params where it's defined.
 struct ScopeDefinition {
-  var node: BoundNode
+  var node: BoundStatement
   var file: Int
   var names: NameTable
   var params: Set<String>

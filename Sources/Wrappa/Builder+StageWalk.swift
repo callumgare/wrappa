@@ -24,7 +24,7 @@ struct StageWalk {
   /// The steps run since the link-out check last ran.
   var sinceCheck: [String] = []
 
-  var nodes: [PlannedStep] { layout.nodes }
+  var nodes: [PlannedStatement] { layout.nodes }
   /// Where its statements are reported: its stage, and its steps.
   var place: StatementPlace { StatementPlace(stage: stage.name, of: steps) }
   var contents: URL { app.appending(path: "Contents", directoryHint: .isDirectory) }
@@ -158,7 +158,9 @@ extension Builder {
   /// deeper layer, if one's kept, restored from there: true when one was.
   /// docs/building/layers.md § "A script's interpreter"
   /// docs/building/layers.md § "What a source adds to a key"
-  private func restoreDeeper(_ walk: inout StageWalk, _ planned: PlannedStep, built: BuiltStages)
+  private func restoreDeeper(
+    _ walk: inout StageWalk, _ planned: PlannedStatement, built: BuiltStages
+  )
     async throws -> Bool
   {
     guard built.keys.stages[walk.index]?.inputs[walk.offset] == nil,

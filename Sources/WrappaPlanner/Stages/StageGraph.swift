@@ -89,7 +89,7 @@ struct StageInfo {
   var key: StageKey
   /// Its name as its `STAGE` writes it.
   var name: String
-  var node: BoundNode
+  var node: BoundStatement
   /// The word after `FROM`, if it has one.
   var from: Word?
   /// Its name as the built `.wap` file calls it: a module's through the module's name

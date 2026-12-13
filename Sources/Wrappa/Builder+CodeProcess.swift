@@ -11,7 +11,7 @@ extension Builder {
   /// - docs/extensions/executable-handlers.md § "As a process"
   /// - docs/wrapp/states-and-signals.md § "Arming a signal" - a code instruction run as a process arms with the process while it runs
   func runCodeProcess(
-    _ planned: PlannedStep, _ execute: PlannedExecute, at place: HandlingPlace
+    _ planned: PlannedStatement, _ execute: PlannedExecute, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
     defer { container.release() }

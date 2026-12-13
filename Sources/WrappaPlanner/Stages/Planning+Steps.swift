@@ -15,7 +15,7 @@ extension Planning {
 
   /// Whether the top level has a step, in any branch, or something that may be one: a
   /// custom or module instruction's use.
-  static func hasSteps(_ nodes: [BoundNode]) -> Bool {
+  static func hasSteps(_ nodes: [BoundStatement]) -> Bool {
     nodes.contains { node in
       switch node.meaning {
       // An unknown keyword's been reported, and may have been meant as a step.
@@ -33,7 +33,7 @@ extension Planning {
   /// Plans one node. What runs a process or changes the tree is skipped where there's
   /// none (docs/execution-model.md § "The top level and the tree"). What M2 binds but
   /// doesn't plan yet fails the plan, naming the part that plans it, never silently.
-  mutating func planNode(_ node: BoundNode) async {
+  mutating func planNode(_ node: BoundStatement) async {
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
@@ -93,7 +93,7 @@ extension Planning {
 
   /// A node of a keyword with no instruction of its own: a block, a `USE`, a `REGISTER`,
   /// a `LAUNCH`, a `RETURN`.
-  private mutating func planOther(_ keyword: Keyword, _ node: BoundNode) async {
+  private mutating func planOther(_ keyword: Keyword, _ node: BoundStatement) async {
     switch keyword.name {
     case "STAGE", "PARAM":
       // A stage is planned where the run order needs it
@@ -132,7 +132,7 @@ extension Planning {
     mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
     written: String? = nil
   ) async {
-    var step = PlannedStep(
+    var step = PlannedStatement(
       keyword: keyword,
       options: use.options.map { .init(name: $0.name, value: $0.value) },
       arguments: use.arguments, at: node.location, via: expansion.via)

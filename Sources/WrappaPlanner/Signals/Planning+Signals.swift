@@ -53,7 +53,7 @@ extension Planning {
 
   /// `SIGNAL`: its parameters, watcher and fields, its data's schema, and, for one with no
   /// parameters, its watcher armed from here (docs/wrapp/instructions.md § "SIGNAL").
-  mutating func planSignal(_ node: BoundNode) async {
+  mutating func planSignal(_ node: BoundStatement) async {
     let syntax = node.syntax
     guard let name = syntax.firstPlainWord?.literal else { return }
     if isDeclared("signal", name) {
@@ -118,7 +118,7 @@ extension Planning {
 
   /// A `SIGNAL`'s parts: its `PARAM`s, its `FIELD`s, its watcher as written, and whether
   /// it's `MANUAL TRIGGER`, from its block or its one line.
-  mutating func signalParts(_ node: BoundNode) -> SignalParts {
+  mutating func signalParts(_ node: BoundStatement) -> SignalParts {
     guard let body = node.body else {
       let written = WatcherWords(
         node.syntax.items, at: node.syntax.location, skipping: 2, ownOptions: [])

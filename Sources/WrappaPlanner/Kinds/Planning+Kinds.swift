@@ -9,7 +9,7 @@ extension Planning {
   /// `REGISTER KIND <name>`: a record of its `FIELD`s, each of a value's kind, those with
   /// no default required, and no field it doesn't name; declared with inherited scope
   /// once its block ends, so no field names its own kind.
-  mutating func planKind(_ node: BoundNode) {
+  mutating func planKind(_ node: BoundStatement) {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal else { return }
     // A kind is named as an instruction is, and never as one of wrappa's own kinds, which

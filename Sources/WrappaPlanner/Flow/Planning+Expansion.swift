@@ -26,7 +26,7 @@ extension Planning {
   /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
   /// the names its body reads, a program's as a code instruction; another extension
   /// point's handler is registered as its own; a tool has nothing to plan.
-  mutating func planRegister(_ node: BoundNode, _ keyword: Keyword) async {
+  mutating func planRegister(_ node: BoundStatement, _ keyword: Keyword) async {
     let syntax = node.syntax
     if [
       "REGISTER UNPACKER", "REGISTER PATH-SCHEME", "REGISTER COMMAND-RUNNER", "REGISTER EDITOR",
@@ -86,7 +86,7 @@ extension Planning {
   /// by the use's arguments and options, worked out where it's used, or their defaults.
   /// Nil when there's nothing to expand: an instruction not registered here (reported),
   /// or one being expanded already, a cycle the check of its `REGISTER`s reports.
-  mutating func beginExpansion(_ node: BoundNode, name: String) -> ExpansionFrame? {
+  mutating func beginExpansion(_ node: BoundStatement, name: String) -> ExpansionFrame? {
     guard let found = definition(named: name) else {
       if !Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {
         problems.append(
@@ -256,7 +256,7 @@ extension Planning {
   }
 
   /// A custom instruction's use in a build: its body's nodes planned where it's used.
-  mutating func planUse(of node: BoundNode, name: String) async {
+  mutating func planUse(of node: BoundStatement, name: String) async {
     if let code = codeDefinition(named: name) {
       await planCodeUse(node, code: code)
       return
@@ -270,7 +270,7 @@ extension Planning {
   /// naming a handle plans nothing; one making a `STORE` plans it; one making another
   /// node plans it, as the caller names it.
   /// See docs/wrapp/instructions.md § "RETURN".
-  mutating func planReturn(_ node: BoundNode) async {
+  mutating func planReturn(_ node: BoundStatement) async {
     if let use = returnedUse(node) {
       await planUse(of: use, name: use.syntax.keyword.uppercased())
     } else if let made = node.returned, made.name == "STORE" {
@@ -282,7 +282,7 @@ extension Planning {
 
   /// The use a `RETURN` of another instruction makes, bound as a use of its own, the
   /// handle it returns named as this body names what it returns.
-  func returnedUse(_ node: BoundNode) -> BoundNode? {
+  func returnedUse(_ node: BoundStatement) -> BoundStatement? {
     guard var syntax = node.returnedUse else { return nil }
     syntax.asName = Word(
       pieces: [.text(Self.returnKey)], text: Self.returnKey, location: syntax.location)
@@ -300,7 +300,7 @@ extension Planning {
   /// (docs/execution-model.md § "What may be computed when").
   mutating func checkRecursion() {
     for file in program.files {
-      var registers: [(name: String, node: BoundNode)] = []
+      var registers: [(name: String, node: BoundStatement)] = []
       Self.collectRegisters(file.bound.nodes, into: &registers, depth: 0)
       var uses: [String: Set<String>] = [:]
       for (name, node) in registers {
@@ -323,7 +323,7 @@ extension Planning {
 
   /// A file's `REGISTER INSTRUCTION` blocks, in the order written.
   private static func collectRegisters(
-    _ nodes: [BoundNode], into found: inout [(name: String, node: BoundNode)], depth: Int
+    _ nodes: [BoundStatement], into found: inout [(name: String, node: BoundStatement)], depth: Int
   ) {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
@@ -340,7 +340,7 @@ extension Planning {
 
   /// The instructions a body uses, its own file's (a module's through `::` can't use the
   /// file importing it), not those of the blocks it registers.
-  private static func usesIn(_ nodes: [BoundNode], depth: Int) -> Set<String> {
+  private static func usesIn(_ nodes: [BoundStatement], depth: Int) -> Set<String> {
     guard depth <= Binder.deepest else { return [] }
     var found: Set<String> = []
     for node in nodes {

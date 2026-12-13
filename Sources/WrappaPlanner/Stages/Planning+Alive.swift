@@ -30,7 +30,7 @@ extension Planning {
   /// adds its process, a `STOP` or `WAIT` ends one, which must be alive
   /// (docs/wrapp/instructions.md § "STOP", § "WAIT", § "START" - a process is started
   /// once).
-  mutating func track(_ step: inout PlannedStep, asName written: String?) {
+  mutating func track(_ step: inout PlannedStatement, asName written: String?) {
     step.alive = processes.alive
     let asName = planNames(&step, asName: written)
     checkArming(step, asName: asName)
@@ -145,9 +145,9 @@ extension Planning {
     }
   }
 
-  private mutating func warnNeverEnded(in nodes: [BoundNode]) {
+  private mutating func warnNeverEnded(in nodes: [BoundStatement]) {
     var events: [(keyword: String, name: String, at: SourceLocation)] = []
-    func walk(_ nodes: [BoundNode]) {
+    func walk(_ nodes: [BoundStatement]) {
       for node in nodes {
         let keyword = node.syntax.keyword.uppercased()
         if keyword == "STAGE" || keyword == "LAUNCH" || keyword.hasPrefix("REGISTER") {

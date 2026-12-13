@@ -17,14 +17,14 @@ import WrappaRuntime
 // - docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
 extension Builder {
   /// The step's command runner, if one runs its command itself.
-  static func commandRunner(of planned: PlannedStep) -> PlannedHandling? {
+  static func commandRunner(of planned: PlannedStatement) -> PlannedHandling? {
     guard ["RUN", "START"].contains(planned.keyword), planned.execute == nil else { return nil }
     return planned.handledBy.first { $0.point == .commandRunner }
   }
 
   /// Runs the runner's steps in the step's place.
   func runCommandRunner(
-    _ planned: PlannedStep, _ handling: PlannedHandling, at place: HandlingPlace
+    _ planned: PlannedStatement, _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let context = place.context
     var specs: [MountSpec] = []
@@ -57,7 +57,7 @@ extension Builder {
   }
 
   private func runnerSteps(
-    _ planned: PlannedStep, _ handling: PlannedHandling, at place: HandlingPlace
+    _ planned: PlannedStatement, _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let isProcess =
       planned.keyword == "START"
@@ -91,7 +91,7 @@ extension Builder {
   /// for, then stopped, but what it handed to a started process with `belongs-to`
   /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
   private func runRunnerWork(
-    _ planned: PlannedStep, _ node: PlannedStep, _ execute: PlannedExecute,
+    _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
@@ -135,7 +135,7 @@ extension Builder {
   /// `--fail-when` ends it.
   /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   private func runRunnerProcess(
-    _ planned: PlannedStep, _ node: PlannedStep, _ execute: PlannedExecute,
+    _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let container = try Container(folder: containment(place))
@@ -203,7 +203,7 @@ extension Builder {
   /// declared `ready` and no `--ready-when` decides instead
   /// (docs/extensions/extension-protocol.md § "`ready`: the process is ready").
   private func startRunnerProcess(
-    _ planned: PlannedStep, _ node: PlannedStep, _ execute: PlannedExecute,
+    _ planned: PlannedStatement, _ node: PlannedStatement, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace
   ) async throws {
     let session = place.execute.session
@@ -266,7 +266,7 @@ extension Builder {
   /// A runner's started process, added to what's alive, armed with its signals, and
   /// waited for until it's ready.
   private func register(
-    _ planned: PlannedStep, runner: RunnerProcess, pid: pid_t, path: String, folder: URL,
+    _ planned: PlannedStatement, runner: RunnerProcess, pid: pid_t, path: String, folder: URL,
     ready declared: Bool, at place: HandlingPlace
   ) async throws {
     let session = place.execute.session
@@ -321,7 +321,7 @@ extension Builder {
   /// place among the processes alive at the step, oldest first
   /// (docs/extensions/extension-protocol.md § "`belongs-to`: a started process's programs").
   private func belongsTo(
-    _ planned: PlannedStep, _ handling: PlannedHandling, container: Container,
+    _ planned: PlannedStatement, _ handling: PlannedHandling, container: Container,
     session: BuildSession
   ) -> @Sendable ([pid_t], Int) async -> String? {
     let processes = (planned.alive ?? []).reversed().filter { $0.kind == .process }

@@ -14,7 +14,7 @@ extension Planning {
   /// a `store://` path: one in the app (`launch-writes-app`) or on the Mac
   /// (`launch-edit-outside-stores`); one known when reached is checked as it's reached
   /// (docs/wrapp/instructions.md § "EDIT").
-  mutating func launchEdit(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchEdit(_ node: BoundStatement) async -> PlannedStatement? {
     let syntax = node.syntax
     if let edited = await launchEditorEdit(node) { return edited }
     guard let options = launchOptions(node) else { return nil }

@@ -11,7 +11,7 @@ import WrappaValues
 extension Planning {
   /// A `LAUNCH` reached, a block or one program: the launch, the last reached winning,
   /// planned once the target is, as a launch starts from the build's end.
-  mutating func recordLaunchBlock(_ node: BoundNode) {
+  mutating func recordLaunchBlock(_ node: BoundStatement) {
     flow.pendingLaunches.append(
       PendingLaunch(
         node: node, file: scope.file, params: scope.params, names: scope.names,
@@ -90,8 +90,8 @@ extension Planning {
   }
 
   /// A launch's nodes, planned.
-  mutating func launchNodes(_ nodes: [BoundNode]) async -> [PlannedStep] {
-    var planned: [PlannedStep] = []
+  mutating func launchNodes(_ nodes: [BoundStatement]) async -> [PlannedStatement] {
+    var planned: [PlannedStatement] = []
     for node in nodes {
       guard countNode(at: node.syntax.location) else { break }
       if node.isWellFormed {
@@ -103,7 +103,15 @@ extension Planning {
     return planned
   }
 
-  mutating func launchNode(_ node: BoundNode) async -> [PlannedStep] {
+  mutating func launchNode(_ node: BoundStatement) async -> [PlannedStatement] {
+    // docs/building/planning.md § "Its schema" - a launch's statements run when the app
+    // is opened.
+    var made = await launchNodeMade(node)
+    for index in made.indices { made[index].when = .launch }
+    return made
+  }
+
+  private mutating func launchNodeMade(_ node: BoundStatement) async -> [PlannedStatement] {
     let syntax = node.syntax
     switch node.meaning {
     case .unknown:
@@ -132,8 +140,8 @@ extension Planning {
     }
   }
 
-  mutating func launchKeyword(_ keyword: Keyword, _ node: BoundNode) async
-    -> [PlannedStep]
+  mutating func launchKeyword(_ keyword: Keyword, _ node: BoundStatement) async
+    -> [PlannedStatement]
   {
     let syntax = node.syntax
     switch keyword.name {
@@ -187,7 +195,7 @@ extension Planning {
     return false
   }
 
-  mutating func launchUse(_ node: BoundNode, name: String) async -> [PlannedStep] {
+  mutating func launchUse(_ node: BoundStatement, name: String) async -> [PlannedStatement] {
     if let code = codeDefinition(named: name) {
       return await planCodeUse(node, code: code)
     }
@@ -233,8 +241,8 @@ extension Planning {
   }
 
   /// A node with no words of its own: its keyword, where it is, what it was expanded from.
-  func launchNodeShell(_ node: BoundNode, _ keyword: String) -> PlannedStep {
-    PlannedStep(
+  func launchNodeShell(_ node: BoundStatement, _ keyword: String) -> PlannedStatement {
+    PlannedStatement(
       keyword: keyword, options: [], arguments: [], at: node.syntax.location, via: expansion.via)
   }
 
@@ -243,12 +251,12 @@ extension Planning {
   /// body declared it, and `complete` says one of them always runs (an `IF` with an
   /// `ELSE`, a `TRY` with one); reading one another declared is an error, as it may have
   /// no value (docs/wrapp/blocks-and-scope.md § "In an `IF`").
-  mutating func launchBranches(_ bodies: [[BoundNode]], complete: Bool, tryElse: Bool = false)
-    async -> [[PlannedStep]]
+  mutating func launchBranches(_ bodies: [[BoundStatement]], complete: Bool, tryElse: Bool = false)
+    async -> [[PlannedStatement]]
   {
     let before = scope.names
     var declared: [[String: NameEntry]] = []
-    var planned: [[PlannedStep]] = []
+    var planned: [[PlannedStatement]] = []
     flow.launchBlocks += 1
     for (index, body) in bodies.enumerated() {
       scope.names = before
@@ -271,7 +279,7 @@ extension Planning {
 
   /// An `IF`, kept with its branches, each condition tagged, an `ELSE`'s null, decided
   /// when the app reaches it (docs/wrapp/instructions.md § "IF").
-  mutating func launchIf(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchIf(_ node: BoundStatement) async -> PlannedStatement? {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
     let tags = conditions.map { $0.map { condition($0) } }
     let bodies = await launchBranches(
@@ -288,7 +296,7 @@ extension Planning {
 
   /// A `TRY`, its body and its `ELSE` as two branches; the `ELSE` reads the failure as
   /// `${error.…}` (docs/wrapp/instructions.md § "TRY").
-  mutating func launchTry(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchTry(_ node: BoundStatement) async -> PlannedStatement? {
     let hasElse = !node.branches.isEmpty
     let bodies = await launchBranches(
       [node.body ?? []] + node.branches.prefix(1), complete: hasElse, tryElse: hasElse)
@@ -299,7 +307,7 @@ extension Planning {
 
   /// `WHILE <condition>`, or `REPEAT` … `UNTIL <condition>`, kept with its condition
   /// (docs/wrapp/instructions.md § "WHILE", § "REPEAT").
-  mutating func launchLoop(_ node: BoundNode, _ keyword: String) async -> PlannedStep? {
+  mutating func launchLoop(_ node: BoundStatement, _ keyword: String) async -> PlannedStatement? {
     let expression =
       keyword == "WHILE" ? node.syntax.expression : node.syntax.branches.first?.expression
     flow.launchBlocks += 1
@@ -316,7 +324,7 @@ extension Planning {
 
   /// A `FOR` in a launch, kept with its name and list, its item read as an expression
   /// when reached (docs/wrapp/instructions.md § "FOR").
-  mutating func launchFor(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchFor(_ node: BoundStatement) async -> PlannedStatement? {
     guard let name = node.syntax.firstPlainWord?.literal, let expression = node.syntax.expression
     else { return nil }
     let key = NameKey.value([], "const", name)

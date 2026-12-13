@@ -82,7 +82,7 @@ struct StorePlanning {
 // - docs/wrapp/instructions.md § "STORE", § "LOCK"
 extension Planning {
   /// `STORE <name> …`: declared for what's below it.
-  mutating func planStore(_ node: BoundNode) {
+  mutating func planStore(_ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     if isDeclared("store", name) {
       problems.append(
@@ -100,7 +100,7 @@ extension Planning {
 
   /// `RETURN STORE …` in a custom instruction's body: declared where the use's `AS` names
   /// it (docs/wrapp/stores.md § "A returned store").
-  mutating func planReturnedStore(_ node: BoundNode) {
+  mutating func planReturnedStore(_ node: BoundStatement) {
     let id = declID(node.syntax.location)
     // Its name is the caller's, given when the use's expansion ends; until then it's the
     // keyword's, for messages.
@@ -109,7 +109,7 @@ extension Planning {
   }
 
   /// `LOCK <name> …` (docs/wrapp/instructions.md § "LOCK").
-  mutating func planLock(_ node: BoundNode) {
+  mutating func planLock(_ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     if isDeclared("lock", name) {
       problems.append(

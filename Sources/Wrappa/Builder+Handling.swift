@@ -41,7 +41,7 @@ struct HandlingPlace: Sendable {
 // - docs/extensions/executable-handlers.md § "Unpackers"
 extension Builder {
   /// What the step's handlers do of it; nil when none takes part.
-  func stepHandling(_ planned: PlannedStep, at place: HandlingPlace) -> StepHandling? {
+  func stepHandling(_ planned: PlannedStatement, at place: HandlingPlace) -> StepHandling? {
     let unpacks =
       planned.handledBy.contains { $0.point == .unpacker }
       || (planned.candidates?.contains { !$0.levels.isEmpty } ?? false)
@@ -75,7 +75,7 @@ extension Builder {
   /// What runs a step: its command runner's steps, its editor's, its execute step, or its
   /// instruction.
   func stepBody(
-    _ planned: PlannedStep, instruction: (any WrappaInstruction.Type)?,
+    _ planned: PlannedStatement, instruction: (any WrappaInstruction.Type)?,
     context: BuildStepContext, at place: HandlingPlace
   ) throws -> () async throws -> Void {
     // docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE" - a mount of a

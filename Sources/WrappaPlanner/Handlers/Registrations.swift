@@ -14,7 +14,7 @@ struct Registration {
   var by: String
   /// Its place in the order registrations were reached: a higher one is newer.
   var seq: Int
-  var node: BoundNode
+  var node: BoundStatement
   /// The file it's written in, and its params, where its block's steps are read.
   var file: Int
   var params: [String: Evaluated]
@@ -199,7 +199,7 @@ extension Planning {
   /// it's global, so two in what a stage has are declared twice; `http` and `https`
   /// stack instead (docs/extensions/extension-points.md § "Its name and forms").
   mutating func checkRegistration(
-    _ keyword: Keyword, _ node: BoundNode, file: Int, names: inout NameTable
+    _ keyword: Keyword, _ node: BoundStatement, file: Int, names: inout NameTable
   ) {
     let syntax = node.syntax
     let found = Registration.problems(keyword.name, syntax)
@@ -217,7 +217,7 @@ extension Planning {
 
   /// A registration reached along the run order: recorded, newest last, where the stage
   /// has it; one whose line is wrong was reported by the scope check, and isn't used.
-  mutating func planHandlerRegister(_ node: BoundNode, _ keyword: Keyword) async {
+  mutating func planHandlerRegister(_ node: BoundStatement, _ keyword: Keyword) async {
     let syntax = node.syntax
     if declaresInLoop(keyword.name, at: syntax.location) { return }
     guard Registration.problems(keyword.name, syntax).isEmpty else { return }
@@ -329,7 +329,7 @@ extension Planning {
   /// A block handler's steps, planned where it's used, as if written there, given its
   /// `${handler.…}`: kept apart from the stage's, with what planning them found wrong.
   mutating func plannedBlock(_ registration: Registration, values: [String: JSONValue]) async
-    -> (steps: [PlannedStep], problems: [Problem])
+    -> (steps: [PlannedStatement], problems: [Problem])
   {
     await plannedBlock(
       registration, given: values.mapValues(Evaluated.value), params: registration.params)
@@ -339,7 +339,7 @@ extension Planning {
   mutating func plannedBlock(
     _ registration: Registration, given values: [String: Evaluated],
     params: [String: Evaluated]
-  ) async -> (steps: [PlannedStep], problems: [Problem]) {
+  ) async -> (steps: [PlannedStatement], problems: [Problem]) {
     let saved = (steps, signals, processes, scope.handler, scope.file, scope.params)
     let problemsBefore = problems.count
     steps = []

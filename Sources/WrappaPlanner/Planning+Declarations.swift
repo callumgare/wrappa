@@ -11,7 +11,7 @@ import WrappaSyntax
 extension Planning {
   /// Plans a declaration, or a `SET`: nothing a step runs, but what the steps below read
   /// (docs/building/planning.md § "Its schema" - declarations aren't steps).
-  mutating func planDeclaration(_ keyword: String, _ node: BoundNode) {
+  mutating func planDeclaration(_ keyword: String, _ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     let namespace = keyword == "SET" ? "state" : keyword.lowercased()
     if keyword != "SET", isDeclared(namespace, name) {
@@ -56,7 +56,7 @@ extension Planning {
 
   /// A declaration binding found wrong is still made, its value unknown, so what reads it
   /// isn't reported again.
-  mutating func declareFailed(_ node: BoundNode) {
+  mutating func declareFailed(_ node: BoundStatement) {
     guard let name = Self.name(of: node.syntax) else { return }
     let keyword = node.syntax.keyword.uppercased()
     let id = declID(node.syntax.location)

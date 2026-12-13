@@ -66,7 +66,7 @@ extension Planning {
   /// editor takes, and options of two editors, reported (`unknown-option`,
   /// `two-editors`), with `failed` set.
   mutating func chosenEditor(
-    _ bound: BoundNode, editors: [(by: String, options: [String])], failed: inout Bool
+    _ bound: BoundStatement, editors: [(by: String, options: [String])], failed: inout Bool
   ) -> Int? {
     let foreign = bound.options.filter { !$0.declared }
     guard !foreign.isEmpty else { return nil }
@@ -102,7 +102,7 @@ extension Planning {
   /// shown as its argument; the editor asked `describe` and its steps planned, part of
   /// the step. Nil when that fails, which is reported; in lint, where lint's walk asked
   /// it, it isn't asked again.
-  mutating func editorHandling(_ bound: BoundNode, _ planned: inout PlannedUse) async
+  mutating func editorHandling(_ bound: BoundStatement, _ planned: inout PlannedUse) async
     -> PlannedHandling??
   {
     let registrations = visibleRegistrations(.editor)
@@ -189,7 +189,7 @@ extension Planning {
   /// target, a path in the app it places where its module says. Nil when it's no editor's;
   /// `.some(nil)` when it failed, which was reported
   /// (docs/extensions/extension-points.md § "REGISTER EDITOR").
-  mutating func launchEditorEdit(_ node: BoundNode) async -> PlannedStep?? {
+  mutating func launchEditorEdit(_ node: BoundStatement) async -> PlannedStatement?? {
     let registrations = visibleRegistrations(.editor)
     var failed = false
     guard
@@ -258,8 +258,8 @@ extension Planning {
   /// A launch's `EDIT`'s target as its editor is sent it, and as its step shows it; nil
   /// when it's wrong, which was reported.
   private mutating func launchEditorTarget(
-    _ node: BoundNode, _ registration: Registration, values: inout CodeUseValues,
-    step: inout PlannedStep
+    _ node: BoundStatement, _ registration: Registration, values: inout CodeUseValues,
+    step: inout PlannedStatement
   ) -> JSONValue? {
     let at = node.syntax.location
     let target: JSONValue

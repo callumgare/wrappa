@@ -103,7 +103,7 @@ struct SpaceEstimate {
 
   /// What an `ADD` writes that's counted, or nil when it can't be: a download not yet
   /// cached, or an archive whose listing doesn't give its sizes.
-  private func added(_ step: PlannedStep, buildVolume: Volume) -> Int64? {
+  private func added(_ step: PlannedStatement, buildVolume: Volume) -> Int64? {
     guard let source = step.arguments.first?.stringValue else { return nil }
     let unpacks = step.options.contains { $0.name == "unpack" }
     let file: URL

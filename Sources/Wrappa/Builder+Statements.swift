@@ -51,7 +51,8 @@ extension Builder {
   /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func reported(_ statement: PlannedStatement, place: StatementPlace) {
     let json = BuildEvent.Statement(
-      keyword: statement.keyword, written: statement.written, when: .planned, number: nil,
+      keyword: statement.keyword, written: statement.written ?? statement.keyword, when: .planned,
+      number: nil,
       stage: place.stage, position: nil, of: place.of, at: statement.at, via: statement.via
     ).json
     emit(.statementStarted, ["statement": json])
@@ -68,7 +69,7 @@ extension Builder {
   /// events, a `MOUNT`'s failure naming its line
   /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func runNode(
-    _ planned: PlannedStep, step: BuildStep, in tree: (stage: Int, contents: URL),
+    _ planned: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages, keys: (stage: Int, position: Int)
   ) async throws {
     let inputs = built.keys.stages[keys.stage]?.inputs[keys.position]
@@ -122,7 +123,7 @@ extension Builder {
   /// `restored` (docs/wrapp/states-and-signals.md § "The builder's events").
   @discardableResult
   func restoredMount(
-    _ planned: PlannedStep, step: BuildStep, run: StageRun, built: BuiltStages
+    _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages
   ) async -> [PlannedArming] {
     let deferred = await reach(
       planned.before, bus: run.bus, built: built, replayed: true, place: step.place)

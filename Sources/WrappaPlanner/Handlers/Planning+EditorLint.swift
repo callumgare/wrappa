@@ -29,7 +29,8 @@ extension Planning {
   }
 
   private mutating func lintEditors(
-    _ nodes: [BoundNode], file: Int, _ place: LintPlace, editors: inout [LintEditor], depth: Int
+    _ nodes: [BoundStatement], file: Int, _ place: LintPlace, editors: inout [LintEditor],
+    depth: Int
   ) async {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
@@ -116,7 +117,7 @@ extension Planning {
   /// One `EDIT` checked, and its editor asked: its error fails lint, its warnings are
   /// shown, and `unchecked: true` lists the use.
   private mutating func lintEdit(
-    _ node: BoundNode, file: Int, _ place: LintPlace, editors: [LintEditor]
+    _ node: BoundStatement, file: Int, _ place: LintPlace, editors: [LintEditor]
   ) async {
     var failed = false
     guard

@@ -11,7 +11,7 @@ extension KeyWorker {
   /// What a node reads beside its tree, as its key holds it: its sources (an `ADD`'s, its
   /// mounts' and needs', what a command may read) and the stores it reaches. Nil when one
   /// isn't known yet.
-  func reads(_ node: PlannedStep, written: Set<String>, contents: URL?) async
+  func reads(_ node: PlannedStatement, written: Set<String>, contents: URL?) async
     -> (sources: [JSONValue], stores: [JSONValue])?
   {
     var sources: [JSONValue] = []
@@ -48,7 +48,7 @@ extension KeyWorker {
   /// What a node's calls add to its key: an execute step's (`calls`), and a scheme's
   /// download's (`handled-by-calls`). Nil when one isn't known yet.
   func everyCallInputs(
-    _ node: PlannedStep, before parent: String, index: Int, position: Int,
+    _ node: PlannedStatement, before parent: String, index: Int, position: Int,
     written: Set<String>, contents: URL?
   ) async -> [String: JSONValue]? {
     var inputs: [String: JSONValue] = [:]
@@ -99,7 +99,7 @@ extension KeyWorker {
 
   /// The steps run as part of a node's: an execute step's calls, a scheme's download's
   /// calls and a command runner's steps, each as the steps it runs.
-  static func partsRun(_ node: PlannedStep) -> [PlannedStep] {
+  static func partsRun(_ node: PlannedStatement) -> [PlannedStatement] {
     let handled = node.handledBy.flatMap {
       $0.calls + (runsSteps($0) ? $0.allSteps : [])
     }
@@ -111,7 +111,7 @@ extension KeyWorker {
   /// download is fetched while looking for a layer, as an `ADD` step's is, and the call
   /// adds that file. Nil when one isn't known yet.
   func callInputs(
-    _ calls: [PlannedStep], before parent: String, index: Int, position: Int,
+    _ calls: [PlannedStatement], before parent: String, index: Int, position: Int,
     written: Set<String>, contents: URL?
   ) async -> [JSONValue]? {
     var found: [JSONValue] = []
@@ -142,7 +142,7 @@ extension KeyWorker {
 
   /// What a node's mounts and an execute step's needs read from outside its tree; nil
   /// when one isn't known yet.
-  func mountAndNeedSources(_ node: PlannedStep, uses: inout [String: Bool]) -> [JSONValue]? {
+  func mountAndNeedSources(_ node: PlannedStatement, uses: inout [String: Bool]) -> [JSONValue]? {
     var sources: [JSONValue] = []
     for mount in Self.mounts(of: node) {
       guard let found = mountSource(mount, node, uses: &uses) else { return nil }
@@ -164,7 +164,7 @@ extension KeyWorker {
   /// (docs/building/layers.md § "Build layers"; docs/extensions/extension-protocol.md §
   /// "What it needs" - a store a stores need names is used as a mount of it is).
   func executeSources(
-    _ execute: PlannedExecute, _ node: PlannedStep, uses: inout [String: Bool]
+    _ execute: PlannedExecute, _ node: PlannedStatement, uses: inout [String: Bool]
   ) -> [JSONValue]? {
     var found: [JSONValue] = []
     for item in execute.needs["fs-access"]?.arrayValue ?? [] {
@@ -199,7 +199,7 @@ extension KeyWorker {
   }
 
   /// The stores an execute step's `stores` need lets it write, by their names.
-  static func writtenByNeed(_ node: PlannedStep) -> [String] {
+  static func writtenByNeed(_ node: PlannedStatement) -> [String] {
     (node.execute?.needs["stores"]?.arrayValue ?? []).compactMap { item in
       guard item["write"] == .bool(true), let path = item["path"]?.stringValue else { return nil }
       return StorePath.split(path)?.0

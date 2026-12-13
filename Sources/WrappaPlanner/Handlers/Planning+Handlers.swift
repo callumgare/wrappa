@@ -24,9 +24,9 @@ extension Planning {
   /// build put in place of the steps the use added from `before` on.
   mutating func codeUseNode(
     _ useName: String, values: CodeUseValues, handler: PlannedHandler, at: SourceLocation,
-    launchSteps: [PlannedStep], from before: Int
-  ) -> [PlannedStep] {
-    var use = PlannedStep(
+    launchSteps: [PlannedStatement], from before: Int
+  ) -> [PlannedStatement] {
+    var use = PlannedStatement(
       keyword: useName, options: values.shownOptions, arguments: values.shownArguments, at: at,
       via: expansion.via)
     use.handler = handler

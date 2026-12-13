@@ -20,7 +20,7 @@ extension Planning {
   static let ownMountTypeNames: Set<String> = ["store", "bind", "fetch"]
 
   /// The mounts a `RUN`'s `--mount`s or a `MOUNT` writes, each as bound.
-  static func mountValues(_ node: BoundNode, _ keyword: String) -> [BoundValue] {
+  static func mountValues(_ node: BoundStatement, _ keyword: String) -> [BoundValue] {
     switch keyword {
     case "RUN":
       return node.options.filter { $0.declared && $0.name == "mount" }.compactMap(\.value)
@@ -59,7 +59,7 @@ extension Planning {
 
   /// Each of a step's mounts of a registered type, planned; nil when one fails, which is
   /// reported. A type no registration here has is `wrong-kind`.
-  mutating func planTypeMounts(_ keyword: String, _ node: BoundNode) async -> [TypeMount]? {
+  mutating func planTypeMounts(_ keyword: String, _ node: BoundStatement) async -> [TypeMount]? {
     var found: [TypeMount] = []
     let reading: MountReading = flow.inLaunch ? .launch : .plan
     for (index, value) in Self.mountValues(node, keyword).enumerated() {

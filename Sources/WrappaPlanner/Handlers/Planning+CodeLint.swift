@@ -24,7 +24,7 @@ extension Planning {
   }
 
   private mutating func lintCodeUses(
-    _ nodes: [BoundNode], file: Int, _ place: LintPlace, depth: Int
+    _ nodes: [BoundStatement], file: Int, _ place: LintPlace, depth: Int
   ) async {
     guard depth <= Binder.deepest else { return }
     for node in nodes {
@@ -62,7 +62,7 @@ extension Planning {
   /// `context` only where it is. Its answer's `error` fails lint, its `warnings` are
   /// shown, and `unchecked: true` lists it.
   private mutating func lintCodeUse(
-    _ node: BoundNode, file: Int, _ place: LintPlace, implementation: HandlerImplementation,
+    _ node: BoundStatement, file: Int, _ place: LintPlace, implementation: HandlerImplementation,
     signature: CodeSignature
   ) async {
     let at = node.syntax.location

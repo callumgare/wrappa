@@ -8,7 +8,7 @@ import WrappaExtensionKit
 struct CodeUseValues {
   var options: [JSONValue] = []
   var arguments: [JSONValue] = []
-  var shownOptions: [PlannedStep.Option] = []
+  var shownOptions: [PlannedStatement.Option] = []
   var shownArguments: [JSONValue] = []
   var unknowns: [String: JSONValue] = [:]
   var process = false

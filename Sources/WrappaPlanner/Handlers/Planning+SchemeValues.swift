@@ -107,9 +107,9 @@ extension Planning {
   /// when the file isn't taken from the download cache, so the signal would be triggered
   /// by some builds and not others (docs/extensions/extension-protocol.md § "Resolving").
   mutating func refusedTrigger(
-    in steps: [PlannedStep], useName: String, at location: SourceLocation
+    in steps: [PlannedStatement], useName: String, at location: SourceLocation
   ) -> Bool {
-    func triggers(_ step: PlannedStep) -> String? {
+    func triggers(_ step: PlannedStatement) -> String? {
       if step.keyword == "TRIGGER" {
         return (step.arguments.first?.stringValue.map { " \($0)" } ?? "") + " (TRIGGER)"
       }
@@ -122,7 +122,7 @@ extension Planning {
       }
       return nil
     }
-    func trigger(in steps: [PlannedStep]) -> String? {
+    func trigger(in steps: [PlannedStatement]) -> String? {
       for step in steps {
         if let found = triggers(step) { return found }
         let inner =

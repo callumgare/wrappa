@@ -38,7 +38,7 @@ struct StageKeys {
   /// stage's last; nil when that isn't known yet.
   var base: String?
   /// Its nodes, steps and `MOUNT`s, in order.
-  var nodes: [PlannedStep]
+  var nodes: [PlannedStatement]
   /// Each node's inputs and key; a `MOUNT` has inputs (what a step beside it holds of it)
   /// but no key. Nil where it isn't known yet.
   var inputs: [JSONValue?]
@@ -287,8 +287,8 @@ final class KeyWorker {
     }
   }
 
-  private func fill(_ step: PlannedStep, _ keys: StageKeys, _ position: inout Int)
-    -> PlannedStep
+  private func fill(_ step: PlannedStatement, _ keys: StageKeys, _ position: inout Int)
+    -> PlannedStatement
   {
     var step = step
     if let inner = step.codeSteps {

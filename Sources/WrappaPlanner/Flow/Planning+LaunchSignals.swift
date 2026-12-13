@@ -9,8 +9,8 @@ import WrappaSyntax
 // - docs/building/planning.md § "Its schema"
 extension Planning {
   /// A launch's `RUN`, process, signal or `EDIT` node, planned; nil for another keyword.
-  mutating func launchProcessOrSignal(_ keyword: Keyword, _ node: BoundNode) async
-    -> [PlannedStep]?
+  mutating func launchProcessOrSignal(_ keyword: Keyword, _ node: BoundStatement) async
+    -> [PlannedStatement]?
   {
     switch keyword.name {
     case "RUN":
@@ -35,7 +35,7 @@ extension Planning {
   /// `START` in a launch: its command as a `RUN`'s is, with its programs, its `AS` name,
   /// and no `alive`, as what's alive is known only as the launch runs
   /// (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
-  mutating func launchStart(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchStart(_ node: BoundStatement) async -> PlannedStatement? {
     guard var step = await launchStep(node, "START") else { return nil }
     step.asName = node.syntax.asName?.literal.flatMap(planName)
     if let name = step.asName { flow.launchStarted.insert(name) }
@@ -44,7 +44,7 @@ extension Planning {
 
   /// `STOP`, `WAIT` or `UNMOUNT` in a launch: the process or mount it names, which it's
   /// given only if it's alive when reached; one that isn't does nothing.
-  mutating func launchProcessEnd(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
+  mutating func launchProcessEnd(_ node: BoundStatement, _ keyword: String) -> PlannedStatement? {
     guard let written = node.syntax.firstPlainWord?.literal, let name = planName(written) else {
       return nil
     }
@@ -58,7 +58,7 @@ extension Planning {
   /// takes one, first (docs/wrapp/states-and-signals.md § "Arming a signal"). False
   /// when one's wrong, which is reported.
   mutating func checkLaunchStepSignals(
-    _ keyword: String, _ options: [PlannedStep.Option], at location: SourceLocation
+    _ keyword: String, _ options: [PlannedStatement.Option], at location: SourceLocation
   ) -> Bool {
     var good = true
     for option in options {
@@ -94,7 +94,7 @@ extension Planning {
   /// `SIGNAL` in a launch: declared as anywhere, but the launch's own, armed afresh when
   /// the launch reaches it, so not among the plan's `signals`; planned as a node the
   /// launcher reads (docs/building/planning.md § "Its schema").
-  mutating func launchSignal(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchSignal(_ node: BoundStatement) async -> PlannedStatement? {
     let id = declID(node.syntax.location)
     await planSignal(node)
     let key = Self.signalKey(id)
@@ -115,21 +115,21 @@ extension Planning {
   /// A signal as a launch's node: `SIGNAL` named by its first argument, with its data's
   /// `schema`, and its `PARAM`s, its `ON` line (its watcher, or `MANUAL TRIGGER`) and its
   /// `FIELD`s in its `body`.
-  func launchSignalNode(_ decl: SignalDecl) -> PlannedStep {
-    var step = PlannedStep(
+  func launchSignalNode(_ decl: SignalDecl) -> PlannedStatement {
+    var step = PlannedStatement(
       keyword: "SIGNAL", options: [], arguments: [["value": .string(decl.name)]], at: decl.at,
       via: decl.context.expansion.via)
     step.schema = decl.schema
-    var body: [PlannedStep] = []
+    var body: [PlannedStatement] = []
     for param in decl.params {
-      var node = PlannedStep(
+      var node = PlannedStatement(
         keyword: "PARAM", options: [], arguments: [["value": .string(param.name)]],
         at: param.at ?? decl.at, via: step.via)
       if param.isProcess { node.schema = Schema.handle(.process).json }
       node.value = param.value.flatMap { tagged($0) }
       body.append(node)
     }
-    var on = PlannedStep(
+    var on = PlannedStatement(
       keyword: "ON", options: [], arguments: [], at: decl.onAt ?? decl.at, via: step.via)
     if let planned = decl.planned {
       on.launchFields["watcher"] = launchWatcherJSON(planned)
@@ -141,7 +141,7 @@ extension Planning {
     }
     body.append(on)
     for field in decl.fields {
-      var node = PlannedStep(
+      var node = PlannedStatement(
         keyword: "FIELD", options: [], arguments: [["value": .string(field.name)]],
         at: field.at ?? decl.at, via: step.via)
       node.schema = field.schema.json
@@ -196,7 +196,7 @@ extension Planning {
   }
 
   /// The signals declared outside the launch that it named, as nodes.
-  var launchOutsideSignals: [PlannedStep] {
+  var launchOutsideSignals: [PlannedStatement] {
     flow.launchOutside.compactMap { signals.decls[$0] }.map(launchSignalNode)
   }
 
@@ -204,7 +204,7 @@ extension Planning {
 
   /// What a launch's `ON` listens to, and the signal it hears, if it's one; nil when it's
   /// wrong, which is reported.
-  mutating func launchListens(_ node: BoundNode, _ keyword: Keyword) async
+  mutating func launchListens(_ node: BoundStatement, _ keyword: Keyword) async
     -> (JSONValue, DeclID?)?
   {
     let syntax = node.syntax
@@ -274,7 +274,7 @@ extension Planning {
   /// which may hold anything a launch runs but an `ON`, planned as the launch's nodes; it
   /// listens from its line until the launch ends
   /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
-  mutating func launchOn(_ node: BoundNode, _ keyword: Keyword) async -> PlannedStep? {
+  mutating func launchOn(_ node: BoundStatement, _ keyword: Keyword) async -> PlannedStatement? {
     let syntax = node.syntax
     if let held = holdLaunchOn(node, keyword) { return held }
     flow.launchListenHandler = nil
@@ -283,7 +283,7 @@ extension Planning {
     let saved = scope.heard
     scope.heard = heard.map { ($0, .reached([:])) }
     defer { scope.heard = saved }
-    var options: [PlannedStep.Option] = []
+    var options: [PlannedStatement.Option] = []
     var good = true
     if let option = Self.option("when", of: syntax), case .word(let word)? = option.value {
       if let when = tagged(value(of: word)) {
@@ -312,13 +312,13 @@ extension Planning {
   /// `TRIGGER` in a launch: its signal by its name, and each field of its data as an
   /// option, tagged, defaults filled in, checked against the signal's fields as a build's
   /// is (docs/wrapp/instructions.md § "TRIGGER").
-  mutating func launchTrigger(_ node: BoundNode) -> PlannedStep? {
+  mutating func launchTrigger(_ node: BoundStatement) -> PlannedStatement? {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,
       let decl = manualSignal(name, at: word.location, line: syntax.location),
       let data = triggerData(syntax, decl)
     else { return nil }
-    var options: [PlannedStep.Option] = []
+    var options: [PlannedStatement.Option] = []
     for field in decl.fields {
       guard let value = data[field.name], let tagged = tagged(value, kind: field.schema) else {
         return nil

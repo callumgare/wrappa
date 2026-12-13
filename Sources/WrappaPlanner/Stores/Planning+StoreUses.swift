@@ -123,7 +123,7 @@ extension Planning {
   /// docs/wrapp/stores.md § "A returned store" - a `RETURN STORE` must give `--key`,
   /// and one without fails `lint` wherever it is, its instruction used or not.
   mutating func checkReturnedStoreKeys() {
-    func walk(_ nodes: [BoundNode]) {
+    func walk(_ nodes: [BoundStatement]) {
       for node in nodes {
         if let made = node.returned, made.name == "STORE", KindOptions(node.syntax)["key"] == nil {
           problems.append(

@@ -133,7 +133,7 @@ extension Builder {
   /// build while it runs ends it, and fails the build naming the signal
   /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func runStep(
-    _ given: PlannedStep, step: BuildStep, in tree: (stage: Int, contents: URL),
+    _ given: PlannedStatement, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages
   ) async throws {
     let (stage, contents) = tree
@@ -146,7 +146,7 @@ extension Builder {
     try await checkSignals(bus)
     // docs/extensions/extension-points.md § "Which one is used" - an unpacker decided
     // when built is decided before the step starts, where its archive can be had.
-    let planned: PlannedStep
+    let planned: PlannedStatement
     do {
       planned = try await decidedFirst(given, step: step, work: run.work, built: built)
     } catch let cancelled as CancellationError {
@@ -224,7 +224,7 @@ extension Builder {
   /// A step's `statement-started`: the step, its line as planned, and the registered
   /// handlers that take
   /// part in it, by name (docs/wrapp/states-and-signals.md § "The builder's events").
-  func startedFields(_ planned: PlannedStep, step: BuildStep) -> [String: JSONValue] {
+  func startedFields(_ planned: PlannedStatement, step: BuildStep) -> [String: JSONValue] {
     // Its line as planned, an unpacker decided when built in it.
     var step = step
     step.planned = planned.text
@@ -240,7 +240,7 @@ extension Builder {
   /// `restored`, and the lasting triggers before it replayed
   /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func restoredStep(
-    _ planned: PlannedStep, step: BuildStep, run: StageRun, built: BuiltStages
+    _ planned: PlannedStatement, step: BuildStep, run: StageRun, built: BuiltStages
   )
     async -> [PlannedArming]
   {

@@ -11,8 +11,10 @@ extension Planning {
   }
 
   /// Its options, each value tagged; nil when one fails.
-  mutating func launchOptions(_ node: BoundNode, runners: Bool = false) -> [PlannedStep.Option]? {
-    var options: [PlannedStep.Option] = []
+  mutating func launchOptions(_ node: BoundStatement, runners: Bool = false) -> [PlannedStatement
+    .Option]?
+  {
+    var options: [PlannedStatement.Option] = []
     var failed = false
     for option in node.options {
       // docs/extensions/extension-points.md § "Its options" - a RUN's or START's options
@@ -47,7 +49,7 @@ extension Planning {
   /// A launch's `CONST`, `STATE` or `SET`: a node the app runs, with its `value`; what it
   /// declares is the launch's own, read below it in the launch, known when planned at the
   /// launch's top, read when reached in a block.
-  mutating func launchDeclaration(_ node: BoundNode, _ keyword: String) -> PlannedStep? {
+  mutating func launchDeclaration(_ node: BoundStatement, _ keyword: String) -> PlannedStatement? {
     let syntax = node.syntax
     guard let name = Self.name(of: syntax), let options = launchOptions(node) else { return nil }
     var value = syntax.assignment.map { evaluate($0) }
@@ -96,7 +98,7 @@ extension Planning {
         scope.states[id] = Scope.StateSlot(schema: schema, value: .reached(["read": "launch"]))
       }
     }
-    var planned = PlannedStep(
+    var planned = PlannedStatement(
       keyword: keyword, options: options,
       arguments: [
         ["value": .string(keyword == "CONST" ? scope.readPrefix + name : stateLaunchName(name))]
@@ -110,7 +112,7 @@ extension Planning {
 
   /// A step in a launch (`RUN`, `START`), its values tagged: a raw command's read parts too, the
   /// command itself staying `{"command": […]}`.
-  mutating func launchStep(_ node: BoundNode, _ keyword: String) async -> PlannedStep? {
+  mutating func launchStep(_ node: BoundStatement, _ keyword: String) async -> PlannedStatement? {
     let isCommand = keyword == "RUN" || keyword == "START"
     guard let options = launchOptions(node, runners: isCommand) else { return nil }
     var arguments: [JSONValue] = []
@@ -145,7 +147,7 @@ extension Planning {
       guard let found = await planTypeMounts("RUN", node) else { return nil }
       typed = found
     }
-    var planned = PlannedStep(
+    var planned = PlannedStatement(
       keyword: keyword, options: options, arguments: arguments, at: node.syntax.location,
       via: expansion.via)
     if isCommand {
@@ -166,7 +168,7 @@ extension Planning {
   /// A first word or `--uses` that reads a value known only when reached isn't known
   /// here: the launcher works it out, and looks for it, when it reaches the step.
   static func launchPrograms(
-    _ parts: [WrappaExtensionKit.RawCommand.Part], options: [PlannedStep.Option]
+    _ parts: [WrappaExtensionKit.RawCommand.Part], options: [PlannedStatement.Option]
   ) -> [WrittenProgram] {
     // A value known only when reached stands as a character no command holds, quoted where
     // it stands, so a first word holding it is seen to be unknown.

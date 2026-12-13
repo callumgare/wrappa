@@ -82,7 +82,7 @@ extension KeyWorker {
 
   /// What's alive beside a node, as its key holds it: each process's node, and each
   /// mount's description; nil when a mount's isn't known yet.
-  func aliveInputs(_ node: PlannedStep) -> [JSONValue]? {
+  func aliveInputs(_ node: PlannedStatement) -> [JSONValue]? {
     var alive: [JSONValue] = []
     for entry in node.alive ?? [] {
       switch entry.kind {
@@ -99,7 +99,7 @@ extension KeyWorker {
   /// checksum, a download's hash, another stage's last key, or a store's use. Nil when it
   /// isn't known yet; `.some(nil)` for nothing to add.
   func addSource(
-    _ source: String, _ node: PlannedStep, contents: URL?, uses: inout [String: Bool]
+    _ source: String, _ node: PlannedStatement, contents: URL?, uses: inout [String: Bool]
   ) async -> JSONValue?? {
     let checksum = node.options.first { $0.name == "checksum" }?.value?.stringValue
     let lower = source.lowercased()
@@ -144,7 +144,7 @@ extension KeyWorker {
   }
 
   /// A mount's source in its key; a store's is in its `stores`.
-  func mountSource(_ mount: MountSpec, _ node: PlannedStep, uses: inout [String: Bool])
+  func mountSource(_ mount: MountSpec, _ node: PlannedStatement, uses: inout [String: Bool])
     -> JSONValue??
   {
     if let (store, _) = mount.storeSource {
@@ -192,7 +192,7 @@ extension KeyWorker {
   /// What a command may read outside the tree, as it could read any of it: every allowed
   /// path, by its hash, and every input's path, by its fingerprint, whether or not the
   /// command names it (docs/building/layers.md § "What a source adds to a key").
-  func pathsReadByCommand(_ node: PlannedStep) -> [JSONValue] {
+  func pathsReadByCommand(_ node: PlannedStatement) -> [JSONValue] {
     guard ["RUN", "START"].contains(node.keyword) else { return [] }
     var found = allowedPaths()
     for path in plan.inputAccess.paths.sorted() where path != "*" {
@@ -205,7 +205,7 @@ extension KeyWorker {
   /// Whether a node mounts a session store writable, or puts one in place for the steps
   /// beside it: what it writes there is gone by the next build, so it's never restored
   /// (docs/building/layers.md § "Build layers" - a step that writes a session store).
-  func writesSessionStore(_ node: PlannedStep) -> Bool {
+  func writesSessionStore(_ node: PlannedStatement) -> Bool {
     Self.mounts(of: node).contains { mount in
       guard mount.kind == .store, !mount.snapshot, let (name, _) = mount.storeSource,
         let store = node.stores[name]
@@ -268,7 +268,7 @@ extension KeyWorker {
   /// interpreter; with the programs as resolved, a script's interpreter found. Nil when an
   /// interpreter isn't known yet.
   func programInputs(
-    _ node: PlannedStep, before parent: String, index: Int, position: Int, contents: URL?
+    _ node: PlannedStatement, before parent: String, index: Int, position: Int, contents: URL?
   ) -> ([JSONValue], [ResolvedProgram]?)? {
     guard var programs = node.programs else { return ([], nil) }
     var inputs: [JSONValue] = []

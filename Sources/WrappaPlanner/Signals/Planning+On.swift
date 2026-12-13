@@ -6,7 +6,7 @@ import WrappaValues
 extension Planning {
   /// An `ON` reached: it listens from here to its stage's end
   /// (docs/wrapp/instructions.md § "ON").
-  mutating func planOn(_ node: BoundNode, _ keyword: Keyword) async {
+  mutating func planOn(_ node: BoundStatement, _ keyword: Keyword) async {
     let syntax = node.syntax
     var listener = ActiveListener(
       hears: .inline, node: node, owner: stage, context: signalContext)
@@ -127,7 +127,7 @@ extension Planning {
 
   /// A build's `ON` body's nodes as the build runs them: an `IF` whose condition is known
   /// decided here, others kept, every value tagged.
-  mutating func compiledNodes(_ nodes: [BoundNode]) -> [ListenerNode] {
+  mutating func compiledNodes(_ nodes: [BoundStatement]) -> [ListenerNode] {
     var compiled: [ListenerNode] = []
     for node in nodes where node.isWellFormed {
       switch node.syntax.keyword.uppercased() {
@@ -164,7 +164,7 @@ extension Planning {
         // docs/wrapp/states-and-signals.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs, an IF with what it decided.
         let decision = IfDecision(
-          statement: PlannedStatement(
+          statement: .planned(
             keyword: "IF", written: writtenLine(node), at: node.syntax.location,
             via: expansion.via),
           branches: conditions.count, lastIsElse: conditions.last! == nil)
@@ -183,7 +183,7 @@ extension Planning {
         else { continue }
         compiled.append(
           .statement(
-            PlannedStatement(
+            .planned(
               keyword: "TRIGGER", written: writtenLine(node), at: node.syntax.location,
               via: expansion.via)))
         compiled.append(
@@ -218,7 +218,7 @@ extension Planning {
 
   /// A step reached: counted, given what the run order reached before it, and the states
   /// each `ON` hearing moments reads, at their values while it runs.
-  mutating func countStep(_ step: inout PlannedStep) {
+  mutating func countStep(_ step: inout PlannedStatement) {
     signals.counter += 1
     step.before = signals.pending
     signals.pending = []

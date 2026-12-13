@@ -5,7 +5,7 @@ import WrappaSyntax
 /// into its slots, with what binding found wrong. It's what `lint` checks and `plan` plans.
 /// See docs/implementation-notes.md § "The parser and the planner".
 package struct BoundTree: Sendable {
-  package var nodes: [BoundNode]
+  package var nodes: [BoundStatement]
   /// What binding found wrong, in the order found.
   package var problems: [Problem]
   package var warnings: [Problem]
@@ -15,7 +15,7 @@ package struct BoundTree: Sendable {
 }
 
 /// One node, bound.
-package struct BoundNode: Sendable {
+package struct BoundStatement: Sendable {
   /// What a node is.
   package enum Meaning: Sendable {
     /// A keyword of the language, or a code instruction's.
@@ -48,9 +48,9 @@ package struct BoundNode: Sendable {
   /// The form its words were read by, when its keyword is known.
   package var form: KeywordForm?
   /// Its body's nodes, or nil when it opens none.
-  package var body: [BoundNode]?
+  package var body: [BoundStatement]?
   /// The bodies of its further branches (`ELSE IF`, `ELSE`), in order.
-  package var branches: [[BoundNode]]
+  package var branches: [[BoundStatement]]
   /// Whether binding found nothing wrong with the node itself (its body aside).
   package var isWellFormed: Bool
 }

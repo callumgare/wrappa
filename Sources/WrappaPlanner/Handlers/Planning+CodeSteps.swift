@@ -14,7 +14,7 @@ extension Planning {
   /// use's file names it.
   mutating func codeStep(
     _ step: JSONValue, index: Int, of useName: String, definition: Definition, asName: String?
-  ) -> BoundNode? {
+  ) -> BoundStatement? {
     let at = expansion.uses.last ?? SourceLocation(file: fileName, line: 1, column: 1)
     guard var instruction = step["instruction"]?.stringValue?.uppercased(), !instruction.isEmpty
     else {
@@ -244,7 +244,7 @@ extension Planning {
   mutating func executeStep(
     _ step: JSONValue, useName: String, handler: PlannedHandler, values: inout CodeUseValues,
     definition: Definition
-  ) async -> PlannedStep? {
+  ) async -> PlannedStatement? {
     let at = expansion.uses.last!
     let needs = step["needs"] ?? [:]
     // docs/extensions/extension-protocol.md § "At launch" - only a launch's use is sent
@@ -303,7 +303,7 @@ extension Planning {
       if values.pathUnknowns.contains(text) { entry = entry.setting("path", true) }
       recorded.append(entry)
     }
-    var planned = PlannedStep(
+    var planned = PlannedStatement(
       keyword: useName, options: [], arguments: [], at: at, via: expansion.via)
     planned.handler = handler
     planned.execute = PlannedExecute(
@@ -327,9 +327,9 @@ extension Planning {
   /// Declared calls, each planned in order, and as declared: nil when one can't be, which
   /// is reported.
   mutating func plannedCalls(_ given: [JSONValue], useName: String, definition: Definition)
-    async -> (calls: [PlannedStep], declared: [DeclaredCall])?
+    async -> (calls: [PlannedStatement], declared: [DeclaredCall])?
   {
-    var calls: [PlannedStep] = []
+    var calls: [PlannedStatement] = []
     var declared: [DeclaredCall] = []
     for (index, call) in given.enumerated() {
       guard
@@ -352,7 +352,7 @@ extension Planning {
   /// the stage's, and nothing it does to what's alive or the run order kept.
   mutating func plannedCall(
     _ call: JSONValue, index: Int, useName: String, definition: Definition
-  ) async -> [PlannedStep]? {
+  ) async -> [PlannedStatement]? {
     let problemsBefore = problems.count
     guard let bound = codeStep(call, index: index, of: useName, definition: definition, asName: nil)
     else { return nil }
@@ -373,7 +373,7 @@ extension Binder {
   /// One line a code instruction's answer gives, bound as a line of a `REGISTER
   /// INSTRUCTION` block's body is: what binding found wrong with it, and the node.
   static func bindStep(_ node: Node, instructions: [String: CustomInstruction]) -> (
-    BoundNode, [Problem]
+    BoundStatement, [Problem]
   ) {
     var binder = Binder(custom: instructions, usesModules: false)
     var frame = Frame(context: .handler)

@@ -1,7 +1,7 @@
 import WrappaCoreInstructions
 import WrappaExtensionKit
 
-extension PlannedStep {
+extension PlannedStatement {
   /// Its text as planned, as its layer key holds it: its keyword, options and arguments,
   /// every value worked out, but not where it was written; a download's mirrors left out,
   /// as its checksum is in the key (docs/building/layers.md § "Build layers",
@@ -337,7 +337,7 @@ extension PlannedLaunch {
   }
 }
 
-extension PlannedStep {
+extension PlannedStatement {
   /// The stage an `ADD stage://<stage>/…` step adds from, by its name in the plan.
   public var stageAddedFrom: String? {
     guard keyword == "ADD", let source = arguments.first?.stringValue,
@@ -363,7 +363,7 @@ extension PlannedStep {
 
   /// The steps that are part of it: an execute step's calls, a code instruction's use's
   /// steps, and what handles it: a command runner's steps, a scheme's calls.
-  var parts: [PlannedStep] {
+  var parts: [PlannedStatement] {
     (execute?.calls ?? []) + (codeSteps ?? []) + handledBy.flatMap { $0.steps + $0.calls }
   }
 }

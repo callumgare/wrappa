@@ -25,7 +25,7 @@ extension Builder {
   /// decided when built; nil for wrappa's own. It's handed the archive in the step's
   /// temporary folder, and must unpack something where it's told.
   func unpackLevel(
-    _ planned: PlannedStep, archive: URL, level: Int, mount: String?, at place: HandlingPlace
+    _ planned: PlannedStatement, archive: URL, level: Int, mount: String?, at place: HandlingPlace
   ) async throws -> UnpackedByHandler? {
     var found = planned.handledBy.first {
       $0.point == .unpacker && $0.level == level && $0.url == mount
@@ -80,7 +80,7 @@ extension Builder {
   /// program says it's its own; nil for wrappa's own. A chosen block's checks, kept from
   /// planning, fail the step now; a chosen program is asked `describe`.
   func decide(
-    _ planned: PlannedStep, level: Int, archive: URL, named: String? = nil, stepTemp: String,
+    _ planned: PlannedStatement, level: Int, archive: URL, named: String? = nil, stepTemp: String,
     at location: SourceLocation
   ) async throws -> PlannedHandling? {
     let name = named ?? archive.lastPathComponent
@@ -115,7 +115,7 @@ extension Builder {
   ) async throws -> PlannedHandling {
     let values = candidate.values[level] ?? [:]
     let destination = values["destination"]?.stringValue ?? ""
-    var steps: [PlannedStep]
+    var steps: [PlannedStatement]
     if let handler = candidate.handler {
       guard let implementation = handler.implementation else {
         throw ExecuteFailed("the unpacker \(candidate.by)'s handler wasn't read")
@@ -193,8 +193,8 @@ extension Builder {
   /// checksum pins (downloaded now into the download cache, where the step finds it), a
   /// file of the Mac's, or another stage's. The step is given it, so `statement-started` names
   /// it.
-  func decidedFirst(_ planned: PlannedStep, step: BuildStep, work: URL, built: BuiltStages)
-    async throws -> PlannedStep
+  func decidedFirst(_ planned: PlannedStatement, step: BuildStep, work: URL, built: BuiltStages)
+    async throws -> PlannedStatement
   {
     guard var candidates = planned.candidates,
       candidates.contains(where: { $0.levels.contains(0) }),

@@ -10,7 +10,7 @@ import WrappaRuntime
 // answered as it goes (docs/extensions/executable-handlers.md § "When it's built").
 extension Builder {
   func runExecute(
-    _ planned: PlannedStep, _ execute: PlannedExecute, context: BuildStepContext,
+    _ planned: PlannedStatement, _ execute: PlannedExecute, context: BuildStepContext,
     at place: ExecutePlace, lines: LastLines, runner: RunnerWork? = nil,
     typeMount: TypeMountWork? = nil
   ) async throws {
@@ -325,7 +325,7 @@ extension Builder {
   /// A declared call, run as wrappa planned it, part of its step: answered `ok`, or
   /// `ok: false` with its error and its last lines
   /// (docs/extensions/extension-protocol.md § "`call`: running an instruction").
-  func runCall(_ nodes: [PlannedStep], index: Int, at place: ExecutePlace) async -> [String:
+  func runCall(_ nodes: [PlannedStatement], index: Int, at place: ExecutePlace) async -> [String:
     JSONValue]
   {
     let lines = LastLines()

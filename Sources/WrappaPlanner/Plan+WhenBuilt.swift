@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-extension PlannedStep {
+extension PlannedStatement {
   /// An execute step's needs as its key holds them: each download's `headers` left out,
   /// as they say how it's fetched, not what, as an `ADD`'s mirrors do
   /// (docs/extensions/extension-protocol.md § "A download's headers").
@@ -29,7 +29,7 @@ extension PlannedHandling {
     var json = self.json.objectValue ?? [:]
     json["by"] = nil
     // A path scheme's download's own downloads' headers, as an execute step's.
-    if let needs = json["needs"] { json["needs"] = PlannedStep.keyNeeds(needs) }
+    if let needs = json["needs"] { json["needs"] = PlannedStatement.keyNeeds(needs) }
     if point == .mountType {
       json["place"] = .array(place.map(\.keyNode))
       json["remove"] = .array(remove.map(\.keyNode))
@@ -47,8 +47,8 @@ extension PlannedHandling {
   package static func answeredWhenBuilt(
     _ answered: [JSONValue], handler: PlannedHandler, access: Access, folder: URL,
     at location: SourceLocation
-  ) throws(HandlerAnswerProblem) -> [PlannedStep] {
-    try answered.map { (answer) throws(HandlerAnswerProblem) -> PlannedStep in
+  ) throws(HandlerAnswerProblem) -> [PlannedStatement] {
+    try answered.map { (answer) throws(HandlerAnswerProblem) -> PlannedStatement in
       guard let input = answer["execute"] else {
         throw HandlerAnswerProblem(
           "its describe, asked as the step was built, answered a step that isn't an execute "
@@ -65,7 +65,7 @@ extension PlannedHandling {
             + "only fs-access and network-access may be then")
       }
       let needs = try checkedWhenBuilt(given, access: access, folder: folder)
-      var step = PlannedStep(keyword: "", options: [], arguments: [], at: location, via: [])
+      var step = PlannedStatement(keyword: "", options: [], arguments: [], at: location, via: [])
       step.execute = PlannedExecute(
         input: input, label: answer["label"]?.stringValue, needs: needs, calls: [],
         process: false, ready: false, stop: nil, unknowns: [])

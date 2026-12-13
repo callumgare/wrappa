@@ -314,7 +314,7 @@ extension Planning {
   /// and asked its signature already; one whose line failed is registered with no
   /// definition, so its uses aren't reported again
   /// (docs/extensions/extension-points.md § "REGISTER").
-  mutating func planCodeRegister(_ node: BoundNode) {
+  mutating func planCodeRegister(_ node: BoundStatement) {
     let syntax = node.syntax
     if declaresInLoop("REGISTER INSTRUCTION", at: syntax.location) { return }
     guard let name = syntax.firstPlainWord?.literal else { return }

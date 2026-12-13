@@ -182,7 +182,7 @@ struct Builder {
   }
 
   func run(
-    _ planned: PlannedStep, step: BuildStep, contents: URL, work: URL,
+    _ planned: PlannedStatement, step: BuildStep, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
     bus: SignalBus? = nil, lines given: LastLines? = nil, call: String? = nil,

@@ -164,7 +164,7 @@ struct PlanReader {
       // a mount type's with the type's name.
       let name = made.typeName ?? ""
       let ownHandler = made.handler
-      func provided(_ steps: inout [PlannedStep]) {
+      func provided(_ steps: inout [PlannedStatement]) {
         for index in steps.indices where steps[index].execute != nil {
           if let provider = Self.provider(point) { steps[index].execute?.provider = provider }
           steps[index].execute?.name = name
@@ -194,14 +194,15 @@ struct PlanReader {
   /// An execute step: its use's keyword is the last of its via
   /// (docs/building/planning.md § "Its schema").
   func executeStep(_ value: JSONValue, input: JSONValue, at: SourceLocation, via: [String])
-    throws -> PlannedStep
+    throws -> PlannedStatement
   {
     // docs/building/planning.md § "Its schema" - an execute step: its use's keyword is
     // the last of its via.
-    var step = PlannedStep(
+    var step = PlannedStatement(
       keyword: via.last ?? "",
       options: try array(value["options"] ?? [], "options").map {
-        PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
+        PlannedStatement.Option(
+          name: try string($0["name"], "an option's name"), value: $0["value"])
       },
       arguments: [], at: at, via: via)
     step.execute = PlannedExecute(
@@ -236,17 +237,18 @@ struct PlanReader {
     return step
   }
 
-  func step(_ value: JSONValue) throws -> PlannedStep {
+  func step(_ value: JSONValue) throws -> PlannedStatement {
     let (at, via) = try location(value["at"])
     if let input = value["execute"] {
       var step = try executeStep(value, input: input, at: at, via: via)
       step.written = value["written"]?.stringValue
       return step
     }
-    var step = PlannedStep(
+    var step = PlannedStatement(
       keyword: try string(value["keyword"], "keyword"),
       options: try array(value["options"], "options").map {
-        PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
+        PlannedStatement.Option(
+          name: try string($0["name"], "an option's name"), value: $0["value"])
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
     step.written = value["written"]?.stringValue
@@ -306,7 +308,7 @@ struct PlanReader {
 
   /// A launch's node: a step's, with what only a launch's has, its `RUN`'s programs as
   /// written and its declarations' schemas, its blocks' nodes read the same way.
-  func launchStep(_ value: JSONValue) throws -> PlannedStep {
+  func launchStep(_ value: JSONValue) throws -> PlannedStatement {
     var step = try step(value)
     step.launchPrograms = value["programs"]?.arrayValue
     step.schema = value["schema"]

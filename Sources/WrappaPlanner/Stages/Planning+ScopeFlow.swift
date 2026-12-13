@@ -60,7 +60,7 @@ extension Planning {
   /// The names a custom instruction's body declares with inherited scope, its nested uses'
   /// included, but the handle it returns.
   private func bodyDeclarations(
-    _ register: BoundNode, _ defined: NameTable, visiting: inout Set<DeclID>, file: Int
+    _ register: BoundStatement, _ defined: NameTable, visiting: inout Set<DeclID>, file: Int
   ) -> [String] {
     let body = register.body ?? []
     let defining = program.files[file]
@@ -78,7 +78,7 @@ extension Planning {
   }
 
   private func declarations(
-    in nodes: [BoundNode], _ defined: NameTable, visiting: inout Set<DeclID>, depth: Int,
+    in nodes: [BoundStatement], _ defined: NameTable, visiting: inout Set<DeclID>, depth: Int,
     file: Int
   ) -> [String] {
     guard depth <= Binder.deepest else { return [] }
@@ -132,7 +132,7 @@ extension Planning {
   /// The names a body's `RETURN`s give the handle they return, each with its kind where
   /// it can be told; `useKind` says what a use of an instruction returns.
   static func returnedNames(
-    _ nodes: [BoundNode], depth: Int, body: [BoundNode]? = nil,
+    _ nodes: [BoundStatement], depth: Int, body: [BoundStatement]? = nil,
     useKind: (String) -> String? = { _ in nil }
   ) -> [(String, String?)] {
     guard depth <= Binder.deepest else { return [] }
@@ -158,7 +158,8 @@ extension Planning {
   /// `STOP`, `WAIT`, `UNMOUNT` or `RETURN` names, declared above, or a `PARAM` of the
   /// block it's in (docs/wrapp/blocks-and-scope.md § "Finding a name").
   mutating func checkHandles(
-    _ keyword: Keyword, _ node: BoundNode, file: Int, names: inout NameTable, params: Set<String>
+    _ keyword: Keyword, _ node: BoundStatement, file: Int, names: inout NameTable,
+    params: Set<String>
   ) {
     let syntax = node.syntax
     var read: Word?

@@ -5,7 +5,7 @@ import WrappaSyntax
 
 // A use of one of wrappa's own instructions, planned as a step.
 extension Planning {
-  mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundNode)
+  mutating func planInstruction(_ instruction: any WrappaInstruction.Type, _ bound: BoundStatement)
     async
   {
     let stepsBefore = steps.count
@@ -40,7 +40,7 @@ extension Planning {
   }
 
   private mutating func planInstructionUse(
-    _ instruction: any WrappaInstruction.Type, _ bound: BoundNode
+    _ instruction: any WrappaInstruction.Type, _ bound: BoundStatement
   )
     async
   {
@@ -118,7 +118,7 @@ extension Planning {
   /// the step waiting for it: one written there, or one a registered scheme's path
   /// resolves to. False when it couldn't be, which was reported.
   private mutating func addsFromStagePlanned(
-    _ keyword: String, _ bound: BoundNode, written: Bool = false, resolved: PlannedUse? = nil
+    _ keyword: String, _ bound: BoundStatement, written: Bool = false, resolved: PlannedUse? = nil
   ) async -> Bool {
     guard keyword == "ADD" else { return true }
     if written {
@@ -138,7 +138,7 @@ extension Planning {
   /// A `RUN`'s or `START`'s command asked about: rewritten in its argument, and the steps
   /// of a runner that runs it itself. Nil when that fails, which is reported.
   private mutating func runCommandRunners(
-    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+    _ keyword: String, _ bound: BoundStatement, _ planned: inout PlannedUse
   ) async -> RunnerOutcome? {
     guard let index = planned.use.arguments.indices.last,
       let command = Self.buildCommand(planned.use.arguments[index]),
@@ -170,7 +170,7 @@ extension Planning {
   /// An `EDIT` of a registered editor's options, planned as its editor's steps: true when
   /// it was one, planned or reported.
   private mutating func planEdited(
-    _ bound: BoundNode, _ planned: inout PlannedUse, stageSources: [String: String]
+    _ bound: BoundStatement, _ planned: inout PlannedUse, stageSources: [String: String]
   ) async -> Bool {
     let node = bound.syntax
     guard let edited = await editorHandling(bound, &planned) else { return false }
@@ -192,7 +192,7 @@ extension Planning {
   /// wrappa's own are its instruction's: their handlings, and the options taken out, put
   /// back when the step is recorded. Nil when one fails, which is reported.
   private mutating func separateTypeMounts(
-    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+    _ keyword: String, _ bound: BoundStatement, _ planned: inout PlannedUse
   ) async -> (
     handlings: [PlannedHandling], options: [(InstructionUse.GivenOption, SourceLocation)]
   )? {
@@ -223,7 +223,7 @@ extension Planning {
   /// A `MOUNT` of a registered type: a node of its own, its place and remove steps under
   /// its `handled-by`, in place until its `UNMOUNT`.
   private mutating func recordTypeMount(
-    _ bound: BoundNode, _ planned: PlannedUse, _ mount: PlannedHandling
+    _ bound: BoundStatement, _ planned: PlannedUse, _ mount: PlannedHandling
   ) async {
     let node = bound.syntax
     guard checkMountsCollide([mount.writes], at: node.location) else { return }
@@ -244,7 +244,7 @@ extension Planning {
   /// wrappa's own, and none colliding. Nil when that fails, which is reported, or when
   /// it's a `MOUNT` of a registered type, recorded here.
   private mutating func planAllMounts(
-    _ keyword: String, _ bound: BoundNode, _ planned: inout PlannedUse
+    _ keyword: String, _ bound: BoundStatement, _ planned: inout PlannedUse
   ) async -> (
     typed: (handlings: [PlannedHandling], options: [(InstructionUse.GivenOption, SourceLocation)]),
     stageSources: [String: String]

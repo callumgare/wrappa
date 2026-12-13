@@ -187,7 +187,8 @@ extension Planning {
 
   /// Checks a body's nodes in order, adding what they declare.
   mutating func checkBody(
-    _ nodes: [BoundNode], file: Int, names: inout NameTable, params: Set<String>, topLevel: Bool
+    _ nodes: [BoundStatement], file: Int, names: inout NameTable, params: Set<String>,
+    topLevel: Bool
   ) {
     for node in nodes {
       checkNode(node, file: file, names: &names, params: params, topLevel: topLevel)
@@ -196,7 +197,7 @@ extension Planning {
 
   /// Checks one node: what it reads, then what it declares.
   mutating func checkNode(
-    _ node: BoundNode, file: Int, names: inout NameTable, params: Set<String>, topLevel: Bool
+    _ node: BoundStatement, file: Int, names: inout NameTable, params: Set<String>, topLevel: Bool
   ) {
     let syntax = node.syntax
     let isModule = program.files[file].isModule
@@ -229,7 +230,8 @@ extension Planning {
 
   // swiftlint:disable:next function_body_length cyclomatic_complexity
   private mutating func checkKeyword(
-    _ keyword: Keyword, _ node: BoundNode, file: Int, names: inout NameTable, params: Set<String>,
+    _ keyword: Keyword, _ node: BoundStatement, file: Int, names: inout NameTable,
+    params: Set<String>,
     topLevel moduleTopLevel: Bool
   ) {
     let syntax = node.syntax

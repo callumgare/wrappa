@@ -10,7 +10,7 @@ public struct PlannedExecute: Sendable, Hashable {
   public var input: JSONValue
   public var label: String?
   public var needs: JSONValue
-  public var calls: [PlannedStep]
+  public var calls: [PlannedStatement]
   /// Whether it's the process a use run as one runs.
   public var process: Bool
   /// For a `START`: whether its work sends `ready`.
@@ -35,7 +35,7 @@ public struct PlannedExecute: Sendable, Hashable {
   package var provider: Provider = .instruction
 
   public init(
-    input: JSONValue, label: String?, needs: JSONValue, calls: [PlannedStep], process: Bool,
+    input: JSONValue, label: String?, needs: JSONValue, calls: [PlannedStatement], process: Bool,
     ready: Bool, stop: JSONValue?, unknowns: [JSONValue]
   ) {
     self.input = input
@@ -120,7 +120,7 @@ public struct AliveEntry: Sendable, Hashable {
 /// or a `TRY`'s own body.
 public struct PlannedBranch: Sendable, Hashable {
   public var condition: JSONValue?
-  public var body: [PlannedStep]
+  public var body: [PlannedStatement]
 }
 
 /// A registered handler that does part of a step, besides its own instruction: an
@@ -145,7 +145,7 @@ public struct PlannedHandling: Sendable, Hashable {
   /// The steps it takes part with, as its block or its `describe` gave them, part of this
   /// step. Their paths in the step's temporary folder start `/<step-temp>`, filled in when
   /// it runs (docs/building/planning.md § "Its schema" - `handled-by`).
-  public var steps: [PlannedStep]
+  public var steps: [PlannedStatement]
   /// A path scheme's download: the path in full, and what its handler said it needs.
   package var url: String?
   package var needs: JSONValue?
@@ -161,7 +161,7 @@ public struct PlannedHandling: Sendable, Hashable {
   /// A path scheme's program's download: the calls its `resolve` answered, planned, and
   /// each as declared, which its `download`'s calls are compared with and run from, as an
   /// execute step's are (docs/extensions/extension-protocol.md § "Resolving").
-  public var calls: [PlannedStep] = []
+  public var calls: [PlannedStatement] = []
   public var declared: [DeclaredCall] = []
   /// The stores and stages its needs reach, which its step gets as its own.
   package var stores: [String: PlannedStore] = [:]
@@ -169,8 +169,8 @@ public struct PlannedHandling: Sendable, Hashable {
   /// A mount type's: the steps that place the mount and those that remove it, in place of
   /// `steps`, and the paths in the tree they write (docs/extensions/extension-protocol.md
   /// § "Mount types").
-  public var place: [PlannedStep] = []
-  public var remove: [PlannedStep] = []
+  public var place: [PlannedStatement] = []
+  public var remove: [PlannedStatement] = []
   public var writes: [String] = []
   /// A mount type's: its name as registered, which its execute steps are sent; whether it
   /// replaces its target, which its place steps may then ask wrappa to set aside; and a
@@ -195,9 +195,9 @@ public struct PlannedHandling: Sendable, Hashable {
 
   /// Every step it takes part with: a mount type's place and remove steps, any other's
   /// steps.
-  package var allSteps: [PlannedStep] { point == .mountType ? place + remove : steps }
+  package var allSteps: [PlannedStatement] { point == .mountType ? place + remove : steps }
 
-  package init(point: Point, by: String, handler: PlannedHandler?, steps: [PlannedStep]) {
+  package init(point: Point, by: String, handler: PlannedHandler?, steps: [PlannedStatement]) {
     self.point = point
     self.by = by
     self.handler = handler
@@ -253,7 +253,7 @@ public struct UnpackCandidate: Sendable, Hashable {
   package var handler: PlannedHandler?
   /// A block's steps, planned for each level it could unpack, and what its checks found,
   /// which fail the step only if it's chosen.
-  package var steps: [Int: [PlannedStep]] = [:]
+  package var steps: [Int: [PlannedStatement]] = [:]
   package var problems: [Int: [String]] = [:]
   /// The levels of the step's `--unpack` it's a candidate for, from 0.
   package var levels: Set<Int> = []
@@ -286,10 +286,10 @@ public struct UnpackCandidate: Sendable, Hashable {
   }
 }
 
-extension PlannedStep {
+extension PlannedStatement {
   /// The step as it runs, its temporary folder's place in the plan, `/<step-temp>`, given
   /// as the folder it is (docs/building/planning.md § "Its schema" - `handled-by`).
-  package func replacingStepTemp(with folder: String) -> PlannedStep {
+  package func replacingStepTemp(with folder: String) -> PlannedStatement {
     func swap(_ value: JSONValue) -> JSONValue {
       switch value {
       case .string(let text):
@@ -315,7 +315,7 @@ extension PlannedStep {
   }
 }
 
-extension PlannedStep {
+extension PlannedStatement {
   /// The stores it and its parts reach, by the name each writes it under, its own first.
   var storesReached: [String: PlannedStore] {
     parts.reduce(into: stores) { found, part in

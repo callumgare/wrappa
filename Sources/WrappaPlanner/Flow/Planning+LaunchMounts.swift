@@ -15,7 +15,7 @@ extension Planning {
   /// when one is of wrappa's own types (`mount-type-not-at-launch`), or isn't a mount of
   /// a type written where it's planned (`wrong-kind`). One of a registered type is checked
   /// against its type as it's planned.
-  mutating func launchMountsAllowed(_ node: BoundNode, _ keyword: String) -> Bool {
+  mutating func launchMountsAllowed(_ node: BoundStatement, _ keyword: String) -> Bool {
     for value in Self.mountValues(node, keyword) {
       let problem: (check: String, message: String)?
       if let type = writtenMount(value, .launch)?.type {
@@ -33,7 +33,7 @@ extension Planning {
 
   /// A `MOUNT` in a launch: its type's place and remove steps, kept until its `UNMOUNT`
   /// or the launch's end (docs/wrapp/instructions.md § "MOUNT").
-  mutating func launchMount(_ node: BoundNode) async -> PlannedStep? {
+  mutating func launchMount(_ node: BoundStatement) async -> PlannedStatement? {
     guard let typed = await planTypeMounts("MOUNT", node) else { return nil }
     guard let mount = typed.first else {
       problems.append(

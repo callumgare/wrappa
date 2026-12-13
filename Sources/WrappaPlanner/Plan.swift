@@ -33,7 +33,7 @@ public struct Plan: Sendable {
   public var signals: [PlannedSignal] = []
   /// The target's `ON BUILD END` steps, in the order they run: last-registered first
   /// (docs/wrapp/instructions.md § "`ON BUILD END`").
-  public var buildEnd: [PlannedStep] = []
+  public var buildEnd: [PlannedStatement] = []
   /// What the run order reaches after the last end step: the triggers its `SET`s make.
   package var buildEndAfter: [PlannedPoint] = []
   /// With a target, the top level's statements, which run first without a tree, so it
@@ -48,7 +48,7 @@ public struct Plan: Sendable {
   public var space: PlannedSpace?
 
   /// Every step, in the run order.
-  public var steps: [PlannedStep] { stages.flatMap(\.steps) }
+  public var steps: [PlannedStatement] { stages.flatMap(\.steps) }
 
   /// With a target, the top level's statements; nil without one
   /// (docs/building/planning.md § "Its schema" - `top-level`).
@@ -82,7 +82,7 @@ public struct PlannedStage: Sendable {
   /// What it's built `FROM`: another stage, or a folder of the Mac's; `nil` for an empty
   /// tree.
   public var from: From?
-  public var steps: [PlannedStep]
+  public var steps: [PlannedStatement]
   /// What the run order reaches before the stage starts, and at its end, after its last
   /// step: triggers reported there, watchers armed.
   package var before: [PlannedPoint] = []
@@ -90,7 +90,7 @@ public struct PlannedStage: Sendable {
 
   /// Its statements in the run order: its nodes, and those worked out while planning
   /// where they were reached (docs/building/planning.md § "Its schema" - `statements`).
-  public var statements: [PlannedEntry] { PlannedEntry.list(steps, after: after) }
+  public var statements: [PlannedStatement] { PlannedStatement.listed(steps, after: after) }
 
   /// What a stage starts from (docs/wrapp/instructions.md § "STAGE").
   public enum From: Sendable, Hashable {
@@ -110,12 +110,30 @@ public struct PlannedStage: Sendable {
 
 /// A node as planned: in a build's stages a step as it will run, every value known; in a
 /// launch, every value tagged (docs/building/planning.md § "Its schema").
-public struct PlannedStep: Sendable, Hashable {
+public struct PlannedStatement: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
   /// Its line as written, continuation lines joined; a block's first line
   /// (docs/building/planning.md § "Its schema" - `written`).
   public var written: String?
+  /// When it takes effect: worked out while planning, run by the build, or run at
+  /// launch (docs/building/planning.md § "Its schema" - `when`).
+  public var when: When = .built
+  /// What an `IF` decided, or a `FOR`'s rounds, for one worked out while planning.
+  public var decided: String?
+  /// What a declaration or `SET` came to, when it isn't its expression as written, for
+  /// one worked out while planning; a `PARAM`'s value.
+  public var result: JSONValue?
+
+  /// When a statement takes effect.
+  public enum When: String, Sendable, Hashable {
+    /// Worked out while planning: nothing runs.
+    case planned
+    /// Run by the build.
+    case built
+    /// Run when the app is opened.
+    case launch
+  }
   /// Its options as written, each value read by its kind.
   public var options: [Option]
   /// Its arguments, as planned: paths in full.
@@ -126,7 +144,7 @@ public struct PlannedStep: Sendable, Hashable {
   /// written where it is.
   public var via: [String] = []
   /// A block's nodes: a `LAYER-HINT`'s, or a loop's in a launch.
-  public var body: [PlannedStep]?
+  public var body: [PlannedStatement]?
   /// An `IF`'s or a `TRY`'s branches, in a launch.
   public var branches: [PlannedBranch]?
   /// A loop's condition (`WHILE`, `UNTIL`), tagged.
@@ -206,7 +224,7 @@ public struct PlannedStep: Sendable, Hashable {
   /// A code instruction's use, not expanded: its program, as the app holds it, and its
   /// steps (docs/building/planning.md § "Its schema" - a code instruction's use).
   public var handler: PlannedHandler?
-  public var codeSteps: [PlannedStep]?
+  public var codeSteps: [PlannedStatement]?
   /// An execute step of a code instruction's use: what it asks the handler to do
   /// (docs/extensions/extension-protocol.md § "Statements").
   public var execute: PlannedExecute?
@@ -226,11 +244,11 @@ public struct PlannedStep: Sendable, Hashable {
   /// `TRIGGER` or a `MOUNT`, which aren't steps.
   /// docs/wrapp/instructions.md § "LAYER-HINT", § "MOUNT"
   /// docs/wrapp/states-and-signals.md § "The builder's events"
-  public var runnable: [PlannedStep] { executed.filter(\.isStep) }
+  public var runnable: [PlannedStatement] { executed.filter(\.isStep) }
 
   /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place
   /// their mounts but aren't steps.
-  package var executed: [PlannedStep] {
+  package var executed: [PlannedStatement] {
     if let codeSteps { return codeSteps.flatMap(\.executed) }
     if execute != nil { return [self] }
     return switch keyword {
@@ -244,6 +262,7 @@ public struct PlannedStep: Sendable, Hashable {
   /// (docs/wrapp/instructions.md § "MOUNT"), nor a code instruction's use, whose
   /// steps are.
   package var isStep: Bool {
+    if when == .planned { return false }
     if execute != nil { return true }
     return codeSteps == nil && !["MOUNT", "TRIGGER", "LAYER-HINT"].contains(keyword)
   }
@@ -258,14 +277,14 @@ public struct PlannedLaunch: Sendable, Hashable {
     case program(path: String, arguments: [JSONValue])
     /// A block's nodes, and each state the target has at the build's end, which the
     /// launch starts from.
-    case steps([PlannedStep], states: [String: JSONValue])
+    case steps([PlannedStatement], states: [String: JSONValue])
   }
 
   public var form: Form
   public var at: SourceLocation
   /// A block's signals declared outside it that it names, each as a `SIGNAL` node
   /// (docs/building/planning.md § "Its schema").
-  package var signals: [PlannedStep] = []
+  package var signals: [PlannedStatement] = []
   /// A block not planned yet, by its place in the planning's list: a launch starts from
   /// the build's end, so it's planned once the target is.
   package var block: Int?
@@ -282,7 +301,7 @@ public struct PlannedLaunch: Sendable, Hashable {
   }
 
   /// A block's nodes.
-  public var steps: [PlannedStep]? {
+  public var steps: [PlannedStatement]? {
     if case .steps(let steps, _) = form { steps } else { nil }
   }
 }

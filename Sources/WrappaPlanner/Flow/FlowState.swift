@@ -7,7 +7,7 @@ import WrappaSyntax
 struct Definition {
   /// Its name, upper case.
   var name: String
-  var node: BoundNode
+  var node: BoundStatement
   /// The file it's written in.
   var file: Int
   /// The names where it's defined, its own included.
@@ -65,7 +65,7 @@ struct HandleAlias: Equatable {
 /// A `LAUNCH` block reached by the build, planned once the target is, from the build's end
 /// (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block").
 struct PendingLaunch {
-  var node: BoundNode
+  var node: BoundStatement
   var file: Int
   var params: [String: Evaluated]
   /// The names at its line, for what a body it's in reads where it's defined.
@@ -111,7 +111,7 @@ struct FlowState {
   /// until it does, each where it was written (`HeldLaunchOn.id`, a placeholder's), and
   /// each planned once its signal is declared, by its placeholder's id.
   var heldLaunchOns: [HeldLaunchOn] = []
-  var plannedLaunchOns: [Int: PlannedStep] = [:]
+  var plannedLaunchOns: [Int: PlannedStatement] = [:]
   /// Each `REGISTER UNPACKER` and `REGISTER PATH-SCHEME` reached, by the order it was
   /// reached in, and how many have been, newest first.
   /// docs/extensions/extension-points.md § "Which one is used"
@@ -140,7 +140,7 @@ struct FlowState {
 /// An `ON SIGNAL` in a launch held for a code instruction's use to declare its signal: its
 /// node, the names it could read where it was written, and its placeholder's id.
 struct HeldLaunchOn {
-  var node: BoundNode
+  var node: BoundStatement
   var keyword: Keyword
   var name: String
   var names: NameTable

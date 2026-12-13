@@ -9,7 +9,7 @@ extension Planning {
   /// written in full; with each option's and argument's location. Options its signature
   /// doesn't have (a command runner's, an editor's, a signal's fields) are left out, and
   /// returned, for the plan to refuse once the instruction has been asked.
-  mutating func use(of bound: BoundNode) async -> PlannedUse? {
+  mutating func use(of bound: BoundStatement) async -> PlannedUse? {
     var options: [InstructionUse.GivenOption] = []
     var optionLocations: [SourceLocation] = []
     var arguments: [JSONValue] = []

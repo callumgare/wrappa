@@ -16,7 +16,7 @@ import WrappaSyntax
 /// knows from the plan.
 struct StageLayout {
   /// The nodes it runs, steps and `MOUNT`s, in order.
-  var nodes: [PlannedStep]
+  var nodes: [PlannedStatement]
   /// Whether a layer is kept after each node.
   var keepAfter: [Bool]
   /// Whether something's alive after each node: no layer is kept there, nor the links
@@ -35,19 +35,20 @@ struct StageLayout {
   /// step do.
   static let keepNone: Set<String> = ["ADD", "EDIT", "START", "STOP", "WAIT", "MOUNT", "UNMOUNT"]
 
-  init(_ steps: [PlannedStep]) {
-    var nodes: [PlannedStep] = []
+  init(_ steps: [PlannedStatement]) {
+    var nodes: [PlannedStatement] = []
     var inHint: [Bool] = []
     var hintEnds: [SourceLocation?] = []
     // What the run order reaches before a node the builder doesn't run (a TRIGGER, a
     // LAYER-HINT, a code instruction's use): reached before the next one it does, or at
     // the stage's end (docs/wrapp/states-and-signals.md § "The builder's events").
     var carry: [PlannedPoint] = []
-    func flatten(_ list: [PlannedStep]) -> [PlannedStep] {
-      var flat: [PlannedStep] = []
+    func flatten(_ list: [PlannedStatement]) -> [PlannedStatement] {
+      var flat: [PlannedStatement] = []
       for step in list {
         if step.keyword == "TRIGGER" {
-          carry += step.before
+          // The TRIGGER itself, after what was reached before it.
+          carry += step.before + [.statement(Self.reported(step))]
         } else if let codeSteps = step.codeSteps {
           // A code instruction's use runs its steps, each a node of its own
           // (docs/extensions/executable-handlers.md § "When it's built").
@@ -64,7 +65,7 @@ struct StageLayout {
     }
     for step in steps {
       if step.keyword == "LAYER-HINT" {
-        carry += step.before
+        carry += step.before + [.statement(Self.reported(step))]
         let inner = flatten(step.body ?? [])
         for (offset, node) in inner.enumerated() {
           nodes.append(node)
@@ -100,11 +101,19 @@ struct StageLayout {
     owedAtEnd = owed
   }
 
+  /// A node the builder doesn't run (a `TRIGGER`, a `LAYER-HINT`), as the statement it
+  /// reports where it's reached, worked out while planning
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
+  static func reported(_ node: PlannedStatement) -> PlannedStatement {
+    .planned(
+      keyword: node.keyword, written: node.written ?? node.keyword, at: node.at, via: node.via)
+  }
+
   /// Whether something's alive at the stage's end, which the end stops.
   var aliveAtEnd: Bool { aliveAfter.last ?? false }
 
   /// What's alive after a node: what was beside it, and what it starts or ends.
-  static func alive(after node: PlannedStep) -> [AliveEntry] {
+  static func alive(after node: PlannedStatement) -> [AliveEntry] {
     var alive = node.alive ?? []
     let name = node.arguments.first?.stringValue
     switch node.keyword {

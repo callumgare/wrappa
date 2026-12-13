@@ -164,7 +164,7 @@ extension Planning {
   /// use declares it.
   /// docs/wrapp/states-and-signals.md § "A code instruction's signals" - checked once
   /// the uses are planned, a launch's included
-  mutating func holdLaunchOn(_ node: BoundNode, _ keyword: Keyword) -> PlannedStep? {
+  mutating func holdLaunchOn(_ node: BoundStatement, _ keyword: Keyword) -> PlannedStatement? {
     guard keyword.name == "ON SIGNAL", hasCodeInstructions,
       let word = node.syntax.firstPlainWord, let name = word.literal
     else { return nil }
@@ -201,7 +201,7 @@ extension Planning {
       if let planned = await launchOn(held.node, held.keyword) {
         flow.plannedLaunchOns[held.id] = planned
       } else {
-        flow.plannedLaunchOns[held.id] = PlannedStep(
+        flow.plannedLaunchOns[held.id] = PlannedStatement(
           keyword: "", options: [], arguments: [], at: held.node.syntax.location)
       }
       scope.names = current
@@ -211,7 +211,7 @@ extension Planning {
 
   /// Puts each held `ON` in its placeholder's place, once the launch is planned; one still
   /// held names a signal nothing declared.
-  mutating func placeHeldLaunchOns(_ steps: [PlannedStep]) -> [PlannedStep] {
+  mutating func placeHeldLaunchOns(_ steps: [PlannedStatement]) -> [PlannedStatement] {
     for held in flow.heldLaunchOns {
       problems.append(
         Problem(
@@ -224,7 +224,7 @@ extension Planning {
     flow.heldLaunchOns = []
     let planned = flow.plannedLaunchOns
     flow.plannedLaunchOns = [:]
-    func place(_ steps: [PlannedStep]) -> [PlannedStep] {
+    func place(_ steps: [PlannedStatement]) -> [PlannedStatement] {
       steps.compactMap { step in
         if let id = step.launchFields["held-on"]?.numberValue {
           guard let on = planned[Int(id)], !on.keyword.isEmpty else { return nil }
@@ -271,7 +271,7 @@ extension Planning {
   /// each execute step may trigger the signals its use declared, by the handler's names
   mutating func attachCodeSignals(
     _ signals: JSONValue?, definition: Definition, useName: String,
-    launchSteps: inout [PlannedStep], from before: Int
+    launchSteps: inout [PlannedStatement], from before: Int
   ) {
     let declared = codeSignalRefs(signals, definition: definition, useName: useName)
     guard !declared.isEmpty else { return }

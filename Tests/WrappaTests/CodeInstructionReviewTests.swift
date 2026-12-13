@@ -10,7 +10,7 @@ import WrappaTestSupport
 // handler's signature is asked.
 @Suite struct CodeInstructionReviewTests {
   /// Every step and its code steps and calls, in order.
-  static func flattened(_ steps: [PlannedStep]) -> [PlannedStep] {
+  static func flattened(_ steps: [PlannedStatement]) -> [PlannedStatement] {
     steps.flatMap { step in
       [step] + flattened(step.codeSteps ?? []) + flattened(step.execute?.calls ?? [])
     }

@@ -7,7 +7,7 @@ import WrappaRuntime
 // What a node reads and writes, and how its key names its parts.
 extension KeyWorker {
   /// The stores a node mounts writable: a `store` mount's link, not a snapshot.
-  func writable(_ node: PlannedStep) -> Set<String> {
+  func writable(_ node: PlannedStatement) -> Set<String> {
     var found: Set<String> = []
     for mount in Self.mounts(of: node) where mount.kind == .store && !mount.snapshot {
       if let (name, _) = mount.storeSource, let store = node.stores[name] {
@@ -27,7 +27,7 @@ extension KeyWorker {
   /// What a node's tree has from files of the Mac's an `ADD` put there, after it. An
   /// `ADD` of anything else (a folder, a URL, another stage's path, an archive unpacked)
   /// may cover what's under its destination, so what's there is forgotten.
-  func addedFiles(_ node: PlannedStep, to added: [String: URL]) -> [String: URL] {
+  func addedFiles(_ node: PlannedStatement, to added: [String: URL]) -> [String: URL] {
     var added = added
     guard let destination = node.arguments.last?.stringValue else { return [:] }
     var isFolder: ObjCBool = false
@@ -52,7 +52,7 @@ extension KeyWorker {
   }
 
   /// A step's mounts: a `RUN`'s `--mount`s, a `MOUNT`'s own.
-  static func mounts(of node: PlannedStep) -> [MountSpec] {
+  static func mounts(of node: PlannedStatement) -> [MountSpec] {
     var values: [JSONValue] = []
     switch node.keyword {
     case "RUN", "START": values = node.options.filter { $0.name == "mount" }.compactMap(\.value)
