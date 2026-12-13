@@ -2,6 +2,7 @@ import Foundation
 import Testing
 import WineKit
 import WrappaExtensionKit
+import WrappaTestSupport
 
 @testable import WrappaWineHandlers
 
@@ -84,7 +85,7 @@ import WrappaExtensionKit
         try await Task.sleep(for: .milliseconds(25))
       }
     }
-    process.waitUntilExit()
+    let status = await awaitExit(process)
     let here = folder.resolvingSymlinksInPath().path
     #expect(asked.count == 3)
     #expect(asked.first == "download")
@@ -92,7 +93,7 @@ import WrappaExtensionKit
     let file = asked.last.map { URL(fileURLWithPath: $0) }
     #expect(file?.lastPathComponent == "thing.cab")
     #expect(file?.deletingLastPathComponent().resolvingSymlinksInPath().path == here)
-    #expect(process.terminationStatus == exits)
+    #expect(status == exits)
   }
 
   /// @see docs/modules/wine.md § "Signals" - exactly: WINE::CPU-IDLE [<duration>] (10 seconds by default) takes its duration as an argument

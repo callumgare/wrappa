@@ -174,11 +174,11 @@ final class FakeWine {
   func hasEnded(_ pid: pid_t) -> Bool {
     var status: Int32 = 0
     let reaped = waitpid(pid, &status, WNOHANG)
-    if reaped == pid {
-      started.removeAll { $0 == pid }
-      return true
-    }
-    return reaped < 0
+    // Once reaped (here or elsewhere) its id may name another process, so the deinit
+    // never signals or waits for it.
+    guard reaped == pid || reaped < 0 else { return false }
+    started.removeAll { $0 == pid }
+    return true
   }
 
   /// Waits a while for a program to end.

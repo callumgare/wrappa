@@ -13,6 +13,9 @@ public final class HandlerDriver: @unchecked Sendable {
   private let outputFolder: URL
   private var buffer: [UInt8] = []
   private var closed = false
+  /// Whether the handler's exit status has been taken: from then on its process id may
+  /// name another process, so it's never signalled or waited for again.
+  private var reaped = false
 
   /// Starts a program with arguments, its environment `PATH`, `HOME`, `TMPDIR` and
   /// `WRAPPA_PROTOCOL_FD`, plus `environment`.
@@ -78,9 +81,13 @@ public final class HandlerDriver: @unchecked Sendable {
 
   deinit {
     if !closed { close(socket) }
-    kill(pid, SIGKILL)
-    var status: Int32 = 0
-    waitpid(pid, &status, WNOHANG)
+    if !reaped {
+      // Unreaped, the id is still this handler's (a zombie's at worst), so the wait
+      // after SIGKILL is brief and takes only its status.
+      kill(pid, SIGKILL)
+      var status: Int32 = 0
+      while waitpid(pid, &status, 0) == -1 && errno == EINTR {}
+    }
     try? FileManager.default.removeItem(at: outputFolder)
   }
 
@@ -149,10 +156,14 @@ public final class HandlerDriver: @unchecked Sendable {
       var status: Int32 = 0
       let reaped = waitpid(pid, &status, WNOHANG)
       if reaped == pid {
+        self.reaped = true
         let signal = status & 0x7f
         return signal == 0 ? "\((status >> 8) & 0xff)" : "signal \(signal)"
       }
-      if reaped < 0 { return "gone" }
+      if reaped < 0 {
+        self.reaped = true
+        return "gone"
+      }
       // A process exiting can't be waited for any other way without a thread; this polls
       // its status, not a fixed sleep for something to happen.
       usleep(5000)
