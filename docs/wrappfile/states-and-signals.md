@@ -142,8 +142,9 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
   stage the build doesn't build at all (below) keeps its steps' numbers,
   so a step has the same number whether or not layers were restored.
 - **A code instruction's execute step** is a step of its own, its
-  `keyword` its use's instruction as the use's line names it
-  (`INSTALL-FONTS`, `FONTS::INSTALL`), and its `at` the use's line. The
+  `keyword` its [statement](../glossary.md#statement)'s instruction as the
+  statement's line names it (`INSTALL-FONTS`, `FONTS::INSTALL`), and its
+  `at` the statement's line. The
   calls its work makes are part of it, with no events of their own: their
   output is the step's
   ([extensions/executable-handlers.md § "When it's built"](../extensions/executable-handlers.md#when-its-built)).
@@ -596,7 +597,7 @@ STEAM::INSTALL --app=12345
   `STEAM::INSTALL` that declares it, and only `describe` declares it. So a
   signal name nothing in any Wrappfile declares, read through a module
   that registers a code instruction (or, for a name alone, in a file that
-  registers one itself), is held until the stage's uses are planned, its
+  registers one itself), is held until the stage's statements are planned, its
   `LAUNCH` block's included (an `ON SIGNAL` in a `LAUNCH` block may come
   above the use there that declares it, as at the top level): `plan`
   then fails at the read if no use declared it, and `lint`, where it can't
@@ -618,7 +619,7 @@ STEAM::INSTALL --app=12345
 
 An `ON` hears triggers from its line on, so it has to be reached before the
 process it watches starts. The signal is declared, then listened to, then
-armed with the process by the instruction that runs it:
+armed with the process by the statement that runs it:
 
 ```dockerfile
 SIGNAL copying
@@ -678,7 +679,7 @@ RUN --monitor-process=copying wine setup.exe
 
 ## Where `ON` can be written
 
-An `ON` takes effect from where it's reached, as every instruction does. It
+An `ON` takes effect from where it's reached, as every statement does. It
 only listens: it hears its signal's triggers from its line on, whenever the
 signal is armed, and never arms it. One with its watcher written in place is
 an unnamed signal with no parameters, armed from its line

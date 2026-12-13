@@ -120,7 +120,7 @@ What a build makes that the next build would make the same is kept as a
   `LAYER-HINT` [block](../glossary.md#block), whatever its steps are (`ADD`s alone included); at the end of a stage another is built or copied from;
   and after a `RUN` or an execute step; but not inside a `LAYER-HINT`
   block, and never while a started process is alive or a `MOUNT`'s mount in
-  place, when the next is kept at the first point after where nothing is. A code instruction whose steps are all instructions is
+  place, when the next is kept at the first point after where nothing is. A code instruction whose steps are all instruction steps is
   expanded, and each of its steps is layered as that instruction is, so an
   `ADD` among them keeps none.
 - **`LAYER-HINT` is a hint, not a promise**: it says its steps are worth one

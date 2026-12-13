@@ -20,7 +20,7 @@ RUN wine C:\setup\patch.exe /s
 STOP wineserver
 ```
 
-- **They're pairs of instructions, not blocks.** This is the escape hatch for
+- **They're pairs of [statements](../glossary.md#statement), not blocks.** This is the escape hatch for
   what a line of `RUN`s can't do, so it's the most flexible shape: a process
   can be stopped in one branch of an `IF` and later in another, and two
   lifetimes can overlap without one being inside the other, as the mount and

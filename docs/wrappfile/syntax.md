@@ -39,7 +39,7 @@ closing := "END", or a closing line the signature names (ELSE, ELSE IF, UNTIL)
 - **The parser knows nothing about any instruction except what its
   [signature](../glossary.md#signature) tells it**
   ([What a signature tells the parser](#what-a-signature-tells-the-parser)).
-  What a node *is* (an instruction, a field, a parameter) is
+  What a node *is* (a [statement](../glossary.md#statement), a field, a parameter) is
   its [context](../glossary.md#context)'s to say, not the syntax's
   ([blocks-and-scope.md](blocks-and-scope.md)).
 - **`=` and `AS` are the only infix words the grammar reserves.** Every
@@ -82,7 +82,7 @@ its use is one line of words
 
 Where a signature can't be had (a code instruction's program that's missing,
 or built for another Mac), `wrappa fmt` falls back to the indentation and
-says so, and `wrappa lint` reports the uses as unchecked rather than wrong
+says so, and `wrappa lint` reports the statements that use it as unchecked rather than wrong
 ([cli.md](../cli.md)).
 
 ## Words and quoting

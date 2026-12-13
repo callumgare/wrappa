@@ -71,7 +71,8 @@ APP --name=Drift --icon=Resources/drift.icns
 The words this spec, the CLI and the [Swift API](../swift-api.md) use each have one meaning,
 and are defined in [glossary.md](../glossary.md), the [Wrappfile
 language's](../glossary.md#wrappfile) among them: an
-[instruction](../glossary.md#instruction), a [node](../glossary.md#node) and
+[instruction](../glossary.md#instruction) and the
+[statement](../glossary.md#statement) that uses one, a [node](../glossary.md#node) and
 the [context](../glossary.md#context) that says what it is, a
 [step](../glossary.md#step), a [stage](../glossary.md#stage), the
 [top level](../glossary.md#top-level), a [target](../glossary.md#target) and

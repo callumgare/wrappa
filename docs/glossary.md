@@ -9,7 +9,7 @@ Swift API alike.
 | --- | --- | --- |
 | [Any path](#any-path) | Wrappfile language | A path wherever it is: in the app, the Mac's, or a scheme's |
 | [App](#app) | building | The macOS `.app` bundle a build makes |
-| [Argument](#argument) | Wrappfile language | A word given to an instruction that isn't an option |
+| [Argument](#argument) | Wrappfile language | A word given in a statement that isn't an option |
 | [Armed](#armed) | Wrappfile language | Of a signal: able to be triggered |
 | [Block](#block) | Wrappfile language | A node with a body, up to its `END` |
 | [Body](#body) | Wrappfile language | The nodes between a line that opens a body and its closing line |
@@ -35,7 +35,7 @@ Swift API alike.
 | [Host-relative path](#host-relative-path) | Wrappfile language | Somewhere to read from outside the app; relative to the Wrappfile's folder |
 | [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
 | [Input](#input) | Wrappfile language | A value a build is given from outside |
-| [Instruction](#instruction) | Wrappfile language | A node in a stage, a handler, a launch or an `ON`'s body |
+| [Instruction](#instruction) | Wrappfile language | What a statement does, named by its keyword: `ADD`, `RUN`, `IF`, a custom instruction |
 | [Keyword](#keyword) | Wrappfile language | The word a node starts with |
 | [Kind](#kind) | Wrappfile language | What a slot takes, written `--kind=` |
 | [Known when planned](#known-when-planned) | Wrappfile language | Of a value: worked out once, while planning |
@@ -59,7 +59,7 @@ Swift API alike.
 | [Process](#process) | Wrappfile language | A program a step or `START` runs |
 | [Record](#record) | Wrappfile language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
 | [Registry layer](#registry-layer) | modules | A `.reg` file in a store, laid over a Wine prefix's registry for the keys it owns |
-| [Run order](#run-order) | building | The order a build runs its lines in, fixed by the target |
+| [Run order](#run-order) | building | The order a build runs its statements in, fixed by the target |
 | [Schema language](#schema-language) | Wrappfile language | The one way kinds are written, as `--kind=` or as JSON |
 | [Scope](#scope) | Wrappfile language | Where something declared can be used |
 | [Session](#session) | building | A build's or launch's own, removed when it ends: its session stores, and at launch its processes' output |
@@ -70,7 +70,8 @@ Swift API alike.
 | [Staging](#staging) | building | Where a build puts the app, complete and signed, until it's installed |
 | [Stage](#stage) | Wrappfile language | A named tree a Wrappfile can build |
 | [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
-| [Step](#step) | Wrappfile language | An instruction that changes the tree: `ADD`, `RUN`, `EDIT` |
+| [Statement](#statement) | Wrappfile language | One use of an instruction: what a Wrappfile is made up of |
+| [Step](#step) | Wrappfile language | A statement that changes the tree: an `ADD`, `RUN` or `EDIT` |
 | [Store](#store) | Wrappfile language | A named folder kept outside every app |
 | [Store key](#store-key) | Wrappfile language | What names a store or lock on disk, and with its sharing says which apps share it |
 | [Target](#target) | building | What a build makes the app from |
@@ -109,7 +110,7 @@ carries it out (Second Chance calls one a *wrapp*)
 
 ### Argument
 
-A [word](#word) given to an instruction that isn't an [option](#option):
+A [word](#word) given in a [statement](#statement) that isn't an [option](#option):
 what it works on, such as `ADD`'s source and destination. A custom
 instruction's arguments are its [parameters](#parameter) without
 `--option`, given by position.
@@ -182,7 +183,7 @@ itself, such as with a bundled program: one of the
 
 A kind of [body](#body). It says which [nodes](#node) may be written in it,
 what each is there, and when its values must be known. A node at the top level, in a stage, a
-handler, a launch or an `ON`'s body is an [instruction](#instruction); in a
+handler, a launch or an `ON`'s body is a [statement](#statement); in a
 `REGISTER KIND`, a [field](#field); in a [signature](#signature), a
 [parameter](#parameter); in a signal, its [watcher](#watcher) and its
 fields. A keyword exists only in the contexts that take it, so
@@ -266,7 +267,7 @@ adds a [handler](#handler) to: `INSTRUCTION`
 One named part of an object's [kind](#kind), declared with
 `FIELD <name> --kind=…`: in a `REGISTER KIND`, a field of the kind it
 declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
-It's a node of those [contexts](#context) only, never an instruction
+It's a node of those [contexts](#context) only, never a statement
 ([wrappfile/types.md](wrappfile/types.md#register-kind)).
 
 ### Handle
@@ -329,12 +330,14 @@ host-relative path such as a disc, or a URL ([wrappfile/input.md](wrappfile/inpu
 
 ### Instruction
 
-A [node](#node) at the top level, in a stage, a handler's body, a launch or an `ON`'s body: a
-[keyword](#keyword) (`STAGE`, `ADD`, `RUN`), then its options and arguments.
-Some are [steps](#step); others declare something (`INPUT`, `STORE`,
-`CONST`), [record](#record) something (`LAUNCH`, `APP`), import a module
-(`USE`), or open a [block](#block) (`STAGE`, `IF`). They run in the
-[run order](#run-order) ([wrappfile/instructions.md](wrappfile/instructions.md)).
+What a [statement](#statement) does, named by its [keyword](#keyword):
+`ADD`, `RUN`, `STAGE`, `IF`, or a [custom instruction](#custom-instruction).
+`ADD`, `RUN` and `EDIT` statements are [steps](#step); others declare
+something (`INPUT`, `STORE`, `CONST`), [record](#record) something
+(`LAUNCH`, `APP`), import a module (`USE`), or open a [block](#block)
+(`STAGE`, `IF`) ([wrappfile/instructions.md](wrappfile/instructions.md)).
+An instruction is the kind; each use of it is a statement. Docker's
+"instruction" names both; wrappa keeps the word for the kind.
 
 ### Keyword
 
@@ -449,7 +452,7 @@ A module's name and `::`, written before each name it provides:
 
 Any line in the generic shape, `keyword item* [= expression] [AS name]
 [body]`, with its [body](#body) if it has one. It's the word for syntax
-only: what a node *is* (an [instruction](#instruction), a
+only: what a node *is* (a [statement](#statement), a
 [field](#field), a [parameter](#parameter), a [watcher](#watcher)) is its
 [context](#context)'s to say ([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
 
@@ -491,7 +494,7 @@ value, not a phase
 ### Plan
 
 A [target](#target) worked out before anything runs: the stages it needs,
-in the [run order](#run-order), custom instructions expanded, what's
+in the [run order](#run-order), custom instructions' statements expanded, what's
 [known when planned](#known-when-planned) filled in and `IF`s decided, with
 what's left for a launch kept as structure. `wrappa plan` prints one, and
 `plan` is the [phase](#phase) that makes it
@@ -507,7 +510,7 @@ fields read as `${process.<name>.…}`
 
 ### Record
 
-An instruction that records something into the app rather than building it:
+An instruction whose statements record something into the app rather than build it:
 `APP` (the app's settings) and `LAUNCH`. It isn't a step, and changes no
 layer's key. For each `APP` value the last wins, but entitlements, which
 add up, and the last `LAUNCH` wins ([wrappfile/instructions.md](wrappfile/instructions.md)).
@@ -522,7 +525,7 @@ settings or a sign-in outlive the [shadow](#shadow)
 
 ### Run order
 
-The order a build runs its lines in, which is fixed by the
+The order a build runs its [statements](#statement) in, which is fixed by the
 [target](#target): the top level first when a target is given; a stage's
 `FROM` stage before its body; a stage it adds from at the step that adds
 from it; a stage needed twice at the first. So whatever a step reads is the
@@ -617,10 +620,21 @@ declaration is. In a build it's [known when planned](#known-when-planned);
 at launch, read as it stands when it's reached
 ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
 
+### Statement
+
+One use of an [instruction](#instruction): a [node](#node) at the top
+level, in a stage, a handler's body, a launch or an `ON`'s body, its
+[keyword](#keyword), then its options and arguments. A Wrappfile is made up
+of statements, and a build runs them in the [run order](#run-order); some
+are [steps](#step). `PARAM`, `FIELD` and a signal's watcher are nodes of
+other [contexts](#context), not statements
+([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+
 ### Step
 
-An instruction that changes the [tree](#tree) when the build runs it
-(`ADD`, `RUN`, `EDIT`), as a Dockerfile instruction that makes a layer does.
+A [statement](#statement) that changes the [tree](#tree) when the build
+runs it (an `ADD`, `RUN` or `EDIT`), as a Dockerfile instruction that makes
+a layer does.
 Every step is keyed, and a layer is kept after some
 ([building/layers.md](building/layers.md)).
 Where there's no tree, as at the top level with a target, steps are skipped.
@@ -756,7 +770,7 @@ a slot whose kind isn't text, is read as JSON (`--port=8123` is a number)
 
 ### Wrappfile
 
-A text file of instructions saying how to build an app, as a Dockerfile
+A text file of [statements](#statement) saying how to build an app, as a Dockerfile
 says how to build an image ([wrappfile/overview.md](wrappfile/overview.md)).
 
 ### Wrapp-relative path

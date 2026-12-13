@@ -66,6 +66,10 @@ Command Line Tools alone); wrappa's users need neither.
 - **Docs' Wrappfile examples parse**: every fenced `dockerfile` block in
   `docs/` is run through the parser, and one marked `<!-- lint-clean -->`
   linted; a synopsis that isn't a Wrappfile is fenced as `text`.
+- **An instruction is a kind, a statement one use of it**: `RUN` is an
+  instruction; the `RUN …` on line 3 is a statement, and a Wrappfile is made
+  of statements ([docs/glossary.md § "Statement"](docs/glossary.md#statement)).
+  Docker's "instruction" covers both; wrappa's docs and code don't.
 
 ### Commit messages
 

@@ -362,7 +362,7 @@ there's nothing):
     ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
     clarified 2026-12-11).
 
-  A use whose steps are all instructions is expanded: it has no node of its
+  A use whose steps are all instruction steps is expanded: it has no node of its
   own, and its steps are where it was, each with `via` naming it, as a
   block custom instruction's are. `handler`, `steps` and `unknowns` are
   fields added within `wrappa-plan/1`.

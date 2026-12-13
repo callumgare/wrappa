@@ -181,7 +181,7 @@ target is given.
   [code instruction](glossary.md#code-instruction)'s use with an execute
   step, which sets no state either: its `sets` say what its step did, and
   it doesn't run (clarified 2026-12-11). One whose steps are all
-  instructions is expanded, each skipped or taken as written there.
+  instruction steps is expanded, each skipped or taken as written there.
 - **Everything else takes effect, in the run order**: declarations, `SET`,
   `IF`, `USE`, `REGISTER`. An `ON` is allowed, and listens; its body is held
   to the same rule, which a build's `ON` (`TRIGGER` only) already meets.

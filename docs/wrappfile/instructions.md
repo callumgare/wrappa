@@ -41,8 +41,9 @@ Besides these, a Wrappfile can use the instructions it defines with
 
 **Each line is a [node](../glossary.md#node)**, and what it is depends on its
 [context](../glossary.md#context), the kind of body it's in. In a stage, a
-handler, a launch or the top level, a node is an instruction, listed here.
-Some lines are nodes of other contexts, not instructions: a
+handler, a launch or the top level, a node is a
+[statement](../glossary.md#statement), of an instruction listed here.
+Some lines are nodes of other contexts, not statements: a
 [`PARAM`](#param) is a node of a [signature](../glossary.md#signature), a
 [`FIELD`](#field) of a kind or a signal, and a `SIGNAL`'s `ON` is its
 [watcher](../glossary.md#watcher). Each instruction's signature lists the
@@ -65,7 +66,7 @@ the run order
 
 A block instruction (`IF`, `REGISTER`, `LAUNCH` and `SIGNAL` in their block
 forms, `FOR`, `LAYER-HINT`, `ON`, `STAGE`, `TRY`, `WHILE`) ends with `END`,
-which is part of it rather than an instruction of its own
+which is part of it rather than a statement of its own
 ([Ending a block](blocks-and-scope.md#ending-a-block)). `REPEAT` ends with
 its `UNTIL <condition>` instead.
 
@@ -1168,7 +1169,7 @@ packed into a disk image.
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 
 REGISTER <extension point> [<options>]…
-  <instructions>
+  <statements>
 END
 ```
 
@@ -1186,7 +1187,7 @@ line, a program at `<path>`. It has inherited scope
 ```dockerfile
 REGISTER INSTRUCTION <name>
   [PARAM <name> [--kind=<kind>…] [--option] [--default=<value>]]…
-  <instructions>
+  <statements>
   [RETURN …]
 END
 
@@ -1194,7 +1195,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 ```
 
 Defines a custom instruction. The block form, which this section describes,
-is made of the instructions in its body. The second form's implementation
+is made of the statements in its body. The second form's implementation
 is a program at `<path>`, an executable handler, which can do its own work
 and call instructions: a **code instruction** ([extensions/executable-handlers.md](../extensions/executable-handlers.md)).
 
@@ -1228,7 +1229,7 @@ END
   stage's tree. `AS` names the handle it returns, if
   it returns one ([RETURN](#return)).
 - **Its signature comes from its `PARAM`s and its body**: its parameters,
-  the contexts it may be used in (those every instruction in its body may
+  the contexts it may be used in (those every statement in its body may
   be), and what it returns. A code instruction's comes from its answer to
   `signature`, asked of the program, which says where it's used as `build`
   and/or `launch`
@@ -1741,7 +1742,7 @@ END
 ```
 
 A stage: a tree that can be built on, copied from or built as the target,
-made by the instructions in its body. It's a scope block, written only at the
+made by the statements in its body. It's a scope block, written only at the
 top level ([Blocks and scope](blocks-and-scope.md#scope-blocks)). What's
 declared in it is passed on to the stages built `FROM` it
 ([Inherited scope](blocks-and-scope.md#inherited-scope)).
@@ -2116,7 +2117,7 @@ body may not run at all.
 
 ## Nodes of other contexts
 
-These are written in a body, as instructions are, but aren't instructions:
+These are written in a body, as statements are, but aren't statements:
 each is a node of the contexts that take it, and anywhere else is an
 error. They take up no instruction name.
 

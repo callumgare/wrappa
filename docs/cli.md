@@ -55,8 +55,8 @@ problem's line:
   where a declaration's name has an `=` in it), and a `$` is followed by
   `{` or `$`, outside a raw command (a `RUN`'s, a `START`'s), the message
   suggesting `${…}` or `$$`;
-- every [instruction](glossary.md#instruction) is a core instruction, or a custom, module or code
-  instruction in [scope](glossary.md#scope), given [options](glossary.md#option) and [arguments](glossary.md#argument) it takes, each [value](glossary.md#value) of
+- every [statement](glossary.md#statement) uses a core [instruction](glossary.md#instruction), or a custom, module or code
+  instruction in [scope](glossary.md#scope), and is given [options](glossary.md#option) and [arguments](glossary.md#argument) it takes, each [value](glossary.md#value) of
   its [kind](glossary.md#kind) ([wrappfile/types.md](wrappfile/types.md)); a `STATE` or `CONST`
   given a `--kind` has a value that matches it, and one without has a value
   other than `null`, an empty list or a list whose items differ in kind; a
@@ -105,8 +105,8 @@ problem's line:
   [wrappfile/blocks-and-scope.md § "Contexts"](wrappfile/blocks-and-scope.md#contexts)),
   every `RETURN` is the last node of its body, or of each branch of a final
   `IF`, each returning a handle of the same kind, and that of its
-  `--kind`, every custom
-  instruction is given its [parameters](glossary.md#parameter), and nothing it doesn't declare, and
+  `--kind`, every statement of a custom
+  instruction gives its [parameters](glossary.md#parameter), and nothing the instruction doesn't declare, and
   every option a `RUN` or `START` doesn't have is declared by the runner
   that runs its command, and every `EDIT`'s options are one [editor](glossary.md#editor)'s, with
   a target or that editor's default
@@ -545,12 +545,12 @@ fails on one that isn't:
   keeps its order. As where a stage is written never changes what it does,
   this never changes what anything reads
   ([The top level](wrappfile/blocks-and-scope.md#the-top-level)). A step
-  here is what runs a process or changes the tree (`ADD`, `RUN`, `EDIT`,
-  `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), a custom or module's
+  here is a statement that runs a process or changes the tree (`ADD`, `RUN`, `EDIT`,
+  `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), one of a custom or module's
   instruction, which may, or an `IF`, `FOR` or `LAYER-HINT` holding one;
   the comment lines leading into the step (with no blank line between) stay
   with it, the stages going above them;
-- a line continued with `\` indented four spaces past its instruction, and
+- a line continued with `\` indented four spaces past its statement, and
   a comment line between its continued lines with them. A line continuing an
   expression whose bracket is open keeps the indent it had past the line it
   continues (a tab counting as two spaces);
@@ -563,7 +563,7 @@ fails on one that isn't:
   the start or end of the file or of a body. The file ends with one line
   break, and each line with `\n`;
 - comments kept where they are, with their text unchanged, and a comment
-  after an instruction kept the distance from it it had. A comment line is
+  after a statement kept the distance from it it had. A comment line is
   indented as the lines of the body it's in are, and the comment lines
   leading into a `STAGE` (with no blank line between) move with it.
 
@@ -682,11 +682,11 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   every param without a default; listing the tools and a tool's `--help`
   need none, as which tools a module has never depends on a value.
 - **What follows the tool is parsed by its signature**: its arguments and
-  options, written as an instruction's are, refused with exit code 2 if
+  options, written as a statement's are, refused with exit code 2 if
   they don't match, before the tool runs. `--help` prints them, and
   `wrappa module <module>` lists the module's tools.
   - **An option is `--<name>=<value>`**, and one of kind `bool` may be
-    given bare, `--<name>`, for `true`, as an instruction's may
+    given bare, `--<name>`, for `true`, as a statement's may
     ([wrappfile/types.md § "Booleans given bare"](wrappfile/types.md#booleans-given-bare)).
   - **A value, an argument's or an option's, is read by its kind** as
     `--input` reads one ([wrappfile/input.md](wrappfile/input.md)): text as

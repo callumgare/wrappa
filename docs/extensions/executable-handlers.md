@@ -1,9 +1,9 @@
 # Executable handlers
 
 A handler is what [`REGISTER`](extension-points.md#register) adds to an
-extension point: a block of instructions, or a program at a path. The
-program is an **executable handler**. It's for what chaining instructions
-can't do: reading an installer's files, converting an icon, editing a format
+extension point: a block of [statements](../glossary.md#statement), or a
+program at a path. The program is an **executable handler**. It's for what
+chaining statements can't do: reading an installer's files, converting an icon, editing a format
 no instruction knows, resolving a path by rules a pattern can't express,
 downloading by a protocol wrappa doesn't speak, running a command a shell
 can't run as written.
@@ -115,7 +115,7 @@ launched. What it's asked depends on its extension point:
   network, so its answer depends on what it's asked alone and can be cached.
   Its work is done later, in a step, in a sandbox built from what it said it
   needs.
-- **A plan's answer is steps.** A step is an instruction (`ADD`, `RUN`, …),
+- **A plan's answer is steps.** A step is a statement (`ADD`, `RUN`, …),
   planned as if written in the Wrappfile, or an **execute step**: a piece of
   the handler's own work, done when the step runs, with what it said it
   needs and the instructions it will call.
@@ -195,7 +195,7 @@ SharedSupport/fonts/`), in order.
   ([What it may reach](#what-it-may-reach)), and **the instructions it will
   call**, in order, each fully planned. Each is checked as a step is, and
   shown by `wrappa plan`.
-- **`wrappa plan` shows the steps under the instruction**, and an execute
+- **`wrappa plan` shows the steps under the statement**, and an execute
   step's calls under it:
 
   ```text
@@ -248,7 +248,7 @@ SharedSupport/fonts/`), in order.
   can follow them and `lint` checks each read of their data, and an `ON`
   may listen to them
   ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
-- **One whose steps are all instructions is expanded** into them, as a
+- **One whose steps are all instruction steps is expanded** into them, as a
   custom instruction's block is: each its own step, layered as that
   instruction is (so an `ADD` among them keeps none), and it's never run when
   the build runs.

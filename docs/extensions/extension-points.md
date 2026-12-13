@@ -63,7 +63,7 @@ back here in a narrower form.
 REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 
 REGISTER <extension point> [<options>]…
-  <instructions>
+  <statements>
 END
 ```
 
@@ -79,11 +79,11 @@ END
   options and default target, a command runner's pattern, a mount type's
   name, a tool's name, a watchable's keyword.
 - **The handler is written in one of two ways**:
-  - **a block**: the instructions in its body, planned where the handler is
-    used, as if they were written there;
+  - **a block**: the [statements](../glossary.md#statement) in its body,
+    planned where the handler is used, as if they were written there;
   - **a path, on one line**: a program, an
     [executable handler](executable-handlers.md), with `--checksum` pinning
-    it. A handler of one instruction is a block of one line.
+    it. A handler of one statement is a block of one line.
 - **A path the build may not read fails the `REGISTER`'s line**, as any
   path outside the app that isn't allowed, pinned or in an input's path
   does ([executable-handlers.md § "Registering one"](executable-handlers.md#registering-one)).
@@ -178,7 +178,7 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 ```dockerfile
 REGISTER INSTRUCTION <name>
   [PARAM <name> [--option] [--kind=<kind>] [--default=<value>]]…
-  <instructions>
+  <statements>
   [RETURN [--kind=<kind>] <handle, or a node that makes one>]
 END
 
@@ -186,7 +186,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 ```
 
 Defines a custom instruction, used by its name like any other: made of the
-instructions in its body, or implemented by an executable handler, a code
+statements in its body, or implemented by an executable handler, a code
 instruction. Its rules are with the other instructions
 ([wrappfile/instructions.md § "REGISTER INSTRUCTION"](../wrappfile/instructions.md#register-instruction))
 and, for an executable handler, in
@@ -207,7 +207,7 @@ and, for an executable handler, in
 
 ```text
 REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]…
-  <instructions>
+  <statements>
 END
 
 REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha256:<hash>] <path>
@@ -252,7 +252,7 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
 REGISTER PATH-SCHEME <name> [--short=<pattern>] --match=<pattern> --to=<path> [--separator=<character>]
 
 REGISTER PATH-SCHEME <name> [--short=<pattern>]
-  <instructions>
+  <statements>
 END
 
 REGISTER PATH-SCHEME <name> [--short=<pattern>] [--checksum=sha256:<hash>] <path>
@@ -511,7 +511,7 @@ REGISTER COMMAND-RUNNER --match=<pattern> --to=<command>
 
 REGISTER COMMAND-RUNNER --match=<pattern>
   [PARAM <name> --option [--kind=<kind>] [--default=<value>]]…
-  <instructions>
+  <statements>
 END
 
 REGISTER COMMAND-RUNNER [--match=<pattern>] [--checksum=sha256:<hash>] <path>
@@ -805,7 +805,7 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   runs, and prints the value it returns
   ([extension-protocol.md § "Tools"](extension-protocol.md#tools)).
 - **It's an executable handler only**, as it runs outside any build, with
-  no tree for a block's instructions.
+  no tree for a block's statements.
 - **It runs unsandboxed, as a launch does**
   ([isolation.md § "Tools"](../isolation.md#tools)): it's run by a person,
   or a caller, on purpose. It finds an app's stores as the launcher does

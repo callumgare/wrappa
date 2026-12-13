@@ -27,7 +27,7 @@ Blocks are of two kinds:
   and a `SIGNAL` block its `PARAM`s.
 - **A plain block** is `IF` (with `ELSE IF` and `ELSE`), `FOR`,
   `REPEAT … UNTIL`, `WHILE`, `TRY … ELSE`, `LAUNCH`'s block form,
-  `LAYER-HINT` or `ON`. It only groups instructions: what's declared in it
+  `LAYER-HINT` or `ON`. It only groups [statements](../glossary.md#statement): what's declared in it
   belongs to the stage, or top level, around it, except in a `LAUNCH` block,
   which runs when the app does and keeps its declarations to itself
   ([In a `LAUNCH` block](#in-a-launch-block)), and in a `FOR`, which declares
@@ -65,7 +65,7 @@ context, never on a list of exceptions:
 
 | A node in… | Is a… |
 | --- | --- |
-| the top level, a stage, a handler, a launch, an `ON`'s body | **instruction** |
+| the top level, a stage, a handler, a launch, an `ON`'s body | **statement** |
 | a signature (the start of a `REGISTER INSTRUCTION`, `REGISTER COMMAND-RUNNER` or `SIGNAL` block, or of a module's top level) | **parameter** ([`PARAM`](instructions.md#param)) |
 | a signal (a `SIGNAL` block) | **watcher** (its one-line `ON`), or **field** (`FIELD`, the data of a signal triggered by hand) |
 | a kind (a `REGISTER KIND` block) | **field** (`FIELD`) |
@@ -90,7 +90,7 @@ When a value is known, and what may be computed then, is
   in a stage is an error, saying where `FIELD` is written, and takes up no
   instruction name, so a context's own keywords never clash with an
   instruction's or a module's names.
-- **`PARAM` is a node of the signature context**, not an instruction, so it's
+- **`PARAM` is a node of the signature context**, not a statement, so it's
   written first in its block by definition.
 - **An instruction's signature lists the contexts it may be used in**, and
   `wrappa lint` checks each node against its context. A code instruction's
@@ -139,13 +139,13 @@ When a value is known, and what may be computed then, is
 
 | Block | Holds |
 | --- | --- |
-| [`IF`](instructions.md#if), `ELSE IF`, `ELSE` | Instructions for some builds, or some launches, only |
-| [`FOR <name> IN <list>`](instructions.md) | Instructions run once for each item of a list known where it's reached ([In a `FOR`](#in-a-for)) |
-| [`REPEAT` … `UNTIL <condition>`, `WHILE <condition>`](instructions.md) | Instructions run again until, or while, a condition holds: in a launch only, as decided in [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when) |
-| [`TRY` … `ELSE`](instructions.md) | Instructions whose failure runs the `ELSE` branch instead of ending the launch: in a launch only |
+| [`IF`](instructions.md#if), `ELSE IF`, `ELSE` | Statements for some builds, or some launches, only |
+| [`FOR <name> IN <list>`](instructions.md) | Statements run once for each item of a list known where it's reached ([In a `FOR`](#in-a-for)) |
+| [`REPEAT` … `UNTIL <condition>`, `WHILE <condition>`](instructions.md) | Statements run again until, or while, a condition holds: in a launch only, as decided in [execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when) |
+| [`TRY` … `ELSE`](instructions.md) | Statements whose failure runs the `ELSE` branch instead of ending the launch: in a launch only |
 | [`LAUNCH`](instructions.md#the-block-form), as a block | Steps run when the app is opened, not by the build |
 | [`LAYER-HINT`](instructions.md#layer-hint) | Steps, with a layer kept after the last of them and none inside |
-| [`ON`](instructions.md#on) | Instructions run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
+| [`ON`](instructions.md#on) | Statements run each time a signal [triggers](../glossary.md#trigger): in a build only `TRIGGER`s, in a `LAUNCH` block what a launch may run ([states-and-signals.md § "Where `ON` can be written"](states-and-signals.md#where-on-can-be-written)) |
 | [`ON BUILD END`](instructions.md#on-build-end) | Steps run once the target's last step has run, last-registered first, inherited through `FROM` |
 
 - **What's declared in a plain block belongs to the stage, or top level,
@@ -161,7 +161,7 @@ When a value is known, and what may be computed then, is
 
 - **`END` closes the innermost open block**, unless its signature names
   another closing line: `UNTIL <condition>` closes a `REPEAT`. A closing
-  line is part of the block's node, not an instruction of its own. A block
+  line is part of the block's node, not a statement of its own. A block
   left open at the end of a file is an error, naming the line that opened
   it.
 - **`wrappa fmt` indents each block's body two spaces**
@@ -194,7 +194,7 @@ way:
   reached in each stage that uses its handler
   ([In a `REGISTER` block](#in-a-register-block)).
 - **It can be used below it, in the build's run order**, at the top level
-  as in a stage. A stage's instructions are a sequence: first what its
+  as in a stage. A stage's statements are a sequence: first what its
   `FROM` stage did, then its own body, top to bottom. A step may come before
   an `INPUT`, but if it reads that input it's an error, as it would be if
   the `INPUT` were never written.
