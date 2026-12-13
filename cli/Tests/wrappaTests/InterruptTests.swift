@@ -59,8 +59,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     build.executableURL = try wrappaBinary()
     build.arguments = [
       "build", "Wrappfile", "--cache", "off", "--out",
-      folder.appending(path: "Interrupted.app").path(), "--events",
-      "json",
+      folder.appending(path: "Interrupted.app").path(), "--progress", "json",
     ]
     build.currentDirectoryURL = folder
     build.environment = testEnvironment(root: folder.appending(path: "root"))
@@ -87,8 +86,11 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     let status = waitForExit(build, timeout: .seconds(60))
     let errorOutput = String(decoding: try Data(contentsOf: errorFile), as: UTF8.self)
     #expect(status == code, "\(errorOutput)")
-    #expect(errorOutput == "error: cancelled\n")
-    let events = String(decoding: try Data(contentsOf: outputFile), as: UTF8.self)
+    // The events, on stderr, then the error after them.
+    #expect(errorOutput.hasSuffix("\nerror: cancelled\n"), "\(errorOutput)")
+    #expect(try Data(contentsOf: outputFile).isEmpty)
+    let events =
+      errorOutput
       .split(separator: "\n").compactMap { line in
         try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
       }

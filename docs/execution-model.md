@@ -258,7 +258,7 @@ a stage, and watches that stage's tree
 
 ## Following a build
 
-Whoever runs a build (the person running `wrappa build --events`, or a
+Whoever runs a build (the person running `wrappa build --progress plain`, or a
 program using the Swift API) follows it through its signals, not its states.
 Each [trigger](glossary.md#trigger) is reported as it happens, with its
 data, and a progress bar keeps the last trigger's data. The builder's own

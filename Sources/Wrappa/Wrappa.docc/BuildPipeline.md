@@ -37,7 +37,7 @@ The builder runs each step in a staging folder:
    running.
 
 The build reports what happens as ``BuildEvent``s, the same events
-`wrappa build --events json` prints, together with its signals' triggers.
+`wrappa build --progress json` prints, together with its signals' triggers.
 When the steps are done, the app is signed and staged, then installed at the
 request's destination in one swap, so a failed build leaves what was there
 as it was.

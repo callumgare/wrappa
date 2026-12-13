@@ -85,7 +85,7 @@ private func fixture(_ path: String) -> URL {
     #expect(marker == "--greeting=hi\n")
   }
 
-  /// @see docs/cli.md § "wrappa build" - `--events json` prints one JSON object a line.
+  /// @see docs/cli.md § "Progress" - `json` prints one JSON object a line, on stderr.
   @Test func printsEventsAsJSONLines() throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -93,11 +93,12 @@ private func fixture(_ path: String) -> URL {
     let ran = try runWrappa(
       [
         "build", "Wrappfile", "--cache", "off", "--allow-path", ".", "--out",
-        out.appending(path: "Hello.app").path(percentEncoded: false), "--events", "json",
+        out.appending(path: "Hello.app").path(percentEncoded: false), "--progress", "json",
       ],
       in: fixture("build/hello-launches"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
-    let kinds = ran.output.split(separator: "\n").compactMap { line in
+    #expect(ran.output.isEmpty)
+    let kinds = ran.errorOutput.split(separator: "\n").compactMap { line in
       (try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any])?["kind"]
         as? String
     }
@@ -108,7 +109,7 @@ private func fixture(_ path: String) -> URL {
   }
 
   /// @see docs/wrappfile/states-and-signals.md § "The builder's events" - triggers are in
-  /// the one stream `wrappa build --events` prints, each with its signal and data.
+  /// the one stream `wrappa build --progress json` prints, each with its signal and data.
   @Test func printsTriggersAmongTheEvents() throws {
     let out = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -116,11 +117,11 @@ private func fixture(_ path: String) -> URL {
     let ran = try runWrappa(
       [
         "build", "Wrappfile", "--cache", "off", "--target", "game", "--out",
-        out.appending(path: "Game.app").path(percentEncoded: false), "--events", "json",
+        out.appending(path: "Game.app").path(percentEncoded: false), "--progress", "json",
       ],
       in: fixture("build/sig-events-build-stages-and-steps"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
-    let events = ran.output.split(separator: "\n").compactMap { line in
+    let events = ran.errorOutput.split(separator: "\n").compactMap { line in
       try? JSONSerialization.jsonObject(with: Data(line.utf8)) as? [String: Any]
     }
     let triggers = events.filter { $0["kind"] as? String == "trigger" }
@@ -130,6 +131,64 @@ private func fixture(_ path: String) -> URL {
         "installing", "done",
       ])
     #expect(triggers.allSatisfy { $0["replayed"] as? Bool == false })
+  }
+
+  /// Builds the plan-warning fixture with `--progress` given `mode` (or none), into a
+  /// folder of its own.
+  private func buildWarning(_ mode: String?) throws -> (Ran, app: String) {
+    let out = FileManager.default.temporaryDirectory
+      .appending(path: "wrappa-e2e-\(UUID().uuidString)", directoryHint: .isDirectory)
+    try FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
+    defer { removeFolder(out) }
+    let app = out.resolvingSymlinksInPath().appending(path: "Sig.app").path(percentEncoded: false)
+    let ran = try runWrappa(
+      ["build", "Wrappfile", "--cache", "off", "--out", app]
+        + (mode.map { ["--progress", $0] } ?? []),
+      in: fixture("build/sig-events-plan-warning"))
+    return (ran, app)
+  }
+
+  /// @see docs/cli.md § "Progress" - `auto` is `plain` off a terminal: each event a line,
+  /// on stderr, a warning as `lint` writes one.
+  @Test func printsPlainProgressOffATerminal() throws {
+    let (ran, app) = try buildWarning(nil)
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(ran.output.isEmpty)
+    let lines = ran.errorOutput.split(separator: "\n").map(String.init)
+    #expect(lines.contains("Wrappfile:2: warning: nothing reads input.edition"), "\(lines)")
+    #expect(lines.contains("#1 [1/1] RUN /usr/bin/true"), "\(lines)")
+    #expect(lines.contains { $0.hasPrefix("#1 ran ") }, "\(lines)")
+    #expect(lines.contains("installed \(app)"), "\(lines)")
+    #expect(lines.last?.hasPrefix("build succeeded in ") == true, "\(lines)")
+  }
+
+  /// @see docs/cli.md § "Progress" - `quiet` prints warnings, and the app's path alone on
+  /// stdout.
+  @Test func quietPrintsTheAppsPath() throws {
+    let (ran, app) = try buildWarning("quiet")
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(ran.output == app + "\n")
+    #expect(ran.errorOutput == "Wrappfile:2: warning: nothing reads input.edition\n")
+  }
+
+  /// @see docs/cli.md § "Progress" - `none` prints nothing.
+  @Test func nonePrintsNothing() throws {
+    let (ran, _) = try buildWarning("none")
+    #expect(ran.status == 0, "\(ran.errorOutput)")
+    #expect(ran.output.isEmpty)
+    #expect(ran.errorOutput.isEmpty)
+  }
+
+  /// @see docs/cli.md § "Progress" - a failure is printed after the progress, `none` too.
+  @Test func aFailureIsPrintedWithNoProgress() throws {
+    let ran = try runWrappa(
+      [
+        "build", "Wrappfile", "--allow-path", ".", "--out", "/nonexistent/X.app", "--progress",
+        "none",
+      ],
+      in: fixture("plan/error-unknown-option"))
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.contains("error: "))
   }
 
   /// @see docs/cli.md § "wrappa clean layers"

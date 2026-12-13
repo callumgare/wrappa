@@ -215,7 +215,7 @@ let staged = try await build.result
 
 - **The events are the builder's, in one stream, in order**
   ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)):
-  the same `wrappa build --events json` prints, each a `BuildEvent` with
+  the same `wrappa build --progress json` prints, each a `BuildEvent` with
   its `kind`, its build's id and its time.
 - **`events` has one consumer.** A typed view of one signal is a
   transformation of it, chosen instead of the plain stream:

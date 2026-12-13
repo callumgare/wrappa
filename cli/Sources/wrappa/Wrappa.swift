@@ -1,5 +1,6 @@
 import ArgumentParser
 import Foundation
+import Synchronization
 import Wrappa
 
 /// The `wrappa` command. Every command parses its arguments, calls the package and
@@ -167,8 +168,11 @@ struct Build: WrappaRunnable {
   @Option(name: .customLong("lock-wait"), help: "How long a step waits for a store's lock.")
   var lockWait: String?
   @Flag(help: "Replace whatever is at --out, whatever its id.") var force = false
-  @Option(help: "Print the build's events as they happen: plain or json.")
-  var events: PlanFormat?
+  @Option(
+    help:
+      "What it prints as it builds, on stderr: auto (tty on a terminal, else plain), plain, tty, quiet (the app's path on stdout), none or json."
+  )
+  var progress: ProgressMode = .auto
 
   func execute() async throws {
     guard let cachePolicy = BuildRequest.Cache(rawValue: cache) else {
@@ -189,53 +193,45 @@ struct Build: WrappaRunnable {
     request.app.icon = icon.map(absolute)
     // docs/cli.md § "Signing" - with an identity, the hardened runtime and a timestamp.
     if let sign { request.signing = .identity(sign) }
+    // docs/cli.md § "Progress" - auto is tty on a terminal, plain anywhere else.
+    let mode = progress.resolved(
+      stderrIsTerminal: isatty(STDERR_FILENO) != 0,
+      term: ProcessInfo.processInfo.environment["TERM"])
+    request.outputEvents = mode.showsOutput
     let wrappa = try makeWrappa()
-    let events = self.events
+    let printer = makeProgressPrinter(mode)
+    let installed = Mutex<String?>(nil)
     let built = request
     // docs/cli.md § "Stopping a build" - a signal cancels the build, which stops its
     // processes and cleans up before the CLI exits.
     do {
       _ = try await reportingFailure {
-        try await Interrupts.cancelling {
-          try await wrappa.build(built) { event in
-            switch events {
-            case .json?: print(event.json.jsonText)
-            case .plain?: print(EventText.line(event))
-            case nil: break
+        // The progress ends before a failure is printed after it.
+        do {
+          let app = try await Interrupts.cancelling {
+            try await wrappa.build(built) { event in
+              if event.kind == .installed {
+                installed.withLock { $0 = event.fields["path"]?.stringValue }
+              }
+              printer.event(event)
             }
           }
+          await printer.finish()
+          return app
+        } catch {
+          await printer.finish()
+          throw error
         }
       }
     } catch {
       await wrappa.layers.waitForPruning()
       throw error
     }
+    // docs/cli.md § "Progress" - quiet prints the app's path, alone, on stdout.
+    if mode == .quiet, let path = installed.withLock({ $0 }) { print(path) }
     // docs/building/layers.md § "Build layers" - pruned after each build, in the
     // background: the CLI lets it finish before it exits.
     await wrappa.layers.waitForPruning()
-  }
-}
-
-/// The builder's events as `--events plain` prints them, a line each
-/// (docs/cli.md § "wrappa build").
-enum EventText {
-  static func line(_ event: BuildEvent) -> String {
-    let step = event.step.map { $0.label + " " } ?? ""
-    switch event.kind {
-    case .stepStarted:
-      // As Docker names a step: `#5 [game 3/7] RUN ./install.sh`.
-      let text = event.fields["text"]?.stringValue
-      return (event.step?.label ?? "")
-        + (text.map { " " + $0.dropFirst((event.step?.keyword.count ?? 0)) } ?? "")
-    case .output:
-      return "\(step)| \(event.fields["line"]?.stringValue ?? "")"
-    case .stepFinished:
-      return "\(step)\(event.fields["outcome"]?.stringValue ?? "")"
-    default:
-      let detail = event.fields.filter { $0.key != "step" }.sorted { $0.key < $1.key }
-        .map { "\($0.key)=\($0.value)" }.joined(separator: " ")
-      return "\(step)\(event.kind)\(detail.isEmpty ? "" : " " + detail)"
-    }
   }
 }
 

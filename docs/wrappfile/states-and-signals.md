@@ -110,8 +110,8 @@ stage, its position and its line in the Wrappfile, as Docker's output names
 one (`#5 [game 3/7] RUN ./install.sh`).
 
 These, and the build's [triggers](../glossary.md#trigger), are one stream,
-in the order they happen: what `wrappa build --events` prints
-([cli.md § "wrappa build"](../cli.md#wrappa-build)) and a caller of the
+in the order they happen: what `wrappa build --progress json` prints
+([cli.md § "Progress"](../cli.md#progress)) and a caller of the
 Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
 
 | `kind` | When | Its fields, besides `kind`, `build` and `time` |

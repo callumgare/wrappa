@@ -57,7 +57,7 @@ A `Wrappfile` and what it reads, and a `case.json` with a `request` as
 ### Events
 
 A case may also have `events.json`, checked against the build's events as
-`wrappa build --events json` prints them (a list of objects, each with its
+`wrappa build --progress json` prints them (a list of objects, each with its
 `kind`), whether the build succeeds or fails. It's a list of expectations,
 each checked against the whole list of events on its own:
 

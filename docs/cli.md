@@ -374,10 +374,11 @@ and the disk space it needs at least
 ## wrappa build
 
 ```text
-wrappa build <Wrappfile> --out <app> [--target <stage>] [--input <name>=<value>]… [--app-id <id>] [--icon <path>] [--sign <identity>] [--cache all|off] [--lock-wait <duration>] [--force] [--allow-path <path>]… [--allow-net-req <url>]… [--events plain|json]
+wrappa build <Wrappfile> --out <app> [--target <stage>] [--input <name>=<value>]… [--app-id <id>] [--icon <path>] [--sign <identity>] [--cache all|off] [--lock-wait <duration>] [--force] [--allow-path <path>]… [--allow-net-req <url>]… [--progress auto|plain|tty|quiet|none|json]
 ```
 
-Builds a stage into an app with the runner, then signs it.
+Builds a stage into an app with the runner, then signs it, printing its
+progress on stderr as it goes ([Progress](#progress)).
 
 | Option | Meaning |
 | --- | --- |
@@ -389,9 +390,27 @@ Builds a stage into an app with the runner, then signs it.
 | `--sign <identity>` | Signs the app with this code-signing identity from the person's keychain (`Developer ID Application: …`, or its SHA-1 hash), with the hardened runtime, rather than ad hoc ([Signing](#signing)) |
 | `--cache all\|off` | Which layers the build uses: `all` (the default) restores and keeps them; `off` restores none and keeps none ([building/layers.md](building/layers.md)) |
 | `--lock-wait <duration>` | How long a step waits for a store's [lock](glossary.md#lock) another build or app holds before failing, as `30s` or `1h30m` ([wrappfile/types.md](wrappfile/types.md)); 30 minutes by default ([wrappfile/stores.md](wrappfile/stores.md)) |
-| `--events plain\|json` | Prints the build's [events](glossary.md#event), and its signals' triggers with their data (not its states' changes), as they happen: a line each (`#5 [game 3/7] RUN ./install.sh`), or one JSON object a line, each with its `kind` ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)). |
+| `--progress <mode>` | What it prints as it builds, as `docker build --progress` does: `auto` (the default), `plain`, `tty`, `quiet`, `none` or `json` ([Progress](#progress)) |
 
 A build never asks anything: what it needs is given before it starts.
+
+### Progress
+
+`wrappa build` prints its progress on stderr, in the form `--progress`
+names, as `docker build --progress` does. Its stdout
+holds nothing but `quiet`'s line, so a script can take the app's path alone.
+
+| `--progress` | Prints |
+| --- | --- |
+| `auto` (the default) | `tty` when stderr is a terminal and `TERM` isn't `dumb`; `plain` otherwise, as in a CI log or a file. |
+| `plain` | Each of the build's [events](glossary.md#event) a line, as it happens, the steps' output included: a step starts as Docker names one (`#5 [game 3/7] RUN ./install.sh`), each line it writes follows as `#5 \| <the line>`, and it ends as `#5 ran 3.2s` (or `restored`, `skipped`, `failed`, `cancelled`). A warning is written as `lint` writes one (`Wrappfile:3: warning: …`). Its signals' triggers are printed too, with their data. |
+| `tty` | A view redrawn in place: each step running, with its time so far and the last lines it wrote, and a download's progress or a wait for a store's lock beneath it. A step that ends leaves the view as a line with its outcome and time, and a warning is printed above the view as it comes. When the build ends, the view gives way to a line saying where the app was put and how long it took. |
+| `quiet` | Nothing as it builds but warnings; when it succeeds, the app's path on stdout, a line of its own. |
+| `none` | Nothing. |
+| `json` | The events and the signals' triggers with their data (not its states' changes), one JSON object a line, each with its `kind` ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)). |
+
+A failure is printed after the progress whatever the form, `none` too, as
+`error:` and its reason, as any command's is.
 
 ### Stopping a build
 
@@ -403,9 +422,9 @@ build is cancelled as [swift-api.md § "Building"](swift-api.md#building)
 cancels one: what it started is stopped as `STOP` does, its mounts removed,
 its session stores and staging removed and its locks released, and what was
 at `--out` is left as it was. Then it prints `error: cancelled` and exits with
-128 plus the signal's number: 130 for Ctrl-C. With `--events`, the events
-printed end with the cancelled step's, stage's and build's `cancelled`
-outcomes.
+128 plus the signal's number: 130 for Ctrl-C. With `--progress plain` or
+`json`, the events printed end with the cancelled step's, stage's and
+build's `cancelled` outcomes.
 
 A second signal while it's cleaning up ends the CLI at once, with 128 plus
 that signal's number, saying that processes the build started may still be
@@ -700,5 +719,6 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
 | `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. It takes `--allow-path`, as `lint` does, for the module's handlers. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. `--allow-path`: the M5 run, 2026-12-10, pending Callum's look. |
 | `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
+| `wrappa build` prints its progress on stderr as `docker build --progress` does (`auto`, `plain`, `tty`, `quiet`, `none`, `json`), live in a terminal by default, where `wrapp-builder build` printed nothing unless given `--events plain\|json`. | Callum, 2026-12-13: a plain build showed nothing, its warnings included. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |
