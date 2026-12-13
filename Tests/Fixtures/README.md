@@ -20,8 +20,9 @@ Each case has a `case.json`:
 
 An expected JSON file states only what its case is about, and is compared as a
 subset of the output (`JSONSubset`): other keys are ignored, arrays match by
-element and length, `null` means present and null, and `{"$absent": true}`
-means the key mustn't be there. `$CASE_DIR` (the case's folder) and `$HOME`
+element and length, `null` means present and null, `{"$absent": true}`
+means the key mustn't be there, and `{"$not": null}` that it's there and not
+`null`. `$CASE_DIR` (the case's folder) and `$HOME`
 (its `mac.home`) are replaced before comparing.
 
 `_runner/` holds the runner's own cases.
@@ -68,7 +69,7 @@ each checked against the whole list of events on its own:
   more, none fewer.
 
 ```json
-[{"$inOrder": [{"kind": "step-finished", "step": {"number": 1}}, {"kind": "trigger", "signal": "phase"}]},
+[{"$inOrder": [{"kind": "statement-finished", "statement": {"number": 1}}, {"kind": "trigger", "signal": "phase"}]},
  {"$inOrder": [{"kind": "trigger", "data": {"name": "a"}}], "$only": {"kind": "trigger"}}]
 ```
 

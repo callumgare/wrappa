@@ -8,6 +8,7 @@
 /// - `{"$absent": true}` means the key mustn't be there.
 /// - `{"$matches": "<regex>"}` matches a string the regex finds a match in.
 /// - `{"$any": true}` matches any value, as long as it's there.
+/// - `{"$not": null}` matches any value but `null`, as long as it's there.
 public enum JSONSubset {
   /// The first difference found, or `nil` when `actual` matches.
   public static func difference(expected: JSONValue, actual: JSONValue) -> Difference? {
@@ -71,6 +72,9 @@ public enum JSONSubset {
   {
     if case .object(let object) = expected, object.count == 1, object["$any"] == .bool(true) {
       return nil
+    }
+    if case .object(let object) = expected, object.count == 1, object["$not"] == .null {
+      return actual == .null ? Difference(path: path, reason: "expected a value, found null") : nil
     }
     if case .object(let object) = expected, object.count == 1,
       case .string(let pattern)? = object["$matches"]

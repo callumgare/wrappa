@@ -145,17 +145,17 @@ Every message is an object with a `type`.
 | Provider | Action | Phase | Asked | Properties | Response |
 | --- | --- | --- | --- | --- | --- |
 | `instruction` | `signature` | `lint` | once for each implementation and name, before any use is checked, and again only when its executable changes | `name` | `signature` ([Signatures](#signatures)) |
-| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `steps`, and optionally `sets`, `returns`, `signals` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
+| `instruction` | `describe` | `lint` or `plan` | for each use of the instruction | `instruction`, `options`, `arguments`, `context`, and `process` for a use run as a process | in `plan`: `statements`, and optionally `sets`, `returns`, `signals` and `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `instruction` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `unpacker` | `match` | `plan`, or `build` for an archive only a build has | when an archive can be read, if it's registered without `--extension` or `--magic` | `file`, `name` | `matches`: `true` or `false` |
-| `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `steps` |
+| `unpacker` | `describe` | the same as `match`'s | once it's chosen | `source`, `destination`, `context` | `statements` |
 | `unpacker` | `execute` | `build` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `path-scheme` | `resolve` | `lint` or `plan`, or `launch` for a path only a launch knows | for each path that might be its own, if it's registered without `--match` and `--to` | `path`, `use`, `context` | `path`, or `null`: not its own ([Resolving](#resolving)) |
 | `path-scheme` | `download` | `build` or `launch` | when a path it resolved to its own scheme is read | `path`, `temp`, `granted` | `path`: the file or folder it wrote in `temp` |
-| `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `steps`; in `lint`: [a check's answer](#the-lint-phase) |
+| `editor` | `describe` | `lint` or `plan` | for each `EDIT` given its options | `target`, `options`, `create`, `context` | in `plan`: `statements`; in `lint`: [a check's answer](#the-lint-phase) |
 | `editor` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted` | nothing, or `error` |
 | `command-runner` | `resolve` | `lint` or `plan` | for each `RUN`'s command, if it's registered without `--match` or its `--match` matches | `command`, `context` | `command`, `handle: true`, or `null`: not its own ([Running a command](#running-a-command)) |
-| `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `steps`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
+| `command-runner` | `describe` | `lint` or `plan` | for a command it answered `handle: true` for | `command`, `options`, `context`, and `process` for a command run as a process | in `plan`: `statements`, and optionally `warnings`; in `lint`: [a check's answer](#the-lint-phase) |
 | `command-runner` | `execute` | `build` or `launch` | when one of its execute steps runs | `input`, `tree`, `temp`, `granted`, and `time-left` for a build's `RUN` given `--timeout` ([Running a command](#running-a-command)) | nothing, or `error` |
 | `command-runner` | `stop` | `build` or `launch` | when a `START`ed process whose step gave `stop` is to be stopped | `input` (the step's `stop`), `pid` | nothing once it has ended, or `error` ([Stopping a started process](#stopping-a-started-process)) |
 | `mount-type` | `signature` | `lint` | once for each implementation and name, as an instruction's is | `name` | `signature`: its `settings`, `used-in` and `replaces-target` ([Mount types](#mount-types)) |
@@ -167,7 +167,7 @@ Every message is an object with a `type`.
 | `watchable` | `watch` | `build` or `launch` | each time a signal whose watcher it is is armed | `arguments`, `context`, and `process` for a signal given one | nothing, once wrappa has sent `unwatch`; or `error` |
 | `watchable` | `unwatch` | `build` or `launch` | when that signal is disarmed | `watch`, the `watch` request's `id` | nothing |
 
-- **`describe` turns a use into steps; `execute` does a step's work.** The
+- **`describe` turns a use into statements; `execute` does a step's work.** The
   pair is the same for every provider.
 - **`signature`, `describe`, `match` and `resolve` only ask**: they run in
   [the planning sandbox](#the-planning-sandbox), and their answer depends on
@@ -182,7 +182,7 @@ Every message is an object with a `type`.
   `launch` answers from the same request as in `plan`, but, as everything
   at launch, unsandboxed.
 - **`context`** is what an asking action may depend on:
-  - **`used-in`**: where the steps it gives will run, `build` or `launch`
+  - **`used-in`**: where the statements it gives will run, `build` or `launch`
     (in a `LAUNCH` block, planned when the app is built). A handler refuses
     a use it can't do there
     ([executable-handlers.md § "Where it can be used"](executable-handlers.md#where-it-can-be-used)).
@@ -191,7 +191,7 @@ Every message is an object with a `type`.
   - **`folder`**: the folder a relative path of the Mac's
     is in, that of the file the use is written in (the Wrappfile's, or a
     module's), whoever registered the handler. A relative path of the
-    Mac's in the steps and calls it answers with is read from there too,
+    Mac's in the statements and calls it answers with is read from there too,
     as if written at the use. A relative path in the app needs nothing:
     it's from the tree's `Contents/`, as everywhere.
   - **`platform`**: the Mac's facts, as `${platform.…}` gives them.
@@ -230,7 +230,7 @@ Every message is an object with a `type`.
   ([`started`](#started-the-processs-program)). **`arguments`** are as
   written. `${…}` is already substituted in both.
 - **`sets`**, from an instruction's `describe` in `plan`, is the new values
-  of states, as if a `SET` for each were written after its steps: each a
+  of states, as if a `SET` for each were written after its statements: each a
   state declared where it's used, by its name alone. A module's state
   (`steam::mode`) is set only by its own module's handlers, as a `SET`
   can't change one
@@ -247,10 +247,11 @@ Every message is an object with a `type`.
   A command runner's `describe` may answer `warnings` too, shown at the
   `RUN`'s or `START`'s line the same way (clarified 2026-12-12: the wine
   module's runner warns of launch options whose helpers aren't built).
-- **`returns`**, from an instruction's `describe` in `plan`, is the step
-  whose [handle](../glossary.md#handle) the use returns, by its position in
-  `steps`, counting from 0: `"returns": 0`. It's given when, and only when,
-  the instruction's signature says it returns one, and that step must make
+- **`returns`**, from an instruction's `describe` in `plan`, is the
+  statement whose [handle](../glossary.md#handle) the use returns, by its
+  position in `statements`, counting from 0: `"returns": 0`. It's given when,
+  and only when, the instruction's signature says it returns one, and that
+  statement must make
   a handle of the kind the signature gives; the line using it names the
   handle with `AS`
   ([extension-points.md § "REGISTER INSTRUCTION"](extension-points.md#register-instruction)).
@@ -270,10 +271,10 @@ Every message is an object with a `type`.
   reads as `steam::download`)
   ([executable-handlers.md § "When the build is planned"](executable-handlers.md#when-the-build-is-planned)).
 
-### Steps
+### Statements
 
 ```json
-{ "steps": [
+{ "statements": [
     { "instruction": "ADD", "options": [ { "name": "checksum", "value": "sha256:4c13…" }, { "name": "unpack" } ],
       "arguments": ["https://example.com/arial.zip", "SharedSupport/fonts/"] },
     { "execute": { "fonts": ["arial"] }, "label": "rewrite font table",
@@ -282,7 +283,7 @@ Every message is an object with a `type`.
 ] }
 ```
 
-- **An instruction step** is planned by wrappa as if written in the
+- **An instruction statement** is planned by wrappa as if written in the
   Wrappfile. It may be any instruction that does work (`ADD`, `RUN`,
   `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), or
   a custom instruction in the handler's scope, so a use can make a process
@@ -293,13 +294,13 @@ Every message is an object with a `type`.
   number ([wrappfile/types.md § "A value in a word"](../wrappfile/types.md#a-value-in-a-word)),
   and the number `3` or the list `["a"]` stays a number or a list, so a
   slot of text given one fails the plan as it would in the Wrappfile.
-  A `RUN`'s or `START`'s command is run exactly as given, or the step is
+  A `RUN`'s or `START`'s command is run exactly as given, or the statement is
   refused (`refused`): one a Wrappfile line wouldn't hand on as it is
   ([wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)),
   as it starts with what reads as an option (`--network=host …`), ends with
   what reads as a name (`… AS server`) or with a `\`, or starts or ends with
   a blank, isn't one a line can write.
-  One that uses the instruction it's a step of, directly or through others,
+  One that uses the instruction it's a statement of, directly or through others,
   fails the plan, as a custom instruction that uses itself does
   ([execution-model.md § "What may be computed when"](../execution-model.md#what-may-be-computed-when)).
 - **An execute step** gives:
@@ -320,11 +321,11 @@ Every message is an object with a `type`.
   - **`stop`**, for a `START`: the input wrappa sends the same handler's
     `stop` when the process is to be stopped (any JSON). Without it, wrappa
     stops the process itself.
-- **Each is a step**, shown in the plan and kept as a layer. Steps given
-  for an unpacker are part of the step that unpacks.
+- **Each is a statement of the plan**, a step among them kept as a layer.
+  Statements given for an unpacker are part of the step that unpacks.
 - **Each is where the use is**: its `at` in the plan is the use's line,
-  its `via` gaining the instruction, as a block custom instruction's steps'
-  does ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
+  its `via` gaining the instruction, as a block custom instruction's
+  statements' does ([building/planning.md § "Its schema"](../building/planning.md#its-schema)),
   and a relative path of the Mac's in it is read from the use's file's
   folder, `context.folder`.
 
@@ -383,7 +384,7 @@ program, the one place it's written, before any of its uses is checked:
   (below), never somewhere it may be used.
 - **`returns`**, if it returns a handle, is that handle's kind, as a schema:
   `"returns": { "wrappa:handle": "process" }`. Each use's `describe` then
-  answers which of its steps makes it ([The actions](#the-actions)).
+  answers which of its statements makes it ([The actions](#the-actions)).
 - **wrappa checks every use against it** before sending `describe`: each
   option's name, the number of arguments, each value known without
   planning against its schema. A use that fails that check isn't sent
@@ -423,7 +424,7 @@ found even where no plan reaches.
 - **`context` has only what's known without planning**: `used-in`, `stage`
   and `folder`. No `states`, and no `platform`, as `lint` checks for either
   kind of Mac.
-- **The answer is a check's, not steps**:
+- **The answer is a check's, not statements**:
   - nothing: it found nothing wrong;
   - `error`: what's wrong, shown at the use's line, failing `lint`;
   - `warnings`: a list of strings, shown at the use's line as
@@ -476,8 +477,8 @@ What wrappa does with the path depends on its scheme:
   the path, and in its key; they're made only when the handler is sent
   `download`, so not when the file is taken from the download cache
   instead (clarified 2026-12-10). So a `TRIGGER` among them (or among a
-  block scheme's download steps), wherever it's nested (in a block command
-  runner's steps for a `RUN` among them, too), or a call of a code
+  block scheme's download statements), wherever it's nested (in a block
+  command runner's statements for a `RUN` among them, too), or a call of a code
   instruction whose execute step declares `signals`, as its work may send
   `trigger`, fails the plan (`refused`; clarified 2026-12-11): its signal
   would be triggered by some builds and launches and not others, by what
@@ -491,8 +492,8 @@ What wrappa does with the path depends on its scheme:
   instruction that always writes the tree (`ADD`, `EDIT`, `APP`, `MOUNT`)
   fails the plan (`refused`); one that writes it anyway, as a `RUN` whose
   command does, fails the step. The handler's own process can't write the
-  step's tree either, and a block's download steps run in a tree of their
-  own as its calls do (clarified 2026-12-11).
+  step's tree either, and a block's download statements run in a tree of
+  their own as its calls do (clarified 2026-12-11).
 - **Its `download`** answers the **file or folder** it wrote in `temp`,
   which must be its own there, or the download fails: not a link, nor a
   file with another name (a hard link), at its top or inside a folder,
@@ -519,8 +520,8 @@ It answers:
   command and the `RUN`'s or `START`'s **`options`** (`--uses`,
   `--network`, `--mount`, and those `RUN` doesn't have, which are the
   runner's own, each as a code instruction's options are), and
-  `process` for one run as a process, and plans the steps it answers in its
-  place.
+  `process` for one run as a process, and plans the statements it answers in
+  its place.
 
 In a `LAUNCH` block, a command that reads a value only the launch knows
 is sent as a list of its parts, in order: text, and
@@ -618,15 +619,15 @@ mount of it is described, when it's linted and planned:
   writes one, and one of kind `text` as written. In a launch, a setting
   known only when reached (`${store.saves}/config`) is
   `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
-  its `place` and `remove` steps can't depend on it, but their input may
+  its `place` and `remove` statements can't depend on it, but their input may
   carry it, filled in when the step runs ([At launch](#at-launch)).
   (Clarified 2026-12-11.)
 - **wrappa checks each mount against the signature first**, as it does a
   code instruction's use: a setting the schema doesn't have, one of
   another kind, a required one left out. A mount that fails that check
   isn't sent `describe` (clarified 2026-12-11).
-- **`place`** and **`remove`** are steps, as a code instruction's are
-  ([Steps](#steps)): `place`'s run where the mount is placed, before its
+- **`place`** and **`remove`** are statements, as a code instruction's are
+  ([Statements](#statements)): `place`'s run where the mount is placed, before its
   step or at its `MOUNT`; `remove`'s where it's removed, after its step, at
   its `UNMOUNT`, or wherever wrappa removes what's in place, whatever
   happened. A `mounts` need of wrappa's own types is placed before the
@@ -647,9 +648,9 @@ mount of it is described, when it's linted and planned:
   older than the mount, as what's in place is stopped or removed newest
   first. The handler describes only the removal, answering `place: []`;
   an error fails the plan at the `UNMOUNT`, or, at a stage's end, at the
-  `MOUNT`. It's a check: the remove steps that run are those the first
-  `describe` answered, so a type's remove steps shouldn't depend on the
-  context. A `RUN`'s `--mount` is removed in its own step, beside what was
+  `MOUNT`. It's a check: the remove statements that run are those the
+  first `describe` answered, so a type's remove statements shouldn't depend
+  on the context. A `RUN`'s `--mount` is removed in its own step, beside what was
   alive as it was placed, so its one `describe` covers its removal too. In
   `lint`, and in a launch, whose `context` has no `alive`, it isn't asked:
   a launch's type checks what's alive as its remove step runs.
@@ -922,7 +923,7 @@ a code instruction's work
   it's in: if it is a mount point, or holds one (a volume a crash left
   attached there), nothing is removed, what was set aside stays where it
   was moved, and the record is kept, with a warning in the log naming
-  where it is and why. Recovery runs none of the type's `remove` steps
+  where it is and why. Recovery runs none of the type's `remove` statements
   ([extension-points.md § "REGISTER MOUNT-TYPE"](extension-points.md#register-mount-type)).
 - **The path must be where the mount may write**: in the tree at build, in
   a path its `writes` names; at launch, a path outside the app that its
@@ -1281,10 +1282,10 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   one, the launcher replaces it with the value as it stands when the app
   reaches the step, so the handler's work sees `"Resources/game/settings/drift.ini"`
   where it planned with `{ "unknown": "${state.settings-file}" }`. Its
-  steps, needs and calls were fixed when it was planned, and can't depend on
-  it; a step or call holding an unknown fails the plan. Only a launch's use
-  is sent unknowns: in a build every value is known, and an object of that
-  shape in a step is the handler's own data, kept as it is.
+  statements, needs and calls were fixed when it was planned, and can't
+  depend on it; an instruction statement or call holding an unknown fails
+  the plan. Only a launch's use is sent unknowns: in a build every value is
+  known, and an object of that shape in a statement is the handler's own data, kept as it is.
 - **The plan records what each unknown reads**, as the launcher reads no
   Wrappfile: each execute step's `unknowns` pair the source text with its
   expression, in the plan's own form
@@ -1334,7 +1335,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   launch's own (clarified 2026-12-11).
 - **A failed step fails the launch**: an `error` shows the error window with
   its text ([app-runtime.md § "The error window"](../app-runtime.md#the-error-window)),
-  and the steps after it, the game included, don't run. It isn't a
+  and the statements after it, the game included, don't run. It isn't a
   command's failure, so the launcher exits 1
   ([app-runtime.md § "When a launch ends"](../app-runtime.md#when-a-launch-ends)).
   What the handler writes to stderr while it works goes to the launch's
@@ -1362,7 +1363,7 @@ When the build is planned:
     "context": { "used-in": "build", "stage": "game", "folder": "/Users/me/drift",
                  "platform": { "arch": "arm64" }, "states": {} } }
 ← { "type": "response", "id": "f1",
-    "steps": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
+    "statements": [ { "execute": { "fonts": ["arial", "times"] }, "label": "rewrite font table",
                  "needs": { "fs-access": [ { "path": "/Library/Fonts/fonts.table", "checksum": "sha256:…" } ],
                             "downloads": [ { "path": "https://example.com/arial.zip", "checksum": "sha256:4c13…" },
                                            { "path": "https://example.com/times.zip", "checksum": "sha256:9a1f…" } ] },
@@ -1430,7 +1431,7 @@ module stage's states under the module's name
     "context": { "used-in": "build", "stage": "game",
                  "states": { "drives": {} }, … } }
 ← { "type": "response", "id": "r1",
-    "steps": [ { "execute": { "letter": "d", "folder": "SharedSupport/patches" }, "label": "record drive D:" } ],
+    "statements": [ { "execute": { "letter": "d", "folder": "SharedSupport/patches" }, "label": "record drive D:" } ],
     "sets": { "drives": { "d": "SharedSupport/patches" } } }
 
 → { "type": "request", "id": "r2", "provider": "path-scheme", "action": "resolve", "phase": "plan", "name": "wine",
@@ -1480,7 +1481,7 @@ is work of its own:
     "command": "wine --until-window \"C:\\Drift\\drift.exe\"",
     "options": [ { "name": "uses", "value": "osascript" } ], "context": { … } }
 ← { "type": "response", "id": "w3",
-    "steps": [ { "execute": { "exe": "C:\\Drift\\drift.exe", "until": "window" },
+    "statements": [ { "execute": { "exe": "C:\\Drift\\drift.exe", "until": "window" },
                  "label": "run drift.exe until its window opens",
                  "needs": { "fs-access": [ { "program": "osascript" } ] } } ] }
 ```
@@ -1521,7 +1522,7 @@ The archive is only there once the build has downloaded it, so `match` and
 → { "type": "request", "id": "u2", "provider": "unpacker", "action": "describe", "phase": "build",
     "source": "/private/var/folders/x7/…/step-6/tmp/data.cab", "destination": "Resources/data/", "context": { … } }
 ← { "type": "response", "id": "u2",
-    "steps": [ { "execute": { "cab": "/private/var/folders/x7/…/step-6/tmp/data.cab", "to": "Resources/data/" },
+    "statements": [ { "execute": { "cab": "/private/var/folders/x7/…/step-6/tmp/data.cab", "to": "Resources/data/" },
                  "needs": { "fs-access": [ { "program": "cabextract" } ] } } ] }
 
 → { "type": "request", "id": "u3", "provider": "unpacker", "action": "execute", "phase": "build",
@@ -1554,7 +1555,7 @@ When the app is built, it's planned for a launch:
     "options": [ { "name": "file", "value": { "unknown": "${store.settings}/drift.ini" } } ],
     "arguments": [], "context": { "used-in": "launch", … } }
 ← { "type": "response", "id": "p1",
-    "steps": [ { "execute": { "file": { "unknown": "${store.settings}/drift.ini" } },
+    "statements": [ { "execute": { "file": { "unknown": "${store.settings}/drift.ini" } },
                  "label": "fit resolution" } ] }
 ```
 

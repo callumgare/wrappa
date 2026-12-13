@@ -105,20 +105,20 @@ launched. What it's asked depends on its extension point:
 
 | Extension point | `lint` | `plan` | `build` | `launch` |
 | --- | --- | --- | --- | --- |
-| `INSTRUCTION` | What's your signature (asked once, and cached)? Is this use right? | What are this use's steps? | Do this step's work | Do this step's work |
-| `UNPACKER` | | Is this archive yours? What are the steps to unpack it? | The same, for an archive only a build has; do this step's work | |
+| `INSTRUCTION` | What's your signature (asked once, and cached)? Is this use right? | What are this use's statements? | Do this step's work | Do this step's work |
+| `UNPACKER` | | Is this archive yours? What are the statements to unpack it? | The same, for an archive only a build has; do this step's work | |
 | `PATH-SCHEME` | Is this path right? | What does this path mean? | Download this path | What does this path mean (one only a launch knows)? Download it |
-| `COMMAND-RUNNER` | Is this command yours, and is it right? | Is this command yours? Rewritten how, or with what steps? | Do this step's work | Do this step's work |
+| `COMMAND-RUNNER` | Is this command yours, and is it right? | Is this command yours? Rewritten how, or with what statements? | Do this step's work | Do this step's work |
 
 - **Asking and doing are separate.** Linting and planning only ask: the
   handler answers, reading what the build may read, writing nothing, with no
   network, so its answer depends on what it's asked alone and can be cached.
   Its work is done later, in a step, in a sandbox built from what it said it
   needs.
-- **A plan's answer is steps.** A step is a statement (`ADD`, `RUN`, …),
-  planned as if written in the Wrappfile, or an **execute step**: a piece of
-  the handler's own work, done when the step runs, with what it said it
-  needs and the instructions it will call.
+- **A plan's answer is statements**: an **instruction statement** (`ADD`,
+  `RUN`, `TRIGGER`, …), planned as if written in the Wrappfile, or an
+  **execute step**: a piece of the handler's own work, done when the step
+  runs, with what it said it needs and the instructions it will call.
 - **A code instruction's [signature](../glossary.md#signature) is asked
   once, in advance**: its options and arguments, their kinds, where it may
   be used (`build` and/or `launch`), and what it returns, so `lint`, `fmt` and the plan
@@ -153,7 +153,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
   ([wrappfile/instructions.md § "RETURN"](../wrappfile/instructions.md#return)). Its
   signature gives the handle's kind, so a use is checked without planning
   (a process given to `--monitor-process` is an error), and its plan's
-  answer says which of its steps makes it
+  answer says which of its statements makes it
   ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
 
 ### Its signature
@@ -183,19 +183,19 @@ written, with the protocol's `signature` action
 
 ### When the build is planned
 
-The instruction is asked for the use's **steps**, each fully planned
+The instruction is asked for the use's **statements**, each fully planned
 (`ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip
 SharedSupport/fonts/`), in order.
 
-- **Each step is checked as if it were written in the Wrappfile**:
+- **Each statement is checked as if it were written in the Wrappfile**:
   isolation, `--checksum`, the stores it mounts. One that would fail, fails
   the plan, so `wrappa lint` catches it.
 - **An execute step says what its work needs** beyond the tree: files of the
   Mac's to read, programs to run, paths it may download, mounts
   ([What it may reach](#what-it-may-reach)), and **the instructions it will
-  call**, in order, each fully planned. Each is checked as a step is, and
+  call**, in order, each fully planned. Each is checked as a statement is, and
   shown by `wrappa plan`.
-- **`wrappa plan` shows the steps under the statement**, and an execute
+- **`wrappa plan` shows the statements under the use's**, and an execute
   step's calls under it:
 
   ```text
@@ -207,17 +207,17 @@ SharedSupport/fonts/`), in order.
         › RUN fc-cache -f SharedSupport/fonts
   ```
 
-- **Its steps are where the use is**: a relative path of the Mac's in them
-  is read from the folder of the file the use is written in, as if written
-  at the use, whoever registered the instruction; and in the plan each
-  step's place is the use's line, through the instruction, as a block
-  custom instruction's steps are
+- **Its statements are where the use is**: a relative path of the Mac's in
+  them is read from the folder of the file the use is written in, as if
+  written at the use, whoever registered the instruction; and in the plan
+  each statement's place is the use's line, through the instruction, as a
+  block custom instruction's statements are
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
-- **Its steps can't depend on the tree**, which doesn't exist yet when the
-  build is planned. Its work, when it's built, can read the tree; which
-  steps it has and which instructions it calls can't change because of it.
+- **Its statements can't depend on the tree**, which doesn't exist yet when
+  the build is planned. Its work, when it's built, can read the tree; which
+  statements it has and which instructions it calls can't change because of it.
 - **It may set states**: the new values of states declared where it's used,
-  as if a `SET` for each were written after its steps. As for any `SET` in a
+  as if a `SET` for each were written after its statements. As for any `SET` in a
   build, each value is known when planning. This is how an instruction tells
   a path scheme about a new drive
   ([wrappfile/states-and-signals.md](../wrappfile/states-and-signals.md)).
@@ -231,7 +231,7 @@ SharedSupport/fonts/`), in order.
   their short names (`drives`, not `wine::drives`), whatever the importer
   called the module, and a handler the Wrappfile registered names a
   module's as the Wrappfile does (`wine::drives`). So with the stores its
-  steps need: a module's handler names its module's by their short names
+  statements need: a module's handler names its module's by their short names
   (`store://gstreamer-build`), wherever it's used (clarified 2026-12-11),
   and a store its module doesn't have by its name where it's used, as a
   store an importer's mount gives its type in a setting
@@ -248,15 +248,15 @@ SharedSupport/fonts/`), in order.
   can follow them and `lint` checks each read of their data, and an `ON`
   may listen to them
   ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
-- **One whose steps are all instruction steps is expanded** into them, as a
-  custom instruction's block is: each its own step, layered as that
+- **One whose statements are all instruction statements is expanded** into
+  them, as a custom instruction's block is: each its own statement, layered as that
   instruction is (so an `ADD` among them keeps none), and it's never run when
   the build runs.
 
 ### When it's built
 
-Each step runs in turn. An instruction step runs as it would written out; an
-execute step asks the handler to do its work in the stage's tree.
+Each statement runs in turn. An instruction statement runs as it would
+written out; an execute step asks the handler to do its work in the stage's tree.
 
 - **Its work is sandboxed to what it said it needs**
   ([What it may reach](#what-it-may-reach)), and it can start programs,
@@ -273,7 +273,7 @@ execute step asks the handler to do its work in the stage's tree.
   to `ADD`'s, a `RUN` in `RUN`'s sandbox. Its result, or its failure, is
   answered to the handler, which may carry on after a failure or fail
   itself. A call is part of its step, not a step of its own: use an
-  instruction step when it can come before or after the work, and a call
+  instruction statement when it can come before or after the work, and a call
   when the work needs its result to carry on.
 - **It triggers the signals it declared as it goes**, at any point, outside
   its calls' order, with data that must match each signal's schema, or the
@@ -333,9 +333,9 @@ REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha25
   Without either, it's asked whether each archive is its own, given the file,
   when the archive can be read: while planning, or while building for a
   download not yet in the cache.
-- **Once chosen, it's asked for the steps** to unpack the archive into the
-  destination, as a code instruction is for its use's, and its execute steps
-  run as a code instruction's do. Its steps are part of the step that
+- **Once chosen, it's asked for the statements** to unpack the archive into
+  the destination, as a code instruction is for its use's, and its execute
+  steps run as a code instruction's do. Its statements are part of the step that
   unpacks (an `ADD --unpack`, a `RUN`'s `fetch` mount).
 - **One chosen while building** is shown in the plan as decided when built,
   with the unpackers that could match, newest first
@@ -371,7 +371,7 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
 - **It's chosen by its options**, as written on the `REGISTER`
   ([extension-points.md § "REGISTER EDITOR"](extension-points.md#register-editor)),
   never asked whether an `EDIT` is its own.
-- **Once chosen, it's asked for the steps** that make the change, given the
+- **Once chosen, it's asked for the statements** that make the change, given the
   target (the `EDIT`'s, or its default), its options in the order written,
   whether `--create` was given, and what's alive. It checks what follows
   each option's `=`, as a code instruction checks its options, and refuses
@@ -398,7 +398,7 @@ REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:
   ([Where it can be used](#where-it-can-be-used)): a launch may `EDIT` a
   file in a store's folder, and an editor that can is sent its work at
   launch as a code instruction is.
-- **Its steps are part of the `EDIT`'s step**, as an unpacker's are, and its
+- **Its statements are part of the `EDIT`'s step**, as an unpacker's are, and its
   execute steps run as a code instruction's do.
 
 ## Command runners
@@ -416,7 +416,7 @@ in one of three ways:
 - **A rewritten command**, which the same `RUN` runs instead, with the same
   options. It may read the command its own way, as a shell can't: Windows'
   `\`, or a program's own syntax.
-- **Its own**: it's then asked for the command's steps, given the `RUN`'s
+- **Its own**: it's then asked for the command's statements, given the `RUN`'s
   options, as a code instruction is for a use, and its execute steps' work
   is done as a code instruction's is. Options `RUN` doesn't have are its
   own, which it checks as a code instruction does, refusing one it doesn't
@@ -448,25 +448,25 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
   which `lint` checks every mount of it against; where it can be used; and
   whether it replaces its target
   ([extension-points.md § "REGISTER MOUNT-TYPE"](extension-points.md#register-mount-type)).
-- **Then, for each mount of it, for two lists of steps**: those that place
+- **Then, for each mount of it, for two lists of statements**: those that place
   it, before its step or at its `MOUNT`, and those that remove it, after
   its step, at its `UNMOUNT`, or wherever wrappa removes what's in place
   ([wrappfile/processes-and-mounts.md § "What ends them"](../wrappfile/processes-and-mounts.md#what-ends-them)).
   It's given the mount's settings, resolved, and what's alive, and answers
-  with what its steps need (the folders they read, through wrappa's own
+  with what its statements need (the folders they read, through wrappa's own
   mounts, and the stores they reach) and the paths in the tree they write.
   A `MOUNT`'s removal is asked about again where it's removed, with what's
   alive there, so a type can refuse to be removed beside a process started
   after it (clarified 2026-12-12;
   [extension-protocol.md § "Mount types"](extension-protocol.md#mount-types)).
-- **Its steps' work is done as a code instruction's is**, in the sandbox
+- **Its execute steps' work is done as a code instruction's is**, in the sandbox
   its needs make at build, unsandboxed at launch.
 - **One that replaces its target** asks wrappa, as it's placed, to set
   the path its target resolved to aside
   ([extension-protocol.md § "`set-aside`"](extension-protocol.md#set-aside-moving-a-targets-contents-aside)),
-  and wrappa puts it back after its remove steps, whatever happened.
-- **The plan shows each mount's steps** under the step or `MOUNT` that
-  places it, as an editor's are under its `EDIT`: a `MOUNT`'s remove steps
+  and wrappa puts it back after its remove statements, whatever happened.
+- **The plan shows each mount's statements** under the step or `MOUNT` that
+  places it, as an editor's are under its `EDIT`: a `MOUNT`'s remove statements
   too, which run at its `UNMOUNT` or wherever wrappa removes it, and
   nothing under the `UNMOUNT` (clarified 2026-12-11).
 
@@ -483,7 +483,7 @@ REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
 - **Then it's run**, outside any build, unsandboxed, given what the person
   or caller gave it, and answers with its value
   ([extension-protocol.md § "Tools"](extension-protocol.md#tools)). It does
-  its own work, with no steps to plan, and takes the locks of the stores
+  its own work, with no statements to plan, and takes the locks of the stores
   it changes itself.
 
 ## As a process
@@ -548,7 +548,7 @@ mounted stores.
 ## Where it can be used
 
 A handler decides **where it can be used**: in a build, in a launch, or
-both. It's told where a use's steps will run (`used-in`) when it's linted
+both. It's told where a use's statements will run (`used-in`) when it's linted
 and planned, and refuses a use it can't do there. A code instruction says
 so in its signature too, as `used-in`
 ([Its signature](#its-signature)), so `lint` checks a use against it
@@ -562,7 +562,7 @@ without asking.
   has.
 - **Used where it can't be, it fails the lint or the plan**: directly,
   through a custom instruction's block, or by another code instruction's
-  step or call, however deep. The error names the chain that reached it
+  statement or call, however deep. The error names the chain that reached it
   (`LAUNCH` › `SETUP` › `ADD`;
   [wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
 - **wrappa's own** follow the same rule, and which of them a launch may run
@@ -570,14 +570,14 @@ without asking.
   ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
   None of wrappa's own is launch-only.
 - **One that can be used in both may do different things in each**: declare
-  other steps or needs at launch (writing to a store's folder, as the app
+  other statements or needs at launch (writing to a store's folder, as the app
   can't be written to then), or refuse options it can only do in one.
 
 ## What it may call
 
-The same for its steps and its calls:
+The same for its statements and its calls:
 
-- **Steps**: any instruction that does work (`ADD`, `RUN`, `EDIT`, `START`,
+- **Statements**: any instruction that does work (`ADD`, `RUN`, `EDIT`, `START`,
   `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), as each is a code
   instruction, and custom instructions in its scope, code instructions
   included. So one can start a process or make a mount, and return it.
@@ -591,21 +591,21 @@ The same for its steps and its calls:
 ## In a launch
 
 In a [`LAUNCH` block](../wrappfile/instructions.md#the-block-form), a code
-instruction's steps run when the app is opened, by the app's launcher.
+instruction's statements run when the app is opened, by the app's launcher.
 
 - **It isn't planned again.** Its use was planned when the app was built,
-  told it was for a launch, and the app records its steps, needs and calls.
+  told it was for a launch, and the app records its statements, needs and calls.
   The launcher asks it only to do its execute steps' work, and answers only
   the calls and downloads it declared, and triggers of the signals it
   declared.
 - **A value only the launch knows reaches its work, not its plan.** An
   option or argument that reads a state, a trigger's data or a process is
   marked unknown when its use is planned, as when it's linted, and its
-  steps, needs and calls can't depend on it. An execute step may carry the
+  statements, needs and calls can't depend on it. An execute step may carry the
   marked value in its input, and the launcher fills it in, read as the app
   reaches the step, before it asks for the work
   ([extension-protocol.md § "At launch"](extension-protocol.md#at-launch)).
-- **Every step and call must be usable in a launch**: one to a build-only
+- **Every statement and call must be usable in a launch**: one to a build-only
   instruction (`ADD`, or a code instruction that says so) fails the plan,
   naming the chain. In a build, likewise, one to a launch-only one fails it.
 - **It mounts only what a launch can**: a mount of a module's type
@@ -689,7 +689,7 @@ import WrappaExtensionKit
   `step.store(_:write:rebuildOnContentsChange:)`) is recorded, not made,
   and `step.work { … }` is skipped. What a need gives the work (the file
   `step.download` fetched, a store's folder) is a URL it reads when built. The instructions before the first
-  `step.work` become instruction steps; from it on, everything is one
+  `step.work` become instruction statements; from it on, everything is one
   execute step, and its instructions are its calls. One with no `step.work`
   is expanded.
 - **When it's built**, it's run from the first `step.work`: the work is
@@ -714,7 +714,7 @@ import WrappaExtensionKit
   `ADD`, `RUN`, `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`,
   `TRIGGER` and `APP` use the same `StepContext`
   ([implementation-notes.md § "Code instructions"](../implementation-notes.md#code-instructions)),
-  and a third party's steps and calls may include any of them
+  and a third party's statements and calls may include any of them
   ([What it may call](#what-it-may-call)).
 - **Work that changes which calls are made** (a call whose arguments came
   from the tree) makes the two phases differ, and the build's check fails
@@ -742,9 +742,9 @@ import WrappaExtensionKit
   `WrappaUnpacker`, `WrappaPathScheme` and `WrappaCommandRunner`:
   `matches(_:)`; `resolve(_:)` and `download(_:)`; and `resolve(_:)`,
   answering `.notMine`, `.rewrite(_:)` or `.handle`; besides a `body` for
-  their steps. **Editors** conform to `WrappaEditor`, with a `body`;
-  **mount types** to `WrappaMountType`: its settings, and the steps that
-  place and remove a mount; **tools** to `WrappaTool`: its options,
+  their statements. **Editors** conform to `WrappaEditor`, with a `body`;
+  **mount types** to `WrappaMountType`: its settings, and the statements
+  that place and remove a mount; **tools** to `WrappaTool`: its options,
   arguments and `returns`, and the work it does when run; and
   **watchables** to `WrappaWatchable`: its arguments and fields, and
   `watch(_:)`, calling `trigger(_:)` for each thing it finds until it's

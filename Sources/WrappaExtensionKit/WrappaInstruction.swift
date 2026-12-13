@@ -107,7 +107,7 @@ public protocol StepContext: Sendable {
 
   /// For a use run as a process, whose execute step is the process: whether its work
   /// sends `ready()`, and the input a command runner's `stop` is sent to stop it
-  /// (docs/extensions/extension-protocol.md § "Steps" - `process`, `ready`, `stop`).
+  /// (docs/extensions/extension-protocol.md § "Statements" - `process`, `ready`, `stop`).
   /// Recorded when it's planned; nothing when it's built.
   func process(ready: Bool, stop: JSONValue?) async throws
 

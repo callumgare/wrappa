@@ -197,7 +197,7 @@ and cancelling the task that called it cancels the build.
 ```swift
 let app = try await wrappa.build(request) { event in
   switch event.kind {
-  case .stepStarted: show(event.step!)
+  case .statementStarted: show(event.statement!)
   case .trigger:     follow(event.signal!, event.data!)
   default:           break
   }
@@ -216,7 +216,9 @@ let staged = try await build.result
 - **The events are the builder's, in one stream, in order**
   ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)):
   the same `wrappa build --progress json` prints, each a `BuildEvent` with
-  its `kind`, its build's id and its time.
+  its `kind`, its build's id and its time. A statement's events carry its
+  `BuildEvent.Statement`: its keyword, as written, `when`, and its
+  `number` and `position`, `nil` for a statement that isn't a step.
 - **`events` has one consumer.** A typed view of one signal is a
   transformation of it, chosen instead of the plain stream:
   `build.events.triggers(of: "progress", as: Progress.self)` decodes each
@@ -353,7 +355,7 @@ A failure is a `WrappaError`:
 | `code` | When | Also has |
 | --- | --- | --- |
 | `problems` | `lint` or `plan` found errors in the Wrappfile, or in what it was given | the problems, with their locations |
-| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrappfile/states-and-signals.md § "Signals"](wrappfile/states-and-signals.md#signals)) | the step, its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
+| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrappfile/states-and-signals.md § "Signals"](wrappfile/states-and-signals.md#signals)) | the step (its `statement`), its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
 | `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
 | `download-failed` | a download failed, or didn't match its checksum, at every URL it has | `failures`: each URL tried, in order, and why it failed |
 | `no-space` | the disk filled | the volume |

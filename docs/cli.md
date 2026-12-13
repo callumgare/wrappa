@@ -403,11 +403,31 @@ holds nothing but `quiet`'s line, so a script can take the app's path alone.
 | `--progress` | Prints |
 | --- | --- |
 | `auto` (the default) | `tty` when stderr is a terminal and `TERM` isn't `dumb`; `plain` otherwise, as in a CI log or a file. |
-| `plain` | Each of the build's [events](glossary.md#event) a line, as it happens, the steps' output included: a step starts as Docker names one (`#5 [game 3/7] RUN ./install.sh`), each line it writes follows as `#5 \| <the line>`, and it ends as `#5 ran 3.2s` (or `restored`, `skipped`, `failed`, `cancelled`). A warning is written as `lint` writes one (`Wrappfile:3: warning: …`). Its signals' triggers are printed too, with their data. |
-| `tty` | A view redrawn in place: each step running, with its time so far and the last lines it wrote, and a download's progress or a wait for a store's lock beneath it. A step that ends leaves the view as a line with its outcome and time, and a warning is printed above the view as it comes. When the build ends, the view gives way to a line saying where the app was put and how long it took. |
+| `plain` | Each of the build's [events](glossary.md#event) a line, as it happens, the steps' output included: a step starts as Docker names one (`#5 [game 3/7] RUN ./install.sh`), each line it writes follows as `#5 \| <the line>`, and it ends as `#5 ran 3.2s` (or `restored`, `failed`, `cancelled`). A statement worked out while planning is one line, with what it decided or came to (`#- [game -/7] IF ${input.edition} == "standard"  taken`). A warning is written as `lint` writes one (`Wrappfile:3: warning: …`). Its signals' triggers are printed too, with their data. |
+| `tty` | A view redrawn in place: each statement running, with its time so far and the last lines it wrote, and a download's progress or a wait for a store's lock beneath it. A statement that ends leaves the view as a line with its outcome and time, and a warning is printed above the view as it comes. When the build ends, the view gives way to a line saying where the app was put and how long it took. |
 | `quiet` | Nothing as it builds but warnings; when it succeeds, the app's path on stdout, a line of its own. |
 | `none` | Nothing. |
 | `json` | The events and the signals' triggers with their data (not its states' changes), one JSON object a line, each with its `kind` ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)). |
+
+A [statement](glossary.md#statement) is labelled, by `plain` and `tty`,
+as Docker labels a step: `#5 [game 3/7]`, its number among the build's
+steps, then its stage and its place among the stage's steps. A statement
+that isn't a step has dashes for its number and position, which don't apply
+to it: `#- [game -/7] APP --name=Game`. Each run of dashes is as wide as
+the step before's number (the build's last step) and position (its stage's
+last step), one dash before any, so its line lines up with theirs
+(`#12 [game 10/14] …`, then `#-- [game --/14] …`). Each shows the statement
+as written, not as planned
+([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)):
+
+```text
+#- [-/3] INPUT edition --default=standard  "standard"
+#- [-/3] IF ${input.edition} == "standard"  taken
+#1 [1/3] RUN echo ${const.greeting}
+#1 ran 0.0s
+#- [-/3] FOR n IN ["1", "2"]  2 rounds
+#2 [2/3] ADD files/${const.n} Resources/
+```
 
 A failure is printed after the progress whatever the form, `none` too, as
 `error:` and its reason, as any command's is.

@@ -5,7 +5,7 @@ import WrappaSyntax
 
 /// An execute step: the input its handler's `execute` is sent, what `wrappa plan` calls
 /// it, what its work needs and the instructions it calls, each planned
-/// (docs/extensions/extension-protocol.md § "Steps").
+/// (docs/extensions/extension-protocol.md § "Statements").
 public struct PlannedExecute: Sendable, Hashable {
   public var input: JSONValue
   public var label: String?

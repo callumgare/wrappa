@@ -5,7 +5,7 @@ import WrappaSyntax
 
 // A code instruction's steps: an instruction step planned as if written at the use, an
 // execute step's needs checked and its calls planned
-// (docs/extensions/extension-protocol.md § "Steps", § "What it needs").
+// (docs/extensions/extension-protocol.md § "Statements", § "What it needs").
 extension Planning {
   /// An instruction step, or a call, as a line written at the use: its words read as the
   /// Wrappfile's are, bound as a line of a `REGISTER INSTRUCTION` body is, and placed on
@@ -237,7 +237,7 @@ extension Planning {
 
   /// An execute step: its needs checked, its calls planned in order as if written at the
   /// use, the unknowns its input holds paired with their expressions
-  /// (docs/extensions/extension-protocol.md § "Steps", § "At launch").
+  /// (docs/extensions/extension-protocol.md § "Statements", § "At launch").
   mutating func executeStep(
     _ step: JSONValue, useName: String, handler: PlannedHandler, values: inout CodeUseValues,
     definition: Definition

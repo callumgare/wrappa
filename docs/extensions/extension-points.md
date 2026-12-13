@@ -164,9 +164,9 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
 - **Chosen when built, an unpacker is chosen before its step starts**
   where the archive can be had then (fetched while looking for a layer,
   downloaded into the download cache by its checksum, a file of the Mac's,
-  or another stage's), so `step-started` names it. An archive inside
+  or another stage's), so `statement-started` names it. An archive inside
   another, or one a registered scheme downloads, is read only as the step
-  unpacks it, so the one chosen for it then isn't named there, but in `step-finished` (clarified 2026-12-11). A program
+  unpacks it, so the one chosen for it then isn't named there, but in `statement-finished`. A program
   chosen then is asked `describe` in the `build` phase, its `context` as the plan would have sent it, and may answer only
   execute steps, needing only `fs-access` and `network-access`, each
   checked as a plan checks it (a path allowed or pinned, a URL allowed as a
@@ -240,7 +240,7 @@ A way to unpack archives that macOS can't, used wherever wrappa unpacks:
   download cache; in v1, one only the build could read is unpacked by
   wrappa's own (v1.x: chosen when built, as an `ADD`'s is). (Clarified
   2026-12-10.)
-- **A block's steps are part of the step that unpacks**, not steps of their
+- **A block's statements are part of the step that unpacks**, not steps of their
   own: they share its temporary folder and what it's allowed to reach (an
   `ADD`'s source, a `fetch` mount's download), each `RUN` in them is held to
   its own options (`--uses`, `--network`), and no layer is kept between or
@@ -385,7 +385,7 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   `files.example.com/drift/patch.zip`), `${handler.url}` (the path in full,
   `ftp://files.example.com/drift/patch.zip`), and `${handler.destination}`,
   a path in the step's temporary folder to write the file or folder to. Its
-  steps are part of the step that reads the path, as an unpacker's are
+  statements are part of the step that reads the path, as an unpacker's are
   ([REGISTER UNPACKER](#register-unpacker)): they share its temporary folder
   and grants, and keep no layer. Unlike an unpacker's, they're given no
   tree, as no download is: they run in a tree of their own, empty, and a
@@ -417,7 +417,7 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
   [building/layers.md § "What a source adds to a key"](../building/layers.md#what-a-source-adds-to-a-key)).
 - **A code instruction's declared download** in a scheme is downloaded by
   the scheme's program, at build or launch; one only a block scheme
-  downloads is an error when planned (`wrong-kind`), as a block's steps
+  downloads is an error when planned (`wrong-kind`), as a block's statements
   can't run as part of a handler's work (clarified 2026-12-10).
 - **`http` and `https` are wrappa's own**, and registrations of them stack
   on wrappa's: the newest is asked first, as for unpackers, and an
@@ -493,12 +493,12 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   to: the editor, told the use is in a launch, places the change outside
   the app where its module says (a Wine prefix in the image the launch
   attached), or refuses the use (clarified 2026-12-11).
-- **It's an executable handler**, asked for the steps that make the change
-  as an unpacker is, given the target, its options, whether `--create` was
+- **It's an executable handler**, asked for the statements that make the
+  change as an unpacker is, given the target, its options, whether `--create` was
   given, and what's alive beside the step, so it can make the change
   through a process that holds the target
   ([executable-handlers.md § "Editors"](executable-handlers.md#editors)).
-  Its steps are part of the `EDIT`'s step, as an unpacker's are of the step
+  Its statements are part of the `EDIT`'s step, as an unpacker's are of the step
   that unpacks.
 
 Not decided yet: a block form, which would need a `PARAM` that can be given
@@ -542,7 +542,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
 - **A runner answers in one of three ways**: the command isn't its own, and
   the next is asked; a **rewritten command**, run instead by the same `RUN`
   with the same options, and asked about again from the newest runner; or
-  that it **handles the command itself**, and its steps take the `RUN`'s
+  that it **handles the command itself**, and its statements take the `RUN`'s
   place. A chain of rewrites that comes back to a command it has already
   seen is an error, naming the chain.
 - **It's asked while planning**, so the plan shows what runs:
@@ -570,7 +570,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   only the text before it rewrites that text, the value kept.
 - **A block, with `--match`**, handles the commands its `--match` matches
   itself. It's given **`${handler.command}`**, the whole command, and
-  **`${handler.rest}`**, what follows the match. Its steps take the
+  **`${handler.rest}`**, what follows the match. Its statements take the
   `RUN`'s place, as a custom instruction's body does, each planned as if
   written there, under the `RUN`'s node, and run in turn as part of the
   `RUN`'s step, so they're kept and restored as one layer (clarified
@@ -579,17 +579,17 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   `RUN`'s and `START`'s own (a `--network` only where it gives none). What
   they reach is the `RUN`'s step's: a stage one adds or mounts from is
   built before it, and a store one reaches is reached by the step, as an
-  executable runner's steps' and their calls' are (clarified 2026-12-11).
+  executable runner's statements' and their calls' are (clarified 2026-12-11).
   A block can't run a `START`'s command, or one run as a process, as only an
   executable handler says which program it started: it fails the plan
   (`not-one-process-step`).
 - **An executable handler** with `--match` is asked only about the commands
   it matches; without one, about every command. It answers in any of the
   three ways, and, for a command it handles itself, is then asked for its
-  steps, as a code instruction is, and given the `RUN`'s options, its own
+  statements, as a code instruction is, and given the `RUN`'s options, its own
   among them
   ([executable-handlers.md § "Command runners"](executable-handlers.md#command-runners)).
-  Its steps run as part of the `RUN`'s step, one layer, as a block's do,
+  Its statements run as part of the `RUN`'s step, one layer, as a block's do,
   with the `RUN`'s mounts in place for all of them; what they may reach is
   what they say they need, not the `RUN`'s `--uses` or `--network`, which
   it's given to read (clarified 2026-12-11).
@@ -707,10 +707,10 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   way (a Windows path, which the wine module's types resolve against the
   prefix when the mount is placed).
 - **It's an executable handler**, asked for its signature, then, for each
-  mount of it, for the steps that place it and those that remove it, what
+  mount of it, for the statements that place it and those that remove it, what
   they need, and where they write
   ([executable-handlers.md § "Mount types"](executable-handlers.md#mount-types)).
-  Its remove steps run whatever happens, as any mount's removal does.
+  Its remove statements run whatever happens, as any mount's removal does.
 - **wrappa's rules hold on what it does**: what it reads outside the tree
   is its needs, allowed by the rules a `bind` mount's source is
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
@@ -738,10 +738,10 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   puts back what a launch that crashed left
   ([extension-protocol.md § "`set-aside`: moving a target's contents aside"](extension-protocol.md#set-aside-moving-a-targets-contents-aside);
   clarified 2026-12-11). Putting back after a crash runs none of the
-  type's `remove` steps, as the handling that placed the mount ended with
+  type's `remove` statements, as the handling that placed the mount ended with
   the crash: what is in place of the target is removed (never crossing
   onto another volume) and what was set aside renamed back, so anything
-  those steps would have saved from the crashed launch (changes written
+  those statements would have saved from the crashed launch (changes written
   through the mount, copied back to where they're kept) is lost
   (clarified 2026-12-11). It's the one exception to "a
   mount never hides a file"

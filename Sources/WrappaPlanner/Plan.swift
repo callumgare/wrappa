@@ -193,7 +193,7 @@ public struct PlannedStep: Sendable, Hashable {
   public var handler: PlannedHandler?
   public var codeSteps: [PlannedStep]?
   /// An execute step of a code instruction's use: what it asks the handler to do
-  /// (docs/extensions/extension-protocol.md § "Steps").
+  /// (docs/extensions/extension-protocol.md § "Statements").
   public var execute: PlannedExecute?
 
   public struct Option: Sendable, Hashable {

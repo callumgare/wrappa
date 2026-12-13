@@ -14,12 +14,16 @@ Planning works out everything [known when planned](../glossary.md#known-when-pla
 Mac, and the [inputs](../glossary.md#input) it's given), except what a `LAUNCH` [block](../glossary.md#block) leaves for when the [app](../glossary.md#app) runs
 ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)). Every path comes out in full form, an input's path included,
 and each [instruction](../glossary.md#instruction) in upper case. The files the steps read are recorded with the plan, for
-[layers](../glossary.md#layer) to hash. `wrappa plan` prints one, each step with where it was written, and under
-a step that runs a command the programs it uses
-([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved)):
+[layers](../glossary.md#layer) to hash. `wrappa plan` prints one, each
+[statement](../glossary.md#statement) with where it was written: a step as
+planned, and under a step that runs a command the programs it uses
+([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved));
+a statement worked out while planning as written, with what it decided or
+came to:
 
 ```text
 STAGE download
+  IF ${input.edition} == "deluxe"    # Wrappfile:6, taken
   ADD /Users/me/Downloads/drift Resources/game/    # Wrappfile:7
   ADD /Users/me/drift/assets/drift.icns Resources/drift.icns    # Wrappfile:3 from Wrappfile:8
   RUN node build.js    # Wrappfile:9
@@ -79,9 +83,9 @@ plans without estimating it.
 value encoded, so a Swift [caller](../glossary.md#caller) and a tool reading the JSON see the same
 thing.
 
-- **Each step is structured, not a line of text**: its [keyword](../glossary.md#keyword), its [options](../glossary.md#option)
-  and its [arguments](../glossary.md#argument), as planned (`${…}` substituted, paths in full), and
-  where it was written.
+- **Each statement is structured, not a line of text**: its [keyword](../glossary.md#keyword), its [options](../glossary.md#option)
+  and its [arguments](../glossary.md#argument), as planned (`${…}` substituted, paths in full),
+  the line as written, and where it was written.
 - **A download's [mirrors](../glossary.md#mirror) are listed with it**, in
   the order they're tried: an `ADD`'s `--mirror`s among its options, a
   `fetch` mount's `mirror`s among its settings
@@ -139,10 +143,11 @@ there's nothing):
   "inputs": { "disc-1": "/Users/me/Drift/disc-1" },
   "stores": [ { "names": ["saves"], "key": "com.example.drift.saves", "retention": "keep", "shared-by": "app-bundle-id", "lock": { "key": "com.example.drift.saves", "shared-by": "app-bundle-id" }, "launch": true } ],
   "signals": [ { "name": "progress", "schema": { "type": "object", … }, "triggers": [ … ] } ],
-  "stages": [ { "name": "game", "from": { "stage": "prefix" }, "steps": [ <node>, … ] } ],
-  "build-end": { "steps": [ <node>, … ] },
+  "top-level": { "statements": [ <statement>, … ] },
+  "stages": [ { "name": "game", "from": { "stage": "prefix" }, "statements": [ <statement>, … ] } ],
+  "build-end": { "statements": [ <statement>, … ] },
   "space": { "volumes": [ { "volume": "Macintosh HD", "path": "/", "for": "build", "at-least": 2400000000 } ], "unknown": [ <step>, … ] },
-  "launch": { "steps": [ <node>, … ] },
+  "launch": { "statements": [ <statement>, … ] },
   "warnings": [ { "message": "…", "at": <at> } ]
 }
 ```
@@ -213,30 +218,32 @@ there's nothing):
   build's top level; with a target, the top level runs without a tree, so
   it isn't among them), what it's `from` (`{"stage": "<name>"}`,
   `{"path": "<absolute path>"}`, a link followed to the folder it leads to,
-  or `null`), and its `steps`, nodes: what
-  the build runs, in order. What a stage records (`APP`, `LAUNCH`) isn't
-  among them, being in `app` and `launch`, nor are its declarations
-  (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`, `LOCK`, `SIGNAL`, `USE`,
-  `REGISTER`), whose values are already in the steps that read them.
-  What starts, stops or waits for a process, and what places or removes a
-  mount (`START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`), are steps here, as is a
-  `TRIGGER` between steps, though a `TRIGGER` and a `MOUNT` aren't steps of
-  the build: the builder's events don't number them, and neither has a
-  layer key. A step's `alive` lists what's alive as it
-  starts, not its own `RUN --mount`, which is the step's. An
-  `IF` decided while planning, a `FOR`, and a custom instruction are
-  there as the steps they come to, each step's `via` naming the custom
-  instructions it was expanded from.
+  or `null`), and its `statements`: every
+  [statement](../glossary.md#statement) the run order reaches in it, in
+  order (below), the steps the build runs and those worked out while
+  planning alike: what it records (`APP`, `LAUNCH`, also in `app` and
+  `launch`), its declarations (`INPUT`, `CONST`, `STATE`, `SET`, `STORE`,
+  `LOCK`, `SIGNAL`, `USE`, `REGISTER`), a `TRIGGER`, an `ON`. An `IF`
+  decided while planning is followed by the statements of the branch it
+  took, a `FOR` by each round's, and a custom instruction's use by its
+  body's, each with `via` naming the custom instructions it was expanded
+  from. A step's `alive` lists what's alive as it starts, not its own
+  `RUN --mount`, which is the step's.
+- **`top-level`** is, with a target, the top level's statements, which run
+  first without a tree, so it isn't among `stages`: `{"statements": [ … ]}`,
+  but for the steps skipped there, which have no effect at all
+  ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree)).
+  `null` without a target, when the top level is the default build's
+  stage.
 - **`build-end`** is the target's
   [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) steps, in the
   order they'll run (last-registered first), each with where it was
-  written, nodes as a stage's are (a `SET` among them isn't one, its value
-  being in the steps that read it); `{"steps": []}` with none. In text, they're under `BUILD END`,
+  written, statements as a stage's are; `{"statements": []}` with none. In text, they're under `BUILD END`,
   after the last stage.
 - **`launch`** is what the app runs when it's opened, the `LAUNCH` the
   target reached: `{"program": {"path": "MacOS/tool", "arguments": [ <value>, … ]}}`
   for one program, its arguments tagged values, as everything in a launch
-  is (below); `{"steps": [ <node>, … ], "states": {"<name>": <value>, …}, "signals": [ <node>, … ]}`
+  is (below); `{"statements": [ <statement>, … ], "states": {"<name>": <value>, …}, "signals": [ <node>, … ]}`
   for a block; or `null` for
   an app with `APP --executable`, which records none.
   - **One program's path is known when planned**, a path in the app or an
@@ -267,17 +274,38 @@ there's nothing):
   build uses and those `APP --store` names, and no others
   ([app-runtime.md § "Another executable"](../app-runtime.md#another-executable)).
 
-**A node** is a line as planned, in the generic shape every line has
-([wrappfile/syntax.md § "Lines"](../wrappfile/syntax.md#lines)):
+**A statement** is one as planned, a node in the generic shape every line
+has ([wrappfile/syntax.md § "Lines"](../wrappfile/syntax.md#lines)), as is
+**a node** of a signal's body:
 
 ```json
 { "keyword": "RUN",
+  "written": "RUN --network=default ./install.sh",
+  "when": "built", "number": 5, "position": 3,
   "options": [ { "name": "network", "value": "default" } ],
   "arguments": [ <value>, … ],
   "as": null,
   "body": null,
+  "decided": null, "result": null,
   "at": { "file": "Wrappfile", "line": 12, "column": 3, "via": [ "SETUP" ] } }
 ```
+
+- **`written`** is its line as written, continuation lines joined (a
+  block's, its first line); for one a handler's answer made, the line the
+  handler gave. **`when`** is `built` for a statement the build runs (a
+  step, a `MOUNT`), and `planned` for one worked out while planning.
+  **`number`** and **`position`** are a step's, as the builder's events
+  count them
+  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
+  `null` for a statement that isn't a step. A statement worked out while
+  planning has `[]` for `options` and `arguments` and `null` for `body`
+  (but a `LAYER-HINT`, below), what it came to being in the statements
+  after it, and **`decided`** and **`result`**: what an `IF` decided or a
+  `FOR`'s rounds, and what a declaration or `SET` came to, as its
+  `statement-finished` event has them. A launch's statements have
+  `written`, and no `when`, `number`, `position`, `decided` or `result`:
+  nothing is built at launch, and what they read is worked out when
+  reached.
 
 - **`keyword`** is the node's, in upper case, a module's with its namespace
   (`WINE::DRIVE`). **`options`** are those written, in their order and with
@@ -298,10 +326,11 @@ there's nothing):
   `"branches": [ {"condition": <value or null>, "body": [ … ]}, … ]` in its
   place. A loop has its condition (`WHILE`, `UNTIL`) or its name and list
   (`FOR`) as `"condition"`, `"name"` and `"list"`. In a build, an `IF` and
-  a `FOR` are planned away into the steps they come to; in a launch they're
-  kept, even when what they read is known when planned (then a tagged
-  `{"value": …}`). A `LAYER-HINT` is kept as a node with its `body`, in a
-  build's steps, as its layer is the build's to keep.
+  a `FOR` are statements worked out while planning, with no body, the
+  statements they come to following them; in a launch they're kept with
+  their bodies, even when what they read is known when planned (then a
+  tagged `{"value": …}`). A `LAYER-HINT` is kept with its `body`, in a
+  build's statements, as its layer is the build's to keep.
 - **A raw command** (`RUN`'s, `START`'s) is one argument,
   `{"command": [ <part>, … ]}`: each part a piece of text as written (`$$`
   already a `$`, and a continued line joined to the one before it by one
@@ -321,15 +350,15 @@ there's nothing):
   launcher, which checks the revision; a third party's as
   `"handler": {"program": "Resources/wrappa/handlers/<sha256>/…",
   "sha256": "…"}`, copied into the app once by its hash. The same naming is
-  used in a layer's key. Its planned **`steps`** follow, in its node, in
+  used in a layer's key. Its planned **`statements`** follow, in its node, in
   order, as its `describe` answered them, sent to its `execute` at launch
   unchanged
   ([extensions/executable-handlers.md § "In a launch"](../extensions/executable-handlers.md#in-a-launch)):
-  - **an instruction step** is a full node, as if written there, with its
-    `key` and the rest a build's step has, its `at` the use's, its `via`
-    gaining the instruction;
+  - **an instruction statement** is a full statement, as if written there,
+    with its `key` and the rest a build's statement has, its `at` the
+    use's, its `via` gaining the instruction;
   - **an execute step** is `{"execute": <its input>, "label": <text or
-    null>, "needs": {…}, "calls": [ <node>, … ], "process": <bool>,
+    null>, "needs": {…}, "calls": [ <statement>, … ], "process": <bool>,
     "ready": <bool>, "stop": <its input or null>, "unknowns": [ … ],
     "name": <the name its instruction was registered under>, "declared": [
     {"instruction", "options", "arguments", "nodes"}, … ], "signals": {
@@ -362,19 +391,18 @@ there's nothing):
     ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
     clarified 2026-12-11).
 
-  A use whose steps are all instruction steps is expanded: it has no node of its
-  own, and its steps are where it was, each with `via` naming it, as a
-  block custom instruction's are. `handler`, `steps` and `unknowns` are
-  fields added within `wrappa-plan/1`.
+  A use whose statements are all instruction statements is expanded: it
+  has no node of its own, and its statements are where it was, each with
+  `via` naming it, as a block custom instruction's are.
 - **A step a handler takes part in has `handled-by`**: the registered
   handlers that do part of it, besides its own instruction, each
   `{"point": "unpacker" | "path-scheme" | "command-runner" | "editor" |
   "mount-type", "by": "zstd:2", "handler": <its implementation, as above,
-  or null for a block>, "steps": [ <node>, … ]}`, `by` named as the text
+  or null for a block>, "statements": [ <statement>, … ]}`, `by` named as the text
   form names a registration
   ([extensions/extension-points.md § "Which one is used"](../extensions/extension-points.md#which-one-is-used)),
-  and `steps` those its `describe` answered, part of this step. A mount
-  type's has `place` and `remove` in place of `steps`, on the `RUN` whose
+  and `statements` those its `describe` answered, part of this step. A mount
+  type's has `place` and `remove` in place of `statements`, on the `RUN` whose
   `--mount` it is, or on the `MOUNT`, its `remove` too (an `UNMOUNT` has
   none; clarified 2026-12-11), and `writes`, `replaces-target`, `name`
   (the type's, as registered), `as` (a `MOUNT`'s name), `target` (its
@@ -386,8 +414,7 @@ there's nothing):
   null` and `candidates` say which could. Its `key` is known all the same,
   as a step's key holds the unpackers that could unpack it, not which one
   does ([building/layers.md § "Build layers"](layers.md#build-layers)).
-  Once it's in the download cache, a plan reads it and decides. A step no registered handler takes part in has none. A
-  field added within `wrappa-plan/1`.
+  Once it's in the download cache, a plan reads it and decides. A step no registered handler takes part in has none.
 
   A path scheme's entry is only for a download it makes, and has `url`,
   the path it downloads, and its program's `needs`, or, for a block,

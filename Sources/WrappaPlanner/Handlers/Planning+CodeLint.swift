@@ -143,7 +143,7 @@ final class NothingKnown: ValueEnvironment {
 
 extension Planning {
   /// The problems a use's steps found, each at the use, naming it: a step's place is the
-  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Steps").
+  /// use's line, through the instruction (docs/extensions/extension-protocol.md § "Statements").
   mutating func placeProblems(from start: Int, at location: SourceLocation, useName: String) {
     for index in problems.indices.dropFirst(start) {
       guard let found = problems[index].location, found.file == location.file,

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/execution-model.md § \"What may be computed when\" - custom instructions are never recursive, directly or through others; a cycle through a code instruction's steps is found as it's planned, failing the plan at the use that closes it, naming the chain",
-    "docs/extensions/extension-protocol.md § \"Steps\" - an instruction step that uses the instruction it's a step of fails the plan, as a custom instruction that uses itself does"
+    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step that uses the instruction it's a step of fails the plan, as a custom instruction that uses itself does"
   ],
   "about": "A code instruction whose describe answers with a step using itself is asked once, and the plan fails at the use with recursive-instruction, naming LOOP › LOOP, rather than expanding forever.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -3,7 +3,7 @@
     "docs/extensions/extension-points.md § \"Its forms\" - a START's command a runner handles itself is a process its handler runs, which says which program it started, and can say when it's ready and how to stop it",
     "docs/extensions/executable-handlers.md § \"As a process\" - its work says which program it started, its path and process id; for a START, it can say when the process is ready, and how to stop it gracefully: the step gives what wrappa sends when it's to be stopped, and the handler stops it then",
     "docs/extensions/extension-protocol.md § \"`started`: the process's program\" - sent once, by an execute step marked process, as soon as it has started the program",
-    "docs/extensions/extension-protocol.md § \"Steps\" - ready: without it, the process is ready once started is sent; stop: without it, wrappa stops the process itself",
+    "docs/extensions/extension-protocol.md § \"Statements\" - ready: without it, the process is ready once started is sent; stop: without it, wrappa stops the process itself",
     "docs/wrappfile/instructions.md § \"STOP\" - it stops it as its command runner says, or with SIGTERM, then SIGKILL of what it started ten seconds later"
   ],
   "about": "A runner's process step that declares neither ready nor stop: the START moves on once started is sent, and STOP ends the process itself with SIGTERM, never sending stop.",

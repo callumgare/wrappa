@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"Running a command\" - wrappa then sends describe, with the command and the RUN's or START's options, and process for one run as a process",
-    "docs/extensions/extension-protocol.md § \"Steps\" - process: true on the one step of a use given process; ready; stop, for a START, the input wrappa sends the same handler's stop",
+    "docs/extensions/extension-protocol.md § \"Statements\" - process: true on the one step of a use given process; ready; stop, for a START, the input wrappa sends the same handler's stop",
     "docs/extensions/executable-handlers.md § \"WrappaExtensionKit\" - command runners conform to WrappaCommandRunner, besides a body for their steps"
   ],
   "about": "A WrappaCommandRunner described for a START answers its body's execute step marked as the process, with ready and its stop input; described for a RUN, it's marked neither.",

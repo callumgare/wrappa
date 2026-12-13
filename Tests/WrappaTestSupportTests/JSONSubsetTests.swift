@@ -55,6 +55,13 @@ import WrappaTestSupport
     #expect(try difference(#"{"a": {"$absent": true}}"#, #"{"a": null}"#)?.path == "$.a")
   }
 
+  @Test func notNullMeansPresentAndNotNull() throws {
+    #expect(try difference(#"{"a": {"$not": null}}"#, #"{"a": 0}"#) == nil)
+    #expect(try difference(#"{"a": {"$not": null}}"#, #"{"a": "x"}"#) == nil)
+    #expect(try difference(#"{"a": {"$not": null}}"#, #"{"a": null}"#)?.path == "$.a")
+    #expect(try difference(#"{"a": {"$not": null}}"#, #"{}"#)?.path == "$.a")
+  }
+
   @Test func absentIsNotAnItem() throws {
     #expect(try difference(#"[{"$absent": true}]"#, #"[1]"#)?.path == "$[0]")
   }
