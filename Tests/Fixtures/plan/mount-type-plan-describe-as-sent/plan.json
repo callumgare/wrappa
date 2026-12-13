@@ -1,7 +1,66 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "at": {"line": 3}, "handled-by": [{"point": "mount-type", "by": "drives:1", "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/drive$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}, "steps": {"$absent": true},
-     "place": [{"execute": {"place": "d"}, "label": "drive D:", "needs": {"mounts": [{"type": "bind", "source": "$CASE_DIR/discs/disc-1", "target": "SharedSupport/.drives/d"}]}}],
-     "remove": [{"execute": {"remove": "d"}}]}]},
-  {"keyword": "RUN", "at": {"line": 4}, "handled-by": [{"point": "mount-type", "place": [{"execute": {"place": "e"}}], "remove": [{"execute": {"remove": "e"}}]}]},
-  {"keyword": "RUN", "at": {"line": 5}, "handled-by": [{"point": "mount-type", "place": [{"execute": {"place": "f"}}], "remove": [{"execute": {"remove": "f"}}]}]}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "at": {"line": 3},
+          "handled-by": [
+            {
+              "point": "mount-type",
+              "by": "drives:1",
+              "handler": {
+                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/drive$"},
+                "sha256": {"$matches": "^[0-9a-f]{64}$"}
+              },
+              "statements": {"$absent": true},
+              "place": [
+                {
+                  "execute": {"place": "d"},
+                  "label": "drive D:",
+                  "needs": {
+                    "mounts": [
+                      {
+                        "type": "bind",
+                        "source": "$CASE_DIR/discs/disc-1",
+                        "target": "SharedSupport/.drives/d"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "remove": [{"execute": {"remove": "d"}}]
+            }
+          ]
+        },
+        {
+          "keyword": "RUN",
+          "at": {"line": 4},
+          "handled-by": [
+            {
+              "point": "mount-type",
+              "place": [{"execute": {"place": "e"}}],
+              "remove": [{"execute": {"remove": "e"}}]
+            }
+          ]
+        },
+        {
+          "keyword": "RUN",
+          "at": {"line": 5},
+          "handled-by": [
+            {
+              "point": "mount-type",
+              "place": [{"execute": {"place": "f"}}],
+              "remove": [{"execute": {"remove": "f"}}]
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

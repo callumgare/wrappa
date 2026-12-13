@@ -1,1 +1,20 @@
-{"stages": [{"name": "toolbox", "steps": [{"keyword": "ADD"}]}, {"name": "game", "steps": [{"keyword": "USE-TOOL", "steps": [{"execute": {"tool": "convert"}, "needs": {"mounts": [{"type": "bind", "source": "stage://toolbox/MacOS/convert", "target": "convert"}]}}]}]}]}
+{
+  "stages": [
+    {"name": "toolbox", "statements": [{"keyword": "ADD"}]},
+    {
+      "name": "game",
+      "statements": [
+        {
+          "keyword": "USE-TOOL",
+          "statements": [
+            {
+              "execute": {"tool": "convert"},
+              "needs": {"mounts": [{"type": "bind", "source": "stage://toolbox/MacOS/convert", "target": "convert"}]}
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

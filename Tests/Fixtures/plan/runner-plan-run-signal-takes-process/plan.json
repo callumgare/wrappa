@@ -1,1 +1,32 @@
-{"stages": [{"name": "game", "steps": [{"keyword": "RUN"}, {"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"execute": {"install": "setup.exe"}, "process": true}]}]}, {"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"execute": {"install": "patch.exe"}, "process": false}]}]}]}, {"name": null}]}
+{
+  "stages": [
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "RUN"},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": "Wrappfile:1",
+              "statements": [{"execute": {"install": "setup.exe"}, "process": true}]
+            }
+          ]
+        },
+        {
+          "keyword": "RUN",
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": "Wrappfile:1",
+              "statements": [{"execute": {"install": "patch.exe"}, "process": false}]
+            }
+          ]
+        }
+      ]
+    },
+    {"name": null}
+  ]
+}

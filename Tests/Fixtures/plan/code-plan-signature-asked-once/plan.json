@@ -1,4 +1,18 @@
-{"stages": [
-  {"name": "game", "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4, "via": ["PATCH"]}}]},
-  {"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 7, "via": ["PATCH"]}}]}
-]}
+{
+  "stages": [
+    {
+      "name": "game",
+      "statements": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4, "via": ["PATCH"]}}]
+    },
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 7, "via": ["PATCH"]}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

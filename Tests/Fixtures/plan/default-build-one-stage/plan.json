@@ -7,9 +7,23 @@
     {
       "name": null,
       "from": null,
-      "steps": [
-        {"keyword": "ADD", "arguments": ["$CASE_DIR/hello.sh", "MacOS/hello"], "as": null, "body": null, "at": {"file": "Wrappfile", "line": 2, "column": 1}},
-        {"keyword": "RUN", "arguments": [{"command": ["chmod 755 MacOS/hello"]}], "as": null, "body": null, "at": {"file": "Wrappfile", "line": 3, "column": 1}}
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/hello.sh", "MacOS/hello"],
+          "as": null,
+          "body": null,
+          "at": {"file": "Wrappfile", "line": 2, "column": 1}
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["chmod 755 MacOS/hello"]}],
+          "as": null,
+          "body": null,
+          "at": {"file": "Wrappfile", "line": 3, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
       ]
     }
   ],

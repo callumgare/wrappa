@@ -102,7 +102,7 @@ package struct LaunchDocument: Sendable, Equatable {
       }
       return .program(path: path, arguments: list)
     }
-    if let steps = value["steps"]?.arrayValue {
+    if let steps = value["statements"]?.arrayValue {
       return .steps(
         steps, states: value["states"]?.objectValue ?? [:],
         signals: value["signals"]?.arrayValue ?? [])

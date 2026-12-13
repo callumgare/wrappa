@@ -250,11 +250,11 @@ extension Planning {
     else { return nil }
     // docs/extensions/extension-protocol.md § "The `lint` phase" - in lint it answers a
     // check's answer, not steps: fine, or unchecked.
-    if scope.lint, answer["steps"]?.arrayValue == nil {
+    if scope.lint, answer["statements"]?.arrayValue == nil {
       return PlannedHandling(point: .commandRunner, by: registration.by, handler: nil, steps: [])
     }
-    guard case .array(let answered)? = answer["steps"] else {
-      refuse(useName, "its handler answered with no steps", at: location)
+    guard case .array(let answered)? = answer["statements"] else {
+      refuse(useName, "its handler answered with no statements", at: location)
       return nil
     }
     // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings, in

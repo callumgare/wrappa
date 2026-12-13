@@ -27,7 +27,7 @@ import WrappaExtensionKit
     let plan = try #require(try await flow.plan().plan)
     let launch = plan.json["launch"]
     #expect(launch?["states"] == ["mode": "x", "m::mode": "a"])
-    let command = launch?["steps"]?.arrayValue?.first?["arguments"]?.arrayValue?.first
+    let command = launch?["statements"]?.arrayValue?.first?["arguments"]?.arrayValue?.first
     #expect(
       command?["command"]?.arrayValue?.last?["read"] == ["expression": ["read": "m::state.mode"]])
   }

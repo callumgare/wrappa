@@ -1,1 +1,34 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "unpacker": "Wrappfile:4", "handled-by": [{"point": "unpacker", "by": "Wrappfile:4", "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}, "steps": [{"execute": {"cab": {"$matches": "/data\\.cab$"}, "to": "Resources/data/"}, "label": "extract cab"}]}]}, {"keyword": "ADD", "unpacker": "Wrappfile:1"}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "unpacker": "Wrappfile:4",
+          "handled-by": [
+            {
+              "point": "unpacker",
+              "by": "Wrappfile:4",
+              "handler": {
+                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
+                "sha256": {"$matches": "^[0-9a-f]{64}$"}
+              },
+              "statements": [
+                {
+                  "execute": {"cab": {"$matches": "/data\\.cab$"}, "to": "Resources/data/"},
+                  "label": "extract cab"
+                }
+              ]
+            }
+          ]
+        },
+        {"keyword": "ADD", "unpacker": "Wrappfile:1"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

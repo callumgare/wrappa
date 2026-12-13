@@ -1,1 +1,28 @@
-{"stages": [{"name": "base", "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo beta zero"]}], "rewritten-by": ["beta:1"]}]}, {"name": "game", "steps": [{"keyword": "RUN", "arguments": [{"command": ["/bin/echo base one"]}], "rewritten-by": ["Wrappfile:7"]}, {"keyword": "RUN", "arguments": [{"command": ["/bin/echo game two"]}], "rewritten-by": ["Wrappfile:12"]}]}]}
+{
+  "stages": [
+    {
+      "name": "base",
+      "statements": [
+        {"keyword": "RUN", "arguments": [{"command": ["/bin/echo beta zero"]}], "rewritten-by": ["beta:1"]},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"}
+      ]
+    },
+    {
+      "name": "game",
+      "statements": [
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["/bin/echo base one"]}],
+          "rewritten-by": ["Wrappfile:7"]
+        },
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["/bin/echo game two"]}],
+          "rewritten-by": ["Wrappfile:12"]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

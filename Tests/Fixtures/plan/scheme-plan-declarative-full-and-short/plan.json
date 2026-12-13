@@ -1,1 +1,22 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe"], "at": {"file": "Wrappfile", "line": 3}}, {"keyword": "ADD", "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup2.exe"], "at": {"file": "Wrappfile", "line": 4}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe"],
+          "at": {"file": "Wrappfile", "line": 3}
+        },
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup2.exe"],
+          "at": {"file": "Wrappfile", "line": 4}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

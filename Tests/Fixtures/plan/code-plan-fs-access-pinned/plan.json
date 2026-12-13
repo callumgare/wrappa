@@ -1,6 +1,31 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "READ-TABLE",
-   "steps": [{"execute": {"table": "hosts"}, "label": "read the table",
-              "needs": {"fs-access": [{"path": "/etc/hosts", "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"}]},
-              "calls": [], "process": false}]}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "READ-TABLE",
+          "statements": [
+            {
+              "execute": {"table": "hosts"},
+              "label": "read the table",
+              "needs": {
+                "fs-access": [
+                  {
+                    "path": "/etc/hosts",
+                    "checksum": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+                  }
+                ]
+              },
+              "calls": [],
+              "process": false
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -1,4 +1,4 @@
 [
-  {"$inOrder": [{"kind": "output", "stream": "stderr", "line": {"$matches": "fonts: looking for times"}}, {"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "failed"}]},
-  {"$inOrder": [{"kind": "step-started", "step": {"at": {"line": 3}}}], "$only": {"kind": "step-started"}}
+  {"$inOrder": [{"kind": "output", "stream": "stderr", "line": {"$matches": "fonts: looking for times"}}, {"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "failed"}]},
+  {"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 3}}}], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}
 ]

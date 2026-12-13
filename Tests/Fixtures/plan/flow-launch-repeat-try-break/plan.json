@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "REPEAT", "at": {"file": "Wrappfile", "line": 5, "column": 3},
    "condition": {"expression": {"read": "state.launched"}},
    "body": [

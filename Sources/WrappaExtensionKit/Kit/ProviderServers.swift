@@ -229,7 +229,7 @@ struct EditorServer<Editor: WrappaEditor> {
       for key in ["target", "options", "create"] { input[key] = request.properties[key] }
       return try Recording.describeAnswer(
         subject: "the editor", linting: linting, unknown: unknown, failure: failure
-      ) { ["steps": .array(recorder.steps(input: .object(input)))] }
+      ) { ["statements": .array(recorder.steps(input: .object(input)))] }
     case ("execute", .build?), ("execute", .launch?):
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input)
@@ -275,7 +275,7 @@ struct UnpackerServer<Unpacker: WrappaUnpacker> {
       for key in ["source", "destination"] { input[key] = request.properties[key] }
       return try Recording.describeAnswer(
         subject: "the unpacker", linting: false, unknown: unknown, failure: failure
-      ) { ["steps": .array(recorder.steps(input: .object(input)))] }
+      ) { ["statements": .array(recorder.steps(input: .object(input)))] }
     case "execute":
       let input = request.properties["input"] ?? [:]
       let context = Recording.context(input)

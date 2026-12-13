@@ -1,6 +1,37 @@
-{"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "PREFIX-CREATE"},
-   {"keyword": "RUN", "at": {"line": 11}, "handled-by": [{"point": "command-runner",
-     "steps": [{"label": "wine C:\\setup\\setup.exe", "process": true}]}]},
-   {"keyword": "RUN", "at": {"line": 12}, "handled-by": [{"point": "command-runner",
-     "steps": [{"label": "wine C:\\setup\\patch.exe", "process": true}]}]}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "at": {"line": 11},
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "statements": [{"label": "wine C:\\setup\\setup.exe", "process": true}]
+            }
+          ]
+        },
+        {
+          "keyword": "RUN",
+          "at": {"line": 12},
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "statements": [{"label": "wine C:\\setup\\patch.exe", "process": true}]
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

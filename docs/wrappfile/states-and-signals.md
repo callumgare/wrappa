@@ -156,7 +156,8 @@ Swift API reads ([swift-api.md § "Building"](../swift-api.md#building)).
     steps' numbers, so a step has the same number whether or not layers
     were restored. **`position`** is its place among its stage's steps, of
     **`of`**. A statement that isn't a step has `null` for `number` and
-    `position`.
+    `position`, and one at the top level with a target, which has no steps,
+    `null` for `of` too.
   - **`via`** names the custom instructions it was expanded from,
     outermost first, as the plan's does.
   - **`planned`** is a step's line as planned, its values filled in and

@@ -2,50 +2,33 @@
   "stages": [
     {
       "name": null,
-      "steps": [
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
         {
           "keyword": "ROSETTA::REQUIRE",
           "handler": {
             "core": "rosetta",
             "path": "./Handlers/",
-            "revision": {
-              "$matches": "^[0-9a-f]{16}$"
-            },
-            "program": {
-              "$absent": true
-            },
-            "sha256": {
-              "$absent": true
-            }
+            "revision": {"$matches": "^[0-9a-f]{16}$"},
+            "program": {"$absent": true},
+            "sha256": {"$absent": true}
           },
-          "steps": [
+          "statements": [
             {
-              "execute": {
-                "$any": true
-              },
+              "execute": {"$any": true},
               "label": "require Rosetta",
-              "needs": {
-                "fs-access": [
-                  {
-                    "program": "/usr/bin/arch"
-                  },
-                  {
-                    "program": "/usr/bin/true"
-                  }
-                ]
-              },
+              "needs": {"fs-access": [{"program": "/usr/bin/arch"}, {"program": "/usr/bin/true"}]},
               "calls": [],
               "process": false,
-              "key": {
-                "$any": true
-              }
+              "key": {"$any": true}
             }
           ],
-          "at": {
-            "file": "Wrappfile",
-            "line": 3
-          }
-        }
+          "at": {"file": "Wrappfile", "line": 3}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
       ]
     }
   ]

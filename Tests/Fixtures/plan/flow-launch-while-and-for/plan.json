@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "WHILE", "at": {"file": "Wrappfile", "line": 6, "column": 3},
    "condition": {"expression": {"op": "<", "args": [{"read": "state.tries"}, {"value": 3}]}},
    "body": [

@@ -4,9 +4,9 @@
     "docs/extensions/extension-protocol.md § \"The actions\" - a command runner's execute is sent in build when one of its execute steps runs, with input, tree, temp and granted",
     "docs/extensions/executable-handlers.md § \"When it's asked\" - COMMAND-RUNNER at build: do this step's work",
     "docs/extensions/extension-points.md § \"Its options\" - an executable handler is given them with the RUN's own and checks them",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in (a command runner) has, in step-started, handled-by: the names of those handlers, as the handler lookup writes them"
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in (a command runner) has, in statement-started, handled-by: the names of those handlers, as the handler lookup writes them"
   ],
-  "about": "A command the wine runner program handles itself is planned into its execute step, given the runner's own option, and built by sending execute in the build phase, its work writing into the tree; step-started names the runner.",
+  "about": "A command the wine runner program handles itself is planned into its execute step, given the runner's own option, and built by sending execute in the build phase, its work writing into the tree; statement-started names the runner.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

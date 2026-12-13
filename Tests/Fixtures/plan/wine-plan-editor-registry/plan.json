@@ -1,1 +1,26 @@
-{"stages": [{}, {"name": "game", "steps": [{"keyword": "PREFIX-CREATE"}, {"keyword": "EDIT", "handled-by": [{"point": "editor", "handler": {"core": "wine", "path": "./Handlers/"}, "steps": [{"label": "edit the registry"}]}], "at": {"file": "Wrappfile", "line": 6}}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {
+          "keyword": "EDIT",
+          "handled-by": [
+            {
+              "point": "editor",
+              "handler": {"core": "wine", "path": "./Handlers/"},
+              "statements": [{"label": "edit the registry"}]
+            }
+          ],
+          "at": {"file": "Wrappfile", "line": 6}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

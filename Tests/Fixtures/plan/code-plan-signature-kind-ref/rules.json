@@ -9,4 +9,4 @@
     "arguments": {"type": "array", "maxItems": 0},
     "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "SIZE"},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["/usr/bin/true"]}]}}]
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["/usr/bin/true"]}]}}]

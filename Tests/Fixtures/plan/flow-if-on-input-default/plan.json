@@ -1,4 +1,19 @@
-{"inputs": {"edition": "demo"},
- "stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo demo"]}], "at": {"file": "Wrappfile", "line": 6, "column": 3}}
-]}]}
+{
+  "inputs": {"edition": "demo"},
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "INPUT", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo demo"]}],
+          "at": {"file": "Wrappfile", "line": 6, "column": 3}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

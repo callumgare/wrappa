@@ -11,7 +11,7 @@ import WrappaTestSupport
   static let rules = """
     [{"when": {"action": "signature", "name": "PATCH"}, "answer": {"signature": {"used-in": ["build"]}}},
      {"when": {"action": "describe", "context": {"folder": {"$matches": "/game$"}}}, "stderr": "described",
-      "answer": {"steps": []}}]
+      "answer": {"statements": []}}]
     """
 
   /// The test handler started in rules mode, given `rules`.
@@ -34,7 +34,7 @@ import WrappaTestSupport
         text:
           #"{"→": {"type": "request", "id": "d1", "action": "describe", "context": {"folder": "/x/game"}}}"#
       ),
-      try JSONValue(text: #"{"←": {"type": "response", "id": "d1", "steps": []}}"#),
+      try JSONValue(text: #"{"←": {"type": "response", "id": "d1", "statements": []}}"#),
       try JSONValue(
         text: #"{"→": {"type": "request", "id": "g1", "action": "signature", "name": "PATCH"}}"#),
       try JSONValue(

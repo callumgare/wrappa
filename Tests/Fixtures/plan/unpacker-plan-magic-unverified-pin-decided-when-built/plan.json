@@ -1,1 +1,18 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "unpacker": null, "candidates": ["Wrappfile:1", "wrappa"], "handled-by": {"$absent": true}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "unpacker": null,
+          "candidates": ["Wrappfile:1", "wrappa"],
+          "handled-by": {"$absent": true}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

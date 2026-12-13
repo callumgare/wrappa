@@ -37,16 +37,33 @@ extension Planning {
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
+        // docs/wrappfile/states-and-signals.md § "The builder's events" - result: what it
+        // came to, when it isn't its expression as written; an INPUT's value.
+        let noted = noteStatement(node)
         planDeclaration(keyword.name, node)
+        noteResult(
+          at: noted, declaredValue(keyword.name, node.syntax),
+          written: keyword.name == "INPUT" ? nil : node.syntax.assignment)
       } else if keyword.name == "TRIGGER" {
         planTrigger(node)
       } else if let instruction = keyword.instruction {
+        // A step skipped where there's no tree has no effect at all, so isn't reported
+        // (docs/wrappfile/states-and-signals.md § "The builder's events").
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
+        // APP is the one instruction worked out while planning; the rest are run.
+        if keyword.name == "APP" { noteStatement(node) }
         await planInstruction(instruction, node)
       } else {
+        // An IF and a FOR are noted once decided; a STAGE has events of its own.
+        if !["IF", "FOR", "STAGE", "PARAM", "LAYER-HINT"].contains(keyword.name) {
+          noteStatement(node)
+        }
         await planOther(keyword, node)
       }
     case .custom(let name):
+      // A code instruction's use isn't reported apart from its steps
+      // (docs/wrappfile/states-and-signals.md § "The builder's events").
+      if codeDefinition(named: name) == nil { noteStatement(node) }
       await planUse(of: node, name: name)
     case .unchecked(let name):
       // A code instruction's: one with no signature fails here; one whose REGISTER failed
@@ -112,7 +129,8 @@ extension Planning {
   /// (docs/building/planning.md § "Its schema").
   mutating func recordStep(
     _ keyword: String, use: InstructionUse, node: Node, context: PlanStepContext,
-    mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:])
+    mounts: (stores: [String: PlannedStore], stages: [String: String]) = ([:], [:]),
+    written: String? = nil
   ) async {
     var step = PlannedStep(
       keyword: keyword,
@@ -150,8 +168,11 @@ extension Planning {
     step.programs = await context.programs
     step.searchPath = await context.searchPath
     // docs/wrappfile/instructions.md § "MOUNT" - it isn't a step: not counted, and what
-    // the run order reaches before it is reached before the step after it.
-    if step.isStep { countStep(&step) }
+    // the run order reaches before it is reached before the step after it, but the
+    // statements before it, which are reported before it
+    // (docs/wrappfile/states-and-signals.md § "The builder's events").
+    if step.isStep { countStep(&step) } else { step.before = takePendingStatements() }
+    step.written = written ?? writtenLine(node)
     track(&step, asName: node.asName?.literal)
     steps.append(step)
     if keyword == "UNMOUNT" { await describeUnmounted(at: node.location) }

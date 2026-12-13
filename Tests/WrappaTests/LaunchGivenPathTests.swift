@@ -41,7 +41,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let steps = plan.json["launch"]?["steps"]?.arrayValue ?? []
+    let steps = plan.json["launch"]?["statements"]?.arrayValue ?? []
     let folder = JSONValue.string(Self.real(flow.folder))
     let values: [JSONValue?] = steps.map { $0["value"] }
     #expect(values[0]?["folder"] == folder, "\(String(describing: values[0]))")

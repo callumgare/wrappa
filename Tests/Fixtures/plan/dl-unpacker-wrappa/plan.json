@@ -1,3 +1,11 @@
 {
-  "stages": [{"steps": [{"keyword": "ADD", "options": [{"name": "unpack"}], "unpacker": "wrappa"}]}]
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD", "options": [{"name": "unpack"}], "unpacker": "wrappa"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
 }

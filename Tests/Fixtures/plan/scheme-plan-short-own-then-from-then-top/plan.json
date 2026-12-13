@@ -1,1 +1,20 @@
-{"stages": [{"name": "base", "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/zero.txt"]}]}, {"name": "game", "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/one.txt"]}, {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/gamma/two.txt"]}]}]}
+{
+  "stages": [
+    {
+      "name": "base",
+      "statements": [
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/zero.txt"]},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"}
+      ]
+    },
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/one.txt"]},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/gamma/two.txt"]},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

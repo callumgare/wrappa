@@ -1,3 +1,3 @@
 [{"when": {"provider": "unpacker", "action": "match", "phase": "build"}, "answer": {"matches": true}},
- {"when": {"provider": "unpacker", "action": "describe", "phase": "build"}, "answer": {"steps": [{"execute": {"to": "${REQUEST_DESTINATION}"}, "label": "fetch secret", "needs": {"network-access": [{"url": "$SERVER/secret.txt", "checksum": "sha256:b37e50cedcd3e3f1ff64f4afc0422084ae694253cf399326868e07a35f4a45fb"}]}}]}},
+ {"when": {"provider": "unpacker", "action": "describe", "phase": "build"}, "answer": {"statements": [{"execute": {"to": "${REQUEST_DESTINATION}"}, "label": "fetch secret", "needs": {"network-access": [{"url": "$SERVER/secret.txt", "checksum": "sha256:b37e50cedcd3e3f1ff64f4afc0422084ae694253cf399326868e07a35f4a45fb"}]}}]}},
  {"when": {"provider": "unpacker", "action": "execute", "phase": "build"}, "do": [{"sh": "mkdir -p \"$TREE/$INPUT_TO\" && /usr/bin/curl -fsS \"$SERVER/secret.txt\" -o \"$TREE/$INPUT_TO/secret.txt\""}], "answer": {}, "times": 0}]

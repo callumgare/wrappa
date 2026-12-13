@@ -19,9 +19,9 @@
   "after": {
     "listing": {
       "$WORK/Out/Built.app/Contents/Resources/wrappa/handlers": [
-        "2d275eac8d57ebd12fe5b314934821ec0017b1793cae3387073adc4a8428513f"
+        "81b09087728f3245138ff18186d7a820e5b386f59265d1226abad42f57b551ca"
       ],
-      "$WORK/Out/Built.app/Contents/Resources/wrappa/handlers/2d275eac8d57ebd12fe5b314934821ec0017b1793cae3387073adc4a8428513f": [
+      "$WORK/Out/Built.app/Contents/Resources/wrappa/handlers/81b09087728f3245138ff18186d7a820e5b386f59265d1226abad42f57b551ca": [
         "fit"
       ]
     }

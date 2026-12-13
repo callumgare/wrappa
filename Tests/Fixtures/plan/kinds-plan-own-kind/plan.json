@@ -1,6 +1,35 @@
-{"inputs": {"size": {"width": 800, "height": 600, "title": "Drift"}},
- "stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": 800}, "x", {"read": 600}, " ", {"read": "Drift"}]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": 1280}, "x", {"read": 720}, " ", {"read": "Big"}]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": 320}, "x", {"read": 600}, " ", {"read": "Drift"}]}], "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}}
-]}]}
+{
+  "inputs": {"size": {"width": 800, "height": 600, "title": "Drift"}},
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER KIND", "when": "planned"},
+        {"keyword": "INPUT", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "SHOW", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ", {"read": 800}, "x", {"read": 600}, " ", {"read": "Drift"}]}],
+          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+        },
+        {"keyword": "SHOW", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ", {"read": 1280}, "x", {"read": 720}, " ", {"read": "Big"}]}],
+          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+        },
+        {"keyword": "SHOW", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ", {"read": 320}, "x", {"read": 600}, " ", {"read": "Drift"}]}],
+          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

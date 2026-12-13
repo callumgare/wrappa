@@ -32,7 +32,7 @@ extension LaunchSession {
       || node.allOptions.contains {
         ["monitor-process", "fail-when", "done-when"].contains($0.name)
       }
-    for json in handling["steps"]?.arrayValue ?? [] {
+    for json in handling["statements"]?.arrayValue ?? [] {
       if quitSignal != nil { return .quit }
       if let sideFailure { throw sideFailure }
       guard let handler, json["execute"] != nil else {

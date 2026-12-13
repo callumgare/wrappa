@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - step-finished has handled-by too: every registered handler that took part, those chosen as the step ran (an archive inside another, or one a registered scheme downloads) included",
-    "docs/extensions/extension-points.md § \"Which one is used\" - an archive a registered scheme downloads is read only as the step unpacks it, so the one chosen for it then is named in step-finished, not step-started"
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - statement-finished has handled-by too: every registered handler that took part, those chosen as the step ran (an archive inside another, or one a registered scheme downloads) included",
+    "docs/extensions/extension-points.md § \"Which one is used\" - an archive a registered scheme downloads is read only as the step unpacks it, so the one chosen for it then is named in statement-finished, not statement-started"
   ],
-  "about": "A block scheme downloads mirror://drift/patch.pak, and the registered unpacker matching its first bytes (PAK1) unpacks it, chosen only once the step has it: step-started names the scheme alone, and step-finished both.",
+  "about": "A block scheme downloads mirror://drift/patch.pak, and the registered unpacker matching its first bytes (PAK1) unpacks it, chosen only once the step has it: statement-started names the scheme alone, and statement-finished both.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "server": {"routes": {}}

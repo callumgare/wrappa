@@ -60,12 +60,18 @@ extension Planning {
     // docs/extensions/executable-handlers.md § "In a launch" - the app's copy is named by
     // the SHA-256 of the one file that runs: an artifact bundle's variant, not the bundle.
     let handler = Self.plannedHandler(implementation)
-    guard case .array(let answered)? = answer["steps"] else {
-      refuse(useName, "its handler answered with no steps", at: at)
+    guard case .array(let answered)? = answer["statements"] else {
+      refuse(useName, "its handler answered with no statements", at: at)
       return []
     }
     let returned = checkedReturns(answer, signature: signature, steps: answered.count, at: at)
     let before = steps.count
+    // docs/building/planning.md § "Its schema" - its statements are those its describe
+    // answered: the statements before it, which a node of its own will have, are listed
+    // before it, not among them.
+    let held =
+      !flow.inLaunch && hasTree && answered.contains { $0["execute"] != nil }
+      ? takePendingStatements() : []
     let problemsBefore = problems.count
     let outside = expansion
     expansion.via.append(useName)
@@ -91,6 +97,9 @@ extension Planning {
           continue
         }
         markProcess(&planned, process, values: values)
+        // docs/wrappfile/states-and-signals.md § "The builder's events" - an execute step is
+        // named by its use's line.
+        planned.written = writtenLine(node)
         if flow.inLaunch {
           launchSteps.append(planned)
         } else {
@@ -118,9 +127,17 @@ extension Planning {
       answer["signals"], definition: definition, useName: useName, launchSteps: &launchSteps,
       from: before)
     await planHeldLaunchOns()
-    guard !executes.isEmpty, !skipped else { return launchSteps }
-    return codeUseNode(
+    guard !executes.isEmpty, !skipped else {
+      signals.pending = held + signals.pending
+      return launchSteps
+    }
+    let made = codeUseNode(
       useName, values: values, handler: handler, at: at, launchSteps: launchSteps, from: before)
+    if !flow.inLaunch, steps.count > before {
+      steps[steps.count - 1].before = held + steps[steps.count - 1].before
+      steps[steps.count - 1].written = writtenLine(node)
+    }
+    return made
   }
 
   /// A value as sent, and as the plan shows it: in a launch, tagged.

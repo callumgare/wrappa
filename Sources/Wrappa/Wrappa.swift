@@ -178,7 +178,7 @@ public final class Wrappa: Sendable {
     let task = Task {
       defer { buffer.finish() }
       return try await self.build(request) { event in
-        if event.kind == .stepStarted { started.set() }
+        if event.kind == .statementStarted, event.statement?.isStep == true { started.set() }
         buffer.append(event)
       }
     }

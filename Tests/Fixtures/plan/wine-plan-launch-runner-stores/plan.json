@@ -3,10 +3,10 @@
    {"key": "cafe.cals.wrappa.wine.temp", "launch": true},
    {"key": "cafe.cals.wrappa.wine.gstreamer", "launch": true},
    {"launch": false}],
- "launch": {"steps": [{"keyword": "RUN",
+ "launch": {"statements": [{"keyword": "RUN",
    "arguments": [{"command": ["wine 'C:\\Program Files\\Drift\\Drift.exe' /fast"]}],
    "handled-by": [{"point": "command-runner", "handler": {"core": "wine", "path": "./Handlers/"},
-     "steps": [{"needs": {"stores": [
+     "statements": [{"needs": {"stores": [
        {"path": {"$matches": "^store://prefix-data/?$"}, "write": true},
        {"path": {"$matches": "^store://temp/?$"}, "write": true},
        {"path": {"$matches": "^store://gstreamer/?$"}, "write": true}]}}]}]}]}}

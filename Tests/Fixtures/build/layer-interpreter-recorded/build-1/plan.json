@@ -1,4 +1,6 @@
-{"stages": [{"steps": [
+{"stages": [{"statements": [
+  {"keyword": "APP", "when": "planned"},
   {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 2}},
-  {"keyword": "RUN", "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}], "key": null, "at": {"line": 3}}
+  {"keyword": "RUN", "programs": [{"name": "MacOS/hi", "interpreter": "decided when built"}], "key": null, "at": {"line": 3}},
+  {"keyword": "LAUNCH", "when": "planned"}
 ]}]}

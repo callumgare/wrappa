@@ -1,6 +1,6 @@
 {
   "launch": {
-    "steps": [
+    "statements": [
       {
         "keyword": "ROSETTA::REQUIRE",
         "handler": {
@@ -16,7 +16,7 @@
             "$absent": true
           }
         },
-        "steps": [
+        "statements": [
           {
             "execute": {
               "$any": true

@@ -1,12 +1,12 @@
 [{"when": {"action": "signature", "name": "PATCH"},
   "answer": {"signature": {"options": {"type": "object", "properties": {"case": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 1}]},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["--network=host curl https://example.com"]}]}},
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["--network=host curl https://example.com"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 2}]},
-  "answer": {"steps": [{"instruction": "START", "options": [], "arguments": ["echo hi AS server"]}]}},
+  "answer": {"statements": [{"instruction": "START", "options": [], "arguments": ["echo hi AS server"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 3}]},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo hi \\"]}]}},
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo hi \\"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 4}]},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo hi\\ "]}]}},
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo hi\\ "]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 5}]},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo '$HOME' \"a  b\" $${x}"]}]}}]
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo '$HOME' \"a  b\" $${x}"]}]}}]

@@ -114,7 +114,10 @@ extension Planning {
       expansion: Expansion())
     if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
     // docs/wrappfile/states-and-signals.md § "Its signals" - what the run order reached
-    // before the stage starts is reported before it.
+    // before the stage starts is reported before it; but the statements reached before
+    // it, which are the stage's that needs it, and stay there
+    // (docs/wrappfile/states-and-signals.md § "The builder's events").
+    let held = takePendingStatements()
     let before = signals.pending
     signals.pending = []
     enter(start)
@@ -129,7 +132,7 @@ extension Planning {
     var stage = PlannedStage(name: info.display, from: from, steps: steps)
     stage.before = before
     stage.after = signals.pending
-    signals.pending = []
+    signals.pending = held
     planned.append(stage)
     enter(outside)
     stageResults[key] = result

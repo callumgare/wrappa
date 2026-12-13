@@ -25,6 +25,8 @@ struct StageWalk {
   var sinceCheck: [String] = []
 
   var nodes: [PlannedStep] { layout.nodes }
+  /// Where its statements are reported: its stage, and its steps.
+  var place: StatementPlace { StatementPlace(stage: stage.name, of: steps) }
   var contents: URL { app.appending(path: "Contents", directoryHint: .isDirectory) }
   var steps: Int { nodes.filter(\.isStep).count }
   /// Whether every node came from a layer.
@@ -44,6 +46,7 @@ extension Builder {
     built.inProgress[walk.stage.name ?? ""] = walk.contents
     defer { built.inProgress[walk.stage.name ?? ""] = nil }
     emit(.stageStarted, ["stage": stageName])
+    placeNow.set(walk.place)
     do {
       while walk.offset < walk.nodes.count {
         try await walkNode(&walk, run: run, built: built)
@@ -78,7 +81,8 @@ extension Builder {
       restore = found
     }
     let deferred = await reach(
-      stage.before, bus: run.bus, built: built, replayed: restore != nil)
+      stage.before, bus: run.bus, built: built, replayed: restore != nil,
+      place: StatementPlace(stage: stage.name, of: layout.nodes.filter(\.isStep).count))
     let folder = run.work.appending(path: "stages/\(index)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     let app = folder.appending(path: run.appName, directoryHint: .isDirectory)
@@ -103,11 +107,10 @@ extension Builder {
   private func walkNode(_ walk: inout StageWalk, run: StageRun, built: BuiltStages)
     async throws
   {
-    let planned = walk.nodes[walk.offset]
-    let step = BuildEvent.Step(
-      number: built.number(stage: walk.index, position: walk.position),
-      stage: walk.stage.name, position: walk.position + 1, of: walk.steps,
-      keyword: planned.keyword, at: planned.at)
+    var planned = walk.nodes[walk.offset]
+    let step = BuildStep(
+      planned, number: built.number(stage: walk.index, position: walk.position),
+      stage: walk.stage.name, position: walk.position + 1, of: walk.steps)
     if walk.offset <= walk.restoredThrough {
       if planned.isStep {
         walk.deferred += await restoredStep(planned, step: step, run: run, built: built)
@@ -115,9 +118,19 @@ extension Builder {
           planned, key: built.keys.stages[walk.index]?.keys[walk.offset],
           stage: walk.stage.name)
         walk.position += 1
+      } else {
+        walk.deferred += await restoredMount(planned, step: step, run: run, built: built)
       }
       walk.offset += 1
       return
+    }
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - the statements
+    // reached before a node are its stage's, reported before a stage it needs is built.
+    if !planned.stagesNeeded.isEmpty {
+      await reach(
+        planned.before.filter { $0.statement != nil }, bus: run.bus, built: built,
+        place: walk.place)
+      planned.before.removeAll { $0.statement != nil }
     }
     for needed in planned.stagesNeeded {
       guard let neededIndex = plan.stages.firstIndex(where: { $0.name == needed }) else {
@@ -184,7 +197,9 @@ extension Builder {
   /// A stage's end: its `after` points, what's still alive stopped, its signals checked,
   /// and its layer kept when another stage reads it or one is owed.
   private func closeStage(_ walk: StageWalk, run: StageRun, built: BuiltStages) async throws {
-    await reach(walk.stage.after, bus: run.bus, built: built, replayed: walk.restoredAll)
+    await reach(
+      walk.layout.trailing + walk.stage.after, bus: run.bus, built: built,
+      replayed: walk.restoredAll, place: walk.place)
     // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
     // the end of a stage is stopped or removed, newest first, before a stage built FROM it
     // starts.

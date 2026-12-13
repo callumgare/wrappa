@@ -1,12 +1,33 @@
 {
   "target": "game",
   "stages": [
-    {"from": null, "steps": [{"keyword": "RUN", "at": {"file": "modules/engine.wrappfile", "line": 4}}]},
-    {"name": "game", "from": {"stage": "base"}, "steps": [
-      {"keyword": "RUN", "arguments": [{"command": [
-        "echo ", {"read": "Resources/engine", "quoted": "none"},
-        " ", {"read": "native", "quoted": "none"}
-      ]}]}
-    ]}
+    {
+      "from": null,
+      "statements": [
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "RUN", "at": {"file": "modules/engine.wrappfile", "line": 4}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    },
+    {
+      "name": "game",
+      "from": {"stage": "base"},
+      "statements": [
+        {
+          "keyword": "RUN",
+          "arguments": [
+            {
+              "command": [
+                "echo ",
+                {"read": "Resources/engine", "quoted": "none"},
+                " ",
+                {"read": "native", "quoted": "none"}
+              ]
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

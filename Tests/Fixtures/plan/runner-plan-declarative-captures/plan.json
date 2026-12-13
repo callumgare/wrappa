@@ -1,1 +1,25 @@
-{"stages": [{"name": null, "steps": [{"keyword": "RUN", "rewritten-by": {"$absent": true}}, {"keyword": "RUN", "arguments": [{"command": ["Resources/bin/convert a.ini b.ini"]}], "rewritten-by": ["Wrappfile:1"]}, {"keyword": "RUN", "arguments": [{"command": ["/usr/bin/true"]}], "rewritten-by": ["Wrappfile:2"]}, {"keyword": "RUN", "arguments": [{"command": ["true && echo done"]}], "rewritten-by": {"$absent": true}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "RUN", "rewritten-by": {"$absent": true}},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["Resources/bin/convert a.ini b.ini"]}],
+          "rewritten-by": ["Wrappfile:1"]
+        },
+        {"keyword": "RUN", "arguments": [{"command": ["/usr/bin/true"]}], "rewritten-by": ["Wrappfile:2"]},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["true && echo done"]}],
+          "rewritten-by": {"$absent": true}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -24,10 +24,10 @@ private func fixture(_ path: String) -> URL {
     let plan = try JSONSerialization.jsonObject(with: Data(ran.output.utf8)) as? [String: Any]
     #expect(plan?["format"] as? String == "wrappa-plan/1")
     let stages = plan?["stages"] as? [[String: Any]]
-    let keywords = (stages?.first?["steps"] as? [[String: Any]])?.compactMap {
+    let keywords = (stages?.first?["statements"] as? [[String: Any]])?.compactMap {
       $0["keyword"] as? String
     }
-    #expect(keywords == ["ADD", "RUN"])
+    #expect(keywords == ["APP", "ADD", "RUN", "LAUNCH"])
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - a problem names its file and line, and exits 1.
@@ -104,7 +104,7 @@ private func fixture(_ path: String) -> URL {
     }
     #expect(kinds.first == "build-started")
     #expect(kinds.last == "build-finished")
-    #expect(kinds.contains("step-started"))
+    #expect(kinds.contains("statement-started"))
     #expect(kinds.contains("installed"))
   }
 

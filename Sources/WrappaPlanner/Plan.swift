@@ -36,6 +36,10 @@ public struct Plan: Sendable {
   public var buildEnd: [PlannedStep] = []
   /// What the run order reaches after the last end step: the triggers its `SET`s make.
   package var buildEndAfter: [PlannedPoint] = []
+  /// With a target, the top level's statements, which run first without a tree, so it
+  /// isn't among `stages`; nil without one (docs/building/planning.md § "Its schema" -
+  /// `top-level`).
+  package var topLevel: [PlannedPoint]?
   /// The `ON`s that hear moments as the build runs.
   package var listeners: [PlannedListener] = []
   /// The disk space the build needs at least, by volume, and the steps it couldn't count;
@@ -45,6 +49,33 @@ public struct Plan: Sendable {
 
   /// Every step, in the run order.
   public var steps: [PlannedStep] { stages.flatMap(\.steps) }
+
+  /// With a target, the top level's statements; nil without one
+  /// (docs/building/planning.md § "Its schema" - `top-level`).
+  public var topLevelStatements: [PlannedStatement]? { topLevel?.compactMap(\.statement) }
+}
+
+/// One of a build's statements as the plan lists it: a node (a step, a `MOUNT`, a
+/// `TRIGGER`, a `LAYER-HINT`, a code instruction's use), or one worked out while planning
+/// (docs/building/planning.md § "Its schema").
+public enum PlannedEntry: Sendable {
+  case node(PlannedStep)
+  case statement(PlannedStatement)
+
+  /// Nodes, each after the statements reached before it, then those after the last.
+  static func list(_ nodes: [PlannedStep], after: [PlannedPoint]) -> [PlannedEntry] {
+    var list: [PlannedEntry] = []
+    for node in nodes {
+      for case .statement(let statement) in node.before where !statement.isNode {
+        list.append(.statement(statement))
+      }
+      list.append(.node(node))
+    }
+    for case .statement(let statement) in after where !statement.isNode {
+      list.append(.statement(statement))
+    }
+    return list
+  }
 }
 
 /// What the plan records of the app (docs/wrappfile/instructions.md § "APP").
@@ -80,6 +111,10 @@ public struct PlannedStage: Sendable {
   package var before: [PlannedPoint] = []
   package var after: [PlannedPoint] = []
 
+  /// Its statements in the run order: its nodes, and those worked out while planning
+  /// where they were reached (docs/building/planning.md § "Its schema" - `statements`).
+  public var statements: [PlannedEntry] { PlannedEntry.list(steps, after: after) }
+
   /// What a stage starts from (docs/wrappfile/instructions.md § "STAGE").
   public enum From: Sendable, Hashable {
     /// Another stage, by its name as `name` gives one.
@@ -101,6 +136,9 @@ public struct PlannedStage: Sendable {
 public struct PlannedStep: Sendable, Hashable {
   /// Its keyword, in upper case.
   public var keyword: String
+  /// Its line as written, continuation lines joined; a block's first line
+  /// (docs/building/planning.md § "Its schema" - `written`).
+  public var written: String?
   /// Its options as written, each value read by its kind.
   public var options: [Option]
   /// Its arguments, as planned: paths in full.
@@ -302,12 +340,20 @@ extension Plan {
   /// The plan's JSON form, `wrappa-plan/1` (docs/building/planning.md § "Its schema").
   public var json: JSONValue {
     var stagesJSON: [JSONValue] = []
-    for stage in stages {
+    let numbers = stepNumbers
+    for (index, stage) in stages.enumerated() {
+      var position = 0
       stagesJSON.append([
         "name": stage.name.map(JSONValue.string) ?? .null, "from": stage.from?.json ?? .null,
-        "steps": .array(stage.steps.map(\.json)),
+        "statements": .array(
+          Self.statementsJSON(stage.steps, after: stage.after) { step in
+            defer { position += 1 }
+            return (numbers[index]?[position], position + 1)
+          }),
       ])
     }
+    var endPosition = 0
+    let endStart = numbers.values.map(\.count).reduce(0, +)
     return [
       "format": "wrappa-plan/1",
       "wrappa": .string(wrappa),
@@ -317,11 +363,53 @@ extension Plan {
       "stores": .array(stores.map(\.json)),
       "signals": .array(signals.map(\.json)),
       "stages": .array(stagesJSON),
-      "build-end": ["steps": .array(buildEnd.map(\.json))],
+      "top-level": topLevel.map {
+        ["statements": .array(Self.statementsJSON([], after: $0) { _ in (nil, nil) })]
+      } ?? .null,
+      "build-end": [
+        "statements": .array(
+          Self.statementsJSON(buildEnd, after: buildEndAfter) { _ in
+            endPosition += 1
+            return (endStart + endPosition, endPosition)
+          })
+      ],
       "space": spaceJSON,
       "launch": launch?.json ?? .null,
       "warnings": .array(warnings.map(\.json)),
     ]
+  }
+
+  /// Each stage's steps' numbers, by the stage's place in `stages`, in the order the
+  /// stage's steps run: as the builder numbers them, from the run order
+  /// (docs/wrappfile/states-and-signals.md § "The builder's events" - `number`).
+  var stepNumbers: [Int: [Int]] {
+    var numbers: [Int: [Int]] = [:]
+    for (offset, run) in runOrder.enumerated() {
+      numbers[run.stage, default: []].append(offset + 1)
+    }
+    return numbers
+  }
+
+  /// A build's statements in the run order, as the plan lists them: each node's
+  /// statements reached before it, then the node, then those after the last
+  /// (docs/building/planning.md § "Its schema" - `statements`). `number` gives a step its
+  /// number and position, in the order the steps run.
+  static func statementsJSON(
+    _ nodes: [PlannedStep], after: [PlannedPoint],
+    number: (PlannedStep) -> (number: Int?, position: Int?)
+  ) -> [JSONValue] {
+    var list: [JSONValue] = []
+    func points(_ points: [PlannedPoint]) {
+      for case .statement(let statement) in points where !statement.isNode {
+        list.append(statement.json)
+      }
+    }
+    for node in nodes {
+      points(node.before)
+      list.append(node.statementJSON(number: number))
+    }
+    points(after)
+    return list
   }
 
   /// What the app keeps as `Contents/Resources/wrappa/launch.json`: the parts of the plan
@@ -342,10 +430,23 @@ extension Plan {
     return try encoder.encode(json)
   }
 
-  /// The plan as text, a step a line, each with where it was written, a block's nodes
-  /// indented under it (docs/building/planning.md).
+  /// The plan as text, a statement a line, each with where it was written, a block's
+  /// nodes indented under it; one worked out while planning as written, with what it
+  /// decided or came to (docs/building/planning.md).
   public var text: String {
     var lines: [String] = []
+    func list(_ entries: [PlannedEntry], indent: String) {
+      for entry in entries {
+        switch entry {
+        case .node(let step): lines += step.lines(indent: indent)
+        case .statement(let statement): lines.append(indent + statement.text)
+        }
+      }
+    }
+    if let topLevel {
+      lines.append("TOP LEVEL")
+      list(PlannedEntry.list([], after: topLevel), indent: "  ")
+    }
     for stage in stages {
       let indent = stage.name == nil ? "" : "  "
       if let name = stage.name {
@@ -356,11 +457,11 @@ extension Plan {
         case nil: lines.append("STAGE \(name)")
         }
       }
-      for step in stage.steps { lines += step.lines(indent: indent) }
+      list(stage.statements, indent: indent)
     }
     if !buildEnd.isEmpty {
       lines.append("BUILD END")
-      for step in buildEnd { lines += step.lines(indent: "  ") }
+      list(PlannedEntry.list(buildEnd, after: buildEndAfter), indent: "  ")
     }
     if let launch {
       let place = "    # \(launch.at.file):\(launch.at.line)"

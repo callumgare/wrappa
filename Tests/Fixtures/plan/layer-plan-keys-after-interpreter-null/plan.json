@@ -1,5 +1,13 @@
-{"stages": [{"steps": [
-  {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}},
-  {"keyword": "RUN", "key": null},
-  {"keyword": "RUN", "key": null}
-]}]}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}},
+        {"keyword": "RUN", "key": null},
+        {"keyword": "RUN", "key": null},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

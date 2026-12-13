@@ -70,7 +70,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let steps = plan.json["launch"]?["steps"]?.arrayValue ?? []
+    let steps = plan.json["launch"]?["statements"]?.arrayValue ?? []
     #expect(steps.map { $0["keyword"] } == ["STATE", "SET", "RUN"])
     #expect(steps[0]["arguments"] == [["value": "mode"]])
     #expect(steps[1]["arguments"] == [["value": "mode"]])
@@ -135,7 +135,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let steps = plan.json["launch"]?["steps"]?.arrayValue ?? []
+    let steps = plan.json["launch"]?["statements"]?.arrayValue ?? []
     #expect(steps.last?["keyword"] == "TRIGGER")
     #expect(steps.last?["arguments"] == [["value": "done"]])
   }

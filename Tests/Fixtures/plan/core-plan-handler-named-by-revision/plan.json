@@ -2,63 +2,43 @@
   "stages": [
     {
       "name": null,
-      "steps": [
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "REGISTER EDITOR", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "REGISTER WATCHABLE", "when": "planned"},
+        {"keyword": "REGISTER WATCHABLE", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
         {
-          "keyword": {
-            "$matches": "STAMP$"
-          },
-          "arguments": [
-            "Resources/a.txt"
-          ],
+          "keyword": {"$matches": "STAMP$"},
+          "arguments": ["Resources/a.txt"],
           "handler": {
             "core": "testcore",
             "path": "./Handlers/",
-            "revision": {
-              "$matches": "^[0-9a-f]{16}$"
-            },
-            "program": {
-              "$absent": true
-            },
-            "sha256": {
-              "$absent": true
-            }
+            "revision": {"$matches": "^[0-9a-f]{16}$"},
+            "program": {"$absent": true},
+            "sha256": {"$absent": true}
           },
-          "steps": [
+          "statements": [
             {
-              "execute": {
-                "$any": true
-              },
+              "execute": {"$any": true},
               "label": "stamp Resources/a.txt",
-              "needs": {
-                "fs-access": [
-                  {
-                    "program": "echo"
-                  }
-                ]
-              },
-              "calls": [
-                {
-                  "keyword": "RUN",
-                  "arguments": [
-                    {
-                      "command": [
-                        "echo called Resources/a.txt"
-                      ]
-                    }
-                  ]
-                }
-              ],
+              "needs": {"fs-access": [{"program": "echo"}]},
+              "calls": [{"keyword": "RUN", "arguments": [{"command": ["echo called Resources/a.txt"]}]}],
               "process": false,
-              "key": {
-                "$any": true
-              }
+              "key": {"$any": true}
             }
           ],
-          "at": {
-            "file": "Wrappfile",
-            "line": 3
-          }
-        }
+          "at": {"file": "Wrappfile", "line": 3}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
       ]
     }
   ]

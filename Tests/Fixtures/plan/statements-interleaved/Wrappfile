@@ -1,0 +1,15 @@
+APP --default-id=com.example.planned --name=Planned
+INPUT edition --default=standard
+CONST greeting = "hello"
+STATE phase = "start"
+IF ${input.edition} == "deluxe"
+  RUN echo deluxe
+END
+IF ${input.edition} == "standard"
+  RUN echo ${const.greeting}
+END
+FOR n IN ["1", "2"]
+  RUN echo ${const.n}
+END
+SET phase = "v${const.greeting}"
+LAUNCH /usr/bin/true

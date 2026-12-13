@@ -2,47 +2,39 @@
   "stages": [
     {
       "name": null,
-      "steps": [
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "REGISTER EDITOR", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "REGISTER WATCHABLE", "when": "planned"},
+        {"keyword": "REGISTER WATCHABLE", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
         {
           "keyword": "RUN",
           "handled-by": [
             {
               "point": "command-runner",
-              "by": {
-                "$matches": "^testcore:\\d+$"
-              },
+              "by": {"$matches": "^testcore:\\d+$"},
               "handler": {
                 "core": "testcore",
                 "path": "./Handlers/",
-                "revision": {
-                  "$matches": "^[0-9a-f]{16}$"
-                },
-                "program": {
-                  "$absent": true
-                },
-                "sha256": {
-                  "$absent": true
-                }
+                "revision": {"$matches": "^[0-9a-f]{16}$"},
+                "program": {"$absent": true},
+                "sha256": {"$absent": true}
               },
-              "steps": [
-                {
-                  "label": "tc /bin/echo",
-                  "needs": {
-                    "fs-access": [
-                      {
-                        "program": "/bin/echo"
-                      }
-                    ]
-                  }
-                }
-              ]
+              "statements": [{"label": "tc /bin/echo", "needs": {"fs-access": [{"program": "/bin/echo"}]}}]
             }
           ],
-          "at": {
-            "file": "Wrappfile",
-            "line": 3
-          }
-        }
+          "at": {"file": "Wrappfile", "line": 3}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
       ]
     }
   ]

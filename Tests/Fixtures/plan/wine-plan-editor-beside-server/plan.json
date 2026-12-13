@@ -1,7 +1,45 @@
-{"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "PREFIX-CREATE"}, {"keyword": "START"},
-   {"keyword": "EDIT", "handled-by": [{"point": "editor", "steps": [
-     {"label": "edit the registry through regedit",
-      "calls": [{"keyword": "RUN", "arguments": [{"command": [{"$matches": "^wine regedit /S 'C:\\\\windows\\\\temp\\\\wrappa-registry-[0-9a-f]{16}\\.reg'$"}]}],
-        "handled-by": [{"point": "command-runner", "steps": [{"execute": {"carried": {"server": 0}}}]}]}]}]}]},
-   {"keyword": "STOP"}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "START"},
+        {
+          "keyword": "EDIT",
+          "handled-by": [
+            {
+              "point": "editor",
+              "statements": [
+                {
+                  "label": "edit the registry through regedit",
+                  "calls": [
+                    {
+                      "keyword": "RUN",
+                      "arguments": [
+                        {
+                          "command": [
+                            {
+                              "$matches": "^wine regedit /S 'C:\\\\windows\\\\temp\\\\wrappa-registry-[0-9a-f]{16}\\.reg'$"
+                            }
+                          ]
+                        }
+                      ],
+                      "handled-by": [{"point": "command-runner", "statements": [{"execute": {"carried": {"server": 0}}}]}]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {"keyword": "STOP"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

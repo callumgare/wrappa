@@ -1,7 +1,7 @@
 [{"when": {"action": "signature", "name": "FETCH-ASSETS"},
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "FETCH-ASSETS"},
-  "answer": {"steps": [
+  "answer": {"statements": [
     {"execute": {"assets": "all"}, "label": "fetch assets",
      "needs": {"stores": [{"path": "store://downloads/assets", "write": true}],
                "mounts": [{"type": "store", "source": "scratch", "target": "Resources/scratch"},

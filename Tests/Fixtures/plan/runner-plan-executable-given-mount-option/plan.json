@@ -1,1 +1,22 @@
-{"stages": [{"name": null, "steps": [{"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"execute": {"install": "setup.exe", "answers": "setup.iss"}}]}]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": "Wrappfile:1",
+              "statements": [{"execute": {"install": "setup.exe", "answers": "setup.iss"}}]
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

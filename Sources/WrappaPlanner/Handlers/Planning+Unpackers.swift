@@ -251,8 +251,8 @@ extension Planning {
           "context": .object(unpackContext(registration)),
         ], useName: useName, at: location)
     else { return nil }
-    guard case .array(let answered)? = answer["steps"] else {
-      refuse(useName, "its describe answered with no steps", at: location)
+    guard case .array(let answered)? = answer["statements"] else {
+      refuse(useName, "its describe answered with no statements", at: location)
       return nil
     }
     let handler = Self.plannedHandler(implementation)

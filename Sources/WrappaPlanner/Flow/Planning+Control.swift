@@ -37,6 +37,14 @@ extension Planning {
         break
       }
     }
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - what it decided,
+    // reported before its branch's statements.
+    if decided {
+      noteStatement(
+        node,
+        decided: PlannedStatement.ifDecided(
+          taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
+    }
     if let taken { await planNodes(bodies[taken]) }
     // What's alive after an IF nothing decided isn't known.
     if !decided { processes.unknown = true }
@@ -183,6 +191,7 @@ extension Planning {
     case .unknown:
       return
     }
+    noteStatement(node, decided: items.count == 1 ? "1 round" : "\(items.count) rounds")
     let id = declID(node.syntax.location)
     flow.loops.append((expansion.via.count, "FOR"))
     for item in items {
@@ -216,6 +225,11 @@ extension Planning {
           location: expansion.uses[outer]))
       return
     }
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - its statement, before
+    // its body's; the node takes what the run order reached before it.
+    noteStatement(node, isNode: hasTree)
+    let reached = signals.pending
+    signals.pending = []
     let outside = steps
     steps = []
     flow.layerHints.append(expansion.via.count)
@@ -223,11 +237,16 @@ extension Planning {
     flow.layerHints.removeLast()
     let body = steps
     steps = outside
-    guard hasTree else { return }
-    steps.append(
-      PlannedStep(
-        keyword: "LAYER-HINT", options: [], arguments: [], at: node.syntax.location,
-        via: expansion.via, body: body))
+    guard hasTree else {
+      signals.pending = reached + signals.pending
+      return
+    }
+    var hint = PlannedStep(
+      keyword: "LAYER-HINT", options: [], arguments: [], at: node.syntax.location,
+      via: expansion.via, body: body)
+    hint.written = writtenLine(node)
+    hint.before = reached
+    steps.append(hint)
   }
 }
 

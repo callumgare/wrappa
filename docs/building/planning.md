@@ -19,7 +19,8 @@ and each [instruction](../glossary.md#instruction) in upper case. The files the 
 planned, and under a step that runs a command the programs it uses
 ([isolation.md § "How one is resolved"](../isolation.md#how-one-is-resolved));
 a statement worked out while planning as written, with what it decided or
-came to:
+came to. With a target, the top level's statements come first, under
+`TOP LEVEL`:
 
 ```text
 STAGE download
@@ -299,8 +300,8 @@ has ([wrappfile/syntax.md § "Lines"](../wrappfile/syntax.md#lines)), as is
   ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
   `null` for a statement that isn't a step. A statement worked out while
   planning has `[]` for `options` and `arguments` and `null` for `body`
-  (but a `LAYER-HINT`, below), what it came to being in the statements
-  after it, and **`decided`** and **`result`**: what an `IF` decided or a
+  (but a `TRIGGER`, which keeps its data as its options, and a
+  `LAYER-HINT`, below), what it came to being in the statements after it, and **`decided`** and **`result`**: what an `IF` decided or a
   `FOR`'s rounds, and what a declaration or `SET` came to, as its
   `statement-finished` event has them. A launch's statements have
   `written`, and no `when`, `number`, `position`, `decided` or `result`:

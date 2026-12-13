@@ -11,7 +11,7 @@ import WrappaValues
 /// A block's `launch.json`, written by hand: its steps, and the states it starts from.
 func blockLaunch(_ steps: [String], states: String = "{}") -> String {
   """
-  {"format": "wrappa-plan/1", "launch": {"steps": [\(steps.joined(separator: ",\n"))],
+  {"format": "wrappa-plan/1", "launch": {"statements": [\(steps.joined(separator: ",\n"))],
    "states": \(states), "signals": []}, "stores": [], "app": {}}
   """
 }

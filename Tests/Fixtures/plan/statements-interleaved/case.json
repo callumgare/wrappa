@@ -1,0 +1,9 @@
+{
+  "cites": [
+    "docs/building/planning.md § \"Its schema\" - a stage's statements: every statement the run order reaches in it, in order, the steps and those worked out while planning alike",
+    "docs/building/planning.md § \"Its schema\" - a statement's written, when, number and position, null for one that isn't a step; one worked out while planning has decided and result"
+  ],
+  "about": "A plan lists every statement in run order: declarations, IFs and FORs with what they decided, then the statements they came to, the steps numbered as the builder's events count them.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": [], "inputs": {}}
+}

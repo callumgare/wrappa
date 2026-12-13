@@ -6,14 +6,31 @@ import Wrappa
 @testable import WrappaCLI
 
 private let step5: JSONValue = [
-  "number": 5, "stage": "game", "position": 3, "of": 7, "keyword": "RUN",
-  "at": ["file": "Wrappfile", "line": 9],
+  "keyword": "RUN", "written": "RUN ./install.sh", "when": "built", "number": 5,
+  "stage": "game", "position": 3, "of": 7, "at": ["file": "Wrappfile", "line": 9],
 ]
 
-private let started: [String: JSONValue] = ["step": step5, "text": "RUN ./install.sh"]
+private let started: [String: JSONValue] = ["statement": step5]
 
 private func output(_ line: String) -> [String: JSONValue] {
-  ["source": ["step": step5], "stream": "stdout", "line": .string(line)]
+  ["source": ["statement": step5], "stream": "stdout", "line": .string(line)]
+}
+
+/// A statement worked out while planning, in `stage` of `of` steps, at `line`.
+private func planned(
+  _ written: String, keyword: String, stage: JSONValue = "game", line: Int = 3
+) -> JSONValue {
+  [
+    "keyword": .string(keyword), "written": .string(written), "when": "planned",
+    "number": .null, "stage": stage, "position": .null, "of": 7,
+    "at": ["file": "Wrappfile", "line": .number(Double(line))],
+  ]
+}
+
+/// A plain line, from a labeller that's seen nothing yet.
+private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> String? {
+  var labeller = Labeller()
+  return PlainProgress.line(kind, fields, labeller: &labeller)
 }
 
 /// @see docs/cli.md § "Progress"
@@ -47,26 +64,26 @@ private func output(_ line: String) -> [String: JSONValue] {
 /// `#5 | …`, its end as `#5 ran 3.2s`, a warning as `lint` writes one.
 @Suite struct PlainProgressTests {
   @Test func aStepStartsNamedAsDockerNamesOne() {
-    #expect(PlainProgress.line(.stepStarted, started) == "#5 [game 3/7] RUN ./install.sh")
+    #expect(plain(.statementStarted, started) == "#5 [game 3/7] RUN ./install.sh")
   }
 
   @Test func itsOutputFollowsByNumber() {
-    #expect(PlainProgress.line(.output, output("hello")) == "#5 | hello")
+    #expect(plain(.output, output("hello")) == "#5 | hello")
   }
 
   @Test func aStartedProcesssOutputIsNamed() {
     let fields: [String: JSONValue] = [
       "source": ["process": "server"], "stream": "stdout", "line": "up",
     ]
-    #expect(PlainProgress.line(.output, fields) == "server | up")
+    #expect(plain(.output, fields) == "server | up")
   }
 
   @Test func itEndsWithItsOutcomeAndTime() {
     #expect(
-      PlainProgress.line(.stepFinished, ["step": step5, "outcome": "ran", "duration": 3.24])
+      plain(.statementFinished, ["statement": step5, "outcome": "ran", "duration": 3.24])
         == "#5 ran 3.2s")
     #expect(
-      PlainProgress.line(.stepFinished, ["step": step5, "outcome": "restored", "duration": 0])
+      plain(.statementFinished, ["statement": step5, "outcome": "restored", "duration": 0])
         == "#5 restored")
   }
 
@@ -75,16 +92,76 @@ private func output(_ line: String) -> [String: JSONValue] {
       "message": "nothing reads input.edition", "at": ["file": "Wrappfile", "line": 2],
     ]
     #expect(
-      PlainProgress.line(.warning, fields) == "Wrappfile:2: warning: nothing reads input.edition")
+      plain(.warning, fields) == "Wrappfile:2: warning: nothing reads input.edition")
     #expect(
-      PlainProgress.line(.warning, ["message": "a lock", "at": .null]) == "warning: a lock")
+      plain(.warning, ["message": "a lock", "at": .null]) == "warning: a lock")
   }
 
   @Test func aTriggerIsPrintedWithItsData() {
     let fields: [String: JSONValue] = [
       "signal": "phase", "data": ["name": "installing"], "replayed": false,
     ]
-    #expect(PlainProgress.line(.trigger, fields) == #"signal phase {"name":"installing"}"#)
+    #expect(plain(.trigger, fields) == #"signal phase {"name":"installing"}"#)
+  }
+}
+
+/// @see docs/cli.md § "Progress" - a statement that isn't a step: dashes for its number and
+/// position, each as wide as the step before's; one worked out while planning is one line,
+/// with what it decided or came to.
+@Suite struct StatementLabelTests {
+  @Test func aStatementWorkedOutWhilePlanningIsOneLineWithWhatItDecided() {
+    var labeller = Labeller()
+    let statement = planned(#"IF ${input.edition} == "standard""#, keyword: "IF")
+    #expect(
+      PlainProgress.line(.statementStarted, ["statement": statement], labeller: &labeller) == nil)
+    let fields: [String: JSONValue] = [
+      "statement": statement, "outcome": "planned", "decided": "taken", "result": .null,
+    ]
+    #expect(
+      PlainProgress.line(.statementFinished, fields, labeller: &labeller)
+        == #"#- [game -/7] IF ${input.edition} == "standard"  taken"#)
+  }
+
+  @Test func aValueShowsWhatItCameTo() {
+    let fields: [String: JSONValue] = [
+      "statement": planned("INPUT edition --default=standard", keyword: "INPUT"),
+      "outcome": "planned", "decided": .null, "result": "standard",
+    ]
+    #expect(
+      plain(.statementFinished, fields)
+        == #"#- [game -/7] INPUT edition --default=standard  "standard""#)
+  }
+
+  @Test func dashesAreAsWideAsTheStepBefore() {
+    var labeller = Labeller()
+    let step: JSONValue = [
+      "keyword": "RUN", "written": "RUN make", "when": "built", "number": 12, "stage": "game",
+      "position": 10, "of": 14, "at": ["file": "Wrappfile", "line": 20],
+    ]
+    #expect(labeller.label(StatementRef(step)!) == "#12 [game 10/14]")
+    #expect(labeller.label(StatementRef(planned("APP", keyword: "APP"))!) == "#-- [game --/7]")
+    // Positions count a stage's steps: one with none yet has one dash.
+    #expect(
+      labeller.label(StatementRef(planned("CONST x = 1", keyword: "CONST", stage: "other"))!)
+        == "#-- [other -/7]")
+  }
+
+  @Test func oneDashBeforeAnyStep() {
+    var labeller = Labeller()
+    #expect(
+      labeller.label(StatementRef(planned("APP", keyword: "APP", stage: .null))!) == "#- [-/7]")
+  }
+
+  @Test func aMountsOutputIsLabelledWithDashes() {
+    let mount: JSONValue = [
+      "keyword": "MOUNT", "written": "MOUNT type=bind,source=a,target=b", "when": "built",
+      "number": .null, "stage": .null, "position": .null, "of": 3,
+      "at": ["file": "Wrappfile", "line": 4],
+    ]
+    let fields: [String: JSONValue] = [
+      "source": ["statement": mount], "stream": "stdout", "line": "placed",
+    ]
+    #expect(plain(.output, fields) == "#- | placed")
   }
 }
 
@@ -103,7 +180,7 @@ private func output(_ line: String) -> [String: JSONValue] {
 
   @Test func showsEachRunningStepWithItsTimeAndLastLines() {
     let lines = (1...8).map { (BuildEvent.Kind.output, output("line \($0)")) }
-    let (view, printed) = view([(.stepStarted, started)] + lines)
+    let (view, printed) = view([(.statementStarted, started)] + lines)
     #expect(printed.isEmpty)
     let shown = view.lines(at: start.addingTimeInterval(3.2), width: 60, height: 40)
     #expect(shown.first == "[+] Building 3.2s")
@@ -114,10 +191,20 @@ private func output(_ line: String) -> [String: JSONValue] {
 
   @Test func aStepThatEndsLeavesTheViewAsALine() {
     let (view, printed) = view([
-      (.stepStarted, started), (.output, output("hi")),
-      (.stepFinished, ["step": step5, "outcome": "ran", "duration": 1.5]),
+      (.statementStarted, started), (.output, output("hi")),
+      (.statementFinished, ["statement": step5, "outcome": "ran", "duration": 1.5]),
     ])
     #expect(printed == ["=> #5 [game 3/7] RUN ./install.sh  ran 1.5s"])
+    #expect(view.lines(at: start, width: 80, height: 24) == ["[+] Building 0.0s"])
+  }
+
+  @Test func aStatementWorkedOutWhilePlanningGoesAboveTheView() {
+    let statement = planned("APP --name=Game", keyword: "APP")
+    let (view, printed) = view([
+      (.statementStarted, ["statement": statement]),
+      (.statementFinished, ["statement": statement, "outcome": "planned", "decided": .null]),
+    ])
+    #expect(printed == ["=> #- [game -/7] APP --name=Game"])
     #expect(view.lines(at: start, width: 80, height: 24) == ["[+] Building 0.0s"])
   }
 
@@ -130,7 +217,7 @@ private func output(_ line: String) -> [String: JSONValue] {
 
   @Test func aDownloadsProgressIsShownBeneathItsStep() {
     let (view, _) = view([
-      (.stepStarted, started),
+      (.statementStarted, started),
       (.downloadProgress, ["url": "https://example.com/a.zip", "received": 1000, "total": 2000]),
     ])
     let shown = view.lines(at: start, width: 120, height: 24)
@@ -139,7 +226,7 @@ private func output(_ line: String) -> [String: JSONValue] {
 
   @Test func theEndGivesWayToWhereTheAppWasPut() {
     let (view, printed) = view([
-      (.stepStarted, started),
+      (.statementStarted, started),
       (.installed, ["path": "/Apps/Game.app", "replaced": false]),
       (.buildFinished, ["outcome": "succeeded", "duration": 12.34]),
     ])
@@ -155,7 +242,7 @@ private func output(_ line: String) -> [String: JSONValue] {
   @Test func linesFitTheTerminal() {
     let long = String(repeating: "x", count: 200)
     let many = (1...6).map { (BuildEvent.Kind.output, output("\(long) \($0)")) }
-    let (view, _) = view([(.stepStarted, started)] + many)
+    let (view, _) = view([(.statementStarted, started)] + many)
     let shown = view.lines(at: start, width: 40, height: 5)
     #expect(shown.count == 4)
     #expect(shown.first == "[+] Building 0.0s")
@@ -176,9 +263,10 @@ private func output(_ line: String) -> [String: JSONValue] {
       write: { text in written.withLock { $0.append(text) } }, size: { (80, 24) }, tick: nil)
     let now = Date()
     progress.apply(.buildStarted, [:], at: now)
-    progress.apply(.stepStarted, started, at: now)
+    progress.apply(.statementStarted, started, at: now)
     progress.draw()
-    progress.apply(.stepFinished, ["step": step5, "outcome": "ran", "duration": 1], at: now)
+    progress.apply(
+      .statementFinished, ["statement": step5, "outcome": "ran", "duration": 1], at: now)
     progress.draw()
     progress.apply(.buildFinished, ["outcome": "succeeded", "duration": 1], at: now)
     await progress.finish()

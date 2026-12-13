@@ -3,4 +3,4 @@
  {"when": {"action": "describe", "phase": "plan", "name": "FIT-RESOLUTION",
            "options": [{"name": "file", "value": {"unknown": "${store.settings}/drift.ini"}}],
            "context": {"used-in": "launch"}},
-  "answer": {"steps": [{"execute": {"file": {"unknown": "${store.settings}/drift.ini"}}, "label": "fit resolution", "needs": {}, "calls": []}]}}]
+  "answer": {"statements": [{"execute": {"file": {"unknown": "${store.settings}/drift.ini"}}, "label": "fit resolution", "needs": {}, "calls": []}]}}]

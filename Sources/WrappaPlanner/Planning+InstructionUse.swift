@@ -110,7 +110,7 @@ extension Planning {
       await stepSignals(signature.keyword, recorded, at: node.location) ?? []
     await recordStep(
       signature.keyword, use: recorded, node: node, context: context,
-      mounts: (reached, stageSources))
+      mounts: (reached, stageSources), written: writtenLine(bound))
   }
 
   /// docs/wrappfile/paths.md § "`stage://`" - a stage an `ADD` adds from is planned first,

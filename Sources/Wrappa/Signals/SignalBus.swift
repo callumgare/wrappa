@@ -28,7 +28,7 @@ typealias BuildWatcher = ArmedWatcher<ArmOwner, SourceLocation>
 struct SignalFailure: Error, Sendable {
   var message: String
   /// The step it's about: a `START`'s, for its `--fail-when`; nil for the step running.
-  var step: BuildEvent.Step?
+  var step: BuildStep?
   /// Whether it's the build's own, no step's: a watch that failed once the step that
   /// armed its signal had finished, or one armed by its declaration
   /// (docs/extensions/extension-protocol.md § "Watching").
@@ -88,17 +88,23 @@ actor SignalBus {
   struct FailHandler {
     var key: String
     var signal: String
-    var step: BuildEvent.Step
+    var step: BuildStep
     /// The process it ends, with which it ends.
     var process: MonitoredProcess
     var stop: @Sendable () async -> Void
   }
 
+  /// Reports a statement of an `ON`'s body as it runs
+  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  let reportStatement: (@Sendable (PlannedStatement) -> Void)?
+
   init(
     plan: Plan, interval: Double, report: @escaping @Sendable (String, JSONValue) -> Void,
-    warn: @escaping @Sendable (String, SourceLocation?) -> Void, watching: BusWatching? = nil
+    warn: @escaping @Sendable (String, SourceLocation?) -> Void, watching: BusWatching? = nil,
+    statement: (@Sendable (PlannedStatement) -> Void)? = nil
   ) {
     self.watching = watching
+    reportStatement = statement
     var signals: [String: PlannedSignal] = [:]
     var quiet: [String: (members: Set<String>, seconds: Double)] = [:]
     for signal in plan.signals {

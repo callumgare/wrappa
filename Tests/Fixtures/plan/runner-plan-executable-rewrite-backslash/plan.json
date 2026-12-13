@@ -1,1 +1,22 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "RUN", "arguments": [{"command": ["SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"]}], "rewritten-by": ["wine:1"], "handled-by": {"$absent": true}, "programs": [{"name": "SharedSupport/wine/bin/wine"}]}, {"keyword": "RUN", "arguments": [{"command": ["echo not wine"]}], "rewritten-by": {"$absent": true}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["SharedSupport/wine/bin/wine 'C:\\setup.exe' /S"]}],
+          "rewritten-by": ["wine:1"],
+          "handled-by": {"$absent": true},
+          "programs": [{"name": "SharedSupport/wine/bin/wine"}]
+        },
+        {"keyword": "RUN", "arguments": [{"command": ["echo not wine"]}], "rewritten-by": {"$absent": true}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

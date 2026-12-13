@@ -1,3 +1,3 @@
 [{"when": {"provider": "editor", "action": "describe", "phase": "plan", "target": "SharedSupport/prefix", "options": [{"name": "registry", "value": "drift.mode=fast"}], "create": false,
            "context": {"used-in": "build", "folder": {"$matches": "/editor-plan-default-target/?$"}}},
-  "answer": {"steps": [{"execute": {"prefix": "SharedSupport/prefix", "set": "drift.mode=fast"}, "label": "registry", "needs": {}, "calls": []}]}, "times": 1}]
+  "answer": {"statements": [{"execute": {"prefix": "SharedSupport/prefix", "set": "drift.mode=fast"}, "label": "registry", "needs": {}, "calls": []}]}, "times": 1}]

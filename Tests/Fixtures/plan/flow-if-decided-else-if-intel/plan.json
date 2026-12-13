@@ -1,4 +1,22 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo intel"]}], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
-  {"keyword": "RUN", "arguments": [{"command": ["echo after"]}], "at": {"file": "Wrappfile", "line": 9, "column": 1}}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo intel"]}],
+          "at": {"file": "Wrappfile", "line": 5, "column": 3}
+        },
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo after"]}],
+          "at": {"file": "Wrappfile", "line": 9, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

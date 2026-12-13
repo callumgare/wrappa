@@ -15,10 +15,10 @@ import WrappaTestSupport
      {"when": {"action": "signature", "name": "LATER"},
       "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build", "launch"]}}},
      {"when": {"action": "describe", "phase": "plan", "name": "WORK"},
-      "answer": {"steps": [{"execute": {}, "label": "work", "needs": {}, "calls": []}],
+      "answer": {"statements": [{"execute": {}, "label": "work", "needs": {}, "calls": []}],
                  "signals": {"working": {"type": "object", "properties": {}}}}},
      {"when": {"action": "describe", "phase": "plan", "name": "LATER"},
-      "answer": {"steps": [{"execute": {}, "label": "later", "needs": {}, "calls": []}]}},
+      "answer": {"statements": [{"execute": {}, "label": "later", "needs": {}, "calls": []}]}},
      {"when": {"action": "execute", "phase": "build", "name": "WORK"},
       "do": [{"request": {"action": "trigger", "signal": "working", "data": {}}, "expect": {"ok": true}},
              {"sh": "sleep 2"}],
@@ -87,7 +87,7 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """, changing: "bin/later", in: "handler-changed")
     #expect(error?.code == .stepFailed)
-    #expect(error?.step?.at.line == 5)
+    #expect(error?.statement?.at.line == 5)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }
@@ -128,7 +128,7 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """, changing: "bin/watch", in: "handler-changed-watch")
     #expect(error?.code == .stepFailed)
-    #expect(error?.step?.at.line == 9)
+    #expect(error?.statement?.at.line == 9)
     #expect(
       "\(error.map { "\($0)" } ?? "")".contains("changed since the build was planned") == true)
   }

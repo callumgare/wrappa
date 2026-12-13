@@ -6,7 +6,7 @@ import WrappaExtensionKit
 
 /// The launch's steps of a plan, as JSON.
 private func launchSteps(_ plan: Plan) -> [JSONValue] {
-  plan.json["launch"]?["steps"]?.arrayValue ?? []
+  plan.json["launch"]?["statements"]?.arrayValue ?? []
 }
 
 /// `RETURN <name>` of each node a body declares that makes a handle.

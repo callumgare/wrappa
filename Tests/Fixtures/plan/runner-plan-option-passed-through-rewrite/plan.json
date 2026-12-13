@@ -1,1 +1,42 @@
-{"stages": [{"name": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["wine setup.exe"]}], "rewritten-by": ["Wrappfile:5"], "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "handler": null, "steps": [{"keyword": "RUN", "arguments": [{"command": ["printf '%s\\n' \"", {"read": "640x480", "quoted": "double"}, " ", {"read": "wine setup.exe", "quoted": "double"}, "\" > Resources/ran.txt"]}]}]}], "at": {"file": "Wrappfile", "line": 7}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["wine setup.exe"]}],
+          "rewritten-by": ["Wrappfile:5"],
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": "Wrappfile:1",
+              "handler": null,
+              "statements": [
+                {
+                  "keyword": "RUN",
+                  "arguments": [
+                    {
+                      "command": [
+                        "printf '%s\\n' \"",
+                        {"read": "640x480", "quoted": "double"},
+                        " ",
+                        {"read": "wine setup.exe", "quoted": "double"},
+                        "\" > Resources/ran.txt"
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "at": {"file": "Wrappfile", "line": 7}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

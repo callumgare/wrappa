@@ -1,5 +1,23 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "TEMPLATE",
-   "steps": [{"execute": {"placeholder": {"unknown": "player name"}}, "label": "write template",
-              "stop": {"unknown": "never"}, "unknowns": []}]}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "TEMPLATE",
+          "statements": [
+            {
+              "execute": {"placeholder": {"unknown": "player name"}},
+              "label": "write template",
+              "stop": {"unknown": "never"},
+              "unknowns": []
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

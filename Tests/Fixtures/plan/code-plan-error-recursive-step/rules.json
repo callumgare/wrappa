@@ -1,5 +1,5 @@
 [{"when": {"action": "signature", "name": "LOOP"},
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "LOOP"},
-  "answer": {"steps": [{"instruction": "LOOP", "options": [], "arguments": []}]},
+  "answer": {"statements": [{"instruction": "LOOP", "options": [], "arguments": []}]},
   "times": 1}]

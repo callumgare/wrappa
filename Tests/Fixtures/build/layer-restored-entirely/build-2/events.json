@@ -1,19 +1,19 @@
 [
   {"$inOrder": [
     {"kind": "stage-started"},
-    {"kind": "step-started", "step": {"number": 1, "position": 1, "of": 3, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 2}}},
-    {"kind": "step-finished", "step": {"number": 1}, "outcome": "restored"},
-    {"kind": "step-started", "step": {"number": 2}},
-    {"kind": "step-finished", "step": {"number": 2}, "outcome": "restored"},
-    {"kind": "step-started", "step": {"number": 3}},
-    {"kind": "step-finished", "step": {"number": 3}, "outcome": "restored"},
+    {"kind": "statement-started", "statement": {"number": 1, "position": 1, "of": 3, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 2}}},
+    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "restored"},
+    {"kind": "statement-started", "statement": {"number": 2}},
+    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "restored"},
+    {"kind": "statement-started", "statement": {"number": 3}},
+    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "restored"},
     {"kind": "stage-finished", "outcome": "restored"},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]},
   {"$inOrder": [
-    {"kind": "step-finished", "step": {"number": 1}, "outcome": "restored"},
-    {"kind": "step-finished", "step": {"number": 2}, "outcome": "restored"},
-    {"kind": "step-finished", "step": {"number": 3}, "outcome": "restored"}
-  ], "$only": {"kind": "step-finished"}},
+    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "restored"}
+  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}},
   {"$inOrder": [], "$only": {"kind": "output"}}
 ]

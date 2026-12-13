@@ -2,13 +2,13 @@
   {"$inOrder": [
     {"kind": "build-started", "format": "wrappa-events/1", "target": "game"},
     {"kind": "stage-started", "stage": "base"},
-    {"kind": "step-started", "step": {"number": 1, "stage": "base", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 9}}},
-    {"kind": "step-finished", "step": {"number": 1}, "outcome": "ran"},
+    {"kind": "statement-started", "statement": {"number": 1, "stage": "base", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 9}}},
+    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
     {"kind": "stage-finished", "stage": "base", "outcome": "built"},
     {"kind": "stage-started", "stage": "game"},
     {"kind": "trigger", "signal": "phase", "data": {"name": "installing"}, "replayed": false},
-    {"kind": "step-started", "step": {"number": 2, "stage": "game", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}},
-    {"kind": "step-finished", "step": {"number": 2}, "outcome": "ran"},
+    {"kind": "statement-started", "statement": {"number": 2, "stage": "game", "position": 1, "of": 1, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}},
+    {"kind": "statement-finished", "statement": {"number": 2}, "outcome": "ran"},
     {"kind": "trigger", "signal": "phase", "data": {"name": "done"}, "replayed": false},
     {"kind": "stage-finished", "stage": "game", "outcome": "built"},
     {"kind": "signing-started", "identity": "ad hoc"},
@@ -17,9 +17,9 @@
     {"kind": "build-finished", "outcome": "succeeded"}
   ]},
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 1}},
-    {"kind": "step-started", "step": {"number": 2}}
-  ], "$only": {"kind": "step-started"}},
+    {"kind": "statement-started", "statement": {"number": 1}},
+    {"kind": "statement-started", "statement": {"number": 2}}
+  ], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}},
   {"$inOrder": [
     {"kind": "trigger", "data": {"name": "installing"}},
     {"kind": "trigger", "data": {"name": "done"}}

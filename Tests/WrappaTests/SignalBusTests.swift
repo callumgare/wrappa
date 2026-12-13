@@ -64,9 +64,9 @@ extension SignalBus {
     let process = MonitoredProcess(
       name: "server", pid: 999_999, path: "/bin/sleep", folder: folder,
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
-    let step = BuildEvent.Step(
+    let step = BuildStep(
       number: 1, stage: nil, position: 1, of: 1, keyword: "START",
-      at: SourceLocation(file: "Wrappfile", line: 6, column: 1))
+      at: SourceLocation(file: "Wrappfile", line: 6, column: 1), written: "START server")
     await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
     await bus.add(
       BuildWatcher(

@@ -1,9 +1,22 @@
-{"stages": [
-  {"name": "base", "steps": [
-    {"keyword": "START", "as": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}},
-    {"keyword": "RUN", "alive": [{"process": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}}], "at": {"file": "Wrappfile", "line": 5, "column": 3}}
-  ]},
-  {"name": "game", "steps": [
-    {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 9, "column": 3}}
-  ]}
-]}
+{
+  "stages": [
+    {
+      "name": "base",
+      "statements": [
+        {"keyword": "START", "as": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}},
+        {
+          "keyword": "RUN",
+          "alive": [{"process": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}}],
+          "at": {"file": "Wrappfile", "line": 5, "column": 3}
+        }
+      ]
+    },
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 9, "column": 3}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

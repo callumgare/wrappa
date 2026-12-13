@@ -8,14 +8,14 @@ actor StepSignalHooks: StepSignals {
   let bus: SignalBus
   let signals: [StepSignal]
   let keyword: String
-  let step: BuildEvent.Step
+  let step: BuildStep
   /// The tree the step runs in, which a relative path a watcher reads is in.
   let contents: URL
   nonisolated let keepsOutput: Bool
   private var endingWait: UUID?
   private var readyWait: UUID?
 
-  init(bus: SignalBus, planned: PlannedStep, step: BuildEvent.Step, contents: URL) {
+  init(bus: SignalBus, planned: PlannedStep, step: BuildStep, contents: URL) {
     self.bus = bus
     signals = planned.signals
     keyword = planned.keyword

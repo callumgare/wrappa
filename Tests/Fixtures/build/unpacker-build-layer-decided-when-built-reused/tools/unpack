@@ -8,7 +8,7 @@ while read -r line <&3; do
     *'"describe"'*)
       src=${line#*\"source\"}; src=${src#*\"}; src=${src%%\"*}
       dest=${line#*\"destination\"}; dest=${dest#*\"}; dest=${dest%%\"*}
-      printf '{"type":"response","id":"%s","steps":[{"execute":{"src":"%s","to":"%s"},"label":"unpack"}]}\n' "$id" "$src" "$dest" >&3 ;;
+      printf '{"type":"response","id":"%s","statements":[{"execute":{"src":"%s","to":"%s"},"label":"unpack"}]}\n' "$id" "$src" "$dest" >&3 ;;
     *'"execute"'*)
       tree=${line#*\"tree\"}; tree=${tree#*\"}; tree=${tree%%\"*}
       src=${line#*\"src\"}; src=${src#*\"}; src=${src%%\"*}

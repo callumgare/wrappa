@@ -1,5 +1,14 @@
 {
   "app": {"id": "com.example.hello"},
-  "stages": [{"steps": [{"keyword": "ADD"}, {"keyword": "RUN"}]}],
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {"keyword": "RUN"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ],
   "launch": {"program": {"path": "MacOS/hello"}}
 }

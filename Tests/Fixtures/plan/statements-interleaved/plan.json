@@ -1,0 +1,25 @@
+{
+  "format": "wrappa-plan/1",
+  "target": null,
+  "top-level": null,
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "options": [], "arguments": [], "body": null, "decided": null, "result": null, "at": {"file": "Wrappfile", "line": 1, "column": 1}},
+        {"keyword": "INPUT", "when": "planned", "number": null, "result": "standard", "at": {"line": 2}},
+        {"keyword": "CONST", "when": "planned", "result": null, "at": {"line": 3}},
+        {"keyword": "STATE", "when": "planned", "at": {"line": 4}},
+        {"keyword": "IF", "written": "IF ${input.edition} == \"deluxe\"", "when": "planned", "decided": "not taken", "body": null, "at": {"line": 5}},
+        {"keyword": "IF", "when": "planned", "decided": "taken", "at": {"line": 8}},
+        {"keyword": "RUN", "written": "RUN echo ${const.greeting}", "when": "built", "number": 1, "position": 1, "arguments": [{"command": ["echo ", {"read": "hello", "quoted": "none"}]}], "at": {"line": 9}},
+        {"keyword": "FOR", "when": "planned", "decided": "2 rounds", "at": {"line": 11}},
+        {"keyword": "RUN", "when": "built", "number": 2, "position": 2, "at": {"line": 12}},
+        {"keyword": "RUN", "when": "built", "number": 3, "position": 3, "at": {"line": 12}},
+        {"keyword": "SET", "written": "SET phase = \"v${const.greeting}\"", "when": "planned", "result": "vhello", "at": {"line": 14}},
+        {"keyword": "LAUNCH", "written": "LAUNCH /usr/bin/true", "when": "planned", "at": {"line": 15}}
+      ]
+    }
+  ],
+  "build-end": {"statements": []}
+}

@@ -1,1 +1,1 @@
-[{"$inOrder": [{"kind": "step-started", "step": {"at": {"line": 5}}, "handled-by": ["Wrappfile:1"]}]}]
+[{"$inOrder": [{"kind": "statement-started", "statement": {"at": {"line": 5}}, "handled-by": ["Wrappfile:1"]}]}]

@@ -7,7 +7,7 @@
   /// (docs/implementation-notes.md § "Testing core modules").
   @_spi(Testing) public enum Testcore: CoreModule {
     public static let source = CoreModuleSource(
-      name: "testcore", wrappfile: wrappfile, revision: "98404ec33d8acb56",
+      name: "testcore", wrappfile: wrappfile, revision: "f2f6cd3e8357f31f",
       handlers: TestcoreHandlers.handlers, uses: [])
 
     static let wrappfile = ###"""

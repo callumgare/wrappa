@@ -1,6 +1,16 @@
 {
   "target": "s",
-  "app": {"id": "com.example.top", "name": "Second", "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"]},
-  "stages": [{"name": "s", "from": null, "steps": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 8}}]}],
+  "app": {
+    "id": "com.example.top",
+    "name": "Second",
+    "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"]
+  },
+  "stages": [
+    {
+      "name": "s",
+      "from": null,
+      "statements": [{"keyword": "APP", "when": "planned"}, {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 8}}]
+    }
+  ],
   "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "top"}]}}
 }

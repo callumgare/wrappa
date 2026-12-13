@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "RUN", "arguments": [{"command": [
     "Resources/game/drift --mode=",
     {"read": {"value": "full"}, "quoted": "none"},

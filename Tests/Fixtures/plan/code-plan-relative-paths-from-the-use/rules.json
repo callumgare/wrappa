@@ -2,7 +2,7 @@
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "INSTALL", "instruction": "FONTS::INSTALL",
            "context": {"used-in": "build", "folder": {"$matches": "/code-plan-relative-paths-from-the-use/?$"}}},
-  "answer": {"steps": [{"instruction": "ADD", "options": [], "arguments": ["data/readme.txt", "Resources/readme.txt"]},
+  "answer": {"statements": [{"instruction": "ADD", "options": [], "arguments": ["data/readme.txt", "Resources/readme.txt"]},
                        {"execute": {"job": "index"}, "label": "index the readme",
                         "needs": {"fs-access": [{"path": "data/readme.txt"}]},
                         "calls": [{"instruction": "ADD", "options": [], "arguments": ["data/readme.txt", "Resources/readme-copy.txt"]}]}]}}]

@@ -1,5 +1,30 @@
-{"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "PREFIX-CREATE", "handler": {"core": "wine"}, "steps": [{"label": "make the prefix"}],
-    "at": {"via": ["WINE::PREFIX"]}}]}],
- "build-end": {"steps": [
-   {"keyword": "PREFIX-PACK", "steps": [{"label": "pack the prefix"}], "at": {"via": ["WINE::PREFIX"]}}]}}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {
+          "keyword": "PREFIX-CREATE",
+          "handler": {"core": "wine"},
+          "statements": [{"label": "make the prefix"}],
+          "at": {"via": ["WINE::PREFIX"]}
+        },
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ],
+  "build-end": {
+    "statements": [
+      {"keyword": "IF", "when": "planned"},
+      {
+        "keyword": "PREFIX-PACK",
+        "statements": [{"label": "pack the prefix"}],
+        "at": {"via": ["WINE::PREFIX"]}
+      }
+    ]
+  }
+}

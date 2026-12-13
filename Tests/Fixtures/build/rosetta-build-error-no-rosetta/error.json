@@ -1,6 +1,6 @@
 {
   "code": "step-failed",
-  "step": {
+  "statement": {
     "keyword": "ROSETTA::REQUIRE",
     "at": {
       "line": 3

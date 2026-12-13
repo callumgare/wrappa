@@ -8,7 +8,7 @@ while read -r line <&3; do
     *'"signature"'*)
       printf '{"type":"response","id":"%s","signature":{"options":{"type":"object","properties":{},"additionalProperties":false},"arguments":{"type":"array","maxItems":0},"used-in":["build"]}}\n' "$id" >&3 ;;
     *'"describe"'*)
-      printf '{"type":"response","id":"%s","steps":[{"execute":{"fonts":["arial"]},"label":"install fonts","needs":{},"calls":[]}]}\n' "$id" >&3 ;;
+      printf '{"type":"response","id":"%s","statements":[{"execute":{"fonts":["arial"]},"label":"install fonts","needs":{},"calls":[]}]}\n' "$id" >&3 ;;
     *'"execute"'*)
       tree=${line#*\"tree\"}; tree=${tree#*\"}; tree=${tree%%\"*}
       mkdir -p "$tree/Resources" && echo installed > "$tree/Resources/fonts.txt"

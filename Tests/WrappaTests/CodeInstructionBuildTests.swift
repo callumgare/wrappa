@@ -12,7 +12,7 @@ import WrappaTestSupport
     [{"when": {"action": "signature"},
       "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
      {"when": {"action": "describe", "phase": "plan"},
-      "answer": {"steps": [{"execute": {}, "label": "work for ever", "needs": {}, "calls": []}],
+      "answer": {"statements": [{"execute": {}, "label": "work for ever", "needs": {}, "calls": []}],
                  "signals": {"working": {"type": "object", "properties": {}}}}},
      {"when": {"action": "execute", "phase": "build"},
       "do": [{"request": {"action": "trigger", "signal": "working", "data": {}}, "expect": {"ok": true}},

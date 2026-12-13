@@ -122,7 +122,13 @@ extension Planning {
       return await launchUse(node, name: name)
     case .keyword(let keyword):
       guard takenInLaunch(keyword) else { return [] }
-      return await launchKeyword(keyword, node)
+      // docs/building/planning.md § "Its schema" - a launch's statements have written.
+      var made = await launchKeyword(keyword, node)
+      for index in made.indices
+      where made[index].written == nil && made[index].at == syntax.location {
+        made[index].written = writtenLine(node)
+      }
+      return made
     }
   }
 

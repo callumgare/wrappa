@@ -5,13 +5,13 @@
     {"kind": "trigger", "signal": "progress", "data": {"name": "finished"}, "replayed": true}
   ], "$only": {"kind": "trigger"}},
   {"$inOrder": [
-    {"kind": "step-finished", "step": {"at": {"line": 15}}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"at": {"line": 15}}, "outcome": "restored"},
     {"kind": "trigger", "signal": "progress", "data": {"name": "made"}, "replayed": true},
-    {"kind": "step-started", "step": {"at": {"line": 18}}}
+    {"kind": "statement-started", "statement": {"at": {"line": 18}}}
   ]},
   {"$inOrder": [
-    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 15}}, "outcome": "restored"},
-    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 18}}, "outcome": "restored"},
-    {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 21}}, "outcome": "restored"}
-  ], "$only": {"kind": "step-finished", "step": {"keyword": "RUN"}}}
+    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 15}}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 18}}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 21}}, "outcome": "restored"}
+  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}, "keyword": "RUN"}}}
 ]

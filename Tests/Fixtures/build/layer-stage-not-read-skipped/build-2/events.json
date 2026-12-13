@@ -1,9 +1,9 @@
 [
   {"$inOrder": [], "$only": {"kind": "stage-started", "stage": "base"}},
   {"$inOrder": [], "$only": {"kind": "stage-finished", "stage": "base"}},
-  {"$inOrder": [], "$only": {"kind": "step-started", "step": {"stage": "base"}}},
+  {"$inOrder": [], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}, "stage": "base"}}},
   {"$inOrder": [
-    {"kind": "step-finished", "step": {"number": 2, "stage": "game", "position": 1}, "outcome": "restored"},
-    {"kind": "step-finished", "step": {"number": 3, "stage": "game", "position": 2}, "outcome": "ran"}
-  ], "$only": {"kind": "step-finished"}}
+    {"kind": "statement-finished", "statement": {"number": 2, "stage": "game", "position": 1}, "outcome": "restored"},
+    {"kind": "statement-finished", "statement": {"number": 3, "stage": "game", "position": 2}, "outcome": "ran"}
+  ], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}}
 ]

@@ -27,6 +27,9 @@ struct StageLayout {
   var hintNotFollowed: [Int: SourceLocation] = [:]
   /// Whether a layer that couldn't be kept is still owed at the stage's end.
   var owedAtEnd = false
+  /// What the run order reaches after the last node it runs, before the stage's end: what
+  /// a `TRIGGER` or `LAYER-HINT` last in the stage carried.
+  var trailing: [PlannedPoint] = []
 
   /// The core instructions that keep no layer of their own; `RUN` and every execute
   /// step do.
@@ -36,27 +39,47 @@ struct StageLayout {
     var nodes: [PlannedStep] = []
     var inHint: [Bool] = []
     var hintEnds: [SourceLocation?] = []
+    // What the run order reaches before a node the builder doesn't run (a TRIGGER, a
+    // LAYER-HINT, a code instruction's use): reached before the next one it does, or at
+    // the stage's end (docs/wrappfile/states-and-signals.md § "The builder's events").
+    var carry: [PlannedPoint] = []
+    func flatten(_ list: [PlannedStep]) -> [PlannedStep] {
+      var flat: [PlannedStep] = []
+      for step in list {
+        if step.keyword == "TRIGGER" {
+          carry += step.before
+        } else if let codeSteps = step.codeSteps {
+          // A code instruction's use runs its steps, each a node of its own
+          // (docs/extensions/executable-handlers.md § "When it's built").
+          carry += step.before
+          flat += flatten(codeSteps)
+        } else {
+          var node = step
+          node.before = carry + node.before
+          carry = []
+          flat.append(node)
+        }
+      }
+      return flat
+    }
     for step in steps {
-      switch step.keyword {
-      case "LAYER-HINT":
-        let inner = (step.body ?? []).flatMap(\.executed)
+      if step.keyword == "LAYER-HINT" {
+        carry += step.before
+        let inner = flatten(step.body ?? [])
         for (offset, node) in inner.enumerated() {
           nodes.append(node)
           inHint.append(true)
           hintEnds.append(offset == inner.count - 1 ? step.at : nil)
         }
-      case "TRIGGER":
-        continue
-      default:
-        // A code instruction's use runs its steps, each a node of its own
-        // (docs/extensions/executable-handlers.md § "When it's built").
-        for node in step.codeSteps == nil ? [step] : step.executed {
+      } else {
+        for node in flatten([step]) {
           nodes.append(node)
           inHint.append(false)
           hintEnds.append(nil)
         }
       }
     }
+    trailing = carry
     self.nodes = nodes
     aliveAfter = nodes.map { !Self.alive(after: $0).isEmpty }
     keepAfter = Array(repeating: false, count: nodes.count)

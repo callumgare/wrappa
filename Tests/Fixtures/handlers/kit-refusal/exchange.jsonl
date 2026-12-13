@@ -1,4 +1,4 @@
 {"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
 {"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
 {"→": {"type": "request", "id": "d1", "provider": "instruction", "action": "describe", "phase": "plan", "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [{"name": "fonts", "value": ["comic-sans"]}], "arguments": ["SharedSupport/fonts/"], "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
-{"←": {"type": "response", "id": "d1", "error": "INSTALL-FONTS won't install comic-sans", "steps": {"$absent": true}}}
+{"←": {"type": "response", "id": "d1", "error": "INSTALL-FONTS won't install comic-sans", "statements": {"$absent": true}}}

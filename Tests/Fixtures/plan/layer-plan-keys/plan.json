@@ -1,7 +1,21 @@
-{"stages": [{"steps": [
-  {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 3}},
-  {"keyword": "ADD", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 4}},
-  {"keyword": "TRIGGER", "key": {"$absent": true}, "at": {"line": 5}},
-  {"keyword": "LAYER-HINT", "body": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 7}}], "at": {"line": 6}}
-]}],
- "build-end": {"steps": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 10}}]}}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 3}},
+        {"keyword": "ADD", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 4}},
+        {"keyword": "TRIGGER", "key": {"$absent": true}, "at": {"line": 5}},
+        {
+          "keyword": "LAYER-HINT",
+          "body": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 7}}],
+          "at": {"line": 6}
+        },
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ],
+  "build-end": {"statements": [{"keyword": "RUN", "key": {"$matches": "^[0-9a-f]+$"}, "at": {"line": 10}}]}
+}

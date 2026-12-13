@@ -8,7 +8,8 @@ import Wrappa
 /// (docs/cli.md § "Progress"). Pure, so it's tested without a terminal.
 struct TTYView {
   struct Running {
-    var number: Int
+    /// What it's known by: a step's number, or another's line.
+    var key: String
     var title: String
     var started: Date
     var tail: [String] = []
@@ -24,6 +25,7 @@ struct TTYView {
   var status: String?
   var installed: String?
   var finished = false
+  var labeller = Labeller()
 
   /// Takes in an event; returns the lines to print above the view, for good. One case an
   /// event kind.
@@ -33,20 +35,26 @@ struct TTYView {
     switch kind {
     case .buildStarted:
       started = time
-    case .stepStarted:
-      guard let step = StepRef(fields["step"]), let title = StepRef.title(fields) else { break }
-      running.append(Running(number: step.number, title: Self.cleaned(title), started: time))
-    case .stepFinished:
-      guard let step = StepRef(fields["step"]),
-        let index = running.firstIndex(where: { $0.number == step.number })
-      else { break }
+    case .statementStarted:
+      // One worked out while planning goes above the view, when it's finished.
+      guard let statement = StatementRef(fields["statement"]), !statement.planned else { break }
+      running.append(
+        Running(
+          key: statement.key, title: Self.cleaned(labeller.title(statement)), started: time))
+    case .statementFinished:
+      guard let statement = StatementRef(fields["statement"]) else { break }
+      if statement.planned {
+        let settled = PlainProgress.settled(fields).map { "  \($0)" } ?? ""
+        return ["=> " + Self.cleaned(labeller.title(statement)) + settled]
+      }
+      guard let index = running.firstIndex(where: { $0.key == statement.key }) else { break }
       let ended = running.remove(at: index)
       return ["=> \(ended.title)  \(PlainProgress.outcome(fields))"]
     case .output:
       let source = fields["source"]
       let line = Self.cleaned(fields["line"]?.stringValue ?? "")
-      if let step = StepRef(source?["step"]),
-        let index = running.firstIndex(where: { $0.number == step.number })
+      if let statement = StatementRef(source?["statement"]),
+        let index = running.firstIndex(where: { $0.key == statement.key })
       {
         append(line, to: index)
       } else if !running.isEmpty {

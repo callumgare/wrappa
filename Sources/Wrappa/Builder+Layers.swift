@@ -157,7 +157,7 @@ extension Builder {
   /// docs/building/layers.md § "Build layers" - every layer keeps its key's inputs, so a
   /// miss is explained
   func explainMiss(
-    _ planned: PlannedStep, step: BuildEvent.Step, key: String?, inputs: JSONValue?,
+    _ planned: PlannedStep, step: BuildStep, key: String?, inputs: JSONValue?,
     built: BuiltStages
   ) {
     if let session = inputs?["session"], session != .null {

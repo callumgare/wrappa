@@ -32,7 +32,7 @@ extension SignalBus {
   /// process is ended and the build fails, naming it, whatever step is running then
   /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
   func failOnTrigger(
-    _ key: String, signal: String, step: BuildEvent.Step, process: MonitoredProcess,
+    _ key: String, signal: String, step: BuildStep, process: MonitoredProcess,
     stop: @escaping @Sendable () async -> Void
   ) {
     guard !closed else { return }

@@ -34,7 +34,7 @@ extension LaunchSession {
       return quitSignal != nil ? .quit : .next
     }
     guard let handler = node.json["handler"] else { return .next }
-    for json in node.json["steps"]?.arrayValue ?? [] {
+    for json in node.json["statements"]?.arrayValue ?? [] {
       if quitSignal != nil { return .quit }
       if let sideFailure { throw sideFailure }
       let step = LaunchNode(json)

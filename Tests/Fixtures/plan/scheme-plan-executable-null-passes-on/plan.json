@@ -1,1 +1,15 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/one.txt"]}, {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/two.txt"]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/alpha/one.txt"]},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/x.txt", "Resources/beta/two.txt"]},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

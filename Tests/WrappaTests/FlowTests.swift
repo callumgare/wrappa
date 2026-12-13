@@ -131,7 +131,9 @@ struct FlowCase {
     let node = try #require(plan.stages.last?.steps.first)
     #expect(node.keyword == "LAYER-HINT")
     #expect(node.body?.map(\.text) == ["RUN echo one", "RUN echo two"])
-    #expect(plan.json["stages"]?[0]?["steps"]?[0]?["body"]?.arrayValue?.count == 2)
+    // After the APP before it, as written.
+    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["keyword"] == "LAYER-HINT")
+    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["body"]?.arrayValue?.count == 2)
     // Its steps are counted as the steps they are.
     #expect(plan.json["space"]?["unknown"]?.arrayValue?.count == 2)
   }
@@ -158,7 +160,7 @@ struct FlowCase {
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
     #expect(plan.steps.map(\.via) == [["OUTER", "INNER"], []])
-    #expect(plan.json["stages"]?[0]?["steps"]?[1]?["at"]?["via"] == [])
+    #expect(plan.json["stages"]?[0]?["statements"]?[1]?["at"]?["via"] == [])
   }
 
   /// @see docs/wrappfile/instructions.md § "PARAM" - a default must be of its kind, and a

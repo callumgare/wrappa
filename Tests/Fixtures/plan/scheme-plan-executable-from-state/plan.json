@@ -1,1 +1,26 @@
-{"stages": [{"name": null, "steps": [{"keyword": "WINE::DRIVE"}, {"keyword": "ADD", "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/patch.exe"], "at": {"line": 4}}, {"keyword": "ADD", "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/notes.txt"], "at": {"line": 5}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "WINE::DRIVE"},
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/patch.exe"],
+          "at": {"line": 4}
+        },
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/patch.exe", "SharedSupport/patches/notes.txt"],
+          "at": {"line": 5}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

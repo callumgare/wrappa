@@ -190,7 +190,8 @@ let recordingTool = #"pwd -P > "$RECORD"; for a in "$@"; do printf '%s\n' "$a" >
   /// @see docs/app-runtime.md § "The error window" - an alert shown when a launch fails
   @Test func aLaunchOfNoStepsEndsWithZero() throws {
     let app = try FakeApp(
-      launchJSON: #"{"format": "wrappa-plan/1", "launch": {"steps": []}, "stores": [], "app": {}}"#)
+      launchJSON:
+        #"{"format": "wrappa-plan/1", "launch": {"statements": []}, "stores": [], "app": {}}"#)
     defer { app.remove() }
     let result = try app.run()
     #expect(result.status == 0)

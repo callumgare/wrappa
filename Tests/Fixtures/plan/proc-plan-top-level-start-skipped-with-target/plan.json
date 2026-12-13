@@ -1,3 +1,11 @@
-{"stages": [{"name": "game", "steps": [
-  {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 5, "column": 3}}
-]}]}
+{
+  "stages": [
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

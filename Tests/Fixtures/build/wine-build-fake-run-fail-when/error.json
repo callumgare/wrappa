@@ -1,1 +1,1 @@
-{"code": "step-failed", "step": {"keyword": "RUN", "at": {"line": 10}}, "message-contains": ["stuck"]}
+{"code": "step-failed", "statement": {"keyword": "RUN", "at": {"line": 10}}, "message-contains": ["stuck"]}

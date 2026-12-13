@@ -1,2 +1,2 @@
 [{"when": {"provider": "unpacker", "action": "match", "phase": "plan", "name": "data.cab"}, "do": [{"sh": "head -c 4 \"$REQUEST_FILE\" | grep -q MSCF"}], "answer": {"matches": true}, "times": 1},
- {"when": {"provider": "unpacker", "action": "describe", "phase": "plan"}, "answer": {"steps": [{"execute": {"cab": "${REQUEST_SOURCE}", "to": "${REQUEST_DESTINATION}"}, "label": "extract cab", "needs": {}}]}, "times": 1}]
+ {"when": {"provider": "unpacker", "action": "describe", "phase": "plan"}, "answer": {"statements": [{"execute": {"cab": "${REQUEST_SOURCE}", "to": "${REQUEST_DESTINATION}"}, "label": "extract cab", "needs": {}}]}, "times": 1}]

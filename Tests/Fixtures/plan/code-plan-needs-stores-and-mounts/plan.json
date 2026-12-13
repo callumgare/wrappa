@@ -1,11 +1,36 @@
-{"stores": [{"names": ["downloads"], "retention": "cache"}, {"names": ["scratch"], "retention": "session"}],
- "stages": [{"name": null, "steps": [
-  {"keyword": "FETCH-ASSETS",
-   "steps": [
-     {"execute": {"assets": "all"}, "label": "fetch assets",
-      "needs": {"stores": [{"path": "store://downloads/assets", "write": true}],
-                "mounts": [{"type": "store", "source": "scratch", "target": "Resources/scratch"},
-                           {"type": "bind", "source": {"$matches": "^/.*/code-plan-needs-stores-and-mounts/data$"}, "target": "Resources/data"}]},
-      "unknowns": []}
-   ]}
- ]}]}
+{
+  "stores": [{"names": ["downloads"], "retention": "cache"}, {"names": ["scratch"], "retention": "session"}],
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "FETCH-ASSETS",
+          "statements": [
+            {
+              "execute": {"assets": "all"},
+              "label": "fetch assets",
+              "needs": {
+                "stores": [{"path": "store://downloads/assets", "write": true}],
+                "mounts": [
+                  {"type": "store", "source": "scratch", "target": "Resources/scratch"},
+                  {
+                    "type": "bind",
+                    "source": {"$matches": "^/.*/code-plan-needs-stores-and-mounts/data$"},
+                    "target": "Resources/data"
+                  }
+                ]
+              },
+              "unknowns": []
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

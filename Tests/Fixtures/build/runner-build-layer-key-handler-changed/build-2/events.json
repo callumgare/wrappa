@@ -1,1 +1,1 @@
-[{"$inOrder": [{"kind": "step-finished", "step": {"at": {"line": 4}}, "outcome": "restored"}]}]
+[{"$inOrder": [{"kind": "statement-finished", "statement": {"at": {"line": 4}}, "outcome": "restored"}]}]

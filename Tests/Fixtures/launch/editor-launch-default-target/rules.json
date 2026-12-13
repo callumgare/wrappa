@@ -1,4 +1,4 @@
 [{"when": {"provider": "editor", "action": "describe", "phase": "plan", "target": "SharedSupport/prefix", "context": {"used-in": "launch"}},
-  "answer": {"steps": [{"execute": {"set": "drift.mode=fast"}, "label": "registry, in the prefix's store", "needs": {"stores": [{"path": "store://prefix", "write": true}]}, "calls": []}]}},
+  "answer": {"statements": [{"execute": {"set": "drift.mode=fast"}, "label": "registry, in the prefix's store", "needs": {"stores": [{"path": "store://prefix", "write": true}]}, "calls": []}]}},
  {"when": {"provider": "editor", "action": "execute", "phase": "launch", "input": {"set": "drift.mode=fast"}, "granted": {"stores": [{"path": "store://prefix", "write": true, "folder": {"$matches": "/stores/com\\.example\\.editor-launch-default\\.prefix/contents$"}}]}},
   "do": [{"sh": "printf '%s\\n' \"$INPUT_SET\" >> \"$HOME/Library/Application Support/com.example.editor-launch-default/stores/com.example.editor-launch-default.prefix/contents/user.reg\""}], "answer": {}}]

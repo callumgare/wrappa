@@ -2,9 +2,9 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block, with --match, handles the commands its --match matches itself, given ${handler.command}, the whole command, and ${handler.rest}, what follows the match; its steps take the RUN's place, each a step of its own",
     "docs/extensions/extension-points.md § \"Its options\" - a runner's options are given on the RUN beside RUN's own; a block declares them with PARAM … --option, read as ${param.<name>}",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in (a command runner) has, in step-started, handled-by: the names of those handlers, as the handler lookup writes them"
+    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in (a command runner) has, in statement-started, handled-by: the names of those handlers, as the handler lookup writes them"
   ],
-  "about": "A block runner runs each wine command itself: its steps write the option given (or its default) and the whole command and what follows the match; the build names the block in step-started.",
+  "about": "A block runner runs each wine command itself: its steps write the option given (or its default) and the whole command and what follows the match; the build names the block in statement-started.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

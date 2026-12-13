@@ -1,3 +1,16 @@
-{"stages": [{"steps": [
-  {"keyword": "RUN", "programs": [], "search-path": ["$CASE_DIR/allowed/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
-]}]}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "programs": [],
+          "search-path": ["$CASE_DIR/allowed/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"],
+          "at": {"file": "Wrappfile", "line": 2, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -1,1 +1,34 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "CONVERT", "steps": [{"keyword": "RUN", "arguments": [{"command": ["Resources/python/bin/python3 tools/prepare.py"]}], "rewritten-by": ["Wrappfile:1"]}, {"execute": {"work": "convert"}, "calls": [{"keyword": "RUN", "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py"]}], "rewritten-by": ["Wrappfile:1"]}]}]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {
+          "keyword": "CONVERT",
+          "statements": [
+            {
+              "keyword": "RUN",
+              "arguments": [{"command": ["Resources/python/bin/python3 tools/prepare.py"]}],
+              "rewritten-by": ["Wrappfile:1"]
+            },
+            {
+              "execute": {"work": "convert"},
+              "calls": [
+                {
+                  "keyword": "RUN",
+                  "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py"]}],
+                  "rewritten-by": ["Wrappfile:1"]
+                }
+              ]
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

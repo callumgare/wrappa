@@ -96,9 +96,10 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
     }
     // What they kept is whole: the next build restores every step.
     let events = try await build("C")
-    let outcomes = events.filter { $0.kind == .stepFinished }.map {
-      $0.fields["outcome"]?.stringValue
-    }
+    let outcomes = events.filter { $0.kind == .statementFinished && $0.statement?.isStep == true }
+      .map {
+        $0.fields["outcome"]?.stringValue
+      }
     #expect(outcomes == ["restored", "restored", "restored"])
     let layers = folder.appending(path: "caches/layers").path(percentEncoded: false)
     let names = try FileManager.default.contentsOfDirectory(atPath: layers)

@@ -1,1 +1,25 @@
-{"stages": [{"name": null, "steps": [{"keyword": "RUN", "handled-by": [{"point": "command-runner", "by": "Wrappfile:1", "steps": [{"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}, {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}]}]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "handled-by": [
+            {
+              "point": "command-runner",
+              "by": "Wrappfile:1",
+              "statements": [
+                {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]},
+                {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}
+              ]
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

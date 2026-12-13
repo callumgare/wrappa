@@ -1,8 +1,8 @@
 [{"when": {"action": "signature", "name": "INSTALL-FONTS"},
   "answer": {"signature": {"options": {"type": "object", "properties": {"size": {"type": "string"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "size", "value": "small"}]},
-  "answer": {"steps": [{"execute": {"size": "small"}, "needs": {}, "calls": []}],
+  "answer": {"statements": [{"execute": {"size": "small"}, "needs": {}, "calls": []}],
              "signals": {"installed": {"type": "object", "properties": {"count": {"type": "integer"}}}}}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "size", "value": "large"}]},
-  "answer": {"steps": [{"execute": {"size": "large"}, "needs": {}, "calls": []}],
+  "answer": {"statements": [{"execute": {"size": "large"}, "needs": {}, "calls": []}],
              "signals": {"installed": {"type": "object", "properties": {"count": {"type": "string"}}}}}}]

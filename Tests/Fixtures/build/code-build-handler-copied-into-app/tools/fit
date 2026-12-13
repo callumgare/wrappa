@@ -8,7 +8,7 @@ while read -r line <&3; do
     *'"signature"'*)
       printf '{"type":"response","id":"%s","signature":{"options":{"type":"object","properties":{},"additionalProperties":false},"arguments":{"type":"array","maxItems":0},"used-in":["launch"]}}\n' "$id" >&3 ;;
     *'"describe"'*)
-      printf '{"type":"response","id":"%s","steps":[{"execute":{"fit":true},"label":"fit resolution","needs":{},"calls":[]}]}\n' "$id" >&3 ;;
+      printf '{"type":"response","id":"%s","statements":[{"execute":{"fit":true},"label":"fit resolution","needs":{},"calls":[]}]}\n' "$id" >&3 ;;
     *'"execute"'*)
       : > "$HOME/fitted"
       printf '{"type":"response","id":"%s"}\n' "$id" >&3 ;;

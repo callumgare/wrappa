@@ -1,1 +1,17 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "unpacker": "Wrappfile:1", "handled-by": [{"point": "unpacker", "by": "Wrappfile:1", "handler": null, "steps": [{"keyword": "RUN"}]}]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "unpacker": "Wrappfile:1",
+          "handled-by": [{"point": "unpacker", "by": "Wrappfile:1", "handler": null, "statements": [{"keyword": "RUN"}]}]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

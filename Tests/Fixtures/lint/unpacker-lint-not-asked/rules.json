@@ -1,3 +1,3 @@
 [{"when": {"provider": "unpacker", "phase": "lint"}, "answer": {"error": "an unpacker has no lint phase"}, "times": 0},
  {"when": {"provider": "unpacker", "action": "match"}, "answer": {"matches": true}},
- {"when": {"provider": "unpacker", "action": "describe"}, "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["mkdir -p Resources/data"]}]}}]
+ {"when": {"provider": "unpacker", "action": "describe"}, "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["mkdir -p Resources/data"]}]}}]

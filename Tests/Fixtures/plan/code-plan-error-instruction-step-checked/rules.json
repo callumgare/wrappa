@@ -1,4 +1,4 @@
 [{"when": {"action": "signature", "name": "COPY-HOSTS"},
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "COPY-HOSTS"},
-  "answer": {"steps": [{"instruction": "ADD", "options": [], "arguments": ["/etc/hosts", "Resources/hosts"]}]}}]
+  "answer": {"statements": [{"instruction": "ADD", "options": [], "arguments": ["/etc/hosts", "Resources/hosts"]}]}}]

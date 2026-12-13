@@ -1,4 +1,4 @@
-{"build-end": {"steps": [
+{"build-end": {"statements": [
   {"keyword": "RUN", "arguments": [{"command": ["echo cleanup"]}], "at": {"file": "Wrappfile", "line": 31, "via": []}},
   {"keyword": "RUN", "arguments": [{"command": ["echo pack"]}], "at": {"file": "Wrappfile", "line": 5, "via": ["MAKE-PREFIX"]}},
   {"keyword": "RUN", "arguments": [{"command": ["echo base"]}], "at": {"file": "Wrappfile", "line": 23, "via": []}},

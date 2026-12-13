@@ -22,7 +22,7 @@ import WrappaExtensionKit
     defer { flow.remove() }
     let plan = try #require(try await flow.plan().plan)
     #expect(plan.json["launch"]?["states"] == ["mode": "b"])
-    #expect(plan.launchJSON["launch"]?["steps"]?.arrayValue?.count == 1)
+    #expect(plan.launchJSON["launch"]?["statements"]?.arrayValue?.count == 1)
   }
 
   /// @see docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block" - what it declares is

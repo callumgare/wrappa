@@ -371,7 +371,7 @@ extension Builder {
   }
 
   /// What a step's handler writes, as the step's output.
-  private func stepOutput(_ step: BuildEvent.Step, lines: LastLines)
+  private func stepOutput(_ step: BuildStep, lines: LastLines)
     -> @Sendable (WrappaExecutor.OutputStream, String) -> Void
   {
     let (onEvent, buildID) = (self.onEvent, self.buildID)
@@ -381,7 +381,7 @@ extension Builder {
         BuildEvent(
           kind: .output, build: buildID, time: Date(),
           fields: [
-            "source": ["step": step.json], "stream": .string(stream.rawValue),
+            "source": ["statement": step.json], "stream": .string(stream.rawValue),
             "line": .string(line),
           ]))
     }

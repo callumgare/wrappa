@@ -1,6 +1,6 @@
 {
   "launch": {
-    "steps": [
+    "statements": [
       {
         "keyword": {
           "$matches": "STAMP$"
@@ -18,7 +18,7 @@
             "$absent": true
           }
         },
-        "steps": [
+        "statements": [
           {
             "execute": {
               "$any": true

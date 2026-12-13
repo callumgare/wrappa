@@ -1,2 +1,2 @@
 [{"when": {"action": "resolve", "phase": "plan", "command": "wine server"}, "answer": {"handle": true}},
- {"when": {"action": "describe", "phase": "plan", "command": "wine server", "process": {"started-by": "START", "as": "wineserver"}}, "answer": {"steps": [{"execute": {"step": 1}, "needs": {}, "calls": []}, {"execute": {"step": 2}, "needs": {}, "calls": []}]}}]
+ {"when": {"action": "describe", "phase": "plan", "command": "wine server", "process": {"started-by": "START", "as": "wineserver"}}, "answer": {"statements": [{"execute": {"step": 1}, "needs": {}, "calls": []}, {"execute": {"step": 2}, "needs": {}, "calls": []}]}}]

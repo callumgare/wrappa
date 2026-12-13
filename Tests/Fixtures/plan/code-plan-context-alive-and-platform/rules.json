@@ -4,4 +4,4 @@
            "context": {"used-in": "build", "stage": "game",
                        "platform": {"arch": "arm64", "macos": "15.4"},
                        "alive": [{"as": "server", "command": {"$any": true}}]}},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo checked"]}]}}]
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo checked"]}]}}]

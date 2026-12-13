@@ -1,5 +1,5 @@
 {"launch-json": {"format": "wrappa-plan/1", "launch": {
   "states": {"mode": "windowed"},
-  "steps": [{"keyword": "RUN", "arguments": [{"command": ["cd && echo ", {"read": {"expression": {"read": "state.mode"}}, "quoted": "none"}, " > mode.txt"]}], "at": {"file": "Wrappfile", "line": 5, "column": 3, "via": []}}]
+  "statements": [{"keyword": "RUN", "arguments": [{"command": ["cd && echo ", {"read": {"expression": {"read": "state.mode"}}, "quoted": "none"}, " > mode.txt"]}], "at": {"file": "Wrappfile", "line": 5, "column": 3, "via": []}}]
 }},
  "run": {"exit-status": 0, "marker": "mode.txt", "marker-contents": "windowed\n"}}

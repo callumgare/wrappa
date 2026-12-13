@@ -1,3 +1,17 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "com.example.eu.alice", "quoted": "none"}]}]}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ", {"read": "com.example.eu.alice", "quoted": "none"}]}]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

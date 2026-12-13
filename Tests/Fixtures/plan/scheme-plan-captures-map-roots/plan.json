@@ -1,1 +1,14 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/D/GAME/GAME.TXT"]}, {"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/C/SAVE.TXT"]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/D/GAME/GAME.TXT"]},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/game.txt", "Resources/dosbox/drives/C/SAVE.TXT"]},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

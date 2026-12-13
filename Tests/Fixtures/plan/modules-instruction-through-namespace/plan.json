@@ -1,3 +1,19 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo installing ", {"read": "drift", "quoted": "none"}]}], "at": {"file": "modules/tools.wrappfile", "line": 3}}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "TOOLS::INSTALL", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo installing ", {"read": "drift", "quoted": "none"}]}],
+          "at": {"file": "modules/tools.wrappfile", "line": 3}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

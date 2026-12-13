@@ -1,1 +1,17 @@
-{"stages": [{"name": "base", "steps": [{"keyword": "ADD", "unpacker": "second:1"}]}, {"name": "game", "steps": [{"keyword": "ADD", "unpacker": "Wrappfile:7"}, {"keyword": "ADD", "unpacker": "Wrappfile:14"}]}]}
+{
+  "stages": [
+    {
+      "name": "base",
+      "statements": [{"keyword": "ADD", "unpacker": "second:1"}, {"keyword": "REGISTER UNPACKER", "when": "planned"}]
+    },
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "ADD", "unpacker": "Wrappfile:7"},
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "ADD", "unpacker": "Wrappfile:14"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

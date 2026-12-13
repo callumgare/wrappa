@@ -1,6 +1,6 @@
 {"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
 {"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
 {"→": {"type": "request", "id": "d1", "provider": "editor", "action": "describe", "phase": "plan", "target": "Resources/notes.txt", "options": [{"name": "upper"}], "create": false, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
-{"←": {"type": "response", "id": "d1", "error": {"$absent": true}, "steps": [{"execute": {"$any": true}, "label": "upper-case Resources/notes.txt"}]}}
+{"←": {"type": "response", "id": "d1", "error": {"$absent": true}, "statements": [{"execute": {"$any": true}, "label": "upper-case Resources/notes.txt"}]}}
 {"→": {"type": "request", "id": "d2", "provider": "editor", "action": "describe", "phase": "lint", "target": "Resources/notes.txt", "options": [{"name": "lower"}], "create": false, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}}}}
 {"←": {"type": "response", "id": "d2", "error": "the test editor takes --upper only"}}

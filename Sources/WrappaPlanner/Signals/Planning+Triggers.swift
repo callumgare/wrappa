@@ -18,14 +18,29 @@ extension Planning {
     var known: [String: JSONValue] = [:]
     for (field, value) in data { if case .value(let value) = value { known[field] = value } }
     guard known.count == data.count else { return }
-    steps.append(
-      PlannedStep(
-        keyword: "TRIGGER",
-        options: syntax.items.compactMap { item in
-          guard case .option(let option) = item, let value = known[option.name] else { return nil }
-          return PlannedStep.Option(name: option.name, value: value)
-        },
-        arguments: [.string(decl.name)], at: syntax.location, via: expansion.via))
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - its statement, then
+    // its trigger. The node takes what the run order reached before it, which the builder
+    // reaches before the next node it runs. Where there's no tree (a top level with a
+    // target, a module's), no node is kept, and nothing is taken.
+    noteStatement(node, isNode: hasTree)
+    guard hasTree else {
+      fire(
+        PlannedTrigger(
+          signal: decl.name, data: .object(known), afterStep: signals.counter,
+          at: syntax.location, via: expansion.via, key: decl.key))
+      return
+    }
+    var step = PlannedStep(
+      keyword: "TRIGGER",
+      options: syntax.items.compactMap { item in
+        guard case .option(let option) = item, let value = known[option.name] else { return nil }
+        return PlannedStep.Option(name: option.name, value: value)
+      },
+      arguments: [.string(decl.name)], at: syntax.location, via: expansion.via)
+    step.written = writtenLine(node)
+    step.before = signals.pending
+    signals.pending = []
+    steps.append(step)
     fire(
       PlannedTrigger(
         signal: decl.name, data: .object(known), afterStep: signals.counter, at: syntax.location,
@@ -172,17 +187,30 @@ extension Planning {
       case "IF":
         let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
         let bodies = [node.body ?? []] + node.branches
-        for (condition, body) in zip(conditions, bodies) {
+        var taken: Int?
+        var decided = true
+        for (index, condition) in conditions.enumerated() {
           guard let condition else {
-            lastingNodes(body)
+            taken = index
             break
           }
-          guard let holds = decide(condition) else { break }
+          guard let holds = decide(condition) else {
+            decided = false
+            break
+          }
           if holds {
-            lastingNodes(body)
+            taken = index
             break
           }
         }
+        // docs/wrappfile/states-and-signals.md § "The builder's events" - an ON's body's
+        // statements are reported each time it runs.
+        guard decided else { break }
+        noteStatement(
+          node,
+          decided: PlannedStatement.ifDecided(
+            taken: taken, branches: conditions.count, lastIsElse: conditions.last! == nil))
+        if let taken { lastingNodes(bodies[taken]) }
       case "TRIGGER":
         guard let word = node.syntax.firstPlainWord, let name = word.literal,
           let decl = manualSignal(name, at: word.location, line: node.syntax.location),
@@ -191,6 +219,7 @@ extension Planning {
         var known: [String: JSONValue] = [:]
         for (field, value) in data { if case .value(let value) = value { known[field] = value } }
         guard known.count == data.count else { continue }
+        noteStatement(node)
         signals.queue.append(
           PlannedTrigger(
             signal: decl.name, data: .object(known), afterStep: signals.counter,

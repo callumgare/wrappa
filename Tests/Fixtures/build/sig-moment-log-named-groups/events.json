@@ -10,9 +10,9 @@
     {"kind": "trigger", "signal": "progress", "data": {"percent": 100}, "replayed": false}
   ], "$only": {"kind": "trigger", "signal": "progress"}},
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 1}},
+    {"kind": "statement-started", "statement": {"number": 1}},
     {"kind": "trigger", "signal": "progress", "data": {"percent": 100}},
-    {"kind": "step-finished", "step": {"number": 1}, "outcome": "ran"},
-    {"kind": "step-started", "step": {"number": 2}}
+    {"kind": "statement-finished", "statement": {"number": 1}, "outcome": "ran"},
+    {"kind": "statement-started", "statement": {"number": 2}}
   ]}
 ]

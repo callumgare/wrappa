@@ -1,1 +1,20 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "unpacker": null, "candidates": ["zstd:2", "wrappa"], "key": {"$matches": "^[0-9a-f]{64}$"}, "handled-by": {"$absent": true}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER UNPACKER", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "unpacker": null,
+          "candidates": ["zstd:2", "wrappa"],
+          "key": {"$matches": "^[0-9a-f]{64}$"},
+          "handled-by": {"$absent": true}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -66,7 +66,8 @@ extension PlannedStep {
     if !handledBy.isEmpty { json["handled-by"] = .array(handledBy.map(\.json)) }
     if !rewrittenBy.isEmpty { json["rewritten-by"] = .array(rewrittenBy.map(JSONValue.string)) }
     if let handler { json["handler"] = handler.json }
-    if let codeSteps { json["steps"] = .array(codeSteps.map(\.json)) }
+    if let codeSteps { json["statements"] = .array(codeSteps.map(\.json)) }
+    if let written { json["written"] = .string(written) }
     if keyed {
       json["key"] = key.map(JSONValue.string) ?? .null
     } else if keyWorkedOutWhenBuilt {
@@ -87,6 +88,31 @@ extension PlannedStep {
           ]
         })
     }
+    return .object(json)
+  }
+
+  /// The node as a build's statement: its JSON, with `written`, `when`, a step's `number`
+  /// and `position`, and `decided` and `result`, null for a node; a `LAYER-HINT`'s body
+  /// and a code instruction's statements the same. `number` numbers each step, called in
+  /// the order the steps run.
+  /// docs/building/planning.md § "Its schema"
+  func statementJSON(number: (PlannedStep) -> (number: Int?, position: Int?)) -> JSONValue {
+    var json = self.json.objectValue ?? [:]
+    let worked = keyword == "TRIGGER" || keyword == "LAYER-HINT"
+    var place: (number: Int?, position: Int?) = (nil, nil)
+    if keyword == "LAYER-HINT", let body {
+      json["body"] = .array(Plan.statementsJSON(body, after: [], number: number))
+    } else if let codeSteps {
+      json["statements"] = .array(Plan.statementsJSON(codeSteps, after: [], number: number))
+    } else if isStep {
+      place = number(self)
+    }
+    json["written"] = .string(written ?? keyword)
+    json["when"] = .string(worked ? "planned" : "built")
+    json["number"] = place.number.map { .number(Double($0)) } ?? .null
+    json["position"] = place.position.map { .number(Double($0)) } ?? .null
+    json["decided"] = .null
+    json["result"] = .null
     return .object(json)
   }
 
@@ -329,7 +355,7 @@ extension PlannedLaunch {
       return ["program": ["path": .string(path), "arguments": .array(arguments)]]
     case .steps(let steps, let states):
       return [
-        "steps": .array(steps.map(\.json)), "states": .object(states),
+        "statements": .array(steps.map(\.json)), "states": .object(states),
         "signals": .array(signals.map(\.json)),
       ]
     }
@@ -350,11 +376,16 @@ extension Plan {
       if case .stage(let parent)? = stages[stage].from, let parent = index(of: parent) {
         visit(parent)
       }
-      for (position, step) in stages[stage].steps.flatMap(\.runnable).enumerated() {
-        for needed in step.stagesNeeded {
+      // A stage a node needs is built where the builder reaches the node, a MOUNT's
+      // included, though only steps are numbered.
+      var position = 0
+      for node in stages[stage].steps.flatMap(\.executed) {
+        for needed in node.stagesNeeded {
           if let needed = index(of: needed) { visit(needed) }
         }
-        order.append((stage, position, step))
+        guard node.isStep else { continue }
+        order.append((stage, position, node))
+        position += 1
       }
     }
     if let last = stages.indices.last { visit(last) }

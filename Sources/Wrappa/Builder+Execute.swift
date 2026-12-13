@@ -84,7 +84,7 @@ extension Builder {
             BuildEvent(
               kind: .output, build: buildID, time: Date(),
               fields: [
-                "source": ["step": step.json], "stream": .string(stream.rawValue),
+                "source": ["statement": step.json], "stream": .string(stream.rawValue),
                 "line": .string(line),
               ]))
         }, helloTimeLimit: wrappa.handlers.limits.hello,
@@ -361,7 +361,7 @@ struct TypeMountWork {
 }
 
 struct ExecutePlace {
-  var step: BuildEvent.Step
+  var step: BuildStep
   var contents: URL
   var work: URL
   var stages: [String: URL]

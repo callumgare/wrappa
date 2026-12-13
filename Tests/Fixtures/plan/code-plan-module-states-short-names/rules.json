@@ -2,4 +2,4 @@
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "prefixItems": [{"type": "string"}], "minItems": 1, "maxItems": 1}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "ADD-DRIVE", "instruction": "DRIVES::ADD-DRIVE", "arguments": ["d"],
            "context": {"states": {"drives": [], "drives::drives": {"$absent": true}}}},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo adding d"]}], "sets": {"drives": ["d"]}}}]
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo adding d"]}], "sets": {"drives": ["d"]}}}]

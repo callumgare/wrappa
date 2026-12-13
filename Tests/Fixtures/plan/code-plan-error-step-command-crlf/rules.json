@@ -1,6 +1,6 @@
 [{"when": {"action": "signature", "name": "PATCH"},
   "answer": {"signature": {"options": {"type": "object", "properties": {"case": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 1}]},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["echo a\r\nRUN echo b"]}]}},
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["echo a\r\nRUN echo b"]}]}},
  {"when": {"action": "describe", "phase": "plan", "options": [{"name": "case", "value": 2}]},
-  "answer": {"steps": [{"instruction": "ADD", "options": [], "arguments": ["a\rb", "Resources/"]}]}}]
+  "answer": {"statements": [{"instruction": "ADD", "options": [], "arguments": ["a\rb", "Resources/"]}]}}]

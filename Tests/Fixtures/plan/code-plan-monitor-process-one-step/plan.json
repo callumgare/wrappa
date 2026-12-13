@@ -1,4 +1,24 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN-INSTALLER",
-   "steps": [{"execute": {"run": "setup"}, "label": "run the installer", "process": true, "at": {"file": "Wrappfile", "line": 8, "via": ["RUN-INSTALLER"]}}]}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "SIGNAL", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN-INSTALLER",
+          "statements": [
+            {
+              "execute": {"run": "setup"},
+              "label": "run the installer",
+              "process": true,
+              "at": {"file": "Wrappfile", "line": 8, "via": ["RUN-INSTALLER"]}
+            }
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

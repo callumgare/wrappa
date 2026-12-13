@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "STATE", "arguments": [{"value": "phase"}]},
   {"keyword": "START", "as": "api", "at": {"line": 3, "via": ["SERVER"]}},
   {"keyword": "SET", "arguments": [{"value": "phase"}], "value": {"value": "marked"}, "at": {"line": 3, "via": ["M::MARK"]}},

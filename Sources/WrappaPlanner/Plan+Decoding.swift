@@ -28,9 +28,11 @@ extension Plan: Decodable {
         "not a wrappa-plan/1 plan: its format is \(json["format"]?.jsonText ?? "missing")")
     }
     let stages = try read.array(json["stages"], "stages").map { stage in
-      PlannedStage(
-        name: stage["name"]?.stringValue, from: try read.from(stage["from"]),
-        steps: try read.array(stage["steps"], "steps").map(read.step))
+      let (steps, after) = try read.statements(stage["statements"], "statements")
+      var planned = PlannedStage(
+        name: stage["name"]?.stringValue, from: try read.from(stage["from"]), steps: steps)
+      planned.after = after
+      return planned
     }
     self.init(
       target: json["target"]?.stringValue, app: try read.app(json["app"]),
@@ -40,7 +42,13 @@ extension Plan: Decodable {
       wrappa: json["wrappa"]?.stringValue ?? "")
     self.stores = try read.array(json["stores"], "stores").map(read.store)
     self.signals = try read.array(json["signals"], "signals").map(read.signal)
-    self.buildEnd = try read.array(json["build-end"]?["steps"], "build-end").map(read.step)
+    let (buildEnd, buildEndAfter) = try read.statements(
+      json["build-end"]?["statements"], "build-end")
+    self.buildEnd = buildEnd
+    self.buildEndAfter = buildEndAfter
+    if let top = json["top-level"], top != .null {
+      self.topLevel = try read.statements(top["statements"], "top-level").after
+    }
     if let space = json["space"], space != .null {
       self.space = PlannedSpace(
         volumes: try read.array(space["volumes"], "volumes").map { volume in
@@ -141,7 +149,7 @@ private struct PlanReader {
       var made = PlannedHandling(
         point: point, by: try string(handling["by"], "handled-by's by"),
         handler: try handler.map { try self.handler($0) },
-        steps: try array(handling["steps"] ?? [], "handled-by's steps").map(self.step))
+        steps: try array(handling["statements"] ?? [], "handled-by's statements").map(self.step))
       made.place = try array(handling["place"] ?? [], "handled-by's place").map(self.step)
       made.remove = try array(handling["remove"] ?? [], "handled-by's remove").map(self.step)
       made.writes = try array(handling["writes"] ?? [], "handled-by's writes").compactMap(
@@ -228,10 +236,44 @@ private struct PlanReader {
     return step
   }
 
+  /// A build's statements (docs/building/planning.md § "Its schema" - `statements`): its
+  /// nodes, each with the statements worked out while planning before it, as the points
+  /// it reaches before it, and those after the last.
+  func statements(_ value: JSONValue?, _ what: String) throws -> (
+    steps: [PlannedStep], after: [PlannedPoint]
+  ) {
+    var steps: [PlannedStep] = []
+    var pending: [PlannedPoint] = []
+    for entry in try array(value, what) {
+      // A TRIGGER or LAYER-HINT the plan keeps as a node has its own; one an ON's body ran
+      // doesn't.
+      if entry["when"]?.stringValue == "planned", let keyword = entry["keyword"]?.stringValue,
+        !(keyword == "TRIGGER" && entry["arguments"]?.arrayValue?.isEmpty == false),
+        !(keyword == "LAYER-HINT" && entry["body"] != .null)
+      {
+        let (at, via) = try location(entry["at"])
+        pending.append(
+          .statement(
+            PlannedStatement(
+              keyword: keyword, written: entry["written"]?.stringValue ?? keyword, at: at,
+              via: via, decided: entry["decided"]?.stringValue,
+              result: entry["result"] == .null ? nil : entry["result"])))
+        continue
+      }
+      var node = try step(entry)
+      node.before = pending
+      pending = []
+      steps.append(node)
+    }
+    return (steps, pending)
+  }
+
   func step(_ value: JSONValue) throws -> PlannedStep {
     let (at, via) = try location(value["at"])
     if let input = value["execute"] {
-      return try executeStep(value, input: input, at: at, via: via)
+      var step = try executeStep(value, input: input, at: at, via: via)
+      step.written = value["written"]?.stringValue
+      return step
     }
     var step = PlannedStep(
       keyword: try string(value["keyword"], "keyword"),
@@ -239,8 +281,10 @@ private struct PlanReader {
         PlannedStep.Option(name: try string($0["name"], "an option's name"), value: $0["value"])
       },
       arguments: try array(value["arguments"], "arguments"), at: at, via: via)
+    step.written = value["written"]?.stringValue
     if let body = value["body"], body != .null {
-      step.body = try array(body, "body").map(self.step)
+      // A build's LAYER-HINT lists its body as statements; a launch's blocks as nodes.
+      step.body = try statements(body, "body").steps
     }
     if let branches = value["branches"] {
       step.branches = try array(branches, "branches").map {
@@ -264,10 +308,10 @@ private struct PlanReader {
       }
     }
     step.handledBy = try handlings(value)
-    if let inner = value["steps"], inner != .null {
+    if let inner = value["statements"], inner != .null, value["keyword"] != nil {
       // docs/building/planning.md § "Its schema" - the use names its implementation, which
       // each execute step under it runs, so a step's key covers it as when planned.
-      step.codeSteps = try array(inner, "steps").map(self.step).map { inner in
+      step.codeSteps = try statements(inner, "statements").steps.map { inner in
         var inner = inner
         if inner.execute != nil { inner.handler = step.handler }
         return inner
@@ -323,10 +367,10 @@ private struct PlanReader {
           path: try string(program["path"], "the launch's program"),
           arguments: try array(program["arguments"], "arguments")), at: at)
     }
-    if let steps = value["steps"] {
+    if let steps = value["statements"] {
       var launch = PlannedLaunch(
         form: .steps(
-          try array(steps, "the launch's steps").map(launchStep),
+          try array(steps, "the launch's statements").map(launchStep),
           states: value["states"]?.objectValue ?? [:]), at: at)
       if let signals = value["signals"] {
         launch.signals = try array(signals, "the launch's signals").map(launchStep)

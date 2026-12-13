@@ -3,21 +3,21 @@
     {"kind": "output", "source": {"process": "talker"}, "stream": "stdout", "line": "from-the-process"}
   ]},
   {"$inOrder": [
-    {"kind": "output", "source": {"step": {"number": 2, "keyword": "RUN"}}, "stream": "stdout", "line": "to-stdout"}
+    {"kind": "output", "source": {"statement": {"number": 2, "keyword": "RUN"}}, "stream": "stdout", "line": "to-stdout"}
   ]},
   {"$inOrder": [
-    {"kind": "output", "source": {"step": {"number": 2, "keyword": "RUN"}}, "stream": "stderr", "line": "to-stderr"}
+    {"kind": "output", "source": {"statement": {"number": 2, "keyword": "RUN"}}, "stream": "stderr", "line": "to-stderr"}
   ]},
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 4}},
-    {"kind": "step-finished", "step": {"number": 4}, "outcome": "failed"},
+    {"kind": "statement-started", "statement": {"number": 4}},
+    {"kind": "statement-finished", "statement": {"number": 4}, "outcome": "failed"},
     {"kind": "stage-finished", "stage": null, "outcome": "failed"},
     {"kind": "build-finished", "outcome": "failed"}
   ]},
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 1}},
-    {"kind": "step-started", "step": {"number": 2}},
-    {"kind": "step-started", "step": {"number": 3}},
-    {"kind": "step-started", "step": {"number": 4}}
-  ], "$only": {"kind": "step-started"}}
+    {"kind": "statement-started", "statement": {"number": 1}},
+    {"kind": "statement-started", "statement": {"number": 2}},
+    {"kind": "statement-started", "statement": {"number": 3}},
+    {"kind": "statement-started", "statement": {"number": 4}}
+  ], "$only": {"kind": "statement-started", "statement": {"number": {"$not": null}}}}
 ]

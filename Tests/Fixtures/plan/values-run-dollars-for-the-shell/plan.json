@@ -1,5 +1,14 @@
-{"stages": [{"steps": [{"keyword": "RUN", "arguments": [{"command": [
-  "echo ${USER} $USER $PATH ",
-  {"read": "arm64", "quoted": "none"},
-  " > env.txt"
-]}]}]}]}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ${USER} $USER $PATH ", {"read": "arm64", "quoted": "none"}, " > env.txt"]}]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -1,1 +1,23 @@
-{"stages": [{}, {"name": "game", "steps": [{"keyword": "PREFIX-CREATE"}, {"keyword": "WINE::DRIVE", "steps": [{"label": "drive D:"}]}, {"keyword": "WINE::DRIVE", "steps": [{"label": "drive E:"}]}, {"keyword": "WINE::DRIVE", "steps": [{"label": "drive F:"}]}, {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/discs/disc-1/notes.txt"]}, {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/discs/disc-2/notes.txt"]}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "WINE::DRIVE", "statements": [{"label": "drive D:"}]},
+        {"keyword": "WINE::DRIVE", "statements": [{"label": "drive E:"}]},
+        {"keyword": "WINE::DRIVE", "statements": [{"label": "drive F:"}]},
+        {
+          "keyword": "ADD",
+          "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/discs/disc-1/notes.txt"]
+        },
+        {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/discs/disc-2/notes.txt"]},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -8,7 +8,7 @@ while read -r line <&3; do
     *'"signature"'*)
       printf '{"type":"response","id":"%s","signature":{"options":{"type":"object","properties":{},"additionalProperties":false},"arguments":{"type":"array","maxItems":0},"used-in":["build"]}}\n' "$id" >&3 ;;
     *'"describe"'*)
-      printf '{"type":"response","id":"%s","steps":[{"instruction":"RUN","options":[],"arguments":["echo hello from a script"]}]}\n' "$id" >&3 ;;
+      printf '{"type":"response","id":"%s","statements":[{"instruction":"RUN","options":[],"arguments":["echo hello from a script"]}]}\n' "$id" >&3 ;;
     *)
       printf '{"type":"response","id":"%s","error":"say-hello: not asked that"}\n' "$id" >&3 ;;
   esac

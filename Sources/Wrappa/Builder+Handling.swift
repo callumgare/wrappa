@@ -273,7 +273,7 @@ extension Builder {
           BuildEvent(
             kind: .output, build: buildID, time: Date(),
             fields: [
-              "source": ["step": step.json], "stream": .string(stream.rawValue),
+              "source": ["statement": step.json], "stream": .string(stream.rawValue),
               "line": .string(line),
             ]))
       }, helloTimeLimit: wrappa.handlers.limits.hello)

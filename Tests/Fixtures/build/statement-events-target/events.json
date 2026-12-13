@@ -1,0 +1,26 @@
+[
+  {"$inOrder": [
+    {"kind": "build-started"},
+    {"kind": "statement-started", "statement": {"keyword": "APP", "stage": null, "at": {"line": 1}}},
+    {"kind": "statement-started", "statement": {"keyword": "CONST", "stage": null, "at": {"line": 2}}},
+    {"kind": "statement-started", "statement": {"keyword": "SIGNAL", "written": "SIGNAL phase", "stage": null, "at": {"line": 4}}},
+    {"kind": "statement-started", "statement": {"keyword": "LAUNCH", "stage": null, "at": {"line": 8}}},
+    {"kind": "stage-started", "stage": "game"},
+    {"kind": "statement-started", "statement": {"keyword": "CONST", "stage": "game", "at": {"line": 15}}},
+    {"kind": "stage-started", "stage": "assets"},
+    {"kind": "statement-started", "statement": {"keyword": "RUN", "stage": "assets", "number": 1, "position": 1, "of": 1}},
+    {"kind": "stage-finished", "stage": "assets"},
+    {"kind": "statement-started", "statement": {"keyword": "ADD", "stage": "game", "number": 2, "position": 1, "of": 1}},
+    {"kind": "statement-started", "statement": {"keyword": "TRIGGER", "written": "TRIGGER phase --name=done", "when": "planned", "stage": "game", "at": {"line": 17}}},
+    {"kind": "statement-finished", "statement": {"keyword": "TRIGGER"}, "outcome": "planned"},
+    {"kind": "trigger", "signal": "phase", "data": {"name": "done"}},
+    {"kind": "stage-finished", "stage": "game"},
+    {"kind": "build-finished", "outcome": "succeeded"}
+  ]},
+  {"$inOrder": [
+    {"kind": "statement-started", "statement": {"at": {"line": 1}}},
+    {"kind": "statement-started", "statement": {"at": {"line": 2}}},
+    {"kind": "statement-started", "statement": {"at": {"line": 4}}},
+    {"kind": "statement-started", "statement": {"at": {"line": 8}}}
+  ], "$only": {"kind": "statement-started", "statement": {"stage": null}}}
+]

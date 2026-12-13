@@ -1,3 +1,18 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "wine-x86", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 7, "column": 1}}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["echo ", {"read": "wine-x86", "quoted": "none"}]}],
+          "at": {"file": "Wrappfile", "line": 7, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

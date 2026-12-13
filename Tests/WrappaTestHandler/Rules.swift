@@ -8,7 +8,7 @@ import WrappaExtensionKit
 ///
 /// - `when`: a pattern a request must match, as a subset (`$any`, `$absent`, `$matches`);
 /// - `answer`: the response's own properties (`type` and `id` are added), such as
-///   `{"steps": […]}` or `{"error": "…"}`, each `${NAME}` in its strings replaced by a
+///   `{"statements": […]}` or `{"error": "…"}`, each `${NAME}` in its strings replaced by a
 ///   variable the rule's work has: `REQUEST_<NAME>`, the request's own text properties
 ///   (`${REQUEST_TEMP}/patch.zip`, `${REQUEST_SOURCE}`), and each `as`;
 /// - `stderr`, optionally: a line written to standard error before it answers;

@@ -1,5 +1,5 @@
 [
   {"$inOrder": [], "$only": {"kind": "trigger"}},
-  {"$inOrder": [{"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "restored"}], "$only": {"kind": "step-finished"}},
+  {"$inOrder": [{"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "restored"}], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}},
   {"$inOrder": [], "$only": {"kind": "output", "line": {"$matches": "rules: fonts rule 3$"}}}
 ]

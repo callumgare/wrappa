@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "STATE"},
   {"keyword": "EDIT", "arguments": [{"value": "store://saves/a.ini"}], "path-schemes": {"$absent": true}},
   {"keyword": "EDIT", "arguments": [{"expression": {"read": "state.file"}}], "path-schemes": [

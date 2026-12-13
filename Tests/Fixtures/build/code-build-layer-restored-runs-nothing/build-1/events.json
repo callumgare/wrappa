@@ -1,4 +1,4 @@
 [
   {"$inOrder": [{"kind": "trigger", "signal": "installed", "data": {"count": 1}, "replayed": false}], "$only": {"kind": "trigger"}},
-  {"$inOrder": [{"kind": "step-finished", "step": {"at": {"line": 3}}, "outcome": "ran"}], "$only": {"kind": "step-finished"}}
+  {"$inOrder": [{"kind": "statement-finished", "statement": {"at": {"line": 3}}, "outcome": "ran"}], "$only": {"kind": "statement-finished", "statement": {"number": {"$not": null}}}}
 ]

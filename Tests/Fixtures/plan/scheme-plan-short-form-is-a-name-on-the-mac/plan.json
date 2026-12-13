@@ -1,1 +1,13 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["$CASE_DIR/C:\\x.txt", "Resources/x.txt"]}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD", "arguments": ["$CASE_DIR/C:\\x.txt", "Resources/x.txt"]},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

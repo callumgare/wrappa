@@ -1,1 +1,14 @@
-{"stages": [{"name": null, "steps": [{"keyword": "MOUNT", "as": "answers", "value": {"type": "bind"}}, {"keyword": "RUN"}, {"keyword": "UNMOUNT"}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "MOUNT", "as": "answers", "value": {"type": "bind"}},
+        {"keyword": "RUN"},
+        {"keyword": "UNMOUNT"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

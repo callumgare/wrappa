@@ -1,4 +1,4 @@
-{"launch": {"signals": [], "steps": [
+{"launch": {"signals": [], "statements": [
   {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 4, "column": 3}},
   {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 8, "column": 3}},
   {"keyword": "ON", "options": [{"name": "latest"}], "at": {"file": "Wrappfile", "line": 9, "column": 3}, "body": [

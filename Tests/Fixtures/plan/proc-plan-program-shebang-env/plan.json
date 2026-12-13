@@ -1,3 +1,22 @@
-{"stages": [{"steps": [
-  {"keyword": "RUN", "programs": [{"name": "build-site", "path": "$CASE_DIR/tools/bin/build-site", "installation": "$CASE_DIR/tools", "interpreter": {"path": "$CASE_DIR/py/bin/fakepy", "installation": "$CASE_DIR/py"}}], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
-]}]}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "programs": [
+            {
+              "name": "build-site",
+              "path": "$CASE_DIR/tools/bin/build-site",
+              "installation": "$CASE_DIR/tools",
+              "interpreter": {"path": "$CASE_DIR/py/bin/fakepy", "installation": "$CASE_DIR/py"}
+            }
+          ],
+          "at": {"file": "Wrappfile", "line": 2, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

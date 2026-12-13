@@ -413,7 +413,8 @@ A [statement](glossary.md#statement) is labelled, by `plain` and `tty`,
 as Docker labels a step: `#5 [game 3/7]`, its number among the build's
 steps, then its stage and its place among the stage's steps. A statement
 that isn't a step has dashes for its number and position, which don't apply
-to it: `#- [game -/7] APP --name=Game`. Each run of dashes is as wide as
+to it: `#- [game -/7] APP --name=Game`, and at the top level with a target,
+which has no steps, `#- [-/-]`. Each run of dashes is as wide as
 the step before's number (the build's last step) and position (its stage's
 last step), one dash before any, so its line lines up with theirs
 (`#12 [game 10/14] …`, then `#-- [game --/14] …`). Each shows the statement

@@ -1,7 +1,7 @@
 {
   "format": "wrappa-plan/1",
   "launch": {
-    "steps": [
+    "statements": [
       {
         "keyword": "TESTCORE::STAMP",
         "options": [],
@@ -13,7 +13,7 @@
           "path": "./Handlers/",
           "revision": "0000000000000000"
         },
-        "steps": [
+        "statements": [
           {
             "execute": {
               "options": [],

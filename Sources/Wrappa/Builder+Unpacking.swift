@@ -12,9 +12,9 @@ import WrappaSyntax
 // - docs/extensions/extension-points.md § "Which one is used"
 // - docs/extensions/executable-handlers.md § "Unpackers"
 
-/// The registered handlers chosen as a step runs, by name, for its `step-finished`: an
-/// unpacker of an archive inside another, or of one a registered scheme downloads, which
-/// `step-started` can't name. Set for the task running a step.
+/// The registered handlers chosen as a step runs, by name, for its `statement-finished`:
+/// an unpacker of an archive inside another, or of one a registered scheme downloads,
+/// which `statement-started` can't name. Set for the task running a step.
 /// See docs/wrappfile/states-and-signals.md § "The builder's events".
 enum HandledAsItRan {
   @TaskLocal static var names: Locked<[String]>?
@@ -37,7 +37,7 @@ extension Builder {
         planned, level: level, archive: archive, stepTemp: place.stepTemp,
         at: place.execute.step.at)
       // docs/wrappfile/states-and-signals.md § "The builder's events" - one chosen as the
-      // step runs is named in its step-finished.
+      // step runs is named in its statement-finished.
       if let found { HandledAsItRan.names?.update { $0.append(found.by) } }
     }
     guard let found, let source = found.source, let destination = found.destination else {
@@ -138,7 +138,7 @@ extension Builder {
               "states": [:], "alive": [],
             ],
         ], by: candidate.by)
-      guard let answered = answer["steps"]?.arrayValue else {
+      guard let answered = answer["statements"]?.arrayValue else {
         throw ExecuteFailed("the unpacker \(candidate.by)'s describe answered with no steps")
       }
       do {
@@ -191,9 +191,9 @@ extension Builder {
   /// Decides the first level's unpacker before the step starts, where it's decided when
   /// built and the archive can be had: one fetched while looking for a layer, one a
   /// checksum pins (downloaded now into the download cache, where the step finds it), a
-  /// file of the Mac's, or another stage's. The step is given it, so `step-started` names
+  /// file of the Mac's, or another stage's. The step is given it, so `statement-started` names
   /// it.
-  func decidedFirst(_ planned: PlannedStep, step: BuildEvent.Step, work: URL, built: BuiltStages)
+  func decidedFirst(_ planned: PlannedStep, step: BuildStep, work: URL, built: BuiltStages)
     async throws -> PlannedStep
   {
     guard var candidates = planned.candidates,

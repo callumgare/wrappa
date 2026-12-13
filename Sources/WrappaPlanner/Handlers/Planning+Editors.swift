@@ -167,8 +167,8 @@ extension Planning {
         implementation, provider: .editor, action: "describe", phase: .plan, name: nil,
         properties: properties, useName: useName, at: at)
     else { return .some(nil) }
-    guard case .array(let answered)? = answer["steps"] else {
-      refuse(useName, "its handler answered with no steps", at: at)
+    guard case .array(let answered)? = answer["statements"] else {
+      refuse(useName, "its handler answered with no statements", at: at)
       return .some(nil)
     }
     let handler = Self.plannedHandler(implementation)
@@ -238,8 +238,8 @@ extension Planning {
           "context": .object(runnerContext(registration)),
         ], useName: useName, at: at)
     else { return .some(nil) }
-    guard case .array(let answered)? = answer["steps"] else {
-      refuse(useName, "its handler answered with no steps", at: at)
+    guard case .array(let answered)? = answer["statements"] else {
+      refuse(useName, "its handler answered with no statements", at: at)
       return .some(nil)
     }
     let handler = Self.plannedHandler(implementation)

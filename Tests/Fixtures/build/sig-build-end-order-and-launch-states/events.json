@@ -1,8 +1,8 @@
 [
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 4, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 5}}},
-    {"kind": "step-started", "step": {"number": 5, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}},
-    {"kind": "step-started", "step": {"number": 6, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 7}}},
+    {"kind": "statement-started", "statement": {"number": 4, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 5}}},
+    {"kind": "statement-started", "statement": {"number": 5, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}},
+    {"kind": "statement-started", "statement": {"number": 6, "keyword": "RUN", "at": {"file": "Wrappfile", "line": 7}}},
     {"kind": "signing-started"},
     {"kind": "build-finished", "outcome": "succeeded"}
   ]}

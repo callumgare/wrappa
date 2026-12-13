@@ -5,6 +5,6 @@
   ], "$only": {"kind": "trigger"}},
   {"$inOrder": [
     {"kind": "trigger", "data": {"percent": 100}},
-    {"kind": "step-finished", "step": {"keyword": "WAIT"}, "outcome": "ran"}
+    {"kind": "statement-finished", "statement": {"keyword": "WAIT"}, "outcome": "ran"}
   ]}
 ]

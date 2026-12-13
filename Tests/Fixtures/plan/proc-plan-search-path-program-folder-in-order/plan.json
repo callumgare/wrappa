@@ -1,3 +1,16 @@
-{"stages": [{"steps": [
-  {"keyword": "RUN", "programs": [{"name": "tool", "path": "$CASE_DIR/brew/bin/tool", "installation": null}], "search-path": ["$CASE_DIR/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"], "at": {"file": "Wrappfile", "line": 2, "column": 1}}
-]}]}
+{
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "programs": [{"name": "tool", "path": "$CASE_DIR/brew/bin/tool", "installation": null}],
+          "search-path": ["$CASE_DIR/brew/bin", "/usr/bin", "/bin", "/usr/sbin", "/sbin"],
+          "at": {"file": "Wrappfile", "line": 2, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -150,17 +150,22 @@ extension SignalBus {
         // docs/wrappfile/types.md § "Kinds" - a record's field left out is its default.
         let filled = signals[key].map { Schema(json: $0.schema).filled(.object(data)) }
         queue.append(Queued(key: key, data: filled ?? .object(data), moment: current))
-      case .branches(let branches):
+      case .statement(let statement):
+        reportStatement?(statement)
+      case .branches(let branches, let decision):
+        var taken: ListenerBranch?
         for branch in branches {
           guard let condition = branch.condition else {
-            try run(branch.body, at: location, resolve: resolve)
+            taken = branch
             break
           }
           if try ReachedValues.evaluate(condition, at: location, resolve: resolve) == .bool(true) {
-            try run(branch.body, at: location, resolve: resolve)
+            taken = branch
             break
           }
         }
+        reportStatement?(decision.decided(taken: taken?.index))
+        if let taken { try run(taken.body, at: location, resolve: resolve) }
       }
     }
   }

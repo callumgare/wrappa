@@ -1,6 +1,6 @@
 {"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
 {"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
 {"→": {"type": "request", "id": "d1", "provider": "editor", "action": "describe", "phase": "plan", "target": "notes.txt", "options": [{"name": "upper"}], "create": true, "context": {"used-in": "build", "stage": "game", "folder": "$WORK", "platform": {"arch": "arm64", "macos": "15.4"}, "states": {}, "alive": []}}}
-{"←": {"type": "response", "id": "d1", "steps": [{"execute": {"$capture": "input"}}]}}
+{"←": {"type": "response", "id": "d1", "statements": [{"execute": {"$capture": "input"}}]}}
 {"→": {"type": "request", "id": "e1", "provider": "editor", "action": "execute", "phase": "build", "input": {"$ref": "input"}, "tree": "$WORK/tree", "temp": "$WORK/temp", "granted": {}}}
 {"←": {"type": "response", "id": "e1", "error": {"$absent": true}}}

@@ -1,4 +1,23 @@
-{"stages": [{}, {"name": "game", "steps": [
-   {"keyword": "PREFIX-CREATE"},
-   {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Program Files/Drift/notes.txt"]},
-   {"keyword": "ADD", "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Drift/readme.txt"]}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Program Files/Drift/notes.txt"]
+        },
+        {
+          "keyword": "ADD",
+          "arguments": [{"$any": true}, "SharedSupport/wine-prefix/drive_c/Drift/readme.txt"]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

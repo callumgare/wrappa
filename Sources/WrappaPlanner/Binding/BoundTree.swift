@@ -31,6 +31,9 @@ package struct BoundNode: Sendable {
 
   package var syntax: Node
   package var meaning: Meaning
+  /// Its line as written where the file's text isn't it: a code instruction's statement,
+  /// the line its handler gave.
+  package var written: String?
   /// For `RETURN <a node that makes one>`, the keyword of the node it returns.
   package var returned: Keyword?
   /// For `RETURN [--kind=<kind>] <INSTRUCTION> …`, the use of the instruction it returns, as a

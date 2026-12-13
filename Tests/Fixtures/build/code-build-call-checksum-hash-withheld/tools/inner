@@ -9,7 +9,7 @@ while read -r line <&3; do
     *'"signature"'*)
       printf '{"type":"response","id":"%s","signature":{"options":{"type":"object","properties":{},"additionalProperties":false},"arguments":{"type":"array","maxItems":0},"used-in":["build"]}}\n' "$id" >&3 ;;
     *'"describe"'*)
-      printf '{"type":"response","id":"%s","steps":[{"execute":{},"label":"inner work","needs":{"downloads":[{"path":"secret/key.txt","checksum":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]},"calls":[]}]}\n' "$id" >&3 ;;
+      printf '{"type":"response","id":"%s","statements":[{"execute":{},"label":"inner work","needs":{"downloads":[{"path":"secret/key.txt","checksum":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}]},"calls":[]}]}\n' "$id" >&3 ;;
     *'"execute"'*)
       printf '%s\n' '{"type":"request","id":"inner-1","action":"download","path":"secret/key.txt","checksum":"sha256:0000000000000000000000000000000000000000000000000000000000000000"}' >&3
       read -r answer <&3

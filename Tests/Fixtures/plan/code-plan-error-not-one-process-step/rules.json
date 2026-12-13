@@ -1,5 +1,5 @@
 [{"when": {"action": "signature", "name": "RUN-INSTALLER"},
   "answer": {"signature": {"options": {"type": "object", "properties": {}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "RUN-INSTALLER"},
-  "answer": {"steps": [{"execute": {"run": "unpack"}, "label": "unpack the installer", "needs": {}, "calls": []},
+  "answer": {"statements": [{"execute": {"run": "unpack"}, "label": "unpack the installer", "needs": {}, "calls": []},
                        {"execute": {"run": "setup"}, "label": "run the installer", "needs": {}, "calls": []}]}}]

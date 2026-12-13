@@ -1,3 +1,3 @@
 [{"when": {"action": "resolve", "phase": "plan", "command": "wine setup.exe"}, "answer": {"handle": true}},
- {"when": {"action": "describe", "phase": "plan", "command": "wine setup.exe", "options": []}, "answer": {"steps": [{"execute": {"install": "setup.exe"}, "label": "install", "needs": {}, "calls": []}]}},
+ {"when": {"action": "describe", "phase": "plan", "command": "wine setup.exe", "options": []}, "answer": {"statements": [{"execute": {"install": "setup.exe"}, "label": "install", "needs": {}, "calls": []}]}},
  {"when": {"provider": "command-runner", "action": "execute", "phase": "build", "input": {"install": "setup.exe"}}, "do": [{"sh": "exec /bin/sleep 60"}], "answer": {}, "times": 1}]

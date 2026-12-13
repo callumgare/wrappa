@@ -1,6 +1,6 @@
 {
   "code": "step-failed",
-  "step": {
+  "statement": {
     "at": {
       "line": 4
     }

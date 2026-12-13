@@ -41,7 +41,8 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
     defer { flow.remove() }
     let events = Events()
     _ = try await build(flow, events: events)
-    let started = events.all.filter { $0.kind == .stepStarted }.compactMap(\.step)
+    let started = events.all.filter { $0.kind == .statementStarted }.compactMap(\.statement)
+      .filter(\.isStep)
     #expect(started.map(\.at.line) == [2, 6, 3, 4])
     #expect(started.map(\.number) == [1, 2, 3, 4])
     let plan = try #require(try await flow.plan().plan)

@@ -169,7 +169,7 @@ final class KitRecordingContext: CorePlanContext, @unchecked Sendable {
 
   /// The steps, as `describe` answers in `plan`, the execute step's input given.
   func answer(input: JSONValue) -> [String: JSONValue] {
-    var answer: [String: JSONValue] = ["steps": .array(steps(input: input))]
+    var answer: [String: JSONValue] = ["statements": .array(steps(input: input))]
     lock.withLock {
       if !signals.isEmpty { answer["signals"] = .object(signals) }
       if !sets.isEmpty { answer["sets"] = .object(sets) }

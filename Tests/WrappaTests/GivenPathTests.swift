@@ -82,7 +82,7 @@ private func echoed(_ command: String?) -> String? {
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let trigger = try #require(plan.json["launch"]?["steps"]?.arrayValue?.last)
+    let trigger = try #require(plan.json["launch"]?["statements"]?.arrayValue?.last)
     let disc = trigger.jsonText
     #expect(disc.contains(full(flow.folder, "assets/y")) || disc.contains("/assets/y\""), "\(disc)")
     #expect(!disc.contains("\"assets/y\""), "\(disc)")
@@ -134,7 +134,7 @@ private func echoed(_ command: String?) -> String? {
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
-    let state = try #require(plan.json["launch"]?["steps"]?.arrayValue?.first).jsonText
+    let state = try #require(plan.json["launch"]?["statements"]?.arrayValue?.first).jsonText
     #expect(!state.contains("\"assets/z\""), "\(state)")
     #expect(state.contains("/assets/z\""), "\(state)")
   }

@@ -101,6 +101,74 @@ package struct PlannedWatcher: Sendable, Hashable {
 package enum PlannedPoint: Sendable, Hashable {
   case trigger(PlannedTrigger)
   case arm(PlannedArming)
+  /// A statement worked out while planning, reported where the run order reaches it
+  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  case statement(PlannedStatement)
+
+  /// The statement it is, if it's one.
+  package var statement: PlannedStatement? {
+    if case .statement(let statement) = self { statement } else { nil }
+  }
+}
+
+/// A statement worked out while planning: nothing the build runs, reported where the run
+/// order reaches it, and listed in the plan where it was written
+/// (docs/wrappfile/states-and-signals.md § "The builder's events",
+/// docs/building/planning.md § "Its schema").
+public struct PlannedStatement: Sendable, Hashable {
+  public var keyword: String
+  /// Its line as written, continuation lines joined; a block's first line.
+  public var written: String
+  public var at: SourceLocation
+  /// The custom instructions it was expanded from, outermost first.
+  public var via: [String]
+  /// What an `IF` decided, or a `FOR`'s rounds.
+  public var decided: String?
+  /// What a declaration or `SET` came to, when it isn't its expression as written.
+  public var result: JSONValue?
+  /// Whether the plan lists it as a node of its own already (a `TRIGGER`, a
+  /// `LAYER-HINT`), so its JSON comes from the node.
+  package var isNode = false
+
+  /// What an `IF` decided: which branch it took, of how many.
+  package static func ifDecided(taken: Int?, branches: Int, lastIsElse: Bool) -> String {
+    guard branches > 1 else { return taken == nil ? "not taken" : "taken" }
+    guard let taken else { return "no branch taken" }
+    if lastIsElse, taken == branches - 1 { return "ELSE taken" }
+    return "branch \(taken + 1) taken"
+  }
+
+  /// As the plan's text writes it: as written, with where, and what it decided or came
+  /// to (docs/building/planning.md).
+  var text: String {
+    let outcome = decided ?? result.map { $0.stringValue.map { "\"\($0)\"" } ?? $0.jsonText }
+    return "\(written)    # \(at.file):\(at.line)" + (outcome.map { ", \($0)" } ?? "")
+  }
+
+  /// As a build's statements list it: worked out while planning, so no options,
+  /// arguments or body (docs/building/planning.md § "Its schema").
+  var json: JSONValue {
+    var at = self.at.json.objectValue ?? [:]
+    at["via"] = .array(via.map(JSONValue.string))
+    return [
+      "keyword": .string(keyword), "written": .string(written), "when": "planned",
+      "number": .null, "position": .null, "options": [], "arguments": [], "as": .null,
+      "body": .null, "decided": decided.map(JSONValue.string) ?? .null, "result": result ?? .null,
+      "at": .object(at),
+    ]
+  }
+
+  public init(
+    keyword: String, written: String, at: SourceLocation, via: [String] = [],
+    decided: String? = nil, result: JSONValue? = nil
+  ) {
+    self.keyword = keyword
+    self.written = written
+    self.at = at
+    self.via = via
+    self.decided = decided
+    self.result = result
+  }
 }
 
 /// A watcher armed where the run order reaches it: a signal with no parameters, armed by
@@ -165,13 +233,35 @@ package struct PlannedListener: Sendable, Hashable {
 package indirect enum ListenerNode: Sendable, Hashable {
   /// A `TRIGGER`: its signal, and each field's value, tagged, defaults filled in.
   case trigger(key: String, signal: String, fields: [String: JSONValue], at: SourceLocation)
-  /// An `IF`'s branches: each condition tagged, nil for an `ELSE`.
-  case branches([ListenerBranch])
+  /// An `IF`'s branches: each condition tagged, nil for an `ELSE`; and its statement,
+  /// reported with the branch taken.
+  case branches([ListenerBranch], decision: IfDecision)
+  /// A statement, reported as it runs.
+  /// docs/wrappfile/states-and-signals.md § "The builder's events"
+  case statement(PlannedStatement)
 }
 
 package struct ListenerBranch: Sendable, Hashable {
   package var condition: JSONValue?
   package var body: [ListenerNode]
+  /// Its place among the `IF`'s branches as written, from 0.
+  package var index = 0
+}
+
+/// A build's `ON` body's `IF` as the bus decides it: its statement, its branches as
+/// written, and whether the last is an `ELSE`.
+package struct IfDecision: Sendable, Hashable {
+  package var statement: PlannedStatement
+  package var branches: Int
+  package var lastIsElse: Bool
+
+  /// Its statement, with the branch taken, or none.
+  package func decided(taken: Int?) -> PlannedStatement {
+    var statement = statement
+    statement.decided = PlannedStatement.ifDecided(
+      taken: taken, branches: branches, lastIsElse: lastIsElse)
+    return statement
+  }
 }
 
 /// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's

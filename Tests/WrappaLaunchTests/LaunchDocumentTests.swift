@@ -32,7 +32,7 @@ private func decode(_ text: String) throws -> LaunchDocument {
     let document = try decode(
       """
       {"format": "wrappa-plan/1",
-       "launch": {"steps": [{"keyword": "RUN"}], "states": {"n": 1}, "signals": []},
+       "launch": {"statements": [{"keyword": "RUN"}], "states": {"n": 1}, "signals": []},
        "stores": [], "app": {}}
       """)
     #expect(document.launch == .steps([["keyword": "RUN"]], states: ["n": 1], signals: []))

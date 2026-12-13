@@ -26,7 +26,7 @@ import WrappaTestSupport
     [{"when": {"action": "signature", "name": "INSTALL-FONTS"},
       "answer": {"signature": {"options": {"type": "object", "properties": {"edition": {"type": "string"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
      {"when": {"action": "describe"},
-      "answer": {"steps": [{"execute": {"fonts": []}, "label": "install fonts", "needs": {}, "calls": []}],
+      "answer": {"statements": [{"execute": {"fonts": []}, "label": "install fonts", "needs": {}, "calls": []}],
                  "signals": {"installed": {"type": "object", "properties": {"count": {"type": "integer"}}}}}}]
     """
 

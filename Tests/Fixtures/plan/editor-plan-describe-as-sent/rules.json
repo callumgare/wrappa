@@ -2,4 +2,4 @@
            "options": [{"name": "registry", "value": "a=1"}, {"name": "registry-flush", "value": {"$absent": true}}, {"name": "registry", "value": "c=3"}],
            "create": true,
            "context": {"used-in": "build", "stage": null, "folder": {"$matches": "/editor-plan-describe-as-sent/?$"}, "platform": {"arch": "arm64", "macos": "15.4"}, "alive": []}},
-  "answer": {"steps": [{"execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true}, "label": "registry: 2 values", "needs": {}, "calls": []}]}, "times": 1}]
+  "answer": {"statements": [{"execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true}, "label": "registry: 2 values", "needs": {}, "calls": []}]}, "times": 1}]

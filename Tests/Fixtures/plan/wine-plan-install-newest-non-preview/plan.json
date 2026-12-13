@@ -1,10 +1,72 @@
-{"app": {"entitlements": [
-   "com.apple.security.cs.allow-dyld-environment-variables",
-   "com.apple.security.cs.allow-unsigned-executable-memory",
-   "com.apple.security.cs.disable-library-validation"]},
- "stages": [{"name": null, "steps": [
-  {"keyword": "WINE::INSTALL", "at": {"file": "Wrappfile", "line": 3}, "steps": [
-    {"keyword": "ADD", "arguments": ["https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz", "SharedSupport/.wine-unpacked/"]},
-    {"keyword": "WINE::ROSETTA::REQUIRE"},
-    {"label": "lay in Wine macfixes-11.23-build4"}]}
-]}]}
+{
+  "app": {
+    "entitlements": [
+      "com.apple.security.cs.allow-dyld-environment-variables",
+      "com.apple.security.cs.allow-unsigned-executable-memory",
+      "com.apple.security.cs.disable-library-validation"
+    ]
+  },
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "CONST", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STATE", "when": "planned"},
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "STORE", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER EDITOR", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "REGISTER WATCHABLE", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "REGISTER TOOL", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "WINE::INSTALL",
+          "at": {"file": "Wrappfile", "line": 3},
+          "statements": [
+            {
+              "keyword": "ADD",
+              "arguments": [
+                "https://github.com/callumgare/wine-mac-builds/releases/download/wine-macfixes-11.23-build4-macos-x86_64/wine-macfixes-11.23-build4-macos-x86_64.tar.xz",
+                "SharedSupport/.wine-unpacked/"
+              ]
+            },
+            {"keyword": "WINE::ROSETTA::REQUIRE"},
+            {"keyword": "APP", "when": "planned"},
+            {"label": "lay in Wine macfixes-11.23-build4"}
+          ]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

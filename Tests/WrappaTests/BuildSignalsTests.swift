@@ -98,7 +98,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
         request.access.paths.append(folder)
       },
       onEvent: { event, folder in
-        guard event.kind == .stepStarted, !written.isSet else { return }
+        guard event.kind == .statementStarted, event.statement?.isStep == true, !written.isSet
+        else { return }
         written.set()
         let handle = try? FileHandle(forWritingTo: folder.appending(path: "said.log"))
         try? handle?.write(contentsOf: Data("hello\n".utf8))
@@ -147,8 +148,8 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.step?.number == 4)
-    #expect(failure.step?.keyword == "START")
+    #expect(failure.statement?.number == 4)
+    #expect(failure.statement?.keyword == "START")
     #expect(failure.summary.contains("broken"))
   }
 
@@ -177,7 +178,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
         try wrappfile.write(to: request.wrappfile, atomically: true, encoding: .utf8)
       })
     let failure = try #require(error)
-    #expect(failure.step?.keyword == "START")
+    #expect(failure.statement?.keyword == "START")
     #expect(failure.summary.contains("broken"))
     #expect(stageEnds(events) == [["stage": nil, "outcome": "failed"]])
     #expect(!events.contains { $0.kind == .signingStarted })
@@ -200,7 +201,7 @@ private func helper(_ request: inout BuildRequest) throws -> String {
       LAUNCH /usr/bin/true
       """)
     let failure = try #require(error)
-    #expect(failure.step?.number == 1)
+    #expect(failure.statement?.number == 1)
     #expect(failure.summary.contains("--fail-when signal bad"))
   }
 

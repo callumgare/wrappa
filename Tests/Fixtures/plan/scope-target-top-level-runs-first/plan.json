@@ -1,3 +1,3 @@
-{"target": "s", "stages": [{"name": "s", "from": null, "steps": [
+{"target": "s", "stages": [{"name": "s", "from": null, "statements": [
   {"keyword": "RUN", "arguments": [{"command": ["echo ", {"read": "b", "quoted": "none"}]}], "at": {"file": "Wrappfile", "line": 8}}
 ]}]}

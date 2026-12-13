@@ -1,5 +1,5 @@
 [{"when": {"action": "signature", "name": "MAKE-DIRS"},
   "answer": {"signature": {"options": {"type": "object", "properties": {"name": {"type": "string"}}, "required": ["name"], "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "MAKE-DIRS", "instruction": "MAKE-DIRS", "options": [{"name": "name", "value": "drift"}], "arguments": []},
-  "answer": {"steps": [{"instruction": "RUN", "options": [], "arguments": ["mkdir -p Resources/drift"]},
+  "answer": {"statements": [{"instruction": "RUN", "options": [], "arguments": ["mkdir -p Resources/drift"]},
                        {"instruction": "RUN", "options": [], "arguments": ["touch Resources/drift/made"]}]}}]

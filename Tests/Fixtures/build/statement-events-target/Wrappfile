@@ -1,0 +1,18 @@
+APP --default-id=com.example.sttarget
+CONST greeting = "hi"
+RUN echo at the top level
+SIGNAL phase
+  ON MANUAL TRIGGER
+  FIELD name --kind=text
+END
+LAUNCH /usr/bin/true
+
+STAGE assets
+  RUN mkdir Resources && echo a > Resources/a.txt
+END
+
+STAGE game
+  CONST note = "before the add"
+  ADD stage://assets/Resources/a.txt Resources/a.txt
+  TRIGGER phase --name=done
+END

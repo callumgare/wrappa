@@ -4,6 +4,6 @@
   ], "$only": {"kind": "trigger"}},
   {"$inOrder": [
     {"kind": "trigger", "signal": "ended"},
-    {"kind": "step-finished", "step": {"keyword": "STOP"}}
+    {"kind": "statement-finished", "statement": {"keyword": "STOP"}}
   ]}
 ]

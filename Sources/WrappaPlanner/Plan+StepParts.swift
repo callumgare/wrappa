@@ -221,7 +221,7 @@ public struct PlannedHandling: Sendable, Hashable {
       if let mountTarget { json["target"] = .string(mountTarget) }
       if let mountTargetReached { json["target-reached"] = mountTargetReached }
     } else {
-      json["steps"] = .array(steps.map(\.json))
+      json["statements"] = .array(steps.map(\.json))
     }
     if let needs, needs != [:] { json["needs"] = needs }
     if let url { json["url"] = .string(url) }

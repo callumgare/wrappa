@@ -35,7 +35,9 @@ struct CommandRunnerServer<Runner: WrappaCommandRunner> {
         subject: "the command runner", linting: linting, unknown: unknown, failure: failure
       ) {
         // docs/extensions/extension-protocol.md § "The actions" - a describe's warnings.
-        var answer: [String: JSONValue] = ["steps": .array(recorder.steps(input: .object(input)))]
+        var answer: [String: JSONValue] = [
+          "statements": .array(recorder.steps(input: .object(input)))
+        ]
         if let warnings = recorder.answer(input: .object(input))["warnings"] {
           answer["warnings"] = warnings
         }

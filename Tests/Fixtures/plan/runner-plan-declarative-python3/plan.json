@@ -1,1 +1,37 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD"}, {"keyword": "RUN", "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py data.ini"]}], "rewritten-by": ["python:1"], "programs": [{"name": "Resources/python/bin/python3"}], "at": {"file": "Wrappfile", "line": 7}}, {"keyword": "RUN", "arguments": [{"command": ["echo python3"]}], "rewritten-by": {"$absent": true}}, {"keyword": "RUN", "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py --all"]}], "rewritten-by": ["python:1"], "at": {"via": ["CONVERT-ALL"]}}, {"keyword": "START", "arguments": [{"command": ["Resources/python/bin/python3 tools/serve.py"]}], "as": "server", "rewritten-by": ["python:1"]}, {"keyword": "STOP"}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
+        {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py data.ini"]}],
+          "rewritten-by": ["python:1"],
+          "programs": [{"name": "Resources/python/bin/python3"}],
+          "at": {"file": "Wrappfile", "line": 7}
+        },
+        {"keyword": "RUN", "arguments": [{"command": ["echo python3"]}], "rewritten-by": {"$absent": true}},
+        {"keyword": "CONVERT-ALL", "when": "planned"},
+        {
+          "keyword": "RUN",
+          "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py --all"]}],
+          "rewritten-by": ["python:1"],
+          "at": {"via": ["CONVERT-ALL"]}
+        },
+        {
+          "keyword": "START",
+          "arguments": [{"command": ["Resources/python/bin/python3 tools/serve.py"]}],
+          "as": "server",
+          "rewritten-by": ["python:1"]
+        },
+        {"keyword": "STOP"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

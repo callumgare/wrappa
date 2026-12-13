@@ -1,11 +1,27 @@
 {
   "target": "game",
   "stages": [
-    {"from": null, "steps": [
-      {"keyword": "ADD", "arguments": ["$CASE_DIR/modules/icon.txt", "Resources/icon.txt"], "at": {"file": "modules/assets.wrappfile", "line": 4}}
-    ]},
-    {"name": "game", "from": {"stage": "assets::icons"}, "steps": [
-      {"keyword": "ADD", "arguments": ["$CASE_DIR/readme.txt", "Resources/readme.txt"], "at": {"file": "Wrappfile", "line": 5}}
-    ]}
+    {
+      "from": null,
+      "statements": [
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/modules/icon.txt", "Resources/icon.txt"],
+          "at": {"file": "modules/assets.wrappfile", "line": 4}
+        }
+      ]
+    },
+    {
+      "name": "game",
+      "from": {"stage": "assets::icons"},
+      "statements": [
+        {
+          "keyword": "ADD",
+          "arguments": ["$CASE_DIR/readme.txt", "Resources/readme.txt"],
+          "at": {"file": "Wrappfile", "line": 5}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
   ]
 }

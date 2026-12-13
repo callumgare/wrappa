@@ -1,3 +1,12 @@
 {
-  "stages": [{"steps": [{"keyword": "ADD"}, {"keyword": "ADD"}]}]
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "ADD"},
+        {"keyword": "ADD"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
 }

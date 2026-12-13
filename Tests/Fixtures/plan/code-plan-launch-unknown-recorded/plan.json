@@ -1,8 +1,8 @@
 {"stores": [{"names": ["settings"], "launch": true}],
- "launch": {"steps": [
+ "launch": {"statements": [
   {"keyword": "FIT-RESOLUTION",
    "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/fit$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}},
-   "steps": [{"execute": {"file": {"unknown": "${store.settings}/drift.ini"}}, "label": "fit resolution",
+   "statements": [{"execute": {"file": {"unknown": "${store.settings}/drift.ini"}}, "label": "fit resolution",
               "unknowns": [{"unknown": "${store.settings}/drift.ini", "expression": {"text": [{"read": "store.settings"}, "/drift.ini"]}}],
               "key": null,
               "at": {"file": "Wrappfile", "line": 6, "column": 3, "via": ["FIT-RESOLUTION"]}}],

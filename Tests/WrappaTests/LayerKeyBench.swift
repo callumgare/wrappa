@@ -73,8 +73,8 @@ struct Bench {
     try await wrappa.build(request) { event in events.withLock { $0.append(event) } }
     await wrappa.layers.waitForPruning()
     var outcomes: [Int: String] = [:]
-    for event in events.withLock({ $0 }) where event.kind == .stepFinished {
-      guard let line = event.fields["step"]?["at"]?["line"]?.numberValue,
+    for event in events.withLock({ $0 }) where event.kind == .statementFinished {
+      guard let line = event.fields["statement"]?["at"]?["line"]?.numberValue,
         let outcome = event.fields["outcome"]?.stringValue
       else { continue }
       outcomes[Int(line)] = outcome

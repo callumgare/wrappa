@@ -2,8 +2,8 @@
   {
     "$inOrder": [
       {
-        "kind": "step-finished",
-        "step": {
+        "kind": "statement-finished",
+        "statement": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
             "file": "engine.wrappfile",
@@ -13,8 +13,8 @@
         "outcome": "ran"
       },
       {
-        "kind": "step-finished",
-        "step": {
+        "kind": "statement-finished",
+        "statement": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
             "file": "Wrappfile",

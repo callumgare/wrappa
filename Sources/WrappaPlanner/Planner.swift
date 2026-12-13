@@ -123,6 +123,9 @@ struct Planning {
   var hasTree = true
   /// The stage being planned; nil for a file's top level.
   var stage: StageKey?
+  /// With a target, the top level's statements (docs/building/planning.md § "Its schema"
+  /// - `top-level`).
+  var topLevel: [PlannedPoint]?
   /// What reads as written but may not be what was meant.
   var warnings: [Problem] = []
   /// What lint couldn't check: a code instruction's use its handler couldn't check, a
@@ -257,6 +260,9 @@ struct Planning {
     if let target {
       // docs/execution-model.md § "With a target" - the top level runs first, without a tree.
       await planTopLevel(hasTree: false)
+      // docs/building/planning.md § "Its schema" - top-level: its statements, reported
+      // before the target's first stage.
+      topLevel = takePendingStatements()
       topNames = scope.names
       topRecords = (app, launch)
       signals.topEndBlocks = endBlocks
@@ -309,7 +315,7 @@ struct Planning {
       throw PlanningFailed(problems: problems, warnings: Self.once(warnings))
     }
     warnings += Self.accessWarnings(request.access)
-    return Plan(
+    var plan = Plan(
       target: target.map { graph.stages[$0]!.display },
       app: PlannedApp(
         id: request.appID ?? app.defaultID, name: app.name, icon: request.icon ?? app.icon,
@@ -323,5 +329,7 @@ struct Planning {
         requests: access.requests.filter { !request.access.requests.contains($0) }),
       stores: plannedStores, signals: plannedSignals, buildEnd: buildEnd,
       buildEndAfter: signals.pending, listeners: signals.listeners)
+    plan.topLevel = topLevel
+    return plan
   }
 }

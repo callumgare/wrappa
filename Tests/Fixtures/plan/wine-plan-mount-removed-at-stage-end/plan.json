@@ -1,1 +1,18 @@
-{"stages": [{}, {"name": "game", "steps": [{"keyword": "PREFIX-CREATE"}, {"keyword": "MOUNT"}, {"keyword": "START"}, {"keyword": "RUN"}]}]}
+{
+  "stages": [
+    {},
+    {
+      "name": "game",
+      "statements": [
+        {"keyword": "WINE::PREFIX", "when": "planned"},
+        {"keyword": "IF", "when": "planned"},
+        {"keyword": "PREFIX-CREATE"},
+        {"keyword": "ON BUILD END", "when": "planned"},
+        {"keyword": "MOUNT"},
+        {"keyword": "START"},
+        {"keyword": "RUN"},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

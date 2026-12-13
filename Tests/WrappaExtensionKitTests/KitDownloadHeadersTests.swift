@@ -45,7 +45,7 @@ import Testing
           "context": ["used-in": "build"],
         ]), peer: RecordingPeer())
     #expect(response.error == nil)
-    let downloads = response.properties["steps"]?.arrayValue?.first?["needs"]?["downloads"]
+    let downloads = response.properties["statements"]?.arrayValue?.first?["needs"]?["downloads"]
     #expect(
       downloads
         == [

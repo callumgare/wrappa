@@ -1,7 +1,35 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "RUN"},
-  {"keyword": "EDIT", "handled-by": [{"point": "editor", "by": "Wrappfile:1",
-     "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/reg$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}},
-     "steps": [{"execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true}, "label": "registry: 2 values", "needs": {}, "calls": []}]}],
-   "at": {"file": "Wrappfile", "line": 4}}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "REGISTER EDITOR", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {"keyword": "RUN"},
+        {
+          "keyword": "EDIT",
+          "handled-by": [
+            {
+              "point": "editor",
+              "by": "Wrappfile:1",
+              "handler": {
+                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/reg$"},
+                "sha256": {"$matches": "^[0-9a-f]{64}$"}
+              },
+              "statements": [
+                {
+                  "execute": {"file": "Resources/user.reg", "set": ["a=1", "c=3"], "flush": true},
+                  "label": "registry: 2 values",
+                  "needs": {},
+                  "calls": []
+                }
+              ]
+            }
+          ],
+          "at": {"file": "Wrappfile", "line": 4}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

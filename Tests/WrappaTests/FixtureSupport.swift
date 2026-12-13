@@ -11,12 +11,12 @@ func errorJSON(_ error: Error) -> WrappaTestSupport.JSONValue {
   guard let error = error as? WrappaError else {
     return .object(["code": .string("not-a-wrappa-error"), "message": .string("\(error)")])
   }
-  var step: WrappaTestSupport.JSONValue = .null
-  if let failed = error.step, let json = try? testJSON(failed.json) { step = json }
+  var statement: WrappaTestSupport.JSONValue = .null
+  if let failed = error.statement, let json = try? testJSON(failed.json) { statement = json }
   return .object([
     "code": .string(error.code.rawValue),
-    // The step that failed, for a build: its keyword and its line.
-    "step": step,
+    // The statement that failed, for a build: its keyword and its line.
+    "statement": statement,
     "failures": .array(
       error.failures.map { .object(["url": .string($0.url), "reason": .string($0.reason)]) }),
     "problems": .array(

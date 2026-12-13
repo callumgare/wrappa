@@ -73,9 +73,12 @@ extension Planning {
       refuse(useName, "its step \(instruction)'s command can't be written as it is: \(why)", at: at)
       return nil
     }
-    let (bound, found) = Binder.bindStep(
+    var (bound, found) = Binder.bindStep(
       tree.nodes[0], instructions: program.files[scope.file].instructions)
     problems += found
+    // docs/wrappfile/states-and-signals.md § "The builder's events" - written is the line
+    // the handler gave.
+    bound.written = line
     return found.isEmpty ? bound : nil
   }
 

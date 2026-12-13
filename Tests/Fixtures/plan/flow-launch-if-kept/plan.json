@@ -1,4 +1,4 @@
-{"launch": {"steps": [
+{"launch": {"statements": [
   {"keyword": "IF", "at": {"file": "Wrappfile", "line": 4, "column": 3}, "branches": [
     {"condition": {"expression": {"op": "==", "args": [{"read": "platform.arch"}, {"value": "arm64"}]}},
      "body": [{"keyword": "RUN", "arguments": [{"command": ["Resources/arm64/drift"]}], "at": {"file": "Wrappfile", "line": 5, "column": 5}}]},

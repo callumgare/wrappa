@@ -1,7 +1,39 @@
-{"stages": [{"name": null, "steps": [
-  {"keyword": "MOUNT", "as": "d", "handled-by": [{"point": "mount-type", "by": "drives:1", "place": [{"execute": {"place": "d"}}], "remove": [{"execute": {"remove": "d"}}]}]},
-  {"keyword": "RUN", "alive": [{"mount": "d"}], "handled-by": {"$absent": true}},
-  {"keyword": "UNMOUNT", "handled-by": {"$absent": true}},
-  {"keyword": "MOUNT", "as": "d2", "handled-by": [{"point": "mount-type", "place": [{"execute": {"place": "d"}}], "remove": [{"execute": {"remove": "d"}}]}]},
-  {"keyword": "UNMOUNT", "handled-by": {"$absent": true}}
-]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER MOUNT-TYPE", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "MOUNT",
+          "as": "d",
+          "handled-by": [
+            {
+              "point": "mount-type",
+              "by": "drives:1",
+              "place": [{"execute": {"place": "d"}}],
+              "remove": [{"execute": {"remove": "d"}}]
+            }
+          ]
+        },
+        {"keyword": "RUN", "alive": [{"mount": "d"}], "handled-by": {"$absent": true}},
+        {"keyword": "UNMOUNT", "handled-by": {"$absent": true}},
+        {
+          "keyword": "MOUNT",
+          "as": "d2",
+          "handled-by": [
+            {
+              "point": "mount-type",
+              "place": [{"execute": {"place": "d"}}],
+              "remove": [{"execute": {"remove": "d"}}]
+            }
+          ]
+        },
+        {"keyword": "UNMOUNT", "handled-by": {"$absent": true}},
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

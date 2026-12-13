@@ -1,1 +1,1 @@
-[{"$inOrder": [{"kind": "output", "line": "hello"}, {"kind": "step-finished", "step": {"keyword": "RUN", "at": {"line": 4}}}]}, {"$inOrder": [{"kind": "step-finished", "step": {"keyword": "START"}}, {"kind": "step-finished", "step": {"keyword": "STOP"}}]}]
+[{"$inOrder": [{"kind": "output", "line": "hello"}, {"kind": "statement-finished", "statement": {"keyword": "RUN", "at": {"line": 4}}}]}, {"$inOrder": [{"kind": "statement-finished", "statement": {"keyword": "START"}}, {"kind": "statement-finished", "statement": {"keyword": "STOP"}}]}]

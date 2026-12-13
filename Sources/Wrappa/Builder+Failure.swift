@@ -8,7 +8,7 @@ import WrappaRuntime
 // threads tasks share.
 extension Builder {
   /// What a step's failure fails the build with (docs/swift-api.md § "Failing").
-  func failure(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
+  func failure(_ error: any Error, step: BuildStep, lastLines: [String])
     -> WrappaError
   {
     var failed = wrapped(error, step: step, lastLines: lastLines)
@@ -20,7 +20,7 @@ extension Builder {
     return failed
   }
 
-  private func wrapped(_ error: any Error, step: BuildEvent.Step, lastLines: [String])
+  private func wrapped(_ error: any Error, step: BuildStep, lastLines: [String])
     -> WrappaError
   {
     switch error {

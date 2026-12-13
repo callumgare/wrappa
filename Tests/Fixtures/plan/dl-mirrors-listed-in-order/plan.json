@@ -1,3 +1,22 @@
 {
-  "stages": [{"steps": [{"keyword": "ADD", "options": [{"name": "checksum", "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"}, {"name": "mirror", "value": "https://b.example.org/p.zip"}, {"name": "mirror", "value": "https://a.example.net/p.zip"}], "arguments": ["https://example.com/p.zip", "Resources/"]}]}]
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "options": [
+            {
+              "name": "checksum",
+              "value": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+            },
+            {"name": "mirror", "value": "https://b.example.org/p.zip"},
+            {"name": "mirror", "value": "https://a.example.net/p.zip"}
+          ],
+          "arguments": ["https://example.com/p.zip", "Resources/"]
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
 }

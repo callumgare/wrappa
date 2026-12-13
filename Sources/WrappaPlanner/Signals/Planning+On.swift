@@ -135,21 +135,24 @@ extension Planning {
         let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
         let bodies = [node.body ?? []] + node.branches
         var branches: [ListenerBranch] = []
-        for (condition, body) in zip(conditions, bodies) {
+        for (index, (condition, body)) in zip(conditions, bodies).enumerated() {
           guard let condition else {
-            branches.append(ListenerBranch(condition: nil, body: compiledNodes(body)))
+            branches.append(
+              ListenerBranch(condition: nil, body: compiledNodes(body), index: index))
             break
           }
           let value = evaluate(condition)
           if case .value(.bool(let holds)) = value {
             if holds {
-              branches.append(ListenerBranch(condition: nil, body: compiledNodes(body)))
+              branches.append(
+                ListenerBranch(condition: nil, body: compiledNodes(body), index: index))
               break
             }
             continue
           }
           if case .reached(let expression) = value {
-            branches.append(ListenerBranch(condition: expression, body: compiledNodes(body)))
+            branches.append(
+              ListenerBranch(condition: expression, body: compiledNodes(body), index: index))
           } else if case .value(let other) = value {
             problems.append(
               Problem(
@@ -158,16 +161,31 @@ extension Planning {
                 location: condition.location))
           }
         }
+        // docs/wrappfile/states-and-signals.md § "The builder's events" - an ON's body's
+        // statements are reported each time it runs, an IF with what it decided.
+        let decision = IfDecision(
+          statement: PlannedStatement(
+            keyword: "IF", written: writtenLine(node), at: node.syntax.location,
+            via: expansion.via),
+          branches: conditions.count, lastIsElse: conditions.last! == nil)
         if branches.count == 1, branches[0].condition == nil {
+          compiled.append(.statement(decision.decided(taken: branches[0].index)))
           compiled += branches[0].body
-        } else if !branches.isEmpty {
-          compiled.append(.branches(branches))
+        } else if branches.isEmpty {
+          compiled.append(.statement(decision.decided(taken: nil)))
+        } else {
+          compiled.append(.branches(branches, decision: decision))
         }
       case "TRIGGER":
         guard let word = node.syntax.firstPlainWord, let name = word.literal,
           let decl = manualSignal(name, at: word.location, line: node.syntax.location),
           let data = triggerData(node.syntax, decl)
         else { continue }
+        compiled.append(
+          .statement(
+            PlannedStatement(
+              keyword: "TRIGGER", written: writtenLine(node), at: node.syntax.location,
+              via: expansion.via)))
         compiled.append(
           .trigger(
             key: decl.key, signal: decl.name, fields: data.compactMapValues(\.tagged),

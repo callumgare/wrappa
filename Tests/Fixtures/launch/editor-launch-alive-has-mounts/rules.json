@@ -8,6 +8,6 @@
  {"when": {"provider": "mount-type", "action": "execute", "phase": "launch", "input": {"do": "remove"}},
   "do": [{"sh": "rm -f \"$INPUT_FILE\""}], "answer": {}},
  {"when": {"provider": "editor", "action": "describe", "phase": "plan", "context": {"used-in": "launch"}},
-  "answer": {"steps": [{"execute": {"file": {"unknown": "${store.saves}/user.reg"}, "set": "drift.mode=fast"}, "label": "write user.reg", "needs": {}, "calls": []}]}},
+  "answer": {"statements": [{"execute": {"file": {"unknown": "${store.saves}/user.reg"}, "set": "drift.mode=fast"}, "label": "write user.reg", "needs": {}, "calls": []}]}},
  {"when": {"provider": "editor", "action": "execute", "phase": "launch", "context": {"alive": [{"as": "marker"}]}},
   "do": [{"sh": "printf '%s\\n' \"$INPUT_SET\" >> \"$INPUT_FILE\""}], "answer": {}}]

@@ -13,6 +13,10 @@ struct Builder {
   let plan: Plan
   let buildID: String
   let onEvent: @Sendable (BuildEvent) -> Void
+  /// Where the build is: the stage and steps of the step started last, where an `ON`'s
+  /// body that runs as the build does reports its statements
+  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  let placeNow = Locked(StatementPlace(stage: nil, of: 0))
 
   /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
   static let launcherName = "wrappa-launcher"
@@ -178,7 +182,7 @@ struct Builder {
   }
 
   func run(
-    _ planned: PlannedStep, step: BuildEvent.Step, contents: URL, work: URL,
+    _ planned: PlannedStep, step: BuildStep, contents: URL, work: URL,
     stages: [String: URL], session: BuildSession, mounts: BuildMounts, stage: Int,
     signals: (any StepSignals)? = nil, prefetched: [String: Result<Prefetched, any Error>] = [:],
     bus: SignalBus? = nil, lines given: LastLines? = nil, call: String? = nil,
@@ -226,7 +230,7 @@ struct Builder {
         BuildEvent(
           kind: .output, build: buildID, time: Date(),
           fields: [
-            "source": ["step": step.json], "stream": .string(stream.rawValue),
+            "source": ["statement": step.json], "stream": .string(stream.rawValue),
             "line": .string(line),
           ]))
     }

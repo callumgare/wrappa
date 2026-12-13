@@ -1,0 +1,7 @@
+APP --default-id=com.example.stmount
+RUN mkdir Resources
+CONST copy = "first.iss"
+MOUNT type=bind,source=assets/setup.iss,target=setup.iss AS answers
+RUN cp setup.iss Resources/${const.copy}
+UNMOUNT answers
+LAUNCH /usr/bin/true

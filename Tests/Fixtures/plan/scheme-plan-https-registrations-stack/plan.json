@@ -1,1 +1,47 @@
-{"stages": [{"name": null, "steps": [{"keyword": "ADD", "arguments": ["https://cdn.own.example/a.zip", "Resources/"], "handled-by": [{"point": "path-scheme", "by": "Wrappfile:2", "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}}]}, {"keyword": "ADD", "arguments": ["https://files.signin.example/b.zip", "Resources/"], "handled-by": [{"point": "path-scheme", "by": "signin:1", "handler": {"program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"}, "sha256": {"$matches": "^[0-9a-f]{64}$"}}}]}, {"keyword": "ADD", "arguments": ["https://elsewhere.example/c.zip", "Resources/"], "handled-by": {"$absent": true}}]}]}
+{
+  "stages": [
+    {
+      "name": null,
+      "statements": [
+        {"keyword": "USE", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "arguments": ["https://cdn.own.example/a.zip", "Resources/"],
+          "handled-by": [
+            {
+              "point": "path-scheme",
+              "by": "Wrappfile:2",
+              "handler": {
+                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
+                "sha256": {"$matches": "^[0-9a-f]{64}$"}
+              }
+            }
+          ]
+        },
+        {
+          "keyword": "ADD",
+          "arguments": ["https://files.signin.example/b.zip", "Resources/"],
+          "handled-by": [
+            {
+              "point": "path-scheme",
+              "by": "signin:1",
+              "handler": {
+                "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
+                "sha256": {"$matches": "^[0-9a-f]{64}$"}
+              }
+            }
+          ]
+        },
+        {
+          "keyword": "ADD",
+          "arguments": ["https://elsewhere.example/c.zip", "Resources/"],
+          "handled-by": {"$absent": true}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
+}

@@ -1,4 +1,17 @@
 {
   "app": {"id": "com.example.hello", "name": "Hello \"Quoted\" App"},
-  "stages": [{"steps": [{"keyword": "ADD", "options": [{"name": "chmod"}], "arguments": ["$CASE_DIR/my file.sh", "MacOS/hello"], "at": {"file": "Wrappfile", "line": 3, "column": 1}}]}]
+  "stages": [
+    {
+      "statements": [
+        {"keyword": "APP", "when": "planned"},
+        {
+          "keyword": "ADD",
+          "options": [{"name": "chmod"}],
+          "arguments": ["$CASE_DIR/my file.sh", "MacOS/hello"],
+          "at": {"file": "Wrappfile", "line": 3, "column": 1}
+        },
+        {"keyword": "LAUNCH", "when": "planned"}
+      ]
+    }
+  ]
 }

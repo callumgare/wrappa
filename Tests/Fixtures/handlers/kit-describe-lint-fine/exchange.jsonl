@@ -1,4 +1,4 @@
 {"→": {"type": "hello", "protocols": ["wrappa-extension/1"]}}
 {"←": {"type": "hello", "protocol": "wrappa-extension/1"}}
 {"→": {"type": "request", "id": "k1", "provider": "instruction", "action": "describe", "phase": "lint", "name": "INSTALL-FONTS", "instruction": "INSTALL-FONTS", "options": [{"name": "fonts", "value": ["arial"]}], "arguments": ["SharedSupport/fonts/"], "context": {"used-in": "build", "stage": "game", "folder": "$WORK"}}}
-{"←": {"type": "response", "id": "k1", "error": {"$absent": true}, "unchecked": {"$absent": true}, "steps": {"$absent": true}}}
+{"←": {"type": "response", "id": "k1", "error": {"$absent": true}, "unchecked": {"$absent": true}, "statements": {"$absent": true}}}

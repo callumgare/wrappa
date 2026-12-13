@@ -8,8 +8,9 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   public var summary: String
   /// For `problems`: each problem, with its location.
   public var problems: [Problem]
-  /// For `step-failed`: the step, its exit code and the last lines of its output.
-  public var step: BuildEvent.Step?
+  /// For `step-failed`: the statement (a step, or a `MOUNT`), its exit code and the last
+  /// lines of its output.
+  public var statement: BuildEvent.Statement?
   public var exitCode: Int32?
   public var lastLines: [String]
   /// For `program-missing`, `link-out-of-app` and `special-file`: the path in the app.
@@ -40,8 +41,20 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     }
   }
 
+  /// One about a step the builder ran.
+  init(
+    code: Code, summary: String, step: BuildStep?, exitCode: Int32? = nil,
+    lastLines: [String] = [], path: String? = nil, failures: [DownloadFailure] = [],
+    lock: LockWaited? = nil
+  ) {
+    self.init(
+      code: code, summary: summary, statement: step?.statement, exitCode: exitCode,
+      lastLines: lastLines, path: path, failures: failures, lock: lock)
+  }
+
   public init(
-    code: Code, summary: String, problems: [Problem] = [], step: BuildEvent.Step? = nil,
+    code: Code, summary: String, problems: [Problem] = [],
+    statement: BuildEvent.Statement? = nil,
     exitCode: Int32? = nil, lastLines: [String] = [], path: String? = nil,
     failures: [DownloadFailure] = [], lock: LockWaited? = nil
   ) {
@@ -49,7 +62,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     self.code = code
     self.summary = summary
     self.problems = problems
-    self.step = step
+    self.statement = statement
     self.exitCode = exitCode
     self.lastLines = lastLines
     self.path = path

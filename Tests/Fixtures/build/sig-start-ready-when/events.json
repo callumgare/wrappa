@@ -1,9 +1,9 @@
 [
   {"$inOrder": [
-    {"kind": "step-started", "step": {"number": 3, "keyword": "START"}},
+    {"kind": "statement-started", "statement": {"number": 3, "keyword": "START"}},
     {"kind": "trigger", "signal": "up", "replayed": false},
-    {"kind": "step-finished", "step": {"number": 3}, "outcome": "ran"},
-    {"kind": "step-started", "step": {"number": 4}}
+    {"kind": "statement-finished", "statement": {"number": 3}, "outcome": "ran"},
+    {"kind": "statement-started", "statement": {"number": 4}}
   ]},
   {"$inOrder": [{"kind": "trigger", "signal": "up"}], "$only": {"kind": "trigger", "signal": "up"}}
 ]

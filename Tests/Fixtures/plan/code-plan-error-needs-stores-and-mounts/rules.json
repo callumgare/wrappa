@@ -1,12 +1,12 @@
 [{"when": {"action": "signature", "name": "BACKUP"},
   "answer": {"signature": {"options": {"type": "object", "properties": {"case": {"type": "integer"}}, "additionalProperties": false}, "arguments": {"type": "array", "maxItems": 0}, "used-in": ["build"]}}},
  {"when": {"action": "describe", "phase": "plan", "name": "BACKUP", "options": [{"name": "case", "value": 1}]},
-  "answer": {"steps": [{"execute": {"n": 1}, "needs": {"stores": [{"path": "store://saves/slot1"}]}}]}},
+  "answer": {"statements": [{"execute": {"n": 1}, "needs": {"stores": [{"path": "store://saves/slot1"}]}}]}},
  {"when": {"action": "describe", "phase": "plan", "name": "BACKUP", "options": [{"name": "case", "value": 2}]},
-  "answer": {"steps": [{"execute": {"n": 2}, "needs": {"mounts": [{"type": "store", "source": "nothere", "target": "Resources/x"}]}}]}},
+  "answer": {"statements": [{"execute": {"n": 2}, "needs": {"mounts": [{"type": "store", "source": "nothere", "target": "Resources/x"}]}}]}},
  {"when": {"action": "describe", "phase": "plan", "name": "BACKUP", "options": [{"name": "case", "value": 3}]},
-  "answer": {"steps": [{"execute": {"n": 3}, "needs": {"mounts": [{"type": "bind", "source": "/etc", "target": "Resources/etc"}]}}]}},
+  "answer": {"statements": [{"execute": {"n": 3}, "needs": {"mounts": [{"type": "bind", "source": "/etc", "target": "Resources/etc"}]}}]}},
  {"when": {"action": "describe", "phase": "plan", "name": "BACKUP", "options": [{"name": "case", "value": 4}]},
-  "answer": {"steps": [{"execute": {"n": 4}, "needs": {"mounts": [{"type": "fetch", "url": "https://example.com/y.zip", "target": "Resources/y"}]}}]}},
+  "answer": {"statements": [{"execute": {"n": 4}, "needs": {"mounts": [{"type": "fetch", "url": "https://example.com/y.zip", "target": "Resources/y"}]}}]}},
  {"when": {"action": "describe", "phase": "plan", "name": "BACKUP", "options": [{"name": "case", "value": 5}]},
-  "answer": {"steps": [{"execute": {"n": 5}, "needs": {"mounts": [{"type": "store", "source": "saves", "target": "Resources/saves"}]}}]}}]
+  "answer": {"statements": [{"execute": {"n": 5}, "needs": {"mounts": [{"type": "store", "source": "saves", "target": "Resources/saves"}]}}]}}]
