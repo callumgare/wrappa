@@ -49,7 +49,3 @@ lines' terminal escapes and control characters are removed in the tty view only.
 `TTYProgress` redraws every 100 ms, going back up over the rows it drew last
 (`ESC[nA`, `ESC[J`), the view cut to the terminal's width and height so it always
 can. Checked by hand under `script` (a pseudo-terminal).
-
-Not changed: `Sources/Wrappa/BuildEvent.swift`'s comment naming `--events json`
-(changing Sources/ needs the builder's revision rebuilt, which other work in the
-tree holds at the time); fix it with the next change there.

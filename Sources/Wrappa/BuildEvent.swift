@@ -92,7 +92,7 @@ public struct BuildEvent: Sendable {
     }
   }
 
-  /// The event as one JSON object, as `wrappa build --events json` prints it.
+  /// The event as one JSON object, as `wrappa build --progress json` prints it.
   public var json: JSONValue {
     var object = fields
     object["kind"] = .string(kind.rawValue)
