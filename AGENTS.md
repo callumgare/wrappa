@@ -107,17 +107,14 @@ third parties directly but our other products would also mostly be built around 
 `wrappa` CLI parses arguments, calls the library and prints what
 it returns.
 
-## Where the spec comes from
+## Updating the spec
 
-wrappa started as Second Chance's Wrappfile builder (`~/repos/second-chance`).
-The first draft of the spec copies Second Chance faithfully, as a known starting
-point, not as wrappa's source of truth
-([docs/second-chance.md](docs/second-chance.md)). Until Callum decides
-otherwise, the spec says what Second Chance does, and each deliberate deviation
-is recorded in a "Deviations from Second Chance" table: the affected doc's, or
-for the Wrappfile language, docs/second-chance.md's. Implementing from
-the spec rather than Second Chance's code is covered in
-[docs/implementation-notes.md § "Not reading Second Chance's code"](docs/implementation-notes.md#not-reading-second-chances-code).
+The spec is a living document and updates to it should not read as a reaction to what the spec previously said. You
+don't need to inplicitly or explicitly reference previous behaviour, just update so it reads as if it was always that
+way. For example behaviour that is removed might simply just be able to be deleted without the spec specifically stating
+that behaviour shouldn't occur (unless there's some ambiguity which requires us to specifically state that the behaviour
+doesn't occur).
+
 
 ## Goals and principles
 
