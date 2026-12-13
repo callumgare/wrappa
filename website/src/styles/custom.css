@@ -1,0 +1,9 @@
+/* The site's own styles, beside Starlight's. */
+
+/* A sidebar topic whose label wraps onto two lines (Creating Modules & Extensions):
+   less padding and a tighter line, so its row is no taller than the topics around it
+   need it to be, and the topics' icons stay evenly spaced. */
+.starlight-sidebar-topics a.topic-wraps {
+  line-height: 1.15;
+  padding-block: 0;
+}

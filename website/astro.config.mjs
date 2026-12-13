@@ -14,6 +14,7 @@ export default defineConfig({
       title: 'wrappa',
       description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
+      customCss: ['./src/styles/custom.css'],
       plugins: [
         // docs/documentation-tooling.md § "Single sources" - five topics, each with a sidebar
         // of its own, by whom a page is for.
@@ -54,16 +55,6 @@ export default defineConfig({
               ],
             },
             {
-              label: 'Creating Modules & Extensions',
-              link: '/extensions/extension-points/',
-              icon: 'puzzle',
-              items: [
-                'extensions/extension-points',
-                'extensions/executable-handlers',
-                'extensions/extension-protocol',
-              ],
-            },
-            {
               label: 'Library API Reference',
               link: '/swift-api/',
               icon: 'seti:swift',
@@ -71,6 +62,18 @@ export default defineConfig({
                 'swift-api',
                 // DocC's own site, under /api/: not a Starlight page.
                 { label: 'Swift API reference', link: '/api/documentation/' },
+              ],
+            },
+            {
+              label: 'Creating Modules & Extensions',
+              link: '/extensions/extension-points/',
+              // Its label wraps: tighter, so the topics stay evenly spaced (src/styles/custom.css).
+              attrs: { class: 'topic-wraps' },
+              icon: 'puzzle',
+              items: [
+                'extensions/extension-points',
+                'extensions/executable-handlers',
+                'extensions/extension-protocol',
               ],
             },
             {
