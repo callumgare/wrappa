@@ -123,7 +123,10 @@ public struct ChildDescriptor: WrappaInstruction {
     posix_spawn_file_actions_adddup2(&actions, pipe[1], 1)
     posix_spawn_file_actions_addclose(&actions, pipe[0])
     let script = "if (: <&3) 2>/dev/null; then echo open; else echo closed; fi"
-    let argv: [UnsafeMutablePointer<CChar>?] = ["/bin/sh", "-c", script].map { strdup($0) } + [nil]
+    // The words' type is given apart from the map, for Swift 6.3, which otherwise reads
+    // them as C strings.
+    let words: [String] = ["/bin/sh", "-c", script]
+    let argv: [UnsafeMutablePointer<CChar>?] = words.map { strdup($0) } + [nil]
     defer { argv.forEach { free($0) } }
     var pid: pid_t = 0
     let spawned = posix_spawn(&pid, "/bin/sh", &actions, nil, argv, environ)
