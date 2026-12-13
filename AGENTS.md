@@ -50,6 +50,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/WineHostCheck/` | A small host app (a package of its own, on `WineHostKit`) for checking a Wine program's windows in the app's own by hand, in a Screen Slots login only; `make-app.zsh` bundles it; never run by `swift test` |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
+| `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
 | `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, on each push to `main` and each pull request |
 
 - **Swift Testing**, not XCTest.
@@ -65,6 +66,35 @@ Command Line Tools alone); wrappa's users need neither.
 - **Docs' Wrappfile examples parse**: every fenced `dockerfile` block in
   `docs/` is run through the parser, and one marked `<!-- lint-clean -->`
   linted; a synopsis that isn't a Wrappfile is fenced as `text`.
+
+### Commit messages
+
+Commit messages are [conventional commits](https://www.conventionalcommits.org),
+`type(scope): description`, checked by [cocogitto](https://docs.cocogitto.io)
+(`cog.toml`). A release's version and its notes come from them alone: `feat`
+bumps the minor, `fix` and `perf` the patch, and a breaking change (`feat!:`,
+or a `BREAKING CHANGE:` footer) the minor while wrappa is 0.x. `docs`, `test`,
+`refactor`, `style`, `build`, `ci` and `chore` bump nothing. The notes list
+features, fixes, docs, performance and refactors, each under its scope, as
+written; chores, CI, builds, style and tests are left out. So a message is
+written for someone reading the release.
+
+- **Run `cog install-hook --all` once per clone** (`brew install cocogitto`):
+  its `commit-msg` hook refuses a message cog can't parse, which would
+  otherwise vanish from the notes.
+- **Scopes** name the area: `spec` (with `docs`, the spec's own changes),
+  `syntax`, `lint`, `fmt`, `values`, `planner`, `builder`, `downloads`,
+  `stores`, `signals`, `layers`, `install`, `launch`, `launcher` (the
+  launcher binary and its rebuilds), `handlers` (executable handlers and the
+  extension points), `kit`, `api`, `modules`, `rosetta`, `wine`, `winekit`,
+  `winehost`, `cli`, `website`. Leave it out when a change spans many.
+- **The description** is lower case after the colon, in the repo's usual
+  style ("a launch's stores opened before its first step"), with no
+  milestone prefix: a milestone goes in the body if it matters.
+- Commits before 2026-12-13 were rewritten into this form. Each holds its old
+  subject (`Original-subject:`) and hash (`Rewritten-from:`), so a hash a
+  historical plan or handover quotes is found with
+  `git log --grep <hash>`.
 
 ## What we're building
 

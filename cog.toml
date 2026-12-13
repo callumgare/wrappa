@@ -1,0 +1,24 @@
+# cocogitto (https://docs.cocogitto.io): commit messages are conventional commits, and
+# the release workflow reads them for the next version (`cog bump --auto`) and the
+# release's notes (`cog changelog` with .cog/release-notes.tera). AGENTS.md § "Commit
+# messages" has the rules.
+#
+# Bump rules are cocogitto's own: `feat` bumps the minor, `fix` and `perf` the patch, a
+# breaking change the minor while wrappa is 0.x and the major after. `docs`, `test`,
+# `refactor`, `style`, `build`, `ci` and `chore` bump nothing.
+
+tag_prefix = "v"
+from_latest_tag = true
+ignore_merge_commits = true
+ignore_fixup_commits = true
+
+[changelog]
+authors = []
+
+# Installed once per clone with `cog install-hook --all`: refuses a message cog can't
+# parse, as one would vanish from the notes and not count towards the version.
+[git_hooks.commit-msg]
+script = """#!/bin/sh
+set -e
+cog verify --file $1
+"""

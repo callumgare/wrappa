@@ -1,0 +1,18 @@
+{#-
+  A release's notes, as the release workflow publishes them on its GitHub release: the
+  grouped bullets for one version, with no heading of its own, as the release's title
+  carries the version. Adapted from Second Chance's.
+
+  `commit` fields available here: summary, scope, body, breaking_change, author,
+  signature, date, id, type, type_order, footers.
+-#}
+{%- set hidden = ["Miscellaneous Chores", "Continuous Integration", "Build system", "Style", "Tests"] -%}
+{%- for type, typed_commits in commits | group_by(attribute="type") %}
+{%- if type not in hidden %}
+### {{ type }}
+
+{% for commit in typed_commits -%}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.summary | upper_first }}{% if commit.breaking_change %} — **breaking change**{% endif %}
+{% endfor %}
+{%- endif %}
+{%- endfor %}
