@@ -123,7 +123,7 @@ public struct ChildDescriptor: WrappaInstruction {
     posix_spawn_file_actions_adddup2(&actions, pipe[1], 1)
     posix_spawn_file_actions_addclose(&actions, pipe[0])
     let script = "if (: <&3) 2>/dev/null; then echo open; else echo closed; fi"
-    let argv = ["/bin/sh", "-c", script].map { strdup($0) } + [nil]
+    let argv: [UnsafeMutablePointer<CChar>?] = ["/bin/sh", "-c", script].map { strdup($0) } + [nil]
     defer { argv.forEach { free($0) } }
     var pid: pid_t = 0
     let spawned = posix_spawn(&pid, "/bin/sh", &actions, nil, argv, environ)
