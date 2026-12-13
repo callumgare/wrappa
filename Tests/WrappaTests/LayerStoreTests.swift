@@ -238,7 +238,15 @@ private func keep(_ store: LayerStore, _ app: URL, _ key: String, size: Int64? =
     defer { FixtureTree.remove(folder) }
     let path = store.root.appending(path: ".locks/k").path(percentEncoded: false)
     let first = try #require(try store.lock("k", exclusive: true))
-    let waiting = Task.detached { try store.lock("k", exclusive: true) }
+    // The second waits on a thread of its own: a lock's wait blocks its thread, and a
+    // task's would hold one of the cooperative pool's few, which the rest of this test
+    // (and every test running beside it) needs.
+    let waiting = Task {
+      try await withCheckedThrowingContinuation { continuation in
+        Thread { continuation.resume(with: Result { try store.lock("k", exclusive: true) }) }
+          .start()
+      }
+    }
     // Let the second open the file and wait on it, then remove the file while it's held.
     try await Task.sleep(for: .milliseconds(200))
     unlink(path)

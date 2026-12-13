@@ -84,7 +84,8 @@ extension Planning {
     if signature.keyword == "APP" { checkAppStores(use, at: node.location) }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location,
-      handledDownloads: Set(flow.handlings.compactMap(\.url)), commandHandled: handling != nil)
+      handledDownloads: Set(flow.handlings.compactMap(\.url)), commandHandled: handling != nil,
+      lookups: lookups)
     do {
       try await made.body(context)
     } catch let problem as Problem {
@@ -179,7 +180,7 @@ extension Planning {
     }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location,
-      handledDownloads: [], commandHandled: false)
+      handledDownloads: [], commandHandled: false, lookups: lookups)
     flow.handlings.append(edited)
     signals.nextStepSignals = await stepSignals("EDIT", planned.use, at: node.location) ?? []
     await recordStep(
@@ -234,7 +235,7 @@ extension Planning {
     }
     let context = PlanStepContext(
       request: request, access: access, folder: folder, at: node.location,
-      handledDownloads: [], commandHandled: false)
+      handledDownloads: [], commandHandled: false, lookups: lookups)
     flow.handlings.append(mount)
     await recordStep("MOUNT", use: use, node: node, context: context)
   }

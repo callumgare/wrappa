@@ -29,11 +29,15 @@ actor PlanStepContext: CoreStepContext {
   /// Whether a command runner runs the step's command itself, so its words name no
   /// program wrappa looks for (docs/extensions/extension-points.md § "REGISTER COMMAND-RUNNER").
   let commandHandled: Bool
+  /// The programs the plan's steps have looked up so far.
+  let lookups: ProgramLookups
 
   init(
     request: PlanningRequest, access: Access, folder: URL, at: SourceLocation,
-    handledDownloads: Set<String> = [], commandHandled: Bool = false
+    handledDownloads: Set<String> = [], commandHandled: Bool = false,
+    lookups: ProgramLookups = ProgramLookups()
   ) {
+    self.lookups = lookups
     self.handledDownloads = handledDownloads
     self.commandHandled = commandHandled
     self.request = request
@@ -123,6 +127,12 @@ actor PlanStepContext: CoreStepContext {
   /// naming it and the step.
   func usePrograms(_ names: [String]) async throws -> [String] {
     if commandHandled { return [] }
+    let key = ProgramLookups.Key(names: names, searchPath: request.searchPath, access: access)
+    if let known = lookups.lookup(key) {
+      programs = known.programs
+      searchPath = known.path
+      return known.path
+    }
     let resolver = ProgramResolver(searchPath: request.searchPath, access: access)
     var found: [ResolvedProgram] = []
     for name in names {
@@ -135,6 +145,7 @@ actor PlanStepContext: CoreStepContext {
       }
     }
     let path = resolver.stepSearchPath(programs: found)
+    lookups.keep(ProgramLookups.Found(programs: found, path: path), for: key)
     programs = found
     searchPath = path
     return path

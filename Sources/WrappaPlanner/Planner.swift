@@ -128,6 +128,8 @@ package enum Planner {
 struct Planning {
   let request: PlanningRequest
   let signatures = Signatures()
+  /// The programs its steps use, looked up once each for the whole plan.
+  let lookups = ProgramLookups()
   var problems: [Problem] = []
   /// The steps of the stage, or top level, being planned.
   var steps: [PlannedStep] = []
