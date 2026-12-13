@@ -26,7 +26,7 @@
     {
       "before": {
         "copy": {
-          "Wrappfile": "Wrappfile-2"
+          "app.wap": "app-other-token.wap"
         }
       }
     }

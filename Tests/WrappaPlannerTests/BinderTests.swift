@@ -3,14 +3,14 @@ import WrappaSyntax
 
 @testable import WrappaPlanner
 
-/// The problems binding a Wrappfile finds, as `check@line`.
+/// The problems binding a `.wap` file finds, as `check@line`.
 private func bound(_ text: String) -> [String] {
-  let tree = Parser.parse(text, file: "Wrappfile", signatures: Signatures())
+  let tree = Parser.parse(text, file: "app.wap", signatures: Signatures())
   #expect(tree.problems.isEmpty, "\(tree.problems)")
   return Binder.bind(tree).problems.map { "\($0.check)@\($0.location?.line ?? 0)" }
 }
 
-/// @see docs/wrappfile/blocks-and-scope.md § "Contexts"
+/// @see docs/wrapp/blocks-and-scope.md § "Contexts"
 @Suite struct ContextTests {
   @Test func aKeywordExistsOnlyInTheContextsThatTakeIt() {
     #expect(bound("STAGE a\n  FIELD x\nEND") == ["wrong-context@2"])
@@ -33,7 +33,7 @@ private func bound(_ text: String) -> [String] {
       ])
   }
 
-  /// @see docs/wrappfile/states-and-signals.md § "Declaring a signal"
+  /// @see docs/wrapp/states-and-signals.md § "Declaring a signal"
   @Test func aSignalHoldsItsParamsThenOneOnThenFields() {
     #expect(bound("SIGNAL s\n  PARAM p --kind=process\n  ON PROCESS p --end\n  FIELD f\nEND") == [])
     #expect(bound("SIGNAL s\n  FIELD f\n  ON MANUAL TRIGGER\nEND") == ["wrong-context@2"])
@@ -60,7 +60,7 @@ private func bound(_ text: String) -> [String] {
       bound(text) == ["wrong-context@2", "wrong-context@3", "wrong-context@5", "wrong-context@6"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "`ON BUILD END`"
+  /// @see docs/wrapp/instructions.md § "`ON BUILD END`"
   @Test func aBuildsEndHoldsStepsButNoDeclarationOrRecord() {
     let text =
       "ON BUILD END\n  RUN true\n  SET x = 1\n  CONST c = 1\n  APP --name=x\n  LAUNCH x\nEND"
@@ -68,27 +68,27 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("LAUNCH\n  ON BUILD END\n  END\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Plain blocks"
+  /// @see docs/wrapp/blocks-and-scope.md § "Plain blocks"
   @Test func loopsTryAndBreakAreLaunchOnly() {
     #expect(bound("WHILE a\nEND\nTRY\nEND") == ["wrong-context@1", "wrong-context@3"])
     #expect(bound("LAUNCH\n  BREAK\n  FOR x IN [1]\n    BREAK\n  END\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
   @Test func aLoopsBodyDeclaresNothing() {
     #expect(bound("FOR x IN [1]\n  CONST c = 1\nEND") == ["wrong-context@2"])
     #expect(bound("LAUNCH\n  TRY\n    CONST c = 1\n  END\nEND") == [])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Scope blocks"
+  /// @see docs/wrapp/blocks-and-scope.md § "Scope blocks"
   @Test func aStageIsOnlyAtTheTopLevelAndARegisterNeverInAnIf() {
     #expect(bound("IF a\n  STAGE s\n  END\nEND") == ["wrong-context@2"])
-    #expect(bound("FOR x IN [1]\n  USE ./m.wrappfile\nEND") == ["wrong-context@2"])
+    #expect(bound("FOR x IN [1]\n  USE ./m.wap\nEND") == ["wrong-context@2"])
     #expect(bound("LAYER-HINT\n  REGISTER INSTRUCTION i\n  END\nEND") == [])
     #expect(bound("LAYER-HINT\n  LAYER-HINT\n  END\nEND") == ["wrong-context@2"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "RETURN"
+  /// @see docs/wrapp/instructions.md § "RETURN"
   @Test func aReturnIsACustomInstructionsAndReadsAsTheNodeItReturns() {
     let text =
       "REGISTER INSTRUCTION busy\n  RETURN SIGNAL\n    PARAM p --kind=process\n    ON PROCESS p --end\n  END\nEND"
@@ -97,7 +97,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER INSTRUCTION s\n  RETURN STORE --retention=cache --key=k\nEND") == [])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Contexts" - a code instruction's signature says build and/or launch
+  /// @see docs/wrapp/blocks-and-scope.md § "Contexts" - a code instruction's signature says build and/or launch
   @Test func aCodeInstructionIsWhereItsSignatureSays() {
     #expect(
       bound("LAUNCH\n  RUN true\n  EDIT x --ini=a.b=c\n  START sleep 1 AS s\n  STOP s\nEND") == [])
@@ -115,12 +115,12 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("FOR x OF [1]\nEND") == ["wrong-argument-count@1"])
   }
 
-  /// @see docs/wrappfile/syntax.md § "Handles and values"
+  /// @see docs/wrapp/syntax.md § "Handles and values"
   @Test func aValueReadIntoAWordIsLeftToPlanning() {
     #expect(bound("EDIT x --create=${param.create}") == [])
   }
 
-  /// @see docs/wrappfile/syntax.md § "After `=`"
+  /// @see docs/wrapp/syntax.md § "After `=`"
   @Test func anEqualsNeedsSpaces() {
     #expect(bound("SET mode=\"b\"") == ["equals-without-spaces@1"])
     #expect(bound("MOUNT type=bind,source=a,target=b AS m") == [])
@@ -128,7 +128,7 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("APP --name=x = 1") == ["unexpected-assignment@1"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "REGISTER INSTRUCTION"
+  /// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
   @Test func aCustomInstructionIsGivenItsParams() {
     let text =
       "REGISTER INSTRUCTION patch\n  PARAM id\n  PARAM fast --option --kind=bool\n  RUN true\nEND\n"
@@ -143,7 +143,7 @@ private func bound(_ text: String) -> [String] {
   @Test func aUseNothingCanCheckYetIsListed() {
     let tree = Parser.parse(
       "USE wine\nWINE::PREFIX --create\nREGISTER INSTRUCTION x tools/x\nX 1",
-      file: "Wrappfile", signatures: Signatures())
+      file: "app.wap", signatures: Signatures())
     let bound = Binder.bind(tree)
     #expect(bound.problems.isEmpty)
     #expect(bound.unchecked.map(\.location.line) == [2, 4])
@@ -157,16 +157,16 @@ private func bound(_ text: String) -> [String] {
     let tree = Parser.parse(
       "REGISTER COMMAND-RUNNER --match=^wine\n  PARAM prefix --option\n  RUN true\nEND\n"
         + "RUN --prefix=x wine foo\nEDIT x --registry=y\nSTART --opt sleep 1",
-      file: "Wrappfile", signatures: Signatures())
+      file: "app.wap", signatures: Signatures())
     let bound = Binder.bind(tree)
     #expect(bound.problems.isEmpty, "\(bound.problems)")
     // A RUN's or START's is checked by the planner against the runner that runs its
     // command, and EDIT's against the editors registered, so neither is listed
-    // (docs/wrappfile/instructions.md § "EDIT").
+    // (docs/wrapp/instructions.md § "EDIT").
     #expect(bound.unchecked.isEmpty)
   }
 
-  /// @see docs/wrappfile/instructions.md § "RETURN"
+  /// @see docs/wrapp/instructions.md § "RETURN"
   @Test func aReturnMayUseAnInstructionThatReturnsOne() {
     let busy =
       "REGISTER INSTRUCTION busy-signal\n  PARAM idle-after --option --default=5s\n  RETURN SIGNAL\n"
@@ -183,14 +183,14 @@ private func bound(_ text: String) -> [String] {
     #expect(bound("REGISTER INSTRUCTION b\n  RETURN --kinds=x y\nEND") == ["unknown-option@2"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "MOUNT"
+  /// @see docs/wrapp/instructions.md § "MOUNT"
   @Test func aMountIsAWordOrAnObjectNotBothNorNeither() {
     #expect(bound("MOUNT = {type: \"store\"} AS d") == [])
     #expect(bound("MOUNT") == ["wrong-argument-count@1"])
     #expect(bound("MOUNT type=bind = {type: \"bind\"}") == ["wrong-argument-count@1"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "SIGNAL"
+  /// @see docs/wrapp/instructions.md § "SIGNAL"
   @Test func aSignalNamesAWatcherThatCanArmIt() {
     #expect(bound("SIGNAL s\n  FIELD f\nEND") == ["wrong-context@2", "missing-watcher@1"])
     #expect(bound("SIGNAL s ON") == ["wrong-argument-count@1"])
@@ -209,7 +209,7 @@ private func bound(_ text: String) -> [String] {
       bound("REGISTER COMMAND-RUNNER --match=^x\n  PARAM network --option\nEND") == [
         "reserved-option@2"
       ])
-    #expect(bound("USE ./m.wrappfile DIRECTLY AS m") == ["wrong-argument-count@1"])
+    #expect(bound("USE ./m.wap DIRECTLY AS m") == ["wrong-argument-count@1"])
     #expect(bound("REGISTER EDITOR ./e") == ["missing-option@1"])
   }
 
@@ -230,7 +230,7 @@ private func bound(_ text: String) -> [String] {
       ])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `REPEAT`, `WHILE` or `TRY`"
   @Test func aLoopsBodyMaySet() {
     #expect(bound("LAUNCH\n  STATE n = 0\n  WHILE true\n    SET n = 1\n  END\nEND") == [])
     #expect(bound("FOR x IN [1]\n  SET n = 1\nEND") == [])

@@ -8,27 +8,27 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["make-icon ", {"read": "small", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 3, "column": 3}
+          "at": {"file": "app.wap", "line": 3, "column": 3}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo done"]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["make-icon ", {"read": "large", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 3, "column": 3}
+          "at": {"file": "app.wap", "line": 3, "column": 3}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo done"]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo after"]}],
-          "at": {"file": "Wrappfile", "line": 6, "column": 1}
+          "at": {"file": "app.wap", "line": 6, "column": 1}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

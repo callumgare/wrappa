@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - sent by a command runner's execute step for a RUN, naming programs its command started that serve a started process; process is that process's position among context.alive's processes; wrappa hands them over: the RUN's clean-up leaves them, and they're stopped with that process",
-    "docs/wrappfile/processes-and-mounts.md § \"A `RUN`'s processes\" - a program a RUN starts that belongs to a started process instead is left: the command runner's work names it, and it's stopped with that process",
+    "docs/wrapp/processes-and-mounts.md § \"A `RUN`'s processes\" - a program a RUN starts that belongs to a started process instead is left: the command runner's work names it, and it's stopped with that process",
     "docs/extensions/executable-handlers.md § \"Command runners\" - a program its command starts that serves a started process rather than the step is handed to that process, by its work's belongs-to, so the RUN's clean-up leaves it"
   ],
   "about": "A RUN the wine runner handles starts a program that serves the wine server and hands it over with belongs-to: the RUN's clean-up leaves it running (the next step finds it hasn't been sent SIGTERM), and STOP of the server ends it with the server.",

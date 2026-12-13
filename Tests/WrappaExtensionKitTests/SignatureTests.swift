@@ -10,7 +10,7 @@ private struct InstallFonts: WrappaInstruction {
   @Option(name: "catalogue", kind: .text(.hostRelativePath)) var catalogue: String?
   @Option(name: "pack") var pack = false
   @Option(name: "ini", repeating: .text) var ini: [String]
-  @Argument(name: "target", kind: .text(.wrappRelativePath)) var target: String
+  @Argument(name: "target", kind: .text(.appRelativePath)) var target: String
 
   func body(_ step: any StepContext) async throws {}
 }
@@ -91,7 +91,7 @@ private struct InstallFonts: WrappaInstruction {
     }
   }
 
-  /// @see docs/wrappfile/types.md § "Booleans given bare"
+  /// @see docs/wrapp/types.md § "Booleans given bare"
   @Test func aBoolGivenAValue() throws {
     let made = try InstallFonts.make(
       InstructionUse(
@@ -101,7 +101,7 @@ private struct InstallFonts: WrappaInstruction {
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "A raw command"
+/// @see docs/wrapp/syntax.md § "A raw command"
 @Suite struct RawCommandTests {
   @Test func quotesAValueOutsideQuotesAsOneWord() throws {
     let command = RawCommand(parts: [
@@ -153,7 +153,7 @@ private struct UseSession: WrappaInstruction {
   func body(_ step: any StepContext) async throws {}
 }
 
-/// @see docs/wrappfile/types.md § "The JSON form" - each schema is a document of its own, the $defs its $refs use at its root
+/// @see docs/wrapp/types.md § "The JSON form" - each schema is a document of its own, the $defs its $refs use at its root
 @Suite struct SignatureDefinitionsTests {
   @Test func aSlotsDefinitionsAreAtItsSchemasRoot() {
     let json = UseSession.signature.json

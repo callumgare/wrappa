@@ -10,7 +10,7 @@
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "statements": [
                 {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]},
                 {"keyword": "RUN", "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]}

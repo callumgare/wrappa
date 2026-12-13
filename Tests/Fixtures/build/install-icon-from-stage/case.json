@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - --icon: its path is an any path, a scheme's (stage://…) among them; any other than one in the app's Resources/ is copied in to Resources/<its file name>"
+    "docs/wrapp/instructions.md § \"APP\" - --icon: its path is an any path, a scheme's (stage://…) among them; any other than one in the app's Resources/ is copied in to Resources/<its file name>"
   ],
   "about": "An icon in another stage's tree is copied in to the app's Resources/ under its file name.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

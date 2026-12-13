@@ -4,17 +4,17 @@
     {
       "name": "base",
       "from": null,
-      "statements": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 18}}]
+      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 18}}]
     },
     {
       "name": "mid",
       "from": {"stage": "base"},
-      "statements": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 14}}]
+      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 14}}]
     },
     {
       "name": "game",
       "from": {"stage": "mid"},
-      "statements": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 5}}, {"keyword": "LAUNCH", "when": "planned"}]
+      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 5}}, {"keyword": "LAUNCH", "when": "planned"}]
     }
   ]
 }

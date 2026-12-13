@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"Code instructions\" - the instruction checks its options' values; a value it refuses fails the lint or the plan",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses the request, its text shown at the Wrappfile's line",
+    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses the request, its text shown at the .wap file's line",
     "docs/cli.md § \"Check ids\" - refused: a code instruction refused its use, with its own message"
   ],
   "about": "A use the handler refuses when it's planned fails the plan at the use's line, with the handler's own message.",

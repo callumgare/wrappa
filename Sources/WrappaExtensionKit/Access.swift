@@ -56,8 +56,8 @@ package struct Access: Sendable, Hashable {
   }
 }
 
-/// Reading host-relative paths: relative in the Wrappfile's folder, absolute as they are
-/// (docs/wrappfile/paths.md § "Paths without a scheme").
+/// Reading host-relative paths: relative in the `.wap` file's folder, absolute as they are
+/// (docs/wrapp/paths.md § "Paths without a scheme").
 package enum HostPath {
   /// A host-relative path written in full: absolute, `.` and `..` taken out.
   package static func full(_ path: String, folder: URL) -> String {
@@ -151,7 +151,7 @@ package struct RequestURL: Sendable, Hashable {
   }
 
   /// Its last segment, percent-decoded: a download's name. Nil when the path ends in `/`
-  /// or is empty (docs/wrappfile/instructions.md § "ADD" - a download's name).
+  /// or is empty (docs/wrapp/instructions.md § "ADD" - a download's name).
   package static func name(of text: String) -> String? {
     guard let components = URLComponents(string: text) else { return nil }
     let path = components.percentEncodedPath

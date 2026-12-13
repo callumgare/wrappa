@@ -6,7 +6,7 @@
   },
   "ui": [
     {"$inOrder": [
-      {"kind": "error-shown", "message": {"$matches": "EDIT at Wrappfile:6"}},
+      {"kind": "error-shown", "message": {"$matches": "EDIT at app.wap:6"}},
       {"kind": "finished", "exit-status": 1}
     ]}
   ]

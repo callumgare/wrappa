@@ -77,30 +77,24 @@ package struct ModuleToolsFailed: Error, Sendable {
 }
 
 extension Planner {
-  /// A module's tools: its file read as a Wrappfile given to `wrappa lint` is, its
+  /// A module's tools: its file read as a `.wap` file given to `wrappa lint` is, its
   /// handlers asked their signatures, and each `REGISTER TOOL` at its top level, in order;
   /// and its params, from what's given (docs/cli.md § "wrappa module").
   package static func tools(_ request: PlanningRequest, params given: [String: GivenInput])
     async throws(ModuleToolsFailed) -> ModuleTools
   {
     let text: String
-    do {
-      // docs/modules/overview.md § "Core modules" - a core module's file is wrappa's own.
-      if let core = request.coreModules.values.first(where: { $0.url == request.wrappfile }) {
-        text = core.wrappfile
-      } else {
-        text = try String(contentsOf: request.wrappfile, encoding: .utf8)
+    // docs/modules/overview.md § "Core modules" - a core module's file is wrappa's own.
+    if let core = request.coreModules.values.first(where: { $0.url == request.file }) {
+      text = core.fileText
+    } else {
+      switch request.readFile() {
+      case .success(let read): text = read
+      case .failure(let problem): throw ModuleToolsFailed(problems: [problem])
       }
-    } catch {
-      throw ModuleToolsFailed(problems: [
-        Problem(
-          check: "file-missing",
-          message: "can't read \(request.wrappfile.path(percentEncoded: false)): "
-            + error.localizedDescription, location: nil)
-      ])
     }
     var planning = Planning(request: request, lint: true)
-    let program = await Program.load(request.wrappfile, text: text, request: request)
+    let program = await Program.load(request.file, text: text, request: request)
     planning.prepare(program)
     let tools = planning.moduleTools()
     let (params, paramProblems) = planning.moduleParams(given)

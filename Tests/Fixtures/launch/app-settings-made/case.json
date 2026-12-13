@@ -1,0 +1,18 @@
+{
+  "cites": [
+    "docs/app-runtime.md § \"The person's files\" - app-settings/ is made by the launcher at every launch, empty if it isn't there, so an app whose launch reads no store still has it",
+    "docs/app-runtime.md § \"Before the first step\" - it makes app-settings/ if it isn't there, before it starts the program"
+  ],
+  "about": "An app whose launch reads no store gets an empty app-settings/ in its Application Support folder, made before its program starts.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  }
+}

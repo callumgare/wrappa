@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - arming a signal while it's armed is an error, naming both causes; a signal with parameters is disarmed when what armed it ends, and may be armed again later",
-    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - START --monitor-process arms it while the process is alive; RUN --monitor-process while the step runs",
+    "docs/wrapp/states-and-signals.md § \"Arming a signal\" - arming a signal while it's armed is an error, naming both causes; a signal with parameters is disarmed when what armed it ends, and may be armed again later",
+    "docs/wrapp/states-and-signals.md § \"Arming a signal\" - START --monitor-process arms it while the process is alive; RUN --monitor-process while the step runs",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A RUN arming a signal a started process has armed is an error; once the process is stopped, a RUN and then another START's --fail-when may arm it again.",

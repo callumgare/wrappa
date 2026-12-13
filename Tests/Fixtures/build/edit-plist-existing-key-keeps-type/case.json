@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions.md § \"EDIT\""
   ],
   "about": "A key already in the file keeps its type: a boolean takes true or false, an integer a whole number, a real an integer too, a string any text (42 stays a string); a :<type> that is the key's own is accepted.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

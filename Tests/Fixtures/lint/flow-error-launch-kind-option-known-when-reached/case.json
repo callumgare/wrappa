@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"Kinds\" - a kind's options are known when planned, even on a declaration in a LAUNCH block: an option reading a value known only when reached is an error (known-when-reached)",
+    "docs/wrapp/types.md § \"Kinds\" - a kind's options are known when planned, even on a declaration in a LAUNCH block: an option reading a value known only when reached is an error (known-when-reached)",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A launch's STATE whose --one-of reads ${platform.arch}, known only when the app is opened, is known-when-reached: the plan records its kind as a schema.",

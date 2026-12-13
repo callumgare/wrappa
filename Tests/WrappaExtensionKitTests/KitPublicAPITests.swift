@@ -18,7 +18,7 @@ import Testing
       static let usableIn: Set<Use> = [.build]
       static let revision: String? = "1"
       @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
-      @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
+      @Argument(name: "destination", kind: .text(.appRelativePath)) var destination: String
       init() {}
       func body(_ step: any StepContext) async throws {
         try await step.fsAccess(program: "ditto")

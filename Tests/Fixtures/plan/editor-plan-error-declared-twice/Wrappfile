@@ -1,5 +1,0 @@
-USE ./modules/reg.wrappfile
-REGISTER EDITOR --option=registry bin/reg
-APP --default-id=com.example.editor-twice
-RUN /usr/bin/true
-LAUNCH /usr/bin/true

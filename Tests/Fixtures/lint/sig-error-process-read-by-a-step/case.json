@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Value expressions\" - a build's steps read only what's known when planned; a ${process.…} is known when reached",
+    "docs/wrapp/value-expressions.md § \"Value expressions\" - a build's steps read only what's known when planned; a ${process.…} is known when reached",
     "docs/execution-model.md § \"When a value is known\" - a value known later than its slot accepts is an error, naming what made it so",
-    "docs/wrappfile/states-and-signals.md § \"Known when planning\" - a build's SET may only read what's known when planned",
-    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a process started with AS has its fields read as ${process.<name>.…}, known once it has started",
+    "docs/wrapp/states-and-signals.md § \"Known when planning\" - a build's SET may only read what's known when planned",
+    "docs/wrapp/states-and-signals.md § \"Watching a process\" - a process started with AS has its fields read as ${process.<name>.…}, known once it has started",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A started process's fields read by a RUN or a build's SET are errors, as they're known only when reached; an ON's watcher written in place and its body's TRIGGER may read them.",

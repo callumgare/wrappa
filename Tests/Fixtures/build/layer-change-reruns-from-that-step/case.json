@@ -9,6 +9,6 @@
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [
     {},
-    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}
+    {"before": {"copy": {"app.wap": "app-step-two-changed.wap"}}}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - data that doesn't match its schema is answered with an error, and fails the step",
-    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - data that doesn't match its schema fails the step"
+    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - data that doesn't match its schema fails the step"
   ],
   "about": "A trigger of the declared signal installed whose count is text, not an integer, is answered with an error and fails the step, though the handler answers its execute as done; no trigger is reported.",
   "mac": {

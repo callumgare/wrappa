@@ -9,14 +9,14 @@
           "keyword": "START",
           "arguments": [{"command": ["/bin/sleep 5"]}],
           "as": "server",
-          "at": {"file": "Wrappfile", "line": 3, "column": 3}
+          "at": {"file": "app.wap", "line": 3, "column": 3}
         },
         {
           "keyword": "RUN",
-          "alive": [{"process": "server", "at": {"file": "Wrappfile", "line": 3, "column": 3}}],
-          "at": {"file": "Wrappfile", "line": 7, "column": 1}
+          "alive": [{"process": "server", "at": {"file": "app.wap", "line": 3, "column": 3}}],
+          "at": {"file": "app.wap", "line": 7, "column": 1}
         },
-        {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 8, "column": 1}},
+        {"keyword": "STOP", "at": {"file": "app.wap", "line": 8, "column": 1}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

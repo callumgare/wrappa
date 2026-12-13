@@ -161,7 +161,7 @@ package enum SlotFilling {
   }
 
   /// An option's value; a `bool` option given bare is `true`
-  /// (docs/wrappfile/types.md § "Booleans given bare"). `nil` for a bare option of
+  /// (docs/wrapp/types.md § "Booleans given bare"). `nil` for a bare option of
   /// another kind.
   private static func optionValue(_ value: JSONValue?, schema: Schema, name: String)
     -> JSONValue?

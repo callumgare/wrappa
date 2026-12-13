@@ -5,8 +5,8 @@ deciding its design questions: what a new feature looks like, and whether to
 make a deliberate deviation from the first draft
 ([second-chance.md](second-chance.md)). If a proposal and a goal or principle
 disagree, either the proposal changes, or the goal or principle is changed here
-first. They apply to the [Wrappfile](glossary.md#wrappfile) language
-([wrappfile/overview.md](wrappfile/overview.md)), the [apps](glossary.md#app) wrappa builds
+first. They apply to the [`.wap` file](glossary.md#wap-file) language
+([wrapp/overview.md](wrapp/overview.md)), the [apps](glossary.md#app) wrappa builds
 ([app-runtime.md](app-runtime.md)), the CLI ([cli.md](cli.md)) and the Swift
 API.
 
@@ -16,7 +16,7 @@ API.
 
 wrappa, and the apps it builds, work on a Mac as it comes, without Xcode or the
 Command Line Tools installed. Someone shouldn't need a developer toolchain to
-build an app from a Wrappfile, let alone to open one.
+build an app from a `.wap` file, let alone to open one.
 
 So wrappa can't rely on anything those tools provide, including at build
 time: no compiling with `swiftc` or `clang` (a [launcher](glossary.md#launcher) wrappa needs is shipped
@@ -27,9 +27,9 @@ itself.
 
 **This binds what we control**: the library, the CLI, the launcher, the [core
 modules](glossary.md#core-module) that ship with wrappa, and anything wrappa does on its own account.
-It doesn't bind what a Wrappfile's author chooses to use. A Wrappfile or a
+It doesn't bind what a `.wap` file's author chooses to use. A `.wap` file or a
 third-party [module](glossary.md#module) may `RUN` a program that isn't part of macOS, or use a
-[code instruction](glossary.md#code-instruction) written in Python; on a Mac without it, that Wrappfile's
+[code instruction](glossary.md#code-instruction) written in Python; on a Mac without it, that `.wap` file's
 build fails, and that's the author's choice to make. wrappa should make such
 a failure clear, not prevent it.
 
@@ -38,10 +38,9 @@ a failure clear, not prevent it.
 ### 1. Adopt existing concepts/syntax/conventions where we can satisfy the assumptions that brings
 
 wrappa uses concepts, syntax and conventions people already know where it
-can. Someone seeing a Wrappfile for the first time should get a sense of how it
+can. Someone seeing a `.wap` file for the first time should get a sense of how it
 works without reading the reference first. Docker is the main source of inspiration.
-The "Wrappfile" filename deliberately mimics Docker's "Dockerfile" to help
-communicate that its syntax is very similar: both the general
+[Wrapp](glossary.md#wrapp), the language, is written much as a Dockerfile is: both the general
 [instruction](glossary.md#instruction)-based approach to building, structured in
 [stages](glossary.md#stage) (`STAGE … FROM …`, after Docker's `FROM … AS …`), and
 the specific instructions it makes available (`ADD`, `RUN --mount`, etc.). It
@@ -76,7 +75,7 @@ So we want to:
 Code that runs in a build or an app is trusted not to be malicious. wrappa
 isolates what it runs where it can with the goal of avoiding mistakes (like a [step](glossary.md#step) that
 writes in the wrong folder, or a program that searches every disk), and so
-that anyone trying to understand what a wrapp can reach can see it, as access
+that anyone trying to understand what an app can reach can see it, as access
 to the Mac's resources is made explicit. Any security benefit that comes from
 isolation is provided on a best-effort basis. We promise none of the
 separation of a Docker container, so wrappa shouldn't be used to run code that
@@ -87,16 +86,16 @@ isn't trusted (at least not without other security measures in place first).
   Mac's own system files, and the programs its steps name, with what they
   need to run
   ([isolation.md § "Programs a step uses"](isolation.md#programs-a-step-uses)).
-  Nothing is read for being "next to" the Wrappfile
+  Nothing is read for being "next to" the `.wap` file
   ([isolation.md § "File system access"](isolation.md#file-system-access)).
 - **A build shouldn't be able to destructively change what is meant to outlive it**,
   nor take the person's data into the app: a build never reaches a kept
   store, to read it, seed it or change it.
 - **A program run in an environment of its own sees only that
   environment.** A Wine prefix has no links to the Mac's file system unless
-  the Wrappfile makes them.
+  the `.wap` file makes them.
 - **Apps are isolated from each other too.** A store belongs to its app unless
-  a Wrappfile declares it `--shared-by=key`, with a key it chose, which
+  a `.wap` file declares it `--shared-by=key`, with a key it chose, which
   makes it an explicit connection shared by every app that declares the
   same key (one sign-in serving several games). Nothing is shared by
   accident: a store shared by key must name its key, and a store is found
@@ -104,5 +103,5 @@ isn't trusted (at least not without other security measures in place first).
   because the id decides which stores it reaches.
 - **What reaches outside is written down.** Where code needs something from
   outside the app (a folder of the person's, the network, another app's
-  store), the Wrappfile says so, rather than the code being allowed it
+  store), the `.wap` file says so, rather than the code being allowed it
   silently.

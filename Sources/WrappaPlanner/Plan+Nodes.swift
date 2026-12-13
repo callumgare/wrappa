@@ -132,7 +132,7 @@ extension PlannedStep {
     if !handledBy.isEmpty {
       json = json.setting("handled-by", .array(handledBy.map(\.json)))
     }
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - a launch's code
+    // docs/wrapp/states-and-signals.md § "Arming a signal" - a launch's code
     // instruction run as a process keeps the signals its --monitor-process names.
     if !options.isEmpty { json = json.setting("options", Self.optionsJSON(options)) }
     return json
@@ -366,7 +366,7 @@ extension Plan {
   /// Every step in the order the build runs it, with its stage's place in `stages` and its
   /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
   /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
-  /// are (docs/wrappfile/states-and-signals.md § "The run order").
+  /// are (docs/wrapp/states-and-signals.md § "The run order").
   public var runOrder: [(stage: Int, position: Int, step: PlannedStep)] {
     var order: [(stage: Int, position: Int, step: PlannedStep)] = []
     var done: Set<Int> = []

@@ -7,5 +7,5 @@
     {"read": {"expression": {"read": "state.mode"}}, "quoted": "double"},
     "\" --arch=",
     {"read": {"expression": {"read": "platform.arch"}}, "quoted": "none"}
-  ]}], "at": {"file": "Wrappfile", "line": 7, "column": 3}}
+  ]}], "at": {"file": "app.wap", "line": 7, "column": 3}}
 ]}}

@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// One `--ini=<section>.<key>=<value>`: split at the first `.` and the first `=` after it
-/// (docs/wrappfile/instructions.md § "EDIT"). An empty section is the keys above the
+/// (docs/wrapp/instructions.md § "EDIT"). An empty section is the keys above the
 /// first section.
 package struct IniSetting: Sendable, Hashable, CustomStringConvertible {
   package var section: String
@@ -33,7 +33,7 @@ package struct IniSetting: Sendable, Hashable, CustomStringConvertible {
 }
 
 /// `EDIT --ini`'s editor: changes settings in one `.ini`, keeping everything else as it
-/// was, its line endings and its encoding (docs/wrappfile/instructions.md § "EDIT").
+/// was, its line endings and its encoding (docs/wrapp/instructions.md § "EDIT").
 ///
 /// It works on bytes: a file is read as lines of UTF-8 (UTF-16 is converted, and back
 /// again), or, in another encoding, as the bytes they are, matching ASCII case only.
@@ -102,7 +102,7 @@ package enum IniEditor {
       }
     }
     if encoding.isBytes {
-      // docs/wrappfile/instructions.md § "EDIT" - a value that isn't ASCII fails the step
+      // docs/wrapp/instructions.md § "EDIT" - a value that isn't ASCII fails the step
       // for a file edited byte for byte; so does a section or key it would add.
       for setting in settings {
         if !setting.value.utf8.allSatisfy({ $0 < 0x80 }) {
@@ -155,7 +155,7 @@ package enum IniEditor {
 }
 
 /// An `.ini`'s lines, each its content and its own line ending, read in the common
-/// dialect (docs/wrappfile/instructions.md § "EDIT").
+/// dialect (docs/wrapp/instructions.md § "EDIT").
 struct IniFile {
   struct Line {
     var content: [UInt8]

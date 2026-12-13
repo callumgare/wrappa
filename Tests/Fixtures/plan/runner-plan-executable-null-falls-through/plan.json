@@ -9,7 +9,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["/bin/echo world"]}],
-          "rewritten-by": ["Wrappfile:1"],
+          "rewritten-by": ["app.wap:1"],
           "handled-by": {"$absent": true}
         },
         {

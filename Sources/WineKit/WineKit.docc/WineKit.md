@@ -5,7 +5,7 @@ drives and shutting Wine down.
 
 ## Overview
 
-`WineKit` is plain Swift that knows nothing of Wrappfiles and uses no
+`WineKit` is plain Swift that knows nothing of `.wap` files and uses no
 AppKit. The `wine` core module is built on it, and a caller's own launcher
 uses it directly, opening a ``WineSession`` through the same code the
 module's launch runs.

@@ -34,7 +34,7 @@ for working on a few cases at a time.
 
 ## `build/`
 
-A `Wrappfile` and what it reads, and a `case.json` with a `request` as
+An `app.wap` and what it reads, and a `case.json` with a `request` as
 `plan/`'s. The case builds the app, then checks it against what's there:
 
 - `app.json`: the built app as a JSON subset: `files` (each with its
@@ -88,7 +88,7 @@ takes the first three too):
   each request to a path taking the next response in its list, the last
   repeating. A response has `status` (200), `retry-after`, `file` (from the
   case's folder), `body` (text) and `location`. `$SERVER`, the server's
-  origin, is replaced in the Wrappfile, `case.json` and the expected files,
+  origin, is replaced in the `.wap` file, `case.json` and the expected files,
   and so is `$LOCALHOST_SERVER`, the same server as another origin
   (`http://localhost:<port>`), for a redirect that leaves the first.
 - `request`'s `allow-net-reqs`, as `--allow-net-req` gives them.
@@ -112,7 +112,7 @@ takes the first three too):
 
 A case that starts processes may also have:
 
-- `$HELPER`, written in its Wrappfile or `case.json` (an allowed path, the
+- `$HELPER`, written in its `.wap` file or `case.json` (an allowed path, the
   source of an `ADD`), the path of `wrappa-test-helper`, which `swift test`
   builds beside the test bundles (`Tests/WrappaTestHelper/main.c`). A case
   that writes it runs in a copy of itself, as one with a `server` does. It
@@ -170,8 +170,8 @@ entry building the case again, in order.
   - `before`, done before that build, in this order: `layers`
     (`"prune"`: `wrappa.layers.prune(.standard)`; `"remove-all"`:
     `wrappa.layers.removeAll()`), `copy` (`{"<path>": "<case file>"}`: the
-    case's file copied over the path, such as `{"Wrappfile":
-    "Wrappfile-2"}`), `write` (`{"<path>": "<text>"}`, its folders made, a
+    case's file copied over the path, such as `{"app.wap":
+    "app-step-two-changed.wap"}`, a name saying what changed), `write` (`{"<path>": "<text>"}`, its folders made, a
     file already there keeping its mode, and its modification time moved
     on as `touch` moves it, so a fingerprint sees the change however quickly
     the builds follow each other), and `touch` (`["<path>"]`: the
@@ -277,7 +277,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
 `Library/Application Support/<app id>`.
 
 - **The app**, `$WORK/Out/Built.app`, is either:
-  - **built from the case's `Wrappfile`**, as a `build/` case's is (its
+  - **built from the case's `app.wap`**, as a `build/` case's is (its
     `request` and `mac`, which gives no `home`), with the test's home and
     temporary folder as its roots; or
   - **written by hand**, from the case's `launch.json` (copied to
@@ -305,7 +305,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   - `{"kind": "error-shown", "message": "<what it says>", "log": "<the
     launch's log>"}`: the error window, dismissed at once;
   - `{"kind": "finished", "exit-status": <n>}`: the launcher about to exit.
-- **Placeholders**, replaced in the `Wrappfile`, `launch.json` and every
+- **Placeholders**, replaced in the `app.wap`, `launch.json` and every
   JSON file of the case's (a copy of it, `$CASE_DIR`): `$WORK`, `$HOME`
   (`$WORK/home`), `$TMPDIR` (`$WORK/tmp`, no `/` at its end), `$HELPER`
   and `$RUN` (as under "Processes", above: a tag is `--tag=<name>-$RUN`),
@@ -315,7 +315,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   id) and `$LOG` (the launch's log: the newest log in
   `$HOME/Library/Logs/wrappa/$APP_ID/` that `prepare` didn't write).
 - **A case's handlers**: `case.json`'s `rules-script` places rules scripts
-  in the case's copy, as under "Handlers in a Wrappfile", below, its
+  in the case's copy, as under "Handlers in a `.wap` file", below, its
   placeholders replaced; and `$HANDLER` is the test handler's path. Once
   it has run, no process may be left running from `$WORK` (its app's
   handlers included); any found is killed.
@@ -389,14 +389,14 @@ pending.
     it: a case's `case.json` `rules`, `{"bin/fonts": "rules.json"}`, places
     the program at that path in the case's copy, the rules beside it as
     `bin/fonts.rules.json` (`wrappa-test-handler rules <file>` reads one
-    given). Under "Handlers in a Wrappfile", below.
+    given). Under "Handlers in a `.wap` file", below.
   - **its kit mode** (no transcript or rules beside it) serves the kit types
     in `Tests/WrappaTestHandlerTypes/` (instructions in `KitTypes.swift`, the other extension points in `KitProviders.swift`) as one
     `WrappaHandlerProgram`.
-  - `$HANDLER`, in a Wrappfile, a `.wrappfile` or a `.json` file of the
+  - `$HANDLER`, in a `.wap` file, a `.wap` or a `.json` file of the
     case's, is replaced by its path, as `$HELPER` is; a case that writes it
     runs in a copy of itself, and its `allow-paths` must cover it. A
-    Wrappfile registering `$HANDLER` registers its kit mode.
+    `.wap` file registering `$HANDLER` registers its kit mode.
 - **`/bin/sh` scripts** in a case's folder, using nothing but the shell, so
   a handler is shown to work on a Mac without Xcode's tools. No case's
   handler is run by `python3`, `swift` or anything else the developer
@@ -526,9 +526,9 @@ test's holding empty `tree/` and `temp/`, is replaced in it.
 - **`exit-status`**: as a program, once the exchange is played, it must
   exit with this (`"0"`, or `"signal <n>"`).
 
-## Handlers in a Wrappfile
+## Handlers in a `.wap` file
 
-A `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case whose Wrappfile
+A `plan/`, `lint/`, `fmt/`, `build/` or `launch/` case whose `.wap` file
 registers an executable handler (M5b's and M5c's `code-*` cases): a code
 instruction's program, asked by the planner as it would be by a person's
 build, and in a build or a launch sent its work. One with `$HANDLER`,
@@ -638,7 +638,7 @@ work.
 Checked once the case has run, and the `Wrappa`'s handlers are ended:
 
 - the case's expected file (`plan.json`, `error.json`, `diagnostics.json`,
-  `expected.wrappfile`), as the area says;
+  `expected.wap`), as the area says;
 - **`log.json`**, if there is one: the entries given to
   `Configuration.log`, as `handlers/` checks them (a handler's standard
   error is a line each in the `handlers` category);
@@ -656,9 +656,9 @@ Checked once the case has run, and the `Wrappa`'s handlers are ended:
 
 M6b's: a core module's machinery, tested with **`testcore`**, a core module
 only tests have (docs/implementation-notes.md § "Testing core modules"),
-its Wrappfile `Tests/CoreModules/testcore/testcore.wrappfile`, its
+its `.wap` file `Tests/CoreModules/testcore/testcore.wap`, its
 handlers `Tests/WrappaTestcoreHandlers/`, all registered at `./Handlers/`.
-A `lint/`, `plan/`, `build/` or `launch/` case's `Wrappfile` imports it
+A `lint/`, `plan/`, `build/` or `launch/` case's `app.wap` imports it
 with `USE testcore`.
 
 - **`request`'s `core-modules`**: the core modules the caller gives
@@ -828,7 +828,7 @@ M6e's: the wine core module at build, `Modules/wine/`
   (`Library/Caches/wrappa/wine/<id>/`), its `prefix` a folder, as
   `FolderImaging` lays it, with `.prefix.folder-imaging.json` beside it
   while it's attached, so a case checks the session was closed by that
-  file's absence. Their `check` (made by the case's `Wrappfile` with
+  file's absence. Their `check` (made by the case's `app.wap` with
   `ADD $CASE_DIR/check …`, so the build is given `allow-paths:
   ["$CASE_DIR"]`) logs to `check.log` beside the prefix, and also has
   `grep:<file>:<text>`, how many of a prefix file's lines hold the text,
@@ -940,7 +940,7 @@ for the cross-check, where Nix is installed.
 
 ## `lint/`
 
-A `Wrappfile` (and any modules), a `case.json` with a `request` as `plan/`'s,
+An `app.wap` (and any modules), a `case.json` with a `request` as `plan/`'s,
 and `diagnostics.json`, what `wrappa lint` reports:
 
 ```json
@@ -951,18 +951,18 @@ and `diagnostics.json`, what `wrappa lint` reports:
 Compared as a subset, so arrays are exact: every error is listed, in line
 order, as the report orders them. `warnings` left out isn't compared, nor is
 `unchecked`, the uses lint couldn't check (`LintReport.unchecked`), each
-`{"keyword", "reason", "at"}`. A case whose Wrappfile registers a handler is
-under "Handlers in a Wrappfile", above.
+`{"keyword", "reason", "at"}`. A case whose `.wap` file registers a handler is
+under "Handlers in a `.wap` file", above.
 
 ## `fmt/`
 
-An `input.wrappfile` and the `expected.wrappfile` `wrappa fmt` writes from it,
-compared exactly. Formatting `expected.wrappfile` must leave it as it is, and
+An `input.wap` and the `expected.wap` `wrappa fmt` writes from it,
+compared exactly. Formatting `expected.wap` must leave it as it is, and
 neither may give a note, unless the case has `notes.json`: the notes both
 give, as a subset (`[{"check": "signature-unknown", "at": {"line": 4}}]`).
 
 A case with a `request` (its `allow-paths`, as `--allow-path` gives them)
 runs in a copy of itself, its handlers placed as under "Handlers in a
-Wrappfile", above, and is formatted as the file at its path in the copy
+`.wap` file", above, and is formatted as the file at its path in the copy
 (`format(_:file:access:)` given the full path as `file`), so a relative
 path in it, a module's or a program's, is read from the copy.

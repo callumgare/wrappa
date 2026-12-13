@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"Signing\" - a file in the tree that's already signed is signed again, unless signed ad hoc with exactly the entitlements it would be given",
-    "docs/cli.md § \"Signing\" - with the entitlements the Wrappfile's APPs add up to, and none it doesn't name"
+    "docs/cli.md § \"Signing\" - with the entitlements the .wap file's APPs add up to, and none it doesn't name"
   ],
   "about": "A program signed ad hoc with an entitlement the app isn't given is signed again, without it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

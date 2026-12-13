@@ -4,7 +4,7 @@ import WrappaExtensionKit
 /// `wrappa-test-handler`'s rules mode: a handler that answers each request by the first
 /// rule it matches, whatever came before it, so a case doesn't depend on how many
 /// processes wrappa uses or in what order it asks (Tests/Fixtures/README.md, under
-/// "Handlers in a Wrappfile"). A rules file is a JSON list, each rule an object:
+/// "Handlers in a `.wap` file"). A rules file is a JSON list, each rule an object:
 ///
 /// - `when`: a pattern a request must match, as a subset (`$any`, `$absent`, `$matches`);
 /// - `answer`: the response's own properties (`type` and `id` are added), such as

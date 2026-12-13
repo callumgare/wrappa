@@ -1,7 +1,7 @@
 import Foundation
 import Testing
 
-/// A folder of Wrappfiles for `wrappa fmt` to work on, removed after the test.
+/// A folder of `.wap` files for `wrappa fmt` to work on, removed after the test.
 private struct Folder {
   let url = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-fmt-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -31,27 +31,29 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
   @Test func formatsAFileInPlace() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("Wrappfile", unformatted)
-    let ran = try runWrappa(["fmt", "Wrappfile"], in: folder.url)
+    try folder.write("app.wap", unformatted)
+    let ran = try runWrappa(["fmt", "app.wap"], in: folder.url)
     #expect(ran.status == 0, "\(ran.errorOutput)")
-    #expect(try folder.read("Wrappfile") == formatted)
+    #expect(try folder.read("app.wap") == formatted)
   }
 
   /// @see docs/cli.md § "wrappa fmt" - a folder searched, with the folders inside it, for
-  /// files named `Wrappfile` or ending in `.wrappfile`.
-  @Test func searchesAFolderForWrappfiles() throws {
+  /// files ending in `.wap`.
+  @Test func searchesAFolderForWapFiles() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("Wrappfile", unformatted)
-    try folder.write("modules/tools.wrappfile", unformatted)
+    try folder.write("app.wap", unformatted)
+    try folder.write("modules/tools.wap", unformatted)
     try folder.write("notes.txt", unformatted)
-    try folder.write(".hidden/Wrappfile", unformatted)
+    try folder.write("app", unformatted)
+    try folder.write(".hidden/app.wap", unformatted)
     let ran = try runWrappa(["fmt", "."], in: folder.url)
     #expect(ran.status == 0, "\(ran.errorOutput)")
-    #expect(try folder.read("Wrappfile") == formatted)
-    #expect(try folder.read("modules/tools.wrappfile") == formatted)
+    #expect(try folder.read("app.wap") == formatted)
+    #expect(try folder.read("modules/tools.wap") == formatted)
     #expect(try folder.read("notes.txt") == unformatted)
-    #expect(try folder.read(".hidden/Wrappfile") == unformatted)
+    #expect(try folder.read("app") == unformatted)
+    #expect(try folder.read(".hidden/app.wap") == unformatted)
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 1 for `fmt --check` finding a file
@@ -59,20 +61,20 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
   @Test func checkNamesEachUnformattedFileAndFails() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("Wrappfile", formatted)
-    try folder.write("modules/tools.wrappfile", unformatted)
+    try folder.write("app.wap", formatted)
+    try folder.write("modules/tools.wap", unformatted)
     let ran = try runWrappa(["fmt", "--check", "."], in: folder.url)
     #expect(ran.status == 1)
-    #expect(ran.output == "modules/tools.wrappfile\n")
-    #expect(try folder.read("modules/tools.wrappfile") == unformatted)
+    #expect(ran.output == "modules/tools.wap\n")
+    #expect(try folder.read("modules/tools.wap") == unformatted)
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - 0 when it succeeded.
   @Test func checkPassesWhenEveryFileIsFormatted() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("Wrappfile", formatted)
-    let ran = try runWrappa(["fmt", "--check", "Wrappfile"], in: folder.url)
+    try folder.write("app.wap", formatted)
+    let ran = try runWrappa(["fmt", "--check", "app.wap"], in: folder.url)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output.isEmpty)
   }
@@ -81,31 +83,31 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
   @Test func aFileThatDoesntParseFailsAndTheRestAreFormatted() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("a.wrappfile", "STAGE a\n")
-    try folder.write("b.wrappfile", unformatted)
+    try folder.write("a.wap", "STAGE a\n")
+    try folder.write("b.wap", unformatted)
     let ran = try runWrappa(["fmt", "."], in: folder.url)
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.hasPrefix("a.wrappfile:1:1: error: "), "\(ran.errorOutput)")
-    #expect(try folder.read("a.wrappfile") == "STAGE a\n")
-    #expect(try folder.read("b.wrappfile") == formatted)
+    #expect(ran.errorOutput.hasPrefix("a.wap:1:1: error: "), "\(ran.errorOutput)")
+    #expect(try folder.read("a.wap") == "STAGE a\n")
+    #expect(try folder.read("b.wap") == formatted)
   }
 
-  @Test func aLinkedWrappfileIsWrittenThroughAndKept() throws {
+  @Test func aLinkedWapFileIsWrittenThroughAndKept() throws {
     let folder = Folder()
     defer { folder.remove() }
     try folder.write("real/source.txt", unformatted)
     try FileManager.default.createSymbolicLink(
-      at: folder.url.appending(path: "Wrappfile"),
+      at: folder.url.appending(path: "app.wap"),
       withDestinationURL: folder.url.appending(path: "real/source.txt"))
     try FileManager.default.createDirectory(
       at: folder.url.appending(path: "sub"), withIntermediateDirectories: true)
     try FileManager.default.createSymbolicLink(
-      atPath: folder.url.appending(path: "sub/tools.wrappfile").path(percentEncoded: false),
+      atPath: folder.url.appending(path: "sub/tools.wap").path(percentEncoded: false),
       withDestinationPath: "../real/source.txt")
     let ran = try runWrappa(["fmt", "."], in: folder.url)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(try folder.read("real/source.txt") == formatted)
-    for link in ["Wrappfile", "sub/tools.wrappfile"] {
+    for link in ["app.wap", "sub/tools.wap"] {
       let path = folder.url.appending(path: link).path(percentEncoded: false)
       #expect((try? FileManager.default.destinationOfSymbolicLink(atPath: path)) != nil)
     }
@@ -116,11 +118,11 @@ private let formatted = "STAGE a\n  RUN echo a\nEND\n"
   @Test func aMissingPathFailsAndTheRestAreFormatted() throws {
     let folder = Folder()
     defer { folder.remove() }
-    try folder.write("good.wrappfile", unformatted)
-    let ran = try runWrappa(["fmt", "nope", "good.wrappfile"], in: folder.url)
+    try folder.write("good.wap", unformatted)
+    let ran = try runWrappa(["fmt", "nope", "good.wap"], in: folder.url)
     #expect(ran.status == 1)
     #expect(ran.errorOutput.contains("nope"))
-    #expect(try folder.read("good.wrappfile") == formatted)
+    #expect(try folder.read("good.wap") == formatted)
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong.

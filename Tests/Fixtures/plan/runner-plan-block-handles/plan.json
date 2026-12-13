@@ -12,7 +12,7 @@
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "handler": null,
               "statements": [
                 {
@@ -42,7 +42,7 @@
               ]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 7}
+          "at": {"file": "app.wap", "line": 7}
         },
         {
           "keyword": "RUN",
@@ -50,7 +50,7 @@
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "handler": null,
               "statements": [
                 {
@@ -80,7 +80,7 @@
               ]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 8}
+          "at": {"file": "app.wap", "line": 8}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

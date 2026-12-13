@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a signal in an IF branch not taken, or in a stage the target doesn't need, isn't in the plan; an ON with its watcher written in place is unnamed, and isn't in the plan",
+    "docs/wrapp/states-and-signals.md § \"Its signals\" - a signal in an IF branch not taken, or in a stage the target doesn't need, isn't in the plan; an ON with its watcher written in place is unnamed, and isn't in the plan",
     "docs/building/planning.md § \"Its schema\" - signals are in the order each was first declared along the run order; an ON's watcher written in place isn't among them"
   ],
   "about": "The plan's signals are the top-level one and the target's, in run order: not one in an IF branch this Mac doesn't take, one in a stage the target doesn't need, nor the unnamed signal of an ON with its watcher in place.",

@@ -9,11 +9,11 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["wine setup.exe"]}],
-          "rewritten-by": ["Wrappfile:5"],
+          "rewritten-by": ["app.wap:5"],
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "handler": null,
               "statements": [
                 {
@@ -33,7 +33,7 @@
               ]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 7}
+          "at": {"file": "app.wap", "line": 7}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

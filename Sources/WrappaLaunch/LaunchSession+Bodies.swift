@@ -5,13 +5,13 @@ import WrappaValues
 
 // A launch's `ON` bodies, run beside the steps one trigger at a time, and how a launch
 // fails beside its steps and ends (split from LaunchSession+Signals.swift).
-// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
-// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
+// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 extension LaunchSession {
   // MARK: Bodies
 
   /// Runs the bodies of the `ON`s that heard a trigger, one at a time, in order, beside
-  /// the steps (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// the steps (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   func runBodies() {
     guard signals.bodyRunner == nil, !signals.queue.isEmpty, quitSignal == nil,
       sideFailure == nil
@@ -24,7 +24,7 @@ extension LaunchSession {
   /// Each body yields once it's done, so a body that runs nothing that waits (a `TRIGGER`
   /// of its own signal, which loops, as a launch allows) never holds the launch: a quit,
   /// the watchers and the main steps get their turn between its passes.
-  /// docs/wrappfile/states-and-signals.md § "Signals" - neither limit applies to a launch
+  /// docs/wrapp/states-and-signals.md § "Signals" - neither limit applies to a launch
   func drainBodies() async {
     while quitSignal == nil, sideFailure == nil, !signals.queue.isEmpty {
       let next = signals.queue.removeFirst()
@@ -46,7 +46,7 @@ extension LaunchSession {
       log?.line("\(listener.node.named) heard its trigger: running its body")
       _ = try await run(listener.node.body)
     } catch {
-      // docs/wrappfile/states-and-signals.md § "Where `ON` can be written" - a step that
+      // docs/wrapp/states-and-signals.md § "Where `ON` can be written" - a step that
       // fails in a body fails the launch, unless it's in a TRY in the body.
       if quitSignal == nil { failLaunch(error) }
     }
@@ -56,7 +56,7 @@ extension LaunchSession {
   /// running as it ends, and what their bodies trigger in turn. Triggers after that, and
   /// other signals', aren't waited for. A step in a body doesn't wait: bodies run one at
   /// a time, so those come after its own
-  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/states-and-signals.md § "Watching a process").
   func waitForBodies(of keys: Set<String>) async {
     guard Self.strand == 0, !keys.isEmpty else { return }
     var roots = Set(signals.queue.filter { keys.contains($0.key) }.map(\.root))
@@ -86,7 +86,7 @@ extension LaunchSession {
   /// any longer, and the steps running (the main one, and a body's) are ended whole. What
   /// `START` started is stopped at the launch's end, newest first, each ended before the
   /// next, as at a build's failed step
-  /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  /// (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   func fail(_ failure: LaunchFailure) {
     guard sideFailure == nil else { return }
     sideFailure = failure
@@ -98,7 +98,7 @@ extension LaunchSession {
   /// The launch's end, however it ends: triggers waiting are dropped, an `ON` body running
   /// is left to finish (its step ended first if the launch failed), its signals working
   /// for it, and what's still alive is stopped, newest first, each ended before the next
-  /// is stopped (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  /// is stopped (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   func endTheLaunch(failure: LaunchFailure?) async {
     signals.queue = []
     signals.closing = true
@@ -107,7 +107,7 @@ extension LaunchSession {
     signals.ended = true
     signals.polling?.cancel()
     signals.polling = nil
-    // docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - what's alive is
+    // docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block" - what's alive is
     // stopped or removed, newest first, each ended before the next.
     while !alive.isEmpty || !mounted.isEmpty {
       if let mount = mounted.last, mount.step > (alive.last?.step ?? -1) {

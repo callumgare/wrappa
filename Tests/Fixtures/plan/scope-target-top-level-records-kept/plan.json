@@ -9,7 +9,7 @@
     {
       "name": "s",
       "from": null,
-      "statements": [{"keyword": "APP", "when": "planned"}, {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 8}}]
+      "statements": [{"keyword": "APP", "when": "planned"}, {"keyword": "RUN", "at": {"file": "app.wap", "line": 8}}]
     }
   ],
   "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "top"}]}}

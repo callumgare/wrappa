@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Names and `AS`\"",
+    "docs/wrapp/syntax.md § \"Names and `AS`\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "An AS <name> on a line whose instruction makes nothing to name is an error; RUN takes no AS, so its as is the shell's word.",

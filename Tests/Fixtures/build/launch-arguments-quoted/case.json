@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
     "docs/app-runtime.md § \"Launching\""
   ],
   "about": "A LAUNCH's arguments are words: a quoted one with a space is one argument, and a doubled quote is a quote.",

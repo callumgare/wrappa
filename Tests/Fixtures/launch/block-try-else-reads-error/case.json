@@ -1,11 +1,11 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped and its ELSE runs, in place of the launch failing",
-    "docs/wrappfile/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}: step, exit-code and message",
-    "docs/wrappfile/value-expressions.md § \"The failure a `TRY` reads\"",
+    "docs/wrapp/instructions.md § \"TRY\" - if a step in it fails, the rest of the body is skipped and its ELSE runs, in place of the launch failing",
+    "docs/wrapp/instructions.md § \"TRY\" - ELSE reads the failure as ${error.<field>}: step, exit-code and message",
+    "docs/wrapp/value-expressions.md § \"The failure a `TRY` reads\"",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose steps all ran: 0"
   ],
-  "about": "A TRY whose first RUN exits 4: the rest of its body is skipped, its ELSE reads error.step as Wrappfile:5, error.exit-code as 4 and a message, and the launch goes on to the step after the TRY, exiting 0.",
+  "about": "A TRY whose first RUN exits 4: the rest of its body is skipped, its ELSE reads error.step as app.wap:5, error.exit-code as 4 and a message, and the launch goes on to the step after the TRY, exiting 0.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, newest first, each ended before the next is stopped: when a step fails",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, newest first, each ended before the next is stopped: when a step fails",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status"
   ],
   "about": "A step fails while two started processes are alive: they're stopped newest first, the older only once the newer, which takes half a second to end, has ended, and the launcher exits with the step's status.",

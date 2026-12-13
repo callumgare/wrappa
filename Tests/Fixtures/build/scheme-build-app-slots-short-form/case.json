@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its short form where a path in the app is taken: ADD's destination, a mount's target, the program LAUNCH starts",
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its short form where a path in the app is taken: ADD's destination, a mount's target, the program LAUNCH starts",
     "docs/extensions/extension-points.md § \"Resolving\" - --to gives a path with no scheme: a path in the app, so the scheme is taken where a path in the app is"
   ],
   "about": "The wine scheme's short form, written where a path in the app is taken: ADD's destination, a bind mount's target (where the RUN finds the file), and the program LAUNCH starts, each the same path in the app.",

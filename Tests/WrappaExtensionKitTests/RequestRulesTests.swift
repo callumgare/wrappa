@@ -44,7 +44,7 @@ import Testing
     #expect(try #require(RequestURL("https://example.com/a/%62")).isAtOrBeneath(base))
   }
 
-  /// @see docs/wrappfile/instructions.md § "ADD" - a download's name is its URL's last
+  /// @see docs/wrapp/instructions.md § "ADD" - a download's name is its URL's last
   /// segment, percent-decoded; one ending in `/` has none.
   @Test func aDownloadsName() {
     #expect(RequestURL.name(of: "https://example.com/dl/drift%20v2.zip") == "drift v2.zip")

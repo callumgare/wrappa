@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/execution-model.md § \"Without one\" - reading something declared below is an error lint reports, whether or not a target is given",
-    "docs/wrappfile/blocks-and-scope.md § \"The top level\""
+    "docs/wrapp/blocks-and-scope.md § \"The top level\""
   ],
   "about": "Without a target, a stage the top level adds from runs at that ADD, so reading a top-level CONST declared below the ADD fails the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

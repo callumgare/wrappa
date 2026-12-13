@@ -45,7 +45,7 @@ struct TestSignatures: SignatureLookup {
 }
 
 func parse(_ text: String) -> SyntaxTree {
-  Parser.parse(text, file: "Wrappfile", signatures: TestSignatures())
+  Parser.parse(text, file: "app.wap", signatures: TestSignatures())
 }
 
 /// The only node of a one-line file, which must parse without problems.
@@ -86,5 +86,5 @@ func rawText(_ node: Node) -> String? {
 }
 
 func location(_ line: Int, _ column: Int) -> WrappaSyntax.SourceLocation {
-  WrappaSyntax.SourceLocation(file: "Wrappfile", line: line, column: column)
+  WrappaSyntax.SourceLocation(file: "app.wap", line: line, column: column)
 }

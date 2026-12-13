@@ -4,22 +4,22 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A Wrappfile read for planning: the one built, or a module it imports
+/// A `.wap` file read for planning: the one built, or a module it imports
 /// (docs/modules/overview.md § "Importing").
 struct LoadedFile {
   /// The file, its real path.
   var url: URL
-  /// Its path as `at.file` gives it: from the folder of the Wrappfile the build was given
+  /// Its path as `at.file` gives it: from the folder of the `.wap` file the build was given
   /// (docs/building/planning.md § "Its schema").
   var name: String
   var tree: SyntaxTree
   var bound = BoundTree(nodes: [], problems: [], warnings: [], unchecked: [])
-  /// Whether it's imported, rather than the Wrappfile built.
+  /// Whether it's imported, rather than the `.wap` file built.
   var isModule: Bool
   /// The module each `USE` in it imports, by the `USE`'s location; a `USE` whose module
   /// couldn't be read has none.
   var imports: [SourceLocation: Int] = [:]
-  /// What its stages and their names may be written in front of, as the built Wrappfile
+  /// What its stages and their names may be written in front of, as the built `.wap` file
   /// names them, one for each chain of imports: `""` for that file, `engine::` for a module
   /// it imports as `engine`, `wine::engine::` for one wine imports.
   var prefixes: [String] = []
@@ -29,7 +29,7 @@ struct LoadedFile {
   /// What its stages are shown with: the shortest of its names, the first in order among
   /// those as short, whatever order its imports were read in
   /// (docs/building/planning.md § "Its schema" - a module's stage through the module's
-  /// name as the target's Wrappfile calls it).
+  /// name as the target's `.wap` file calls it).
   var prefix: String {
     prefixes.min { ($0.count, $0) < ($1.count, $1) } ?? ""
   }
@@ -47,11 +47,11 @@ struct LoadedFile {
   }
 
   /// The folder a relative path written in it is in: a module's own
-  /// (docs/wrappfile/paths.md § "Paths without a scheme").
+  /// (docs/wrapp/paths.md § "Paths without a scheme").
   var folder: URL { url.deletingLastPathComponent() }
 }
 
-/// The Wrappfile built and every module it imports, directly or through others, each read
+/// The `.wap` file built and every module it imports, directly or through others, each read
 /// once, parsed and bound: the built one first.
 struct Program {
   var files: [LoadedFile] = []
@@ -67,19 +67,19 @@ struct Program {
   /// name imports (docs/modules/overview.md § "Core modules").
   var cores: [String: CoreModuleText] = [:]
 
-  /// Reads the Wrappfile built, at a path whose folder `at.file` is written from, and the
+  /// Reads the `.wap` file built, at a path whose folder `at.file` is written from, and the
   /// modules it imports, on a stack deep enough for a chain of them as long as wrappa reads
   /// (`Binder.deepest`); then the names each module is known by.
   static func load(
-    _ wrappfile: URL, text: String, access: Access, code: CodeSignatures = CodeSignatures(),
+    _ wapFile: URL, text: String, access: Access, code: CodeSignatures = CodeSignatures(),
     cores: [String: CoreModuleText] = [:]
   ) -> Program {
     DeepStack.run {
-      var program = Program(access: access, root: wrappfile.deletingLastPathComponent())
+      var program = Program(access: access, root: wapFile.deletingLastPathComponent())
       program.code = code
       program.cores = cores
       _ = program.load(
-        Access.realPath(wrappfile), name: wrappfile.lastPathComponent, text: text,
+        Access.realPath(wapFile), name: wapFile.lastPathComponent, text: text,
         isModule: false, stack: [])
       program.nameModules()
       return program
@@ -166,6 +166,18 @@ struct Program {
     let loaded = files.firstIndex { $0.url == real }
     var data: Data?
     if loaded == nil {
+      // docs/modules/overview.md § "Importing" - a `USE` names a file, never a folder.
+      var isFolder: ObjCBool = false
+      if FileManager.default.fileExists(
+        atPath: full.path(percentEncoded: false), isDirectory: &isFolder), isFolder.boolValue
+      {
+        problems.append(
+          Problem(
+            check: "not-a-file",
+            message: "the module \(shown) is a folder: a USE names a module's file",
+            location: word.location))
+        return nil
+      }
       data = try? Data(contentsOf: full)
       guard data != nil else {
         problems.append(
@@ -198,7 +210,7 @@ struct Program {
     return index
   }
 
-  /// A core module, by its name: its Wrappfile, compiled into the program using wrappa,
+  /// A core module, by its name: its `.wap` file, compiled into the program using wrappa,
   /// read once, whatever imports it. It's taken by its name alone: never `DIRECTLY`, nor
   /// pinned with `--checksum`, as it's part of wrappa
   /// (docs/modules/overview.md § "Core modules").
@@ -220,7 +232,7 @@ struct Program {
       return nil
     }
     guard let module = cores[name.lowercased()] else {
-      let file = name.contains("/") || name.lowercased().hasSuffix(".wrappfile")
+      let file = name.contains("/") || name.lowercased().hasSuffix(".wap")
       problems.append(
         Problem(
           check: "unknown-module",
@@ -241,7 +253,7 @@ struct Program {
       return nil
     }
     if let loaded = files.firstIndex(where: { $0.url == url }) { return loaded }
-    return load(url, name: module.name, text: module.wrappfile, isModule: true, stack: stack)
+    return load(url, name: module.name, text: module.fileText, isModule: true, stack: stack)
   }
 
   /// Whether a `USE`'s word names a file, rather than a core module.
@@ -249,7 +261,7 @@ struct Program {
     path.hasPrefix("./") || path.hasPrefix("../") || path.hasPrefix("/")
   }
 
-  /// The names each module is known by from the Wrappfile built, through each chain of
+  /// The names each module is known by from the `.wap` file built, through each chain of
   /// `USE`s that imports it (`wine::eng::`, `eng::`), as names nest
   /// (docs/modules/overview.md § "Its namespace"). A few per module are enough to name it.
   private mutating func nameModules() {
@@ -273,7 +285,7 @@ struct Program {
     }
   }
 
-  /// A module's path as `at.file` writes it: from the built Wrappfile's folder, or in full
+  /// A module's path as `at.file` writes it: from the built `.wap` file's folder, or in full
   /// when it's outside it.
   private func displayName(of url: URL) -> String {
     let folder = root.standardizedFileURL.path(percentEncoded: false)
@@ -315,7 +327,7 @@ struct Program {
   }
 
   /// The name a `USE` gives its module: `AS <name>`, or its file's name without a
-  /// `.wrappfile` suffix; nil for one imported `DIRECTLY`, or a file name that makes no
+  /// `.wap` suffix; nil for one imported `DIRECTLY`, or a file name that makes no
   /// name (docs/modules/overview.md § "Its name").
   /// Its file's name is the path as written, not where a link leads.
   static func moduleName(of use: Node) -> String? {
@@ -325,14 +337,13 @@ struct Program {
     return fileModuleName(URL(fileURLWithPath: path).lastPathComponent)
   }
 
-  /// A file's name as a module's: without a `.wrappfile` suffix, in any case; nil for a
-  /// file named just `Wrappfile`, or a name that breaks the rule for stage names or is
-  /// `app`, which must be given a name with `AS`.
+  /// A file's name as a module's: without a `.wap` suffix, in any case, or the whole
+  /// name when it has none; nil for a name that breaks the rule for stage names
+  /// (`2d`) or is `app`, which must be given a name with `AS`.
   static func fileModuleName(_ file: String) -> String? {
     var name = file
-    if name.lowercased().hasSuffix(".wrappfile") { name.removeLast(".wrappfile".count) }
-    guard name.lowercased() != "wrappfile", name.lowercased() != "app",
-      NameRule.stage.allows(name)
+    if name.lowercased().hasSuffix(".wap") { name.removeLast(".wap".count) }
+    guard name.lowercased() != "app", NameRule.stage.allows(name)
     else { return nil }
     return name.lowercased()
   }
@@ -357,7 +368,7 @@ extension Program {
         Problem(
           check: "not-written-out",
           message: "a module's path is written out, never worked out from a value (${…}), "
-            + "as its module is read before the Wrappfile runs",
+            + "as its module is read before the .wap file runs",
           location: word.location))
       return nil
     }

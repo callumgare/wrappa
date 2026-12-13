@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - a launch's path read from a state its ON sets, known only when reached, is resolved by a registered scheme when it's reached",
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - a launch's path read from a state its ON sets, known only when reached, is resolved by a registered scheme when it's reached",
     "docs/extensions/extension-protocol.md § \"At launch\" - a path scheme's resolve is sent in launch for a path only a launch knows, one read from a state a launch's ON sets",
     "docs/extensions/extension-protocol.md § \"Resolving\" - it answers with a path as if written where the original was; another scheme's resolves in turn"
   ],

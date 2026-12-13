@@ -51,7 +51,7 @@ import WrappaTestSupport
     #expect(
       expected
         == .object([
-          "wrappfile": .string(trimmed + "/Wrappfile"),
+          "file": .string(trimmed + "/app.wap"),
           "home": .string("/Users/someone/Library"),
         ]))
   }

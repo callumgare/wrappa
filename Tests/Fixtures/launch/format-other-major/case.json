@@ -2,7 +2,7 @@
   "cites": [
     "docs/app-runtime.md § \"Before the first step\" - it fails the launch if launch.json is of a format's major it doesn't know, naming it",
     "docs/building/planning.md § \"Its schema\" - the launcher refuses a launch of a major it doesn't know, naming it",
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - a launch of a format's major it doesn't know fails, shown in the error window and the log, and the launcher exits with 1"
+    "docs/wrapp/instructions.md § \"LAUNCH\" - a launch of a format's major it doesn't know fails, shown in the error window and the log, and the launcher exits with 1"
   ],
   "about": "A launch.json of format wrappa-plan/2 is refused before anything starts: the error window and the log name the format, the program never runs, and the launcher exits 1.",
   "app-id": "com.example.launch-format-other-major"

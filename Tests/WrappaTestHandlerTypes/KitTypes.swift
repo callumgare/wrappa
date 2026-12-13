@@ -39,7 +39,7 @@ public struct Mark: WrappaInstruction {
   public static let usableIn: Set<Use> = [.build]
   public static let revision: String? = "test-handler-1"
 
-  @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+  @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
   public init() {}
 
@@ -60,7 +60,7 @@ public struct InstallFonts: WrappaInstruction {
 
   @Option(name: "fonts", kind: .list(of: .text)) var fonts: [String]
   @Option(name: "verbose") var verbose = false
-  @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
+  @Argument(name: "destination", kind: .text(.appRelativePath)) var destination: String
 
   /// A font's made-up pin: its first letter's hex digit, 64 times.
   static func pin(_ font: String) -> String {

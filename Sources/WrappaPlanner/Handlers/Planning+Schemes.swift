@@ -29,7 +29,7 @@ private enum Resolution {
 
 // A registered path scheme's paths, resolved while planning, so the plan shows what they
 // mean (docs/extensions/extension-points.md § "Resolving").
-// - docs/wrappfile/paths.md § "Where a path can have a scheme"
+// - docs/wrapp/paths.md § "Where a path can have a scheme"
 // - docs/extensions/extension-protocol.md § "Resolving"
 extension Planning {
   /// How many paths a path may resolve through before it's taken for a chain that never

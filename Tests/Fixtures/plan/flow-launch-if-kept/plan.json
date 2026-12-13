@@ -1,10 +1,10 @@
 {"launch": {"statements": [
-  {"keyword": "IF", "at": {"file": "Wrappfile", "line": 4, "column": 3}, "branches": [
+  {"keyword": "IF", "at": {"file": "app.wap", "line": 4, "column": 3}, "branches": [
     {"condition": {"expression": {"op": "==", "args": [{"read": "platform.arch"}, {"value": "arm64"}]}},
-     "body": [{"keyword": "RUN", "arguments": [{"command": ["Resources/arm64/drift"]}], "at": {"file": "Wrappfile", "line": 5, "column": 5}}]},
+     "body": [{"keyword": "RUN", "arguments": [{"command": ["Resources/arm64/drift"]}], "at": {"file": "app.wap", "line": 5, "column": 5}}]},
     {"condition": {"expression": {"op": "==", "args": [{"read": "platform.arch"}, {"value": "x86_64"}]}},
-     "body": [{"keyword": "RUN", "arguments": [{"command": ["Resources/x86_64/drift"]}], "at": {"file": "Wrappfile", "line": 7, "column": 5}}]},
+     "body": [{"keyword": "RUN", "arguments": [{"command": ["Resources/x86_64/drift"]}], "at": {"file": "app.wap", "line": 7, "column": 5}}]},
     {"condition": null,
-     "body": [{"keyword": "RUN", "arguments": [{"command": ["echo unsupported"]}], "at": {"file": "Wrappfile", "line": 9, "column": 5}}]}
+     "body": [{"keyword": "RUN", "arguments": [{"command": ["echo unsupported"]}], "at": {"file": "app.wap", "line": 9, "column": 5}}]}
   ]}
 ]}}

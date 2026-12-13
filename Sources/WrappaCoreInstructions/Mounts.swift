@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 /// `MOUNT`: places a mount in the tree until its `UNMOUNT`, or its stage's end
-/// (docs/wrappfile/instructions.md § "MOUNT"), written as a word or, after `=`, as an
+/// (docs/wrapp/instructions.md § "MOUNT"), written as a word or, after `=`, as an
 /// object.
 public struct Mount: WrappaInstruction {
   public static let keyword = "MOUNT"
@@ -22,7 +22,7 @@ public struct Mount: WrappaInstruction {
     }
   }
 
-  /// A mount as written, or the problem with it (docs/wrappfile/instructions.md § "RUN").
+  /// A mount as written, or the problem with it (docs/wrapp/instructions.md § "RUN").
   static func spec(_ value: JSONValue, _ core: any CoreStepContext) throws -> MountSpec {
     do {
       return try MountSpec.parse(value)
@@ -33,7 +33,7 @@ public struct Mount: WrappaInstruction {
 }
 
 /// `UNMOUNT`: removes a `MOUNT`'s mount, waiting for nothing
-/// (docs/wrappfile/instructions.md § "UNMOUNT").
+/// (docs/wrapp/instructions.md § "UNMOUNT").
 public struct Unmount: WrappaInstruction {
   public static let keyword = "UNMOUNT"
 

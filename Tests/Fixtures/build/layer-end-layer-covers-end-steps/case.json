@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/building/layers.md § \"Build layers\" - the build's end steps keep one layer, of the finished tree, keyed on the target's last step's key and on the end steps themselves, so a build restored entirely from the cache doesn't run them again",
-    "docs/wrappfile/instructions.md § \"`ON BUILD END`\" - the end steps keep one layer, of the finished tree, keyed on the target's last step's key and their own"
+    "docs/wrapp/instructions.md § \"`ON BUILD END`\" - the end steps keep one layer, of the finished tree, keyed on the target's last step's key and their own"
   ],
   "about": "A build restored entirely restores its end step too; with the end step changed, the target's steps are restored and the end step runs again.",
   "mac": {"arch": "arm64", "macos": "15.4"},
@@ -9,6 +9,6 @@
   "builds": [
     {},
     {},
-    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}
+    {"before": {"copy": {"app.wap": "app-end-step-changed.wap"}}}
   ]
 }

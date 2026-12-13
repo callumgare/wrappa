@@ -1,6 +1,6 @@
 import WrappaSyntax
 
-/// The rules for the names a line defines: docs/wrappfile/syntax.md § "Names' rules".
+/// The rules for the names a line defines: docs/wrapp/syntax.md § "Names' rules".
 enum NameRule {
   /// A stage's or a module's: an ASCII letter, then ASCII letters, digits, `-`, `_` and `.`.
   case stage
@@ -31,7 +31,7 @@ extension Binder {
   /// Reports a name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks
   /// its rule (`bad-name`).
   ///
-  /// docs/wrappfile/syntax.md § "Names' rules"
+  /// docs/wrapp/syntax.md § "Names' rules"
   mutating func checkName(of node: Node, keyword: Keyword) {
     let defined: (Word, NameRule)?
     switch keyword.name {
@@ -41,7 +41,7 @@ extension Binder {
     default: defined = nil
     }
     guard let (word, rule) = defined, let name = word.literal else { return }
-    // docs/wrappfile/syntax.md § "Names' rules" - a module's name can't be app.
+    // docs/wrapp/syntax.md § "Names' rules" - a module's name can't be app.
     if keyword.name == "USE" && name.lowercased() == "app" {
       report("bad-name", "a module can't be named app", at: word.location)
       return

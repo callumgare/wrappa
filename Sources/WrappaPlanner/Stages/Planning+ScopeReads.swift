@@ -2,11 +2,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // The scope check's declarations and reads.
-// - docs/wrappfile/blocks-and-scope.md § "Finding a name"
+// - docs/wrapp/blocks-and-scope.md § "Finding a name"
 // - docs/cli.md § "What it checks"
 extension Planning {
   /// Declares a name: one what's there already has, for another declaration, is
-  /// declared twice (docs/wrappfile/blocks-and-scope.md § "Finding a name").
+  /// declared twice (docs/wrapp/blocks-and-scope.md § "Finding a name").
   mutating func declare(
     _ key: String, file: Int, at location: SourceLocation, names: inout NameTable, what: String
   ) {

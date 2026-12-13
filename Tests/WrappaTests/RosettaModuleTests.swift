@@ -66,13 +66,13 @@ import WrappaTestSupport
     APP --default-id=com.example.rosetta-real-check
     ROSETTA::REQUIRE
     LAUNCH /usr/bin/true
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     var configuration = Configuration(
       coreModules: [Rosetta.self], caches: .isolated(at: folder.appending(path: "caches")),
       resourceFolder: try builtProductsFolder())
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration)
-    var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.destination = .init(folder.appending(path: "Out/Built.app"))
     _ = try await wrappa.startBuild(request).result
     await wrappa.endHandlers()

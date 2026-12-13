@@ -54,7 +54,7 @@ extension Planning {
 
   /// What a use given `--monitor-process` arms with its process, checked: what its
   /// --monitor-process names, armed with the process while it runs, as a RUN's are.
-  /// - docs/wrappfile/states-and-signals.md § "Arming a signal"
+  /// - docs/wrapp/states-and-signals.md § "Arming a signal"
   mutating func codeProcessSignals(
     _ node: BoundNode, values: CodeUseValues, useName: String, at: SourceLocation
   ) async -> CodeProcessSignals {

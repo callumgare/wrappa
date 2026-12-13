@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
-    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a FILE's path is text, the path it watches as a plan writes a path: in the app, from its Contents/"
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
+    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a FILE's path is text, the path it watches as a plan writes a path: in the app, from its Contents/"
   ],
   "about": "A FILE signal's path written with a registered scheme, flags://done.flag, is resolved when planned to Resources/done.flag, which it watches: it triggers once a step makes that file, its data the resolved path.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

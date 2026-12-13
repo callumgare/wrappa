@@ -29,7 +29,7 @@ public struct PlannedStore: Sendable, Hashable {
   }
 
   /// What decides its folder: its retention, sharing and key
-  /// (docs/wrappfile/stores.md § "Stores" - two declarations of one store).
+  /// (docs/wrapp/stores.md § "Stores" - two declarations of one store).
   var folder: StoreFolder { StoreFolder(retention: retention, sharedBy: sharedBy, key: key) }
 }
 
@@ -70,7 +70,7 @@ struct StorePlanning {
   var byFolder: [StoreFolder: DeclID] = [:]
   /// The stores used, by folder: the names they're used under.
   var used: [StoreFolder: Set<String>] = [:]
-  /// The stores the launch reads (docs/wrappfile/stores.md § "At launch").
+  /// The stores the launch reads (docs/wrapp/stores.md § "At launch").
   var readByLaunch: Set<StoreFolder> = []
   var next = 0
   /// A store a custom instruction's body returns, by the expansion returning it.
@@ -78,8 +78,8 @@ struct StorePlanning {
 }
 
 // `STORE`, `LOCK` and `RETURN STORE` along the run order, and the stores steps reach.
-// - docs/wrappfile/stores.md § "Stores"
-// - docs/wrappfile/instructions.md § "STORE", § "LOCK"
+// - docs/wrapp/stores.md § "Stores"
+// - docs/wrapp/instructions.md § "STORE", § "LOCK"
 extension Planning {
   /// `STORE <name> …`: declared for what's below it.
   mutating func planStore(_ node: BoundNode) {
@@ -99,7 +99,7 @@ extension Planning {
   }
 
   /// `RETURN STORE …` in a custom instruction's body: declared where the use's `AS` names
-  /// it (docs/wrappfile/stores.md § "A returned store").
+  /// it (docs/wrapp/stores.md § "A returned store").
   mutating func planReturnedStore(_ node: BoundNode) {
     let id = declID(node.syntax.location)
     // Its name is the caller's, given when the use's expansion ends; until then it's the
@@ -108,7 +108,7 @@ extension Planning {
     stores.returned[expansion.id] = NameEntry(id: id)
   }
 
-  /// `LOCK <name> …` (docs/wrappfile/instructions.md § "LOCK").
+  /// `LOCK <name> …` (docs/wrapp/instructions.md § "LOCK").
   mutating func planLock(_ node: BoundNode) {
     guard let name = Self.name(of: node.syntax) else { return }
     if isDeclared("lock", name) {
@@ -153,7 +153,7 @@ extension Planning {
       }
       return (StoreKey.onDisk(name), false)
     }
-    // docs/wrappfile/stores.md § "Stores" - known when the build is planned, never a state.
+    // docs/wrapp/stores.md § "Stores" - known when the build is planned, never a state.
     let evaluated = optionEvaluated(option, .text)
     if case .reached = evaluated {
       problems.append(
@@ -171,7 +171,7 @@ extension Planning {
           location: location))
       return (nil, true)
     }
-    // docs/wrappfile/stores.md § "Stores" - a key shared by key with no `.` warns: a
+    // docs/wrapp/stores.md § "Stores" - a key shared by key with no `.` warns: a
     // reverse-DNS key keeps two apps' from clashing by accident.
     if sharedBy == .key && !key.contains(".") {
       warnings.append(
@@ -207,7 +207,7 @@ extension Planning {
     var (key, given) = storeKey(
       options, name: name, sharedBy: sharedBy, what: what, at: node.location)
     if returned && !given { key = nil }
-    // docs/wrappfile/stores.md § "Stores" - lint warns about one with no --key, naming
+    // docs/wrapp/stores.md § "Stores" - lint warns about one with no --key, naming
     // the key it falls back to, unless it's a session store.
     if !returned && !given && sharedBy == .appBundleID && retention != .session {
       warnings.append(
@@ -215,9 +215,9 @@ extension Planning {
           check: "store-no-key",
           message: "\(what) has no --key, so its key is its name, \(StoreKey.onDisk(name)): "
             + "give it a --key of its own, such as <app id>.\(name), so a store renamed in the "
-            + "Wrappfile keeps its data", location: node.location))
+            + ".wap file keeps its data", location: node.location))
     }
-    // docs/wrappfile/instructions.md § "STORE" - a session store can't be shared by key.
+    // docs/wrapp/instructions.md § "STORE" - a session store can't be shared by key.
     if retention == .session && sharedBy == .key {
       problems.append(
         Problem(
@@ -250,7 +250,7 @@ extension Planning {
   }
 
   /// `--exclusive=<lock>`: the `LOCK` it names, which must be declared, written bare, and
-  /// shared by key if the store is (docs/wrappfile/instructions.md § "STORE").
+  /// shared by key if the store is (docs/wrapp/instructions.md § "STORE").
   private mutating func namedLock(
     _ written: String?, of store: inout DeclaredStore, what: String, at location: SourceLocation
   ) {
@@ -284,7 +284,7 @@ extension Planning {
     store.lockKnown = lock != nil
   }
 
-  /// docs/wrappfile/stores.md § "How a lock is held" - a store shared by key has a lock
+  /// docs/wrapp/stores.md § "How a lock is held" - a store shared by key has a lock
   /// shared by key, as every app's declaration shares its one link.
   private mutating func reportLockSharedDifferently(
     _ what: String, _ lockName: String, at location: SourceLocation
@@ -298,7 +298,7 @@ extension Planning {
         location: location))
   }
 
-  /// docs/wrappfile/stores.md § "Stores" - two declarations landing on one folder are one
+  /// docs/wrapp/stores.md § "Stores" - two declarations landing on one folder are one
   /// store if they declare it the same way, and fail the plan, naming both, if they
   /// don't; `lint` warns about two from different files unless both give `--key`.
   private mutating func checkOneStore(_ store: DeclaredStore, id: DeclID) {
@@ -330,7 +330,7 @@ extension Planning {
   }
 
   /// The store a step names, as written (`downloads`, `platform::sign-in`), with what
-  /// the build may reach of it: a kept store never (docs/wrappfile/stores.md § "Stores" -
+  /// the build may reach of it: a kept store never (docs/wrapp/stores.md § "Stores" -
   /// a build never reaches a kept store). Recorded as used; nil when it's reported.
   mutating func buildStore(_ written: String, at location: SourceLocation) -> PlannedStore? {
     guard let (store, _) = resolveStore(written, at: location) else { return nil }
@@ -370,7 +370,7 @@ extension Planning {
   mutating func recordUse(_ store: DeclaredStore, as written: String) -> PlannedStore? {
     guard let folder = store.folder, store.lockKnown else { return nil }
     // As the launch knows it: a param's by the name it was given, a returned one's by the
-    // caller's (docs/wrappfile/instructions.md § "RETURN").
+    // caller's (docs/wrapp/instructions.md § "RETURN").
     let parts = written.components(separatedBy: "::")
     let name = scope.launchName(
       Lookup(modules: Array(parts.dropLast()), namespace: "store", name: parts.last!, path: []))

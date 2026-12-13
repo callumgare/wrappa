@@ -1,6 +1,6 @@
 import WrappaExtensionKit
 
-/// A place in a Wrappfile, as the plan's JSON gives it (`at`): its file, its line and
+/// A place in a `.wap` file, as the plan's JSON gives it (`at`): its file, its line and
 /// column, both from 1. The planner's syntax tree has its own, which it maps to this, so
 /// what the launcher links never carries the parser
 /// (docs/building/planning.md § "Its schema" - `at`).
@@ -23,7 +23,7 @@ package struct PlanLocation: Sendable, Hashable, CustomStringConvertible {
   }
 
   /// `<file>:<line>`, as `${error.step}` gives it
-  /// (docs/wrappfile/value-expressions.md § "The failure a `TRY` reads").
+  /// (docs/wrapp/value-expressions.md § "The failure a `TRY` reads").
   package var step: String { "\(file):\(line)" }
 
   package var description: String { "\(file):\(line):\(column)" }

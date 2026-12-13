@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"The style\"",
-    "docs/wrappfile/syntax.md § \"Words and quoting\""
+    "docs/wrapp/syntax.md § \"Words and quoting\""
   ],
   "about": "A line continued with a lone \\ is indented four spaces past its instruction, in a body as at the top level, a raw command's continuations included."
 }

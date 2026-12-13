@@ -1,4 +1,4 @@
 {"launch": {"statements": [
-  {"keyword": "EDIT", "arguments": [{"expression": {"text": [{"read": "store.saves"}, "/drift.ini"]}}], "options": [{"name": "ini"}], "at": {"file": "Wrappfile", "line": 5, "column": 3}}
+  {"keyword": "EDIT", "arguments": [{"expression": {"text": [{"read": "store.saves"}, "/drift.ini"]}}], "options": [{"name": "ini"}], "at": {"file": "app.wap", "line": 5, "column": 3}}
 ]},
  "stores": [{"names": ["saves"], "key": "com.example.launch-edit-node.saves", "launch": true}]}

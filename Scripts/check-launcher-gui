@@ -124,7 +124,7 @@ build_app() {
   rm -rf $work/source/$name $work/apps/$name.app
   cp -R Tests/LauncherGUI/$name $work/source/$name
   cp $work/bin/window-program $work/source/$name/window-program
-  (cd $work/source/$name && WRAPPA_TEST_ROOT=$work/root $wrappa build Wrappfile \
+  (cd $work/source/$name && WRAPPA_TEST_ROOT=$work/root $wrappa build app.wap \
     --out $work/apps/$name.app --allow-path . --cache off >/dev/null) || {
     fail "$name: the app builds"
     return 1

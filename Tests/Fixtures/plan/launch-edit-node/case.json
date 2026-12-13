@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\" - its body is the launch context: EDIT (of a file in a store, ${store.<name>}/…) among them",
+    "docs/wrapp/instructions.md § \"The block form\" - its body is the launch context: EDIT (of a file in a store, ${store.<name>}/…) among them",
     "docs/building/planning.md § \"Its schema\" - in a launch every value is tagged: {\"expression\": …} for one known only when reached; {\"text\": [ … ]} a word with ${…} in it, joined as text",
     "docs/building/planning.md § \"Its schema\" - launch: true when the launch reads the store (a ${store.…} in the launch)"
   ],

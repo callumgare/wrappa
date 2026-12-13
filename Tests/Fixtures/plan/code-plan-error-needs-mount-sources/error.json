@@ -1,8 +1,8 @@
 {"code": "problems",
  "problems": [
-   {"at": {"file": "Wrappfile", "line": 4}},
-   {"check": "file-missing", "at": {"file": "Wrappfile", "line": 5}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 6}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 7}}
+   {"at": {"file": "app.wap", "line": 4}},
+   {"check": "file-missing", "at": {"file": "app.wap", "line": 5}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 6}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 7}}
  ],
  "message-contains": ["wine://C:/setup.iss", "missing.iss isn't there", "leads out of its store", "a mount's target is a path in the app"]}

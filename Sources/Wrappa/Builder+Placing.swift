@@ -9,7 +9,7 @@ import WrappaRuntime
 // uses, and the launch itself.
 extension Builder {
   /// wrappa's launcher, written fresh by every build
-  /// (docs/wrappfile/instructions.md § "APP" - without `--executable`).
+  /// (docs/wrapp/instructions.md § "APP" - without `--executable`).
   func placeLauncher(in contents: URL, tree: AppTree) throws {
     let launcher = try LauncherResource.locate(override: wrappa.configuration.resourceFolder)
     let target = contents.appending(path: "MacOS/\(Self.launcherName)")

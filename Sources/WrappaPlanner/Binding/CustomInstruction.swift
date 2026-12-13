@@ -1,14 +1,14 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// An instruction a Wrappfile registers, `REGISTER INSTRUCTION`: its slots from its
+/// An instruction a `.wap` file registers, `REGISTER INSTRUCTION`: its slots from its
 /// `PARAM`s, or none known when its handler is a program, which says its signature
-/// (docs/wrappfile/instructions.md § "REGISTER INSTRUCTION").
+/// (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
 struct CustomInstruction {
   /// Its slots, or nil for a program's, not asked for yet.
   var slots: [SlotDeclaration]?
   /// Whether its body returns a handle, which a use names with `AS`
-  /// (docs/wrappfile/instructions.md § "RETURN"); a program's may.
+  /// (docs/wrapp/instructions.md § "RETURN"); a program's may.
   var returns = true
   /// Whether its body makes it a build's only or a launch's only, or nil for either.
   var mode: Mode?
@@ -72,7 +72,7 @@ struct CustomInstruction {
     }
   }
 
-  /// The slots a block's `PARAM`s declare (docs/wrappfile/instructions.md § "PARAM"):
+  /// The slots a block's `PARAM`s declare (docs/wrapp/instructions.md § "PARAM"):
   /// without `--option` an argument, in order; with it an option; required unless it has
   /// a default, or is a `bool` option.
   private static func slots(of body: [Node]) -> [SlotDeclaration] {
@@ -88,7 +88,7 @@ struct CustomInstruction {
     }
   }
 
-  /// A kind's schema, for checking a value written out (docs/wrappfile/types.md § "Kinds");
+  /// A kind's schema, for checking a value written out (docs/wrapp/types.md § "Kinds");
   /// one a `REGISTER KIND` declares takes any value here, as which it is depends on where
   /// the instruction is defined, and is checked, with the options beside `--kind`, when
   /// the use is planned.
@@ -102,7 +102,7 @@ struct CustomInstruction {
 extension CustomInstruction {
   /// The kind of handle a use of an instruction returns, by its name as written, read from
   /// its body as written, or a code instruction's signature; nil when it can't be told
-  /// (docs/wrappfile/instructions.md § "RETURN" - what the instruction returns is worked
+  /// (docs/wrapp/instructions.md § "RETURN" - what the instruction returns is worked
   /// out from its `RETURN`). A module's instruction's own uses are found through the
   /// module's name first.
   static func returnedKind(of name: String, in custom: [String: CustomInstruction]) -> String? {

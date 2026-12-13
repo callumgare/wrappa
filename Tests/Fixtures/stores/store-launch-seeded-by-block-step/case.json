@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"At launch\" - a launch seeds a store itself, with a step, from what the build put in the app",
-    "docs/wrappfile/stores.md § \"At launch\" - ${store.<name>} is the store's folder (its contents/), an absolute path on the Mac the app is opened on",
-    "docs/wrappfile/stores.md § \"Stores\" - a build never reaches a kept store: a launch seeds a kept store itself, with a step"
+    "docs/wrapp/stores.md § \"At launch\" - a launch seeds a store itself, with a step, from what the build put in the app",
+    "docs/wrapp/stores.md § \"At launch\" - ${store.<name>} is the store's folder (its contents/), an absolute path on the Mac the app is opened on",
+    "docs/wrapp/stores.md § \"Stores\" - a build never reaches a kept store: a launch seeds a kept store itself, with a step"
   ],
   "about": "A kept store the LAUNCH block reads is made empty at the first launch, then seeded by the block's RUN from a file the build put in the app; the build itself never made it.",
   "launch": true,

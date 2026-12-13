@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/building/caching.md § \"The download cache\"", "docs/wrapp/instructions.md § \"ADD\""],
   "about": "A 429 is waited on as Retry-After says three times at most (four requests in all), and only then is the next mirror tried.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

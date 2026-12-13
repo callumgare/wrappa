@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// A watcher armed: the signal it triggers, by its key, what armed it (`Owner`, which
 /// says what disarms it), what it reads, and where it's written (`Place`), as a build or a
-/// launch names it (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// launch names it (docs/wrapp/states-and-signals.md § "Arming a signal").
 package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
   package var key: String
   package var owner: Owner
@@ -31,7 +31,7 @@ package struct ArmedWatcher<Owner: Hashable & Sendable, Place: Sendable>: Sendab
 /// What a build's and a launch's signals share: the watchers armed, read each time
 /// they're polled, each `QUIET` worked out from the signals it listens to, the steps
 /// waiting for a trigger, and a watcher's data converted by its signal's fields
-/// (docs/wrappfile/states-and-signals.md § "Signals"). It's a value, held by each one's
+/// (docs/wrapp/states-and-signals.md § "Signals"). It's a value, held by each one's
 /// bus (an actor), which decides what a trigger reaches: a build's `ON`s are worked out
 /// at once, a launch's run their bodies beside its steps.
 package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Sendable {
@@ -81,7 +81,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   /// Reads every watcher armed, a last time for each `isFinal` picks and each whose
   /// process has ended, which are then disarmed; then works out each `QUIET`, armed while
   /// any of its signals is, once a quiet spell.
-  /// docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"
+  /// docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
   ///
   /// A watcher `firstOnly` picks (one armed until its first trigger) gives no more than its
   /// first moment, however many a read finds.
@@ -128,7 +128,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
 
   /// A signal triggered: each `QUIET` listening to it starts counting again, and each
   /// wait for it ends with it.
-  /// docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while" - each trigger of one of its signals restarts the count
+  /// docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each trigger of one of its signals restarts the count
   package mutating func heard(_ key: String, _ data: JSONValue, now: Date = Date()) {
     for (quietKey, quiet) in quiet where quiet.members.contains(key) {
       quietSince[quietKey] = now
@@ -211,7 +211,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
   /// A watcher's moment as its signal's data: each field converted to its `FIELD`'s kind
   /// (a regex group is text until a `FIELD` says otherwise), each default filled in, and
   /// the whole checked against the signal's schema; or why it doesn't fit
-  /// (docs/wrappfile/states-and-signals.md § "Declaring a signal").
+  /// (docs/wrapp/states-and-signals.md § "Declaring a signal").
   package static func data(
     _ found: Found, kinds: [String: JSONValue], defaults: [String: JSONValue], schema: JSONValue
   ) -> Result<JSONValue, DataMismatch> {
@@ -250,7 +250,7 @@ package struct SignalWatchers<Owner: Hashable & Sendable, Place: Sendable>: Send
     if let problem = problem(.object(data), schema: schema) {
       return .failure(DataMismatch(problem))
     }
-    // docs/wrappfile/types.md § "Kinds" - a record's field left out is its default.
+    // docs/wrapp/types.md § "Kinds" - a record's field left out is its default.
     return .success(Schema(json: schema).filled(.object(data)))
   }
 

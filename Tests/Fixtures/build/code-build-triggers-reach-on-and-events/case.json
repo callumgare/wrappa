@@ -1,9 +1,9 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - sent by a code instruction's execute step, at any point while it runs, naming one of the signals its use's describe declared; the signal is triggered with it",
-    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - it's armed while the step runs, and an ON reached before the step hears it; its triggers come as the builder's events, as any trigger does, and an ON may listen to them",
-    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a trigger that follows a process is a moment, reported as it happens, as is what an ON triggers on hearing one",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - trigger: signal, data, replayed"
+    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - it's armed while the step runs, and an ON reached before the step hears it; its triggers come as the builder's events, as any trigger does, and an ON may listen to them",
+    "docs/wrapp/states-and-signals.md § \"Its signals\" - a trigger that follows a process is a moment, reported as it happens, as is what an ON triggers on hearing one",
+    "docs/wrapp/states-and-signals.md § \"The builder's events\" - trigger: signal, data, replayed"
   ],
   "about": "The step's work triggers its declared signal installed twice while it runs: each is an event, a moment (not replayed), and the ON SIGNAL above the use hears each and triggers percent from its data, all before the step finishes.",
   "mac": {

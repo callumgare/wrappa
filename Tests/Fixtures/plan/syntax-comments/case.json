@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "A # starts a comment only at the start of a word, a comment may follow a node, and lines keep their numbers in the file.",

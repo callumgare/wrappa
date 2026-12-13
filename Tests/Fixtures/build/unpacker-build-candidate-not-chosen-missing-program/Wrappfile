@@ -1,4 +1,0 @@
-USE ./modules/zstd.wrappfile
-APP --default-id=com.example.unpacker-build
-ADD --unpack $SERVER/game.tar.gz Resources/game/
-LAUNCH /usr/bin/true

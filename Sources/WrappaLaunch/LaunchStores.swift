@@ -3,7 +3,7 @@ import WrappaRuntime
 
 /// The stores a launch reads, `stores[].launch` in its `launch.json`, made or checked and
 /// locked before its first step, whatever its form, and their locks held until it ends
-/// (docs/wrappfile/stores.md § "At launch", docs/app-runtime.md § "Stores and locks").
+/// (docs/wrapp/stores.md § "At launch", docs/app-runtime.md § "Stores and locks").
 /// A store only the build uses is neither made, checked nor locked.
 package final class LaunchStores: Sendable {
   /// The launch's stores, in `launch.json`'s order.
@@ -121,7 +121,7 @@ package final class LaunchStores: Sendable {
 
   /// The stores whose locks are taken, one for each lock, in the order they're taken:
   /// by the lock's key, then its sharing, `app-bundle-id` first
-  /// (docs/wrappfile/stores.md § "How a lock is held" - a launch's before its first step).
+  /// (docs/wrapp/stores.md § "How a lock is held" - a launch's before its first step).
   static func lockOrder(_ locations: [StoreLocation]) -> [StoreLocation] {
     var seen: Set<StoreLockKey> = []
     var taken: [(lock: StoreLockKey, location: StoreLocation)] = []

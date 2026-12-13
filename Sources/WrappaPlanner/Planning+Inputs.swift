@@ -21,7 +21,7 @@ package enum GivenInput: Sendable, Hashable {
   }
 }
 
-// docs/wrappfile/input.md § "Its value" and § "What it allows".
+// docs/wrapp/input.md § "Its value" and § "What it allows".
 extension Planning {
   /// A given input read by its kind, and checked: a value that doesn't parse as its kind
   /// fails the plan at its `INPUT`; each path in it must be there; each path or URL in it,
@@ -84,7 +84,7 @@ extension Planning {
   }
 
   /// Each path and URL a value holds, found by its kind, through a kind a `REGISTER KIND`
-  /// declares too (docs/wrappfile/types.md § "REGISTER KIND"): a `host-relative-path`
+  /// declares too (docs/wrapp/types.md § "REGISTER KIND"): a `host-relative-path`
   /// resolved, checked to be there and allowed; a `url` checked and allowed.
   private mutating func resolvePaths(
     in value: JSONValue, _ given: Schema, declaration: String, at location: SourceLocation,
@@ -98,7 +98,7 @@ extension Planning {
     }
     switch (value, schema.meaning) {
     case (.string(let text), .hostRelativePath):
-      // docs/wrappfile/input.md § "Its value" - a file or folder of the Mac's: never a URL.
+      // docs/wrapp/input.md § "Its value" - a file or folder of the Mac's: never a URL.
       if text.contains("://") {
         wrong("given \(text), a URL, where a path of the Mac's is needed")
         return value
@@ -144,7 +144,7 @@ extension Planning {
 
   /// A `host-relative-path` input's path: a relative one from the current directory, as
   /// given on the command line. It must be there, and may then be read, with everything
-  /// beneath it (docs/wrappfile/input.md § "What it allows").
+  /// beneath it (docs/wrapp/input.md § "What it allows").
   private mutating func hostPath(_ text: String, at location: SourceLocation) -> Evaluated {
     let path = HostPath.full(text, folder: URL(fileURLWithPath: request.currentDirectory))
     guard FileManager.default.fileExists(atPath: path) else {
@@ -159,14 +159,14 @@ extension Planning {
   }
 
   /// An input given that the file declares nowhere is an error, so a misspelt name
-  /// doesn't go unnoticed (docs/wrappfile/input.md § "Giving one").
+  /// doesn't go unnoticed (docs/wrapp/input.md § "Giving one").
   mutating func checkGivenInputs() {
     for name in request.inputs.keys.sorted() where file.inputs[name] == nil {
       let declared = file.inputs.keys.sorted()
       problems.append(
         Problem(
           check: "undeclared-input",
-          message: "--input \(name) is given, but the Wrappfile declares no INPUT \(name)"
+          message: "--input \(name) is given, but the .wap file declares no INPUT \(name)"
             + (declared.isEmpty ? "" : ": it declares \(declared.joined(separator: ", "))"),
           location: nil))
     }
@@ -175,8 +175,8 @@ extension Planning {
   /// What's worth knowing once the target is planned: an `INPUT`, `CONST` or `STATE`
   /// nothing reads, and an input given that the target never reads, which is only that.
   /// See:
-  /// - docs/wrappfile/value-expressions.md § "Values"
-  /// - docs/wrappfile/input.md § "Giving one"
+  /// - docs/wrapp/value-expressions.md § "Values"
+  /// - docs/wrapp/input.md § "Giving one"
   mutating func readWarnings() {
     for declaration in file.declarations {
       let given = declaration.namespace == "input" && request.inputs[declaration.name] != nil
@@ -253,7 +253,7 @@ extension JSONValue {
   }
 
   /// The first number in it of ±2^53 or beyond, which a double can't keep exactly
-  /// (docs/wrappfile/types.md § "Values").
+  /// (docs/wrapp/types.md § "Values").
   var firstTooLarge: Double? {
     var pending: [JSONValue] = [self]
     while let value = pending.popLast() {

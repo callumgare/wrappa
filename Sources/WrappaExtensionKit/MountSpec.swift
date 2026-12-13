@@ -2,9 +2,9 @@ import Foundation
 
 /// A mount as a `RUN --mount` or a `MOUNT` writes it: its type and settings, read from a
 /// word (`type=bind,source=a.iss,target=a.iss`) or an object
-/// (docs/wrappfile/instructions.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions.md § "RUN" - it's a word, or an object).
 package struct MountSpec: Sendable, Hashable {
-  /// wrappa's own types (docs/wrappfile/instructions.md § "RUN").
+  /// wrappa's own types (docs/wrapp/instructions.md § "RUN").
   package enum Kind: String, Sendable, Hashable {
     case store, bind, fetch
   }
@@ -33,7 +33,7 @@ package struct MountSpec: Sendable, Hashable {
 
   /// The store a mount's source names, and the path in it: a `store` mount's `downloads`,
   /// or `store://sign-in/config`'s `sign-in` and `config`, for a `store` or a `bind`
-  /// mount (docs/wrappfile/paths.md § "`store://`" - written in a store or bind mount's
+  /// mount (docs/wrapp/paths.md § "`store://`" - written in a store or bind mount's
   /// `source=`). A `bind`'s source without the scheme is a path of the Mac's.
   package var storeSource: (store: String, path: String)? {
     guard let source else { return nil }
@@ -89,7 +89,7 @@ package struct MountSpec: Sendable, Hashable {
     var spec = MountSpec(kind: kind, target: target)
     // Read on every kind, so one whose source isn't a store is reported as such
     // (rebuild-without-store) rather than as an unknown setting
-    // (docs/wrappfile/instructions.md § "RUN").
+    // (docs/wrapp/instructions.md § "RUN").
     spec.rebuildOnContentsChange = try settings.flag("rebuild-on-contents-change", default: true)
     switch kind {
     case .store:
@@ -176,7 +176,7 @@ package struct MountProblem: Error, Sendable, CustomStringConvertible {
   package var description: String { message }
 }
 
-/// `store://<store>/<path>` (docs/wrappfile/paths.md § "`store://`").
+/// `store://<store>/<path>` (docs/wrapp/paths.md § "`store://`").
 package enum StorePath {
   /// A `store://` path's store and the path in it, or nil for anything else.
   package static func split(_ text: String) -> (store: String, path: String)? {
@@ -188,7 +188,7 @@ package enum StorePath {
 
   /// A path in a store's folder with its `.` and `..` worked out, a folder's trailing
   /// `/` kept; nil when a `..` leaves the folder, as nothing beside it (its lock,
-  /// `store.json`) is the store's (docs/wrappfile/paths.md § "`store://`").
+  /// `store.json`) is the store's (docs/wrapp/paths.md § "`store://`").
   package static func normalize(_ path: String) -> String? {
     var parts: [Substring] = []
     for part in path.split(separator: "/", omittingEmptySubsequences: true) {

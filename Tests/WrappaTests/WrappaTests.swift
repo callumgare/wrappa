@@ -5,7 +5,7 @@ import Testing
 
 @Test func targetBuilds() {}
 
-/// @see docs/wrappfile/value-expressions.md § "The Mac" - platform.arch is the Mac's own
+/// @see docs/wrapp/value-expressions.md § "The Mac" - platform.arch is the Mac's own
 /// architecture, not the process's
 @Test func theMacABuildReadsIsTheKernelsNotTheBuildsArchitecture() {
   var value: Int32 = 0

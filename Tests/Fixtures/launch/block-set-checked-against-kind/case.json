@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"SET\" - its value must match the state's kind, an error naming both otherwise; at launch, it may be any expression",
-    "docs/wrappfile/instructions.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY",
+    "docs/wrapp/instructions.md § \"SET\" - its value must match the state's kind, an error naming both otherwise; at launch, it may be any expression",
+    "docs/wrapp/instructions.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY",
     "docs/app-runtime.md § \"When a launch ends\" - a failure that isn't a command's: 1"
   ],
   "about": "A SET at launch of a value its state's kind doesn't take (gamma, for one of alpha or beta), known only when reached, fails the launch at that pass, naming the value, and exits 1; nothing after it runs.",

@@ -4,13 +4,13 @@ import WrappaRosettaHandlers
 
 /// The core module rosetta (docs/modules/rosetta.md).
 public enum Rosetta: CoreModule {
-  /// The module, as wrappa reads it: its Wrappfile, its handlers and the modules it uses.
+  /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "rosetta", wrappfile: wrappfile, revision: "9ed7c9428cae52ab",
+    name: "rosetta", fileText: fileText, revision: "26b7466c11259249",
     handlers: RosettaHandlers.handlers,
     uses: [])
 
-  static let wrappfile = #"""
+  static let fileText = #"""
     # rosetta: x86_64 code on Apple silicon, through Rosetta (docs/modules/rosetta.md). Its
     # handlers are Sources/WrappaRosettaHandlers, its library Sources/RosettaKit.
 

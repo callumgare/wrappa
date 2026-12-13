@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/building/planning.md § \"Its schema\" - a block's signals are the SIGNALs declared outside the launch that it names (in an ON SIGNAL, a --monitor-process and the like, or a TRIGGER), each as a planned SIGNAL node, its ON line and FIELDs in its body, in the order each was first named in the launch",
-    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - a signal declared outside the launch is the launch's own when the launch names it: the build records its declaration with the launch"
+    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - a signal declared outside the launch is the launch's own when the launch names it: the build records its declaration with the launch"
   ],
   "about": "Two top-level signals the launch names, one by ON SIGNAL and TRIGGER, one by --monitor-process, are recorded in launch.signals as SIGNAL nodes, in the order the launch first names them (tick, then said), tick's ON line and FIELD in its body; a top-level signal the launch never names isn't.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

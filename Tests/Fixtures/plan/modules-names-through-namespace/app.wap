@@ -1,0 +1,6 @@
+USE ./modules/tools.wap
+USE ./modules/kit.wap AS helpers
+APP --default-id=com.example.hello
+CONST copied = helpers::const.flag
+RUN echo ${tools::const.bin} ${tools::state.mode} ${const.copied}
+LAUNCH /usr/bin/true

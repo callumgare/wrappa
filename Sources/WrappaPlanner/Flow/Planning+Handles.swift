@@ -4,17 +4,17 @@ import WrappaSyntax
 // Handles a custom instruction's body names by names of its own: a `PARAM` of a handle's
 // kind, given a handle by its name where the instruction is used, and the handle it
 // returns, named by the use's `AS`.
-// - docs/wrappfile/instructions.md § "PARAM" - a PARAM of a handle's kind is a handle in
+// - docs/wrapp/instructions.md § "PARAM" - a PARAM of a handle's kind is a handle in
 //   the body, under its name; it's given by a handle's name, and has no default
-// - docs/wrappfile/instructions.md § "RETURN"
-// - docs/wrappfile/blocks-and-scope.md § "Lexical scope"
+// - docs/wrapp/instructions.md § "RETURN"
+// - docs/wrapp/blocks-and-scope.md § "Lexical scope"
 extension Planning {
   /// What a body calls the handle a `RETURN` makes, or a use another instruction returns
-  /// gives it: a name no Wrappfile can write.
+  /// gives it: a name no `.wap` file can write.
   static let returnKey = "return#"
 
   /// A custom instruction's `PARAM`s of a handle's kind take no `--default`: each is given
-  /// by a handle's name where it's used (docs/wrappfile/instructions.md § "PARAM").
+  /// by a handle's name where it's used (docs/wrapp/instructions.md § "PARAM").
   mutating func checkHandleDefaults(_ body: [BoundNode]) {
     for param in body.prefix(while: { $0.syntax.keyword.uppercased() == "PARAM" }) {
       let line = ParamLine(param.syntax)
@@ -169,7 +169,7 @@ extension Planning {
     for (returned, kind) in returns(in: body, names: definition.names)
     where handles[returned] == nil {
       var alias = HandleAlias(kind: kind, name: nil, entry: nil, isParam: false)
-      // Without an AS, it has a name of the use's own, the plan's, which no Wrappfile can
+      // Without an AS, it has a name of the use's own, the plan's, which no `.wap` file can
       // write: the body still names it by its own (clarified 2026-12-11).
       let unnamed = "\(definition.name.lowercased())#\(flow.expansions + 1)"
       switch kind {
@@ -198,7 +198,7 @@ extension Planning {
 
   /// A step's process or mount, as the plan names it: the `AS` name it gives, and the one
   /// a `STOP`, `WAIT` or `UNMOUNT` names, rewritten.
-  /// docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a body names a process or
+  /// docs/wrapp/blocks-and-scope.md § "Lexical scope" - a body names a process or
   /// mount it's given, or returns, by a name of its own; the plan, by the caller's.
   func planNames(_ step: inout PlannedStep, asName written: String?) -> String? {
     if ["STOP", "WAIT", "UNMOUNT"].contains(step.keyword),
@@ -211,7 +211,7 @@ extension Planning {
 
   /// A `RETURN LOCK` with no `--key`, reported: as a returned store's, a returned lock's
   /// key says which it is, the caller's `AS` name being only its name there
-  /// (docs/wrappfile/stores.md § "A returned store").
+  /// (docs/wrapp/stores.md § "A returned store").
   mutating func keylessReturnedLock(_ name: String, _ options: KindOptions, at node: Node)
     -> Bool
   {
@@ -301,14 +301,14 @@ extension Planning {
         // one the body declares, the name it has where it was given for a param's.
         if let name = ended.handles[returned]?.name { scope.launchNames[entry.id] = name }
         guard let asName = frame.asName else { continue }
-        // docs/wrappfile/blocks-and-scope.md § "Finding a name" - declared in the caller as
+        // docs/wrapp/blocks-and-scope.md § "Finding a name" - declared in the caller as
         // if it had declared it, so never shadowing one of its name (clarified 2026-12-11).
         let callerKey = NameKey.value([], kind.rawValue, asName)
         if let existing = scope.names[callerKey], existing != entry {
           problems.append(declaredTwice(frame, kind.rawValue + "." + asName))
           continue
         }
-        // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a
+        // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a
         // state are never named alike, a returned one's AS name as a declared one's.
         let other = kind == .signal ? "state" : kind == .state ? "signal" : nil
         if let other, isDeclared(other, asName) {

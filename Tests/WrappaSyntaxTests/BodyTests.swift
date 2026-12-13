@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/blocks-and-scope.md § "Ending a block"
+/// @see docs/wrapp/blocks-and-scope.md § "Ending a block"
 @Suite struct BodyTests {
   @Test func aBodyHoldsTheLinesUpToItsEnd() {
     let text = """
@@ -145,7 +145,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "What a signature tells the parser" - whether the line opens a body, in each context
+/// @see docs/wrapp/syntax.md § "What a signature tells the parser" - whether the line opens a body, in each context
 @Suite struct ContextTests {
   @Test func theLookupIsGivenTheEnclosingKeywords() {
     let tree = parse("STAGE s\n  ON x\n    ADD a\n  END\n  SIGNAL t\n    ON y\n  END\nEND")
@@ -198,6 +198,6 @@ import WrappaSyntax
       return
     }
     #expect(word.location == location(2, 8))
-    #expect(tree.file == "Wrappfile")
+    #expect(tree.file == "app.wap")
   }
 }

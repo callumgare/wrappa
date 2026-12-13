@@ -8,10 +8,10 @@ import WrappaWine
 
 @_spi(Testing) @testable import Wrappa
 
-/// Core modules: their generated Swift, their Wrappfiles, and what a program using wrappa
+/// Core modules: their generated Swift, their `.wap` files, and what a program using wrappa
 /// does with them outside a build.
 @Suite struct CoreModuleTests {
-  /// Catches a core module's Wrappfile or handlers changed without the Swift wrappa
+  /// Catches a core module's `.wap` file or handlers changed without the Swift wrappa
   /// compiles them into written again, which would leave a plan naming one revision and
   /// the launcher serving another.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
@@ -22,15 +22,15 @@ import WrappaWine
       result.status == 0, "\(result.errorOutput): run Scripts/rebuild-core-modules")
   }
 
-  /// A core module's Wrappfile is compiled in as its file has it, whatever a raw string
+  /// A core module's `.wap` file is compiled in as its file has it, whatever a raw string
   /// would read in it (`\#n`, `\#(x)`, `"""#`): testcore's has each.
   /// @see docs/implementation-notes.md § "Core modules: generated Swift"
-  @Test func theEmbeddedWrappfileIsItsFileExactly() throws {
-    let file = Repo.root.appending(path: "Tests/CoreModules/testcore/testcore.wrappfile")
+  @Test func theEmbeddedWapFileIsItsFileExactly() throws {
+    let file = Repo.root.appending(path: "Tests/CoreModules/testcore/testcore.wap")
     var text = try String(contentsOf: file, encoding: .utf8)
     #expect(text.contains(##"\#n"##) && text.contains(##"\#(x)"##) && text.contains(##""""#"##))
     if text.hasSuffix("\n") { text.removeLast() }
-    #expect(Testcore.source.wrappfile == text)
+    #expect(Testcore.source.fileText == text)
   }
 
   /// A generated file no module writes any more (a removed or renamed module's) is stale
@@ -88,7 +88,7 @@ import WrappaWine
     let module = try #require(modules[name], "add \(name)'s CoreModule type here").source
     let folder = try temporaryFolder("core-lint")
     defer { try? FileManager.default.removeItem(at: folder) }
-    let file = folder.appending(path: "Wrappfile")
+    let file = folder.appending(path: "app.wap")
     try
       "USE \(module.name)\nAPP --default-id=com.example.core\nRUN /usr/bin/true\nLAUNCH /usr/bin/true\n"
       .write(to: file, atomically: true, encoding: .utf8)
@@ -97,7 +97,7 @@ import WrappaWine
       caches: .isolated(at: folder.appending(path: "caches")))
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     let wrappa = try Wrappa(configuration: configuration)
-    let report = try await wrappa.lint(BuildRequest(wrappfile: file))
+    let report = try await wrappa.lint(BuildRequest(file: file))
     await wrappa.endHandlers()
     #expect(report.problems.map(\.message) == [])
   }
@@ -149,7 +149,7 @@ import WrappaWine
       with: Data(contentsOf: module.appending(path: "data/versions.json")))
     let ids = try #require(table as? [[String: Any]]).compactMap { $0["id"] as? String }
     #expect(!ids.isEmpty)
-    let text = try String(contentsOf: module.appending(path: "wine.wrappfile"), encoding: .utf8)
+    let text = try String(contentsOf: module.appending(path: "wine.wap"), encoding: .utf8)
     let lines = text.split(separator: "\n").map { $0.trimmingCharacters(in: .whitespaces) }
     var stages: [String: [String]] = [:]
     var current: String?

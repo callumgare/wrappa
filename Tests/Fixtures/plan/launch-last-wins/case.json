@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LAUNCH\""
+    "docs/wrapp/instructions.md § \"LAUNCH\""
   ],
   "about": "The last LAUNCH a stage reaches wins.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

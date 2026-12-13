@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/building/planning.md § \"Its schema\" - a read finds its store by name: {\"read\": \"<modules>::store.<name>\"} finds the entry whose names hold <modules>::<name>",
-    "docs/wrappfile/stores.md § \"At launch\" - ${store.<name>} is the store's folder (its contents/); a module's is ${wine::store.<name>}",
-    "docs/wrappfile/stores.md § \"Where each lives\" - cache, shared by key: ~/Library/Caches/wrappa/stores/<key>/"
+    "docs/wrapp/stores.md § \"At launch\" - ${store.<name>} is the store's folder (its contents/); a module's is ${wine::store.<name>}",
+    "docs/wrapp/stores.md § \"Where each lives\" - cache, shared by key: ~/Library/Caches/wrappa/stores/<key>/"
   ],
   "about": "A LAUNCH block reading a module's store through its namespace (${platform::store.sign-in}) reaches that store's folder, shared by key in wrappa's own caches, which the launcher made.",
   "launch": true,

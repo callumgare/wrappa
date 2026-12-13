@@ -6,7 +6,7 @@
         "$matches": "ROSETTA::REQUIRE"
       },
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 5
       }
     }

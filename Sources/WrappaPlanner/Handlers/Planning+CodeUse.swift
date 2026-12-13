@@ -97,7 +97,7 @@ extension Planning {
           continue
         }
         markProcess(&planned, process, values: values)
-        // docs/wrappfile/states-and-signals.md § "The builder's events" - an execute step is
+        // docs/wrapp/states-and-signals.md § "The builder's events" - an execute step is
         // named by its use's line.
         planned.written = writtenLine(node)
         if flow.inLaunch {
@@ -146,7 +146,7 @@ extension Planning {
     _ values: inout CodeUseValues
   ) async -> (JSONValue, JSONValue)? {
     var given = evaluated(value)
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path's kind resolved
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - a path's kind resolved
     // through the schemes visible here before it's written in full, never read as a
     // relative path named `foo:`.
     if case .value(let known) = given {
@@ -229,7 +229,7 @@ extension Planning {
     // A core module's handler is told where its use was written, outermost first, to name
     // the line in what it records (docs/implementation-notes.md § "Testing core modules"
     // - a core module's plan body).
-    // Its refusal is reported there too, as a line of a core module's own Wrappfile isn't
+    // Its refusal is reported there too, as a line of a core module's own `.wap` file isn't
     // one the person can change.
     var reportedAt = at
     if implementation.core != nil {
@@ -283,7 +283,7 @@ extension Planning {
   }
 
   /// The states as they stand, named as where the handler was registered: a module's own
-  /// by their short names, the Wrappfile's as it names them
+  /// by their short names, the `.wap` file's as it names them
   /// (docs/extensions/executable-handlers.md § "When the build is planned").
   func codeStates(_ definition: Definition) -> [String: JSONValue] {
     codeStates(file: definition.file)
@@ -339,9 +339,9 @@ extension Planning {
       program.files.indices.contains(definition.file)
       && program.files[definition.file].isModule
     for (name, value) in sets.sorted(by: { $0.key < $1.key }) {
-      // docs/wrappfile/states-and-signals.md § "States" - a module's states are its own,
+      // docs/wrapp/states-and-signals.md § "States" - a module's states are its own,
       // which a SET elsewhere can't change, so a handler sets a state by its name alone: a
-      // module's handler its own module's, the Wrappfile's one declared where it's used
+      // module's handler its own module's, the `.wap` file's one declared where it's used
       // (docs/extensions/extension-protocol.md § "The actions" - sets).
       let id: DeclID? =
         name.contains("::")

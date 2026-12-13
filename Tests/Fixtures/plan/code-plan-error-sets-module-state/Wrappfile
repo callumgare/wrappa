@@ -1,6 +1,0 @@
-USE ./lib/modes.wrappfile
-REGISTER INSTRUCTION choose bin/choose
-APP --default-id=com.example.code
-CHOOSE
-RUN echo ${modes::state.mode}
-LAUNCH /usr/bin/true

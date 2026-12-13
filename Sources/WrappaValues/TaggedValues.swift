@@ -73,7 +73,7 @@ package enum TaggedValues {
   /// against the param's kind, its paths written in full from `folder`, if the plan gives
   /// one, and its fields left out filled in, as one known when planned is; one that isn't
   /// of its kind is a problem naming the param and the value
-  /// (docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where it's
+  /// (docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
   /// given; docs/building/planning.md § "Its schema" - `given`, clarified 2026-12-11).
   private static func given(
     _ value: JSONValue, _ schema: Schema, _ tagged: JSONValue, at location: PlanLocation,
@@ -93,7 +93,7 @@ package enum TaggedValues {
           check: "wrong-kind", message: "\(naming) = \(value.jsonText): \(wrong)", at: location)
       }
     }
-    // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
+    // docs/wrapp/types.md § "Kinds" - a field left out is its default.
     return schema.filled(full)
   }
 

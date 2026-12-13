@@ -2,9 +2,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Signals, `ON`, `TRIGGER` and `ON BUILD END` along the run order:
-// - docs/wrappfile/states-and-signals.md § "Signals"
-// - docs/wrappfile/states-and-signals.md § "Its signals"
-// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/states-and-signals.md § "Signals"
+// - docs/wrapp/states-and-signals.md § "Its signals"
+// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 // - docs/building/planning.md § "Its schema" - `signals`, `build-end`
 extension Planning {
   var signalContext: SignalContext {
@@ -52,7 +52,7 @@ extension Planning {
   // MARK: SIGNAL
 
   /// `SIGNAL`: its parameters, watcher and fields, its data's schema, and, for one with no
-  /// parameters, its watcher armed from here (docs/wrappfile/instructions.md § "SIGNAL").
+  /// parameters, its watcher armed from here (docs/wrapp/instructions.md § "SIGNAL").
   mutating func planSignal(_ node: BoundNode) async {
     let syntax = node.syntax
     guard let name = syntax.firstPlainWord?.literal else { return }
@@ -64,7 +64,7 @@ extension Planning {
           location: syntax.location))
       return
     }
-    // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a state
+    // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a state
     // are never named alike.
     if isDeclared("state", name) {
       problems.append(
@@ -92,7 +92,7 @@ extension Planning {
       if let planned = await armedWatcher(decl, written: written) {
         decl.planned = planned
         own = Self.ownFields(planned)
-        // docs/wrappfile/states-and-signals.md § "Declaring a signal" - one armed at the
+        // docs/wrapp/states-and-signals.md § "Declaring a signal" - one armed at the
         // top level whose watcher reads the tree can't exist there.
         // A launch's is armed in the launch, which has no tree.
         if params.isEmpty && stage == nil && planned.readsTree && !flow.inLaunch {
@@ -106,7 +106,7 @@ extension Planning {
       if !$0.contains($1) { $0.append($1) }
     }
     signals.decls[key] = decl
-    // docs/wrappfile/states-and-signals.md § "Where `ON` can be written" - a launch's own
+    // docs/wrapp/states-and-signals.md § "Where `ON` can be written" - a launch's own
     // signals are armed as the launch runs, never by the build.
     if flow.inLaunch { return }
     if !signals.order.contains(key) { signals.order.append(key) }
@@ -149,7 +149,7 @@ extension Planning {
 
   /// A watcher armed where the run order reaches it, in the tree of the stage it's in, and
   /// again in each stage built `FROM` it, while those are built.
-  /// See docs/wrappfile/states-and-signals.md § "Arming a signal".
+  /// See docs/wrapp/states-and-signals.md § "Arming a signal".
   mutating func arm(_ arming: PlannedArming) {
     var arming = arming
     arming.stage = stageDisplay
@@ -239,7 +239,7 @@ extension Planning {
       kinds[field.name] = field.schema.json
     }
     for field in fields where field.defaultValue == nil { required.append(field.name) }
-    // docs/wrappfile/types.md § "The JSON form" - a schema is a document of its own, the
+    // docs/wrapp/types.md § "The JSON form" - a schema is a document of its own, the
     // `$defs` its fields' kinds bring at its root.
     let schema = Schema(json: [
       "type": "object", "properties": .object(properties),

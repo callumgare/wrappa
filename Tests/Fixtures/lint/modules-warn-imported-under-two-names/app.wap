@@ -1,0 +1,5 @@
+USE ./modules/counter.wap
+USE ./modules/counter.wap AS again
+APP --default-id=com.example.hello
+RUN echo n=${counter::state.n} ${again::state.n}
+LAUNCH /usr/bin/true

@@ -10,7 +10,7 @@ extension LaunchSession {
   /// is heard.
   fileprivate func watchFailsAsItsCancelled(_ step: Int, _ task: Task<Void, Never>) {
     watchFailed(
-      "its watch failed", step: step, at: PlanLocation(file: "Wrappfile", line: 4, column: 3))
+      "its watch failed", step: step, at: PlanLocation(file: "app.wap", line: 4, column: 3))
     task.cancel()
   }
 }

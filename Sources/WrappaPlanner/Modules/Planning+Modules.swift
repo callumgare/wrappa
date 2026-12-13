@@ -77,7 +77,7 @@ extension Planning {
 
   /// The values a `USE` gives its module's `PARAM`s, each worked out where the `USE` is
   /// and checked against its kind, its paths in the importer's folder; one left out is its
-  /// default, its paths in the module's (docs/wrappfile/types.md § "Text with a meaning" -
+  /// default, its paths in the module's (docs/wrapp/types.md § "Text with a meaning" -
   /// resolved where it's given). One the module doesn't declare, or one with no default
   /// left out, the scope check reports.
   private mutating func paramValues(of module: Int, given use: Node) -> [String: Evaluated] {

@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 /// `START`: starts a process that runs beside the lines after it
-/// (docs/wrappfile/instructions.md § "START").
+/// (docs/wrapp/instructions.md § "START").
 public struct Start: WrappaInstruction {
   public static let keyword = "START"
   public static let returns: Schema? = .handle(.process)
@@ -34,7 +34,7 @@ public struct Start: WrappaInstruction {
   }
 }
 
-/// `STOP`: stops a started process (docs/wrappfile/instructions.md § "STOP").
+/// `STOP`: stops a started process (docs/wrapp/instructions.md § "STOP").
 public struct Stop: WrappaInstruction {
   public static let keyword = "STOP"
 
@@ -53,7 +53,7 @@ public struct Stop: WrappaInstruction {
 }
 
 /// `WAIT`: waits for a started process to end by itself, and fails as it does
-/// (docs/wrappfile/instructions.md § "WAIT").
+/// (docs/wrapp/instructions.md § "WAIT").
 public struct Wait: WrappaInstruction {
   public static let keyword = "WAIT"
 
@@ -75,7 +75,7 @@ public struct Wait: WrappaInstruction {
 }
 
 /// `TRIGGER`: triggers a signal by hand, with its data
-/// (docs/wrappfile/instructions.md § "TRIGGER"). Its options are the signal's fields,
+/// (docs/wrapp/instructions.md § "TRIGGER"). Its options are the signal's fields,
 /// so they're checked against the signal it names, when it's planned.
 public struct Trigger: WrappaInstruction {
   public static let keyword = "TRIGGER"

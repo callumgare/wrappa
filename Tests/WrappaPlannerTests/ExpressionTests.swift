@@ -5,7 +5,7 @@ import WrappaValues
 
 @testable import WrappaPlanner
 
-private let start = WrappaSyntax.SourceLocation(file: "Wrappfile", line: 1, column: 1)
+private let start = WrappaSyntax.SourceLocation(file: "app.wap", line: 1, column: 1)
 
 /// An environment of fixed values, by `namespace.name`; a name in `reached` is known only
 /// when reached.
@@ -50,7 +50,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
   }
 }
 
-/// @see docs/wrappfile/value-expressions.md § "Expressions"
+/// @see docs/wrapp/value-expressions.md § "Expressions"
 @Suite struct ExpressionGrammarTests {
   @Test func productsBindTighterThanSumsLeftToRight() {
     #expect(value("1 + 2 * 3") == 7)
@@ -68,7 +68,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(value("1 + 1 == 2 AND 2 < 3") == true)
   }
 
-  /// @see docs/wrappfile/syntax.md § "Case" - operators, true, false and null in any case
+  /// @see docs/wrapp/syntax.md § "Case" - operators, true, false and null in any case
   @Test func operatorsAndLiteralsAreReadInAnyCase() {
     #expect(value("\"x\" in [\"x\"]") == true)
     #expect(value("not (True and FALSE)") == true)
@@ -85,7 +85,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(value("[\n  1,\n  2,\n]") == [1, 2])
   }
 
-  /// @see docs/wrappfile/syntax.md § "After `=`" - `""` is a quote, `\` is ordinary
+  /// @see docs/wrapp/syntax.md § "After `=`" - `""` is a quote, `\` is ordinary
   @Test func quotedTextHasOnlyItsQuoteAndValues() {
     #expect(value(#""say ""hi""""#) == #"say "hi""#)
     #expect(value(#""C:\Games\""#) == #"C:\Games\"#)
@@ -137,7 +137,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure("#{x}") == "bad-expression")
   }
 
-  /// @see docs/wrappfile/syntax.md § "After `=`" - lint points at a `\"` in an expression
+  /// @see docs/wrapp/syntax.md § "After `=`" - lint points at a `\"` in an expression
   @Test func aBackslashQuoteIsPointedAt() {
     #expect(failure(#""say \"hi\"""#) == "escaped-quote")
   }
@@ -152,9 +152,9 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
   }
 }
 
-/// @see docs/wrappfile/value-expressions.md § "Expressions"
+/// @see docs/wrapp/value-expressions.md § "Expressions"
 @Suite struct OperatorTests {
-  /// @see docs/wrappfile/types.md § "Values" - comparison is by value
+  /// @see docs/wrapp/types.md § "Values" - comparison is by value
   @Test func comparisonIsByValue() {
     #expect(value("\"0\" == 0") == false)
     #expect(value("1 != 2") == true)
@@ -176,7 +176,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure("1 HAS 1") == "wrong-operand")
   }
 
-  /// @see docs/wrappfile/types.md § "Values" - nothing is converted
+  /// @see docs/wrapp/types.md § "Values" - nothing is converted
   @Test func plusAddsOrJoinsNeverMixing() {
     #expect(value("1 + 2") == 3)
     #expect(value("\"Dri\" + \"ft\"") == "Drift")
@@ -200,7 +200,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure("NOT 1") == "wrong-operand")
   }
 
-  /// @see docs/wrappfile/value-expressions.md § "Values" - a key that isn't there, or a
+  /// @see docs/wrapp/value-expressions.md § "Values" - a key that isn't there, or a
   /// position past the list's end, is an error
   @Test func aMissingKeyOrPositionIsAnError() {
     #expect(failure("const.o.b", ["const.o": ["a": 1]]) == "missing-key")
@@ -209,7 +209,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
     #expect(failure("const.n.x", ["const.n": 1]) == "wrong-operand")
   }
 
-  /// @see docs/wrappfile/value-expressions.md § "Values" - reading something undeclared
+  /// @see docs/wrapp/value-expressions.md § "Values" - reading something undeclared
   /// is an error, in any branch
   @Test func everyOperandIsWorkedOut() {
     #expect(failure("false AND const.nothing") == "undeclared-name")
@@ -258,7 +258,7 @@ private func failure(_ text: String, _ values: [String: JSONValue] = [:]) -> Str
   }
 }
 
-/// @see docs/wrappfile/types.md § "A value in a word"
+/// @see docs/wrapp/types.md § "A value in a word"
 @Suite struct TextOfValueTests {
   @Test func scalarsAreWrittenAsJSONWritesThem() throws {
     #expect(try Evaluator.text(of: 4, at: start) == "4")

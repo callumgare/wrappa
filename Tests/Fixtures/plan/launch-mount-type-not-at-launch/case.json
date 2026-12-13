@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\" - a mount in it is of a module's mount type usable at launch; wrappa's own types (store, bind, fetch) fail the plan there",
-    "docs/wrappfile/stores.md § \"At launch\" - wrappa's own mounts, which place a store in the app, aren't taken there",
+    "docs/wrapp/instructions.md § \"The block form\" - a mount in it is of a module's mount type usable at launch; wrappa's own types (store, bind, fetch) fail the plan there",
+    "docs/wrapp/stores.md § \"At launch\" - wrappa's own mounts, which place a store in the app, aren't taken there",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A MOUNT type=store and a RUN --mount=type=store in a LAUNCH block each fail the plan with mount-type-not-at-launch, at their lines: they would place the store in the signed app.",

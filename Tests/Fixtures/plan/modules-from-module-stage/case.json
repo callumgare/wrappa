@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - a stage built FROM a module's stage inherits what that stage declares and registers under the module's name",
+    "docs/wrapp/blocks-and-scope.md § \"Finding a name\" - a stage built FROM a module's stage inherits what that stage declares and registers under the module's name",
     "docs/modules/overview.md § \"Its namespace\"",
-    "docs/wrappfile/instructions.md § \"STAGE\" - a stage starts it from that stage's tree, and what that stage records and declares"
+    "docs/wrapp/instructions.md § \"STAGE\" - a stage starts it from that stage's tree, and what that stage records and declares"
   ],
   "about": "A stage built FROM a module's stage (FROM engine::base) runs it first, reads what it declares through the module's name, and inherits its LAUNCH.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

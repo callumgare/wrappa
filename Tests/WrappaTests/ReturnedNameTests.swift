@@ -17,7 +17,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
 /// A use's `AS` name is declared in the caller as if the caller had declared the node
 /// itself, so it never shadows one there.
-/// @see docs/wrappfile/instructions.md § "RETURN" - the caller's AS name is declared as if the
+/// @see docs/wrapp/instructions.md § "RETURN" - the caller's AS name is declared as if the
 /// caller had declared the node itself, with the same rules
 @Suite struct ReturnedNameClashTests {
   static let returners = """
@@ -158,7 +158,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 
 /// A returned handle that's really a caller's node, passed in as a param, is that node
 /// wherever the caller names it.
-/// @see docs/wrappfile/instructions.md § "RETURN" - the plan, and a launch, know it by the
+/// @see docs/wrapp/instructions.md § "RETURN" - the plan, and a launch, know it by the
 /// caller's name
 @Suite struct ReturnedParamTests {
   static let pass = """
@@ -172,7 +172,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
   @Test(arguments: [false, true])
   func aStateParamReturnedInALaunchIsTheStateItWasGiven(throughModule: Bool) async throws {
     let flow = try FlowCase(
-      (throughModule ? "USE ./m.wrappfile\n" : Self.pass)
+      (throughModule ? "USE ./m.wap\n" : Self.pass)
         + """
         APP --default-id=a.b
         RUN /usr/bin/true
@@ -183,7 +183,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
           RUN echo ${state.other}
         END
         """,
-      files: ["m.wrappfile": Self.pass])
+      files: ["m.wap": Self.pass])
     defer { flow.remove() }
     let planned = try await flow.plan()
     let plan = try #require(planned.plan, "\(planned.problems)")
@@ -219,7 +219,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
 }
 
 /// A body names the process it returns by its own name, whether or not the use names it.
-/// @see docs/wrappfile/instructions.md § "RETURN" - a returned handle's name in the body is
+/// @see docs/wrapp/instructions.md § "RETURN" - a returned handle's name in the body is
 /// the body's own
 @Suite struct ReturnedWithoutAsTests {
   @Test func aSignalWatchingItListensToTheProcess() async throws {
@@ -295,7 +295,7 @@ private func reads(_ step: JSONValue) -> [JSONValue] {
   }
 }
 
-/// @see docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block"
+/// @see docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block"
 @Suite struct BuildAliasesInALaunchTests {
   @Test func aBuildsReturnedProcessNameIsntTheLaunchs() async throws {
     let flow = try FlowCase(

@@ -24,7 +24,7 @@ END
 > Rosetta can show: macOS's prompt, declining it and installing
 > ([Not decided yet](#not-decided-yet)).
 
-The [wine module](wine.md) uses it, so a Wrappfile never writes it for
+The [wine module](wine.md) uses it, so a `.wap` file never writes it for
 Wine. One that runs some other x86_64 program writes it itself.
 
 ## Why a module, and not an x86_64 app

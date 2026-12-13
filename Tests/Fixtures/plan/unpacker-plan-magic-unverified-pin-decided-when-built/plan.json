@@ -8,7 +8,7 @@
         {
           "keyword": "ADD",
           "unpacker": null,
-          "candidates": ["Wrappfile:1", "wrappa"],
+          "candidates": ["app.wap:1", "wrappa"],
           "handled-by": {"$absent": true}
         },
         {"keyword": "LAUNCH", "when": "planned"}

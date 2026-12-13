@@ -20,7 +20,7 @@ func blockLaunch(_ steps: [String], states: String = "{}") -> String {
 func runNode(_ parts: String, line: Int) -> String {
   """
   {"keyword": "RUN", "options": [], "arguments": [{"command": [\(parts)]}], "as": null,
-   "body": null, "at": {"file": "Wrappfile", "line": \(line), "column": 3, "via": []},
+   "body": null, "at": {"file": "app.wap", "line": \(line), "column": 3, "via": []},
    "programs": []}
   """
 }
@@ -30,9 +30,9 @@ func readPart(_ name: String, quoted: String = "none") -> String {
   #"{"read": {"expression": {"read": "\#(name)"}}, "quoted": "\#(quoted)"}"#
 }
 
-/// @see docs/wrappfile/instructions.md § "The block form"
+/// @see docs/wrapp/instructions.md § "The block form"
 @Suite struct LaunchStepsTests {
-  /// @see docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
+  /// @see docs/wrapp/value-expressions.md § "The failure a `TRY` reads"
   @Test(.timeLimit(.minutes(1)))
   func aTryInAnElseReadsItsOwnFailure() async throws {
     let app = try SessionApp(launchJSON: nil)
@@ -40,14 +40,14 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     let out = app.folder.appending(path: "out").path(percentEncoded: false)
     let inner = """
       {"keyword": "TRY", "options": [], "arguments": [], "as": null,
-       "at": {"file": "Wrappfile", "line": 7, "column": 5, "via": []}, "branches": [
+       "at": {"file": "app.wap", "line": 7, "column": 5, "via": []}, "branches": [
         {"condition": null, "body": [\(runNode(#""exit 5""#, line: 8))]},
         {"condition": null, "body": [\(runNode(#""echo inner ", \#(readPart("error.exit-code")), " >> \#(out)""#, line: 10))]}
       ]}
       """
     let outer = """
       {"keyword": "TRY", "options": [], "arguments": [], "as": null,
-       "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": []}, "branches": [
+       "at": {"file": "app.wap", "line": 4, "column": 3, "via": []}, "branches": [
         {"condition": null, "body": [\(runNode(#""exit 4""#, line: 5))]},
         {"condition": null, "body": [\(inner),
           \(runNode(#""echo outer ", \#(readPart("error.exit-code")), " >> \#(out)""#, line: 12))]}
@@ -60,7 +60,7 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     #expect(try String(contentsOfFile: out, encoding: .utf8) == "inner 5\nouter 4\n")
   }
 
-  /// @see docs/wrappfile/syntax.md § "A raw command" - a list, empty or not, with anything
+  /// @see docs/wrapp/syntax.md § "A raw command" - a list, empty or not, with anything
   /// else in its word is an error
   @Test(.timeLimit(.minutes(1)))
   func aListGluedToAWordFailsTheStepWhenReached() async throws {
@@ -72,7 +72,7 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     let outcome = await app.run()
     #expect(outcome.exitStatus == 1)
     #expect(outcome.failure?.message.contains("a list is one word") == true)
-    #expect(outcome.failure?.message.contains("RUN at Wrappfile:4") == true)
+    #expect(outcome.failure?.message.contains("RUN at app.wap:4") == true)
   }
 
   /// @see docs/app-runtime.md § "Quitting" - in a block, no later step runs
@@ -81,12 +81,12 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     let set = """
       {"keyword": "SET", "options": [], "arguments": [{"value": "n"}], "as": null, "body": null,
        "value": {"expression": {"op": "+", "args": [{"read": "state.n"}, {"value": 1}]}},
-       "at": {"file": "Wrappfile", "line": 5, "column": 5, "via": []}}
+       "at": {"file": "app.wap", "line": 5, "column": 5, "via": []}}
       """
     let loop = """
       {"keyword": "WHILE", "options": [], "arguments": [], "as": null,
        "condition": {"value": true}, "body": [\(set)],
-       "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": []}}
+       "at": {"file": "app.wap", "line": 4, "column": 3, "via": []}}
       """
     let app = try SessionApp(launchJSON: blockLaunch([loop], states: #"{"n": 0}"#))
     defer { app.remove() }
@@ -108,13 +108,13 @@ func readPart(_ name: String, quoted: String = "none") -> String {
     #expect(LaunchScope.split(read: "nothing") == nil)
   }
 
-  /// @see docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
+  /// @see docs/wrapp/value-expressions.md § "The failure a `TRY` reads"
   @Test func theFailureIsReadByItsFields() {
     var scope = LaunchScope(states: ["mode": "a"])
     #expect(scope.resolve("error.step") == nil)
     scope.failures.append(
-      LaunchFailure("it failed", step: PlanLocation(file: "Wrappfile", line: 12, column: 3)))
-    #expect(scope.resolve("error.step") == "Wrappfile:12")
+      LaunchFailure("it failed", step: PlanLocation(file: "app.wap", line: 12, column: 3)))
+    #expect(scope.resolve("error.step") == "app.wap:12")
     #expect(scope.resolve("error.exit-code") == .null)
     #expect(scope.resolve("error.message") == "it failed")
     #expect(scope.resolve("state.mode") == "a")

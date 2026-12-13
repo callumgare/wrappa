@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/syntax.md § "Words and quoting"
+/// @see docs/wrapp/syntax.md § "Words and quoting"
 @Suite struct WordTests {
   @Test func splitsWordsOnSpacesAndTabs() {
     let parsed = node("ADD  a\tb   c")

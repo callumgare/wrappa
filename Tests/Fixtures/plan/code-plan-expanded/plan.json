@@ -10,17 +10,17 @@
           "arguments": [{"command": ["mkdir -p Resources/drift"]}],
           "handler": {"$absent": true},
           "statements": {"$absent": true},
-          "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}
+          "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["touch Resources/drift/made"]}],
-          "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}
+          "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["MAKE-DIRS"]}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo done"]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 1, "via": []}
+          "at": {"file": "app.wap", "line": 4, "column": 1, "via": []}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

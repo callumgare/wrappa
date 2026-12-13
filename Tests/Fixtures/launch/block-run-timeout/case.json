@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - --timeout=<duration> ends the process and fails the step when it has run for that long",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - a step ended early is ended whole: its --timeout ends its command and what the command started, with SIGTERM"
+    "docs/wrapp/instructions.md § \"RUN\" - --timeout=<duration> ends the process and fails the step when it has run for that long",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - a step ended early is ended whole: its --timeout ends its command and what the command started, with SIGTERM"
   ],
   "about": "A RUN at launch with --timeout=1s whose program would sleep for 300 s is ended with SIGTERM after a second, failing the step: its TRY's ELSE runs, then the step after, and the launcher exits 0.",
   "mac": {"arch": "arm64", "macos": "15.4"},

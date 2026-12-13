@@ -14,7 +14,7 @@ private func swiftAPIExample(bundleID: String, appURL: URL) async throws {
   let saves = try StoreLocation(
     app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID,
     lock: StoreLockKey(key: "com.example.drift.saves", sharedBy: .appBundleID))
-  // or by its name in the Wrappfile, looked up in the app's launch.json
+  // or by its name in the `.wap` file, looked up in the app's launch.json
   let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
   try saves.prepare()  // checks store.json, makes the folders and the link to the lock
   let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))

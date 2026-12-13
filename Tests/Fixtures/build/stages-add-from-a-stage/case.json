@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\" - stage://<stage>/<path> is a path in another stage's tree, from its Contents/",
-    "docs/wrappfile/paths.md § \"`stage://`\" - a stage it names is built first",
+    "docs/wrapp/instructions.md § \"ADD\" - stage://<stage>/<path> is a path in another stage's tree, from its Contents/",
+    "docs/wrapp/paths.md § \"`stage://`\" - a stage it names is built first",
     "docs/execution-model.md § \"Without one\" - a stage it needs runs at the step that needs it"
   ],
   "about": "The default build adds files from a stage it needs, built first in a tree of its own: a file keeps its mode, a folder's contents are added into the destination, and nothing else of that stage's tree comes with them.",

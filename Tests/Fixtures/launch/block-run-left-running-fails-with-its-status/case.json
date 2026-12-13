@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - its exit status is its command's: one that fails is a failed step once what it started has ended too",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - its exit status is its command's: one that fails is a failed step once what it started has ended too",
     "docs/app-runtime.md § \"The launch's processes\" - its exit status, and so whether it failed, is its command's",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status"
   ],

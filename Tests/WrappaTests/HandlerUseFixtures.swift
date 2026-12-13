@@ -4,8 +4,8 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// The handlers a `plan/`, `lint/`, `fmt/` or `build/` case's Wrappfile registers
-/// (Tests/Fixtures/README.md, under "Handlers in a Wrappfile"): the test handler placed in
+/// The handlers a `plan/`, `lint/`, `fmt/` or `build/` case's `.wap` file registers
+/// (Tests/Fixtures/README.md, under "Handlers in a `.wap` file"): the test handler placed in
 /// the case's copy, its replays and rules beside it or its rules scripts, and what's
 /// checked once the case has run (the `handlers` log, the replays played, the rules
 /// matched as often as they say, and no process left from the copy).
@@ -17,18 +17,18 @@ struct HandlerUses {
   let output = OutputLines()
 
   /// Whether the case may run a handler: it places a replay, rules or a rules script, or
-  /// its Wrappfile registers something (a program, a script, or a block, which costs only
+  /// its `.wap` file registers something (a program, a script, or a block, which costs only
   /// a look).
   var any: Bool {
     prepared.info["replay"] != nil || prepared.info["rules"] != nil
       || prepared.info["rules-script"] != nil
-      || ((try? prepared.fixture.text("Wrappfile"))?.lowercased().contains("register ") ?? false)
+      || ((try? prepared.fixture.text("app.wap"))?.lowercased().contains("register ") ?? false)
   }
 
   /// A rules script: `#!` and the test handler's path, then the rules, placeholders
   /// replaced, mode 755, so the rules are the handler's own file, read in any sandbox
   /// and copied into an app alone (Tests/Fixtures/README.md, under "Handlers in a
-  /// Wrappfile").
+  /// `.wap` file").
   static func writeRulesScript(
     at destination: URL, rules: URL, placeholders: [String: String]
   ) throws {

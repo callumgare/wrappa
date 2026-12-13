@@ -40,7 +40,7 @@
             "signals": {},
             "key": null,
             "at": {
-              "file": "Wrappfile",
+              "file": "app.wap",
               "line": 5,
               "column": 3,
               "via": [
@@ -50,7 +50,7 @@
           }
         ],
         "at": {
-          "file": "Wrappfile",
+          "file": "app.wap",
           "line": 5,
           "column": 3,
           "via": []
@@ -67,7 +67,7 @@
           }
         ],
         "at": {
-          "file": "Wrappfile",
+          "file": "app.wap",
           "line": 6,
           "column": 3,
           "via": []

@@ -4,10 +4,10 @@ What an [app](glossary.md#app) wrappa built does when someone opens it. It is wh
 Chance wrapp does (`~/repos/second-chance/docs/wrapp-launch.md`), for the [launch](glossary.md#launch)
 the core starts, and wrappa changes nothing of it except where
 [Deviations from Second Chance](#deviations-from-second-chance) records a
-decision to. The [Wrappfile](glossary.md#wrappfile) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
+decision to. The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) that configure it (`LAUNCH`, `APP`,
 `STORE`) are specified in
-[wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch), [§ "APP"](wrappfile/instructions.md#app) and
-[§ "Stores"](wrappfile/stores.md).
+[wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch), [§ "APP"](wrapp/instructions.md#app) and
+[§ "Stores"](wrapp/stores.md).
 
 A launch is a program the app carries (`LAUNCH MacOS/tool`), or a
 `LAUNCH` [block](glossary.md#block)'s [steps](glossary.md#step), which may
@@ -25,20 +25,20 @@ as a Mac app does:
 ```text
 ~/Library/Application Support/<bundle id>/
   stores/<key>/      the app's kept stores: the program's saves, and the settings it keeps beside them
-  locks/<key>        the lock files of the locks it shares by app (wrappfile/stores.md § "How a lock is held")
-  wrapp-settings/    wrappa's own settings for the app
+  locks/<key>        the lock files of the locks it shares by app (wrapp/stores.md § "How a lock is held")
+  app-settings/    wrappa's own settings for the app
 ```
 
 - **These are the app's own [stores](glossary.md#store)**, which its launch reads by their paths
-  ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)).
+  ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)).
   Its cache stores are in `~/Library/Caches/<bundle id>/stores/`, and the
   stores it shares with other apps by key are in wrappa's own folders
-  ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+  ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
 - **The app's bundle is never written to** by its launch: a program that
   writes its files beside itself, or to the folder it starts in, is started
   by a `LAUNCH` block from a store's folder
-  ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)).
-- **`wrapp-settings/` is made by the launcher at every launch**, empty if
+  ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch)).
+- **`app-settings/` is made by the launcher at every launch**, empty if
   it isn't there, so an app whose launch reads no store still has it.
   Nothing goes in it yet. An app with
   [`APP --executable`](#another-executable) has no launcher, and its
@@ -47,7 +47,7 @@ as a Mac app does:
 ## Launching
 
 The app's executable is wrappa's [launcher](glossary.md#launcher). It starts the program as its build
-recorded it (`Contents/Resources/wrappa/launch.json`, from the Wrappfile's
+recorded it (`Contents/Resources/wrappa/launch.json`, from the `.wap` file's
 `LAUNCH`es), recorded in the [plan](glossary.md#plan)'s JSON form
 ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)). For a launch of one program, a path in
 the app or an absolute path on this Mac, it:
@@ -84,12 +84,12 @@ the app or an absolute path on this Mac, it:
 
 **A launch of steps.** A `LAUNCH` written as a block runs its steps in
 order, each when the one before it ends, in place of starting one program
-([wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form)).
+([wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form)).
 The launch is all of them: the stores its steps read are made or checked
 once, before the first, and their [locks](glossary.md#lock) held until the last ends
 ([Before the first step](#before-the-first-step)); quitting ends
 the one running; a step that fails is a program that fails, unless it's in
-a [`TRY`](wrappfile/instructions.md#try), whose `ELSE` runs instead,
+a [`TRY`](wrapp/instructions.md#try), whose `ELSE` runs instead,
 reading the failure as `${error.…}`; and the launch
 ends when the last one ends. A code
 instruction among them is run by the launcher
@@ -106,7 +106,7 @@ itself, an `ON` [body](glossary.md#body) that's running finishes and the
 [triggers](glossary.md#trigger) still waiting are dropped; a quit gives a
 body's running step ten seconds ([Quitting](#quitting)).
 Its [states](glossary.md#state) and [signals](glossary.md#signal) are its own: nothing outside the app follows them
-([wrappfile/states-and-signals.md § "Where `ON` can be written"](wrappfile/states-and-signals.md#where-on-can-be-written)).
+([wrapp/states-and-signals.md § "Where `ON` can be written"](wrapp/states-and-signals.md#where-on-can-be-written)).
 
 None of these waits has a time limit. A launch that may still work is waited
 for until it does, or until the person gives up. A wait ends early only when
@@ -122,13 +122,13 @@ Before it starts the program, or a block's first step, the launcher:
 - **Removes what an earlier launch left**: the folders of the app's
   earlier [sessions](glossary.md#session) whose lock is free, as a launch
   that crashed couldn't remove its own
-  ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+  ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
   Then it makes this launch's.
-- **Makes `wrapp-settings/`** if it isn't there
+- **Makes `app-settings/`** if it isn't there
   ([The person's files](#the-persons-files)).
 - **Makes or checks each store the launch reads, and takes their locks**,
   all of them, before anything starts
-  ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)):
+  ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)):
   each `launch.json` marks `launch: true`, whatever the launch's form, one
   program included, though a one-program `LAUNCH` the planner plans never
   reads one. A store declared otherwise than it was made fails the launch,
@@ -176,20 +176,20 @@ Before it starts the program, or a block's first step, the launcher:
   waited out with the game. Nothing is stopped after ten seconds, as a
   build's `RUN`'s leftovers are; what's left running is stopped only when
   the launch ends, or the person quits
-  ([wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"](wrappfile/processes-and-mounts.md#in-a-launch-block)).
+  ([wrapp/processes-and-mounts.md § "In a `LAUNCH` block"](wrapp/processes-and-mounts.md#in-a-launch-block)).
   Its exit status, and so whether it failed, is its command's.
 - **What a step started is found as best the launcher can**, as a launch is
   unsandboxed: a program that leaves its session, closes its files and
   clears its environment may be missed, and left running when the launch
   ends
-  ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)).
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)).
 
 ### The error window
 
 - **The error window** is an alert shown when a launch fails. It
   says what happened: the program and its exit status or the signal that
   ended it, or the step that failed, by its keyword and its line, as
-  `${error.step}` gives it (`RUN at Wrappfile:12 failed: its command
+  `${error.step}` gives it (`RUN at app.wap:12 failed: its command
   exited with status 3`), with its message, or the
   launcher's own message (a launch it can't read, a store refused, a
   program missing). Its buttons are **Show Log**, which shows the
@@ -209,7 +209,7 @@ Before it starts the program, or a block's first step, the launcher:
 - **A quit sends the signal the launcher was given to every process of
   the launch**: SIGTERM for Quit in the Dock menu, ⌘Q or the quit Apple event macOS sends at log out, and SIGINT or
   SIGHUP as the launcher got it. Ten seconds later, whatever is left gets
-  SIGKILL, as a [`STOP`](wrappfile/instructions.md#stop) does. The one
+  SIGKILL, as a [`STOP`](wrapp/instructions.md#stop) does. The one
   exception is a step an `ON`'s body is running, below: it gets nothing at
   the quit.
 - **In a block, no later step runs**, and the started processes still
@@ -273,7 +273,7 @@ Every launch keeps its log in
   time, in local time to the millisecond (`[wrappa] 2026-12-10 14:30:05.123
   quit (SIGTERM): …`): the launch starting, each store made or checked, a wait for a lock
   and its holder, each step starting and ending, named by its keyword and
-  line (`RUN at Wrappfile:12 started`), each
+  line (`RUN at app.wap:12 started`), each
   trigger, each failure, a quit, and the exit status.
 - **And everything the launch's processes write**, to their standard
   output and error, as they write it.
@@ -282,12 +282,12 @@ Every launch keeps its log in
 
 ## Another executable
 
-An app built with [`APP --executable`](wrappfile/instructions.md#app) has
+An app built with [`APP --executable`](wrapp/instructions.md#app) has
 that program as its executable, and no launcher: it runs when the app is
 opened, and the app is whatever it does. wrappa records no launch for it,
 but does record its stores, in the app's `launch.json`, whose `launch` is
 then `null` ([building/planning.md](building/planning.md)): those the
-build uses, and those the Wrappfile names with `APP --store`.
+build uses, and those the `.wap` file names with `APP --store`.
 
 ```dockerfile
 APP --executable=MacOS/second-chance-launcher \
@@ -299,22 +299,22 @@ is the program's to do the same way:
 
 - **A store is found by its key, retention, sharing and lock**, which
   the program can give itself, or look up by the store's name in the
-  Wrappfile (`platform::sign-in`) in what the app records. The record holds
+  `.wap` file (`platform::sign-in`) in what the app records. The record holds
   each store's [store key](glossary.md#store-key) as the build worked it
-  out, so a program needn't repeat a key the Wrappfile made from an input
+  out, so a program needn't repeat a key the `.wap` file made from an input
   or a module's param.
 - **Only a recorded store is found by its name.** One the build doesn't
-  use is recorded only if `APP --store` names it, so the Wrappfile says
+  use is recorded only if `APP --store` names it, so the `.wap` file says
   which of its stores the program reaches. A session store can't be named,
   as nothing makes or removes a session for the program
-  ([wrappfile/instructions.md § "APP"](wrappfile/instructions.md#app)).
+  ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
 - **A store's folder** is where
-  [wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)
+  [wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)
   says, from the app's id and the store's key, made as
-  [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
   says if it's missing.
 - **A store's lock** is held exactly as
-  [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
   says, for as long as the program uses the store, so a build and the app
   never use one at once. This is the part that must match: a program that
   locks another way can corrupt a store a build is using.
@@ -335,10 +335,10 @@ app, for what wrappa's launch can't do yet.
   otherwise than it was made is refused, naming both.
 - **A store's lock is held by its user for as long as it uses it**, by a build
   for each step and by an app while its launch runs. Another build or app
-  waits for it ([wrappfile/stores.md](wrappfile/stores.md)).
+  waits for it ([wrapp/stores.md](wrapp/stores.md)).
 - **An app makes, checks and locks only the stores its launch reads**, so
   a cache store only its build uses never holds up rebuilding the app while
-  it runs ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)).
+  it runs ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)).
 
 ## Isolation
 
@@ -355,8 +355,8 @@ decision behind it. Nothing else may differ.
 | Deviation | Decided |
 | --- | --- |
 | Second Chance's engines are left out, so a launch has no Wine desktop, Steam, save warning, launch-stall detection, or diagnostics bundle of its own. A launch is a program in the app or a `LAUNCH` block's steps, which can run code instructions; a module that needs more (Wine) builds it from these. | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)); 2026-11-15, the `LAUNCH` block and code instructions in it. |
-| A launch mounts nothing into the app, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrappfile/stores.md § "At launch"](wrappfile/stores.md#at-launch)), or through a module's [mount type](glossary.md#mount-type) whose target is outside the app (a Wine prefix's attached image). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15; a module's mount types at launch, Callum, 2026-11-22. |
-| A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrappfile/instructions.md § "LAUNCH"](wrappfile/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
+| A launch mounts nothing into the app, and there's no `files=`: the app is signed, and a [mount](glossary.md#mount) or a link placed in it would change it. A launch reaches a store through its folder, `${store.<name>}`, which a `LAUNCH` block's `RUN` passes to the program ([wrapp/stores.md § "At launch"](wrapp/stores.md#at-launch)), or through a module's [mount type](glossary.md#mount-type) whose target is outside the app (a Wine prefix's attached image). In Second Chance, a launch mounts stores into the bundle, and `files=` links a store's files in beside the program. | Callum, 2026-11-15; a module's mount types at launch, Callum, 2026-11-22. |
+| A launch's program starts in the app's `Contents/`, in either form, rather than in its folder in Application Support; one that writes to the folder it starts in is started by a `LAUNCH` block from a store's folder ([wrapp/instructions.md § "LAUNCH"](wrapp/instructions.md#launch)). | Callum, 2026-11-21: so a relative path means the app in both forms, and the two don't start in different folders. |
 | An app can have another executable in place of wrappa's launcher (`APP --executable`), which then does everything at launch, holding stores' locks as wrappa's builds do ([Another executable](#another-executable)). In Second Chance, the app's executable is always its own launcher. | Callum, 2026-11-21: so Second Chance can move to wrappa keeping its own launcher (the save warning, starting Wine after it) until wrappa's launch can do what it does. |
 | The launcher shows no loading window, and nothing waits for the program's first window: a launch shows nothing of its own while it starts but its Dock icon, and the [error window](#the-error-window) is shown for a failure, whenever it comes, and never for a launch that succeeded without opening a window. In Second Chance, a loading window stays up until the game's window appears, and a launch that ends before then shows the error window. | Callum, 2026-12-13: a window while launching becomes something an app opts into, through the ui module, rather than the core's. Until then, a script that only shows a dialog, or opens something else, is a launch that worked. |
 | What is Second Chance's own is left out: its reports, its update check, its puppet control, its moving of files from older bundle ids (`former-bundle-ids`). Folders named after Second Chance are named after wrappa (`~/Library/Logs/wrappa/`). | Callum, 2026-11-21 (proposed earlier, confirmed in the spec review). |

@@ -1,0 +1,15 @@
+USE ./modules/alpha.wap
+USE ./modules/beta.wap
+APP --default-id=com.example.runner
+
+STAGE base
+  RUN tool zero
+  REGISTER COMMAND-RUNNER --match=^tool\b --to="/bin/echo base"
+END
+
+STAGE game FROM base
+  RUN tool one
+  REGISTER COMMAND-RUNNER --match=^tool\b --to="/bin/echo game"
+  RUN tool two
+  LAUNCH /usr/bin/true
+END

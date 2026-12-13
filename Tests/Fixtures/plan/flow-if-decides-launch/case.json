@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - the last LAUNCH a stage reaches wins, after IFs are decided"
+    "docs/wrapp/instructions.md § \"LAUNCH\" - the last LAUNCH a stage reaches wins, after IFs are decided"
   ],
   "about": "A LAUNCH in an IF's branch is reached only if the branch is taken: the last LAUNCH the build reaches wins, after IFs are decided.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

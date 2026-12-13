@@ -49,7 +49,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     RUN /bin/sleep \(tag) & echo started; wait
     LAUNCH /bin/echo
 
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let outputFile = folder.appending(path: "out")
     let errorFile = folder.appending(path: "err")
     FileManager.default.createFile(atPath: outputFile.path(percentEncoded: false), contents: nil)
@@ -58,7 +58,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     let build = Process()
     build.executableURL = try wrappaBinary()
     build.arguments = [
-      "build", "Wrappfile", "--cache", "off", "--out",
+      "build", "app.wap", "--cache", "off", "--out",
       folder.appending(path: "Interrupted.app").path(), "--progress", "json",
     ]
     build.currentDirectoryURL = folder

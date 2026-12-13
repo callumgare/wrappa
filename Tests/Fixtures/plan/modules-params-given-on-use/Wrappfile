@@ -1,4 +1,0 @@
-USE ./modules/platform.wrappfile --account=alice
-APP --default-id=com.example.hello
-RUN echo ${platform::const.key}
-LAUNCH /usr/bin/true

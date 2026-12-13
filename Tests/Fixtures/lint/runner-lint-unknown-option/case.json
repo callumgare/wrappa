@@ -2,10 +2,10 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its options\" - an option neither RUN nor that runner takes fails the plan, and lint, naming the runner; so does one given to a command no runner runs itself",
     "docs/extensions/extension-points.md § \"Its options\" - a declarative runner (--match and --to) only rewrites, so it has none",
-    "docs/wrappfile/instructions.md § \"RUN\" - an option RUN doesn't have is the command runner's, for the runner that runs the command itself, which must declare it; one no such runner declares fails the plan, and lint",
+    "docs/wrapp/instructions.md § \"RUN\" - an option RUN doesn't have is the command runner's, for the runner that runs the command itself, which must declare it; one no such runner declares fails the plan, and lint",
     "docs/cli.md § \"What it checks\" - every option a RUN or START doesn't have is declared by the runner that runs its command"
   ],
-  "about": "A runner's own option given to a command it runs passes; one it doesn't declare (--colour) is an error naming the runner (Wrappfile:2); one given to a command no runner runs (echo), or to one a declarative runner only rewrites (python3), is an error too.",
+  "about": "A runner's own option given to a command it runs passes; one it doesn't declare (--colour) is an error naming the runner (app.wap:2); one given to a command no runner runs (echo), or to one a declarative runner only rewrites (python3), is an error too.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

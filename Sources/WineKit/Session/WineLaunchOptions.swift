@@ -1,7 +1,7 @@
 import Foundation
 
 /// How a program is run at launch: the wine module's runner's launch options, as values, so
-/// a caller's own launcher gives the same ones in code that a Wrappfile gives on a `RUN`.
+/// a caller's own launcher gives the same ones in code that a `.wap` file gives on a `RUN`.
 ///
 /// Two are built, ``clear`` and ``cleanExit``. ``displayMode`` is checked, and refused when
 /// a program is run with it, as `WineKit` doesn't carry the Windows program that sets it.

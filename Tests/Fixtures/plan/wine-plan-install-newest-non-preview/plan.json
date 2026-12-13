@@ -51,7 +51,7 @@
         {"keyword": "APP", "when": "planned"},
         {
           "keyword": "WINE::INSTALL",
-          "at": {"file": "Wrappfile", "line": 3},
+          "at": {"file": "app.wap", "line": 3},
           "statements": [
             {
               "keyword": "ADD",

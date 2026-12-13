@@ -6,7 +6,7 @@
         "$matches": "DIRECTLY"
       },
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 1
       }
     }

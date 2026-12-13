@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 /// The paths a value given for a kind holds, written in full where it's given, by the
 /// planner for a value known when planned and by the launcher for one known only when a
-/// launch reaches it (docs/wrappfile/types.md § "Text with a meaning" - checked, and
+/// launch reaches it (docs/wrapp/types.md § "Text with a meaning" - checked, and
 /// resolved, where it's given).
 package enum GivenPaths {
   /// The value, each path in it in full: one of the Mac's from `folder`, one in the app
@@ -35,7 +35,7 @@ package enum GivenPaths {
 
   /// One path written in full by its meaning (docs/building/planning.md - "Every path
   /// comes out in full form"): one of the Mac's absolute, one in the app normalized. One
-  /// with a scheme stays as written (docs/wrappfile/types.md § "Text with a meaning" - a
+  /// with a scheme stays as written (docs/wrapp/types.md § "Text with a meaning" - a
   /// path with a scheme stays as written where it's given).
   package static func fullForm(
     _ value: JSONValue, meaning: Schema.Meaning?, folder: URL, wrong: (String) -> Void
@@ -44,7 +44,7 @@ package enum GivenPaths {
     switch meaning {
     case .hostRelativePath:
       return .string(HostPath.full(text, folder: folder))
-    case .wrappRelativePath:
+    case .appRelativePath:
       do {
         return .string(try AppPath.normalize(text))
       } catch {

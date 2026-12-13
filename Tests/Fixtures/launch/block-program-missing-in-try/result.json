@@ -1,7 +1,7 @@
 {
   "exit-status": 0,
   "files": {
-    "$HOME/step.txt": {"type": "file", "contents": "Wrappfile:5\n"},
+    "$HOME/step.txt": {"type": "file", "contents": "app.wap:5\n"},
     "$HOME/no-exit-code.txt": {"type": "file"},
     "$HOME/message.txt": {"type": "file", "contents": {"$matches": "/nonexistent/wrappa/tool"}},
     "$HOME/after.txt": {"type": "file"}

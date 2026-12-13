@@ -13,7 +13,7 @@
               "interpreter": {"path": "$CASE_DIR/py/bin/fakepy", "installation": "$CASE_DIR/py"}
             }
           ],
-          "at": {"file": "Wrappfile", "line": 2, "column": 1}
+          "at": {"file": "app.wap", "line": 2, "column": 1}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

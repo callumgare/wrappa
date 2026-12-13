@@ -5,7 +5,7 @@ import WrappaTestSupport
 @testable import Wrappa
 
 /// @see docs/swift-api.md § "Checking and planning" - inspect parses and binds a
-/// Wrappfile, needing no inputs: its targets, its inputs (name, kind, default, and the
+/// `.wap` file, needing no inputs: its targets, its inputs (name, kind, default, and the
 /// targets that may read each), and its signals, each with its data's schema.
 @Suite struct InspectTests {
   @Test func namesTargetsInputsAndSignalsWithoutInputs() async throws {
@@ -30,7 +30,7 @@ import WrappaTestSupport
       END
       """)
     defer { FixtureTree.remove(folder) }
-    let found = try await wrappa.inspect(request.wrappfile)
+    let found = try await wrappa.inspect(request.file)
     #expect(found.targets == ["copy", "patch"])
     #expect(found.inputs.map(\.name) == ["edition", "disc"])
     #expect(found.inputs.first?.defaultValue == .string("cd"))
@@ -45,8 +45,8 @@ import WrappaTestSupport
         actual: schema) == nil, "\(schema)")
   }
 
-  /// docs/wrappfile/blocks-and-scope.md § "Plain blocks" - what's declared in a plain
-  /// block belongs to the stage, or top level, around it; docs/wrappfile/input.md
+  /// docs/wrapp/blocks-and-scope.md § "Plain blocks" - what's declared in a plain
+  /// block belongs to the stage, or top level, around it; docs/wrapp/input.md
   /// § "Declaring one" - an input declared in a REGISTER block is given by whoever runs
   /// the build.
   @Test func findsInputsDeclaredInPlainBlocksAndRegisterBlocks() async throws {
@@ -73,7 +73,7 @@ import WrappaTestSupport
       END
       """)
     defer { FixtureTree.remove(folder) }
-    let found = try await wrappa.inspect(request.wrappfile)
+    let found = try await wrappa.inspect(request.file)
     #expect(found.inputs.map(\.name) == ["language", "edition", "region", "disc"])
     #expect(found.inputs.first { $0.name == "disc" }?.readBy == ["game"])
     #expect(found.unplanned.isEmpty, "\(found.unplanned)")
@@ -96,7 +96,7 @@ import WrappaTestSupport
       END
       """)
     defer { FixtureTree.remove(folder) }
-    let found = try await wrappa.inspect(request.wrappfile)
+    let found = try await wrappa.inspect(request.file)
     #expect(found.targets == ["fine", "broken"])
     #expect(found.unplanned.map(\.target) == ["broken"])
     #expect(found.unplanned.first?.problems.isEmpty == false)
@@ -110,12 +110,12 @@ import WrappaTestSupport
       LAUNCH /usr/bin/true
       """)
     defer { FixtureTree.remove(folder) }
-    #expect(try await wrappa.inspect(request.wrappfile).targets == [nil])
+    #expect(try await wrappa.inspect(request.file).targets == [nil])
   }
 
-  @Test func aWrappfileThatDoesntParseThrowsItsProblems() async throws {
+  @Test func aWapFileThatDoesntParseThrowsItsProblems() async throws {
     let (wrappa, request, folder) = try building("STAGE a\n  RUN true\n")
     defer { FixtureTree.remove(folder) }
-    await #expect(throws: WrappaError.self) { try await wrappa.inspect(request.wrappfile) }
+    await #expect(throws: WrappaError.self) { try await wrappa.inspect(request.file) }
   }
 }

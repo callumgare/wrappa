@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What a `RUN` or `START` arms or waits for: `--monitor-process`, `--ready-when`,
-// `--fail-when`, `--done-when` (docs/wrappfile/states-and-signals.md § "Arming a signal").
+// `--fail-when`, `--done-when` (docs/wrapp/states-and-signals.md § "Arming a signal").
 extension Planning {
   /// The signals a step's options name, each checked: one given a process must take one,
   /// first, any parameters after it with defaults. Nil when one's wrong, which is reported.
@@ -22,7 +22,7 @@ extension Planning {
         good = false
         continue
       }
-      // docs/wrappfile/states-and-signals.md § "Arming a signal" - --ready-when, and
+      // docs/wrapp/states-and-signals.md § "Arming a signal" - --ready-when, and
       // --fail-when or --done-when, given one with no parameters wait for its next trigger.
       if decl.params.isEmpty && role != .monitor {
         result.append(StepSignal(role: role, key: decl.key, name: decl.name))
@@ -81,7 +81,7 @@ extension Planning {
     return first.name
   }
 
-  /// docs/wrappfile/states-and-signals.md § "Arming a signal" - arming a signal while it's
+  /// docs/wrapp/states-and-signals.md § "Arming a signal" - arming a signal while it's
   /// armed is an error, naming both causes. A `START`'s `--monitor-process` and
   /// `--fail-when` keep it armed while its process is alive.
   mutating func checkArming(_ step: PlannedStep, asName: String?) {

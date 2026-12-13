@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "refused", "at": {"file": "Wrappfile", "line": 9}}], "message-contains": ["TRIGGER", "download cache"]}
+{"code": "problems", "problems": [{"check": "refused", "at": {"file": "app.wap", "line": 9}}], "message-contains": ["TRIGGER", "download cache"]}

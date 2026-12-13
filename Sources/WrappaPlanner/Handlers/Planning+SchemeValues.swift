@@ -5,18 +5,18 @@ import WrappaSyntax
 
 // Registered path schemes' paths that aren't a step's own source (a watcher's, a code
 // instruction's values), and a block scheme's download.
-// - docs/wrappfile/paths.md § "Where a path can have a scheme"
+// - docs/wrapp/paths.md § "Where a path can have a scheme"
 // - docs/extensions/extension-points.md § "Downloading"
 extension Planning {
   /// A value of a path's kind (or a list or map of them) with each path a registered scheme
-  /// may claim resolved, before it's written in full: a `wrapp-relative-path` as a path in
+  /// may claim resolved, before it's written in full: a `app-relative-path` as a path in
   /// the app, a `host-relative-path` as where something is read from, an `any-path` as a
   /// path in the app or the Mac's. Its scheme's download, or the program that resolved it,
   /// is never the next step's: a value isn't a step's source. Nil when resolving fails,
-  /// which is reported (docs/wrappfile/paths.md § "Where a path can have a scheme";
-  /// docs/wrappfile/types.md § "Text with a meaning").
+  /// which is reported (docs/wrapp/paths.md § "Where a path can have a scheme";
+  /// docs/wrapp/types.md § "Text with a meaning").
   /// A record's fields, through a kind a `$ref` names, by their own kinds, and a map's
-  /// values, are resolved too (docs/wrappfile/types.md § "REGISTER KIND" - in its lists'
+  /// values, are resolved too (docs/wrapp/types.md § "REGISTER KIND" - in its lists'
   /// items and its fields' own records too).
   mutating func schemesResolved(
     _ value: JSONValue, schema given: Schema, at location: SourceLocation, depth: Int = 0
@@ -54,7 +54,7 @@ extension Planning {
     case .string(let text):
       let use: PathUse
       switch schema.meaning {
-      case .wrappRelativePath?, .anyPath?: use = .app
+      case .appRelativePath?, .anyPath?: use = .app
       case .hostRelativePath?: use = .source
       default: return value
       }
@@ -73,7 +73,7 @@ extension Planning {
   static func holdsPath(_ given: Schema, depth: Int = 0) -> Bool {
     guard depth <= Binder.deepest else { return false }
     let schema = given.dereferenced
-    if [.wrappRelativePath, .hostRelativePath, .anyPath].contains(schema.meaning) { return true }
+    if [.appRelativePath, .hostRelativePath, .anyPath].contains(schema.meaning) { return true }
     if let items = schema.items, holdsPath(items, depth: depth + 1) { return true }
     if let json = schema.json["additionalProperties"], json.objectValue != nil,
       holdsPath(schema.part(json), depth: depth + 1)

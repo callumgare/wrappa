@@ -8,14 +8,14 @@
         {
           "keyword": "START",
           "arguments": [{"command": ["/bin/sleep 30"]}],
-          "at": {"file": "Wrappfile", "line": 3, "via": ["SERVE"]}
+          "at": {"file": "app.wap", "line": 3, "via": ["SERVE"]}
         },
         {
           "keyword": "RUN",
-          "alive": [{"at": {"file": "Wrappfile", "line": 3}}],
-          "at": {"file": "Wrappfile", "line": 4}
+          "alive": [{"at": {"file": "app.wap", "line": 3}}],
+          "at": {"file": "app.wap", "line": 4}
         },
-        {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 5}},
+        {"keyword": "STOP", "at": {"file": "app.wap", "line": 5}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

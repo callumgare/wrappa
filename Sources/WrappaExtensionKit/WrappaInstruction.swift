@@ -44,7 +44,7 @@ public protocol StepContext: Sendable {
   /// error: the tree doesn't exist yet.
   func tree() throws -> URL
 
-  /// Declares reading a path of the Mac's: relative in the Wrappfile's folder, absolute,
+  /// Declares reading a path of the Mac's: relative in the `.wap` file's folder, absolute,
   /// or pinned by a checksum (`sha256:<hex>`). Returns it resolved. When planned, a path
   /// nothing allows fails the plan; when built, it's checked again as it's read
   /// (docs/isolation.md § "Paths outside the app").
@@ -85,12 +85,12 @@ public protocol StepContext: Sendable {
   func store(_ path: String, write: Bool, rebuildOnContentsChange: Bool) async throws -> URL
 
   /// An instruction: before the first `work`, an instruction step wrappa plans as if
-  /// written in the Wrappfile; from it on, a call the work makes, run by wrappa
+  /// written in the `.wap` file; from it on, a call the work makes, run by wrappa
   /// (docs/extensions/executable-handlers.md § "WrappaExtensionKit").
   func call(_ instruction: String, options: [CallOption], arguments: [JSONValue]) async throws
 
   /// Declares a signal the use's work may trigger, with its data's fields
-  /// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+  /// (docs/wrapp/states-and-signals.md § "A code instruction's signals").
   func signal(_ name: String, fields: [String: Schema]) async throws -> SignalHandle
 
   /// The step's work: skipped when planned, done when built.
@@ -155,7 +155,7 @@ package protocol CoreStepContext: StepContext {
   /// and refuse another (docs/isolation.md § "Programs' own requests"): `RUN`'s
   /// `--network=default`.
   func networkAccess() async throws
-  /// Records what an `APP` says of the app (docs/wrappfile/instructions.md § "APP").
+  /// Records what an `APP` says of the app (docs/wrapp/instructions.md § "APP").
   func recordApp(_ record: AppRecord) async throws
   /// Fails the use with a check of its own (docs/cli.md § "Check ids"): a problem with
   /// the line when planned, a refusal when built.
@@ -163,7 +163,7 @@ package protocol CoreStepContext: StepContext {
   /// The step's temporary folder, its `HOME` and `TMPDIR`, removed after it.
   func temporaryFolder() throws -> URL
   /// Another stage's tree, its `Contents/` folder, built before the step that reads it
-  /// (docs/wrappfile/paths.md § "`stage://`"), by its name as the plan writes it.
+  /// (docs/wrapp/paths.md § "`stage://`"), by its name as the plan writes it.
   func stageContents(_ stage: String) throws -> URL
   /// Declares requesting a URL, as wrappa does for a download: one pinned by a checksum
   /// needs no allowing; another must be allowed, or the plan fails
@@ -186,24 +186,24 @@ package protocol CoreStepContext: StepContext {
   func usePrograms(_ names: [String]) async throws -> [String]
   /// Runs a program as `runProgram` does, ending it, and all it started, once it has run
   /// for `timeout` seconds, which fails the step
-  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early"). Only from the work.
+  /// (docs/wrapp/processes-and-mounts.md § "Ending a process early"). Only from the work.
   func runProgram(
     _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
   ) async throws -> Int32
   /// Starts a process that runs beside the steps after it, in a sandbox of its own, ready
   /// once started, named by the line's `AS`, if it has one
-  /// (docs/wrappfile/instructions.md § "START"). Only from the work.
+  /// (docs/wrapp/instructions.md § "START"). Only from the work.
   func startProcess(_ executable: String, arguments: [String], environment: [String: String])
     async throws
   /// Stops a started process by its name, and waits until it and what it started have
-  /// ended; how it ended fails nothing (docs/wrappfile/instructions.md § "STOP"). Only
+  /// ended; how it ended fails nothing (docs/wrapp/instructions.md § "STOP"). Only
   /// from the work.
   func stopProcess(_ name: String) async throws
   /// Waits for a started process to end by itself, and returns its exit status
-  /// (docs/wrappfile/instructions.md § "WAIT"). Only from the work.
+  /// (docs/wrapp/instructions.md § "WAIT"). Only from the work.
   func waitForProcess(_ name: String) async throws -> Int32
   /// Declares what a mount needs: a `bind` source's read, a `fetch`'s request; a store's
-  /// is the planner's (docs/wrappfile/instructions.md § "RUN" - `--mount`).
+  /// is the planner's (docs/wrapp/instructions.md § "RUN" - `--mount`).
   func checkMount(_ mount: MountSpec) async throws
   /// Places a `RUN`'s mounts in the tree, in order, before its command; returns them, to
   /// be removed after it, whatever happens. Only from the work.
@@ -211,12 +211,12 @@ package protocol CoreStepContext: StepContext {
   /// Removes what `placeMounts` placed, newest first.
   func removeMounts(_ mounts: [PlacedMount]) async
   /// Places a `MOUNT`'s mount until its `UNMOUNT` or its stage's end, under the line's
-  /// `AS` name (docs/wrappfile/instructions.md § "MOUNT"). Only from the work.
+  /// `AS` name (docs/wrapp/instructions.md § "MOUNT"). Only from the work.
   func keepMount(_ mount: MountSpec) async throws
-  /// Removes a `MOUNT`'s mount by its name (docs/wrappfile/instructions.md § "UNMOUNT").
+  /// Removes a `MOUNT`'s mount by its name (docs/wrapp/instructions.md § "UNMOUNT").
   func unmount(_ name: String) async throws
   /// A file or folder in a store, `store://<store>/<path>`, for `ADD` to read, with the
-  /// store's lock held for the step (docs/wrappfile/paths.md § "`store://`"). Only from
+  /// store's lock held for the step (docs/wrapp/paths.md § "`store://`"). Only from
   /// the work.
   func storeFile(_ store: String, path: String) async throws -> URL
   /// Whether a registered path scheme's handler downloads a path or URL the step reads.

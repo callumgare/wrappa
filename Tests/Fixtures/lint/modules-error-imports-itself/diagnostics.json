@@ -1,1 +1,1 @@
-{"errors": [{"check": "module-cycle", "at": {"file": "modules/loop.wrappfile", "line": 1}}]}
+{"errors": [{"check": "module-cycle", "at": {"file": "modules/loop.wap", "line": 1}}]}

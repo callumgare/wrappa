@@ -1,6 +1,6 @@
 import WrappaSyntax
 
-/// A Wrappfile in the one style, and what `wrappa fmt` couldn't place.
+/// A `.wap` file in the one style, and what `wrappa fmt` couldn't place.
 ///
 /// See docs/cli.md § "The style".
 public struct FormatResult: Sendable, Equatable {
@@ -16,13 +16,13 @@ public struct FormatResult: Sendable, Equatable {
   }
 }
 
-/// A Wrappfile fmt couldn't read: the parser's problems. A file that doesn't parse isn't
+/// A `.wap` file fmt couldn't read: the parser's problems. A file that doesn't parse isn't
 /// formatted, as what its lines are isn't known.
 package struct FormatFailed: Error, Sendable {
   package var problems: [Problem]
 }
 
-/// `wrappa fmt`: writes a Wrappfile in the one style from its lossless syntax tree,
+/// `wrappa fmt`: writes a `.wap` file in the one style from its lossless syntax tree,
 /// never changing what it means (docs/cli.md § "The style",
 /// docs/implementation-notes.md § "The parser and the planner").
 ///
@@ -53,7 +53,7 @@ package enum Formatter {
   package static func format(_ text: String, file: String, request: PlanningRequest)
     async throws(FormatFailed) -> FormatResult
   {
-    let program = await Program.load(request.wrappfile, text: text, request: request)
+    let program = await Program.load(request.file, text: text, request: request)
     return try format(text, file: file, instructions: program.files.first?.instructions ?? [:])
   }
 }
@@ -182,7 +182,7 @@ struct FormatWriter {
   /// tree or runs a process, an instruction fmt can't see into (a custom or module's), or
   /// a block holding one.
   ///
-  /// docs/wrappfile/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
+  /// docs/wrapp/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
   /// and START, STOP, WAIT, MOUNT and UNMOUNT.
   func isStep(_ node: Node) -> Bool {
     let words = node.keywordWords
@@ -271,7 +271,7 @@ struct FormatWriter {
   /// A body's lines, two spaces in from the line that opens it, with no blank line at
   /// its start or end.
   ///
-  /// docs/wrappfile/blocks-and-scope.md § "Ending a block" - fmt indents each block's
+  /// docs/wrapp/blocks-and-scope.md § "Ending a block" - fmt indents each block's
   /// body two spaces.
   mutating func writeBody(rows: Range<Int>, nodes: [Node], _ indent: Int, _ context: [String]) {
     var body = collapsedBlanks(elements(rows: rows, nodes: nodes))
@@ -344,7 +344,7 @@ struct FormatWriter {
 
   /// Writes each `AS` ending a placed line in upper case, where it's written.
   ///
-  /// docs/wrappfile/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
+  /// docs/wrapp/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
   mutating func writeAS(in nodes: [Node], context: [String]) {
     for node in nodes {
       if isPlaced(node), let at = node.asKeyword {

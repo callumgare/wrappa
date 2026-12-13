@@ -19,7 +19,7 @@ const content = path.join(website, 'src/content/docs');
 
 /** The published docs, under docs/: whole folders, or single files. */
 export const published = [
-  'wrappfile/',
+  'wrapp/',
   'building/',
   'extensions/',
   'modules/',
@@ -52,7 +52,7 @@ async function publishedDocs() {
   return files;
 }
 
-/** A doc's URL on the site: `wrappfile/instructions.md` is `/wrappfile/instructions/`. */
+/** A doc's URL on the site: `wrapp/instructions.md` is `/wrapp/instructions/`. */
 function pageURL(doc) {
   return '/' + doc.replace(/\.md$/, '') + '/';
 }

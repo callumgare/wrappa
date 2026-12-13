@@ -5,7 +5,7 @@ import Testing
 /// each tool's signature, its handler a `/bin/sh` script speaking the protocol.
 /// @see docs/cli.md § "wrappa module"
 @Suite struct ModuleCommandTests {
-  /// A module in a folder of its own: `module.wrappfile`, registering `echo`, `count`,
+  /// A module in a folder of its own: `module.wap`, registering `echo`, `count`,
   /// `fail` and `sweep` to `bin/tools`, which writes each `run` request it's sent to
   /// `run.json` beside the module. `echo` takes `--shout` and a path, and returns text;
   /// `count` returns an object; `fail` fails; `sweep` returns a number, though its
@@ -26,7 +26,7 @@ import Testing
           REGISTER TOOL sweep bin/tools
 
           """).write(
-          to: folder.appending(path: "module.wrappfile"), atomically: true, encoding: .utf8)
+          to: folder.appending(path: "module.wap"), atomically: true, encoding: .utf8)
       try "notes".write(
         to: folder.appending(path: "notes.txt"), atomically: true, encoding: .utf8)
       let script = folder.appending(path: "bin/tools")
@@ -64,11 +64,11 @@ import Testing
         [.posixPermissions: 0o755], ofItemAtPath: script.path(percentEncoded: false))
     }
 
-    /// `wrappa module ./module.wrappfile --allow-path . <arguments>`, in the module's
+    /// `wrappa module ./module.wap --allow-path . <arguments>`, in the module's
     /// folder.
     func run(_ arguments: String...) throws -> Ran {
       try runWrappa(
-        ["module", "./module.wrappfile", "--allow-path", "."] + arguments, in: folder)
+        ["module", "./module.wap", "--allow-path", "."] + arguments, in: folder)
     }
 
     /// The `run` request the tool was last sent, if any.
@@ -123,7 +123,7 @@ import Testing
     let module = try Module()
     defer { module.remove() }
     let ran = try runWrappa(
-      ["module", "./module.wrappfile", "--allow-path", ".", "--account=alice"] + arguments,
+      ["module", "./module.wap", "--allow-path", ".", "--account=alice"] + arguments,
       in: module.folder)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let value = try JSONSerialization.jsonObject(with: Data(ran.output.utf8))
@@ -147,7 +147,7 @@ import Testing
     let module = try Module()
     defer { module.remove() }
     let ran = try runWrappa(
-      ["module", "./module.wrappfile", "--allow-path", "."] + arguments, in: module.folder)
+      ["module", "./module.wap", "--allow-path", "."] + arguments, in: module.folder)
     #expect(ran.status == 2, "\(ran.errorOutput)")
     #expect(ran.errorOutput.hasPrefix("error: "))
     #expect(module.runRequest == nil)
@@ -186,12 +186,12 @@ import Testing
     let module = try Module()
     defer { module.remove() }
     let ran = try runWrappa(
-      ["module", "./module.wrappfile", "--allow-path", ".", "--account=alice"] + arguments,
+      ["module", "./module.wap", "--allow-path", ".", "--account=alice"] + arguments,
       in: module.folder)
     #expect(ran.status == 0, "\(ran.errorOutput)")
   }
 
-  /// @see docs/wrappfile/types.md § "Booleans given bare"
+  /// @see docs/wrapp/types.md § "Booleans given bare"
   @Test func aBoolParamGivenBareIsTrue() throws {
     let module = try Module(params: "PARAM account\nPARAM verbose --kind=bool\n")
     defer { module.remove() }
@@ -222,7 +222,7 @@ import Testing
       ran.errorOutput.contains("doesn't include a core module steam"), "\(ran.errorOutput)")
   }
 
-  /// The CLI ships every core module: a Wrappfile using rosetta lints clean.
+  /// The CLI ships every core module: a `.wap` file using rosetta lints clean.
   /// @see docs/swift-api.md § "Configuring" - the wrappa CLI gives them all
   @Test func theCLIShipsRosetta() throws {
     let folder = FileManager.default.temporaryDirectory
@@ -238,8 +238,8 @@ import Testing
       RUN /usr/bin/true
     END
 
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
-    let ran = try runWrappa(["lint", "Wrappfile"], in: folder)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
+    let ran = try runWrappa(["lint", "app.wap"], in: folder)
     #expect(ran.status == 0, "\(ran.output)\(ran.errorOutput)")
   }
 
@@ -278,12 +278,12 @@ import Testing
     #expect(ran.errorOutput.hasPrefix("error: "), "\(ran.errorOutput)")
   }
 
-  /// Linting and planning a Wrappfile whose handlers are all core modules' starts no
+  /// Linting and planning a `.wap` file whose handlers are all core modules' starts no
   /// program: under a profile that lets the CLI start no process, both succeed, while a
   /// program's handler can't be asked under it.
-  /// @see docs/swift-api.md § "Building" - inspect, lint, plan and format work for a Wrappfile whose handlers are all core modules'
+  /// @see docs/swift-api.md § "Building" - inspect, lint, plan and format work for a `.wap` file whose handlers are all core modules'
   @Test(arguments: ["lint", "plan"])
-  func aCoreOnlyWrappfileIsCheckedWithoutRunningAProgram(command: String) throws {
+  func aCoreOnlyWapFileIsCheckedWithoutRunningAProgram(command: String) throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-core-sandboxed-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -297,7 +297,7 @@ import Testing
       TESTCORE::STAMP Resources/b.txt
     END
 
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     // A program's handler, which only a process can answer.
     try """
     APP --default-id=com.example.program-sandboxed
@@ -313,7 +313,7 @@ import Testing
     // (access(2)'s X_OK), so a program on the PATH would look missing.
     let profile = "(version 1)\n(allow default)\n(deny process-fork)\n"
 
-    let ran = try runWrappa([command, "Wrappfile"], in: folder, sandbox: profile)
+    let ran = try runWrappa([command, "app.wap"], in: folder, sandbox: profile)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let program = try runWrappa(
       ["lint", "Programs", "--allow-path", "."], in: folder, sandbox: profile)
@@ -326,10 +326,10 @@ import Testing
     let module = try Module()
     defer { module.remove() }
     let ran = try runWrappa(
-      ["module", "module.wrappfile", "--allow-path", "."], in: module.folder)
+      ["module", "module.wap", "--allow-path", "."], in: module.folder)
     #expect(ran.status == 1)
     #expect(
-      ran.errorOutput.contains("a module's file is written ./module.wrappfile"),
+      ran.errorOutput.contains("a module's file is written ./module.wap"),
       "\(ran.errorOutput)")
   }
 }

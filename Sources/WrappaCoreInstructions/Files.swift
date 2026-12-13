@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// A file's or folder's checksum, as `ADD --checksum` pins one
-/// (docs/wrappfile/instructions.md § "ADD").
+/// (docs/wrapp/instructions.md § "ADD").
 package enum FileChecksum {
   /// The checksum of a file's bytes.
   package static func of(_ file: URL) throws -> String {
@@ -155,7 +155,7 @@ package struct AppTree: Sendable {
 }
 
 /// Copying into the tree as `ADD` does, which follows Docker's `COPY`
-/// (docs/wrappfile/instructions.md § "ADD").
+/// (docs/wrapp/instructions.md § "ADD").
 package enum FileCopy {
   /// Adds a file or folder of the Mac's at a path in the app.
   ///
@@ -240,7 +240,7 @@ package enum FileCopy {
 }
 
 /// Paths in the app: relative, from its `Contents/`, with `..` its top level
-/// (docs/wrappfile/paths.md § "Paths without a scheme").
+/// (docs/wrapp/paths.md § "Paths without a scheme").
 package enum AppPath {
   /// A path in the app, written in full: `.` and `..` taken out, no trailing `/` but a
   /// path to a folder keeps one. Fails for a path that leaves the app.

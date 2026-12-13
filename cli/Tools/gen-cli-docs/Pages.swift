@@ -76,7 +76,7 @@ struct Pages {
     return words.joined(separator: " ")
   }
 
-  /// An argument as written on the command line: `<wrappfile>`, `--target <target>`,
+  /// An argument as written on the command line: `<file>`, `--target <target>`,
   /// `--force`.
   static func synopsis(_ argument: DumpHelp.Argument) -> String {
     let value = "<\(argument.valueName ?? "value")>"

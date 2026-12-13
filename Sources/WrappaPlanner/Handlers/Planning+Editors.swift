@@ -7,7 +7,7 @@ import WrappaSyntax
 // with the steps its `describe` answers, part of the `EDIT`'s step.
 // - docs/extensions/extension-points.md § "REGISTER EDITOR"
 // - docs/extensions/executable-handlers.md § "Editors"
-// - docs/wrappfile/instructions.md § "EDIT"
+// - docs/wrapp/instructions.md § "EDIT"
 extension Planning {
   /// `EDIT`'s own options and wrappa's editors', registered before anything
   /// (docs/extensions/extension-points.md § "REGISTER EDITOR").

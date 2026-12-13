@@ -3,7 +3,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 /// Downloads for a build's steps: `ADD` of an `http` or `https` URL.
-/// docs/wrappfile/instructions.md § "ADD"
+/// docs/wrapp/instructions.md § "ADD"
 /// docs/building/caching.md § "The download cache"
 /// docs/isolation.md § "Requests wrappa makes"
 package struct Downloader: Sendable {

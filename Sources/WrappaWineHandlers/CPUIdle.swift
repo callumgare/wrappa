@@ -61,7 +61,7 @@ struct CPUIdle: WrappaWatchable {
   }
 
   /// A duration in Docker's format (`10s`, `1m30s`), in seconds
-  /// (docs/wrappfile/types.md § "Text with a meaning").
+  /// (docs/wrapp/types.md § "Text with a meaning").
   static func seconds(_ text: String) throws -> TimeInterval {
     let units: [(String, Double)] = [
       ("ns", 1e-9), ("us", 1e-6), ("µs", 1e-6), ("ms", 1e-3), ("s", 1), ("m", 60), ("h", 3600),

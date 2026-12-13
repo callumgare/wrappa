@@ -4,11 +4,11 @@ import WrappaExecutor
 import WrappaExtensionKit
 
 // A `RUN` whose command a command runner runs keeps its `--timeout`.
-// - docs/wrappfile/processes-and-mounts.md § "Command runners"
+// - docs/wrapp/processes-and-mounts.md § "Command runners"
 extension LaunchSession {
   /// The runner's steps, in the step's place; a `RUN`'s ended, and the step failed, once
   /// its `--timeout` has passed, as its command would be
-  /// (docs/wrappfile/instructions.md § "RUN").
+  /// (docs/wrapp/instructions.md § "RUN").
   func runHandled(_ node: LaunchNode, by handling: JSONValue) async throws(LaunchFailure)
     -> Flow
   {

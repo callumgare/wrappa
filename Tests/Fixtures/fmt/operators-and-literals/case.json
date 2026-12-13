@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"The style\"",
-    "docs/wrappfile/syntax.md § \"Case\""
+    "docs/wrapp/syntax.md § \"Case\""
   ],
   "about": "The operators AND, OR, NOT, IN and HAS are written in upper case, and true, false and null as JSON writes them, in conditions and after =."
 }

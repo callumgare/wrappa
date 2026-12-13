@@ -10,7 +10,7 @@
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"], "target": "game"},
   "builds": [
     {},
-    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}},
-    {"before": {"copy": {"Wrappfile": "Wrappfile-3"}}}
+    {"before": {"copy": {"app.wap": "app-game-stage-changed.wap"}}},
+    {"before": {"copy": {"app.wap": "app-base-stage-changed.wap"}}}
   ]
 }

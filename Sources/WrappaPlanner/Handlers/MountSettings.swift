@@ -12,7 +12,7 @@ enum MountSettingValue {
 
 /// A mount's settings as written, read before anything is worked out, so each setting's
 /// value is worked out, or marked unknown, on its own
-/// (docs/wrappfile/instructions.md § "RUN" - it's a word, or an object).
+/// (docs/wrapp/instructions.md § "RUN" - it's a word, or an object).
 struct WrittenMount {
   var settings: [(name: String, value: MountSettingValue)]
 
@@ -256,7 +256,7 @@ extension Planning {
     switch schema.meaning {
     case .hostRelativePath where !text.contains("://"):
       return .string(HostPath.full(text, folder: folder))
-    case .wrappRelativePath:
+    case .appRelativePath:
       return (try? AppPath.normalize(text)).map(JSONValue.string)
     default:
       return value

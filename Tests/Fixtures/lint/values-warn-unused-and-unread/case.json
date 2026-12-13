@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Values\"",
-    "docs/wrappfile/input.md § \"Giving one\"",
+    "docs/wrapp/value-expressions.md § \"Values\"",
+    "docs/wrapp/input.md § \"Giving one\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "An INPUT, CONST or STATE nothing reads is a warning, and so is an input given that the target never reads; neither is an error.",

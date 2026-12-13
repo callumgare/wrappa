@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step is planned as if written in the Wrappfile; its options' and arguments' values keep their JSON kinds, whatever the slot: the text \"123\" stays text"
+    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step is planned as if written in the .wap file; its options' and arguments' values keep their JSON kinds, whatever the slot: the text \"123\" stays text"
   ],
   "about": "A code instruction's step gives a block instruction's slots of kind any a list (holding text with a space, a number and an object whose text holds $ and quotes) and an object (holding null and true): each reaches the body as the list or object the handler gave, not as text.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

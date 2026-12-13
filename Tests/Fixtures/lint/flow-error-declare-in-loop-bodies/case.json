@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"FOR\" - its body may not declare anything; it may SET a state",
-    "docs/wrappfile/blocks-and-scope.md § \"In a `REPEAT`, `WHILE` or `TRY`\"",
-    "docs/wrappfile/instructions.md § \"TRY\" - its body and its ELSE may declare",
+    "docs/wrapp/instructions.md § \"FOR\" - its body may not declare anything; it may SET a state",
+    "docs/wrapp/blocks-and-scope.md § \"In a `REPEAT`, `WHILE` or `TRY`\"",
+    "docs/wrapp/instructions.md § \"TRY\" - its body and its ELSE may declare",
     "docs/cli.md § \"Check ids\" - wrong-context: a declaration in a FOR, REPEAT or WHILE body"
   ],
   "about": "A declaration in a FOR's, WHILE's or REPEAT's body is an error, in a build or a launch; a SET in a FOR's body, and declarations in a TRY's body and ELSE, aren't.",

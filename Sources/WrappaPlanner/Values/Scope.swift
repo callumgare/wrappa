@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// The values declared so far along the run order, and what's read of them
-/// (docs/wrappfile/blocks-and-scope.md § "Inherited scope": a declaration is used below
+/// (docs/wrapp/blocks-and-scope.md § "Inherited scope": a declaration is used below
 /// it). Each value is kept by its declaration, and found through the names the stage being
 /// planned has, so a state is one value along the run order whichever stage names it.
 final class Scope: ValueEnvironment {
@@ -29,7 +29,7 @@ final class Scope: ValueEnvironment {
   var states: [DeclID: StateSlot] = [:]
   /// Each `REGISTER KIND`'s record, by its declaration: its schema, the kinds its fields
   /// name under its `$defs`, by their names where it's declared
-  /// (docs/wrappfile/types.md § "REGISTER KIND").
+  /// (docs/wrapp/types.md § "REGISTER KIND").
   var kinds: [DeclID: Schema] = [:]
   /// The names the stage, or top level, being planned has where it's being planned.
   var names: NameTable = [:]
@@ -48,7 +48,7 @@ final class Scope: ValueEnvironment {
   var inLaunch = false
   /// Whether a one-program launch is being read, and when: its program and arguments take
   /// only values known when planned and `${platform.…}`, never a store
-  /// (docs/wrappfile/instructions.md § "LAUNCH").
+  /// (docs/wrapp/instructions.md § "LAUNCH").
   var oneProgramLaunch: OneProgramLaunch?
 
   /// When a one-program launch is read.
@@ -57,7 +57,7 @@ final class Scope: ValueEnvironment {
     /// the launch reads its value at the build's end.
     case atItsLine
     /// The one that won, planned at the build's end: a state is read at its value there,
-    /// known when planned (docs/wrappfile/states-and-signals.md § "Known when planning").
+    /// known when planned (docs/wrapp/states-and-signals.md § "Known when planning").
     case atBuildEnd
   }
   /// Whether an input `lint` wasn't given was read, so the target isn't planned.
@@ -66,27 +66,27 @@ final class Scope: ValueEnvironment {
   /// above its declaration is declared below.
   var declaredLines: [Int: [String: Int]] = [:]
   /// The declarations made only in an `IF` branch the build didn't take: they have no value,
-  /// so reading one is an error (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+  /// so reading one is an error (docs/wrapp/blocks-and-scope.md § "In an `IF`").
   var notTaken: Set<DeclID> = []
   /// How many `TRY` `ELSE`s of a launch the values being read are in, where `${error.…}` is
-  /// read (docs/wrappfile/instructions.md § "TRY").
+  /// read (docs/wrapp/instructions.md § "TRY").
   var tryElses = 0
   /// What a state read in a launch is written in front of: the module names the bodies
   /// being expanded are reached through (docs/building/planning.md § "Its schema").
   var readPrefix = ""
   /// The handles the body being expanded names by names of its own, by those names
-  /// (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
+  /// (docs/wrapp/blocks-and-scope.md § "Lexical scope").
   var handles: [String: HandleAlias] = [:]
   /// The name the plan and a launch know a state, store or signal by, by its declaration,
   /// for one a use returned, which the caller names otherwise (`PASS phase AS other` is
   /// `phase`; `MODE AS mode`'s body's state is `mode`)
-  /// (docs/wrappfile/instructions.md § "RETURN").
+  /// (docs/wrapp/instructions.md § "RETURN").
   var launchNames: [DeclID: String] = [:]
   /// The stores a launch reads with `${store.…}`, each by its declaration and the name it's
   /// read by, for the plan's `stores`.
   var storesRead: [(DeclID, String)] = []
   /// Each signal's data fields, by its declaration, for checking a field read
-  /// (docs/wrappfile/states-and-signals.md § "A trigger's data").
+  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
   var signalFields: [DeclID: [String]] = [:]
   /// The signal whose trigger an `ON` body hears: its declaration, the name its data is
   /// read under, and its data; nil outside such a body.
@@ -159,7 +159,7 @@ final class Scope: ValueEnvironment {
   /// `${param.<name>…}` for a `PARAM` of a handle's kind: what the handle it was given
   /// has to read, a process's fields or a state's, signal's or store's value, as read
   /// through its own namespace; a lock, stage or mount has none
-  /// (docs/wrappfile/instructions.md § "PARAM").
+  /// (docs/wrapp/instructions.md § "PARAM").
   private func readHandleParam(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
@@ -176,7 +176,7 @@ final class Scope: ValueEnvironment {
     return try self.read(read, at: location)
   }
 
-  /// docs/wrappfile/instructions.md § "STATE" - reading it before a SET is an error; in a
+  /// docs/wrapp/instructions.md § "STATE" - reading it before a SET is an error; in a
   /// launch it's known when reached.
   private func readState(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
@@ -203,7 +203,7 @@ final class Scope: ValueEnvironment {
 
   /// `${signal.<name>.<field>}`: the data of the trigger an `ON` listening to the signal
   /// hears, only there, and only a field its data has
-  /// (docs/wrappfile/states-and-signals.md § "A trigger's data").
+  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
   private func readSignal(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
@@ -229,14 +229,14 @@ final class Scope: ValueEnvironment {
 
   /// `${store.<name>}`: the store's folder, read only in a `LAUNCH` block, when the app
   /// reaches it; read in a build, it fails the plan, as a build step mounts a store instead
-  /// (docs/wrappfile/stores.md § "At launch").
+  /// (docs/wrapp/stores.md § "At launch").
   private func readStore(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
     let id = try declared(lookup, at: location)
     // docs/cli.md § "Check ids" - known-when-reached: a one-program LAUNCH's program and
     // arguments read nothing known when reached but `${platform.…}`, and it takes no
-    // stores (docs/wrappfile/instructions.md § "LAUNCH").
+    // stores (docs/wrapp/instructions.md § "LAUNCH").
     guard oneProgramLaunch == nil else {
       throw Problem(
         check: "known-when-reached",
@@ -254,7 +254,7 @@ final class Scope: ValueEnvironment {
     return .reached(["read": .string(launchRead(lookup))])
   }
 
-  /// docs/wrappfile/value-expressions.md § "Values" - in a build, the Mac building; at
+  /// docs/wrapp/value-expressions.md § "Values" - in a build, the Mac building; at
   /// launch, the Mac the app is opened on.
   private func readPlatform(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
@@ -274,7 +274,7 @@ final class Scope: ValueEnvironment {
   }
 
   /// An input's value; one nothing gives a value fails the plan at the first line that
-  /// reads it (docs/wrappfile/input.md § "Giving one").
+  /// reads it (docs/wrapp/input.md § "Giving one").
   private func readInput(_ lookup: Lookup, at location: SourceLocation) throws(Problem)
     -> Evaluated
   {
@@ -324,7 +324,7 @@ final class Scope: ValueEnvironment {
 
 extension Scope {
   /// One declared only in a branch the build didn't take has no value, so reading it is an
-  /// error when the build is planned (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+  /// error when the build is planned (docs/wrapp/blocks-and-scope.md § "In an `IF`").
   func checkTaken(_ id: DeclID, _ lookup: Lookup, at location: SourceLocation) throws(Problem) {
     guard notTaken.contains(id) else { return }
     throw Problem(
@@ -337,7 +337,7 @@ extension Scope {
 
 extension Scope {
   /// `${error.…}`, read only in a `TRY`'s `ELSE`, in a launch: its `step`, `exit-code` and
-  /// `message` (docs/wrappfile/instructions.md § "TRY").
+  /// `message` (docs/wrapp/instructions.md § "TRY").
   func readFailure(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
     guard inLaunch && tryElses > 0 else {
       throw Problem(

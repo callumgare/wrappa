@@ -3,8 +3,8 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaRuntime
 
-// Mounts and stores, when a step is built: docs/wrappfile/instructions.md § "RUN" (its
-// mounts), § "MOUNT", § "UNMOUNT", and docs/wrappfile/stores.md § "Stores".
+// Mounts and stores, when a step is built: docs/wrapp/instructions.md § "RUN" (its
+// mounts), § "MOUNT", § "UNMOUNT", and docs/wrapp/stores.md § "Stores".
 extension BuildStepContext {
   /// Checked again as it's placed: a bind's path of the Mac's when it's read.
   package func checkMount(_ mount: MountSpec) async throws {}
@@ -13,7 +13,7 @@ extension BuildStepContext {
   /// fails removes those placed before it.
   package func placeMounts(_ specs: [MountSpec]) async throws -> [PlacedMount] {
     guard let mounts else { throw Refusal("nothing can be mounted here") }
-    // docs/wrappfile/stores.md § "How a lock is held" - the locks a step takes at once are
+    // docs/wrapp/stores.md § "How a lock is held" - the locks a step takes at once are
     // taken in their keys' order, so two builds each needing the same ones never each
     // hold one the other waits for. Each is held here until the mounts hold it too.
     var early: [StoreLockKey] = []
@@ -56,7 +56,7 @@ extension BuildStepContext {
     }
   }
 
-  /// docs/wrappfile/instructions.md § "MOUNT" - in place until its `UNMOUNT`, or its
+  /// docs/wrapp/instructions.md § "MOUNT" - in place until its `UNMOUNT`, or its
   /// stage's end.
   package func keepMount(_ spec: MountSpec) async throws {
     guard let mounts else { throw Refusal("nothing can be mounted here") }
@@ -64,7 +64,7 @@ extension BuildStepContext {
     await mounts.keep(mount)
   }
 
-  /// docs/wrappfile/instructions.md § "UNMOUNT" - removes the mount, waiting for nothing.
+  /// docs/wrapp/instructions.md § "UNMOUNT" - removes the mount, waiting for nothing.
   package func unmount(_ name: String) async throws {
     if let typed = await mounts?.take(keptType: name) {
       try await typed.remove()
@@ -76,7 +76,7 @@ extension BuildStepContext {
     await mounts?.remove(mount)
   }
 
-  /// docs/wrappfile/paths.md § "`store://`" - a file or folder in a store's `contents/`,
+  /// docs/wrapp/paths.md § "`store://`" - a file or folder in a store's `contents/`,
   /// read as a mount could: the store opened, and its lock held until the step ends.
   package func storeFile(_ name: String, path: String) async throws -> URL {
     guard let mounts, let store = stores[name] else {
@@ -109,7 +109,7 @@ extension BuildStepContext {
   }
 
   /// Places one mount at its target, which must not be in the tree yet
-  /// (docs/wrappfile/instructions.md § "RUN" - a target that already exists fails the
+  /// (docs/wrapp/instructions.md § "RUN" - a target that already exists fails the
   /// step, naming it).
   private func place(_ spec: MountSpec, name: String?) async throws -> MountInPlace {
     let shown = try AppPath.normalize(spec.target)
@@ -157,7 +157,7 @@ extension BuildStepContext {
   /// A store: a link to its `contents/` (or a folder in it), so what the step changes
   /// there it changes in the store; with `snapshot`, or for a `bind` of its `store://`
   /// path, a clone of what it holds, so what it changes is thrown away
-  /// (docs/wrappfile/stores.md § "Stores", docs/wrappfile/instructions.md § "RUN").
+  /// (docs/wrapp/stores.md § "Stores", docs/wrapp/instructions.md § "RUN").
   private func placeStore(
     _ spec: MountSpec, at target: URL, into mount: inout MountInPlace, clone: Bool = false
   ) async throws {
@@ -186,7 +186,7 @@ extension BuildStepContext {
   }
 
   /// A bind: a writable clone of a path of the Mac's, or of another stage's file
-  /// (docs/wrappfile/instructions.md § "RUN").
+  /// (docs/wrapp/instructions.md § "RUN").
   private func placeBind(_ spec: MountSpec, at target: URL) async throws {
     guard let source = spec.source else { throw Refusal("a bind mount names its source=") }
     let from: URL
@@ -216,7 +216,7 @@ extension BuildStepContext {
 
   /// A fetch: its URL downloaded by its `sha256` into the download cache and cloned in,
   /// or unpacked: all of it, or the one file `unpack=` names
-  /// (docs/wrappfile/instructions.md § "RUN").
+  /// (docs/wrapp/instructions.md § "RUN").
   private func placeFetch(_ spec: MountSpec, at target: URL) async throws {
     guard let url = spec.url, let hash = spec.sha256 else {
       throw Refusal("a fetch mount gives its url= and sha256=")

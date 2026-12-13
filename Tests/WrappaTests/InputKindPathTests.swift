@@ -7,11 +7,11 @@ import WrappaExtensionKit
 /// An input of a kind a `REGISTER KIND` declares has its paths read as a top-level path
 /// input's are, through the kind's fields: from the current directory, checked to be there,
 /// and allowed.
-/// @see docs/wrappfile/input.md § "What it allows"
-/// @see docs/wrappfile/types.md § "REGISTER KIND" - a path in one of its fields is resolved
+/// @see docs/wrapp/input.md § "What it allows"
+/// @see docs/wrapp/types.md § "REGISTER KIND" - a path in one of its fields is resolved
 /// where the value is given
 @Suite struct InputKindPathTests {
-  static let wrappfile = """
+  static let fileText = """
     REGISTER KIND media
       FIELD disc --kind=host-relative-path
     END
@@ -29,7 +29,7 @@ import WrappaExtensionKit
   }
 
   @Test func aRelativePathInAFieldIsResolvedFromTheCurrentDirectoryAndAllowed() async throws {
-    var flow = try FlowCase(Self.wrappfile, files: ["disc/setup.txt": "s\n"])
+    var flow = try FlowCase(Self.fileText, files: ["disc/setup.txt": "s\n"])
     defer { flow.remove() }
     flow.request.access.paths = []
     let disc = flow.folder.appending(path: "disc")
@@ -42,9 +42,9 @@ import WrappaExtensionKit
     #expect(plan.inputAccess.paths.contains(full), "\(plan.inputAccess.paths)")
   }
 
-  /// @see docs/wrappfile/input.md § "Its value"
+  /// @see docs/wrapp/input.md § "Its value"
   @Test func aMissingPathInAFieldIsFileMissing() async throws {
-    var flow = try FlowCase(Self.wrappfile)
+    var flow = try FlowCase(Self.fileText)
     defer { flow.remove() }
     let missing = flow.folder.appending(path: "no-such-disc").path(percentEncoded: false)
     flow.request.inputs["i"] = .text("{\"disc\": \"\(missing)\"}")

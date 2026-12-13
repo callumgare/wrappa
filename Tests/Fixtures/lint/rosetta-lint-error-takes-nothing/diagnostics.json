@@ -3,14 +3,14 @@
     {
       "check": "wrong-argument-count",
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 3
       }
     },
     {
       "check": "unknown-option",
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 4
       }
     }

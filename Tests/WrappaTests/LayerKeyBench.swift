@@ -8,7 +8,7 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// A project folder, the Wrappfile and what it reads, built against one cache in a folder
+/// A project folder, the `.wap` file and what it reads, built against one cache in a folder
 /// of the test's, with roots of its own.
 struct Bench {
   let folder: URL
@@ -42,9 +42,9 @@ struct Bench {
     return try Wrappa(configuration: configuration)
   }
 
-  /// A request for the project's Wrappfile, the project folder allowed.
+  /// A request for the project's `.wap` file, the project folder allowed.
   func request(target: String? = nil, allowing: Bool = true) -> BuildRequest {
-    var request = BuildRequest(wrappfile: project.appending(path: "Wrappfile"))
+    var request = BuildRequest(file: project.appending(path: "app.wap"))
     request.target = target
     if allowing { request.access.paths.append(project) }
     return request

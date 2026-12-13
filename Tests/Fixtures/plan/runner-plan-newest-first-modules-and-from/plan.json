@@ -13,13 +13,13 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["/bin/echo base one"]}],
-          "rewritten-by": ["Wrappfile:7"]
+          "rewritten-by": ["app.wap:7"]
         },
         {"keyword": "REGISTER COMMAND-RUNNER", "when": "planned"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["/bin/echo game two"]}],
-          "rewritten-by": ["Wrappfile:12"]
+          "rewritten-by": ["app.wap:12"]
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

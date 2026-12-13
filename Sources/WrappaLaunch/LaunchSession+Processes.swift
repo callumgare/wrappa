@@ -6,9 +6,9 @@ import WrappaValues
 
 // A launch's processes: `START`, `STOP` and `WAIT`, what's alive when it ends, and the
 // signals a `RUN` or `START` arms or waits for.
-// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrappfile/states-and-signals.md § "Arming a signal"
-// - docs/wrappfile/states-and-signals.md § "Watching a process"
+// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
+// - docs/wrapp/states-and-signals.md § "Arming a signal"
+// - docs/wrapp/states-and-signals.md § "Watching a process"
 extension LaunchSession {
   // MARK: START
 
@@ -32,7 +32,7 @@ extension LaunchSession {
     log?.line("\(node.named) started (pid \(process.pid))")
     let ready = try armStart(
       options, pid: process.pid, monitored: monitored, step: step, at: node)
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+    // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
     // armed before it runs anything.
     process.resume()
     Task {
@@ -88,7 +88,7 @@ extension LaunchSession {
     return ready
   }
 
-  /// docs/wrappfile/instructions.md § "START" - `--ready-when`: the step ends at its
+  /// docs/wrapp/instructions.md § "START" - `--ready-when`: the step ends at its
   /// signal's first trigger; one whose process ends first fails.
   func waitUntilReady(
     _ node: LaunchNode, _ ready: (id: UUID, signal: String), step: Int,
@@ -149,7 +149,7 @@ extension LaunchSession {
   /// Starts a step's command with its output kept, as a started process's always is and a
   /// `RUN`'s is when a signal is armed with it: written to `stdout`, `stderr` and `output`
   /// in the session folder, and to the log
-  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/states-and-signals.md § "Watching a process").
   func spawnKeepingOutput(_ node: LaunchNode, command: String, step: Int)
     throws(LaunchFailure) -> (SpawnedProcess, MonitoredProcess)
   {
@@ -276,7 +276,7 @@ extension LaunchSession {
 
   /// The newest process alive by the name a `STOP` gives, taken from the table; nil,
   /// logged, when none is.
-  /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a `STOP` or a `WAIT` of a process that isn't alive does nothing
+  /// docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block" - a `STOP` or a `WAIT` of a process that isn't alive does nothing
   private func takeAlive(_ node: LaunchNode) -> AliveProcess? {
     let name = node.declaredName
     guard let index = alive.lastIndex(where: { $0.name == name }) else {

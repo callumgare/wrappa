@@ -3,7 +3,7 @@ import WrappaExtensionKit
 
 @testable import WrappaPlanner
 
-/// @see docs/wrappfile/types.md § "Kinds"
+/// @see docs/wrapp/types.md § "Kinds"
 @Suite struct KindNameTests {
   @Test func aKindNamesItsSchema() {
     #expect(Kinds.named("text") == .schema(.text))
@@ -17,7 +17,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrappfile/types.md § "A value in a word"
+/// @see docs/wrapp/types.md § "A value in a word"
 @Suite struct WordReadingTests {
   @Test func aWordIsReadByItsSlotsKind() {
     #expect(Kinds.read("8123", as: .number) == 8123)
@@ -30,7 +30,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrappfile/types.md § "A state's or constant's kind"
+/// @see docs/wrapp/types.md § "A state's or constant's kind"
 @Suite struct InferredKindTests {
   @Test func aValueGivesItsKind() {
     #expect(Kinds.inferred(from: 0) == .number)
@@ -54,7 +54,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrappfile/types.md § "The JSON form"
+/// @see docs/wrapp/types.md § "The JSON form"
 @Suite struct SchemaCheckTests {
   @Test func boundsAreANumbersOrAListsLength() {
     let size = Schema.number.with("minimum", 1).with("maximum", 5)
@@ -72,7 +72,7 @@ import WrappaExtensionKit
     #expect(Schema.integer.problem(with: 640.5) != nil)
   }
 
-  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - a type list only
+  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a type list only
   /// ever adds null
   @Test func nullIsAdmittedOnlyByATypeList() {
     #expect(Schema.text.problem(with: .null) != nil)
@@ -98,7 +98,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrappfile/types.md § "The JSON form" - a module's kinds are under the schema's $defs, and a slot of one is a $ref into them
+/// @see docs/wrapp/types.md § "The JSON form" - a module's kinds are under the schema's $defs, and a slot of one is a $ref into them
 @Suite struct KindReferenceTests {
   let session: JSONValue = [
     "type": "object",
@@ -126,7 +126,7 @@ import WrappaExtensionKit
     #expect(schema.problem(with: ["prefix": "p", "drives": [["path": "x"]]]) != nil)
   }
 
-  /// docs/wrappfile/types.md § "Kinds" - --default=<value> is its value when it isn't given.
+  /// docs/wrapp/types.md § "Kinds" - --default=<value> is its value when it isn't given.
   @Test func aFieldLeftOutTakesItsDefault() {
     #expect(schema.filled(["prefix": "p"]) == ["prefix": "p", "drives": []])
     #expect(
@@ -156,7 +156,7 @@ import WrappaExtensionKit
   }
 }
 
-/// @see docs/wrappfile/types.md § "The JSON form" - each keyword taken means what JSON Schema 2020-12 says it means
+/// @see docs/wrapp/types.md § "The JSON form" - each keyword taken means what JSON Schema 2020-12 says it means
 @Suite struct KindReferenceSiblingTests {
   let record: JSONValue = [
     "type": "object", "properties": ["prefix": ["type": "string"]], "required": ["prefix"],
@@ -175,7 +175,7 @@ import WrappaExtensionKit
     #expect(schema.dereferenced.json["enum"] == [["prefix": "a"]])
   }
 
-  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
+  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
   @Test func aReferencedKindAdmitsNullThroughAnyOf() {
     let schema = Schema(json: ["$ref": "#/$defs/session", "$defs": ["session": record]])
     #expect(schema.problem(with: .null) != nil)

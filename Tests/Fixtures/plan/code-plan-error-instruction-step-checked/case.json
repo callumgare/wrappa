@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/extensions/executable-handlers.md § \"When the build is planned\" - each step is checked as if it were written in the Wrappfile: isolation, --checksum, the stores it mounts; one that would fail, fails the plan",
-    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step is planned by wrappa as if written in the Wrappfile"
+    "docs/extensions/executable-handlers.md § \"When the build is planned\" - each step is checked as if it were written in the .wap file: isolation, --checksum, the stores it mounts; one that would fail, fails the plan",
+    "docs/extensions/extension-protocol.md § \"Statements\" - an instruction step is planned by wrappa as if written in the .wap file"
   ],
   "about": "An instruction step a handler answers with is checked as if written at the use: an ADD of /etc/hosts, neither allowed nor pinned, fails the plan at the use's line.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

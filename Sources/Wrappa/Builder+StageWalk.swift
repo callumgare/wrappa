@@ -55,7 +55,7 @@ extension Builder {
       emit(
         .stageFinished, ["stage": stageName, "outcome": walk.restoredAll ? "restored" : "built"])
     } catch {
-      // docs/wrappfile/states-and-signals.md § "The builder's events" - a stage that
+      // docs/wrapp/states-and-signals.md § "The builder's events" - a stage that
       // started has its end, failed or cancelled, however it ends.
       emit(
         .stageFinished,
@@ -124,7 +124,7 @@ extension Builder {
       walk.offset += 1
       return
     }
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - the statements
+    // docs/wrapp/states-and-signals.md § "The builder's events" - the statements
     // reached before a node are its stage's, reported before a stage it needs is built.
     if !planned.stagesNeeded.isEmpty {
       await reach(
@@ -200,7 +200,7 @@ extension Builder {
     await reach(
       walk.layout.trailing + walk.stage.after, bus: run.bus, built: built,
       replayed: walk.restoredAll, place: walk.place)
-    // docs/wrappfile/processes-and-mounts.md § "What ends them" - what's still alive at
+    // docs/wrapp/processes-and-mounts.md § "What ends them" - what's still alive at
     // the end of a stage is stopped or removed, newest first, before a stage built FROM it
     // starts.
     await endAlive(stage: walk.index, processes: run.session.processes, mounts: run.mounts)

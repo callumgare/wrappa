@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
   "about": "A dmg is attached, its volume copied into <dest> without macOS's own hidden files at its top, and detached (the runner checks no image from the case is still attached).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}},

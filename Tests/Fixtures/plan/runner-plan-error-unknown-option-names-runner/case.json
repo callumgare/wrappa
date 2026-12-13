@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its options\" - an option neither RUN nor that runner takes fails the plan, and lint, naming the runner"
   ],
-  "about": "The wine runner runs the command itself, but doesn't declare --colour: the plan fails, naming the option and the runner (Wrappfile:1).",
+  "about": "The wine runner runs the command itself, but doesn't declare --colour: the plan fails, naming the option and the runner (app.wap:1).",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

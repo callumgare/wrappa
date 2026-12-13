@@ -42,12 +42,12 @@ let wrappa = try Wrappa(configuration: .init(
 
 - **One `Wrappa` serves a process**, and is `Sendable`: several builds run at
   once, sharing nothing but the caches and [locks](glossary.md#lock), which
-  are safe across processes already ([wrappfile/stores.md](wrappfile/stores.md),
+  are safe across processes already ([wrapp/stores.md](wrapp/stores.md),
   [building/caching.md](building/caching.md)).
 - **Core modules are products of their own** (`WrappaWine`, …), linked by a
   caller that uses them, and given in `coreModules:` (each a `CoreModule`
   type). A core module brings the core modules it uses: `Wine.self` brings
-  `Rosetta`, as `wine` uses `rosetta`. A Wrappfile's `USE` of one the
+  `Rosetta`, as `wine` uses `rosetta`. A `.wap` file's `USE` of one the
   caller didn't give fails `unknown-module`, saying the program using
   wrappa doesn't include it ([modules/overview.md § "Core modules"](modules/overview.md#core-modules);
   clarified 2026-12-11). The `wrappa` CLI gives them all.
@@ -89,7 +89,7 @@ let wrappa = try Wrappa(configuration: .init(
 ## Describing a build
 
 ```swift
-var request = BuildRequest(wrappfile: wrappfileURL)
+var request = BuildRequest(file: fileURL)
 request.target = "game"                              // nil: the default build
 request.inputs = [
   "disc-1": .hostRelativePath(URL(filePath: "/Users/me/Library/Caches/Drift/disc-1")),
@@ -105,19 +105,19 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
 ```
 
 - **`BuildRequest` is a value** (`Sendable`, `Codable`), every flag of
-  `wrappa build` by name: the Wrappfile, `target`, `inputs`, `access`
+  `wrappa build` by name: `file` (the `.wap` file), `target`, `inputs`, `access`
   (`--allow-path`, `--allow-net-req`), `app` (`--app-id`, `--icon`),
   `signing` (`--sign`), `cache`, `lockWait` and `destination` (`--out`,
   `--force`). `lint` and `plan` take the same value and read what they need.
-  Its JSON form uses wrappa's kebab-case names: `wrappfile`, `target`,
+  Its JSON form uses wrappa's kebab-case names: `file`, `target`,
   `inputs` (each `{"text": …}`, `{"value": …}`, `{"host-relative-path":
   …}` or `{"url": …}`), `access` (`paths`, `any-path`, `requests`), `app`
   (`id`, `icon`), `signing` (`"ad-hoc"` or `{"identity": …}`), `cache`
   (`all`, `off`), `lock-wait` in seconds, `output-events`, and
   `destination` (`url`, `replacing`: `same-bundle-id`, `anything` or
-  `never`); a URL is its text. Only `wrappfile` is needed; what's left out
+  `never`); a URL is its text. Only `file` is needed; what's left out
   is the default.
-- **An input's value** ([wrappfile/input.md](wrappfile/input.md)) is one of:
+- **An input's value** ([wrapp/input.md](wrapp/input.md)) is one of:
   - **`.text(String)`**, which a string literal makes, read by the input's
     [kind](glossary.md#kind) exactly as `--input` reads text, so a relative
     `host-relative-path` is from the process's current directory;
@@ -127,7 +127,7 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
   - **`.url(URL)`**, for an input of kind `url`.
 
   A path or URL given is allowed, as the CLI's is
-  ([wrappfile/input.md § "What it allows"](wrappfile/input.md#what-it-allows)).
+  ([wrapp/input.md § "What it allows"](wrapp/input.md#what-it-allows)).
   One given to an input of another kind is an error naming both.
 - **`destination`** is where the app goes, and what may be there: an app with
   the same bundle id (`.sameBundleID`, `--out`'s rule), anything
@@ -139,26 +139,26 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
 ## Checking and planning
 
 ```swift
-let summary = try await wrappa.inspect(wrappfileURL, access: request.access)
+let summary = try await wrappa.inspect(fileURL, access: request.access)
 let report = try await wrappa.lint(request)
 let plan = try await wrappa.plan(request)
 ```
 
-- **`inspect`** parses and binds a Wrappfile, needing no inputs, so a caller
+- **`inspect`** parses and binds a `.wap` file, needing no inputs, so a caller
   can ask only for what a target reads before asking the person: its
   targets, its inputs (name, kind, default, and the targets that may read
   each; whether one does can hang on an `IF` only a plan decides), and its
   [signals](glossary.md#signal), each with its data's schema. Binding reads
   modules and asks code instructions for their signatures, so it takes
   `access`. It gives an `Inspection`: `targets` (`nil` for the default
-  build, when the top level has steps, then the Wrappfile's own stages);
+  build, when the top level has steps, then the `.wap` file's own stages);
   `inputs`, each with its kind as a schema, its default and `readBy`, the
   targets that reach it when each is planned as `lint` plans, with no
   inputs; `signals`, each with its schema; and `unplanned`, each target
   that couldn't be planned so, with the problems that stopped it, so a
   caller knows its signals may be missing. Its inputs are every `INPUT`
-  the Wrappfile declares: at its top level, in its stages, in their plain
-  blocks, and in its `REGISTER` blocks. A Wrappfile that doesn't parse or
+  the `.wap` file declares: at its top level, in its stages, in their plain
+  blocks, and in its `REGISTER` blocks. A `.wap` file that doesn't parse or
   bind throws its problems.
 - **`lint`** is `wrappa lint`: its problems, each with a `SourceLocation`
   (file, line, column, and the chain through custom instructions), its
@@ -187,7 +187,7 @@ let plan = try await wrappa.plan(request)
 - **A signal's schema** is the JSON form of its `FIELD`s, for a caller to
   check against the shape it expects before building; the order its
   triggers arrive in isn't promised
-  ([wrappfile/states-and-signals.md § "Its signals"](wrappfile/states-and-signals.md#its-signals)).
+  ([wrapp/states-and-signals.md § "Its signals"](wrapp/states-and-signals.md#its-signals)).
 
 ## Building
 
@@ -214,7 +214,7 @@ let staged = try await build.result
 ```
 
 - **The events are the builder's, in one stream, in order**
-  ([wrappfile/states-and-signals.md § "The builder's events"](wrappfile/states-and-signals.md#the-builders-events)):
+  ([wrapp/states-and-signals.md § "The builder's events"](wrapp/states-and-signals.md#the-builders-events)):
   the same `wrappa build --progress json` prints, each a `BuildEvent` with
   its `kind`, its build's id and its time. A statement's events carry its
   `BuildEvent.Statement`: its keyword, as written, `when`, and its
@@ -236,7 +236,7 @@ let staged = try await build.result
 - **A sandboxed caller can't build**, as the sandbox a `RUN` runs in can't
   be made inside another ([isolation.md § "RUN's sandbox"](isolation.md#runs-sandbox)):
   `build` throws `.callerIsSandboxed`. `inspect`, `lint`, `plan` and
-  `format` work for a Wrappfile whose handlers are all core modules' or
+  `format` work for a `.wap` file whose handlers are all core modules' or
   answered in-process, and throw it when they'd have to ask a program.
 
 ## Staging
@@ -344,7 +344,7 @@ entitlements and executable (wrappa's launcher, or the program
 launcher's revision and its launch's plan format. The entitlements are its
 signature's, read with `SecStaticCode`. Given something that isn't an app
 (no `Contents/Info.plist`), it throws `invalid-request`. A caller updating an app
-reads its own record from it (a file its Wrappfile added) and builds with
+reads its own record from it (a file its `.wap` file added) and builds with
 the old app's `Contents/` as the `previous` input
 ([second-chance.md § "Updates"](second-chance.md#updates)).
 
@@ -354,8 +354,8 @@ A failure is a `WrappaError`:
 
 | `code` | When | Also has |
 | --- | --- | --- |
-| `problems` | `lint` or `plan` found errors in the Wrappfile, or in what it was given | the problems, with their locations |
-| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrappfile/states-and-signals.md § "Signals"](wrappfile/states-and-signals.md#signals)) | the step (its `statement`), its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
+| `problems` | `lint` or `plan` found errors in the `.wap` file, or in what it was given | the problems, with their locations |
+| `step-failed` | a step failed, or a started process was ended by its `START --fail-when` signal (its `START` being the step), or the build's signals failed it while a step ran, or between steps (a watcher's data that doesn't fit its `FIELD`s, an `ON` that couldn't run, triggers without end: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)) | the step (its `statement`), its exit code, the last lines of its output; for a `--fail-when`, the signal that triggered |
 | `lock-timed-out` | a [lock](glossary.md#lock) wasn't free within the lock wait | the lock, the stores using it, its holder |
 | `download-failed` | a download failed, or didn't match its checksum, at every URL it has | `failures`: each URL tried, in order, and why it failed |
 | `no-space` | the disk filled | the volume |
@@ -385,9 +385,9 @@ A failure is a `WrappaError`:
 A small public product, with no planner and no AppKit, for what a program
 running an app must do exactly as wrappa's builds do: find a
 [store](glossary.md#store)'s folder
-([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)),
+([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)),
 check its recorded declaration, and take, hold and release its lock
-([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
 wrappa's launcher uses it, and so can a caller's own launcher made an app's
 executable with `APP --executable`
 ([app-runtime.md § "Another executable"](app-runtime.md#another-executable)),
@@ -401,7 +401,7 @@ import WrappaRuntime
 let saves = try StoreLocation(
   app: bundleID, key: "com.example.drift.saves", retention: .keep, sharedBy: .appBundleID,
   lock: StoreLockKey(key: "com.example.drift.saves", sharedBy: .appBundleID))
-// or by its name in the Wrappfile, looked up in the app's launch.json
+// or by its name in the .wap file, looked up in the app's launch.json
 let signIn = try StoreLocation(app: appURL, named: "platform::sign-in")
 try saves.prepare()   // checks store.json, makes the folders and the link to the lock
 let lock = try await StoreLock.take(for: saves, holder: .app(bundleID))
@@ -415,22 +415,22 @@ try saves.complete()  // holding the lock, makes or checks contents/ and store.j
   build recorded each store's key and lock as it worked them out
   ([building/planning.md](building/planning.md)). Every app has one, an app
   with `APP --executable` included, so a program needn't repeat a key the
-  Wrappfile made from an input or a module's param.
+  `.wap` file made from an input or a module's param.
 - **`StoreLocation(app:named:)` finds only a recorded store**: one the
-  build uses, or one the Wrappfile names with
-  [`APP --store`](wrappfile/instructions.md#app). Any other name fails,
+  build uses, or one the `.wap` file names with
+  [`APP --store`](wrapp/instructions.md#app). Any other name fails,
   saying so, though the store may exist; a program that needs it names it
   on `APP`, or finds it by its key.
-- **A name is written as the Wrappfile names the store**: `saves` for one
+- **A name is written as the `.wap` file names the store**: `saves` for one
   of its own, and through a module's namespace for a module's
   (`wine::prefix-data`, `platform::sign-in`), matched against the names
   `launch.json` records
   ([building/planning.md § "Its schema"](building/planning.md#its-schema)).
 - **Making a store, and taking its lock**, follow
-  [wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)
+  [wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)
   exactly: the order, the link to the lock's file, and the check that the
   link reached it. Making a store shared by app adds the app to the index
-  of apps with stores ([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+  of apps with stores ([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
 - **Taking a lock for a moment** (clarified 2026-12-12):
   `StoreLock.tryTakeForAMoment(for:)` tries once to take the lock of a
   store that's there, to read or change what's in it without being its
@@ -544,7 +544,7 @@ depends on none of wrappa's other targets, and on Foundation alone
 ([extensions/executable-handlers.md § "WrappaExtensionKit"](extensions/executable-handlers.md#wrappaextensionkit)).
 A caller's [in-process handlers](#in-process-handlers) are its types.
 
-For Wine there are two, each plain Swift that knows nothing of Wrappfiles,
+For Wine there are two, each plain Swift that knows nothing of `.wap` files,
 depending on none of wrappa's other targets and named without "wrappa"
 ([modules/wine.md § "The libraries"](modules/wine.md#the-libraries)):
 

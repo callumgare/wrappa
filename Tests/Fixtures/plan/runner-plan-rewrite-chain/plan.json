@@ -9,7 +9,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["/bin/echo tools/convert.py"]}],
-          "rewritten-by": ["Wrappfile:2", "Wrappfile:1"],
+          "rewritten-by": ["app.wap:2", "app.wap:1"],
           "programs": []
         },
         {"keyword": "LAUNCH", "when": "planned"}

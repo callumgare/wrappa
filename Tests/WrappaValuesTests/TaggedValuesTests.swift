@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import WrappaValues
 
-private let at = PlanLocation(file: "Wrappfile", line: 1, column: 1)
+private let at = PlanLocation(file: "app.wap", line: 1, column: 1)
 
 private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) throws
   -> JSONValue
@@ -74,7 +74,7 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
   }
 }
 
-/// @see docs/wrappfile/types.md § "A value in a word"
+/// @see docs/wrapp/types.md § "A value in a word"
 @Suite struct ValueTextTests {
   @Test func scalarsAreWrittenAsJSONWritesThem() throws {
     #expect(try ValueText.text(of: 4, at: at) == "4")
@@ -89,7 +89,7 @@ private func evaluate(_ tagged: JSONValue, _ reads: [String: JSONValue] = [:]) t
   }
 }
 
-/// @see docs/wrappfile/value-expressions.md § "The Mac"
+/// @see docs/wrapp/value-expressions.md § "The Mac"
 @Suite struct HostMacTests {
   /// The Mac's own architecture, not the process's: an Apple silicon Mac says it has
   /// arm64 even to a process under Rosetta, and a translated process is on one.

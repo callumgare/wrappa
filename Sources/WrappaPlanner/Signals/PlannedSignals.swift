@@ -5,7 +5,7 @@ import WrappaSyntax
 /// schema, and its triggers that follow the run order
 /// (docs/building/planning.md § "Its schema" - `signals`).
 public struct PlannedSignal: Sendable, Hashable {
-  /// Its name as the target's Wrappfile names it, a module's with its namespace.
+  /// Its name as the target's `.wap` file names it, a module's with its namespace.
   public var name: String
   /// Its data's schema: `{"type": "object", "properties": {…}, "required": […]}`.
   public var schema: JSONValue
@@ -55,7 +55,7 @@ public struct PlannedTrigger: Sendable, Hashable {
 
 /// A watcher as planned: a watchable and its arguments, each a tagged value
 /// (`{"value": …}`, or `{"read": "param.installer.output"}`, worked out where it's armed)
-/// (docs/wrappfile/states-and-signals.md § "Signals").
+/// (docs/wrapp/states-and-signals.md § "Signals").
 package struct PlannedWatcher: Sendable, Hashable {
   package enum Kind: Sendable, Hashable {
     /// `LOG <path> MATCHES <regex>` or `CONTAINS <text>`.
@@ -102,7 +102,7 @@ package enum PlannedPoint: Sendable, Hashable {
   case trigger(PlannedTrigger)
   case arm(PlannedArming)
   /// A statement worked out while planning, reported where the run order reaches it
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   case statement(PlannedStatement)
 
   /// The statement it is, if it's one.
@@ -113,7 +113,7 @@ package enum PlannedPoint: Sendable, Hashable {
 
 /// A statement worked out while planning: nothing the build runs, reported where the run
 /// order reaches it, and listed in the plan where it was written
-/// (docs/wrappfile/states-and-signals.md § "The builder's events",
+/// (docs/wrapp/states-and-signals.md § "The builder's events",
 /// docs/building/planning.md § "Its schema").
 public struct PlannedStatement: Sendable, Hashable {
   public var keyword: String
@@ -173,7 +173,7 @@ public struct PlannedStatement: Sendable, Hashable {
 
 /// A watcher armed where the run order reaches it: a signal with no parameters, armed by
 /// its declaration, or an `ON`'s watcher written in place, armed from its line
-/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "Arming a signal").
 package struct PlannedArming: Sendable, Hashable {
   /// The signal's declaration, or the `ON`'s, for one written in place.
   package var key: String
@@ -189,7 +189,7 @@ package struct PlannedArming: Sendable, Hashable {
 
 /// A signal a step arms or waits for, by its option: `--monitor-process`,
 /// `--ready-when`, `--fail-when` or `--done-when`
-/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "Arming a signal").
 package struct StepSignal: Sendable, Hashable {
   package enum Role: String, Sendable, Hashable {
     case monitor = "monitor-process"
@@ -209,7 +209,7 @@ package struct StepSignal: Sendable, Hashable {
 }
 
 /// An `ON` that hears moments as the build runs: what it listens to, the steps it listens
-/// through, and its body, as tagged values (docs/wrappfile/states-and-signals.md
+/// through, and its body, as tagged values (docs/wrapp/states-and-signals.md
 /// § "Where `ON` can be written").
 package struct PlannedListener: Sendable, Hashable {
   /// The signal it listens to: a named signal's declaration, or its own, for a watcher
@@ -223,7 +223,7 @@ package struct PlannedListener: Sendable, Hashable {
   package var latest: Bool
   package var body: [ListenerNode]
   /// The states its body reads, at each step it listens through, by the name it reads
-  /// them as: states are known when planned (docs/wrappfile/states-and-signals.md
+  /// them as: states are known when planned (docs/wrapp/states-and-signals.md
   /// § "Known when planning").
   package var states: [Int: [String: JSONValue]] = [:]
   package var at: SourceLocation
@@ -237,7 +237,7 @@ package indirect enum ListenerNode: Sendable, Hashable {
   /// reported with the branch taken.
   case branches([ListenerBranch], decision: IfDecision)
   /// A statement, reported as it runs.
-  /// docs/wrappfile/states-and-signals.md § "The builder's events"
+  /// docs/wrapp/states-and-signals.md § "The builder's events"
   case statement(PlannedStatement)
 }
 
@@ -265,7 +265,7 @@ package struct IfDecision: Sendable, Hashable {
 }
 
 /// Where an end step is: the stage whose `ON BUILD END` registered it, and which body it's
-/// in, counted in the order they run (docs/wrappfile/instructions.md § "`ON BUILD END`").
+/// in, counted in the order they run (docs/wrapp/instructions.md § "`ON BUILD END`").
 package struct EndPlace: Sendable, Hashable {
   package var stage: String?
   package var body: Int

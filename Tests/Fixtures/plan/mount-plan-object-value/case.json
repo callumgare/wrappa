@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"MOUNT\" - written the same two ways: as a word, or as an object after =",
+    "docs/wrapp/instructions.md § \"MOUNT\" - written the same two ways: as a word, or as an object after =",
     "docs/building/planning.md § \"Its schema\" - value is what follows =, for a node that has one (a MOUNT = {…})"
   ],
   "about": "A MOUNT written as an object after = is a step whose value is the object, a JSON value in a build's steps.",

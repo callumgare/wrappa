@@ -8,8 +8,8 @@ import WrappaValues
 /// A launch's `RUN`: its command, its `${…}` worked out when reached and quoted as a
 /// build's are, run by `/bin/sh -c` in the app's `Contents/`, unsandboxed, with the
 /// launcher's environment plus `WRAPPA_LAUNCH`; the step ends when its command and
-/// everything it started have ended (docs/wrappfile/instructions.md § "RUN";
-/// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"; docs/isolation.md
+/// everything it started have ended (docs/wrapp/instructions.md § "RUN";
+/// docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"; docs/isolation.md
 /// § "At launch").
 extension LaunchSession {
   func runCommand(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
@@ -34,7 +34,7 @@ extension LaunchSession {
         endWhole(process, step: step)
         throw error
       }
-      // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+      // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
       // armed before it runs anything.
       process.resume()
     }
@@ -93,7 +93,7 @@ extension LaunchSession {
     if let message = signals.watchFailures.removeValue(forKey: step) {
       throw failure(node, message)
     }
-    // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - --done-when
+    // docs/wrapp/processes-and-mounts.md § "Ending a process early" - --done-when
     // ends it as a success, --fail-when as a failure no command's status gives.
     if let (done, signal) = signals.endedBy.removeValue(forKey: step) {
       if done { return .next }
@@ -131,7 +131,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - a step ended early
+  /// docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block" - a step ended early
   /// is ended whole: its command and what it started get SIGTERM, then SIGKILL ten
   /// seconds later. Its `--timeout` is its command's alone, so one that has exited isn't
   /// ended for what it left, nor one that exited just as its time ran out, though it's
@@ -165,7 +165,7 @@ extension LaunchSession {
   }
 
   /// The command as the shell gets it: each `${…}` worked out now and quoted for where it
-  /// stands (docs/wrappfile/syntax.md § "A raw command").
+  /// stands (docs/wrapp/syntax.md § "A raw command").
   func commandText(_ node: LaunchNode) throws(LaunchFailure) -> String {
     guard let parts = node.command else { throw failure(node, "it has no command") }
     var command: [RawCommand.Part] = []
@@ -188,7 +188,7 @@ extension LaunchSession {
   }
 
   /// Why a value can't be handed to the shell where it stands, as planning says of one
-  /// known when planned (docs/wrappfile/syntax.md § "A raw command"): an object anywhere,
+  /// known when planned (docs/wrapp/syntax.md § "A raw command"): an object anywhere,
   /// a list inside quotes, of lists or objects, or with anything else in its word.
   static func unquotable(_ parts: [RawCommand.Part]) -> String? {
     for (index, part) in parts.enumerated() {

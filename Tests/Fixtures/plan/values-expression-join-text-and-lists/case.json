@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Expressions\"",
-    "docs/wrappfile/types.md § \"Kinds\""
+    "docs/wrapp/value-expressions.md § \"Expressions\"",
+    "docs/wrapp/types.md § \"Kinds\""
   ],
   "about": "+ joins text, and joins lists: [1] + [2, 3] is a list of three numbers.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -5,7 +5,7 @@
     "docs/extensions/extension-points.md § \"Downloading\" - an executable handler downloads the paths it resolves to its own scheme; the plan names which handler downloads each path",
     "docs/building/planning.md § \"Its schema\" - handled-by names the registration, and an executable handler's implementation as a code instruction's is named"
   ],
-  "about": "An executable ftp scheme resolves ADD's source to its own scheme, needing the network for ftp://files.example.com/drift/, which the build allows: the ADD's plan names Wrappfile:1, its program, as what downloads it.",
+  "about": "An executable ftp scheme resolves ADD's source to its own scheme, needing the network for ftp://files.example.com/drift/, which the build allows: the ADD's plan names app.wap:1, its program, as what downloads it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

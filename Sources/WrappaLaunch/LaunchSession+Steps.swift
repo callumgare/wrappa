@@ -5,7 +5,7 @@ import WrappaValues
 
 /// A `LAUNCH` block run: its steps in order, each when the one before it ends, its
 /// values worked out as they're reached (docs/app-runtime.md § "Launching" - a launch of
-/// steps; docs/wrappfile/instructions.md § "The block form").
+/// steps; docs/wrapp/instructions.md § "The block form").
 extension LaunchSession {
   /// What running nodes came to: on to the next, out of the innermost loop (`BREAK`), or
   /// the person quit, so nothing more runs.
@@ -132,7 +132,7 @@ extension LaunchSession {
     return true
   }
 
-  /// docs/wrappfile/instructions.md § "IF" - the first branch whose condition holds, or
+  /// docs/wrapp/instructions.md § "IF" - the first branch whose condition holds, or
   /// the `ELSE`, decided when reached.
   private func runIf(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     for branch in node.branches {
@@ -142,7 +142,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrappfile/instructions.md § "TRY" - a step that fails in its body skips the
+  /// docs/wrapp/instructions.md § "TRY" - a step that fails in its body skips the
   /// rest, and its `ELSE` runs reading the failure as `${error.…}`, or, with none, the
   /// failure is ignored. A quit isn't a failure: it never runs an `ELSE`. A `BREAK` in it
   /// leaves its loop.
@@ -165,7 +165,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrappfile/instructions.md § "WHILE", § "REPEAT" - `WHILE` checks its condition
+  /// docs/wrapp/instructions.md § "WHILE", § "REPEAT" - `WHILE` checks its condition
   /// before each pass, `REPEAT` its `UNTIL` after, so its body runs at least once; a
   /// `BREAK` leaves the loop.
   private func runLoop(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
@@ -185,7 +185,7 @@ extension LaunchSession {
     }
   }
 
-  /// docs/wrappfile/instructions.md § "FOR" - once for each item of a list known when
+  /// docs/wrapp/instructions.md § "FOR" - once for each item of a list known when
   /// reached, the item read by its name until the `END`.
   private func runFor(_ node: LaunchNode) async throws(LaunchFailure) -> Flow {
     guard let name = node.loopName, let tagged = node.list else {
@@ -211,7 +211,7 @@ extension LaunchSession {
     return .next
   }
 
-  /// docs/wrappfile/instructions.md § "CONST", § "STATE", § "SET" - its value worked out
+  /// docs/wrapp/instructions.md § "CONST", § "STATE", § "SET" - its value worked out
   /// when reached, of its kind, or the step fails naming the value.
   private func declare(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName else { throw failure(node, "it names nothing") }
@@ -228,7 +228,7 @@ extension LaunchSession {
       value = try givenPaths(
         value, tagged, schema: schema, at: node, naming: "\(node.keyword) \(name)")
     }
-    // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
+    // docs/wrapp/types.md § "Kinds" - a field left out is its default.
     if let schema = node.schema { value = schema.filled(value) }
     if node.keyword == "CONST" {
       scope.consts[name] = value
@@ -246,7 +246,7 @@ extension LaunchSession {
   /// from the folder the plan records with it, one in the app normalized, one with a
   /// scheme as written; through lists, maps and records, a kind a `REGISTER KIND`
   /// declares included. One in the app that isn't one fails the step naming the value.
-  /// - docs/wrappfile/types.md § "Text with a meaning" - resolved where it's given
+  /// - docs/wrapp/types.md § "Text with a meaning" - resolved where it's given
   /// - docs/building/planning.md § "Its schema" - `folder`, clarified 2026-12-11
   func givenPaths(
     _ value: JSONValue, _ tagged: JSONValue, schema: Schema, at node: LaunchNode, naming: String
@@ -282,7 +282,7 @@ extension LaunchSession {
   /// A step's failure, naming it by its line, as the error window and the log name it,
   /// and as `${error.step}` reads it:
   /// - docs/app-runtime.md § "The error window"
-  /// - docs/wrappfile/value-expressions.md § "The failure a `TRY` reads"
+  /// - docs/wrapp/value-expressions.md § "The failure a `TRY` reads"
   func failure(_ node: LaunchNode, _ message: String, exitCode: Int32? = nil) -> LaunchFailure {
     LaunchFailure("\(node.named) failed: \(message)", step: node.at, exitCode: exitCode)
   }

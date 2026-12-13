@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"In an `IF`\" - one declared only in a branch that isn't taken has no value, so using it is an error when the build is planned"
+    "docs/wrapp/blocks-and-scope.md § \"In an `IF`\" - one declared only in a branch that isn't taken has no value, so using it is an error when the build is planned"
   ],
   "about": "A CONST declared only in a branch the build doesn't take has no value, so reading it after the IF fails the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

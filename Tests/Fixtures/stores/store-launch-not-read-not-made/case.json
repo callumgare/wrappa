@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"At launch\" - only these (stores[].launch) are the launch's: a store only the build uses is neither made, checked nor locked when the app is opened",
+    "docs/wrapp/stores.md § \"At launch\" - only these (stores[].launch) are the launch's: a store only the build uses is neither made, checked nor locked when the app is opened",
     "docs/building/planning.md § \"Its schema\" - the launcher makes, checks and locks only those with launch: true"
   ],
   "about": "A store launch.json records with launch: false, which isn't there, isn't made when the app is opened, while the one with launch: true beside it is.",

@@ -2,7 +2,7 @@ import WrappaExtensionKit
 
 /// A kind of body: what may be written in it, and what each node there is.
 ///
-/// See docs/wrappfile/blocks-and-scope.md § "Contexts".
+/// See docs/wrapp/blocks-and-scope.md § "Contexts".
 package enum ContextKind: String, Sendable, CaseIterable {
   case topLevel = "the top level"
   case stage = "a stage"
@@ -21,7 +21,7 @@ package enum ContextKind: String, Sendable, CaseIterable {
   /// A `REGISTER KIND` block: `FIELD`s.
   case kind = "a REGISTER KIND block"
 
-  /// The contexts a build's steps are written in (docs/wrappfile/blocks-and-scope.md
+  /// The contexts a build's steps are written in (docs/wrapp/blocks-and-scope.md
   /// § "Contexts" - a handler holds what a stage holds).
   package static let build: Set<ContextKind> = [.topLevel, .stage, .handler]
   /// The contexts a launch's steps are written in.
@@ -33,7 +33,7 @@ package enum ContextKind: String, Sendable, CaseIterable {
   package static let declarations: Set<ContextKind> = build.union(launches)
 
   /// The contexts a code instruction's `used-in` expands to
-  /// (docs/wrappfile/blocks-and-scope.md § "Contexts" - `build` to the top level, a stage
+  /// (docs/wrapp/blocks-and-scope.md § "Contexts" - `build` to the top level, a stage
   /// and a handler, `launch` to a launch).
   package static func of(_ uses: Set<Use>) -> Set<ContextKind> {
     var contexts: Set<ContextKind> = []
@@ -47,7 +47,7 @@ package enum ContextKind: String, Sendable, CaseIterable {
 }
 
 /// The plain blocks, whose bodies are the context around them, narrowed
-/// (docs/wrappfile/blocks-and-scope.md § "Plain blocks").
+/// (docs/wrapp/blocks-and-scope.md § "Plain blocks").
 package enum PlainBlock: String, Sendable {
   case ifBlock = "IF"
   case forLoop = "FOR"
@@ -57,7 +57,7 @@ package enum PlainBlock: String, Sendable {
   case layerHint = "LAYER-HINT"
 
   /// Whether a `REGISTER` or `USE` may not be in it, so what a keyword means never
-  /// depends on a value (docs/wrappfile/blocks-and-scope.md § "Scope blocks").
+  /// depends on a value (docs/wrapp/blocks-and-scope.md § "Scope blocks").
   package var isControl: Bool { self != .layerHint }
   /// Whether it runs its body again, so its body may declare nothing, and `BREAK` leaves it.
   package var isLoop: Bool { [.forLoop, .repeatLoop, .whileLoop].contains(self) }

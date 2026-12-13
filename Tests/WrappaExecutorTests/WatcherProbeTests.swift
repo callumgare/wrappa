@@ -29,7 +29,7 @@ private final class LogFile {
 }
 
 /// `LOG <path> MATCHES` and `CONTAINS`: each line written after it's armed, read in order.
-/// @see docs/wrappfile/states-and-signals.md § "Signals" - wrappa reads a LOG in order, so
+/// @see docs/wrapp/states-and-signals.md § "Signals" - wrappa reads a LOG in order, so
 /// no line is missed
 @Suite struct LogProbeTests {
   /// A probe that hands each line it finds back as its data.
@@ -87,7 +87,7 @@ private final class LogFile {
     #expect(probe.read(now: Date(), final: false) == [["line": .text("after")]])
   }
 
-  /// @see docs/wrappfile/states-and-signals.md § "Watching a process" - a signal armed
+  /// @see docs/wrapp/states-and-signals.md § "Watching a process" - a signal armed
   /// with a process reads its output; it's armed as the process starts, so all of it
   @Test func aProcesssOwnOutputIsReadFromItsStart() throws {
     let log = try LogFile(Array("first\n".utf8))
@@ -107,7 +107,7 @@ private final class LogFile {
       ])
   }
 
-  /// @see docs/wrappfile/states-and-signals.md § "Arming a signal" - a signal with no
+  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with no
   /// parameters is one signal: every stage that can see it hears the same triggers
   @Test func movedToAClonedTreeItCarriesOnFromWhereItWas() throws {
     let old = try LogFile()
@@ -121,7 +121,7 @@ private final class LogFile {
   }
 }
 
-/// @see docs/wrappfile/states-and-signals.md § "Arming a signal" - a signal with no
+/// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a signal with no
 /// parameters is one signal, and isn't given a copy
 @Suite struct FileProbeTests {
   @Test func aFileSeenInOneTreeIsntSeenAgainInItsClone() throws {

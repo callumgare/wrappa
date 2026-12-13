@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"Stores\" - shared by app-bundle-id, it defaults to the store's name",
+    "docs/wrapp/stores.md § \"Stores\" - shared by app-bundle-id, it defaults to the store's name",
     "docs/building/planning.md § \"Its schema\" - stores"
   ],
   "about": "A cache store with no --key, shared by app-bundle-id, has its name as its key; a build step mounting it puts it in the plan's stores.",

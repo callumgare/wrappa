@@ -1,4 +1,4 @@
-// One node's own line: docs/wrappfile/syntax.md § "Lines".
+// One node's own line: docs/wrapp/syntax.md § "Lines".
 
 /// A node's own line, read by its shape: everything but its body.
 struct LineHeader {
@@ -99,7 +99,7 @@ extension ParseState {
 
   /// Takes an `AS <name>` ending the line's words as its name.
   ///
-  /// See docs/wrappfile/syntax.md § "Names and `AS`": `AS` is read as `AS` only unquoted,
+  /// See docs/wrapp/syntax.md § "Names and `AS`": `AS` is read as `AS` only unquoted,
   /// and followed by one name that ends the line.
   private func splitName(from header: inout LineHeader) {
     let items = header.items

@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "prefix-not-created", "at": {"file": "Wrappfile", "line": 6}}], "message-contains": ["the build's end"], "message-lacks": ["Wrappfile:5"]}
+{"code": "problems", "problems": [{"check": "prefix-not-created", "at": {"file": "app.wap", "line": 6}}], "message-contains": ["the build's end"], "message-lacks": ["app.wap:5"]}

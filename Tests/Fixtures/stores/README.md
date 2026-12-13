@@ -61,7 +61,7 @@ After the command, while the hold-locks still hold:
 A case with `"launch": true` in its `case.json` (the `store-launch-` cases) is
 about what the app's launcher does with stores when it's opened. It runs as a
 [`launch/`](../README.md#launch) case does: in a folder of its own, `$WORK`
-(its real path, `/private/var/…`, as `launch/`'s is), its app built from its `Wrappfile` (with `request` and `mac`) or written by
+(its real path, `/private/var/…`, as `launch/`'s is), its app built from its `app.wap` (with `request` and `mac`) or written by
 hand from its `launch.json`, `app/` and `app-id`, then opened by the
 debug-built launcher, headless, with `HOME` and `TMPDIR` the case's (`$HOME`
 is `$WORK/home`, `$TMPDIR` `$WORK/tmp`, the same roots the build used), and

@@ -7,99 +7,100 @@ Swift API alike.
 
 | Term | Area | Means |
 | --- | --- | --- |
-| [Any path](#any-path) | Wrappfile language | A path wherever it is: in the app, the Mac's, or a scheme's |
+| [Any path](#any-path) | Wrapp language | A path wherever it is: in the app, the Mac's, or a scheme's |
 | [App](#app) | building | The macOS `.app` bundle a build makes |
-| [Argument](#argument) | Wrappfile language | A word given in a statement that isn't an option |
-| [Armed](#armed) | Wrappfile language | Of a signal: able to be triggered |
-| [Block](#block) | Wrappfile language | A node with a body, up to its `END` |
-| [Body](#body) | Wrappfile language | The nodes between a line that opens a body and its closing line |
-| [Build end](#build-end) | Wrappfile language | Where `ON BUILD END`'s steps run: after the target's last step, before signing |
+| [App-relative path](#app-relative-path) | Wrapp language | A path in the app being built, relative to its `Contents/` |
+| [Argument](#argument) | Wrapp language | A word given in a statement that isn't an option |
+| [Armed](#armed) | Wrapp language | Of a signal: able to be triggered |
+| [Block](#block) | Wrapp language | A node with a body, up to its `END` |
+| [Body](#body) | Wrapp language | The nodes between a line that opens a body and its closing line |
+| [Build end](#build-end) | Wrapp language | Where `ON BUILD END`'s steps run: after the target's last step, before signing |
 | [Caller](#caller) | building | Whoever runs a build: a person at the CLI, or a program using the [Swift API](swift-api.md) |
 | [Code instruction](#code-instruction) | extensions | A custom instruction implemented by a program |
 | [Command runner](#command-runner) | extensions | A way to run a `RUN`'s command, registered with `REGISTER COMMAND-RUNNER` |
-| [Context](#context) | Wrappfile language | A kind of body, saying which nodes it holds and when its values must be known |
+| [Context](#context) | Wrapp language | A kind of body, saying which nodes it holds and when its values must be known |
 | [Core module](#core-module) | modules | A module that comes with wrappa, imported by its name |
-| [Custom instruction](#custom-instruction) | Wrappfile language | An instruction a Wrappfile or module defines |
-| [Default build](#default-build) | building | What a Wrappfile builds with no target: its top level |
+| [Custom instruction](#custom-instruction) | Wrapp language | An instruction a `.wap` file or module defines |
+| [Default build](#default-build) | building | What a `.wap` file builds with no target: its top level |
 | [Editor](#editor) | extensions | A kind of change `EDIT` makes, registered with `REGISTER EDITOR` |
 | [Error window](#error-window) | launching | The alert the launcher shows when a launch fails |
 | [Event](#event) | building | Something the builder reports doing: a step starting, a layer restored |
 | [Executable handler](#executable-handler) | extensions | A handler implemented by a program |
-| [Expression](#expression) | Wrappfile language | What works a value out: names, values and operators |
+| [Expression](#expression) | Wrapp language | What works a value out: names, values and operators |
 | [Extension point](#extension-point) | extensions | A place wrappa looks something up, which `REGISTER` adds a handler to |
-| [Field](#field) | Wrappfile language | One named part of an object's kind or a trigger's data (`FIELD`) |
-| [Handle](#handle) | Wrappfile language | A declared thing, written by its name |
+| [Field](#field) | Wrapp language | One named part of an object's kind or a trigger's data (`FIELD`) |
+| [Handle](#handle) | Wrapp language | A declared thing, written by its name |
 | [Handler](#handler) | extensions | What's registered for an extension point: a block or a program |
 | [Host](#host) | building | The Mac that wrappa, or an app it built, is running on |
 | [Host mode](#host-mode) | modules | Our Wine builds handing a program's windows to the app that started Wine, to show as its own |
-| [Host-relative path](#host-relative-path) | Wrappfile language | Somewhere to read from outside the app; relative to the Wrappfile's folder |
-| [Inherited scope](#inherited-scope) | Wrappfile language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
-| [Input](#input) | Wrappfile language | A value a build is given from outside |
-| [Instruction](#instruction) | Wrappfile language | What a statement does, named by its keyword: `ADD`, `RUN`, `IF`, a custom instruction |
-| [Keyword](#keyword) | Wrappfile language | The word a node starts with |
-| [Kind](#kind) | Wrappfile language | What a slot takes, written `--kind=` |
-| [Known when planned](#known-when-planned) | Wrappfile language | Of a value: worked out once, while planning |
-| [Known when reached](#known-when-reached) | Wrappfile language | Of a value: worked out once, when the line reading it is reached |
+| [Host-relative path](#host-relative-path) | Wrapp language | Somewhere to read from outside the app; relative to the `.wap` file's folder |
+| [Inherited scope](#inherited-scope) | Wrapp language | Scope like a Dockerfile's `ENV`: passed on through `FROM` |
+| [Input](#input) | Wrapp language | A value a build is given from outside |
+| [Instruction](#instruction) | Wrapp language | What a statement does, named by its keyword: `ADD`, `RUN`, `IF`, a custom instruction |
+| [Keyword](#keyword) | Wrapp language | The word a node starts with |
+| [Kind](#kind) | Wrapp language | What a slot takes, written `--kind=` |
+| [Known when planned](#known-when-planned) | Wrapp language | Of a value: worked out once, while planning |
+| [Known when reached](#known-when-reached) | Wrapp language | Of a value: worked out once, when the line reading it is reached |
 | [Launch](#launch) | launching | What the app does when someone opens it |
 | [Launcher](#launcher) | launching | The app's executable, which carries out its launch |
 | [Layer](#layer) | building | A tree as it was after a step, kept for a later build |
-| [Lexical scope](#lexical-scope) | Wrappfile language | Scope that ends at its block's `END` |
-| [Lock](#lock) | Wrappfile language | What makes a store one user at a time |
+| [Lexical scope](#lexical-scope) | Wrapp language | Scope that ends at its block's `END` |
+| [Lock](#lock) | Wrapp language | What makes a store one user at a time |
 | [Mirror](#mirror) | building | Another URL for the same pinned download, tried after the main one fails |
-| [Module](#module) | modules | A Wrappfile imported by another with `USE` |
-| [Mount](#mount) | Wrappfile language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
+| [Module](#module) | modules | A `.wap` file imported by another with `USE` |
+| [Mount](#mount) | Wrapp language | Something placed in the tree for a while, by `--mount` or `MOUNT` |
 | [Mount type](#mount-type) | extensions | A kind of mount a module adds, with `REGISTER MOUNT-TYPE` |
 | [Namespace](#namespace) | modules | A module's name and `::` before the names it provides |
-| [Node](#node) | Wrappfile language | Any line in the generic shape, with its body |
-| [Option](#option) | Wrappfile language | A `--name` or `--name=<value>` word |
-| [Parameter](#parameter) | Wrappfile language | A slot of a signature, declared with `PARAM` |
+| [Node](#node) | Wrapp language | Any line in the generic shape, with its body |
+| [Option](#option) | Wrapp language | A `--name` or `--name=<value>` word |
+| [Parameter](#parameter) | Wrapp language | A slot of a signature, declared with `PARAM` |
 | [Path scheme](#path-scheme) | extensions | A kind of path, such as `wine://…`, registered with `REGISTER PATH-SCHEME` |
 | [Phase](#phase) | building | What wrappa is doing: `lint`, `plan`, `build` or `launch` |
 | [Plan](#plan) | building | A target worked out before anything runs |
-| [Process](#process) | Wrappfile language | A program a step or `START` runs |
-| [Record](#record) | Wrappfile language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
+| [Process](#process) | Wrapp language | A program a step or `START` runs |
+| [Record](#record) | Wrapp language | What a stage records into the app rather than builds: `APP`, `LAUNCH` |
 | [Registry layer](#registry-layer) | modules | A `.reg` file in a store, laid over a Wine prefix's registry for the keys it owns |
 | [Run order](#run-order) | building | The order a build runs its statements in, fixed by the target |
-| [Schema language](#schema-language) | Wrappfile language | The one way kinds are written, as `--kind=` or as JSON |
-| [Scope](#scope) | Wrappfile language | Where something declared can be used |
+| [Schema language](#schema-language) | Wrapp language | The one way kinds are written, as `--kind=` or as JSON |
+| [Scope](#scope) | Wrapp language | Where something declared can be used |
 | [Session](#session) | building | A build's or launch's own, removed when it ends: its session stores, and at launch its processes' output |
 | [Shadow](#shadow) | modules | The file that takes every write to a Wine prefix's disk image at launch |
-| [Signal](#signal) | Wrappfile language | A watcher, with any parameters: something happening, armed or not |
-| [Signature](#signature) | Wrappfile language | What a keyword's line takes, and where it may be used |
-| [Source](#source) | Wrappfile language | What `ADD` reads from, or a mount's `source=` |
+| [Signal](#signal) | Wrapp language | A watcher, with any parameters: something happening, armed or not |
+| [Signature](#signature) | Wrapp language | What a keyword's line takes, and where it may be used |
+| [Source](#source) | Wrapp language | What `ADD` reads from, or a mount's `source=` |
 | [Staging](#staging) | building | Where a build puts the app, complete and signed, until it's installed |
-| [Stage](#stage) | Wrappfile language | A named tree a Wrappfile can build |
-| [State](#state) | Wrappfile language | A value that can change, with one value along the run order |
-| [Statement](#statement) | Wrappfile language | One use of an instruction: what a Wrappfile is made up of |
-| [Step](#step) | Wrappfile language | A statement that changes the tree: an `ADD`, `RUN` or `EDIT` |
-| [Store](#store) | Wrappfile language | A named folder kept outside every app |
-| [Store key](#store-key) | Wrappfile language | What names a store or lock on disk, and with its sharing says which apps share it |
+| [Stage](#stage) | Wrapp language | A named tree a `.wap` file can build |
+| [State](#state) | Wrapp language | A value that can change, with one value along the run order |
+| [Statement](#statement) | Wrapp language | One use of an instruction: what a `.wap` file is made up of |
+| [Step](#step) | Wrapp language | A statement that changes the tree: an `ADD`, `RUN` or `EDIT` |
+| [Store](#store) | Wrapp language | A named folder kept outside every app |
+| [Store key](#store-key) | Wrapp language | What names a store or lock on disk, and with its sharing says which apps share it |
 | [Target](#target) | building | What a build makes the app from |
 | [Tool](#tool) | extensions | A command a module offers outside any build, run with `wrappa module` |
-| [Top level](#top-level) | Wrappfile language | Everything outside every `STAGE` and `REGISTER` block |
+| [Top level](#top-level) | Wrapp language | Everything outside every `STAGE` and `REGISTER` block |
 | [Tree](#tree) | building | The files a stage builds, which become the app |
-| [Trigger](#trigger) | Wrappfile language | Each time a signal happens, and the verb for it |
-| [Unarmed](#unarmed) | Wrappfile language | Of a signal: unable to be triggered |
+| [Trigger](#trigger) | Wrapp language | Each time a signal happens, and the verb for it |
+| [Unarmed](#unarmed) | Wrapp language | Of a signal: unable to be triggered |
 | [Unpacker](#unpacker) | extensions | A way to unpack an archive, registered with `REGISTER UNPACKER` |
-| [Value](#value) | Wrappfile language | JSON: what a `${…}` reads and an expression works out |
+| [Value](#value) | Wrapp language | JSON: what a `${…}` reads and an expression works out |
+| [`.wap` file](#wap-file) | Wrapp language | A file of statements saying how to build an app |
 | [Watchable](#watchable) | extensions | A kind of thing that can be watched, such as `LOG` |
-| [Watcher](#watcher) | Wrappfile language | A watchable written with its arguments |
+| [Watcher](#watcher) | Wrapp language | A watchable written with its arguments |
 | [Wine feature](#wine-feature) | modules | A capability a Wine version lists in its `has`, by name |
 | [Wine session](#wine-session) | modules | Wine running for an app's prefix: opened with its links and (at launch) its image, closed when Wine is shut down |
-| [Wrapp-relative path](#wrapp-relative-path) | Wrappfile language | A path in the app being built, relative to its `Contents/` |
-| [Word](#word) | Wrappfile language | One item of a line, split on spaces |
-| [Wrappfile](#wrappfile) | Wrappfile language | A file saying how to build an app |
+| [Word](#word) | Wrapp language | One item of a line, split on spaces |
+| [Wrapp](#wrapp) | Wrapp language | The language a `.wap` file is written in, which wrappa reads |
 
 ## Terms
 
 ### Any path
 
 Text naming a path wherever it is: a relative one in the app, as a
-[wrapp-relative path](#wrapp-relative-path) is; an absolute one the
+[app-relative path](#app-relative-path) is; an absolute one the
 [host](#host)'s; or a scheme's (`stage://…`, `store://…`, `wine://…`),
 but never a URL. `APP --icon` takes one, as does a module's option naming
 a folder that may be anywhere. `--kind=any-path` is its [kind](#kind)
-([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
+([wrapp/types.md](wrapp/types.md#text-with-a-meaning)).
 
 ### App
 
@@ -107,6 +108,15 @@ What a build makes: a macOS `.app` bundle, holding the target's
 [tree](#tree), the [launch](#launch), and the [launcher](#launcher) that
 carries it out (Second Chance calls one a *wrapp*)
 ([app-runtime.md](app-runtime.md)).
+
+### App-relative path
+
+A path in the app being built, relative to its `Contents/`:
+`ADD`'s destination, `EDIT`'s file, a mount's `target=`, a relative
+`LAUNCH` program. `..` is the app's top level, and an absolute path is
+refused where only the app is taken. `--kind=app-relative-path` is its
+[kind](#kind) ([wrapp/types.md](wrapp/types.md#text-with-a-meaning)).
+See [Host-relative path](#host-relative-path).
 
 ### Argument
 
@@ -126,7 +136,7 @@ is armed until that thing ends, or, for `--ready-when`, `--fail-when` and
 `--done-when`, until its first trigger.
 Arming one that's armed already is an error naming both causes. `ON` never
 arms a signal: it only listens
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)). See
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)). See
 [Unarmed](#unarmed).
 
 ### Block
@@ -137,18 +147,18 @@ stage passes what it declares on to the stages built `FROM` it, and a
 `REGISTER` or `SIGNAL` block gives its body its [parameters](#parameter). A
 **plain block** (`IF`, `LAUNCH`'s block form, `LAYER-HINT`, `ON`, `TRY`, and the
 loops) only groups nodes
-([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Body
 
 The nodes after a line that opens one, up to its closing line: `END`, or
 another its [signature](#signature) names (`ELSE`, `ELSE IF`, `UNTIL`).
 Which nodes a body may hold is its [context](#context)'s to say
-([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+([wrapp/syntax.md](wrapp/syntax.md#lines)).
 
 ### Build end
 
-Where [`ON BUILD END`](wrappfile/instructions.md#on-build-end)'s steps
+Where [`ON BUILD END`](wrapp/instructions.md#on-build-end)'s steps
 run: after the [target](#target)'s last [step](#step), on the finished
 [tree](#tree), before the app is signed, last-registered first, as Go's
 `defer` runs. They're inherited through `FROM`, keep one [layer](#layer),
@@ -188,7 +198,7 @@ handler, a launch or an `ON`'s body is a [statement](#statement); in a
 [parameter](#parameter); in a signal, its [watcher](#watcher) and its
 fields. A keyword exists only in the contexts that take it, so
 `FIELD` in a stage is an error, and an extension can add a context of its own
-([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md),
+([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md),
 [execution-model.md](execution-model.md#when-a-value-is-known)).
 
 ### Core module
@@ -198,17 +208,17 @@ than a path (`USE wine`) ([modules/overview.md](modules/overview.md)).
 
 ### Custom instruction
 
-An instruction a Wrappfile or module defines, used by its name
+An instruction a `.wap` file or module defines, used by its name
 (`PRE-INSTALL-SETUP`): made of the nodes in its body
 (`REGISTER INSTRUCTION <name>` … `END`), as if they were written where it's
 used, or implemented by a program, a [code instruction](#code-instruction).
 It's a macro, expanded while planning, and never recursive. One may return a
 [handle](#handle), which the caller names with `AS`
-([wrappfile/instructions.md](wrappfile/instructions.md#register-instruction)).
+([wrapp/instructions.md](wrapp/instructions.md#register-instruction)).
 
 ### Default build
 
-What a Wrappfile builds when no [target](#target) is given: its
+What a `.wap` file builds when no [target](#target) is given: its
 [top level](#top-level), as one stage from an empty tree. A module's default
 build is its own: its top-level `APP`s and `LAUNCH`es are never the
 importer's ([execution-model.md](execution-model.md#the-top-level-and-the-tree)).
@@ -231,7 +241,7 @@ what happened, with Show Log and Quit
 Something the builder reports doing, as it happens: a step starting and
 ending, a layer restored, a wait for a store's lock. A [caller](#caller)
 follows a build's events beside its signals' [triggers](#trigger)
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
 
 ### Executable handler
 
@@ -247,8 +257,8 @@ What works a [value](#value) out: names (`state.attempt`), JSON values,
 lists and objects, and operators (`==`, `+`, `AND`, `HAS`). It's written
 bare where a line expects a whole one (after `=`, an `IF`'s condition) and
 in `${…}` inside a word. It makes values, never instructions or blocks
-([wrappfile/value-expressions.md](wrappfile/value-expressions.md),
-[wrappfile/syntax.md](wrappfile/syntax.md#after-)).
+([wrapp/value-expressions.md](wrapp/value-expressions.md),
+[wrapp/syntax.md](wrapp/syntax.md#after-)).
 
 ### Extension point
 
@@ -268,7 +278,7 @@ One named part of an object's [kind](#kind), declared with
 `FIELD <name> --kind=…`: in a `REGISTER KIND`, a field of the kind it
 declares; in a `SIGNAL` block, a field of its [triggers](#trigger)' data.
 It's a node of those [contexts](#context) only, never a statement
-([wrappfile/types.md](wrappfile/types.md#register-kind)).
+([wrapp/types.md](wrapp/types.md#register-kind)).
 
 ### Handle
 
@@ -278,8 +288,8 @@ lock, stage or mount. A slot that takes a handle takes its name, bare
 such as a handle's fields (`${process.wineserver.output}`). A handle isn't a
 [value](#value): it can't be stored in a state, but it can be a
 [parameter](#parameter)'s kind, and a custom instruction can return one
-([wrappfile/syntax.md](wrappfile/syntax.md#handles-and-values),
-[wrappfile/types.md](wrappfile/types.md#handles)).
+([wrapp/syntax.md](wrapp/syntax.md#handles-and-values),
+[wrapp/types.md](wrapp/types.md#handles)).
 
 ### Handler
 
@@ -294,7 +304,7 @@ building, while a build runs, and the Mac the app is opened on, at
 [launch](#launch). The two needn't be the same Mac, so what's true of one
 (its architecture, its macOS, a program installed on it) needn't be true of
 the other. `${platform.…}` describes the host
-([wrappfile/value-expressions.md](wrappfile/value-expressions.md)).
+([wrapp/value-expressions.md](wrapp/value-expressions.md)).
 
 ### Host mode
 
@@ -306,13 +316,13 @@ module's ([modules/wine.md § "A program's windows in the app's own"](modules/wi
 ### Host-relative path
 
 Text naming somewhere to read from, outside the app: a path of the
-[host](#host) (a relative one in the Wrappfile's folder, a module's own in a
+[host](#host) (a relative one in the `.wap` file's folder, a module's own in a
 module's), a stage's (`stage://…`), a store's (`store://…`), a scheme's
 (`wine://…`), or a URL.
 `ADD`'s source, a `bind` mount's `source=` and `USE`'s module are
 host-relative paths; `--kind=host-relative-path` is its [kind](#kind)
-([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)). See
-[Wrapp-relative path](#wrapp-relative-path).
+([wrapp/types.md](wrapp/types.md#text-with-a-meaning)). See
+[App-relative path](#app-relative-path).
 
 ### Inherited scope
 
@@ -320,13 +330,13 @@ The [scope](#scope) almost every declaration has, as a Dockerfile's `ENV`
 does: it's made in the stage being built when it's reached, usable from
 there on, and passed on to every stage built `FROM` that stage, and from the
 top level to every stage
-([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Input
 
 A [value](#value) the build is given from outside (`INPUT`, `--input`), as
 Docker's build arguments are: text, a number, a bool, a list, an object, a
-host-relative path such as a disc, or a URL ([wrappfile/input.md](wrappfile/input.md)).
+host-relative path such as a disc, or a URL ([wrapp/input.md](wrapp/input.md)).
 
 ### Instruction
 
@@ -335,7 +345,7 @@ What a [statement](#statement) does, named by its [keyword](#keyword):
 `ADD`, `RUN` and `EDIT` statements are [steps](#step); others declare
 something (`INPUT`, `STORE`, `CONST`), [record](#record) something
 (`LAUNCH`, `APP`), import a module (`USE`), or open a [block](#block)
-(`STAGE`, `IF`) ([wrappfile/instructions.md](wrappfile/instructions.md)).
+(`STAGE`, `IF`) ([wrapp/instructions.md](wrapp/instructions.md)).
 An instruction is the kind; each use of it is a statement. Docker's
 "instruction" names both; wrappa keeps the word for the kind.
 
@@ -343,16 +353,16 @@ An instruction is the kind; each use of it is a statement. Docker's
 
 The word a [node](#node) starts with, naming it: `ADD` in
 `ADD assets/a.icns Resources/`. Keywords are case-insensitive, upper case by
-convention ([wrappfile/syntax.md](wrappfile/syntax.md#case)).
+convention ([wrapp/syntax.md](wrapp/syntax.md#case)).
 
 ### Kind
 
 What a slot takes, written `--kind=<kind>` with its options (`--of=`,
 `--one-of=`, `--default=`): a JSON value's (`text`, `number`, `integer`,
-`bool`, `list`, `object`, `any`), text with a meaning (`wrapp-relative-path`, `host-relative-path`, `url`,
+`bool`, `list`, `object`, `any`), text with a meaning (`app-relative-path`, `host-relative-path`, `url`,
 `regex`, `checksum`, `duration`), a [handle](#handle)'s (`process`, `signal`, …), or one
 a module declares with `REGISTER KIND`. A `STATE` or `CONST` without one
-takes its value's ([wrappfile/types.md](wrappfile/types.md#kinds)).
+takes its value's ([wrapp/types.md](wrapp/types.md#kinds)).
 
 ### Known when planned
 
@@ -375,7 +385,7 @@ What the [app](#app) does when someone opens it: starts one program
 (`LAUNCH <program>`), or runs the nodes of a `LAUNCH` block. It's recorded
 with the app, not run by the build, and the last `LAUNCH` a stage reaches
 wins ([app-runtime.md](app-runtime.md),
-[wrappfile/instructions.md](wrappfile/instructions.md#launch)). `launch` is
+[wrapp/instructions.md](wrapp/instructions.md#launch)). `launch` is
 also the [phase](#phase) in which it runs.
 
 ### Launcher
@@ -397,25 +407,25 @@ The [scope](#scope) a [parameter](#parameter), a handler's
 `${handler.…}`, a `FOR`'s name, a returned handle's name in the body
 returning it, and a failure's `${error.…}` have, as in most programming languages: it belongs to the
 block it's written in, and ends at that block's `END`
-([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Lock
 
 What makes a [store](#store) one user at a time, across builds and running
 apps (`LOCK`, `--exclusive=`). It's named by a [store key](#store-key), so
 every store locked with the same key, whatever app declares it, shares one
-lock ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+lock ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
 
 ### Mirror
 
 Another URL for the same download, given with `ADD --mirror` or a `fetch`
 mount's `mirror=`, and tried in order after the main URL fails. It's
 allowed only with a checksum, which is what makes another URL safe
-([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)).
+([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
 
 ### Module
 
-A Wrappfile imported by another with `USE`. What it defines (stages,
+A `.wap` file imported by another with `USE`. What it defines (stages,
 instructions, signals, stores, locks, values, kinds) is the importer's from
 that line on, in its [namespace](#namespace): `wine::macfixes-11.23-build4`. It may declare
 params, given on `USE` (`USE platform --account=alice`). Its top level
@@ -428,7 +438,7 @@ Something placed in the [tree](#tree) for a while, a link to a store's
 folder or a file of the Mac's: for one step, with `RUN --mount=…`, or until
 its `UNMOUNT` or its stage's end, with `MOUNT`. A mount named with `AS` is a
 [handle](#handle)
-([wrappfile/processes-and-mounts.md](wrappfile/processes-and-mounts.md)).
+([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)).
 Its type is wrappa's (`store`, `bind`, `fetch`) or a module's
 [mount type](#mount-type).
 
@@ -454,7 +464,7 @@ Any line in the generic shape, `keyword item* [= expression] [AS name]
 [body]`, with its [body](#body) if it has one. It's the word for syntax
 only: what a node *is* (a [statement](#statement), a
 [field](#field), a [parameter](#parameter), a [watcher](#watcher)) is its
-[context](#context)'s to say ([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+[context](#context)'s to say ([wrapp/syntax.md](wrapp/syntax.md#lines)).
 
 ### Option
 
@@ -462,7 +472,7 @@ A `--name` or `--name=<value>` [word](#word) given to a node, as a
 Dockerfile's flags are (`ADD --checksum=…`, `RUN --mount=…`). An option of
 kind `bool` given bare is `true`, and left out is its default, or `false`
 without one; it may also be given a value (`--create=${param.create}`)
-([wrappfile/syntax.md](wrappfile/syntax.md#options)).
+([wrapp/syntax.md](wrapp/syntax.md#options)).
 
 ### Parameter
 
@@ -479,7 +489,7 @@ read there as `${param.<name>}`. It's a node of the signature
 A kind of path, such as Windows' (`wine://C:\…`), what it means and how to
 download one: one of the [extension points](#extension-point), registered
 with `REGISTER PATH-SCHEME`. `stage://…`, `store://…`, `http` and `https`
-are wrappa's own ([wrappfile/paths.md](wrappfile/paths.md),
+are wrappa's own ([wrapp/paths.md](wrapp/paths.md),
 [extensions/extension-points.md](extensions/extension-points.md)).
 
 ### Phase
@@ -506,14 +516,14 @@ A program a `RUN` or `START` runs. A `RUN`'s lives only for its step; a
 `START`ed one runs beside the lines after it until its `STOP`, its `WAIT`
 or its stage's end, and when named with `AS` is a [handle](#handle), its
 fields read as `${process.<name>.…}`
-([wrappfile/processes-and-mounts.md](wrappfile/processes-and-mounts.md)).
+([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)).
 
 ### Record
 
 An instruction whose statements record something into the app rather than build it:
 `APP` (the app's settings) and `LAUNCH`. It isn't a step, and changes no
 layer's key. For each `APP` value the last wins, but entitlements, which
-add up, and the last `LAUNCH` wins ([wrappfile/instructions.md](wrappfile/instructions.md)).
+add up, and the last `LAUNCH` wins ([wrapp/instructions.md](wrapp/instructions.md)).
 
 ### Registry layer
 
@@ -536,10 +546,10 @@ same in every build of that target
 
 The one way [kinds](#kind) are written, for an `INPUT`, a `PARAM`, a
 `FIELD`, a `RETURN`, a trigger's data, what a handler
-is given and an executable handler's `signature` answer. In a Wrappfile it's
+is given and an executable handler's `signature` answer. In a `.wap` file it's
 `--kind=` and its options; elsewhere it's JSON, a strict subset of JSON
 Schema 2020-12, and the two map one to one
-([wrappfile/types.md](wrappfile/types.md#the-json-form)).
+([wrapp/types.md](wrapp/types.md#the-json-form)).
 
 ### Scope
 
@@ -549,7 +559,7 @@ Where something declared can be used. Most declarations have
 `${error.…}` have [lexical scope](#lexical-scope), as do a module's params.
 Which apps share a store or lock is something else, its `--shared-by` and
 [key](#store-key)
-([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 
 ### Session
 
@@ -558,7 +568,7 @@ ends, however it ends: its session [stores](#store)
 (`--retention=session`), and at launch its processes' output files. A
 launch's is a folder named by a new UUID, which the app's next launch
 removes if a crash left it
-([wrappfile/stores.md § "Where each lives"](wrappfile/stores.md#where-each-lives)).
+([wrapp/stores.md § "Where each lives"](wrapp/stores.md#where-each-lives)).
 
 ### Shadow
 
@@ -576,7 +586,7 @@ Something happening, that an `ON` hears: a [watcher](#watcher), named
 [parameters](#parameter). It's one thing, [armed](#armed) or
 [unarmed](#unarmed), and each time it happens is a [trigger](#trigger),
 with its data. A caller follows a build through its signals
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
 
 ### Signature
 
@@ -588,7 +598,7 @@ is raw, its closing lines, and the contexts it may be used in (a code
 instruction's says `build` and/or `launch`). Every
 instruction has one, core ones included; a custom instruction's comes from
 its `PARAM`s and body, and a code instruction's from asking its program
-([wrappfile/syntax.md](wrappfile/syntax.md#what-a-signature-tells-the-parser)).
+([wrapp/syntax.md](wrapp/syntax.md#what-a-signature-tells-the-parser)).
 
 ### Source
 
@@ -597,10 +607,10 @@ Docker's meaning only: what `ADD` reads from, and a mount's `source=`. Its
 
 ### Stage
 
-A named [tree](#tree) a Wrappfile can build, as in a multi-stage Dockerfile:
+A named [tree](#tree) a `.wap` file can build, as in a multi-stage Dockerfile:
 a `STAGE <name> [FROM <stage or path>]` block. A stage can be built on
 (`FROM <stage>`), added from (`ADD stage://<stage>/<path>`), or built as the
-[target](#target) ([wrappfile/instructions.md](wrappfile/instructions.md#stage)).
+[target](#target) ([wrapp/instructions.md](wrapp/instructions.md#stage)).
 
 ### Staging
 
@@ -618,17 +628,17 @@ variable in a script has. A step reads what the last `SET` the build ran
 left it as, in whichever stage. Which stages can name it is scoped, as any
 declaration is. In a build it's [known when planned](#known-when-planned);
 at launch, read as it stands when it's reached
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
 
 ### Statement
 
 One use of an [instruction](#instruction): a [node](#node) at the top
 level, in a stage, a handler's body, a launch or an `ON`'s body, its
-[keyword](#keyword), then its options and arguments. A Wrappfile is made up
+[keyword](#keyword), then its options and arguments. A `.wap` file is made up
 of statements, and a build runs them in the [run order](#run-order); some
 are [steps](#step). `PARAM`, `FIELD` and a signal's watcher are nodes of
 other [contexts](#context), not statements
-([wrappfile/syntax.md](wrappfile/syntax.md#lines)).
+([wrapp/syntax.md](wrapp/syntax.md#lines)).
 
 ### Step
 
@@ -647,7 +657,7 @@ for a kept one, which a build never reaches: a game's saves, a cache, a shared s
 into and outlives it; unlike one, it's declared with a retention (`keep`,
 `cache` or `session`) and who shares it, has a [key](#store-key), and can
 have a [lock](#lock). What a store holds is in its folder's `contents/`
-([wrappfile/stores.md](wrappfile/stores.md)).
+([wrapp/stores.md](wrapp/stores.md)).
 
 ### Store key
 
@@ -656,7 +666,7 @@ What names a [store](#store) or [lock](#lock) on disk (`--key=`,
 which apps share it: shared by `app-bundle-id`, each app has its own store
 with that key; shared by `key`, every app declaring the key shares one. Not
 to be confused with a step's key in the [layer](#layer) cache
-([wrappfile/stores.md](wrappfile/stores.md)).
+([wrapp/stores.md](wrapp/stores.md)).
 
 ### Target
 
@@ -721,8 +731,16 @@ What a `${…}` reads, through its namespace (`input.`, `const.`, `state.`,
 path in the app or one to read from). A [handle](#handle) isn't a value, though its fields are.
 Each value is [known when planned](#known-when-planned) or
 [known when reached](#known-when-reached)
-([wrappfile/types.md](wrappfile/types.md#values),
-[wrappfile/value-expressions.md](wrappfile/value-expressions.md)).
+([wrapp/types.md](wrapp/types.md#values),
+[wrapp/value-expressions.md](wrapp/value-expressions.md)).
+
+### `.wap` file
+
+A text file of [statements](#statement), written in [Wrapp](#wrapp), saying how
+to build an app, as a Dockerfile says how to build an image
+([wrapp/overview.md](wrapp/overview.md)). A file that's alone is named
+`app.wap` by convention; where there are several, each is named for what it is
+(`game.wap`, `wine.wap`).
 
 ### Watchable
 
@@ -739,7 +757,7 @@ A [watchable](#watchable) written with its arguments
 (`LOG "${param.installer.output}" MATCHES "…"`, `PROCESS installer --end`),
 after an `ON` or a `SIGNAL`'s `ON`. Every [signal](#signal) has one, written
 the same way after either `ON`
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
 
 ### Wine feature
 
@@ -766,19 +784,11 @@ One item of a line, split on spaces: bare text, quoted text and `${…}`
 values, touching. A word that's exactly one `${…}` keeps its value's kind;
 one with `${…}` and anything else is text; and one with no `${…}`, given to
 a slot whose kind isn't text, is read as JSON (`--port=8123` is a number)
-([wrappfile/syntax.md](wrappfile/syntax.md#words-and-quoting)).
+([wrapp/syntax.md](wrapp/syntax.md#words-and-quoting)).
 
-### Wrappfile
+### Wrapp
 
-A text file of [statements](#statement) saying how to build an app, as a Dockerfile
-says how to build an image ([wrappfile/overview.md](wrappfile/overview.md)).
-
-### Wrapp-relative path
-
-A path in the app being built (the wrapp), relative to its `Contents/`:
-`ADD`'s destination, `EDIT`'s file, a mount's `target=`, a relative
-`LAUNCH` program. `..` is the app's top level, and an absolute path is
-refused where only the app is taken. `--kind=wrapp-relative-path` is its
-[kind](#kind) ([wrappfile/types.md](wrappfile/types.md#text-with-a-meaning)).
-See [Host-relative path](#host-relative-path).
-
+The language a [`.wap` file](#wap-file) is written in: [statements](#statement),
+one to a line, in the shape `keyword item* [= expression] [AS name] [body]`
+([wrapp/overview.md](wrapp/overview.md)). wrappa is the tool and library
+that reads it; Wrapp is what it reads.

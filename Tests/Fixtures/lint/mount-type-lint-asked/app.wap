@@ -1,0 +1,6 @@
+INPUT disc --kind=text
+USE ./modules/drives.wap
+APP --default-id=com.example.mount-type-lint-asked
+RUN --mount=type=drives::drive,letter=q,source=discs/disc-1 /usr/bin/true
+RUN --mount=type=drives::drive,letter=d,source=${input.disc} /usr/bin/true
+LAUNCH /usr/bin/true

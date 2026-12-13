@@ -8,7 +8,7 @@ import Wrappa
 struct WrappaCommand: ParsableCommand {
   static let configuration = CommandConfiguration(
     commandName: "wrappa",
-    abstract: "Builds macOS apps from Wrappfiles.",
+    abstract: "Builds macOS apps from .wap files.",
     subcommands: [
       Lint.self, Plan.self, Build.self, Fmt.self, Store.self, Clean.self, Hash.self, Module.self,
     ]
@@ -23,7 +23,7 @@ protocol WrappaRunnable: ParsableCommand {
 
 /// The options `lint`, `plan` and `build` share (docs/cli.md § "wrappa plan").
 struct PlanningOptions: ParsableArguments {
-  @Argument(help: "The Wrappfile.") var wrappfile: String
+  @Argument(help: "The .wap file.") var file: String
 
   @Option(help: "The stage to build. Without it, the file's top-level steps are built.")
   var target: String?
@@ -50,7 +50,7 @@ extension PlanningOptions {
   /// The build the options describe. A relative path is from the current directory, as
   /// any command's is (docs/cli.md § "The `wrappa` CLI").
   func request() throws -> BuildRequest {
-    var request = BuildRequest(wrappfile: absolute(wrappfile))
+    var request = BuildRequest(file: absolute(file))
     request.target = target
     for input in inputs {
       guard let equals = input.firstIndex(of: "=") else {
@@ -112,7 +112,7 @@ func reportingFailure<T>(_ body: () async throws -> T) async throws -> T {
 
 struct Lint: WrappaRunnable {
   static let configuration = CommandConfiguration(
-    abstract: "Checks a Wrappfile, planning its target, without building it.")
+    abstract: "Checks a .wap file, planning its target, without building it.")
   @OptionGroup var planning: PlanningOptions
 
   /// Prints each problem and warning naming its file and line, and fails (1) on an error;
@@ -236,7 +236,7 @@ struct Build: WrappaRunnable {
 }
 
 struct Fmt: WrappaRunnable {
-  static let configuration = CommandConfiguration(abstract: "Writes Wrappfiles in the one style.")
+  static let configuration = CommandConfiguration(abstract: "Writes .wap files in the one style.")
   @Argument(help: "Files or folders to format.") var paths: [String]
   @Flag(help: "Change nothing; fail if any file isn't formatted.") var check = false
   @Option(
@@ -285,8 +285,8 @@ struct Fmt: WrappaRunnable {
   }
 
   /// The files the paths name, each with the path it's shown by: a file as given, and a
-  /// folder searched, with the folders inside it, for files named `Wrappfile` or ending
-  /// in `.wrappfile`, hidden ones left out; and whether a path named nothing, which is
+  /// folder searched, with the folders inside it, for files ending in `.wap`, hidden
+  /// ones left out; and whether a path named nothing, which is
   /// reported, the rest carrying on.
   static func files(_ paths: [String]) -> ([(String, URL)], missing: Bool) {
     var files: [(String, URL)] = []
@@ -315,7 +315,7 @@ struct Fmt: WrappaRunnable {
         let name = file.lastPathComponent
         var isDirectory: ObjCBool = false
         // A link to a file counts, as the file it leads to is what's formatted.
-        guard name == "Wrappfile" || name.hasSuffix(".wrappfile"),
+        guard name.lowercased().hasSuffix(".wap"),
           manager.fileExists(atPath: file.path(percentEncoded: false), isDirectory: &isDirectory),
           !isDirectory.boolValue
         else { continue }

@@ -6,16 +6,16 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// The layer keys a Wrappfile is planned with, by each node's line: "none" for a node
+/// The layer keys a `.wap` file is planned with, by each node's line: "none" for a node
 /// without one.
 private func keys(_ text: String, in folder: URL) async throws -> [Int: String] {
-  try text.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+  try text.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
   var configuration = Configuration(
     caches: .isolated(at: folder.appending(path: "caches")),
     resourceFolder: try builtProductsFolder())
   configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
   configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
-  var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+  var request = BuildRequest(file: folder.appending(path: "app.wap"))
   request.access.paths.append(folder)
   let plan = try await Wrappa(configuration: configuration).plan(request)
   var found: [Int: String] = [:]
@@ -70,7 +70,7 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
       RUN echo two > Resources/two.txt
       LAUNCH /usr/bin/true
       """
-    try text.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    try text.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let roots = try fixtureRoots(under: folder.appending(path: "roots"))
     @Sendable func build(_ name: String) async throws -> [BuildEvent] {
       var configuration = Configuration(
@@ -79,7 +79,7 @@ private func keys(_ text: String, in folder: URL) async throws -> [Int: String] 
       configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
       configuration.roots = roots
       let wrappa = try Wrappa(configuration: configuration)
-      var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+      var request = BuildRequest(file: folder.appending(path: "app.wap"))
       request.destination = .init(
         folder.appending(path: "Out/\(name).app", directoryHint: .isDirectory))
       let collected = Mutex<[BuildEvent]>([])

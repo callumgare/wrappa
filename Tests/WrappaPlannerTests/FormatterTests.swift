@@ -8,8 +8,8 @@ import WrappaTestSupport
 private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = #_sourceLocation)
   throws -> String
 {
-  let once = try Formatter.format(text, file: "Wrappfile")
-  let twice = try Formatter.format(once.text, file: "Wrappfile")
+  let once = try Formatter.format(text, file: "app.wap")
+  let twice = try Formatter.format(once.text, file: "app.wap")
   #expect(twice.text == once.text, "formatting again changed it", sourceLocation: sourceLocation)
   return once.text
 }
@@ -27,7 +27,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
     #expect(
       try formatted("STAGE a\n  for x in [1]\n  END\nEND\n")
         == "STAGE a\n  FOR x IN [1]\n  END\nEND\n")
-    #expect(try formatted("use ./m.wrappfile directly\n") == "USE ./m.wrappfile DIRECTLY\n")
+    #expect(try formatted("use ./m.wap directly\n") == "USE ./m.wap DIRECTLY\n")
   }
 
   /// docs/extensions/extension-points.md § "REGISTER WATCHABLE" - a watchable's keyword
@@ -48,16 +48,16 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
         == "REGISTER INSTRUCTION do-it tools/do-it\n")
   }
 
-  /// docs/wrappfile/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
+  /// docs/wrapp/syntax.md § "Names and `AS`" - `wrappa fmt` writes it `AS`.
   @Test func asIsUpperCaseWhereverItEndsALine() throws {
-    #expect(try formatted("USE ./m.wrappfile as m\n") == "USE ./m.wrappfile AS m\n")
+    #expect(try formatted("USE ./m.wap as m\n") == "USE ./m.wap AS m\n")
     #expect(
       try formatted("STAGE a\n  START sleep 30 \\\n      as sleeper\nEND\n")
         == "STAGE a\n  START sleep 30 \\\n      AS sleeper\nEND\n")
     #expect(try formatted("STAGE a\n  RUN say as is\nEND\n") == "STAGE a\n  RUN say as is\nEND\n")
   }
 
-  /// docs/wrappfile/syntax.md § "Case"
+  /// docs/wrapp/syntax.md § "Case"
   @Test func operatorsAreUpperCaseInsideAValueAsAnywhere() throws {
     #expect(
       try formatted("TRIGGER s --when=${state.a and not state.b}\n")
@@ -145,7 +145,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
         == "# the stage\nSTAGE s\nEND\n\n# adds\nADD a b\n")
   }
 
-  /// docs/wrappfile/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
+  /// docs/wrapp/blocks-and-scope.md § "The top level" - the steps (ADD, RUN, EDIT),
   /// and START, STOP, WAIT, MOUNT and UNMOUNT.
   @Test func onlyAStepIsMovedPast() throws {
     #expect(
@@ -164,7 +164,7 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
 @Suite struct FormatterUnplacedTests {
   @Test func aLineWithNoSignatureKeepsItsIndentationAndSaysSo() throws {
     let text = "USE wine\nSTAGE a\n      wine::prefix   --create  \nrun x\nEND\n"
-    let result = try Formatter.format(text, file: "Wrappfile")
+    let result = try Formatter.format(text, file: "app.wap")
     #expect(result.text == "USE wine\n\nSTAGE a\n      WINE::PREFIX   --create  \n  RUN x\nEND\n")
     #expect(result.notes.map(\.check) == ["signature-unknown"])
     #expect(result.notes.first?.location?.line == 3)
@@ -172,14 +172,14 @@ private func formatted(_ text: String, sourceLocation: Testing.SourceLocation = 
 
   @Test func aProgramsInstructionHasNoSignatureYet() throws {
     let text = "REGISTER INSTRUCTION do-it tools/do-it\nSTAGE a\n do-it  as  x\nEND\n"
-    let result = try Formatter.format(text, file: "Wrappfile")
+    let result = try Formatter.format(text, file: "app.wap")
     #expect(result.text.contains("\n DO-IT  as  x\n"))
     #expect(result.notes.count == 1)
   }
 
   /// A file that doesn't parse isn't formatted.
   @Test func aFileThatDoesntParseFails() {
-    #expect(throws: FormatFailed.self) { try Formatter.format("STAGE a\n", file: "Wrappfile") }
+    #expect(throws: FormatFailed.self) { try Formatter.format("STAGE a\n", file: "app.wap") }
   }
 }
 
@@ -272,10 +272,10 @@ private func squeezed(_ expression: Expression) -> String {
 @Suite struct FormatterMeaningTests {
   @Test(arguments: try FixtureCase.all(in: "fmt"))
   func formattingChangesNothingTheParserReads(fixture: FixtureCase) throws {
-    let input = try fixture.text("input.wrappfile")
-    let output = try Formatter.format(input, file: "Wrappfile").text
-    let before = Parser.parse(input, file: "Wrappfile", signatures: Signatures())
-    let after = Parser.parse(output, file: "Wrappfile", signatures: Signatures())
+    let input = try fixture.text("input.wap")
+    let output = try Formatter.format(input, file: "app.wap").text
+    let before = Parser.parse(input, file: "app.wap", signatures: Signatures())
+    let after = Parser.parse(output, file: "app.wap", signatures: Signatures())
     #expect(after.problems.isEmpty)
     // Stages may move above the top-level steps; the rest of the top level, and the
     // stages among themselves, keep their order.
@@ -287,12 +287,12 @@ private func squeezed(_ expression: Expression) -> String {
   }
 
   @Test func theMeaningCheckSeesAChangedWord() throws {
-    let one = Parser.parse("ADD \"a\" b\n", file: "Wrappfile", signatures: Signatures())
-    let other = Parser.parse("ADD \"A\" b\n", file: "Wrappfile", signatures: Signatures())
+    let one = Parser.parse("ADD \"a\" b\n", file: "app.wap", signatures: Signatures())
+    let other = Parser.parse("ADD \"A\" b\n", file: "app.wap", signatures: Signatures())
     #expect(meaning(one.nodes) != meaning(other.nodes))
-    let quoted = Parser.parse("CONST x = \"a  b\"\n", file: "Wrappfile", signatures: Signatures())
+    let quoted = Parser.parse("CONST x = \"a  b\"\n", file: "app.wap", signatures: Signatures())
     let squeezedOne = Parser.parse(
-      "CONST x = \"a b\"\n", file: "Wrappfile", signatures: Signatures())
+      "CONST x = \"a b\"\n", file: "app.wap", signatures: Signatures())
     #expect(meaning(quoted.nodes) != meaning(squeezedOne.nodes))
   }
 }
@@ -316,7 +316,7 @@ private func squeezed(_ expression: Expression) -> String {
         == "SIGNAL s ON CONDITION state.a AND NOT state.b\n")
   }
 
-  /// docs/wrappfile/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
+  /// docs/wrapp/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
   @Test func aNameThatIsntASCIIIsLeftAsWritten() throws {
     #expect(
       try formatted("REGISTER INSTRUCTION Ünïcode\nEND\n") == "REGISTER INSTRUCTION Ünïcode\nEND\n")

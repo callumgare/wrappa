@@ -2,7 +2,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 
 // Declarations, records and the nodes of other contexts: each keyword's synopsis in
-// docs/wrappfile/instructions.md, as data.
+// docs/wrapp/instructions.md, as data.
 
 extension Keyword {
   /// `CONST <name> [--kind=<kind>…] = <expression>`.
@@ -115,7 +115,7 @@ extension Keyword {
     forms: [KeywordForm(slots: [.option("kind"), .argument("handle")])])
 
   /// A code instruction's keyword: its slots and where it's used from its signature
-  /// (docs/wrappfile/blocks-and-scope.md § "Contexts" - a code instruction's says
+  /// (docs/wrapp/blocks-and-scope.md § "Contexts" - a code instruction's says
   /// `build` and/or `launch`).
   static func code(_ instruction: any WrappaInstruction.Type) -> Keyword {
     let signature = instruction.signature
@@ -124,25 +124,25 @@ extension Keyword {
       rest: signature.takesRawCommand ? .raw : .words, slots: signature.slots,
       named: signature.returns != nil)
     switch signature.keyword {
-    // docs/wrappfile/syntax.md § "A raw command" - a START's command ends at its AS.
-    // docs/wrappfile/instructions.md § "RUN" - an option RUN doesn't have is the runner's.
+    // docs/wrapp/syntax.md § "A raw command" - a START's command ends at its AS.
+    // docs/wrapp/instructions.md § "RUN" - an option RUN doesn't have is the runner's.
     case "START", "RUN":
       form.rawEndsAtAS = signature.keyword == "START"
       form.openOptions = true
-    // docs/wrappfile/instructions.md § "EDIT" - its options are an editor's: wrappa's own
+    // docs/wrapp/instructions.md § "EDIT" - its options are an editor's: wrappa's own
     // are declared on it, and the planner checks the rest against the editors registered.
     case "EDIT":
       form.openOptions = true
-    // docs/wrappfile/instructions.md § "MOUNT" - written as a word, or an object after `=`.
+    // docs/wrapp/instructions.md § "MOUNT" - written as a word, or an object after `=`.
     case "MOUNT":
       form.assignment = .optional
       form.argumentOrAssignment = true
-    // docs/wrappfile/instructions.md § "TRIGGER" - its options are its signal's fields,
+    // docs/wrapp/instructions.md § "TRIGGER" - its options are its signal's fields,
     // and it's what a build's ON body holds.
     case "TRIGGER":
       form.openOptions = true
       contexts.insert(.buildOn)
-    // docs/wrappfile/instructions.md § "`ON BUILD END`" - never an APP.
+    // docs/wrapp/instructions.md § "`ON BUILD END`" - never an APP.
     case "APP": contexts.remove(.buildEnd)
     default: break
     }

@@ -16,7 +16,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions.md § "EDIT"
 @Suite struct IniEditorTests {
   func editBytes(_ data: [UInt8], _ options: [String]) throws -> [UInt8] {
     try IniEditor.edit(data, settings: options.map { IniSetting($0)! }, keysMustExist: false)
@@ -187,7 +187,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions.md § "EDIT"
 @Suite struct PlistEditorTests {
   func xml(_ dictionary: [String: Any]) throws -> Data {
     try PropertyListSerialization.data(fromPropertyList: dictionary, format: .xml, options: 0)
@@ -291,7 +291,7 @@ func refusal(_ body: () throws -> Any) -> String? {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "EDIT"
+/// @see docs/wrapp/instructions.md § "EDIT"
 @Suite struct GlobTests {
   @Test(arguments: [
     ("*.ini", "a.ini", true), ("*.ini", "a.INI", false), ("*.ini", ".hidden.ini", false),
@@ -323,7 +323,7 @@ func refusal(_ body: () throws -> Any) -> String? {
     return (store, contents)
   }
 
-  /// @see docs/wrappfile/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
+  /// @see docs/wrapp/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
   @Test(arguments: ["../x.ini", "a/../../x.ini", "../store.json"])
   func aPathThatLeavesTheStoresFolderIsRefused(path: String) throws {
     let (store, contents) = try store()
@@ -337,7 +337,7 @@ func refusal(_ body: () throws -> Any) -> String? {
     #expect(try String(contentsOf: store.appending(path: "store.json"), encoding: .utf8) == "{}")
   }
 
-  /// @see docs/wrappfile/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
+  /// @see docs/wrapp/paths.md § "`store://`" - `store://saves` is the store's folder: the `contents/` of its folder on disk, never its lock or `store.json`
   @Test func aLinkOutOfTheStoresFolderIsNotWrittenThrough() throws {
     let (store, contents) = try store()
     defer { try? FileManager.default.removeItem(at: store) }

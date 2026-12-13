@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions.md § \"EDIT\""
   ],
   "about": "Everything the step doesn't change is kept as it was: ; and # comments (a commented-out setting never matches), blank lines, a line with no = (which never matches a key), and order.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

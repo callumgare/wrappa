@@ -3,8 +3,8 @@
     "docs/extensions/extension-points.md § \"REGISTER WATCHABLE\" - its handler is what wrappa runs to make a watcher work: while its signal is armed, it looks, and each thing it finds is a trigger",
     "docs/extensions/extension-protocol.md § \"Watching\" - watch runs for as long as the signal is armed, in a build in the sandbox its needs make; each thing it finds it sends as a trigger, its data an object of its fields; wrappa answers each, and the signal is triggered with it; a signal given a process sends it as process; unwatch ends it when the signal is disarmed (its first trigger for --done-when): the handler answers the unwatch, then the watch",
     "docs/extensions/extension-protocol.md § \"Watching\" - what watch is sent: name, the keyword as registered without the importer's namespace; arguments worked out as the signal is armed; context with used-in, stage and folder only; process {pid, path}",
-    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - RUN --done-when arms a signal with parameters with the process, as --ready-when, until its first trigger",
-    "docs/wrappfile/instructions.md § \"RUN\" - --done-when ends the process and lets the step succeed"
+    "docs/wrapp/states-and-signals.md § \"Arming a signal\" - RUN --done-when arms a signal with parameters with the process, as --ready-when, until its first trigger",
+    "docs/wrapp/instructions.md § \"RUN\" - --done-when ends the process and lets the step succeed"
   ],
   "about": "A RUN given --done-when=port-up arms the signal, watched by a module's PORT-OPEN, with its process: watch is sent its name, arguments, context and the process; its trigger is checked against its fields and triggers the signal, which the ON hears (its TRIGGER carrying the data), and ends the RUN, which succeeds; the signal is then disarmed, so unwatch is sent and answered before the watch is.",
   "mac": {"arch": "arm64", "macos": "15.4"},

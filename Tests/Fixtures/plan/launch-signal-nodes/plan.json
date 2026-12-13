@@ -1,9 +1,9 @@
 {"launch": {"signals": [], "statements": [
-  {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 4, "column": 3}},
-  {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 8, "column": 3}},
-  {"keyword": "ON", "options": [{"name": "latest"}], "at": {"file": "Wrappfile", "line": 9, "column": 3}, "body": [
-    {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 10, "column": 5}}
+  {"keyword": "SIGNAL", "at": {"file": "app.wap", "line": 4, "column": 3}},
+  {"keyword": "SIGNAL", "at": {"file": "app.wap", "line": 8, "column": 3}},
+  {"keyword": "ON", "options": [{"name": "latest"}], "at": {"file": "app.wap", "line": 9, "column": 3}, "body": [
+    {"keyword": "RUN", "at": {"file": "app.wap", "line": 10, "column": 5}}
   ]},
-  {"keyword": "RUN", "options": [{"name": "monitor-process"}], "at": {"file": "Wrappfile", "line": 12, "column": 3}},
-  {"keyword": "TRIGGER", "at": {"file": "Wrappfile", "line": 13, "column": 3}}
+  {"keyword": "RUN", "options": [{"name": "monitor-process"}], "at": {"file": "app.wap", "line": 12, "column": 3}},
+  {"keyword": "TRIGGER", "at": {"file": "app.wap", "line": 13, "column": 3}}
 ]}}

@@ -9,7 +9,7 @@ import WrappaExtensionKit
 /// `launch` phase. A scheme nothing registers fails the step, as it fails a plan; so does
 /// a path that's a scheme's own, to download, as a launch downloads only what its work
 /// declared when the app was built.
-/// - docs/wrappfile/paths.md § "Where a path can have a scheme"
+/// - docs/wrapp/paths.md § "Where a path can have a scheme"
 /// - docs/extensions/extension-protocol.md § "At launch"
 /// - docs/extensions/extension-points.md § "Resolving"
 extension LaunchSession {
@@ -244,7 +244,7 @@ extension LaunchSession {
       guard let text = unknown["unknown"]?.stringValue, let expression = unknown["expression"]
       else { continue }
       let known = try value(expression, at: node)
-      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path known only when
+      // docs/wrapp/paths.md § "Where a path can have a scheme" - a path known only when
       // reached isn't resolved through a scheme, nor read as a relative path.
       if unknown["path"] == true, let path = Self.firstSchemed(known),
         let scheme = Self.schemeName(of: path)

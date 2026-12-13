@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// What finds a sandboxed step's processes, wherever they've gone: its profile denies
 /// reading a marker file of its own and allows a control file beside it, so a process
 /// denied the one and allowed the other is the step's, whatever it did to leave its
-/// session (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - in a build,
+/// session (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - in a build,
 /// wrappa finds all of it; how, from a spike:
 /// docs/implementation-notes.md § "Risks the spec review found").
 ///
@@ -20,7 +20,7 @@ package final class Container: Sendable {
 
   /// How long what a command left is given to end by itself, and how long a stopped
   /// process is given to end before it's killed: ten seconds each
-  /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+  /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
   package static let grace: Double = 10
 
   /// Processes in the sandbox handed to started processes, with what they start, which
@@ -161,7 +161,7 @@ package final class Container: Sendable {
   }
 
   /// Stops what's in the sandbox: `SIGTERM`, then `SIGKILL` of what's left after the
-  /// grace, as `STOP` does (docs/wrappfile/instructions.md § "STOP"). Returns what
+  /// grace, as `STOP` does (docs/wrapp/instructions.md § "STOP"). Returns what
   /// couldn't be ended.
   package func stop() async -> [pid_t] {
     guard !members().isEmpty else { return [] }

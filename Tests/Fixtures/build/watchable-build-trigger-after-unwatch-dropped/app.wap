@@ -1,0 +1,9 @@
+USE ./modules/net.wap
+APP --default-id=com.example.watchable-build-trigger-after-unwatch-dropped
+ADD --chmod=755 $HELPER MacOS/helper
+SIGNAL port-up
+  PARAM server --kind=process
+  ON NET::PORT-OPEN 8123
+END
+RUN --done-when=port-up MacOS/helper --tag=watchable-build-trigger-after-unwatch-dropped-$RUN sleep 300
+LAUNCH /usr/bin/true

@@ -13,7 +13,7 @@
             {
               "keyword": "RUN",
               "arguments": [{"command": ["Resources/python/bin/python3 tools/prepare.py"]}],
-              "rewritten-by": ["Wrappfile:1"]
+              "rewritten-by": ["app.wap:1"]
             },
             {
               "execute": {"work": "convert"},
@@ -21,7 +21,7 @@
                 {
                   "keyword": "RUN",
                   "arguments": [{"command": ["Resources/python/bin/python3 tools/convert.py"]}],
-                  "rewritten-by": ["Wrappfile:1"]
+                  "rewritten-by": ["app.wap:1"]
                 }
               ]
             }

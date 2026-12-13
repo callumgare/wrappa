@@ -8,7 +8,7 @@ import WrappaTestSupport
 
 /// A `RUN`'s processes are its own: what its command leaves is found, through its
 /// sandbox, and stopped.
-/// @see docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes"
+/// @see docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
 @Suite(.serialized) struct ContainmentTests {
   let root: URL
   let tree: URL
@@ -82,7 +82,7 @@ import WrappaTestSupport
     #expect(FileManager.default.fileExists(atPath: tree.appending(path: "late.txt").path))
   }
 
-  /// docs/wrappfile/processes-and-mounts.md § "Ending a process early" - `--timeout`.
+  /// docs/wrapp/processes-and-mounts.md § "Ending a process early" - `--timeout`.
   @Test(.timeLimit(.minutes(1)))
   func aTimeoutEndsTheCommandAndFails() async throws {
     let tag = "containment-timeout-\(UUID().uuidString)"
@@ -96,7 +96,7 @@ import WrappaTestSupport
     #expect(try killTagged(tag).isEmpty)
   }
 
-  /// docs/wrappfile/instructions.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
+  /// docs/wrapp/instructions.md § "STOP" - `SIGTERM`, then `SIGKILL` of what's left
   /// ten seconds later: one deadline, not one for the process and another for its sandbox.
   @Test(.timeLimit(.minutes(1)))
   func stopKillsWhatIgnoresSIGTERMAfterOneGrace() async throws {

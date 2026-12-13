@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - a block, with --match, is given ${handler.command}, the whole command, and ${handler.rest}, what follows the match",
     "docs/extensions/extension-points.md § \"REGISTER\" - ${handler.…} is available only in the body of an UNPACKER, PATH-SCHEME or COMMAND-RUNNER block, and PARAMs only in an INSTRUCTION or COMMAND-RUNNER block",
-    "docs/wrappfile/blocks-and-scope.md § \"Lexical scope\" - ${handler.…} is what a command runner's handler is given, which can be used only in that handler's block; the extension point says what it holds",
+    "docs/wrapp/blocks-and-scope.md § \"Lexical scope\" - ${handler.…} is what a command runner's handler is given, which can be used only in that handler's block; the extension point says what it holds",
     "docs/cli.md § \"Check ids\" - undeclared-name: a ${handler.…} outside a REGISTER block, or of a field its extension point doesn't give"
   ],
   "about": "A runner block reads ${handler.command}, ${handler.rest} and its PARAM; ${handler.destination} and ${handler.url}, fields a runner isn't given, are errors at their lines, as is ${handler.command} outside the block.",

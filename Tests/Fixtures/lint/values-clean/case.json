@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Expressions\"",
+    "docs/wrapp/value-expressions.md § \"Expressions\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "Values declared, read and of their kinds, with a - spaced as subtraction, give no errors and no warnings.",

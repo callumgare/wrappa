@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"Stores\" - it must be known when the build is planned: a param whose value is",
-    "docs/wrappfile/stores.md § \"Stores\" - where the store is declared doesn't matter (an app's Wrappfile, a module, an instruction's body)"
+    "docs/wrapp/stores.md § \"Stores\" - it must be known when the build is planned: a param whose value is",
+    "docs/wrapp/stores.md § \"Stores\" - where the store is declared doesn't matter (an app's .wap file, a module, an instruction's body)"
   ],
   "about": "A module's store shared by key, keyed by a param given on its USE, is made in wrappa's caches folder under the key worked out.",
   "mac": {"arch": "arm64", "macos": "15.4"},

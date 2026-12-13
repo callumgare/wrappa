@@ -17,7 +17,7 @@ package struct SandboxProfile: Sendable, Hashable {
   package var exact: [URL]
   /// A container's rules, ending the profile, for an executable handler's work whose
   /// processes are found as a `RUN`'s are
-  /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+  /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
   package var containerRules = ""
   /// Rules only a core module's work is given for a program it starts, ending the profile
   /// (docs/isolation.md § "Executable handlers' sandbox").

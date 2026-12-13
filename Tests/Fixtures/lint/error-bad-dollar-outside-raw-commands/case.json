@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
-    "docs/wrappfile/syntax.md § \"A raw command\"",
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"A raw command\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A $ followed by neither { nor $ is an error in a word, while 24450 is a $ and a raw command's $ is the shell's.",

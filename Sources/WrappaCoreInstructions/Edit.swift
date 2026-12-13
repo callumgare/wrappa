@@ -2,7 +2,7 @@ import Foundation
 import WrappaExtensionKit
 
 /// `EDIT`: changes settings in `.ini` files or a property list
-/// (docs/wrappfile/instructions.md § "EDIT").
+/// (docs/wrapp/instructions.md § "EDIT").
 ///
 /// wrappa's own editors, `--ini` and `--plist`, are declared here; a registered editor's
 /// options are its signature's, planned by the planner.
@@ -21,7 +21,7 @@ public struct Edit: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("EDIT is wrappa's own")
     }
-    // docs/wrappfile/instructions.md § "EDIT" - an EDIT uses one editor, and --ini and
+    // docs/wrapp/instructions.md § "EDIT" - an EDIT uses one editor, and --ini and
     // --plist have no default target.
     if !ini.isEmpty && !plist.isEmpty {
       throw core.problem(
@@ -38,7 +38,7 @@ public struct Edit: WrappaInstruction {
     if keysMustExist && ini.isEmpty {
       throw core.problem("unknown-option", "--keys-must-exist is --ini's, not --plist's")
     }
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a registered scheme's
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - a registered scheme's
     // path was resolved when planned; what's left with a scheme (a stage's, a store's, a
     // URL) isn't a file in the app or the Mac's for a build's EDIT to change.
     if target.contains("://") {
@@ -62,7 +62,7 @@ public struct Edit: WrappaInstruction {
       return setting
     }
     let glob = !ini.isEmpty && Self.isGlob(target)
-    // docs/wrappfile/instructions.md § "EDIT" - --create with a glob is found when the
+    // docs/wrapp/instructions.md § "EDIT" - --create with a glob is found when the
     // build is planned, as the line shows it.
     if glob && create {
       throw core.problem(
@@ -93,7 +93,7 @@ public struct Edit: WrappaInstruction {
 
   /// A launch's `EDIT`: `target`, a path in `folder` (a store's), edited as a build's is in
   /// the app's tree, which a launch never writes to
-  /// (docs/wrappfile/instructions.md § "EDIT").
+  /// (docs/wrapp/instructions.md § "EDIT").
   package static func editAtLaunch(
     _ target: String, in folder: URL, ini: [String], plist: [String], keysMustExist: Bool,
     create: Bool
@@ -113,7 +113,7 @@ public struct Edit: WrappaInstruction {
       }
       return setting
     }
-    // docs/wrappfile/paths.md § "`store://`" - the file is in the store's folder: a `..`
+    // docs/wrapp/paths.md § "`store://`" - the file is in the store's folder: a `..`
     // never leaves it, and the tree it's written in is the folder alone.
     guard let target = StorePath.normalize(target) else {
       throw Refusal("\(target) leaves its store's folder")
@@ -196,7 +196,7 @@ public struct Edit: WrappaInstruction {
   }
 
   /// Whether a path is a glob: a `*` or `?` in its last part
-  /// (docs/wrappfile/instructions.md § "EDIT").
+  /// (docs/wrapp/instructions.md § "EDIT").
   package static func isGlob(_ path: String) -> Bool {
     let last = path.split(separator: "/").last ?? ""
     return last.contains("*") || last.contains("?")
@@ -211,7 +211,7 @@ public struct Edit: WrappaInstruction {
   }
 
   /// The files an `--ini` target means: the file; every `*.ini` directly in a folder; or
-  /// each file a glob matches (docs/wrappfile/instructions.md § "EDIT").
+  /// each file a glob matches (docs/wrapp/instructions.md § "EDIT").
   static func iniFiles(
     _ target: String, glob: Bool, create: Bool, in contents: URL, _ tree: AppTree
   ) throws -> [URL] {
@@ -235,7 +235,7 @@ public struct Edit: WrappaInstruction {
     if manager.fileExists(atPath: url.path(percentEncoded: false), isDirectory: &isFolder),
       isFolder.boolValue
     {
-      // docs/wrappfile/instructions.md § "EDIT" - --create with a folder fails the step,
+      // docs/wrapp/instructions.md § "EDIT" - --create with a folder fails the step,
       // as only the tree shows it's one.
       if create {
         throw Refusal(
@@ -248,7 +248,7 @@ public struct Edit: WrappaInstruction {
         .filter { !$0.hasPrefix(".") && ($0 as NSString).pathExtension.lowercased() == "ini" }
         .map { url.appending(path: $0) }
         .filter { isFile($0) }
-      // docs/wrappfile/instructions.md § "EDIT" - no file matched fails the step.
+      // docs/wrapp/instructions.md § "EDIT" - no file matched fails the step.
       guard !files.isEmpty else {
         throw Refusal("the folder \(target) has no .ini file directly in it")
       }
@@ -292,7 +292,7 @@ public struct Edit: WrappaInstruction {
 }
 
 /// A glob's last part: `*` any run of characters, `?` any one, a leading `.` matched only
-/// by a `.`, as a shell does; the rest as written (docs/wrappfile/instructions.md § "EDIT").
+/// by a `.`, as a shell does; the rest as written (docs/wrapp/instructions.md § "EDIT").
 package enum Glob {
   package static func matches(_ pattern: String, _ name: String) -> Bool {
     if name.hasPrefix(".") && !pattern.hasPrefix(".") { return false }

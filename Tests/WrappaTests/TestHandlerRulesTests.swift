@@ -4,7 +4,7 @@ import WrappaTestSupport
 
 /// The tools M5b's `plan/`, `lint/` and `fmt/` cases and M5c's `build/` and `launch/` cases
 /// register, checked before wrappa
-/// speaks to them (Tests/Fixtures/README.md, under "Handlers in a Wrappfile"):
+/// speaks to them (Tests/Fixtures/README.md, under "Handlers in a `.wap` file"):
 /// `wrappa-test-handler`'s rules mode, every rules file, and the cases' `/bin/sh`
 /// handlers. What's checked here is the tools, not wrappa, so nothing is cited.
 @Suite struct TestHandlerRulesTests {

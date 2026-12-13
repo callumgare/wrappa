@@ -6,7 +6,7 @@ import WrappaSyntax
 import WrappaValues
 
 // A build's watchers worked out where they're armed, the moments they find, and the `ON`s
-// hearing them (docs/wrappfile/states-and-signals.md § "Signals").
+// hearing them (docs/wrapp/states-and-signals.md § "Signals").
 extension SignalBus {
   func makeProbe(
     _ watcher: PlannedWatcher, key: String, contents: URL?, params: [String: MonitoredProcess],
@@ -19,7 +19,7 @@ extension SignalBus {
       guard let text = value.stringValue else {
         throw Problem(check: "wrong-kind", message: "a path is text, not \(value)", location: nil)
       }
-      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a watcher's path known
+      // docs/wrapp/paths.md § "Where a path can have a scheme" - a watcher's path known
       // only when reached isn't resolved through a scheme, nor read as a relative path.
       if let range = text.range(of: "://"),
         case let scheme = text[..<range.lowerBound], !scheme.isEmpty,
@@ -43,7 +43,7 @@ extension SignalBus {
     switch watcher.kind {
     case .log(let file, let pattern, let isRegex):
       let (url, written) = try path(file)
-      // docs/wrappfile/states-and-signals.md § "Watching a process" - a signal armed with
+      // docs/wrapp/states-and-signals.md § "Watching a process" - a signal armed with
       // a process as it starts reads all it writes, its first lines included.
       let ownOutput = params.values.contains { $0.isOwnOutput(written) }
       return LogProbe(
@@ -80,7 +80,7 @@ extension SignalBus {
   /// A moment a watcher found: its data, each field of its kind, checked against the
   /// signal's schema, as a `TRIGGER`'s is when planned. Data that doesn't fit fails the
   /// build, naming the watcher's line.
-  /// See docs/wrappfile/states-and-signals.md § "Declaring a signal" - a regex group is
+  /// See docs/wrapp/states-and-signals.md § "Declaring a signal" - a regex group is
   /// text, converted by its `FIELD`, or an error naming the line when it isn't one.
   func moment(_ key: String, _ found: Found, at location: SourceLocation) {
     guard let signal = signals[key] else {
@@ -112,7 +112,7 @@ extension SignalBus {
   // MARK: `ON`s
 
   /// An `ON` hearing a moment: its `--when`, then its body's `IF`s decided and its
-  /// `TRIGGER`s queued (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// `TRIGGER`s queued (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   /// One that can't run (a value of the wrong kind, a `TRIGGER`'s data that doesn't fit its
   /// signal) fails the build, naming its line, as it would have failed the plan.
   func hear(_ listener: PlannedListener, _ data: JSONValue) {
@@ -143,11 +143,11 @@ extension SignalBus {
         for (field, tagged) in fields {
           data[field] = try ReachedValues.evaluate(tagged, at: at, resolve: resolve)
         }
-        // docs/wrappfile/instructions.md § "TRIGGER" - each option of its field's kind.
+        // docs/wrapp/instructions.md § "TRIGGER" - each option of its field's kind.
         if let signal = signals[key], let problem = Self.dataProblem(.object(data), of: signal) {
           throw Problem(check: "wrong-kind", message: "TRIGGER \(name): \(problem)", location: at)
         }
-        // docs/wrappfile/types.md § "Kinds" - a record's field left out is its default.
+        // docs/wrapp/types.md § "Kinds" - a record's field left out is its default.
         let filled = signals[key].map { Schema(json: $0.schema).filled(.object(data)) }
         queue.append(Queued(key: key, data: filled ?? .object(data), moment: current))
       case .statement(let statement):

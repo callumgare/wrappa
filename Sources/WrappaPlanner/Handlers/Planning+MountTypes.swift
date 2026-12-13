@@ -137,7 +137,7 @@ extension Planning {
     // launch has its target outside the app: one that's a path in the app by its kind
     // fails the plan; one known only when reached is checked by the launcher.
     if flow.inLaunch, let schema = signature.settings["target"] {
-      if (schema.items ?? schema).meaning == .wrappRelativePath {
+      if (schema.items ?? schema).meaning == .appRelativePath {
         problems.append(
           Problem(
             check: "launch-writes-app",

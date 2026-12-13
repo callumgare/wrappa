@@ -1,11 +1,11 @@
 # Second Chance's module features (set aside)
 
-Second Chance's modules are more than imported Wrappfiles: each is a folder
+Second Chance's modules are more than imported `.wap` files: each is a folder
 with a `module.yaml`, Swift engines that run programs (Wine, ScummVM, DOSBox,
-Basilisk II), and syntax of its own. wrappa's modules are Wrappfiles imported
+Basilisk II), and syntax of its own. wrappa's modules are `.wap` files imported
 with `USE` ([modules/overview.md](modules/overview.md)). Everything else Second Chance's modules
 do is collected here, set aside to come back to. None of it is part of
-wrappa's spec, and a Wrappfile using any of it fails to parse.
+wrappa's spec, and a `.wap` file using any of it fails to parse.
 
 > **Status: set aside, 2026-11-13 (Callum).** Nothing here is decided for
 > wrappa. It records what Second Chance has, and what was found while looking
@@ -30,7 +30,7 @@ wrappa's spec, and a Wrappfile using any of it fails to parse.
 
 ## Engines
 
-> **Path types have come back as path schemes**: a Wrappfile or module
+> **Path types have come back as path schemes**: a `.wap` file or module
 > registers one with `REGISTER PATH-SCHEME`, its handler a block or a
 > program, not an engine. Its full form is URL-style (`wine://C:\…`), not
 > `wine:C:/…`, as `::` now names a module's things; a short form (`C:\…`)

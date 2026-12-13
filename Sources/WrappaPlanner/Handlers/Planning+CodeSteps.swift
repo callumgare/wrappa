@@ -8,7 +8,7 @@ import WrappaSyntax
 // (docs/extensions/extension-protocol.md § "Statements", § "What it needs").
 extension Planning {
   /// An instruction step, or a call, as a line written at the use: its words read as the
-  /// Wrappfile's are, bound as a line of a `REGISTER INSTRUCTION` body is, and placed on
+  /// `.wap` file's are, bound as a line of a `REGISTER INSTRUCTION` body is, and placed on
   /// the use's line and column, so it's planned, and checked, as if written there.
   /// A custom instruction of the handler's module is named through the module, as the
   /// use's file names it.
@@ -76,7 +76,7 @@ extension Planning {
     var (bound, found) = Binder.bindStep(
       tree.nodes[0], instructions: program.files[scope.file].instructions)
     problems += found
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - written is the line
+    // docs/wrapp/states-and-signals.md § "The builder's events" - written is the line
     // the handler gave.
     bound.written = line
     return found.isEmpty ? bound : nil
@@ -117,7 +117,7 @@ extension Planning {
     var message: String
   }
 
-  /// A step as a Wrappfile line: its keyword, each option `--name` or `--name=<value>`,
+  /// A step as a `.wap` file line: its keyword, each option `--name` or `--name=<value>`,
   /// then its arguments, a `RUN`'s or `START`'s command as it is, and `AS <name>`. A `$`
   /// is written `$$`, so nothing in it is read as `${…}`.
   static func line(
@@ -153,7 +153,7 @@ extension Planning {
   /// Why a `RUN`'s or `START`'s command, written as a line, isn't read back as exactly
   /// the command the handler gave: a leading `--…` read as an option, a last `AS <name>`
   /// as a name, a last `\` as a continued line, or blanks at either end, which a raw
-  /// command drops (docs/wrappfile/syntax.md § "A raw command"). `nil` when it is.
+  /// command drops (docs/wrapp/syntax.md § "A raw command"). `nil` when it is.
   static func commandMisread(
     _ node: Node, command: String, options: Int, asName: String?
   ) -> String? {
@@ -190,8 +190,8 @@ extension Planning {
   /// expression, `${"123"}`, which keeps it text, and a number, list or object is never
   /// written bare or quoted, which a slot of text would read as text: a word that's
   /// exactly one `${…}` keeps its value's kind
-  /// (docs/wrappfile/value-expressions.md § "Values" - a word that's exactly one `${…}`
-  /// keeps its value's kind; docs/wrappfile/types.md § "A value in a word").
+  /// (docs/wrapp/value-expressions.md § "Values" - a word that's exactly one `${…}`
+  /// keeps its value's kind; docs/wrapp/types.md § "A value in a word").
   static func word(_ value: JSONValue) throws(LineUnwritable) -> String {
     guard case .string(let string) = value else { return "${" + (try expression(value)) + "}" }
     if breaksLine(string) { throw LineUnwritable(message: "a value is one line") }
@@ -207,7 +207,7 @@ extension Planning {
   }
 
   /// A value as an expression that's exactly it: text quoted, a list's items and an
-  /// object's keys and values in turn (docs/wrappfile/value-expressions.md § "Values").
+  /// object's keys and values in turn (docs/wrapp/value-expressions.md § "Values").
   static func expression(_ value: JSONValue) throws(LineUnwritable) -> String {
     switch value {
     case .string(let string):
@@ -298,7 +298,7 @@ extension Planning {
         return nil
       }
       var entry: JSONValue = ["unknown": .string(text), "expression": expression]
-      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a path known only
+      // docs/wrapp/paths.md § "Where a path can have a scheme" - a path known only
       // when reached isn't resolved: the launcher fails the step if it has a scheme.
       if values.pathUnknowns.contains(text) { entry = entry.setting("path", true) }
       recorded.append(entry)

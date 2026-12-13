@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import Wrappa
 
-/// A Wrappfile of the given text in a folder of its own, with the given files, and a
+/// A `.wap` file of the given text in a folder of its own, with the given files, and a
 /// `Wrappa` for a fixed Mac.
 private struct Case {
   let folder: URL
@@ -13,7 +13,7 @@ private struct Case {
 
   init(_ text: String, files: [String] = []) throws {
     folder = try temporaryFolder("values")
-    let file = folder.appending(path: "Wrappfile")
+    let file = folder.appending(path: "app.wap")
     try withAStep(text).write(to: file, atomically: true, encoding: .utf8)
     for name in files {
       let url = folder.appending(path: name)
@@ -24,7 +24,7 @@ private struct Case {
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     wrappa = try Wrappa(configuration: configuration)
-    request = BuildRequest(wrappfile: file)
+    request = BuildRequest(file: file)
   }
 
   /// The plan, or the problems that stop it as `check@line`.
@@ -54,9 +54,9 @@ private struct Planned {
   var problems: [String]?
 }
 
-/// A Wrappfile with a top-level step, after its own lines, if it has none: a file with no
+/// A `.wap` file with a top-level step, after its own lines, if it has none: a file with no
 /// top-level steps can't be built without a target
-/// (docs/wrappfile/blocks-and-scope.md § "The top level").
+/// (docs/wrapp/blocks-and-scope.md § "The top level").
 func withAStep(_ text: String) -> String {
   let steps = ["ADD ", "RUN ", "EDIT "]
   let hasOne = text.split(separator: "\n").contains { line in
@@ -78,7 +78,7 @@ func withAStep(_ text: String) -> String {
     #expect(plan.launch?.arguments == [["value": "640"], ["value": "800"]])
   }
 
-  /// @see docs/wrappfile/input.md § "What it allows"
+  /// @see docs/wrapp/input.md § "What it allows"
   @Test func aPathGivenMayBeReadBeneathIt() async throws {
     var test = try Case(
       "INPUT disc --kind=host-relative-path\nAPP --default-id=a.b\n"
@@ -93,7 +93,7 @@ func withAStep(_ text: String) -> String {
     #expect(plan.inputAccess.paths == [path])
   }
 
-  /// @see docs/wrappfile/input.md § "What it allows"
+  /// @see docs/wrapp/input.md § "What it allows"
   @Test func aURLGivenMayBeRequested() async throws {
     var test = try Case(
       "INPUT patch --kind=url\nAPP --default-id=a.b --name=${input.patch}\nLAUNCH /usr/bin/true")
@@ -114,7 +114,7 @@ func withAStep(_ text: String) -> String {
     #expect(try await test.plan().problems == ["wrong-kind@1"])
   }
 
-  /// @see docs/wrappfile/input.md § "Its value" - a value that doesn't parse as the
+  /// @see docs/wrapp/input.md § "Its value" - a value that doesn't parse as the
   /// input's kind, at its INPUT
   @Test func aDefaultIsOfItsKind() async throws {
     let test = try Case(
@@ -145,7 +145,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/blocks-and-scope.md § "Inherited scope"
+/// @see docs/wrapp/blocks-and-scope.md § "Inherited scope"
 @Suite struct TopLevelScopeTests {
   @Test func aNameIsDeclaredOnce() async throws {
     let test = try Case(
@@ -164,7 +164,7 @@ func withAStep(_ text: String) -> String {
     #expect(report.problems.first?.message.contains("declared below, on line 2") == true)
   }
 
-  /// @see docs/wrappfile/instructions.md § "SET"
+  /// @see docs/wrapp/instructions.md § "SET"
   @Test func aSetNamesAState() async throws {
     let test = try Case(
       "CONST c = 1\nSET c = 2\nAPP --default-id=a.b --name=n${const.c}\nLAUNCH /usr/bin/true")
@@ -174,7 +174,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/types.md § "Kinds"
+/// @see docs/wrapp/types.md § "Kinds"
 @Suite struct DeclaredKindTests {
   @Test func aKindIsOneWrappaHas() async throws {
     let test = try Case(
@@ -198,7 +198,7 @@ func withAStep(_ text: String) -> String {
     #expect(try await test.plan().plan?.app.name == "a,b")
   }
 
-  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - with --kind and no
+  /// @see docs/wrapp/types.md § "A state's or constant's kind" - with --kind and no
   /// value, reading it before a SET is an error
   @Test func aStateWithAKindAndNoValueIsSetBeforeItsRead() async throws {
     let test = try Case(
@@ -247,7 +247,7 @@ func withAStep(_ text: String) -> String {
     #expect(try await test.plan().problems == ["too-deep@1"])
   }
 
-  /// @see docs/wrappfile/types.md § "Values" - a whole number beyond ±2^53 is an error
+  /// @see docs/wrapp/types.md § "Values" - a whole number beyond ±2^53 is an error
   @Test func aNumberBeyondTwoToTheFiftyThreeIsRefused() async throws {
     let test = try Case(
       "CONST a = 9007199254740993\nAPP --default-id=a.b --name=${const.a}\nRUN true\n"
@@ -262,7 +262,7 @@ func withAStep(_ text: String) -> String {
     #expect(try await given.plan().problems == ["number-too-large@1"])
   }
 
-  /// @see docs/wrappfile/value-expressions.md § "Expressions" - a number as JSON writes one
+  /// @see docs/wrapp/value-expressions.md § "Expressions" - a number as JSON writes one
   @Test func aLeadingZeroIsntANumber() async throws {
     let test = try Case("CONST a = 01\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true")
     defer { test.remove() }
@@ -270,7 +270,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/input.md § "Its value" - each path a list or object input holds
+/// @see docs/wrapp/input.md § "Its value" - each path a list or object input holds
 @Suite struct PathsInGivenValuesTests {
   @Test func eachPathInAListIsResolvedCheckedAndAllowed() async throws {
     var test = try Case(
@@ -299,7 +299,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "A raw command" - a list is one word for each item only
+/// @see docs/wrapp/syntax.md § "A raw command" - a list is one word for each item only
 /// as a word of its own
 @Suite struct ListGluedInARawCommandTests {
   @Test func aListGluedToTextIsAnError() async throws {
@@ -312,7 +312,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/types.md § "Kinds" - --pattern, ICU's regular expressions
+/// @see docs/wrapp/types.md § "Kinds" - --pattern, ICU's regular expressions
 @Suite struct PatternTests {
   @Test func aPatternThatIsntARegularExpressionIsAnError() async throws {
     let test = try Case(
@@ -323,7 +323,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "A raw command"
+/// @see docs/wrapp/syntax.md § "A raw command"
 @Suite struct RawCommandValueTests {
   @Test func aValueReachesTheShellAsExactlyItself() async throws {
     let test = try Case(
@@ -347,7 +347,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "LAUNCH" - its arguments are text
+/// @see docs/wrapp/instructions.md § "LAUNCH" - its arguments are text
 @Suite struct LaunchArgumentTests {
   @Test func aListIsOneArgumentForEachItemAndAnObjectAnError() async throws {
     let test = try Case(
@@ -369,7 +369,7 @@ func withAStep(_ text: String) -> String {
 /// value at the build's end.
 ///
 /// @see docs/execution-model.md § "When a value is known"
-/// @see docs/wrappfile/states-and-signals.md § "Known when planning"
+/// @see docs/wrapp/states-and-signals.md § "Known when planning"
 @Suite struct LaunchReadsWhenReachedTests {
   @Test func thePlatformIsReadWhenTheAppIsOpenedAndAStateAtTheBuildsEnd() async throws {
     let test = try Case(
@@ -384,7 +384,7 @@ func withAStep(_ text: String) -> String {
   }
 }
 
-/// @see docs/wrappfile/value-expressions.md § "Expressions" - lint warns about a `-`
+/// @see docs/wrapp/value-expressions.md § "Expressions" - lint warns about a `-`
 /// without spaces between two names
 @Suite struct ValueWarningTests {
   @Test func aPlanCarriesItsValuesWarnings() async throws {

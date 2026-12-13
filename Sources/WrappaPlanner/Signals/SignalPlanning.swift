@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// A `SIGNAL` declared: its parameters, its watcher as written, and its data's fields
-/// (docs/wrappfile/instructions.md § "SIGNAL").
+/// (docs/wrapp/instructions.md § "SIGNAL").
 struct SignalDecl {
   var key: String
   var id: DeclID
@@ -23,13 +23,13 @@ struct SignalDecl {
   var at: SourceLocation
   var onAt: SourceLocation?
   /// Whether a code instruction's use declared it, whose triggers are known only as the
-  /// build runs (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+  /// build runs (docs/wrapp/states-and-signals.md § "A code instruction's signals").
   var byCode = false
 }
 
 /// An `ON SIGNAL` naming a signal no declaration makes, in a build with code
 /// instructions: held until a use declares it, or the plan is done
-/// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+/// (docs/wrapp/states-and-signals.md § "A code instruction's signals").
 struct HeldOn {
   var listener: ActiveListener
   var name: String
@@ -63,7 +63,7 @@ struct SignalContext {
 }
 
 /// An `ON` listening along the run order, from its line to its stage's end
-/// (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+/// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
 struct ActiveListener {
   enum Hears {
     case signal(key: String, id: DeclID)
@@ -85,7 +85,7 @@ struct ActiveListener {
 }
 
 /// An `ON BUILD END` reached: its body, planned at the build's end
-/// (docs/wrappfile/instructions.md § "`ON BUILD END`").
+/// (docs/wrapp/instructions.md § "`ON BUILD END`").
 struct EndBlock {
   var node: BoundNode
   var context: SignalContext

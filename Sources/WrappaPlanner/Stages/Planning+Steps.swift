@@ -37,7 +37,7 @@ extension Planning {
     switch node.meaning {
     case .keyword(let keyword):
       if ["INPUT", "CONST", "STATE", "SET"].contains(keyword.name) {
-        // docs/wrappfile/states-and-signals.md § "The builder's events" - result: what it
+        // docs/wrapp/states-and-signals.md § "The builder's events" - result: what it
         // came to, when it isn't its expression as written; an INPUT's value.
         let noted = noteStatement(node)
         planDeclaration(keyword.name, node)
@@ -48,7 +48,7 @@ extension Planning {
         planTrigger(node)
       } else if let instruction = keyword.instruction {
         // A step skipped where there's no tree has no effect at all, so isn't reported
-        // (docs/wrappfile/states-and-signals.md § "The builder's events").
+        // (docs/wrapp/states-and-signals.md § "The builder's events").
         guard hasTree || !Self.treeKeywords.contains(keyword.name) else { return }
         // APP is the one instruction worked out while planning; the rest are run.
         if keyword.name == "APP" { noteStatement(node) }
@@ -62,7 +62,7 @@ extension Planning {
       }
     case .custom(let name):
       // A code instruction's use isn't reported apart from its steps
-      // (docs/wrappfile/states-and-signals.md § "The builder's events").
+      // (docs/wrapp/states-and-signals.md § "The builder's events").
       if codeDefinition(named: name) == nil { noteStatement(node) }
       await planUse(of: node, name: name)
     case .unchecked(let name):
@@ -82,7 +82,7 @@ extension Planning {
 
   /// A use of an instruction nothing registers: one through a module that wasn't read was
   /// reported where its `USE` failed; any other is undeclared
-  /// (docs/wrappfile/blocks-and-scope.md § "Finding a name").
+  /// (docs/wrapp/blocks-and-scope.md § "Finding a name").
   mutating func reportUnregistered(_ name: String, at location: SourceLocation) {
     guard !name.contains("::") else { return }
     problems.append(
@@ -97,7 +97,7 @@ extension Planning {
     switch keyword.name {
     case "STAGE", "PARAM":
       // A stage is planned where the run order needs it
-      // (docs/wrappfile/instructions.md § "STAGE"); a PARAM is its signature's.
+      // (docs/wrapp/instructions.md § "STAGE"); a PARAM is its signature's.
       return
     case "USE": await planUse(node)
     case "IF": await planIf(node)
@@ -167,10 +167,10 @@ extension Planning {
     if ["RUN", "MOUNT"].contains(keyword) { step.folder = folder.path(percentEncoded: false) }
     step.programs = await context.programs
     step.searchPath = await context.searchPath
-    // docs/wrappfile/instructions.md § "MOUNT" - it isn't a step: not counted, and what
+    // docs/wrapp/instructions.md § "MOUNT" - it isn't a step: not counted, and what
     // the run order reaches before it is reached before the step after it, but the
     // statements before it, which are reported before it
-    // (docs/wrappfile/states-and-signals.md § "The builder's events").
+    // (docs/wrapp/states-and-signals.md § "The builder's events").
     if step.isStep { countStep(&step) } else { step.before = takePendingStatements() }
     step.written = written ?? writtenLine(node)
     track(&step, asName: node.asName?.literal)

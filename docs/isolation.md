@@ -1,8 +1,8 @@
 # Isolation
 
 What a build, and the [app](glossary.md#app) it makes, can reach outside the app: the Mac's
-files, the network, other apps' [stores](glossary.md#store). The [Wrappfile](glossary.md#wrappfile) [instructions](glossary.md#instruction) involved
-are specified in [wrappfile/overview.md](wrappfile/overview.md), and what the app does when
+files, the network, other apps' [stores](glossary.md#store). The [`.wap` file](glossary.md#wap-file) [instructions](glossary.md#instruction) involved
+are specified in [wrapp/overview.md](wrapp/overview.md), and what the app does when
 opened in [app-runtime.md](app-runtime.md).
 
 Isolation guards against accidents, not attacks
@@ -11,7 +11,7 @@ Code that runs in a build or an app is trusted not to be malicious. wrappa
 keeps it to the app where it can, so a mistake (a [step](glossary.md#step) that writes in the
 wrong folder, a program that searches every disk) stays inside it. It also
 means whatever reaches outside is written down, where someone reading the
-Wrappfile, or running the build, can see it. It is best effort and not a
+`.wap` file, or running the build, can see it. It is best effort and not a
 security boundary.
 
 ## File system access
@@ -19,14 +19,14 @@ security boundary.
 ### Inside and outside the app
 
 A path with no scheme is the Mac's ordinary file system
-([wrappfile/overview.md § "Syntax"](wrappfile/overview.md#syntax)):
+([wrapp/overview.md § "Syntax"](wrapp/overview.md#syntax)):
 
 - **A relative path is in the app**, from its `Contents/`: `Resources/drift.icns`,
   `MacOS/tool`. A `RUN`'s command starts there too. `..` is the app's top
   level, so `../extra` is in the app as well.
 - **An absolute path is the Mac's**: `/Volumes/Drift/setup.exe`.
 - **Where a step reads a file of the Mac building it**, a relative path is in
-  the Wrappfile's folder instead, as a Dockerfile's sources are in its build
+  the `.wap` file's folder instead, as a Dockerfile's sources are in its build
   context: `ADD`'s local [source](glossary.md#source), a `bind` [mount](glossary.md#mount)'s
   `source=`.
 
@@ -46,7 +46,7 @@ no separate permission for it.
    ([Allowed paths](#allowed-paths)).
 2. **Its contents are pinned by a checksum** (`ADD --checksum=sha256:<hash>` with a
    local file or folder, `APP --icon-checksum` with an icon). The
-   Wrappfile already says what it expects it to hold, and the build fails if it holds anything else, so it needs no
+   `.wap` file already says what it expects it to hold, and the build fails if it holds anything else, so it needs no
    allowing.
 3. **It is inside a path an [input](glossary.md#input) gives**: the path itself, or one beneath
    it once fully resolved. If an input is `/a/b/c`, then `/a/b/c/d` and
@@ -54,7 +54,7 @@ no separate permission for it.
 4. **It is one of the Mac's own system files, read by a `RUN`'s command**,
    or the shell and its tools couldn't run ([RUN's sandbox](#runs-sandbox)):
    [The Mac's own system files](#the-macs-own-system-files).
-5. **It's part of a program a step uses**, named in the Wrappfile or by an
+5. **It's part of a program a step uses**, named in the `.wap` file or by an
    [executable handler](glossary.md#executable-handler) ([Programs a step uses](#programs-a-step-uses)): the
    program, its interpreter, their installations and the libraries they
    load.
@@ -79,9 +79,9 @@ allowed only as a program a step uses
 else a program turns out to need as it starts is added to this list when
 it's found, tried on macOS 15 and 26.
 
-The Wrappfile's own folder isn't allowed for being the Wrappfile's. A file
+The `.wap` file's own folder isn't allowed for being the `.wap` file's. A file
 beside it is read only when one of these allows it, usually an allowed
-path (`--allow-path assets/`, run from the Wrappfile's folder).
+path (`--allow-path assets/`, run from the `.wap` file's folder).
 
 A build never **writes** outside the app, except to the stores its steps
 mount and the step's own temporary folder.
@@ -111,16 +111,16 @@ something else allows it.
   the [Swift API](swift-api.md). None is allowed unless given.
 - **Each is a folder or a file**, anywhere on the Mac. Given on the command
   line, a relative one is from the current directory
-  ([cli.md](cli.md)), not the Wrappfile's folder. A folder allows
+  ([cli.md](cli.md)), not the `.wap` file's folder. A folder allows
   everything beneath it.
 - **`--allow-path=*`** allows any path, with a warning that paths outside the
-  app aren't being checked, for someone trying a Wrappfile out.
+  app aren't being checked, for someone trying a `.wap` file out.
 
 ## Programs a step uses
 
 A step that starts a program from outside macOS (Homebrew's `node`, a
 script whose shebang names `python3`) needs to read and run that program's
-files. wrappa allows them when the Wrappfile, or an executable handler, names
+files. wrappa allows them when the `.wap` file, or an executable handler, names
 the program, so what's run is still written down.
 
 ### Which programs
@@ -149,7 +149,7 @@ the program, so what's run is still written down.
   `RUN export GAME_DIR=… && ./install.sh` uses no program wrappa sees,
   and `--uses` names one it should.
 - **Each a `RUN` names with `--uses`**, for those
-  ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)).
+  ([wrapp/instructions.md § "RUN"](wrapp/instructions.md#run)).
 - **An executable handler's own file**, and each program it says it needs
   (`fs-access` with a `program`, [extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)).
 
@@ -266,7 +266,7 @@ An executable handler's processes get the same `PATH` as a `RUN` would.
 A `RUN`'s shell, and everything it starts, runs under `sandbox-exec` with a
 profile that denies by default. So does a `START`ed [process](glossary.md#process), its profile
 fixed as it starts
-([wrappfile/processes-and-mounts.md](wrappfile/processes-and-mounts.md)). It may:
+([wrapp/processes-and-mounts.md](wrapp/processes-and-mounts.md)). It may:
 
 - **read and write** the step's tree (the whole app), the stores its mounts
   link to, those of the `MOUNT`s in place as it starts, and its own
@@ -284,7 +284,7 @@ fixed as it starts
   app.
 
 Its `HOME` and `TMPDIR` are its temporary folder, removed after the step
-([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)).
+([wrapp/instructions.md § "RUN"](wrapp/instructions.md#run)).
 
 - **The profile names real paths.** The kernel checks `/private/var/…`, not
   the `/var/…` link, so each path is resolved before it's written into the
@@ -356,7 +356,7 @@ work for a `RUN` or `START` runs in the same sandbox, from its own needs
 alone: the `RUN`'s `--uses`, `--network` and `--mount` aren't added to it,
 though its mounts are in place while it runs. Whatever it starts is
 contained as a `RUN`'s programs are
-([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)),
+([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)),
 but for programs it hands to a started process (`belongs-to`). The `stop`
 that ends a process it `START`ed runs in that `execute`'s sandbox too, with
 one more allowance: it may signal processes outside it, as the process it
@@ -425,7 +425,7 @@ A request is made only when one of these allows it:
 1. **Whoever runs the build allowed it** with an allowed request
    ([Allowed requests](#allowed-requests)).
 2. **What it fetches is pinned by a checksum** (`ADD --checksum`, a
-   `fetch` mount's `sha256=`). The Wrappfile already says what it expects to
+   `fetch` mount's `sha256=`). The `.wap` file already says what it expects to
    get, and the build fails if it gets anything else, so it needs no allowing.
 3. **Its URL is at or beneath a URL an input gives**, once resolved. If an
    input is `https://example.com/a/b`, then `https://example.com/a/b/c` and
@@ -437,7 +437,7 @@ without `--checksum` must be allowed by the first or third rule. A
 [mirror](glossary.md#mirror) (`ADD --mirror`, a `fetch` mount's `mirror=`)
 is pinned by the same checksum, which it can't be given without, so it
 needs no allowing either
-([wrappfile/instructions.md § "ADD"](wrappfile/instructions.md#add)).
+([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
 
 ### How a URL is resolved
 
@@ -476,12 +476,12 @@ it, as a host allowed alone allows only `https` and `http` (clarified
   and `http` URL on it (`example.com`), on any port.
 - **`--allow-net-req=*`** allows any request, with a warning that requests
   aren't being checked (`any-request-allowed`), for someone trying a
-  Wrappfile out.
+  `.wap` file out.
 
 ### Programs' own requests
 
 - **A `RUN` reaches the network only with `--network=default`**, written in
-  the Wrappfile ([wrappfile/instructions.md § "RUN"](wrappfile/instructions.md#run)).
+  the `.wap` file ([wrapp/instructions.md § "RUN"](wrapp/instructions.md#run)).
   Its sandbox can refuse the network, but not allow one host and refuse
   another, so a `RUN` has none of it or all of it. Like Docker's, a `RUN`
   that downloads is cached on its text, not on what it downloaded
@@ -499,19 +499,19 @@ it, as a host allowed alone allows only `https` and `http` (clarified
 ## Stores
 
 - **A store is the app's own** unless it is declared
-  `--shared-by=key`, with a key the Wrappfile chose, which makes it an
+  `--shared-by=key`, with a key the `.wap` file chose, which makes it an
   explicit connection shared by every app that declares the same key (one
   sign-in serving several games). An app's id is never invented for it,
   since the id decides which stores it reaches
-  ([wrappfile/stores.md](wrappfile/stores.md)).
+  ([wrapp/stores.md](wrapp/stores.md)).
 - **A build never reaches a kept store**: no step mounts, seeds or reads
   one, so nothing of the person's gets into an app built on their Mac, and
   no build changes what they made. A build's own data is in cache and
-  session stores ([wrappfile/stores.md](wrappfile/stores.md)).
+  session stores ([wrapp/stores.md](wrapp/stores.md)).
 - **A build reads a store by its path only as a mount could**:
   `ADD store://defaults/drift.ini …` reads a cache or session store, with
   its lock, and its fingerprint in the step's key
-  ([wrappfile/paths.md § "`store://`"](wrappfile/paths.md#store)).
+  ([wrapp/paths.md § "`store://`"](wrapp/paths.md#store)).
 
 ## Engines
 
@@ -545,7 +545,7 @@ does (Callum, 2026-12-04): a person runs it on purpose, outside any
 build, and it may read an app and its stores and change them (removing a
 person's old shadows). It takes a store's lock before it changes the
 store, as everything that uses one must
-([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
 It reaches whatever the person can, so a tool is trusted as a module's
 code at launch is
 ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)).
@@ -555,7 +555,7 @@ code at launch is
 | Deviation | Decided |
 | --- | --- |
 | A step's `PATH` holds the search path's folders covered by an allowed path, besides macOS's own, and a program a step names (a `RUN`'s first word or `--uses`, an executable handler's) is allowed with its interpreter, installation and libraries ([Programs a step uses](#programs-a-step-uses)). In Second Chance, a `RUN`'s `PATH` is macOS's folders alone. | Callum, 2026-11-14. |
-| A path with no scheme is the Mac's file system: a relative one is in the app from its `Contents/` (in the Wrappfile's folder where a step reads a file of the Mac's), and an absolute one is the Mac's. In Second Chance, `/` is the app's `Contents/` everywhere but a shell `RUN`'s command. | Callum, 2026-11-13. |
+| A path with no scheme is the Mac's file system: a relative one is in the app from its `Contents/` (in the `.wap` file's folder where a step reads a file of the Mac's), and an absolute one is the Mac's. In Second Chance, `/` is the app's `Contents/` everywhere but a shell `RUN`'s command. | Callum, 2026-11-13. |
 | A request wrappa makes (an `ADD` of a URL, a `fetch` mount) is held to rules like a path outside the app's: allowed (`--allow-net-req`), pinned by a checksum, or at or beneath an input's URL. In Second Chance, every download is pinned by its hash, and nothing else is checked. | Callum, 2026-11-13. |
 | A `RUN` may reach the network when it says so, `--network=default`, as Docker's `RUN --network` does, and then all of it, as `sandbox-exec` can't restrict one by host. In Second Chance, a shell `RUN`'s sandbox always refuses the network. | Callum, 2026-11-13; `--network`, defaulting to `none`, 2026-11-15. |
 | A path outside the app is read when allowed, pinned by a checksum (so `ADD --checksum` takes a local path), or inside an input's path. Allowed paths may be anywhere on the Mac. In Second Chance, allowed paths are folders of the bundle's, and a path leaving the bundle's folder is refused. | Callum, 2026-11-13. |

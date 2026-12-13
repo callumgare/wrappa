@@ -8,11 +8,11 @@
         {"keyword": "APP", "when": "planned"},
         {
           "keyword": "ADD",
-          "unpacker": "Wrappfile:4",
+          "unpacker": "app.wap:4",
           "handled-by": [
             {
               "point": "unpacker",
-              "by": "Wrappfile:4",
+              "by": "app.wap:4",
               "handler": {
                 "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/[^/]+$"},
                 "sha256": {"$matches": "^[0-9a-f]{64}$"}
@@ -26,7 +26,7 @@
             }
           ]
         },
-        {"keyword": "ADD", "unpacker": "Wrappfile:1"},
+        {"keyword": "ADD", "unpacker": "app.wap:1"},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

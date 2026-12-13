@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"How a lock is held\" - to make or open a store: make or check contents/ and store.json; a maker that finds one already written reads it and compares",
-    "docs/wrappfile/stores.md § \"Stores\" - what the step changes there it changes in the store"
+    "docs/wrapp/stores.md § \"How a lock is held\" - to make or open a store: make or check contents/ and store.json; a maker that finds one already written reads it and compares",
+    "docs/wrapp/stores.md § \"Stores\" - what the step changes there it changes in the store"
   ],
   "about": "A store already on the Mac, declared the same way, is used as it is: a step reads what it held and adds to it, and store.json is left as it was.",
   "mac": {"arch": "arm64", "macos": "15.4"},

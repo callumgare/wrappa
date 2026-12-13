@@ -34,9 +34,9 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
 
 /// A signal's data with a field of a kind a `REGISTER KIND` declares: its schema a document
 /// of its own, the kind's fields' defaults filled in wherever it's checked.
-/// @see docs/wrappfile/types.md § "The JSON form" - each schema is a document of its own, $defs at its root
+/// @see docs/wrapp/types.md § "The JSON form" - each schema is a document of its own, $defs at its root
 @Suite struct KindFieldDataTests {
-  /// @see docs/wrappfile/types.md § "Kinds" - a field left out is its default (clarified 2026-12-11)
+  /// @see docs/wrapp/types.md § "Kinds" - a field left out is its default (clarified 2026-12-11)
   @Test func aTriggerWhenPlannedHasItsRecordsDefaults() async throws {
     let flow = try FlowCase(
       session + """
@@ -59,7 +59,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(signal.triggers?.first?.data == ["s": ["prefix": "p", "drives": ["C:"]]])
   }
 
-  /// @see docs/wrappfile/instructions.md § "TRIGGER" - its data is checked against its FIELDs' kinds
+  /// @see docs/wrapp/instructions.md § "TRIGGER" - its data is checked against its FIELDs' kinds
   @Test func anOnsTriggerAsTheBuildRunsFitsAndHasItsRecordsDefaults() async throws {
     let (events, error) = try await built(
       session + """
@@ -82,7 +82,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(data(events, of: "got") == [["s": ["prefix": "abc", "drives": ["C:"]]]])
   }
 
-  /// @see docs/wrappfile/states-and-signals.md § "Declaring a signal" - a watcher's data is checked against its signal's fields
+  /// @see docs/wrapp/states-and-signals.md § "Declaring a signal" - a watcher's data is checked against its signal's fields
   @Test func aWatchersDataFitsWithARecordField() async throws {
     let (events, error) = try await built(
       session + """
@@ -102,12 +102,12 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
 }
 
 /// A path in a record's field is resolved where the record is given.
-/// @see docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where it's given
+/// @see docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's given
 @Suite struct KindFieldPathTests {
   @Test func aRecordsPathIsInTheFolderOfTheFileGivingIt() async throws {
     let flow = try FlowCase(
       """
-      USE ./mods/m.wrappfile
+      USE ./mods/m.wap
       APP --default-id=a.b
       CONST d --kind=m::media = {disc: "assets/a.txt"}
       M::SHOW ${const.d}
@@ -115,7 +115,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
       """,
       files: [
         "assets/a.txt": "a\n",
-        "mods/m.wrappfile": """
+        "mods/m.wap": """
         REGISTER KIND media
           FIELD disc --kind=host-relative-path
         END
@@ -136,7 +136,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
   }
 }
 
-/// @see docs/wrappfile/types.md § "The JSON form" - each keyword taken means what JSON Schema 2020-12 says it means
+/// @see docs/wrapp/types.md § "The JSON form" - each keyword taken means what JSON Schema 2020-12 says it means
 @Suite struct KindConstraintTests {
   /// A `--one-of` beside a kind a `REGISTER KIND` declares applies too (clarified 2026-12-11).
   @Test func aOneOfOnARecordsKindIsChecked() async throws {
@@ -152,7 +152,7 @@ private func data(_ events: [BuildEvent], of signal: String) -> [JSONValue] {
     #expect(problems == ["wrong-kind@5"])
   }
 
-  /// @see docs/wrappfile/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
+  /// @see docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits null only when the declaration's value or default is null
   @Test func aRecordsKindAdmitsNullWhenItsValueIs() async throws {
     let flow = try FlowCase(
       session + """

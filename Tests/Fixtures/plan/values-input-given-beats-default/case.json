@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/input.md § \"Giving one\"",
+    "docs/wrapp/input.md § \"Giving one\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "A value given always beats the default.",

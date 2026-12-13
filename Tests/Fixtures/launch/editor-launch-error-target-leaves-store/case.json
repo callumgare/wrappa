@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - in a LAUNCH block, an EDIT of a registered editor keeps EDIT's rules for a target it names: one known only when reached must be in one of the launch's stores, checked before its editor's work is sent",
-    "docs/wrappfile/instructions.md § \"EDIT\" - a target known when reached must be inside the folder (contents/) of one of the launch's stores when it's reached, or the step fails, naming it"
+    "docs/wrapp/instructions.md § \"EDIT\" - a target known when reached must be inside the folder (contents/) of one of the launch's stores when it's reached, or the step fails, naming it"
   ],
   "about": "In a LAUNCH block, an EDIT through a registered editor whose target, worked out when reached, climbs out of the store's folder (${store.saves}/../../escaped) fails its step before the editor's work is sent: nothing is written there, the step after never runs, and the launcher exits 1.",
   "mac": {"arch": "arm64", "macos": "15.4"},

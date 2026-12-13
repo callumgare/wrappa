@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/cli.md § \"Signing\" - by default it's signed ad hoc, with the entitlements the Wrappfile's APPs add up to, and none it doesn't name",
+    "docs/cli.md § \"Signing\" - by default it's signed ad hoc, with the entitlements the .wap file's APPs add up to, and none it doesn't name",
     "docs/cli.md § \"Signing\" - everything executable in it is signed, from the inside out: each program in the tree, the app's executable, and then the app",
-    "docs/wrappfile/instructions.md § \"APP\" - --entitlement: every executable the build signs is signed with them, the launcher included"
+    "docs/wrapp/instructions.md § \"APP\" - --entitlement: every executable the build signs is signed with them, the launcher included"
   ],
   "about": "A program copied in signed by Apple is signed again ad hoc, and it, the launcher and the app all carry exactly the entitlements APP names, and the app verifies.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

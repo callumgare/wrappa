@@ -1,4 +1,4 @@
-/// A position in a Wrappfile's physical lines, which the parser moves through.
+/// A position in a `.wap` file's physical lines, which the parser moves through.
 struct Cursor {
   let file: String
   /// The physical lines, as characters, without a carriage return ending one.
@@ -43,7 +43,7 @@ struct Cursor {
   /// before it, after a word), which continues the line on the next. A line that's only
   /// a `\` doesn't continue.
   ///
-  /// See docs/wrappfile/syntax.md § "Words and quoting".
+  /// See docs/wrapp/syntax.md § "Words and quoting".
   var atContinuation: Bool {
     current == "\\" && Self.continues(line, at: column)
   }

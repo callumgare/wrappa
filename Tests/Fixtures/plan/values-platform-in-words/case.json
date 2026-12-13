@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Values\"",
+    "docs/wrapp/value-expressions.md § \"Values\"",
     "docs/execution-model.md § \"When a value is known\"",
-    "docs/wrappfile/types.md § \"A value in a word\""
+    "docs/wrapp/types.md § \"A value in a word\""
   ],
   "about": "In a build, platform.arch and platform.macos are the Mac building, read into a word as text.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"In a `LAUNCH` block\" - what it declares is the launch's own, read below it in the launch; the build never sees it"
+    "docs/wrapp/blocks-and-scope.md § \"In a `LAUNCH` block\" - what it declares is the launch's own, read below it in the launch; the build never sees it"
   ],
   "about": "What a LAUNCH block declares is the launch's own, read below it in the launch: the build never sees it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

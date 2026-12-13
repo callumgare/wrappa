@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Scope blocks\"",
-    "docs/wrappfile/instructions.md § \"STAGE\"",
+    "docs/wrapp/blocks-and-scope.md § \"Scope blocks\"",
+    "docs/wrapp/instructions.md § \"STAGE\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A STAGE is written only at the top level: one inside another stage, or inside an IF, is an error.",

@@ -10,7 +10,7 @@
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "statements": [{"execute": {"install": "setup.exe"}, "process": true}]
             }
           ]
@@ -20,7 +20,7 @@
           "handled-by": [
             {
               "point": "command-runner",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "statements": [{"execute": {"install": "patch.exe"}, "process": false}]
             }
           ]

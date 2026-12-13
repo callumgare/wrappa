@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"START\" - --fail-when=<signal> ends the process when the signal is triggered, and fails the launch, naming the trigger, whatever step is running then",
-    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - START --fail-when=<signal> ends a started process when the signal triggers, and fails, naming the trigger, whatever step is running then",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
+    "docs/wrapp/instructions.md § \"START\" - --fail-when=<signal> ends the process when the signal is triggered, and fails the launch, naming the trigger, whatever step is running then",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - START --fail-when=<signal> ends a started process when the signal triggers, and fails, naming the trigger, whatever step is running then",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
   ],
   "about": "A started server whose output shows line 2 triggers its --fail-when while the next step sleeps: the launch fails, its error window naming the signal, the running step and the server are ended, and the step after never runs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

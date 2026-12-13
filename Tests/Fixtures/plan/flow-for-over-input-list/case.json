@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
+    "docs/wrapp/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
     "docs/building/planning.md § \"Its schema\" - a FOR is there as the steps it comes to",
-    "docs/wrappfile/blocks-and-scope.md § \"In a `FOR`\""
+    "docs/wrapp/blocks-and-scope.md § \"In a `FOR`\""
   ],
   "about": "A FOR over a list input given for the build is unrolled from the input's value.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

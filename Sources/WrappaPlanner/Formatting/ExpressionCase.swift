@@ -1,4 +1,4 @@
-// Case in expressions, as fmt writes it: docs/wrappfile/syntax.md § "Case".
+// Case in expressions, as fmt writes it: docs/wrapp/syntax.md § "Case".
 
 /// The operators, written in upper case.
 let operatorWords: Set<String> = ["and", "or", "not", "in", "has"]
@@ -29,7 +29,7 @@ func normalizedWord(_ word: ArraySlice<Character>) -> String {
 }
 
 /// A raw command's text as written, but with each `${…}`'s expression's case in the
-/// style. `$$` is the Wrappfile's whatever the shell's quotes.
+/// style. `$$` is the `.wap` file's whatever the shell's quotes.
 func normalizedRaw(_ text: ArraySlice<Character>) -> String {
   normalizedWord(text)
 }
@@ -38,7 +38,7 @@ func normalizedRaw(_ text: ArraySlice<Character>) -> String {
 /// case, outside quoted text and a key (`{in: 1}`); and, collapsing blanks, one space
 /// where it had several.
 ///
-/// docs/wrappfile/syntax.md § "Case" - operators upper case by convention, and fmt writes
+/// docs/wrapp/syntax.md § "Case" - operators upper case by convention, and fmt writes
 /// true, false and null in lower case.
 func normalizedExpression(_ text: ArraySlice<Character>, collapsingBlanks: Bool) -> String {
   var result = ""

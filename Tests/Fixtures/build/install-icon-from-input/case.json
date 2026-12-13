@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - --icon: an input's (--icon=${input.icon}); one outside the app is read if it's inside an input's path",
-    "docs/wrappfile/input.md § \"What it allows\" - a host-relative-path input may be read"
+    "docs/wrapp/instructions.md § \"APP\" - --icon: an input's (--icon=${input.icon}); one outside the app is read if it's inside an input's path",
+    "docs/wrapp/input.md § \"What it allows\" - a host-relative-path input may be read"
   ],
   "about": "An icon given as a host-relative-path input is allowed by it, and copied in to Resources/.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

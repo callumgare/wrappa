@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/wine.md § \"Running programs\" - if the step's --timeout runs out first, the step fails as any timeout",
-    "docs/wrappfile/instructions.md § \"RUN\""
+    "docs/wrapp/instructions.md § \"RUN\""
   ],
   "about": "A Wine RUN whose program outlasts the step's --timeout fails the step as any timeout, its program ended, nothing of Wine's left running.",
   "mac": {"arch": "arm64", "macos": "15.4"}, "server": {"routes": {}},

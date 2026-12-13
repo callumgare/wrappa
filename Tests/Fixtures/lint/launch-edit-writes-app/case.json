@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: a path in the app (launch-writes-app)",
+    "docs/wrapp/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when planned fails the plan: a path in the app (launch-writes-app)",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "In a LAUNCH block, an EDIT of a file in a store lints clean, and an EDIT of a path in the app is a lint error, launch-writes-app, at its line.",

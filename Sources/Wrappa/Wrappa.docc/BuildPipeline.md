@@ -1,6 +1,6 @@
 # The build pipeline
 
-How a Wrappfile becomes an app: parsed and checked, planned, built, then
+How a `.wap` file becomes an app: parsed and checked, planned, built, then
 launched each time the app opens.
 
 ## Overview
@@ -17,7 +17,7 @@ them. Each has a call here.
 
 ### Planning
 
-A plan is deterministic: the same Wrappfile, inputs, Mac and target give
+A plan is deterministic: the same `.wap` file, inputs, Mac and target give
 the same steps, in the same order, reading the same values. Every value a
 step reads is in it, so whatever a step reads is the same in every build of
 its target. Planning always ends: nothing in it loops without a bound or
@@ -31,7 +31,7 @@ The builder runs each step in a staging folder:
 1. A step whose layer is in the cache, keyed by everything it reads, is
    restored rather than run.
 2. Otherwise it runs: a `RUN` in a sandbox that allows only what the
-   Wrappfile and the request allow, an `ADD` from the download cache or the
+   `.wap` file and the request allow, an `ADD` from the download cache or the
    network, a code instruction through its handler.
 3. Its result is kept as a layer, unless something it started is still
    running.

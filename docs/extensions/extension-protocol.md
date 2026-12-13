@@ -20,7 +20,7 @@ process, are the process's `stdout` and `stderr`, and so its `output`, as a
 
 - **While it works** (an execute step), each line it writes is one of the
   step's `output` events, its `stream` `stdout` or `stderr` as it wrote it
-  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)),
+  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)),
   and among the step's last lines a failure shows; at launch, it's the
   launch's log, as a `RUN`'s output is.
 
@@ -129,7 +129,7 @@ Every message is an object with a `type`.
   picks the ids of its own requests; a response always answers the other
   side's.
 - **`error`** in a response refuses or fails the request, its text shown at
-  the Wrappfile's line: `{ "type": "response", "id": "r1", "error": "no
+  the `.wap` file's line: `{ "type": "response", "id": "r1", "error": "no
   drive E: is mounted" }`.
 - **A handler ignores properties it doesn't know**, so wrappa can add some
   within a version. A provider, action or phase it doesn't support is
@@ -189,7 +189,7 @@ Every message is an object with a `type`.
   - **`stage`**: the stage the use is planned in, by its name, or `null`
     at the top level and in a launch.
   - **`folder`**: the folder a relative path of the Mac's
-    is in, that of the file the use is written in (the Wrappfile's, or a
+    is in, that of the file the use is written in (the `.wap` file's, or a
     module's), whoever registered the handler. A relative path of the
     Mac's in the statements and calls it answers with is read from there too,
     as if written at the use. A relative path in the app needs nothing:
@@ -201,14 +201,14 @@ Every message is an object with a `type`.
     `AS` gave it, or `null`), its `command`, and `by-this-handler`, whether
     a use of this instruction started it, and of the mounts in place, each
     its `as` and its `target`
-    ([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
+    ([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
     `platform`, `states` and `alive` are sent in a build's `plan` phase
     only: a launch's are known only when it's reached. The exceptions are
     `states` in a launch's `plan` phase sent a module's handler, which has
     its own module's states, at their values where the launch starts, the
     build's end: only the module's own handlers set them, so they're known
     when planned
-    ([wrappfile/states-and-signals.md § "Known when planning"](../wrappfile/states-and-signals.md#known-when-planning);
+    ([wrapp/states-and-signals.md § "Known when planning"](../wrapp/states-and-signals.md#known-when-planning);
     clarified 2026-12-11: so a module's launch use reads what its build
     use set, as `ROSETTA::REQUIRE` does); and a
     command runner's `execute` in the `launch` phase, sent `context.alive`
@@ -234,7 +234,7 @@ Every message is an object with a `type`.
   state declared where it's used, by its name alone. A module's state
   (`steam::mode`) is set only by its own module's handlers, as a `SET`
   can't change one
-  ([wrappfile/states-and-signals.md § "States"](../wrappfile/states-and-signals.md#states)).
+  ([wrapp/states-and-signals.md § "States"](../wrapp/states-and-signals.md#states)).
   Where there's no tree, a use with an execute step is skipped, and its
   `sets` with it
   ([execution-model.md § "The top level and the tree"](../execution-model.md#the-top-level-and-the-tree);
@@ -263,7 +263,7 @@ Every message is an object with a `type`.
   { "type": "integer" }, "total": { "type": "integer" } } } }`. They're the
   use's own signals, triggered with
   [`trigger`](#trigger-a-code-instructions-signal)
-  ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
+  ([wrapp/states-and-signals.md § "A code instruction's signals"](../wrapp/states-and-signals.md#a-code-instructions-signals)).
 - **A state or signal is named as it is where the handler was registered**,
   in `context.states`, `sets` and `signals`: a module's handler names its own module's
   states by their short names, whatever the importer called the module, and
@@ -284,19 +284,19 @@ Every message is an object with a `type`.
 ```
 
 - **An instruction statement** is planned by wrappa as if written in the
-  Wrappfile. It may be any instruction that does work (`ADD`, `RUN`,
+  `.wap` file. It may be any instruction that does work (`ADD`, `RUN`,
   `EDIT`, `START`, `STOP`, `WAIT`, `MOUNT`, `UNMOUNT`, `TRIGGER`, `APP`), or
   a custom instruction in the handler's scope, so a use can make a process
   or a mount and return it
   ([executable-handlers.md § "What it may call"](executable-handlers.md#what-it-may-call)).
   Its options' and arguments' values keep their JSON kinds, whatever the
   slot: the text `"123"` stays text, where a word `123` would be read as a
-  number ([wrappfile/types.md § "A value in a word"](../wrappfile/types.md#a-value-in-a-word)),
+  number ([wrapp/types.md § "A value in a word"](../wrapp/types.md#a-value-in-a-word)),
   and the number `3` or the list `["a"]` stays a number or a list, so a
-  slot of text given one fails the plan as it would in the Wrappfile.
+  slot of text given one fails the plan as it would in the `.wap` file.
   A `RUN`'s or `START`'s command is run exactly as given, or the statement is
-  refused (`refused`): one a Wrappfile line wouldn't hand on as it is
-  ([wrappfile/syntax.md § "A raw command"](../wrappfile/syntax.md#a-raw-command)),
+  refused (`refused`): one a `.wap` file line wouldn't hand on as it is
+  ([wrapp/syntax.md § "A raw command"](../wrapp/syntax.md#a-raw-command)),
   as it starts with what reads as an option (`--network=host …`), ends with
   what reads as a name (`… AS server`) or with a `\`, or starts or ends with
   a blank, isn't one a line can write.
@@ -354,17 +354,17 @@ program, the one place it's written, before any of its uses is checked:
   in memory, for as long as the `Wrappa` that asked lives (one run of a
   CLI command), and kept in no file.
 - **`options` and `arguments` are schemas** in the
-  [schema language](../wrappfile/types.md)'s JSON form, a strict subset of
+  [schema language](../wrapp/types.md)'s JSON form, a strict subset of
   JSON Schema 2020-12: each keyword means what JSON Schema says, and one
   wrappa doesn't support is an error, never ignored. wrappa's own additions
   are prefixed `wrappa:`: `wrappa:handle` for an option or argument that
   takes a [handle](../glossary.md#handle) (`{ "wrappa:handle": "process" }`),
-  and `format` values for text with a meaning (`"format": "wrappa:wrapp-relative-path"`,
+  and `format` values for text with a meaning (`"format": "wrappa:app-relative-path"`,
   `"format": "wrappa:host-relative-path"`). An option of kind `bool` may be given
   bare, as `--name`, for `true`; left out, it's its `"default"`, or `false`
   without one, and it may be given a value, `--name=${param.create}` or
   `--name=false`
-  ([wrappfile/types.md § "Booleans given bare"](../wrappfile/types.md#booleans-given-bare)).
+  ([wrapp/types.md § "Booleans given bare"](../wrapp/types.md#booleans-given-bare)).
 - **An option that may be given more than once** is declared
   `"type": "array"` with `"wrappa:repeat": true`, its `items` the schema of
   each giving: `--ini=…` written three times is three entries in the use's
@@ -391,7 +391,7 @@ program, the one place it's written, before any of its uses is checked:
   `describe`. `describe` checks the rest.
 - **A code instruction takes no body** in v1: its signature has no field
   for one, nor for a raw rest of the line, so its use is one line of
-  words ([wrappfile/syntax.md § "What a signature tells the parser"](../wrappfile/syntax.md#what-a-signature-tells-the-parser)).
+  words ([wrapp/syntax.md § "What a signature tells the parser"](../wrapp/syntax.md#what-a-signature-tells-the-parser)).
 - **With no answer** (the program is missing, or built for another kind of
   Mac, or answers with an `error`), `wrappa fmt` falls back to the file's
   indentation and says so, and `lint` reports the uses as unchecked rather
@@ -604,7 +604,7 @@ mount of it is described, when it's linted and planned:
 ```
 
 - **`settings`** in its signature is a schema, an object with a field for
-  each setting ([wrappfile/types.md § "The JSON form"](../wrappfile/types.md#the-json-form)),
+  each setting ([wrapp/types.md § "The JSON form"](../wrapp/types.md#the-json-form)),
   which `lint` checks each mount's against; **`used-in`** is where it can
   be used, `build`, `launch` or both; **`replaces-target`**, `true` for a
   type whose target may exist, which it sets aside
@@ -615,7 +615,7 @@ mount of it is described, when it's linted and planned:
   setting whose schema is an `array` is a list however many times it's
   given, so one given once is a list of one (`"source": ["/Users/me/discs/disc-1"]`
   above); a `wrappa:host-relative-path` is absolute, a
-  `wrappa:wrapp-relative-path` a path in the app from `Contents/`, as a plan
+  `wrappa:app-relative-path` a path in the app from `Contents/`, as a plan
   writes one, and one of kind `text` as written. In a launch, a setting
   known only when reached (`${store.saves}/config`) is
   `{ "unknown": "<its source text>" }`, as in [the `lint` phase](#the-lint-phase):
@@ -774,7 +774,7 @@ then, each time a signal it's the watcher of is
   that ends by itself, one that can't start) while the step that armed its
   signal is still running fails that step: it's ended, as its
   `--fail-when` would end it, and fails naming why, which at launch a
-  [`TRY`](../wrappfile/instructions.md#try) around it catches. Once that
+  [`TRY`](../wrapp/instructions.md#try) around it catches. Once that
   step has finished (a `START`'s `--monitor-process`, after it started),
   or for a signal armed by its declaration, it fails the build or launch
   itself, naming no step: not the step running then, which didn't arm it,
@@ -811,7 +811,7 @@ a code instruction's work
   step that's cancelled (`wrappa build` interrupted, a launch quit) cancels
   its requests the same way.
 - **Why they're declared**: so `wrappa plan` shows them, `lint` checks each
-  as if written in the Wrappfile, the step's layer key covers them, and a
+  as if written in the `.wap` file, the step's layer key covers them, and a
   launch, which isn't planned again, knows what it may be asked. Which ones
   it declares can't depend on the tree; only its own work can.
 
@@ -841,7 +841,7 @@ a code instruction's work
   isn't wrappa's child, so a `PROCESS … --end` watching it gets `0` once
   the program has ended and its work has answered, `1` once the work has
   failed
-  ([wrappfile/states-and-signals.md § "A trigger's data"](../wrappfile/states-and-signals.md#a-triggers-data)).
+  ([wrapp/states-and-signals.md § "A trigger's data"](../wrapp/states-and-signals.md#a-triggers-data)).
 
 ### `ready`: the process is ready
 
@@ -871,7 +871,7 @@ a code instruction's work
   `context.alive` is what was alive when the `execute` was sent, whatever
   has ended since (clarified 2026-12-11).
 - **wrappa hands them over**: the `RUN`'s clean-up leaves them
-  ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
+  ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
   and they're stopped with that process. From then on they, and everything
   they start, before and after, belong to that process, at build and at
   launch alike: its `STOP`, the end of its stage, the build's end or the
@@ -902,7 +902,7 @@ a code instruction's work
 - **At launch, a crash can't lose it** (clarified 2026-12-11). Before it's
   moved, wrappa records it in the `set-asides/` folder of the store it's
   in, beside the store's `contents/`
-  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)):
+  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)):
   where it was, where it was moved, and the launch's session folder. The
   record is cleared once it's put back. A launch that ends without putting
   it back (the launcher killed, the Mac losing power) leaves the record,
@@ -910,7 +910,7 @@ a code instruction's work
   puts back each one whose launch isn't still running (its session's
   `session.lock` isn't held): the record claimed, so no other launch acts
   on it at once
-  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives);
+  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives);
   clarified 2026-12-11), whatever is at the path removed, what was set
   aside renamed back, and the record cleared. A record naming a path
   outside the store's folder is left alone, and logged; one naming the
@@ -954,7 +954,7 @@ a code instruction's work
   another provider's step, it's answered with an `error` too.
 - **It's never replayed**: a step restored from a layer runs nothing, so it
   sends nothing
-  ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals)).
+  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals)).
 
 ### `call`: running an instruction
 
@@ -1073,7 +1073,7 @@ word.
 | `downloads` | A path it may ask wrappa to download: `{ "path", "checksum"?, "headers"? }`. `headers` is an object of header name to text, sent with each request wrappa makes for it (clarified 2026-12-12; [A download's headers](#a-downloads-headers)) | As for an `ADD` of the path. `headers` only on an `http` or `https` URL wrappa downloads itself |
 | `unlisted-downloads` | `true`: it may also ask wrappa to download URLs it can't list when it's planned, each checked as it's asked for (never a file of the Mac's or another stage's) ([`download`](#download-getting-a-file)) | Only in a build. In a launch it fails the plan, as a launch has no layer cache to keep what it fetched, and may be offline |
 | `mounts` | Mounts placed in its tree before it starts and removed after, as a `RUN`'s `--mount` are: `{ "type": "store" \| "bind" \| "fetch", … }` | As for a `RUN`'s mount: a store declared (in a build, a cache or session store), a `bind` source allowed, a `fetch` pinned. Never in a launch, as a `RUN --mount` there isn't (`mount-type-not-at-launch`): each places something in the signed app |
-| `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrappfile/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrappfile/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
+| `stores` | Stores its work reaches itself, by their folders, rather than mounted in its tree: `{ "path", "write"?, "rebuild-on-contents-change"? }`. `path` is a [`store://` path](../wrapp/paths.md#store); `write`, `true` to write it as well as read it; `rebuild-on-contents-change`, `false` for a store whose changes don't change what the step writes | In a build, a cache or session store, never a kept one ([stores.md](../wrapp/stores.md)). In a launch, any store, which the launcher makes, checks and locks before the launch's first step, as it does any store a launch names |
 
 - **Each need is written as the table says, or the plan fails**
   (`refused`): each a list of objects (`unlisted-downloads` `true` or
@@ -1122,7 +1122,7 @@ word.
   changes. A handler that says so of a store that does change what it
   writes gets stale layers restored.
 - **A `checksum` is checked before the step starts**: a file's SHA-256 of its
-  bytes, a folder's [folder checksum](../wrappfile/instructions.md#add). One
+  bytes, a folder's [folder checksum](../wrapp/instructions.md#add). One
   that doesn't match fails the step before the handler runs. As
   everywhere in isolation, this guards against accidents: a file changed
   after it's checked isn't caught.
@@ -1267,7 +1267,7 @@ whole plan; nothing promises it stays that way.
 
 ## At launch
 
-In a [`LAUNCH` block](../wrappfile/instructions.md#the-block-form), the app's
+In a [`LAUNCH` block](../wrapp/instructions.md#the-block-form), the app's
 launcher speaks the same protocol as a build, in the `launch` phase:
 
 - **A use isn't planned again.** It was planned once, when the app was
@@ -1287,7 +1287,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   the plan. Only a launch's use is sent unknowns: in a build every value is
   known, and an object of that shape in a statement is the handler's own data, kept as it is.
 - **The plan records what each unknown reads**, as the launcher reads no
-  Wrappfile: each execute step's `unknowns` pair the source text with its
+  `.wap` file: each execute step's `unknowns` pair the source text with its
   expression, in the plan's own form
   ([building/planning.md § "Its schema"](../building/planning.md#its-schema)).
   The launcher replaces every object in `input` that's exactly
@@ -1323,7 +1323,7 @@ launcher speaks the same protocol as a build, in the `launch` phase:
   `--to` itself, a chain in turn, an endless one an error. An answer that's
   the scheme's own fails the step, as a launch downloads only what its work
   declared
-  ([wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme);
+  ([wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme);
   clarified 2026-12-10).
 - **A path scheme's `download`** is sent in `launch` for a download a
   launch's work declared in a scheme the scheme's program resolved to its
@@ -1423,7 +1423,7 @@ in the module's `drives` state, which the scheme's `resolve` reads, so
 name the state `drives`, though the importer reads it as
 `${wine::state.drives}`, as a stage built `FROM wine::macfixes-11.23-build4` inherits the
 module stage's states under the module's name
-([wrappfile/blocks-and-scope.md § "Finding a name"](../wrappfile/blocks-and-scope.md#finding-a-name)).
+([wrapp/blocks-and-scope.md § "Finding a name"](../wrapp/blocks-and-scope.md#finding-a-name)).
 
 ```json
 → { "type": "request", "id": "r1", "provider": "instruction", "action": "describe", "phase": "plan",

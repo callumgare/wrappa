@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"Launching\" - it starts the program at its place under the app's Contents/, in Contents/, with the launch's arguments",
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - its arguments are text, every word after the program among them"
+    "docs/wrapp/instructions.md § \"LAUNCH\" - its arguments are text, every word after the program among them"
   ],
   "about": "A one-program launch of a program in the app starts it in the app's Contents/, with its arguments as the build recorded them, a word that looks like an option among them.",
   "mac": {

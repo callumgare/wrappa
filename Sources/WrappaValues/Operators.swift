@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
 /// The operators between two operands, as the tagged JSON names them.
-/// See docs/wrappfile/value-expressions.md § "Expressions".
+/// See docs/wrapp/value-expressions.md § "Expressions".
 package enum BinaryOperator: String, Sendable, Hashable, CaseIterable {
   case or = "OR"
   case and = "AND"
@@ -20,8 +20,8 @@ package enum BinaryOperator: String, Sendable, Hashable, CaseIterable {
   case remainder = "%"
 }
 
-/// The operators on known values (docs/wrappfile/value-expressions.md § "Expressions",
-/// docs/wrappfile/types.md § "Values" - nothing is converted).
+/// The operators on known values (docs/wrapp/value-expressions.md § "Expressions",
+/// docs/wrapp/types.md § "Values" - nothing is converted).
 package enum Operators {
   package static func apply(
     _ binary: BinaryOperator, _ left: JSONValue, _ right: JSONValue, at location: PlanLocation
@@ -127,7 +127,7 @@ package enum Operators {
   }
 
   /// A field or key of an object, or an item of a list by its position from 0
-  /// (docs/wrappfile/value-expressions.md § "Values").
+  /// (docs/wrapp/value-expressions.md § "Values").
   package static func index(
     _ base: JSONValue, _ key: JSONValue, at location: PlanLocation, reading name: String
   ) throws(ValueProblem) -> JSONValue {
@@ -190,7 +190,7 @@ package enum Operators {
 package enum ValueText {
   /// A value read into text: text as it is, a number, a boolean or `null` as JSON writes
   /// it, and a list or object an error, as it has no text of its own
-  /// (docs/wrappfile/types.md § "A value in a word").
+  /// (docs/wrapp/types.md § "A value in a word").
   package static func text(of value: JSONValue, at location: PlanLocation) throws(ValueProblem)
     -> String
   {

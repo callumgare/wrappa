@@ -11,9 +11,9 @@ import WrappaExtensionKit
   /// @see docs/cli.md § "Check ids" - too-deep
   @Test func aLongChainOfImportsIsRefusedNotACrash() async throws {
     var files: [String: String] = [:]
-    for index in 0..<80 { files["m\(index).wrappfile"] = "USE ./m\(index + 1).wrappfile\n" }
-    files["m80.wrappfile"] = "CONST x = 1\n"
-    let flow = try FlowCase("USE ./m0.wrappfile\nRUN true\nLAUNCH /usr/bin/true", files: files)
+    for index in 0..<80 { files["m\(index).wap"] = "USE ./m\(index + 1).wap\n" }
+    files["m80.wap"] = "CONST x = 1\n"
+    let flow = try FlowCase("USE ./m0.wap\nRUN true\nLAUNCH /usr/bin/true", files: files)
     defer { flow.remove() }
     #expect(try await flow.lint().contains { $0.hasPrefix("too-deep@") })
   }
@@ -24,11 +24,11 @@ import WrappaExtensionKit
     let hash = SHA256.hash(data: Data(module.utf8)).map { String(format: "%02x", $0) }.joined()
     var flow = try FlowCase(
       """
-      USE --checksum=sha256:\(hash) ./m/a.wrappfile
-      USE --checksum=sha256:0000 ./m/a.wrappfile AS b
+      USE --checksum=sha256:\(hash) ./m/a.wap
+      USE --checksum=sha256:0000 ./m/a.wap AS b
       RUN true
       LAUNCH /usr/bin/true
-      """, files: ["m/a.wrappfile": module])
+      """, files: ["m/a.wap": module])
     defer { flow.remove() }
     flow.request.access.paths = []
     #expect(try await flow.lint() == ["checksum-mismatch@2"])
@@ -37,8 +37,8 @@ import WrappaExtensionKit
   /// A module not allowed is said the same whether or not it's there, and isn't read.
   @Test func aModuleNotAllowedIsntLookedAt() async throws {
     var flow = try FlowCase(
-      "USE ./there.wrappfile\nUSE ./missing.wrappfile\nRUN true\nLAUNCH /usr/bin/true",
-      files: ["there.wrappfile": "CONST x = 1\n"])
+      "USE ./there.wap\nUSE ./missing.wap\nRUN true\nLAUNCH /usr/bin/true",
+      files: ["there.wap": "CONST x = 1\n"])
     defer { flow.remove() }
     flow.request.access.paths = []
     #expect(try await flow.lint() == ["path-not-allowed@1", "path-not-allowed@2"])
@@ -47,12 +47,12 @@ import WrappaExtensionKit
   /// @see docs/modules/overview.md § "Its name" - its file's name, as written
   @Test func aModuleIsNamedAfterThePathAsWrittenNotWhereALinkLeads() async throws {
     var flow = try FlowCase(
-      "USE ./mods/link.wrappfile\nAPP --default-id=a.b",
-      files: ["mods/eng.wrappfile": "STAGE base\n  RUN true\n  LAUNCH /usr/bin/true\nEND\n"])
+      "USE ./mods/link.wap\nAPP --default-id=a.b",
+      files: ["mods/eng.wap": "STAGE base\n  RUN true\n  LAUNCH /usr/bin/true\nEND\n"])
     defer { flow.remove() }
     try FileManager.default.createSymbolicLink(
-      atPath: flow.folder.appending(path: "mods/link.wrappfile").path(percentEncoded: false),
-      withDestinationPath: "eng.wrappfile")
+      atPath: flow.folder.appending(path: "mods/link.wap").path(percentEncoded: false),
+      withDestinationPath: "eng.wap")
     flow.request.target = "link::base"
     #expect(try await flow.plan().plan?.target == "link::base")
   }
@@ -65,22 +65,22 @@ import WrappaExtensionKit
   private func target(_ text: String, _ target: String) async throws -> String? {
     var flow = try FlowCase(
       text,
-      files: ["mods/eng.wrappfile": Self.engine, "mods/wine.wrappfile": "USE ./eng.wrappfile\n"])
+      files: ["mods/eng.wap": Self.engine, "mods/wine.wap": "USE ./eng.wap\n"])
     defer { flow.remove() }
     flow.request.target = target
     let planned = try await flow.plan()
     return planned.plan?.target ?? planned.problems.joined()
   }
 
-  /// @see docs/building/planning.md § "Its schema" - named as the target's Wrappfile calls
+  /// @see docs/building/planning.md § "Its schema" - named as the target's `.wap` file calls
   /// it, whatever order its imports are read in, by any of its names
   @Test func aModulesStageIsFoundByAnyOfItsNamesAndShownByTheShortest() async throws {
-    let wineFirst = "USE ./mods/wine.wrappfile\nUSE ./mods/eng.wrappfile\nAPP --default-id=a.b"
-    let engFirst = "USE ./mods/eng.wrappfile\nUSE ./mods/wine.wrappfile\nAPP --default-id=a.b"
+    let wineFirst = "USE ./mods/wine.wap\nUSE ./mods/eng.wap\nAPP --default-id=a.b"
+    let engFirst = "USE ./mods/eng.wap\nUSE ./mods/wine.wap\nAPP --default-id=a.b"
     #expect(try await target(wineFirst, "eng::base") == "eng::base")
     #expect(try await target(engFirst, "eng::base") == "eng::base")
     #expect(try await target(wineFirst, "wine::eng::base") == "eng::base")
-    let named = "USE ./mods/eng.wrappfile AS e2\nAPP --default-id=a.b"
+    let named = "USE ./mods/eng.wap AS e2\nAPP --default-id=a.b"
     #expect(try await target(named, "e2::base") == "e2::base")
   }
 }

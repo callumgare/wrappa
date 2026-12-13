@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\"",
+    "docs/wrapp/instructions.md § \"APP\"",
     "docs/building/planning.md § \"The plan as JSON\""
   ],
   "about": "For each APP value the last one given wins, and entitlements add up as a set, never taken away by a later APP.",

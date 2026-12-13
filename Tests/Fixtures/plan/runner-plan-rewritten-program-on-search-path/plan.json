@@ -8,7 +8,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["greeter world"]}],
-          "rewritten-by": ["Wrappfile:1"],
+          "rewritten-by": ["app.wap:1"],
           "programs": [{"name": "greeter", "path": "$CASE_DIR/tools/greeter"}]
         },
         {"keyword": "LAUNCH", "when": "planned"}

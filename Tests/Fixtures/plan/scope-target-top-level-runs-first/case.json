@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/execution-model.md § \"With a target\"",
-    "docs/wrappfile/blocks-and-scope.md § \"Inherited scope\" - with a --target, the top level has run to its end, without a tree, before the first stage runs"
+    "docs/wrapp/blocks-and-scope.md § \"Inherited scope\" - with a --target, the top level has run to its end, without a tree, before the first stage runs"
   ],
   "about": "With a target, the top level runs to its end first, without a tree: its step is skipped and the stage reads the state as the top level's last SET left it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

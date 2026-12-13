@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"What a signature tells the parser\"",
-    "docs/wrappfile/blocks-and-scope.md § \"Ending a block\""
+    "docs/wrapp/syntax.md § \"What a signature tells the parser\"",
+    "docs/wrapp/blocks-and-scope.md § \"Ending a block\""
   ],
   "about": "A SIGNAL with nothing after its name opens a block, and its ON watcher line opens none, so the SIGNAL is the body left open.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Case\"",
+    "docs/wrapp/syntax.md § \"Case\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "Keywords are case-insensitive, and the plan writes each in upper case.",

@@ -76,7 +76,7 @@ extension Planning {
     }
     let use = planned.use
     guard let made = made(instruction, planned, at: node.location) else { return }
-    // docs/wrappfile/stores.md § "Stores" - the stores a step reaches, each one a build
+    // docs/wrapp/stores.md § "Stores" - the stores a step reaches, each one a build
     // may reach; APP --store's, each one the app's program may find.
     guard let reached = storesReached(by: signature.keyword, use, at: node.location) else {
       return
@@ -113,7 +113,7 @@ extension Planning {
       mounts: (reached, stageSources), written: writtenLine(bound))
   }
 
-  /// docs/wrappfile/paths.md § "`stage://`" - a stage an `ADD` adds from is planned first,
+  /// docs/wrapp/paths.md § "`stage://`" - a stage an `ADD` adds from is planned first,
   /// the step waiting for it: one written there, or one a registered scheme's path
   /// resolves to. False when it couldn't be, which was reported.
   private mutating func addsFromStagePlanned(

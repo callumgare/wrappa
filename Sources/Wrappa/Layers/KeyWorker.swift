@@ -78,7 +78,7 @@ final class KeyWorker {
   let session: String?
   /// The allowed paths a `RUN` or `START` may read, real, each hashed into its key; and
   /// what's left out of their hashes, besides the apps wrappa built and those being
-  /// staged: the Wrappfiles the plan was read from, the app being built, wrappa's caches
+  /// staged: the `.wap` files the plan was read from, the app being built, wrappa's caches
   /// and the inputs' paths (docs/building/layers.md § "What a source adds to a key").
   let allowed: [String]
   let leavingOut: Set<String>

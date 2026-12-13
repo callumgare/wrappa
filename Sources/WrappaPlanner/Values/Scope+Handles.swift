@@ -2,13 +2,13 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What's read of a handle a custom instruction's body names by a name of its own, by the
-// name it has where it was given (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
+// name it has where it was given (docs/wrapp/blocks-and-scope.md § "Lexical scope").
 
 extension Scope {
   /// `${process.<name>…}`, known once it has started, so only where a value known when
   /// reached is taken: a watcher, an ON's TRIGGER, or anything in a launch. One a body was
   /// given is read by the name it was given by.
-  /// - docs/wrappfile/states-and-signals.md § "Watching a process"
+  /// - docs/wrapp/states-and-signals.md § "Watching a process"
   /// - docs/execution-model.md § "When a value is known"
   func readProcess(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated {
     guard reachedAllowed || inLaunch else {

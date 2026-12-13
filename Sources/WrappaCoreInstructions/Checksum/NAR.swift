@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// The folder checksum: Nix's NAR serialisation of a folder, hashed with SHA-256
-/// (docs/wrappfile/instructions.md § "ADD" - the folder checksum;
+/// (docs/wrapp/instructions.md § "ADD" - the folder checksum;
 /// docs/implementation-notes.md § "The folder checksum").
 ///
 /// NAR is a list of strings, each its length as a 64-bit little-endian number, its

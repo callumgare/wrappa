@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
+    "docs/wrapp/instructions.md § \"FOR\" - known when planned, in a build, so the plan holds each pass",
     "docs/building/planning.md § \"Its schema\" - a FOR is there as the steps it comes to",
-    "docs/wrappfile/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage"
+    "docs/wrapp/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage"
   ],
   "about": "An IF in a FOR's body is decided on each pass, so a pass whose item the IF excludes plans no step.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

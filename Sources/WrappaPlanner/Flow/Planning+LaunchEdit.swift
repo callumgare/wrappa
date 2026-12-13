@@ -4,8 +4,8 @@ import WrappaSyntax
 
 // A launch's `EDIT`s and the stores its `store://` paths name, planned (split from
 // Planning+LaunchSignals.swift):
-// - docs/wrappfile/instructions.md § "EDIT"
-// - docs/wrappfile/paths.md § "`store://`"
+// - docs/wrapp/instructions.md § "EDIT"
+// - docs/wrapp/paths.md § "`store://`"
 extension Planning {
   // MARK: EDIT
 
@@ -13,7 +13,7 @@ extension Planning {
   /// never written to once built. A target known when planned fails the plan unless it's
   /// a `store://` path: one in the app (`launch-writes-app`) or on the Mac
   /// (`launch-edit-outside-stores`); one known when reached is checked as it's reached
-  /// (docs/wrappfile/instructions.md § "EDIT").
+  /// (docs/wrapp/instructions.md § "EDIT").
   mutating func launchEdit(_ node: BoundNode) async -> PlannedStep? {
     let syntax = node.syntax
     if let edited = await launchEditorEdit(node) { return edited }
@@ -54,7 +54,7 @@ extension Planning {
             + "default target", location: syntax.location))
       return nil
     }
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - its file is a path in
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - its file is a path in
     // the app, which a registered scheme may resolve: when planned, or, read from a value
     // known only when reached, by the launcher.
     if let known = target["value"]?.stringValue, mayResolve(known, use: .app) {
@@ -133,7 +133,7 @@ extension Planning {
   /// comes from a value (`store://${…}/…`), which is reported: a store is a handle, known
   /// when planned. One whose whole path is a value (`${state.file}`) names no store the
   /// plan can see, and works only with a store the launch has for another reason
-  /// (docs/wrappfile/paths.md § "`store://`").
+  /// (docs/wrapp/paths.md § "`store://`").
   mutating func markReachedStore(_ given: JSONValue, at location: SourceLocation) -> Bool {
     // A param's value is the expression given it.
     let expression = given["given"] ?? given
@@ -154,7 +154,7 @@ extension Planning {
   }
 
   /// A store a launch names by a `store://` path: recorded as used, and as the launch's,
-  /// so it's made, checked and locked before the first step (docs/wrappfile/paths.md
+  /// so it's made, checked and locked before the first step (docs/wrapp/paths.md
   /// § "`store://`"). False when it isn't declared, which was reported.
   mutating func markLaunchStore(_ written: String, at location: SourceLocation) -> Bool {
     guard let (store, _) = resolveStore(written, at: location) else { return false }

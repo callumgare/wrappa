@@ -1,5 +1,5 @@
 // Expressions kept as text: after ` = `, an expression rest, and an option's bracketed
-// value. See docs/wrappfile/syntax.md § "After `=`".
+// value. See docs/wrapp/syntax.md § "After `=`".
 
 /// An expression as it's scanned.
 struct ExpressionScan {

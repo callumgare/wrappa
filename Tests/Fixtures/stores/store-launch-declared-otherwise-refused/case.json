@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"At launch\" - a store declared otherwise fails the launch, naming both declarations, before anything starts",
+    "docs/wrapp/stores.md § \"At launch\" - a store declared otherwise fails the launch, naming both declarations, before anything starts",
     "docs/app-runtime.md § \"Before the first step\" - a store declared otherwise than it was made fails the launch, naming both",
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - a launch that fails is shown in the error window and the log, and the launcher exits with 1"
+    "docs/wrapp/instructions.md § \"LAUNCH\" - a launch that fails is shown in the error window and the log, and the launcher exits with 1"
   ],
   "about": "A store whose store.json records no lock, which the launch declares with one, fails the launch before its program starts: the error window and the log name the store's key, the launcher exits 1, and the store is left as it was. How the two declarations are worded isn't stated, so only the key is checked.",
   "launch": true,

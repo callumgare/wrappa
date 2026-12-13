@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument, worked out on the Mac the app is opened on",
-    "docs/wrappfile/value-expressions.md § \"The Mac\" - platform.arch is the Mac's own architecture; platform.macos is \"<major>.<minor>\"",
+    "docs/wrapp/instructions.md § \"LAUNCH\" - what it reads is known when planned, but for ${platform.…} in an argument, worked out on the Mac the app is opened on",
+    "docs/wrapp/value-expressions.md § \"The Mac\" - platform.arch is the Mac's own architecture; platform.macos is \"<major>.<minor>\"",
     "docs/execution-model.md § \"When a value is known\""
   ],
   "about": "An app built as for an x86_64 Mac on macOS 11.0 passes its program ${platform.arch} and ${platform.macos} as the Mac that opens it has them, alone and inside a word.",

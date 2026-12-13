@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/building/planning.md § \"The plan as JSON\"", "docs/wrappfile/instructions.md § \"ADD\"", "docs/isolation.md § \"Requests wrappa makes\""],
+  "cites": ["docs/building/planning.md § \"The plan as JSON\"", "docs/wrapp/instructions.md § \"ADD\"", "docs/isolation.md § \"Requests wrappa makes\""],
   "about": "A download's mirrors are listed among its options in the order they're tried, as written, and a pinned URL and its mirrors need no allowing.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}}

@@ -21,7 +21,7 @@ END
 
 A custom instruction whose handler is executable is a **code instruction**.
 
-This page says what an executable handler does and how a Wrappfile uses one.
+This page says what an executable handler does and how a `.wap` file uses one.
 How wrappa talks to it, message by message, is the
 [extension protocol](extension-protocol.md).
 
@@ -57,13 +57,13 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
   a Mac without it fails the plan, naming it.
 - **The path is read as `USE`'s is**: written out, never worked out from a
   value, and so is a code instruction's name, as its signature is asked
-  before the Wrappfile runs (one with `${…}` fails its line,
-  `not-written-out`); a relative one is in the Wrappfile's
+  before the `.wap` file runs (one with `${…}` fails its line,
+  `not-written-out`); a relative one is in the `.wap` file's
   folder (a module's own, in a module), and it's read only when allowed,
   pinned by `--checksum`, or inside an input's path
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)).
   `--checksum` is of the file's bytes for an executable, and the
-  [folder checksum](../wrappfile/instructions.md#add) for a bundle.
+  [folder checksum](../wrapp/instructions.md#add) for a bundle.
   A pinned one is copied into a folder of wrappa's own, the copy is
   checked against `--checksum`, and the copy is what runs, so a file
   swapped at the path after it's checked never runs. So a pinned script
@@ -99,7 +99,7 @@ REGISTER <extension point> [<options>]… [--checksum=sha256:<hash>] <path>
 
 ## When it's asked
 
-wrappa asks a handler at four times, the **phases**: when a Wrappfile is
+wrappa asks a handler at four times, the **phases**: when a `.wap` file is
 linted, when a build is planned, when it's built, and when the app is
 launched. What it's asked depends on its extension point:
 
@@ -116,7 +116,7 @@ launched. What it's asked depends on its extension point:
   Its work is done later, in a step, in a sandbox built from what it said it
   needs.
 - **A plan's answer is statements**: an **instruction statement** (`ADD`,
-  `RUN`, `TRIGGER`, …), planned as if written in the Wrappfile, or an
+  `RUN`, `TRIGGER`, …), planned as if written in the `.wap` file, or an
   **execute step**: a piece of the handler's own work, done when the step
   runs, with what it said it needs and the instructions it will call.
 - **A code instruction's [signature](../glossary.md#signature) is asked
@@ -136,7 +136,7 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 ```
 
 - **`<name>`** follows the rules for any custom instruction's name
-  ([wrappfile/instructions.md § "REGISTER INSTRUCTION"](../wrappfile/instructions.md#register-instruction)),
+  ([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions.md#register-instruction)),
   and it can be defined, and is used, wherever a block one can be.
 - **Its options and arguments are its own**: its signature declares them,
   and the instruction checks their values. An option it doesn't take, or a
@@ -145,12 +145,12 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 - **`--monitor-process=<signal>` is wrappa's**, handled and not passed on:
   as for a `RUN`, it [arms](../glossary.md#armed) a signal with parameters
   with the program the use runs, until that program ends
-  ([wrappfile/states-and-signals.md § "Arming a signal"](../wrappfile/states-and-signals.md#arming-a-signal)).
+  ([wrapp/states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)).
   Only a use with one execute step marked as the process takes it
   ([As a process](#as-a-process)); on any other, it fails the plan.
 - **It may return a [handle](../glossary.md#handle)**, which the line
   using it names with `AS`, as a block custom instruction's `RETURN` does
-  ([wrappfile/instructions.md § "RETURN"](../wrappfile/instructions.md#return)). Its
+  ([wrapp/instructions.md § "RETURN"](../wrapp/instructions.md#return)). Its
   signature gives the handle's kind, so a use is checked without planning
   (a process given to `--monitor-process` is an error), and its plan's
   answer says which of its statements makes it
@@ -164,7 +164,7 @@ written, with the protocol's `signature` action
 
 - **It's given only the name it's registered under**, and answers the
   same whatever it's used for: its
-  options and arguments in the [schema language](../wrappfile/types.md),
+  options and arguments in the [schema language](../wrapp/types.md),
   where it may be used, `build` and/or `launch` (`used-in`, as the kit's
   `usableIn` declares it), and the kind of handle it returns, if any.
   wrappa expands `used-in` to the contexts it may be written in: `build` to
@@ -187,7 +187,7 @@ The instruction is asked for the use's **statements**, each fully planned
 (`ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip
 SharedSupport/fonts/`), in order.
 
-- **Each statement is checked as if it were written in the Wrappfile**:
+- **Each statement is checked as if it were written in the `.wap` file**:
   isolation, `--checksum`, the stores it mounts. One that would fail, fails
   the plan, so `wrappa lint` catches it.
 - **An execute step says what its work needs** beyond the tree: files of the
@@ -200,7 +200,7 @@ SharedSupport/fonts/`), in order.
 
   ```text
   STAGE game FROM install
-    INSTALL-FONTS --fonts=["arial", "times"]    # Wrappfile:6
+    INSTALL-FONTS --fonts=["arial", "times"]    # app.wap:6
       › ADD --checksum=sha256:4c13… --unpack https://example.com/arial.zip SharedSupport/fonts/
       › ADD --checksum=sha256:9a1f… --unpack https://example.com/times.zip SharedSupport/fonts/
       › install-fonts: rewrite font table   reads /Library/Fonts/fonts.table
@@ -220,7 +220,7 @@ SharedSupport/fonts/`), in order.
   as if a `SET` for each were written after its statements. As for any `SET` in a
   build, each value is known when planning. This is how an instruction tells
   a path scheme about a new drive
-  ([wrappfile/states-and-signals.md](../wrappfile/states-and-signals.md)).
+  ([wrapp/states-and-signals.md](../wrapp/states-and-signals.md)).
   A use whose execute step is skipped, where there's no tree (a target's
   top level, a module's), sets nothing, as what it sets is what its step
   did
@@ -229,8 +229,8 @@ SharedSupport/fonts/`), in order.
 - **It names states as they're named where it was registered**, in what it's
   told and what it sets: a module's handler names its module's states by
   their short names (`drives`, not `wine::drives`), whatever the importer
-  called the module, and a handler the Wrappfile registered names a
-  module's as the Wrappfile does (`wine::drives`). So with the stores its
+  called the module, and a handler the `.wap` file registered names a
+  module's as the `.wap` file does (`wine::drives`). So with the stores its
   statements need: a module's handler names its module's by their short names
   (`store://gstreamer-build`), wherever it's used (clarified 2026-12-11),
   and a store its module doesn't have by its name where it's used, as a
@@ -239,7 +239,7 @@ SharedSupport/fonts/`), in order.
   its own module's states, even used in an importer's stage, as the module's
   instructions are how its states change; another's handler may only set
   the states it could `SET`
-  ([wrappfile/instructions.md § "SET"](../wrappfile/instructions.md#set)).
+  ([wrapp/instructions.md § "SET"](../wrapp/instructions.md#set)).
 - **It may declare [signals](../glossary.md#signal) of its own**, which its
   execute steps trigger while they run, to report progress: each a name and
   its data's schema. They're named as its states are: a module's handler
@@ -247,7 +247,7 @@ SharedSupport/fonts/`), in order.
   module's namespace (`steam::download`). They're in the plan, so a caller
   can follow them and `lint` checks each read of their data, and an `ON`
   may listen to them
-  ([wrappfile/states-and-signals.md § "A code instruction's signals"](../wrappfile/states-and-signals.md#a-code-instructions-signals)).
+  ([wrapp/states-and-signals.md § "A code instruction's signals"](../wrapp/states-and-signals.md#a-code-instructions-signals)).
 - **One whose statements are all instruction statements is expanded** into
   them, as a custom instruction's block is: each its own statement, layered as that
   instruction is (so an `ADD` among them keeps none), and it's never run when
@@ -428,7 +428,7 @@ the step (Wine's own services, serving the server) is handed to that
 process, by its work's
 [`belongs-to`](extension-protocol.md#belongs-to-a-started-processs-programs),
 so the `RUN`'s clean-up leaves it
-([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)).
+([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)).
 
 Its answers are planned, as all its asking is, so the plan shows what runs.
 A `START`'s command, or that of a `RUN` given a signal that takes its
@@ -451,7 +451,7 @@ REGISTER MOUNT-TYPE <name> [--checksum=sha256:<hash>] <path>
 - **Then, for each mount of it, for two lists of statements**: those that place
   it, before its step or at its `MOUNT`, and those that remove it, after
   its step, at its `UNMOUNT`, or wherever wrappa removes what's in place
-  ([wrappfile/processes-and-mounts.md § "What ends them"](../wrappfile/processes-and-mounts.md#what-ends-them)).
+  ([wrapp/processes-and-mounts.md § "What ends them"](../wrapp/processes-and-mounts.md#what-ends-them)).
   It's given the mount's settings, resolved, and what's alive, and answers
   with what its statements need (the folders they read, through wrappa's own
   mounts, and the stores they reach) and the paths in the tree they write.
@@ -491,9 +491,9 @@ REGISTER TOOL <name> [--checksum=sha256:<hash>] <path>
 A use run as a process is the handler's to run: a code instruction's use
 with `--monitor-process`, or a command a runner runs itself in a `START`
 or in a `RUN` given a signal that takes its process
-([wrappfile/processes-and-mounts.md](../wrappfile/processes-and-mounts.md)).
+([wrapp/processes-and-mounts.md](../wrapp/processes-and-mounts.md)).
 Its program [arms](../glossary.md#armed) the signals given it, as
-[states-and-signals.md § "Arming a signal"](../wrappfile/states-and-signals.md#arming-a-signal)
+[states-and-signals.md § "Arming a signal"](../wrapp/states-and-signals.md#arming-a-signal)
 says.
 
 - **It's told so when it's planned**, with the name a `START` gives it with
@@ -503,7 +503,7 @@ says.
   process.
 - **Its work says which program it started**, its path and process id, as
   soon as it has, which fills in the process's `path`, `dir` and `name`
-  ([wrappfile/states-and-signals.md § "Watching a process"](../wrappfile/states-and-signals.md#watching-a-process)).
+  ([wrapp/states-and-signals.md § "Watching a process"](../wrapp/states-and-signals.md#watching-a-process)).
   Work that ends without saying so fails the step.
 - **Its standard output and standard error are the process's `stdout` and
   `stderr`**, and so its `output`, as above: the protocol has a descriptor
@@ -564,10 +564,10 @@ without asking.
   through a custom instruction's block, or by another code instruction's
   statement or call, however deep. The error names the chain that reached it
   (`LAUNCH` › `SETUP` › `ADD`;
-  [wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+  [wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
 - **wrappa's own** follow the same rule, and which of them a launch may run
   is listed with the `LAUNCH` block
-  ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+  ([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
   None of wrappa's own is launch-only.
 - **One that can be used in both may do different things in each**: declare
   other statements or needs at launch (writing to a store's folder, as the app
@@ -590,7 +590,7 @@ The same for its statements and its calls:
 
 ## In a launch
 
-In a [`LAUNCH` block](../wrappfile/instructions.md#the-block-form), a code
+In a [`LAUNCH` block](../wrapp/instructions.md#the-block-form), a code
 instruction's statements run when the app is opened, by the app's launcher.
 
 - **It isn't planned again.** Its use was planned when the app was built,

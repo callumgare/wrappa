@@ -1,6 +1,0 @@
-USE ./modules/drives.wrappfile
-APP --default-id=com.example.mount-type-collide-bind
-MOUNT type=bind,source=extra,target=SharedSupport/shared AS extra
-RUN --mount=type=drives::drive,letter=f,source=discs/disc-1 /usr/bin/true
-UNMOUNT extra
-LAUNCH /usr/bin/true

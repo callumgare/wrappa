@@ -1,0 +1,7 @@
+USE rosetta
+USE ./modules/x86-tools.wap
+APP --default-id=com.example.rosetta-plan-module-top-level
+RUN /usr/bin/true
+LAUNCH
+  ROSETTA::REQUIRE
+END

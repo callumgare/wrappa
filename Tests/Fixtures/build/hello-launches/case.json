@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\"",
-    "docs/wrappfile/instructions.md § \"LAUNCH\"",
+    "docs/wrapp/instructions.md § \"APP\"",
+    "docs/wrapp/instructions.md § \"LAUNCH\"",
     "docs/app-runtime.md § \"Launching\"",
     "docs/building/planning.md § \"Its schema\"",
     "docs/cli.md § \"wrappa build\""

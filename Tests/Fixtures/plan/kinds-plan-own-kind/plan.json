@@ -14,19 +14,19 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 800}, "x", {"read": 600}, " ", {"read": "Drift"}]}],
-          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+          "at": {"file": "app.wap", "line": 11, "via": ["SHOW"]}
         },
         {"keyword": "SHOW", "when": "planned"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 1280}, "x", {"read": 720}, " ", {"read": "Big"}]}],
-          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+          "at": {"file": "app.wap", "line": 11, "via": ["SHOW"]}
         },
         {"keyword": "SHOW", "when": "planned"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": 320}, "x", {"read": 600}, " ", {"read": "Drift"}]}],
-          "at": {"file": "Wrappfile", "line": 11, "via": ["SHOW"]}
+          "at": {"file": "app.wap", "line": 11, "via": ["SHOW"]}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

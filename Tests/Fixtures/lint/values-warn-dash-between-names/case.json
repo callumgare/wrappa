@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Expressions\"",
+    "docs/wrapp/value-expressions.md § \"Expressions\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "Names keep their dashes, so state.total-state.done is one name, undeclared here, and lint warns about the - without spaces.",

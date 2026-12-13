@@ -1,11 +1,11 @@
-/// The Wrappfile parser: text to a lossless syntax tree of generic nodes.
+/// The `.wap` file parser: text to a lossless syntax tree of generic nodes.
 ///
 /// A hand-written recursive-descent parser, which knows nothing about any instruction but
 /// what a signature lookup tells it of each line's shape, and carries on after a problem
 /// to report the next. See docs/implementation-notes.md § "The parser and the planner"
-/// and docs/wrappfile/syntax.md.
+/// and docs/wrapp/syntax.md.
 public enum Parser {
-  /// Parses a Wrappfile's text. It never fails: what can't be read is in the tree's
+  /// Parses a `.wap` file's text. It never fails: what can't be read is in the tree's
   /// `problems`, and the rest of the file is still parsed.
   ///
   /// - Parameters:
@@ -117,7 +117,7 @@ struct ParseState {
 
   /// Reads one line that's a node, or `END`, or a closing line of an open body.
   ///
-  /// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
+  /// See docs/wrapp/blocks-and-scope.md § "Ending a block".
   private mutating func parseLine() {
     let words = roughWords()
     let closingKeyword = signatures.closingLine(words)

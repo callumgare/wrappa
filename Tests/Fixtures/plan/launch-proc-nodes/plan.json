@@ -1,9 +1,9 @@
 {"launch": {"signals": [], "statements": [
-  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 5"]}], "as": "server", "programs": [{"name": "/bin/sleep", "path": "/bin/sleep"}], "alive": {"$absent": true}, "at": {"file": "Wrappfile", "line": 4, "column": 3}},
-  {"keyword": "RUN", "alive": {"$absent": true}, "at": {"file": "Wrappfile", "line": 5, "column": 3}},
-  {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 6, "column": 3}},
-  {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 7, "column": 3}},
-  {"keyword": "START", "as": "writer", "at": {"file": "Wrappfile", "line": 8, "column": 3}},
-  {"keyword": "WAIT", "at": {"file": "Wrappfile", "line": 9, "column": 3}},
-  {"keyword": "START", "as": null, "at": {"file": "Wrappfile", "line": 10, "column": 3}}
+  {"keyword": "START", "arguments": [{"command": ["/bin/sleep 5"]}], "as": "server", "programs": [{"name": "/bin/sleep", "path": "/bin/sleep"}], "alive": {"$absent": true}, "at": {"file": "app.wap", "line": 4, "column": 3}},
+  {"keyword": "RUN", "alive": {"$absent": true}, "at": {"file": "app.wap", "line": 5, "column": 3}},
+  {"keyword": "STOP", "at": {"file": "app.wap", "line": 6, "column": 3}},
+  {"keyword": "STOP", "at": {"file": "app.wap", "line": 7, "column": 3}},
+  {"keyword": "START", "as": "writer", "at": {"file": "app.wap", "line": 8, "column": 3}},
+  {"keyword": "WAIT", "at": {"file": "app.wap", "line": 9, "column": 3}},
+  {"keyword": "START", "as": null, "at": {"file": "app.wap", "line": 10, "column": 3}}
 ]}}

@@ -4,7 +4,7 @@
     {
       "check": "rosetta-helper-missing",
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 9
       }
     }

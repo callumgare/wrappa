@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/executable-handlers.md § \"As a process\" - a command a runner runs itself in a START is a process; its standard output and standard error are the process's stdout and stderr, and so its output",
-    "docs/wrappfile/states-and-signals.md § \"Arming a signal\" - START --monitor-process arms a signal with the started process, while it's alive"
+    "docs/wrapp/states-and-signals.md § \"Arming a signal\" - START --monitor-process arms a signal with the started process, while it's alive"
   ],
   "about": "In a LAUNCH block, a START the wine runner runs as a process, given --monitor-process: a LOG on the process's output hears the line its work wrote, its ON runs while the process is alive.",
   "mac": {"arch": "arm64", "macos": "15.4"},

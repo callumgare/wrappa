@@ -1,4 +1,4 @@
-[{"when": {"action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}, "text": {"type": "string"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+[{"when": {"action": "signature", "name": "marker"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:app-relative-path"}, "text": {"type": "string"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
  {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "marker", "settings": {"target": "Resources/marker.txt", "text": "placed"}},
   "answer": {"place": [{"execute": {"write": "Resources/marker.txt", "text": "placed"}, "label": "place the marker", "needs": {}}],
              "remove": [{"execute": {"remove": "Resources/marker.txt"}, "label": "remove the marker", "needs": {}}],

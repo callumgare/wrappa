@@ -2,14 +2,14 @@ import Foundation
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// What a Wrappfile offers, read without its inputs: its targets, its inputs and the
+/// What a `.wap` file offers, read without its inputs: its targets, its inputs and the
 /// targets that may read each, and its signals with their data's schemas, so a caller can
 /// ask only for what a target reads (docs/swift-api.md § "Checking and planning").
 public struct Inspection: Sendable, Hashable {
   /// Each target: `nil` for the default build (when the top level has steps), then each
-  /// stage of the Wrappfile's own, in the order written.
+  /// stage of the `.wap` file's own, in the order written.
   public var targets: [String?]
-  /// Each `INPUT` the Wrappfile declares, in the order written.
+  /// Each `INPUT` the `.wap` file declares, in the order written.
   public var inputs: [Input]
   /// Each signal the targets declare, by name, with its data's schema, in the order first
   /// planned.
@@ -42,7 +42,7 @@ public struct Inspection: Sendable, Hashable {
 }
 
 extension Planner {
-  /// Parses and binds a Wrappfile, then plans each of its targets as `lint` does, with no
+  /// Parses and binds a `.wap` file, then plans each of its targets as `lint` does, with no
   /// inputs, noting the inputs each reaches and the signals it declares. Problems found
   /// parsing or binding are thrown; a target that fails to plan without its inputs still
   /// counts what it reached.
@@ -50,22 +50,14 @@ extension Planner {
     -> Inspection
   {
     let text: String
-    do {
-      text = try String(contentsOf: request.wrappfile, encoding: .utf8)
-    } catch {
-      throw PlanningFailed(
-        problems: [
-          Problem(
-            check: "file-missing",
-            message:
-              "can't read \(request.wrappfile.path(percentEncoded: false)): \(error.localizedDescription)",
-            location: nil)
-        ], warnings: [])
+    switch request.readFile() {
+    case .success(let read): text = read
+    case .failure(let problem): throw PlanningFailed(problems: [problem], warnings: [])
     }
     var given = request
     given.inputs = [:]
     given.target = nil
-    let program = await Program.load(request.wrappfile, text: text, request: request)
+    let program = await Program.load(request.file, text: text, request: request)
     var base = Planning(request: given, lint: true)
     base.prepare(program)
     if !base.problems.isEmpty {
@@ -99,10 +91,10 @@ extension Planner {
 }
 
 extension Planning {
-  /// The `INPUT`s the built Wrappfile declares, each once, with its kind and default,
+  /// The `INPUT`s the built `.wap` file declares, each once, with its kind and default,
   /// in the order written: at its top level, in its stages, in the plain blocks of
   /// either (an `IF`'s branches, a `LAYER-HINT`), and in its `REGISTER` blocks, where
-  /// it's declared in the stage using it (docs/wrappfile/input.md § "Declaring one").
+  /// it's declared in the stage using it (docs/wrapp/input.md § "Declaring one").
   mutating func declaredInputs() -> [Inspection.Input] {
     var found: [Inspection.Input] = []
     func walk(_ nodes: [Node]) -> [Node] {

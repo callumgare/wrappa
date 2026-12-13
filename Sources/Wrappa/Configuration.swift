@@ -7,7 +7,7 @@ import WrappaRuntime
 /// How a `Wrappa` is set up (docs/swift-api.md § "Configuring").
 public struct Configuration: Sendable {
   /// The core modules the program includes, each bringing those it uses: what a
-  /// Wrappfile's `USE <name>` may import (docs/swift-api.md § "Configuring").
+  /// `.wap` file's `USE <name>` may import (docs/swift-api.md § "Configuring").
   public var coreModules: [any CoreModule.Type]
   /// Where builds keep what they keep between builds.
   public var caches: Caches
@@ -35,7 +35,7 @@ public struct Configuration: Sendable {
   /// The account's home and the shared download cache, given rather than read: for tests.
   package var roots: Roots = .standard
   /// How often a build's watchers are looked at, in seconds: once a second
-  /// (docs/wrappfile/states-and-signals.md § "Signals"); tests look more often.
+  /// (docs/wrapp/states-and-signals.md § "Signals"); tests look more often.
   package var watchInterval: Double = 1
   /// What a core module's work is given in its environment at build besides its `PATH`:
   /// tests' stand-ins, such as `WRAPPA_TEST_ROSETTA`, which a debug build's core modules

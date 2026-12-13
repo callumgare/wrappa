@@ -40,7 +40,7 @@ struct FixtureSequence {
       return
     }
     let caseRequest = prepared.info["request"]?.replacing(placeholders)
-    // The handlers its Wrappfile registers, placed once for every build, and checked once
+    // The handlers its `.wap` file registers, placed once for every build, and checked once
     // the last has run (a rule's `times` counts across every build).
     let handlers = HandlerUses(prepared: prepared)
     try handlers.place()

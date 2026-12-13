@@ -10,17 +10,17 @@ import WrappaTestSupport
 /// - a case with a `make-archives.sh` or a `server` is copied to a folder of its own, and
 ///   its script run there (`/bin/sh`, `PATH=/usr/bin:/bin:/usr/sbin`) before planning;
 /// - a case with a `server` gets a `FixtureHTTPServer` serving the copy, its origin put
-///   wherever `$SERVER` is written (the Wrappfile, `case.json`, the expected files), and
+///   wherever `$SERVER` is written (the `.wap` file, `case.json`, the expected files), and
 ///   its `server.routes` scripted.
 ///
-/// - a case that writes `$HELPER` (in its Wrappfile or `case.json`) is copied too, the
+/// - a case that writes `$HELPER` (in its `.wap` file or `case.json`) is copied too, the
 ///   path of `wrappa-test-helper`, as `swift test` built it, put in its place, and `$RUN`
 ///   replaced by an id of this run's, so the helper's tags (`--tag=<name>-$RUN`) are this
 ///   run's alone: another checkout testing at the same time never kills them;
-/// - a case that writes `$HANDLER` (in a Wrappfile, a `.wrappfile` or `case.json`), or
+/// - a case that writes `$HANDLER` (in a `.wap` file, a `.wap` or `case.json`), or
 ///   whose `case.json` has `replay` or `rules`, is copied too, `$HANDLER` replaced by the
 ///   path of `wrappa-test-handler` (Tests/Fixtures/README.md, under "Handlers in a
-///   Wrappfile"); the runner places the replays and rules in the copy.
+///   `.wap` file"); the runner places the replays and rules in the copy.
 ///
 /// Any other case is used where it is.
 final class PreparedFixture: @unchecked Sendable {
@@ -142,15 +142,15 @@ final class PreparedFixture: @unchecked Sendable {
     try textFiles(in: folder)
   }
 
-  /// The case's text files a placeholder may be written in: its Wrappfile, its JSON
-  /// files (but a server's), the Wrappfiles a sequence copies over the Wrappfile
-  /// (`Wrappfile-2`, …), and its modules and fmt's files (`.wrappfile`).
+  /// The case's text files a placeholder may be written in: its JSON files (but a
+  /// server's) and every `.wap` file: `app.wap`, those a sequence copies over it, its
+  /// modules and fmt's files.
   private static func textFiles(in folder: URL) throws -> [String] {
-    var names = ["Wrappfile"]
+    var names: [String] = []
     let enumerator = FileManager.default.enumerator(atPath: folder.path(percentEncoded: false))
     while let name = enumerator?.nextObject() as? String {
       if name.hasSuffix(".json") && !name.hasPrefix("server/") { names.append(name) }
-      if name.hasPrefix("Wrappfile-") || name.hasSuffix(".wrappfile") { names.append(name) }
+      if name.hasSuffix(".wap") { names.append(name) }
     }
     return names.filter {
       FileManager.default.fileExists(atPath: folder.appending(path: $0).path(percentEncoded: false))

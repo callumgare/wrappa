@@ -5,7 +5,7 @@ import WrappaPlanner
 import WrappaSyntax
 
 /// What arms a watcher, and so what disarms it
-/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "Arming a signal").
 enum ArmOwner: Hashable, Sendable {
   /// A top-level signal's, or `ON`'s: the whole build.
   case build
@@ -37,7 +37,7 @@ struct SignalFailure: Error, Sendable {
 
 /// One build's signals as it runs: its watchers, polled, the triggers they find heard by
 /// each `ON` listening, in order, one trigger at a time, and the steps waiting for one
-/// (docs/wrappfile/states-and-signals.md § "Signals").
+/// (docs/wrapp/states-and-signals.md § "Signals").
 ///
 /// It's serial: a trigger reaches every listening `ON`, in the order written, before the
 /// next is handled, and what an `ON` triggers is queued behind it, never handled inside
@@ -95,7 +95,7 @@ actor SignalBus {
   }
 
   /// Reports a statement of an `ON`'s body as it runs
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   let reportStatement: (@Sendable (PlannedStatement) -> Void)?
 
   init(
@@ -153,7 +153,7 @@ actor SignalBus {
   }
 
   /// A step has ended: every watcher read again, its own a last time, then disarmed
-  /// (docs/wrappfile/states-and-signals.md § "Watching a process" - a step ends only once
+  /// (docs/wrapp/states-and-signals.md § "Watching a process" - a step ends only once
   /// its signals' `ON`s are done).
   func stepFinished(_ number: Int) {
     if stepRunning == number { stepRunning = nil }
@@ -187,7 +187,7 @@ actor SignalBus {
 
   /// A started process has ended: what's armed with it is read a last time and disarmed,
   /// and its `--fail-when` no longer fails the build
-  /// (docs/wrappfile/states-and-signals.md § "Arming a signal" - armed while it's alive).
+  /// (docs/wrapp/states-and-signals.md § "Arming a signal" - armed while it's alive).
   func processEnded(_ process: MonitoredProcess) {
     guard !closed else { return }
     poll(finalFor: .process(process.pid))
@@ -292,7 +292,7 @@ actor SignalBus {
   /// Hands on the triggers queued, each to everything waiting for it, then to every `ON`
   /// listening, before the next. More than the plan's limit of triggers coming from one
   /// moment, as an `ON` triggering a signal it hears makes, fails the build, naming the
-  /// signals (docs/wrappfile/states-and-signals.md § "Signals" - triggers without end).
+  /// signals (docs/wrapp/states-and-signals.md § "Signals" - triggers without end).
   func drain() {
     var counts: [Int: Int] = [:]
     var looping: [Int: Set<String>] = [:]
@@ -322,7 +322,7 @@ actor SignalBus {
 
   func deliver(_ key: String, _ data: JSONValue, lasting: Bool) {
     if !lasting, let signal = signals[key] { report(signal.name, data) }
-    // docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while" - each
+    // docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each
     // trigger of one of its signals restarts the count; and each wait for it ends.
     watchers.heard(key, data)
     // --ready-when and --fail-when arm it until its first trigger.

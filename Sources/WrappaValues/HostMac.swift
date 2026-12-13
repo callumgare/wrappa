@@ -2,7 +2,7 @@ import Darwin
 import Foundation
 
 /// The Mac this process runs on, as `${platform.…}` reads it
-/// (docs/wrappfile/value-expressions.md § "The Mac").
+/// (docs/wrapp/value-expressions.md § "The Mac").
 package enum HostMac {
   /// `"arm64"` or `"x86_64"`: the Mac's own architecture, not the process's, so an Apple
   /// silicon Mac is `"arm64"` even to a process running under Rosetta.

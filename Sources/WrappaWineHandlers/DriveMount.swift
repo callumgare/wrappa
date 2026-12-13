@@ -12,7 +12,7 @@ struct DriveMount: WrappaMountType {
 
   @Option(name: "letter") var letter: String
   @Option(name: "source", repeating: .text(.hostRelativePath)) var source: [String]
-  @Option(name: "path", kind: .text(.wrappRelativePath)) var path: String?
+  @Option(name: "path", kind: .text(.appRelativePath)) var path: String?
   @Option(name: "cdrom") var cdrom = false
   @Option(name: "label") var label: String?
   @Option(name: "serial") var serial: String?

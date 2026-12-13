@@ -17,7 +17,7 @@ import WrappaTestSupport
     let contents = root.appending(path: "App.app/Contents", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(
       at: contents.appending(path: "Resources/saves"), withIntermediateDirectories: true)
-    var handling = PlannedHandling(point: .mountType, by: "Wrappfile:1", handler: nil, steps: [])
+    var handling = PlannedHandling(point: .mountType, by: "app.wap:1", handler: nil, steps: [])
     handling.typeName = "swap"
     handling.replacesTarget = true
     handling.writes = ["Resources/saves"]
@@ -55,10 +55,10 @@ import WrappaTestSupport
     RUN --mount=type=observer,target=Resources/observer \\
         --mount=type=swap,target=Resources/saves echo running && sleep 300
     LAUNCH /usr/bin/true
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")
     try """
-    [{"when": {"action": "signature"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": true}}},
+    [{"when": {"action": "signature"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:app-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": true}}},
      {"when": {"action": "describe", "name": "observer"},
       "answer": {"place": [], "remove": [{"execute": {"observe": "Resources"}, "needs": {}}], "writes": ["Resources/observer"]}},
      {"when": {"action": "describe", "name": "swap"},
@@ -78,7 +78,7 @@ import WrappaTestSupport
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
-    var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))
 

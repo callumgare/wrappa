@@ -1,4 +1,4 @@
 {"code": "problems", "problems": [
-  {"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 3}},
-  {"check": "path-not-allowed", "at": {"file": "Wrappfile", "line": 4}}
+  {"check": "request-not-allowed", "at": {"file": "app.wap", "line": 3}},
+  {"check": "path-not-allowed", "at": {"file": "app.wap", "line": 4}}
 ]}

@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 
-/// Kinds as a Wrappfile writes them, read into the schema language's JSON form
-/// (docs/wrappfile/types.md § "Kinds", § "The JSON form").
+/// Kinds as a `.wap` file writes them, read into the schema language's JSON form
+/// (docs/wrapp/types.md § "Kinds", § "The JSON form").
 package enum Kinds {
   /// What `--kind=<name>` (or `--of=<name>`) names, or why it names nothing.
   package enum Named: Equatable {
@@ -30,14 +30,14 @@ package enum Kinds {
     }
   }
 
-  /// The kinds a Wrappfile can name, for a message.
+  /// The kinds a `.wap` file can name, for a message.
   package static let names =
     ["text", "number", "integer", "bool", "list", "object", "any"]
     + Schema.Meaning.allCases.map(\.rawValue) + Schema.HandleKind.allCases.map(\.rawValue)
 
   /// A word written out, read by its slot's kind: text for a slot of text or of text with
   /// a meaning; JSON otherwise, and text for a slot of kind `any` when it isn't JSON
-  /// (docs/wrappfile/types.md § "A value in a word"). A word that isn't JSON, for a slot
+  /// (docs/wrapp/types.md § "A value in a word"). A word that isn't JSON, for a slot
   /// of another kind, is text, which the slot's kind then refuses.
   package static func read(_ text: String, as schema: Schema) -> JSONValue {
     if schema.takesText { return .string(text) }
@@ -48,7 +48,7 @@ package enum Kinds {
 
   /// The kind a `STATE` or `CONST` without `--kind` takes from its value, or nil when the
   /// value says nothing: `null`, an empty list, or one whose items differ in kind, and
-  /// any value holding one (docs/wrappfile/types.md § "A state's or constant's kind").
+  /// any value holding one (docs/wrapp/types.md § "A state's or constant's kind").
   package static func inferred(from value: JSONValue) -> Schema? {
     switch value {
     case .null: return nil

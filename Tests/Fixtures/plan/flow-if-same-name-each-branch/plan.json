@@ -9,7 +9,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "wine-x86", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 7, "column": 1}
+          "at": {"file": "app.wap", "line": 7, "column": 1}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

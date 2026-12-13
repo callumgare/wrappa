@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"How a lock is held\" - a store shared by key has a lock shared by key: --exclusive=<lock> naming a LOCK shared by app-bundle-id on such a store fails the plan, and lint",
-    "docs/wrappfile/instructions.md § \"LOCK\" - a store shared by key can't name one shared by app-bundle-id: it fails the plan, and lint"
+    "docs/wrapp/stores.md § \"How a lock is held\" - a store shared by key has a lock shared by key: --exclusive=<lock> naming a LOCK shared by app-bundle-id on such a store fails the plan, and lint",
+    "docs/wrapp/instructions.md § \"LOCK\" - a store shared by key can't name one shared by app-bundle-id: it fails the plan, and lint"
   ],
   "about": "lint fails a store shared by key whose --exclusive names a LOCK shared by app-bundle-id, at the store's line; one naming a LOCK shared by key, and a store shared by app naming a LOCK shared by key, pass.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

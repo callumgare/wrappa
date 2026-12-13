@@ -1,7 +1,7 @@
 {
   "exit-status": 0,
   "files": {
-    "$HOME/error.txt": {"type": "file", "contents": {"$matches": "^Wrappfile:10\\n.*ended by itself"}},
+    "$HOME/error.txt": {"type": "file", "contents": {"$matches": "^app.wap:10\\n.*ended by itself"}},
     "$HOME/skipped.txt": {"$absent": true},
     "$HOME/after.txt": {"type": "file"}
   }

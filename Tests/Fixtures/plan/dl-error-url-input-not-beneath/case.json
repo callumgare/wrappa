@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/input.md § \"What it allows\"", "docs/isolation.md § \"Requests wrappa makes\""],
+  "cites": ["docs/wrapp/input.md § \"What it allows\"", "docs/isolation.md § \"Requests wrappa makes\""],
   "about": "https://example.com/a/b/../c.txt resolves out from under the url input's URL, so isn't allowed.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {"base": "https://example.com/a/b"}}

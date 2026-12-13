@@ -1,8 +1,8 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-// Blocks and control: each keyword's synopsis in docs/wrappfile/instructions.md, and
-// where it's written, docs/wrappfile/blocks-and-scope.md § "Contexts", as data.
+// Blocks and control: each keyword's synopsis in docs/wrapp/instructions.md, and
+// where it's written, docs/wrapp/blocks-and-scope.md § "Contexts", as data.
 
 extension Keyword {
   /// Where an instruction is: what a stage holds, a build's end, a launch and its `ON`s.

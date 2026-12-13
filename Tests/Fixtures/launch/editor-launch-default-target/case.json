@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER EDITOR\" - in a LAUNCH block, an EDIT with no target is given the editor's default target all the same, a path in the app as registered, which launch-writes-app doesn't apply to: the editor, told the use is in a launch, places the change outside the app where its module says",
-    "docs/wrappfile/instructions.md § \"EDIT\" - an editor's default target (a module's, when the EDIT names none) is the editor's to place, as its module says",
+    "docs/wrapp/instructions.md § \"EDIT\" - an editor's default target (a module's, when the EDIT names none) is the editor's to place, as its module says",
     "docs/extensions/executable-handlers.md § \"Editors\" - it's told where the EDIT is used, build or launch, and an editor that can is sent its work at launch as a code instruction is"
   ],
   "about": "In a LAUNCH block, an EDIT with no target is described with the editor's default target (SharedSupport/prefix) and used-in launch, with no launch-writes-app; the editor places the change in a store it needs, and at launch its work writes there.",

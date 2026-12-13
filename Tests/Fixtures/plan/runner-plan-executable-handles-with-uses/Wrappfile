@@ -1,4 +1,0 @@
-USE ./modules/wine.wrappfile
-APP --default-id=com.example.runner
-RUN --display-mode=640x480 --uses=osascript wine --until-window "C:\Drift\drift.exe"
-LAUNCH /usr/bin/true

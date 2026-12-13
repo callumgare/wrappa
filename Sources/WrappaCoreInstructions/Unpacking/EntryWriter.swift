@@ -6,7 +6,7 @@ import WrappaExtensionKit
 enum ArchivePath {
   /// An entry's path as its parts, `.` and empty parts taken out. Fails for an absolute
   /// path or one with `..` in it, naming the entry
-  /// (docs/wrappfile/instructions.md § "ADD" - an entry is never put outside `<dest>`).
+  /// (docs/wrapp/instructions.md § "ADD" - an entry is never put outside `<dest>`).
   static func parts(_ path: String, entry: String) throws -> [String] {
     if path.hasPrefix("/") {
       throw Refusal(

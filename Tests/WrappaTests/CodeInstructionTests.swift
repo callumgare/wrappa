@@ -5,14 +5,14 @@ import WrappaTestSupport
 @testable import Wrappa
 
 /// @see docs/swift-api.md § "Checking and planning" - inspect parses and binds a
-/// Wrappfile, asking code instructions for their signatures, so it takes access; its
+/// `.wap` file, asking code instructions for their signatures, so it takes access; its
 /// signals are each target's, planned as lint plans
 @Suite struct CodeInstructionInspectTests {
-  /// A folder holding a Wrappfile and the test handler in rules mode at `bin/fonts`.
-  static func folder(wrappfile: String, rules: String) throws -> URL {
+  /// A folder holding a `.wap` file and the test handler in rules mode at `bin/fonts`.
+  static func folder(wapFile: String, rules: String) throws -> URL {
     let folder = try temporaryFolder("inspect-code")
-    try wrappfile.write(
-      to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    try wapFile.write(
+      to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let handler = folder.appending(path: "bin/fonts")
     try FileManager.default.createDirectory(
       at: handler.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -30,11 +30,11 @@ import WrappaTestSupport
                  "signals": {"installed": {"type": "object", "properties": {"count": {"type": "integer"}}}}}}]
     """
 
-  /// docs/wrappfile/states-and-signals.md § "A code instruction's signals" - its
+  /// docs/wrapp/states-and-signals.md § "A code instruction's signals" - its
   /// describe answer lists the signals it may trigger, so a caller can follow them
   @Test func listsACodeInstructionsSignalsAndTheInputsItsUseReads() async throws {
     let folder = try Self.folder(
-      wrappfile: """
+      wapFile: """
         INPUT edition --default=cd
         REGISTER INSTRUCTION install-fonts bin/fonts
         APP --default-id=com.example.inspect-code
@@ -48,7 +48,7 @@ import WrappaTestSupport
       configuration: .init(caches: .isolated(at: folder.appending(path: "caches"))))
     var access = BuildRequest.Access()
     access.paths = [folder]
-    let found = try await wrappa.inspect(folder.appending(path: "Wrappfile"), access: access)
+    let found = try await wrappa.inspect(folder.appending(path: "app.wap"), access: access)
     await wrappa.endHandlers()
     #expect(found.unplanned.isEmpty, "\(found.unplanned)")
     #expect(found.inputs.first { $0.name == "edition" }?.readBy == ["game"])

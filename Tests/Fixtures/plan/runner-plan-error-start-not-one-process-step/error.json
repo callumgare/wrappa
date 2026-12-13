@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "not-one-process-step", "at": {"file": "Wrappfile", "line": 3}}]}
+{"code": "problems", "problems": [{"check": "not-one-process-step", "at": {"file": "app.wap", "line": 3}}]}

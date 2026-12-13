@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\" - each further --unpack unpacks what the one before it gave; each archive is unpacked by the newest unpacker that matches it: one the Wrappfile registered, and otherwise wrappa's own",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a step a handler takes part in has, in statement-started, handled-by"
+    "docs/wrapp/instructions.md § \"ADD\" - each further --unpack unpacks what the one before it gave; each archive is unpacked by the newest unpacker that matches it: one the .wap file registered, and otherwise wrappa's own",
+    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a step a handler takes part in has, in statement-started, handled-by"
   ],
   "about": "Two levels: wrappa's own takes Drift/inner.pak out of the tar.gz, and the registered .pak unpacker unpacks it into Resources/game/.",
   "mac": {

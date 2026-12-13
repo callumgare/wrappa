@@ -1,5 +1,0 @@
-USE ./modules/platform.wrappfile --account=alice
-APP --default-id=com.example.param-through-name
-RUN echo ${platform::const.greeting}
-RUN echo ${platform::param.account}
-LAUNCH /usr/bin/true

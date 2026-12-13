@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"TRIGGER\" - the signal's watcher must be ON MANUAL TRIGGER: TRIGGER given any other signal is an error",
-    "docs/wrappfile/states-and-signals.md § \"Declaring a signal\" - a TRIGGER naming any other signal is an error",
+    "docs/wrapp/instructions.md § \"TRIGGER\" - the signal's watcher must be ON MANUAL TRIGGER: TRIGGER given any other signal is an error",
+    "docs/wrapp/states-and-signals.md § \"Declaring a signal\" - a TRIGGER naming any other signal is an error",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "A TRIGGER of a LOG signal or a QUIET signal is an error; one of a MANUAL TRIGGER signal isn't.",

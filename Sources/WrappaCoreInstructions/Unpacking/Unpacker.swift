@@ -2,7 +2,7 @@ import CWrappaSystem
 import Foundation
 import WrappaExtensionKit
 
-/// wrappa's own unpackers (docs/wrappfile/instructions.md § "ADD" - `--unpack`): the
+/// wrappa's own unpackers (docs/wrapp/instructions.md § "ADD" - `--unpack`): the
 /// formats macOS unpacks itself, recognised from their contents, not their names.
 ///
 /// - zip (a self-extracting one too), 7z, RAR, cab, tar plain or compressed, cpio, xar

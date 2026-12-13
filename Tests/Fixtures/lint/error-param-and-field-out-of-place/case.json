@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Contexts\"",
-    "docs/wrappfile/instructions.md § \"PARAM\"",
-    "docs/wrappfile/instructions.md § \"FIELD\"",
+    "docs/wrapp/blocks-and-scope.md § \"Contexts\"",
+    "docs/wrapp/instructions.md § \"PARAM\"",
+    "docs/wrapp/instructions.md § \"FIELD\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A FIELD or PARAM in a stage, a PARAM after another node of a REGISTER INSTRUCTION block, and a FIELD in one, are each written where their context doesn't take them.",

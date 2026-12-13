@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaRuntime
 
 /// A store a step reaches, as the plan worked it out: its key, retention, sharing and
-/// lock (docs/wrappfile/stores.md § "Stores").
+/// lock (docs/wrapp/stores.md § "Stores").
 package struct BuildStore: Sendable, Hashable {
   package var key: String
   package var retention: StoreRetention
@@ -59,8 +59,8 @@ package struct KeptTypeMount: Sendable {
 
 /// What a build's steps share of stores and mounts: each store's folder, made once, each
 /// lock, taken once and held while a step or mount needs it, and the mounts a `MOUNT`
-/// placed (docs/wrappfile/stores.md § "How a lock is held",
-/// docs/wrappfile/processes-and-mounts.md § "What ends them").
+/// placed (docs/wrapp/stores.md § "How a lock is held",
+/// docs/wrapp/processes-and-mounts.md § "What ends them").
 package actor BuildMounts {
   package let roots: Roots
   /// The app being built: a store's app, and the lock's holder.
@@ -103,7 +103,7 @@ package actor BuildMounts {
 
   /// Opens a store for a step: its folder and link made, its lock taken if it has one,
   /// then `contents/` and `store.json` made or checked
-  /// (docs/wrappfile/stores.md § "How a lock is held" - to make or open a store). Returns
+  /// (docs/wrapp/stores.md § "How a lock is held" - to make or open a store). Returns
   /// the lock taken, for the caller to release.
   package func open(_ store: BuildStore) async throws -> (StoreLocation, StoreLockKey?) {
     let location: StoreLocation
@@ -223,7 +223,7 @@ package actor BuildMounts {
   /// One more use of the lock of each store a mount in place links to, for a process
   /// started now, whose sandbox lets it write there until it ends, however soon the
   /// mount goes: each is released when the process ends
-  /// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  /// (docs/wrapp/processes-and-mounts.md § "What ends them").
   package func holdLinkedLocks() -> [StoreLockKey] {
     let linked = (kept + Array(placed.values)).filter { $0.outside != nil }.compactMap(\.lock)
     for key in linked {
@@ -233,7 +233,7 @@ package actor BuildMounts {
   }
 
   /// Removes a mount: what's at its target, the folders made for it that are empty, and
-  /// its lock (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  /// its lock (docs/wrapp/processes-and-mounts.md § "What ends them").
   ///
   /// Each path is checked again first, as a step may have changed the tree since: a
   /// folder above the target replaced by a link leading out of the app
@@ -294,7 +294,7 @@ package actor BuildMounts {
   }
 }
 
-/// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's alive at a stage's
+/// docs/wrapp/processes-and-mounts.md § "What ends them" - what's alive at a stage's
 /// end, or everything alive when a step fails or the build is cancelled, is ended newest
 /// first, processes and mounts interleaved by when each came alive: a mount placed after a
 /// process started is removed before that process is stopped, so its remove steps see it

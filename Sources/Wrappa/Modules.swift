@@ -158,7 +158,7 @@ public struct Modules: Sendable {
     case .path(let url, let given):
       (file, access) = (url, given)
     }
-    var build = BuildRequest(wrappfile: file)
+    var build = BuildRequest(file: file)
     build.access = access
     return try await wrappa.handlers.operation { asking in
       let planning = try wrappa.planningRequest(build, handlers: asking)
@@ -227,7 +227,7 @@ struct ToolCommandLine {
       seen.insert(name)
       let schema = slot.repeats ? (slot.schema.items ?? .any) : slot.schema
       guard let value else {
-        // docs/wrappfile/types.md § "Booleans given bare" - one of kind bool given bare is true.
+        // docs/wrapp/types.md § "Booleans given bare" - one of kind bool given bare is true.
         guard schema.type == "boolean" else { throw refuse("--\(name) needs a value") }
         sent.append(["name": .string(name)])
         continue

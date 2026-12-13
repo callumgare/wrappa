@@ -3,9 +3,9 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // A launch's processes, signals, `ON`s and `EDIT`s, planned as nodes the launcher runs:
-// - docs/wrappfile/instructions.md § "The block form"
-// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/instructions.md § "The block form"
+// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
+// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 // - docs/building/planning.md § "Its schema"
 extension Planning {
   /// A launch's `RUN`, process, signal or `EDIT` node, planned; nil for another keyword.
@@ -34,7 +34,7 @@ extension Planning {
 
   /// `START` in a launch: its command as a `RUN`'s is, with its programs, its `AS` name,
   /// and no `alive`, as what's alive is known only as the launch runs
-  /// (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  /// (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   mutating func launchStart(_ node: BoundNode) async -> PlannedStep? {
     guard var step = await launchStep(node, "START") else { return nil }
     step.asName = node.syntax.asName?.literal.flatMap(planName)
@@ -55,7 +55,7 @@ extension Planning {
 
   /// The signals a launch's `RUN` or `START` names by `--monitor-process`, `--ready-when`,
   /// `--fail-when` or `--done-when`, each checked as a build's are: one given a process
-  /// takes one, first (docs/wrappfile/states-and-signals.md § "Arming a signal"). False
+  /// takes one, first (docs/wrapp/states-and-signals.md § "Arming a signal"). False
   /// when one's wrong, which is reported.
   mutating func checkLaunchStepSignals(
     _ keyword: String, _ options: [PlannedStep.Option], at location: SourceLocation
@@ -251,7 +251,7 @@ extension Planning {
       let planned = await watcher(written, WatcherScope())
       scope.reachedAllowed = allowed
       guard let planned else { return nil }
-      // docs/wrappfile/states-and-signals.md § "A trigger's data" - an inline watcher's
+      // docs/wrapp/states-and-signals.md § "A trigger's data" - an inline watcher's
       // data can't be read.
       if case .log(_, let pattern, true) = planned.kind, !Self.namedGroups(pattern).isEmpty {
         problems.append(
@@ -273,7 +273,7 @@ extension Planning {
   /// `ON` in a launch: what it listens to, its `--when` and `--latest`, and its body,
   /// which may hold anything a launch runs but an `ON`, planned as the launch's nodes; it
   /// listens from its line until the launch ends
-  /// (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   mutating func launchOn(_ node: BoundNode, _ keyword: Keyword) async -> PlannedStep? {
     let syntax = node.syntax
     if let held = holdLaunchOn(node, keyword) { return held }
@@ -311,7 +311,7 @@ extension Planning {
 
   /// `TRIGGER` in a launch: its signal by its name, and each field of its data as an
   /// option, tagged, defaults filled in, checked against the signal's fields as a build's
-  /// is (docs/wrappfile/instructions.md § "TRIGGER").
+  /// is (docs/wrapp/instructions.md § "TRIGGER").
   mutating func launchTrigger(_ node: BoundNode) -> PlannedStep? {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,

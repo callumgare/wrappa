@@ -13,7 +13,7 @@ extension Wrappa {
 }
 
 /// The stores on the Mac, found through the index of apps with stores and wrappa's own
-/// folders (docs/wrappfile/stores.md § "Where each lives", docs/cli.md § "wrappa store").
+/// folders (docs/wrapp/stores.md § "Where each lives", docs/cli.md § "wrappa store").
 public struct Stores: Sendable {
   package let roots: Roots
 
@@ -41,7 +41,7 @@ public struct Stores: Sendable {
     }
   }
 
-  /// Removes a key's store, as docs/wrappfile/stores.md § "How a lock is held" says: one
+  /// Removes a key's store, as docs/wrapp/stores.md § "How a lock is held" says: one
   /// whose lock is held is left alone, failing with `store-locked` and naming the holder;
   /// it doesn't wait. `retention` is needed only when a kept and a cache store have the
   /// key; missing then, or given otherwise, fails with `invalid-request`, as does a key

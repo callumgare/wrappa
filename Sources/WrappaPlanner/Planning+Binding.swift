@@ -5,7 +5,7 @@ import WrappaSyntax
 
 extension Planning {
   /// A bound node's use of its instruction: its options and arguments as binding read
-  /// them by their slots' kinds (docs/wrappfile/types.md § "A value in a word"), and paths
+  /// them by their slots' kinds (docs/wrapp/types.md § "A value in a word"), and paths
   /// written in full; with each option's and argument's location. Options its signature
   /// doesn't have (a command runner's, an editor's, a signal's fields) are left out, and
   /// returned, for the plan to refuse once the instruction has been asked.
@@ -32,7 +32,7 @@ extension Planning {
           continue
         }
         value = known
-        // docs/wrappfile/paths.md § "Where a path can have a scheme" - a mirror is read
+        // docs/wrapp/paths.md § "Where a path can have a scheme" - a mirror is read
         // from, as the URL it mirrors is.
         if let text = known.stringValue, [.url, .hostRelativePath].contains(schema.meaning) {
           guard let resolved = await schemePath(text, use: .source, at: option.location) else {
@@ -57,10 +57,10 @@ extension Planning {
       }
       var written = value
       if let text = value.stringValue,
-        let use: PathUse = [.wrappRelativePath, .anyPath].contains(schema.meaning)
+        let use: PathUse = [.appRelativePath, .anyPath].contains(schema.meaning)
           ? .app : schema.meaning == .hostRelativePath ? .source : nil
       {
-        // docs/wrappfile/paths.md § "Where a path can have a scheme" - an any-path as a
+        // docs/wrapp/paths.md § "Where a path can have a scheme" - an any-path as a
         // path in the app or the Mac's (EDIT's file).
         guard
           let resolved = await schemePath(

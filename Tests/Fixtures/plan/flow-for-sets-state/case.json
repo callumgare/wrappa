@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"FOR\" - it may SET a state, which changes one rather than declaring it",
-    "docs/wrappfile/states-and-signals.md § \"States\""
+    "docs/wrapp/instructions.md § \"FOR\" - it may SET a state, which changes one rather than declaring it",
+    "docs/wrapp/states-and-signals.md § \"States\""
   ],
   "about": "A FOR's body may SET a state, changing it on each pass: each step reads the state as the passes before it left it, and the step after the loop as the last pass did.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

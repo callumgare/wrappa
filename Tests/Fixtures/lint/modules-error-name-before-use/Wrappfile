@@ -1,5 +1,0 @@
-APP --default-id=com.example.hello
-RUN echo ${tools::const.bin}
-USE ./modules/tools.wrappfile
-RUN echo ${tools::const.bin}
-LAUNCH /usr/bin/true

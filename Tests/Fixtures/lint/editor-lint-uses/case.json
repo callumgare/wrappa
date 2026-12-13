@@ -4,7 +4,7 @@
     "docs/extensions/extension-points.md § \"Which one is used\" - one registered below a step never applies to it",
     "docs/extensions/executable-handlers.md § \"Editors\" - it checks what follows each option's =, and refuses what it can't read, in lint as in plan; describe is sent target, options in the order written, create, and context; an editor's requests carry no name",
     "docs/extensions/extension-protocol.md § \"The `lint` phase\" - lint sends an editor's describe in the lint phase for every use it finds; what isn't known yet is marked {\"unknown\": …}; context has only used-in, stage and folder; error fails lint at the use's line; unchecked: true is listed, and doesn't fail lint",
-    "docs/wrappfile/instructions.md § \"EDIT\" - an EDIT uses one editor; its target may be left out when the editor has a default target",
+    "docs/wrapp/instructions.md § \"EDIT\" - an EDIT uses one editor; its target may be left out when the editor has a default target",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "Without the input its target reads, lint asks each EDIT's editor in the lint phase: the module's registry editor with its default target, which passes; the yaml editor refusing one (refused) and answering unchecked for one whose target reads the input. An option registered only below its EDIT is unknown-option, one with no target and no default wrong-argument-count, and yaml with --ini two-editors.",

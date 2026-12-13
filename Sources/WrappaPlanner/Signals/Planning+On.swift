@@ -5,7 +5,7 @@ import WrappaValues
 // `ON` along the run order, and the records of those that hear moments as the build runs.
 extension Planning {
   /// An `ON` reached: it listens from here to its stage's end
-  /// (docs/wrappfile/instructions.md § "ON").
+  /// (docs/wrapp/instructions.md § "ON").
   mutating func planOn(_ node: BoundNode, _ keyword: Keyword) async {
     let syntax = node.syntax
     var listener = ActiveListener(
@@ -52,7 +52,7 @@ extension Planning {
 
   /// An `ON` with its watcher written in place: an unnamed signal with no parameters,
   /// armed from its line, whose data can't be read
-  /// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+  /// (docs/wrapp/states-and-signals.md § "Arming a signal").
   mutating func planInlineWatcher(_ listener: inout ActiveListener) async -> Bool {
     let syntax = listener.node.syntax
     guard
@@ -63,7 +63,7 @@ extension Planning {
     let planned = await watcher(written, WatcherScope())
     scope.reachedAllowed = allowed
     guard let planned else { return false }
-    // docs/wrappfile/states-and-signals.md § "A trigger's data" - an inline watcher's data
+    // docs/wrapp/states-and-signals.md § "A trigger's data" - an inline watcher's data
     // can't be read, so one that finds some is an error, suggesting a SIGNAL.
     if case .log(_, let pattern, true) = planned.kind, !Self.namedGroups(pattern).isEmpty {
       problems.append(
@@ -161,7 +161,7 @@ extension Planning {
                 location: condition.location))
           }
         }
-        // docs/wrappfile/states-and-signals.md § "The builder's events" - an ON's body's
+        // docs/wrapp/states-and-signals.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs, an IF with what it decided.
         let decision = IfDecision(
           statement: PlannedStatement(
@@ -207,7 +207,7 @@ extension Planning {
   }
 
   /// The listeners of a stage, or of the top levels (nil), stop listening at its end
-  /// (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   mutating func endListeners(of owner: StageKey?, all: Bool = false) {
     signals.active.removeAll { listener in
       guard all || listener.owner == owner else { return false }

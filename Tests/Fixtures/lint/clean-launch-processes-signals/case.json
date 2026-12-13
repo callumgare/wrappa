@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\" - its body is the launch context: RUN, START, STOP and WAIT, EDIT (of a file in a store), SET, ON, TRIGGER, TRY and the declarations CONST, STATE and SIGNAL",
-    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - in a LAUNCH block, anything a launch may run but an ON",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - a STOP of a process that isn't alive does nothing"
+    "docs/wrapp/instructions.md § \"The block form\" - its body is the launch context: RUN, START, STOP and WAIT, EDIT (of a file in a store), SET, ON, TRIGGER, TRY and the declarations CONST, STATE and SIGNAL",
+    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - in a LAUNCH block, anything a launch may run but an ON",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - a STOP of a process that isn't alive does nothing"
   ],
   "about": "A LAUNCH block with signals of its own and one from the top level, ONs whose bodies SET, TRY and TRIGGER, a started process watched by --monitor-process and an inline LOG on its output, --done-when, EDITs of a store's file both ways, a STOP repeated, WAIT and an unnamed START lints with no errors.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

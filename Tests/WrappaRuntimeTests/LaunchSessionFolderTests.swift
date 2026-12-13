@@ -6,7 +6,7 @@ import WrappaTestSupport
 
 @testable import WrappaRuntime
 
-/// @see docs/wrappfile/stores.md § "Where each lives" - a build's session stores are in wrappa's folder, a launch's in the app's
+/// @see docs/wrapp/stores.md § "Where each lives" - a build's session stores are in wrappa's folder, a launch's in the app's
 @Suite struct SessionPathTests {
   @Test func aBuildsSessionStoreIsInWrappasFolder() throws {
     let temporary = try TemporaryRoots()
@@ -34,7 +34,7 @@ import WrappaTestSupport
             path: "com.example.drift/sessions/\(session)/stores/scratch")))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - a session store with --exclusive on its own has no lock file
+  /// @see docs/wrapp/stores.md § "How a lock is held" - a session store with --exclusive on its own has no lock file
   @Test func aLaunchsSessionStoreWithItsOwnLockHasNoLockFile() throws {
     let temporary = try TemporaryRoots()
     let location = try StoreLocation(
@@ -54,7 +54,7 @@ import WrappaTestSupport
   }
 }
 
-/// @see docs/wrappfile/stores.md § "Where each lives" - a launch's session: its folder, $TMPDIR/<app id>/sessions/<session>/, holds session.lock, which the launcher holds with flock while the launch runs
+/// @see docs/wrapp/stores.md § "Where each lives" - a launch's session: its folder, $TMPDIR/<app id>/sessions/<session>/, holds session.lock, which the launcher holds with flock while the launch runs
 @Suite struct LaunchSessionFolderTests {
   func sessions(_ temporary: borrowing TemporaryRoots) -> URL {
     temporary.roots.temporary.appending(
@@ -94,7 +94,7 @@ import WrappaTestSupport
     #expect(exists(first.folder.appending(path: "session.lock")))
   }
 
-  /// @see docs/wrappfile/stores.md § "Where each lives" - it's removed when the launch ends, however it ends
+  /// @see docs/wrapp/stores.md § "Where each lives" - it's removed when the launch ends, however it ends
   @Test func removingItRemovesItsFolderAndStores() throws {
     let temporary = try TemporaryRoots()
     let session = try LaunchSessionFolder(app: "com.example.drift", roots: temporary.roots)
@@ -107,7 +107,7 @@ import WrappaTestSupport
     #expect(!exists(session.folder))
   }
 
-  /// @see docs/wrappfile/stores.md § "Where each lives" - one a launch couldn't remove is removed by the app's next launch, which removes each session folder whose session.lock no one holds before it makes its own
+  /// @see docs/wrapp/stores.md § "Where each lives" - one a launch couldn't remove is removed by the app's next launch, which removes each session folder whose session.lock no one holds before it makes its own
   @Test func itSweepsSessionsWhoseLockIsFreeAndLeavesHeldOnes() throws {
     let temporary = try TemporaryRoots()
     let manager = FileManager.default

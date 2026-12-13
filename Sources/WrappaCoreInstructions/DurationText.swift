@@ -1,6 +1,6 @@
 /// A duration as text, in Docker's format, which is Go's: numbers, decimals allowed, each
 /// followed by a unit, `ns`, `us` (or `µs`), `ms`, `s`, `m` or `h` (`30s`, `1h30m`)
-/// (docs/wrappfile/types.md § "Text with a meaning").
+/// (docs/wrapp/types.md § "Text with a meaning").
 package enum DurationText {
   /// The duration in seconds; nil for text that isn't one.
   package static func seconds(_ text: String) -> Double? {

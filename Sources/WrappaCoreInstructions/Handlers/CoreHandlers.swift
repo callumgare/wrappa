@@ -1,7 +1,7 @@
 import Foundation
 import WrappaExtensionKit
 
-/// A core module's handlers, compiled into wrappa: the module, the folder its Wrappfile
+/// A core module's handlers, compiled into wrappa: the module, the folder its `.wap` file
 /// registers them at (`./Handlers/`), wrappa's revision of that folder, and the kit types
 /// serving every registration there, told apart by provider and name as one program's
 /// are (docs/extensions/executable-handlers.md § "Registering one" - a core module's;
@@ -63,35 +63,35 @@ package struct CoreHandlerTable: Sendable {
   }
 }
 
-/// A core module as the planner reads it: its name, its Wrappfile's text, and its
+/// A core module as the planner reads it: its name, its `.wap` file's text, and its
 /// handlers (docs/modules/overview.md § "Core modules").
 package struct CoreModuleText: Sendable {
-  /// Where a core module's Wrappfile registers its handlers
+  /// Where a core module's `.wap` file registers its handlers
   /// (docs/extensions/executable-handlers.md § "Registering one").
   package static let handlersPath = "./Handlers/"
 
   package var name: String
-  package var wrappfile: String
+  package var fileText: String
   package var handlers: CoreHandlerSet
 
-  package init(name: String, wrappfile: String, handlers: CoreHandlerSet) {
+  package init(name: String, fileText: String, handlers: CoreHandlerSet) {
     self.name = name
-    self.wrappfile = wrappfile
+    self.fileText = fileText
     self.handlers = handlers
   }
 
-  /// The folder its Wrappfile is read as being in: no folder of the Mac's, so nothing in
+  /// The folder its `.wap` file is read as being in: no folder of the Mac's, so nothing in
   /// it is read from the Mac, and a `REGISTER` in it is known to be the module's.
   package static func folder(of module: String) -> URL {
     URL(fileURLWithPath: "/wrappa-core-modules/\(module)", isDirectory: true)
   }
 
-  /// Its Wrappfile, as it's read.
+  /// Its `.wap` file, as it's read.
   package var url: URL {
-    Self.folder(of: name).appending(path: "\(name).wrappfile")
+    Self.folder(of: name).appending(path: "\(name).wap")
   }
 
-  /// The core module whose Wrappfile is in `folder`, if it's one's.
+  /// The core module whose `.wap` file is in `folder`, if it's one's.
   package static func module(in folder: URL, of sets: [CoreHandlerSet]) -> CoreHandlerSet? {
     let path = folder.standardizedFileURL.path(percentEncoded: false)
     let trimmed = path.hasSuffix("/") ? String(path.dropLast()) : path

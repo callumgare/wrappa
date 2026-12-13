@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"The run order\" - a stage needed in two places runs at the first",
+    "docs/wrapp/states-and-signals.md § \"The run order\" - a stage needed in two places runs at the first",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "A stage added from twice is built once, at the first ADD, so the plan has it once and its SET runs once.",

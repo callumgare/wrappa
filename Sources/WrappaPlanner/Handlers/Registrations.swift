@@ -9,7 +9,7 @@ import WrappaSyntax
 /// § "REGISTER COMMAND-RUNNER").
 struct Registration {
   var point: PlannedHandling.Point
-  /// Named as the plan names it: `zstd:2`, `Wrappfile:4`
+  /// Named as the plan names it: `zstd:2`, `app.wap:4`
   /// (docs/extensions/extension-points.md § "Which one is used").
   var by: String
   /// Its place in the order registrations were reached: a higher one is newer.
@@ -302,7 +302,7 @@ extension Planning {
     return true
   }
 
-  /// A registration's name: a module's by the module's name and the line, the Wrappfile's
+  /// A registration's name: a module's by the module's name and the line, the `.wap` file's
   /// own by its file as the plan's `at` names it (docs/extensions/extension-points.md
   /// § "Which one is used").
   func registrationName(file: Int, line: Int) -> String {

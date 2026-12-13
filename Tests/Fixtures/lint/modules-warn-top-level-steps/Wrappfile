@@ -1,4 +1,0 @@
-USE ./modules/noisy.wrappfile
-APP --default-id=com.example.hello
-RUN echo main
-LAUNCH /usr/bin/true

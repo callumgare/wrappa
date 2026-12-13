@@ -1,0 +1,12 @@
+USE ./modules/net.wap
+APP --default-id=com.example.watchable-plan-launch
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL up ON NET::PORT-OPEN 8123
+  ON SIGNAL up
+    RUN echo "${signal.up.port}"
+  END
+  ON NET::PORT-OPEN 8124
+    RUN echo other
+  END
+END

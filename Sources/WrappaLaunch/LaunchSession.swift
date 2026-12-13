@@ -235,11 +235,11 @@ package actor LaunchSession {
     }
   }
 
-  /// docs/app-runtime.md § "The person's files" - `wrapp-settings/` is made at every
+  /// docs/app-runtime.md § "The person's files" - `app-settings/` is made at every
   /// launch, empty if it isn't there.
   private func makeSettingsFolder() throws(LaunchFailure) {
     let folder = settings.roots.applicationSupport.appending(
-      path: "\(settings.app.id)/wrapp-settings", directoryHint: .isDirectory)
+      path: "\(settings.app.id)/app-settings", directoryHint: .isDirectory)
     do {
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     } catch {
@@ -251,7 +251,7 @@ package actor LaunchSession {
   /// Whether the person has quit.
   var isQuitting: Bool { quitSignal != nil }
 
-  /// docs/wrappfile/stores.md § "Where each lives" - the launch's session folder, named by
+  /// docs/wrapp/stores.md § "Where each lives" - the launch's session folder, named by
   /// its id, the app's abandoned ones removed first.
   private func openSessionFolder() throws(LaunchFailure) -> LaunchSessionFolder {
     do {

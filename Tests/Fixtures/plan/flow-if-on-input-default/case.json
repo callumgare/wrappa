@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage",
+    "docs/wrapp/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage",
     "docs/execution-model.md § \"When a value is known\" - an input is known when planned"
   ],
   "about": "An IF on an input not given is decided from its default, here taking the ELSE.",

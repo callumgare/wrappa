@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A line ending in a \\ that's part of a word ends there, with a warning in case a continuation was meant; a lone \\ continues the line, with none.",

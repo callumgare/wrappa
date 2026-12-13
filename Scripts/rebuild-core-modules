@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Writes the Swift wrappa compiles its core modules into, from each module's folder: its
-# Wrappfile, <name>.wrappfile, and module.json, which names its handlers' target folder
+# <name>.wap and module.json, which names its handlers' target folder
 # ("handlers"), what else its revision covers ("revision-sources"), and optionally a
 # folder of files its handlers carry ("embed": {"folder", "into", "type"}: each file's
 # path, mode and bytes, written as the Swift enum "type" into the file "into", in the
@@ -15,7 +15,7 @@
 # Every module's handlers are listed in Sources/WrappaCoreModules/CoreModuleTable.swift,
 # which the launcher serves them from. A module's revision is a hash of Package.swift, its
 # folder, its handlers' folder and its revision-sources, each path and its contents, sorted
-# by path: what its handlers are compiled from and against, and how. Its Wrappfile must
+# by path: what its handlers are compiled from and against, and how. Its `.wap` file must
 # register every handler at ./Handlers/, with no --checksum. It's embedded as a raw string
 # with more #s than any run of # after a " or a \ in it, so nothing in it ends the string
 # or is an escape there. A generated file no module writes any more (a removed or renamed
@@ -76,7 +76,7 @@ fail() {
   exit 1
 }
 
-# The core modules a Wrappfile USEs: a USE's first word that isn't an option or a file.
+# The core modules a `.wap` file USEs: a USE's first word that isn't an option or a file.
 uses_of() {
   local line word
   { grep -E '^[[:space:]]*USE[[:space:]]' "$1" || true; } | while IFS= read -r line; do
@@ -132,8 +132,8 @@ generate() {
   for folder in Modules/*(N/) Tests/CoreModules/*(N/); do
     name=${folder:t}
     type=$(type_name $name)
-    file=$folder/$name.wrappfile
-    [[ -f $file ]] || fail "$folder has no $name.wrappfile"
+    file=$folder/$name.wap
+    [[ -f $file ]] || fail "$folder has no $name.wap"
     [[ -f $folder/module.json ]] || fail "$folder has no module.json"
     handlers=$(json_value $folder/module.json handlers)
     [[ -n $handlers && -d $handlers ]] || fail "$folder/module.json names no handlers folder"
@@ -180,10 +180,10 @@ generate() {
         print -r -- "  /// (docs/implementation-notes.md § \"Testing core modules\")."
         print -r -- "  @_spi(Testing) public enum $type: CoreModule {"
         print -r -- "    public static let source = CoreModuleSource("
-        print -r -- "      name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
+        print -r -- "      name: \"$name\", fileText: fileText, revision: \"$revision\","
         print -r -- "      handlers: ${type}Handlers.handlers, uses: [])"
         print
-        print -r -- "    static let wrappfile = $hashes\"\"\""
+        print -r -- "    static let fileText = $hashes\"\"\""
         cat $file
         print -r -- "\"\"\"$hashes"
         print -r -- "  }"
@@ -202,15 +202,15 @@ generate() {
         print
         print -r -- "/// The core module $name (docs/modules/$name.md)."
         print -r -- "public enum $type: CoreModule {"
-        print -r -- "  /// The module, as wrappa reads it: its Wrappfile, its handlers and the modules it uses."
+        print -r -- "  /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses."
         print -r -- "  public static let source = CoreModuleSource("
-        print -r -- "    name: \"$name\", wrappfile: wrappfile, revision: \"$revision\","
+        print -r -- "    name: \"$name\", fileText: fileText, revision: \"$revision\","
         print -r -- "    handlers: ${type}Handlers.handlers,"
         used=""
         for use in $uses; do used+="${used:+, }$(type_name $use).self"; done
         print -r -- "    uses: [$used])"
         print
-        print -r -- "  static let wrappfile = $hashes\"\"\""
+        print -r -- "  static let fileText = $hashes\"\"\""
         cat $file
         print -r -- "\"\"\"$hashes"
         print -r -- "}"

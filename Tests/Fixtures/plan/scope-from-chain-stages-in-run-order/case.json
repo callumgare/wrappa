@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/building/planning.md § \"Its schema\"",
-    "docs/wrappfile/states-and-signals.md § \"The run order\"",
-    "docs/wrappfile/instructions.md § \"STAGE\"",
+    "docs/wrapp/states-and-signals.md § \"The run order\"",
+    "docs/wrapp/instructions.md § \"STAGE\"",
     "docs/execution-model.md § \"With a target\""
   ],
   "about": "With a target, the stages are its FROM chain in run order, each from the one before, whatever order they're written in; the top level isn't among them, its step is skipped, and a stage nothing needs isn't built.",

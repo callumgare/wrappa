@@ -1,10 +1,10 @@
 # ``Wrappa``
 
-Check, plan and build Wrappfiles into macOS apps.
+Check, plan and build `.wap` files into macOS apps.
 
 ## Overview
 
-wrappa builds macOS `.app` bundles from Wrappfiles, a language shaped like a
+wrappa builds macOS `.app` bundles from `.wap` files, a language shaped like a
 Dockerfile. This module is the package's public API: what the `wrappa` CLI
 calls, and what an app that builds apps with wrappa (a *caller*, such as
 Second Chance) calls the same way. Every CLI command has its equivalent here.
@@ -14,13 +14,13 @@ import Wrappa
 import WrappaWine  // a core module, linked only by callers that use it
 
 let wrappa = try Wrappa(configuration: .init(coreModules: [Wine.self]))
-var request = BuildRequest(wrappfile: wrappfileURL)
+var request = BuildRequest(file: fileURL)
 request.destination = .init(appURL)
 let report = try await wrappa.lint(request)
 let app = try await wrappa.build(request) { event in print(event.kind) }
 ```
 
-The Wrappfile language, the runtime of the apps wrappa builds and the CLI
+The Wrapp language, the runtime of the apps wrappa builds and the CLI
 are documented on the rest of this site, and the shape of this API, call by
 call, in *The Swift API* (`docs/swift-api.md`).
 

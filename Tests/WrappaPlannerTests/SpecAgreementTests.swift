@@ -18,7 +18,7 @@ import WrappaTestSupport
   /// instructions.md, or its first word's (`ON SIGNAL` is in `ON`'s).
   static func documented() throws -> [(keyword: Keyword, section: DocSections.Section)] {
     let points = try DocSections(file: "extensions/extension-points.md")
-    let instructions = try DocSections(file: "wrappfile/instructions.md")
+    let instructions = try DocSections(file: "wrapp/instructions.md")
     return try KeywordTable.all.map { keyword in
       let first = keyword.words[0]
       let section = try #require(
@@ -35,7 +35,7 @@ import WrappaTestSupport
 
   @Test func everyOptionTheParserTakesIsDocumented() throws {
     let types = try String(
-      contentsOf: Repo.docs.appending(path: "wrappfile/types.md"), encoding: .utf8)
+      contentsOf: Repo.docs.appending(path: "wrapp/types.md"), encoding: .utf8)
     for (keyword, section) in try Self.documented() {
       for option in Self.options(keyword).sorted() {
         let documented =
@@ -62,7 +62,7 @@ import WrappaTestSupport
   }
 
   @Test func everyInstructionHeadingIsAKeyword() throws {
-    let instructions = try DocSections(file: "wrappfile/instructions.md")
+    let instructions = try DocSections(file: "wrapp/instructions.md")
     let headings = instructions.sections.filter {
       $0.level == 2 && $0.heading.allSatisfy { $0.isUppercase || $0 == "-" || $0 == " " }
     }

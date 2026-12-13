@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions.md § \"EDIT\""
   ],
   "about": "A binary property list stays binary, its other keys and their types kept.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

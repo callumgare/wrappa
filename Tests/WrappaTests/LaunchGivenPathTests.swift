@@ -5,13 +5,13 @@ import WrappaExtensionKit
 @testable import Wrappa
 
 /// A launch's value known only when reached, of a kind that holds a path, is tagged with
-/// the folder of the Wrappfile whose line gives it, which the launcher resolves its paths
+/// the folder of the `.wap` file whose line gives it, which the launcher resolves its paths
 /// against; one known when planned is resolved by the plan, and one of a kind with no path
 /// has no folder.
 /// @see docs/building/planning.md § "Its schema" - `folder`, with a value known only when
 /// reached of a kind that holds a path
 @Suite struct LaunchGivenPathTests {
-  /// The folder, links followed, as the planner reads the Wrappfile.
+  /// The folder, links followed, as the planner reads the `.wap` file.
   static func real(_ folder: URL) -> String {
     guard let real = realpath(folder.path(percentEncoded: false), nil) else { return "" }
     defer { free(real) }

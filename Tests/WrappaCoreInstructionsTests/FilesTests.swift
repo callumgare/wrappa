@@ -3,7 +3,7 @@ import Testing
 
 @testable import WrappaCoreInstructions
 
-/// @see docs/wrappfile/paths.md § "Paths without a scheme"
+/// @see docs/wrapp/paths.md § "Paths without a scheme"
 @Suite struct AppPathTests {
   @Test(arguments: [
     ("MacOS/tool", "MacOS/tool"), ("./Resources//game/", "Resources/game/"),
@@ -19,7 +19,7 @@ import Testing
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "ADD"
+/// @see docs/wrapp/instructions.md § "ADD"
 @Suite struct FileCopyTests {
   let root: URL
   let contents: URL

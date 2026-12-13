@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/syntax.md § "After `=`"
+/// @see docs/wrapp/syntax.md § "After `=`"
 @Suite struct AssignmentTests {
   @Test func aLoneEqualsStartsAnExpressionToTheLinesEnd() {
     let parsed = node("STATE foo --kind=object = {bar: 4}   # comment")
@@ -92,7 +92,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "What a signature tells the parser" - an expression rest
+/// @see docs/wrapp/syntax.md § "What a signature tells the parser" - an expression rest
 @Suite struct ExpressionRestTests {
   @Test func theRestIsAnExpression() {
     let tree = parse("IF \"a\" IN {a: 1}\nEND")

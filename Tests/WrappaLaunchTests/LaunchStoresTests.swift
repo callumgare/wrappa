@@ -14,7 +14,7 @@ import WrappaTestSupport
     #expect(LaunchStores.storeName(read: "state.mode") == nil)
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - the locks a step takes at once are taken in their keys' order, as are a launch's before its first step (by key, then sharing, `app-bundle-id` first)
+  /// @see docs/wrapp/stores.md § "How a lock is held" - the locks a step takes at once are taken in their keys' order, as are a launch's before its first step (by key, then sharing, `app-bundle-id` first)
   @Test func locksAreTakenOnceEachByKeyThenSharing() throws {
     let folder = try testFolder("launch-stores")
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -85,7 +85,7 @@ import WrappaTestSupport
     #expect(outcome == LaunchOutcome(exitStatus: 0, wasQuit: true))
     let kinds = app.ui.recorded.compactMap { $0["kind"]?.stringValue }
     #expect(kinds == ["finished"])
-    // docs/wrappfile/stores.md § "Where each lives" - its session folder is removed
+    // docs/wrapp/stores.md § "Where each lives" - its session folder is removed
     // however it ends.
     let sessions = settings.roots.temporary.appending(path: "com.example.session/sessions")
     let left =

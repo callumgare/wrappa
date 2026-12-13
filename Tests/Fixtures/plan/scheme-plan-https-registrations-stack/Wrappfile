@@ -1,7 +1,0 @@
-USE ./modules/signin.wrappfile
-REGISTER PATH-SCHEME https bin/own
-APP --default-id=com.example.scheme
-ADD --checksum=sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa https://cdn.own.example/a.zip Resources/
-ADD --checksum=sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb https://files.signin.example/b.zip Resources/
-ADD --checksum=sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc https://elsewhere.example/c.zip Resources/
-LAUNCH /usr/bin/true

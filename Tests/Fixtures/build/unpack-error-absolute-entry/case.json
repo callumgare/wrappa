@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
   "about": "An archive entry with an absolute path fails the step, naming the entry (and nothing is written there).",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}},

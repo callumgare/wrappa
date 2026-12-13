@@ -101,12 +101,12 @@ struct LaunchFixtureRun {
       data: Data(contentsOf: copy.appending(path: "case.json")))
   }
 
-  /// Every placeholder replaced in the case's Wrappfile, `launch.json` and JSON files.
+  /// Every placeholder replaced in the case's `.wap` file, `launch.json` and JSON files.
   static func replace(_ placeholders: [String: String], in folder: URL) throws {
     let ordered = placeholders.sorted { $0.key.count > $1.key.count }
     let names = try FileManager.default.contentsOfDirectory(
       atPath: folder.path(percentEncoded: false))
-    for name in names where name == "Wrappfile" || name.hasSuffix(".json") {
+    for name in names where name == "app.wap" || name.hasSuffix(".json") {
       let file = folder.appending(path: name)
       let text = try String(contentsOf: file, encoding: .utf8)
       try ordered.reduce(text) { $0.replacingOccurrences(of: $1.key, with: $1.value) }
@@ -114,7 +114,7 @@ struct LaunchFixtureRun {
     }
   }
 
-  /// The Mac's own architecture, not the test process's: docs/wrappfile/value-expressions.md
+  /// The Mac's own architecture, not the test process's: docs/wrapp/value-expressions.md
   /// § "The Mac".
   static var macArch: String {
     var value: Int32 = 0
@@ -136,7 +136,7 @@ struct LaunchFixtureRun {
   }
 
   /// `rules-script`'s handlers, each a rules script in the case's copy
-  /// (Tests/Fixtures/README.md, under "Handlers in a Wrappfile").
+  /// (Tests/Fixtures/README.md, under "Handlers in a `.wap` file").
   func placeHandlers() throws {
     guard case .object(let scripts)? = info["rules-script"] else { return }
     for case (let path, .string(let file)) in scripts {
@@ -145,14 +145,14 @@ struct LaunchFixtureRun {
     }
   }
 
-  /// `$WORK/Out/Built.app`: built from the case's Wrappfile, or made from its hand-written
+  /// `$WORK/Out/Built.app`: built from the case's `.wap` file, or made from its hand-written
   /// `launch.json` and `app/`, then given the debug-built launcher. Nil when the build
   /// failed, which is recorded.
   func makeApp() async throws -> URL? {
     let app = work.appending(path: "Out/Built.app", directoryHint: .isDirectory)
     let contents = app.appending(path: "Contents", directoryHint: .isDirectory)
     let manager = FileManager.default
-    if manager.fileExists(atPath: fixture.file("Wrappfile").path(percentEncoded: false)) {
+    if manager.fileExists(atPath: fixture.file("app.wap").path(percentEncoded: false)) {
       try placeHandlers()
       let roots = Roots(
         home: home, sharedDownloads: work.appending(path: "shared-downloads"),

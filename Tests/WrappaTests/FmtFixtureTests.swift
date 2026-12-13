@@ -4,22 +4,22 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// Spec-first cases for `wrappa fmt`: a Wrappfile as written, and as fmt writes it
+/// Spec-first cases for `wrappa fmt`: a `.wap` file as written, and as fmt writes it
 /// (Tests/Fixtures/fmt; each case cites its requirement).
 @Suite struct FmtFixtureTests {
   @Test(arguments: try readyFixtures(in: "fmt"))
   func formatsAsTheSpecSays(fixture original: FixtureCase) async throws {
-    try await Self.formatted(original, file: "input.wrappfile", expecting: "notes.json")
+    try await Self.formatted(original, file: "input.wap", expecting: "notes.json")
   }
 
   /// docs/cli.md § "The style" - a formatted file is left as it is.
   @Test(arguments: try readyFixtures(in: "fmt"))
   func leavesAFormattedFileAlone(fixture original: FixtureCase) async throws {
-    try await Self.formatted(original, file: "expected.wrappfile", expecting: "notes.json")
+    try await Self.formatted(original, file: "expected.wap", expecting: "notes.json")
   }
 
-  /// Formats one of the case's files and compares it with `expected.wrappfile`. A case
-  /// with a `request` (Tests/Fixtures/README.md, under "Handlers in a Wrappfile") runs in
+  /// Formats one of the case's files and compares it with `expected.wap`. A case
+  /// with a `request` (Tests/Fixtures/README.md, under "Handlers in a `.wap` file") runs in
   /// a copy, its handlers placed there, and is formatted as the file at its path, with the
   /// request's `allow-paths` as `--allow-path`, so a relative path in it reads from the
   /// copy. Its notes are `notes.json`'s, as a subset (`[{"check", "at": {"line"}}]`), or
@@ -44,7 +44,7 @@ import WrappaTestSupport
       formatted = try await wrappa.format(try fixture.text(file))
     }
     await wrappa.endHandlers()
-    let expected = try fixture.text("expected.wrappfile")
+    let expected = try fixture.text("expected.wap")
     #expect(formatted.text == expected, "\n\(formatted.text)")
     let notes = WrappaTestSupport.JSONValue.array(
       formatted.notes.map(LintFixtureTests.diagnostic))

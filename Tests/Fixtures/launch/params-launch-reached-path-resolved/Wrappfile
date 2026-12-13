@@ -1,7 +1,0 @@
-USE ./modules/tools.wrappfile
-APP --default-id=com.example.launch-params-reached-path-resolved
-RUN true
-LAUNCH
-  STATE dir = "rel"
-  TOOLS::RECORD "${state.dir}/d"
-END

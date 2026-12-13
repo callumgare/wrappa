@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"Known when planning\" - a STOP of one not alive there (never started, or already ended) fails the plan",
-    "docs/wrappfile/instructions.md § \"STOP\" - in a build, a STOP of a process not alive there fails the plan"
+    "docs/wrapp/processes-and-mounts.md § \"Known when planning\" - a STOP of one not alive there (never started, or already ended) fails the plan",
+    "docs/wrapp/instructions.md § \"STOP\" - in a build, a STOP of a process not alive there fails the plan"
   ],
   "about": "On Apple silicon the IF stops the process, so the STOP after it finds nothing alive and fails the plan, naming its line.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

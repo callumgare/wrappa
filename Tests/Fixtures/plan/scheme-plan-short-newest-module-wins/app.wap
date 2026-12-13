@@ -1,0 +1,6 @@
+USE ./modules/alpha.wap
+USE ./modules/beta.wap
+APP --default-id=com.example.scheme
+ADD x.txt "C:\one.txt"
+ADD x.txt "alpha://C:\two.txt"
+LAUNCH /usr/bin/true

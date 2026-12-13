@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - type=bind: a file or folder of the Mac's, cloned in: one the build may read",
+    "docs/wrapp/instructions.md § \"RUN\" - type=bind: a file or folder of the Mac's, cloned in: one the build may read",
     "docs/isolation.md § \"Paths outside the app\" - it is inside a path an input gives"
   ],
   "about": "A bind mount's source may be an absolute folder of the Mac's that the build may read, here an input's path: the whole folder is cloned in at the target while the step runs, and removed after.",

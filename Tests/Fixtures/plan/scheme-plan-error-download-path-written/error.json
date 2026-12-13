@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"at": {"file": "Wrappfile", "line": 5}}], "message-contains": ["ftp://files.example.com/x.txt"]}
+{"code": "problems", "problems": [{"at": {"file": "app.wap", "line": 5}}], "message-contains": ["ftp://files.example.com/x.txt"]}

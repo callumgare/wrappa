@@ -46,7 +46,7 @@ struct HandlerAskCase {
     let fixture = prepared.fixture
     let copy = fixture.folder
     let info = prepared.info
-    // `$HANDLER` is for the Wrappfile cases M5b on add, replaced in their files.
+    // `$HANDLER` is for the `.wap` file cases M5b on add, replaced in their files.
     let placeholders = fixture.placeholders
     try placeReplays(info, in: copy)
     if case .object(let beside)? = info["beside"] {

@@ -6,7 +6,7 @@
     {
       "name": null,
       "statements": [
-        {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "options": [], "arguments": [], "body": null, "decided": null, "result": null, "at": {"file": "Wrappfile", "line": 1, "column": 1}},
+        {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "options": [], "arguments": [], "body": null, "decided": null, "result": null, "at": {"file": "app.wap", "line": 1, "column": 1}},
         {"keyword": "INPUT", "when": "planned", "number": null, "result": "standard", "at": {"line": 2}},
         {"keyword": "CONST", "when": "planned", "result": null, "at": {"line": 3}},
         {"keyword": "STATE", "when": "planned", "at": {"line": 4}},

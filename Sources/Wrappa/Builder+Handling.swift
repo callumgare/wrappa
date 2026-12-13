@@ -280,7 +280,7 @@ extension Builder {
   }
 
   /// What a step may reach: the build's rules, and what its inputs name
-  /// (docs/wrappfile/input.md § "What it allows").
+  /// (docs/wrapp/input.md § "What it allows").
   func stepAccess() throws -> Access {
     var access = try wrappa.planningRequest(request).access
     access.paths += plan.inputAccess.paths

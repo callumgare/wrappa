@@ -12,8 +12,8 @@ struct ExpressionKey: Hashable {
   }
 }
 
-// Working values out while planning: docs/wrappfile/value-expressions.md, and
-// docs/wrappfile/types.md § "A value in a word".
+// Working values out while planning: docs/wrapp/value-expressions.md, and
+// docs/wrapp/types.md § "A value in a word".
 extension Planning {
   /// An expression parsed: nil when it doesn't parse, which is reported once.
   mutating func parsed(_ expression: Expression) -> ValueExpression? {
@@ -50,7 +50,7 @@ extension Planning {
   }
 
   /// A word's value: a word that's exactly one `${…}` keeps its value's kind; one with
-  /// `${…}` and anything else is text (docs/wrappfile/types.md § "A value in a word").
+  /// `${…}` and anything else is text (docs/wrapp/types.md § "A value in a word").
   mutating func value(of word: Word) -> Evaluated {
     if word.pieces.count == 1, case .value(let expression) = word.pieces[0] {
       return evaluate(expression)
@@ -88,7 +88,7 @@ extension Planning {
       return nil
     case .reached:
       // docs/execution-model.md § "When a value is known" - a slot worked out when planned
-      // (a build's step's, or a kind's option, even in a launch: docs/wrappfile/types.md
+      // (a build's step's, or a kind's option, even in a launch: docs/wrapp/types.md
       // § "Kinds" - a kind's options are known when planned) reads only what's known when
       // planned.
       problems.append(
@@ -118,7 +118,7 @@ extension Planning {
     case .literal(let value):
       return value
     case .word(let word):
-      // docs/wrappfile/syntax.md § "Handles and values" - a handle is written by its
+      // docs/wrapp/syntax.md § "Handles and values" - a handle is written by its
       // name, bare, and a value read with `${…}`.
       if let handle = schema.handleKind {
         problems.append(
@@ -136,7 +136,7 @@ extension Planning {
 
   /// A raw command's parts, each `${…}` worked out, and checked to be one the shell can be
   /// handed: a list outside quotes, never in them, and never an object
-  /// (docs/wrappfile/syntax.md § "A raw command").
+  /// (docs/wrapp/syntax.md § "A raw command").
   mutating func rawParts(_ raw: WrappaSyntax.RawCommand) -> [WrappaExtensionKit.RawCommand.Part]? {
     var parts: [WrappaExtensionKit.RawCommand.Part] = []
     var failed = false
@@ -168,7 +168,7 @@ extension Planning {
 
   /// A list is one word for each item only as a word of its own: one glued to anything
   /// else in its word (`--flags=${const.flags}`) is an error, as nothing says how to write
-  /// it (docs/wrappfile/syntax.md § "A raw command").
+  /// it (docs/wrapp/syntax.md § "A raw command").
   static func listGlued(_ value: JSONValue, at index: Int, in parts: [RawPart])
     -> String?
   {
@@ -207,7 +207,7 @@ extension Planning {
 
   /// A `LAUNCH`'s argument as text: a word with no `${…}` is its text, a value read alone
   /// that's a number or a boolean is written as JSON writes it, a list is one argument
-  /// for each item, and an object is an error (docs/wrappfile/instructions.md § "LAUNCH").
+  /// for each item, and an object is an error (docs/wrapp/instructions.md § "LAUNCH").
   /// Each is tagged, as everything in a launch is: `{"value": …}`, or `{"expression": …}`
   /// for one known only when the app is opened (docs/building/planning.md § "Its schema").
   mutating func launchArguments(_ word: Word, prefix: String = "") -> [JSONValue]? {

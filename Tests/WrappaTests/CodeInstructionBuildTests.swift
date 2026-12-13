@@ -28,7 +28,7 @@ import WrappaTestSupport
     APP --default-id=com.example.code-interrupt
     WORK
     LAUNCH /usr/bin/true
-    """.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    """.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")
     try Self.rules.write(to: rules, atomically: true, encoding: .utf8)
     try HandlerUses.writeRulesScript(
@@ -36,7 +36,7 @@ import WrappaTestSupport
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
-    var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))
 

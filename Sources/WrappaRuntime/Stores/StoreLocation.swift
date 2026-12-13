@@ -2,7 +2,7 @@ import Foundation
 
 /// Where a store is on the Mac, worked out from its declaration as the builder and the app
 /// both do: its folder, `contents/`, its lock link and its lock's file
-/// (docs/wrappfile/stores.md § "Where each lives", § "How a lock is held").
+/// (docs/wrapp/stores.md § "Where each lives", § "How a lock is held").
 public struct StoreLocation: Sendable, Hashable {
   /// What's recorded in its `store.json`.
   public let declaration: StoreDeclaration
@@ -25,7 +25,7 @@ public struct StoreLocation: Sendable, Hashable {
   /// `<store>/store.json`, the recorded declaration.
   public var declarationFile: URL { folder.appending(path: "store.json") }
   /// `<store>/set-asides/`, what a launch's mount set aside in the store and hasn't yet
-  /// put back (docs/wrappfile/stores.md § "Where each lives").
+  /// put back (docs/wrapp/stores.md § "Where each lives").
   package var setAsidesFolder: URL {
     folder.appending(path: "set-asides", directoryHint: .isDirectory)
   }
@@ -111,7 +111,7 @@ public struct StoreLocation: Sendable, Hashable {
     self.roots = roots
   }
 
-  /// A store by its name in an app's Wrappfile (`saves`, `platform::sign-in`), as the
+  /// A store by its name in an app's `.wap` file (`saves`, `platform::sign-in`), as the
   /// build recorded it in the app's `launch.json`, with the app's id from its
   /// `Info.plist`. A name the build didn't record fails, saying so.
   public init(app: URL, named name: String) throws {
@@ -186,7 +186,7 @@ public struct StoreLocation: Sendable, Hashable {
 
   /// The app id a store's `store.json` records: the app's, for a store shared by it that
   /// isn't a build's session store, which has no app id
-  /// (docs/wrappfile/stores.md § "Where each lives").
+  /// (docs/wrapp/stores.md § "Where each lives").
   static func recordedApp(
     _ app: String, sharedBy: StoreSharing, retention: StoreRetention, session: SessionOwner?
   ) -> String? {
@@ -197,7 +197,7 @@ public struct StoreLocation: Sendable, Hashable {
 }
 
 /// Whose session a session store belongs to: a build's, in wrappa's own temporary folder,
-/// or a launch's, in the app's (docs/wrappfile/stores.md § "Where each lives").
+/// or a launch's, in the app's (docs/wrapp/stores.md § "Where each lives").
 package enum SessionOwner: Sendable, Hashable {
   /// A build, by its id.
   case build(String)
@@ -232,7 +232,7 @@ private struct RecordedStores: Decodable {
   var stores: [RecordedStore]?
 }
 
-/// One store `launch.json` records: its names in the Wrappfile, and its declaration.
+/// One store `launch.json` records: its names in the `.wap` file, and its declaration.
 private struct RecordedStore: Decodable {
   var names: [String]
   var key: String

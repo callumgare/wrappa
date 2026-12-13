@@ -167,7 +167,7 @@ package protocol DeclaredSlot {
 
 /// An option of a code instruction: `--name` or `--name=<value>`.
 ///
-/// Its name is given, as a Wrappfile writes it (`--default-id`), and its kind comes from
+/// Its name is given, as a `.wap` file writes it (`--default-id`), and its kind comes from
 /// its Swift type unless `kind` gives one (`.text(.checksum)`). An optional property is an
 /// option that may be left out; a property with a default, one that takes it when left
 /// out; a `Bool`, one given bare for `true`. `repeats` makes an array option one given
@@ -272,7 +272,7 @@ public struct Argument<Value: Sendable>: DeclaredSlot, Sendable {
 }
 
 /// A raw command, the rest of the line handed to the shell as written: `RUN`'s and
-/// `START`'s only (docs/wrappfile/syntax.md § "A raw command"). Not offered to third
+/// `START`'s only (docs/wrapp/syntax.md § "A raw command"). Not offered to third
 /// parties, whose arguments are words.
 @propertyWrapper
 package struct RawCommandArgument: DeclaredSlot, Sendable {
@@ -342,7 +342,7 @@ public struct RawCommand: Sendable, Hashable {
   }
 
   /// The command as the shell gets it, each value quoted for where it stands, so the
-  /// shell gets exactly the value (docs/wrappfile/syntax.md § "A raw command").
+  /// shell gets exactly the value (docs/wrapp/syntax.md § "A raw command").
   public func shellText() throws -> String {
     var text = ""
     for part in parts {

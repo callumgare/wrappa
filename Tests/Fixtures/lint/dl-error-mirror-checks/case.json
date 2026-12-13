@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\"", "docs/cli.md § \"What it checks\"", "docs/cli.md § \"Check ids\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\"", "docs/cli.md § \"What it checks\"", "docs/cli.md § \"Check ids\""],
   "about": "lint fails an ADD --mirror without --checksum, and one whose source isn't a download; one pinned, of a URL, is clean.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": ["example.com", "mirror.example.org"], "inputs": {}}

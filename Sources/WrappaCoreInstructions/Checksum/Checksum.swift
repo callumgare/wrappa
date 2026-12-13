@@ -2,7 +2,7 @@ import CryptoKit
 import Foundation
 
 /// A checksum, as `ADD --checksum` pins a source: SHA-256, written `sha256:<hex>`
-/// (docs/wrappfile/instructions.md § "ADD").
+/// (docs/wrapp/instructions.md § "ADD").
 ///
 /// What's hashed follows from what's hashed: a file as its bytes, a folder as its NAR
 /// serialisation, the folder checksum.

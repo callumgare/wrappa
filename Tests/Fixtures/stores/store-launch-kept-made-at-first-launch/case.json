@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"At launch\" - before its first step, the launcher makes each store the launch reads that doesn't exist yet, empty",
-    "docs/wrappfile/stores.md § \"At launch\" - their locks are taken before the first step and held until the launch ends",
-    "docs/wrappfile/stores.md § \"Where each lives\" - keep, shared by app-bundle-id: ~/Library/Application Support/<app id>/stores/<key>/",
-    "docs/wrappfile/stores.md § \"How a lock is held\" - a kept store's link is relative (../../locks/<key>); the holder is {pid, kind: app, app} for a launch",
+    "docs/wrapp/stores.md § \"At launch\" - before its first step, the launcher makes each store the launch reads that doesn't exist yet, empty",
+    "docs/wrapp/stores.md § \"At launch\" - their locks are taken before the first step and held until the launch ends",
+    "docs/wrapp/stores.md § \"Where each lives\" - keep, shared by app-bundle-id: ~/Library/Application Support/<app id>/stores/<key>/",
+    "docs/wrapp/stores.md § \"How a lock is held\" - a kept store's link is relative (../../locks/<key>); the holder is {pid, kind: app, app} for a launch",
     "docs/app-runtime.md § \"Before the first step\" - it makes or checks each store the launch reads, and takes their locks, all of them, before anything starts"
   ],
   "about": "A kept, exclusive store the launch reads (stores[].launch) that isn't there yet is made empty, with its store.json and its relative link to its lock, before the program starts, and its lock is held while the program runs, the launch named as its holder.",

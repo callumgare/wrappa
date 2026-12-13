@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage, so a branch not taken is dropped from the plan",
+    "docs/wrapp/instructions.md § \"IF\" - it's decided when its values are known: when planning in a stage, so a branch not taken is dropped from the plan",
     "docs/building/planning.md § \"Its schema\" - an IF decided while planning is there as the steps it comes to"
   ],
   "about": "An IF decided while planning is in the plan as the steps of the branch an arm64 Mac takes; the IF itself is no step.",

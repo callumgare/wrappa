@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A $ followed by anything but { or $, outside a raw command, is an error.",

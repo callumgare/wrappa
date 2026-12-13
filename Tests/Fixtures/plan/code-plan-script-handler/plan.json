@@ -8,7 +8,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo hello from a script"]}],
-          "at": {"file": "Wrappfile", "line": 3, "via": ["SAY-HELLO"]}
+          "at": {"file": "app.wap", "line": 3, "via": ["SAY-HELLO"]}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

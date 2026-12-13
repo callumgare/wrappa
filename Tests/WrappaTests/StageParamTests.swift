@@ -3,7 +3,7 @@ import Testing
 
 @testable import Wrappa
 
-/// @see docs/wrappfile/instructions.md § "PARAM" - the closest PARAM of a name is the one
+/// @see docs/wrapp/instructions.md § "PARAM" - the closest PARAM of a name is the one
 /// read
 @Suite struct StageParamTests {
   @Test func aStageParamHidesAStageOfItsName() async throws {

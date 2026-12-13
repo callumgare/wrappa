@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"Stopping a started process\" - wrappa ends what's left if it fails: an error, and then SIGTERM and SIGKILL as for a process it stops itself",
-    "docs/wrappfile/instructions.md § \"STOP\" - neither an exit before the STOP nor the one it causes fails the build"
+    "docs/wrapp/instructions.md § \"STOP\" - neither an exit before the STOP nor the one it causes fails the build"
   ],
   "about": "A runner whose stop answers with an error: wrappa ends the process itself with SIGTERM, and the STOP and the build go on.",
   "mac": {

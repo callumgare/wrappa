@@ -9,10 +9,10 @@ package struct Binder {
   var problems: [Problem] = []
   var warnings: [Problem] = []
   var unchecked: [UncheckedUse] = []
-  /// The instructions the Wrappfile registers, by name in upper case, and those of the
+  /// The instructions the `.wap` file registers, by name in upper case, and those of the
   /// modules it imports, by their names through their modules' (`TOOLS::INSTALL`).
   let custom: [String: CustomInstruction]
-  /// Whether a module the Wrappfile imports wasn't read, so a name with `::` nothing
+  /// Whether a module the `.wap` file imports wasn't read, so a name with `::` nothing
   /// else has may be one of its instructions, unchecked.
   let usesModules: Bool
   /// The handles the `REGISTER INSTRUCTION` body being bound declares, by name: a `RETURN`
@@ -22,7 +22,7 @@ package struct Binder {
   /// build's or a launch's, and which line.
   var bodyModes: [(mode: CustomInstruction.Mode, line: Int)?] = []
 
-  /// Binds a parsed Wrappfile, on a thread of its own with a stack deep enough for
+  /// Binds a parsed `.wap` file, on a thread of its own with a stack deep enough for
   /// blocks nested as deep as `deepest`: a task's stack is too small for it.
   /// Its modules aren't read: an instruction named with `::` is left unchecked.
   package static func bind(_ tree: SyntaxTree) -> BoundTree {
@@ -31,7 +31,7 @@ package struct Binder {
       unresolvedModules: tree.nodes.anySatisfies { $0.keyword.uppercased() == "USE" })
   }
 
-  /// Binds a parsed Wrappfile whose modules are read: the instructions it can use, its
+  /// Binds a parsed `.wap` file whose modules are read: the instructions it can use, its
   /// own and its modules', and whether a module couldn't be read.
   static func bind(
     _ tree: SyntaxTree, instructions: [String: CustomInstruction], unresolvedModules: Bool
@@ -41,7 +41,7 @@ package struct Binder {
     }
   }
 
-  /// Binds a parsed Wrappfile on the current thread.
+  /// Binds a parsed `.wap` file on the current thread.
   static func bindHere(
     _ tree: SyntaxTree, instructions: [String: CustomInstruction], unresolvedModules: Bool
   ) -> BoundTree {
@@ -123,7 +123,7 @@ package struct Binder {
     let child = frame.child(rule, point: point)
     var first = child
     bound.body = bindBody(body, in: &first, depth: depth + 1)
-    // docs/wrappfile/instructions.md § "SIGNAL" - the block holds one ON, naming its watcher.
+    // docs/wrapp/instructions.md § "SIGNAL" - the block holds one ON, naming its watcher.
     if child.context == .signal && !first.watcherSeen {
       report(
         "missing-watcher", "A SIGNAL block names its watcher with one ON line.",
@@ -157,7 +157,7 @@ package struct Binder {
     if frame.context == .signal && keyword.name == "PARAM" { frame.paramsSeen = true }
     if frame.context == .signal && keyword.words[0] == "ON" {
       frame.watcherSeen = true
-      // docs/wrappfile/instructions.md § "SIGNAL" - nothing would arm it.
+      // docs/wrapp/instructions.md § "SIGNAL" - nothing would arm it.
       if keyword.name == "ON MANUAL TRIGGER" && frame.paramsSeen {
         report(
           "manual-trigger-with-params",
@@ -183,7 +183,7 @@ package struct Binder {
 
   /// `RETURN`: its own `--kind`, then a handle's name, the node it returns, read as that
   /// node with its name left out, or a use of an instruction that returns one
-  /// (docs/wrappfile/instructions.md § "RETURN").
+  /// (docs/wrapp/instructions.md § "RETURN").
   mutating func bindReturn(
     _ node: Node, words: [String], frame: inout Frame, into bound: inout BoundNode
   ) -> BodyRule {

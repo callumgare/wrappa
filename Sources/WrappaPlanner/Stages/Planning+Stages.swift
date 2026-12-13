@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// What a stage has once it's planned: its names, and what it records, which a stage
-/// built `FROM` it starts from (docs/wrappfile/blocks-and-scope.md § "Inherited scope").
+/// built `FROM` it starts from (docs/wrapp/blocks-and-scope.md § "Inherited scope").
 struct StageResult {
   var names: NameTable
   var app: AppRecord
@@ -39,7 +39,7 @@ struct PlanningPlace {
 
 // Planning in the run order: the top level, and each stage where the run order reaches it.
 // - docs/execution-model.md § "The phases" - the run order
-// - docs/wrappfile/states-and-signals.md § "The run order"
+// - docs/wrapp/states-and-signals.md § "The run order"
 // - docs/execution-model.md § "The top level and the tree"
 extension Planning {
   var place: PlanningPlace {
@@ -64,10 +64,10 @@ extension Planning {
     endBlocks = place.endBlocks
   }
 
-  /// Whether the built Wrappfile's top level is being planned.
+  /// Whether the built `.wap` file's top level is being planned.
   var atTopLevel: Bool { stage == nil && scope.file == 0 }
 
-  /// Plans the built Wrappfile's top level, with a tree (the default build) or without
+  /// Plans the built `.wap` file's top level, with a tree (the default build) or without
   /// one (a target's, run first).
   mutating func planTopLevel(hasTree: Bool) async {
     self.hasTree = hasTree
@@ -89,7 +89,7 @@ extension Planning {
 
   /// A stage, planned once, where the run order first needs it: what it's built `FROM`
   /// first, then its body, seeing the top level as it stands where it runs
-  /// (docs/wrappfile/blocks-and-scope.md § "Inherited scope"). Nil for a stage that needs
+  /// (docs/wrapp/blocks-and-scope.md § "Inherited scope"). Nil for a stage that needs
   /// itself, which the scope check reports.
   mutating func planStage(_ key: StageKey) async -> StageResult? {
     if let done = stageResults[key] { return done }
@@ -104,7 +104,7 @@ extension Planning {
       topNames = scope.names
       topRecords = (app, launch)
     }
-    // A stage of the built Wrappfile starts from its top level, and its records with a
+    // A stage of the built `.wap` file starts from its top level, and its records with a
     // target; a module's from its module's top level, whose records are its own default
     // build's (docs/execution-model.md § "A module's top level").
     var start = PlanningPlace(
@@ -113,10 +113,10 @@ extension Planning {
       file: key.file, steps: [], app: AppRecord(), launch: nil, hasTree: true, stage: key,
       expansion: Expansion())
     if key.file == 0 && request.target != nil { (start.app, start.launch) = topRecords }
-    // docs/wrappfile/states-and-signals.md § "Its signals" - what the run order reached
+    // docs/wrapp/states-and-signals.md § "Its signals" - what the run order reached
     // before the stage starts is reported before it; but the statements reached before
     // it, which are the stage's that needs it, and stay there
-    // (docs/wrappfile/states-and-signals.md § "The builder's events").
+    // (docs/wrapp/states-and-signals.md § "The builder's events").
     let held = takePendingStatements()
     let before = signals.pending
     signals.pending = []
@@ -141,7 +141,7 @@ extension Planning {
 
   /// What a stage is built `FROM`: another stage, planned first, whose names, records and
   /// tree it starts from; or a folder of the Mac's, cloned, passing on nothing
-  /// (docs/wrappfile/instructions.md § "STAGE").
+  /// (docs/wrapp/instructions.md § "STAGE").
   private mutating func planFrom(_ info: StageInfo) async -> PlannedStage.From? {
     guard let word = info.from else { return nil }
     let text: String
@@ -149,7 +149,7 @@ extension Planning {
       text = literal
     } else {
       guard case .value(.string(let value)) = value(of: word) else { return nil }
-      // docs/wrappfile/instructions.md § "STAGE" - a value with a / in it is a path; a
+      // docs/wrapp/instructions.md § "STAGE" - a value with a / in it is a path; a
       // value naming a stage is an error.
       guard value.contains("/") else {
         problems.append(
@@ -179,7 +179,7 @@ extension Planning {
     return .stage(graph.stages[target]!.display)
   }
 
-  /// `FROM <path>`: a folder of the Mac's, in the Wrappfile's folder when relative, read
+  /// `FROM <path>`: a folder of the Mac's, in the `.wap` file's folder when relative, read
   /// only when it's allowed (docs/isolation.md § "Paths outside the app").
   private mutating func fromPath(_ path: String, at location: SourceLocation) -> PlannedStage.From?
   {
@@ -216,7 +216,7 @@ extension Planning {
       guard let written = await stageSource(path, at: planned.arguments[0]) else { return false }
       planned.use.arguments[0] = .string(written)
     }
-    // docs/wrappfile/instructions.md § "APP" - --icon may be another stage's
+    // docs/wrapp/instructions.md § "APP" - --icon may be another stage's
     // (stage://…), which is planned, and built, as a stage an ADD adds from is.
     if keyword == "APP",
       let index = planned.use.options.firstIndex(where: { $0.name == "icon" }),
@@ -231,11 +231,11 @@ extension Planning {
   }
 
   /// The stage an `ADD stage://<stage>/…` source names, planned first, as the step adding
-  /// from it waits for it (docs/wrappfile/paths.md § "`stage://`"); the source as the plan
+  /// from it waits for it (docs/wrapp/paths.md § "`stage://`"); the source as the plan
   /// writes it: the stage as its `STAGE` declares it, the path in full.
   mutating func stageSource(_ source: String, at location: SourceLocation) async -> String? {
     guard let (name, path) = StagePath.split(source) else { return source }
-    // docs/wrappfile/instructions.md § "PARAM" - the closest PARAM of a name is the one
+    // docs/wrapp/instructions.md § "PARAM" - the closest PARAM of a name is the one
     // read: a stage param hides a stage of its name.
     let param = scope.handles[name].flatMap { $0.kind == .stage ? $0.entry?.stage : nil }
     guard
@@ -255,7 +255,7 @@ extension Planning {
     return "stage://\(graph.stages[key]!.display)/\(normalized)"
   }
 
-  /// The built Wrappfile's own `PARAM`s, built rather than imported: each its default
+  /// The built `.wap` file's own `PARAM`s, built rather than imported: each its default
   /// (docs/modules/overview.md § "Its params").
   mutating func rootParams() -> [String: Evaluated] {
     if let known = rootParamValues { return known }
@@ -295,13 +295,13 @@ extension Planning {
             check: "unknown-target",
             message: "--target \(name) names no stage: "
               + (graph.order.isEmpty
-                ? "the Wrappfile has none"
+                ? "the .wap file has none"
                 : "there are "
                   + graph.order.map { graph.stages[$0]!.display }.joined(separator: ", ")),
             location: nil))
       }
     } else if !Self.hasSteps(program.files[0].bound.nodes) {
-      // docs/wrappfile/blocks-and-scope.md § "The top level" - a file with no top-level
+      // docs/wrapp/blocks-and-scope.md § "The top level" - a file with no top-level
       // steps can't be built without a target.
       problems.append(
         Problem(

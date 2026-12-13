@@ -11,7 +11,7 @@ package struct Roots: Sendable, Hashable {
   /// docs/building/caching.md § "The download cache".
   package var sharedDownloads: URL
   /// The process's temporary folder, `$TMPDIR`, where session stores are:
-  /// docs/wrappfile/stores.md § "Where each lives".
+  /// docs/wrapp/stores.md § "Where each lives".
   package var temporary: URL
 
   package init(

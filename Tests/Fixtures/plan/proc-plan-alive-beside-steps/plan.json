@@ -4,37 +4,37 @@
       "name": null,
       "statements": [
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 2, "column": 1}},
+        {"keyword": "RUN", "alive": [], "at": {"file": "app.wap", "line": 2, "column": 1}},
         {
           "keyword": "START",
           "arguments": [{"command": ["/bin/sleep 5"]}],
           "as": "first",
-          "at": {"file": "Wrappfile", "line": 3, "column": 1}
+          "at": {"file": "app.wap", "line": 3, "column": 1}
         },
         {
           "keyword": "RUN",
-          "alive": [{"process": "first", "at": {"file": "Wrappfile", "line": 3, "column": 1}}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 1}
+          "alive": [{"process": "first", "at": {"file": "app.wap", "line": 3, "column": 1}}],
+          "at": {"file": "app.wap", "line": 4, "column": 1}
         },
         {
           "keyword": "START",
           "arguments": [{"command": ["/bin/sleep 5"]}],
           "as": null,
-          "at": {"file": "Wrappfile", "line": 5, "column": 1}
+          "at": {"file": "app.wap", "line": 5, "column": 1}
         },
         {
           "keyword": "RUN",
           "alive": [
-            {"process": null, "at": {"file": "Wrappfile", "line": 5, "column": 1}},
-            {"process": "first", "at": {"file": "Wrappfile", "line": 3, "column": 1}}
+            {"process": null, "at": {"file": "app.wap", "line": 5, "column": 1}},
+            {"process": "first", "at": {"file": "app.wap", "line": 3, "column": 1}}
           ],
-          "at": {"file": "Wrappfile", "line": 6, "column": 1}
+          "at": {"file": "app.wap", "line": 6, "column": 1}
         },
-        {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 7, "column": 1}},
+        {"keyword": "STOP", "at": {"file": "app.wap", "line": 7, "column": 1}},
         {
           "keyword": "RUN",
-          "alive": [{"process": null, "at": {"file": "Wrappfile", "line": 5, "column": 1}}],
-          "at": {"file": "Wrappfile", "line": 8, "column": 1}
+          "alive": [{"process": null, "at": {"file": "app.wap", "line": 5, "column": 1}}],
+          "at": {"file": "app.wap", "line": 8, "column": 1}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

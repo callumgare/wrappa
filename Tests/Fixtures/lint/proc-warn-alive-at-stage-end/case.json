@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - that's where an unnamed one is meant to end; for a named one, lint warns, as each should end where its author means"
+    "docs/wrapp/processes-and-mounts.md § \"What ends them\" - that's where an unnamed one is meant to end; for a named one, lint warns, as each should end where its author means"
   ],
   "about": "A named process still alive at its stage's end gets one warning; the unnamed one beside it, meant to end there, gets none.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

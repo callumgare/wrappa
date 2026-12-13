@@ -5,7 +5,7 @@
       "statements": [
         {"keyword": "REGISTER PATH-SCHEME", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "EDIT", "arguments": ["Resources/a.ini"], "at": {"file": "Wrappfile", "line": 3}},
+        {"keyword": "EDIT", "arguments": ["Resources/a.ini"], "at": {"file": "app.wap", "line": 3}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

@@ -1,9 +1,9 @@
 {"target": "main", "signals": [
   {"name": "phase", "triggers": [
-    {"data": {"name": "top-level"}, "after-step": 0, "at": {"file": "Wrappfile", "line": 6}},
-    {"data": {"name": "base"}, "after-step": 0, "at": {"file": "Wrappfile", "line": 10}},
-    {"data": {"name": "main-before-add"}, "after-step": 2, "at": {"file": "Wrappfile", "line": 21}},
-    {"data": {"name": "builder"}, "after-step": 3, "at": {"file": "Wrappfile", "line": 16}},
-    {"data": {"name": "main-end"}, "after-step": 4, "at": {"file": "Wrappfile", "line": 23}}
+    {"data": {"name": "top-level"}, "after-step": 0, "at": {"file": "app.wap", "line": 6}},
+    {"data": {"name": "base"}, "after-step": 0, "at": {"file": "app.wap", "line": 10}},
+    {"data": {"name": "main-before-add"}, "after-step": 2, "at": {"file": "app.wap", "line": 21}},
+    {"data": {"name": "builder"}, "after-step": 3, "at": {"file": "app.wap", "line": 16}},
+    {"data": {"name": "main-end"}, "after-step": 4, "at": {"file": "app.wap", "line": 23}}
   ]}
 ]}

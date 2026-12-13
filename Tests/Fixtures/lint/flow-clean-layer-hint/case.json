@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LAYER-HINT\"",
-    "docs/wrappfile/blocks-and-scope.md § \"Plain blocks\" - a CONST declared in a LAYER-HINT can be used after the block's END"
+    "docs/wrapp/instructions.md § \"LAYER-HINT\"",
+    "docs/wrapp/blocks-and-scope.md § \"Plain blocks\" - a CONST declared in a LAYER-HINT can be used after the block's END"
   ],
   "about": "A LAYER-HINT holds steps, and what's declared in it belongs to the top level around it, read after its END: no errors.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

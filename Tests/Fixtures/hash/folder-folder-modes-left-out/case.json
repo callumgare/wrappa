@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\""
+    "docs/wrapp/instructions.md § \"ADD\""
   ],
   "about": "A folder's own permissions are left out: this matches folder-empty-folders.",
   "path": "."

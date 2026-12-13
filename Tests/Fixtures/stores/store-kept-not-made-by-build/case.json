@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"Stores\" - a build never reaches a kept store: no step mounts one, seeds one",
-    "docs/wrappfile/stores.md § \"At launch\" - before its first step, the launcher makes each one that doesn't exist yet"
+    "docs/wrapp/stores.md § \"Stores\" - a build never reaches a kept store: no step mounts one, seeds one",
+    "docs/wrapp/stores.md § \"At launch\" - before its first step, the launcher makes each one that doesn't exist yet"
   ],
   "about": "A kept store that only the LAUNCH reads isn't made by the build: its folder doesn't exist until the app is opened.",
   "mac": {"arch": "arm64", "macos": "15.4"},

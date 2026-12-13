@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LAUNCH\"",
+    "docs/wrapp/instructions.md § \"LAUNCH\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "A LAUNCH's program may be an absolute path of the Mac's, and every word after it is an argument.",

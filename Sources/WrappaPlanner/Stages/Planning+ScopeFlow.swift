@@ -2,8 +2,8 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // What the scope check reads of custom instructions' uses and of handles.
-// - docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block"
-// - docs/wrappfile/blocks-and-scope.md § "Returning a handle"
+// - docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
+// - docs/wrapp/blocks-and-scope.md § "Returning a handle"
 extension Planning {
   /// A custom instruction's use declares in the stage using it what its body declares,
   /// a module's under the module's name, and the handle it returns under its `AS` name;
@@ -21,7 +21,7 @@ extension Planning {
           what: "\(Self.shown(key)), which \(name.uppercased()) declares,")
       }
     }
-    // docs/wrappfile/instructions.md § "RETURN" - the caller's AS name is declared as if
+    // docs/wrapp/instructions.md § "RETURN" - the caller's AS name is declared as if
     // the caller had declared the node returned, with the same rules: a process's or
     // mount's beside another's of its name, a state's beside a state's, is declared twice;
     // beside another kind's, it isn't (clarified 2026-12-11). Signals, stores and locks
@@ -156,7 +156,7 @@ extension Planning {
 
   /// Handles named and made: a started process's or a mount's name, declared; the one a
   /// `STOP`, `WAIT`, `UNMOUNT` or `RETURN` names, declared above, or a `PARAM` of the
-  /// block it's in (docs/wrappfile/blocks-and-scope.md § "Finding a name").
+  /// block it's in (docs/wrapp/blocks-and-scope.md § "Finding a name").
   mutating func checkHandles(
     _ keyword: Keyword, _ node: BoundNode, file: Int, names: inout NameTable, params: Set<String>
   ) {
@@ -176,7 +176,7 @@ extension Planning {
         let existing = names["handle." + name],
         existing.id != DeclID(file, syntax.asName!.location)
       {
-        // docs/wrappfile/instructions.md § "START" - a process is started once, which the
+        // docs/wrapp/instructions.md § "START" - a process is started once, which the
         // plan checks too, at the same line.
         problems.append(
           Problem(
@@ -194,7 +194,7 @@ extension Planning {
     guard let read, let name = read.literal, names["handle." + name] == nil,
       !params.contains(name)
     else { return }
-    // docs/wrappfile/instructions.md § "RETURN" - `RETURN <handle>` of any node the body
+    // docs/wrapp/instructions.md § "RETURN" - `RETURN <handle>` of any node the body
     // declares that makes one: a signal, store or lock too, which this check doesn't
     // track (clarified 2026-12-11).
     if keyword.name == "RETURN", checked.bodyHandles.last?.contains(name) == true { return }

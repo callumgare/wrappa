@@ -4,8 +4,8 @@ import WrappaSyntax
 /// A keyword of the language, as data: its line's shape in each form, the contexts it may
 /// be written in, and its slots, as `SlotDeclaration`s, the type code instructions derive,
 /// so one checker serves both. See:
-/// - docs/wrappfile/syntax.md § "What a signature tells the parser"
-/// - docs/wrappfile/blocks-and-scope.md § "Contexts"
+/// - docs/wrapp/syntax.md § "What a signature tells the parser"
+/// - docs/wrapp/blocks-and-scope.md § "Contexts"
 package struct Keyword: Sendable {
   /// Its words, upper-case, joined by a space: `RUN`, `ON STATE CHANGE`, `REGISTER KIND`.
   package var name: String
@@ -31,7 +31,7 @@ package struct Keyword: Sendable {
   }
 
   /// Whether its forms name what they declare first (`STORE <name>`), so a `RETURN` of it
-  /// leaves the name out (docs/wrappfile/instructions.md § "RETURN").
+  /// leaves the name out (docs/wrapp/instructions.md § "RETURN").
   package var namesFirst: Bool {
     forms.allSatisfy { $0.slots.first { $0.role != .option }?.name == "name" }
   }
@@ -113,7 +113,7 @@ extension SlotDeclaration {
       required: required && !variadic, variadic: variadic)
   }
 
-  /// A kind, and the options beside it (docs/wrappfile/types.md § "Kinds").
+  /// A kind, and the options beside it (docs/wrapp/types.md § "Kinds").
   static let kindOptions: [SlotDeclaration] = [
     .option("kind"), .option("of"), .option("one-of", .any), .option("pattern", .text(.regex)),
     .option("min", .number), .option("max", .number),

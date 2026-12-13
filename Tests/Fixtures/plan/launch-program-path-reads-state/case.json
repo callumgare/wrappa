@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/building/planning.md § \"Its schema\" - a state, in a one-program launch's path or arguments, is read at its value at the build's end, recorded as a {\"value\": …}",
-    "docs/wrappfile/instructions.md § \"LAUNCH\" - a state, in its program or its arguments, is read at its value at the build's end",
-    "docs/wrappfile/states-and-signals.md § \"Known when planning\""
+    "docs/wrapp/instructions.md § \"LAUNCH\" - a state, in its program or its arguments, is read at its value at the build's end",
+    "docs/wrapp/states-and-signals.md § \"Known when planning\""
   ],
   "about": "A one-program LAUNCH may read a state in its path and its arguments: each is the state's value at the build's end (set after the LAUNCH line), known when planned.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

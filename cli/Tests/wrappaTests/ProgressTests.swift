@@ -7,7 +7,7 @@ import Wrappa
 
 private let step5: JSONValue = [
   "keyword": "RUN", "written": "RUN ./install.sh", "when": "built", "number": 5,
-  "stage": "game", "position": 3, "of": 7, "at": ["file": "Wrappfile", "line": 9],
+  "stage": "game", "position": 3, "of": 7, "at": ["file": "app.wap", "line": 9],
 ]
 
 private let started: [String: JSONValue] = ["statement": step5]
@@ -23,7 +23,7 @@ private func planned(
   [
     "keyword": .string(keyword), "written": .string(written), "when": "planned",
     "number": .null, "stage": stage, "position": .null, "of": 7,
-    "at": ["file": "Wrappfile", "line": .number(Double(line))],
+    "at": ["file": "app.wap", "line": .number(Double(line))],
   ]
 }
 
@@ -89,10 +89,10 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
 
   @Test func aWarningIsWrittenAsLintWritesOne() {
     let fields: [String: JSONValue] = [
-      "message": "nothing reads input.edition", "at": ["file": "Wrappfile", "line": 2],
+      "message": "nothing reads input.edition", "at": ["file": "app.wap", "line": 2],
     ]
     #expect(
-      plain(.warning, fields) == "Wrappfile:2: warning: nothing reads input.edition")
+      plain(.warning, fields) == "app.wap:2: warning: nothing reads input.edition")
     #expect(
       plain(.warning, ["message": "a lock", "at": .null]) == "warning: a lock")
   }
@@ -136,7 +136,7 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
     var labeller = Labeller()
     let step: JSONValue = [
       "keyword": "RUN", "written": "RUN make", "when": "built", "number": 12, "stage": "game",
-      "position": 10, "of": 14, "at": ["file": "Wrappfile", "line": 20],
+      "position": 10, "of": 14, "at": ["file": "app.wap", "line": 20],
     ]
     #expect(labeller.label(StatementRef(step)!) == "#12 [game 10/14]")
     #expect(labeller.label(StatementRef(planned("APP", keyword: "APP"))!) == "#-- [game --/7]")
@@ -156,7 +156,7 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
     let mount: JSONValue = [
       "keyword": "MOUNT", "written": "MOUNT type=bind,source=a,target=b", "when": "built",
       "number": .null, "stage": .null, "position": .null, "of": 3,
-      "at": ["file": "Wrappfile", "line": 4],
+      "at": ["file": "app.wap", "line": 4],
     ]
     let fields: [String: JSONValue] = [
       "source": ["statement": mount], "stream": "stdout", "line": "placed",
@@ -210,9 +210,9 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
 
   @Test func aWarningIsPrintedAboveTheView() {
     let (_, printed) = view([
-      (.warning, ["message": "careful", "at": ["file": "Wrappfile", "line": 4]])
+      (.warning, ["message": "careful", "at": ["file": "app.wap", "line": 4]])
     ])
-    #expect(printed == ["Wrappfile:4: warning: careful"])
+    #expect(printed == ["app.wap:4: warning: careful"])
   }
 
   @Test func aDownloadsProgressIsShownBeneathItsStep() {

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\"",
+    "docs/wrapp/instructions.md § \"RUN\"",
     "docs/isolation.md § \"RUN's sandbox\""
   ],
   "about": "A RUN's command starts in the tree's Contents/, so a relative path it writes is in the app.",

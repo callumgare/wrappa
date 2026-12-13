@@ -7,7 +7,7 @@ import Foundation
 /// macOS offers to install it, and waiting until it's there
 /// (docs/modules/rosetta.md § "A caller's own launcher").
 ///
-/// Plain Swift, with no AppKit, knowing nothing of Wrappfiles: the rosetta module's
+/// Plain Swift, with no AppKit, knowing nothing of `.wap` files: the rosetta module's
 /// launch half uses it, and so can a caller's own launcher (`APP --executable`), opening
 /// the helper the build put in the app at ``RosettaInstaller/helperPath``.
 ///

@@ -8,10 +8,10 @@ answers, and what wrappa concludes. The format is in
 [../README.md](../README.md#handlers), under `handlers/`; this page is a
 map of the cases.
 
-Every case here is M5a's. The cases where a Wrappfile registers a handler,
+Every case here is M5a's. The cases where a `.wap` file registers a handler,
 and the planner asks it (M5b's), are `plan/code-plan-*`, `lint/code-lint-*`
-and `fmt/code-*`, under "Handlers in a Wrappfile" in
-[../README.md](../README.md#handlers-in-a-wrappfile); what wrappa sends
+and `fmt/code-*`, under "Handlers in a `.wap` file" in
+[../README.md](../README.md#handlers-in-a-wap-file); what wrappa sends
 there is checked by the rules a request must match.
 
 ## Asking a handler (`"do": "ask"`)

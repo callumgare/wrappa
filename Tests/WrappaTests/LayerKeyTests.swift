@@ -34,7 +34,7 @@ import WrappaTestSupport
         ADD stage://reader/Resources/x Resources/x
         LAUNCH /usr/bin/true
       END
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     let request = bench.request(target: "game", allowing: false)
     _ = try await bench.build(request, 1)
     let second = try await bench.build(request, 2)
@@ -60,7 +60,7 @@ import WrappaTestSupport
       ADD tools/ Resources/tools/
       RUN ls Resources/tools
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("#!/bin/sh\necho one\n", to: "tools/run.sh")
     let script = bench.project.appending(path: "tools/run.sh")
     let request = bench.request()
@@ -95,7 +95,7 @@ import WrappaTestSupport
       ADD run.sh MacOS/run.sh
       ADD --chmod=755 run.sh MacOS/set.sh
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("#!/bin/sh\n", to: "run.sh")
     let file = bench.project.appending(path: "run.sh")
     chmod(file.path(percentEncoded: false), 0o644)
@@ -114,11 +114,11 @@ import WrappaTestSupport
   }
 
   /// A RUN may read anything an allowed path allows, so its key holds their hashes, and
-  /// a change there runs it again, though its command names no file; the Wrappfile itself
+  /// a change there runs it again, though its command names no file; the `.wap` file itself
   /// is left out, so editing it elsewhere keeps the step's layer.
   /// @see docs/building/layers.md § "What a source adds to a key" - every allowed path, for
   /// a RUN or START, whether or not its command names it: its hash, leaving out the
-  /// Wrappfiles the plan was read from and the app being built
+  /// `.wap` files the plan was read from and the app being built
   @Test func aRunIsKeyedOnWhatTheAllowedPathsHold() async throws {
     let bench = try Bench("allowed-paths")
     defer { bench.remove() }
@@ -127,15 +127,15 @@ import WrappaTestSupport
       RUN mkdir Resources
       LAUNCH /usr/bin/true
       """
-    try bench.write(text, to: "Wrappfile")
+    try bench.write(text, to: "app.wap")
     try bench.write("one\n", to: "data/notes.txt")
     let request = bench.request()
     _ = try await bench.build(request, 1)
     #expect(try await bench.build(request, 2).outcomes[2] == "restored")
     try bench.write("two\n", to: "data/notes.txt")
     #expect(try await bench.build(request, 3).outcomes[2] == "ran")
-    // A comment added to the Wrappfile, which is under the allowed path, keeps it.
-    try bench.write("# a comment\n" + text, to: "Wrappfile")
+    // A comment added to the `.wap` file, which is under the allowed path, keeps it.
+    try bench.write("# a comment\n" + text, to: "app.wap")
     #expect(try await bench.build(request, 4).outcomes[3] == "restored")
   }
 
@@ -151,7 +151,7 @@ import WrappaTestSupport
       APP --default-id=com.example.unreadable
       RUN mkdir Resources
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("one\n", to: "data/notes.txt")
     let request = bench.request()
     #expect(
@@ -182,7 +182,7 @@ import WrappaTestSupport
       APP --default-id=com.example.leftout
       RUN mkdir Resources
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("one\n", to: "data/notes.txt")
     // The whole bench is allowed: the project, the caches and where the apps are built.
     // The folder the apps go in is there already: one a build makes counts as any folder.
@@ -220,7 +220,7 @@ import WrappaTestSupport
       APP --default-id=com.example.any
       RUN mkdir Resources
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("one\n", to: "data/notes.txt")
     var request = bench.request()
     request.access.anyPath = true
@@ -242,7 +242,7 @@ import WrappaTestSupport
       APP --default-id=com.example.inputs
       RUN mkdir Resources
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("a\n", to: "disc/readme.txt")
     var request = bench.request()
     request.inputs["disc"] = .hostRelativePath(bench.project.appending(path: "disc"))
@@ -270,7 +270,7 @@ import WrappaTestSupport
       APP --default-id=com.example.inputs
       RUN mkdir Resources
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("a\n", to: "disc/readme.txt")
     var request = bench.request(allowing: false)
     request.inputs["disc"] = .hostRelativePath(bench.project.appending(path: "disc"))
@@ -293,7 +293,7 @@ import WrappaTestSupport
       ADD folder/ tools/
       RUN tools/run.sh
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("#!/bin/sh\n", to: "script.sh")
     try bench.write("#!/bin/zsh\n", to: "folder/run.sh")
     chmod(bench.project.appending(path: "script.sh").path(percentEncoded: false), 0o755)
@@ -322,7 +322,7 @@ import WrappaTestSupport
       ADD tools/ Resources/tools/
       RUN Resources/tools/run.sh
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("#!/bin/sh\nmkdir -p Resources\n", to: "tools/run.sh")
     chmod(bench.project.appending(path: "tools/run.sh").path(percentEncoded: false), 0o755)
     var request = bench.request()
@@ -350,7 +350,7 @@ import WrappaTestSupport
       ADD ${input.disc} Resources/disc
       RUN ls Resources/disc > Resources/listing.txt
       LAUNCH /usr/bin/true
-      """, to: "Wrappfile")
+      """, to: "app.wap")
     try bench.write("a\n", to: "disc/readme.txt")
     var request = bench.request(allowing: false)
     request.inputs["disc"] = .hostRelativePath(bench.project.appending(path: "disc"))
@@ -365,10 +365,10 @@ import WrappaTestSupport
 
   /// The same project in another folder plans an ADD that unpacks with a program as a
   /// candidate to the same key: the context it would be asked in names its folder as the
-  /// Wrappfile's, not where that is on the Mac.
+  /// `.wap` file's, not where that is on the Mac.
   /// @see docs/building/layers.md § "Build layers" - an ADD that unpacks holds every
   /// registered unpacker that could unpack each level, a program by the context it's
-  /// asked in, its folder from the Wrappfile's
+  /// asked in, its folder from the `.wap` file's
   @Test func anUnpackingAddsKeyIsTheSameForTheProjectElsewhere() async throws {
     var keys: [String] = []
     for name in ["unpack-here", "unpack-there"] {
@@ -380,7 +380,7 @@ import WrappaTestSupport
         APP --default-id=com.example.elsewhere
         ADD --checksum=sha256:4c13aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --unpack https://example.com/data.cab Resources/data/
         LAUNCH /usr/bin/true
-        """, to: "Wrappfile")
+        """, to: "app.wap")
       try bench.write("#!/bin/sh\nexit 1\n", to: "tools/unpack")
       chmod(bench.project.appending(path: "tools/unpack").path(percentEncoded: false), 0o755)
       let found = try await bench.keys(bench.request())

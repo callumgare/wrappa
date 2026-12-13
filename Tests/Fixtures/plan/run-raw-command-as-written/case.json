@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"A raw command\"",
-    "docs/wrappfile/instructions.md § \"RUN\"",
+    "docs/wrapp/syntax.md § \"A raw command\"",
+    "docs/wrapp/instructions.md § \"RUN\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "A RUN's command is raw: a lone $ is the shell's, not an error, and a # later in the line is part of the command.",

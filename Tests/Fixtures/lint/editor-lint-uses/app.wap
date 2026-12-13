@@ -1,0 +1,12 @@
+INPUT file --kind=text
+USE ./modules/reg.wap
+EDIT Resources/a.toml --toml=a.b=1
+REGISTER EDITOR --option=toml bin/toml
+REGISTER EDITOR --option=yaml bin/yaml
+APP --default-id=com.example.editor-lint-uses
+EDIT --yaml=a.b=1
+EDIT Resources/a.yml --yaml=a.b=1 --ini=Video.Width=1280
+EDIT --registry=drift.mode=fast
+EDIT Resources/a.yml --yaml=bad
+EDIT ${input.file} --yaml=a.b=2 --create
+LAUNCH /usr/bin/true

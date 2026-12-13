@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\""
+    "docs/wrapp/instructions.md § \"RUN\""
   ],
   "about": "A RUN whose command exits non-zero fails the step, and the build.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

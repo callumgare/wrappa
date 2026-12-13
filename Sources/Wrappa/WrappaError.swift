@@ -110,7 +110,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
 
     public var description: String { rawValue }
 
-    /// `lint` or `plan` found errors in the Wrappfile, or in what it was given.
+    /// `lint` or `plan` found errors in the `.wap` file, or in what it was given.
     public static let problems = Code(rawValue: "problems")
     /// A step failed.
     public static let stepFailed = Code(rawValue: "step-failed")

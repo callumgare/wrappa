@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/app-runtime.md § \"The launch's processes\" - a step, or the one program, ends when its command and everything it started have ended; its exit status is its command's",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - the one program of a one-program LAUNCH is the same: the launch ends when it and everything it started have ended",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - the one program of a one-program LAUNCH is the same: the launch ends when it and everything it started have ended",
     "docs/app-runtime.md § \"Launching\" - when the program has ended, and everything it started with it, the launcher exits"
   ],
   "about": "A program that starts a daemon (double fork, setsid, its files closed) and exits 5 at once: the launcher waits for the daemon's three lines, stops nothing, and exits 5.",

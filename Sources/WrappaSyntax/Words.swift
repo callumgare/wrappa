@@ -1,4 +1,4 @@
-// Words, quotes, `${…}` and options: docs/wrappfile/syntax.md § "Words and quoting" and
+// Words, quotes, `${…}` and options: docs/wrapp/syntax.md § "Words and quoting" and
 // § "Options".
 
 /// A word's pieces as they're read, joining touching text.

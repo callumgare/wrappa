@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A token of an expression (docs/wrappfile/value-expressions.md § "Expressions").
+/// A token of an expression (docs/wrapp/value-expressions.md § "Expressions").
 struct ExpressionToken: Equatable {
   enum Kind: Equatable {
     /// Letters, digits, `-` and `_`, starting with a letter or `_`: a name, an operator
@@ -80,7 +80,7 @@ struct ExpressionLexer {
   private mutating func next() throws(Problem) -> ExpressionToken.Kind {
     let character = characters[index]
     if character == "\"" { return try quoted() }
-    // docs/wrappfile/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
+    // docs/wrapp/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
     if character.isASCIIName && !character.isNumber { return .name(name()) }
     if character.isASCII && character.isNumber { return try number() }
     if index + 1 < characters.count,
@@ -105,7 +105,7 @@ struct ExpressionLexer {
   }
 
   /// A name keeps its dashes: a `-` followed by a letter, digit or `_` is part of it
-  /// (docs/wrappfile/value-expressions.md § "Expressions" - `state.running-jobs`).
+  /// (docs/wrapp/value-expressions.md § "Expressions" - `state.running-jobs`).
   private mutating func name() -> String {
     var name = ""
     while index < characters.count {
@@ -158,7 +158,7 @@ struct ExpressionLexer {
   }
 
   /// A quoted text: `""` is a quote, `$$` a `$`, and `${…}` reads a value, its own quotes
-  /// not ending the text (docs/wrappfile/syntax.md § "After `=`" - no other escapes).
+  /// not ending the text (docs/wrapp/syntax.md § "After `=`" - no other escapes).
   private mutating func quoted() throws(Problem) -> ExpressionToken.Kind {
     let open = locations[index]
     index += 1
@@ -175,7 +175,7 @@ struct ExpressionLexer {
         if text.hasSuffix("\\"), index < characters.count,
           !characters[index].isWhitespace, !",)]}+-*/%=!<>:".contains(characters[index])
         {
-          // docs/wrappfile/syntax.md § "After `=`" - lint points at a `\"`, which JSON
+          // docs/wrapp/syntax.md § "After `=`" - lint points at a `\"`, which JSON
           // would read as a quote. One ending the text is a path's `\` (`"C:\Games\"`).
           throw Problem(
             check: "escaped-quote",
@@ -246,7 +246,7 @@ extension JSONValue {
   static let firstInexact: Double = 9_007_199_254_740_992
 
   /// A number of ±2^53 or beyond, which a double can't keep exactly, refused
-  /// rather than rounded (docs/wrappfile/types.md § "Values").
+  /// rather than rounded (docs/wrapp/types.md § "Values").
   static func tooLarge(_ value: Double, written: String, at location: SourceLocation?) -> Problem? {
     guard abs(value) >= firstInexact else { return nil }
     return Problem(

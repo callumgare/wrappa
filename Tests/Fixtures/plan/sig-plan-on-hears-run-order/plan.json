@@ -1,5 +1,5 @@
 {"signals": [{"name": "foo-changed", "triggers": [
-  {"data": {"by": "base", "value": "base"}, "after-step": 0, "at": {"file": "Wrappfile", "line": 12}},
-  {"data": {"by": "main", "value": "builder"}, "after-step": 1, "at": {"file": "Wrappfile", "line": 24}},
-  {"data": {"by": "main", "value": "main"}, "after-step": 2, "at": {"file": "Wrappfile", "line": 24}}
+  {"data": {"by": "base", "value": "base"}, "after-step": 0, "at": {"file": "app.wap", "line": 12}},
+  {"data": {"by": "main", "value": "builder"}, "after-step": 1, "at": {"file": "app.wap", "line": 24}},
+  {"data": {"by": "main", "value": "main"}, "after-step": 2, "at": {"file": "app.wap", "line": 24}}
 ]}]}

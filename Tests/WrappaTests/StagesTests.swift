@@ -4,7 +4,7 @@ import Testing
 
 @testable import Wrappa
 
-/// A Wrappfile and the files beside it, in a folder of their own, planned or linted.
+/// A `.wap` file and the files beside it, in a folder of their own, planned or linted.
 private struct Files {
   let folder: URL
   let wrappa: Wrappa
@@ -21,7 +21,7 @@ private struct Files {
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     wrappa = try Wrappa(configuration: configuration)
-    request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    request = BuildRequest(file: folder.appending(path: "app.wap"))
     if allowed { request.access.paths = [folder] }
   }
 
@@ -46,13 +46,13 @@ private struct Files {
   func remove() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// @see docs/wrappfile/states-and-signals.md § "The run order"
+/// @see docs/wrapp/states-and-signals.md § "The run order"
 @Suite struct RunOrderTests {
   /// @see docs/building/planning.md § "Its schema" - stages in the run order, a stage
   /// another one's step needs before it
   @Test func aStageAStageAddsFromIsListedBeforeIt() async throws {
     var files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       APP --default-id=a.b
       STAGE main FROM base
         ADD stage://tools/MacOS/t MacOS/t
@@ -74,11 +74,11 @@ private struct Files {
     #expect(plan.stages[2].steps[0].arguments[0] == "stage://tools/MacOS/t")
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "The top level" - with a --target, the top
+  /// @see docs/wrapp/blocks-and-scope.md § "The top level" - with a --target, the top
   /// level runs first, without a tree
   @Test func withATargetTheTopLevelsStepsAreSkippedAndItsDeclarationsKept() async throws {
     var files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       CONST name = "x"
       APP --default-id=a.b
       RUN echo skipped
@@ -98,16 +98,16 @@ private struct Files {
 
   /// @see docs/cli.md § "Check ids" - unknown-target
   @Test func anUnknownTargetIsAnError() async throws {
-    var files = try Files(["Wrappfile": "APP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true"])
+    var files = try Files(["app.wap": "APP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true"])
     defer { files.remove() }
     files.request.target = "nowhere"
     #expect(try await files.plan().problems == ["unknown-target@0"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "STAGE" - a value naming a stage is an error
+  /// @see docs/wrapp/instructions.md § "STAGE" - a value naming a stage is an error
   @Test func aValueGivenToFromIsAPath() async throws {
     var files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       INPUT previous
       APP --default-id=a.b
       STAGE s
@@ -124,11 +124,11 @@ private struct Files {
     #expect(try await files.plan().problems == ["wrong-kind@6"])
   }
 
-  /// @see docs/wrappfile/instructions.md § "STAGE" - a path is read only if it's allowed
+  /// @see docs/wrapp/instructions.md § "STAGE" - a path is read only if it's allowed
   @Test func aFolderBuiltFromIsReadOnlyWhenAllowed() async throws {
     var files = try Files(
       [
-        "Wrappfile": "APP --default-id=a.b\nSTAGE s FROM ./old\n  LAUNCH /usr/bin/true\nEND",
+        "app.wap": "APP --default-id=a.b\nSTAGE s FROM ./old\n  LAUNCH /usr/bin/true\nEND",
         "old/x.txt": "x",
       ], allowed: false)
     defer { files.remove() }
@@ -139,7 +139,7 @@ private struct Files {
   /// The plan as text shows what each stage is built from.
   @Test func thePlanAsTextShowsEachStagesFrom() async throws {
     var files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       APP --default-id=a.b
       STAGE base
         RUN true
@@ -157,14 +157,14 @@ private struct Files {
   }
 }
 
-/// @see docs/wrappfile/blocks-and-scope.md § "Finding a name"
+/// @see docs/wrapp/blocks-and-scope.md § "Finding a name"
 @Suite struct ScopeRuleTests {
-  /// @see docs/wrappfile/blocks-and-scope.md § "Scope blocks" - a stage can use what's
+  /// @see docs/wrapp/blocks-and-scope.md § "Scope blocks" - a stage can use what's
   /// registered in the top level before it runs, above it in the stage, or in a stage
   /// it's built FROM
   @Test func anInstructionIsUsedOnlyWhereItsRegistered() async throws {
     let files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       APP --default-id=a.b
       STAGE base
         REGISTER INSTRUCTION hello
@@ -179,14 +179,14 @@ private struct Files {
       """
     ])
     defer { files.remove() }
-    #expect(try await files.lint().problems == ["undeclared-name@Wrappfile:8"])
+    #expect(try await files.lint().problems == ["undeclared-name@app.wap:8"])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Inherited scope" - STAGE … FROM <stage>
+  /// @see docs/wrapp/blocks-and-scope.md § "Inherited scope" - STAGE … FROM <stage>
   /// passes on everything the stage had at its end, the top level's included
   @Test func aNameInheritedTwiceFromOneDeclarationIsntDeclaredTwice() async throws {
     var files = try Files([
-      "Wrappfile": """
+      "app.wap": """
       CONST title = "Drift"
       APP --default-id=a.b
       STAGE base
@@ -203,18 +203,18 @@ private struct Files {
     #expect(try await files.plan().problems == [])
   }
 
-  /// @see docs/wrappfile/instructions.md § "STAGE" - a FROM stage passes on what it
+  /// @see docs/wrapp/instructions.md § "STAGE" - a FROM stage passes on what it
   /// records; a stage with none has its parent's
   @Test func aModulesStageStartsFromNoneOfItsTopLevelsRecords() async throws {
     var files = try Files([
-      "Wrappfile": """
-      USE ./engine.wrappfile
+      "app.wap": """
+      USE ./engine.wap
       APP --default-id=a.b
       STAGE game FROM engine::base
         RUN true
       END
       """,
-      "engine.wrappfile": """
+      "engine.wap": """
       APP --name=Engine
       LAUNCH /usr/bin/false
       STAGE base
@@ -235,23 +235,23 @@ private struct Files {
   @Test func aModuleIsReadWhenAllowedOrPinned() async throws {
     let module = "CONST bin = \"MacOS/tool\"\n"
     let hash = SHA256.hash(data: Data(module.utf8)).map { String(format: "%02x", $0) }.joined()
-    let wrappfile = { (checksum: String) in
-      "USE \(checksum)./tools.wrappfile\nAPP --default-id=a.b --name=${tools::const.bin}\n"
+    let wapFile = { (checksum: String) in
+      "USE \(checksum)./tools.wap\nAPP --default-id=a.b --name=${tools::const.bin}\n"
         + "RUN true\nLAUNCH /usr/bin/true"
     }
     let refused = try Files(
-      ["Wrappfile": wrappfile(""), "tools.wrappfile": module], allowed: false)
+      ["app.wap": wapFile(""), "tools.wap": module], allowed: false)
     defer { refused.remove() }
     #expect(try await refused.plan().problems == ["path-not-allowed@1"])
     let pinned = try Files(
-      ["Wrappfile": wrappfile("--checksum=sha256:\(hash) "), "tools.wrappfile": module],
+      ["app.wap": wapFile("--checksum=sha256:\(hash) "), "tools.wap": module],
       allowed: false)
     defer { pinned.remove() }
     #expect(try await pinned.plan().plan?.app.name == "MacOS/tool")
     let wrong = try Files(
       [
-        "Wrappfile": wrappfile("--checksum=sha256:\(String(repeating: "0", count: 64)) "),
-        "tools.wrappfile": module,
+        "app.wap": wapFile("--checksum=sha256:\(String(repeating: "0", count: 64)) "),
+        "tools.wap": module,
       ], allowed: false)
     defer { wrong.remove() }
     #expect(try await wrong.plan().problems == ["checksum-mismatch@1"])
@@ -260,21 +260,21 @@ private struct Files {
   /// @see docs/modules/overview.md § "Its name" - a file name that doesn't make one needs AS
   @Test func aFileNamedAppNeedsAName() async throws {
     let files = try Files([
-      "Wrappfile":
-        "USE ./app.wrappfile\nUSE ./app.wrappfile AS kit\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
-      "app.wrappfile": "CONST a = 1",
+      "app.wap":
+        "USE ./modules/app.wap\nUSE ./modules/app.wap AS kit\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
+      "modules/app.wap": "CONST a = 1",
     ])
     defer { files.remove() }
-    #expect(try await files.lint().problems == ["module-name-needed@Wrappfile:1"])
+    #expect(try await files.lint().problems == ["module-name-needed@app.wap:1"])
   }
 
   /// @see docs/modules/overview.md § "Its namespace" - names nest: b::c::helper
   @Test func namesNestThroughModulesOfModules() async throws {
     let files = try Files([
-      "Wrappfile":
-        "USE ./b.wrappfile\nAPP --default-id=a.b --name=${b::c::const.x}\nRUN true\nLAUNCH /usr/bin/true",
-      "b.wrappfile": "USE ./c.wrappfile",
-      "c.wrappfile": "CONST x = \"deep\"",
+      "app.wap":
+        "USE ./b.wap\nAPP --default-id=a.b --name=${b::c::const.x}\nRUN true\nLAUNCH /usr/bin/true",
+      "b.wap": "USE ./c.wap",
+      "c.wap": "CONST x = \"deep\"",
     ])
     defer { files.remove() }
     #expect(try await files.plan().plan?.app.name == "deep")
@@ -284,8 +284,8 @@ private struct Files {
   /// importer already has fails the build
   @Test func aStageADirectImportBringsMayNotShareAStagesName() async throws {
     let files = try Files([
-      "Wrappfile": """
-      USE ./engine.wrappfile DIRECTLY
+      "app.wap": """
+      USE ./engine.wap DIRECTLY
       APP --default-id=a.b
       RUN true
       LAUNCH /usr/bin/true
@@ -293,18 +293,18 @@ private struct Files {
         RUN true
       END
       """,
-      "engine.wrappfile": "STAGE base\n  RUN true\nEND",
+      "engine.wap": "STAGE base\n  RUN true\nEND",
     ])
     defer { files.remove() }
-    #expect(try await files.lint().problems == ["declared-twice@Wrappfile:1"])
+    #expect(try await files.lint().problems == ["declared-twice@app.wap:1"])
   }
 
   /// @see docs/modules/overview.md § "Its params" - each value of its PARAM's kind
   @Test func aParamGivenIsOfItsKind() async throws {
     let files = try Files([
-      "Wrappfile":
-        "USE ./sized.wrappfile --size=big\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
-      "sized.wrappfile": "PARAM size --kind=number\nCONST s = param.size",
+      "app.wap":
+        "USE ./sized.wap --size=big\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
+      "sized.wap": "PARAM size --kind=number\nCONST s = param.size",
     ])
     defer { files.remove() }
     #expect(try await files.plan().problems == ["wrong-kind@1"])
@@ -314,7 +314,7 @@ private struct Files {
   /// gives each its default, and one without a default fails the build
   @Test func aFileBuiltGivesItsParamsTheirDefaults() async throws {
     let files = try Files([
-      "Wrappfile":
+      "app.wap":
         "PARAM name --default=Drift\nPARAM other\nAPP --default-id=a.b --name=${param.name}\nRUN true\nLAUNCH /usr/bin/true"
     ])
     defer { files.remove() }
@@ -325,8 +325,8 @@ private struct Files {
   /// through the module's name
   @Test func aTargetIsAModulesStageThroughItsName() async throws {
     var files = try Files([
-      "Wrappfile": "USE ./engine.wrappfile\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
-      "engine.wrappfile": "STAGE base\n  RUN true\n  LAUNCH /usr/bin/true\nEND",
+      "app.wap": "USE ./engine.wap\nAPP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true",
+      "engine.wap": "STAGE base\n  RUN true\n  LAUNCH /usr/bin/true\nEND",
     ])
     defer { files.remove() }
     files.request.target = "engine::base"
@@ -349,16 +349,16 @@ private struct Files {
     try "#!/bin/sh\n".write(to: tool, atomically: true, encoding: .utf8)
     try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: tool.path)
     try "APP --default-id=a.b\nRUN build-site --out x\nLAUNCH /usr/bin/true\n".write(
-      to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+      to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let toolsFolder = folder.appending(path: "tools/bin").path(percentEncoded: false)
     var configuration = Configuration(
       caches: .isolated(at: folder.appending(path: "caches")),
       searchPath: .explicit([toolsFolder, "/usr/bin", "/bin"]))
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     let plan = try await Wrappa(configuration: configuration).plan(
-      BuildRequest(wrappfile: folder.appending(path: "Wrappfile")))
+      BuildRequest(file: folder.appending(path: "app.wap")))
     // Its real path, `/private/var/…`.
-    #expect(plan.text.contains("RUN build-site --out x    # Wrappfile:2\n  # uses build-site /"))
+    #expect(plan.text.contains("RUN build-site --out x    # app.wap:2\n  # uses build-site /"))
     #expect(
       plan.text.contains("/tools/bin/build-site, interpreter (/bin/sh)\n"), "\(plan.text)")
   }

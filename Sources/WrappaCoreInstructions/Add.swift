@@ -1,7 +1,7 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `ADD`: puts a file or folder in the tree (docs/wrappfile/instructions.md § "ADD"): one
+/// `ADD`: puts a file or folder in the tree (docs/wrapp/instructions.md § "ADD"): one
 /// of the Mac's, another stage's (`stage://`) or a download, as it is or unpacked.
 public struct Add: WrappaInstruction {
   public static let keyword = "ADD"
@@ -14,7 +14,7 @@ public struct Add: WrappaInstruction {
   @Option(name: "rebuild-on-contents-change") var rebuildOnContentsChange = true
   @Option(name: "accept-license") var acceptLicense = false
   @Argument(name: "source", kind: .text(.hostRelativePath)) var source: String
-  @Argument(name: "destination", kind: .text(.wrappRelativePath)) var destination: String
+  @Argument(name: "destination", kind: .text(.appRelativePath)) var destination: String
 
   public init() {}
 
@@ -33,11 +33,11 @@ public struct Add: WrappaInstruction {
     // that resolves to its own is downloaded by its handler, then wrappa's, as a URL's is.
     let handled = await core.downloadedByHandler(source)
     let download = Self.isDownload(source) || handled
-    // docs/wrappfile/paths.md § "`store://`" - ADD reads a store's file; which store, and
+    // docs/wrapp/paths.md § "`store://`" - ADD reads a store's file; which store, and
     // that a build may reach it, is the planner's.
     let store = StorePath.split(source)
     if stage == nil && !download && store == nil && source.contains("://") {
-      // docs/wrappfile/paths.md § "Paths with a scheme" - a scheme no registration names.
+      // docs/wrapp/paths.md § "Paths with a scheme" - a scheme no registration names.
       throw core.problem(
         "undeclared-name", "\(source): nothing registers its path scheme here")
     }
@@ -57,7 +57,7 @@ public struct Add: WrappaInstruction {
       }
       try await core.requestAccess(source, pinned: checksum != nil)
     }
-    // docs/wrappfile/instructions.md § "ADD" - a stage's path is always allowed: it's read
+    // docs/wrapp/instructions.md § "ADD" - a stage's path is always allowed: it's read
     // from that stage's tree, built first.
     let read =
       stage == nil && !download && store == nil
@@ -82,7 +82,7 @@ public struct Add: WrappaInstruction {
         if let checksum {
           // What's checked is what's added, alone: a copy of the source of its own, before
           // it's merged into what's at <dest>, unpacked, or given --chmod
-          // (docs/wrappfile/instructions.md § "ADD" - a folder is checked as it's added).
+          // (docs/wrapp/instructions.md § "ADD" - a folder is checked as it's added).
           let copy = temporary.appending(
             path: "checked-\(UUID().uuidString)/\(from.lastPathComponent)")
           try FileManager.default.createDirectory(
@@ -135,14 +135,14 @@ public struct Add: WrappaInstruction {
   /// The options that go only with others: `--accept-license` with `--unpack`, `--mirror`
   /// with `--checksum` and a download.
   func checkOptions(_ core: any CoreStepContext, levels: [String?], download: Bool) throws {
-    // docs/wrappfile/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
+    // docs/wrapp/instructions.md § "ADD" - `--accept-license` only with `--unpack`.
     if acceptLicense && levels.isEmpty {
       throw core.problem(
         "accept-license-without-unpack",
         "ADD --accept-license needs --unpack: only a disk image being unpacked has a licence agreement to accept"
       )
     }
-    // docs/wrappfile/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
+    // docs/wrapp/instructions.md § "ADD" - `--mirror` only with `--checksum`, and only
     // for a download.
     if !mirrors.isEmpty {
       if checksum == nil {
@@ -215,7 +215,7 @@ public struct Add: WrappaInstruction {
   }
 
   /// `stage://<stage>/<path>`'s stage and path, or nil for another source
-  /// (docs/wrappfile/paths.md § "`stage://`" - the stage's name ends at the first `/`).
+  /// (docs/wrapp/paths.md § "`stage://`" - the stage's name ends at the first `/`).
   static func stagePath(_ source: String) -> (stage: String, path: String)? {
     guard source.hasPrefix("stage://") else { return nil }
     let rest = source.dropFirst("stage://".count)
@@ -230,7 +230,7 @@ public struct Add: WrappaInstruction {
     let contents = try core.stageContents(stage.stage)
     let file = try AppPath.resolve(stage.path, in: contents)
     let real = Access.realPath(file)
-    // Bounded at the stage's Contents/, as a step's tree is (docs/wrappfile/paths.md § "`stage://`").
+    // Bounded at the stage's Contents/, as a step's tree is (docs/wrapp/paths.md § "`stage://`").
     let tree = Access.realPath(contents)
     guard real.pathComponents.starts(with: tree.pathComponents) else {
       throw Refusal("stage://\(stage.stage)/\(stage.path) leads out of that stage's tree")

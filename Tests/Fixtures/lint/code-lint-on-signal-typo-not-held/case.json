@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - a signal name nothing declares is held only when read through a module that registers a code instruction, or, for a name alone, in a file that registers one itself"
+    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - a signal name nothing declares is held only when read through a module that registers a code instruction, or, for a name alone, in a file that registers one itself"
   ],
-  "about": "A Wrappfile that registers no code instruction itself, only importing a module that does, reads ON SIGNAL instaled, a name alone: no use of it could declare that name, so lint reports it undeclared even without the input it needs to plan, rather than listing it unchecked.",
+  "about": "A .wap file that registers no code instruction itself, only importing a module that does, reads ON SIGNAL instaled, a name alone: no use of it could declare that name, so lint reports it undeclared even without the input it needs to plan, rather than listing it unchecked.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"lib/bin/fonts": "rules.json"}

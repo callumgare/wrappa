@@ -192,14 +192,14 @@ extension Program {
     return found
   }
 
-  /// Reads the Wrappfile and its modules, then asks each code instruction's program for
+  /// Reads the `.wap` file and its modules, then asks each code instruction's program for
   /// its signature, and binds them again with what they said, so the binder stays
   /// synchronous (docs/extensions/executable-handlers.md § "When it's asked" - a code
   /// instruction's signature is asked once, in advance).
   static func load(
-    _ wrappfile: URL, text: String, request: PlanningRequest
+    _ wapFile: URL, text: String, request: PlanningRequest
   ) async -> Program {
-    var first = load(wrappfile, text: text, access: request.access, cores: request.coreModules)
+    var first = load(wapFile, text: text, access: request.access, cores: request.coreModules)
     let registers = first.codeRegisters()
     // docs/extensions/extension-protocol.md § "The actions" - a mount type's and a
     // watchable's signatures are asked once, before anything uses them.
@@ -218,7 +218,7 @@ extension Program {
       if let problem { code.problems.append(problem) }
     }
     var program = load(
-      wrappfile, text: text, access: request.access, code: code, cores: request.coreModules)
+      wapFile, text: text, access: request.access, code: code, cores: request.coreModules)
     program.problems += code.problems
     return program
   }
@@ -233,7 +233,7 @@ extension Program {
     guard words.count == 2 else { return (.failed, nil) }
     // docs/extensions/executable-handlers.md § "Registering one" - the path is read as
     // `USE`'s is, written out, never worked out from a value, as the signature is known
-    // without running the Wrappfile; and so is the name its uses are bound by.
+    // without running the `.wap` file; and so is the name its uses are bound by.
     for (word, what) in [(words[0], "name"), (words[1], "handler's path")]
     where word.literal == nil {
       return (
@@ -241,7 +241,7 @@ extension Program {
         Problem(
           check: "not-written-out",
           message: "REGISTER INSTRUCTION's \(what) is written out, never worked out from a "
-            + "value: its signature is asked before the Wrappfile runs",
+            + "value: its signature is asked before the .wap file runs",
           location: word.location)
       )
     }

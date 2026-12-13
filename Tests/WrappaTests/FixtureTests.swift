@@ -75,7 +75,7 @@ func fixtureWrappa(
 func fixtureRequest(_ fixture: FixtureCase, given: WrappaTestSupport.JSONValue? = nil)
   -> BuildRequest
 {
-  var request = BuildRequest(wrappfile: fixture.file("Wrappfile"))
+  var request = BuildRequest(file: fixture.file("app.wap"))
   let given = given ?? fixture.info.request?.replacing(fixture.placeholders)
   if case .string(let cache)? = given?["cache"], let policy = BuildRequest.Cache(rawValue: cache) {
     request.cache = policy
@@ -107,7 +107,7 @@ extension WrappaTestSupport.JSONValue {
   }
 }
 
-/// Spec-first cases for planning: a Wrappfile's plan, as JSON, or the problems that stop
+/// Spec-first cases for planning: a `.wap` file's plan, as JSON, or the problems that stop
 /// it (Tests/Fixtures/plan; each case cites its requirement).
 @Suite struct PlanFixtureTests {
   @Test(arguments: try readyFixtures(in: "plan"))
@@ -117,8 +117,8 @@ extension WrappaTestSupport.JSONValue {
     let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
-    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
-    // Wrappfile"), checked once the plan is done and its handlers ended.
+    // The handlers its `.wap` file registers (Tests/Fixtures/README.md, under "Handlers in a
+    // `.wap` file"), checked once the plan is done and its handlers ended.
     let handlers = HandlerUses(prepared: prepared)
     try handlers.place()
     let wrappa = try fixtureWrappa(fixture, caches: caches, log: { handlers.log.append($0) })
@@ -155,7 +155,7 @@ extension WrappaTestSupport.JSONValue {
   }
 }
 
-/// Spec-first cases for building: the app a Wrappfile builds, checked file by file and
+/// Spec-first cases for building: the app a `.wap` file builds, checked file by file and
 /// run, or the failure that stops it (Tests/Fixtures/build). Where the app goes, and
 /// what's there, is the case's `destination` or `staged` (Tests/Fixtures/README.md, under
 /// "Installing").
@@ -176,8 +176,8 @@ extension WrappaTestSupport.JSONValue {
     let caches = work.appending(path: "caches")
     try prepared.seedDownloadCache(caches: caches)
     try install.prepare()
-    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
-    // Wrappfile"), checked once the build is done and its handlers ended.
+    // The handlers its `.wap` file registers (Tests/Fixtures/README.md, under "Handlers in a
+    // `.wap` file"), checked once the build is done and its handlers ended.
     let handlers = HandlerUses(prepared: prepared)
     try handlers.place()
     let wrappa = try fixtureWrappa(

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"In an `IF`\" - the same name may be declared in each branch of one IF",
-    "docs/wrappfile/blocks-and-scope.md § \"Plain blocks\" - what's declared in a plain block belongs to the top level around it"
+    "docs/wrapp/blocks-and-scope.md § \"In an `IF`\" - the same name may be declared in each branch of one IF",
+    "docs/wrapp/blocks-and-scope.md § \"Plain blocks\" - what's declared in a plain block belongs to the top level around it"
   ],
   "about": "The same CONST declared in each branch of one IF isn't declared twice; the branch taken gives its value, read after the IF's END.",
   "mac": {"arch": "x86_64", "macos": "15.4", "home": "/Users/someone"},

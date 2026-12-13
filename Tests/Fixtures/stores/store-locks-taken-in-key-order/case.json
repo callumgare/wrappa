@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"How a lock is held\" - the locks a step takes at once are taken in their keys' order"
+    "docs/wrapp/stores.md § \"How a lock is held\" - the locks a step takes at once are taken in their keys' order"
   ],
   "about": "A step mounting zeta, then alpha, both with --exclusive, takes alpha's lock first, as its key sorts first: with alpha's held by another app past the lock wait, the build fails having never taken zeta's, whose lock file is never made.",
   "mac": {"arch": "arm64", "macos": "15.4"},

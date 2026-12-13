@@ -65,7 +65,7 @@ final class LineProgress: ProgressPrinter {
 }
 
 /// A statement as an event names it, from its `statement` object
-/// (docs/wrappfile/states-and-signals.md § "The builder's events").
+/// (docs/wrapp/states-and-signals.md § "The builder's events").
 struct StatementRef: Equatable {
   var keyword: String
   var written: String
@@ -193,7 +193,7 @@ enum PlainProgress {
     }
   }
 
-  /// A warning as `lint` writes one: `Wrappfile:3: warning: …`.
+  /// A warning as `lint` writes one: `app.wap:3: warning: …`.
   static func warning(_ fields: [String: JSONValue]) -> String {
     let at = fields["at"]
     let place =

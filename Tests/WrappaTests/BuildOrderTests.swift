@@ -22,7 +22,7 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
   return app
 }
 
-/// @see docs/wrappfile/states-and-signals.md § "The run order"
+/// @see docs/wrapp/states-and-signals.md § "The run order"
 @Suite struct BuildOrderTests {
   /// A stage the top level needs runs at the step that adds from it, and steps are
   /// numbered in the order they run.
@@ -50,7 +50,7 @@ private func build(_ flow: FlowCase, events: Events = Events()) async throws -> 
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "STAGE"
+/// @see docs/wrapp/instructions.md § "STAGE"
 @Suite struct BuildTreeTests {
   /// A FROM path that's a link to a folder clones the folder, recorded where it leads.
   @Test func aFromPathThroughALinkClonesTheFolder() async throws {

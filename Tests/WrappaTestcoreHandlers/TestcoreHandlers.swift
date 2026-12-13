@@ -1,5 +1,5 @@
-// testcore's handlers: a core module only tests have, which its Wrappfile
-// (Tests/CoreModules/testcore/testcore.wrappfile) registers at ./Handlers/, served in-process
+// testcore's handlers: a core module only tests have, which its `.wap` file
+// (Tests/CoreModules/testcore/testcore.wap) registers at ./Handlers/, served in-process
 // by a debug build of wrappa and its launcher, and as the program wrappa-testcore-handler
 // for the handlers/core-both-ways-* cases
 // (docs/implementation-notes.md § "Testing core modules"). What each type does is what Tests/Fixtures/README.md, under "Core modules",
@@ -26,7 +26,7 @@
 
     @Option(name: "text") var text = "stamped"
     @Option(name: "call") var call = false
-    @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+    @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
     init() {}
 
@@ -57,7 +57,7 @@
     @Option(name: "declare") var declare = false
     @Option(name: "directly") var directly = false
     @Argument(name: "source", kind: .text(.hostRelativePath)) var source: String
-    @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+    @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
     init() {}
 
@@ -91,7 +91,7 @@
 
     @Option(name: "checksum") var checksum = ""
     @Argument(name: "url", kind: .text(.url)) var url: String
-    @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+    @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
     init() {}
 
@@ -212,7 +212,7 @@
     static let name = "scratch"
     static let usableIn: Set<Use> = [.build, .launch]
 
-    @Option(name: "target", kind: .text(.wrappRelativePath)) var target: String
+    @Option(name: "target", kind: .text(.appRelativePath)) var target: String
 
     init() {}
 

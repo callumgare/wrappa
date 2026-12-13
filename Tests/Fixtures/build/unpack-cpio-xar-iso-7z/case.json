@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
   "about": "cpio, xar, an ISO 9660 image and 7z, each made with the system's bsdtar, unpack with wrappa's own unpackers.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}

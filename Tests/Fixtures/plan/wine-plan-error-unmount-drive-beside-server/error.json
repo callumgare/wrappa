@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "wine-alive", "at": {"file": "Wrappfile", "line": 9}}], "message-contains": ["removing a wine::"]}
+{"code": "problems", "problems": [{"check": "wine-alive", "at": {"file": "app.wap", "line": 9}}], "message-contains": ["removing a wine::"]}

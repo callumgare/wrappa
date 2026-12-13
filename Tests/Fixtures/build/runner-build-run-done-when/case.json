@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its forms\" - the command of a RUN given a signal that takes its process (--done-when), a runner handles itself, is a process its handler runs, which says which program it started",
-    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when=<signal> ends it and lets the step succeed: an installer that has finished but never exits",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when=<signal> ends it and lets the step succeed: an installer that has finished but never exits",
     "docs/extensions/executable-handlers.md § \"As a process\" - its work says which program it started, its path and process id, as soon as it has"
   ],
   "about": "A RUN given --done-when, whose command the wine runner runs as a process: its work starts an installer that never exits and says so, then the file the signal watches appears; wrappa ends the installer (its SIGTERM recorded) and the step succeeds.",

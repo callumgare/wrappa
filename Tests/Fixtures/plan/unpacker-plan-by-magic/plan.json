@@ -5,7 +5,7 @@
       "statements": [
         {"keyword": "REGISTER UNPACKER", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "ADD", "unpacker": "Wrappfile:1"},
+        {"keyword": "ADD", "unpacker": "app.wap:1"},
         {"keyword": "ADD", "unpacker": "wrappa", "handled-by": {"$absent": true}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]

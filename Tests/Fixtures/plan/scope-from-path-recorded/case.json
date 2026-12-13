@@ -1,9 +1,9 @@
 {
   "cites": [
     "docs/building/planning.md § \"Its schema\"",
-    "docs/wrappfile/instructions.md § \"STAGE\""
+    "docs/wrapp/instructions.md § \"STAGE\""
   ],
-  "about": "FROM given a value with a / in it is a folder of the Mac's, relative to the Wrappfile's folder, recorded as the stage's from path in full.",
+  "about": "FROM given a value with a / in it is a folder of the Mac's, relative to the .wap file's folder, recorded as the stage's from path in full.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "target": "update"}
 }

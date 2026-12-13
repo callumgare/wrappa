@@ -1,9 +1,9 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A custom instruction a Wrappfile registers with a block, as planning found it where it's
+/// A custom instruction a `.wap` file registers with a block, as planning found it where it's
 /// defined: its body, and what the body reads, the names and params there
-/// (docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block").
+/// (docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block").
 struct Definition {
   /// Its name, upper case.
   var name: String
@@ -19,7 +19,7 @@ struct Definition {
 }
 
 /// Where planning is in custom instructions' bodies: each expansion is planned as if its
-/// body were written where it's used (docs/wrappfile/instructions.md § "REGISTER INSTRUCTION").
+/// body were written where it's used (docs/wrapp/instructions.md § "REGISTER INSTRUCTION").
 struct Expansion {
   /// The expansion whose declarations are being made: 0 outside every body.
   var id = 0
@@ -40,7 +40,7 @@ struct Expansion {
   var readPrefix = ""
   /// The handles the body names by names of its own: its `PARAM`s of a handle's kind, and
   /// the handle it returns, by the name the body gives each
-  /// (docs/wrappfile/blocks-and-scope.md § "Lexical scope").
+  /// (docs/wrapp/blocks-and-scope.md § "Lexical scope").
   var handles: [String: HandleAlias] = [:]
   /// The keys of the names the body's handle params were given in its names, which are
   /// the body's own, never declared where it's used.
@@ -63,7 +63,7 @@ struct HandleAlias: Equatable {
 }
 
 /// A `LAUNCH` block reached by the build, planned once the target is, from the build's end
-/// (docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block").
+/// (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block").
 struct PendingLaunch {
   var node: BoundNode
   var file: Int

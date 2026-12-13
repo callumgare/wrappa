@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"REGISTER KIND\" - a kind holds values only: each FIELD is of a value's kind, never a handle's",
-    "docs/wrappfile/types.md § \"REGISTER KIND\" - a FIELD takes the same --kind and options as a PARAM; a field with no default is required",
-    "docs/wrappfile/instructions.md § \"REGISTER KIND\" - a value of it is an object with those fields, each of its own kind",
-    "docs/wrappfile/types.md § \"Kinds\" - a value of another kind is an error where it's given, naming the slot's kind and the value's",
+    "docs/wrapp/types.md § \"REGISTER KIND\" - a kind holds values only: each FIELD is of a value's kind, never a handle's",
+    "docs/wrapp/types.md § \"REGISTER KIND\" - a FIELD takes the same --kind and options as a PARAM; a field with no default is required",
+    "docs/wrapp/instructions.md § \"REGISTER KIND\" - a value of it is an object with those fields, each of its own kind",
+    "docs/wrapp/types.md § \"Kinds\" - a value of another kind is an error where it's given, naming the slot's kind and the value's",
     "docs/cli.md § \"Check ids\" - unknown-kind, bad-name, declared-twice"
   ],
   "about": "A kind declared twice, one named as one of wrappa's own kinds, a FIELD of a handle's kind or with a default of the wrong kind, a --kind naming no kind (its own or through a module nothing imports), and a value missing a required field or with one the kind doesn't have are each an error; a value of the kind that's right isn't.",

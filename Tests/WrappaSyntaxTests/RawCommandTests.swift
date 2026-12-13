@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/syntax.md § "A raw command"
+/// @see docs/wrapp/syntax.md § "A raw command"
 @Suite struct RawCommandTests {
   @Test func theCommandIsKeptAsWritten() {
     let parsed = node(#"RUN wine C:\setup\setup.exe /s  "a  b" 'c'"#)
@@ -63,7 +63,7 @@ import WrappaSyntax
     #expect(rawText(node(#"RUN echo a\ "#)) == #"echo a\ "#)
   }
 
-  @Test func dollarsAreTheWrappfilesFirst() {
+  @Test func dollarsAreTheWapFilesFirst() {
     let parsed = node("RUN echo $HOME $$ $${HOME} a$")
     #expect(rawText(parsed) == "echo $HOME $ ${HOME} a$")
     #expect(parse("RUN echo $HOME").problems == [])
@@ -126,7 +126,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "A raw command"
+/// @see docs/wrapp/syntax.md § "A raw command"
 @Suite struct ShellContextTests {
   @Test func aCommandSubstitutionIsUnquotedEvenInsideDoubleQuotes() {
     #expect(rawText(node(#"RUN echo "$(echo ${input.x})""#)) == #"echo "$(echo {input.x|none})""#)

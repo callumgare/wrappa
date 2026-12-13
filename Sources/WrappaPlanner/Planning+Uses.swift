@@ -8,7 +8,7 @@ extension Planning {
   /// A `MOUNT` written as an object after `=` is worked out, and its step's argument;
   /// each `stage://` source a mount clones from has its stage planned first, as an `ADD`'s
   /// is. Returns those sources, each as the plan names it; nil when one was reported.
-  /// See docs/wrappfile/instructions.md § "MOUNT", docs/wrappfile/paths.md § "`stage://`".
+  /// See docs/wrapp/instructions.md § "MOUNT", docs/wrapp/paths.md § "`stage://`".
   mutating func planMounts(_ keyword: String, _ planned: inout PlannedUse, node: Node) async
     -> [String: String]?
   {
@@ -34,7 +34,7 @@ extension Planning {
 
   /// Options the instruction doesn't declare, each reported; true when there were any.
   mutating func reportForeign(_ keyword: String, _ foreign: [BoundOption]) -> Bool {
-    // docs/wrappfile/instructions.md § "EDIT" - an option no editor in the stage takes is
+    // docs/wrapp/instructions.md § "EDIT" - an option no editor in the stage takes is
     // an error; a registered editor's are planned before this.
     if keyword == "EDIT" && !foreign.isEmpty {
       for option in foreign {
@@ -62,7 +62,7 @@ extension Planning {
   }
 
   /// Each value an `APP` gives replaces the last, but `--entitlement`, which adds up
-  /// (docs/wrappfile/instructions.md § "APP").
+  /// (docs/wrapp/instructions.md § "APP").
   mutating func merge(_ record: AppRecord) {
     app.defaultID = record.defaultID ?? app.defaultID
     app.name = record.name ?? app.name
@@ -82,7 +82,7 @@ extension Planning {
 extension Planning {
   /// A `RUN`'s mounts with their paths resolved through registered schemes: a bind's
   /// source and a fetch's URL as read from, a target as a path in the app
-  /// (docs/wrappfile/paths.md § "Where a path can have a scheme"). False when one fails,
+  /// (docs/wrapp/paths.md § "Where a path can have a scheme"). False when one fails,
   /// which is reported.
   mutating func resolveMountPaths(
     _ keyword: String, _ planned: inout PlannedUse, at location: SourceLocation

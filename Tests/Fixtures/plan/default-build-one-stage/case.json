@@ -3,7 +3,7 @@
     "docs/building/planning.md § \"Its schema\"",
     "docs/building/planning.md § \"The plan as JSON\"",
     "docs/execution-model.md § \"Without one\"",
-    "docs/wrappfile/paths.md § \"Paths without a scheme\""
+    "docs/wrapp/paths.md § \"Paths without a scheme\""
   ],
   "about": "Without a target, the top level is the one stage, unnamed and from nothing; its steps are nodes in full form, a RUN's command one raw argument, and APP and LAUNCH are recorded, not steps.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

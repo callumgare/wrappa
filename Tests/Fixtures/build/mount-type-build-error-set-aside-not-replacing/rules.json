@@ -1,4 +1,4 @@
-[{"when": {"action": "signature", "name": "swap"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:wrapp-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
+[{"when": {"action": "signature", "name": "swap"}, "answer": {"signature": {"settings": {"type": "object", "properties": {"target": {"type": "string", "format": "wrappa:app-relative-path"}}, "required": ["target"], "additionalProperties": false}, "used-in": ["build"], "replaces-target": false}}},
  {"when": {"provider": "mount-type", "action": "describe", "phase": "plan", "name": "swap", "settings": {"target": "Resources/saves"}},
   "answer": {"place": [{"execute": {"swap": "Resources/saves"}, "label": "swap saves", "needs": {}}],
              "remove": [{"execute": {"unswap": "Resources/saves"}, "needs": {}}],

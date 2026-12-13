@@ -1,4 +1,0 @@
-USE ./modules/platform.wrappfile --account=Bob
-APP --default-id=com.example.drift
-RUN --mount=type=store,source=platform::sign-in,target=sign-in/ /usr/bin/true
-LAUNCH /usr/bin/true

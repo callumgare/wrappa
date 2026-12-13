@@ -91,7 +91,7 @@ import WrappaRuntime
   }
 }
 
-/// @see docs/wrappfile/processes-and-mounts.md § "What ends them" - a store a mount links to stays locked while a process started beside the mount is alive
+/// @see docs/wrapp/processes-and-mounts.md § "What ends them" - a store a mount links to stays locked while a process started beside the mount is alive
 @Suite struct MountedStoreLockTests {
   @Test(.timeLimit(.minutes(1))) func anUnmountedStoresLockIsHeldUntilAProcessThatReachesItEnds()
     async throws

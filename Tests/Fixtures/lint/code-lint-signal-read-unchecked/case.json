@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - a signal name nothing in any Wrappfile declares, in a file that registers a code instruction itself, is held until the uses are planned; lint, where it can't plan, lists the read as unchecked rather than wrong"
+    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - a signal name nothing in any .wap file declares, in a file that registers a code instruction itself, is held until the uses are planned; lint, where it can't plan, lists the read as unchecked rather than wrong"
   ],
   "about": "Without the input the target reads, lint can't plan it, so an ON SIGNAL of a signal only a use's describe could declare is listed unchecked, not undeclared.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

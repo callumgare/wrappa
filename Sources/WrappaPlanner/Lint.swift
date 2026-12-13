@@ -22,24 +22,17 @@ public struct LintReport: Sendable {
 }
 
 extension Planner {
-  /// Checks a Wrappfile: parses and binds all of it, every stage and branch, and then,
+  /// Checks a `.wap` file: parses and binds all of it, every stage and branch, and then,
   /// when that found no error, plans its target, so a problem only a plan shows fails
   /// the check (docs/cli.md § "What it checks").
   package static func lint(_ request: PlanningRequest) async -> LintReport {
     let text: String
-    do {
-      text = try String(contentsOf: request.wrappfile, encoding: .utf8)
-    } catch {
-      return LintReport(problems: [
-        Problem(
-          check: "file-missing",
-          message:
-            "can't read \(request.wrappfile.path(percentEncoded: false)): \(error.localizedDescription)",
-          location: nil)
-      ])
+    switch request.readFile() {
+    case .success(let read): text = read
+    case .failure(let problem): return LintReport(problems: [problem])
     }
     var planning = Planning(request: request, lint: true)
-    let program = await Program.load(request.wrappfile, text: text, request: request)
+    let program = await Program.load(request.file, text: text, request: request)
     planning.prepare(program)
     await planning.lintCodeUses()
     await planning.lintRunners()
@@ -58,15 +51,21 @@ extension Planner {
       }
     }
     report.unchecked += planning.unchecked
+    // docs/cli.md § "What it checks" - lint alone warns about a file not named `.wap`.
+    let name = request.file.lastPathComponent
+    if !name.lowercased().hasSuffix(".wap") {
+      report.warnings.append(
+        Problem(check: "not-a-wap-file", message: "\(name) doesn't end in .wap", location: nil))
+    }
     report.problems = ordered(
-      Planning.once(report.problems), root: request.wrappfile.lastPathComponent)
+      Planning.once(report.problems), root: request.file.lastPathComponent)
     report.warnings = ordered(
-      Planning.once(report.warnings), root: request.wrappfile.lastPathComponent)
+      Planning.once(report.warnings), root: request.file.lastPathComponent)
     return report
   }
 
   /// Problems by where they are, those with no place last, each place's in the order found.
-  /// The built Wrappfile's first, then each module's, by its path.
+  /// The built `.wap` file's first, then each module's, by its path.
   static func ordered(_ problems: [Problem], root: String = "") -> [Problem] {
     problems.enumerated().sorted { left, right in
       let (one, other) = (Place(left.element, root: root), Place(right.element, root: root))
@@ -76,7 +75,7 @@ extension Planner {
   }
 }
 
-/// Where a problem is, for ordering: the built Wrappfile, then modules, then nowhere.
+/// Where a problem is, for ordering: the built `.wap` file, then modules, then nowhere.
 private struct Place: Comparable {
   var rank: Int
   var file: String

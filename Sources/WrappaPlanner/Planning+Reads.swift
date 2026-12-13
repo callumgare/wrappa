@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// What a whole Wrappfile declares and reads, every stage and branch, whatever the target:
+/// What a whole `.wap` file declares and reads, every stage and branch, whatever the target:
 /// for the checks that hold of the file rather than of a plan
 /// (docs/cli.md § "What it checks" - in any branch).
 struct FileValues {
@@ -23,7 +23,7 @@ struct FileValues {
 
 extension Planning {
   /// Reads a whole file: parses every expression in it, reporting those that don't
-  /// parse and the warnings they give, and, for the Wrappfile built, notes what it
+  /// parse and the warnings they give, and, for the `.wap` file built, notes what it
   /// declares and reads (a module's are read through its importers too).
   mutating func readFile(_ nodes: [Node], recording: Bool = true) {
     readNodes(nodes, topLevel: true, depth: 0, recording: recording)

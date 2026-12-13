@@ -1,3 +1,3 @@
 {"code": "problems",
- "problems": [{"check": "mount-type-not-at-launch", "at": {"file": "Wrappfile", "line": 6}}],
+ "problems": [{"check": "mount-type-not-at-launch", "at": {"file": "app.wap", "line": 6}}],
  "message-contains": ["type=store"]}

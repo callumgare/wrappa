@@ -1,6 +1,6 @@
 # Integrating wrappa into an app
 
-Build apps from Wrappfiles in your own app, as the `wrappa` CLI does.
+Build apps from `.wap` files in your own app, as the `wrappa` CLI does.
 
 ## Overview
 
@@ -17,7 +17,7 @@ dependencies: [
   built app. The launcher every built app carries ships compiled inside it,
   so a caller adds nothing to its own build for it.
 - term `WrappaWine`, `WrappaRosetta`: the core modules, each linked only by
-  a caller whose Wrappfiles `USE` it, and given to ``Configuration``.
+  a caller whose `.wap` files `USE` it, and given to ``Configuration``.
 - term `WrappaRuntime`, `WineKit`, `WineHostKit`, `RosettaKit`: for a
   caller that gives its apps a launcher of its own (`APP --executable`).
 - term `WrappaExtensionKit`: for a handler the caller answers in-process,
@@ -48,11 +48,11 @@ caller that wants its steps to find the person's tools gives
 
 ### Describe a build
 
-A ``BuildRequest`` names the Wrappfile, the target, the inputs, what the
+A ``BuildRequest`` names the `.wap` file, the target, the inputs, what the
 build may read and request outside the app, and where the app goes.
 
 ```swift
-var request = BuildRequest(wrappfile: wrappfileURL)
+var request = BuildRequest(file: fileURL)
 request.inputs["game"] = .hostRelativePath(discURL)
 request.destination = .init(appURL)
 ```
@@ -79,5 +79,5 @@ another; it can still inspect, lint, plan and format.
 ### Fail well
 
 Every failure is a ``WrappaError`` with a stable code, and the problems in a
-Wrappfile each carry a ``SourceLocation``, so a caller can show them at their
+`.wap` file each carry a ``SourceLocation``, so a caller can show them at their
 line or match on the code.

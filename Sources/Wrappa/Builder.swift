@@ -15,7 +15,7 @@ struct Builder {
   let onEvent: @Sendable (BuildEvent) -> Void
   /// Where the build is: the stage and steps of the step started last, where an `ON`'s
   /// body that runs as the build does reports its statements
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   let placeNow = Locked(StatementPlace(stage: nil, of: 0))
 
   /// The app's executable: wrappa's launcher, under this name in `MacOS/`.
@@ -30,7 +30,7 @@ struct Builder {
     emit(
       .buildStarted,
       ["format": "wrappa-events/1", "target": plan.target.map(JSONValue.string) ?? .null])
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - the plan's warnings
+    // docs/wrapp/states-and-signals.md § "The builder's events" - the plan's warnings
     // come right after build-started, before the first stage starts.
     for warning in plan.warnings {
       emit(
@@ -59,7 +59,7 @@ struct Builder {
 
   private func build() async throws -> StagedApp {
     // With neither the caller's id nor APP --default-id, the build fails rather than name
-    // an app by accident (docs/wrappfile/instructions.md § "APP").
+    // an app by accident (docs/wrapp/instructions.md § "APP").
     guard let appID = plan.app.id else {
       throw WrappaError.problems([
         Problem(
@@ -146,7 +146,7 @@ struct Builder {
     let (executable, launcherKeys, removedKeys) = try placeExecutable(in: contents, tree: tree)
     try writeLaunch(in: contents, tree: tree)
     try placeHandlers(in: contents, tree: tree)
-    // docs/wrappfile/instructions.md § "APP" - only APP's keys and wrappa's own are
+    // docs/wrapp/instructions.md § "APP" - only APP's keys and wrappa's own are
     // replaced; CFBundleIconName is removed whenever an icon is given.
     try InfoPlist.merge(
       into: try tree.placeable(contents.appending(path: "Info.plist")),
@@ -265,7 +265,7 @@ struct Builder {
   }
 
   /// A build fails when the program in the app its launch runs isn't there once it's
-  /// built (docs/wrappfile/instructions.md § "LAUNCH").
+  /// built (docs/wrapp/instructions.md § "LAUNCH").
   private func checkLaunchProgram(in contents: URL) throws {
     guard let path = plan.launch?.program, !path.hasPrefix("/") else { return }
     try checkProgram(path, in: contents, for: "the app's launch")
@@ -298,7 +298,7 @@ struct Builder {
   }
 
   /// The app's icon: one in the app's `Resources/` used where it is, any other copied
-  /// in, or wrappa's generic icon (docs/wrappfile/instructions.md § "APP"); and the name
+  /// in, or wrappa's generic icon (docs/wrapp/instructions.md § "APP"); and the name
   /// `CFBundleIconName` gives, only for the generic icon, whose asset catalog has it.
   private func placeIcon(in contents: URL, tree: AppTree, stages: [String: URL]) throws -> (
     file: String, name: String?
@@ -311,7 +311,7 @@ struct Builder {
       if icon.hasPrefix("/") {
         from = URL(fileURLWithPath: icon)
       } else if let (stage, path) = StagePath.split(icon) {
-        // docs/wrappfile/paths.md § "`stage://`" - a path in another stage's tree.
+        // docs/wrapp/paths.md § "`stage://`" - a path in another stage's tree.
         guard let stageTree = stages[stage] else {
           throw WrappaError(
             code: .stepFailed, summary: "the app's icon \(icon): its stage wasn't built")
@@ -328,7 +328,7 @@ struct Builder {
             check: "file-missing", message: "the app's icon \(icon) isn't there", location: nil)
         ])
       }
-      // docs/wrappfile/instructions.md § "APP" - --icon-checksum: an icon that doesn't
+      // docs/wrapp/instructions.md § "APP" - --icon-checksum: an icon that doesn't
       // match fails the build, with ADD --checksum's code.
       if let checksum = plan.app.iconChecksum {
         do {
@@ -357,7 +357,7 @@ struct Builder {
   }
 
   /// The app's executable, its name in `MacOS/`, and the `Info.plist` keys of wrappa's
-  /// launcher to write and to remove (docs/wrappfile/instructions.md § "APP"): with
+  /// launcher to write and to remove (docs/wrapp/instructions.md § "APP"): with
   /// `--executable`, its program, and nothing of wrappa's launcher, even in a tree cloned
   /// from a wrappa-built app (`FROM <path>`); without it, wrappa's launcher.
   private func placeExecutable(in contents: URL, tree: AppTree) throws -> (

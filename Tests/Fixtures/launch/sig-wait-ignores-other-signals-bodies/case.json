@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"Watching a process\" - a step waits for the ON bodies of its own signals' triggers only: other signals' bodies, and triggers after it ended, aren't waited for",
-    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running"
+    "docs/wrapp/states-and-signals.md § \"Watching a process\" - a step waits for the ON bodies of its own signals' triggers only: other signals' bodies, and triggers after it ended, aren't waited for",
+    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - its ONs don't keep a launch running"
   ],
   "about": "An ON hears a chatty process's every line, its bodies queueing faster than they run; a WAIT of another process, which names no signal, ends when that process does, without waiting for them, and the launch goes on and ends.",
   "mac": {"arch": "arm64", "macos": "15.4"},

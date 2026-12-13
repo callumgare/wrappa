@@ -8,7 +8,7 @@
         {"keyword": "APP", "when": "planned"},
         {
           "keyword": "FONTS::INSTALL",
-          "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": []},
+          "at": {"file": "app.wap", "line": 3, "column": 1, "via": []},
           "statements": [
             {
               "keyword": "ADD",
@@ -16,7 +16,7 @@
                 {"$matches": "/code-plan-relative-paths-from-the-use/data/readme\\.txt$"},
                 "Resources/readme.txt"
               ],
-              "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
+              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
             },
             {
               "execute": {"job": "index"},
@@ -30,7 +30,7 @@
                   ]
                 }
               ],
-              "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
+              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["FONTS::INSTALL"]}
             }
           ]
         },

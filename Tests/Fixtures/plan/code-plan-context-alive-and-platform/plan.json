@@ -7,7 +7,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo checked"]}],
-          "at": {"file": "Wrappfile", "line": 5, "via": ["CHECK-SERVER"]}
+          "at": {"file": "app.wap", "line": 5, "via": ["CHECK-SERVER"]}
         },
         {"keyword": "STOP"}
       ]

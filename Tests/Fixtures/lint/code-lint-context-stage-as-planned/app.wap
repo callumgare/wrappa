@@ -1,0 +1,10 @@
+USE ./lib/tools.wap
+APP --default-id=com.example.code
+STAGE game FROM tools::base
+  RUN /usr/bin/true
+END
+ADD stage://game/Resources/ Resources/
+LAUNCH
+  TOOLS::CHECK
+  RUN /usr/bin/true
+END

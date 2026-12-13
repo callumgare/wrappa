@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/input.md § \"Its value\"",
-    "docs/wrappfile/types.md § \"Kinds\""
+    "docs/wrapp/input.md § \"Its value\"",
+    "docs/wrapp/types.md § \"Kinds\""
   ],
   "about": "A number input given a value that doesn't parse as a number fails the plan.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

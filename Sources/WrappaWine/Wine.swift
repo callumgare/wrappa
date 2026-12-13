@@ -5,13 +5,13 @@ import WrappaWineHandlers
 
 /// The core module wine (docs/modules/wine.md).
 public enum Wine: CoreModule {
-  /// The module, as wrappa reads it: its Wrappfile, its handlers and the modules it uses.
+  /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", wrappfile: wrappfile, revision: "b1da0b4e15fce7d0",
+    name: "wine", fileText: fileText, revision: "a0d568e91af9b76e",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
-  static let wrappfile = #"""
+  static let fileText = #"""
     # wine: Windows programs, through Wine under Rosetta (docs/modules/wine.md). Its handlers
     # are Sources/WrappaWineHandlers, its library Sources/WineKit, and its table of versions
     # Modules/wine/data/versions.json, which its stages below follow.

@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/syntax.md § "Options"
+/// @see docs/wrapp/syntax.md § "Options"
 @Suite struct OptionTests {
   @Test func anOptionIsANameWithOrWithoutAValue() {
     let parsed = node("STATE x --create --kind=object --name=\"a b\"")

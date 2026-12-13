@@ -1,2 +1,2 @@
 {"code": "problems",
- "problems": [{"check": "unlisted-downloads-at-launch", "at": {"file": "Wrappfile", "line": 6}}]}
+ "problems": [{"check": "unlisted-downloads-at-launch", "at": {"file": "app.wap", "line": 6}}]}

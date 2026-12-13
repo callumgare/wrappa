@@ -9,12 +9,12 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["./patch.sh \"", {"read": "taffy-sort", "quoted": "double"}, "\""]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["./patch.sh \"", {"read": "widescreen", "quoted": "double"}, "\""]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

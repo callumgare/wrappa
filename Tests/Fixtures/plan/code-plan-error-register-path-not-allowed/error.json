@@ -1,2 +1,2 @@
 {"code": "problems",
- "problems": [{"check": "path-not-allowed", "at": {"file": "Wrappfile", "line": 1}}]}
+ "problems": [{"check": "path-not-allowed", "at": {"file": "app.wap", "line": 1}}]}

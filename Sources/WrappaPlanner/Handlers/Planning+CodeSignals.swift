@@ -3,7 +3,7 @@ import WrappaSyntax
 
 // A code instruction's signals: declared by its uses' `describe` answers, named as the
 // build reads them, and read by `ON`s written above the use that declares them
-// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+// (docs/wrapp/states-and-signals.md § "A code instruction's signals").
 extension Planning {
   /// Whether any file registers a code instruction, whose uses may declare signals.
   var hasCodeInstructions: Bool { !program.code.registrations.isEmpty }
@@ -12,7 +12,7 @@ extension Planning {
   /// code instruction's use could: one read through a module that registers a code
   /// instruction, or, for a name alone, in a file that registers one itself, and that no
   /// `SIGNAL` in the file declares. True when it's held.
-  /// docs/wrappfile/states-and-signals.md § "A code instruction's signals"
+  /// docs/wrapp/states-and-signals.md § "A code instruction's signals"
   mutating func holdForCode(_ listener: ActiveListener, name: String, at location: SourceLocation)
     -> Bool
   {
@@ -112,7 +112,7 @@ extension Planning {
       decl.byCode = true
       signals.decls[key] = decl
       if !flow.inLaunch, !signals.order.contains(key) { signals.order.append(key) }
-      // docs/wrappfile/states-and-signals.md § "A code instruction's signals" - in a launch,
+      // docs/wrapp/states-and-signals.md § "A code instruction's signals" - in a launch,
       // it's declared before the launch's first step, so an ON above the use hears it.
       if flow.inLaunch, !flow.launchOutside.contains(key) { flow.launchOutside.append(key) }
       scope.names[NameKey.value(modules, "signal", own)] = NameEntry(id: id)
@@ -162,7 +162,7 @@ extension Planning {
   /// A launch's `ON SIGNAL` of a name no declaration makes, that a code instruction's use
   /// below may declare: held, and a placeholder put where it's written, replaced once the
   /// use declares it.
-  /// docs/wrappfile/states-and-signals.md § "A code instruction's signals" - checked once
+  /// docs/wrapp/states-and-signals.md § "A code instruction's signals" - checked once
   /// the uses are planned, a launch's included
   mutating func holdLaunchOn(_ node: BoundNode, _ keyword: Keyword) -> PlannedStep? {
     guard keyword.name == "ON SIGNAL", hasCodeInstructions,
@@ -244,7 +244,7 @@ extension Planning {
 
   /// The `ON`s still held once the plan is done name a signal nothing declared: an error
   /// where the plan reached every use; where lint couldn't plan it, unchecked
-  /// (docs/wrappfile/states-and-signals.md § "A code instruction's signals").
+  /// (docs/wrapp/states-and-signals.md § "A code instruction's signals").
   mutating func endHeldSignals() {
     for held in signals.held {
       if scope.lint && scope.readsUngiven {

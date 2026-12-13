@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - a field is checked when planning: a regex is known by then, so ${signal.copying.flie} fails the plan; a QUIET has none",
+    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - a field is checked when planning: a regex is known by then, so ${signal.copying.flie} fails the plan; a QUIET has none",
     "docs/cli.md § \"What it checks\" - each field read is one its watcher gives",
     "docs/cli.md § \"Check ids\""
   ],

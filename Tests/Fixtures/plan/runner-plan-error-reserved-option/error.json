@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "reserved-option", "at": {"file": "Wrappfile", "line": 2}}], "message-contains": ["uses"]}
+{"code": "problems", "problems": [{"check": "reserved-option", "at": {"file": "app.wap", "line": 2}}], "message-contains": ["uses"]}

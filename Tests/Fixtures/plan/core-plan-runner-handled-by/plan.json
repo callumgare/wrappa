@@ -32,7 +32,7 @@
               "statements": [{"label": "tc /bin/echo", "needs": {"fs-access": [{"program": "/bin/echo"}]}}]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 3}
+          "at": {"file": "app.wap", "line": 3}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

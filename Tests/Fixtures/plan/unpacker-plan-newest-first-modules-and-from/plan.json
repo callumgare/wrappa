@@ -7,9 +7,9 @@
     {
       "name": "game",
       "statements": [
-        {"keyword": "ADD", "unpacker": "Wrappfile:7"},
+        {"keyword": "ADD", "unpacker": "app.wap:7"},
         {"keyword": "REGISTER UNPACKER", "when": "planned"},
-        {"keyword": "ADD", "unpacker": "Wrappfile:14"},
+        {"keyword": "ADD", "unpacker": "app.wap:14"},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

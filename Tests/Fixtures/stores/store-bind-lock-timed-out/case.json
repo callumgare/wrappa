@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"`store://`\" - wherever the path is written, the plan treats the store as used: made or checked, locked for as long as what uses it lasts",
-    "docs/wrappfile/stores.md § \"Stores\" - a mount's source= takes a store's path, with the same lock as a mount of the store"
+    "docs/wrapp/paths.md § \"`store://`\" - wherever the path is written, the plan treats the store as used: made or checked, locked for as long as what uses it lasts",
+    "docs/wrapp/stores.md § \"Stores\" - a mount's source= takes a store's path, with the same lock as a mount of the store"
   ],
   "about": "A bind mount of a store with --exclusive by its store:// path takes the store's lock: another app holding it for longer than the lock wait (2 s here) fails the build with lock-timed-out, after lock-waiting.",
   "mac": {"arch": "arm64", "macos": "15.4"},

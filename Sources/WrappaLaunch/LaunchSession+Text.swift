@@ -8,7 +8,7 @@ import WrappaValues
 /// launch's program and arguments.
 extension LaunchSession {
   /// What a launch's value reads, known when the app is opened: the Mac it's opened on
-  /// (docs/wrappfile/value-expressions.md § "The Mac").
+  /// (docs/wrapp/value-expressions.md § "The Mac").
   static func read(_ name: String) -> JSONValue? {
     switch name {
     case "platform.arch": .string(HostMac.arch)
@@ -54,7 +54,7 @@ extension LaunchSession {
   }
 
   /// An argument as text: a value written as text, or an expression worked out on this
-  /// Mac (docs/wrappfile/instructions.md § "LAUNCH").
+  /// Mac (docs/wrapp/instructions.md § "LAUNCH").
   func text(of argument: JSONValue, number: Int) throws(LaunchFailure) -> String {
     let at = PlanLocation(file: "launch.json", line: 0, column: 0)
     do throws(ValueProblem) {

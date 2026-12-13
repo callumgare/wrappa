@@ -1,1 +1,1 @@
-{"warnings": [{"check": "handler-warning", "message": {"$matches": "--window, --mouse, --quit-key, --quit-confirm-key and --fullscreen-setting do nothing"}, "at": {"file": "Wrappfile", "line": 8}}]}
+{"warnings": [{"check": "handler-warning", "message": {"$matches": "--window, --mouse, --quit-key, --quit-confirm-key and --fullscreen-setting do nothing"}, "at": {"file": "app.wap", "line": 8}}]}

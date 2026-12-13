@@ -1,5 +1,5 @@
 /// The named groups of an ICU regex, as a watcher's `MATCHES` finds its data
-/// (docs/wrappfile/states-and-signals.md § "A trigger's data").
+/// (docs/wrapp/states-and-signals.md § "A trigger's data").
 package enum RegexGroups {
   /// Its named groups, in the order written, each once: `(?<name>…)`, but not a
   /// look-behind (`(?<=`, `(?<!`), an escaped bracket (`\(?<x>`), one in a set

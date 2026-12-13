@@ -1,4 +1,4 @@
-// The wine module's handlers, which its Wrappfile (Modules/wine/wine.wrappfile) registers
+// The wine module's handlers, which its `.wap` file (Modules/wine/wine.wap) registers
 // at ./Handlers/: WINE::INSTALL, the code instructions WINE::PREFIX's block uses, the
 // command runner that runs Wine's commands, and the `wine` path scheme, adapters over
 // WineKit (docs/modules/wine.md). Served in-process by wrappa.

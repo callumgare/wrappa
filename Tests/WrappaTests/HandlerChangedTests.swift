@@ -31,9 +31,9 @@ import WrappaTestSupport
      {"when": {"provider": "watchable", "action": "unwatch"}, "answer": {}}]
     """
 
-  /// Builds a Wrappfile whose `WORK` uses `bin/work`, appending a line to `changed` (a
+  /// Builds a `.wap` file whose `WORK` uses `bin/work`, appending a line to `changed` (a
   /// handler of the case's) once `WORK` triggers `working`, and gives the build's error.
-  static func build(_ wrappfile: String, changing changed: String, in name: String)
+  static func build(_ wapFile: String, changing changed: String, in name: String)
     async throws -> WrappaError?
   {
     let folder = try temporaryFolder(name)
@@ -41,8 +41,8 @@ import WrappaTestSupport
       killLeftovers(of: folder)
       FixtureTree.remove(folder)
     }
-    try wrappfile.write(
-      to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+    try wapFile.write(
+      to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
     let rules = folder.appending(path: "rules.json")
     try Self.rules.write(to: rules, atomically: true, encoding: .utf8)
     for handler in ["bin/work", "bin/later", "bin/watch"] {
@@ -54,7 +54,7 @@ import WrappaTestSupport
       resourceFolder: try builtProductsFolder())
     configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
     let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
-    var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    var request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
     request.destination = .init(folder.appending(path: "Out/Built.app"))
     let build = wrappa.startBuild(request)

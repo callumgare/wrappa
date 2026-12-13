@@ -99,7 +99,7 @@ public struct AliveEntry: Sendable, Hashable {
   /// of one of wrappa's own (docs/extensions/extension-points.md § "REGISTER MOUNT-TYPE").
   package var writes: [String] = []
   /// Its `START`'s or `MOUNT`'s keyword, options and arguments, as planned: what a step
-  /// beside it has in its key (docs/wrappfile/processes-and-mounts.md § "Layers").
+  /// beside it has in its key (docs/wrapp/processes-and-mounts.md § "Layers").
   package var node: JSONValue = .null
   /// For a `MOUNT` of a registered type, its removal's id among what's kept to describe
   /// it again where it's removed (docs/extensions/extension-protocol.md § "Mount types").
@@ -138,7 +138,7 @@ public struct PlannedHandling: Sendable, Hashable {
   }
 
   public var point: Point
-  /// The registration, named as the text form names it (`zstd:2`, `Wrappfile:4`).
+  /// The registration, named as the text form names it (`zstd:2`, `app.wap:4`).
   public var by: String
   /// Its program, as the app would hold it; nil for a block.
   public var handler: PlannedHandler?

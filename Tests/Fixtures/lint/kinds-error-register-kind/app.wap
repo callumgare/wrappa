@@ -1,0 +1,22 @@
+REGISTER KIND session
+  FIELD prefix --kind=app-relative-path
+  FIELD drives --kind=list --of=text --default=["C:"]
+END
+REGISTER KIND session
+  FIELD prefix
+END
+REGISTER KIND text
+  FIELD a
+END
+REGISTER KIND holder
+  FIELD server --kind=process
+  FIELD count --kind=number --default=many
+END
+CONST a --kind=nosuch = 1
+CONST b --kind=other::session = {}
+CONST c --kind=session = {drives: []}
+CONST d --kind=session = {prefix: "Resources/p", drive: ["C:"]}
+CONST e --kind=session = {prefix: "Resources/p"}
+APP --default-id=com.example.kinds
+RUN echo ${const.e.prefix}
+LAUNCH /usr/bin/true

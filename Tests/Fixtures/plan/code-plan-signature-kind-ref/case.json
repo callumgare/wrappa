@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"The JSON form\" - a module's kinds are under the schema's $defs, by their full names, and a slot of one is a $ref into them, a reference within the document, so a validator never tries to fetch one",
+    "docs/wrapp/types.md § \"The JSON form\" - a module's kinds are under the schema's $defs, by their full names, and a slot of one is a $ref into them, a reference within the document, so a validator never tries to fetch one",
     "docs/extensions/extension-protocol.md § \"Signatures\" - options and arguments are schemas in the schema language's JSON form; wrappa checks every use against it before sending describe"
   ],
   "about": "A code instruction's signature whose option is a $ref into the $defs at its options' root is read, and a use giving a record of that kind is planned.",

@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\"",
-    "docs/wrappfile/instructions.md § \"REPEAT\"",
-    "docs/wrappfile/instructions.md § \"TRY\"",
-    "docs/wrappfile/blocks-and-scope.md § \"Contexts\""
+    "docs/wrapp/instructions.md § \"The block form\"",
+    "docs/wrapp/instructions.md § \"REPEAT\"",
+    "docs/wrapp/instructions.md § \"TRY\"",
+    "docs/wrapp/blocks-and-scope.md § \"Contexts\""
   ],
   "about": "A LAUNCH block holding declarations, an ON, REPEAT closed by UNTIL, TRY with ELSE, WHILE, FOR and BREAK binds with no errors.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

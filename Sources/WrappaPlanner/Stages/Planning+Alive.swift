@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// What's alive along a stage as it's planned: its processes, newest first, and the names
-/// started so far (docs/wrappfile/processes-and-mounts.md § "Known when planning").
+/// started so far (docs/wrapp/processes-and-mounts.md § "Known when planning").
 struct AliveState {
   var alive: [AliveEntry] = []
   var started: Set<String> = []
@@ -28,7 +28,7 @@ struct AliveState {
 extension Planning {
   /// A step's place among what's alive: what's alive beside it as it starts; a `START`
   /// adds its process, a `STOP` or `WAIT` ends one, which must be alive
-  /// (docs/wrappfile/instructions.md § "STOP", § "WAIT", § "START" - a process is started
+  /// (docs/wrapp/instructions.md § "STOP", § "WAIT", § "START" - a process is started
   /// once).
   mutating func track(_ step: inout PlannedStep, asName written: String?) {
     step.alive = processes.alive
@@ -61,7 +61,7 @@ extension Planning {
             message: "\(step.keyword) \(name): no process named \(name) is alive here: \(ended)",
             location: step.at))
       }
-    // docs/wrappfile/instructions.md § "MOUNT", § "UNMOUNT" - a mount is in place until
+    // docs/wrapp/instructions.md § "MOUNT", § "UNMOUNT" - a mount is in place until
     // its UNMOUNT, which must find it in place.
     case "MOUNT":
       step.asName = asName
@@ -97,7 +97,7 @@ extension Planning {
 
   /// docs/cli.md § "What it checks" - lint warns of a `RUN --mount` while a process is
   /// alive, as the process can reach a `bind` or `fetch` mount while it's in place
-  /// (docs/wrappfile/instructions.md § "RUN").
+  /// (docs/wrapp/instructions.md § "RUN").
   mutating func warnRunMount(_ use: InstructionUse, at location: SourceLocation) {
     guard use.options.contains(where: { $0.name == "mount" }),
       processes.alive.contains(where: { $0.kind == .process })
@@ -109,7 +109,7 @@ extension Planning {
           + "while it's in place", location: location))
   }
 
-  /// docs/wrappfile/processes-and-mounts.md § "What ends them" - what's alive at a
+  /// docs/wrapp/processes-and-mounts.md § "What ends them" - what's alive at a
   /// stage's end is stopped there, which is where an unnamed one is meant to end; for a
   /// named one, lint warns, at its `START`.
   mutating func warnAliveAtEnd() {
@@ -134,7 +134,7 @@ extension Planning {
   /// For `lint`, which plans only its target: a named process no `STOP` or `WAIT` in its
   /// stage (or top level) names anywhere after its `START`, in any branch, is alive at its
   /// stage's end, warned of at its `START` whether or not the stage is planned
-  /// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+  /// (docs/wrapp/processes-and-mounts.md § "What ends them").
   mutating func warnNeverEnded() {
     for file in program.files {
       let top = file.bound.nodes

@@ -41,7 +41,7 @@ enum WineTools {
   }
 
   /// The `prefix-data` store as `WrappaRuntime` finds it: kept, shared by the app, locked
-  /// by its own key (Modules/wine/wine.wrappfile), in the home folder given.
+  /// by its own key (Modules/wine/wine.wap), in the home folder given.
   static func location(appID: String, home: URL) throws -> StoreLocation {
     let lock = StoreLockKey(key: prefixDataKey, sharedBy: .appBundleID)
     return try StoreLocation(
@@ -54,7 +54,7 @@ enum WineTools {
   /// opened (its link missing or leading nowhere a file can be made) or isn't the lock's
   /// file. A store never made has nothing in it, and no lock to take: nil.
   ///
-  /// docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only
+  /// docs/wrapp/stores.md § "How a lock is held" - something that takes the lock only
   /// for a moment
   static func takeLock(appID: String, home: URL) throws -> StoreLock? {
     let location = try location(appID: appID, home: home)

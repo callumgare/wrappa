@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"What it checks\" - warnings: a store shared by app-bundle-id, other than a session store, with no --key, a key shared by key with no .",
-    "docs/wrappfile/stores.md § \"Stores\" - lint warns about one with no --key, naming the key it falls back to, unless it's a session store; lint warns about one with no ."
+    "docs/wrapp/stores.md § \"Stores\" - lint warns about one with no --key, naming the key it falls back to, unless it's a session store; lint warns about one with no ."
   ],
   "about": "lint warns about a cache store shared by app with no --key (a session store with none gets no warning, nor does a kept one with a key) and a key shared by key with no . in it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

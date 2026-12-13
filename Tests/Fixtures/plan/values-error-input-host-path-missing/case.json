@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/input.md § \"Its value\""
+    "docs/wrapp/input.md § \"Its value\""
   ],
   "about": "A host-relative-path input must exist when the build is planned.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

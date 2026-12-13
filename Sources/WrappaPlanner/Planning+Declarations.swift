@@ -3,11 +3,11 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `INPUT`, `CONST`, `STATE` and `SET` along the run order:
-// - docs/wrappfile/instructions.md § "INPUT"
-// - docs/wrappfile/instructions.md § "CONST"
-// - docs/wrappfile/instructions.md § "STATE"
-// - docs/wrappfile/instructions.md § "SET"
-// - docs/wrappfile/types.md § "Kinds"
+// - docs/wrapp/instructions.md § "INPUT"
+// - docs/wrapp/instructions.md § "CONST"
+// - docs/wrapp/instructions.md § "STATE"
+// - docs/wrapp/instructions.md § "SET"
+// - docs/wrapp/types.md § "Kinds"
 extension Planning {
   /// Plans a declaration, or a `SET`: nothing a step runs, but what the steps below read
   /// (docs/building/planning.md § "Its schema" - declarations aren't steps).
@@ -15,7 +15,7 @@ extension Planning {
     guard let name = Self.name(of: node.syntax) else { return }
     let namespace = keyword == "SET" ? "state" : keyword.lowercased()
     if keyword != "SET", isDeclared(namespace, name) {
-      // docs/wrappfile/blocks-and-scope.md § "Inherited scope" - never declared twice.
+      // docs/wrapp/blocks-and-scope.md § "Inherited scope" - never declared twice.
       problems.append(
         Problem(
           check: "declared-twice",
@@ -33,7 +33,7 @@ extension Planning {
       let schema = kind(of: node.syntax, keyword, value: value).schema
       scope.consts[id] = given(value, schema, "CONST \(name)", at: node.syntax.location)
     case "STATE":
-      // docs/wrappfile/states-and-signals.md § "Declaring a signal" - a signal and a state
+      // docs/wrapp/states-and-signals.md § "Declaring a signal" - a signal and a state
       // are never named alike.
       if isDeclared("signal", name) {
         problems.append(
@@ -91,7 +91,7 @@ extension Planning {
   }
 
   /// A value checked against its declaration's kind; one that isn't of it is reported,
-  /// naming both (docs/wrappfile/types.md § "A state's or constant's kind"), and unknown.
+  /// naming both (docs/wrapp/types.md § "A state's or constant's kind"), and unknown.
   mutating func checked(
     _ value: Evaluated, _ schema: Schema?, _ declaration: String, at location: SourceLocation
   ) -> Evaluated {
@@ -101,12 +101,12 @@ extension Planning {
         Problem(check: "wrong-kind", message: "\(declaration): \(problem)", location: location))
       return .unknown
     }
-    // docs/wrappfile/types.md § "Kinds" - a field left out is its default.
+    // docs/wrapp/types.md § "Kinds" - a field left out is its default.
     return .value(schema.filled(known))
   }
 
   /// `SET <name> = <expression>`: the state's next value along the run order, of its kind
-  /// (docs/wrappfile/instructions.md § "SET").
+  /// (docs/wrapp/instructions.md § "SET").
   mutating func planSet(_ name: String, _ node: Node) {
     let value = node.assignment.map { evaluate($0) } ?? .unknown
     guard let id = scope.declaration([], "state", name), let state = scope.states[id] else {
@@ -120,7 +120,7 @@ extension Planning {
   }
 
   /// `INPUT`: its kind and default, and its value, given or its default
-  /// (docs/wrappfile/input.md § "Declaring one", § "Its value").
+  /// (docs/wrapp/input.md § "Declaring one", § "Its value").
   mutating func planInput(_ name: String, _ node: Node, id: DeclID) {
     let (schema, defaultValue) = kind(of: node, "INPUT", value: nil)
     var slot = Scope.InputSlot(schema: schema)
@@ -136,7 +136,7 @@ extension Planning {
   }
 }
 
-// Kinds: docs/wrappfile/types.md § "Kinds".
+// Kinds: docs/wrapp/types.md § "Kinds".
 extension Planning {
   /// The options of a declaration's kind, as written.
   struct KindOptions {
@@ -158,7 +158,7 @@ extension Planning {
     let options = KindOptions(node)
     guard let base = baseKind(node, keyword, options, value: value) else { return (nil, nil) }
     var schema = constrained(base, options, keyword)
-    // docs/wrappfile/types.md § "A state's or constant's kind" - a declared kind admits
+    // docs/wrapp/types.md § "A state's or constant's kind" - a declared kind admits
     // null only when the declaration's value or default is null.
     var defaultValue: Evaluated?
     if let option = options["default"] {
@@ -168,7 +168,7 @@ extension Planning {
       schema = schema.admittingNull()
     }
     if let option = options["default"], let value = defaultValue {
-      // A default is the Wrappfile's that declares it, so a relative path in it, in its
+      // A default is the `.wap` file's that declares it, so a relative path in it, in its
       // records and lists too, is in its folder.
       defaultValue = given(value, schema, "--default", at: option.location)
     }
@@ -194,7 +194,7 @@ extension Planning {
       if !schema.takesText {
         report(pattern, "--pattern is for text")
       } else if (try? NSRegularExpression(pattern: regex)) == nil {
-        // docs/wrappfile/types.md § "Kinds" - ICU's regular expressions.
+        // docs/wrapp/types.md § "Kinds" - ICU's regular expressions.
         problems.append(
           Problem(
             check: "bad-pattern",
@@ -268,7 +268,7 @@ extension Planning {
       }
       return schema
     case .module, .unknown:
-      // docs/wrappfile/types.md § "REGISTER KIND" - a kind of the Wrappfile's own, by its
+      // docs/wrapp/types.md § "REGISTER KIND" - a kind of the `.wap` file's own, by its
       // name, or a module's, through the module's name.
       if let declared = declaredKind(name) { return declared }
       if Self.throughUnread(name.components(separatedBy: "::").dropLast(), in: scope.names) {
@@ -286,7 +286,7 @@ extension Planning {
   }
 
   /// `--one-of`: a list, or a word with no `${…}` not starting with `[`, split at its
-  /// commas, each part read by the slot's kind (docs/wrappfile/types.md § "Kinds").
+  /// commas, each part read by the slot's kind (docs/wrapp/types.md § "Kinds").
   private mutating func oneOfValues(_ option: OptionItem, _ schema: Schema) -> [JSONValue]? {
     if case .word(let word)? = option.value, let text = word.literal {
       return text.split(separator: ",", omittingEmptySubsequences: false).map {
@@ -326,7 +326,7 @@ extension Planning {
 
 extension Schema {
   /// The schema with a keyword set; the `$defs` of a kind set in it move to its root
-  /// (docs/wrappfile/types.md § "The JSON form").
+  /// (docs/wrapp/types.md § "The JSON form").
   func with(_ keyword: String, _ value: JSONValue) -> Schema {
     var object = json.objectValue ?? [:]
     object[keyword] = value

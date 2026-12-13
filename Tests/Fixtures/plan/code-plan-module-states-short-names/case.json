@@ -3,7 +3,7 @@
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - it names states as they're named where it was registered: a module's handler names its module's states by their short names, whatever the importer called the module; a module's handler may set its own module's states, even used in an importer's stage",
     "docs/extensions/extension-protocol.md § \"The actions\" - a state is named as it is where the handler was registered, in context.states and sets"
   ],
-  "about": "A module's code instruction, used by the Wrappfile, is told its module's state by its short name (drives, not drives::drives) and sets it; the importer reads the new value through the module's namespace on the next line.",
+  "about": "A module's code instruction, used by the .wap file, is told its module's state by its short name (drives, not drives::drives) and sets it; the importer reads the new value through the module's namespace on the next line.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"lib/bin/drives": "rules.json"}

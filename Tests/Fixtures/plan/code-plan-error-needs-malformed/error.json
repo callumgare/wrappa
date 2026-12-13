@@ -1,11 +1,11 @@
 {"code": "problems",
  "problems": [
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 3}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 4}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 5}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 6}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 7}},
-   {"check": "path-not-allowed", "at": {"file": "Wrappfile", "line": 8}},
-   {"check": "refused", "at": {"file": "Wrappfile", "line": 9}}
+   {"check": "refused", "at": {"file": "app.wap", "line": 3}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 4}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 5}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 6}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 7}},
+   {"check": "path-not-allowed", "at": {"file": "app.wap", "line": 8}},
+   {"check": "refused", "at": {"file": "app.wap", "line": 9}}
  ],
  "message-contains": ["network-access is a list of objects", "a downloads need is", "a network-access need is", "sha256:<64 hex digits>", "unlisted-downloads is true or false", "/etc/hosts", "a stores need is"]}

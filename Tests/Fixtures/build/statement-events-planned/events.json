@@ -1,6 +1,6 @@
 [
   {"$inOrder": [
-    {"kind": "statement-started", "statement": {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "stage": null, "of": 3, "at": {"file": "Wrappfile", "line": 1}, "via": [], "planned": null}},
+    {"kind": "statement-started", "statement": {"keyword": "APP", "written": "APP --default-id=com.example.planned --name=Planned", "when": "planned", "number": null, "position": null, "stage": null, "of": 3, "at": {"file": "app.wap", "line": 1}, "via": [], "planned": null}},
     {"kind": "statement-finished", "statement": {"keyword": "APP"}, "outcome": "planned", "decided": null, "result": null},
     {"kind": "statement-started", "statement": {"keyword": "INPUT", "written": "INPUT edition --default=standard"}},
     {"kind": "statement-finished", "statement": {"keyword": "INPUT"}, "outcome": "planned", "result": "standard"},

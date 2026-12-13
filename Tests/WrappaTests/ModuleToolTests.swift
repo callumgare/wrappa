@@ -8,19 +8,19 @@ import WrappaTestSupport
 /// what's given checked against the signature first, the value against `returns`.
 /// @see docs/swift-api.md § "Modules' tools"
 @Suite struct ModuleToolTests {
-  /// A module of its own folder: its file, `module.wrappfile`, registering its tools to
+  /// A module of its own folder: its file, `module.wap`, registering its tools to
   /// `bin/tools`, a rules script answering by `rules`.
   struct Module {
     let folder: URL
-    var file: URL { folder.appending(path: "module.wrappfile") }
+    var file: URL { folder.appending(path: "module.wap") }
     /// Where a run that reached the tool leaves its mark: beside the module, outside the
     /// tool's temp, as a tool runs unsandboxed.
     var ran: URL { folder.appending(path: "ran") }
     var reference: ModuleReference { .path(file, access: .init(paths: [folder])) }
 
-    init(_ wrappfile: String, rules: String) throws {
+    init(_ wapFile: String, rules: String) throws {
       folder = try temporaryFolder("module-tool")
-      try wrappfile.write(to: file, atomically: true, encoding: .utf8)
+      try wapFile.write(to: file, atomically: true, encoding: .utf8)
       let rulesFile = folder.appending(path: "tools.rules.json")
       try rules.write(to: rulesFile, atomically: true, encoding: .utf8)
       try HandlerUses.writeRulesScript(
@@ -37,7 +37,7 @@ import WrappaTestSupport
     var wasRun: Bool { FileManager.default.fileExists(atPath: ran.path(percentEncoded: false)) }
   }
 
-  static let wrappfile = """
+  static let fileText = """
     PARAM account
     PARAM region --default=au
     REGISTER TOOL echo bin/tools
@@ -95,7 +95,7 @@ import WrappaTestSupport
   /// @see docs/cli.md § "wrappa module" - listing the tools and a tool's --help need none, as which tools a module has never depends on a value
   @Test func aModulesToolsAreListedWithoutItsParams() async throws {
     let module = try Module(
-      Self.wrappfile, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
+      Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
@@ -111,7 +111,7 @@ import WrappaTestSupport
   /// @see docs/isolation.md § "Tools"
   @Test func aToolIsRunWithWhatItWasGiven() async throws {
     let module = try Module(
-      Self.wrappfile,
+      Self.fileText,
       rules: Self.rules(
         run: """
           {"action": "run", "phase": "tool", "name": "echo", "provider": "tool",
@@ -133,7 +133,7 @@ import WrappaTestSupport
   /// @see docs/extensions/extension-protocol.md § "Tools" - its value is checked against returns, and one that doesn't match is an error naming the tool
   @Test func aValueThatDoesntMatchReturnsFailsNamingTheTool() async throws {
     let module = try Module(
-      Self.wrappfile, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": 3}"#))
+      Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": 3}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
@@ -150,7 +150,7 @@ import WrappaTestSupport
   /// @see docs/extensions/extension-protocol.md § "The actions" - a tool's run answers value, or error
   @Test func aToolsErrorFailsIt() async throws {
     let module = try Module(
-      Self.wrappfile,
+      Self.fileText,
       rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"error": "no such app"}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
@@ -183,7 +183,7 @@ import WrappaTestSupport
     argumentCount: Int
   ) async throws {
     let module = try Module(
-      Self.wrappfile, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
+      Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
@@ -251,7 +251,7 @@ import WrappaTestSupport
   /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is registered as an instruction's is
   @Test func aToolIsFoundByItsNameInAnyCase() async throws {
     let module = try Module(
-      Self.wrappfile,
+      Self.fileText,
       rules: Self.rules(run: #"{"action": "run", "name": "sweep"}"#, answer: #"{"value": []}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
@@ -265,7 +265,7 @@ import WrappaTestSupport
   /// @see docs/extensions/extension-points.md § "REGISTER TOOL" - <name> is read only after wrappa module and the module
   @Test func aToolTheModuleDoesntHaveIsRefused() async throws {
     let module = try Module(
-      Self.wrappfile, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
+      Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
@@ -299,7 +299,7 @@ import WrappaTestSupport
   /// @see docs/swift-api.md § "Modules' tools" - a module by path may be given access, so a tool registered without --checksum can run
   @Test func aHandlerNotAllowedIsAProblem() async throws {
     let module = try Module(
-      Self.wrappfile, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
+      Self.fileText, rules: Self.rules(run: #"{"action": "run"}"#, answer: #"{"value": ""}"#))
     defer { module.cleanUp() }
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
@@ -312,7 +312,7 @@ import WrappaTestSupport
   /// @see docs/cli.md § "wrappa module" - what follows the tool is parsed by its signature: an option is --<name>=<value>, a bool given bare; a value read by its kind; a path made absolute from the current directory
   @Test func aCommandLineIsParsedByTheSignature() async throws {
     let module = try Module(
-      Self.wrappfile,
+      Self.fileText,
       rules: Self.rules(
         run: """
           {"action": "run", "name": "echo",
@@ -380,11 +380,11 @@ import WrappaTestSupport
     let (wrappa, caches) = try Self.wrappa()
     defer { FixtureTree.remove(caches) }
     let error = await Self.failure {
-      _ = try await wrappa.modules.tools(of: .core("m.wrappfile"))
+      _ = try await wrappa.modules.tools(of: .core("m.wap"))
     }
     #expect(error?.problems.map(\.check) == ["unknown-module"])
     #expect(
-      error?.summary.contains("a module's file is written ./m.wrappfile") == true,
+      error?.summary.contains("a module's file is written ./m.wap") == true,
       "\(error?.summary ?? "")")
   }
 }

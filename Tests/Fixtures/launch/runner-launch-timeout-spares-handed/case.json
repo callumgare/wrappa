@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"Command runners\" - a RUN a runner handles keeps its --timeout: what's still running when it's reached is ended as a RUN's command is, failing the step",
+    "docs/wrapp/processes-and-mounts.md § \"Command runners\" - a RUN a runner handles keeps its --timeout: what's still running when it's reached is ended as a RUN's command is, failing the step",
     "docs/extensions/extension-protocol.md § \"`belongs-to`: a started process's programs\" - a program handed over, and everything it starts, belongs to the started process: the RUN's clean-up leaves them, and they're stopped with that process"
   ],
   "about": "In a LAUNCH block, a RUN the wine runner handles hands a program to the server with belongs-to, starts one of its own, then hangs past its --timeout=1s inside a TRY. The timeout ends the RUN's own program (sent SIGTERM) but never the one handed over: the ELSE, and a step three seconds later, find it alive, and STOP of the server ends it with SIGTERM.",

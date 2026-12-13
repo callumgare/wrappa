@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\" - a step that fails in a body fails the launch, unless it's in a TRY in the body, as any step does",
-    "docs/wrappfile/instructions.md § \"ON\" - in a LAUNCH block, a step that fails in its body fails the launch unless it's in a TRY",
+    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\" - a step that fails in a body fails the launch, unless it's in a TRY in the body, as any step does",
+    "docs/wrapp/instructions.md § \"ON\" - in a LAUNCH block, a step that fails in its body fails the launch unless it's in a TRY",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped, when a step fails"
   ],
   "about": "An ON body's RUN that exits 5 fails the launch while a main step sleeps: the main step is ended, the step after it never runs, the error window names the body's RUN at line 6, and the launcher exits 5.",
   "mac": {"arch": "arm64", "macos": "15.4"},

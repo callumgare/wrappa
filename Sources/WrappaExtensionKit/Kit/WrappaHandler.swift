@@ -158,7 +158,7 @@ extension StepContext {
     throw NotOffered(what: "setAside(_:)")
   }
 
-  /// `ADD`: a file, folder or URL into the app (docs/wrappfile/instructions.md § "ADD").
+  /// `ADD`: a file, folder or URL into the app (docs/wrapp/instructions.md § "ADD").
   public func add(
     _ source: String, to destination: String, checksum: String? = nil, unpack: Bool = false
   ) async throws {
@@ -168,13 +168,13 @@ extension StepContext {
     try await call("ADD", options: options, arguments: [.string(source), .string(destination)])
   }
 
-  /// `RUN`: a shell command (docs/wrappfile/instructions.md § "RUN").
+  /// `RUN`: a shell command (docs/wrapp/instructions.md § "RUN").
   public func run(_ command: String) async throws {
     try await call("RUN", options: [], arguments: [.string(command)])
   }
 
   /// `EDIT --ini`: settings of an `.ini`, each `<section>.<key>` to its value
-  /// (docs/wrappfile/instructions.md § "EDIT").
+  /// (docs/wrapp/instructions.md § "EDIT").
   public func edit(_ target: String, ini settings: [String: String]) async throws {
     try await call(
       "EDIT",

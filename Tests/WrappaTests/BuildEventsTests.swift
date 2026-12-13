@@ -5,17 +5,17 @@ import WrappaSyntax
 
 @testable import Wrappa
 
-/// A Wrappfile built in a folder of its own, its watchers looked at often.
+/// A `.wap` file built in a folder of its own, its watchers looked at often.
 func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
   let folder = try temporaryFolder("events")
-  try text.write(to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+  try text.write(to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
   var configuration = Configuration(
     caches: .isolated(at: folder.appending(path: "caches")),
     resourceFolder: try builtProductsFolder())
   configuration.searchPath = .explicit(["/usr/bin", "/bin", "/usr/sbin", "/sbin"])
   configuration.watchInterval = 0.25
   configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
-  var request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+  var request = BuildRequest(file: folder.appending(path: "app.wap"))
   request.destination = .init(folder.appending(path: "Out/Built.app", directoryHint: .isDirectory))
   return (try Wrappa(configuration: configuration), request, folder)
 }
@@ -90,7 +90,7 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 
   /// @see docs/swift-api.md § "Building" - `build.cancel()` is the only way to cancel a
   /// started build, which throws `CancellationError`
-  /// @see docs/wrappfile/states-and-signals.md § "The builder's events" - stage-finished's
+  /// @see docs/wrapp/states-and-signals.md § "The builder's events" - stage-finished's
   /// outcome is cancelled
   @Test func cancellingEndsTheBuild() async throws {
     let (wrappa, request, folder) = try building(
@@ -201,7 +201,7 @@ func building(_ text: String) throws -> (Wrappa, BuildRequest, URL) {
 /// cover them), a problem reported as planning reports one
 @Suite struct ReachedValuesTests {
   @Test func aProblemIsReportedWhereItsLineIs() {
-    let at = SourceLocation(file: "Wrappfile", line: 4, column: 2)
+    let at = SourceLocation(file: "app.wap", line: 4, column: 2)
     #expect {
       try ReachedValues.evaluate(["read": "signal.missing"], at: at) { _ in nil }
     } throws: { error in

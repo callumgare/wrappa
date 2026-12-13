@@ -10,14 +10,14 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "small", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 5, "column": 5}
+          "at": {"file": "app.wap", "line": 5, "column": 5}
         },
         {"keyword": "IF", "when": "planned"},
         {"keyword": "IF", "when": "planned"},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "large", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 5, "column": 5}
+          "at": {"file": "app.wap", "line": 5, "column": 5}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

@@ -1,7 +1,7 @@
 import Foundation
 
 // A kind's `$defs` gathered at its root, and its fields' defaults filled in.
-// See docs/wrappfile/types.md § "The JSON form".
+// See docs/wrapp/types.md § "The JSON form".
 extension Schema {
   /// The schema with each `$defs` below its root moved to its root, as a kind's schema
   /// put in a list's `items` or a field brings the kinds it names with it.
@@ -41,7 +41,7 @@ extension Schema {
 
   /// A value with each field it leaves out that has a `default` filled in with it, in its
   /// lists' items and fields too, as a kind's field is its default when it isn't given
-  /// (docs/wrappfile/types.md § "Kinds"). A value not of the kind is left as it is.
+  /// (docs/wrapp/types.md § "Kinds"). A value not of the kind is left as it is.
   public func filled(_ value: JSONValue) -> JSONValue {
     let schema = dereferenced
     switch value {

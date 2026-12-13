@@ -2,7 +2,7 @@ import Foundation
 import WineKit
 import WrappaExtensionKit
 
-/// A drive at launch, `WINE::DRIVE`'s or a `wine::drive` mount's, as a Wrappfile writes it:
+/// A drive at launch, `WINE::DRIVE`'s or a `wine::drive` mount's, as a `.wap` file writes it:
 /// its folder read by its form, then placed by `WineKit`'s `WineLaunchDrive`, as a caller's
 /// own launcher places one (docs/modules/wine.md § "Drives" - exactly, at launch).
 struct LaunchDrive: Sendable {

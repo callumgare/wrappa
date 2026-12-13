@@ -36,7 +36,7 @@ package struct LogProbe: WatcherProbe {
 
   /// Armed now: it hears the lines written from here on; or, `fromStart`, every line of
   /// the file, for a process's own output, which it's armed with as the process starts
-  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/states-and-signals.md § "Watching a process").
   package init(file: URL, match: Match, groups: [String] = [], fromStart: Bool = false) {
     self.file = file
     self.match = match

@@ -4,7 +4,7 @@
     {
       "check": "path-not-allowed",
       "at": {
-        "file": "Wrappfile",
+        "file": "app.wap",
         "line": 3
       }
     }

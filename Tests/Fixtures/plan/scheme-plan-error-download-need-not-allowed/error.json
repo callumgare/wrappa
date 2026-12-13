@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "request-not-allowed", "at": {"file": "Wrappfile", "line": 3}}], "message-contains": ["ftp://files.example.com/drift/"]}
+{"code": "problems", "problems": [{"check": "request-not-allowed", "at": {"file": "app.wap", "line": 3}}], "message-contains": ["ftp://files.example.com/drift/"]}

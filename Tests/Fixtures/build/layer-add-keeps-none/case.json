@@ -1,14 +1,14 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\" - no layer is kept after it",
+    "docs/wrapp/instructions.md § \"ADD\" - no layer is kept after it",
     "docs/building/layers.md § \"Build layers\" - today, a layer is kept after a RUN or an execute step",
     "docs/building/layers.md § \"Build layers\" - every step has a key: its text as planned"
   ],
-  "about": "With the second ADD's text changed (the Wrappfile is left out of the allowed path's hash, so the RUN's key holds), the build restores the layer after the RUN and runs both ADDs again, as no layer was kept after the first.",
+  "about": "With the second ADD's text changed (the .wap file is left out of the allowed path's hash, so the RUN's key holds), the build restores the layer after the RUN and runs both ADDs again, as no layer was kept after the first.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}, "search-path": ["/usr/bin", "/bin", "/usr/sbin", "/sbin"]},
   "builds": [
     {},
-    {"before": {"copy": {"Wrappfile": "Wrappfile-2"}}}
+    {"before": {"copy": {"app.wap": "app-add-renamed.wap"}}}
   ]
 }

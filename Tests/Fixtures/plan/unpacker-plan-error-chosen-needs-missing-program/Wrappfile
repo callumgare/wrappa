@@ -1,4 +1,0 @@
-USE ./modules/zstd.wrappfile
-APP --default-id=com.example.unpacker
-ADD --unpack data.tar.zst Resources/data/
-LAUNCH /usr/bin/true

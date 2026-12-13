@@ -3,7 +3,7 @@
     {
       "name": "game",
       "statements": [
-        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
+        {"keyword": "RUN", "alive": [], "at": {"file": "app.wap", "line": 5, "column": 3}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

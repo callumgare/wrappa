@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import Wrappa
 
-/// @see docs/wrappfile/instructions.md § "The block form"
+/// @see docs/wrapp/instructions.md § "The block form"
 @Suite struct LaunchBlockTests {
   /// @see docs/building/planning.md § "Its schema" - `states` holding each state the target
   /// has at the build's end, with its value there
@@ -25,7 +25,7 @@ import WrappaExtensionKit
     #expect(plan.launchJSON["launch"]?["statements"]?.arrayValue?.count == 1)
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block" - what it declares is
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block" - what it declares is
   /// the launch's own, read below it in the launch
   @Test func itsOwnDeclarationsAreNodesWithTheirValues() async throws {
     let flow = try FlowCase(
@@ -58,7 +58,7 @@ import WrappaExtensionKit
         && run.arguments[0]["command"]?[3]?["read"] == ["expression": ["read": "const.inner"]])
   }
 
-  /// @see docs/wrappfile/instructions.md § "TRY" - ELSE reads the failure as ${error.…},
+  /// @see docs/wrapp/instructions.md § "TRY" - ELSE reads the failure as ${error.…},
   /// readable only there
   @Test func aFailureIsReadOnlyInATrysElse() async throws {
     let flow = try FlowCase(
@@ -73,7 +73,7 @@ import WrappaExtensionKit
     #expect(try await flow.plan().problems == ["undeclared-name@4"])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Contexts" - a custom instruction's body counts as
+  /// @see docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body counts as
   /// written where it's used, naming the chain (LAUNCH › SETUP › LAUNCH)
   @Test func aNodeALaunchDoesntTakeIsReportedWithItsChain() async throws {
     let flow = try FlowCase(
@@ -115,9 +115,9 @@ import WrappaExtensionKit
       """)
     defer { flow.remove() }
     let text = try #require(try await flow.plan().plan).text
-    #expect(text.contains("LAUNCH    # Wrappfile:3"))
+    #expect(text.contains("LAUNCH    # app.wap:3"))
     #expect(text.contains("  IF (platform.arch == \"arm64\")"))
-    #expect(text.contains("    RUN echo arm    # Wrappfile:5"))
+    #expect(text.contains("    RUN echo arm    # app.wap:5"))
     #expect(text.contains("  ELSE\n"))
   }
 

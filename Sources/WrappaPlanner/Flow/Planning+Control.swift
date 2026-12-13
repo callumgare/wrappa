@@ -16,7 +16,7 @@ extension Planning {
   /// declared only in a branch not taken has no value, so reading it is an error; when the
   /// condition isn't known (`lint` without an input), nothing is planned and what the
   /// branches declare is unknown.
-  /// See docs/wrappfile/instructions.md § "IF", docs/wrappfile/blocks-and-scope.md
+  /// See docs/wrapp/instructions.md § "IF", docs/wrapp/blocks-and-scope.md
   /// § "In an `IF`".
   mutating func planIf(_ node: BoundNode) async {
     let conditions = [node.syntax.expression] + node.syntax.branches.map(\.expression)
@@ -37,7 +37,7 @@ extension Planning {
         break
       }
     }
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - what it decided,
+    // docs/wrapp/states-and-signals.md § "The builder's events" - what it decided,
     // reported before its branch's statements.
     if decided {
       noteStatement(
@@ -161,7 +161,7 @@ extension Planning {
   /// A `FOR` over a list known when planned, unrolled: its body planned once for each
   /// item, the item read as `${const.<name>}` until its `END`. A name a `CONST` around it
   /// already has is declared twice.
-  /// See docs/wrappfile/instructions.md § "FOR", docs/wrappfile/blocks-and-scope.md
+  /// See docs/wrapp/instructions.md § "FOR", docs/wrapp/blocks-and-scope.md
   /// § "In a `FOR`".
   mutating func planFor(_ node: BoundNode) async {
     guard let name = node.syntax.firstPlainWord?.literal, let list = node.syntax.expression else {
@@ -186,7 +186,7 @@ extension Planning {
     case .reached:
       // Never reached, as for `decide`'s: a build's FOR is planned in a build's scope,
       // where `Scope` refuses every read known only when reached first. See
-      // docs/wrappfile/instructions.md § "FOR" - known when planned, in a build.
+      // docs/wrapp/instructions.md § "FOR" - known when planned, in a build.
       preconditionFailure("a build's FOR list known only when reached")
     case .unknown:
       return
@@ -212,9 +212,9 @@ extension Planning {
 
   /// A `LAYER-HINT`, kept as a node with its body's steps, as its layer is the build's to
   /// keep; where there's no tree its steps are skipped, and it's dropped
-  /// (docs/wrappfile/instructions.md § "LAYER-HINT").
+  /// (docs/wrapp/instructions.md § "LAYER-HINT").
   mutating func planLayerHint(_ node: BoundNode) async {
-    // docs/wrappfile/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - a LAYER-HINT is never in another.
     if let outer = flow.layerHints.last {
       let chain = ["LAYER-HINT"] + expansion.via.dropFirst(outer) + ["LAYER-HINT"]
       problems.append(
@@ -225,7 +225,7 @@ extension Planning {
           location: expansion.uses[outer]))
       return
     }
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - its statement, before
+    // docs/wrapp/states-and-signals.md § "The builder's events" - its statement, before
     // its body's; the node takes what the run order reached before it.
     noteStatement(node, isNode: hasTree)
     let reached = signals.pending
@@ -251,7 +251,7 @@ extension Planning {
 }
 
 // What a custom instruction's body brings into a block, as it counts as written where it's
-// used (docs/wrappfile/blocks-and-scope.md § "Contexts" - a custom instruction's body counts
+// used (docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body counts
 // as written where it's used, naming the chain).
 extension Planning {
   /// The most nodes a plan holds: an expansion growing past it stops the plan.
@@ -274,7 +274,7 @@ extension Planning {
 
   /// Whether a declaration a body brings into a loop's body is refused: a loop's body
   /// declares nothing, as it would be declared again on each pass
-  /// (docs/wrappfile/blocks-and-scope.md § "In a `FOR`").
+  /// (docs/wrapp/blocks-and-scope.md § "In a `FOR`").
   mutating func declaresInLoop(_ keyword: String, at location: SourceLocation) -> Bool {
     guard let loop = flow.loops.last, expansion.via.count > loop.depth else { return false }
     let chain = [loop.keyword] + expansion.via.dropFirst(loop.depth) + [keyword]

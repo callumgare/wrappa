@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - --done-when ends the process and lets the step succeed: an installer that's finished but won't exit; one with no parameters is armed already, and its next trigger is waited for",
-    "docs/wrappfile/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when ends it and lets the step succeed"
+    "docs/wrapp/instructions.md § \"RUN\" - --done-when ends the process and lets the step succeed: an installer that's finished but won't exit; one with no parameters is armed already, and its next trigger is waited for",
+    "docs/wrapp/processes-and-mounts.md § \"Ending a process early\" - RUN --done-when ends it and lets the step succeed"
   ],
   "about": "An installer that never exits is ended once the log it writes shows it's finished: the step succeeds, the next step runs, and the installer isn't left running.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

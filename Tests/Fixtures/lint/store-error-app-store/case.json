@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - --store: only with --executable, on the same APP: without it, lint fails; never a session store: lint fails it",
+    "docs/wrapp/instructions.md § \"APP\" - --store: only with --executable, on the same APP: without it, lint fails; never a session store: lint fails it",
     "docs/cli.md § \"What it checks\" - every APP --store is on an APP that gives --executable, and names a store declared where the target can see it, never a session store"
   ],
   "about": "lint fails an APP --store on an APP without --executable, and an APP --store naming a session store.",

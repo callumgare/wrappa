@@ -2,9 +2,9 @@
   "cites": [
     "docs/cli.md § \"What it checks\"",
     "docs/cli.md § \"Check ids\"",
-    "docs/wrappfile/instructions.md § \"STORE\"",
-    "docs/wrappfile/instructions.md § \"BREAK\"",
-    "docs/wrappfile/instructions.md § \"STAGE\""
+    "docs/wrapp/instructions.md § \"STORE\"",
+    "docs/wrapp/instructions.md § \"BREAK\"",
+    "docs/wrapp/instructions.md § \"STAGE\""
   ],
   "about": "Too few or too many arguments is an error: a STORE, INPUT or STAGE with no name, a STORE or CONST with two, a BREAK with one.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -6,7 +6,7 @@ import WrappaRuntime
 
 extension Builder {
   /// What the build's steps share of stores and mounts, its lock events reported as the
-  /// builder's (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// builder's (docs/wrapp/states-and-signals.md § "The builder's events").
   func makeMounts(roots: Roots, appID: String) -> BuildMounts {
     var lockStores: [StoreLockKey: [String]] = [:]
     for store in plan.stores {

@@ -3,7 +3,7 @@
     "docs/extensions/extension-points.md § \"REGISTER PATH-SCHEME\" - the wine module's scheme: the full form and the short form are the same path, each planned as a path in the app",
     "docs/extensions/extension-points.md § \"Its name and forms\" - --short is a regular expression matched from the start: a path matching it, written with no scheme, is that scheme's short form",
     "docs/extensions/extension-points.md § \"Resolving\" - --match is matched from the start of the scheme's path; --to replaces what it matched; --separator is the path's own separator, replaced by / in what follows the match",
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form wherever a path is taken that it can resolve for, and its short form only where a path in the app is taken: ADD's destination"
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form wherever a path is taken that it can resolve for, and its short form only where a path in the app is taken: ADD's destination"
   ],
   "about": "A declarative wine scheme turns ADD's destination, written in full (wine://C:\\…) and in its short form (C:\\…), into the same path in the app, its separator turned into /.",
   "mac": {

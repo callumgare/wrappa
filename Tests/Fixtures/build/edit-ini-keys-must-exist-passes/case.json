@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions.md § \"EDIT\""
   ],
   "about": "--keys-must-exist passes when every setting is already in the file, matched ignoring case, a key above every section included.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

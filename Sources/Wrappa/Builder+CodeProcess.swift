@@ -9,7 +9,7 @@ extension Builder {
   /// work contained, as a runner's, so the program it says it started is one of its own,
   /// and that program armed with the signals the use names until the work ends.
   /// - docs/extensions/executable-handlers.md § "As a process"
-  /// - docs/wrappfile/states-and-signals.md § "Arming a signal" - a code instruction run as a process arms with the process while it runs
+  /// - docs/wrapp/states-and-signals.md § "Arming a signal" - a code instruction run as a process arms with the process while it runs
   func runCodeProcess(
     _ planned: PlannedStep, _ execute: PlannedExecute, at place: HandlingPlace
   ) async throws {

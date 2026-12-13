@@ -1,5 +1,5 @@
 {"errors": [
-  {"check": "bad-name", "at": {"file": "Wrappfile", "line": 1}},
-  {"check": "module-name-needed", "at": {"file": "Wrappfile", "line": 2}},
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 4}}
+  {"check": "bad-name", "at": {"file": "app.wap", "line": 1}},
+  {"check": "module-name-needed", "at": {"file": "app.wap", "line": 2}},
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 4}}
 ]}

@@ -187,7 +187,7 @@ static int clearEnvironment(int count, char **words) {
   return 1;
 }
 
-// docs/wrappfile/stores.md § "How a lock is held" - the holder, as wrappa writes it.
+// docs/wrapp/stores.md § "How a lock is held" - the holder, as wrappa writes it.
 static int holdLock(int count, char **words) {
   const char *path = words[1];
   const char *kind = NULL;

@@ -7,11 +7,11 @@
         {"keyword": "APP", "when": "planned"},
         {
           "keyword": "ADD",
-          "unpacker": "Wrappfile:1",
+          "unpacker": "app.wap:1",
           "handled-by": [
             {
               "point": "unpacker",
-              "by": "Wrappfile:1",
+              "by": "app.wap:1",
               "statements": [{"keyword": "RUN", "arguments": [{"command": ["mkdir -p Resources/data"]}]}]
             }
           ]

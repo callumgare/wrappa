@@ -3,7 +3,7 @@ import Foundation
 /// A value, as JSON: what a state, a constant, an input or a trigger's data holds, and
 /// what the extension protocol carries.
 ///
-/// See docs/wrappfile/types.md § "Values".
+/// See docs/wrapp/types.md § "Values".
 public enum JSONValue: Sendable, Hashable {
   case null
   case bool(Bool)

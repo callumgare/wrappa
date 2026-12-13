@@ -3,6 +3,6 @@
   "files": {
     "$HOME/Library/Application Support/com.example.launch-edit-store-path-reached/stores/com.example.launch-edit-store-path-reached.saves/contents/$MAC_ARCH.ini": {"type": "file", "contents": "[Video]\nWidth=1280\n"},
     "$HOME/Library/Application Support/com.example.launch-edit-store-path-reached/stores/com.example.launch-edit-store-path-reached.saves/escaped.ini": {"$absent": true},
-    "$HOME/error.txt": {"type": "file", "contents": "Wrappfile:7|null\n"}
+    "$HOME/error.txt": {"type": "file", "contents": "app.wap:7|null\n"}
   }
 }

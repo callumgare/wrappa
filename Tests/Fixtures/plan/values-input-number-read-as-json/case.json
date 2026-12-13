@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/input.md § \"Its value\"",
-    "docs/wrappfile/value-expressions.md § \"Expressions\""
+    "docs/wrapp/input.md § \"Its value\"",
+    "docs/wrapp/value-expressions.md § \"Expressions\""
   ],
   "about": "A number input's value is read as JSON, so it adds as a number.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

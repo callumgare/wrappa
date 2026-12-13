@@ -1,0 +1,7 @@
+USE ./modules/tools.wap AS app
+USE ./modules/2d.wap
+USE ./modules/a/kit.wap
+USE ./modules/b/kit.wap
+APP --default-id=com.example.hello
+RUN echo hi
+LAUNCH /usr/bin/true

@@ -9,7 +9,7 @@ struct DeclID: Hashable {
   var line: Int
   var column: Int
   /// For a declaration a custom instruction's body makes, which of its uses made it: each
-  /// use declares its own (docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block").
+  /// use declares its own (docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block").
   var expansion = 0
 
   init(_ file: Int, _ location: SourceLocation, expansion: Int = 0) {
@@ -21,7 +21,7 @@ struct DeclID: Hashable {
 }
 
 /// A stage: the file it's written in, and its name in lower case, as a stage's name is
-/// found in any case (docs/wrappfile/syntax.md § "Names' rules").
+/// found in any case (docs/wrapp/syntax.md § "Names' rules").
 struct StageKey: Hashable {
   var file: Int
   var name: String
@@ -38,7 +38,7 @@ struct NameEntry: Hashable {
 /// `const.dir`, `engine::state.mode`, `instruction.PATCH`, `tools::instruction.INSTALL`,
 /// `module.engine`, `engine::stage.base`. A module's are under its name, `::` and their
 /// own key.
-/// See docs/wrappfile/blocks-and-scope.md § "Finding a name".
+/// See docs/wrapp/blocks-and-scope.md § "Finding a name".
 typealias NameTable = [String: NameEntry]
 
 /// The keys names are found by.
@@ -92,10 +92,10 @@ struct StageInfo {
   var node: BoundNode
   /// The word after `FROM`, if it has one.
   var from: Word?
-  /// Its name as the built Wrappfile calls it: a module's through the module's name
+  /// Its name as the built `.wap` file calls it: a module's through the module's name
   /// (docs/building/planning.md § "Its schema").
   var display: String
-  /// Every name the built Wrappfile can call it by, through each chain of imports.
+  /// Every name the built `.wap` file can call it by, through each chain of imports.
   var names: [String] = []
 }
 
@@ -107,7 +107,7 @@ struct StageGraph {
   init() {}
 
   /// Collects the stages: a name declared twice in a file is an error, and one written
-  /// all in upper case a warning (docs/wrappfile/syntax.md § "Names' rules").
+  /// all in upper case a warning (docs/wrapp/syntax.md § "Names' rules").
   init(_ program: Program, problems: inout [Problem], warnings: inout [Problem]) {
     for (index, file) in program.files.enumerated() {
       for node in file.bound.nodes {
@@ -143,7 +143,7 @@ struct StageGraph {
     }
   }
 
-  /// The stage the target names, as the built Wrappfile calls it, in any case.
+  /// The stage the target names, as the built `.wap` file calls it, in any case.
   func target(_ name: String) -> StageKey? {
     order.first { key in
       stages[key]!.names.contains { $0.lowercased() == name.lowercased() }
@@ -169,7 +169,7 @@ struct StageGraph {
 
   /// The stages `ADD stage://<stage>/…` sources name in nodes, at any depth, as written.
   /// A name a stage `PARAM` declares is the stage given, not the file's, in its body and
-  /// the blocks inside it (docs/wrappfile/instructions.md § "PARAM" - a stage given hides
+  /// the blocks inside it (docs/wrapp/instructions.md § "PARAM" - a stage given hides
   /// a stage of the same name).
   static func stageSources(
     in nodes: [Node], depth: Int = 0, hidden: Set<String> = []
@@ -211,7 +211,7 @@ struct StageGraph {
 
   /// The stages of each file that build on or add from themselves, directly or through
   /// others: one cycle each, by its stages, the first written first
-  /// (docs/wrappfile/blocks-and-scope.md § "Inherited scope").
+  /// (docs/wrapp/blocks-and-scope.md § "Inherited scope").
   func cycles() -> [[StageKey]] {
     // Tarjan's strongly connected components.
     var index = 0
@@ -254,7 +254,7 @@ struct StageGraph {
 }
 
 /// `stage://<stage>/<path>`: a path in another stage's tree, the stage's name ending at
-/// the first `/` (docs/wrappfile/paths.md § "`stage://`").
+/// the first `/` (docs/wrapp/paths.md § "`stage://`").
 package enum StagePath {
   /// The stage's name and the path after it, or nil for a path that isn't one.
   package static func split(_ path: String) -> (stage: String, path: String)? {

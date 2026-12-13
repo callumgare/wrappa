@@ -35,7 +35,7 @@ WrappaExecutor  RUN's sandbox, mounts,                    ┤
 WrappaRuntime   stores' folders, declarations, locks      ┤  (public: a caller's own launcher links it too)
 core modules' instruction code                            ┤
 WrappaLaunch    a launch's logic, no AppKit               ┘
-core modules' Wrappfiles, embedded                        ── the builder only
+core modules' .wap files, embedded                        ── the builder only
 ```
 
 *The public surface is agreed, 2026-11-21* ([swift-api.md](swift-api.md)):
@@ -58,7 +58,7 @@ pending Callum's look*: `WrappaExtensionKit` is a library product too
   only**, with `WrappaLaunch` (its logic, with no AppKit, so it's tested
   in-process with fakes) and `WrappaValues` (what the planner and the
   launcher both compute, so a value known when reached comes to what
-  planning would have worked out; it carries its own place in a Wrappfile,
+  planning would have worked out; it carries its own place in a `.wap` file,
   not the syntax tree's) (*agreed, M4 plan D2 and D3, 2026-12-10*). AppKit
   stays in the launcher's own target. It reads the launch the build recorded, in the [plan](glossary.md#plan)'s JSON form
   ([building/planning.md § "The plan as JSON"](building/planning.md#the-plan-as-json)),
@@ -150,7 +150,7 @@ a feature, so the CLI's reference doesn't document it.
 [extensions/executable-handlers.md](extensions/executable-handlers.md) and
 [extensions/extension-protocol.md](extensions/extension-protocol.md), core modules in [modules/overview.md § "Core modules"](modules/overview.md#core-modules), and
 `LAUNCH`'s [block](glossary.md#block) form in
-[wrappfile/instructions.md § "The block form"](wrappfile/instructions.md#the-block-form).
+[wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form).
 What's here is how they might be built.
 
 - **Two transports, one protocol type.** A `WrappaInstruction` is driven
@@ -218,7 +218,7 @@ What's here is how they might be built.
   third party's refusals stay `refused`.
 - **Tests run each core instruction both ways**, in-process and built as an
   executable from the same source, comparing the results, so the two
-  transports can't drift. A test also lints every embedded [Wrappfile](glossary.md#wrappfile).
+  transports can't drift. A test also lints every embedded [`.wap` file](glossary.md#wap-file).
 - **A debug build shortens a handler's time limits**
   ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes))
   to `WRAPPA_TEST_HANDLER_TIMEOUT` seconds, so a test of one that doesn't
@@ -359,7 +359,7 @@ Xcode), and would run in every caller's build; a checked-in file is what
 wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
 
 - **Each core module is a folder, `Modules/<name>/`**, holding its
-  Wrappfile, `<name>.wrappfile`, and `module.json`, which names the
+  `.wap` file, `<name>.wap`, and `module.json`, which names the
   folders its handlers' revision covers (`module.json`'s `handlers`, its
   handler target's folder, and `revision-sources`). Its handler code is
   one ordinary target, `Sources/Wrappa<Name>Handlers/` (a test checks the
@@ -372,7 +372,7 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
 - **The script writes**, checked in: each module's `CoreModule` type, in
   its own product's target (`Sources/Wrappa<Name>/`), whose `source` is
   its name (which messages also show as its file: `wine:12`), its
-  Wrappfile, embedded as a raw string with more `#`s than any run of `#`
+  `.wap` file, embedded as a raw string with more `#`s than any run of `#`
   after a `"` or a `\` in the file, so nothing in it ends the string or is
   an escape there, its revision, its handlers' kit types and the core
   modules its `USE`s name; and
@@ -392,7 +392,7 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   wrappa: coarser than the spec allows, so nothing goes stale either way.
   The builder's revision (`Scripts/rebuild-revision`) hashes
   `Package.swift` and `Sources/` alone, not `Modules/`: a module's
-  Wrappfile and revision reach it through the generated Swift under
+  `.wap` file and revision reach it through the generated Swift under
   `Sources/` (clarified 2026-12-11).
 - **Files a module's handlers carry** (*M6c*): `module.json`'s `embed`,
   `{"folder", "into", "type"}`, has the script write each file of the
@@ -405,9 +405,9 @@ wrappa's release checks anyway. *As built, M6b, 2026-12-11:*
   with Xcode's tools and checks in, recording the hash of what it was built
   from in `helper/built-from`, which a test checks
   ([modules/rosetta.md § "The helper"](modules/rosetta.md#the-helper)).
-- **The script checks each `REGISTER` path** in a module's Wrappfile is
+- **The script checks each `REGISTER` path** in a module's `.wap` file is
   `./Handlers/` and its target is there. It can't run the parser, so
-  linting the Wrappfile is a test's.
+  linting the `.wap` file is a test's.
 - **A test-only core module**, `testcore`, lives in `Tests/CoreModules/`
   ([Testing core modules](#testing-core-modules)); the script writes its
   `CoreModule` into `Wrappa` and its table entry under `#if DEBUG`, so a
@@ -487,7 +487,7 @@ spec:
 - **What a core module's handlers are told and given beyond a third
   party's** (*agreed, M6e, 2026-12-11*; the M6 plan's D3), package access
   only: a core module's `describe` context also has `at`, the line the
-  outermost use was written on (`Wrappfile:7`), so a step's failure can
+  outermost use was written on (`app.wap:7`), so a step's failure can
   name the line that made a state what it is; its body, as it's planned,
   reads the request's whole `context` (`alive` among it) and may carry
   values into its execute step's input, read back in the work, so the
@@ -821,7 +821,7 @@ a cleaner way we can architect things.
 spec asks for that macOS makes hard, to weigh when each is planned.
 
 - **Containing a step's processes.** A `RUN` stops what its command started
-  when it exits ([wrappfile/processes-and-mounts.md § "A `RUN`'s processes"](wrappfile/processes-and-mounts.md#a-runs-processes)),
+  when it exits ([wrapp/processes-and-mounts.md § "A `RUN`'s processes"](wrapp/processes-and-mounts.md#a-runs-processes)),
   but macOS has nothing like Linux's cgroups to find them: a daemon such as
   `wineserver` leaves its process group, and a process can leave its
   session.
@@ -960,7 +960,7 @@ environment). Code: `.local/spikes/2026-12-10-launcher-windows/`.
   is the terminal's, so a match would mean nothing. It identifies the
   launch, not a step, so it serves the window's owner, quitting and the
   launch's end; what one step started (to wait for it,
-  [wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"](wrappfile/processes-and-mounts.md#in-a-launch-block))
+  [wrapp/processes-and-mounts.md § "In a `LAUNCH` block"](wrapp/processes-and-mounts.md#in-a-launch-block))
   is found by the step's own `WRAPPA_LAUNCH` value, its session and its
   parent chain. It's never needed for correctness, only for reach.
 - **Whose window it is**, best first:
@@ -1279,7 +1279,7 @@ as wrappa, unsandboxed, later signals them.
 *Idea. Callum and Claude, 2026-11-16*, from the language review
 (§ "P9. How it's built"; the review is kept locally, not in the repo).
 The spec is [execution-model.md](execution-model.md) and
-[wrappfile/syntax.md](wrappfile/syntax.md); this is how they might be
+[wrapp/syntax.md](wrapp/syntax.md); this is how they might be
 built.
 
 ```text
@@ -1326,7 +1326,7 @@ module's plan, for a module whose set-up belongs to every launch.
 
 - **`ON LAUNCH START` and `ON LAUNCH END`**, written where a step can be
   (a `REGISTER INSTRUCTION` block included) and inherited through `FROM`,
-  so a module's instruction adds them and the Wrappfile never sees them.
+  so a module's instruction adds them and the `.wap` file never sees them.
 - **Recorded with the app**, and run by the launcher around whichever
   launch it has: start bodies first-registered first, end bodies
   last-registered first, end bodies also when the launch fails or the
@@ -1340,12 +1340,12 @@ module's plan, for a module whose set-up belongs to every launch.
 *Idea. Callum and Claude, 2026-11-16.* Set aside by the language review and
 [the language core plan](historical-plans/2026-11-16-language-core.md)
 that followed it (decisions 9 and 11: a build language first), which let a
-launch loop and compute in the Wrappfile itself instead
+launch loop and compute in the `.wap` file itself instead
 ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)). Kept here in case
 that ever proves too little.
 
 - **The idea**: a launch's logic written in an existing language, run by
-  the launcher, rather than grown in the Wrappfile: a `SCRIPT` step, say,
+  the launcher, rather than grown in the `.wap` file: a `SCRIPT` step, say,
   with bindings to states, signals and the launch's instructions.
 - **The candidate is JavaScriptCore**: a system framework on every Mac, so
   the launcher can embed it with nothing installed, as the goal of working
@@ -1360,10 +1360,10 @@ that ever proves too little.
     `EDIT`, code instructions, stores), so a script would need bindings to
     all of them, and would lose the plan's checks: every value resolved,
     every [context](glossary.md#context) checked, isolation decided when the app is built.
-  - One file in one language is what keeps a simple Wrappfile simple.
+  - One file in one language is what keeps a simple `.wap` file simple.
   - Code instructions are already the way to compute in another language,
     sandboxed.
-- **When to reconsider**: when Wrappfiles' launches start to read like
+- **When to reconsider**: when `.wap` files' launches start to read like
   programs written around the language's limits (long chains of `SET`s,
   `REPEAT`s and states standing in for data structures), or when someone
   needs a library that only a real language has.
@@ -1383,7 +1383,7 @@ the launcher's Dock icon (no loading window since 2026-12-13)
 
 - **What happens now**: a launch that needs a store whose
   [lock](glossary.md#lock) another app holds waits until the lock is freed
-  ([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)),
+  ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)),
   with nothing on screen to say why it hasn't opened. A store locked with
   one key, such as a platform's sign-in for one account, lets only one app
   using it run at a time.
@@ -1400,7 +1400,7 @@ the launcher's Dock icon (no loading window since 2026-12-13)
 
 *Known limitation, noted 2026-12-10 (M4c review).* A store reaches its
 lock through `<store>/lock`, a relative link
-([wrappfile/stores.md § "How a lock is held"](wrappfile/stores.md#how-a-lock-is-held)).
+([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
 `StoreLocation.relativePath` works the link out from the two paths as
 written, `.` and `..` resolved by their text alone, never by the disk (the
 disk would drop `/private` only from a path that exists). So where a

@@ -5,7 +5,7 @@ import WrappaValues
 
 /// A launch's `EDIT`: a file in one of the launch's stores, edited as a build's `EDIT`
 /// edits the app's, as the app is never written to once built
-/// (docs/wrappfile/instructions.md § "EDIT"). A target worked out only when reached that
+/// (docs/wrapp/instructions.md § "EDIT"). A target worked out only when reached that
 /// isn't in a store fails the step, as no command failed.
 extension LaunchSession {
   func edit(_ node: LaunchNode) async throws(LaunchFailure) {
@@ -14,7 +14,7 @@ extension LaunchSession {
     guard var target = given.stringValue else {
       throw failure(node, "its target is a path, not \(given.kindName.withArticle)")
     }
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a target only the
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - a target only the
     // launch knows, resolved through the schemes visible where it's written.
     if tagged["expression"] != nil {
       target = try await resolvedPath(target, use: "app", at: node)
@@ -50,7 +50,7 @@ extension LaunchSession {
   {
     if let (store, path) = StorePath.split(target) {
       let folder = try storeFolder(store, path: target, at: node)
-      // docs/wrappfile/paths.md § "`store://`" - it's in the store's folder, never its
+      // docs/wrapp/paths.md § "`store://`" - it's in the store's folder, never its
       // lock or store.json beside it.
       guard let inside = StorePath.normalize(path) else {
         throw failure(node, "\(target) leaves its store's folder: EDIT edits a file in it")

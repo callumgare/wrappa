@@ -1,8 +1,8 @@
 {
   "cites": [
     "docs/cli.md § \"The style\"",
-    "docs/wrappfile/syntax.md § \"A raw command\"",
-    "docs/wrappfile/syntax.md § \"Names and `AS`\""
+    "docs/wrapp/syntax.md § \"A raw command\"",
+    "docs/wrapp/syntax.md § \"Names and `AS`\""
   ],
   "about": "AS is written in upper case, including the as that ends a START's raw command; a RUN's as is part of its command and is left alone."
 }

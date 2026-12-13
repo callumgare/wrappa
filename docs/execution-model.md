@@ -1,12 +1,12 @@
 # The execution model
 
-How a Wrappfile is run, from parsing to launch: the phases wrappa goes
+How a `.wap` file is run, from parsing to launch: the phases wrappa goes
 through, when each value is known, what may be computed when, what the top
 level does, and what whoever runs a build can follow of it. The rules here
 are what the rest of the spec is checked against, as features are checked
 against [the goals](goals-and-principles.md).
 
-In short: a Wrappfile is parsed and checked, then **planned**, which works
+In short: a `.wap` file is parsed and checked, then **planned**, which works
 out everything that can be known before anything runs and leaves the rest
 as structure; the plan's steps are then **built**, in a fixed order, into an
 app; and the app **launches** what the build recorded, each time someone
@@ -21,11 +21,11 @@ build wins.
 
 - **A build is a fixed, ordered list of steps**, and someone writing one
   already thinks in the order they're carried out. The language reads that
-  way, from the simplest Wrappfile to a very complex one: a
+  way, from the simplest `.wap` file to a very complex one: a
   [state](glossary.md#state) has one value along the
   [run order](glossary.md#run-order), as a variable in a script does
   ([The phases](#the-phases)).
-- **Launch logic is second.** A [`LAUNCH`](wrappfile/instructions.md#launch)
+- **Launch logic is second.** A [`LAUNCH`](wrapp/instructions.md#launch)
   covers the common cases, and some more complex ones, but past a point the
   right answer is a script the app launches, and the language doesn't
   stretch to avoid it. There's no embedded scripting language
@@ -40,12 +40,12 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
 | --- | --- | --- | --- | --- |
 | **Started by** | `wrappa lint` | `wrappa plan`, and every build first | `wrappa build`, or a program using the [Swift API](swift-api.md) | someone opening the app |
 | **Runs** | the parser and every check, on every stage and branch; a target's plan too, when it's given the inputs that target reads | the target worked out into a plan: its stages in run order, custom instructions expanded, what's known when planned filled in, `IF`s decided | the plan's steps, in the run order, restoring what [layers](building/layers.md) it can | the app's launch, as the build recorded it |
-| **May read** | the Wrappfile, its modules, and what they name; nothing a plan would need (inputs it isn't given, the Mac's facts) | the inputs and the Mac's facts (`${platform.…}`); it records the files the steps read, for layers to hash | what the plan gives each step, and what it's allowed outside the app ([isolation.md](isolation.md)) | the app, its stores, and what the launch's steps are allowed |
+| **May read** | the `.wap` file, its modules, and what they name; nothing a plan would need (inputs it isn't given, the Mac's facts) | the inputs and the Mac's facts (`${platform.…}`); it records the files the steps read, for layers to hash | what the plan gives each step, and what it's allowed outside the app ([isolation.md](isolation.md)) | the app, its stores, and what the launch's steps are allowed |
 | **May do** | nothing: it changes no file | nothing outside its sandbox: a handler is only asked, never does work | write the tree, run processes, download | what the launch's steps do, as the person's app |
 | **Its values are** | known when planned, or marked unknown | [known when planned](#when-a-value-is-known) | known when planned, apart from what a build's `ON` hands its `TRIGGER`s | known when reached |
 | **A caller follows** | each problem, at its line | the plan, as text or JSON ([building/planning.md](building/planning.md)) | the builder's events and the build's signals' triggers ([Following a build](#following-a-build)) | nothing outside the app; it keeps a log ([app-runtime.md](app-runtime.md)) |
 
-- **Planning is deterministic.** The same Wrappfile, inputs, Mac and target
+- **Planning is deterministic.** The same `.wap` file, inputs, Mac and target
   give the same plan: the same steps, in the same order, reading the same
   values. Planning always ends, as nothing in it can loop without a bound or
   recurse ([What may be computed when](#what-may-be-computed-when)).
@@ -61,7 +61,7 @@ as the [extension protocol](extensions/extension-protocol.md) names them:
   stage's `FROM` stage before its body; a stage it adds from at the step
   that adds from it, the stage needing it waiting there; a stage needed in
   two places at the first; and last, the target's
-  [`ON BUILD END`](wrappfile/instructions.md#on-build-end) steps,
+  [`ON BUILD END`](wrapp/instructions.md#on-build-end) steps,
   last-registered first. It never depends on the order stages are
   written in, or on how long anything takes.
 - **Stages are built side by side only where that can't change anything a
@@ -103,7 +103,7 @@ specified yet.)
   there. In a `LAUNCH` block, a state is read as it stands when the line
   reading it is reached; a one-program `LAUNCH` reads it at its value at the
   build's end
-  ([wrappfile/states-and-signals.md § "Known when planning"](wrappfile/states-and-signals.md#known-when-planning)).
+  ([wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)).
 - **An `IF` is decided when its context's values are known**: while
   planning, so a branch a build doesn't take is dropped from the plan; or
   when it's reached, in a launch or an `ON`'s body. It's one `IF`, with
@@ -118,8 +118,8 @@ specified yet.)
 
 ## What may be computed when
 
-A Wrappfile may compute: arithmetic, comparison, building text
-([wrappfile/value-expressions.md](wrappfile/value-expressions.md)). What's
+A `.wap` file may compute: arithmetic, comparison, building text
+([wrapp/value-expressions.md](wrapp/value-expressions.md)). What's
 limited is *when*, to keep three properties:
 
 - **Planning always ends, and gives the same plan from the same inputs.**
@@ -127,12 +127,12 @@ limited is *when*, to keep three properties:
 - **A line's structure never depends on a value.** `${…}` makes values,
   never instructions, options' names or blocks, so the parser, `wrappa fmt`
   and `wrappa lint` never work anything out to know a line's shape
-  ([wrappfile/syntax.md](wrappfile/syntax.md)). What decides a line's shape
+  ([wrapp/syntax.md](wrapp/syntax.md)). What decides a line's shape
   is its keyword's [signature](glossary.md#signature), so nothing that adds
   keywords depends on a value either: a `STAGE`, `REGISTER` or `USE` is never
   written inside an `IF`, a loop or a `TRY`, and a `FROM` given a value takes
   only a path, which passes on no declarations
-  ([wrappfile/blocks-and-scope.md § "Scope blocks"](wrappfile/blocks-and-scope.md#scope-blocks)).
+  ([wrapp/blocks-and-scope.md § "Scope blocks"](wrapp/blocks-and-scope.md#scope-blocks)).
 - **A build never feeds a value back into planning.**
 
 | Where the values are | May | May not |
@@ -145,14 +145,14 @@ limited is *when*, to keep three properties:
   launch. Its list is finite, so it always ends. Its body may not
   declare anything, as a declaration there would be made again on each pass,
   nor may a `REPEAT`'s or `WHILE`'s
-  ([wrappfile/blocks-and-scope.md](wrappfile/blocks-and-scope.md)).
+  ([wrapp/blocks-and-scope.md](wrapp/blocks-and-scope.md)).
 - **`REPEAT … UNTIL`, `WHILE … END` and `BREAK` are a launch's only**, where
   trying again and waiting on a person are the point. They needn't end: a
   person or a process ends them.
 - **`TRY … ELSE … END` is a launch's only.** It handles a step failing,
   which in a build would be the build steering what runs next, feeding
   planning. A build ends a step on a signal with `RUN --fail-when=` or
-  `--done-when=` instead ([wrappfile/instructions.md](wrappfile/instructions.md)).
+  `--done-when=` instead ([wrapp/instructions.md](wrapp/instructions.md)).
 - **Custom instructions are macros**, expanded while planning, and never
   recursive, directly or through others: a cycle is one error, at the
   first `REGISTER INSTRUCTION` of it in the file, naming the chain, as a
@@ -162,7 +162,7 @@ limited is *when*, to keep three properties:
   closes it, naming the chain.
 - **User functions that return a value are left out for now**, not
   forbidden: a function returning a value is a second kind of callable, to
-  take on when a Wrappfile needs one. There are no built-in functions yet
+  take on when a `.wap` file needs one. There are no built-in functions yet
   either.
 - **A value read from a file is left out for now**, while building and at
   launch. While building it would be a build feeding planning, as Nix's
@@ -224,7 +224,7 @@ ADD stage://prefix/drive_c Resources/drive_c/  # skipped with --target prefix: n
   level as it stands there: what's declared or set below that step isn't
   there yet.
 - **Reading something declared below is an error `lint` reports**, whether
-  or not a target is given, as the same Wrappfile can be built either way.
+  or not a target is given, as the same `.wap` file can be built either way.
 
 ```dockerfile
 STAGE game
@@ -254,7 +254,7 @@ A top-level signal with no parameters is armed for the whole build, so its
 watcher can't read a tree: one that does (a `FILE` path, say) is an error,
 whether or not a target is given. One with parameters is armed by a step in
 a stage, and watches that stage's tree
-([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](wrapp/states-and-signals.md)).
 
 ## Following a build
 
@@ -263,7 +263,7 @@ program using the Swift API) follows it through its signals, not its states.
 Each [trigger](glossary.md#trigger) is reported as it happens, with its
 data, and a progress bar keeps the last trigger's data. The builder's own
 events (a step starting and ending, a layer restored) are reported beside
-them ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md),
+them ([wrapp/states-and-signals.md](wrapp/states-and-signals.md),
 [cli.md](cli.md)).
 
 - **In a build, an `ON`'s body may only trigger signals**: `TRIGGER
@@ -275,7 +275,7 @@ them ([wrappfile/states-and-signals.md](wrappfile/states-and-signals.md),
   `TRIGGER phase --name=installing`.
 - **An `ON` may listen for a state changing** (`ON STATE CHANGE <state>`),
   triggering a signal. In a build its body runs at the `SET`, before the
-  next line, so it reads the value that `SET` gave. That's how a Wrappfile
+  next line, so it reads the value that `SET` gave. That's how a `.wap` file
   publishes a state it wants followed. An `ON CONDITION` likewise triggers
   at the `SET` that makes its condition true, before the next line.
 - **A build's `ON` listens from its line to the end of its stage, in the run

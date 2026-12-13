@@ -6,7 +6,7 @@
   },
   "ui": [
     {"$inOrder": [
-      {"kind": "error-shown", "message": {"$matches": "MOUNT at Wrappfile:5"}},
+      {"kind": "error-shown", "message": {"$matches": "MOUNT at app.wap:5"}},
       {"kind": "finished", "exit-status": 1}
     ]}
   ],

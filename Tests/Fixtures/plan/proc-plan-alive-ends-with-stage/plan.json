@@ -3,18 +3,18 @@
     {
       "name": "base",
       "statements": [
-        {"keyword": "START", "as": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}},
+        {"keyword": "START", "as": null, "at": {"file": "app.wap", "line": 4, "column": 3}},
         {
           "keyword": "RUN",
-          "alive": [{"process": null, "at": {"file": "Wrappfile", "line": 4, "column": 3}}],
-          "at": {"file": "Wrappfile", "line": 5, "column": 3}
+          "alive": [{"process": null, "at": {"file": "app.wap", "line": 4, "column": 3}}],
+          "at": {"file": "app.wap", "line": 5, "column": 3}
         }
       ]
     },
     {
       "name": "game",
       "statements": [
-        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 9, "column": 3}},
+        {"keyword": "RUN", "alive": [], "at": {"file": "app.wap", "line": 9, "column": 3}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

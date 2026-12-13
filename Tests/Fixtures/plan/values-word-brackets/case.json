@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Values\"",
-    "docs/wrappfile/syntax.md § \"After `=`\""
+    "docs/wrapp/value-expressions.md § \"Values\"",
+    "docs/wrapp/syntax.md § \"After `=`\""
   ],
   "about": "Brackets hold a key worked out from another value, in a word and in an expression; an object may run over several lines while a bracket is open, with bare keys and a last comma.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -3,7 +3,7 @@
     "docs/modules/wine.md § \"Wine in the app\" - the module has a stage for each version, named by its build id",
     "docs/modules/wine.md § \"Running programs\""
   ],
-  "about": "A Wrappfile building FROM a version's stage, making a prefix, running an installer and sharing a server lints clean.",
+  "about": "A .wap file building FROM a version's stage, making a prefix, running an installer and sharing a server lints clean.",
   "mac": {"arch": "arm64", "macos": "15.4"},
   "request": {"app-id": null, "allow-paths": [], "inputs": {}, "core-modules": ["wine", "rosetta"], "target": "game"}
 }

@@ -1,0 +1,5 @@
+USE ./lib/drives.wap
+APP --default-id=com.example.code
+DRIVES::ADD-DRIVE d
+RUN echo ${drives::state.drives[0]}
+LAUNCH /usr/bin/true

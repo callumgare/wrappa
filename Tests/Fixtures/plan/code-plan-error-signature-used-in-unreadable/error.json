@@ -1,3 +1,3 @@
 {"code": "problems",
- "problems": [{"check": "refused", "at": {"file": "Wrappfile", "line": 3}}],
+ "problems": [{"check": "refused", "at": {"file": "app.wap", "line": 3}}],
  "message-contains": ["used-in", "biuld"]}

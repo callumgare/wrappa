@@ -17,7 +17,7 @@
               "statements": [{"label": "edit the registry"}]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 6}
+          "at": {"file": "app.wap", "line": 6}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

@@ -1,6 +1,6 @@
 {"code": "problems",
- "problems": [{"check": "refused", "at": {"file": "Wrappfile", "line": 3}},
-              {"check": "refused", "at": {"file": "Wrappfile", "line": 4}},
-              {"check": "refused", "at": {"file": "Wrappfile", "line": 5}},
-              {"check": "refused", "at": {"file": "Wrappfile", "line": 6}}],
+ "problems": [{"check": "refused", "at": {"file": "app.wap", "line": 3}},
+              {"check": "refused", "at": {"file": "app.wap", "line": 4}},
+              {"check": "refused", "at": {"file": "app.wap", "line": 5}},
+              {"check": "refused", "at": {"file": "app.wap", "line": 6}}],
  "message-contains": ["reads as an option", "reads as a name", "continue its line", "ends with a blank"]}

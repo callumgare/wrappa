@@ -5,7 +5,7 @@
     "docs/extensions/extension-points.md § \"Which one is used\" - tried newest first, and the first that matches is used",
     "docs/building/planning.md § \"Its schema\" - handled-by: an executable handler's implementation, and the steps its describe answered"
   ],
-  "about": "An executable unpacker with no matchers, newer than a .cab block, is asked match for each archive while planning: it takes data.cab, and is asked describe for its steps; it declines other.cab, which falls to the block (Wrappfile:1), and is never asked to describe it.",
+  "about": "An executable unpacker with no matchers, newer than a .cab block, is asked match for each archive while planning: it takes data.cab, and is asked describe for its steps; it declines other.cab, which falls to the block (app.wap:1), and is never asked to describe it.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

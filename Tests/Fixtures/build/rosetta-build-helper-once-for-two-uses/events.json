@@ -6,7 +6,7 @@
         "statement": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
-            "file": "engine.wrappfile",
+            "file": "engine.wap",
             "line": 3
           }
         },
@@ -17,7 +17,7 @@
         "statement": {
           "keyword": "ROSETTA::REQUIRE",
           "at": {
-            "file": "Wrappfile",
+            "file": "app.wap",
             "line": 5
           }
         },

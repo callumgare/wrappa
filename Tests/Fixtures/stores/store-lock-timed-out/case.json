@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"Stores\" - one that finds it taken says so, waits, and fails after the lock wait (wrappa build --lock-wait, or the Swift API's equivalent), naming who held it",
+    "docs/wrapp/stores.md § \"Stores\" - one that finds it taken says so, waits, and fails after the lock wait (wrappa build --lock-wait, or the Swift API's equivalent), naming who held it",
     "docs/swift-api.md § \"Failing\" - lock-timed-out: a lock wasn't free within the lock wait; also has the lock, the stores using it, its holder",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - lock-waiting"
+    "docs/wrapp/states-and-signals.md § \"The builder's events\" - lock-waiting"
   ],
   "about": "A lock another app holds for longer than the build's lock wait (2 s here) fails the build with lock-timed-out, naming the holder's app, after reporting lock-waiting; the step never runs, so nothing is written in the store.",
   "mac": {"arch": "arm64", "macos": "15.4"},

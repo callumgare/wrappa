@@ -1,0 +1,7 @@
+USE ./modules/needs.wap
+USE ./modules/sized.wap --colour=red
+USE ./modules/platform.wap --account=alice
+USE ./modules/platform.wap --account=bob AS other
+APP --default-id=com.example.hello
+RUN echo hi
+LAUNCH /usr/bin/true

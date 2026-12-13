@@ -15,7 +15,7 @@ What a build makes that the next build would make the same is kept as a
     nor its stage's name, so a comment added above it keeps its layer; and
     the builder's revision for that [instruction](../glossary.md#instruction);
   - each [process](../glossary.md#process) started and [mount](../glossary.md#mount) in place beside it, as planned
-    ([wrappfile/processes-and-mounts.md § "Layers"](../wrappfile/processes-and-mounts.md#layers));
+    ([wrapp/processes-and-mounts.md § "Layers"](../wrapp/processes-and-mounts.md#layers));
   - a fingerprint of each [source](../glossary.md#source) it reads from outside the tree
     ([What a source adds to a key](#what-a-source-adds-to-a-key)), an
     execute step's included: each `fs-access` path, each `downloads` path
@@ -52,12 +52,12 @@ What a build makes that the next build would make the same is kept as a
     by a build that chose it when built is restored by one that chose it
     while planning (clarified 2026-12-10). A program among them is in the
     key with the context it's asked in, its folder written from the
-    Wrappfile's folder (`.`, `modules/zstd`), in full only when it's
+    `.wap` file's folder (`.`, `modules/zstd`), in full only when it's
     outside it, so the same project in another folder keeps its layers
     (clarified 2026-12-11);
   - each [store](../glossary.md#store) it mounts, reads by a `store://`
     path, or names in a handler's `stores` need (a build never reaches a
-    kept one, [wrappfile/stores.md](../wrappfile/stores.md)):
+    kept one, [wrapp/stores.md](../wrapp/stores.md)):
     - **its identity**, always: its retention, its sharing, its
       [store key](../glossary.md#store-key), and its app id when it's
       shared by `app-bundle-id`, which is what decides its folder. So a
@@ -76,7 +76,7 @@ What a build makes that the next build would make the same is kept as a
       write changes what the store holds, so the next build's key for it
       differs from the layer's. `rebuild-on-contents-change=false` is the way
       out, when what the step writes doesn't depend on what the store held;
-    - **a step that writes a [session store](../wrappfile/stores.md#where-each-lives)**
+    - **a step that writes a [session store](../wrapp/stores.md#where-each-lives)**
       (mounts it writable, or runs beside a `MOUNT` that does) **is never
       restored, whatever its options**: the store is new with each build, so
       what the step wrote there is only there if it runs. Its key holds the
@@ -99,11 +99,11 @@ What a build makes that the next build would make the same is kept as a
   changing, an `ON CONDITION`'s condition becoming true) of the steps it covers again, in order, from the [plan](../glossary.md#plan) being
   built, and runs from the step after it. Triggers that follow a process (a
   log, a file) aren't replayed, as a restored layer never ran it
-  ([wrappfile/states-and-signals.md § "Its signals"](../wrappfile/states-and-signals.md#its-signals),
+  ([wrapp/states-and-signals.md § "Its signals"](../wrapp/states-and-signals.md#its-signals),
   [execution-model.md § "What a restored layer replays"](../execution-model.md#what-a-restored-layer-replays)). A stage nothing still to run reads isn't
   built at all.
 - **The build's end steps keep one layer**
-  ([`ON BUILD END`](../wrappfile/instructions.md#on-build-end)), of the
+  ([`ON BUILD END`](../wrapp/instructions.md#on-build-end)), of the
   finished tree, keyed on the target's last step's key and on the end
   steps themselves, so a build restored entirely from the cache doesn't
   run them again. It's kept with no end steps too, and when the target's
@@ -112,7 +112,7 @@ What a build makes that the next build would make the same is kept as a
 - **Where a layer is kept is wrappa's to decide**, for what saves the most
   time and space, and may change from one version of wrappa to the next.
   Which steps share a layer never changes what a build makes, only what a
-  later build can restore, so a [Wrappfile](../glossary.md#wrappfile) can't depend on it. Docker keeps
+  later build can restore, so a [`.wap` file](../glossary.md#wap-file) can't depend on it. Docker keeps
   one for every instruction, so a Dockerfile chains commands with `&&` to keep
   a file one command makes and a later one removes out of every layer. Here,
   steps written apart can share one.
@@ -129,7 +129,7 @@ What a build makes that the next build would make the same is kept as a
   still in place at its end (the layer is then kept at the first point
   after where nothing is), and logs the reason, as a `warning` event at the
   `LAYER-HINT`
-  ([wrappfile/states-and-signals.md § "The builder's events"](../wrappfile/states-and-signals.md#the-builders-events)).
+  ([wrapp/states-and-signals.md § "The builder's events"](../wrapp/states-and-signals.md#the-builders-events)).
 - **What is cached is a policy**: `all` by default, or `off`, which restores
   no layer and keeps none (`wrappa build --cache`, [cli.md](../cli.md#wrappa-build)),
   and writes nothing beside them either (the hash cache, the
@@ -141,7 +141,7 @@ What a build makes that the next build would make the same is kept as a
   ([swift-api.md § "Configuring"](../swift-api.md#configuring)), which
   inputs differ, each named (a source by its path, an input by its name),
   from the layer last used for the same slot: the
-  same step of the same build, by the built Wrappfile's real path, the
+  same step of the same build, by the built `.wap` file's real path, the
   target, the stage, and the step's `at` with its `via`
   ([planning.md § "Its schema"](planning.md#its-schema)).
 - **A layer is put in place whole**, under a lock on its key, so none is ever
@@ -165,7 +165,7 @@ looking for a layer to restore, below.
 
 | Source | Is in the key as |
 | --- | --- |
-| A file or folder of the Wrappfile's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrappfile/instructions.md#add) |
+| A file or folder of the `.wap` file's folder, or a [module](../glossary.md#module)'s | Its hash: a file's SHA-256, a folder's [folder checksum](../wrapp/instructions.md#add) |
 | A file or folder an allowed path allows | Its hash, as above |
 | Every allowed path, for a `RUN` or `START`, whether or not its command names it | A hash of what it holds ([An allowed path's hash](#an-allowed-paths-hash)). Not with `--allow-path=*`, which allows the whole Mac: then no allowed path is in the key |
 | A file or folder an [input](../glossary.md#input)'s path gives, or in it | Its fingerprint (below) |
@@ -203,13 +203,13 @@ looking for a layer to restore, below.
 - **A store an earlier step of this build writes** makes the key of a step
   that reaches it worked out when the build reaches that step, as what it
   holds then is only known then. Fingerprinting a store doesn't take its
-  lock ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
+  lock ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 
 ## An allowed path's hash
 
 A `RUN` or `START` may read anything an allowed path allows, so its key holds
 a hash of what each one holds, whether or not its command names it. It's
-wrappa's own hash, not the [folder checksum](../wrappfile/instructions.md#add):
+wrappa's own hash, not the [folder checksum](../wrapp/instructions.md#add):
 
 - **Each entry beneath it is in it on its own**, by its path and kind: a
   file by its hash and whether its owner may run it, a link by its target,
@@ -222,7 +222,7 @@ wrappa's own hash, not the [folder checksum](../wrappfile/instructions.md#add):
 - **Some things are left out, wherever they are beneath it**, as what's in
   them is wrappa's own or in the key already, and keeping them in would make
   every build miss:
-  - the Wrappfiles the plan was read from (each step's text is in its key
+  - the `.wap` files the plan was read from (each step's text is in its key
     already);
   - every app wrappa built: a folder ending `.app` that holds
     `Contents/Resources/wrappa/launch.json`, the app being built among

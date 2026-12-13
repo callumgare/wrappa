@@ -1,7 +1,7 @@
-// The syntax tree: a Wrappfile's lines as generic nodes, before anything is known about
+// The syntax tree: a `.wap` file's lines as generic nodes, before anything is known about
 // what they mean. See docs/implementation-notes.md § "The parser and the planner".
 
-/// A place in a Wrappfile: its physical line and the column in it, both from 1.
+/// A place in a `.wap` file: its physical line and the column in it, both from 1.
 ///
 /// A column counts characters (grapheme clusters), not bytes.
 public struct SourceLocation: Hashable, Sendable, Codable, CustomStringConvertible {
@@ -18,9 +18,9 @@ public struct SourceLocation: Hashable, Sendable, Codable, CustomStringConvertib
   public var description: String { "\(file):\(line):\(column)" }
 }
 
-/// A Wrappfile, parsed: its nodes, the problems found reading it, and its lines.
+/// A `.wap` file, parsed: its nodes, the problems found reading it, and its lines.
 ///
-/// See docs/wrappfile/syntax.md § "Lines".
+/// See docs/wrapp/syntax.md § "Lines".
 public struct SyntaxTree: Sendable, Equatable {
   /// The file's name, as given to the parser, which every location carries.
   public var file: String
@@ -56,10 +56,10 @@ public struct SyntaxProblem: Sendable, Equatable, CustomStringConvertible {
   public var description: String { "\(location): \(message) [\(check)]" }
 }
 
-/// One line of a Wrappfile, with its continuations and its body:
+/// One line of a `.wap` file, with its continuations and its body:
 /// `keyword item* [= expression] [AS name] [body]`.
 ///
-/// See docs/wrappfile/syntax.md § "Lines". What a node is (an instruction, a field, a
+/// See docs/wrapp/syntax.md § "Lines". What a node is (an instruction, a field, a
 /// parameter) is its context's to say; the parser only knows its shape.
 public struct Node: Sendable, Equatable {
   /// The keyword as written, its words joined by one space: `run`, `ELSE IF`.
@@ -97,7 +97,7 @@ public struct Node: Sendable, Equatable {
 /// A body's further branch, begun by a closing line the signature names: `ELSE IF
 /// <condition>`, `ELSE`, or `UNTIL <condition>`, which ends the body and has none.
 ///
-/// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
+/// See docs/wrapp/blocks-and-scope.md § "Ending a block".
 public struct Branch: Sendable, Equatable {
   /// The closing line's keyword as written, its words joined by one space.
   public var keyword: String
@@ -121,7 +121,7 @@ public enum Item: Sendable, Equatable {
   case word(Word)
 }
 
-/// `--name` or `--name=<value>`. See docs/wrappfile/syntax.md § "Options".
+/// `--name` or `--name=<value>`. See docs/wrapp/syntax.md § "Options".
 public struct OptionItem: Sendable, Equatable {
   /// The name, without its `--`.
   public var name: String
@@ -139,7 +139,7 @@ public enum OptionValue: Sendable, Equatable {
 
 /// A word: pieces that touch, with quotes removed and `${…}` kept as values.
 ///
-/// See docs/wrappfile/syntax.md § "Words and quoting".
+/// See docs/wrapp/syntax.md § "Words and quoting".
 public struct Word: Sendable, Equatable {
   /// The word's text and values, touching text joined into one piece. A word written
   /// `""` is one empty text piece.
@@ -176,7 +176,7 @@ public enum Piece: Sendable, Equatable {
 
 /// An expression, kept as written, to be parsed when it's bound.
 ///
-/// See docs/wrappfile/syntax.md § "After `=`". An expression continued over several lines
+/// See docs/wrapp/syntax.md § "After `=`". An expression continued over several lines
 /// keeps its line breaks, and has any comments in it removed.
 public struct Expression: Sendable, Equatable {
   public var text: String
@@ -190,7 +190,7 @@ public struct Expression: Sendable, Equatable {
 }
 
 /// A `RUN`'s or `START`'s command, handed to the shell as written once values are read
-/// into it. See docs/wrappfile/syntax.md § "A raw command".
+/// into it. See docs/wrapp/syntax.md § "A raw command".
 public struct RawCommand: Sendable, Equatable {
   /// The command's text and values, in order. Continued lines are joined by one space.
   public var parts: [RawPart]

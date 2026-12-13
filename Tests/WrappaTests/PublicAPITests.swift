@@ -36,7 +36,7 @@ import WrappaTestSupport
 /// `Codable`.
 @Suite struct BuildRequestCodingTests {
   @Test func encodesAndDecodesEveryField() throws {
-    var request = BuildRequest(wrappfile: URL(filePath: "/tmp/Drift/Wrappfile"))
+    var request = BuildRequest(file: URL(filePath: "/tmp/Drift/app.wap"))
     request.target = "game"
     request.inputs = [
       "disc-1": .hostRelativePath(URL(filePath: "/Users/me/disc-1")), "edition": "cd",
@@ -53,7 +53,7 @@ import WrappaTestSupport
     request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing: .anything)
     let data = try JSONEncoder().encode(request)
     let decoded = try JSONDecoder().decode(BuildRequest.self, from: data)
-    #expect(decoded.wrappfile == request.wrappfile)
+    #expect(decoded.file == request.file)
     #expect(decoded.target == "game")
     #expect(decoded.inputs == request.inputs)
     #expect(decoded.access == request.access)
@@ -67,12 +67,12 @@ import WrappaTestSupport
 
   @Test func readsWhatsLeftOutAsTheDefaults() throws {
     let json = """
-      {"wrappfile": "file:///tmp/Wrappfile", "signing": "ad-hoc",
+      {"file": "file:///tmp/app.wap", "signing": "ad-hoc",
        "inputs": {"edition": {"text": "cd"}},
        "destination": {"url": "file:///Applications/Drift.app"}}
       """
     let request = try JSONDecoder().decode(BuildRequest.self, from: Data(json.utf8))
-    #expect(request.wrappfile == URL(filePath: "/tmp/Wrappfile"))
+    #expect(request.file == URL(filePath: "/tmp/app.wap"))
     #expect(request.target == nil)
     #expect(request.inputs == ["edition": .text("cd")])
     #expect(request.signing == .adHoc)
@@ -83,7 +83,7 @@ import WrappaTestSupport
     #expect(throws: DecodingError.self) {
       try JSONDecoder().decode(
         BuildRequest.self,
-        from: Data(#"{"wrappfile": "file:///tmp/W", "signing": "maybe"}"#.utf8))
+        from: Data(#"{"file": "file:///tmp/W", "signing": "maybe"}"#.utf8))
     }
   }
 }

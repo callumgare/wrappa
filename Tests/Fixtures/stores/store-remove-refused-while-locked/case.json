@@ -2,7 +2,7 @@
   "cites": [
     "docs/cli.md § \"wrappa store\" - a store whose lock is held is left alone, naming the holder; it doesn't wait",
     "docs/cli.md § \"The `wrappa` CLI\" - 1: it failed: a store that couldn't be removed",
-    "docs/wrappfile/stores.md § \"Where each lives\" - a store whose lock is held is left alone"
+    "docs/wrapp/stores.md § \"Where each lives\" - a store whose lock is held is left alone"
   ],
   "about": "wrappa store remove --shared of a store whose lock another process holds exits 1 at once, naming the holder's app, and leaves the store as it was.",
   "mac": {"arch": "arm64", "macos": "15.4"},

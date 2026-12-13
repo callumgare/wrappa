@@ -1,1 +1,1 @@
-{"errors": [{"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 7}}], "unchecked": []}
+{"errors": [{"check": "undeclared-name", "at": {"file": "app.wap", "line": 7}}], "unchecked": []}

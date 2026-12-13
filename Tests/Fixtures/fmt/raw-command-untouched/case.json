@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"The style\"",
-    "docs/wrappfile/syntax.md § \"A raw command\""
+    "docs/wrapp/syntax.md § \"A raw command\""
   ],
   "about": "A raw command's content is left as written: its spacing, quotes, dollars and a # the shell reads; only the keyword, and a START's ending AS, change."
 }

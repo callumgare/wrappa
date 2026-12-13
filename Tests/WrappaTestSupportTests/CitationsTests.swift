@@ -14,7 +14,7 @@ import WrappaTestSupport
   @Test func keepsBackticksInAHeading() {
     let (found, _) = Citations.find(
       inLine:
-        #"docs/wrappfile/processes-and-mounts.md § "`START`: a process that outlives its line""#,
+        #"docs/wrapp/processes-and-mounts.md § "`START`: a process that outlives its line""#,
       location: "x:1")
     #expect(found.map(\.heading) == ["`START`: a process that outlives its line"])
   }

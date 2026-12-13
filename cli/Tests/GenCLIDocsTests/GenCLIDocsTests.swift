@@ -142,7 +142,7 @@ func dumpHelp() throws -> Data {
       {"serializationVersion": 0, "command": {"commandName": "wrappa", "subcommands": [
         {"commandName": "lint", "superCommands": ["wrappa"], "abstract": "Checks <it>.",
          "arguments": [
-          {"kind": "positional", "valueName": "wrappfile", "isOptional": false,
+          {"kind": "positional", "valueName": "file", "isOptional": false,
            "isRepeating": false, "abstract": "A file, or * for any."},
           {"kind": "option", "names": [{"kind": "long", "name": "format"}],
            "preferredName": {"kind": "long", "name": "format"}, "valueName": "format",
@@ -155,8 +155,8 @@ func dumpHelp() throws -> Data {
     let lint = pages[1].text
     #expect(lint.contains("description: \"Checks <it>.\""))
     #expect(lint.contains("\nChecks &lt;it&gt;.\n"))
-    #expect(lint.contains("wrappa lint <wrappfile> [--format <format> …]"))
-    #expect(lint.contains("- `<wrappfile>`: A file, or \\* for any."))
+    #expect(lint.contains("wrappa lint <file> [--format <format> …]"))
+    #expect(lint.contains("- `<file>`: A file, or \\* for any."))
     #expect(
       lint.contains("- `--format <format>` One of `plain`, `json`. Default: `plain`."))
     #expect(pages[0].text.contains("- [`wrappa lint`](../wrappa-lint/): Checks &lt;it&gt;."))

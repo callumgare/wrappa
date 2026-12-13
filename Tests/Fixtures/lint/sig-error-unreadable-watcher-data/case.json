@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"A trigger's data\" - an inline watcher's data can't be read: an ON LOG … MATCHES with named groups is a lint error, suggesting a SIGNAL",
+    "docs/wrapp/states-and-signals.md § \"A trigger's data\" - an inline watcher's data can't be read: an ON LOG … MATCHES with named groups is a lint error, suggesting a SIGNAL",
     "docs/cli.md § \"What it checks\" - no watcher's data is left unreadable",
     "docs/cli.md § \"Check ids\""
   ],

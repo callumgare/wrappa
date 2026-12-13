@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/value-expressions.md § \"Expressions\"",
-    "docs/wrappfile/types.md § \"Values\""
+    "docs/wrapp/value-expressions.md § \"Expressions\"",
+    "docs/wrapp/types.md § \"Values\""
   ],
   "about": "+ never mixes kinds: a number and text is an error, not a conversion.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

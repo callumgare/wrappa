@@ -11,12 +11,12 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "drift-inner", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 3, "column": 3, "via": ["OUTER", "INNER"]}
+          "at": {"file": "app.wap", "line": 3, "column": 3, "via": ["OUTER", "INNER"]}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo outer ", {"read": "drift", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 8, "column": 3, "via": ["OUTER"]}
+          "at": {"file": "app.wap", "line": 8, "column": 3, "via": ["OUTER"]}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

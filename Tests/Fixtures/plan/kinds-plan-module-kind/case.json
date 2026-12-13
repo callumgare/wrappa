@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module, and --kind=wine::session where it's imported",
-    "docs/wrappfile/types.md § \"The JSON form\" - a module's kinds are under the schema's $defs, by their full names, and a slot of one is a $ref into them",
+    "docs/wrapp/types.md § \"REGISTER KIND\" - it's used as a kind by its name: --kind=session in the module, and --kind=wine::session where it's imported",
+    "docs/wrapp/types.md § \"The JSON form\" - a module's kinds are under the schema's $defs, by their full names, and a slot of one is a $ref into them",
     "docs/building/planning.md § \"Its schema\" - in a launch, a CONST, STATE or SET node has schema: the kind of the constant or state it declares or sets, as a schema",
-    "docs/wrappfile/types.md § \"Kinds\" - --default=<value> is its value when it isn't given"
+    "docs/wrapp/types.md § \"Kinds\" - --default=<value> is its value when it isn't given"
   ],
   "about": "A module's kind is named through the module's name by its importer's CONST and a launch's STATE, and by its own name in the module's PARAM; the launch's STATE node's schema is a $ref into $defs holding the kind and the module's other kind its field names, and its value has the field left out filled in.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

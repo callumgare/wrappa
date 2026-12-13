@@ -130,7 +130,7 @@ package struct SourceHashing: Sendable {
   }
 
   /// Whether an entry beneath an allowed path is left out of its hash: a path given (the
-  /// Wrappfiles, the destination, the caches, inputs' paths), an app wrappa built (a
+  /// `.wap` files, the destination, the caches, inputs' paths), an app wrappa built (a
   /// folder ending `.app` holding `Contents/Resources/wrappa/launch.json`), or an app
   /// being staged beside its destination (`.<name>.wrappa-staging-<id>`)
   /// (docs/building/layers.md § "What a source adds to a key").

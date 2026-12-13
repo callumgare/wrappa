@@ -11,7 +11,7 @@ import WrappaValues
 @_exported import enum WrappaExtensionKit.JSONValue
 @_exported import struct WrappaSyntax.SourceLocation
 
-/// wrappa: checking, planning and building Wrappfiles into apps. One serves a process.
+/// wrappa: checking, planning and building `.wap` files into apps. One serves a process.
 ///
 /// See docs/swift-api.md.
 public final class Wrappa: Sendable {
@@ -71,7 +71,7 @@ public final class Wrappa: Sendable {
     }
   }
 
-  /// `wrappa lint`: checks a Wrappfile, all of it, and plans its target when nothing
+  /// `wrappa lint`: checks a `.wap` file, all of it, and plans its target when nothing
   /// else is wrong, so a problem only a plan shows is found before a build
   /// (docs/swift-api.md § "Checking and planning", docs/cli.md § "What it checks").
   /// Problems are in the report, not thrown.
@@ -87,14 +87,14 @@ public final class Wrappa: Sendable {
     }
   }
 
-  /// What a Wrappfile offers, needing no inputs: its targets, its inputs and the targets
+  /// What a `.wap` file offers, needing no inputs: its targets, its inputs and the targets
   /// that may read each, and its signals with their data's schemas
   /// (docs/swift-api.md § "Checking and planning"). Binding reads modules and asks code
   /// instructions for their signatures, so it takes `access`.
-  public func inspect(_ wrappfile: URL, access: BuildRequest.Access = .init()) async throws
+  public func inspect(_ file: URL, access: BuildRequest.Access = .init()) async throws
     -> Inspection
   {
-    var request = BuildRequest(wrappfile: wrappfile)
+    var request = BuildRequest(file: file)
     request.access = access
     return try await handlers.operation { asking in
       let planning = try planningRequest(request, handlers: asking)
@@ -185,23 +185,23 @@ public final class Wrappa: Sendable {
     return BuildHandle(task: task, events: BuildEvents(buffer: buffer), started: started)
   }
 
-  /// `wrappa fmt`: a Wrappfile's text in the one style, and the lines it couldn't place
+  /// `wrappa fmt`: a `.wap` file's text in the one style, and the lines it couldn't place
   /// (docs/cli.md § "The style"). A file that doesn't parse isn't formatted: its problems
   /// are thrown, as a `WrappaError` with the code `problems`.
   ///
   /// - Parameters:
-  ///   - text: the Wrappfile's text.
+  ///   - text: the `.wap` file's text.
   ///   - file: the file's name, which the notes' and problems' locations carry.
   ///   - access: what fmt may read to find a signature: a code instruction's program, or
   ///     a module the file uses. Until modules and programs are read, their lines are
   ///     kept as written, with a note.
   public func format(
-    _ text: String, file: String = "Wrappfile", access: BuildRequest.Access = .init()
+    _ text: String, file: String = "app.wap", access: BuildRequest.Access = .init()
   ) async throws -> FormatResult {
     // docs/swift-api.md § "Checking and planning" - a relative path is from the current folder; the
     // file's folder is where a relative REGISTER or USE path is read from.
     let url = URL(fileURLWithPath: file).standardizedFileURL
-    var request = BuildRequest(wrappfile: url)
+    var request = BuildRequest(file: url)
     request.access = access
     let planning = try planningRequest(request)
     do {
@@ -226,13 +226,13 @@ public final class Wrappa: Sendable {
     let real = { (url: URL) in Access.realPath(url.standardizedFileURL).path(percentEncoded: false)
     }
     // docs/building/layers.md § "What a source adds to a key" - an allowed path's hash
-    // leaves out the Wrappfiles (each step's text is in its key), the app being built,
+    // leaves out the `.wap` files (each step's text is in its key), the app being built,
     // wrappa's caches and every input's path (fingerprinted on its own). Apps wrappa
     // built and those being staged are left out wherever they are
     // (SourceHashing.isLeftOut), so a plan, with no destination, has the build's keys.
-    let folder = request.wrappfile.standardizedFileURL.deletingLastPathComponent()
+    let folder = request.file.standardizedFileURL.deletingLastPathComponent()
     var leavingOut: Set<String> = [
-      real(request.wrappfile), real(configuration.cachesFolder),
+      real(request.file), real(configuration.cachesFolder),
       real(configuration.roots.sharedDownloads),
     ]
     for step in (plan.stages.flatMap(\.steps) + plan.buildEnd).flatMap(\.executed) {
@@ -258,7 +258,7 @@ public final class Wrappa: Sendable {
     throws -> PlanningRequest
   {
     var planning = PlanningRequest(
-      wrappfile: request.wrappfile.standardizedFileURL, target: request.target,
+      file: request.file.standardizedFileURL, target: request.target,
       access: Access(
         paths: request.access.paths.map { $0.standardizedFileURL.path(percentEncoded: false) }
           + (request.access.anyPath ? ["*"] : []),
@@ -306,7 +306,7 @@ extension BuildRequest.InputValue {
 extension Mac {
   /// The Mac wrappa is running on: its own architecture, not this process's, so a build
   /// under Rosetta on Apple silicon still reads `arm64`
-  /// (docs/wrappfile/value-expressions.md § "The Mac").
+  /// (docs/wrapp/value-expressions.md § "The Mac").
   static var this: Mac {
     Mac(
       arch: HostMac.arch, macos: HostMac.macos,

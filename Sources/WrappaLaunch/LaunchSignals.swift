@@ -5,7 +5,7 @@ import WrappaExtensionKit
 import WrappaValues
 
 /// What arms a watcher at launch, and so what disarms it
-/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "Arming a signal").
 enum LaunchArmOwner: Hashable, Sendable {
   /// A signal with no parameters, by its declaration, or an `ON`'s watcher written in
   /// place: until the launch's end.
@@ -19,7 +19,7 @@ enum LaunchArmOwner: Hashable, Sendable {
 }
 
 /// A `SIGNAL` as the launch reads it from its node: its parameters, its watcher (nil for
-/// `MANUAL TRIGGER`), and its data's fields (docs/wrappfile/instructions.md § "SIGNAL").
+/// `MANUAL TRIGGER`), and its data's fields (docs/wrapp/instructions.md § "SIGNAL").
 struct LaunchSignalDecl: Sendable {
   struct Param: Sendable {
     var name: String
@@ -75,7 +75,7 @@ struct LaunchSignalDecl: Sendable {
 }
 
 /// An `ON` the launch has reached: what it listens to, its `--when` and `--latest`, and
-/// its body (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+/// its body (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
 struct LaunchListener: Sendable {
   enum Listens: Sendable {
     case signal(String)

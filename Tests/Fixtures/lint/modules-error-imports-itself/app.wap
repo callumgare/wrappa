@@ -1,0 +1,4 @@
+USE ./modules/loop.wap
+APP --default-id=com.example.hello
+RUN echo ${loop::const.x}
+LAUNCH /usr/bin/true

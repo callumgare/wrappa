@@ -38,11 +38,11 @@ private func echoed(_ command: String?) -> String? {
 }
 
 /// Every path in text with a meaning is resolved where the value is given, in the folder of
-/// the Wrappfile whose line gives it, through the records and lists that hold it.
-/// @see docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where it's
+/// the `.wap` file whose line gives it, through the records and lists that hold it.
+/// @see docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
 /// given
 @Suite struct GivenPathTests {
-  /// @see docs/wrappfile/instructions.md § "TRIGGER"
+  /// @see docs/wrapp/instructions.md § "TRIGGER"
   @Test func aTriggersDataHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
@@ -88,7 +88,7 @@ private func echoed(_ command: String?) -> String? {
     #expect(!disc.contains("\"assets/y\""), "\(disc)")
   }
 
-  /// @see docs/wrappfile/instructions.md § "STATE"
+  /// @see docs/wrapp/instructions.md § "STATE"
   @Test(arguments: [
     "STATE st --kind=media", "CONST st --kind=media", "STATE st --kind=list --of=media",
   ])
@@ -107,7 +107,7 @@ private func echoed(_ command: String?) -> String? {
     #expect(standard(echoed(commands.first)) == full(flow.folder, "assets/z"), "\(commands)")
   }
 
-  /// @see docs/wrappfile/instructions.md § "SET"
+  /// @see docs/wrapp/instructions.md § "SET"
   @Test func aSetsValueHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
@@ -140,8 +140,8 @@ private func echoed(_ command: String?) -> String? {
   }
 
   /// A default is written where its declaration is: a record's paths in that file's folder.
-  /// @see docs/wrappfile/input.md § "Declaring one" - a relative host-relative-path default
-  /// is in the Wrappfile's folder
+  /// @see docs/wrapp/input.md § "Declaring one" - a relative host-relative-path default
+  /// is in the `.wap` file's folder
   @Test func aDefaultsRecordHasItsPathsInFull() async throws {
     let flow = try FlowCase(
       media + """
@@ -157,12 +157,12 @@ private func echoed(_ command: String?) -> String? {
 
   /// A module's kind, given a value by its importer: the importer's folder; a field left
   /// out, its default, the module's.
-  /// @see docs/wrappfile/types.md § "REGISTER KIND" - a path in one of its fields is resolved
+  /// @see docs/wrapp/types.md § "REGISTER KIND" - a path in one of its fields is resolved
   /// where the value is given
   @Test func aModulesKindGivenByTheImporterIsInTheImportersFolder() async throws {
     let flow = try FlowCase(
       """
-      USE ./mods/m.wrappfile
+      USE ./mods/m.wap
       APP --default-id=a.b
       STATE st --kind=m::media = {disc: "assets/z"}
       STATE left --kind=m::media = {}
@@ -178,7 +178,7 @@ private func echoed(_ command: String?) -> String? {
       """,
       files: [
         "mods/assets/m.txt": "m\n",
-        "mods/m.wrappfile": """
+        "mods/m.wap": """
         REGISTER KIND media
           FIELD disc --kind=host-relative-path --default=assets/m.txt
         END
@@ -209,13 +209,13 @@ private func echoed(_ command: String?) -> String? {
   @Test func aModulesParamsAreInTheFolderOfTheFileGivingThem() async throws {
     let flow = try FlowCase(
       """
-      USE ./mods/m.wrappfile --given=["assets/g"]
+      USE ./mods/m.wap --given=["assets/g"]
       APP --default-id=a.b
       M::SHOW
       LAUNCH /usr/bin/true
       """,
       files: [
-        "mods/m.wrappfile": """
+        "mods/m.wap": """
         PARAM given --kind=list --of=host-relative-path
         PARAM left --kind=list --of=host-relative-path --default=["assets/l"]
         REGISTER INSTRUCTION show
@@ -235,17 +235,17 @@ private func echoed(_ command: String?) -> String? {
 
   /// A custom instruction's `PARAM` default is its definition's: a record's paths in the
   /// folder of the file defining it.
-  /// @see docs/wrappfile/instructions.md § "PARAM"
+  /// @see docs/wrapp/instructions.md § "PARAM"
   @Test func aParamsDefaultRecordIsInTheDefiningFilesFolder() async throws {
     let flow = try FlowCase(
       """
-      USE ./mods/m.wrappfile
+      USE ./mods/m.wap
       APP --default-id=a.b
       M::SHOW
       LAUNCH /usr/bin/true
       """,
       files: [
-        "mods/m.wrappfile": media + """
+        "mods/m.wap": media + """
           REGISTER INSTRUCTION show
             PARAM m --kind=media --default={disc: "assets/q"}
             RUN echo ${param.m.disc}
@@ -261,7 +261,7 @@ private func echoed(_ command: String?) -> String? {
 
 /// A path in the app with a scheme is left as written where it's given, not normalized as
 /// a relative one, so it's still that scheme's where a path is taken.
-/// @see docs/wrappfile/types.md § "Text with a meaning" - a path with a scheme stays as
+/// @see docs/wrapp/types.md § "Text with a meaning" - a path with a scheme stays as
 /// written where it's given
 @Suite struct GivenSchemePathTests {
   /// A declarative scheme for paths in the app.
@@ -272,8 +272,8 @@ private func echoed(_ command: String?) -> String? {
     """
 
   @Test(arguments: [
-    "CONST t --kind=wrapp-relative-path", "STATE t --kind=wrapp-relative-path",
-    "CONST t --kind=list --of=wrapp-relative-path",
+    "CONST t --kind=app-relative-path", "STATE t --kind=app-relative-path",
+    "CONST t --kind=list --of=app-relative-path",
   ])
   func aDeclarationsValueKeepsItsScheme(declaration: String) async throws {
     let list = declaration.contains("list")
@@ -290,13 +290,13 @@ private func echoed(_ command: String?) -> String? {
     #expect(echoed(commands.first) == "stage://base/x", "\(commands)")
   }
 
-  /// @see docs/wrappfile/instructions.md § "PARAM"
+  /// @see docs/wrapp/instructions.md § "PARAM"
   @Test func aParamsValueKeepsItsScheme() async throws {
     let flow = try FlowCase(
       """
       APP --default-id=a.b
       REGISTER INSTRUCTION show
-        PARAM p --kind=wrapp-relative-path
+        PARAM p --kind=app-relative-path
         RUN echo ${param.p}
       END
       SHOW stage://base/x
@@ -307,14 +307,14 @@ private func echoed(_ command: String?) -> String? {
     #expect(echoed(commands.first) == "stage://base/x", "\(commands)")
   }
 
-  /// @see docs/wrappfile/paths.md § "Where a path can have a scheme" - a code instruction's
+  /// @see docs/wrapp/paths.md § "Where a path can have a scheme" - a code instruction's
   /// options and arguments of a path's kind, resolved before its handler is asked
   @Test func aValuePassedToACodeInstructionIsResolvedByItsScheme() async throws {
     let flow = try FlowCase(
       Self.demo + """
-        CONST t --kind=wrapp-relative-path = "demo://x.txt"
+        CONST t --kind=app-relative-path = "demo://x.txt"
         REGISTER INSTRUCTION put
-          PARAM to --kind=wrapp-relative-path
+          PARAM to --kind=app-relative-path
           ADD f.txt ${param.to}
         END
         ADD f.txt ${const.t}

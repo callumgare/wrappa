@@ -4,7 +4,7 @@ import WrappaExtensionKit
 import WrappaValues
 
 /// Why a launch failed: the fields `${error.…}` reads
-/// (docs/wrappfile/value-expressions.md § "The failure a `TRY` reads").
+/// (docs/wrapp/value-expressions.md § "The failure a `TRY` reads").
 package struct LaunchFailure: Error, Sendable, Equatable, CustomStringConvertible {
   /// What happened, for the error window and the log.
   package var message: String

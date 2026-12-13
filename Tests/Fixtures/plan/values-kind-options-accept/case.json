@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"A value in a word\"",
-    "docs/wrappfile/types.md § \"Kinds\"",
-    "docs/wrappfile/syntax.md § \"Options\""
+    "docs/wrapp/types.md § \"A value in a word\"",
+    "docs/wrapp/types.md § \"Kinds\"",
+    "docs/wrapp/syntax.md § \"Options\""
   ],
   "about": "A word given to a non-text slot is read as JSON, quotes or not (--default=\"8123\" is a number); --one-of splits at commas, each part read by the slot's kind; any takes JSON if it parses, else text; --pattern and --one-of accept what matches.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

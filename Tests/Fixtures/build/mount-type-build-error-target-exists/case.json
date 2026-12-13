@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - a setting named target, if a type has one, is its target: at build, one that already exists fails the step, naming it, as any mount's does, unless the type replaces its target",
-    "docs/wrappfile/instructions.md § \"RUN\" - its target is a path in the app, and one that already exists is an error, so a mount never hides a file: it fails the step (step-failed), naming the target"
+    "docs/wrapp/instructions.md § \"RUN\" - its target is a path in the app, and one that already exists is an error, so a mount never hides a file: it fails the step (step-failed), naming the target"
   ],
   "about": "A type that doesn't replace its target, mounted with target=Resources/saves where that folder exists: the step fails, naming the target, before the type's place step runs.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -1,3 +1,3 @@
 {"errors": [
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 2}}
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 2}}
 ]}

@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Returning a handle\"",
-    "docs/wrappfile/instructions.md § \"RETURN\" - a returned handle's name in the body is the body's own; only the caller's AS name is declared in the using stage",
+    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\"",
+    "docs/wrapp/instructions.md § \"RETURN\" - a returned handle's name in the body is the body's own; only the caller's AS name is declared in the using stage",
     "docs/cli.md § \"Check ids\" - unexpected-as"
   ],
   "about": "A returned handle's name is the body's own: only the caller's AS name is declared, so the instruction can be used twice under two names, but not twice under one; the body's name can't be read outside it; and AS on an instruction that returns nothing is an error.",

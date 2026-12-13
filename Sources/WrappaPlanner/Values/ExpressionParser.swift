@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 /// Parses an expression by value-expressions.md's grammar
-/// (docs/wrappfile/value-expressions.md § "Expressions"):
+/// (docs/wrapp/value-expressions.md § "Expressions"):
 ///
 /// ```text
 /// expression := or
@@ -29,7 +29,7 @@ package struct ExpressionParser {
   /// without spaces (`dash-between-names`).
   package private(set) var warnings: [Problem] = []
 
-  /// The namespaces a value is read through (docs/wrappfile/value-expressions.md).
+  /// The namespaces a value is read through (docs/wrapp/value-expressions.md).
   package static let namespaces: Set<String> = [
     "input", "param", "handler", "const", "state", "signal", "process", "store", "error",
     "platform",
@@ -184,7 +184,7 @@ package struct ExpressionParser {
   }
 
   /// Whether the current token is an operator: a symbol, or a word in any case
-  /// (docs/wrappfile/value-expressions.md § "Expressions" - operators are case-insensitive).
+  /// (docs/wrapp/value-expressions.md § "Expressions" - operators are case-insensitive).
   private func matches(_ binary: BinaryOperator) -> Bool {
     switch binary {
     case .isIn, .has, .and, .or: current.word == binary.rawValue
@@ -213,7 +213,7 @@ package struct ExpressionParser {
       try expect(")", "closes the bracket")
       return inner
     case .symbol("${"):
-      // docs/wrappfile/value-expressions.md § "Expressions" - writing `${…}` where a
+      // docs/wrapp/value-expressions.md § "Expressions" - writing `${…}` where a
       // whole expression is expected means the same.
       advance()
       try enter()
@@ -261,7 +261,7 @@ package struct ExpressionParser {
     let location = current.location
     let next = tokens[min(position + 1, tokens.count - 1)]
     if !next.isSymbol(".") && !next.isSymbol("::") {
-      // docs/wrappfile/syntax.md § "Case" - read in any case.
+      // docs/wrapp/syntax.md § "Case" - read in any case.
       switch name.lowercased() {
       case "true": advance(); return ValueExpression(.literal(true), at: location)
       case "false": advance(); return ValueExpression(.literal(false), at: location)
@@ -309,7 +309,7 @@ package struct ExpressionParser {
 
   /// A name in a lookup. One with a namespace after a dash, followed by `.`, reads as
   /// subtraction meant without spaces: lint warns
-  /// (docs/wrappfile/value-expressions.md § "Expressions").
+  /// (docs/wrapp/value-expressions.md § "Expressions").
   private mutating func segment() throws(Problem) -> String {
     guard case .name(let name) = current.kind else { throw unexpected("where a name should") }
     let location = current.location
@@ -341,7 +341,7 @@ package struct ExpressionParser {
   }
 
   /// `{ [ entry ( "," entry )* [","] ] }`, a key bare or quoted: a key by where it is
-  /// (docs/wrappfile/syntax.md § "After `=`").
+  /// (docs/wrapp/syntax.md § "After `=`").
   private mutating func object() throws(Problem) -> ValueExpression {
     let location = current.location
     advance()

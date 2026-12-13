@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RETURN\" - it has two forms: RETURN <handle>, one the body made and named; or RETURN <a node that makes one>, with its name left out wherever it would be",
-    "docs/wrappfile/blocks-and-scope.md § \"Returning a handle\" - only the caller's AS name is declared in the using stage",
-    "docs/wrappfile/instructions.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name",
+    "docs/wrapp/instructions.md § \"RETURN\" - it has two forms: RETURN <handle>, one the body made and named; or RETURN <a node that makes one>, with its name left out wherever it would be",
+    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\" - only the caller's AS name is declared in the using stage",
+    "docs/wrapp/instructions.md § \"PARAM\" - a PARAM of a handle's kind is a handle in the body, under its name",
     "docs/building/planning.md § \"Its schema\" - a TRIGGER node has its signal's name as its argument; a STOP or WAIT node has the process's name as its argument"
   ],
   "about": "In a launch, a process returned by RETURN START is named by the caller's AS and stopped by it; a module's instruction sets the caller's state through a PARAM of kind state, the SET node naming the caller's state, not one of the module's; and a signal a module's RETURN SIGNAL makes is triggered by its AS name.",

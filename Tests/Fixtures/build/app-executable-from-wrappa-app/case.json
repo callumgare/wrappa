@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - --executable: the app then holds nothing of wrappa's launcher: no MacOS/wrappa-launcher and no launcher revision in its Info.plist, even when its tree was cloned from an app that had them (FROM <path>)"
+    "docs/wrapp/instructions.md § \"APP\" - --executable: the app then holds nothing of wrappa's launcher: no MacOS/wrappa-launcher and no launcher revision in its Info.plist, even when its tree was cloned from an app that had them (FROM <path>)"
   ],
   "about": "A stage built FROM a wrappa-built app's Contents/, with APP --executable, has its own program as CFBundleExecutable, and neither the old MacOS/wrappa-launcher nor the WrappaLauncherRevision key.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

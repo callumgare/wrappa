@@ -1,4 +1,0 @@
-USE ./modules/pak.wrappfile
-APP --default-id=com.example.unpacker-build
-ADD --checksum=sha256:13a7cb9bba131f4d1b19daa1d4793cd58a3cdb8526d97e219b23b8a123b5f8d2 --unpack $SERVER/data.pak1 Resources/data/
-LAUNCH /usr/bin/true

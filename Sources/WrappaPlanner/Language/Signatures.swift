@@ -2,7 +2,7 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// The language's keywords: every keyword of docs/wrappfile/instructions.md, and the
+/// The language's keywords: every keyword of docs/wrapp/instructions.md, and the
 /// nodes of other contexts, declared as data (`Keyword`); the code instructions' come
 /// from their declarations (docs/implementation-notes.md § "Code instructions").
 package enum KeywordTable {
@@ -36,7 +36,7 @@ package enum KeywordTable {
 
   /// What the body of a node of a keyword, as the parser gives the context (its words
   /// upper-cased, joined by a space), is, inside a body of `outer`
-  /// (docs/wrappfile/blocks-and-scope.md § "Contexts").
+  /// (docs/wrapp/blocks-and-scope.md § "Contexts").
   package static func bodyContext(of keyword: String, in outer: ContextKind) -> ContextKind {
     var words = keyword.split(separator: " ").map(String.init)
     if words.first == "RETURN" {
@@ -56,7 +56,7 @@ package enum KeywordTable {
 }
 
 /// The signatures the parser and the binder read: the keyword table's, by context
-/// (docs/wrappfile/syntax.md § "What a signature tells the parser").
+/// (docs/wrapp/syntax.md § "What a signature tells the parser").
 package struct Signatures: SignatureLookup {
   package init() {}
 
@@ -72,7 +72,7 @@ package struct Signatures: SignatureLookup {
     guard let keyword = KeywordTable.keyword(startingWith: words) else { return nil }
     let rest = Array(words.dropFirst(keyword.words.count))
     var shape = keyword.form(for: rest).shape(keywordWords: keyword.words.count)
-    // docs/wrappfile/syntax.md § "What a signature tells the parser" - `ON` opens a body
+    // docs/wrapp/syntax.md § "What a signature tells the parser" - `ON` opens a body
     // in a stage or a launch, and none as a `SIGNAL`'s watcher.
     if keyword.words[0] == "ON" && KeywordTable.context(context) == .signal {
       shape.opensBody = false
@@ -82,7 +82,7 @@ package struct Signatures: SignatureLookup {
 
   /// `RETURN [--kind=<kind>] <a node that makes one>` is read as the node it returns, its
   /// name left out (`RETURN SIGNAL` opens a signal's block); `RETURN [--kind=<kind>]
-  /// <handle>` is words (docs/wrappfile/instructions.md § "RETURN").
+  /// <handle>` is words (docs/wrapp/instructions.md § "RETURN").
   func returnShape(_ words: [String], in context: [String]) -> LineShape {
     let options = words.dropFirst().prefix { $0.hasPrefix("--") }.count
     let node = Array(words.dropFirst(1 + options))

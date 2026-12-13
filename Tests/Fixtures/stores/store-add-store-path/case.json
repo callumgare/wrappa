@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"`store://`\" - store://<store>/<path> is a file or folder in a store's folder; ADD reads one",
+    "docs/wrapp/paths.md § \"`store://`\" - store://<store>/<path> is a file or folder in a store's folder; ADD reads one",
     "docs/isolation.md § \"Stores\" - a build reads a store by its path only as a mount could: ADD store://defaults/drift.ini reads a cache or session store"
   ],
   "about": "ADD reads a file from a cache store by its store:// path, from the store's contents/.",

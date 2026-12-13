@@ -6,7 +6,7 @@
       "statements": [
         {"keyword": "CONST", "when": "planned"},
         {"keyword": "STATE", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "modules/engine.wrappfile", "line": 4}},
+        {"keyword": "RUN", "at": {"file": "modules/engine.wap", "line": 4}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     },
@@ -26,7 +26,7 @@
               ]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 5}
+          "at": {"file": "app.wap", "line": 5}
         }
       ]
     }

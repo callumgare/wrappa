@@ -1,8 +1,8 @@
-// Reading a line's rows as the parser does, for fmt: docs/wrappfile/syntax.md
+// Reading a line's rows as the parser does, for fmt: docs/wrapp/syntax.md
 // § "Words and quoting" and § "A raw command".
 
 /// Whether a `\` is a lone one ending the line, continuing it: a blank before it, after
-/// something, and only blanks after it (docs/wrappfile/syntax.md § "Words and quoting").
+/// something, and only blanks after it (docs/wrapp/syntax.md § "Words and quoting").
 func continues(_ line: [Character], at index: Int) -> Bool {
   line[index] == "\\" && index > 0 && line[index - 1].isBlank
     && line[..<index].contains { !$0.isBlank }
@@ -137,7 +137,7 @@ func rawTrimmedEnd(_ line: [Character], from start: Int, to end: Int) -> Int {
 }
 
 /// Whether a word is an instruction's name: a letter, then letters, digits and `-`
-/// (docs/wrappfile/syntax.md § "Names' rules").
+/// (docs/wrapp/syntax.md § "Names' rules").
 func isInstructionName(_ word: String) -> Bool {
   NameRule.instruction.allows(word)
 }

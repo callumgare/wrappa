@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 @testable import Wrappa
 
-/// A Wrappfile (and its modules) in a folder of its own, planned or linted for an arm64 Mac.
+/// A `.wap` file (and its modules) in a folder of its own, planned or linted for an arm64 Mac.
 struct FlowCase {
   let folder: URL
   let wrappa: Wrappa
@@ -12,7 +12,7 @@ struct FlowCase {
 
   init(_ text: String, files: [String: String] = [:]) throws {
     folder = try temporaryFolder("flow")
-    for (name, contents) in files.merging(["Wrappfile": text]) { $1 } {
+    for (name, contents) in files.merging(["app.wap": text]) { $1 } {
       let url = folder.appending(path: name)
       try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -23,7 +23,7 @@ struct FlowCase {
       resourceFolder: try builtProductsFolder())
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
     wrappa = try Wrappa(configuration: configuration)
-    request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+    request = BuildRequest(file: folder.appending(path: "app.wap"))
     request.access.paths = [folder]
   }
 
@@ -51,9 +51,9 @@ struct FlowCase {
   func remove() { try? FileManager.default.removeItem(at: folder) }
 }
 
-/// @see docs/wrappfile/instructions.md § "IF"
+/// @see docs/wrapp/instructions.md § "IF"
 @Suite struct IfTests {
-  /// @see docs/wrappfile/blocks-and-scope.md § "In an `IF`" - one declared only in a branch
+  /// @see docs/wrapp/blocks-and-scope.md § "In an `IF`" - one declared only in a branch
   /// that isn't taken has no value, so using it is an error when the build is planned
   @Test func aValueDeclaredOnlyInABranchNotTakenFailsWhereItsRead() async throws {
     let flow = try FlowCase(
@@ -94,9 +94,9 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "FOR"
+/// @see docs/wrapp/instructions.md § "FOR"
 @Suite struct ForTests {
-  /// @see docs/wrappfile/blocks-and-scope.md § "In a `FOR`" - its name ends at its END
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name ends at its END
   @Test func itsNameEndsAtItsEnd() async throws {
     let flow = try FlowCase(
       """
@@ -119,7 +119,7 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "LAYER-HINT"
+/// @see docs/wrapp/instructions.md § "LAYER-HINT"
 @Suite struct LayerHintTests {
   /// @see docs/building/planning.md § "Its schema" - a LAYER-HINT is kept as a node with its
   /// body, in a build's steps
@@ -139,7 +139,7 @@ struct FlowCase {
   }
 }
 
-/// @see docs/wrappfile/instructions.md § "REGISTER INSTRUCTION"
+/// @see docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
 @Suite struct ExpansionTests {
   /// @see docs/building/planning.md § "Its schema" - `via` the custom instructions it was
   /// expanded from, outermost first, `[]` for a node written where it is
@@ -163,7 +163,7 @@ struct FlowCase {
     #expect(plan.json["stages"]?[0]?["statements"]?[1]?["at"]?["via"] == [])
   }
 
-  /// @see docs/wrappfile/instructions.md § "PARAM" - a default must be of its kind, and a
+  /// @see docs/wrapp/instructions.md § "PARAM" - a default must be of its kind, and a
   /// value of another kind fails the plan
   @Test func aParamGivenAValueOfAnotherKindFailsThePlan() async throws {
     let flow = try FlowCase(
@@ -181,7 +181,7 @@ struct FlowCase {
     #expect(try await flow.plan().problems == ["wrong-kind@7"])
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block" - one in a body used
+  /// @see docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block" - one in a body used
   /// at the top level is the top level's, and it's passed on as any of the stage's own is
   @Test func whatItDeclaresInAStageIsPassedOnThroughFrom() async throws {
     var flow = try FlowCase(
@@ -210,13 +210,13 @@ struct FlowCase {
   @Test func aModulesInstructionDeclaresUnderTheModulesName() async throws {
     let flow = try FlowCase(
       """
-      USE ./tools.wrappfile
+      USE ./tools.wap
       APP --default-id=a.b
       TOOLS::SETUP
       RUN echo ${tools::const.bin}
       LAUNCH /usr/bin/true
       """,
-      files: ["tools.wrappfile": "REGISTER INSTRUCTION setup\n  CONST bin = \"b\"\nEND\n"])
+      files: ["tools.wap": "REGISTER INSTRUCTION setup\n  CONST bin = \"b\"\nEND\n"])
     defer { flow.remove() }
     let commands = try await flow.commands()
     #expect(commands == ["RUN echo 'b'"])
@@ -245,7 +245,7 @@ struct FlowCase {
     #expect(report.problems.first?.message.contains("A › B › C › A") == true)
   }
 
-  /// @see docs/wrappfile/instructions.md § "RETURN" - it's the last node of the body, or of
+  /// @see docs/wrapp/instructions.md § "RETURN" - it's the last node of the body, or of
   /// each branch of a final IF, so every path returns one handle, every branch the same kind
   @Test func everyPathReturnsOneKindOfHandle() async throws {
     let flow = try FlowCase(

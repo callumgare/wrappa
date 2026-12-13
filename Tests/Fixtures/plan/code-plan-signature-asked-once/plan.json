@@ -2,7 +2,7 @@
   "stages": [
     {
       "name": "game",
-      "statements": [{"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4, "via": ["PATCH"]}}]
+      "statements": [{"keyword": "RUN", "at": {"file": "app.wap", "line": 4, "via": ["PATCH"]}}]
     },
     {
       "name": null,
@@ -10,7 +10,7 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
         {"keyword": "ADD"},
-        {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 7, "via": ["PATCH"]}},
+        {"keyword": "RUN", "at": {"file": "app.wap", "line": 7, "via": ["PATCH"]}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

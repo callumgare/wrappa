@@ -1,0 +1,14 @@
+USE ./modules/m.wap
+REGISTER INSTRUCTION server
+  RETURN START /bin/sleep 30
+END
+APP --default-id=com.example.launch-returns
+RUN /usr/bin/true
+LAUNCH
+  STATE phase = "starting"
+  SERVER AS api
+  M::MARK phase
+  M::READY AS up
+  TRIGGER up
+  STOP api
+END

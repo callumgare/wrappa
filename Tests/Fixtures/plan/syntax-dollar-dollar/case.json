@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\""
+    "docs/wrapp/syntax.md § \"Words and quoting\""
   ],
   "about": "$$ in a word is a $.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

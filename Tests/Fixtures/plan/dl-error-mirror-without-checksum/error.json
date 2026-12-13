@@ -1,4 +1,4 @@
 {
   "code": "problems",
-  "problems": [{"check": "mirror-without-checksum", "at": {"file": "Wrappfile", "line": 2}}]
+  "problems": [{"check": "mirror-without-checksum", "at": {"file": "app.wap", "line": 2}}]
 }

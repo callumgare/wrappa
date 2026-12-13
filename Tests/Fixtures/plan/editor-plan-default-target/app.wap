@@ -1,0 +1,5 @@
+USE ./modules/reg.wap
+APP --default-id=com.example.editor-default
+RUN mkdir -p SharedSupport/prefix
+EDIT --registry=drift.mode=fast
+LAUNCH /usr/bin/true

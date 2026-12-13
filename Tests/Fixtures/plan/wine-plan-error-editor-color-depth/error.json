@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "feature-missing", "at": {"file": "Wrappfile", "line": 7}}], "message-contains": ["color-depth", "fake-1.0-build1"]}
+{"code": "problems", "problems": [{"check": "feature-missing", "at": {"file": "app.wap", "line": 7}}], "message-contains": ["color-depth", "fake-1.0-build1"]}

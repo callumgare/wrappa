@@ -90,7 +90,7 @@ import WrappaTestSupport
   }
 }
 
-/// docs/wrappfile/types.md § "Text with a meaning" - `duration`, Go's format.
+/// docs/wrapp/types.md § "Text with a meaning" - `duration`, Go's format.
 @Suite struct DurationTests {
   @Test(arguments: [
     ("30s", 30.0), ("1h30m", 5400), ("1.5h", 5400), ("500ms", 0.5), ("2m3s", 123), (".5s", 0.5),

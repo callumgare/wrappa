@@ -1,7 +1,7 @@
 {"errors": [
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 2}},
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 3}},
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 4}},
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 5}},
-  {"check": "declared-twice", "at": {"file": "Wrappfile", "line": 7}}
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 2}},
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 3}},
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 4}},
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 5}},
+  {"check": "declared-twice", "at": {"file": "app.wap", "line": 7}}
 ]}

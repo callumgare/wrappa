@@ -1,0 +1,6 @@
+use ./modules/fonts.wap
+
+stage game
+    fonts::install    arial
+  run echo done
+end

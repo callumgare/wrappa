@@ -5,7 +5,7 @@ import WrappaSyntax
 import WrappaValues
 
 /// A watcher as written, before its values are worked out where it's armed: its watchable,
-/// the words after it, and its options (docs/wrappfile/states-and-signals.md § "Signals").
+/// the words after it, and its options (docs/wrapp/states-and-signals.md § "Signals").
 struct WatcherWords {
   /// The watchable, upper case: `LOG`, `FILE`, `GROWS`, `STALLED`, `QUIET`, `PROCESS`,
   /// `MANUAL`.
@@ -36,7 +36,7 @@ struct WatcherWords {
   /// Whether it's `MANUAL TRIGGER`.
   var isManual: Bool { watchable == "MANUAL" }
 
-  /// wrappa's own watchables (docs/wrappfile/states-and-signals.md § "Signals").
+  /// wrappa's own watchables (docs/wrapp/states-and-signals.md § "Signals").
   static let watchables = ["LOG", "FILE", "GROWS", "STALLED", "QUIET", "PROCESS"]
 }
 
@@ -47,9 +47,9 @@ struct WatcherScope {
 }
 
 // Watchers: their words checked, and their values worked out where they're armed.
-// - docs/wrappfile/states-and-signals.md § "Signals"
-// - docs/wrappfile/states-and-signals.md § "Declaring a signal"
-// - docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"
+// - docs/wrapp/states-and-signals.md § "Signals"
+// - docs/wrapp/states-and-signals.md § "Declaring a signal"
+// - docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while"
 extension Planning {
   /// A watcher's words worked out: nil when they're wrong, which is reported.
   mutating func watcher(_ written: WatcherWords, _ watcherScope: WatcherScope) async
@@ -248,11 +248,11 @@ extension Planning {
 
   /// A watched path, tagged: one in the app as a plan writes it, from `Contents/`; one
   /// outside it in full, read only when it's allowed, as an `ADD`'s source is
-  /// (docs/wrappfile/states-and-signals.md § "Declaring a signal"); or one known only
+  /// (docs/wrapp/states-and-signals.md § "Declaring a signal"); or one known only
   /// where it's armed (a process's output).
   private mutating func watchedPath(_ word: Word) async -> JSONValue? {
     var worked = value(of: word)
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - one known when planned
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - one known when planned
     // resolved through the schemes visible here, as a path in the app or the Mac's; one
     // with a scheme nothing registers fails the plan, never watched as a relative path.
     if case .value(.string(let written)) = worked {
@@ -270,7 +270,7 @@ extension Planning {
       }
       return expression
     case .value(.string(let path)):
-      // docs/wrappfile/paths.md § "`store://`" - in a launch, a watched file may be in one
+      // docs/wrapp/paths.md § "`store://`" - in a launch, a watched file may be in one
       // of its stores, which the launch then reads.
       if scope.inLaunch, let (store, inside) = StorePath.split(path) {
         guard markLaunchStore(store, at: word.location) else { return nil }
@@ -313,7 +313,7 @@ extension Planning {
 
   /// The fields a watcher finds, each with its kind: a `MATCHES`'s named groups, text; a
   /// `FILE`'s `path`, text; a `GROWS`'s `size` and a `PROCESS … --end`'s `code`, integers
-  /// (docs/wrappfile/states-and-signals.md § "A trigger's data").
+  /// (docs/wrapp/states-and-signals.md § "A trigger's data").
   static func ownFields(_ watcher: PlannedWatcher) -> [(String, Schema)] {
     switch watcher.kind {
     case .log(_, let pattern, true): return namedGroups(pattern).map { ($0, Schema.text) }

@@ -12,17 +12,17 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
 
 /// The keyword table holds every keyword the spec has.
 @Suite struct KeywordTableTests {
-  /// The instructions docs/wrappfile/instructions.md's table lists, by name.
+  /// The instructions docs/wrapp/instructions.md's table lists, by name.
   static func documentedInstructions() throws -> [String] {
     let text = try String(
-      contentsOf: Repo.docs.appending(path: "wrappfile/instructions.md"), encoding: .utf8)
+      contentsOf: Repo.docs.appending(path: "wrapp/instructions.md"), encoding: .utf8)
     return text.split(separator: "\n").compactMap { line in
       guard line.hasPrefix("| [`") else { return nil }
       return line.dropFirst(4).prefix { $0 != "`" }.description
     }
   }
 
-  /// @see docs/wrappfile/instructions.md § "Instructions"
+  /// @see docs/wrapp/instructions.md § "Instructions"
   @Test func everyInstructionIsInTheTable() throws {
     let documented = try Self.documentedInstructions()
     #expect(documented.count >= 30)
@@ -33,7 +33,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     }
   }
 
-  /// @see docs/wrappfile/instructions.md § "Nodes of other contexts"
+  /// @see docs/wrapp/instructions.md § "Nodes of other contexts"
   @Test func theNodesOfOtherContextsAreInTheTable() {
     #expect(KeywordTable.keyword(startingWith: ["PARAM"])?.name == "PARAM")
     #expect(KeywordTable.keyword(startingWith: ["FIELD"])?.name == "FIELD")
@@ -48,7 +48,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(KeywordTable.keyword(startingWith: ["REGISTER", point])?.name == "REGISTER \(point)")
   }
 
-  /// @see docs/wrappfile/instructions.md § "ON"
+  /// @see docs/wrapp/instructions.md § "ON"
   @Test func onTakesItsLongestKeyword() {
     #expect(
       KeywordTable.keyword(startingWith: ["on", "state", "change", "x"])?.name == "ON STATE CHANGE")
@@ -59,7 +59,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
 
 /// What the table tells the parser about each line.
 ///
-/// @see docs/wrappfile/syntax.md § "What a signature tells the parser"
+/// @see docs/wrapp/syntax.md § "What a signature tells the parser"
 @Suite struct ShapeTests {
   @Test func onOpensABodyInAStageButNotAsASignalsWatcher() {
     #expect(shape("ON SIGNAL done", in: ["STAGE"])?.opensBody == true)
@@ -94,7 +94,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(shape("REGISTER INSTRUCTION patch")?.keywordWords == 2)
   }
 
-  /// @see docs/wrappfile/blocks-and-scope.md § "Ending a block"
+  /// @see docs/wrapp/blocks-and-scope.md § "Ending a block"
   @Test func closingLinesAreTheSignatures() {
     #expect(shape("IF x")?.closings.map(\.words) == [["ELSE", "IF"], ["ELSE"]])
     #expect(shape("TRY")?.closings.map(\.words) == [["ELSE"]])
@@ -118,7 +118,7 @@ private func shape(_ line: String, in context: [String] = []) -> LineShape? {
     #expect(shape("STATE x = 1")?.rest == .words)
   }
 
-  /// @see docs/wrappfile/syntax.md § "Case"
+  /// @see docs/wrapp/syntax.md § "Case"
   @Test func keywordsAreCaseInsensitive() {
     #expect(shape("launch")?.opensBody == true)
     #expect(shape("on signal x", in: ["STAGE"])?.keywordWords == 2)

@@ -36,7 +36,7 @@ import WrappaTestSupport
 
   /// Each vector is a NAR written out byte by byte here, as the format page gives it, so
   /// the checksum is the NAR's and not only what the fixtures happen to say.
-  /// @see docs/wrappfile/instructions.md § "ADD" - the folder checksum is Nix's NAR hash.
+  /// @see docs/wrapp/instructions.md § "ADD" - the folder checksum is Nix's NAR hash.
   @Test(arguments: try FixtureCase.all(in: "hash"))
   func eachFolderIsItsNARHashed(fixture: FixtureCase) throws {
     let root = try Self.makeTree(fixture)
@@ -53,7 +53,7 @@ import WrappaTestSupport
   }
 
   /// Where Nix is installed, `nix-hash --type sha256` agrees.
-  /// @see docs/wrappfile/instructions.md § "ADD" - as does `nix-hash --type sha256 <path>`.
+  /// @see docs/wrapp/instructions.md § "ADD" - as does `nix-hash --type sha256 <path>`.
   @Test(
     .enabled(if: nixHash != nil, "nix-hash isn't installed"),
     arguments: try FixtureCase.all(in: "hash"))

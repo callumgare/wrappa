@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"A path scheme that resolves from a state\" - a drive it doesn't have is answered with an error",
-    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses or fails the request, its text shown at the Wrappfile's line"
+    "docs/extensions/extension-protocol.md § \"Requests and responses\" - error in a response refuses or fails the request, its text shown at the .wap file's line"
   ],
   "about": "A scheme's handler refuses E:\\x.txt with an error: the plan fails at the ADD (refused), showing the handler's text.",
   "mac": {

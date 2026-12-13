@@ -6,7 +6,7 @@
         {"keyword": "REGISTER INSTRUCTION", "when": "planned"},
         {"keyword": "CONST", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 4, "via": ["SIZE"]}},
+        {"keyword": "RUN", "at": {"file": "app.wap", "line": 4, "via": ["SIZE"]}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

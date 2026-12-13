@@ -4,4 +4,4 @@
   {"check": "two-editors", "at": {"line": 8}},
   {"check": "refused", "message": {"$matches": "isn't <key>=<value>"}, "at": {"line": 10}}
 ],
- "unchecked": [{"keyword": "EDIT", "at": {"file": "Wrappfile", "line": 11}}]}
+ "unchecked": [{"keyword": "EDIT", "at": {"file": "app.wap", "line": 11}}]}

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"LOCK\" - a lock that every store naming it with --exclusive=<name> shares; it's shared as a store is, and named by a store key",
+    "docs/wrapp/instructions.md § \"LOCK\" - a lock that every store naming it with --exclusive=<name> shares; it's shared as a store is, and named by a store key",
     "docs/building/planning.md § \"Its schema\" - its lock, as the lock's key and shared-by"
   ],
   "about": "A store with --exclusive=<lock> records the LOCK's key (lower-cased) and sharing as its lock, not the LOCK's name or the store's own key.",

@@ -8,12 +8,12 @@ import WrappaWine
 
 @testable import Wrappa
 
-/// The Wrappfiles the docs show are read as the parser reads them, so an example can't
+/// The `.wap` files the docs show are read as the parser reads them, so an example can't
 /// drift from the language it shows.
 ///
 /// @see docs/documentation-tooling.md § "Keeping it current"
 @Suite struct DocExampleTests {
-  @Test func everyWrappfileExampleParses() throws {
+  @Test func everyWapFileExampleParses() throws {
     let blocks = try DocExamples.all()
     #expect(blocks.count > 100)
     for block in blocks {
@@ -25,7 +25,7 @@ import WrappaWine
     }
   }
 
-  /// A block marked `<!-- lint-clean -->` is a whole Wrappfile, and `wrappa lint` finds
+  /// A block marked `<!-- lint-clean -->` is a whole `.wap` file, and `wrappa lint` finds
   /// nothing wrong with it.
   @Test func lintCleanExamplesLintClean() async throws {
     let blocks = try DocExamples.all().filter(\.lintClean)
@@ -33,14 +33,14 @@ import WrappaWine
     for block in blocks {
       let folder = try temporaryFolder("doc-example")
       defer { try? FileManager.default.removeItem(at: folder) }
-      let file = folder.appending(path: "Wrappfile")
+      let file = folder.appending(path: "app.wap")
       try block.text.write(to: file, atomically: true, encoding: .utf8)
       var configuration = Configuration(
         coreModules: [Rosetta.self, Wine.self],
         caches: .isolated(at: folder.appending(path: "caches")))
       configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
       let wrappa = try Wrappa(configuration: configuration)
-      let report = try await wrappa.lint(BuildRequest(wrappfile: file))
+      let report = try await wrappa.lint(BuildRequest(file: file))
       await wrappa.endHandlers()
       #expect(
         report.problems.isEmpty,
@@ -74,7 +74,7 @@ import WrappaWine
   }
 }
 
-/// The fenced `dockerfile` blocks of the docs, which are Wrappfiles or parts of one.
+/// The fenced `dockerfile` blocks of the docs, which are `.wap` files or parts of one.
 enum DocExamples {
   struct Block {
     /// The doc, under `docs/`.

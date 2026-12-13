@@ -4,5 +4,5 @@
     {"read": {"value": "full"}, "quoted": "none"},
     " --arch=",
     {"read": {"expression": {"read": "platform.arch"}}, "quoted": "none"}
-  ]}], "at": {"file": "Wrappfile", "line": 3, "column": 3, "via": ["START-GAME"]}}
+  ]}], "at": {"file": "app.wap", "line": 3, "column": 3, "via": ["START-GAME"]}}
 ]}}

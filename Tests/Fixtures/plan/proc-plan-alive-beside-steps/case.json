@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"Known when planning\" - the plan shows, for every step, the processes and mounts alive beside it",
+    "docs/wrapp/processes-and-mounts.md § \"Known when planning\" - the plan shows, for every step, the processes and mounts alive beside it",
     "docs/building/planning.md § \"Its schema\" - alive: what's alive beside it, newest first, each {\"process\": <its AS name, or null>, \"at\": <at>}",
     "docs/building/planning.md § \"Its schema\" - a stage's steps are nodes: what the build runs; START and STOP aren't among what's left out"
   ],

@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/executable-handlers.md § \"Command runners\" - it's told which processes are alive when it's asked about a command, so it can allow what a step needs to reach one",
     "docs/extensions/extension-protocol.md § \"The actions\" - alive: a list, in the order they were started or mounted, of the processes started and alive at that step, each its as, its command and by-this-handler, and of the mounts in place, each its as and its target",
-    "docs/wrappfile/processes-and-mounts.md § \"Command runners\" - what the steps beside it need to reach it: a runner is told what's alive when it's asked about a command"
+    "docs/wrapp/processes-and-mounts.md § \"Command runners\" - what the steps beside it need to reach it: a runner is told what's alive when it's asked about a command"
   ],
   "about": "Asked about wine setup.exe, the runner is told what's alive, in order: the mount answers, with its target; the sleeper it doesn't run; and the wine server it does (by-this-handler true).",
   "mac": {

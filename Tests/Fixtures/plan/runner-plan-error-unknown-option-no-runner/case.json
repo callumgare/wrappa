@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its options\" - an option neither RUN nor that runner takes fails the plan; so does one given to a command no runner runs itself",
-    "docs/wrappfile/instructions.md § \"RUN\" - an option RUN doesn't have is the command runner's; one no such runner declares fails the plan"
+    "docs/wrapp/instructions.md § \"RUN\" - an option RUN doesn't have is the command runner's; one no such runner declares fails the plan"
   ],
   "about": "With no runner registered, an option RUN doesn't have fails the plan.",
   "mac": {

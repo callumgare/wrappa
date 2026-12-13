@@ -18,7 +18,7 @@ import WrappaTestSupport
     static let usableIn: Set<Use> = [.build]
     static let revision: String? = "test-handler-0"
 
-    @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+    @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
     init() {}
 
@@ -47,7 +47,7 @@ import WrappaTestSupport
     static let usableIn: Set<Use> = [.build]
     static let revision: String? = "test-handler-1"
 
-    @Argument(name: "file", kind: .text(.wrappRelativePath)) var file: String
+    @Argument(name: "file", kind: .text(.appRelativePath)) var file: String
 
     init() {}
 
@@ -57,10 +57,10 @@ import WrappaTestSupport
     }
   }
 
-  /// A folder with a Wrappfile registering handlers to `bin/kit`, the test handler, and a
+  /// A folder with a `.wap` file registering handlers to `bin/kit`, the test handler, and a
   /// `Wrappa` answering `inProcess`'s types, its log kept.
   struct Case {
-    /// The Wrappfile most cases use: MARK, registered to the program.
+    /// The `.wap` file most cases use: MARK, registered to the program.
     static let marking = """
       APP --default-id=com.example.in-process
       REGISTER INSTRUCTION MARK bin/kit
@@ -77,12 +77,12 @@ import WrappaTestSupport
 
     /// `replay`, the transcript the program plays; without it, the program serves the
     /// kit types.
-    init(inProcess: [any WrappaHandler.Type], replay: String? = nil, wrappfile: String = marking)
+    init(inProcess: [any WrappaHandler.Type], replay: String? = nil, wapFile: String = marking)
       throws
     {
       folder = try temporaryFolder("in-process")
-      try wrappfile.write(
-        to: folder.appending(path: "Wrappfile"), atomically: true, encoding: .utf8)
+      try wapFile.write(
+        to: folder.appending(path: "app.wap"), atomically: true, encoding: .utf8)
       let program = folder.appending(path: "bin/kit")
       try FileManager.default.createDirectory(
         at: program.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -103,7 +103,7 @@ import WrappaTestSupport
       configuration.roots = try fixtureRoots(under: folder.appending(path: "roots"))
       configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
       wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(60))
-      request = BuildRequest(wrappfile: folder.appending(path: "Wrappfile"))
+      request = BuildRequest(file: folder.appending(path: "app.wap"))
       request.access.paths = [folder]
     }
 
@@ -210,7 +210,7 @@ import WrappaTestSupport
   @Test func aTypeTheProgramDoesntServeIsPassedOverThoughItsRevisionMatches() async throws {
     let test = try Case(
       inProcess: [ImpostorRunner.self],
-      wrappfile: """
+      wapFile: """
         APP --default-id=com.example.in-process
         REGISTER COMMAND-RUNNER bin/kit
         RUN shout hello

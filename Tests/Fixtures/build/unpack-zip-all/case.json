@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
   "about": "--unpack alone unpacks all of a zip into the folder <dest>, each file with the mode its archive gives.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "allow-net-reqs": [], "inputs": {}}

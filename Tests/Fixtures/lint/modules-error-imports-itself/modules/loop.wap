@@ -1,0 +1,2 @@
+USE ./loop.wap
+CONST x = "x"

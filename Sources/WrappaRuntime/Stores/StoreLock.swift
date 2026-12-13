@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 
 /// Who holds a lock, as its file records it: only a description, as the lock is the
-/// `flock` (docs/wrappfile/stores.md § "How a lock is held").
+/// `flock` (docs/wrapp/stores.md § "How a lock is held").
 public struct LockHolder: Codable, Sendable, Hashable {
   /// The process holding the open file.
   public var pid: Int32
@@ -108,7 +108,7 @@ public struct LockTimedOut: Error, Sendable, CustomStringConvertible {
 }
 
 /// A store's lock, held: its file open and `flock`ed, with close-on-exec set, until
-/// `release()` (docs/wrappfile/stores.md § "How a lock is held"). Never an `fcntl` lock,
+/// `release()` (docs/wrapp/stores.md § "How a lock is held"). Never an `fcntl` lock,
 /// and the lock's file is never removed.
 public final class StoreLock: Sendable {
   /// The lock's file.
@@ -200,7 +200,7 @@ public final class StoreLock: Sendable {
   /// the store is made: a link that's missing, or leads where no file can be made, fails,
   /// naming it. Release it as soon as the moment's work is done.
   ///
-  /// docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment
+  /// docs/wrapp/stores.md § "How a lock is held" - something that takes the lock only for a moment
   public static func tryTakeForAMoment(for location: StoreLocation) throws -> TakeResult {
     guard let lockFile = location.lockFile, let lock = location.declaration.lock else {
       throw StoreError(
@@ -331,7 +331,7 @@ public final class StoreLock: Sendable {
 
   /// Empties the file's holder, for something that takes the lock only briefly, to read
   /// or remove the store, and isn't a holder to name: one refused meanwhile reads none
-  /// rather than one that's gone (docs/wrappfile/stores.md § "How a lock is held").
+  /// rather than one that's gone (docs/wrapp/stores.md § "How a lock is held").
   static func clearHolder(_ descriptor: Int32) {
     _ = ftruncate(descriptor, 0)
   }

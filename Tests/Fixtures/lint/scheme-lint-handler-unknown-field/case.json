@@ -2,7 +2,7 @@
   "cites": [
     "docs/extensions/extension-points.md § \"REGISTER UNPACKER\" - ${handler.source} is the archive, and ${handler.destination} the folder to unpack all of it into",
     "docs/extensions/extension-points.md § \"Downloading\" - a block handler is given ${handler.action}, ${handler.path}, ${handler.url} and ${handler.destination}",
-    "docs/wrappfile/blocks-and-scope.md § \"Lexical scope\" - ${handler.…} is what an unpacker's, path scheme's or command runner's handler is given: the extension point says what it holds"
+    "docs/wrapp/blocks-and-scope.md § \"Lexical scope\" - ${handler.…} is what an unpacker's, path scheme's or command runner's handler is given: the extension point says what it holds"
   ],
   "about": "Each extension point gives its block its own ${handler.…}: an unpacker's source and destination, a scheme's action, path, url and destination. A field the point doesn't give (an unpacker's url, a scheme's source) is an error at its line; the rest pass.",
   "mac": {

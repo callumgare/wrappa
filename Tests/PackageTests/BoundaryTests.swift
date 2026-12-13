@@ -28,7 +28,7 @@ import WrappaTestSupport
   }
 
   /// What the planner and the launcher both compute needs neither the parser nor the
-  /// planner: it carries its own place in a Wrappfile.
+  /// planner: it carries its own place in a `.wap` file.
   @Test func theValuesNeedOnlyTheExtensionKit() throws {
     let package = try Self.package.get()
     #expect(package.closure(of: "WrappaValues") == ["WrappaValues", "WrappaExtensionKit"])

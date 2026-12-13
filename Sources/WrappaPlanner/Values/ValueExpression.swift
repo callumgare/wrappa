@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 /// An expression, parsed: what a `${…}` holds, and what follows ` = ` or makes an `IF`'s
-/// condition (docs/wrappfile/value-expressions.md § "Expressions").
+/// condition (docs/wrapp/value-expressions.md § "Expressions").
 package struct ValueExpression: Sendable, Hashable {
   package indirect enum Form: Sendable, Hashable {
     /// A value written in it: a number, `true`, `false` or `null`.

@@ -5,7 +5,7 @@
     "docs/extensions/extension-protocol.md § \"The actions\" - an editor's describe, in plan, with target, options, create and context, answering steps; context has used-in, stage, folder, platform and alive in a build's plan phase",
     "docs/building/planning.md § \"Its schema\" - a step a handler takes part in has handled-by: point editor, by named as the text form names a registration, its handler, and the steps its describe answered"
   ],
-  "about": "An EDIT of a registered editor's options is described to its program with its target normalised (Resources/user.reg), its options in the order written with the repeat kept and the bare one valueless, create true, and the build's context, then planned with the execute step it answers under handled-by naming Wrappfile:1.",
+  "about": "An EDIT of a registered editor's options is described to its program with its target normalised (Resources/user.reg), its options in the order written with the repeat kept and the bare one valueless, create true, and the build's context, then planned with the execute step it answers under handled-by naming app.wap:1.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules-script": {"bin/reg": "rules.json"}

@@ -41,10 +41,10 @@ private enum RealWine {
     if: RealWine.available,
     "needs WRAPPA_TEST_WINE_ARCHIVE naming a local Wine archive, and Rosetta"))
 struct RealWineTests {
-  /// Builds a Wrappfile's app with the archive's Wine as the version `real-1.0`, its
+  /// Builds a `.wap` file's app with the archive's Wine as the version `real-1.0`, its
   /// programs given the null driver unless asked not to (a check by hand's); the app, and
   /// the lines its steps wrote.
-  func build(_ wrappfile: String, id: String, nullDriver: Bool = true) async throws -> (
+  func build(_ wapFile: String, id: String, nullDriver: Bool = true) async throws -> (
     app: URL, work: URL, lines: [String]
   ) {
     let archive = try #require(RealWine.archive)
@@ -81,9 +81,9 @@ struct RealWineTests {
       "WRAPPA_TEST_WINE_IMAGES": "folder",
     ]
     let wrappa = try Wrappa(configuration: configuration).withHelloTimeLimit(.seconds(120))
-    let file = work.appending(path: "Wrappfile")
-    try wrappfile.write(to: file, atomically: true, encoding: .utf8)
-    var request = BuildRequest(wrappfile: file)
+    let file = work.appending(path: "app.wap")
+    try wapFile.write(to: file, atomically: true, encoding: .utf8)
+    var request = BuildRequest(file: file)
     request.app.id = id
     let app = work.appending(path: "Out/Built.app")
     request.destination = .init(app)

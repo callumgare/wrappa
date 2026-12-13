@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"`store://`\" - its store is known when planned, as a store is a handle, whose name never comes from a value",
+    "docs/wrapp/paths.md § \"`store://`\" - its store is known when planned, as a store is a handle, whose name never comes from a value",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "In a LAUNCH block, a store:// path whose store's name is read from a value known when reached is a lint error, known-when-reached, at its line.",

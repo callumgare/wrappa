@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - type=fetch: mirror=<url>, given as many times as needed, is another URL for the same file, tried in order after url= as ADD --mirror's are; as the mount always has its sha256=, it needs nothing more"
+    "docs/wrapp/instructions.md § \"RUN\" - type=fetch: mirror=<url>, given as many times as needed, is another URL for the same file, tried in order after url= as ADD --mirror's are; as the mount always has its sha256=, it needs nothing more"
   ],
   "about": "A fetch mount whose url= gives a 404 tries its mirror= settings in the order written (a list from a setting given twice in the word), the second giving the file.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

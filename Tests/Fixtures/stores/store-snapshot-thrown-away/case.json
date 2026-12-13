@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"Stores\" - snapshot leaves a clone of what the store holds at the target instead, so what the step changes there is thrown away"
+    "docs/wrapp/stores.md § \"Stores\" - snapshot leaves a clone of what the store holds at the target instead, so what the step changes there is thrown away"
   ],
   "about": "A store mount with snapshot gives the step a clone of what the store holds: the step reads it, and what it changes or adds there never reaches the store.",
   "mac": {"arch": "arm64", "macos": "15.4"},

@@ -5,7 +5,7 @@ point.
 
 ## Overview
 
-A Wrappfile extends wrappa with `REGISTER`: an instruction of its own, an
+A `.wap` file extends wrappa with `REGISTER`: an instruction of its own, an
 unpacker, a path scheme, an editor, a command runner, a mount type, a tool or
 a watchable. A handler written as a program in Swift links this kit, and
 only it: the kit depends on Foundation alone.

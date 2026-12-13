@@ -13,8 +13,8 @@ import WrappaRuntime
 // - docs/extensions/executable-handlers.md § "As a process"
 // - docs/extensions/extension-protocol.md § "Running a command"
 // - docs/extensions/extension-protocol.md § "Stopping a started process"
-// - docs/wrappfile/processes-and-mounts.md § "Command runners"
-// - docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes"
+// - docs/wrapp/processes-and-mounts.md § "Command runners"
+// - docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes"
 extension Builder {
   /// The step's command runner, if one runs its command itself.
   static func commandRunner(of planned: PlannedStep) -> PlannedHandling? {
@@ -40,7 +40,7 @@ extension Builder {
     // for all of its runner's steps.
     let placed = try await context.placeMounts(specs)
     do {
-      // docs/wrappfile/instructions.md § "RUN" - `--timeout` ends a handled RUN's work as
+      // docs/wrapp/instructions.md § "RUN" - `--timeout` ends a handled RUN's work as
       // it ends a RUN's command, and fails the step.
       let limit = planned.options.first { $0.name == "timeout" }?.value?.stringValue
         .flatMap(DurationText.seconds)
@@ -89,7 +89,7 @@ extension Builder {
 
   /// A runner's work for a `RUN`, contained: what it leaves once it answers is waited
   /// for, then stopped, but what it handed to a started process with `belongs-to`
-  /// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+  /// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
   private func runRunnerWork(
     _ planned: PlannedStep, _ node: PlannedStep, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace
@@ -133,7 +133,7 @@ extension Builder {
   /// A runner's work for a `RUN` given a signal that takes its process: the program it
   /// says it started is the process its signals watch, and a `--done-when` or
   /// `--fail-when` ends it.
-  /// - docs/wrappfile/processes-and-mounts.md § "Ending a process early"
+  /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   private func runRunnerProcess(
     _ planned: PlannedStep, _ node: PlannedStep, _ execute: PlannedExecute,
     _ handling: PlannedHandling, at place: HandlingPlace

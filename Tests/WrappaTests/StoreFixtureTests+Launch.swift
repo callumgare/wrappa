@@ -3,7 +3,7 @@ import Testing
 import WrappaTestSupport
 
 /// A store case that opens its app (`"launch": true` in `case.json`): the app made as a
-/// `launch/` case's is, from a Wrappfile or a hand-written `launch.json`, with
+/// `launch/` case's is, from a `.wap` file or a hand-written `launch.json`, with
 /// `before.json` and its hold-locks in place, then its launcher run headless, and checked
 /// against `result.json` (as `launch/`'s) and `stores.json`
 /// (Tests/Fixtures/stores/README.md, under "Opening the app").

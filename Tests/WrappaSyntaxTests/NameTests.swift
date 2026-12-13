@@ -1,7 +1,7 @@
 import Testing
 import WrappaSyntax
 
-/// @see docs/wrappfile/syntax.md § "Names and `AS`"
+/// @see docs/wrapp/syntax.md § "Names and `AS`"
 @Suite struct NameTests {
   @Test func asFollowedByANameEndingTheLineIsTheName() {
     let parsed = node("USE wine AS w   # short")
@@ -57,7 +57,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "What a signature tells the parser"
+/// @see docs/wrapp/syntax.md § "What a signature tells the parser"
 @Suite struct ShapeTests {
   @Test func anUnknownKeywordIsReadAsWordsWithNoBodyAndNoProblem() {
     let tree = parse("FROBNICATE a --b c\nADD d")
@@ -90,7 +90,7 @@ import WrappaSyntax
     #expect(tree.nodes[1].body?.count == 1)
   }
 
-  /// @see docs/wrappfile/syntax.md § "Case"
+  /// @see docs/wrapp/syntax.md § "Case"
   @Test func keywordsAreKeptAsWritten() {
     let tree = parse("stage a\n  run make\nend")
     #expect(tree.problems == [])

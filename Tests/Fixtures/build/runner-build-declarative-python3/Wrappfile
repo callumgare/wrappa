@@ -1,5 +1,0 @@
-USE ./modules/python.wrappfile
-APP --default-id=com.example.runner-build-python
-ADD --chmod=755 python3.sh Resources/python/bin/python3
-RUN python3 tools/convert.py data.ini
-LAUNCH /usr/bin/true

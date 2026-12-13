@@ -3,7 +3,7 @@ import WrappaSyntax
 import WrappaValues
 
 // `RETURN` in a custom instruction's body: where it's written, and what it returns.
-// docs/wrappfile/instructions.md § "RETURN"
+// docs/wrapp/instructions.md § "RETURN"
 extension Binder {
   /// Checks a `REGISTER INSTRUCTION` body's `RETURN`s: each the last node of the body, or
   /// of each branch of a final `IF`, never an early exit (`return-not-last`); a final `IF`
@@ -69,7 +69,7 @@ extension Binder {
         let declared = Self.returnedKinds(node, in: body) {
           CustomInstruction.returnedKind(of: $0, in: custom)
         }
-        // docs/wrappfile/instructions.md § "RETURN" - a name the body declares as more than
+        // docs/wrapp/instructions.md § "RETURN" - a name the body declares as more than
         // one kind of node is ambiguous, unless its --kind says which (clarified 2026-12-11).
         if declared.count > 1, stated == nil {
           let name = node.syntax.firstPlainWord?.text ?? ""
@@ -138,7 +138,7 @@ extension Binder {
   /// The kinds of the nodes making a handle that nodes declare under a name, at any depth
   /// but inside a `REGISTER`: a `PARAM` of a handle's kind, a `START`'s or `MOUNT`'s `AS`,
   /// a `SIGNAL`, `STORE`, `LOCK` or `STATE`, and a use's `AS`, of the kind its instruction
-  /// returns (docs/wrappfile/instructions.md § "RETURN", clarified 2026-12-11).
+  /// returns (docs/wrapp/instructions.md § "RETURN", clarified 2026-12-11).
   static func declaredKinds(
     of name: String, in nodes: [Node], into kinds: inout [String],
     useKind: (String) -> String?, depth: Int
@@ -237,7 +237,7 @@ extension Binder {
 extension Binder {
   /// A custom instruction's body holds what a stage holds, or what a launch holds: its first
   /// line that only one takes decides which, and a line only the other takes is
-  /// `wrong-context` (docs/wrappfile/blocks-and-scope.md § "Contexts").
+  /// `wrong-context` (docs/wrapp/blocks-and-scope.md § "Contexts").
   mutating func decideBody(_ keyword: Keyword, _ node: Node) -> Bool {
     guard !bodyModes.isEmpty, let mode = mode(of: keyword) else { return true }
     guard let (decided, line) = bodyModes[bodyModes.count - 1] else {

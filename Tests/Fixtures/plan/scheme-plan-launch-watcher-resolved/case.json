@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
-    "docs/wrappfile/paths.md § \"`store://`\" - in a launch, a watcher's path in a store makes the store the launch's"
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - its full form, wherever a path is taken that it can resolve for, resolved when planned",
+    "docs/wrapp/paths.md § \"`store://`\" - in a launch, a watcher's path in a store makes the store the launch's"
   ],
   "about": "In a launch, ON FILE flag://done.flag is resolved while planning by flag's --match and --to, to store://flags/done.flag, which the launch watches, making flags the launch's.",
   "mac": {

@@ -4,7 +4,7 @@
     "docs/extensions/executable-handlers.md § \"When the build is planned\" - its steps are where the use is: a relative path of the Mac's in them is read from the folder of the file the use is written in, and each step's place is the use's line, through the instruction",
     "docs/extensions/executable-handlers.md § \"Registering one\" - the path is read as USE's is: a relative one is in a module's own folder, in a module"
   ],
-  "about": "A module in lib/ registers a code instruction (its program in lib/bin/); used in the Wrappfile, it's told the Wrappfile's folder, and a relative path in its instruction step and its call is read from there, not from lib/; each is at the use's line, through the instruction.",
+  "about": "A module in lib/ registers a code instruction (its program in lib/bin/); used in the .wap file, it's told the .wap file's folder, and a relative path in its instruction step and its call is read from there, not from lib/; each is at the use's line, through the instruction.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"lib/bin/fonts": "rules.json"}

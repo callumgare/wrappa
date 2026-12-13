@@ -8,7 +8,7 @@
         {
           "keyword": "ADD",
           "arguments": ["ftp://files.example.com/drift/patch.zip", "Resources/"],
-          "handled-by": [{"point": "path-scheme", "by": "Wrappfile:1", "handler": null, "statements": [{"keyword": "RUN"}]}]
+          "handled-by": [{"point": "path-scheme", "by": "app.wap:1", "handler": null, "statements": [{"keyword": "RUN"}]}]
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

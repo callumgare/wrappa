@@ -4,8 +4,8 @@ import WrappaSyntax
 
 // What a custom instruction's use gives its `PARAM`s, resolved where it's used: a path in
 // it in the folder of the file giving it, through a kind a `REGISTER KIND` declares too.
-// - docs/wrappfile/blocks-and-scope.md § "Lexical scope"
-// - docs/wrappfile/types.md § "Text with a meaning"
+// - docs/wrapp/blocks-and-scope.md § "Lexical scope"
+// - docs/wrapp/types.md § "Text with a meaning"
 extension Planning {
   /// The kinds a definition's `PARAM`s name, for resolving what's given to them: one a
   /// `REGISTER KIND` declares found where the instruction is defined, as its `PARAM`s are.
@@ -33,7 +33,7 @@ extension Planning {
   /// A value given where a declaration's kind takes it (a `CONST`'s, `STATE`'s or `SET`'s,
   /// a default, a module's param, a `TRIGGER`'s field): checked against its kind, then its
   /// paths written in full, in the folder of the file whose line gives it
-  /// (docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where it's
+  /// (docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
   /// given).
   mutating func given(
     _ value: Evaluated, _ schema: Schema?, _ declaration: String, at location: SourceLocation
@@ -52,7 +52,7 @@ extension Planning {
   }
 
   /// Through a kind a `REGISTER KIND` declares too, its fields', recursively
-  /// (docs/wrappfile/types.md § "Text with a meaning" - checked and resolved where it's
+  /// (docs/wrapp/types.md § "Text with a meaning" - checked and resolved where it's
   /// given).
   mutating func fullPaths(_ value: JSONValue, schema given: Schema, at location: SourceLocation)
     -> JSONValue

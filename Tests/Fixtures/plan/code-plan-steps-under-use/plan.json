@@ -9,7 +9,7 @@
           "keyword": "INSTALL-FONTS",
           "options": [{"name": "fonts", "value": ["arial", "times"]}],
           "arguments": ["SharedSupport/fonts/"],
-          "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": []},
+          "at": {"file": "app.wap", "line": 3, "column": 1, "via": []},
           "handler": {
             "program": {"$matches": "^Resources/wrappa/handlers/[0-9a-f]{64}/wrappa-test-handler$"},
             "sha256": {"$matches": "^[0-9a-f]{64}$"}
@@ -26,7 +26,7 @@
               ],
               "arguments": ["https://fonts.example.com/arial.zip", "SharedSupport/fonts/"],
               "key": {"$any": true},
-              "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
+              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
             },
             {
               "keyword": "ADD",
@@ -39,7 +39,7 @@
               ],
               "arguments": ["https://fonts.example.com/times.zip", "SharedSupport/fonts/"],
               "key": {"$any": true},
-              "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
+              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
             },
             {
               "execute": {"$any": true},
@@ -59,7 +59,7 @@
               "stop": null,
               "unknowns": [],
               "key": {"$any": true},
-              "at": {"file": "Wrappfile", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
+              "at": {"file": "app.wap", "line": 3, "column": 1, "via": ["INSTALL-FONTS"]}
             }
           ]
         },

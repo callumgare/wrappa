@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Finding a name\" - a stage built FROM a module's stage inherits what that stage declares under the module's name, never by its short name",
+    "docs/wrapp/blocks-and-scope.md § \"Finding a name\" - a stage built FROM a module's stage inherits what that stage declares under the module's name, never by its short name",
     "docs/modules/overview.md § \"Its namespace\""
   ],
   "about": "A stage built FROM a module's stage reads what it inherits through the module's name: the short name is undeclared.",

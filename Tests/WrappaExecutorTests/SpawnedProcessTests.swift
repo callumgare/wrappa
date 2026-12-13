@@ -15,7 +15,7 @@ private func state(of pid: pid_t) -> UInt32? {
 @Suite struct SpawnedProcessTests {
   /// What's armed with a step's process is armed before it runs, so a watcher misses
   /// nothing it writes: it's started held, and runs once resumed.
-  /// @see docs/wrappfile/states-and-signals.md § "Arming a signal" - a LOG armed with a
+  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - a LOG armed with a
   /// process reads its output from its first line, as it's armed as the process starts
   @Test(.timeLimit(.minutes(1)))
   func oneSpawnedSuspendedRunsNothingUntilResumed() async throws {

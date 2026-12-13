@@ -2,7 +2,7 @@ import WrappaSyntax
 
 // One node's own line, with its continuations, written in the style:
 // docs/cli.md § "The style". It reads the line as the parser does
-// (docs/wrappfile/syntax.md § "Words and quoting"), but keeps what it reads as written,
+// (docs/wrapp/syntax.md § "Words and quoting"), but keeps what it reads as written,
 // changing only case and spacing.
 
 /// What a line is, as fmt writes it.
@@ -165,7 +165,7 @@ struct LineWriter {
       return
     }
     // A raw command's leading options are followed by the command, which may start with
-    // a `#` (docs/wrappfile/syntax.md § "A raw command").
+    // a `#` (docs/wrapp/syntax.md § "A raw command").
     let takesComments = !(mode == .leadingOptions && plan.rest == .raw)
     if takesComments && line[row.index] == "#" {
       row.takeComment(at: row.index)

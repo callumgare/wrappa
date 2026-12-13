@@ -2,7 +2,7 @@ import WrappaExtensionKit
 
 // REGISTER's forms, one keyword for each extension point: docs/extensions/extension-points.md
 // § "REGISTER" (one that ends with a path is one line, and so is one with `--to`; any other
-// opens a block), and docs/wrappfile/instructions.md § "REGISTER KIND".
+// opens a block), and docs/wrapp/instructions.md § "REGISTER KIND".
 
 extension Keyword {
   private static let checksum = SlotDeclaration.option("checksum", .text(.checksum))

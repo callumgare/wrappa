@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/modules/overview.md § \"Core modules\" - a USE of one the program doesn't include fails unknown-module, saying so",
-    "docs/swift-api.md § \"Configuring\" - a Wrappfile's USE of one the caller didn't give fails unknown-module, saying the program using wrappa doesn't include it"
+    "docs/swift-api.md § \"Configuring\" - a .wap file's USE of one the caller didn't give fails unknown-module, saying the program using wrappa doesn't include it"
   ],
   "about": "A caller that gives no core modules: USE testcore fails unknown-module, saying the program using wrappa doesn't include it, not that there's no such core module.",
   "mac": {

@@ -5,14 +5,14 @@ import WrappaTestSupport
 
 @testable import WrappaRuntime
 
-/// @see docs/wrappfile/stores.md § "How a lock is held"
+/// @see docs/wrapp/stores.md § "How a lock is held"
 @Suite(.serialized) struct StoreLockTests {
   func lockedStore(_ temporary: borrowing TemporaryRoots) throws -> StoreLocation {
     try temporary.location(
       key: "sign-in", sharedBy: .key, lock: StoreLockKey(key: "sign-in", sharedBy: .key))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - taken, write the holder into it
+  /// @see docs/wrapp/stores.md § "How a lock is held" - taken, write the holder into it
   @Test func takingALockWritesTheHolderAndReleasingLetsAnotherTakeIt() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -47,7 +47,7 @@ import WrappaTestSupport
     #expect(exists(try #require(location.lockFile)))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - to hold it, keep the file open, with close-on-exec set
+  /// @see docs/wrapp/stores.md § "How a lock is held" - to hold it, keep the file open, with close-on-exec set
   @Test func aHeldLocksFileIsCloseOnExec() async throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -56,7 +56,7 @@ import WrappaTestSupport
     #expect(lock.isCloseOnExec)
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - refused, read the holder
+  /// @see docs/wrapp/stores.md § "How a lock is held" - refused, read the holder
   @Test func aLockHeldByAnotherProcessIsRefusedNamingItsHolder() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -74,7 +74,7 @@ import WrappaTestSupport
     #expect(StoreLock.state(of: location)?.held == true)
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - try again each second, until the lock wait ends
+  /// @see docs/wrapp/stores.md § "How a lock is held" - try again each second, until the lock wait ends
   @Test(.timeLimit(.minutes(1))) func takingWaitsUntilTheHolderLetsGo() async throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -93,7 +93,7 @@ import WrappaTestSupport
     #expect(holder?.kind == .build)
   }
 
-  /// @see docs/wrappfile/stores.md § "Stores" - fails after the lock wait, naming who held it
+  /// @see docs/wrapp/stores.md § "Stores" - fails after the lock wait, naming who held it
   @Test(.timeLimit(.minutes(1))) func takingFailsAfterTheWaitNamingTheHolder() async throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -109,7 +109,7 @@ import WrappaTestSupport
     #expect(error.description.contains("com.example.game2"))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - its fstat device and inode must match a stat of the lock's file, or taking it fails, naming both
+  /// @see docs/wrapp/stores.md § "How a lock is held" - its fstat device and inode must match a stat of the lock's file, or taking it fails, naming both
   @Test func aLinkLeadingElsewhereIsRefused() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -126,7 +126,7 @@ import WrappaTestSupport
     #expect(error.message.contains(try #require(location.lockFile).path(percentEncoded: false)))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - a holder that took the lock after waiting checks the store again, and makes it if it's gone
+  /// @see docs/wrapp/stores.md § "How a lock is held" - a holder that took the lock after waiting checks the store again, and makes it if it's gone
   @Test func aStoreRemovedMeanwhileIsMadeAgain() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -144,21 +144,21 @@ import WrappaTestSupport
   }
 }
 
-/// @see docs/wrappfile/stores.md § "How a lock is held" - the holder
+/// @see docs/wrapp/stores.md § "How a lock is held" - the holder
 @Suite(.serialized) struct LockHolderTests {
   func lockedStore(_ temporary: borrowing TemporaryRoots) throws -> StoreLocation {
     try temporary.location(
       key: "dl", lock: StoreLockKey(key: "dl", sharedBy: .appBundleID))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - since written as RFC 3339 does
+  /// @see docs/wrapp/stores.md § "How a lock is held" - since written as RFC 3339 does
   @Test func sinceIsWrittenAsRFC3339Does() throws {
     let since = LockHolder.build("com.example.drift").since
     let pattern = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/
     #expect(since.wholeMatch(of: pattern) != nil, "\(since)")
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
+  /// @see docs/wrapp/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
   @Test func listingAFreeLockEmptiesAStaleHolder() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)
@@ -169,7 +169,7 @@ import WrappaTestSupport
     #expect(try Data(contentsOf: file).isEmpty)
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
+  /// @see docs/wrapp/stores.md § "How a lock is held" - something that takes the lock only for a moment, to read or remove the store, empties the file rather than writing one
   @Test func removingAStoreEmptiesItsLocksHolder() throws {
     let temporary = try TemporaryRoots()
     let location = try lockedStore(temporary)

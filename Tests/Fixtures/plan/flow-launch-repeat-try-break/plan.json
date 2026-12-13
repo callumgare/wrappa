@@ -1,14 +1,14 @@
 {"launch": {"statements": [
-  {"keyword": "REPEAT", "at": {"file": "Wrappfile", "line": 5, "column": 3},
+  {"keyword": "REPEAT", "at": {"file": "app.wap", "line": 5, "column": 3},
    "condition": {"expression": {"read": "state.launched"}},
    "body": [
-     {"keyword": "TRY", "at": {"file": "Wrappfile", "line": 6, "column": 5}, "branches": [
+     {"keyword": "TRY", "at": {"file": "app.wap", "line": 6, "column": 5}, "branches": [
        {"condition": null, "body": [
-         {"keyword": "RUN", "arguments": [{"command": ["Resources/game/drift"]}], "at": {"file": "Wrappfile", "line": 7, "column": 7}},
-         {"keyword": "BREAK", "arguments": [], "at": {"file": "Wrappfile", "line": 8, "column": 7}}
+         {"keyword": "RUN", "arguments": [{"command": ["Resources/game/drift"]}], "at": {"file": "app.wap", "line": 7, "column": 7}},
+         {"keyword": "BREAK", "arguments": [], "at": {"file": "app.wap", "line": 8, "column": 7}}
        ]},
        {"condition": null, "body": [
-         {"keyword": "RUN", "arguments": [{"command": ["echo \"", {"read": {"expression": {"read": "error.message"}}, "quoted": "double"}, "\""]}], "at": {"file": "Wrappfile", "line": 10, "column": 7}}
+         {"keyword": "RUN", "arguments": [{"command": ["echo \"", {"read": {"expression": {"read": "error.message"}}, "quoted": "double"}, "\""]}], "at": {"file": "app.wap", "line": 10, "column": 7}}
        ]}
      ]}
    ]}

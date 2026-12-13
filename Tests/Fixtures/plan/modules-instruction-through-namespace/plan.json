@@ -10,7 +10,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo installing ", {"read": "drift", "quoted": "none"}]}],
-          "at": {"file": "modules/tools.wrappfile", "line": 3}
+          "at": {"file": "modules/tools.wap", "line": 3}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

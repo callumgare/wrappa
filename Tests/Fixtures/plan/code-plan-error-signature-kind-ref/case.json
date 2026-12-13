@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"The JSON form\" - a slot of a kind under $defs is a $ref into them",
+    "docs/wrapp/types.md § \"The JSON form\" - a slot of a kind under $defs is a $ref into them",
     "docs/extensions/extension-protocol.md § \"Signatures\" - wrappa checks every use against it before sending describe: each value known without planning against its schema"
   ],
   "about": "A use giving a code instruction's $ref option a record missing the required field of the kind under $defs fails the plan, naming the field.",

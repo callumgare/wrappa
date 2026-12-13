@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\""
+    "docs/wrapp/instructions.md § \"ADD\""
   ],
   "about": "A file that doesn't match its ADD --checksum fails the step.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

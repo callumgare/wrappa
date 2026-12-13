@@ -3,7 +3,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 /// The body a node is bound in: its context, and what the blocks around it narrow
-/// (docs/wrappfile/blocks-and-scope.md § "Contexts").
+/// (docs/wrapp/blocks-and-scope.md § "Contexts").
 struct Frame {
   var context: ContextKind
   /// Whether it's the file's top level itself, outside every block.
@@ -39,7 +39,7 @@ struct Frame {
       frame.inLayerHint = inLayerHint || block == .layerHint
       return frame
     case .context(let context):
-      // docs/wrappfile/blocks-and-scope.md § "Contexts" - a signature is the start of a
+      // docs/wrapp/blocks-and-scope.md § "Contexts" - a signature is the start of a
       // REGISTER INSTRUCTION, REGISTER COMMAND-RUNNER or SIGNAL block.
       let signature =
         context == .signal
@@ -55,10 +55,10 @@ struct Frame {
   /// Why a node of a keyword isn't taken here, or nil when it is.
   ///
   /// See:
-  /// - docs/wrappfile/blocks-and-scope.md § "Contexts"
-  /// - docs/wrappfile/blocks-and-scope.md § "Scope blocks"
-  /// - docs/wrappfile/blocks-and-scope.md § "Plain blocks"
-  /// - docs/wrappfile/states-and-signals.md § "Declaring a signal"
+  /// - docs/wrapp/blocks-and-scope.md § "Contexts"
+  /// - docs/wrapp/blocks-and-scope.md § "Scope blocks"
+  /// - docs/wrapp/blocks-and-scope.md § "Plain blocks"
+  /// - docs/wrapp/states-and-signals.md § "Declaring a signal"
   func refusal(of keyword: Keyword, _ node: Node) -> String? {
     switch keyword.name {
     case "PARAM": return paramRefusal(ParamLine(node)).map { $0.message }
@@ -71,7 +71,7 @@ struct Frame {
     default:
       break
     }
-    // docs/wrappfile/blocks-and-scope.md § "Contexts" - a custom instruction's body holds
+    // docs/wrapp/blocks-and-scope.md § "Contexts" - a custom instruction's body holds
     // what a stage holds, or what a launch holds, as its body decides.
     let launchBody =
       context == .handler && point == "INSTRUCTION" && keyword.contexts.contains(.launch)

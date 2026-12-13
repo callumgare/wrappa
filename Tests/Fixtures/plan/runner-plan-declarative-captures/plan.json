@@ -10,9 +10,9 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["Resources/bin/convert a.ini b.ini"]}],
-          "rewritten-by": ["Wrappfile:1"]
+          "rewritten-by": ["app.wap:1"]
         },
-        {"keyword": "RUN", "arguments": [{"command": ["/usr/bin/true"]}], "rewritten-by": ["Wrappfile:2"]},
+        {"keyword": "RUN", "arguments": [{"command": ["/usr/bin/true"]}], "rewritten-by": ["app.wap:2"]},
         {
           "keyword": "RUN",
           "arguments": [{"command": ["true && echo done"]}],

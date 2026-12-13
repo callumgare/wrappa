@@ -1,7 +1,7 @@
 # Extension points
 
 An **extension point** is a place where wrappa looks something up while
-planning. A Wrappfile or a module can add to it with `REGISTER`. There are
+planning. A `.wap` file or a module can add to it with `REGISTER`. There are
 eight extension points:
 
 | Extension point | What's registered | Looked up by | Its handler is given |
@@ -16,30 +16,30 @@ eight extension points:
 | [`WATCHABLE`](#register-watchable) | A kind of thing that can be watched (`LOG`, `PROCESS`, `NET::PORT-OPEN`), written with its arguments as a [watcher](../glossary.md#watcher) | Its keyword, where a watcher is written | A program only, for now ([extension-protocol.md § "Watching"](extension-protocol.md#watching)) |
 
 wrappa's own support is registered the same way, before anything in a
-Wrappfile:
+`.wap` file:
 
 - its instructions (`ADD`, `RUN`, …) for `INSTRUCTION`;
 - the formats macOS unpacks itself for `UNPACKER`
-  ([ADD](../wrappfile/instructions.md#add));
+  ([ADD](../wrapp/instructions.md#add));
 - `http` and `https` for `PATH-SCHEME`, which download a URL, and which
   registrations stack on ([Downloading](#downloading));
 - `--ini` and `--plist` for `EDITOR`
-  ([EDIT](../wrappfile/instructions.md#edit));
+  ([EDIT](../wrapp/instructions.md#edit));
 - nothing for `COMMAND-RUNNER`: without a runner, the shell runs a command
   as written;
 - nothing for `TOOL`: wrappa's own commands are its CLI's;
 - `store`, `bind` and `fetch` for `MOUNT-TYPE`
-  ([RUN](../wrappfile/instructions.md#run));
+  ([RUN](../wrapp/instructions.md#run));
 - `LOG`, `FILE`, `GROWS`, `STALLED`, `PROCESS`, `SIGNAL`, `QUIET`,
   `STATE CHANGE`, `CONDITION` and `MANUAL TRIGGER` for `WATCHABLE`
   ([REGISTER WATCHABLE](#register-watchable)).
 
 wrappa has two more path schemes of its own, which can't be replaced:
-[`stage://`](../wrappfile/paths.md#stage), for a file in another stage, and
-[`store://`](../wrappfile/paths.md#store), for one in a store.
+[`stage://`](../wrapp/paths.md#stage), for a file in another stage, and
+[`store://`](../wrapp/paths.md#store), for one in a store.
 
 ```dockerfile
-# modules/zstd.wrappfile
+# modules/zstd.wap
 REGISTER UNPACKER --extension=.zst --extension=.tar.zst --magic=28b52ffd
   RUN --uses=zstd mkdir -p "${handler.destination}" && \
       zstd -dc "${handler.source}" | tar -x -C "${handler.destination}"
@@ -47,8 +47,8 @@ END
 ```
 
 ```dockerfile
-# Wrappfile
-USE ./modules/zstd.wrappfile
+# game.wap
+USE ./modules/zstd.wap
 
 ADD --checksum=sha256:… --unpack https://example.com/data.tar.zst Resources/data/
 ```
@@ -73,7 +73,7 @@ END
   `HEALTHCHECK CMD`. The set is wrappa's: a module can register for
   an extension point, but can't add one. `REGISTER KIND` registers no
   handler: it declares a kind
-  ([wrappfile/types.md § "REGISTER KIND"](../wrappfile/types.md#register-kind)).
+  ([wrapp/types.md § "REGISTER KIND"](../wrapp/types.md#register-kind)).
 - **Its options are the extension point's own**: an instruction's name, an
   unpacker's matchers, a path scheme's name and patterns, an editor's
   options and default target, a command runner's pattern, a mount type's
@@ -100,12 +100,12 @@ END
 - **A block's body takes what a stage's does**, except `STAGE`. A
   declaration in it keeps its own scope: one with inherited scope is made in
   the stage the handler is used in
-  ([wrappfile/blocks-and-scope.md § "In a `REGISTER` block"](../wrappfile/blocks-and-scope.md#in-a-register-block)).
+  ([wrapp/blocks-and-scope.md § "In a `REGISTER` block"](../wrapp/blocks-and-scope.md#in-a-register-block)).
 - **What the handler is given has lexical scope.** `${handler.…}` is
   available only in the body of an `UNPACKER`, `PATH-SCHEME` or
   `COMMAND-RUNNER` block, and
   `PARAM`s only in an `INSTRUCTION` or `COMMAND-RUNNER` block
-  ([wrappfile/blocks-and-scope.md § "Lexical scope"](../wrappfile/blocks-and-scope.md#lexical-scope)).
+  ([wrapp/blocks-and-scope.md § "Lexical scope"](../wrapp/blocks-and-scope.md#lexical-scope)).
   An executable handler gets the same values in its requests
   ([extension-protocol.md § "The actions"](extension-protocol.md#the-actions)).
 - **Where a handler can be used** is build, launch or both: for a block,
@@ -115,7 +115,7 @@ END
 ### Which one is used
 
 `REGISTER` has inherited scope, as almost every declaration does
-([wrappfile/blocks-and-scope.md § "Inherited scope"](../wrappfile/blocks-and-scope.md#inherited-scope)):
+([wrapp/blocks-and-scope.md § "Inherited scope"](../wrapp/blocks-and-scope.md#inherited-scope)):
 it's made in the stage being built when it's reached, and inherited by every
 stage built `FROM` that one. A top-level one is inherited by every stage.
 
@@ -155,8 +155,8 @@ stage built `FROM` that one. A top-level one is inherited by every stage.
   says which was used: `ADD … # unpacked by zstd:2`,
   `ADD … ftp://… # downloaded by ftp:3`, naming the file and line that
   registered it: a module's by the module's name and the line
-  (`zstd:2`, for `modules/zstd.wrappfile`'s line 2), the Wrappfile's own by
-  its file as the plan's `at` names it and the line (`Wrappfile:4`), and
+  (`zstd:2`, for `modules/zstd.wap`'s line 2), the `.wap` file's own by
+  its file as the plan's `at` names it and the line (`app.wap:4`), and
   wrappa's own as `wrappa`. The plan's JSON names them the same way.
 - **A handler's checks run when it's chosen.** One that needs a program the
   Mac doesn't have (`zstd`) fails the build only if it's the one chosen, not
@@ -188,13 +188,13 @@ REGISTER INSTRUCTION [--checksum=sha256:<hash>] <name> <path>
 Defines a custom instruction, used by its name like any other: made of the
 statements in its body, or implemented by an executable handler, a code
 instruction. Its rules are with the other instructions
-([wrappfile/instructions.md § "REGISTER INSTRUCTION"](../wrappfile/instructions.md#register-instruction))
+([wrapp/instructions.md § "REGISTER INSTRUCTION"](../wrapp/instructions.md#register-instruction))
 and, for an executable handler, in
 [executable-handlers.md § "Code instructions"](executable-handlers.md#code-instructions).
 
 - **Its [signature](../glossary.md#signature)** (its options and
   arguments, their kinds, where it may be used, and what it returns; a code
-  instruction says `build` and/or `launch`) is known without running the Wrappfile: a block's from its `PARAM`s
+  instruction says `build` and/or `launch`) is known without running the `.wap` file: a block's from its `PARAM`s
   and body, a code instruction's from its program's answer to `signature`
   ([executable-handlers.md § "Its signature"](executable-handlers.md#its-signature)).
   `lint`, `fmt`, the plan and generated reference pages read it.
@@ -214,8 +214,8 @@ REGISTER UNPACKER [--extension=<suffix>]… [--magic=<hex>]… [--checksum=sha25
 ```
 
 A way to unpack archives that macOS can't, used wherever wrappa unpacks:
-`ADD --unpack` ([ADD](../wrappfile/instructions.md#add)) and a `fetch` mount's
-`unpack=true` ([RUN](../wrappfile/instructions.md#run)).
+`ADD --unpack` ([ADD](../wrapp/instructions.md#add)) and a `fetch` mount's
+`unpack=true` ([RUN](../wrapp/instructions.md#run)).
 
 - **`--extension=<suffix>`** matches an archive whose file name ends with
   it, ignoring case: `.tar.zst`. The name is the one the source is written
@@ -330,8 +330,8 @@ already seen is an error, naming the chain.
   `--match=^([A-Z]):\\ --to=Resources/dosbox/drives/$$1/ --separator="\"`
   makes `dosbox://D:\GAME` `Resources/dosbox/drives/D/GAME`. A `$` and digit
   naming no group is an error when the `REGISTER` is checked.
-  - **The Wrappfile's own `$` rules come first**, as on any line
-    ([wrappfile/syntax.md](../wrappfile/syntax.md)): `${…}` is substituted
+  - **The `.wap` file's own `$` rules come first**, as on any line
+    ([wrapp/syntax.md](../wrapp/syntax.md)): `${…}` is substituted
     and `$$` becomes `$`, so a capture is written `$$1`, and a regular
     expression's `$` (its end) `$$`. A `$` followed by anything but `{` or
     `$` is an error, as it is everywhere outside a raw command.
@@ -364,8 +364,8 @@ to itself, and only downloads.
 ### Where a path can have a scheme
 
 Where a scheme's full and short forms may be written is with the rest of
-what a Wrappfile's paths mean, in
-[wrappfile/paths.md § "Where a path can have a scheme"](../wrappfile/paths.md#where-a-path-can-have-a-scheme).
+what a `.wap` file's paths mean, in
+[wrapp/paths.md § "Where a path can have a scheme"](../wrapp/paths.md#where-a-path-can-have-a-scheme).
 
 ### Downloading
 
@@ -435,8 +435,8 @@ ADD --checksum=sha256:… ftp://files.example.com/drift/patch.zip Resources/
 `stage://<stage>/<path>`, a file or folder in another stage's tree, and
 `store://<store>/<path>`, one in a store, are wrappa's own, and can't be
 registered or replaced. They're specified with wrappa's other schemes, in
-[wrappfile/paths.md § "`stage://`"](../wrappfile/paths.md#stage) and
-[§ "`store://`"](../wrappfile/paths.md#store).
+[wrapp/paths.md § "`stage://`"](../wrapp/paths.md#stage) and
+[§ "`store://`"](../wrapp/paths.md#store).
 
 ## REGISTER EDITOR
 
@@ -444,9 +444,9 @@ registered or replaced. They're specified with wrappa's other schemes, in
 REGISTER EDITOR --option=<name>… [--default-target=<path>] [--checksum=sha256:<hash>] <path>
 ```
 
-A kind of change [`EDIT`](../wrappfile/instructions.md#edit) makes to a
+A kind of change [`EDIT`](../wrapp/instructions.md#edit) makes to a
 file or folder, beside wrappa's own `--ini` and `--plist`. A module that
-knows a format registers one, so a Wrappfile changes it with `EDIT` rather
+knows a format registers one, so a `.wap` file changes it with `EDIT` rather
 than an instruction of the module's own:
 
 ```dockerfile
@@ -487,7 +487,7 @@ EDIT --registry="HKCU\Software\Wine\AppDefaults\Game.exe\DllOverrides\comdlg32=n
   `EDIT`'s rules for a target it names: one known when planned fails the
   plan, and one known only when reached must be in one of the launch's
   stores, checked before its editor's work is sent
-  ([wrappfile/instructions.md § "EDIT"](../wrappfile/instructions.md#edit)).
+  ([wrapp/instructions.md § "EDIT"](../wrapp/instructions.md#edit)).
   One with no target is given the editor's default target all the same, a
   path in the app as registered, which `launch-writes-app` doesn't apply
   to: the editor, told the use is in a launch, places the change outside
@@ -518,7 +518,7 @@ REGISTER COMMAND-RUNNER [--match=<pattern>] [--checksum=sha256:<hash>] <path>
 ```
 
 A way to run a command the shell can't run as written. A module that
-bundles a program registers one, so a Wrappfile writes the program's name
+bundles a program registers one, so a `.wap` file writes the program's name
 and the module says where it is:
 
 ```dockerfile
@@ -560,7 +560,7 @@ RUN python3 tools/convert.py data.ini   # runs Resources/python/bin/python3 tool
   expression the command must match from its start, and `--to` replaces
   what it matched, the rest of the command kept as written. `$1` to `$9`
   in what `--to` reaches are the groups `--match` captured, and the
-  Wrappfile's own `$` rules come first, as for a path scheme's `--to`
+  `.wap` file's own `$` rules come first, as for a path scheme's `--to`
   ([Resolving](#resolving)): `$$` is a literal `$`, wherever a word is read,
   so a capture is written `$$1`, and a regular expression's `$` (its end)
   `$$`, in `--match` as in `--to`.
@@ -626,7 +626,7 @@ RUN --display-mode=640x480 --network=default wine C:\setup\setup.exe /s
 ```
 
 - **A block declares them with `PARAM … --option`**, read as
-  `${param.<name>}` ([wrappfile/instructions.md § "PARAM"](../wrappfile/instructions.md#param)).
+  `${param.<name>}` ([wrapp/instructions.md § "PARAM"](../wrapp/instructions.md#param)).
   Every one is an option: the command is its only argument. An executable
   handler is given them with the `RUN`'s own and checks them, as a code
   instruction checks its options
@@ -687,12 +687,12 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   mount's settings before anything runs. `type=` is wrappa's. Written as a
   word, a setting given more than once is a list, and one given bare is
   `true`; written as an object, each is a field
-  ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)).
+  ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)).
   `rebuild-on-contents-change` is wrappa's too, and can't be one of a
   type's settings: given on a mount of a type whose source is a store, it
   says whether the store's contents are in the step's key, as on a `store`
   mount
-  ([wrappfile/stores.md](../wrappfile/stores.md)).
+  ([wrapp/stores.md](../wrapp/stores.md)).
   (Clarified 2026-12-11.) A setting the signature doesn't have is
   `unknown-option`, one of another kind `wrong-kind`, and a required one
   left out `missing-option`, each naming the type; a setting whose schema
@@ -715,7 +715,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   is its needs, allowed by the rules a `bind` mount's source is
   ([isolation.md § "Paths outside the app"](../isolation.md#paths-outside-the-app)),
   and a kept store only at launch
-  ([wrappfile/stores.md](../wrappfile/stores.md)). Two mounts writing the
+  ([wrapp/stores.md](../wrapp/stores.md)). Two mounts writing the
   same path collide, which fails the plan: a type says where it writes,
   its `target=` or what it writes instead (a drive's link, and its entry
   in the registry).
@@ -745,7 +745,7 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   through the mount, copied back to where they're kept) is lost
   (clarified 2026-12-11). It's the one exception to "a
   mount never hides a file"
-  ([wrappfile/instructions.md § "RUN"](../wrappfile/instructions.md#run)),
+  ([wrapp/instructions.md § "RUN"](../wrapp/instructions.md#run)),
   for a type that replaces a folder (a link to a store in place of the
   folder a program writes to).
 - **It's told what's alive**, when it's planned and when it's placed, as
@@ -758,9 +758,9 @@ RUN --mount=type=wine::drive,letter=d,cdrom,source=${input.disc-1} \
   2026-12-11).
   A type used in a launch has its target outside the app, as a launch never
   changes the signed app: in a disk image the launch attached, say
-  ([wrappfile/instructions.md § "The block form"](../wrappfile/instructions.md#the-block-form)).
+  ([wrapp/instructions.md § "The block form"](../wrapp/instructions.md#the-block-form)).
   A `target` setting that's a path in the app by its kind
-  (`wrappa:wrapp-relative-path`) fails the plan (`launch-writes-app`);
+  (`wrappa:app-relative-path`) fails the plan (`launch-writes-app`);
   one that resolves inside the app bundle when the launch reaches it, as
   an absolute path, fails its step before its place steps run. A target
   that isn't an absolute path (a `store://` path, or text the type reads
@@ -788,11 +788,11 @@ REGISTER TOOL shadows ./Handlers/
 
 ```text
 wrappa module wine audit ~/Applications/Drift.app
-wrappa module ./modules/platform.wrappfile --account=alice sign-out
+wrappa module ./modules/platform.wap --account=alice sign-out
 ```
 
 - **It's registered at a file's top level**, as a tool belongs to the
-  module, not to a stage or a build: a module's, or a Wrappfile's own, as
+  module, not to a stage or a build: a module's, or a `.wap` file's own, as
   any file can be given to `wrappa module`. One registered anywhere else
   (a stage, a block) fails `lint`. Listing a module's tools needs none of its params; running one
   is given them before the tool's name, as `USE` gives them. `<name>` is registered as an instruction's is, in any case (`audit` and `AUDIT` are one tool, and `wrappa module wine AUDIT` finds it; clarified 2026-12-11), but read only
@@ -800,7 +800,7 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
   command of wrappa's, or another module's tool.
 - **It has a signature**, asked of its handler as a code instruction's
   is: the arguments and options it takes and the value it returns, each a
-  schema ([wrappfile/types.md](../wrappfile/types.md)). So the CLI parses
+  schema ([wrapp/types.md](../wrapp/types.md)). So the CLI parses
   its command line from it, refusing what doesn't match before the tool
   runs, and prints the value it returns
   ([extension-protocol.md § "Tools"](extension-protocol.md#tools)).
@@ -809,10 +809,10 @@ wrappa module ./modules/platform.wrappfile --account=alice sign-out
 - **It runs unsandboxed, as a launch does**
   ([isolation.md § "Tools"](../isolation.md#tools)): it's run by a person,
   or a caller, on purpose. It finds an app's stores as the launcher does
-  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)),
+  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)),
   and takes a store's lock itself before it changes the store, as anything
   that uses a store must
-  ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
+  ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 
 ## REGISTER WATCHABLE
 
@@ -825,17 +825,17 @@ watched, beside wrappa's own. Written with its
 arguments, it's a [watcher](../glossary.md#watcher): after an `ON`, or as a
 `SIGNAL`'s one line `ON`, so the same watcher is written the same way after
 either
-([wrappfile/states-and-signals.md](../wrappfile/states-and-signals.md)).
+([wrapp/states-and-signals.md](../wrapp/states-and-signals.md)).
 Its handler is what wrappa runs to make a watcher work: while its signal is
 [armed](../glossary.md#armed), it looks, and each thing it finds is a
 [trigger](../glossary.md#trigger).
 
 ```dockerfile
-# Part of a module for networking
+# modules/net.wap, a module for networking
 REGISTER WATCHABLE PORT-OPEN tools/port-open
 
-# Wrappfile
-USE ./modules/net.wrappfile
+# server.wap
+USE ./modules/net.wap
 SIGNAL server-up ON NET::PORT-OPEN 8123
 START --ready-when=server-up Resources/server/run --port=8123 AS server
 ```
@@ -845,19 +845,19 @@ START --ready-when=server-up Resources/server/run --port=8123 AS server
   has, a module's read through its name (`NET::PORT-OPEN`). It's written in
   upper case by convention, and case means nothing.
 - **wrappa's own watchables are registered before anything** in a
-  Wrappfile, as its instructions are, and can't be replaced: `LOG`, `FILE`,
+  `.wap` file, as its instructions are, and can't be replaced: `LOG`, `FILE`,
   `GROWS` and `STALLED` (something written, appearing, growing, or not
   growing), `PROCESS` (a process starting, ending, or opening a window),
   `SIGNAL` (a named signal's triggers), `QUIET` (none of several named
   signals triggering for a while,
-  [wrappfile/states-and-signals.md § "`QUIET`: nothing for a while"](../wrappfile/states-and-signals.md#quiet-nothing-for-a-while)),
+  [wrapp/states-and-signals.md § "`QUIET`: nothing for a while"](../wrapp/states-and-signals.md#quiet-nothing-for-a-while)),
   `STATE CHANGE` (a state changing),
   `CONDITION` (an expression becoming true) and `MANUAL TRIGGER` (a signal
   only `TRIGGER` triggers). `BUILD` is reserved too, for
-  [`ON BUILD END`](../wrappfile/instructions.md#on-build-end), which isn't
+  [`ON BUILD END`](../wrapp/instructions.md#on-build-end), which isn't
   a watcher.
 - **A watcher's arguments and fields** are its watchable's to give, in the
-  [schema language](../wrappfile/types.md), so `lint` checks a watcher's
+  [schema language](../wrapp/types.md), so `lint` checks a watcher's
   arguments and every `${signal.<name>.<field>}` read of its data before
   anything runs.
   (Clarified 2026-12-11.) A registered watcher takes arguments only, as its

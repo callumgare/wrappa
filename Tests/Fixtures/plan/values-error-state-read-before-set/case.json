@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"STATE\""
+    "docs/wrapp/instructions.md § \"STATE\""
   ],
   "about": "A state declared with --kind and no value can't be read before a SET.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

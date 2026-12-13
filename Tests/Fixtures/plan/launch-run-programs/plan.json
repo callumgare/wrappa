@@ -1,13 +1,13 @@
 {"launch": {"statements": [
-  {"keyword": "RUN", "programs": [{"name": "touch", "path": null}], "at": {"file": "Wrappfile", "line": 4, "column": 3}},
-  {"keyword": "RUN", "programs": [{"name": "/usr/bin/touch", "path": "/usr/bin/touch"}], "at": {"file": "Wrappfile", "line": 5, "column": 3}},
-  {"keyword": "RUN", "programs": [{"name": "MacOS/tool", "path": "MacOS/tool"}], "at": {"file": "Wrappfile", "line": 6, "column": 3}},
-  {"keyword": "RUN", "programs": [{"name": "open", "path": null}], "at": {"file": "Wrappfile", "line": 7, "column": 3}},
-  {"keyword": "RUN", "programs": [], "at": {"file": "Wrappfile", "line": 8, "column": 3}},
-  {"keyword": "IF", "at": {"file": "Wrappfile", "line": 9, "column": 3}, "branches": [
+  {"keyword": "RUN", "programs": [{"name": "touch", "path": null}], "at": {"file": "app.wap", "line": 4, "column": 3}},
+  {"keyword": "RUN", "programs": [{"name": "/usr/bin/touch", "path": "/usr/bin/touch"}], "at": {"file": "app.wap", "line": 5, "column": 3}},
+  {"keyword": "RUN", "programs": [{"name": "MacOS/tool", "path": "MacOS/tool"}], "at": {"file": "app.wap", "line": 6, "column": 3}},
+  {"keyword": "RUN", "programs": [{"name": "open", "path": null}], "at": {"file": "app.wap", "line": 7, "column": 3}},
+  {"keyword": "RUN", "programs": [], "at": {"file": "app.wap", "line": 8, "column": 3}},
+  {"keyword": "IF", "at": {"file": "app.wap", "line": 9, "column": 3}, "branches": [
     {"body": [
-      {"keyword": "RUN", "programs": [{"name": "/nonexistent/wrappa/tool", "path": "/nonexistent/wrappa/tool"}], "at": {"file": "Wrappfile", "line": 10, "column": 5}}
+      {"keyword": "RUN", "programs": [{"name": "/nonexistent/wrappa/tool", "path": "/nonexistent/wrappa/tool"}], "at": {"file": "app.wap", "line": 10, "column": 5}}
     ]}
   ]},
-  {"keyword": "RUN", "programs": [{"name": "wrappa-fixture-no-such-program", "path": null}], "at": {"file": "Wrappfile", "line": 12, "column": 3}}
+  {"keyword": "RUN", "programs": [{"name": "wrappa-fixture-no-such-program", "path": null}], "at": {"file": "app.wap", "line": 12, "column": 3}}
 ]}}

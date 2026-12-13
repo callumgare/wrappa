@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - an Info.plist in the old OpenStep format, which can't be written, is written as XML"
+    "docs/wrapp/instructions.md § \"APP\" - an Info.plist in the old OpenStep format, which can't be written, is written as XML"
   ],
   "about": "An Info.plist in the tree in the OpenStep format is merged into and written as XML, its own key kept, rather than failing the build.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

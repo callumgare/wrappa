@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"A code instruction's signals\" - two uses that declare one signal must give it the same schema, or the plan fails: it's one signal"
+    "docs/wrapp/states-and-signals.md § \"A code instruction's signals\" - two uses that declare one signal must give it the same schema, or the plan fails: it's one signal"
   ],
   "about": "Two uses of one code instruction declaring the signal installed with different schemas fail the plan, at the second.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

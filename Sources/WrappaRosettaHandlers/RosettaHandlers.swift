@@ -1,4 +1,4 @@
-// The rosetta module's handlers, which its Wrappfile (Modules/rosetta/rosetta.wrappfile)
+// The rosetta module's handlers, which its `.wap` file (Modules/rosetta/rosetta.wap)
 // registers at ./Handlers/: ROSETTA::REQUIRE, an adapter over RosettaKit
 // (docs/modules/rosetta.md). Served in-process by wrappa and its launcher; built as the
 // test-only program wrappa-rosetta-handler too, so tests ask it both ways

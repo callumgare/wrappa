@@ -1,3 +1,0 @@
-APP --default-id=com.example.launch-wrapp-settings-made
-ADD --chmod=0755 tool.sh MacOS/tool
-LAUNCH MacOS/tool

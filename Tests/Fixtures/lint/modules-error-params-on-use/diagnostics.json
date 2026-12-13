@@ -1,5 +1,5 @@
 {"errors": [
-  {"check": "missing-option", "at": {"file": "Wrappfile", "line": 1}},
-  {"check": "unknown-option", "at": {"file": "Wrappfile", "line": 2}},
-  {"check": "module-values-differ", "at": {"file": "Wrappfile", "line": 4}}
+  {"check": "missing-option", "at": {"file": "app.wap", "line": 1}},
+  {"check": "unknown-option", "at": {"file": "app.wap", "line": 2}},
+  {"check": "module-values-differ", "at": {"file": "app.wap", "line": 4}}
 ]}

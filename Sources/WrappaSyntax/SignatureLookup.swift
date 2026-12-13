@@ -1,6 +1,6 @@
 /// What the rest of a line is, after its keyword's words.
 ///
-/// See docs/wrappfile/syntax.md § "What a signature tells the parser".
+/// See docs/wrapp/syntax.md § "What a signature tells the parser".
 public enum RestKind: Sendable, Equatable {
   /// Options and words, then an optional ` = <expression>` and `AS <name>`: the usual.
   case words
@@ -13,13 +13,13 @@ public enum RestKind: Sendable, Equatable {
   /// first word that isn't an option, every word is a plain word, even one starting with
   /// `--`, `[` or `{`, and there's no ` = ` or `AS`.
   ///
-  /// See docs/wrappfile/syntax.md § "Options".
+  /// See docs/wrapp/syntax.md § "Options".
   case arguments
 }
 
 /// A closing line other than `END` that a body's signature names, and its shape.
 ///
-/// See docs/wrappfile/blocks-and-scope.md § "Ending a block".
+/// See docs/wrapp/blocks-and-scope.md § "Ending a block".
 public struct Closing: Sendable, Equatable {
   /// The closing line's keyword's words, compared case-insensitively: `["ELSE", "IF"]`.
   public var words: [String]
@@ -37,7 +37,7 @@ public struct Closing: Sendable, Equatable {
 
 /// What a signature tells the parser about one line, and nothing else about it.
 ///
-/// See docs/wrappfile/syntax.md § "What a signature tells the parser".
+/// See docs/wrapp/syntax.md § "What a signature tells the parser".
 public struct LineShape: Sendable, Equatable {
   /// How many leading words form the keyword: 1 for `RUN`, 2 for `REGISTER INSTRUCTION`.
   public var keywordWords: Int
@@ -74,7 +74,7 @@ public struct LineShape: Sendable, Equatable {
 
 /// Where the parser learns each line's shape: the only thing it knows about any keyword.
 ///
-/// See docs/wrappfile/syntax.md § "What a signature tells the parser".
+/// See docs/wrapp/syntax.md § "What a signature tells the parser".
 public protocol SignatureLookup: Sendable {
   /// The shape of a line, given its words as written, quotes included, without a
   /// trailing comment, and the context it's in. Keywords are case-insensitive, and
@@ -97,7 +97,7 @@ public protocol SignatureLookup: Sendable {
   /// The keyword's words of the closing line a line is, the longest that fits (`["ELSE",
   /// "IF"]` for `ELSE IF x`, never `["ELSE"]`), or nil when it isn't one. An open body
   /// takes the line only if it names exactly that closing line, so `ELSE IF` never closes
-  /// a `TRY`'s body as its `ELSE` (docs/wrappfile/blocks-and-scope.md § "Plain blocks").
+  /// a `TRY`'s body as its `ELSE` (docs/wrapp/blocks-and-scope.md § "Plain blocks").
   /// Nil by default, when any closing line a body names that the line starts with is taken.
   func closingLine(_ words: [String]) -> [String]?
 }

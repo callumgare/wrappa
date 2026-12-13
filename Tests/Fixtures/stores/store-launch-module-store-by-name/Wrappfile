@@ -1,6 +1,0 @@
-USE ./modules/platform.wrappfile
-APP --default-id=com.example.store-launch-module
-RUN /usr/bin/true
-LAUNCH
-  RUN echo signed in > "${platform::store.sign-in}/token"
-END

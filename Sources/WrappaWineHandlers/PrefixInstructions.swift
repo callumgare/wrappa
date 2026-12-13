@@ -2,7 +2,7 @@ import Foundation
 @_spi(Testing) import WineKit
 import WrappaExtensionKit
 
-// The code instructions WINE::PREFIX's block, in the module's Wrappfile, uses: one that
+// The code instructions WINE::PREFIX's block, in the module's `.wap` file, uses: one that
 // checks which form was given, then one for each form.
 // docs/modules/wine.md § "The prefix" - a block, its work done by code instructions
 

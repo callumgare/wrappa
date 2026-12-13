@@ -15,7 +15,7 @@
               "command": ["echo ", {"read": "defined", "quoted": "none"}, " ", {"read": "a", "quoted": "none"}]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
+          "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
         },
         {"keyword": "SET", "when": "planned"},
         {"keyword": "SHOW-MODE", "when": "planned"},
@@ -26,7 +26,7 @@
               "command": ["echo ", {"read": "defined", "quoted": "none"}, " ", {"read": "b", "quoted": "none"}]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
+          "at": {"file": "app.wap", "line": 4, "column": 3, "via": ["SHOW-MODE"]}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

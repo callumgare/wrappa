@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - its target is a path in the app, and one that already exists is an error, so a mount never hides a file",
-    "docs/wrappfile/stores.md § \"Stores\" - a target the tree has already is an error"
+    "docs/wrapp/instructions.md § \"RUN\" - its target is a path in the app, and one that already exists is an error, so a mount never hides a file",
+    "docs/wrapp/stores.md § \"Stores\" - a target the tree has already is an error"
   ],
   "about": "A mount whose target the tree already has fails the build (which only the build can know, as an earlier step made it), naming the target; the error's code isn't stated by the spec, so only its message is checked.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

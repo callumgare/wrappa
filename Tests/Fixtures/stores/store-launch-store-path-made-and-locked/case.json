@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/wrappfile/stores.md § \"At launch\" - a store a launch reads is the launch's, whether by ${store.…}, a store:// path, or a handler's stores need: before its first step, the launcher makes each one that doesn't exist yet",
-    "docs/wrappfile/stores.md § \"At launch\" - their locks are taken before the first step, all of them, and held until the launch ends",
-    "docs/wrappfile/paths.md § \"`store://`\" - it's the store's folder on the Mac it's used on: the opening Mac's in a launch; wherever the path is written, the plan treats the store as used: made or checked, locked",
-    "docs/wrappfile/instructions.md § \"EDIT\" - a target known when reached (store://saves/drift.ini) must be inside the folder (contents/) of one of the launch's stores"
+    "docs/wrapp/stores.md § \"At launch\" - a store a launch reads is the launch's, whether by ${store.…}, a store:// path, or a handler's stores need: before its first step, the launcher makes each one that doesn't exist yet",
+    "docs/wrapp/stores.md § \"At launch\" - their locks are taken before the first step, all of them, and held until the launch ends",
+    "docs/wrapp/paths.md § \"`store://`\" - it's the store's folder on the Mac it's used on: the opening Mac's in a launch; wherever the path is written, the plan treats the store as used: made or checked, locked",
+    "docs/wrapp/instructions.md § \"EDIT\" - a target known when reached (store://saves/drift.ini) must be inside the folder (contents/) of one of the launch's stores"
   ],
   "about": "A kept, exclusive store that the launch reaches only through a store:// path, an EDIT … --create as its first step, is made before that step, so the EDIT makes its file in the store's folder, and its lock is held while the next step runs.",
   "launch": true,

@@ -4,15 +4,15 @@
       "name": null,
       "statements": [
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "START", "as": "server", "at": {"file": "Wrappfile", "line": 2, "column": 1}},
+        {"keyword": "START", "as": "server", "at": {"file": "app.wap", "line": 2, "column": 1}},
         {"keyword": "IF", "when": "planned"},
         {
           "keyword": "RUN",
-          "alive": [{"process": "server", "at": {"file": "Wrappfile", "line": 2, "column": 1}}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "alive": [{"process": "server", "at": {"file": "app.wap", "line": 2, "column": 1}}],
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
-        {"keyword": "STOP", "at": {"file": "Wrappfile", "line": 5, "column": 3}},
-        {"keyword": "RUN", "alive": [], "at": {"file": "Wrappfile", "line": 9, "column": 1}},
+        {"keyword": "STOP", "at": {"file": "app.wap", "line": 5, "column": 3}},
+        {"keyword": "RUN", "alive": [], "at": {"file": "app.wap", "line": 9, "column": 1}},
         {"keyword": "IF", "when": "planned"},
         {"keyword": "LAUNCH", "when": "planned"}
       ]

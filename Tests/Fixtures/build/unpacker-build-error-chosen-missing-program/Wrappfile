@@ -1,4 +1,0 @@
-USE ./modules/zstd.wrappfile
-APP --default-id=com.example.unpacker-build
-ADD --unpack $SERVER/data.bin Resources/data/
-LAUNCH /usr/bin/true

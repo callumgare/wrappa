@@ -26,14 +26,14 @@ package enum Evaluated: Sendable, Hashable {
 }
 
 /// Where an expression's names are read: a namespace's values, as they stand where it's
-/// read (docs/wrappfile/value-expressions.md).
+/// read (docs/wrapp/value-expressions.md).
 package protocol ValueEnvironment: AnyObject {
   /// A lookup's base, `namespace.name`, without its path: its value, or a problem
   /// (`undeclared-name`, `missing-input`, `state-not-set`, …).
   func read(_ lookup: Lookup, at location: SourceLocation) throws(Problem) -> Evaluated
 }
 
-/// Works expressions out (docs/wrappfile/value-expressions.md § "Expressions"). Every
+/// Works expressions out (docs/wrapp/value-expressions.md § "Expressions"). Every
 /// operand is worked out, so a name read in either side of an `AND` is checked.
 package struct Evaluator {
   package let environment: any ValueEnvironment
@@ -104,7 +104,7 @@ package struct Evaluator {
   }
 
   /// A quoted text, or a word with `${…}` and anything else in it: text, each value read
-  /// into it written as text (docs/wrappfile/types.md § "A value in a word").
+  /// into it written as text (docs/wrapp/types.md § "A value in a word").
   package func text(_ parts: [TextPart]) throws(Problem) -> Evaluated {
     var pieces: [Evaluated] = []
     for part in parts {
@@ -131,7 +131,7 @@ package struct Evaluator {
     ])
   }
 
-  /// A value read into text (docs/wrappfile/types.md § "A value in a word"), as
+  /// A value read into text (docs/wrapp/types.md § "A value in a word"), as
   /// `ValueText` writes it.
   package static func text(of value: JSONValue, at location: SourceLocation) throws(Problem)
     -> String

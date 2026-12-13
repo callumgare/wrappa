@@ -19,7 +19,7 @@ private func fixture(_ path: String) -> URL {
   @Test func plansAsJSON() throws {
     let folder = fixture("plan/default-build-one-stage")
     let ran = try runWrappa(
-      ["plan", "Wrappfile", "--allow-path", ".", "--format", "json"], in: folder)
+      ["plan", "app.wap", "--allow-path", ".", "--format", "json"], in: folder)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     let plan = try JSONSerialization.jsonObject(with: Data(ran.output.utf8)) as? [String: Any]
     #expect(plan?["format"] as? String == "wrappa-plan/1")
@@ -30,30 +30,42 @@ private func fixture(_ path: String) -> URL {
     #expect(keywords == ["APP", "ADD", "RUN", "LAUNCH"])
   }
 
+  /// @see docs/cli.md § "Check ids" - `not-a-file`
+  @Test(arguments: ["lint", "plan", "build"])
+  func aCommandTakingOneFileRefusesAFolder(command: String) throws {
+    let folder = fixture("plan/default-build-one-stage")
+    var arguments = [command, ".", "--allow-path", "."]
+    if command == "build" { arguments += ["--out", "Never.app"] }
+    let ran = try runWrappa(arguments, in: folder)
+    #expect(ran.status == 1)
+    #expect(ran.errorOutput.contains("is a folder: give the path of a .wap file"))
+    #expect(!FileManager.default.fileExists(atPath: folder.appending(path: "Never.app").path))
+  }
+
   /// @see docs/cli.md § "The `wrappa` CLI" - a problem names its file and line, and exits 1.
   @Test func aProblemNamesItsFileAndLine() throws {
     let ran = try runWrappa(
-      ["plan", "Wrappfile", "--allow-path", "."], in: fixture("plan/error-unknown-option"))
+      ["plan", "app.wap", "--allow-path", "."], in: fixture("plan/error-unknown-option"))
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.hasPrefix("Wrappfile:2:"))
+    #expect(ran.errorOutput.hasPrefix("app.wap:2:"))
     #expect(ran.errorOutput.contains("error: "))
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - `lint` finding an error exits 1.
   @Test func lintPrintsErrorsAndFails() throws {
     let ran = try runWrappa(
-      ["lint", "Wrappfile", "--allow-path", "."], in: fixture("lint/error-unexpected-as"))
+      ["lint", "app.wap", "--allow-path", "."], in: fixture("lint/error-unexpected-as"))
     #expect(ran.status == 1)
-    #expect(ran.errorOutput.hasPrefix("Wrappfile:2:"), "\(ran.errorOutput)")
+    #expect(ran.errorOutput.hasPrefix("app.wap:2:"), "\(ran.errorOutput)")
     #expect(ran.errorOutput.contains(": error: "))
   }
 
   /// @see docs/cli.md § "The `wrappa` CLI" - warnings alone exit 0.
   @Test func lintPrintsWarningsAndPasses() throws {
     let ran = try runWrappa(
-      ["lint", "Wrappfile", "--allow-path", "."], in: fixture("lint/warn-backslash-ending-a-word"))
+      ["lint", "app.wap", "--allow-path", "."], in: fixture("lint/warn-backslash-ending-a-word"))
     #expect(ran.status == 0, "\(ran.errorOutput)")
-    #expect(ran.errorOutput.hasPrefix("Wrappfile:2:"), "\(ran.errorOutput)")
+    #expect(ran.errorOutput.hasPrefix("app.wap:2:"), "\(ran.errorOutput)")
     #expect(ran.errorOutput.contains(": warning: "))
   }
 
@@ -65,7 +77,7 @@ private func fixture(_ path: String) -> URL {
     let app = out.appending(path: "Hello.app")
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--cache", "off", "--allow-path", ".", "--out",
+        "build", "app.wap", "--cache", "off", "--allow-path", ".", "--out",
         app.path(percentEncoded: false),
       ],
       in: fixture("build/hello-launches"))
@@ -92,7 +104,7 @@ private func fixture(_ path: String) -> URL {
     defer { try? FileManager.default.removeItem(at: out) }
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--cache", "off", "--allow-path", ".", "--out",
+        "build", "app.wap", "--cache", "off", "--allow-path", ".", "--out",
         out.appending(path: "Hello.app").path(percentEncoded: false), "--progress", "json",
       ],
       in: fixture("build/hello-launches"))
@@ -108,7 +120,7 @@ private func fixture(_ path: String) -> URL {
     #expect(kinds.contains("installed"))
   }
 
-  /// @see docs/wrappfile/states-and-signals.md § "The builder's events" - triggers are in
+  /// @see docs/wrapp/states-and-signals.md § "The builder's events" - triggers are in
   /// the one stream `wrappa build --progress json` prints, each with its signal and data.
   @Test func printsTriggersAmongTheEvents() throws {
     let out = FileManager.default.temporaryDirectory
@@ -116,7 +128,7 @@ private func fixture(_ path: String) -> URL {
     defer { try? FileManager.default.removeItem(at: out) }
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--cache", "off", "--target", "game", "--out",
+        "build", "app.wap", "--cache", "off", "--target", "game", "--out",
         out.appending(path: "Game.app").path(percentEncoded: false), "--progress", "json",
       ],
       in: fixture("build/sig-events-build-stages-and-steps"))
@@ -142,7 +154,7 @@ private func fixture(_ path: String) -> URL {
     defer { removeFolder(out) }
     let app = out.resolvingSymlinksInPath().appending(path: "Sig.app").path(percentEncoded: false)
     let ran = try runWrappa(
-      ["build", "Wrappfile", "--cache", "off", "--out", app]
+      ["build", "app.wap", "--cache", "off", "--out", app]
         + (mode.map { ["--progress", $0] } ?? []),
       in: fixture("build/sig-events-plan-warning"))
     return (ran, app)
@@ -155,7 +167,7 @@ private func fixture(_ path: String) -> URL {
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output.isEmpty)
     let lines = ran.errorOutput.split(separator: "\n").map(String.init)
-    #expect(lines.contains("Wrappfile:2: warning: nothing reads input.edition"), "\(lines)")
+    #expect(lines.contains("app.wap:2: warning: nothing reads input.edition"), "\(lines)")
     #expect(lines.contains("#1 [1/1] RUN /usr/bin/true"), "\(lines)")
     #expect(lines.contains { $0.hasPrefix("#1 ran ") }, "\(lines)")
     #expect(lines.contains("installed \(app)"), "\(lines)")
@@ -168,7 +180,7 @@ private func fixture(_ path: String) -> URL {
     let (ran, app) = try buildWarning("quiet")
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(ran.output == app + "\n")
-    #expect(ran.errorOutput == "Wrappfile:2: warning: nothing reads input.edition\n")
+    #expect(ran.errorOutput == "app.wap:2: warning: nothing reads input.edition\n")
   }
 
   /// @see docs/cli.md § "Progress" - `none` prints nothing.
@@ -183,7 +195,7 @@ private func fixture(_ path: String) -> URL {
   @Test func aFailureIsPrintedWithNoProgress() throws {
     let ran = try runWrappa(
       [
-        "build", "Wrappfile", "--allow-path", ".", "--out", "/nonexistent/X.app", "--progress",
+        "build", "app.wap", "--allow-path", ".", "--out", "/nonexistent/X.app", "--progress",
         "none",
       ],
       in: fixture("plan/error-unknown-option"))
@@ -204,7 +216,7 @@ private func fixture(_ path: String) -> URL {
     }
     let built = try runWrappa(
       [
-        "build", "Wrappfile", "--allow-path", ".", "--out",
+        "build", "app.wap", "--allow-path", ".", "--out",
         folder.appending(path: "Hello.app").path(percentEncoded: false),
       ],
       in: fixture("build/hello-launches"), root: root)

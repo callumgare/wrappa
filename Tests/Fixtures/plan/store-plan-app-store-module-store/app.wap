@@ -1,0 +1,4 @@
+USE ./modules/platform.wap
+APP --default-id=com.example.own
+ADD own.sh MacOS/own
+APP --executable=MacOS/own --store=platform::sign-in

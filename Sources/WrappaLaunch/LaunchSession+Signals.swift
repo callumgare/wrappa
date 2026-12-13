@@ -8,12 +8,12 @@ import WrappaValues
 // A launch's signals: each `SIGNAL` it declares or names, armed as it's reached; its
 // `ON`s, each listening from its line until the launch ends, their bodies run beside the
 // steps, one trigger at a time; `TRIGGER`; and what a watcher's trigger ends or fails.
-// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
-// - docs/wrappfile/states-and-signals.md § "Arming a signal"
-// - docs/wrappfile/instructions.md § "ON", § "TRIGGER"
+// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/states-and-signals.md § "Arming a signal"
+// - docs/wrapp/instructions.md § "ON", § "TRIGGER"
 extension LaunchSession {
   /// How often the watchers are read: once a second
-  /// (docs/wrappfile/states-and-signals.md § "Signals").
+  /// (docs/wrapp/states-and-signals.md § "Signals").
   static let watchInterval = 1.0
 
   // MARK: Declaring and arming
@@ -53,7 +53,7 @@ extension LaunchSession {
   /// stores (`store://`), or on the Mac.
   /// A watcher that reads a started process (its output, its end) makes its signal one of
   /// that process's, whose bodies its `STOP` or `WAIT` waits for
-  /// (docs/wrappfile/states-and-signals.md § "Watching a process").
+  /// (docs/wrapp/states-and-signals.md § "Watching a process").
   private func makeProbe(
     _ watcher: JSONValue, key: String, params: [String: MonitoredProcess], step: Int?,
     at node: LaunchNode
@@ -77,14 +77,14 @@ extension LaunchSession {
       }
       if let (store, rest) = StorePath.split(text) {
         let folder = try storeFolder(store, path: text, at: node)
-        // docs/wrappfile/paths.md § "`store://`" - it's in the store's folder, never its
+        // docs/wrapp/paths.md § "`store://`" - it's in the store's folder, never its
         // lock or store.json beside it.
         guard let inside = StorePath.normalize(rest) else {
           throw failure(node, "\(text) leaves its store's folder")
         }
         return (inside.isEmpty ? folder : folder.appending(path: inside), text)
       }
-      // docs/wrappfile/paths.md § "Where a path can have a scheme" - a watcher's path known
+      // docs/wrapp/paths.md § "Where a path can have a scheme" - a watcher's path known
       // only when reached isn't resolved through a scheme, nor read as a relative path.
       if let scheme = Self.schemeName(of: text) {
         throw failure(
@@ -99,7 +99,7 @@ extension LaunchSession {
     switch watcher["watchable"]?.stringValue {
     case "LOG":
       let (url, written) = try path()
-      // docs/wrappfile/states-and-signals.md § "Watching a process" - a process's own
+      // docs/wrapp/states-and-signals.md § "Watching a process" - a process's own
       // output is read from its first line.
       reads { $0.monitored.isOwnOutput(written) }
       let ownOutput =
@@ -141,7 +141,7 @@ extension LaunchSession {
   }
 
   /// The folder of a store a `store://` path names, which the launch must have locked.
-  /// docs/wrappfile/paths.md § "`store://`" - a store named only by a value known when
+  /// docs/wrapp/paths.md § "`store://`" - a store named only by a value known when
   /// reached isn't made the launch's by it.
   func storeFolder(_ store: String, path: String, at node: LaunchNode) throws(LaunchFailure)
     -> URL
@@ -186,7 +186,7 @@ extension LaunchSession {
 
   /// A moment a watcher found: its data converted by its signal's fields, or, when it
   /// doesn't fit them, a failure of the launch naming the watcher's line
-  /// (docs/wrappfile/states-and-signals.md § "Declaring a signal").
+  /// (docs/wrapp/states-and-signals.md § "Declaring a signal").
   private func moment(_ key: String, _ found: Found, at: PlanLocation) {
     guard let decl = signals.decls[key] else {
       // An `ON`'s watcher written in place: its data can't be read.
@@ -235,7 +235,7 @@ extension LaunchSession {
     signals.listeners.append(listener)
   }
 
-  /// docs/wrappfile/instructions.md § "ON" - a `SET` that changes a state is heard by each
+  /// docs/wrapp/instructions.md § "ON" - a `SET` that changes a state is heard by each
   /// `ON STATE CHANGE` of it, and by each `ON CONDITION` whose condition comes to hold.
   func stateSet(_ name: String, from before: JSONValue?) {
     guard states[name] != before else { return }
@@ -253,7 +253,7 @@ extension LaunchSession {
   // MARK: Triggers
 
   /// `TRIGGER <signal>`: its data, each field given or its default, checked against the
-  /// signal's fields (docs/wrappfile/instructions.md § "TRIGGER").
+  /// signal's fields (docs/wrapp/instructions.md § "TRIGGER").
   func trigger(_ node: LaunchNode) throws(LaunchFailure) {
     guard let name = node.declaredName, let decl = signals.decls[LaunchSignalDecl.key(name)]
     else { throw failure(node, "it triggers a signal the launch doesn't know") }
@@ -274,7 +274,7 @@ extension LaunchSession {
       else { continue }
       data[field] = try givenPaths(value, tagged, schema: kind, at: node, naming: "--\(field)")
     }
-    // docs/wrappfile/types.md § "Kinds" - a field of a record left out is its default,
+    // docs/wrapp/types.md § "Kinds" - a field of a record left out is its default,
     // wherever the value is checked against its kind (clarified 2026-12-11).
     deliver(decl.key, Schema(json: decl.schema).filled(.object(data)), root: bodyRoot)
   }
@@ -296,7 +296,7 @@ extension LaunchSession {
     signals.watchers.disarm { if case .once = $0.owner { $0.key == key } else { false } }
     for (id, failWhen) in signals.failWhens where failWhen.key == key {
       signals.failWhens[id] = nil
-      // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - it ends the
+      // docs/wrapp/processes-and-mounts.md § "Ending a process early" - it ends the
       // started process, then fails the launch, whose end waits for it in its turn.
       if let entry = alive.first(where: { $0.pid == failWhen.pid }) {
         if let process = entry.process {
@@ -317,7 +317,7 @@ extension LaunchSession {
     }
     guard quitSignal == nil, !signals.closing, sideFailure == nil else { return }
     for (index, listener) in signals.listeners.enumerated() where listener.key == key {
-      // docs/wrappfile/instructions.md § "ON" - --latest: a trigger waiting for it is
+      // docs/wrapp/instructions.md § "ON" - --latest: a trigger waiting for it is
       // dropped for a newer one.
       if listener.latest { signals.queue.removeAll { $0.listener == index } }
       let id = signals.nextTrigger
@@ -329,7 +329,7 @@ extension LaunchSession {
   }
 
   /// A step a signal ends: its command and what it started get SIGTERM, then SIGKILL after
-  /// the grace (docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block").
+  /// the grace (docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block").
   func endRunningStep(_ step: Int) {
     if let runner = runnerSteps[step] {
       log?.line("step \(step) is ended by its signal")

@@ -1,7 +1,0 @@
-USE ./modules/assets.wrappfile
-APP --default-id=com.example.hello
-
-STAGE game FROM assets::icons
-  ADD ${assets::const.readme} Resources/readme.txt
-  LAUNCH /usr/bin/true
-END

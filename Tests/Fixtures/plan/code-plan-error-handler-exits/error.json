@@ -1,3 +1,3 @@
 {"code": "problems",
- "problems": [{"check": "handler-failed", "at": {"file": "Wrappfile", "line": 4}}],
+ "problems": [{"check": "handler-failed", "at": {"file": "app.wap", "line": 4}}],
  "message-contains": ["the patch table is gone"]}

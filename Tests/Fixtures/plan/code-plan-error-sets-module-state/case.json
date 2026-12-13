@@ -1,9 +1,9 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"The actions\" - sets is the new values of states, each a state declared where it's used, by its name alone; a module's state is set only by its own module's handlers, as a SET can't change one",
-    "docs/wrappfile/states-and-signals.md § \"States\" - a SET can't change a module's state"
+    "docs/wrapp/states-and-signals.md § \"States\" - a SET can't change a module's state"
   ],
-  "about": "A code instruction the Wrappfile registers answers sets for modes::mode, a module's state: the plan fails at the use, and the module's state isn't changed.",
+  "about": "A code instruction the .wap file registers answers sets for modes::mode, a module's state: the plan fails at the use, and the module's state isn't changed.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
   "rules": {"bin/choose": "rules.json"}

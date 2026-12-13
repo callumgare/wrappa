@@ -1,6 +1,0 @@
-USE ./modules/wine.wrappfile
-APP --default-id=com.example.runner
-ADD --chmod=755 wine.sh SharedSupport/wine/bin/wine
-RUN wine "C:\setup.exe" /S
-RUN echo not wine
-LAUNCH /usr/bin/true

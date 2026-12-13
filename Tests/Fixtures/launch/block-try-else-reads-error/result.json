@@ -1,7 +1,7 @@
 {
   "exit-status": 0,
   "files": {
-    "$HOME/error.txt": {"type": "file", "contents": "Wrappfile:5|4\n"},
+    "$HOME/error.txt": {"type": "file", "contents": "app.wap:5|4\n"},
     "$HOME/message.txt": {"type": "file", "contents": {"$matches": "\\S"}},
     "$HOME/skipped.txt": {"$absent": true},
     "$HOME/after.txt": {"type": "file"}

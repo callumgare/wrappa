@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 
-/// Writing the app's `Info.plist` (docs/wrappfile/instructions.md § "APP" - it isn't a
+/// Writing the app's `Info.plist` (docs/wrapp/instructions.md § "APP" - it isn't a
 /// step: the build writes its values into the app's `Info.plist`).
 enum InfoPlist {
   /// The lowest macOS the launcher runs on.
@@ -24,7 +24,7 @@ enum InfoPlist {
     {
       plist = existing
     }
-    // docs/wrappfile/instructions.md § "APP" - OpenStep can be read but not written.
+    // docs/wrapp/instructions.md § "APP" - OpenStep can be read but not written.
     if format == .openStep { format = .xml }
     for key in removing { plist[key] = nil }
     for (key, value) in keys { plist[key] = value }
@@ -93,7 +93,7 @@ enum Signing {
       .filter { seen.insert($0.standardizedFileURL.path(percentEncoded: false)).inserted }
       .sorted { $0.pathComponents.count > $1.pathComponents.count }
     // docs/cli.md § "Signing" - a bundle wrappa adds itself, and what's in it, is signed
-    // with no entitlements: the Wrappfile's are the app's own programs'.
+    // with no entitlements: the `.wap` file's are the app's own programs'.
     let wrappasOwn = try bundles(in: contents).filter(isWrappasOwn)
       .map { $0.standardizedFileURL.pathComponents }
     for file in inside {

@@ -1,1 +1,1 @@
-{"code": "step-failed", "statement": {"keyword": "ADD", "at": {"line": 5}}, "message-contains": ["Wrappfile:1"]}
+{"code": "step-failed", "statement": {"keyword": "ADD", "at": {"line": 5}}, "message-contains": ["app.wap:1"]}

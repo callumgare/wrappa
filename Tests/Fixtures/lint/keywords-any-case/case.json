@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Case\""
+    "docs/wrapp/syntax.md § \"Case\""
   ],
   "about": "Keywords, closing lines and operators are case-insensitive, so a file written in lower case binds as one in upper case.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -40,10 +40,10 @@ extension SignalBus {
 @Suite struct SignalBusTests {
   /// A `START`'s process that ends while the bus reads its watchers, writing its trigger
   /// last, still fails the build: the read that comes with its end finds the trigger.
-  /// @see docs/wrappfile/processes-and-mounts.md § "Ending a process early" - START
+  /// @see docs/wrapp/processes-and-mounts.md § "Ending a process early" - START
   /// --fail-when fails, naming the trigger; once the process has ended, its signal no
   /// longer fails anything
-  /// @see docs/wrappfile/states-and-signals.md § "Arming a signal" - once it ends, its
+  /// @see docs/wrapp/states-and-signals.md § "Arming a signal" - once it ends, its
   /// watchers are read a last time and disarmed
   @Test func aStartsFailWhenWhoseProcessEndsDuringAReadStillFails() async throws {
     let (wrappa, request, folder) = try building(
@@ -66,12 +66,12 @@ extension SignalBus {
       exitStatus: { ended.get() ? 0 : nil }, finished: { ended.get() })
     let step = BuildStep(
       number: 1, stage: nil, position: 1, of: 1, keyword: "START",
-      at: SourceLocation(file: "Wrappfile", line: 6, column: 1), written: "START server")
+      at: SourceLocation(file: "app.wap", line: 6, column: 1), written: "START server")
     await bus.failOnTrigger(signal.key, signal: "broken", step: step, process: process) {}
     await bus.add(
       BuildWatcher(
         key: signal.key, owner: .once(UUID()), probe: EndsAfterFirstRead(ended: ended),
-        endsWith: process, at: SourceLocation(file: "Wrappfile", line: 4, column: 3)))
+        endsWith: process, at: SourceLocation(file: "app.wap", line: 4, column: 3)))
     // A poll reads it while it's alive; it ends before the poll is done.
     await bus.poll()
     // Its end: its watchers read a last time.
@@ -112,7 +112,7 @@ extension SignalBus {
           reads: [])),
       arguments: [], fields: [:], needs: [:], context: [:])
     _ = try await bus.watchProbe(
-      registered, at: SourceLocation(file: "Wrappfile", line: 3, column: 3), params: [:],
+      registered, at: SourceLocation(file: "app.wap", line: 3, column: 3), params: [:],
       step: nil)
     let failure = try #require(await bus.failure)
     #expect(failure.message.contains("the build's access couldn't be worked out"))

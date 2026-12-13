@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"WAIT\" - waits for a process STARTed with AS <name> to end by itself, and fails as it does",
-    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - a process that ends by itself before a WAIT is reported at its WAIT, which fails as the process did",
-    "docs/wrappfile/instructions.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY",
+    "docs/wrapp/instructions.md § \"WAIT\" - waits for a process STARTed with AS <name> to end by itself, and fails as it does",
+    "docs/wrapp/processes-and-mounts.md § \"What ends them\" - a process that ends by itself before a WAIT is reported at its WAIT, which fails as the process did",
+    "docs/wrapp/instructions.md § \"The block form\" - a step that fails fails the launch, unless it's in a TRY",
     "docs/app-runtime.md § \"When a launch ends\" - a block whose step failed, outside a TRY: the failed command's status",
     "docs/app-runtime.md § \"The error window\" - the error window says the step that failed, by its keyword and its line"
   ],

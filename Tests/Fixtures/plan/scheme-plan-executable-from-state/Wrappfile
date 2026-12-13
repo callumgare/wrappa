@@ -1,6 +1,0 @@
-USE ./modules/wine.wrappfile
-APP --default-id=com.example.scheme
-WINE::DRIVE d SharedSupport/patches
-ADD patch.exe D:\patch.exe
-ADD patch.exe "wine://D:\notes.txt"
-LAUNCH /usr/bin/true

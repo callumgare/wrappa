@@ -53,7 +53,7 @@ keeps nothing.
 
 ## What it is
 
-- **A core module**, `USE wine`: a Wrappfile, its code instructions, path
+- **A core module**, `USE wine`: a `.wap` file, its code instructions, path
   scheme, editor, command runner, mount types and watchable, built into
   wrappa and into the launcher, and a product of the package of its own
   (`WrappaWine`) ([swift-api.md](../swift-api.md)).
@@ -75,12 +75,12 @@ keeps nothing.
   never changed once published. Their patches are in `wine-mac-binaries`.
   One flavour carries every patch good for anyone running a program
   through wrappa. A patch for one program (to Wine's own DLLs, say) is
-  that program's Wrappfile's, not the module's.
+  that program's `.wap` file's, not the module's.
 
 ### The libraries
 
 The code that manages Wine is in two libraries. Both are plain Swift that
-knows nothing of Wrappfiles or the protocol, depend on none of wrappa's
+knows nothing of `.wap` files or the protocol, depend on none of wrappa's
 targets, and are products of the package named without "wrappa"
 ([swift-api.md § "Where it lives"](../swift-api.md#where-it-lives)).
 
@@ -145,7 +145,7 @@ WINE::INSTALL [--version=<version>]
     (clarified 2026-12-11).
 - **Requires Rosetta** (`ROSETTA::REQUIRE`), straight after Wine's
   download, so a Mac without it fails before any Wine step.
-- **Gives the app Wine's [entitlements](../wrappfile/instructions.md#app)**:
+- **Gives the app Wine's [entitlements](../wrapp/instructions.md#app)**:
   `com.apple.security.cs.allow-unsigned-executable-memory`,
   `allow-dyld-environment-variables` for its library paths, and what else
   the hardened runtime refuses Wine. Exactly (clarified 2026-12-11), with
@@ -159,7 +159,7 @@ WINE::INSTALL [--version=<version>]
   than leaving them shared ([cli.md § "Signing"](../cli.md#signing)), until
   its builds are signed with exactly this set.
 - **The module has a stage for each version** to build `FROM`, named by
-  its build id (`FROM wine::macfixes-11.23-build4`), so every Wrappfile's
+  its build id (`FROM wine::macfixes-11.23-build4`), so every `.wap` file's
   install is the same steps from the same start, and shares the layer.
 - **Wine is in every app**, so the app is self-contained. Apps share Wine's
   blocks on disk through APFS clones (layers off layers, and the app off
@@ -264,11 +264,11 @@ state `prefix` says which it is: `none`, `created` or `packed`.
     prefix, through which a drive's link reaches the rest of the app
     ([Drives](#drives)). It stays inside the app, so signing allows it;
   - **sets `prefix` to `created`**, and registers an
-    [`ON BUILD END`](../wrappfile/instructions.md#on-build-end) that packs
-    the prefix if `prefix` is still `created` then, so the Wrappfile never
+    [`ON BUILD END`](../wrapp/instructions.md#on-build-end) that packs
+    the prefix if `prefix` is still `created` then, so the `.wap` file never
     writes it, and nothing is packed once the prefix is packed or deleted.
 
-  It's a block in the module's Wrappfile, its work done by code
+  It's a block in the module's `.wap` file, its work done by code
   instructions it uses, as a code instruction can't register an
   `ON BUILD END`. Its layer is keyed on Wine's version.
 
@@ -324,7 +324,7 @@ state `prefix` says which it is: `none`, `created` or `packed`.
   Without it, Wine makes a second profile under the Mac account's name,
   which also puts that name in the prefix. The module sets it, as it
   starts every Wine process ([Running programs](#running-programs)).
-- **A Wrappfile reads the name as `${wine::const.user}`** where it writes
+- **A `.wap` file reads the name as `${wine::const.user}`** where it writes
   a path into a game's settings
   (`EDIT … --ini=Game.LoadSavePath=\users\${wine::const.user}\Documents`).
   It's substituted when planned, so the file holds the plain path.
@@ -412,12 +412,12 @@ RUN --display-mode=640x480 wine 'D:\setup.exe'
   (clarified 2026-12-11).
 - **In a build, it waits its programs out itself**, before its step ends, as a build's `RUN`'s
   leftovers get only ten seconds
-  ([processes-and-mounts.md § "A `RUN`'s processes"](../wrappfile/processes-and-mounts.md#a-runs-processes)),
+  ([processes-and-mounts.md § "A `RUN`'s processes"](../wrapp/processes-and-mounts.md#a-runs-processes)),
   with a limit, then ends what's left of Wine's processes (an installer
   hands off to a child). At launch, a step already waits for
   everything its program started, with no limit, so it ends nothing early
   there
-  ([processes-and-mounts.md § "In a `LAUNCH` block"](../wrappfile/processes-and-mounts.md#in-a-launch-block)). Beside a started server it waits until
+  ([processes-and-mounts.md § "In a `LAUNCH` block"](../wrapp/processes-and-mounts.md#in-a-launch-block)). Beside a started server it waits until
   only Wine's own system programs are left (`services`, `winedevice`,
   `plugplay`, `svchost`, `rpcss`, `explorer`, `lsass`), as `wineserver -w`
   would wait for the server itself, which a `--persistent` one never ends.
@@ -585,7 +585,7 @@ STOP wineserver
   answers, and stopped gracefully, so its `.reg` files are written
   before the next [layer](../glossary.md#layer), as no layer is kept while
   it's alive
-  ([processes-and-mounts.md § "Layers"](../wrappfile/processes-and-mounts.md#layers)).
+  ([processes-and-mounts.md § "Layers"](../wrapp/processes-and-mounts.md#layers)).
 - **A Wine `RUN` with no server alive** starts one around its program and
   shuts it down after, so each step stands alone, at the cost of the
   start-up. wrappa doesn't group neighbouring Wine steps by itself.
@@ -714,7 +714,7 @@ END
 
 `wine://C:\…`, short form `C:\…` (any drive letter), is a
 [path scheme](../glossary.md#path-scheme)
-([wrappfile/paths.md](../wrappfile/paths.md)):
+([wrapp/paths.md](../wrapp/paths.md)):
 
 - **In a build, it resolves to the prefix in the tree** when planned:
   `C:\Program Files\Drift` is
@@ -1279,7 +1279,7 @@ WINE::BUILTIN-DIRECT3D                     # Wine's own d3d8/9/10core/11, dxgi f
   release that ships a DXVK of its own which can't make a device on a Mac
   (Her Interactive's Steam releases).
 - **Each download is pinned** by its checksum, through a `fetch` mount
-  ([wrappfile/instructions.md](../wrappfile/instructions.md)).
+  ([wrapp/instructions.md](../wrapp/instructions.md)).
 - **DXMT and DXVK draw into a Metal layer**, so with host mode the Wine
   version needs `view-layer`. Without it, the program's windows stay
   Wine's own, and planning warns.
@@ -1348,11 +1348,11 @@ END
   it, and a build's session places them from it while it's open.
 - **In a `LAUNCH` block, it lasts for the rest of the launch**, and it's
   how a kept store becomes a drive, as a build never reaches one
-  ([wrappfile/stores.md](../wrappfile/stores.md)). It writes the registry,
+  ([wrapp/stores.md](../wrapp/stores.md)). It writes the registry,
   so it's placed only while nothing of Wine's is alive.
 - **A store as a drive** is a relative link too: a store's
   folder is at a fixed depth under the home folder
-  ([wrappfile/stores.md § "Where each lives"](../wrappfile/stores.md#where-each-lives)),
+  ([wrapp/stores.md § "Where each lives"](../wrapp/stores.md#where-each-lives)),
   so a link from the attached image reaches it, as a store's lock link
   does.
 - **It links, and never copies**. A folder that's there on the Mac that
@@ -1474,7 +1474,7 @@ UNMOUNT lent-y
 
 Every disc a game has is an [input](../glossary.md#input), a folder the
 caller copied from the disc before the build started
-([wrappfile/input.md § "Giving one"](../wrappfile/input.md#giving-one)):
+([wrapp/input.md § "Giving one"](../wrapp/input.md#giving-one)):
 `INPUT disc-1 --kind=host-relative-path`, one for each disc. A build never
 asks for one.
 
@@ -1627,7 +1627,7 @@ RUN --mount={type: "wine::registry", source: "store://settings/registry.reg", ow
   form, a list of keys and `{key, value}`s, for a single value, whose name
   may hold `:` or `,`. Matched without case. Each key's 32-bit view is
   owned too, unless `include-32-bit=false`.
-- **Only what matters gets a layer**: a Wrappfile declares the registry it
+- **Only what matters gets a layer**: a `.wap` file declares the registry it
   cares about (a game's settings, a sign-in) as layers, as it links the
   folders it cares about. Everything else stays where Wine writes it, in
   the prefix's three files, in the shadow, and is dropped with it.
@@ -1952,7 +1952,7 @@ Declared at the module's top level, each with a
 [store key](../glossary.md#store-key) of its own under `cafe.cals.wrappa.wine.`
 (wrappa's bundle id, the reverse of its domain), so they're the same
 whatever the importer calls the module, and never the same as an app's own
-`temp` or `settings` ([wrappfile/stores.md](../wrappfile/stores.md)):
+`temp` or `settings` ([wrapp/stores.md](../wrapp/stores.md)):
 
 | Store | Key | Retention | Shared by | Holds |
 | --- | --- | --- | --- | --- |
@@ -1965,11 +1965,11 @@ whatever the importer calls the module, and never the same as an app's own
   only once. `wrappa store remove cafe.cals.wrappa.wine.prefix-data --app <id>`
   resets the person's prefix as a whole. Apart from `identity.reg`, nothing
   in it is of more than a cache's importance: what matters is in the
-  Wrappfile's own stores. A lingering `wineserver` never holds its lock
-  ([wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)).
+  `.wap` file's own stores. A lingering `wineserver` never holds its lock
+  ([wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)).
 - **The runner declares the stores it uses** in its `stores` need
   ([extensions/extension-protocol.md § "What it needs"](../extensions/extension-protocol.md#what-it-needs)),
-  as the Wrappfile never names them: at launch, `prefix-data`, `temp` and
+  as the `.wap` file never names them: at launch, `prefix-data`, `temp` and
   `gstreamer`, which wrappa's launcher makes, checks and locks before the
   launch's first step (a caller's own launcher does so itself:
   [A caller's own launcher](#a-callers-own-launcher)); at build,
@@ -1979,7 +1979,7 @@ whatever the importer calls the module, and never the same as an app's own
 - **No store shared by the app is reached at build**, so Wine's install
   and `WINE::PREFIX --create` stay one layer for every app
   ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
-  is keyed to that app ([wrappfile/stores.md](../wrappfile/stores.md)). A
+  is keyed to that app ([wrapp/stores.md](../wrapp/stores.md)). A
   build's session stores have no app id, so `gstreamer-build` doesn't key a
   step to one.
 - **GStreamer's registry** is its cache of what its plugins offer, rebuilt
@@ -2006,7 +2006,7 @@ WINE::BUSY-SIGNAL [--idle-after=<duration>] AS <name>
   seconds by default), for `--fail-when` or `--done-when`:
   `WINE::BUSY-SIGNAL --idle-after=10s AS installer-busy`.
 - **`WINE::CPU-IDLE`** is the [watchable](../glossary.md#watchable) it's
-  made of, for a signal of a Wrappfile's own.
+  made of, for a signal of a `.wap` file's own.
 - **Exactly** (clarified 2026-12-12, the M6 plan's Q19): `WINE::CPU-IDLE
   [<duration>]` (10 seconds by default) takes its duration as an
   argument, as a registered watcher takes no options, and must be armed
@@ -2070,7 +2070,7 @@ wrappa module wine shadows ~/Applications/Drift.app --remove=4c13…
     build is using the store), naming its holder, rather than waiting for
     an app to quit; plain `shadows` takes none, as it only reads, and
     makes nothing (clarified 2026-12-12). They take it as
-    [wrappfile/stores.md § "How a lock is held"](../wrappfile/stores.md#how-a-lock-is-held)
+    [wrapp/stores.md § "How a lock is held"](../wrapp/stores.md#how-a-lock-is-held)
     says something taking it for a moment does, through `WrappaRuntime`
     (its file's device and inode checked against the lock's file, and its
     holder emptied), and fail, saying why, when it can't be opened (its
@@ -2109,21 +2109,21 @@ APP --executable=MacOS/second-chance-launcher \
     --store=saves --store=wine::prefix-data --store=wine::temp --store=wine::gstreamer
 ```
 
-- **It finds the module's stores** by name, when the Wrappfile names them
-  on `APP` ([wrappfile/instructions.md § "APP"](../wrappfile/instructions.md#app)),
+- **It finds the module's stores** by name, when the `.wap` file names them
+  on `APP` ([wrapp/instructions.md § "APP"](../wrapp/instructions.md#app)),
   or by their fixed keys ([Its stores](#its-stores)). It holds their locks
   through `WrappaRuntime`
   ([swift-api.md § "WrappaRuntime"](../swift-api.md#wrapparuntime)), and
   gives the library their folders. The library knows nothing of wrappa's
   stores.
-- **Launch-time Wine setup isn't written in its Wrappfile**: `wine::link`
+- **Launch-time Wine setup isn't written in its `.wap` file**: `wine::link`
   and `wine::registry` mounts, the runner's launch options, and
   `WINE::DRIVE` in a `LAUNCH`. The caller does each through the library,
   which opens the session as the module does
   ([At launch](#at-launch)), and checks for Rosetta through the
   [rosetta module](rosetta.md#a-callers-own-launcher)'s library.
 - **What only a launcher needs** is the library's alone, with nothing in a
-  Wrappfile: watching a Windows process by its exe's name (a launch
+  `.wap` file: watching a Windows process by its exe's name (a launch
   through Steam or Big Fish, where the game isn't the program started),
   giving a program the caller's environment variables and plugins, and
   naming leftovers ([The libraries](#the-libraries)). A build has no
@@ -2259,7 +2259,7 @@ Exactly (clarified 2026-12-12, the M6 plan's M6h, from Second Chance's
 - **A game's own rules and patches** (Nancy Drew's INI rules): a module
   for those games.
 - **Patches to Wine's own DLLs for one program**: that program's
-  Wrappfile's, with a code instruction of its own after `WINE::INSTALL`.
+  `.wap` file's, with a code instruction of its own after `WINE::INSTALL`.
 - **cnc-ddraw's settings** (`ddraw.ini`): core `EDIT --ini` with
   `--keys-must-exist`, after `WINE::WINETRICKS cnc_ddraw`.
 - **Steam and Big Fish**: modules of their own, built on this one.

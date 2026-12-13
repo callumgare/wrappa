@@ -1,1 +1,1 @@
-{"errors": [{"check": "wrong-context", "at": {"file": "Wrappfile", "line": 5}}]}
+{"errors": [{"check": "wrong-context", "at": {"file": "app.wap", "line": 5}}]}

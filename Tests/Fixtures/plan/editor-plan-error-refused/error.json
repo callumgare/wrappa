@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "refused", "at": {"file": "Wrappfile", "line": 4}}], "message-contains": ["isn't <key>=<value>"]}
+{"code": "problems", "problems": [{"check": "refused", "at": {"file": "app.wap", "line": 4}}], "message-contains": ["isn't <key>=<value>"]}

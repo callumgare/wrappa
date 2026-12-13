@@ -2,7 +2,7 @@ import Testing
 
 @testable import WrappaValues
 
-/// @see docs/wrappfile/states-and-signals.md § "A trigger's data" - each trigger carries a
+/// @see docs/wrapp/states-and-signals.md § "A trigger's data" - each trigger carries a
 /// MATCHES's named groups
 @Suite struct RegexGroupsTests {
   @Test func eachNamedGroupOnceInOrder() {

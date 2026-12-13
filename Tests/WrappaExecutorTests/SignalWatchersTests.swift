@@ -26,7 +26,7 @@ private struct LinesByRead: WatcherProbe {
 }
 
 @Suite struct SignalWatchersTests {
-  /// @see docs/wrappfile/states-and-signals.md § "Arming a signal"
+  /// @see docs/wrapp/states-and-signals.md § "Arming a signal"
   @Test func aWatcherArmedUntilItsFirstTriggerGivesOneMomentPerRead() {
     var watchers = SignalWatchers<String, Int>()
     watchers.add(
@@ -49,7 +49,7 @@ private struct LinesByRead: WatcherProbe {
   /// A `QUIET` whose spell a read ends with a trigger of one of its signals doesn't
   /// trigger in that read, so that trigger, once heard, doesn't ready it to trigger twice
   /// for one spell, however late the read comes.
-  /// @see docs/wrappfile/states-and-signals.md § "`QUIET`: nothing for a while" - each
+  /// @see docs/wrapp/states-and-signals.md § "`QUIET`: nothing for a while" - each
   /// trigger of one of its signals restarts the count; it triggers once a quiet spell
   @Test func aQuietSpellEndedInTheReadThatFindsATriggerDoesNotTrigger() {
     var watchers = SignalWatchers<String, Int>(quiet: ["stuck": (["logged"], 2)])

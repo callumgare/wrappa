@@ -4,7 +4,7 @@ import WrappaTestSupport
 
 @testable import Wrappa
 
-/// Spec-first cases for `wrappa lint`: the errors and warnings a Wrappfile gives, by
+/// Spec-first cases for `wrappa lint`: the errors and warnings a `.wap` file gives, by
 /// check id and line (Tests/Fixtures/lint; each case cites its requirement).
 @Suite struct LintFixtureTests {
   @Test(arguments: try readyFixtures(in: "lint"))
@@ -14,8 +14,8 @@ import WrappaTestSupport
     let fixture = prepared.fixture
     let caches = try temporaryFolder("caches")
     defer { try? FileManager.default.removeItem(at: caches) }
-    // The handlers its Wrappfile registers (Tests/Fixtures/README.md, under "Handlers in a
-    // Wrappfile"), checked once lint is done and its handlers ended.
+    // The handlers its `.wap` file registers (Tests/Fixtures/README.md, under "Handlers in a
+    // `.wap` file"), checked once lint is done and its handlers ended.
     let handlers = HandlerUses(prepared: prepared)
     try handlers.place()
     let wrappa = try fixtureWrappa(fixture, caches: caches, log: { handlers.log.append($0) })

@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "undeclared-name", "at": {"file": "Wrappfile", "line": 5}}]}
+{"code": "problems", "problems": [{"check": "undeclared-name", "at": {"file": "app.wap", "line": 5}}]}

@@ -8,7 +8,7 @@
         {"keyword": "APP", "when": "planned"},
         {"keyword": "LAUNCH", "when": "planned"},
         {"keyword": "APP", "when": "planned"},
-        {"keyword": "RUN", "at": {"file": "Wrappfile", "line": 3}},
+        {"keyword": "RUN", "at": {"file": "app.wap", "line": 3}},
         {"keyword": "LAUNCH", "when": "planned"}
       ]
     }

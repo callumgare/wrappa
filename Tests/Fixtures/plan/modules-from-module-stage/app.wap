@@ -1,0 +1,6 @@
+USE ./modules/engine.wap
+APP --default-id=com.example.hello
+
+STAGE game FROM engine::base
+  RUN echo ${engine::const.dir} ${engine::state.mode}
+END

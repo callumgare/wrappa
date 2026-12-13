@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/types.md § \"A state's or constant's kind\"",
-    "docs/wrappfile/instructions.md § \"STATE\"",
+    "docs/wrapp/types.md § \"A state's or constant's kind\"",
+    "docs/wrapp/instructions.md § \"STATE\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A declared kind admits null only when the declaration's value is null.",

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"`store://`\" - its store is known when planned, so wherever the path is written, the plan treats the store as used; in a launch, EDIT's target makes the store the launch's",
-    "docs/wrappfile/paths.md § \"`store://`\" - store://saves is the store's folder: the contents/ of its folder on disk, never its lock or store.json",
-    "docs/wrappfile/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when reached must be inside the folder (contents/) of one of the launch's stores when it's reached, or the step fails"
+    "docs/wrapp/paths.md § \"`store://`\" - its store is known when planned, so wherever the path is written, the plan treats the store as used; in a launch, EDIT's target makes the store the launch's",
+    "docs/wrapp/paths.md § \"`store://`\" - store://saves is the store's folder: the contents/ of its folder on disk, never its lock or store.json",
+    "docs/wrapp/instructions.md § \"EDIT\" - in a LAUNCH block, a target known when reached must be inside the folder (contents/) of one of the launch's stores when it's reached, or the step fails"
   ],
   "about": "A launch EDIT of store://saves/<arch>.ini, worked out when reached, makes saves the launch's and edits the file in its contents/; one whose .. leaves contents/ fails its step (exit-code null, caught by a TRY), and writes nothing beside contents/.",
   "mac": {"arch": "arm64", "macos": "15.4"},

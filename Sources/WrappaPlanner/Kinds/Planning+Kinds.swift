@@ -1,10 +1,10 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-// `REGISTER KIND`, a kind of a Wrappfile's own, and `--kind` naming one:
-// - docs/wrappfile/types.md § "REGISTER KIND"
-// - docs/wrappfile/instructions.md § "REGISTER KIND"
-// - docs/wrappfile/types.md § "The JSON form" - a slot of one is a `$ref` into `$defs`
+// `REGISTER KIND`, a kind of a `.wap` file's own, and `--kind` naming one:
+// - docs/wrapp/types.md § "REGISTER KIND"
+// - docs/wrapp/instructions.md § "REGISTER KIND"
+// - docs/wrapp/types.md § "The JSON form" - a slot of one is a `$ref` into `$defs`
 extension Planning {
   /// `REGISTER KIND <name>`: a record of its `FIELD`s, each of a value's kind, those with
   /// no default required, and no field it doesn't name; declared with inherited scope

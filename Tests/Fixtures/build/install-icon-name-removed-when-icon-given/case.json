@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"APP\" - CFBundleIconName is removed whenever an icon is given, by APP or the caller",
-    "docs/wrappfile/instructions.md § \"APP\" - --icon: one in the app's Resources/ is used where it is, set as CFBundleIconFile, its path from Resources/"
+    "docs/wrapp/instructions.md § \"APP\" - CFBundleIconName is removed whenever an icon is given, by APP or the caller",
+    "docs/wrapp/instructions.md § \"APP\" - --icon: one in the app's Resources/ is used where it is, set as CFBundleIconFile, its path from Resources/"
   ],
   "about": "An Info.plist naming an asset-catalog icon loses CFBundleIconName when APP gives an icon, which is used where it is in Resources/.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

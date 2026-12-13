@@ -3,7 +3,7 @@ import WrappaExecutor
 import WrappaPlanner
 
 /// One step's signals as it runs: what its process arms, the signals that can end it, and
-/// a `START`'s `--ready-when` (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// a `START`'s `--ready-when` (docs/wrapp/states-and-signals.md § "Arming a signal").
 actor StepSignalHooks: StepSignals {
   let bus: SignalBus
   let signals: [StepSignal]

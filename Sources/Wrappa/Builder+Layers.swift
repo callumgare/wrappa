@@ -32,8 +32,8 @@ extension Builder {
     await keys.workOut()
     let built = BuiltStages(keys: keys, store: wrappa.layerStore, plan: plan)
     built.slotBase = [
-      "wrappfile": .string(
-        Access.realPath(request.wrappfile.standardizedFileURL).path(percentEncoded: false)),
+      "file": .string(
+        Access.realPath(request.file.standardizedFileURL).path(percentEncoded: false)),
       "target": plan.target.map(JSONValue.string) ?? .null,
     ]
     return built
@@ -293,11 +293,11 @@ final class BuiltStages {
   /// The stages another is built `FROM` or copies from, which keep a layer at their end.
   let readByOthers: Set<Int>
   /// Each step's number, as planned: its place in the run order
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   private let numbers: [Int: [Int]]
   private let stepCount: Int
   private var leases: [String: LayerLease] = [:]
-  /// What every slot of this build has in common: the Wrappfile's real path, the target.
+  /// What every slot of this build has in common: the `.wap` file's real path, the target.
   var slotBase: [String: JSONValue] = [:]
 
   init(keys: KeyWorker, store: LayerStore, plan: Plan) {
@@ -364,7 +364,7 @@ final class BuiltStages {
     return nil
   }
 
-  /// A step's slot: the same step of the same build, by the built Wrappfile's real path,
+  /// A step's slot: the same step of the same build, by the built `.wap` file's real path,
   /// the target, the stage, and the step's `at` with its `via`.
   func slot(_ step: PlannedStep, stage: String?) -> JSONValue {
     var slot = slotBase

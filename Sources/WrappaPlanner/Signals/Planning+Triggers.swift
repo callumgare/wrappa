@@ -2,13 +2,13 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `TRIGGER` between steps, the triggers that follow the run order, and `SET`'s:
-// - docs/wrappfile/states-and-signals.md § "Its signals"
-// - docs/wrappfile/states-and-signals.md § "Where `ON` can be written"
+// - docs/wrapp/states-and-signals.md § "Its signals"
+// - docs/wrapp/states-and-signals.md § "Where `ON` can be written"
 extension Planning {
   // MARK: TRIGGER
 
   /// `TRIGGER` between steps: a node among the stage's steps, but no step, its trigger
-  /// reported where the run order reaches it (docs/wrappfile/instructions.md § "TRIGGER").
+  /// reported where the run order reaches it (docs/wrapp/instructions.md § "TRIGGER").
   mutating func planTrigger(_ node: BoundNode) {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal,
@@ -18,7 +18,7 @@ extension Planning {
     var known: [String: JSONValue] = [:]
     for (field, value) in data { if case .value(let value) = value { known[field] = value } }
     guard known.count == data.count else { return }
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - its statement, then
+    // docs/wrapp/states-and-signals.md § "The builder's events" - its statement, then
     // its trigger. The node takes what the run order reached before it, which the builder
     // reaches before the next node it runs. Where there's no tree (a top level with a
     // target, a module's), no node is kept, and nothing is taken.
@@ -64,7 +64,7 @@ extension Planning {
   }
 
   /// A `TRIGGER`'s data: each option one of its signal's fields, of its kind, and every
-  /// field with no default given (docs/wrappfile/instructions.md § "TRIGGER"). Nil when
+  /// field with no default given (docs/wrapp/instructions.md § "TRIGGER"). Nil when
   /// something's wrong, which is reported.
   mutating func triggerData(_ node: Node, _ decl: SignalDecl) -> [String: Evaluated]? {
     var data: [String: Evaluated] = [:]
@@ -100,9 +100,9 @@ extension Planning {
         continue
       }
       if value == .unknown { good = false }
-      // docs/wrappfile/types.md § "Kinds" - a field left out is its default, wherever the
+      // docs/wrapp/types.md § "Kinds" - a field left out is its default, wherever the
       // value is checked against its kind (clarified 2026-12-11); its paths are resolved
-      // where it's given (docs/wrappfile/types.md § "Text with a meaning").
+      // where it's given (docs/wrapp/types.md § "Text with a meaning").
       if case .value(let known) = value {
         data[field.name] = resolved(
           .value(field.schema.filled(known)), field.schema, at: option.location)
@@ -127,7 +127,7 @@ extension Planning {
 
   /// A trigger that follows the run order: queued, and handled once those before it have
   /// reached every `ON` listening, never inside another's handling
-  /// (docs/wrappfile/states-and-signals.md § "Signals" - triggers queue).
+  /// (docs/wrapp/states-and-signals.md § "Signals" - triggers queue).
   mutating func fire(_ trigger: PlannedTrigger) {
     signals.queue.append(trigger)
     drain()
@@ -203,7 +203,7 @@ extension Planning {
             break
           }
         }
-        // docs/wrappfile/states-and-signals.md § "The builder's events" - an ON's body's
+        // docs/wrapp/states-and-signals.md § "The builder's events" - an ON's body's
         // statements are reported each time it runs.
         guard decided else { break }
         noteStatement(
@@ -239,7 +239,7 @@ extension Planning {
 
   /// A `SET` reached: each `ON STATE CHANGE` listening to the state runs its body, when the
   /// value changed, and each `ON CONDITION` whose condition it makes true, before the next
-  /// line (docs/wrappfile/states-and-signals.md § "Where `ON` can be written").
+  /// line (docs/wrapp/states-and-signals.md § "Where `ON` can be written").
   mutating func stateSet(_ id: DeclID, from old: Evaluated?) {
     let new = scope.states[id]?.value
     signals.draining = true

@@ -41,7 +41,7 @@ extension LaunchFixtureRun {
     // Only a case with handlers: another may leave what its own `after` checks and the
     // runner ends (a helper holding a lock).
     let registers =
-      (try? fixture.text("Wrappfile"))?.lowercased().contains("register ") ?? false
+      (try? fixture.text("app.wap"))?.lowercased().contains("register ") ?? false
     if info["rules-script"] != nil || registers {
       let left = leftovers(of: work)
       killLeftovers(of: work)

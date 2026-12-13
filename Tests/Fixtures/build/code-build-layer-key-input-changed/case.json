@@ -23,7 +23,7 @@
     {
       "before": {
         "copy": {
-          "Wrappfile": "Wrappfile-2"
+          "app.wap": "app-dvd-edition.wap"
         }
       }
     }

@@ -19,8 +19,8 @@ struct ExpansionFrame {
 
 // Custom instructions: registered where they're written, and planned where they're used,
 // as if their bodies were written there.
-// - docs/wrappfile/instructions.md § "REGISTER INSTRUCTION"
-// - docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block"
+// - docs/wrapp/instructions.md § "REGISTER INSTRUCTION"
+// - docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
 // - docs/execution-model.md § "What may be computed when" - custom instructions are macros
 extension Planning {
   /// A `REGISTER` reached: a custom instruction's block is registered in the stage, with
@@ -102,9 +102,9 @@ extension Planning {
     if reportCycle(through: id, useName: name.uppercased(), at: node.syntax.location) {
       return nil
     }
-    // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a value from where it's used
+    // docs/wrapp/blocks-and-scope.md § "Lexical scope" - a value from where it's used
     // reaches the body only as a parameter, worked out there; a path in it is resolved
-    // there too (docs/wrappfile/paths.md § "Paths without a scheme"). A handle is found
+    // there too (docs/wrapp/paths.md § "Paths without a scheme"). A handle is found
     // there too, by its name.
     guard let givenHandles = givenHandles(node, definition) else { return nil }
     let handles = bodyHandles(node, definition, given: givenHandles)
@@ -135,7 +135,7 @@ extension Planning {
     scope.names = definition.names
     scope.file = definition.file
     scope.params = params(of: definition, given: given, folder: useFolder)
-    // docs/wrappfile/blocks-and-scope.md § "Lexical scope" - a failure is read only in its
+    // docs/wrapp/blocks-and-scope.md § "Lexical scope" - a failure is read only in its
     // TRY's ELSE, never in a body that ELSE uses.
     scope.tryElses = 0
     expansion = Expansion(
@@ -149,7 +149,7 @@ extension Planning {
   }
 
   /// A definition's `PARAM`s: each given, checked against its kind, or its default; a
-  /// `bool` option left out without one is `false` (docs/wrappfile/instructions.md
+  /// `bool` option left out without one is `false` (docs/wrapp/instructions.md
   /// § "PARAM"). One not given with no default was reported by binding. One given a value
   /// known only when reached is checked and resolved where it's worked out, against
   /// `folder`, the use's (the folder of the file planning is in, by default).
@@ -165,7 +165,7 @@ extension Planning {
       let line = ParamLine(param)
       guard let name = line.name else { continue }
       // One of a handle's kind is a handle in the body, not a value
-      // (docs/wrappfile/instructions.md § "PARAM"): the expansion's handles have it.
+      // (docs/wrapp/instructions.md § "PARAM"): the expansion's handles have it.
       if let kind = line.options["kind"].flatMap({ $0 }),
         Schema.HandleKind(rawValue: kind.lowercased()) != nil
       {
@@ -174,7 +174,7 @@ extension Planning {
       }
       let (schema, defaultValue) = kind(of: param, "PARAM", value: nil)
       if let (value, at) = given[name] {
-        // docs/wrappfile/types.md § "Text with a meaning" - checked, and resolved, where
+        // docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where
         // it's given: one known only when reached as it's worked out
         // (docs/building/planning.md § "Its schema" - `given`, clarified 2026-12-11).
         if case .reached(let expression) = value, let schema {
@@ -211,7 +211,7 @@ extension Planning {
   /// body declared, as declarations with inherited scope are made in the stage using it.
   /// A name the stage has already is declared twice, at the use. A module's instruction
   /// declares its names under the module's name, as the importer names the module's things.
-  /// See docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block".
+  /// See docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block".
   mutating func endExpansion(_ frame: ExpansionFrame) {
     let declared = scope.names
     let ended = expansion
@@ -224,7 +224,7 @@ extension Planning {
     let parts = frame.name.components(separatedBy: "::").dropLast()
     let prefix =
       frame.definition.file == scope.file ? "" : parts.map { $0.lowercased() + "::" }.joined()
-    // docs/wrappfile/instructions.md § "RETURN" - a returned handle's name in the body is
+    // docs/wrapp/instructions.md § "RETURN" - a returned handle's name in the body is
     // the body's own, and so is a handle param's.
     let own = returnToCaller(frame, ended: ended, declared: declared).union(ended.aliasKeys)
     for (key, entry) in declared.sorted(by: { $0.key < $1.key })
@@ -242,7 +242,7 @@ extension Planning {
       }
       scope.names[name] = entry
     }
-    // docs/wrappfile/stores.md § "A returned store" - declared where the caller names it,
+    // docs/wrapp/stores.md § "A returned store" - declared where the caller names it,
     // by its AS name alone.
     if let returnedStore, let name = frame.asName {
       let key = NameKey.value([], "store", name)
@@ -269,7 +269,7 @@ extension Planning {
   /// `RETURN` in a build: one returning what another instruction returns expands it; one
   /// naming a handle plans nothing; one making a `STORE` plans it; one making another
   /// node plans it, as the caller names it.
-  /// See docs/wrappfile/instructions.md § "RETURN".
+  /// See docs/wrapp/instructions.md § "RETURN".
   mutating func planReturn(_ node: BoundNode) async {
     if let use = returnedUse(node) {
       await planUse(of: use, name: use.syntax.keyword.uppercased())

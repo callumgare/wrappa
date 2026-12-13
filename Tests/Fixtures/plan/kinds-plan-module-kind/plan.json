@@ -30,7 +30,7 @@
             "win::session": {
               "type": "object",
               "properties": {
-                "prefix": {"type": "string", "format": "wrappa:wrapp-relative-path"},
+                "prefix": {"type": "string", "format": "wrappa:app-relative-path"},
                 "drives": {"type": "array", "items": {"$ref": "#/$defs/win::drive"}, "default": []}
               },
               "required": ["prefix"],

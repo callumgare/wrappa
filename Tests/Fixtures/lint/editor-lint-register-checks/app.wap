@@ -1,0 +1,10 @@
+USE ./modules/reg.wap
+REGISTER EDITOR --option=create bin/ed
+REGISTER EDITOR --option=plist bin/ed
+REGISTER EDITOR --option=registry bin/ed
+REGISTER EDITOR --option=keys-must-exist bin/ed
+REGISTER EDITOR --option=toml bin/ed
+REGISTER EDITOR --option=toml bin/ed
+APP --default-id=com.example.editor-lint-register
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

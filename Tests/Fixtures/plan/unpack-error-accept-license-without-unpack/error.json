@@ -1,4 +1,4 @@
 {
   "code": "problems",
-  "problems": [{"check": "accept-license-without-unpack", "at": {"file": "Wrappfile", "line": 2}}]
+  "problems": [{"check": "accept-license-without-unpack", "at": {"file": "app.wap", "line": 2}}]
 }

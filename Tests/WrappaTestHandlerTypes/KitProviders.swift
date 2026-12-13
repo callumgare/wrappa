@@ -76,7 +76,7 @@ public struct ScratchMount: WrappaMountType {
   public static let name = "scratch"
   public static let usableIn: Set<Use> = [.build, .launch]
 
-  @Option(name: "target", kind: .text(.wrappRelativePath)) var target: String
+  @Option(name: "target", kind: .text(.appRelativePath)) var target: String
   @Option(name: "size") var size = 1
 
   public init() {}

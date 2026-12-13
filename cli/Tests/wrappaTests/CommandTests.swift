@@ -129,11 +129,11 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
   /// @see docs/cli.md § "The `wrappa` CLI" - exit code 2 when the command line is wrong.
   @Test(arguments: [
     ["frobnicate"], ["clean", "everything"], ["store", "list", "--bogus"], ["lint", "--bogus"],
-    ["lint"], ["plan", "Wrappfile", "--format", "yaml"], ["build", "Wrappfile"], ["store"],
-    ["clean"], ["module"], ["plan", "Wrappfile", "--input", "t=a", "--input", "t=b"],
-    ["lint", "Wrappfile", "--input", "novalue"],
-    ["build", "Wrappfile", "--out", "Drift.app", "--lock-wait", "soon"],
-    ["build", "Wrappfile", "--out", "Drift.app", "--cache", "some"],
+    ["lint"], ["plan", "app.wap", "--format", "yaml"], ["build", "app.wap"], ["store"],
+    ["clean"], ["module"], ["plan", "app.wap", "--input", "t=a", "--input", "t=b"],
+    ["lint", "app.wap", "--input", "novalue"],
+    ["build", "app.wap", "--out", "Drift.app", "--lock-wait", "soon"],
+    ["build", "app.wap", "--out", "Drift.app", "--cache", "some"],
   ])
   func aWrongCommandLineExits2(arguments: [String]) throws {
     let ran = try wrappa(arguments)

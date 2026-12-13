@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"EDIT\""
+    "docs/wrapp/instructions.md § \"EDIT\""
   ],
   "about": "A setting whose section the file hasn't got adds the section at the file's end, with the setting in it.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

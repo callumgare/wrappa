@@ -1,7 +1,7 @@
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// A Wrappfile bound: each node with what it is, the context it's in and its words read
+/// A `.wap` file bound: each node with what it is, the context it's in and its words read
 /// into its slots, with what binding found wrong. It's what `lint` checks and `plan` plans.
 /// See docs/implementation-notes.md § "The parser and the planner".
 package struct BoundTree: Sendable {
@@ -20,7 +20,7 @@ package struct BoundNode: Sendable {
   package enum Meaning: Sendable {
     /// A keyword of the language, or a code instruction's.
     case keyword(Keyword)
-    /// A use of an instruction the Wrappfile registers (`REGISTER INSTRUCTION`).
+    /// A use of an instruction the `.wap` file registers (`REGISTER INSTRUCTION`).
     case custom(String)
     /// A use nothing can check yet: a module's instruction, or one whose program says
     /// its signature.
@@ -75,7 +75,7 @@ package struct BoundArgument: Sendable {
 /// A value as bound: known when written out, or worked out when it's planned.
 package enum BoundValue: Sendable {
   /// A word with no `${…}`, read by its slot's kind.
-  /// See docs/wrappfile/types.md § "A value in a word".
+  /// See docs/wrapp/types.md § "A value in a word".
   case literal(JSONValue)
   /// A word reading a value with `${…}`, worked out when planned.
   case word(Word)

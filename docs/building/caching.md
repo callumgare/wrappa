@@ -7,7 +7,7 @@ are three caches, in caches folders macOS may clear when it needs space:
 | --- | --- | --- |
 | [The download cache](#the-download-cache) | Every file a build downloaded, by its hash, for every account | `/Library/Caches/wrappa/downloads/` |
 | [The layer cache](layers.md) | [Trees](../glossary.md#tree) as they were after a [step](../glossary.md#step) | `~/Library/Caches/wrappa/layers/` |
-| [Cache stores](../wrappfile/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/<app id>/stores/`, or `~/Library/Caches/wrappa/stores/` for one shared by key |
+| [Cache stores](../wrapp/stores.md#where-each-lives) | [Stores](../glossary.md#store) declared `--retention=cache` | `~/Library/Caches/<app id>/stores/`, or `~/Library/Caches/wrappa/stores/` for one shared by key |
 
 A cache only saves work. A build that finds one empty, or cleared, does the
 work again and gets the same result.
@@ -15,7 +15,7 @@ work again and gets the same result.
 ## The download cache
 
 The download cache holds the downloads that are pinned by their SHA-256: an
-[`ADD --checksum`](../wrappfile/instructions.md#add) of a URL, a `RUN`'s
+[`ADD --checksum`](../wrapp/instructions.md#add) of a URL, a `RUN`'s
 `fetch` [mount](../glossary.md#mount) (`sha256=`), or an [executable handler](../glossary.md#executable-handler)'s download, declared or
 asked for with a `checksum`
 ([extensions/extension-protocol.md § "`download`: getting a file"](../extensions/extension-protocol.md#download-getting-a-file)). As the hash says what the file holds, the hash is
@@ -31,12 +31,12 @@ time a step reads it (clarified 2026-12-10;
 
 - **Downloads are kept by their hash**, in
   `/Library/Caches/wrappa/downloads/<sha256>`, so each file is fetched once
-  per Mac, whatever its URL, whichever [Wrappfile](../glossary.md#wrappfile) or [app](../glossary.md#app) asks for it, and
+  per Mac, whatever its URL, whichever [`.wap` file](../glossary.md#wap-file) or [app](../glossary.md#app) asks for it, and
   whichever account builds it.
 - **Whichever URL filled it, any later build finds it**: a download's main
   URL or one of its [mirrors](../glossary.md#mirror) (`ADD --mirror`, a
   `fetch` mount's `mirror=`), tried in order when the one before fails
-  ([wrappfile/instructions.md § "ADD"](../wrappfile/instructions.md#add)).
+  ([wrapp/instructions.md § "ADD"](../wrapp/instructions.md#add)).
   A file a mirror gave is checked against the hash as any download is.
 - **The folder is shared by every account.** wrappa makes it, if it isn't
   there, writable by everyone with the sticky bit set (as `/tmp` is), so any

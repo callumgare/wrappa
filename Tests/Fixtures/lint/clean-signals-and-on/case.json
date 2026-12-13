@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"Declaring a signal\"",
-    "docs/wrappfile/states-and-signals.md § \"Where `ON` can be written\"",
-    "docs/wrappfile/syntax.md § \"What a signature tells the parser\""
+    "docs/wrapp/states-and-signals.md § \"Declaring a signal\"",
+    "docs/wrapp/states-and-signals.md § \"Where `ON` can be written\"",
+    "docs/wrapp/syntax.md § \"What a signature tells the parser\""
   ],
   "about": "A SIGNAL block (PARAM, a one-line ON, FIELDs), a one-line SIGNAL, and ON SIGNAL bodies in a stage holding TRIGGERs and an IF around one, bind with no errors: the ON in a SIGNAL block opens no body.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -5,7 +5,7 @@
     "docs/building/planning.md § \"Its schema\" - a step a handler takes part in has handled-by: point command-runner, by named as the text form names a registration, its handler (null for a block), and the steps its describe answered",
     "docs/building/planning.md § \"Its schema\" - a RUN or START whose command a runner rewrote keeps its node, its command as rewritten, with rewritten-by, the runners that rewrote it in order, named as by is"
   ],
-  "about": "win is rewritten to wine by Wrappfile:5, which passes --display-mode on with it to the wine block (Wrappfile:1) that runs the rewritten command itself: its step reads the option and the whole rewritten command.",
+  "about": "win is rewritten to wine by app.wap:5, which passes --display-mode on with it to the wine block (app.wap:1) that runs the rewritten command itself: its step reads the option and the whole rewritten command.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

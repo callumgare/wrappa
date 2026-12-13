@@ -104,7 +104,7 @@ extension Builder {
   ) async throws -> (SandboxProfile, [String: String]) {
     var sandbox = await context.handlerSandbox(
       own: implementation.own, exact: implementation.exact, network: needs.network)
-    // docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
+    // docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - a runner's work for
     // a RUN or START is contained, as the RUN's command would be.
     if let runner {
       if let own = runner.temporary { sandbox.readWrite.append(own) }

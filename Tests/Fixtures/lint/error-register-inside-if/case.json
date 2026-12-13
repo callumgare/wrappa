@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/blocks-and-scope.md § \"Scope blocks\"",
+    "docs/wrapp/blocks-and-scope.md § \"Scope blocks\"",
     "docs/cli.md § \"What it checks\""
   ],
   "about": "A REGISTER is never inside an IF, in either branch, so whether a line opens a body never depends on a value.",

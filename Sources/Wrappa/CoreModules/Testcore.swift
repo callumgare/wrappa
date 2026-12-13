@@ -7,10 +7,10 @@
   /// (docs/implementation-notes.md § "Testing core modules").
   @_spi(Testing) public enum Testcore: CoreModule {
     public static let source = CoreModuleSource(
-      name: "testcore", wrappfile: wrappfile, revision: "f2f6cd3e8357f31f",
+      name: "testcore", fileText: fileText, revision: "ea0b31b3bf4addfe",
       handlers: TestcoreHandlers.handlers, uses: [])
 
-    static let wrappfile = ###"""
+    static let fileText = ###"""
       # testcore: a core module only tests have, its handlers in
       # Tests/WrappaTestcoreHandlers (docs/implementation-notes.md § "Testing core modules").
       REGISTER INSTRUCTION stamp ./Handlers/

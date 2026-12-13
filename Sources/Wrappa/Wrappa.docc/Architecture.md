@@ -5,7 +5,7 @@ what runs a launch.
 
 ## Overview
 
-wrappa has two halves. The *builder* reads Wrappfiles, plans them and builds
+wrappa has two halves. The *builder* reads `.wap` files, plans them and builds
 apps: it's what this module, the `wrappa` CLI and a caller run. The
 *launcher* is the program laid into every app wrappa builds: it carries out
 the launch the build recorded, each time someone opens the app. The launcher
@@ -20,7 +20,7 @@ WrappaExecutor  RUN's sandbox, mounts,                    ┤
 WrappaRuntime   stores' folders, declarations, locks      ┤  (public: a caller's own launcher links it too)
 core modules' instruction code                            ┤
 WrappaLaunch    a launch's logic, no AppKit               ┘
-core modules' Wrappfiles, embedded                        ── the builder only
+core modules' .wap files, embedded                        ── the builder only
 ```
 
 ### The public products
@@ -37,7 +37,7 @@ core modules' Wrappfiles, embedded                        ── the builder onl
 - term `WrappaRosetta`, `WrappaWine`: the core modules, each a
   ``CoreModule`` a caller gives in ``Configuration/coreModules``.
 - term `RosettaKit`, `WineKit`, `WineHostKit`: plain Swift libraries the
-  core modules are built on, which know nothing of Wrappfiles, for a
+  core modules are built on, which know nothing of `.wap` files, for a
   caller's own launcher. Only `WineHostKit` uses AppKit.
 
 ### Where the work happens

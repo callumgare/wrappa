@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/extensions/extension-points.md § \"Its forms\" - --match is a regular expression the command must match from its start; $1 to $9 in what --to reaches are the groups --match captured, and the Wrappfile's own $ rules come first, as for a path scheme's --to",
+    "docs/extensions/extension-points.md § \"Its forms\" - --match is a regular expression the command must match from its start; $1 to $9 in what --to reaches are the groups --match captured, and the .wap file's own $ rules come first, as for a path scheme's --to",
     "docs/extensions/extension-points.md § \"REGISTER COMMAND-RUNNER\" - a block is REGISTER COMMAND-RUNNER --match=<pattern>, its --match not optional",
     "docs/cli.md § \"Check ids\" - bad-pattern, bad-capture and missing-option, as a path scheme's registration has them"
   ],

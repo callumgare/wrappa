@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - a RUN ends when its command and everything it started have ended; the launch's next step starts only once it has gone",
-    "docs/wrappfile/instructions.md § \"The block form\" - what's left when the command exits isn't stopped after ten seconds, as in a build, but waited for",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - a RUN ends when its command and everything it started have ended; the launch's next step starts only once it has gone",
+    "docs/wrapp/instructions.md § \"The block form\" - what's left when the command exits isn't stopped after ten seconds, as in a build, but waited for",
     "docs/app-runtime.md § \"The launch's processes\" - a step ends when its command and everything it started have ended"
   ],
   "about": "A RUN whose command starts a daemon (double fork, setsid, its files closed) and exits 0 at once ends only once the daemon has written its three lines: the next step sees all three.",

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Paths with a scheme\" - a scheme no registration names fails the plan (undeclared-name), wherever its path is written: never read as a relative path"
+    "docs/wrapp/paths.md § \"Paths with a scheme\" - a scheme no registration names fails the plan (undeclared-name), wherever its path is written: never read as a relative path"
   ],
-  "about": "A code instruction's wrapp-relative-path option and host-relative-path argument written with nowhere://, which nothing registers, each fail the plan at the use's line, and the handler is never asked to describe the use.",
+  "about": "A code instruction's app-relative-path option and host-relative-path argument written with nowhere://, which nothing registers, each fail the plan at the use's line, and the handler is never asked to describe the use.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4",

@@ -1,0 +1,7 @@
+USE ./modules/tools.wap
+APP --default-id=com.example.launch-params-reached-path-resolved
+RUN true
+LAUNCH
+  STATE dir = "rel"
+  TOOLS::RECORD "${state.dir}/d"
+END

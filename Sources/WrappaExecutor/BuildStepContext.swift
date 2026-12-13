@@ -53,7 +53,7 @@ package actor BuildStepContext: CoreStepContext {
   package private(set) var downloaded: [String: Checksum] = [:]
   /// Downloads no checksum pins, fetched while the build looked for a layer, by URL: the
   /// step adds that file, or fails as the fetch did, never downloading it twice
-  /// (docs/wrappfile/instructions.md § "ADD").
+  /// (docs/wrapp/instructions.md § "ADD").
   package let prefetched: [String: Result<Prefetched, any Error>]
   /// What registered handlers do of the step: the downloads a path scheme's handler
   /// makes, and the levels an unpacker unpacks (docs/extensions/extension-points.md
@@ -199,7 +199,7 @@ package actor BuildStepContext: CoreStepContext {
   package func runProgram(
     _ executable: String, arguments: [String], environment: [String: String], timeout: Double?
   ) async throws -> Int32 {
-    // docs/wrappfile/states-and-signals.md § "Watching a process" - what a signal
+    // docs/wrapp/states-and-signals.md § "Watching a process" - what a signal
     // armed with it reads of its output is written to files, as a started process's is.
     var onOutput = self.onOutput
     var outputFolder: URL?
@@ -225,7 +225,7 @@ package actor BuildStepContext: CoreStepContext {
   /// read and run what the build may read outside the app (its allowed paths, and what it
   /// declared; `*` allows any path) and the programs it uses.
   /// What its mounts link to outside the tree, a store's folder, may be written too
-  /// (docs/wrappfile/stores.md § "Stores" - what the step changes there it changes in the
+  /// (docs/wrapp/stores.md § "Stores" - what the step changes there it changes in the
   /// store).
   private func sandbox(temporary: URL) async -> SandboxProfile {
     let allowed =
@@ -259,7 +259,7 @@ package actor BuildStepContext: CoreStepContext {
     return resolver.stepSearchPath(programs: found)
   }
 
-  /// docs/wrappfile/instructions.md § "START" - run as a RUN's command is, in a sandbox of
+  /// docs/wrapp/instructions.md § "START" - run as a RUN's command is, in a sandbox of
   /// its own, its profile fixed as it starts; ready once started.
   package func startProcess(
     _ executable: String, arguments: [String], environment: [String: String]
@@ -289,7 +289,7 @@ package actor BuildStepContext: CoreStepContext {
       files.write(stream, line)
       onProcessOutput(name, stream, line)
     }
-    // docs/wrappfile/processes-and-mounts.md § "What ends them" - a store a mount links to
+    // docs/wrapp/processes-and-mounts.md § "What ends them" - a store a mount links to
     // stays locked until the process, which can write it, ends, even once it's unmounted.
     let mounts = self.mounts
     let held = await mounts?.holdLinkedLocks() ?? []
@@ -302,20 +302,20 @@ package actor BuildStepContext: CoreStepContext {
       temporary: processTemporary, onWarning: onWarning,
       onEnd: {
         for lock in held { await mounts?.release(lock) }
-        // docs/wrappfile/states-and-signals.md § "Watching a process" - its watchers are
+        // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
         // read a last time, and what it armed is disarmed.
         await signals?.processEnded(monitored)
       })
     await session.processes.add(started)
     guard let signals else { return }
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what it arms is armed
+    // docs/wrapp/states-and-signals.md § "Arming a signal" - what it arms is armed
     // with it; --ready-when waits for its signal before the next step starts.
     await signals.started(monitored)
     let table = session.processes
     await signals.stoppable(monitored) {
       if await table.remove(started) { await started.stop() }
     }
-    // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it is
+    // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it is
     // armed as it starts: it was held until then, so a watcher misses nothing it writes.
     process.resume()
     let ready = await withTaskCancellationHandler {
@@ -332,7 +332,7 @@ package actor BuildStepContext: CoreStepContext {
     }
   }
 
-  /// docs/wrappfile/instructions.md § "STOP" - how it ended fails nothing.
+  /// docs/wrapp/instructions.md § "STOP" - how it ended fails nothing.
   package func stopProcess(_ name: String) async throws {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")
@@ -340,7 +340,7 @@ package actor BuildStepContext: CoreStepContext {
     await process.stop()
   }
 
-  /// docs/wrappfile/instructions.md § "WAIT" - fails as it does.
+  /// docs/wrapp/instructions.md § "WAIT" - fails as it does.
   package func waitForProcess(_ name: String) async throws -> Int32 {
     guard let process = await session?.processes.take(name) else {
       throw Refusal("no process named \(name) is alive here")
@@ -366,7 +366,7 @@ package actor BuildStepContext: CoreStepContext {
 
   package nonisolated func temporaryFolder() throws -> URL { temporary }
 
-  /// docs/wrappfile/paths.md § "`stage://`" - a stage it names is built first.
+  /// docs/wrapp/paths.md § "`stage://`" - a stage it names is built first.
   package nonisolated func stageContents(_ stage: String) throws -> URL {
     guard let contents = stages[stage] else {
       throw Refusal("the stage \(stage) hasn't been built before this step")

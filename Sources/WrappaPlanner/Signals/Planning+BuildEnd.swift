@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // `ON BUILD END`: registered where it's reached, inherited through `FROM`, planned at the
-// build's end, last-registered first (docs/wrappfile/instructions.md § "`ON BUILD END`").
+// build's end, last-registered first (docs/wrapp/instructions.md § "`ON BUILD END`").
 extension Planning {
   mutating func recordEndBlock(_ node: BoundNode) {
     endBlocks.append(
@@ -27,7 +27,7 @@ extension Planning {
   }
 
   /// The end steps: each block's steps, last-registered first, the run order carrying on
-  /// through them (docs/wrappfile/states-and-signals.md § "The run order" - the end
+  /// through them (docs/wrapp/states-and-signals.md § "The run order" - the end
   /// steps come last). Every `ON` has stopped listening by then, at its own stage's end.
   mutating func planBuildEnd(_ blocks: [EndBlock]) async -> [PlannedStep] {
     endListeners(of: nil, all: true)

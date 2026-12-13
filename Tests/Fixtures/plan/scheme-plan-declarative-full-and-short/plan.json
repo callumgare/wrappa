@@ -8,12 +8,12 @@
         {
           "keyword": "ADD",
           "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup.exe"],
-          "at": {"file": "Wrappfile", "line": 3}
+          "at": {"file": "app.wap", "line": 3}
         },
         {
           "keyword": "ADD",
           "arguments": ["$CASE_DIR/setup.exe", "SharedSupport/wine-prefix/drive_c/Program Files/Drift/setup2.exe"],
-          "at": {"file": "Wrappfile", "line": 4}
+          "at": {"file": "app.wap", "line": 4}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

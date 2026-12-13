@@ -180,7 +180,7 @@ extension Program {
         Problem(
           check: "not-written-out",
           message: "REGISTER \(point)'s \(what) is written out, never worked out from a value: "
-            + "its signature is asked before the Wrappfile runs", location: word.location)
+            + "its signature is asked before the .wap file runs", location: word.location)
       )
     }
     guard let written = words[0].literal, let path = words[1].literal else {

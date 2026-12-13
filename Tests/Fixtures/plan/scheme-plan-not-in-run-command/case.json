@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Where a path can have a scheme\" - never in a RUN's command, which wrappa doesn't split into words: it's handed to the shell as written",
+    "docs/wrapp/paths.md § \"Where a path can have a scheme\" - never in a RUN's command, which wrappa doesn't split into words: it's handed to the shell as written",
     "docs/extensions/extension-points.md § \"REGISTER PATH-SCHEME\" - a scheme doesn't run a program at one: a RUN's command is a command runner's"
   ],
   "about": "A RUN's command holding a short form and a full form of a registered scheme is planned as written, and the scheme's handler is never asked to resolve either.",

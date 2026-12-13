@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\" - a mirror is downloaded as the main URL would be: a registered https handler handles a mirror's URL as it handles the main one, and needs no other allowing, as the checksum pins it",
+    "docs/wrapp/instructions.md § \"ADD\" - a mirror is downloaded as the main URL would be: a registered https handler handles a mirror's URL as it handles the main one, and needs no other allowing, as the checksum pins it",
     "docs/extensions/extension-points.md § \"Downloading\" - registrations of http and https stack on wrappa's: the newest is asked first"
   ],
   "about": "The main URL, which the http registration passes on, fails at the server (404); the mirror, which it takes, is written by the handler and matches the checksum.",

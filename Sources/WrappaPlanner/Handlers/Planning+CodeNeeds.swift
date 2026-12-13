@@ -116,7 +116,7 @@ extension Planning {
 
   /// A `checksum`, where one is given, is `sha256:<hex>`, as `ADD --checksum` is: a
   /// file's SHA-256, a folder's folder checksum
-  /// (docs/wrappfile/instructions.md § "ADD").
+  /// (docs/wrapp/instructions.md § "ADD").
   private mutating func checksumReadable(
     _ item: JSONValue, kind: String, useName: String, at location: SourceLocation
   ) -> Bool {
@@ -217,7 +217,7 @@ extension Planning {
   /// `mounts`: each as a `RUN`'s `--mount` is, written as an object: a store declared and
   /// one a build may reach, a `bind`'s source allowed, a `fetch` pinned (its `sha256`). In
   /// a launch, wrappa's own mounts place something in the signed app, so none is taken
-  /// (docs/wrappfile/instructions.md § "The block form").
+  /// (docs/wrapp/instructions.md § "The block form").
   private mutating func mount(
     _ item: JSONValue, useName: String, at location: SourceLocation, checked: inout CheckedNeeds
   ) async -> JSONValue? {
@@ -272,7 +272,7 @@ extension Planning {
       return item
     }
     guard spec.kind == .bind, var source = spec.source else { return item }
-    // docs/wrappfile/paths.md § "Where a path can have a scheme" - a bind's source may be
+    // docs/wrapp/paths.md § "Where a path can have a scheme" - a bind's source may be
     // a registered scheme's, resolved as a RUN's is, the plan recording what it resolved to
     // (clarified 2026-12-10).
     if source.contains("://") {
@@ -297,7 +297,7 @@ extension Planning {
     guard let full = hostPathAllowed(source, item: [:], useName: useName, at: location) else {
       return nil
     }
-    // docs/wrappfile/instructions.md § "RUN" - a bind's source is checked as an `ADD`'s
+    // docs/wrapp/instructions.md § "RUN" - a bind's source is checked as an `ADD`'s
     // is: there, when the build is planned.
     guard FileManager.default.fileExists(atPath: full) else {
       problems.append(

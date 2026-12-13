@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/extensions/extension-points.md § \"Its name and forms\" - stage and store are wrappa's, and can't be registered",
-    "docs/wrappfile/paths.md § \"wrappa's own schemes\" - stage:// can't be replaced, and its name can't be registered"
+    "docs/wrapp/paths.md § \"wrappa's own schemes\" - stage:// can't be replaced, and its name can't be registered"
   ],
   "about": "Registering a scheme named stage fails its REGISTER (reserved-name).",
   "mac": {

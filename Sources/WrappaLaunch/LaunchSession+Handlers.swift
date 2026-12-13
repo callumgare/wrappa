@@ -22,7 +22,7 @@ extension LaunchSession {
   {
     if node.json["execute"] != nil {
       guard let handler else { throw failure(node, "its execute step names no handler") }
-      // docs/wrappfile/states-and-signals.md § "Arming a signal" - a code instruction run as
+      // docs/wrapp/states-and-signals.md § "Arming a signal" - a code instruction run as
       // a process arms what its --monitor-process names with the process, while it runs.
       if node.json["process"]?.boolValue == true,
         node.allOptions.contains(where: { $0.name == "monitor-process" })

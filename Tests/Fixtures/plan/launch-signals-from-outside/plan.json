@@ -1,7 +1,7 @@
 {"launch": {"signals": [
-  {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 7, "column": 1}, "body": [
-    {"keyword": "ON", "at": {"file": "Wrappfile", "line": 8}},
-    {"keyword": "FIELD", "at": {"file": "Wrappfile", "line": 9}}
+  {"keyword": "SIGNAL", "at": {"file": "app.wap", "line": 7, "column": 1}, "body": [
+    {"keyword": "ON", "at": {"file": "app.wap", "line": 8}},
+    {"keyword": "FIELD", "at": {"file": "app.wap", "line": 9}}
   ]},
-  {"keyword": "SIGNAL", "at": {"file": "Wrappfile", "line": 3, "column": 1}}
+  {"keyword": "SIGNAL", "at": {"file": "app.wap", "line": 3, "column": 1}}
 ]}}

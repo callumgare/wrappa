@@ -13,7 +13,7 @@
               "execute": {"run": "setup"},
               "label": "run the installer",
               "process": true,
-              "at": {"file": "Wrappfile", "line": 8, "via": ["RUN-INSTALLER"]}
+              "at": {"file": "app.wap", "line": 8, "via": ["RUN-INSTALLER"]}
             }
           ]
         },

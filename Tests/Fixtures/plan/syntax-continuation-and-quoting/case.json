@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Words and quoting\"",
-    "docs/wrappfile/syntax.md § \"Options\""
+    "docs/wrapp/syntax.md § \"Words and quoting\"",
+    "docs/wrapp/syntax.md § \"Options\""
   ],
   "about": "A lone backslash continues a line; quotes join what's around them into one word, and a doubled quote inside them is a quote.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

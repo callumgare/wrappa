@@ -1,0 +1,8 @@
+USE ./modules/win.wap
+CONST main --kind=win::session = {prefix: "Resources/prefix"}
+APP --default-id=com.example.kinds
+WIN::PREFIX ${const.main}
+LAUNCH
+  STATE current --kind=win::session = {prefix: "Resources/other"}
+  RUN /usr/bin/true
+END

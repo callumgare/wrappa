@@ -1,0 +1,4 @@
+USE ./lib/fonts.wap
+APP --default-id=com.example.code
+FONTS::INSTALL
+LAUNCH /usr/bin/true

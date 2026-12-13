@@ -3,12 +3,12 @@ import WrappaCoreInstructions
 import WrappaExtensionKit
 import WrappaSyntax
 
-/// What planning is given: the Wrappfile, what the caller allows and gives, and the Mac
+/// What planning is given: the `.wap` file, what the caller allows and gives, and the Mac
 /// it's planned for (docs/execution-model.md § "The phases" - planning may read the
 /// inputs and the Mac's facts).
 package struct PlanningRequest: Sendable {
-  /// The Wrappfile, absolute.
-  package var wrappfile: URL
+  /// The `.wap` file, absolute.
+  package var file: URL
   package var target: String?
   package var access: Access
   /// The caller's app id, which wins over `APP --default-id`.
@@ -21,10 +21,10 @@ package struct PlanningRequest: Sendable {
   package var launcherRevision: String
   /// wrappa's own revision.
   package var wrappaRevision: String
-  /// The inputs' values, by name (docs/wrappfile/input.md § "Giving one").
+  /// The inputs' values, by name (docs/wrapp/input.md § "Giving one").
   package var inputs: [String: GivenInput]
   /// The folder a relative path given as an input is in: the current directory, as on the
-  /// command line (docs/wrappfile/input.md § "Its value").
+  /// command line (docs/wrapp/input.md § "Its value").
   package var currentDirectory: String
   /// The search path a step's programs are looked up on, and its `PATH` worked out from
   /// (docs/isolation.md § "The search path").
@@ -44,11 +44,11 @@ package struct PlanningRequest: Sendable {
   /// (docs/modules/overview.md § "Core modules").
   package var coreModules: [String: CoreModuleText] = [:]
 
-  /// The core modules' handlers, which their Wrappfiles' `REGISTER`s name.
+  /// The core modules' handlers, which their `.wap` files' `REGISTER`s name.
   package var coreHandlers: [CoreHandlerSet] { coreModules.values.map(\.handlers) }
 
   package init(
-    wrappfile: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
+    file: URL, target: String? = nil, access: Access = Access(), appID: String? = nil,
     icon: String? = nil, mac: Mac, launcherRevision: String, wrappaRevision: String,
     inputs: [String: GivenInput] = [:],
     currentDirectory: String = FileManager.default.currentDirectoryPath,
@@ -57,7 +57,7 @@ package struct PlanningRequest: Sendable {
     self.searchPath = searchPath
     self.inputs = inputs
     self.currentDirectory = currentDirectory
-    self.wrappfile = wrappfile
+    self.file = file
     self.target = target
     self.access = access
     self.appID = appID
@@ -88,20 +88,36 @@ public struct PlanningFailed: Error, Sendable {
   public var warnings: [Problem] = []
 }
 
-/// Works a Wrappfile out into a plan (docs/building/planning.md).
+extension PlanningRequest {
+  /// The `.wap` file's text. A folder is refused, as a command that builds or checks one
+  /// file takes a file (docs/cli.md § "Check ids" - `not-a-file`).
+  func readFile() -> Result<String, Problem> {
+    let path = file.path(percentEncoded: false)
+    var isFolder: ObjCBool = false
+    if FileManager.default.fileExists(atPath: path, isDirectory: &isFolder), isFolder.boolValue {
+      return .failure(
+        Problem(
+          check: "not-a-file", message: "\(path) is a folder: give the path of a .wap file",
+          location: nil))
+    }
+    do {
+      return .success(try String(contentsOf: file, encoding: .utf8))
+    } catch {
+      return .failure(
+        Problem(
+          check: "file-missing", message: "can't read \(path): \(error.localizedDescription)",
+          location: nil))
+    }
+  }
+}
+
+/// Works a `.wap` file out into a plan (docs/building/planning.md).
 package enum Planner {
   package static func plan(_ request: PlanningRequest) async throws(PlanningFailed) -> Plan {
     let text: String
-    do {
-      text = try String(contentsOf: request.wrappfile, encoding: .utf8)
-    } catch {
-      throw PlanningFailed(problems: [
-        Problem(
-          check: "file-missing",
-          message:
-            "can't read \(request.wrappfile.path(percentEncoded: false)): \(error.localizedDescription)",
-          location: nil)
-      ])
+    switch request.readFile() {
+    case .success(let read): text = read
+    case .failure(let problem): throw PlanningFailed(problems: [problem])
     }
     var planning = Planning(request: request)
     return try await planning.plan(text: text)
@@ -135,12 +151,12 @@ struct Planning {
   let scope: Scope
   /// Every expression in the files, parsed once; nil for one that doesn't parse.
   var expressions: [ExpressionKey: ValueExpression?] = [:]
-  /// What the built Wrappfile declares and reads.
+  /// What the built `.wap` file declares and reads.
   var file = FileValues()
   /// What the build may reach: what the caller allows, and the paths and URLs its inputs
-  /// name (docs/wrappfile/input.md § "What it allows").
+  /// name (docs/wrapp/input.md § "What it allows").
   var access: Access
-  /// The Wrappfile built and its modules.
+  /// The `.wap` file built and its modules.
   var program: Program
   var graph = StageGraph()
   var checked = ScopeCheck()
@@ -150,7 +166,7 @@ struct Planning {
   /// The stages planned, in the order they finish: one another needs first
   /// (docs/building/planning.md § "Its schema" - `stages`).
   var planned: [PlannedStage] = []
-  /// The built Wrappfile's top level as it stands where the stage being planned runs.
+  /// The built `.wap` file's top level as it stands where the stage being planned runs.
   var topNames: NameTable = [:]
   /// What its top level recorded, which, with a target, every stage starts from.
   var topRecords: (AppRecord, PlannedLaunch?) = (AppRecord(), nil)
@@ -183,17 +199,17 @@ struct Planning {
     self.request = request
     access = request.access
     scope = Scope(mac: request.mac, lint: lint)
-    program = Program(access: request.access, root: request.wrappfile.deletingLastPathComponent())
+    program = Program(access: request.access, root: request.file.deletingLastPathComponent())
   }
 
-  /// The Wrappfile's path as `at.file` gives it: from the folder of the Wrappfile the
+  /// The `.wap` file's path as `at.file` gives it: from the folder of the `.wap` file the
   /// build was given (docs/building/planning.md § "Its schema").
-  var fileName: String { request.wrappfile.lastPathComponent }
+  var fileName: String { request.file.lastPathComponent }
   /// The folder a relative path is in: that of the file whose line is being planned
-  /// (docs/wrappfile/paths.md § "Paths without a scheme").
+  /// (docs/wrapp/paths.md § "Paths without a scheme").
   var folder: URL {
     program.files.indices.contains(scope.file)
-      ? program.files[scope.file].folder : request.wrappfile.deletingLastPathComponent()
+      ? program.files[scope.file].folder : request.file.deletingLastPathComponent()
   }
 
   /// A folder's path as a plan records it, with no `/` at its end.
@@ -204,7 +220,7 @@ struct Planning {
   }
 
   mutating func plan(text: String) async throws(PlanningFailed) -> Plan {
-    let program = await Program.load(request.wrappfile, text: text, request: request)
+    let program = await Program.load(request.file, text: text, request: request)
     prepare(program)
     return try await plan()
   }
@@ -302,7 +318,7 @@ struct Planning {
           message: "nothing says what the app runs: give it a LAUNCH, or an APP --executable",
           location: nil))
     }
-    // docs/wrappfile/instructions.md § "APP" - a target with --executable has no LAUNCH.
+    // docs/wrapp/instructions.md § "APP" - a target with --executable has no LAUNCH.
     if let launch, let executable = app.executable {
       problems.append(
         Problem(

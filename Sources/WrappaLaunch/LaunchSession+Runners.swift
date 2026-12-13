@@ -12,8 +12,8 @@ import WrappaValues
 // - docs/extensions/executable-handlers.md § "In a launch"
 // - docs/extensions/executable-handlers.md § "As a process"
 // - docs/extensions/extension-protocol.md § "Stopping a started process"
-// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
-// - docs/wrappfile/processes-and-mounts.md § "Command runners"
+// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
+// - docs/wrapp/processes-and-mounts.md § "Command runners"
 extension LaunchSession {
   /// The step's command runner, if one runs its command itself.
   static func commandRunner(of node: LaunchNode) -> JSONValue? {
@@ -58,7 +58,7 @@ extension LaunchSession {
   /// A runner's work for a `RUN`: once it answers, the step waits for what it started,
   /// as a `RUN`'s does, but what it handed to a started process (`belongs-to`), which
   /// is left to that process.
-  /// - docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block" - what belongs to a
+  /// - docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block" - what belongs to a
   ///   started process is left to it
   private func runRunnerWork(_ step: LaunchNode, handler: JSONValue, by: String)
     async throws(LaunchFailure)
@@ -128,7 +128,7 @@ extension LaunchSession {
   /// says it started is the process its signals watch, and a `--done-when` or
   /// `--fail-when` ends it. With no runner (`by` nil), a code instruction's execute step run
   /// as a process, given `--monitor-process`: the same, its work its own.
-  /// - docs/wrappfile/processes-and-mounts.md § "Ending a process early"
+  /// - docs/wrapp/processes-and-mounts.md § "Ending a process early"
   /// - docs/extensions/executable-handlers.md § "As a process"
   func runRunnerProcess(
     _ node: LaunchNode, _ step: LaunchNode, handler: JSONValue, by: String?

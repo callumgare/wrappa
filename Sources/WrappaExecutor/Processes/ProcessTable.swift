@@ -3,7 +3,7 @@ import Synchronization
 
 /// A process a `START` started, in a sandbox of its own, and what it writes, kept in the
 /// build's session folder as `stdout`, `stderr` and `output`, both streams merged in the
-/// order they're read (docs/wrappfile/states-and-signals.md § "Watching a process").
+/// order they're read (docs/wrapp/states-and-signals.md § "Watching a process").
 package final class StartedProcess: Sendable {
   /// Its `AS` name; nil for an unnamed one.
   package let name: String?
@@ -60,7 +60,7 @@ package final class StartedProcess: Sendable {
 
   /// Stops it, and waits until it and what it started have ended: `SIGTERM` to it and
   /// everything in its sandbox, then, ten seconds later, `SIGKILL` of what's left
-  /// (docs/wrappfile/instructions.md § "STOP"). One that has already ended only has
+  /// (docs/wrapp/instructions.md § "STOP"). One that has already ended only has
   /// what it left stopped. Returns how it ended.
   @discardableResult
   package func stop() async -> Int32 {
@@ -84,7 +84,7 @@ package final class StartedProcess: Sendable {
   }
 
   /// Waits for it to end by itself, then for what it left, as a `RUN`'s command's
-  /// (docs/wrappfile/instructions.md § "WAIT"). Returns how it ended.
+  /// (docs/wrapp/instructions.md § "WAIT"). Returns how it ended.
   package func wait() async -> Int32 {
     guard let process, let container else {
       let status = await runner?.wait() ?? 0
@@ -119,7 +119,7 @@ package final class StartedProcess: Sendable {
 
 /// The order things came alive in a build, its processes and its mounts alike, so what's
 /// alive at an end is ended newest first, whichever it is
-/// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+/// (docs/wrapp/processes-and-mounts.md § "What ends them").
 package enum AliveOrder {
   private static let counter = Mutex(0)
 
@@ -133,7 +133,7 @@ package enum AliveOrder {
 }
 
 /// What's alive in a build: its started processes, newest last
-/// (docs/wrappfile/processes-and-mounts.md § "What ends them").
+/// (docs/wrapp/processes-and-mounts.md § "What ends them").
 package actor ProcessTable {
   private var alive: [(order: Int, process: StartedProcess)] = []
 

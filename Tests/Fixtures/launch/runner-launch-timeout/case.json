@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long; the failure isn't the command's own: outside a TRY the launcher exits 1",
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - the same instructions"
+    "docs/wrapp/instructions.md § \"RUN\" - --timeout ends the process and fails the step when it has run for that long; the failure isn't the command's own: outside a TRY the launcher exits 1",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - the same instructions"
   ],
   "about": "In a LAUNCH block, a RUN the wine runner runs itself, given --timeout=1s, whose work hangs: it's ended once the second has passed, the launch fails, its next step never runs, and the launcher exits 1.",
   "mac": {

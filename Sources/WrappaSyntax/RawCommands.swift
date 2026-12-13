@@ -1,4 +1,4 @@
-// A raw command: docs/wrappfile/syntax.md § "A raw command".
+// A raw command: docs/wrapp/syntax.md § "A raw command".
 
 /// A raw command as it's scanned: its characters, with the shell's quotes each was read
 /// in, and its values.
@@ -14,7 +14,7 @@ struct RawScan {
 
   /// A context the shell reads a character in.
   ///
-  /// See docs/wrappfile/syntax.md § "A raw command" - the shell contexts a value may
+  /// See docs/wrapp/syntax.md § "A raw command" - the shell contexts a value may
   /// stand in.
   enum Context: Equatable {
     /// Outside quotes, at the top or inside `$(…)` or `$((…))`, with the `(`s still open
@@ -211,7 +211,7 @@ extension ParseState {
       end = cut
       asName = name
       asKeyword = asWord.location
-      // docs/wrappfile/syntax.md § "A raw command" - lint warns about a lower-case `as`
+      // docs/wrapp/syntax.md § "A raw command" - lint warns about a lower-case `as`
       // ending a raw command, in case quotes were meant.
       if asWord.text != "AS" {
         warn(
@@ -282,7 +282,7 @@ extension ParseState {
   }
 
   /// How a `${…}` is quoted for the shell where it stands, or a problem where nothing
-  /// says how. See docs/wrappfile/syntax.md § "A raw command".
+  /// says how. See docs/wrapp/syntax.md § "A raw command".
   private mutating func valueQuoting(
     in context: RawScan.Context, at location: SourceLocation
   ) -> ShellQuoting {

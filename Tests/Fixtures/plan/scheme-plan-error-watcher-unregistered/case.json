@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"Paths with a scheme\" - a scheme no registration names fails the plan (undeclared-name), wherever its path is written: never read as a relative path"
+    "docs/wrapp/paths.md § \"Paths with a scheme\" - a scheme no registration names fails the plan (undeclared-name), wherever its path is written: never read as a relative path"
   ],
   "about": "nowhere:// is a scheme nothing registers: a watcher's path written with it, FILE, GROWS and LOG at the top level and STALLED in a launch, fails the plan at its line, naming the path, rather than being watched as a path in the app (nowhere:/x/done.flag).",
   "mac": {

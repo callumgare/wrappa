@@ -218,7 +218,7 @@ import WrappaTestSupport
   /// missed, run headless: only the responsible pid, trusted when LaunchServices opened
   /// the app, would find it.
   ///
-  /// @see docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" - a fully detached process may be missed
+  /// @see docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" - a fully detached process may be missed
   @Test(.timeLimit(.minutes(1)))
   func aDaemonThatClearedItsEnvironmentIsMissedHeadless() async throws {
     let tag = "launch-cleared-\(UUID().uuidString)"
@@ -351,7 +351,7 @@ import WrappaTestSupport
 
 /// A step's `--timeout` ends only a command still running: one that has exited isn't
 /// signalled, nor counted as timed out.
-/// @see docs/wrappfile/processes-and-mounts.md § "In a `LAUNCH` block"
+/// @see docs/wrapp/processes-and-mounts.md § "In a `LAUNCH` block"
 @Suite struct SignalIfRunningTests {
   @Test(.timeLimit(.minutes(1)))
   func onlyARunningProgramIsSignalled() async throws {

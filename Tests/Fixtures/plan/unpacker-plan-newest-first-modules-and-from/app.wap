@@ -1,0 +1,19 @@
+USE ./modules/first.wap
+USE ./modules/second.wap
+APP --default-id=com.example.unpacker
+
+STAGE base
+  ADD --unpack a.pak Resources/a/
+  REGISTER UNPACKER --extension=.pak
+    RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+  END
+END
+
+STAGE game FROM base
+  ADD --unpack a.pak Resources/b/
+  REGISTER UNPACKER --extension=.pak
+    RUN mkdir -p "${handler.destination}" && cp "${handler.source}" "${handler.destination}/unpacked.txt"
+  END
+  ADD --unpack a.pak Resources/c/
+  LAUNCH /usr/bin/true
+END

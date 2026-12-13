@@ -3,7 +3,7 @@ import Foundation
 /// What a slot takes, in the schema language's JSON form: a strict subset of JSON
 /// Schema 2020-12, with wrappa's own additions prefixed `wrappa:`.
 ///
-/// See docs/wrappfile/types.md § "The JSON form".
+/// See docs/wrapp/types.md § "The JSON form".
 public struct Schema: Sendable, Hashable {
   /// The schema as JSON.
   public var json: JSONValue
@@ -30,12 +30,12 @@ public struct Schema: Sendable, Hashable {
     Schema(json: ["type": "array", "items": item.json]).hoistingDefs()
   }
 
-  /// Text with a meaning (docs/wrappfile/types.md § "Text with a meaning").
+  /// Text with a meaning (docs/wrapp/types.md § "Text with a meaning").
   public static func text(_ meaning: Meaning) -> Schema {
     Schema(json: ["type": "string", "format": .string("wrappa:" + meaning.rawValue)])
   }
 
-  /// A handle of a kind (docs/wrappfile/types.md § "Handles").
+  /// A handle of a kind (docs/wrapp/types.md § "Handles").
   public static func handle(_ kind: HandleKind) -> Schema {
     Schema(json: ["wrappa:handle": .string(kind.rawValue)])
   }
@@ -56,7 +56,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The meanings text can have.
   public enum Meaning: String, Sendable, CaseIterable {
-    case wrappRelativePath = "wrapp-relative-path"
+    case appRelativePath = "app-relative-path"
     case hostRelativePath = "host-relative-path"
     case anyPath = "any-path"
     case url
@@ -71,21 +71,21 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// The JSON Schema `type`, if it names one: the kind's own, when its `type` is a list
-  /// that only adds `"null"` (docs/wrappfile/types.md § "The JSON form").
+  /// that only adds `"null"` (docs/wrapp/types.md § "The JSON form").
   public var type: String? {
     if let type = json["type"]?.stringValue { return type }
     return json["type"]?.arrayValue?.compactMap(\.stringValue).first { $0 != "null" }
   }
 
   /// Whether `null` is one of its values besides its kind's: its `type` a list with
-  /// `"null"` in it (docs/wrappfile/types.md § "A state's or constant's kind").
+  /// `"null"` in it (docs/wrapp/types.md § "A state's or constant's kind").
   public var admitsNull: Bool {
     json["type"]?.arrayValue?.contains("null") ?? (nullableBranch != nil)
   }
 
   /// The same kind, admitting `null` too: its `type` a list that adds `"null"`; for a
   /// kind a `$ref` names, which has no `type`, `anyOf` it and `{"type": "null"}`
-  /// (docs/wrappfile/types.md § "The JSON form", clarified 2026-12-11).
+  /// (docs/wrapp/types.md § "The JSON form", clarified 2026-12-11).
   public func admittingNull() -> Schema {
     guard var object = json.objectValue else { return self }
     if let type = object["type"]?.stringValue {
@@ -101,7 +101,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The kind `anyOf` admits besides `null`, with the root's `$defs`: the one form of
   /// `anyOf` the subset takes, a `$ref`'s kind or `null`
-  /// (docs/wrappfile/types.md § "The JSON form").
+  /// (docs/wrapp/types.md § "The JSON form").
   var nullableBranch: Schema? {
     guard let branches = json["anyOf"]?.arrayValue, branches.count == 2,
       branches[1] == ["type": "null"], branches[0]["$ref"] != nil
@@ -126,11 +126,11 @@ public struct Schema: Sendable, Hashable {
   public var items: Schema? { json["items"].map(part) }
 
   /// Whether a word given to this slot is kept as text rather than read as JSON
-  /// (docs/wrappfile/types.md § "A value in a word"): text, and text with a meaning.
+  /// (docs/wrapp/types.md § "A value in a word"): text, and text with a meaning.
   public var takesText: Bool { type == "string" }
 
   /// The keywords the JSON form takes: a strict subset of JSON Schema 2020-12, and
-  /// wrappa's own, prefixed `wrappa:` (docs/wrappfile/types.md § "The JSON form").
+  /// wrappa's own, prefixed `wrappa:` (docs/wrapp/types.md § "The JSON form").
   /// `$ref` names one of the `$defs` at the schema's root, as a slot of a kind a module
   /// declares does; `$defs` is taken only at the root.
   public static let keywords: Set<String> = [
@@ -182,7 +182,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The first keyword the schema uses that wrappa doesn't support, at any depth: the
   /// subset is strict, so one is an error naming it, never ignored
-  /// (docs/wrappfile/types.md § "The JSON form"). A `$ref` naming nothing in the root's
+  /// (docs/wrapp/types.md § "The JSON form"). A `$ref` naming nothing in the root's
   /// `$defs`, or written any other way, is one; so is `$defs` below the root.
   public var unsupportedKeyword: String? {
     guard json.objectValue != nil else { return "a schema that isn't an object" }
@@ -202,7 +202,7 @@ public struct Schema: Sendable, Hashable {
     }
     if let ref = object["$ref"], referenced(ref).flatMap({ defs[$0] }) == nil { return "$ref" }
     // `anyOf` only as a `$ref`'s kind or `null`, beside nothing but a `default`
-    // (docs/wrappfile/types.md § "The JSON form").
+    // (docs/wrapp/types.md § "The JSON form").
     var nested: [JSONValue] = []
     if let branches = object["anyOf"] {
       guard let list = branches.arrayValue, list.count == 2, list[1] == ["type": "null"],
@@ -223,7 +223,7 @@ public struct Schema: Sendable, Hashable {
   /// Checks the kind, `enum`, `pattern`, the bounds, a list's items and an object's
   /// fields; what a meaning requires is checked where the value is resolved. A keyword
   /// it doesn't support is a problem whatever the value.
-  /// See docs/wrappfile/types.md § "The JSON form" - the subset is strict.
+  /// See docs/wrapp/types.md § "The JSON form" - the subset is strict.
   public func problem(with value: JSONValue) -> String? {
     if let keyword = unsupportedKeyword {
       return "the kind uses \(keyword), which this wrappa doesn't support"
@@ -251,7 +251,7 @@ public struct Schema: Sendable, Hashable {
   /// Why a value doesn't match a schema whose keywords are all supported.
   private func check(_ value: JSONValue, depth: Int) -> String? {
     // A handle is given by its name, bare, and which one it names is resolved where it's
-    // planned: docs/wrappfile/syntax.md § "Handles and values".
+    // planned: docs/wrapp/syntax.md § "Handles and values".
     if let kind = handleKind {
       guard let name = value.stringValue, Schema.isHandleName(name) else {
         return "a \(kind.rawValue) is a handle, written by its name"
@@ -267,7 +267,7 @@ public struct Schema: Sendable, Hashable {
       return "expected one of \(list), got \(value)"
     }
     if let pattern = json["pattern"]?.stringValue, let text = value.stringValue {
-      // ICU's dialect (NSRegularExpression), as docs/wrappfile/types.md § "Kinds" says.
+      // ICU's dialect (NSRegularExpression), as docs/wrapp/types.md § "Kinds" says.
       guard let regex = try? NSRegularExpression(pattern: pattern) else {
         return "the kind's pattern \(pattern) isn't a regular expression"
       }
@@ -340,7 +340,7 @@ public struct Schema: Sendable, Hashable {
   }
 
   /// Whether text can name a handle: names joined by `::`, each of letters, digits, `-`,
-  /// `_` and `.` (docs/wrappfile/syntax.md § "Names and `AS`").
+  /// `_` and `.` (docs/wrapp/syntax.md § "Names and `AS`").
   public static func isHandleName(_ text: String) -> Bool {
     text.split(separator: "::", omittingEmptySubsequences: false).allSatisfy { part in
       !part.isEmpty && part.allSatisfy { $0.isLetter || $0.isNumber || "-_.".contains($0) }
@@ -360,7 +360,7 @@ public struct Schema: Sendable, Hashable {
     }
   }
 
-  /// The kind's name as a Wrappfile writes it (`text`, `wrapp-relative-path`, `list`).
+  /// The kind's name as a `.wap` file writes it (`text`, `app-relative-path`, `list`).
   public static func kindName(of schema: Schema) -> String {
     if let branch = schema.nullableBranch { return kindName(of: branch) + " or null" }
     if schema.admitsNull, schema.type != nil {

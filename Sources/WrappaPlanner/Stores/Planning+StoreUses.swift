@@ -36,7 +36,7 @@ extension Planning {
   /// `rebuild-on-contents-change=false` says a store's changes don't change what the step
   /// writes, so it's only on an `ADD` of a `store://` path or a mount whose source is a
   /// store.
-  /// docs/wrappfile/instructions.md § "ADD", § "RUN"
+  /// docs/wrapp/instructions.md § "ADD", § "RUN"
   /// docs/cli.md § "What it checks"
   mutating func checkRebuildFlags(
     _ keyword: String, _ use: InstructionUse, at location: SourceLocation
@@ -79,7 +79,7 @@ extension Planning {
   }
 
   /// `APP --store`: each a store the target can see, never a session store, and only
-  /// with `--executable` (docs/wrappfile/instructions.md § "APP"). Each is recorded as used.
+  /// with `--executable` (docs/wrapp/instructions.md § "APP"). Each is recorded as used.
   mutating func checkAppStores(_ use: InstructionUse, at location: SourceLocation) {
     let named = use.options.filter { $0.name == "store" }.compactMap { $0.value?.stringValue }
     guard !named.isEmpty else { return }
@@ -120,7 +120,7 @@ extension Planning {
 }
 
 extension Planning {
-  /// docs/wrappfile/stores.md § "A returned store" - a `RETURN STORE` must give `--key`,
+  /// docs/wrapp/stores.md § "A returned store" - a `RETURN STORE` must give `--key`,
   /// and one without fails `lint` wherever it is, its instruction used or not.
   mutating func checkReturnedStoreKeys() {
     func walk(_ nodes: [BoundNode]) {

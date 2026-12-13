@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"What ends them\" - a process can't outlive its stage: a stage built FROM it starts from its layers, and a layer never has one alive"
+    "docs/wrapp/processes-and-mounts.md § \"What ends them\" - a process can't outlive its stage: a stage built FROM it starts from its layers, and a layer never has one alive"
   ],
   "about": "An unnamed process started in a stage is stopped at that stage's end, before a stage built FROM it runs: there its SIGTERM is recorded, and its file no longer grows.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

@@ -10,7 +10,7 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo full"]}],
-          "at": {"file": "Wrappfile", "line": 4, "column": 3}
+          "at": {"file": "app.wap", "line": 4, "column": 3}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

@@ -15,8 +15,8 @@ struct LaunchTypeMount: Sendable {
 // A mount of a registered type in a launch: its place steps run at its `MOUNT`, or
 // before its `RUN`, and its remove steps at its `UNMOUNT`, after its `RUN`, or at the
 // launch's end, whatever happened; what its place steps set aside is put back after.
-// - docs/wrappfile/instructions.md § "The block form"
-// - docs/wrappfile/instructions.md § "MOUNT"
+// - docs/wrapp/instructions.md § "The block form"
+// - docs/wrapp/instructions.md § "MOUNT"
 // - docs/extensions/executable-handlers.md § "Mount types"
 // - docs/extensions/extension-protocol.md § "`set-aside`: moving a target's contents aside"
 extension LaunchSession {

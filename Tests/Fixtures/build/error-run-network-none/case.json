@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RUN\"",
+    "docs/wrapp/instructions.md § \"RUN\"",
     "docs/isolation.md § \"RUN's sandbox\""
   ],
   "about": "Without --network=default, a RUN may not reach the network, so a request fails the step.",

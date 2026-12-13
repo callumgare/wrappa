@@ -1,5 +1,5 @@
 {
-  "cites": ["docs/wrappfile/instructions.md § \"ADD\""],
+  "cites": ["docs/wrapp/instructions.md § \"ADD\""],
   "about": "A download's name is the last segment of its URL's path, percent-decoded.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": [], "allow-net-reqs": [], "inputs": {}},

@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "handler-cycle", "at": {"file": "Wrappfile", "line": 4}}], "message-contains": ["ping://a.txt", "pong://a.txt"]}
+{"code": "problems", "problems": [{"check": "handler-cycle", "at": {"file": "app.wap", "line": 4}}], "message-contains": ["ping://a.txt", "pong://a.txt"]}

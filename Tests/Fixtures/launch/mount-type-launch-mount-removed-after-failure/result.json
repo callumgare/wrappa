@@ -1,5 +1,5 @@
 {
-  "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "RUN at Wrappfile:8"}}], "$only": {"kind": "error-shown"}}],
+  "ui": [{"$inOrder": [{"kind": "error-shown", "message": {"$matches": "RUN at app.wap:8"}}], "$only": {"kind": "error-shown"}}],
   "files": {
     "$HOME/seen.txt": {"type": "file", "contents": "placed\n"},
     "$HOME/removed.txt": {"type": "file", "contents": "removed\n"},

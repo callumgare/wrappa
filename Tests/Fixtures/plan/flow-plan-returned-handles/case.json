@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"RETURN\" - it has two forms: RETURN <handle>, one the body made and named; or RETURN <a node that makes one>, with its name left out wherever it would be",
-    "docs/wrappfile/blocks-and-scope.md § \"Returning a handle\" - a returned handle's name in the body is the body's own, lexically; only the caller's AS name is declared in the using stage, so an instruction whose only declaration is what it returns can be used any number of times in one stage",
-    "docs/wrappfile/instructions.md § \"REGISTER INSTRUCTION\" - AS names the handle it returns"
+    "docs/wrapp/instructions.md § \"RETURN\" - it has two forms: RETURN <handle>, one the body made and named; or RETURN <a node that makes one>, with its name left out wherever it would be",
+    "docs/wrapp/blocks-and-scope.md § \"Returning a handle\" - a returned handle's name in the body is the body's own, lexically; only the caller's AS name is declared in the using stage, so an instruction whose only declaration is what it returns can be used any number of times in one stage",
+    "docs/wrapp/instructions.md § \"REGISTER INSTRUCTION\" - AS names the handle it returns"
   ],
   "about": "A process returned by its body's name, used twice under two AS names; one returned by RETURN START; a mount by RETURN MOUNT; and a signal by RETURN SIGNAL, armed by its AS name: each is its caller's to name, STOP, UNMOUNT or arm, and none is left alive.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

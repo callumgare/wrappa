@@ -1,6 +1,6 @@
 import WrappaExtensionKit
 
-/// `APP`: says what the app is (docs/wrappfile/instructions.md § "APP"). A record, not a
+/// `APP`: says what the app is (docs/wrapp/instructions.md § "APP"). A record, not a
 /// step: the plan keeps what it says, and the build writes it into the app.
 public struct App: WrappaInstruction {
   public static let keyword = "APP"
@@ -11,7 +11,7 @@ public struct App: WrappaInstruction {
   @Option(name: "icon", kind: .text(.anyPath)) var icon: String?
   @Option(name: "icon-checksum", kind: .text(.checksum)) var iconChecksum: String?
   @Option(name: "entitlement", repeating: .text) var entitlements: [String]
-  @Option(name: "executable", kind: .text(.wrappRelativePath)) var executable: String?
+  @Option(name: "executable", kind: .text(.appRelativePath)) var executable: String?
   @Option(name: "store", repeating: .handle(.store)) var stores: [String]
 
   public init() {}
@@ -20,7 +20,7 @@ public struct App: WrappaInstruction {
     guard let core = step as? any CoreStepContext else {
       throw step.refuse("APP is wrappa's own")
     }
-    // docs/wrappfile/instructions.md § "APP" - a path in the app's MacOS/, as macOS looks
+    // docs/wrapp/instructions.md § "APP" - a path in the app's MacOS/, as macOS looks
     // for a bundle's executable only there: checked once `.` and `..` are taken out, so
     // `MacOS/../Resources/x` isn't.
     var program: String?
@@ -39,7 +39,7 @@ public struct App: WrappaInstruction {
       throw step.refuse("wrappa can't be an app's id")
     }
     // An icon outside the app is read only if it's allowed, as an ADD's source is
-    // (docs/wrappfile/instructions.md § "APP").
+    // (docs/wrapp/instructions.md § "APP").
     if let icon, icon.hasPrefix("/") {
       _ = try await step.fsAccess(icon, checksum: iconChecksum)
     }

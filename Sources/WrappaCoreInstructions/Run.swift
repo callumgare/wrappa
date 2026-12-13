@@ -1,7 +1,7 @@
 import Foundation
 import WrappaExtensionKit
 
-/// `RUN`: runs a shell command, sandboxed (docs/wrappfile/instructions.md § "RUN"). A
+/// `RUN`: runs a shell command, sandboxed (docs/wrapp/instructions.md § "RUN"). A
 /// command runner's options are its signature's, planned by the planner.
 public struct Run: WrappaInstruction {
   public static let keyword = "RUN"
@@ -31,7 +31,7 @@ public struct Run: WrappaInstruction {
     if network == "default" {
       try await core.networkAccess()
     }
-    // docs/wrappfile/instructions.md § "RUN" - `--mount`: placed before the shell starts
+    // docs/wrapp/instructions.md § "RUN" - `--mount`: placed before the shell starts
     // and removed after, whatever happens.
     let specs = try mounts.map { try Mount.spec($0, core) }
     for spec in specs { try await core.checkMount(spec) }
@@ -57,7 +57,7 @@ public struct Run: WrappaInstruction {
   }
 
   /// A step's environment: its `PATH`, its own `HOME` and `TMPDIR`, and nothing of the
-  /// builder's (docs/wrappfile/instructions.md § "RUN").
+  /// builder's (docs/wrapp/instructions.md § "RUN").
   static func environment(_ core: any CoreStepContext, path: [String]) throws -> [String: String] {
     let temporary = try core.temporaryFolder().path(percentEncoded: false)
     return [

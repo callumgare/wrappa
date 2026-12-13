@@ -8,7 +8,7 @@ struct ScopeCheck {
   var timelines: [Int: [NameTable]] = [:]
   var stageEnds: [StageKey: NameTable] = [:]
   var visiting: Set<StageKey> = []
-  /// For each of the built Wrappfile's stages its top level needs, the top-level node
+  /// For each of the built `.wap` file's stages its top level needs, the top-level node
   /// that first needs it, directly or through others: it sees the top level above it.
   var cuts: [StageKey: Int] = [:]
   /// What each module brings to a `USE` of it.
@@ -42,9 +42,9 @@ struct ScopeCheck {
 // used, and nothing reads what's declared below it, whether or not a target is given).
 // Values are worked out along the run order (Planning+Stages); this checks names only.
 //
-// - docs/wrappfile/blocks-and-scope.md § "Inherited scope"
-// - docs/wrappfile/blocks-and-scope.md § "Finding a name"
-// - docs/wrappfile/blocks-and-scope.md § "The top level"
+// - docs/wrapp/blocks-and-scope.md § "Inherited scope"
+// - docs/wrapp/blocks-and-scope.md § "Finding a name"
+// - docs/wrapp/blocks-and-scope.md § "The top level"
 // - docs/modules/overview.md § "Importing"
 extension Planning {
   /// Checks the names of every file read, and every stage in it.
@@ -97,7 +97,7 @@ extension Planning {
     return names
   }
 
-  /// The built Wrappfile's stages its top level needs, each with the first top-level node
+  /// The built `.wap` file's stages its top level needs, each with the first top-level node
   /// that needs it, through `ADD stage://` and what the stages it adds from need in turn
   /// (docs/execution-model.md § "Without one" - a stage it needs runs at the step that
   /// needs it).
@@ -117,7 +117,7 @@ extension Planning {
 
   /// What a stage has at its end, checking its body (once): what it's built `FROM`, the
   /// top level as it stands where it runs, and its own declarations
-  /// (docs/wrappfile/blocks-and-scope.md § "Inherited scope").
+  /// (docs/wrapp/blocks-and-scope.md § "Inherited scope").
   mutating func stageEndNames(_ key: StageKey) -> NameTable {
     if let known = checked.stageEnds[key] { return known }
     guard let info = graph.stages[key], !checked.visiting.contains(key) else { return [:] }
@@ -240,7 +240,7 @@ extension Planning {
     case "LAUNCH" where syntax.body != nil:
       // A launch starts from the build's end, and keeps what it declares to itself: it's
       // checked when the target is planned, from its end
-      // (docs/wrappfile/blocks-and-scope.md § "In a `LAUNCH` block").
+      // (docs/wrapp/blocks-and-scope.md § "In a `LAUNCH` block").
       return
     case "SIGNAL":
       checkReads(syntax, file: file, names: names, params: params)
@@ -252,7 +252,7 @@ extension Planning {
         what: "the instruction \(name.uppercased())")
       // What the body reads comes from where it's defined, and its own declarations are
       // made in the stage using it.
-      // docs/wrappfile/blocks-and-scope.md § "In a `REGISTER` block"
+      // docs/wrapp/blocks-and-scope.md § "In a `REGISTER` block"
       var inner = names
       let own = Set(
         (syntax.body ?? []).prefix { $0.keyword.uppercased() == "PARAM" }
@@ -322,7 +322,7 @@ extension Planning {
         }
       }
       // Each branch starts from what's above it; after the IF, what any branch declared
-      // is there (docs/wrappfile/blocks-and-scope.md § "In an `IF`").
+      // is there (docs/wrapp/blocks-and-scope.md § "In an `IF`").
       var after = names
       for body in [node.body ?? []] + node.branches {
         var branch = names
@@ -335,7 +335,7 @@ extension Planning {
       if let list = syntax.expression { checkReads(list, names: names, params: params) }
       var inner = names
       if let name = syntax.firstPlainWord?.literal {
-        // docs/wrappfile/blocks-and-scope.md § "In a `FOR`" - its name is a CONST's, lexically.
+        // docs/wrapp/blocks-and-scope.md § "In a `FOR`" - its name is a CONST's, lexically.
         declare(
           NameKey.value([], "const", name), file: file, at: syntax.location, names: &inner,
           what: "const.\(name)")
@@ -381,7 +381,7 @@ extension Planning {
     {
       problems.append(undeclaredStage(stage, at: source.location))
     }
-    // docs/wrappfile/blocks-and-scope.md § "The top level" - lint warns about a module's
+    // docs/wrapp/blocks-and-scope.md § "The top level" - lint warns about a module's
     // top-level steps, which never run.
     if moduleTopLevel && Self.treeKeywords.contains(keyword.name) {
       warnings.append(

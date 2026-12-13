@@ -4,7 +4,7 @@ import WrappaExtensionKit
 
 /// What a watcher found on one read: each trigger's data, its fields as found (a regex
 /// group's text, a file's path, a folder's size, an exit code)
-/// (docs/wrappfile/states-and-signals.md § "A trigger's data").
+/// (docs/wrapp/states-and-signals.md § "A trigger's data").
 package typealias Found = [String: JSONFound]
 
 /// A field's value as a watcher finds it, before its `FIELD` converts it.
@@ -16,7 +16,7 @@ package enum JSONFound: Sendable, Hashable {
 }
 
 /// One of wrappa's own watchables, read each time it's polled: what it found since the
-/// last read (docs/wrappfile/states-and-signals.md § "Signals"). Each read is quick and
+/// last read (docs/wrapp/states-and-signals.md § "Signals"). Each read is quick and
 /// bounded: a file's new lines, a folder's size, a process list.
 package protocol WatcherProbe: Sendable {
   /// Reads what's new; `final` is the last read, after the process it watches has ended,
@@ -24,7 +24,7 @@ package protocol WatcherProbe: Sendable {
   mutating func read(now: Date, final: Bool) -> [Found]
   /// Watches the same path in a tree cloned from the one it watched, keeping what it has
   /// found so far: a signal with no parameters is one signal in every stage built `FROM`
-  /// its own (docs/wrappfile/states-and-signals.md § "Arming a signal").
+  /// its own (docs/wrapp/states-and-signals.md § "Arming a signal").
   mutating func rebase(from old: URL, to new: URL)
   /// It's disarmed: a registered watchable's watch is sent `unwatch`.
   func disarmed()
@@ -215,7 +215,7 @@ package struct ProcessProbe: WatcherProbe {
 }
 
 /// A process a step started, for what watches it and reads its fields
-/// (docs/wrappfile/states-and-signals.md § "Watching a process").
+/// (docs/wrapp/states-and-signals.md § "Watching a process").
 package struct MonitoredProcess: Sendable {
   /// Its `AS` name, for a `START`'s.
   package var name: String?
@@ -265,7 +265,7 @@ package struct MonitoredProcess: Sendable {
 
 /// How a step whose process a signal can end ended: `--done-when`'s signal, which
 /// succeeds, or `--fail-when`'s, which fails it
-/// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+/// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
 package enum StepEnding: Sendable, Hashable {
   case done(String)
   case failed(String)
@@ -285,7 +285,7 @@ package struct EndedBySignal: Error, CustomStringConvertible {
 /// What a step's processes tell the build's signals, and wait for from them: a process
 /// started (which a watcher may watch, or a value read from), a step's `--fail-when` or
 /// `--done-when` signal triggering, a `START`'s `--ready-when`
-/// (docs/wrappfile/states-and-signals.md § "Arming a signal").
+/// (docs/wrapp/states-and-signals.md § "Arming a signal").
 package protocol StepSignals: Sendable {
   /// Whether the step's own process's output is written to files, for a watcher reading
   /// `${param.<name>.output}`.

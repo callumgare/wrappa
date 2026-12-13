@@ -36,7 +36,7 @@
               "key": {"$any": true}
             }
           ],
-          "at": {"file": "Wrappfile", "line": 3}
+          "at": {"file": "app.wap", "line": 3}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

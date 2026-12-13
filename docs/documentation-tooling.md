@@ -19,8 +19,8 @@ docs under `docs/` (though some of those are also published; see
    break visibly when the code it describes changes.
 3. **CLI reference**, generated from the command definitions, so a new flag
    can't go undocumented.
-4. **Language and concept docs**: the Wrappfile reference, the app runtime, the
-   checks and the principles. These are for Wrappfile authors, who may never
+4. **Language and concept docs**: the Wrapp reference, the app runtime, the
+   checks and the principles. These are for `.wap` file authors, who may never
    read Swift.
 5. **One website** that holds all of these, with search.
 6. **Automatic freshness**: CI fails when the docs and the code disagree, rather
@@ -50,7 +50,7 @@ docs under `docs/` (though some of those are also published; see
 
 | Option | Fit |
 | --- | --- |
-| **DocC alone** (everything as DocC articles) | One toolchain, all Swift. But DocC has no full-text search, and its navigation is shaped around symbols. Package-level landing pages in combined mode were still limited. Wrappfile authors would be reading docs dressed as Swift API. |
+| **DocC alone** (everything as DocC articles) | One toolchain, all Swift. But DocC has no full-text search, and its navigation is shaped around symbols. Package-level landing pages in combined mode were still limited. `.wap` file authors would be reading docs dressed as Swift API. |
 | **Astro Starlight** | Markdown-first documentation framework: sidebar from file layout, built-in full-text search (Pagefind), dark mode, versioning through plugins, and accessible output. Content is plain Markdown/MDX, so `docs/*.md` can be pulled in as-is. Needs Node in CI. |
 | VitePress | Similar fit and lighter. Local search via MiniSearch. Slightly less structure for large reference sections. |
 | MkDocs Material | Strong, but it's a Python toolchain, and the project has moved to maintenance in favour of a successor. Not a good time to adopt it. |
@@ -64,12 +64,12 @@ docs under `docs/` (though some of those are also published; see
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
 | Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s), *Writing an engine* (if Second Chance's engines come back) | `Sources/<Target>/<Target>.docc/` |
 | CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
-| Wrappfile reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
+| Wrapp reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
 | Hosting | **Cloudflare**, deployed with the `cf` CLI (`cf build`, `cf deploy`) to **`wrappa.cals.cafe`** (decided 2026-12-11, Callum) | `website/` |
 
 Why this split: the API reference and the article text that names symbols stay
-in DocC, where a renamed type breaks the build. Everything a Wrappfile author
+in DocC, where a renamed type breaks the build. Everything a `.wap` file author
 reads goes on a site built for reading, with search. Anything enumerable
 (commands, flags) is generated, never typed twice.
 
@@ -91,10 +91,10 @@ and any failure fails the pull request:
   during the site build, so they can't be stale.
 - **Spec–parser agreement tests**: a test lists the instructions and flags the
   parser accepts and checks that each has a section in
-  [wrappfile/instructions.md](wrappfile/instructions.md), and the reverse
+  [wrapp/instructions.md](wrapp/instructions.md), and the reverse
   (`KeywordTableTests`, `SpecAgreementTests`): each keyword's options are in
   its section (a kind's companions, `--of` and the rest, in
-  [wrappfile/types.md](wrappfile/types.md)), and each option a section's
+  [wrapp/types.md](wrapp/types.md)), and each option a section's
   synopsis gives is one the parser takes. A similar test compares
   `--help` with [cli.md](cli.md), both ways (`CLIDocAgreementTests`, in the
   `cli/` package). Second Chance's grammar test
@@ -105,7 +105,7 @@ and any failure fails the pull request:
 - **Doc examples are tested**: every fenced `dockerfile` block in `docs/*.md` is
   extracted and run through the parser (`DocExampleTests`). A block marked `<!-- lint-clean -->`
   must also lint clean. DocC snippets are compiled with the package. A
-  synopsis (`REGISTER <extension point> [<options>]…`) isn't a Wrappfile, so
+  synopsis (`REGISTER <extension point> [<options>]…`) isn't a `.wap` file, so
   it's fenced as `text`.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
@@ -123,7 +123,7 @@ and any failure fails the pull request:
   55%, `WineKit` 90%, `WineHostKit` 13%; `RosettaKit`, `WrappaWine` and
   `WrappaRosetta` 100%). Reaching it is a pass of `///` comments over the
   public API.
-- **Few doc examples lint clean alone**: most are part of a Wrappfile (a
+- **Few doc examples lint clean alone**: most are part of a `.wap` file (a
   line of `ON`, a stage that needs a module), so only whole ones are marked.
 - **There are no DocC snippets** (`Snippets/*.swift`) yet, nor man pages
   from `generate-manual`, which are for releases.
@@ -133,12 +133,12 @@ and any failure fails the pull request:
 Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
 via `AGENTS.md`) and the website. To keep it in one place:
 
-- `docs/wrappfile/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
+- `docs/wrapp/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
   `docs/app-runtime.md`, `docs/cli.md`, `docs/swift-api.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md` and
   `docs/second-chance.md` are published on the site (the core modules'
-  pages since M7, 2026-12-12, as a Wrappfile author using them reads them).
+  pages since M7, 2026-12-12, as a `.wap` file author using them reads them).
   The site build copies them into Starlight's content folder, each page's
   title its `# ` heading, and rewrites relative links between them. A link
   to anything else in the repository is made a link to it in the

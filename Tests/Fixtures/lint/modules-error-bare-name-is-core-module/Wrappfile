@@ -1,4 +1,0 @@
-USE modules/tools.wrappfile
-APP --default-id=com.example.hello
-RUN echo hi
-LAUNCH /usr/bin/true

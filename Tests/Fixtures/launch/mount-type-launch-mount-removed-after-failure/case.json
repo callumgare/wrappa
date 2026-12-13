@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed, newest first: when a step fails too, as a build's failed step stops what's alive",
+    "docs/wrapp/processes-and-mounts.md § \"In a `LAUNCH` block\" - what's alive when the launch ends is stopped or removed, newest first: when a step fails too, as a build's failed step stops what's alive",
     "docs/extensions/extension-points.md § \"REGISTER MOUNT-TYPE\" - its remove steps run whatever happens, as any mount's removal does",
     "docs/extensions/extension-protocol.md § \"Mount types\" - remove's steps run wherever wrappa removes what's in place, whatever happened"
   ],

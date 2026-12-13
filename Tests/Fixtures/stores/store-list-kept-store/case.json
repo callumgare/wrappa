@@ -2,7 +2,7 @@
   "cites": [
     "docs/cli.md § \"wrappa store\" - list shows the kept and cache stores, each by its store key, with its retention, its sharing, its size, and whether its lock is held; --format json prints them as one JSON document, every field always present",
     "docs/cli.md § \"wrappa store\" - app is null for a store shared by key; lock is null for a store without one",
-    "docs/wrappfile/stores.md § \"Where each lives\" - wrappa store list reads the index, then those apps' stores/"
+    "docs/wrapp/stores.md § \"Where each lives\" - wrappa store list reads the index, then those apps' stores/"
   ],
   "about": "wrappa store list --format json lists a kept store of an app in the index, by its key, with its app, its path (the store's folder) and no lock, as it has none.",
   "mac": {"arch": "arm64", "macos": "15.4"},

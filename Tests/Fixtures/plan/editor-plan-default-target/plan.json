@@ -18,7 +18,7 @@
               "statements": [{"execute": {"prefix": "SharedSupport/prefix", "set": "drift.mode=fast"}}]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 4}
+          "at": {"file": "app.wap", "line": 4}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

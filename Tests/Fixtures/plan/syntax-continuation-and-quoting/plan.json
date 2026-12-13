@@ -8,7 +8,7 @@
           "keyword": "ADD",
           "options": [{"name": "chmod"}],
           "arguments": ["$CASE_DIR/my file.sh", "MacOS/hello"],
-          "at": {"file": "Wrappfile", "line": 3, "column": 1}
+          "at": {"file": "app.wap", "line": 3, "column": 1}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

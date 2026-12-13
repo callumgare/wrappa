@@ -21,7 +21,7 @@ import Foundation
 /// test runner, whose children are other tests'.
 ///
 /// See docs/implementation-notes.md § "The launcher's windows" (the responsible pid,
-/// agreed) and docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes" (a fully
+/// agreed) and docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes" (a fully
 /// detached process may be missed).
 package struct LaunchProcesses: Sendable {
   /// The variable each process the launch starts is given, naming the launch and its

@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/paths.md § \"`store://`\" - store://saves is the store's folder: the contents/ of its folder on disk, never its lock or store.json",
+    "docs/wrapp/paths.md § \"`store://`\" - store://saves is the store's folder: the contents/ of its folder on disk, never its lock or store.json",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "In a LAUNCH block, a store:// path known when planned whose .. leaves its store's folder is a lint error: EDIT's target (launch-edit-outside-stores) and a watched path (wrong-kind), each at its line.",

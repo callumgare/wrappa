@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it, but a STAGE and a step at the top level with a target, skipped there as there's no tree",
-    "docs/wrappfile/states-and-signals.md § \"The builder's events\" - a TRIGGER's trigger event follows its statement-finished",
+    "docs/wrapp/states-and-signals.md § \"The builder's events\" - every statement the run order reaches is reported, where it reaches it, but a STAGE and a step at the top level with a target, skipped there as there's no tree",
+    "docs/wrapp/states-and-signals.md § \"The builder's events\" - a TRIGGER's trigger event follows its statement-finished",
     "docs/execution-model.md § \"With a target\" - the top level runs first, without a tree"
   ],
   "about": "With a target, the top level's statements are reported first, its RUN not at all; a stage's statement stays in that stage when another stage is built in the middle of it; a TRIGGER's trigger follows its own events.",

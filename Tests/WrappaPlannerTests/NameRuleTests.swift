@@ -3,10 +3,10 @@ import WrappaSyntax
 
 @testable import WrappaPlanner
 
-/// docs/wrappfile/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
+/// docs/wrapp/syntax.md § "Names' rules" - a letter in a name is an ASCII one.
 @Suite struct NameRuleTests {
   private func badNames(_ text: String) -> [Int] {
-    let tree = Parser.parse(text, file: "Wrappfile", signatures: Signatures())
+    let tree = Parser.parse(text, file: "app.wap", signatures: Signatures())
     return Binder.bind(tree).problems.filter { $0.check == "bad-name" }
       .compactMap { $0.location?.line }
   }

@@ -1,8 +1,8 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\" - it runs after the whole build, so it starts from the build's end: each state at its value there, not at the LAUNCH line",
+    "docs/wrapp/instructions.md § \"The block form\" - it runs after the whole build, so it starts from the build's end: each state at its value there, not at the LAUNCH line",
     "docs/building/planning.md § \"Its schema\" - a block's states hold each state the target has at the build's end, with its value there, which the launch starts from",
-    "docs/wrappfile/instructions.md § \"SET\" - a new value for a STATE, for the rest of a launch"
+    "docs/wrapp/instructions.md § \"SET\" - a new value for a STATE, for the rest of a launch"
   ],
   "about": "A launch reads a state at its value at the build's end (b, set after the LAUNCH line), then SETs it, and the next step reads the new value.",
   "mac": {"arch": "arm64", "macos": "15.4"},

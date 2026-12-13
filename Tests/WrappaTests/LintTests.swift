@@ -3,15 +3,15 @@ import Testing
 
 @testable import Wrappa
 
-/// Lints a Wrappfile of the given text, its problems as `check@line`.
+/// Lints a `.wap` file of the given text, its problems as `check@line`.
 private func lint(_ text: String) async throws -> [String] {
   let folder = try temporaryFolder("lint")
   defer { try? FileManager.default.removeItem(at: folder) }
-  let file = folder.appending(path: "Wrappfile")
+  let file = folder.appending(path: "app.wap")
   try withAStep(text).write(to: file, atomically: true, encoding: .utf8)
   var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
   configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
-  var request = BuildRequest(wrappfile: file)
+  var request = BuildRequest(file: file)
   request.access.paths = [folder]
   let report = try await Wrappa(configuration: configuration).lint(request)
   return report.problems.map { "\($0.check)@\($0.location?.line ?? 0)" }
@@ -43,7 +43,7 @@ private func lint(_ text: String) async throws -> [String] {
   @Test func aRunMountWhileAProcessIsAliveIsWarnedOf() async throws {
     let folder = try temporaryFolder("lint")
     defer { try? FileManager.default.removeItem(at: folder) }
-    let file = folder.appending(path: "Wrappfile")
+    let file = folder.appending(path: "app.wap")
     try """
     APP --default-id=com.example.lint
     START /bin/sleep 5 AS server
@@ -54,7 +54,7 @@ private func lint(_ text: String) async throws -> [String] {
     """.write(to: file, atomically: true, encoding: .utf8)
     var configuration = Configuration(caches: .isolated(at: folder.appending(path: "caches")))
     configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
-    let report = try await Wrappa(configuration: configuration).lint(BuildRequest(wrappfile: file))
+    let report = try await Wrappa(configuration: configuration).lint(BuildRequest(file: file))
     #expect(
       report.warnings.filter { $0.check == "run-mount-while-alive" }.map { $0.location?.line }
         == [3])

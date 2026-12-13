@@ -1,10 +1,10 @@
 {
   "cites": [
     "docs/modules/overview.md § \"Its name\"",
-    "docs/wrappfile/syntax.md § \"Names' rules\" - a module's name follows the rule for stage names, and can't be app",
+    "docs/wrapp/syntax.md § \"Names' rules\" - a module's name follows the rule for stage names, and can't be app",
     "docs/cli.md § \"What it checks\" - every module's name is one it may have, and no two of a file's are the same"
   ],
-  "about": "A module can't be named app, a file named just Wrappfile must be given a name with AS, and two imports of one file can't have the same name.",
+  "about": "A module can't be named app, a file whose name makes no module name (2d.wap, starting with a digit) must be given a name with AS, and two imports of one file can't have the same name.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
   "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
 }

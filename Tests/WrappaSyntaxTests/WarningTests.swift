@@ -5,7 +5,7 @@ import WrappaSyntax
 ///
 /// @see docs/cli.md § "What it checks"
 @Suite struct WarningTests {
-  /// @see docs/wrappfile/syntax.md § "Words and quoting"
+  /// @see docs/wrapp/syntax.md § "Words and quoting"
   @Test func aBackslashEndingAWordWarns() {
     let tree = parse(#"ADD setup.exe C:\Games\Drift\"#)
     #expect(tree.problems == [])
@@ -15,7 +15,7 @@ import WrappaSyntax
     #expect(parse(#"ADD a "C:\Games\""#).warnings == [])
   }
 
-  /// @see docs/wrappfile/syntax.md § "A raw command"
+  /// @see docs/wrapp/syntax.md § "A raw command"
   @Test func aLowerCaseAsEndingARawCommandWarns() {
     let tree = parse("START say Save as draft")
     #expect(tree.nodes.first?.asName?.text == "draft")
@@ -26,7 +26,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/blocks-and-scope.md § "Plain blocks"
+/// @see docs/wrapp/blocks-and-scope.md § "Plain blocks"
 @Suite struct ClosingLineTests {
   @Test func elseIfAfterATryClosesNothing() {
     let tree = parse("TRY\n  ADD a\nELSE IF x\n  ADD b\nEND")
@@ -43,7 +43,7 @@ import WrappaSyntax
   }
 }
 
-/// @see docs/wrappfile/syntax.md § "After `=`" - a FOR's list is an expression
+/// @see docs/wrapp/syntax.md § "After `=`" - a FOR's list is an expression
 @Test func aForsNameAndInComeBeforeItsList() {
   let tree = parse("FOR size IN [640, 800]\nEND")
   #expect(tree.problems == [])

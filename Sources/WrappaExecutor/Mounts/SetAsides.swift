@@ -5,7 +5,7 @@ import WrappaExtensionKit
 /// Where a launch records what it set aside, so a launch a crash ended has it put back by
 /// the next: a store's `set-asides/` folder, beside its `contents/`, and the launch's
 /// session folder, whose `session.lock` says whether the launch that wrote an entry is
-/// still running (docs/wrappfile/stores.md § "Where each lives").
+/// still running (docs/wrapp/stores.md § "Where each lives").
 package struct SetAsideJournal: Sendable {
   /// The store's `set-asides/` folder.
   package var folder: URL
@@ -159,7 +159,7 @@ package actor SetAsides {
   /// removed, and its entry is kept. What was done and what failed, each a line for the
   /// launch's log.
   ///
-  /// docs/wrappfile/stores.md § "Where each lives" - a record is claimed before it's acted
+  /// docs/wrapp/stores.md § "Where each lives" - a record is claimed before it's acted
   /// on, as two launches of a store without `--exclusive` may recover it at once: renamed
   /// to a name of this process's, which only one of them can do. A claim whose process
   /// has ended (a crash during recovery) is claimed again.

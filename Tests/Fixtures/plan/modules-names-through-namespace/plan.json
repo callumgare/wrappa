@@ -24,7 +24,7 @@
               ]
             }
           ],
-          "at": {"file": "Wrappfile", "line": 5}
+          "at": {"file": "app.wap", "line": 5}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

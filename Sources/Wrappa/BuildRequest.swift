@@ -5,22 +5,22 @@ import WrappaExtensionKit
 /// A build, described: every flag of `wrappa build`, by name. `lint` and `plan` take the
 /// same value and read what they need (docs/swift-api.md § "Describing a build").
 public struct BuildRequest: Sendable {
-  /// The Wrappfile.
-  public var wrappfile: URL
+  /// The `.wap` file.
+  public var file: URL
   /// The stage to build; `nil` for the default build.
   public var target: String?
   /// The inputs' values, by name.
   public var inputs: [String: InputValue]
   /// What the build may reach outside the app.
   public var access: Access
-  /// The caller's id and icon for the app, over the Wrappfile's.
+  /// The caller's id and icon for the app, over the `.wap` file's.
   public var app: AppOverride
   public var signing: Signing
   /// Where the app goes, and what may be there; without one, the app is left staged.
   public var destination: Destination?
   /// How long a step waits for a store's lock another build or app holds before the
   /// build fails (`--lock-wait`); 30 minutes by default
-  /// (docs/wrappfile/stores.md § "Stores").
+  /// (docs/wrapp/stores.md § "Stores").
   public var lockWait: Duration = .seconds(30 * 60)
   /// Whether each line a step or started process writes is an `output` event; false
   /// leaves output out of the events (docs/swift-api.md § "Building").
@@ -35,13 +35,13 @@ public struct BuildRequest: Sendable {
   }
 
   /// A length of time as `--lock-wait` takes it, in Docker's format (`30s`, `1h30m`), or
-  /// nil for text that isn't one (docs/wrappfile/types.md § "Text with a meaning").
+  /// nil for text that isn't one (docs/wrapp/types.md § "Text with a meaning").
   public static func duration(_ text: String) -> Duration? {
     DurationText.seconds(text).map { .milliseconds(Int64(($0 * 1000).rounded())) }
   }
 
-  public init(wrappfile: URL) {
-    self.wrappfile = wrappfile
+  public init(file: URL) {
+    self.file = file
     target = nil
     inputs = [:]
     access = Access()
@@ -50,7 +50,7 @@ public struct BuildRequest: Sendable {
     destination = nil
   }
 
-  /// An input's value (docs/wrappfile/input.md).
+  /// An input's value (docs/wrapp/input.md).
   public enum InputValue: Sendable, Hashable, ExpressibleByStringLiteral {
     case text(String)
     case value(JSONValue)
@@ -75,8 +75,8 @@ public struct BuildRequest: Sendable {
     }
   }
 
-  /// The caller's own id and icon for the app, which win over the Wrappfile's
-  /// (docs/wrappfile/instructions.md § "APP").
+  /// The caller's own id and icon for the app, which win over the `.wap` file's
+  /// (docs/wrapp/instructions.md § "APP").
   public struct AppOverride: Sendable, Hashable {
     public var id: String?
     /// An `.icns` anywhere on the Mac, allowed by being given.
@@ -122,14 +122,14 @@ public struct BuildRequest: Sendable {
 // given there: wrappa's own kebab-case names, a URL as its text, `lockWait` in seconds.
 extension BuildRequest: Codable {
   enum CodingKeys: String, CodingKey {
-    case wrappfile, target, inputs, access, app, signing, destination, cache
+    case file, target, inputs, access, app, signing, destination, cache
     case lockWait = "lock-wait"
     case outputEvents = "output-events"
   }
 
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
-    self.init(wrappfile: try container.decode(URL.self, forKey: .wrappfile))
+    self.init(file: try container.decode(URL.self, forKey: .file))
     target = try container.decodeIfPresent(String.self, forKey: .target)
     inputs = try container.decodeIfPresent([String: InputValue].self, forKey: .inputs) ?? [:]
     access = try container.decodeIfPresent(Access.self, forKey: .access) ?? Access()
@@ -145,7 +145,7 @@ extension BuildRequest: Codable {
 
   public func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
-    try container.encode(wrappfile, forKey: .wrappfile)
+    try container.encode(file, forKey: .file)
     try container.encode(target, forKey: .target)
     try container.encode(inputs, forKey: .inputs)
     try container.encode(access, forKey: .access)

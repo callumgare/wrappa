@@ -2,7 +2,7 @@
   "cites": [
     "docs/modules/rosetta.md § \"ROSETTA::REQUIRE\" - unless it's there already, so any number of modules can require it"
   ],
-  "about": "A module's instruction and the Wrappfile both require Rosetta: both steps run, and the helper is in the app once.",
+  "about": "A module's instruction and the .wap file both require Rosetta: both steps run, and the helper is in the app once.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"
@@ -10,7 +10,7 @@
   "request": {
     "app-id": null,
     "allow-paths": [
-      "$CASE_DIR/engine.wrappfile"
+      "$CASE_DIR/engine.wap"
     ],
     "inputs": {},
     "core-modules": [

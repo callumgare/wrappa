@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "declared-in-branch-not-taken", "at": {"file": "Wrappfile", "line": 5}}]}
+{"code": "problems", "problems": [{"check": "declared-in-branch-not-taken", "at": {"file": "app.wap", "line": 5}}]}

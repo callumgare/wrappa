@@ -27,7 +27,7 @@ struct Module: WrappaRunnable {
 
     /// A module's param, `--<name>=<value>`, given before the tool's name; or `--<name>`
     /// bare, `true`, for one of kind `bool`, as `USE` takes it
-    /// (docs/wrappfile/types.md § "Booleans given bare"). The library reads it by the
+    /// (docs/wrapp/types.md § "Booleans given bare"). The library reads it by the
     /// param's kind, so one of another kind given bare is refused there.
     mutating func param(_ word: String) throws {
       let body = word.dropFirst(2)

@@ -2,7 +2,7 @@ import Foundation
 
 /// Runs a program to its end, contained: handing on each line it writes as it writes it,
 /// and, once it exits, waiting for what it left to end by itself, then stopping the rest
-/// (docs/wrappfile/processes-and-mounts.md § "A `RUN`'s processes").
+/// (docs/wrapp/processes-and-mounts.md § "A `RUN`'s processes").
 package enum ProgramRunner {
   /// Runs `executable` in `sandbox`, starting in `workingDirectory`, with exactly
   /// `environment`. Its marker and control files go in `containment`, a folder the step
@@ -28,7 +28,7 @@ package enum ProgramRunner {
       environment: environment, workingDirectory: workingDirectory, suspended: signals != nil,
       onOutput: onOutput)
     let ended = Flag()
-    // docs/wrappfile/processes-and-mounts.md § "Ending a process early" - its
+    // docs/wrapp/processes-and-mounts.md § "Ending a process early" - its
     // --fail-when or --done-when signal ends it.
     let endedBy = Locked<StepEnding?>(nil)
     let monitored = MonitoredProcess(
@@ -38,7 +38,7 @@ package enum ProgramRunner {
     var ending: Task<Void, Never>?
     if let signals {
       await signals.started(monitored)
-      // docs/wrappfile/states-and-signals.md § "Arming a signal" - what's armed with it,
+      // docs/wrapp/states-and-signals.md § "Arming a signal" - what's armed with it,
       // and the wait for its --fail-when or --done-when, are in place before it runs.
       process.resume()
       ending = Task {
@@ -67,10 +67,10 @@ package enum ProgramRunner {
       ? await container.stop() : await container.settle()
     if !left.isEmpty { onWarning(Container.leftMessage(left, of: "the step")) }
     await process.waitForOutput(SpawnedProcess.outputGrace)
-    // docs/wrappfile/states-and-signals.md § "Watching a process" - its watchers are
+    // docs/wrapp/states-and-signals.md § "Watching a process" - its watchers are
     // read a last time once it has exited, and a --fail-when or --done-when signal that
     // read finds ends the step as one found before it would have
-    // (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+    // (docs/wrapp/processes-and-mounts.md § "Ending a process early").
     await signals?.ended(monitored)
     ending?.cancel()
     await ending?.value

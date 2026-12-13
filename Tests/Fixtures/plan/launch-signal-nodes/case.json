@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"The block form\" - its body is the launch context: SET, ON, TRIGGER and the declarations CONST, STATE and SIGNAL among them",
-    "docs/wrappfile/instructions.md § \"ON\" - in a LAUNCH block, its body may hold anything the launch may run but an ON",
+    "docs/wrapp/instructions.md § \"The block form\" - its body is the launch context: SET, ON, TRIGGER and the declarations CONST, STATE and SIGNAL among them",
+    "docs/wrapp/instructions.md § \"ON\" - in a LAUNCH block, its body may hold anything the launch may run but an ON",
     "docs/building/planning.md § \"Its schema\" - body is a block's nodes; options are those written, in their order",
     "docs/building/planning.md § \"Its schema\" - a block's signals are the SIGNALs declared outside the launch that it names; [] with none"
   ],

@@ -8,9 +8,9 @@ import WrappaRuntime
 extension Builder {
   /// Builds the target's stage in the run order: what it's built `FROM` first, then its
   /// steps in order, a stage a step adds from (`ADD stage://`) built where that step is
-  /// reached (docs/wrappfile/states-and-signals.md § "The run order"). Each stage is built
+  /// reached (docs/wrapp/states-and-signals.md § "The run order"). Each stage is built
   /// in a tree of its own: empty, a clone of the stage it's built `FROM`, or a clone of the
-  /// folder it's built from (docs/wrappfile/instructions.md § "STAGE"), or the deepest
+  /// folder it's built from (docs/wrapp/instructions.md § "STAGE"), or the deepest
   /// layer it has kept, restored (docs/building/layers.md § "Build layers"). The last stage
   /// is the target, whose tree is the app's.
   func buildStages(work: URL, appName: String, appID: String) async throws -> (
@@ -19,9 +19,9 @@ extension Builder {
     guard let last = plan.stages.indices.last else {
       throw WrappaError(code: .stepFailed, summary: "the plan has no stage to build")
     }
-    // docs/wrappfile/processes-and-mounts.md § "What ends them" - a failed step, or a
+    // docs/wrapp/processes-and-mounts.md § "What ends them" - a failed step, or a
     // cancelled build, stops everything alive, newest first.
-    // docs/wrappfile/stores.md § "Where each lives" - the build's session stores are in
+    // docs/wrapp/stores.md § "Where each lives" - the build's session stores are in
     // its session's folder, removed when it ends.
     let roots = wrappa.configuration.roots
     let session = BuildSession(
@@ -49,13 +49,13 @@ extension Builder {
       // docs/building/layers.md § "Build layers" - the build's end layer, of the finished
       // tree, restores the whole build.
       let whole = try built.lease(built.keys.endLayer, cache: request.cache)
-      // docs/wrappfile/states-and-signals.md § "The builder's events" - with a target, the
+      // docs/wrapp/states-and-signals.md § "The builder's events" - with a target, the
       // top level's statements come first, as it runs first.
       if let top = plan.topLevel {
         await reach(top, bus: bus, built: built, place: StatementPlace(stage: nil, of: nil))
       }
       try await buildStage(last, run: run, built: built, whole: whole)
-      // docs/wrappfile/instructions.md § "APP" - an icon in another stage's tree
+      // docs/wrapp/instructions.md § "APP" - an icon in another stage's tree
       // (stage://…) is copied in after the last step, so that stage is built by then.
       if let icon = plan.app.icon, let (name, _) = StagePath.split(icon),
         let index = plan.stages.firstIndex(where: { $0.name == name })
@@ -77,7 +77,7 @@ extension Builder {
   }
 
   /// The build's signals: each named signal's trigger reported as the builder's event
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func makeBus() -> SignalBus {
     let onEvent = self.onEvent
     let buildID = self.buildID
@@ -113,7 +113,7 @@ extension Builder {
 
   /// Fails the build if its signals have, while no step was running: a `START`'s
   /// `--fail-when` triggering between steps, or as a stage's end stops its process
-  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+  /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func checkSignals(_ bus: SignalBus) async throws {
     guard let failure = await bus.failure else { return }
     throw signalError(failure, running: nil)
@@ -131,7 +131,7 @@ extension Builder {
 
   /// What the run order reaches between steps: a lasting trigger, reported there, and a
   /// watcher armed, in the tree of the stage it's in
-  /// (docs/wrappfile/states-and-signals.md § "Its signals"). For a restored layer, its
+  /// (docs/wrapp/states-and-signals.md § "Its signals"). For a restored layer, its
   /// lasting triggers are reported again, `replayed`, and its watchers left to be armed
   /// where the build runs a step again: returned.
   /// docs/building/layers.md § "Build layers"
@@ -144,7 +144,7 @@ extension Builder {
     for point in points {
       switch point {
       case .statement(let statement):
-        // docs/wrappfile/states-and-signals.md § "The builder's events" - one worked out
+        // docs/wrapp/states-and-signals.md § "The builder's events" - one worked out
         // while planning: its two events, one after the other; none in a stage the build
         // doesn't build at all.
         if let place { reported(statement, place: place) }
@@ -159,7 +159,7 @@ extension Builder {
           continue
         }
         // A top level's, with a target, is armed before any stage's tree is made, and
-        // never reads one (docs/wrappfile/states-and-signals.md § "Declaring a signal").
+        // never reads one (docs/wrapp/states-and-signals.md § "Declaring a signal").
         let contents = built.inProgress[arming.stage ?? ""]
         guard contents != nil || arming.wholeBuild else { continue }
         await bus.arm(arming, contents: contents)
@@ -170,7 +170,7 @@ extension Builder {
 
   /// A statement worked out while planning, reported where the run order reaches it:
   /// started, then finished, its outcome `planned`
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func reported(_ statement: PlannedStatement, place: StatementPlace) {
     let json = BuildEvent.Statement(
       keyword: statement.keyword, written: statement.written, when: .planned, number: nil,
@@ -188,7 +188,7 @@ extension Builder {
 
   /// Runs one step, numbered, between its events; a `START`'s `--fail-when` failing the
   /// build while it runs ends it, and fails the build naming the signal
-  /// (docs/wrappfile/processes-and-mounts.md § "Ending a process early").
+  /// (docs/wrapp/processes-and-mounts.md § "Ending a process early").
   func runStep(
     _ given: PlannedStep, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages
@@ -229,7 +229,7 @@ extension Builder {
         "statement": step.json, "outcome": outcome, "decided": .null, "result": .null,
         "duration": .number(Date().timeIntervalSince(started)),
       ]
-      // docs/wrappfile/states-and-signals.md § "The builder's events" - statement-finished
+      // docs/wrapp/states-and-signals.md § "The builder's events" - statement-finished
       // names every registered handler that took part, those chosen as it ran included.
       let names = (planned.handledBy.map(\.by) + handledAsItRan.get()).reduce(into: [String]()) {
         if !$0.contains($1) { $0.append($1) }
@@ -280,7 +280,7 @@ extension Builder {
 
   /// A step's `statement-started`: the step, its line as planned, and the registered
   /// handlers that take
-  /// part in it, by name (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// part in it, by name (docs/wrapp/states-and-signals.md § "The builder's events").
   func startedFields(_ planned: PlannedStep, step: BuildStep) -> [String: JSONValue] {
     // Its line as planned, an unpacker decided when built in it.
     var step = step
@@ -295,13 +295,13 @@ extension Builder {
 
   /// A step a restored layer covers, reported as any step is: its own events, the outcome
   /// `restored`, and the lasting triggers before it replayed
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func restoredStep(
     _ planned: PlannedStep, step: BuildStep, run: StageRun, built: BuiltStages
   )
     async -> [PlannedArming]
   {
-    // docs/wrappfile/states-and-signals.md § "The builder's events" - the statements reached
+    // docs/wrapp/states-and-signals.md § "The builder's events" - the statements reached
     // before it are its stage's, reported before a stage it needs, as when it runs.
     var planned = planned
     if !planned.stagesNeeded.isEmpty {
@@ -358,7 +358,7 @@ extension Builder {
   /// The end steps, once the target's last step has run and what's alive in it has been
   /// stopped: each numbered on from the target's, in its stage's name, and positioned
   /// among the end steps, which have no stage events of their own
-  /// (docs/wrappfile/instructions.md § "`ON BUILD END`"). The build's end layer, of the
+  /// (docs/wrapp/instructions.md § "`ON BUILD END`"). The build's end layer, of the
   /// finished tree, is restored where it's kept, and kept where it isn't
   /// (docs/building/layers.md § "Build layers").
   func buildEnd(contents: URL, run: StageRun, built: BuiltStages, whole: LayerLease?)
@@ -419,7 +419,7 @@ extension Builder {
 
   /// Runs a node: a step, or a `MOUNT`, which isn't a step but is run, between its
   /// events, a `MOUNT`'s failure naming its line
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// (docs/wrapp/states-and-signals.md § "The builder's events").
   func runNode(
     _ planned: PlannedStep, step: BuildStep, in tree: (stage: Int, contents: URL),
     run: StageRun, built: BuiltStages, keys: (stage: Int, position: Int)
@@ -472,7 +472,7 @@ extension Builder {
   }
 
   /// A `MOUNT` a restored layer covers, which isn't run: its events, the outcome
-  /// `restored` (docs/wrappfile/states-and-signals.md § "The builder's events").
+  /// `restored` (docs/wrapp/states-and-signals.md § "The builder's events").
   @discardableResult
   func restoredMount(
     _ planned: PlannedStep, step: BuildStep, run: StageRun, built: BuiltStages

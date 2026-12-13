@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/syntax.md § \"Lines\"",
-    "docs/wrappfile/blocks-and-scope.md § \"Ending a block\"",
+    "docs/wrapp/syntax.md § \"Lines\"",
+    "docs/wrapp/blocks-and-scope.md § \"Ending a block\"",
     "docs/cli.md § \"Check ids\""
   ],
   "about": "An END, ELSE, ELSE IF or UNTIL with no body open that it closes is an error.",

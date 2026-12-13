@@ -1,1 +1,1 @@
-{"code": "problems", "problems": [{"check": "program-not-found", "at": {"file": "Wrappfile", "line": 3}}], "message-contains": ["python9"]}
+{"code": "problems", "problems": [{"check": "program-not-found", "at": {"file": "app.wap", "line": 3}}], "message-contains": ["python9"]}

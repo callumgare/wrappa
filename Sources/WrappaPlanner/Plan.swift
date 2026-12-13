@@ -23,7 +23,7 @@ public struct Plan: Sendable {
   /// The revision of wrappa that planned it.
   public var wrappa: String
   /// What the build may reach because its inputs name it, besides what the caller
-  /// allowed (docs/wrappfile/input.md § "What it allows").
+  /// allowed (docs/wrapp/input.md § "What it allows").
   package var inputAccess = Access()
   /// The stores the build and the launch use, each once, in the order first declared
   /// (docs/building/planning.md § "Its schema" - `stores`).
@@ -32,7 +32,7 @@ public struct Plan: Sendable {
   /// along the run order (docs/building/planning.md § "Its schema" - `signals`).
   public var signals: [PlannedSignal] = []
   /// The target's `ON BUILD END` steps, in the order they run: last-registered first
-  /// (docs/wrappfile/instructions.md § "`ON BUILD END`").
+  /// (docs/wrapp/instructions.md § "`ON BUILD END`").
   public var buildEnd: [PlannedStep] = []
   /// What the run order reaches after the last end step: the triggers its `SET`s make.
   package var buildEndAfter: [PlannedPoint] = []
@@ -78,7 +78,7 @@ public enum PlannedEntry: Sendable {
   }
 }
 
-/// What the plan records of the app (docs/wrappfile/instructions.md § "APP").
+/// What the plan records of the app (docs/wrapp/instructions.md § "APP").
 public struct PlannedApp: Sendable, Hashable {
   /// Its bundle id; `nil` when nothing gives one, which fails a build.
   public var id: String?
@@ -93,14 +93,14 @@ public struct PlannedApp: Sendable, Hashable {
   /// The entitlements its `APP`s add up to, sorted.
   public var entitlements: [String]
   /// `APP --executable`'s program, a path in the app from `Contents/`, in the launcher's
-  /// place; nil for wrappa's launcher (docs/wrappfile/instructions.md § "APP").
+  /// place; nil for wrappa's launcher (docs/wrapp/instructions.md § "APP").
   public var executable: String?
 }
 
 /// A stage as planned.
 public struct PlannedStage: Sendable {
   /// Its name as its `STAGE` declares it, a module's through the module's name as the
-  /// built Wrappfile calls it (`engine::base`); `nil` for the default build's top level.
+  /// built `.wap` file calls it (`engine::base`); `nil` for the default build's top level.
   public var name: String?
   /// What it's built `FROM`: another stage, or a folder of the Mac's; `nil` for an empty
   /// tree.
@@ -115,7 +115,7 @@ public struct PlannedStage: Sendable {
   /// where they were reached (docs/building/planning.md § "Its schema" - `statements`).
   public var statements: [PlannedEntry] { PlannedEntry.list(steps, after: after) }
 
-  /// What a stage starts from (docs/wrappfile/instructions.md § "STAGE").
+  /// What a stage starts from (docs/wrapp/instructions.md § "STAGE").
   public enum From: Sendable, Hashable {
     /// Another stage, by its name as `name` gives one.
     case stage(String)
@@ -190,7 +190,7 @@ public struct PlannedStep: Sendable, Hashable {
   /// The name its `AS` gives what it makes: a `START`'s process.
   public var asName: String?
   /// What's alive beside it as it starts, newest first, for a step of a build
-  /// (docs/wrappfile/processes-and-mounts.md § "Known when planning").
+  /// (docs/wrapp/processes-and-mounts.md § "Known when planning").
   public var alive: [AliveEntry]?
   /// The programs a step running a command uses outside macOS, as resolved
   /// (docs/isolation.md § "Programs a step uses").
@@ -212,15 +212,15 @@ public struct PlannedStep: Sendable, Hashable {
   /// docs/building/planning.md § "Its schema".
   package var schema: JSONValue?
   /// The stores the step reaches, by the name it writes each under: its store mounts' and
-  /// its `store://` paths' (docs/wrappfile/stores.md § "Stores").
+  /// its `store://` paths' (docs/wrapp/stores.md § "Stores").
   package var stores: [String: PlannedStore] = [:]
   /// The folder a mount's relative source is in: its line's file's, in full.
   package var folder: String?
   /// Its mounts' `stage://` sources as written, each as the plan names it, the stage
-  /// built first (docs/wrappfile/paths.md § "`stage://`").
+  /// built first (docs/wrapp/paths.md § "`stage://`").
   package var stageSources: [String: String] = [:]
   /// What the run order reaches before the step: triggers reported there, watchers armed
-  /// (docs/wrappfile/states-and-signals.md § "Its signals").
+  /// (docs/wrapp/states-and-signals.md § "Its signals").
   package var before: [PlannedPoint] = []
   /// The signals its options arm or wait for.
   package var signals: [StepSignal] = []
@@ -247,8 +247,8 @@ public struct PlannedStep: Sendable, Hashable {
 
   /// The steps it runs, in order: a `LAYER-HINT`'s body's, or itself; none for a
   /// `TRIGGER` or a `MOUNT`, which aren't steps.
-  /// docs/wrappfile/instructions.md § "LAYER-HINT", § "MOUNT"
-  /// docs/wrappfile/states-and-signals.md § "The builder's events"
+  /// docs/wrapp/instructions.md § "LAYER-HINT", § "MOUNT"
+  /// docs/wrapp/states-and-signals.md § "The builder's events"
   public var runnable: [PlannedStep] { executed.filter(\.isStep) }
 
   /// What the builder runs, in order: its steps, and the `MOUNT`s among them, which place
@@ -264,7 +264,7 @@ public struct PlannedStep: Sendable, Hashable {
   }
 
   /// Whether it's a step: numbered, with its own events and layer key. A `MOUNT` isn't
-  /// (docs/wrappfile/instructions.md § "MOUNT"), nor a code instruction's use, whose
+  /// (docs/wrapp/instructions.md § "MOUNT"), nor a code instruction's use, whose
   /// steps are.
   package var isStep: Bool {
     if execute != nil { return true }
@@ -273,7 +273,7 @@ public struct PlannedStep: Sendable, Hashable {
 }
 
 /// What a `LAUNCH` records: one program and its arguments, or a block's steps
-/// (docs/wrappfile/instructions.md § "LAUNCH", § "The block form").
+/// (docs/wrapp/instructions.md § "LAUNCH", § "The block form").
 public struct PlannedLaunch: Sendable, Hashable {
   public enum Form: Sendable, Hashable {
     /// A path in the app, from `Contents/`, or an absolute path of the Mac's, and its
@@ -310,7 +310,7 @@ public struct PlannedLaunch: Sendable, Hashable {
   }
 }
 
-/// Something wrong with a Wrappfile, or with what it was given: the check that found
+/// Something wrong with a `.wap` file, or with what it was given: the check that found
 /// it (docs/cli.md § "Check ids"), a message, and where.
 public struct Problem: Error, Sendable, Hashable, CustomStringConvertible {
   public var check: String
@@ -381,7 +381,7 @@ extension Plan {
 
   /// Each stage's steps' numbers, by the stage's place in `stages`, in the order the
   /// stage's steps run: as the builder numbers them, from the run order
-  /// (docs/wrappfile/states-and-signals.md § "The builder's events" - `number`).
+  /// (docs/wrapp/states-and-signals.md § "The builder's events" - `number`).
   var stepNumbers: [Int: [Int]] {
     var numbers: [Int: [Int]] = [:]
     for (offset, run) in runOrder.enumerated() {

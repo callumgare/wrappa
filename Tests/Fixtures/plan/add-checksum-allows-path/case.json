@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/wrappfile/instructions.md § \"ADD\"",
+    "docs/wrapp/instructions.md § \"ADD\"",
     "docs/isolation.md § \"Paths outside the app\""
   ],
   "about": "A local file pinned by ADD --checksum needs no allowed path, and the option is kept in the plan.",

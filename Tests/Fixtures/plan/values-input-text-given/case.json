@@ -1,7 +1,7 @@
 {
   "cites": [
-    "docs/wrappfile/input.md § \"Its value\"",
-    "docs/wrappfile/input.md § \"Giving one\"",
+    "docs/wrapp/input.md § \"Its value\"",
+    "docs/wrapp/input.md § \"Giving one\"",
     "docs/building/planning.md § \"Its schema\""
   ],
   "about": "An input with no --kind is text, the value as given, and the plan's inputs hold it as given.",

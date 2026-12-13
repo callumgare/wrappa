@@ -5,7 +5,7 @@ import WrappaTestSupport
 
 @testable import WrappaRuntime
 
-/// @see docs/wrappfile/stores.md § "How a lock is held" - to remove a store: take its lock, rename the store's folder aside, release the lock, then delete what was renamed
+/// @see docs/wrapp/stores.md § "How a lock is held" - to remove a store: take its lock, rename the store's folder aside, release the lock, then delete what was renamed
 @Suite(.serialized) struct StoreRemovalTests {
   @Test func removingAStoreLeavesItsLockFile() throws {
     let temporary = try TemporaryRoots()
@@ -20,7 +20,7 @@ import WrappaTestSupport
     #expect(siblings.isEmpty)
   }
 
-  /// @see docs/wrappfile/stores.md § "Where each lives" - a store whose lock is held is left alone
+  /// @see docs/wrapp/stores.md § "Where each lives" - a store whose lock is held is left alone
   @Test func aStoreWhoseLockIsHeldIsLeftAlone() throws {
     let temporary = try TemporaryRoots()
     let location = try temporary.location(
@@ -35,7 +35,7 @@ import WrappaTestSupport
     #expect(exists(location.contents))
   }
 
-  /// @see docs/wrappfile/stores.md § "Where each lives" - one without --exclusive, having no lock, is removed even while something uses it
+  /// @see docs/wrapp/stores.md § "Where each lives" - one without --exclusive, having no lock, is removed even while something uses it
   @Test func aStoreWithoutALockIsRemovedRegardless() throws {
     let temporary = try TemporaryRoots()
     let location = try temporary.location(key: "dl")
@@ -44,7 +44,7 @@ import WrappaTestSupport
     #expect(!exists(location.folder))
   }
 
-  /// @see docs/wrappfile/stores.md § "How a lock is held" - trying again if a folder vanishes (ENOENT) while a remove runs
+  /// @see docs/wrapp/stores.md § "How a lock is held" - trying again if a folder vanishes (ENOENT) while a remove runs
   @Test(.timeLimit(.minutes(1)), arguments: [true, false])
   func aRemoveRacingAMakeLeavesAConsistentStore(locked: Bool) async throws {
     let temporary = try TemporaryRoots()
@@ -94,7 +94,7 @@ import WrappaTestSupport
   }
 }
 
-/// @see docs/wrappfile/stores.md § "Where each lives" - wrappa store list reads the index, then those apps' stores/, and never looks through other apps' folders
+/// @see docs/wrapp/stores.md § "Where each lives" - wrappa store list reads the index, then those apps' stores/, and never looks through other apps' folders
 @Suite struct StoreCatalogTests {
   @Test func listingFindsIndexedAppsAndSharedStoresOnly() throws {
     let temporary = try TemporaryRoots()
@@ -164,7 +164,7 @@ func removeRetrying(_ location: StoreLocation) async throws {
   }
 }
 
-/// @see docs/wrappfile/stores.md § "How a lock is held" - its fstat device and inode must match a stat of the lock's file, worked out from the lock's key and sharing, or taking it fails, naming both
+/// @see docs/wrapp/stores.md § "How a lock is held" - its fstat device and inode must match a stat of the lock's file, worked out from the lock's key and sharing, or taking it fails, naming both
 @Suite struct StoreRemovalLinkTests {
   /// A store with no store.json (a maker stopped before writing it) whose link leads to
   /// another file than its lock's is left alone, as one with a store.json is.

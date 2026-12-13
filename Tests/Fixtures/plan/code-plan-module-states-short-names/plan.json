@@ -10,12 +10,12 @@
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo adding d"]}],
-          "at": {"file": "Wrappfile", "line": 3, "via": ["DRIVES::ADD-DRIVE"]}
+          "at": {"file": "app.wap", "line": 3, "via": ["DRIVES::ADD-DRIVE"]}
         },
         {
           "keyword": "RUN",
           "arguments": [{"command": ["echo ", {"read": "d", "quoted": "none"}]}],
-          "at": {"file": "Wrappfile", "line": 4, "via": []}
+          "at": {"file": "app.wap", "line": 4, "via": []}
         },
         {"keyword": "LAUNCH", "when": "planned"}
       ]

@@ -46,7 +46,7 @@ public struct Signature: Sendable {
       properties[option.name] = .object(schema)
       if option.required { required.append(.string(option.name)) }
     }
-    // docs/wrappfile/types.md § "The JSON form" - a schema is a document of its own, the
+    // docs/wrapp/types.md § "The JSON form" - a schema is a document of its own, the
     // `$defs` its slots bring at its root.
     return Schema(json: [
       "type": "object", "properties": .object(properties), "required": .array(required),

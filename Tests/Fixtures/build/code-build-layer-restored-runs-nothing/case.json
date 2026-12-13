@@ -3,7 +3,7 @@
     "docs/building/layers.md § \"Build layers\" - a layer is kept after an execute step; a layer is restored only when the step would make it again",
     "docs/extensions/executable-handlers.md § \"When it's built\" - an execute step is one step, and one layer is kept after it; a step restored from a layer runs nothing, so its triggers aren't replayed",
     "docs/extensions/extension-protocol.md § \"`trigger`: a code instruction's signal\" - it's never replayed: a step restored from a layer runs nothing, so it sends nothing",
-    "docs/wrappfile/states-and-signals.md § \"Its signals\" - a moment is never replayed"
+    "docs/wrapp/states-and-signals.md § \"Its signals\" - a moment is never replayed"
   ],
   "about": "Built twice with nothing changed, the execute step's layer is restored the second time: its handler isn't asked to execute again (its execute rule matched once in all), and its trigger isn't reported again.",
   "mac": {

@@ -1,0 +1,16 @@
+USE ./modules/net.wap
+APP --default-id=com.example.watchable-launch-watch-fails-arming-step-in-try
+RUN /usr/bin/true
+LAUNCH
+  SIGNAL up
+    PARAM p --kind=process
+    ON NET::PORT-OPEN 8123
+  END
+  TRY
+    RUN --done-when=up $HELPER --tag=main-$RUN sleep 300
+    RUN touch "$HOME/skipped.txt"
+  ELSE
+    RUN printf '%s\n%s' "${error.step}" "${error.message}" > "$HOME/error.txt"
+  END
+  RUN touch "$HOME/after.txt"
+END

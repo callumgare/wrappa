@@ -1,7 +1,7 @@
 {
   "cites": [
     "docs/cli.md § \"What it checks\" - two declarations of one store, in one build, declare it the same way",
-    "docs/wrappfile/stores.md § \"Stores\" - two declarations of one store fail the plan, naming both, if they don't"
+    "docs/wrapp/stores.md § \"Stores\" - two declarations of one store fail the plan, naming both, if they don't"
   ],
   "about": "lint fails two declarations landing on one folder whose locks differ (one --exclusive, one not), where both are written out.",
   "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},

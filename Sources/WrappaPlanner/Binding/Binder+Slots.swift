@@ -2,7 +2,7 @@ import WrappaExtensionKit
 import WrappaSyntax
 
 // Reading a node's words into its slots: one checker for the language's keywords, code
-// instructions and the Wrappfile's own (docs/cli.md § "What it checks" - every
+// instructions and the `.wap` file's own (docs/cli.md § "What it checks" - every
 // instruction given options and arguments it takes, each value of its kind).
 
 extension Binder {
@@ -23,7 +23,7 @@ extension Binder {
 
   /// `=`, `AS`, and the rest of a line that's a command or an expression.
   private mutating func checkLine(_ node: Node, name: String, form: KeywordForm) -> Bool {
-    // docs/wrappfile/syntax.md § "After `=`" - `=` needs a space on each side, which lint
+    // docs/wrapp/syntax.md § "After `=`" - `=` needs a space on each side, which lint
     // explains where a declaration's name has an `=` in it.
     if form.assignment != .never, node.assignment == nil,
       form.slots.first(where: { $0.role == .argument })?.name == "name",
@@ -52,7 +52,7 @@ extension Binder {
     if form.rest == .expression && node.expression == nil {
       report("wrong-argument-count", "\(name) needs an expression after it", at: node.location)
     }
-    // docs/wrappfile/instructions.md § "MOUNT" - a word, or an object after `=`.
+    // docs/wrapp/instructions.md § "MOUNT" - a word, or an object after `=`.
     let wordCount = node.items.count { if case .word = $0 { true } else { false } }
     if form.argumentOrAssignment && (wordCount == 0) == (node.assignment == nil) {
       report(
@@ -115,7 +115,7 @@ extension Binder {
   }
 
   /// An option's value read by its slot: given bare, `true` for a `bool` (or `any`) slot
-  /// (docs/wrappfile/types.md § "Booleans given bare").
+  /// (docs/wrapp/types.md § "Booleans given bare").
   private mutating func read(_ option: OptionItem, as schema: Schema) -> BoundValue? {
     switch option.value {
     case nil:
@@ -132,7 +132,7 @@ extension Binder {
   }
 
   /// A word read by its slot's kind, checked when it's written out
-  /// (docs/wrappfile/types.md § "A value in a word").
+  /// (docs/wrapp/types.md § "A value in a word").
   mutating func read(_ word: Word, as schema: Schema, slot: String) -> BoundValue {
     guard let text = word.literal else { return .word(word) }
     if let handle = schema.handleKind {
@@ -178,7 +178,7 @@ extension Binder {
     case .unchecked:
       return nil
     case .stage:
-      // docs/wrappfile/instructions.md § "STAGE" - `STAGE <name> [FROM <stage or path>]`.
+      // docs/wrapp/instructions.md § "STAGE" - `STAGE <name> [FROM <stage or path>]`.
       if upper.count == 1 || (upper.count == 3 && upper[1] == "FROM") {
         return words.enumerated().filter { $0.offset != 1 }.map(\.element)
       }
@@ -191,12 +191,12 @@ extension Binder {
       report("wrong-argument-count", "FOR takes a name, then IN and a list", at: node.location)
       return nil
     case .signalLine:
-      // docs/wrappfile/instructions.md § "`ON BUILD END`" - BUILD END isn't a watcher.
+      // docs/wrapp/instructions.md § "`ON BUILD END`" - BUILD END isn't a watcher.
       if upper.count >= 4 && upper[1] == "ON" && upper[2] == "BUILD" && upper[3] == "END" {
         report("wrong-context", "BUILD END isn't a watcher, so no signal's", at: words[2].location)
         return nil
       }
-      // docs/wrappfile/instructions.md § "RETURN" - `RETURN SIGNAL ON <watcher>`: a
+      // docs/wrapp/instructions.md § "RETURN" - `RETURN SIGNAL ON <watcher>`: a
       // returned signal's name is left out, as its form has no name to take.
       let named = form.slots.contains { $0.role == .argument && $0.name == "name" }
       let on = named ? 1 : 0
@@ -210,7 +210,7 @@ extension Binder {
       return nil
     case .use:
       guard upper.count >= 2 && upper.last == "DIRECTLY" else { return words }
-      // docs/wrappfile/instructions.md § "USE" - AS <name> or DIRECTLY, never both.
+      // docs/wrapp/instructions.md § "USE" - AS <name> or DIRECTLY, never both.
       if node.asName != nil {
         report(
           "wrong-argument-count", "USE takes AS <name> or DIRECTLY, not both", at: node.location)

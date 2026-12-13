@@ -1,0 +1,13 @@
+USE ./modules/net.wap
+APP --default-id=com.example.watchable-lint
+SIGNAL heard ON MANUAL TRIGGER
+SIGNAL a ON NET::PORT-OPEN
+SIGNAL b ON NET::PORT-OPEN eighty
+SIGNAL c ON NET::PORT-OPEN 8123 --for=10s
+SIGNAL d ON PORT-OPEN 8123
+SIGNAL e ON NET::PORT-OPEN 8123
+ON NET::PORT-OPEN 8124 --latest
+  TRIGGER heard
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true

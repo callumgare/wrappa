@@ -2,7 +2,7 @@ import Foundation
 import Testing
 
 /// One spec-first fixture case: a folder under `Tests/Fixtures/<area>/`, holding a
-/// `case.json` and whatever its boundary needs (a Wrappfile, an expected plan, …).
+/// `case.json` and whatever its boundary needs (a `.wap` file, an expected plan, …).
 public struct FixtureCase: Sendable, CustomTestStringConvertible {
   /// The case's area, the folder it's in.
   public var area: String
