@@ -50,6 +50,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/WineHostCheck/` | A small host app (a package of its own, on `WineHostKit`) for checking a Wine program's windows in the app's own by hand, in a Screen Slots login only; `make-app.zsh` bundles it; never run by `swift test` |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
+| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, on each push to `main` and each pull request |
 
 - **Swift Testing**, not XCTest.
 - **Formatting is `swift format`'s** (`.swift-format`); SwiftLint
