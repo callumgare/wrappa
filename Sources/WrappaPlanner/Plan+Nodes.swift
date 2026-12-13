@@ -91,31 +91,6 @@ extension PlannedStep {
     return .object(json)
   }
 
-  /// The node as a build's statement: its JSON, with `written`, `when`, a step's `number`
-  /// and `position`, and `decided` and `result`, null for a node; a `LAYER-HINT`'s body
-  /// and a code instruction's statements the same. `number` numbers each step, called in
-  /// the order the steps run.
-  /// docs/building/planning.md § "Its schema"
-  func statementJSON(number: (PlannedStep) -> (number: Int?, position: Int?)) -> JSONValue {
-    var json = self.json.objectValue ?? [:]
-    let worked = keyword == "TRIGGER" || keyword == "LAYER-HINT"
-    var place: (number: Int?, position: Int?) = (nil, nil)
-    if keyword == "LAYER-HINT", let body {
-      json["body"] = .array(Plan.statementsJSON(body, after: [], number: number))
-    } else if let codeSteps {
-      json["statements"] = .array(Plan.statementsJSON(codeSteps, after: [], number: number))
-    } else if isStep {
-      place = number(self)
-    }
-    json["written"] = .string(written ?? keyword)
-    json["when"] = .string(worked ? "planned" : "built")
-    json["number"] = place.number.map { .number(Double($0)) } ?? .null
-    json["position"] = place.position.map { .number(Double($0)) } ?? .null
-    json["decided"] = .null
-    json["result"] = .null
-    return .object(json)
-  }
-
   /// An execute step's JSON (docs/building/planning.md § "Its schema"): its input, label,
   /// needs, calls, whether it's the process, `ready`, `stop`, its unknowns, its key (null
   /// when it's worked out when built, and always in a launch) and where it is.
@@ -359,38 +334,6 @@ extension PlannedLaunch {
         "signals": .array(signals.map(\.json)),
       ]
     }
-  }
-}
-
-extension Plan {
-  /// Every step in the order the build runs it, with its stage's place in `stages` and its
-  /// place among its stage's steps: a stage's `FROM` first, and a stage a step adds from
-  /// (`ADD stage://`) where that step is reached; a `LAYER-HINT`'s steps as the steps they
-  /// are (docs/wrapp/states-and-signals.md § "The run order").
-  public var runOrder: [(stage: Int, position: Int, step: PlannedStep)] {
-    var order: [(stage: Int, position: Int, step: PlannedStep)] = []
-    var done: Set<Int> = []
-    func index(of name: String) -> Int? { stages.firstIndex { $0.name == name } }
-    func visit(_ stage: Int) {
-      guard done.insert(stage).inserted else { return }
-      if case .stage(let parent)? = stages[stage].from, let parent = index(of: parent) {
-        visit(parent)
-      }
-      // A stage a node needs is built where the builder reaches the node, a MOUNT's
-      // included, though only steps are numbered.
-      var position = 0
-      for node in stages[stage].steps.flatMap(\.executed) {
-        for needed in node.stagesNeeded {
-          if let needed = index(of: needed) { visit(needed) }
-        }
-        guard node.isStep else { continue }
-        order.append((stage, position, node))
-        position += 1
-      }
-    }
-    if let last = stages.indices.last { visit(last) }
-    for stage in stages.indices { visit(stage) }
-    return order
   }
 }
 

@@ -40,16 +40,8 @@ extension Planning {
     // docs/execution-model.md § "What may be computed when" - never recursive: a use
     // inside its own steps, directly or through others, is a cycle.
     if reportCycle(through: id, useName: useName, at: at) { return [] }
-    guard case .signed(let implementation, let signature)? = definition.code else {
-      if case .unsigned(_, let why)? = definition.code {
-        problems.append(
-          Problem(
-            check: why.check,
-            message: "\(useName) can't be planned: its program gave no signature: \(why.message)",
-            location: at))
-      }
-      return []
-    }
+    guard let (implementation, signature) = signedCode(definition, useName: useName, at: at)
+    else { return [] }
     guard var values = await codeUseValues(node, signature: signature) else { return [] }
     // docs/extensions/extension-protocol.md § "The `lint` phase" - lint without the inputs
     // asked the use already, with what it couldn't know marked.
@@ -66,12 +58,7 @@ extension Planning {
     }
     let returned = checkedReturns(answer, signature: signature, steps: answered.count, at: at)
     let before = steps.count
-    // docs/building/planning.md § "Its schema" - its statements are those its describe
-    // answered: the statements before it, which a node of its own will have, are listed
-    // before it, not among them.
-    let held =
-      !flow.inLaunch && hasTree && answered.contains { $0["execute"] != nil }
-      ? takePendingStatements() : []
+    let held = heldBeforeUse(answered)
     let problemsBefore = problems.count
     let outside = expansion
     expansion.via.append(useName)
@@ -133,11 +120,46 @@ extension Planning {
     }
     let made = codeUseNode(
       useName, values: values, handler: handler, at: at, launchSteps: launchSteps, from: before)
-    if !flow.inLaunch, steps.count > before {
-      steps[steps.count - 1].before = held + steps[steps.count - 1].before
-      steps[steps.count - 1].written = writtenLine(node)
-    }
+    placeUseNode(node, held: held, from: before)
     return made
+  }
+
+  /// A code instruction's program and signature; nil when its program gave no
+  /// signature, which is reported.
+  private mutating func signedCode(
+    _ definition: Definition, useName: String, at: SourceLocation
+  ) -> (HandlerImplementation, CodeSignature)? {
+    guard case .signed(let implementation, let signature)? = definition.code else {
+      if case .unsigned(_, let why)? = definition.code {
+        problems.append(
+          Problem(
+            check: why.check,
+            message: "\(useName) can't be planned: its program gave no signature: \(why.message)",
+            location: at))
+      }
+      return nil
+    }
+    return (implementation, signature)
+  }
+
+  /// The statements pending before a build's code instruction's use that will have a
+  /// node of its own (one with an execute step): its statements are those its describe
+  /// answered, so these are listed before it, not among them
+  /// (docs/building/planning.md § "Its schema").
+  private mutating func heldBeforeUse(_ answered: [JSONValue]) -> [PlannedPoint] {
+    guard !flow.inLaunch, hasTree, answered.contains(where: { $0["execute"] != nil }) else {
+      return []
+    }
+    return takePendingStatements()
+  }
+
+  /// A build's code instruction's use, once its node is made: the statements held from
+  /// before it in its `before`, and its line as written
+  /// (docs/building/planning.md § "Its schema").
+  private mutating func placeUseNode(_ node: BoundNode, held: [PlannedPoint], from before: Int) {
+    guard !flow.inLaunch, steps.count > before else { return }
+    steps[steps.count - 1].before = held + steps[steps.count - 1].before
+    steps[steps.count - 1].written = writtenLine(node)
   }
 
   /// A value as sent, and as the plan shows it: in a launch, tagged.

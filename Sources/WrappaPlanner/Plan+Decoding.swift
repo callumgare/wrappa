@@ -66,7 +66,7 @@ extension Plan: Decodable {
 }
 
 /// Reads a plan's JSON, each failure a `DecodingError` naming what was wrong.
-private struct PlanReader {
+struct PlanReader {
   let codingPath: [any CodingKey]
 
   func error(_ message: String) -> DecodingError {
@@ -234,38 +234,6 @@ private struct PlanReader {
       step.key = key.stringValue
     }
     return step
-  }
-
-  /// A build's statements (docs/building/planning.md § "Its schema" - `statements`): its
-  /// nodes, each with the statements worked out while planning before it, as the points
-  /// it reaches before it, and those after the last.
-  func statements(_ value: JSONValue?, _ what: String) throws -> (
-    steps: [PlannedStep], after: [PlannedPoint]
-  ) {
-    var steps: [PlannedStep] = []
-    var pending: [PlannedPoint] = []
-    for entry in try array(value, what) {
-      // A TRIGGER or LAYER-HINT the plan keeps as a node has its own; one an ON's body ran
-      // doesn't.
-      if entry["when"]?.stringValue == "planned", let keyword = entry["keyword"]?.stringValue,
-        !(keyword == "TRIGGER" && entry["arguments"]?.arrayValue?.isEmpty == false),
-        !(keyword == "LAYER-HINT" && entry["body"] != .null)
-      {
-        let (at, via) = try location(entry["at"])
-        pending.append(
-          .statement(
-            PlannedStatement(
-              keyword: keyword, written: entry["written"]?.stringValue ?? keyword, at: at,
-              via: via, decided: entry["decided"]?.stringValue,
-              result: entry["result"] == .null ? nil : entry["result"])))
-        continue
-      }
-      var node = try step(entry)
-      node.before = pending
-      pending = []
-      steps.append(node)
-    }
-    return (steps, pending)
   }
 
   func step(_ value: JSONValue) throws -> PlannedStep {
