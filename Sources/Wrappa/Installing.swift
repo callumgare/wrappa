@@ -103,9 +103,9 @@ enum Installing {
       if path.hasPrefix(prefix) {
         running.append(.init(pid: pid, executable: path))
       } else if let script = scriptArgument(of: pid) {
-        let resolved = realpath(script, nil).map {
-          defer { free($0) }
-          return String(cString: $0)
+        let resolved = realpath(script, nil).map { pointer in
+          defer { free(pointer) }
+          return String(cString: pointer)
         }
         if inside(script) || resolved.map({ $0.hasPrefix(prefix) }) == true {
           running.append(.init(pid: pid, executable: resolved ?? script))

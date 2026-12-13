@@ -90,9 +90,9 @@ extension LaunchSession {
       existing = existing.deletingLastPathComponent()
     }
     var resolved = URL(
-      fileURLWithPath: realpath(existing.path(percentEncoded: false), nil).map {
-        defer { free($0) }
-        return String(cString: $0)
+      fileURLWithPath: realpath(existing.path(percentEncoded: false), nil).map { pointer in
+        defer { free(pointer) }
+        return String(cString: pointer)
       } ?? existing.path(percentEncoded: false))
     for part in rest { resolved.append(path: part) }
     return resolved
