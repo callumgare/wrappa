@@ -6,15 +6,17 @@
  * assets/GenericWrappIcon.icon/Assets/<layer name, lower case>.svg, drawn on the
  * document's whole canvas, so each layer keeps its place in the icon. In icon.json, the
  * group whose layer shows that SVG (or, failing that, the group named after the Affinity
- * layer) keeps all its settings; a layer with no group gets a new one at the front.
+ * layer) keeps its name and all its settings; a layer with no group gets a new one at the front.
  * Groups with no Affinity layer are left alone and listed at the end. Run
  * Scripts/rebuild-icon afterwards to compile the icon.
  *
- * Needs Affinity 3.3 or later, run from its Script Editor (Window menu):
- *   1. Settings › Script Execution: tick "Enable Affinity script execution" and "Access
- *      the file system", and add the assets folder to "File system access".
- *   2. Paste this file into the Script Editor, tick "File System" in the ⚙ menu next to
- *      Run, and Save As… to keep it in the script library.
+ * Needs Affinity 3.3 or later (tested with 3.3.4), run from its Script Editor:
+ *   1. Settings › Scripting: turn on "Enable Affinity Scripting" and, under Default
+ *      Permissions, "Access the file system"; under File System access, Add the assets
+ *      folder.
+ *   2. Window › Scripting › Script Editor: paste this file into it (a script made before
+ *      step 1 needs "File System" ticked in the ⚙ menu next to Run), and Save As… to
+ *      keep it in the script library.
  *   3. With the .af document open and saved, click Run.
  *
  * Each layer is exported on its own by hiding the others for a moment; their visibility
@@ -35,11 +37,15 @@ const PREFERRED_SVG_PRESET = /export/i;
 
 // --- Pure helpers (no Affinity API), so they can be checked outside Affinity ---------
 
+/** A layer's name without a file extension it may have kept: "triangle.svg" → "triangle". */
+function layerName(name) {
+  return String(name).trim().replace(/\.svg$/i, '') || 'Layer';
+}
+
 /** A layer's name as a file name: "Big Circle" → "big-circle". */
 function slug(name) {
   return (
-    String(name)
-      .trim()
+    layerName(name)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-+|-+$/g, '') || 'layer'
@@ -116,7 +122,6 @@ function updateIcon(icon, exported) {
     if (i >= 0) {
       used.add(i);
       const g = groups[i];
-      g.name = layer.name;
       const shown = (g.layers || []).find((l) => /\.svg$/i.test(l['image-name'] || ''));
       if (shown) {
         shown['image-name'] = layer.file;
@@ -125,12 +130,16 @@ function updateIcon(icon, exported) {
         g.layers = [{ 'image-name': layer.file, name: layer.file.replace(/\.svg$/i, '') }, ...(g.layers || [])];
       }
     } else {
-      added.push({ layers: [{ 'image-name': layer.file, name: layer.file.replace(/\.svg$/i, '') }], name: layer.name });
+      const title = layerName(layer.name);
+      added.push({
+        layers: [{ 'image-name': layer.file, name: layer.file.replace(/\.svg$/i, '') }],
+        name: title[0].toUpperCase() + title.slice(1),
+      });
     }
   }
   const unmatched = groups.filter((_, i) => !used.has(i)).map((g) => g.name);
-  // Assumed, not yet checked: Icon Composer lists its front group first, and Affinity
-  // gives its back layer first.
+  // Affinity gives its back layer first; Icon Composer is assumed, not yet checked, to
+  // list its front group first.
   return { icon: { ...icon, groups: [...added.reverse(), ...groups] }, unmatched };
 }
 
@@ -192,7 +201,7 @@ function main() {
   const { layers, area } = layersAndArea(doc);
   if (!layers.length) throw new Error('The document has no layers.');
 
-  const names = layers.map((n) => n.description || 'Layer');
+  const names = layers.map((n) => layerName(n.description));
   const files = names.map((n) => `${slug(n)}.svg`);
   const clash = files.find((f, i) => files.indexOf(f) !== i);
   if (clash) throw new Error(`Two layers would both be exported as ${clash}: rename one.`);
@@ -237,7 +246,7 @@ function main() {
 
 // A test outside Affinity defines __ICON_EXPORT_TEST__ to get the pure helpers.
 if (typeof __ICON_EXPORT_TEST__ !== 'undefined') {
-  Object.assign(__ICON_EXPORT_TEST__, { slug, cleanSvg, iconComposerJSON, updateIcon });
+  Object.assign(__ICON_EXPORT_TEST__, { layerName, slug, cleanSvg, iconComposerJSON, updateIcon });
 } else {
   try {
     main();
