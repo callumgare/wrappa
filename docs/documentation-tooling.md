@@ -107,6 +107,15 @@ and any failure fails the pull request:
   must also lint clean. DocC snippets are compiled with the package. A
   synopsis (`REGISTER <extension point> [<options>]…`) isn't a `.wap` file, so
   it's fenced as `text`.
+- **The grammar agrees with wrappa's highlighting**
+  ([language-support.md](language-support.md)): `GrammarAgreementTests`
+  checks its keyword lists against the instructions' signatures, and
+  `HighlightSpansTests` that `editors/grammar/tests/expected-spans.json`,
+  wrappa's own colouring of the docs' examples, the core modules and a
+  sample of fixtures, is current. `Scripts/check-grammar`, which needs Node
+  and so is a CI job of its own, checks that the grammar's JSON is built
+  from its YAML, runs its assertion files (`editors/grammar/tests/*.wap`),
+  compares its scopes with those spans, and builds the VS Code extension.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
   shows which tests depend on it.
@@ -114,7 +123,8 @@ and any failure fails the pull request:
   that every published doc has its page, that the CLI reference, the API
   reference (every public product) and the search index are there, and that
   every internal link in the site, and the heading it names, resolves. It
-  needs Node, so it isn't part of `Scripts/check`.
+  fails, too, when an example couldn't be coloured. It needs Node, so it
+  isn't part of `Scripts/check`.
 
 ### Gaps
 
@@ -136,7 +146,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
 - `docs/wrapp/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
-  `docs/swift-api.md`, `docs/goals-and-principles.md`, `docs/isolation.md`,
+  `docs/swift-api.md`, `docs/language-support.md`,
+  `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/second-chance.md`, `docs/second-chance-modules.md`,
   `docs/implementation-notes.md` and this file are published on the site.
   The site build copies them into Starlight's content folder, each page's
@@ -153,7 +164,8 @@ via `AGENTS.md`) and the website. To keep it in one place:
   page is for:
   - **Guide**, for people writing `.wap` files and building apps: the
     language (but its syntax's grammar), building in general terms, the app
-    runtime, isolation, modules and the glossary.
+    runtime, isolation, modules, highlighting and the language server, and
+    the glossary.
   - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
     per command, generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
@@ -184,7 +196,11 @@ Node (22 or later) and Xcode's toolchain:
    dependency is added to the package), merges them (`docc merge`) and
    writes them for static hosting under `/api/`
    (`/api/documentation/<module>/`).
-5. `astro build`, with Starlight's search index (Pagefind).
+5. `astro build`, with Starlight's search index (Pagefind). Examples are
+   coloured by Wrapp's TextMate grammar
+   (`editors/grammar/wrapp.tmLanguage.json`), which the site's Expressive
+   Code is given as a language, with `dockerfile`, the docs' fence, an alias
+   of it.
 6. `website/scripts/check-links.mjs` checks the result
    ([Keeping it current](#keeping-it-current)).
 

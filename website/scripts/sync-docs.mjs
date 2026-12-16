@@ -29,6 +29,7 @@ export const published = [
   'app-runtime.md',
   'cli.md',
   'swift-api.md',
+  'language-support.md',
   'goals-and-principles.md',
   'isolation.md',
   'second-chance.md',

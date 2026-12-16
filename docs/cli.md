@@ -19,6 +19,7 @@ package is the product, and everything the CLI does can be done from Swift
 | [`wrappa clean layers`](#wrappa-clean-layers) | `sc clean layers` | Removes every layer, or prunes them |
 | [`wrappa hash`](#wrappa-hash) | none | Prints a folder's or file's checksum, for `ADD --checksum` |
 | [`wrappa module`](#wrappa-module) | none | Runs a module's [tool](glossary.md#tool) |
+| [`wrappa lsp`](#wrappa-lsp) | none | A language server for code editors |
 
 A failure prints `error:` and its reason. A problem in a `.wap` file names its
 file and line. Every command exits with one of:
@@ -436,6 +437,14 @@ as written, not as planned
 #2 [2/3] ADD files/${const.n} Resources/
 ```
 
+`tty` colours each statement as written, by its parts, as a code editor
+does ([language-support.md § "What's highlighted"](language-support.md#whats-highlighted)):
+its keyword, options, quoted words, `${…}`, a command's shell. It colours
+nothing else: not the label, what the statement decided or came to, its
+outcome, its time or what a step writes. `plain` and `json` are never
+coloured, nor is `tty` when `NO_COLOR` is set (not empty) or `TERM` is
+`dumb`.
+
 A failure is printed after the progress whatever the form, `none` too, as
 `error:` and its reason, as any command's is.
 
@@ -735,6 +744,25 @@ wrappa module ./modules/platform.wap --account=alice sign-out
 - **`--format`**, `--help` and `--allow-path` are wrappa's, so a tool
   can't declare any of them, nor a module a param of their names.
 
+## wrappa lsp
+
+```text
+wrappa lsp [--syntax-only]
+```
+
+A language server for [Wrapp](glossary.md#wrapp): it speaks the Language
+Server Protocol on its standard input and output, for a code editor to
+start ([language-support.md § "The language server"](language-support.md#the-language-server)).
+It colours a `.wap` file (semantic tokens), shows its problems (diagnostics)
+and formats it, and runs until the editor tells it to exit.
+
+| Option | Meaning |
+| --- | --- |
+| `--syntax-only` | Colours and the syntax's problems only: no full check and no formatting, which may read modules and ask code instructions' programs, so nothing a `.wap` file names is run ([language-support.md § "In a folder not trusted"](language-support.md#in-a-folder-not-trusted)) |
+
+It exits 0 when the editor sends `exit` after `shutdown`, and 1 when its
+input ends, or `exit` comes, without one.
+
 ## Deviations from Second Chance
 
 | Deviation | Decided |
@@ -750,6 +778,7 @@ wrappa module ./modules/platform.wap --account=alice sign-out
 | `wrappa hash` is new: it prints the checksum `ADD --checksum` takes, a folder's included. | Callum, 2026-11-14. |
 | `wrappa module <module> <tool>` is new: it runs a command a module offers (`REGISTER TOOL`), its command line parsed by the tool's signature, unsandboxed. Second Chance's `sc` has its own commands for its modules. It takes `--allow-path`, as `lint` does, for the module's handlers. | Callum, 2026-12-04, from the wine module's plan: `wrappa module wine audit` and `shadows`. `--allow-path`: the M5 run, 2026-12-10, pending Callum's look. |
 | `wrappa clean layers --prune` prunes by the layer policy. | Callum, 2026-11-21. |
+| `wrappa lsp` is new: a language server for code editors. `wrappa build --progress tty` colours each statement as written. | Callum, 2026-12-13, from the syntax highlighting plan. |
 | `wrappa build` prints its progress on stderr as `docker build --progress` does (`auto`, `plain`, `tty`, `quiet`, `none`, `json`), live in a terminal by default, where `wrapp-builder build` printed nothing unless given `--events plain\|json`. | Callum, 2026-12-13: a plain build showed nothing, its warnings included. |
 | Exit codes are specified (0, 1, 2). `wrappa build` takes `--lock-wait`, and replaces an app at `--out` only if it has the bundle id being built, unless given `--force`. `wrappa fmt` takes `--allow-path`. | Callum, 2026-11-21. |
 | `wrapp-builder`'s `--modules`, `module` and `engine` commands are left out, and `build` has no `--template` (wrappa's launcher is its own). | Callum, 2026-11-13: Second Chance's module features are set aside ([second-chance-modules.md](second-chance-modules.md)). |

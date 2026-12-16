@@ -1320,10 +1320,55 @@ text ──lex──▶ tokens ──parse──▶ syntax tree (lossless, gener
 - **A hand-written recursive-descent parser in Swift**, not a parser
   generator: the grammar is small, and good error messages and recovery
   (carrying on after a mistake to report the next) matter more than speed.
-  A tree-sitter grammar for editors' highlighting can come later, for the
-  website and editors, generated from the same signatures where it can.
+  Highlighting is built on it too ([Highlighting](#highlighting)).
 - **Nothing here needs a tool outside macOS**: a parser, a schema checker
   and an interpreter, in Swift, compiled when wrappa is.
+
+## Highlighting
+
+*Agreed. Callum and Claude, 2026-12-13*, in the syntax highlighting plan
+([historical-plans/2026-12-13-syntax-highlighting.md](historical-plans/2026-12-13-syntax-highlighting.md));
+the spec is [language-support.md](language-support.md).
+
+What colours Wrapp where, as found on 2026-12-13:
+
+- **VS Code highlights with TextMate grammars.** Its tree-sitter mode is
+  experimental and for its own languages. An extension colours exactly by
+  semantic tokens, which a language server gives; VS Code takes one
+  provider of them a language.
+- **The website's code blocks are Expressive Code, on Shiki**, which reads
+  TextMate grammars only.
+- **GitHub (Linguist), Sublime Text and JetBrains' IDEs** read TextMate
+  grammars; Zed, Neovim, Helix and Emacs read tree-sitter. A language
+  server reaches all of them but GitHub and the website.
+- **Generating both kinds of grammar from one source** (Monogram, scripts
+  of a language's own) is young; not worth depending on.
+- **A TextMate grammar needs Oniguruma** (in JavaScript or Rust) to run as
+  editors run it; `NSRegularExpression` (ICU) differs enough to colour some
+  lines otherwise. So wrappa colours from its parser, and the grammar is
+  tested against it.
+
+So three sources, checked against each other:
+
+- **A highlighter in Swift** (`WrappaPlanner`'s `Highlighting/`), public as
+  `Wrappa.highlight`: it parses as `fmt` does, by the core signatures and
+  the file's own `REGISTER INSTRUCTION` blocks, then reads each part's span
+  from the tree's locations and the expression lexer's tokens. It's the
+  reference: `Tests/WrappaPlannerTests/HighlightSpansTests.swift` writes its
+  spans over a corpus (the docs' examples, the core modules, a sample of
+  fixtures) to `editors/grammar/tests/expected-spans.json`, and
+  `GrammarAgreementTests` checks the grammar's keyword lists against the
+  signatures.
+- **The TextMate grammar** (`editors/grammar/`), written in YAML and
+  compiled to JSON, checked in. `Scripts/check-grammar` (Node, a CI job of
+  its own) runs its assertion files and compares its scopes with the
+  spans, with `vscode-textmate` and `vscode-oniguruma`.
+- **The language server** (`cli/Sources/WrappaLanguageServer/`, a library
+  `wrappa lsp` runs): JSON-RPC and the few LSP messages it uses written by
+  hand (no dependency, sourcekit-lsp's protocol package being larger than
+  they are), full text sync, semantic tokens from the highlighter, the
+  syntax's problems on each change, a full `lint` on open and save with the
+  buffer as `BuildRequest.text`, and `format` as formatting.
 
 ## Launch hooks
 

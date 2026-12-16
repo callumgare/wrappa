@@ -18,6 +18,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
+| `wrappa lsp`, and `--progress tty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
 
 Every call that reads files, runs a [handler](glossary.md#handler) or waits
 is `async`, and none blocks the main actor. Reading a built app
@@ -91,6 +92,7 @@ let wrappa = try Wrappa(configuration: .init(
 ```swift
 var request = BuildRequest(file: fileURL)
 request.target = "game"                              // nil: the default build
+request.text = unsavedText                           // nil: the file as it is on disk
 request.inputs = [
   "disc-1": .hostRelativePath(URL(filePath: "/Users/me/Library/Caches/Drift/disc-1")),
   "edition": "cd",
@@ -105,11 +107,13 @@ request.destination = .init(URL(filePath: "/Applications/Drift.app"), replacing:
 ```
 
 - **`BuildRequest` is a value** (`Sendable`, `Codable`), every flag of
-  `wrappa build` by name: `file` (the `.wap` file), `target`, `inputs`, `access`
+  `wrappa build` by name: `file` (the `.wap` file), `text` (the file's text
+  in place of what's on disk, as a code editor has it, its path still
+  `file`'s: no flag gives it), `target`, `inputs`, `access`
   (`--allow-path`, `--allow-net-req`), `app` (`--app-id`, `--icon`),
   `signing` (`--sign`), `cache`, `lockWait` and `destination` (`--out`,
   `--force`). `lint` and `plan` take the same value and read what they need.
-  Its JSON form uses wrappa's kebab-case names: `file`, `target`,
+  Its JSON form uses wrappa's kebab-case names: `file`, `text`, `target`,
   `inputs` (each `{"text": …}`, `{"value": …}`, `{"host-relative-path":
   …}` or `{"url": …}`), `access` (`paths`, `any-path`, `requests`), `app`
   (`id`, `icon`), `signing` (`"ad-hoc"` or `{"identity": …}`), `cache`
@@ -530,6 +534,30 @@ none, as a core module's are part of wrappa. It's `wrappa module`'s
   missing param, an option or argument that isn't the tool's or isn't of
   its kind. A tool that fails, or gives back a value its `returns`
   doesn't take, fails with `tool-failed` (clarified 2026-12-11).
+
+## Highlighting
+
+```swift
+let spans = Wrappa.highlight(text, as: .file)        // a whole .wap file
+let line = Wrappa.highlight(event.written, as: .statement)
+for span in spans { colour(span.line, span.column, span.length, as: span.scope.rawValue) }
+```
+
+`Wrappa.highlight(_:as:)` is how wrappa colours Wrapp, in `wrappa build
+--progress tty` and its language server: the text's parts, each a
+`HighlightSpan` (its `line` and `column`, from 1 and counted in characters,
+its `length`, and its `scope`), in order, none overlapping and none spanning
+lines. A span's `scope` is a `HighlightScope`, whose raw value is its
+TextMate scope name ([language-support.md § "What's highlighted"](language-support.md#whats-highlighted)).
+Text no span covers isn't coloured.
+
+- **`.file`** reads a whole `.wap` file, each statement in its context, by
+  its own `REGISTER INSTRUCTION` blocks' signatures.
+- **`.statement`** reads one statement as an event gives it (`written`): a
+  block's first line alone, with no body or `END`, isn't a problem.
+- **It reads the text alone**: no file, module or handler, so it's
+  synchronous and never runs a program. Text that doesn't parse is
+  coloured as far as it does.
 
 ## Where it lives
 

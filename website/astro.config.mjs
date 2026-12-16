@@ -43,6 +43,7 @@ export default defineConfig({
                 { label: 'Building', items: ['building/layers', 'building/caching'] },
                 { label: 'Apps', items: ['app-runtime', 'isolation'] },
                 { label: 'Modules', items: ['modules/overview', 'modules/wine', 'modules/rosetta'] },
+                { label: 'Code editors', items: ['language-support'] },
               ],
             },
             {
