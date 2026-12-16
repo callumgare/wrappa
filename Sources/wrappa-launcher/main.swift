@@ -46,6 +46,8 @@ for argument in arguments where argument.hasPrefix("--record-ui=") {
   recordUI = URL(fileURLWithPath: String(argument.dropFirst("--record-ui=".count)))
 }
 let headless = arguments.contains("--headless")
+// Before anything else: docs/implementation-notes.md § "Running the launcher headless".
+if let recordUI { RecordingUI(file: recordUI).started() }
 
 guard let contents = contentsFolder() else {
   FileHandle.standardError.write(Data("wrappa-launcher: can't find its own app\n".utf8))
@@ -64,8 +66,7 @@ settings.coreHandlers = CoreModuleTable.handlers
   if let grace = environment["WRAPPA_TEST_QUIT_GRACE"].flatMap(Double.init) {
     settings.quitGrace = grace
   }
-  // A test's time for a handler to answer `hello`, as a full test run starts so many
-  // programs at once that one can take longer than ten seconds:
+  // A test's time for a handler to answer `hello`:
   // docs/implementation-notes.md § "Running the launcher headless".
   if let hello = environment["WRAPPA_TEST_HELLO_LIMIT"].flatMap(Double.init) {
     settings.helloLimit = .seconds(hello)

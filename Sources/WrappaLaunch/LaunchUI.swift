@@ -74,6 +74,13 @@ package final class RecordingUI: LaunchUI, @unchecked Sendable {
   /// What it was asked, in order.
   package var recorded: [JSONValue] { lock.withLock { lines } }
 
+  /// The launcher has started: recorded first thing in its `main`, so a test can tell the
+  /// time macOS took to check a new launcher before it ran from the launch's own
+  /// (docs/implementation-notes.md § "Running the launcher headless").
+  package func started() {
+    record(["kind": "started"])
+  }
+
   package func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
     record([
       "kind": "error-shown", "message": .string(failure.message),

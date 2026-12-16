@@ -273,6 +273,7 @@ extension LaunchFixtureRun {
     process.standardOutput = try FileHandle(forWritingTo: output)
     process.standardError = try FileHandle(forWritingTo: errors)
     try process.run()
+    try await waitUntilStarted(process, record: record)
     try await quitWhenAsked(process)
     var ended = await awaitTermination(process, timeout: .seconds(120))
     if ended == nil {
@@ -315,6 +316,33 @@ extension LaunchFixtureRun {
       environment["WRAPPA_TEST_QUIT_GRACE"] = String(seconds)
     }
     return environment
+  }
+
+  /// Waits for the launcher's first record, `started`, so the time macOS takes to check a
+  /// new launcher before it runs isn't counted against the case's time limits.
+  ///
+  /// @see docs/implementation-notes.md § "Running the launcher headless" - `started` is
+  /// written first thing in the launcher's `main`
+  func waitUntilStarted(_ process: Process, record: URL) async throws {
+    // Only a backstop: a check is seconds, or a minute or two with many at once.
+    let deadline = Date().addingTimeInterval(5 * 60)
+    while true {
+      let text = (try? String(contentsOf: record, encoding: .utf8)) ?? ""
+      if let first = text.split(separator: "\n").first {
+        let line = try WrappaTestSupport.JSONValue(text: String(first))
+        #expect(line == .object(["kind": .string("started")]), "its first record is started")
+        return
+      }
+      guard process.isRunning else {
+        Issue.record("the launcher exited without recording started")
+        return
+      }
+      guard Date() < deadline else {
+        Issue.record("the launcher didn't record started within 5 minutes")
+        return
+      }
+      try await Task.sleep(for: .milliseconds(20))
+    }
   }
 
   /// `quit`: `{"signal": "TERM", "when-file": "<path>"}`, the signal sent to the launcher

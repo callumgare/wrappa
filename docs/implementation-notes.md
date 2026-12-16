@@ -1111,13 +1111,19 @@ spec doesn't mention them.
   once. What depends on windows (the Dock) is tested with fakes, and by
   hand.
 - **`--record-ui=<file>`** appends one JSON object a line for each thing
-  the launch asks its UI to do:
+  the launch asks its UI to do, after `{"kind": "started"}`, written first
+  thing in the launcher's `main`:
   `{"kind": "error-shown", "message": "…", "log": "<the log's path>"}`
   (dismissed at once when headless) and
   `{"kind": "finished", "exit-status": <n>}`. Until 2026-12-13 it also
   recorded `loading-shown`, `window-appeared` and `waiting`, for the
   loading window since taken out. It records outside
   headless mode too, beside the windows, for `Scripts/check-launcher-gui`.
+  `started` lets a test count its time limits from when the launcher runs,
+  not from when it was spawned: macOS checks a new executable, the whole
+  file, before its first run, and the checks queue, so with many new apps
+  at once (a full test run) a launcher has been seen to start a minute
+  after it was spawned (2026-12-13), and nothing reports when a check ends.
 - **`WRAPPA_TEST_QUIT_GRACE`** (seconds), read by a debug launcher only
   (`#if DEBUG`, as the CLI's `WRAPPA_TEST_ROOT` is), replaces a quit's ten
   seconds before SIGKILL, so a test of it runs quickly. It replaces every

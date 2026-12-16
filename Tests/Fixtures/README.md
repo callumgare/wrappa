@@ -294,7 +294,9 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   --record-ui=<file>`, with only `HOME` (`$WORK/home`), `TMPDIR`
   (`$WORK/tmp/`) and `PATH=/usr/bin:/bin:/usr/sbin:/sbin` in its
   environment, as launchd gives an app, plus `case.json`'s `environment`
-  (`{"NAME": "value"}`). It's killed, and the case failed, after 120 s.
+  (`{"NAME": "value"}`). It's killed, and the case failed, 120 s after it
+  records `started`: the time macOS takes to check a new launcher before
+  it runs isn't counted, nor in `quit`'s wait for its file.
   As many launchers run at once as the Mac has cores; the other cases wait
   their turn (without holding a thread), so a loaded Mac isn't asked to run
   every case at once.
@@ -302,6 +304,7 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   no window. `--record-ui` appends one JSON object a line for each thing
   the launcher's UI is asked to do (implementation-notes.md § "Running the
   launcher headless"):
+  - `{"kind": "started"}`: first, as the launcher's `main` begins;
   - `{"kind": "error-shown", "message": "<what it says>", "log": "<the
     launch's log>"}`: the error window, dismissed at once;
   - `{"kind": "finished", "exit-status": <n>}`: the launcher about to exit.
