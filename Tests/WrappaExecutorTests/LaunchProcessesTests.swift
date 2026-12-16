@@ -274,7 +274,11 @@ import WrappaTestSupport
   @Test func whenTrustedItFindsWhatNothingElseWould() {
     let launch = LaunchProcesses(
       launch: "abc", launcher: 500, responsible: ResponsibleProcess { _ in 500 })
-    let detached = ProcessFacts(pid: 900, parent: 1, session: 900, marker: nil)
+    // Its executable given: one left out is read from the Mac's own process 900, which
+    // may be a system helper, never the launch's.
+    let detached = ProcessFacts(
+      pid: 900, parent: 1, session: 900, marker: nil,
+      executable: "/Applications/Game.app/Contents/MacOS/game")
     #expect(launch.members(step: nil, roots: [], in: [detached]) == [900])
     // It identifies the launch, not a step.
     #expect(launch.members(step: 1, roots: [], in: [detached]).isEmpty)
