@@ -6,7 +6,7 @@
 # (`Scripts/build-api-docs --coverage` prints it), until each is 100.
 #
 # product              threshold
-Wrappa                 30
+Wrappa                 65
 WrappaRuntime          85
 WrappaExtensionKit     55
 WineKit                90

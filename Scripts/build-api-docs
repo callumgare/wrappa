@@ -55,6 +55,24 @@ for product in $products; do
   mkdir -p $out/graphs/$product
   # Its own graph, and those of its extensions to other modules' types.
   cp $written/$product.symbols.json $written/$product@*.symbols.json(N) $out/graphs/$product/
+  # A symbol it re-exports (`@_exported import`) comes without its comment: given the one
+  # its own module's graph has, so it's documented where it's read.
+  python3 -I -c '
+import glob, json, os, sys
+graph_path, written = sys.argv[1], sys.argv[2]
+comments = {}
+for path in glob.glob(os.path.join(written, "*.symbols.json")):
+    if os.path.abspath(path) == os.path.abspath(graph_path) or "@" in os.path.basename(path):
+        continue
+    for symbol in json.load(open(path))["symbols"]:
+        if "docComment" in symbol:
+            comments.setdefault(symbol["identifier"]["precise"], symbol["docComment"])
+graph = json.load(open(graph_path))
+for symbol in graph["symbols"]:
+    if "docComment" not in symbol and symbol["identifier"]["precise"] in comments:
+        symbol["docComment"] = comments[symbol["identifier"]["precise"]]
+json.dump(graph, open(graph_path, "w"))
+' $out/graphs/$product/$product.symbols.json $written
   xcrun docc convert Sources/$product/$product.docc \
     --additional-symbol-graph-dir $out/graphs/$product \
     --output-path $out/$product.doccarchive \
