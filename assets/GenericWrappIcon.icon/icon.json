@@ -19,12 +19,12 @@
     {
       "layers" : [
         {
-          "image-name" : "cone.svg",
-          "name" : "cone"
+          "image-name" : "triangle.svg",
+          "name" : "triangle"
         }
       ],
       "lighting" : "combined",
-      "name" : "Cone",
+      "name" : "Triangle",
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
@@ -40,12 +40,12 @@
       "layers" : [
         {
           "glass" : true,
-          "image-name" : "sphere.svg",
-          "name" : "sphere"
+          "image-name" : "circle.svg",
+          "name" : "circle"
         }
       ],
       "lighting" : "individual",
-      "name" : "Sphere",
+      "name" : "Circle",
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
