@@ -27,6 +27,7 @@ Scripts/check-launcher-gui --in-slot  # the launcher's windows, by hand: only in
 Scripts/build-api-docs   # the Swift API reference with DocC: warnings as errors, coverage thresholds (Scripts/check runs it)
 Scripts/build-website    # the whole website into website/dist/ (needs Node), then checks its pages and links
 Scripts/deploy-website   # website/dist/ to wrappa.cals.cafe with cf (--dry-run to check first)
+./wrappa <arguments>     # the CLI from this checkout, built first when its sources changed (from any folder)
 swift test               # the root package's tests only
 (cd cli && swift test)   # the CLI's
 ```

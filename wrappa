@@ -1,0 +1,49 @@
+#!/bin/zsh
+# Runs the wrappa CLI from this checkout, building it first when anything it's built from
+# is newer than the binary: both packages' manifests and lock files, and their Sources/.
+# The build's output goes to stderr, so wrappa's own stdout stays as it is.
+#
+#   ./wrappa <arguments>    as `wrappa <arguments>`, from any directory
+set -euo pipefail
+
+root=${0:A:h}
+binary=$root/cli/.build/debug/wrappa
+
+needs_build() {
+  [[ -x $binary ]] || return 0
+  local newer
+  newer=$(find "$root/Package.swift" "$root/Package.resolved" "$root/Sources" \
+    "$root/cli/Package.swift" "$root/cli/Package.resolved" "$root/cli/Sources" \
+    -newer "$binary" -type f -print -quit 2>/dev/null)
+  [[ -n $newer ]]
+}
+
+# The process holding SwiftPM's lock on the CLI's .build folder, when one is: SwiftPM writes
+# its pid to .build/.lock and leaves it there after, so it counts only while that pid is
+# a Swift process still running.
+lock_holder() {
+  local lock=$root/cli/.build/.lock pid command
+  [[ -r $lock ]] || return 1
+  pid=$(<$lock)
+  [[ $pid == <-> ]] || return 1
+  command=$(ps -p $pid -o comm= 2>/dev/null) || return 1
+  [[ ${command:t} == swift* ]] || return 1
+  print -r -- "$pid ${command:t}"
+}
+
+if needs_build; then
+  # SwiftPM waits for another build of the same package without a word, so the wait is
+  # said here, and made here, before this build asks for the lock.
+  if holder=$(lock_holder); then
+    print -u2 "wrappa: waiting for another build of the CLI to finish (${holder#* }, pid ${holder%% *})…"
+    while lock_holder >/dev/null; do sleep 1; done
+    print -u2 "wrappa: the other build finished"
+  fi
+  print -u2 "wrappa: building the CLI…"
+  swift build --package-path "$root/cli" --product wrappa >&2
+  # A build with nothing to relink leaves the binary's time alone, so the check would keep
+  # building: touched, it's newer than what it was built from.
+  touch "$binary"
+fi
+
+exec "$binary" "$@"
