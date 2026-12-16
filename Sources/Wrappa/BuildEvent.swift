@@ -6,9 +6,11 @@ import WrappaPlanner
 /// signing
 /// (docs/wrapp/states-and-signals.md § "The builder's events").
 public struct BuildEvent: Sendable {
+  /// What happened.
   public var kind: Kind
   /// The build's id, the same in every event of one build.
   public var build: String
+  /// When it happened.
   public var time: Date
   /// The kind's own fields, as the JSON form has them.
   public var fields: [String: JSONValue]
@@ -28,23 +30,33 @@ public struct BuildEvent: Sendable {
     public init(rawValue: String) { self.rawValue = rawValue }
     public var description: String { rawValue }
 
+    /// The build begins, once it's planned: its target.
     public static let buildStarted = Kind(rawValue: "build-started")
+    /// The build ends, with its outcome and how long it took.
     public static let buildFinished = Kind(rawValue: "build-finished")
+    /// A stage begins.
     public static let stageStarted = Kind(rawValue: "stage-started")
+    /// A stage ends, with its outcome: built, restored, failed or cancelled.
     public static let stageFinished = Kind(rawValue: "stage-finished")
     /// The run order reaches a statement.
     public static let statementStarted = Kind(rawValue: "statement-started")
     /// It's done: run, restored, or worked out while planning.
     public static let statementFinished = Kind(rawValue: "statement-finished")
+    /// A line a statement, or a process it started, wrote to its output or error output.
     public static let output = Kind(rawValue: "output")
     /// A signal is triggered: its name, its data, and whether it's replayed.
     public static let trigger = Kind(rawValue: "trigger")
     /// Lines were dropped for a reader that fell behind.
     public static let outputDropped = Kind(rawValue: "output-dropped")
+    /// How much of a download has arrived, at most once a second for each.
     public static let downloadProgress = Kind(rawValue: "download-progress")
+    /// Something worth knowing that isn't an error: a hint not followed, an input not read.
     public static let warning = Kind(rawValue: "warning")
+    /// The built app starts to be signed.
     public static let signingStarted = Kind(rawValue: "signing-started")
+    /// The app is signed.
     public static let signingFinished = Kind(rawValue: "signing-finished")
+    /// A build given a destination put the app there.
     public static let installed = Kind(rawValue: "installed")
     /// A lock is taken by another, and the step waits.
     public static let lockWaiting = Kind(rawValue: "lock-waiting")
@@ -58,21 +70,28 @@ public struct BuildEvent: Sendable {
   public struct Statement: Sendable, Hashable {
     /// When it takes effect: worked out while planning, or run by the build.
     public enum When: String, Sendable, Hashable {
-      case planned, built
+      /// Worked out while planning: it runs nothing when the build reaches it.
+      case planned
+      /// Run by the build, or restored from a layer.
+      case built
     }
 
+    /// Its instruction's name, as written: `RUN`, `ADD`, a custom instruction's.
     public var keyword: String
     /// Its line as written, continuation lines joined; a block's first line.
     public var written: String
+    /// When it takes effect.
     public var when: When
     /// Its number among the build's steps, in the run order, from 1; nil for a statement
     /// that isn't a step.
     public var number: Int?
+    /// Its stage's name; nil at the top level.
     public var stage: String?
     /// Its place among its stage's steps, from 1; nil for a statement that isn't a step.
     public var position: Int?
     /// Its stage's steps; nil for a top level with a target, which has none.
     public var of: Int?
+    /// Where it's written: its `.wap` file and line.
     public var at: SourceLocation
     /// The custom instructions it was expanded from, outermost first.
     public var via: [String]
@@ -82,6 +101,7 @@ public struct BuildEvent: Sendable {
     /// Whether it's a step: one the builder numbers.
     public var isStep: Bool { number != nil }
 
+    /// A statement as events name it, from each of its fields.
     public init(
       keyword: String, written: String, when: When, number: Int?, stage: String?,
       position: Int?, of: Int?, at: SourceLocation, via: [String] = [], planned: String? = nil

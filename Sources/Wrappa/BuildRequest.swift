@@ -19,6 +19,7 @@ public struct BuildRequest: Sendable {
   public var access: Access
   /// The caller's id and icon for the app, over the `.wap` file's.
   public var app: AppOverride
+  /// How the app is signed: ad hoc by default.
   public var signing: Signing
   /// Where the app goes, and what may be there; without one, the app is left staged.
   public var destination: Destination?
@@ -35,7 +36,10 @@ public struct BuildRequest: Sendable {
 
   /// What is cached (docs/building/layers.md § "Build layers" - what is cached is a policy).
   public enum Cache: String, Sendable, Hashable {
-    case all, off
+    /// Layers are restored where they're kept, and kept where they aren't.
+    case all
+    /// No layer is restored or kept: every step runs.
+    case off
   }
 
   /// A length of time as `--lock-wait` takes it, in Docker's format (`30s`, `1h30m`), or
@@ -44,6 +48,7 @@ public struct BuildRequest: Sendable {
     DurationText.seconds(text).map { .milliseconds(Int64(($0 * 1000).rounded())) }
   }
 
+  /// A build of a `.wap` file, every other setting its default.
   public init(file: URL) {
     self.file = file
     target = nil
@@ -56,22 +61,31 @@ public struct BuildRequest: Sendable {
 
   /// An input's value (docs/wrapp/input.md).
   public enum InputValue: Sendable, Hashable, ExpressibleByStringLiteral {
+    /// Text, read by the input's kind exactly as `--input` reads it: a relative
+    /// `host-relative-path` is from the process's current directory.
     case text(String)
+    /// A JSON value, as it is.
     case value(JSONValue)
+    /// An absolute file URL, for an input of kind `host-relative-path`.
     case hostRelativePath(URL)
+    /// A URL, for an input of kind `url`.
     case url(URL)
 
+    /// Text, as a string literal gives it.
     public init(stringLiteral value: String) { self = .text(value) }
   }
 
   /// Paths outside the app the build may read, and URLs it may request
   /// (docs/isolation.md § "Allowed paths", § "Allowed requests").
   public struct Access: Sendable, Hashable {
+    /// Paths outside the app the build may read: `--allow-path`.
     public var paths: [URL]
     /// Any path, with a warning: `--allow-path=*`.
     public var anyPath: Bool
+    /// URLs the build may request, each a URL or a pattern: `--allow-net-req`.
     public var requests: [String]
 
+    /// What the build may reach, nothing by default.
     public init(paths: [URL] = [], anyPath: Bool = false, requests: [String] = []) {
       self.paths = paths
       self.anyPath = anyPath
@@ -82,10 +96,12 @@ public struct BuildRequest: Sendable {
   /// The caller's own id and icon for the app, which win over the `.wap` file's
   /// (docs/wrapp/instructions.md § "APP").
   public struct AppOverride: Sendable, Hashable {
+    /// The app's bundle id, over the `.wap` file's.
     public var id: String?
     /// An `.icns` anywhere on the Mac, allowed by being given.
     public var icon: URL?
 
+    /// The caller's id and icon, neither given by default.
     public init(id: String? = nil, icon: URL? = nil) {
       self.id = id
       self.icon = icon
@@ -102,9 +118,12 @@ public struct BuildRequest: Sendable {
 
   /// Where the app goes.
   public struct Destination: Sendable, Hashable {
+    /// Where the app is put: its `.app` folder's path.
     public var url: URL
+    /// What may already be there and be replaced.
     public var replacing: Replacing
 
+    /// A destination, replacing an app with the same bundle id by default.
     public init(_ url: URL, replacing: Replacing = .sameBundleID) {
       self.url = url
       self.replacing = replacing

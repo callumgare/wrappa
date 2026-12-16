@@ -3,6 +3,7 @@ import WrappaRuntime
 
 /// A failure (docs/swift-api.md § "Failing").
 public struct WrappaError: Error, Sendable, CustomStringConvertible {
+  /// What kind of failure it is.
   public var code: Code
   /// The failure summary the CLI prints.
   public var summary: String
@@ -11,7 +12,9 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   /// For `step-failed`: the statement (a step, or a `MOUNT`), its exit code and the last
   /// lines of its output.
   public var statement: BuildEvent.Statement?
+  /// For `step-failed`: the step's exit status, when it ran a program that exited.
   public var exitCode: Int32?
+  /// For `step-failed`: the last lines the step wrote.
   public var lastLines: [String]
   /// For `program-missing`, `link-out-of-app` and `special-file`: the path in the app.
   public var path: String?
@@ -32,9 +35,12 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
 
   /// A process running from inside an app.
   public struct RunningProcess: Sendable, Hashable {
+    /// Its process id.
     public var pid: Int32
+    /// Its executable's path.
     public var executable: String
 
+    /// A process, by its id and its executable's path.
     public init(pid: Int32, executable: String) {
       self.pid = pid
       self.executable = executable
@@ -52,6 +58,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
       lastLines: lastLines, path: path, failures: failures, lock: lock)
   }
 
+  /// A failure, from its code, its summary and whichever of the other fields its code has.
   public init(
     code: Code, summary: String, problems: [Problem] = [],
     statement: BuildEvent.Statement? = nil,
@@ -74,9 +81,12 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
 
   /// One URL of a download that failed, and why.
   public struct DownloadFailure: Sendable, Hashable {
+    /// The URL tried.
     public var url: String
+    /// Why it failed there.
     public var reason: String
 
+    /// A URL tried, and why it failed.
     public init(url: String, reason: String) {
       self.url = url
       self.reason = reason
@@ -86,10 +96,14 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
   /// A lock a step waited for: its key and sharing, the names of the stores in the build
   /// that use it, and who held it, as its file records it.
   public struct LockWaited: Sendable, Hashable {
+    /// The lock: its key and who shares it.
     public var lock: StoreLockKey
+    /// The names of the build's stores that use it.
     public var stores: [String]
+    /// Who held it, as its file records it; nil when it records no one.
     public var holder: LockHolder?
 
+    /// A lock waited for, its stores and its holder.
     public init(lock: StoreLockKey, stores: [String], holder: LockHolder?) {
       self.lock = lock
       self.stores = stores
@@ -97,6 +111,7 @@ public struct WrappaError: Error, Sendable, CustomStringConvertible {
     }
   }
 
+  /// Its summary.
   public var description: String { summary }
 
   /// What kind of failure it is. A struct of static values, not an enum, so a new code
