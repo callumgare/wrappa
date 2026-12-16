@@ -25,19 +25,23 @@ done
 # Line Tools alone. wrappa's users need neither.
 print "toolchain: $(xcode-select -p) ($(swift --version 2>&1 | head -1))"
 
+# A warning fails the check, here and on CI: each build and test treats the Swift
+# compiler's warnings, and clang's for the C targets, as errors.
+strict=(-Xswiftc -warnings-as-errors -Xcc -Werror)
+
 print "== root package: test"
 if $perTarget; then
-  swift build --build-tests
+  swift build --build-tests $strict
   for target in Tests/*Tests(/:t); do
     print "== root package: test $target"
-    swift test --skip-build --filter "^$target\\."
+    swift test $strict --skip-build --filter "^$target\\."
   done
 else
-  swift test
+  swift test $strict
 fi
 
 print "== cli package: test"
-(cd cli && swift test)
+(cd cli && swift test $strict)
 
 # docs/documentation-tooling.md § "Keeping it current" - DocC with --warnings-as-errors, and
 # each product's documentation coverage against its threshold.
