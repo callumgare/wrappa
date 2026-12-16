@@ -207,7 +207,15 @@ final class PreparedFixture: @unchecked Sendable {
   func cleanUp() {
     for process in outside where process.isRunning {
       process.terminate()
-      process.waitUntilExit()
+      // Not `waitUntilExit()`: a case may hand wrappa this pid as its own program's, and
+      // wrappa, in this process, the helper's parent, then reaps it, so Foundation never
+      // hears of its exit and the wait never ends. Its end is looked for instead, a while.
+      let pid = process.processIdentifier
+      let deadline = Date().addingTimeInterval(10)
+      var status: Int32 = 0
+      while process.isRunning, Date() < deadline, waitpid(pid, &status, WNOHANG) == 0 {
+        usleep(10_000)
+      }
     }
     server?.stop()
     if let copy { FixtureTree.remove(copy) }
