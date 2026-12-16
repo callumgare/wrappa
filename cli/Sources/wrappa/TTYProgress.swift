@@ -10,7 +10,8 @@ struct TTYView {
   struct Running {
     /// What it's known by: a step's number, or another's line.
     var key: String
-    var title: String
+    /// Its label, then it as written, coloured.
+    var title: Styled
     var started: Date
     var tail: [String] = []
     var status: String?
@@ -26,6 +27,8 @@ struct TTYView {
   var installed: String?
   var finished = false
   var labeller = Labeller()
+  /// Whether statements are coloured as written (docs/cli.md § "Progress").
+  var colour = false
 
   /// Takes in an event; returns the lines to print above the view, for good. One case an
   /// event kind.
@@ -38,18 +41,16 @@ struct TTYView {
     case .statementStarted:
       // One worked out while planning goes above the view, when it's finished.
       guard let statement = StatementRef(fields["statement"]), !statement.planned else { break }
-      running.append(
-        Running(
-          key: statement.key, title: Self.cleaned(labeller.title(statement)), started: time))
+      running.append(Running(key: statement.key, title: title(statement), started: time))
     case .statementFinished:
       guard let statement = StatementRef(fields["statement"]) else { break }
       if statement.planned {
         let settled = PlainProgress.settled(fields).map { "  \($0)" } ?? ""
-        return ["=> " + Self.cleaned(labeller.title(statement)) + settled]
+        return [("=> " + title(statement) + settled).drawn(colour: colour)]
       }
       guard let index = running.firstIndex(where: { $0.key == statement.key }) else { break }
       let ended = running.remove(at: index)
-      return ["=> \(ended.title)  \(PlainProgress.outcome(fields))"]
+      return [("=> " + ended.title + "  " + PlainProgress.outcome(fields)).drawn(colour: colour)]
     case .output:
       let source = fields["source"]
       let line = Self.cleaned(fields["line"]?.stringValue ?? "")
@@ -98,32 +99,38 @@ struct TTYView {
     return []
   }
 
+  /// A statement's line: its label, then it as written, which alone is coloured.
+  private mutating func title(_ statement: StatementRef) -> Styled {
+    Styled(Self.cleaned(labeller.label(statement)) + " ")
+      + Styled.statement(Self.cleaned(statement.written))
+  }
+
   /// The view's lines at a time, for a terminal `width` columns wide and `height` rows
   /// high: each cut to fit a row, and the lines cut from the top (after the header) to
   /// fit the rows, so a redraw can always reach the view's first line.
   func lines(at now: Date, width: Int, height: Int) -> [String] {
     guard !finished else { return [] }
     let columns = max(width - 1, 10)
-    var lines = ["[+] Building \(Format.duration(now.timeIntervalSince(started ?? now)))"]
+    var lines = [Styled("[+] Building \(Format.duration(now.timeIntervalSince(started ?? now)))")]
     for step in running {
       lines.append(
-        Self.withTime("=> \(step.title)", now.timeIntervalSince(step.started), columns: columns))
-      lines += step.tail.map { "=> => # " + $0 }
-      if let status = step.status { lines.append("=> => " + status) }
+        Self.withTime("=> " + step.title, now.timeIntervalSince(step.started), columns: columns))
+      lines += step.tail.map { Styled("=> => # " + $0) }
+      if let status = step.status { lines.append(Styled("=> => " + status)) }
     }
     if let signing {
       lines.append(
         Self.withTime(
-          "=> signing (\(signing.identity))", now.timeIntervalSince(signing.started),
+          Styled("=> signing (\(signing.identity))"), now.timeIntervalSince(signing.started),
           columns: columns))
     }
-    if let status { lines.append("=> " + status) }
-    lines = lines.map { Self.cut($0, to: columns) }
+    if let status { lines.append(Styled("=> " + status)) }
+    lines = lines.map { $0.cut(to: columns) }
     let rows = max(height - 1, 2)
     if lines.count > rows {
       lines = [lines[0]] + lines.suffix(rows - 1)
     }
-    return lines
+    return lines.map { $0.drawn(colour: colour) }
   }
 
   private mutating func append(_ line: String, to index: Int) {
@@ -139,16 +146,12 @@ struct TTYView {
   }
 
   /// A line with a time at the row's right: `=> #5 [game 3/7] RUN ./x.sh     3.2s`.
-  static func withTime(_ text: String, _ seconds: Double, columns: Int) -> String {
+  static func withTime(_ text: Styled, _ seconds: Double, columns: Int) -> Styled {
     let time = Format.duration(seconds)
     let room = columns - time.count - 1
-    let shown = cut(text, to: max(room, 1))
-    return shown + String(repeating: " ", count: max(columns - shown.count - time.count, 1)) + time
-  }
-
-  /// A line cut to fit `columns`, as one character a column.
-  static func cut(_ text: String, to columns: Int) -> String {
-    text.count <= columns ? text : String(text.prefix(max(columns - 1, 0))) + "…"
+    let shown = text.cut(to: max(room, 1))
+    return shown + String(repeating: " ", count: max(columns - shown.text.count - time.count, 1))
+      + time
   }
 
   /// A line of output as it can be drawn: no terminal escapes, no control characters, a
@@ -186,8 +189,9 @@ final class TTYProgress: ProgressPrinter {
   init(
     write: @escaping @Sendable (String) -> Void = writeToStandardError,
     size: @escaping @Sendable () -> (width: Int, height: Int) = TTYProgress.terminalSize,
-    tick: Duration? = .milliseconds(100)
+    tick: Duration? = .milliseconds(100), colour: Bool = false
   ) {
+    state.withLock { $0.view.colour = colour }
     self.write = write
     self.size = size
     self.tick = tick

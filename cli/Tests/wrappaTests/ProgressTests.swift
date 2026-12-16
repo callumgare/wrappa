@@ -255,6 +255,93 @@ private func plain(_ kind: BuildEvent.Kind, _ fields: [String: JSONValue]) -> St
   }
 }
 
+/// @see docs/cli.md § "Progress" - `tty` colours each statement as written, and nothing
+/// else.
+@Suite struct TTYColourTests {
+  let start = Date(timeIntervalSinceReferenceDate: 1000)
+  let blue = "\u{1B}[1;34m"
+  let reset = "\u{1B}[0m"
+
+  func coloured(_ events: [(BuildEvent.Kind, [String: JSONValue])]) -> (TTYView, [String]) {
+    var view = TTYView()
+    view.colour = true
+    var printed: [String] = []
+    for (kind, fields) in [(.buildStarted, [:])] + events {
+      printed += view.apply(kind, fields, at: start)
+    }
+    return (view, printed)
+  }
+
+  @Test func aRunningStepsStatementIsColouredAndNotItsLabelOrTime() {
+    let (view, _) = coloured([(.statementStarted, started), (.output, output("RUN x"))])
+    let shown = view.lines(at: start.addingTimeInterval(3.2), width: 60, height: 40)
+    #expect(shown[1].hasPrefix("=> #5 [game 3/7] \(blue)RUN\(reset) ./install.sh "))
+    #expect(shown[1].hasSuffix(" 3.2s"))
+    // A step's output is never coloured.
+    #expect(shown[2] == "=> => # RUN x")
+  }
+
+  @Test func aFinishedStepsLineColoursItsStatementAlone() {
+    let (_, printed) = coloured([
+      (.statementStarted, started),
+      (.statementFinished, ["statement": step5, "outcome": "ran", "duration": 1.5]),
+    ])
+    #expect(printed == ["=> #5 [game 3/7] \(blue)RUN\(reset) ./install.sh  ran 1.5s"])
+  }
+
+  @Test func anInstantStatementsDecisionIsNotColoured() {
+    let statement = planned("IF true", keyword: "IF")
+    let (_, printed) = coloured([
+      (.statementStarted, ["statement": statement]),
+      (.statementFinished, ["statement": statement, "outcome": "planned", "decided": "taken"]),
+    ])
+    #expect(printed == ["=> #- [game -/7] \(blue)IF\(reset) \u{1B}[33mtrue\(reset)  taken"])
+  }
+
+  @Test func aMountsLineIsColoured() {
+    let mount: JSONValue = [
+      "keyword": "MOUNT", "written": "MOUNT --type=bind a b", "when": "built", "number": .null,
+      "stage": "game", "position": .null, "of": 7, "at": ["file": "app.wap", "line": 4],
+    ]
+    let (view, _) = coloured([(.statementStarted, ["statement": mount])])
+    let shown = view.lines(at: start, width: 80, height: 24)
+    #expect(shown[1].contains("\(blue)MOUNT\(reset) \u{1B}[36m--type=\(reset)bind a b"))
+  }
+
+  @Test func aLineIsCutByWhatsShownNotItsEscapes() {
+    let long: JSONValue = [
+      "keyword": "RUN", "written": .string("RUN " + String(repeating: "x", count: 100)),
+      "when": "built", "number": 5, "stage": "game", "position": 3, "of": 7,
+      "at": ["file": "app.wap", "line": 9],
+    ]
+    let (view, _) = coloured([(.statementStarted, ["statement": long])])
+    let line = view.lines(at: start, width: 40, height: 24)[1]
+    let shown = TTYView.cleaned(line)
+    #expect(shown.count == 39)
+    #expect(shown.hasPrefix("=> #5 [game 3/7] RUN xx"))
+    #expect(line.contains("\(blue)RUN\(reset)"))
+  }
+
+  @Test func aColourCutThroughEndsWhereTheLineIsCut() {
+    let line = Styled("RUN abc", colours: [.init(start: 0, length: 7, code: "32")])
+    #expect(line.cut(to: 4).drawn(colour: true) == "\u{1B}[32mRUN\u{1B}[0m…")
+  }
+
+  @Test func noColourWithoutIt() {
+    var view = TTYView()
+    _ = view.apply(.buildStarted, [:], at: start)
+    _ = view.apply(.statementStarted, started, at: start)
+    #expect(!view.lines(at: start, width: 80, height: 24).joined().contains("\u{1B}"))
+  }
+
+  @Test func noColourWithNoColourOrADumbTerminal() {
+    #expect(Styled.enabled(["TERM": "xterm-256color"]))
+    #expect(Styled.enabled(["NO_COLOR": ""]))
+    #expect(!Styled.enabled(["NO_COLOR": "1"]))
+    #expect(!Styled.enabled(["TERM": "dumb"]))
+  }
+}
+
 /// @see docs/cli.md § "Progress" - `tty` redraws its view in place.
 @Suite struct TTYProgressTests {
   @Test func eachDrawGoesBackOverTheLastAndTheEndClearsIt() async throws {

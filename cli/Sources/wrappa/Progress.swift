@@ -33,7 +33,7 @@ protocol ProgressPrinter: Sendable {
 
 func makeProgressPrinter(_ mode: ProgressMode) -> any ProgressPrinter {
   switch mode {
-  case .auto, .tty: TTYProgress()
+  case .auto, .tty: TTYProgress(colour: Styled.enabled())
   case .plain: LineProgress { PlainProgress.line($0.kind, $0.fields, labeller: &$1) }
   case .json: LineProgress { event, _ in event.json.jsonText }
   case .quiet:
