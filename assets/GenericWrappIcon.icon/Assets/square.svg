@@ -1,3 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
-  <rect x="582" y="426" width="294" height="294" rx="20" fill="#1F66E0"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <g transform="matrix(1,0,0,1,529,512)">
+        <g transform="matrix(1,0,0,1,-512,-512)">
+            <path d="M856,426C867.038,426 876,434.962 876,446L876,700C876,711.038 867.038,720 856,720L602,720C590.962,720 582,711.038 582,700L582,446C582,434.962 590.962,426 602,426L856,426Z" style="fill:rgb(31,102,224);"/>
+        </g>
+    </g>
 </svg>
