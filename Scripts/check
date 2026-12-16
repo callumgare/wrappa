@@ -29,6 +29,14 @@ print "toolchain: $(xcode-select -p) ($(swift --version 2>&1 | head -1))"
 # compiler's warnings, and clang's for the C targets, as errors.
 strict=(-Xswiftc -warnings-as-errors -Xcc -Werror)
 
+# Swift Testing runs every test at once by default: hundreds of fixture cases sharing a
+# cooperative pool of one thread a core, so each crawls and any wall-clock limit (a test's
+# time limit, a handler's hello, a RUN's --timeout) expires. A few tests a core finish
+# sooner and keep within them (3 cores: 160 s and none over, against 270 s and several).
+cores=$(sysctl -n hw.ncpu)
+export SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH=${SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH:-$((2 * cores + 2))}
+print "tests at once: at most $SWT_EXPERIMENTAL_MAXIMUM_PARALLELIZATION_WIDTH"
+
 print "== root package: test"
 if $perTarget; then
   swift build --build-tests $strict
