@@ -159,7 +159,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
     // Work that ignores its cancellation can't be stopped in-process: it's given the
     // time a program is given to end, then left.
     // docs/isolation.md § "Executable handlers' sandbox" - they can't be ended as a process can
-    let stopped = await RunnerProcess.within(Self.workGrace) {
+    let stopped: Void? = await RunnerProcess.within(Self.workGrace) {
       for task in tasks { _ = await task.value }
     }
     if stopped == nil {

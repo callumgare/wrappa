@@ -311,7 +311,7 @@ extension Builder {
     async throws
   {
     let index = plan.stages.count
-    let endKeys = await built.keys.workOutEnd()
+    _ = await built.keys.workOutEnd()
     var restored = whole
     if restored == nil, request.cache == .all, built.ranAny {
       // A target whose keys were worked out as it ran may find the end layer now.

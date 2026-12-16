@@ -245,7 +245,7 @@ extension LaunchSession {
         runner.workEnded(failure: "\(error)")
       }
       try? FileManager.default.removeItem(at: temp)
-      await self.runnerEnded(number)
+      self.runnerEnded(number)
     }
     runner.cancelling { work.cancel() }
     // A quit ends it while it's waited for, as a START's wait is ended.
@@ -272,7 +272,7 @@ extension LaunchSession {
     log?.line("\(node.named) started (pid \(pid)), run by its command runner")
     Task {
       _ = await runner.wait()
-      await self.processEnded(pid)
+      self.processEnded(pid)
     }
     let ready = try armStart(options, pid: pid, monitored: monitored, step: number, at: node)
     if let ready {

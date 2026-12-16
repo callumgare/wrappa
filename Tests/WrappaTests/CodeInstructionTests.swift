@@ -53,7 +53,7 @@ import WrappaTestSupport
     #expect(found.unplanned.isEmpty, "\(found.unplanned)")
     #expect(found.inputs.first { $0.name == "edition" }?.readBy == ["game"])
     let installed = try #require(found.signals.first { $0.name == "installed" })
-    let schema = try testJSON(try #require(installed.schema))
+    let schema = try testJSON(installed.schema)
     #expect(
       JSONSubset.difference(
         expected: .object([

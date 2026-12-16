@@ -208,7 +208,9 @@ package final class Container: Sendable {
     let named = pids.map { pid in
       var buffer = [CChar](repeating: 0, count: 4096)
       let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
-      return length > 0 ? "\(pid) (\(String(cString: buffer)))" : "\(pid)"
+      guard length > 0 else { return "\(pid)" }
+      let path = buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }
+      return "\(pid) (\(String(decoding: path, as: UTF8.self)))"
     }
     return "\(what) left \(pids.count == 1 ? "a process" : "\(pids.count) processes") "
       + "that couldn't be ended, still running: \(named.joined(separator: ", "))"

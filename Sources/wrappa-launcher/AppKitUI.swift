@@ -42,7 +42,7 @@ final class AppKitUI: NSObject, LaunchUI, NSApplicationDelegate {
   /// the quit Apple event while an app-modal loop runs
   /// (docs/implementation-notes.md § "The launcher's windows").
   func showError(_ failure: LaunchFailure, log: URL?) async -> Bool {
-    await recording?.showError(failure, log: log)
+    _ = await recording?.showError(failure, log: log)
     // Checked after the await above, nothing else coming between it and the alert.
     guard !quitting else { return false }
     self.log = log

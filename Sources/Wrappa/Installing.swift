@@ -99,7 +99,8 @@ enum Installing {
     for pid in pids.prefix(Int(found)) where pid > 0 {
       let length = proc_pidpath(pid, &buffer, UInt32(buffer.count))
       guard length > 0 else { continue }
-      let path = String(cString: buffer)
+      let path = String(
+        decoding: buffer.prefix(Int(length)).map { UInt8(bitPattern: $0) }, as: UTF8.self)
       if path.hasPrefix(prefix) {
         running.append(.init(pid: pid, executable: path))
       } else if let script = scriptArgument(of: pid) {

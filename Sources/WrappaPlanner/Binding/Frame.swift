@@ -118,7 +118,8 @@ struct Frame {
       if let name = param.name, ["checksum", "format", "help", "allow-path"].contains(name) {
         return "a module's PARAM can't be named \(name), which USE or wrappa module takes"
       }
-      if let kind = param.options["kind"].flatMap { $0 }, Schema.HandleKind(rawValue: kind) != nil {
+      if let kind = param.options["kind"].flatMap({ $0 }), Schema.HandleKind(rawValue: kind) != nil
+      {
         return "a module's PARAM is a value, never a handle's kind (\(kind))"
       }
     }

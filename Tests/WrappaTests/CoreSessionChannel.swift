@@ -70,8 +70,8 @@ final class CoreSessionChannel: ExchangeChannel, @unchecked Sendable {
           let answer = try await session.send(
             provider: request.provider, action: request.action, phase: request.phase,
             name: request.name, properties: request.properties, responder: responder,
-            assigned: { [weak self] sessionID in
-              self?.lock.withLock { self?.sessionIDs[id] = sessionID }
+            assigned: { sessionID in
+              self.lock.withLock { self.sessionIDs[id] = sessionID }
             })
           var response = answer.response
           if case .object(var object) = response {

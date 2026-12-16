@@ -209,7 +209,7 @@ package actor HandlerPool {
     guard ending[id] == nil else { return }
     ending[id] = Task {
       await process.endChannel()
-      await self.forget(id)
+      self.forget(id)
     }
   }
 

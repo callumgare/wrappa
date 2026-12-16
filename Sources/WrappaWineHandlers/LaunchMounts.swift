@@ -18,6 +18,7 @@ enum LaunchMounts {
   }
 
   /// Runs `body`, a `WineError` failing the step with its message.
+  @discardableResult
   static func refusing<T>(_ step: any StepContext, _ body: () throws -> T) throws -> T {
     do {
       return try body()

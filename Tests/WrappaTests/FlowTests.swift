@@ -12,7 +12,7 @@ struct FlowCase {
 
   init(_ text: String, files: [String: String] = [:]) throws {
     folder = try temporaryFolder("flow")
-    for (name, contents) in files.merging(["app.wap": text]) { $1 } {
+    for (name, contents) in files.merging(["app.wap": text], uniquingKeysWith: { $1 }) {
       let url = folder.appending(path: name)
       try FileManager.default.createDirectory(
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
