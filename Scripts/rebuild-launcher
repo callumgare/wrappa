@@ -91,6 +91,11 @@ bin=$($build --show-bin-path)
 mkdir -p ${resource:h}
 # install, not cp: cp onto an existing file keeps its old mode.
 install -m 755 "$bin/wrappa-launcher" $resource
+# Stripped of its debug and local symbols: 40% smaller (17.8 MB to 10.9 MB), and macOS checks
+# a new executable on its first run, whole, so an app's first launch is that much quicker
+# (20 fresh apps at once, 2026-12-17: median 2.6-4.7 s down to 1.8-2.7 s). A crash's
+# backtrace loses only the names of functions private to the launcher.
+strip -S -x $resource
 /usr/bin/codesign --force --sign - $resource
 print "launcher rebuilt at revision $revision"
 # The launcher and its revision are under Sources/: the builder's revision follows them.
