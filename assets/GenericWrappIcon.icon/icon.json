@@ -1,4 +1,7 @@
 {
+  "features" : [
+    "specular-location"
+  ],
   "fill-specializations" : [
     {
       "value" : {
@@ -14,28 +17,19 @@
   ],
   "groups" : [
     {
-      "blur-material" : 0.5,
       "layers" : [
         {
-          "glass" : true,
           "image-name" : "cone.svg",
-          "name" : "cone",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              -6.5078125,
-              7
-            ]
-          }
+          "name" : "cone"
         }
       ],
-      "lighting" : "individual",
+      "lighting" : "combined",
       "name" : "Cone",
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
       },
-      "specular" : false,
+      "specular" : "inside",
       "translucency" : {
         "enabled" : true,
         "value" : 0.3
@@ -47,14 +41,7 @@
         {
           "glass" : true,
           "image-name" : "sphere.svg",
-          "name" : "sphere",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              45.2578125,
-              92.453125
-            ]
-          }
+          "name" : "sphere"
         }
       ],
       "lighting" : "individual",
@@ -63,26 +50,17 @@
         "kind" : "layer-color",
         "opacity" : 0.5
       },
-      "specular" : false,
+      "specular" : "inside",
       "translucency" : {
         "enabled" : true,
         "value" : 0.3
       }
     },
     {
-      "blur-material" : 0.5,
       "layers" : [
         {
-          "glass" : true,
           "image-name" : "square.svg",
-          "name" : "square",
-          "position" : {
-            "scale" : 1,
-            "translation-in-points" : [
-              7,
-              7.0546875
-            ]
-          }
+          "name" : "square"
         }
       ],
       "lighting" : "individual",
@@ -91,7 +69,7 @@
         "kind" : "layer-color",
         "opacity" : 0.5
       },
-      "specular" : false,
+      "specular" : "inside",
       "translucency" : {
         "enabled" : true,
         "value" : 0.3
