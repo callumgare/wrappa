@@ -50,7 +50,14 @@ Scripts/build-api-docs --site website/public/api
 
 print "== website: the site"
 rm -rf website/dist
-(cd website && npx astro build)
+# An example the grammar can't colour is an error, not a page left plain
+# (docs/documentation-tooling.md § "Keeping it current").
+astro_log=.build/astro-build.log
+(cd website && npx astro build) 2>&1 | tee $astro_log
+if grep -q "Error while highlighting" $astro_log; then
+  print -u2 "error: an example couldn't be coloured: see 'Error while highlighting' above"
+  exit 1
+fi
 
 print "== website: its pages and links"
 node website/scripts/check-links.mjs dist

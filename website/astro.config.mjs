@@ -5,6 +5,13 @@
 import starlight from '@astrojs/starlight';
 import starlightSidebarTopics from 'starlight-sidebar-topics';
 import { defineConfig } from 'astro/config';
+import { readFileSync } from 'node:fs';
+
+// docs/language-support.md § "This site" - examples coloured by Wrapp's grammar, the
+// docs' `dockerfile` fences its alias.
+const wrapp = JSON.parse(
+  readFileSync(new URL('../editors/grammar/wrapp.tmLanguage.json', import.meta.url), 'utf8'),
+);
 
 export default defineConfig({
   site: 'https://wrappa.cals.cafe',
@@ -15,6 +22,9 @@ export default defineConfig({
       description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
       customCss: ['./src/styles/custom.css'],
+      expressiveCode: {
+        shiki: { langs: [{ ...wrapp, name: 'wrapp' }], langAlias: { dockerfile: 'wrapp' } },
+      },
       plugins: [
         // docs/documentation-tooling.md § "Single sources" - five topics, each with a sidebar
         // of its own, by whom a page is for.
