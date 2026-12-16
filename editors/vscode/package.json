@@ -5,7 +5,7 @@
   "version": "0.1.0",
   "publisher": "wrappa",
   "private": true,
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "icon": "images/icon.png",
   "repository": { "type": "git", "url": "https://github.com/callumgare/wrappa" },
   "engines": { "vscode": "^1.90.0" },
@@ -45,7 +45,7 @@
   "scripts": {
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit -p .",
-    "package": "node build.mjs && vsce package --skip-license --no-dependencies --out dist/wrapp.vsix"
+    "package": "node build.mjs && vsce package --no-dependencies --out dist/wrapp.vsix"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"

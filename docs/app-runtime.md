@@ -347,6 +347,17 @@ app's `Contents/`, as does each step of a `LAUNCH` block: in wrappa's first
 version, a launch isn't sandboxed, by decision
 ([isolation.md § "At launch"](isolation.md#at-launch)).
 
+## Licence
+
+wrappa is licensed under the Apache License 2.0 with a runtime exception
+(the repository's `LICENSE`). An app wrappa builds carries parts of wrappa:
+its [launcher](glossary.md#launcher), its generic icon, and a core module's
+helper (the rosetta module's). The exception lets the app be shipped without
+crediting wrappa or including its licence, whatever the app's own licence.
+wrappa itself, its library or its CLI, shared or changed, is under the
+licence's terms. What a build puts in an app from elsewhere, such as Wine and
+the programs a `.wap` file downloads, comes under its own licence.
+
 ## Deviations from Second Chance
 
 Each place an app wrappa built differs from a Second Chance wrapp, and the

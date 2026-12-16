@@ -25,3 +25,7 @@ file names, so neither is done until you trust the folder.
 | Setting | Default | |
 | --- | --- | --- |
 | `wrappa.path` | (empty) | The `wrappa` to start; empty, the one on the `PATH` |
+
+## Licence
+
+wrappa's: the Apache License 2.0, with a runtime exception (LICENSE).
