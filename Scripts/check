@@ -27,7 +27,11 @@ print "toolchain: $(xcode-select -p) ($(swift --version 2>&1 | head -1))"
 
 # A warning fails the check, here and on CI: each build and test treats the Swift
 # compiler's warnings, and clang's for the C targets, as errors.
+# The CLI package has no C targets, and Swift 6.3's SwiftPM fails on a bare -Werror in a
+# package with remote dependencies ("Unexpected '-Wwarning' or '-Werror' at the end of
+# args"), so it's given the Swift compiler's alone.
 strict=(-Xswiftc -warnings-as-errors -Xcc -Werror)
+strictCLI=(-Xswiftc -warnings-as-errors)
 
 # Swift Testing runs every test at once by default: hundreds of fixture cases sharing a
 # cooperative pool of one thread a core, so each crawls and any wall-clock limit (a test's
@@ -49,7 +53,7 @@ else
 fi
 
 print "== cli package: test"
-(cd cli && swift test $strict)
+(cd cli && swift test $strictCLI)
 
 # docs/documentation-tooling.md § "Keeping it current" - DocC with --warnings-as-errors, and
 # each product's documentation coverage against its threshold.

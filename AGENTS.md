@@ -66,8 +66,9 @@ Command Line Tools alone); wrappa's users need neither.
   with the overlapping ones turned off. Both run in `--strict` mode in
   `Scripts/check`.
 - **A warning is an error**: `Scripts/check`, and so CI, builds and tests
-  both packages with `-Xswiftc -warnings-as-errors -Xcc -Werror`, so a
-  change leaves no compiler warning behind.
+  both packages with `-Xswiftc -warnings-as-errors` (and the root package,
+  which has C targets, with `-Xcc -Werror` too), so a change leaves no
+  compiler warning behind.
 - **Spec-first fixtures** are written before the code they test, in a pass
   of their own, and compare outputs as a subset (only what the case is
   about). Each cites the requirement it tests.
