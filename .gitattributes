@@ -1,2 +1,6 @@
 # Fixtures hold exact bytes (CRLF, UTF-16, Windows-1252): never convert them.
 Tests/Fixtures/** -text
+# GitHub colours .wap files as Dockerfiles, which they resemble, and leaves them out of
+# its language statistics, until its Linguist knows Wrapp (docs/language-support.md
+# § "GitHub").
+*.wap linguist-language=Dockerfile linguist-detectable=false

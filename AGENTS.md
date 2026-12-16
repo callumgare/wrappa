@@ -58,7 +58,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Scripts/` | Development scripts (zsh); they may use developer tools, wrappa never may |
 | `cog.toml`, `.cog/` | cocogitto's configuration and the release notes' template ([Commit messages](#commit-messages)) |
-| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, on each push to `main` and each pull request |
+| `.github/workflows/` | CI: `check.yml` runs `Scripts/check` on GitHub's macOS runners, and `Scripts/check-grammar` on Linux, on each push to `main` and each pull request |
 
 - **Swift Testing**, not XCTest.
 - **Formatting is `swift format`'s** (`.swift-format`); SwiftLint

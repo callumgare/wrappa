@@ -1,5 +1,5 @@
-# Runs Scripts/check, what a change must pass (AGENTS.md § "Working on wrappa"), on every
-# push to main and every pull request.
+# Runs Scripts/check, what a change must pass (AGENTS.md § "Working on wrappa"), and
+# Scripts/check-grammar, on every push to main and every pull request.
 name: check
 
 on:
@@ -27,3 +27,18 @@ jobs:
         run: command -v swiftlint || brew install swiftlint
       - name: Scripts/check
         run: Scripts/check --per-target
+  # Wrapp's TextMate grammar and the VS Code extension (docs/documentation-tooling.md
+  # § "Keeping it current"): Node alone, so Scripts/check stays free of it.
+  grammar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The repository's scripts are zsh's.
+      - name: zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: Scripts/check-grammar
+        run: Scripts/check-grammar
