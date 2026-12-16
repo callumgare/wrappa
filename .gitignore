@@ -14,3 +14,5 @@ website/src/content/docs/*
 !website/src/content/docs/index.md
 website/deploy/node_modules/
 website/deploy/.cloudflare/
+# Affinity's lock beside a document it has open
+*.af~lock~

@@ -548,6 +548,12 @@ its hash).
   `actool` into `Sources/Wrappa/Resources/GenericWrappIcon/`, with a hash
   of the source; the app's `Info.plist` names it as both
   `CFBundleIconFile` and `CFBundleIconName`.
+- **Its shapes are drawn in `assets/GenericWrappIcon.af`** (Affinity 3.3 or
+  later), a layer per Icon Composer group. *2026-12-16*:
+  `assets/export-icon-layers.js`, run in Affinity's Script Editor, exports
+  each layer as an SVG on the whole canvas into the `.icon`'s `Assets/` and
+  updates its `icon.json`, keeping each group's settings; how to set it up is
+  in its header comment.
 
 ## The folder checksum
 
