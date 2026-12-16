@@ -139,15 +139,15 @@ struct RegistryEditor: WrappaEditor {
     for edit in edits {
       switch edit {
       case .set(let key, let name, let data):
-        file.entries.append(
+        file.append(
           .key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: data)])))
       case .removeValue(let key, let name):
-        file.entries.append(
+        file.append(
           .key(RegistryKey(path: full(key), values: [RegistryValue(name: name, data: .delete)])))
       case .removeKey(let key):
-        file.entries.append(.deleteKey(full(key)))
+        file.append(.deleteKey(full(key)))
       case .importFile(let imported):
-        file.entries += imported.entries
+        file.append(contentsOf: imported.entries)
       }
     }
     return file

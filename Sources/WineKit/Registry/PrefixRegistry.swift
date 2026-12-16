@@ -99,10 +99,18 @@ public struct PrefixRegistry: Sendable {
     }
   }
 
-  /// The file a root's keys are in, made when it isn't there.
+  /// The file a root's keys are in, made when it isn't there. It's taken out of `files`
+  /// while it's changed, so the change is made in place, never to a copy of it.
   mutating func file(_ root: RegistryRoot, _ change: (inout RegistryFile) throws -> Void) rethrows {
-    var file = files[root] ?? .emptyWine(root: root.wineRoot)
+    var file = files.removeValue(forKey: root) ?? .emptyWine(root: root.wineRoot)
+    defer { files[root] = file }
     try change(&file)
+  }
+
+  /// Changes a root's file in place, when it's there.
+  mutating func existingFile(_ root: RegistryRoot, _ change: (inout RegistryFile) -> Void) {
+    guard var file = files.removeValue(forKey: root) else { return }
+    change(&file)
     files[root] = file
   }
 
@@ -154,43 +162,53 @@ public struct PrefixRegistry: Sendable {
   /// Removes a value; nothing when it isn't there.
   public mutating func removeValue(_ path: String, _ name: String?) throws {
     let (root, rest) = try Self.root(of: path)
-    guard var file = files[root], let index = file.keyIndex(rest),
-      case .key(var key) = file.entries[index]
-    else { return }
-    key.remove(name)
-    file.entries[index] = .key(key)
-    files[root] = file
+    existingFile(root) { file in
+      guard let index = file.keyIndex(rest) else { return }
+      file.changeKey(at: index) { $0.remove(name) }
+    }
   }
 
   /// Removes a key and everything beneath it; nothing when it isn't there.
   public mutating func removeKey(_ path: String) throws {
     let (root, rest) = try Self.root(of: path)
-    guard var file = files[root] else { return }
-    file.removeKey(rest)
-    files[root] = file
+    existingFile(root) { $0.removeKey(rest) }
   }
 
-  /// Removes every value `matches` picks, by its key's full path; the keys stay.
-  public mutating func removeValues(where matches: (String, RegistryValue) -> Bool) {
+  /// Removes values, the keys staying: `pick` is asked once a key, by its full path, and
+  /// gives what picks the key's values to remove, or nil to leave them all.
+  public mutating func removeValues(
+    inKeys pick: (String) -> ((RegistryValue) -> Bool)?
+  ) {
     for root in RegistryRoot.allCases {
-      guard var file = files[root] else { continue }
-      for index in file.entries.indices {
-        guard case .key(var key) = file.entries[index] else { continue }
-        let full = root.full(key.path)
-        key.values.removeAll { matches(full, $0) }
-        file.entries[index] = .key(key)
+      existingFile(root) { file in
+        for position in file.entries.indices {
+          guard case .key(let key) = file.entries[position], !key.values.isEmpty,
+            let matches = pick(root.full(key.path))
+          else { continue }
+          file.changeKey(at: position) { $0.values.removeAll(where: matches) }
+        }
       }
-      files[root] = file
+    }
+  }
+
+  /// Removes the keys at these paths (`normalFullPath`'s), in one pass a file, and only
+  /// them: not what's beneath one.
+  mutating func removeKeys(exactly normals: Set<String>) {
+    guard !normals.isEmpty else { return }
+    for root in RegistryRoot.allCases {
+      existingFile(root) { file in
+        file.removeEntries { entry in
+          guard case .key(let key) = entry else { return false }
+          return normals.contains(normalFullPath(root.full(key.path)))
+        }
+      }
     }
   }
 
   /// Removes every key `matches` picks, by its full path, with everything beneath it.
   public mutating func removeKeys(where matches: (String) -> Bool) {
     for root in RegistryRoot.allCases {
-      guard var file = files[root] else { continue }
-      let doomed = file.keys.map(\.path).filter { matches(root.full($0)) }
-      for path in doomed { file.removeKey(path) }
-      files[root] = file
+      existingFile(root) { file in file.removeKeys { matches(root.full($0.path)) } }
     }
   }
 

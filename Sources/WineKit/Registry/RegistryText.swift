@@ -16,9 +16,31 @@ enum RegistryPath {
 
   /// Whether a path is another or beneath it.
   static func isAtOrUnder(_ path: String, _ ancestor: String) -> Bool {
-    let path = normal(path)
-    let ancestor = normal(ancestor)
-    return path == ancestor || path.hasPrefix(ancestor + "\\")
+    isAtOrUnderNormal(normal(path), normal(ancestor))
+  }
+
+  /// `isAtOrUnder` for paths already normal.
+  static func isAtOrUnderNormal(_ path: String, _ ancestor: String) -> Bool {
+    guard path.utf8.starts(with: ancestor.utf8) else { return false }
+    let rest = path.utf8.dropFirst(ancestor.utf8.count)
+    return rest.isEmpty || rest.first == UInt8(ascii: "\\")
+  }
+
+  /// Whether a normal path is one of a set of normal paths, or beneath one: it and each of
+  /// its ancestors looked up.
+  static func isAtOrUnderAny(_ path: String, _ others: Set<String>) -> Bool {
+    others.contains(path) || ancestors(of: path).contains { others.contains($0) }
+  }
+
+  /// The keys above a path, nearest first, not the path itself.
+  static func ancestors(of path: String) -> [String] {
+    var result: [String] = []
+    var end = path.endIndex
+    while let slash = path[..<end].lastIndex(of: "\\") {
+      result.append(String(path[..<slash]))
+      end = slash
+    }
+    return result
   }
 
   /// Whether two value names are the same: without case, `@` and nil being the default.

@@ -112,13 +112,18 @@ public struct RegistryFile: Equatable, Sendable {
 
   /// Which kind of `.reg` file it is.
   public var dialect: Dialect
-  /// Its keys, and keys deleted, in the file's order.
-  public var entries: [RegistryEntry]
+  /// Its keys, and keys deleted, in the file's order; changed only through the file's
+  /// own methods, which keep its index.
+  public private(set) var entries: [RegistryEntry]
+  /// Each key's last entry, by its path as compared (`RegistryPath.normal`), so finding a
+  /// key never reads the whole file.
+  private var index: [String: Int] = [:]
 
   /// A file from its dialect and entries.
   public init(dialect: Dialect, entries: [RegistryEntry] = []) {
     self.dialect = dialect
     self.entries = entries
+    reindex()
   }
 
   /// A new, empty `REGEDIT4` file.
@@ -221,6 +226,7 @@ public struct RegistryFile: Equatable, Sendable {
     }
     finish()
     if wine { dialect = .wine(header: header) }
+    reindex()
   }
 
   /// Reads a file on disk.
@@ -234,79 +240,60 @@ public struct RegistryFile: Equatable, Sendable {
     try self.init(data: data, name: url.lastPathComponent)
   }
 
-  // MARK: Writing
-
-  /// The file's text, in its own dialect. A Version 5.00 file is written as UTF-8 text;
-  /// `data` writes it as regedit writes one, UTF-16 with its byte-order mark.
-  public var text: String {
-    var out: String
-    let wine: Bool
-    let wide = dialect == .regedit5
-    switch dialect {
-    case .wine(let header):
-      wine = true
-      out = "WINE REGISTRY Version 2\n" + header
-      if !header.isEmpty && !header.hasSuffix("\n\n") { out += "\n" }
-    case .regedit4:
-      wine = false
-      out = "REGEDIT4\n\n"
-    case .regedit5:
-      wine = false
-      out = "Windows Registry Editor Version 5.00\n\n"
-    }
-    for entry in entries {
-      switch entry {
-      case .deleteKey(let path):
-        out += "[-\(path)]\n\n"
-      case .key(let key):
-        out += "[\(wine ? RegistryText.escape(key.path) : key.path)]"
-        if let stamp = key.stamp { out += " \(stamp)" }
-        out += "\n"
-        for note in key.notes { out += note + "\n" }
-        for value in key.values {
-          out += RegistryText.valueText(value, wine: wine, wide: wide) + "\n"
-        }
-        out += "\n"
-      }
-    }
-    return out
-  }
-
-  /// The file's bytes: UTF-16 with its byte-order mark for Version 5.00, UTF-8 otherwise.
-  public var data: Data {
-    if dialect == .regedit5 {
-      var data = Data([0xFF, 0xFE])
-      data.append(
-        text.replacingOccurrences(of: "\n", with: "\r\n").data(using: .utf16LittleEndian)!)
-      return data
-    }
-    return Data(text.utf8)
-  }
-
-  /// Writes the file whole: to a temporary file beside it, renamed over it.
-  public func write(to url: URL) throws {
-    let temporary = url.deletingLastPathComponent()
-      .appending(path: ".\(url.lastPathComponent).\(UUID().uuidString).tmp")
-    try data.write(to: temporary)
-    do {
-      _ = try FileManager.default.replaceItemAt(url, withItemAt: temporary)
-    } catch {
-      if !FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) {
-        try FileManager.default.moveItem(at: temporary, to: url)
-      } else {
-        try? FileManager.default.removeItem(at: temporary)
-        throw error
-      }
-    }
-  }
-
   // MARK: Keys
 
   /// The index of the last entry that is the key at a path, matched without case.
   func keyIndex(_ path: String) -> Int? {
-    entries.lastIndex { entry in
-      if case .key(let key) = entry { return RegistryPath.same(key.path, path) }
-      return false
+    index[RegistryPath.normal(path)]
+  }
+
+  /// Indexes every key entry; a later one of the same path wins, as a lookup finds the
+  /// last.
+  private mutating func reindex() {
+    index = [:]
+    index.reserveCapacity(entries.count)
+    for (position, entry) in entries.enumerated() {
+      if case .key(let key) = entry { index[RegistryPath.normal(key.path)] = position }
+    }
+  }
+
+  /// Adds an entry at the end.
+  public mutating func append(_ entry: RegistryEntry) {
+    entries.append(entry)
+    if case .key(let key) = entry { index[RegistryPath.normal(key.path)] = entries.count - 1 }
+  }
+
+  /// Adds entries at the end, in order.
+  public mutating func append(contentsOf more: [RegistryEntry]) {
+    for entry in more { append(entry) }
+  }
+
+  /// Changes the key entry at an index; its path stays as it is.
+  mutating func changeKey(at position: Int, _ change: (inout RegistryKey) -> Void) {
+    guard case .key(var key) = entries[position] else { return }
+    let path = key.path
+    change(&key)
+    key.path = path
+    entries[position] = .key(key)
+  }
+
+  /// Removes every entry `matches` picks, in one pass.
+  mutating func removeEntries(where matches: (RegistryEntry) -> Bool) {
+    let before = entries.count
+    entries.removeAll(where: matches)
+    if entries.count != before { reindex() }
+  }
+
+  /// Removes every key `matches` picks, with every key beneath it, in one pass.
+  mutating func removeKeys(where matches: (RegistryKey) -> Bool) {
+    var doomed: Set<String> = []
+    for entry in entries {
+      if case .key(let key) = entry, matches(key) { doomed.insert(RegistryPath.normal(key.path)) }
+    }
+    guard !doomed.isEmpty else { return }
+    removeEntries { entry in
+      guard case .key(let key) = entry else { return false }
+      return RegistryPath.isAtOrUnderAny(RegistryPath.normal(key.path), doomed)
     }
   }
 
@@ -328,14 +315,13 @@ public struct RegistryFile: Equatable, Sendable {
 
   /// Changes the key at a path, making it (at the end) when it isn't there.
   public mutating func withKey(_ path: String, _ change: (inout RegistryKey) -> Void) {
-    if let index = keyIndex(path), case .key(var key) = entries[index] {
-      change(&key)
-      entries[index] = .key(key)
+    if let position = keyIndex(path) {
+      changeKey(at: position, change)
     } else {
       var key = RegistryKey(
         path: path, stamp: isWine ? String(Int(Date().timeIntervalSince1970)) : nil)
       change(&key)
-      entries.append(.key(key))
+      append(.key(key))
     }
   }
 
@@ -343,8 +329,11 @@ public struct RegistryFile: Equatable, Sendable {
   @discardableResult
   public mutating func removeKey(_ path: String) -> Bool {
     let before = entries.count
-    entries.removeAll { entry in
-      if case .key(let key) = entry { return RegistryPath.isAtOrUnder(key.path, path) }
+    let ancestor = RegistryPath.normal(path)
+    removeEntries { entry in
+      if case .key(let key) = entry {
+        return RegistryPath.isAtOrUnderNormal(RegistryPath.normal(key.path), ancestor)
+      }
       return false
     }
     return entries.count != before

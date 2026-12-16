@@ -81,7 +81,7 @@ extension RegistryFile {
       return false
     }
     if let deleted, keyIndex(regedit).map({ $0 < deleted }) ?? true {
-      entries.append(.key(RegistryKey(path: regedit, values: [value])))
+      append(.key(RegistryKey(path: regedit, values: [value])))
     } else {
       withKey(regedit) { $0.set(value) }
     }
@@ -91,12 +91,12 @@ extension RegistryFile {
   /// is written.
   mutating func deleteLayerKey(_ path: String) {
     let regedit = RegistryLayers.regeditPath(path)
-    entries.removeAll { entry in
+    removeEntries { entry in
       switch entry {
       case .key(let key): RegistryPath.isAtOrUnder(PerSessionKeys.canonical(key.path), path)
       case .deleteKey(let key): RegistryPath.same(PerSessionKeys.canonical(key), path)
       }
     }
-    entries.append(.deleteKey(regedit))
+    append(.deleteKey(regedit))
   }
 }

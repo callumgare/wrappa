@@ -82,45 +82,6 @@ public struct RegistryLayer: Hashable, Sendable, Codable {
       }
     }
   }
-
-  /// Whether the layer takes a value: it owns it, and, if it's the Mac's or the session's,
-  /// it names its key or the value itself rather than a key above it.
-  func takes(key path: String, value: RegistryValue) -> Bool {
-    let full = PerSessionKeys.canonical(path)
-    let session = PerSessionKeys.isPerSession(key: full, value: value, includingIdentity: true)
-    return reach.contains { owner in
-      switch owner {
-      case .value(let key, let name):
-        return RegistryPath.same(key, full) && RegistryPath.sameName(name, value.name)
-      case .key(let key):
-        guard RegistryPath.isAtOrUnder(full, key) else { return false }
-        return !session || PerSessionKeys.isPerSessionKey(key)
-          || PerSessionKeys.isSingleValueKey(key, value)
-      }
-    }
-  }
-
-  /// Whether the layer owns a key whole: it or one above it, and, for a per-session key,
-  /// naming it.
-  func ownsKey(_ path: String) -> Bool {
-    let full = PerSessionKeys.canonical(path)
-    let session = PerSessionKeys.isPerSessionKey(full)
-    return reach.contains { owner in
-      guard case .key(let key) = owner, RegistryPath.isAtOrUnder(full, key) else { return false }
-      return !session || PerSessionKeys.isPerSessionKey(key)
-    }
-  }
-}
-
-extension PerSessionKeys {
-  /// Whether an owned key is itself a single per-session value's key, so owning it names
-  /// that value.
-  static func isSingleValueKey(_ key: String, _ value: RegistryValue) -> Bool {
-    (values + [machineGuid]).contains { single in
-      withView(single.key).contains { RegistryPath.same($0, key) }
-        && RegistryPath.sameName(single.name, value.name)
-    }
-  }
 }
 
 /// What composing recorded: the layers, in the order placed, and the composed files'
@@ -173,81 +134,113 @@ public enum RegistryLayers {
   public static func compose(_ layers: [RegistryLayer], into registry: inout PrefixRegistry)
     throws -> RegistryComposition
   {
-    var from: [RegistryComposition.Origin] = []
+    let ownership = RegistryOwnership(layers)
+    var origins = Origins()
     var leftOut: [String] = []
-    func forget(_ key: String, _ name: String?) {
-      from.removeAll { RegistryPath.same($0.key, key) && RegistryPath.sameName($0.value, name) }
-    }
-    for layer in layers {
+    for (index, layer) in layers.enumerated() {
       let file = try readLayer(layer.file)
       let name = layer.file.lastPathComponent
-      clear(layer, in: &registry)
+      clear(index, of: ownership, in: &registry)
       // What an earlier layer wrote that this one cleared no longer comes from it.
-      from.removeAll { origin in
+      origins.removeAll { origin in
         registry.value(origin.key, origin.value) == nil
       }
       for entry in file.entries {
         switch entry {
         case .deleteKey(let path):
-          if layer.ownsKey(path) {
+          if ownership.key(path).ownsKey(index) {
             try registry.removeKey(path)
-            from.removeAll { RegistryPath.isAtOrUnder($0.key, PerSessionKeys.canonical(path)) }
+            let removed = normalFullPath(path)
+            origins.removeAll { RegistryPath.isAtOrUnderNormal(normalFullPath($0.key), removed) }
           } else {
             leftOut.append("\(name): [-\(path)]")
           }
         case .key(let key):
           let full = PerSessionKeys.canonical(key.path)
+          let owned = ownership.key(full)
           if key.values.isEmpty {
-            if layer.ownsKey(full) {
+            if owned.ownsKey(index) {
               try registry.makeKey(full)
             } else {
               leftOut.append("\(name): [\(key.path)]")
             }
           }
           for value in key.values {
-            guard layer.takes(key: full, value: value) else {
+            guard owned.takes(index, value) else {
               leftOut.append("\(name): \(key.path)\\\(value.name ?? "@")")
               continue
             }
-            forget(full, value.name)
+            let id = identity(owned.normal, value.name)
+            origins.forget(id)
             if value.data == .delete {
               try registry.removeValue(full, value.name)
             } else {
               try registry.set(full, value.name, value.data)
-              from.append(.init(key: full, value: value.name, layer: name))
+              origins.add(id, .init(key: full, value: value.name, layer: name))
             }
           }
         }
       }
     }
-    let (owned, ownedKeys) = snapshot(registry, layers)
+    let (owned, ownedKeys) = snapshot(registry, ownership)
     return RegistryComposition(
-      layers: layers, from: from, owned: owned, ownedKeys: ownedKeys, leftOut: leftOut)
+      layers: layers, from: origins.inOrder, owned: owned, ownedKeys: ownedKeys,
+      leftOut: leftOut)
   }
 
   /// Clears what each layer owns from the files, leaving none of it: what a build's layer
   /// was, once it's split and removed (docs/modules/wine.md § "Registry layers" - at
   /// build).
   public static func clear(_ layers: [RegistryLayer], in registry: inout PrefixRegistry) {
-    for layer in layers { clear(layer, in: &registry) }
+    let ownership = RegistryOwnership(layers)
+    for index in layers.indices { clear(index, of: ownership, in: &registry) }
   }
 
   /// Clears what a layer owns: its values, then the keys it owns whole that are left
   /// empty, deepest first.
-  static func clear(_ layer: RegistryLayer, in registry: inout PrefixRegistry) {
-    registry.removeValues { key, value in layer.takes(key: key, value: value) }
-    let candidates = registry.allKeys
-      .filter { layer.ownsKey($0.path) && $0.key.values.isEmpty }
-      .map(\.path)
-      .sorted { depth($0) > depth($1) }
-    for path in candidates {
-      let keys = registry.allKeys
-      let empty = keys.first { RegistryPath.same($0.path, path) }?.key.values.isEmpty ?? false
-      let beneath = keys.contains {
-        !RegistryPath.same($0.path, path) && RegistryPath.isAtOrUnder($0.path, path)
-      }
-      if empty && !beneath { try? registry.removeKey(path) }
+  static func clear(
+    _ layer: Int, of ownership: RegistryOwnership, in registry: inout PrefixRegistry
+  ) {
+    registry.removeValues { path in
+      let owned = ownership.key(path)
+      guard !owned.layers[layer].isEmpty else { return nil }
+      return { owned.takes(layer, $0) }
     }
+    // The keys it owns whole and left empty; one with an entry that still has values, as a
+    // file can list a key twice, isn't.
+    let keys = registry.allKeys
+    var empty: [String: String] = [:]
+    for (path, key) in keys where key.values.isEmpty {
+      let normal = normalFullPath(path)
+      if empty[normal] == nil && ownership.key(normal: normal).ownsKey(layer) {
+        empty[normal] = path
+      }
+    }
+    guard !empty.isEmpty else { return }
+    var all: Set<String> = []
+    for (path, key) in keys {
+      let normal = normalFullPath(path)
+      all.insert(normal)
+      if !key.values.isEmpty { empty[normal] = nil }
+    }
+    guard !empty.isEmpty else { return }
+    // How many keys are beneath each, so one goes only once nothing is beneath it: the
+    // deepest first, each one gone leaving one fewer beneath those above it.
+    var beneath: [String: Int] = [:]
+    for normal in all {
+      for ancestor in RegistryPath.ancestors(of: normal) where empty[ancestor] != nil {
+        beneath[ancestor, default: 0] += 1
+      }
+    }
+    var doomed: Set<String> = []
+    for (normal, _) in empty.sorted(by: { depth($0.value) > depth($1.value) }) {
+      guard beneath[normal, default: 0] == 0 else { continue }
+      doomed.insert(normal)
+      for ancestor in RegistryPath.ancestors(of: normal) where empty[ancestor] != nil {
+        beneath[ancestor, default: 0] -= 1
+      }
+    }
+    registry.removeKeys(exactly: doomed)
   }
 
   static func depth(_ path: String) -> Int {
@@ -255,14 +248,16 @@ public enum RegistryLayers {
   }
 
   /// Every value and key some layer owns, as the files have them now.
-  static func snapshot(_ registry: PrefixRegistry, _ layers: [RegistryLayer]) -> (
+  static func snapshot(_ registry: PrefixRegistry, _ ownership: RegistryOwnership) -> (
     [RegistryComposition.Owned], [String]
   ) {
     var owned: [RegistryComposition.Owned] = []
     var keys: [String] = []
     for (path, key) in registry.allKeys {
-      if layers.contains(where: { $0.ownsKey(path) }) { keys.append(path) }
-      for value in key.values where layers.contains(where: { $0.takes(key: path, value: value) }) {
+      let reached = ownership.key(path)
+      guard reached.isReached else { continue }
+      if reached.isOwned { keys.append(path) }
+      for value in key.values where reached.isTaken(value) {
         owned.append(
           .init(key: path, value: value.name, data: RegistryText.dataText(value.data, wine: false)))
       }
@@ -309,25 +304,27 @@ public enum RegistryLayers {
     -> (splits: [Split], composition: RegistryComposition)
   {
     let layers = composition.layers
+    let ownership = RegistryOwnership(layers)
     var changes: [Int: [Change]] = [:]
-    func topmost(_ picks: (RegistryLayer) -> Bool) -> Int? {
-      layers.indices.reversed().first { picks(layers[$0]) }
-    }
     // Values: what was composed against what's there now.
     var then: [String: RegistryComposition.Owned] = [:]
-    for owned in composition.owned { then[identity(owned.key, owned.value)] = owned }
-    var now: [String: (String, RegistryValue)] = [:]
-    for (path, key) in registry.allKeys {
-      for value in key.values where layers.contains(where: { $0.takes(key: path, value: value) }) {
-        now[identity(path, value.name)] = (path, value)
+    for owned in composition.owned {
+      then[identity(normalFullPath(owned.key), owned.value)] = owned
+    }
+    var now: [String: (path: String, value: RegistryValue, layer: Int)] = [:]
+    let keysNow = registry.allKeys
+    for (path, key) in keysNow {
+      let reached = ownership.key(path)
+      guard reached.isReached else { continue }
+      for value in key.values {
+        guard let layer = reached.topmost(taking: value) else { continue }
+        now[identity(reached.normal, value.name)] = (path, value, layer)
       }
     }
-    for (id, (path, value)) in now.sorted(by: { $0.key < $1.key }) {
+    for (id, (path, value, layer)) in now.sorted(by: { $0.key < $1.key }) {
       let text = RegistryText.dataText(value.data, wine: false)
-      guard then[id]?.data != text,
-        let index = topmost({ $0.takes(key: path, value: value) })
-      else { continue }
-      changes[index, default: []].append(.set(path, value))
+      guard then[id]?.data != text else { continue }
+      changes[layer, default: []].append(.set(path, value))
     }
     let ownedKeys = Set(composition.ownedKeys.map(RegistryPath.normal))
     for (id, owned) in then.sorted(by: { $0.key < $1.key }) where now[id] == nil {
@@ -336,25 +333,26 @@ public enum RegistryLayers {
         continue
       }
       let value = RegistryValue(name: owned.value, data: .delete)
-      guard let index = topmost({ $0.takes(key: owned.key, value: value) }) else { continue }
-      changes[index, default: []].append(.set(owned.key, value))
+      guard let layer = ownership.key(owned.key).topmost(taking: value) else { continue }
+      changes[layer, default: []].append(.set(owned.key, value))
     }
     // Keys: removed ones as deletions, new empty ones made.
-    let keysNow = Set(registry.allKeys.map { RegistryPath.normal($0.path) })
-    let removed = composition.ownedKeys.filter { !keysNow.contains(RegistryPath.normal($0)) }
+    let normalsNow = Set(keysNow.map { RegistryPath.normal($0.path) })
+    let removed = composition.ownedKeys.filter { !normalsNow.contains(RegistryPath.normal($0)) }
+    let removedNormals = Set(removed.map(RegistryPath.normal))
     for path in removed
-    where !removed.contains(where: {
-      !RegistryPath.same($0, path) && RegistryPath.isAtOrUnder(path, $0)
+    where !RegistryPath.ancestors(of: RegistryPath.normal(path)).contains(where: {
+      removedNormals.contains($0)
     }) {
-      guard let index = topmost({ $0.ownsKey(path) }) else { continue }
-      changes[index, default: []].append(.deleteKey(path))
+      guard let layer = ownership.key(path).topmostOwner else { continue }
+      changes[layer, default: []].append(.deleteKey(path))
     }
-    for (path, key) in registry.allKeys
+    for (path, key) in keysNow
     where key.values.isEmpty && !ownedKeys.contains(RegistryPath.normal(path)) {
-      guard let index = topmost({ $0.ownsKey(path) }) else { continue }
-      changes[index, default: []].append(.makeKey(path))
+      guard let layer = ownership.key(path).topmostOwner else { continue }
+      changes[layer, default: []].append(.makeKey(path))
     }
-    let (owned, nextKeys) = snapshot(registry, layers)
+    let (owned, nextKeys) = snapshot(registry, ownership)
     var next = composition
     next.owned = owned
     next.ownedKeys = nextKeys
@@ -362,8 +360,9 @@ public enum RegistryLayers {
     return (splits, next)
   }
 
-  static func identity(_ key: String, _ name: String?) -> String {
-    RegistryPath.normal(PerSessionKeys.canonical(key)) + "\u{0}" + (name?.lowercased() ?? "@")
+  /// A value's identity, by its key's normal path and its name.
+  static func identity(_ normal: String, _ name: String?) -> String {
+    normal + "\u{0}" + (name?.lowercased() ?? "@")
   }
 
   /// A layer's file, or an empty one when it isn't there yet.
