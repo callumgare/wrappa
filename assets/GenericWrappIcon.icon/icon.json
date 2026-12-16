@@ -19,12 +19,38 @@
     {
       "layers" : [
         {
+          "fill-specializations" : [
+            {
+              "value" : "automatic"
+            },
+            {
+              "appearance" : "dark",
+              "value" : "automatic"
+            }
+          ],
           "image-name" : "triangle.svg",
-          "name" : "triangle"
+          "name" : "triangle",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              9,
+              -4
+            ]
+          }
         }
       ],
       "lighting" : "combined",
       "name" : "Triangle",
+      "opacity-specializations" : [
+        {
+          "appearance" : "dark",
+          "value" : 0.76
+        },
+        {
+          "appearance" : "tinted",
+          "value" : 1
+        }
+      ],
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
@@ -41,11 +67,28 @@
         {
           "glass" : true,
           "image-name" : "circle.svg",
-          "name" : "circle"
+          "name" : "circle",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              9,
+              -4
+            ]
+          }
         }
       ],
       "lighting" : "individual",
       "name" : "Circle",
+      "opacity-specializations" : [
+        {
+          "appearance" : "dark",
+          "value" : 0.79
+        },
+        {
+          "appearance" : "tinted",
+          "value" : 1
+        }
+      ],
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
@@ -60,11 +103,28 @@
       "layers" : [
         {
           "image-name" : "square.svg",
-          "name" : "square"
+          "name" : "square",
+          "position" : {
+            "scale" : 1,
+            "translation-in-points" : [
+              9,
+              -4
+            ]
+          }
         }
       ],
       "lighting" : "individual",
       "name" : "Square",
+      "opacity-specializations" : [
+        {
+          "appearance" : "dark",
+          "value" : 0.97
+        },
+        {
+          "appearance" : "tinted",
+          "value" : 1
+        }
+      ],
       "shadow" : {
         "kind" : "layer-color",
         "opacity" : 0.5
