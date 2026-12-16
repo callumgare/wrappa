@@ -37,7 +37,7 @@ final class HandlerHost: Sendable {
     /// A minute (docs/extensions/extension-protocol.md § "Watching").
     var unwatch: Duration = .seconds(60)
 
-    /// 10 seconds for `hello`, 60 for an asking action
+    /// A minute for `hello`, and for an asking action
     /// (docs/extensions/extension-protocol.md § "Processes"). A debug build reads both
     /// from `WRAPPA_TEST_HANDLER_TIMEOUT`, in seconds, so tests needn't wait them out.
     static var standard: TimeLimits {
@@ -50,7 +50,7 @@ final class HandlerHost: Sendable {
             unwatch: .seconds(seconds))
         }
       #endif
-      return TimeLimits(hello: .seconds(10), asking: .seconds(60))
+      return TimeLimits(hello: HandlerProcess.helloTimeLimit, asking: .seconds(60))
     }
   }
 

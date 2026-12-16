@@ -316,7 +316,8 @@ package enum ExecuteWork {
     _ implementation: HandlerImplementation, request: ExecuteRequest, sandbox: SandboxProfile?,
     environment: [String: String], responder: ExecuteResponder,
     output: @escaping @Sendable (OutputStream, String) -> Void,
-    log: @escaping @Sendable (String) -> Void = { _ in }, helloTimeLimit: Duration = .seconds(10),
+    log: @escaping @Sendable (String) -> Void = { _ in },
+    helloTimeLimit: Duration = HandlerProcess.helloTimeLimit,
     onStarted: @Sendable (pid_t) -> Void = { _ in },
     sparing: (@Sendable () -> Set<pid_t>)? = nil,
     launch: CoreLaunchHooks = CoreLaunchHooks()

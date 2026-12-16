@@ -1225,10 +1225,12 @@ from the start:
   process has answered the last, so a process never has two in hand, but
   for `unwatch`, which is sent to the process still handling its `watch`
   ([Watching](#watching)). Requests while planning may come in any order.
-- **An asking action has a time limit**: `hello` must be answered within
-  ten seconds, and `signature`, `describe`, `match` and `resolve` each
-  within a minute. One that isn't is ended, as below, and the lint or plan
-  fails, naming the handler and the action. `execute`, `download`, `watch`
+- **An asking action has a time limit**: `hello`, `signature`,
+  `describe`, `match` and `resolve` must each be answered within a minute.
+  A program's first run takes part of that: macOS checks a new executable
+  before it runs, which a busy Mac can take a while over, so a `hello` that
+  isn't answered says so. One that isn't answered is ended, as below, and
+  the lint or plan fails, naming the handler and the action. `execute`, `download`, `watch`
   and a tool's `run` have none, as they do work, which may take long, and
   end when the build or launch is interrupted; `stop` and `unwatch` have
   their own ([Stopping a started process](#stopping-a-started-process),

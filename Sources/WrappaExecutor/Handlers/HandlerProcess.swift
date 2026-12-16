@@ -107,12 +107,17 @@ package final class HandlerProcess: @unchecked Sendable {
   /// `sandbox`'s profile, or unsandboxed with none, as at launch. Its standard output and
   /// error go to `log`, a line at a time; its temporary folder, its `HOME` and `TMPDIR`,
   /// is made in `temporaryRoot`. Cancelled, it's ended and throws `CancellationError`.
+  /// How long a handler has to answer `hello`: a minute, as a new program's first run waits
+  /// on macOS checking it, which a busy Mac can take long over
+  /// (docs/extensions/extension-protocol.md § "Processes").
+  package static let helloTimeLimit: Duration = .seconds(60)
+
   package static func start(
     implementation: HandlerImplementation, sandbox: HandlerSandbox?,
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
     output: (@Sendable (OutputStream, String) -> Void)? = nil,
     temporaryRoot: URL = FileManager.default.temporaryDirectory,
-    helloTimeLimit: Duration = .seconds(10)
+    helloTimeLimit: Duration = HandlerProcess.helloTimeLimit
   ) async throws -> HandlerProcess {
     try Task.checkCancellation()
     try checkUnchanged(implementation)
@@ -151,7 +156,10 @@ package final class HandlerProcess: @unchecked Sendable {
     let deadline = Task { [weak self] in
       do { try await Task.sleep(for: limit) } catch { return }
       guard let self else { return }
-      self.failHello(self.failure("didn't answer hello within \(Self.shown(limit))"))
+      self.failHello(
+        self.failure(
+          "didn't answer hello within \(Self.shown(limit)) (a new program's first run waits "
+            + "while macOS checks it, which can take a while on a busy Mac)"))
     }
     defer { deadline.cancel() }
     let reply = try await withTaskCancellationHandler {

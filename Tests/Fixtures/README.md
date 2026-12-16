@@ -328,10 +328,6 @@ that the real home has no `Library/Logs/wrappa/<app id>` or
   so a launch never reaches the real one. A case expecting a file there
   (`files`' `$WORK/shared-downloads/<hex>`) also fails if that file reached
   the real one.
-- **A handler's `hello`**: the runner gives every launch
-  `WRAPPA_TEST_HELLO_LIMIT=60`, the seconds a debug launcher gives a
-  handler it starts to answer `hello` in place of ten, as a full run
-  starts many programs at once.
 - **`case.json`'s keys**:
   - `prepare`: `write` (`{"<path>": "<text>"}`, its folders made) then
     `age` (`{"<path>": <seconds>}`, its modification time that long ago),

@@ -70,7 +70,7 @@ package enum HandlerChannels {
     environment: [String: String], log: @escaping @Sendable (String) -> Void,
     output: (@Sendable (OutputStream, String) -> Void)? = nil,
     temporaryRoot: URL = FileManager.default.temporaryDirectory,
-    helloTimeLimit: Duration = .seconds(10),
+    helloTimeLimit: Duration = HandlerProcess.helloTimeLimit,
     launch: CoreLaunchHooks = CoreLaunchHooks()
   ) async throws -> any HandlerChannel {
     if let core = implementation.core {

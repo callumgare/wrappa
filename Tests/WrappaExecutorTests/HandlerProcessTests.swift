@@ -56,6 +56,12 @@ import WrappaTestSupport
   /// @see docs/extensions/executable-handlers.md § "Registering one" - the file that
   /// runs is hashed again each time a process of it starts: one that isn't the file it
   /// was read as doesn't run
+  /// @see docs/extensions/extension-protocol.md § "Processes" - `hello` must be answered
+  /// within a minute, as each asking action
+  @Test func aHandlerHasAMinuteToAnswerHello() {
+    #expect(HandlerProcess.helloTimeLimit == .seconds(60))
+  }
+
   @Test func aHandlerChangedSinceItWasReadDoesntStart() async throws {
     let (folder, script) = try Self.handler("echo started >> \"$marks\"\n")
     defer { try? FileManager.default.removeItem(at: folder) }
