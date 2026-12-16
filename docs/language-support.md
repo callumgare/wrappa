@@ -25,7 +25,7 @@ equivalent, by its type.
 
 | What | TextMate scope name | Semantic token |
 | --- | --- | --- |
-| A statement's [keyword](glossary.md#keyword), the [instruction](glossary.md#instruction) it uses: `RUN`, `WINE::PREFIX`, `ELSE IF`, `ON BUILD END` | `keyword.other.instruction.wrapp` | `keyword` |
+| A statement's [keyword](glossary.md#keyword), the [instruction](glossary.md#instruction) it uses: `RUN`, `PREFIX` in `WINE::PREFIX`, `REGISTER INSTRUCTION`, `ON BUILD END` | `keyword.other.instruction.wrapp` | `keyword` |
 | `END`, and the closing words `ELSE`, `ELSE IF` and `UNTIL` | `keyword.control.wrapp` | `keyword` |
 | A [module](glossary.md#module)'s [namespace](glossary.md#namespace) before `::`: `WINE` in `WINE::PREFIX`, `wine` in `wine::const.bin` | `entity.name.namespace.wrapp` | `namespace` |
 | `AS`, and the name it gives | `keyword.other.as.wrapp`, `entity.name.variable.wrapp` | `keyword`; `variable` with `declaration` |

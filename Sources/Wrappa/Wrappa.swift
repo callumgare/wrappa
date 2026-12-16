@@ -313,3 +313,19 @@ extension Mac {
       home: FileManager.default.homeDirectoryForCurrentUser.path(percentEncoded: false))
   }
 }
+
+extension Wrappa {
+  /// Wrapp text's parts to colour, as wrappa colours them: in `wrappa build --progress tty`
+  /// and its language server (docs/swift-api.md § "Highlighting").
+  ///
+  /// It reads the text alone: no file, module or handler, so it never runs a program.
+  /// Text that doesn't parse is coloured as far as it does.
+  ///
+  /// - Parameters:
+  ///   - text: a whole `.wap` file's text, or one statement's.
+  ///   - mode: which of the two `text` is.
+  /// - Returns: the text's spans, in order.
+  public static func highlight(_ text: String, as mode: HighlightMode = .file) -> [HighlightSpan] {
+    Highlighter.highlight(text, as: mode)
+  }
+}
