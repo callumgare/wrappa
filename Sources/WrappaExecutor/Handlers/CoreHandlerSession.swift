@@ -302,7 +302,7 @@ package final class CoreHandlerSession: HandlerChannel, CoreWorkHost, @unchecked
       await process.exit()
     } onCancel: {
       process.signalGroup(SIGTERM)
-      DispatchQueue.global().asyncAfter(deadline: .now() + Container.grace) {
+      timerQueue.asyncAfter(deadline: .now() + Container.grace) {
         process.signalGroup(SIGKILL)
       }
     }

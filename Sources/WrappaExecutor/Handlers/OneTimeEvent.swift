@@ -44,7 +44,7 @@ final class OneTimeEvent: @unchecked Sendable {
       let nanoseconds =
         seconds >= Int64(Int.max / 1_000_000_000)
         ? Int.max : Int(max(0, seconds)) * 1_000_000_000 + Int(max(0, attoseconds) / 1_000_000_000)
-      DispatchQueue.global().asyncAfter(
+      timerQueue.asyncAfter(
         deadline: .now() + .nanoseconds(nanoseconds)
       ) { [self] in
         let waiter = lock.withLock { waiters.removeValue(forKey: id) }

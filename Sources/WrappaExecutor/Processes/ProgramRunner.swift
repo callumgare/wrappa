@@ -48,7 +48,7 @@ package enum ProgramRunner {
       }
     }
     if let timeout {
-      DispatchQueue.global().asyncAfter(deadline: .now() + timeout) {
+      timerQueue.asyncAfter(deadline: .now() + timeout) {
         if process.exitStatus == nil {
           ended.set()
           end(process, container)
@@ -91,7 +91,7 @@ package enum ProgramRunner {
   static func end(_ process: SpawnedProcess, _ container: Container) {
     process.signalGroup(SIGTERM)
     container.signal(SIGTERM)
-    DispatchQueue.global().asyncAfter(deadline: .now() + Container.grace) {
+    timerQueue.asyncAfter(deadline: .now() + Container.grace) {
       process.signalGroup(SIGKILL)
       container.signal(SIGKILL)
     }
@@ -131,5 +131,12 @@ final class Flag: @unchecked Sendable {
   private var value = false
 
   func set() { lock.withLock { value = true } }
+  /// Sets it, and returns whether this call did: false once it was already set.
+  func setOnce() -> Bool {
+    lock.withLock {
+      defer { value = true }
+      return !value
+    }
+  }
   var isSet: Bool { lock.withLock { value } }
 }

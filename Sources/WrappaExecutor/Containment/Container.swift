@@ -260,6 +260,6 @@ struct ContainerError: Error, CustomStringConvertible {
 /// takes its full grace.
 package func pause(_ seconds: Double) async {
   await withCheckedContinuation { continuation in
-    DispatchQueue.global().asyncAfter(deadline: .now() + seconds) { continuation.resume() }
+    timerQueue.asyncAfter(deadline: .now() + seconds) { continuation.resume() }
   }
 }

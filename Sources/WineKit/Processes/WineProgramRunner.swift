@@ -83,13 +83,18 @@ extension RunningWineProgram {
   }
 }
 
+/// The queue a pause's timer fires on: a serial queue of its own is overcommit, so it's
+/// given a thread even when every CPU is busy, where `DispatchQueue.global()`'s work can
+/// wait far past its deadline.
+private let pauseQueue = DispatchQueue(label: "winekit.pause", qos: .userInitiated)
+
 /// A pause that a cancelled task still takes, so a loop that must finish doesn't spin.
 func pause(_ duration: Duration) async {
   let nanoseconds =
     Int(duration.components.seconds) * 1_000_000_000
     + Int(duration.components.attoseconds / 1_000_000_000)
   await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-    DispatchQueue.global().asyncAfter(deadline: .now() + .nanoseconds(nanoseconds)) {
+    pauseQueue.asyncAfter(deadline: .now() + .nanoseconds(nanoseconds)) {
       done.resume()
     }
   }

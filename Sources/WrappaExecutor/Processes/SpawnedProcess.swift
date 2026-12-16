@@ -239,12 +239,13 @@ package final class SpawnedProcess: @unchecked Sendable {
 
   /// Waits, at most `seconds`, until everything holding its output has closed it.
   package func waitForOutput(_ seconds: Double) async {
-    let readers = self.readers
+    // Neither waits on a thread: a blocking wait on DispatchQueue.global() holds one of
+    // its few threads, and a loaded Mac's other work waits behind it.
+    let resumed = Flag()
     await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
-      DispatchQueue.global().async {
-        _ = readers.wait(timeout: .now() + seconds)
-        continuation.resume()
-      }
+      let once: @Sendable () -> Void = { if resumed.setOnce() { continuation.resume() } }
+      readers.notify(queue: timerQueue, execute: once)
+      timerQueue.asyncAfter(deadline: .now() + seconds, execute: once)
     }
   }
 }

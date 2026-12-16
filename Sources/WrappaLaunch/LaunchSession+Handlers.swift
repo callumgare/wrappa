@@ -177,7 +177,6 @@ extension LaunchSession {
     let environment = environment(step: number)
     var sparing: (@Sendable () -> Set<pid_t>)?
     if let handed { sparing = { Set(handed.handedMembers()) } }
-    let helloLimit = settings.helloLimit
     // docs/modules/wine.md § "At launch" - what a core module closes at the launch's end.
     // Made outside the task, which holds the session only while it runs.
     let launchEnd: CoreLaunchEnd = { [weak self] key, body in await self?.atLaunchEnd(key, body) }
@@ -191,7 +190,7 @@ extension LaunchSession {
           log?.line("\(named): \(line)")
           outputFiles?.write(stream, line)
         },
-        helloTimeLimit: helloLimit,
+        helloTimeLimit: settings.helloLimit,
         onStarted: { pid in handlerPid?.set(pid) },
         sparing: sparing,
         launch: CoreLaunchHooks(

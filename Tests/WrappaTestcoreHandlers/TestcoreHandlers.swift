@@ -154,7 +154,9 @@
       try child.run()
       return CoreStartedProgram(pid: child.processIdentifier) {
         await withCheckedContinuation { continuation in
-          DispatchQueue.global().async {
+          // A thread of its own: waiting for the program on DispatchQueue.global() holds one
+          // of its few threads for as long as the program runs.
+          Thread.detachNewThread {
             child.waitUntilExit()
             continuation.resume(returning: child.terminationStatus)
           }
