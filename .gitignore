@@ -16,3 +16,9 @@ website/deploy/node_modules/
 website/deploy/.cloudflare/
 # Affinity's lock beside a document it has open
 *.af~lock~
+
+# Wrapp's grammar and the VS Code extension: their packages and what their build writes
+# (docs/language-support.md).
+editors/node_modules/
+editors/vscode/node_modules/
+editors/vscode/dist/

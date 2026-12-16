@@ -1,0 +1,26 @@
+# SYNTAX TEST "source.wrapp" "a raw command: the shell's, with Wrapp's values"
+# docs/wrapp/syntax.md § "A raw command"
+
+RUN --network=default echo "$HOME" ${const.n} $$x | wc
+# <--- keyword.other.instruction.wrapp
+#   ^^^^^^^^^^ variable.parameter.option.wrapp
+#                     ^^^^ meta.embedded.shell.wrapp
+#                          ^^^^^^^ string.quoted.double.shell
+#                                  ^^ punctuation.section.interpolation.begin.wrapp
+#                                             ^^ constant.character.escape.wrapp
+
+RUN \
+    --mount={type: "bind", source: "a, b.iss", target: "c"} \
+#   ^^^^^^^^ variable.parameter.option.wrapp
+#            ^^^^ support.type.property-name.wrapp
+#                  ^^^^^^ string.quoted.double.wrapp
+    --mount=type=bind,target="C:\a b" \
+#   ^^^^^^^^ variable.parameter.option.wrapp
+#                            ^^^^^^^^ string.quoted.double.wrapp
+#                                     ^ constant.character.escape.line-continuation.wrapp
+    make all
+#   ^^^^ meta.embedded.shell.wrapp
+
+START server --port 80 AS srv
+#                      ^^ keyword.other.as.wrapp
+#                         ^^^ entity.name.variable.wrapp

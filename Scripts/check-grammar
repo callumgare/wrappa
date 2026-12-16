@@ -1,0 +1,23 @@
+#!/bin/zsh
+# Checks Wrapp's TextMate grammar and builds the VS Code extension
+# (docs/documentation-tooling.md § "Keeping it current"): the grammar's JSON
+# is the one its YAML builds, its assertion files (editors/grammar/tests/*.wap) pass, and
+# its scopes agree with wrappa's own spans (editors/grammar/tests/expected-spans.json);
+# then the extension is type-checked and built. Needs Node (22 or later) alone, not
+# Xcode: a CI job of its own, on Linux.
+#
+#   Scripts/check-grammar
+set -euo pipefail
+cd "${0:A:h}/.."
+
+if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+  print -u2 "error: the grammar needs Node.js 22 or later, with npm"
+  exit 1
+fi
+
+print "== grammar: its packages"
+(cd editors && npm ci --no-audit --no-fund)
+print "== grammar: its checks"
+(cd editors && npm run --silent check-grammar)
+print "== VS Code extension: type-checked and built"
+(cd editors/vscode && npm run --silent typecheck && npm run --silent build)

@@ -1,0 +1,340 @@
+# Wrapp's TextMate grammar: docs/language-support.md § "The grammar".
+#
+# The source; Scripts/rebuild-grammar writes wrapp.tmLanguage.json from it, replacing each
+# {{name}} in a pattern with the keywords of x-wrapp-keywords.name as an alternation
+# (`ON BUILD END` as `ON\s+BUILD\s+END`), and {{end}} with where a statement ends: a
+# line's end that isn't a lone ` \` continuing it. Its scope names are wrappa's own
+# (Sources/WrappaPlanner/Highlighting/HighlightSpan.swift), and its keyword lists the
+# language's, which GrammarAgreementTests checks.
+name: Wrapp
+scopeName: source.wrapp
+fileTypes: [wap]
+
+# The keywords whose statements the grammar reads by a pattern of their own, as the
+# parser reads their rest (docs/wrapp/syntax.md § "What a signature tells the parser").
+x-wrapp-keywords:
+  keywords: [ADD, APP, BREAK, CONST, EDIT, FIELD, FOR, IF, INPUT, LAUNCH, LAYER-HINT, LOCK, MOUNT, ON, PARAM, REPEAT, RETURN, RUN, SET, SIGNAL, STAGE, START, STATE, STOP, STORE, TRIGGER, TRY, UNMOUNT, USE, WAIT, WHILE]
+  multiWord:
+    - ON BUILD END
+    - ON CONDITION
+    - ON MANUAL TRIGGER
+    - ON SIGNAL
+    - ON STATE CHANGE
+    - REGISTER COMMAND-RUNNER
+    - REGISTER EDITOR
+    - REGISTER INSTRUCTION
+    - REGISTER KIND
+    - REGISTER MOUNT-TYPE
+    - REGISTER PATH-SCHEME
+    - REGISTER TOOL
+    - REGISTER UNPACKER
+    - REGISTER WATCHABLE
+  raw: [RUN]
+  rawEndingAtAS: [START]
+  expression: [IF, ON CONDITION, WHILE]
+  expressionAfterWords: [FOR]
+  arguments: [LAUNCH]
+  closing: [ELSE]
+  closingExpression: [ELSE IF, UNTIL]
+
+patterns:
+  - include: '#comment-line'
+  - include: '#statement'
+
+repository:
+  # A line that's only a comment.
+  comment-line:
+    match: '^\s*(#.*)$'
+    captures:
+      '1': { name: comment.line.number-sign.wrapp }
+
+  # A comment ending a line: a `#` that starts a word.
+  comment-trailing:
+    match: '(?:^|(?<=[ \t]))#.*$'
+    name: comment.line.number-sign.wrapp
+
+  # A lone ` \` ending a line, which continues it on the next.
+  continuation:
+    match: '(?<=[ \t])\\(?=[ \t]*$)'
+    name: constant.character.escape.line-continuation.wrapp
+
+  # Leading options, as a statement's begin captures them.
+  leading-options:
+    patterns:
+      - include: '#option'
+      - include: '#word-parts'
+
+  # A raw command's options, before its first other word, on any of its lines
+  # (docs/wrapp/syntax.md § "A raw command"): each a word, its value quoted or an
+  # expression in brackets.
+  raw-options:
+    begin: '\G'
+    end: '(?=[^\s\\-])|(?=-(?!-))|(?=\\[ \t]*\S)|{{end}}'
+    patterns:
+      - include: '#continuation'
+      - begin: '--[^\s=]+=?'
+        beginCaptures:
+          '0': { name: variable.parameter.option.wrapp }
+        end: '(?=\s)'
+        patterns:
+          - begin: '(?<==)\['
+            end: '\]'
+            patterns: [{ include: '#expression' }]
+          - begin: '(?<==)\{'
+            end: '\}'
+            patterns: [{ include: '#object-body' }]
+          - include: '#word-parts'
+
+  statement:
+    patterns:
+      # docs/wrapp/blocks-and-scope.md § "Ending a block".
+      - begin: '^\s*((?i:ELSE))[ \t]+((?i:IF))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.control.wrapp }
+          '2': { name: keyword.control.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#expression' }]
+      - begin: '^\s*((?i:UNTIL))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.control.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#expression' }]
+      - begin: '^\s*((?i:END|{{closing}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.control.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#words' }]
+      # docs/wrapp/syntax.md § "A raw command".
+      - begin: '^\s*((?i:{{raw}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        contentName: meta.embedded.shell.wrapp
+        patterns:
+          - include: '#raw-options'
+          - include: '#raw-command'
+      - begin: '^\s*((?i:{{rawEndingAtAS}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        contentName: meta.embedded.shell.wrapp
+        patterns:
+          - include: '#raw-options'
+          - match: '(?<=[ \t])((?i:AS))[ \t]+([^\s"]+)[ \t]*$'
+            captures:
+              '1': { name: keyword.other.as.wrapp }
+              '2': { name: entity.name.variable.wrapp }
+          - include: '#raw-command'
+      # `FOR <name> IN <list>`.
+      - begin: '^\s*((?i:{{expressionAfterWords}}))((?:[ \t]+--[^\s=]+(?:=\S*)?)*)(?:[ \t]+(\S+)[ \t]+(\S+)(?=\s|$))?'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { patterns: [{ include: '#word-parts' }] }
+        end: '{{end}}'
+        patterns: [{ include: '#expression' }]
+      - begin: '^\s*((?i:{{expression}}))((?:[ \t]+--[^\s=]+(?:=\S*)?)*)(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+        end: '{{end}}'
+        patterns: [{ include: '#expression' }]
+      # A program and its arguments: plain words, with no option, ` = ` or `AS`.
+      - begin: '^\s*((?i:{{arguments}}))((?:[ \t]+--[^\s=]+(?:=\S*)?)*)(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+        end: '{{end}}'
+        patterns:
+          - include: '#comment-trailing'
+          - include: '#continuation'
+          - include: '#word-parts'
+      # docs/wrapp/instructions.md § "RETURN": what makes one, read as it's written
+      # elsewhere.
+      - begin: '^\s*((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=\S*)?)*)(?:[ \t]+((?i:{{multiWord}}|{{keywords}}))(?=\s|$))?'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#words' }]
+      - begin: '^\s*((?i:{{multiWord}}))(?=\s|$)'
+        beginCaptures:
+          '1': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#words' }]
+      # Any other statement: its first word its keyword, a module's namespace apart
+      # (docs/modules/overview.md § "Its namespace").
+      - begin: '^\s*(?:(\S+)(::)(?=\S))?(\S+)'
+        beginCaptures:
+          '1': { name: entity.name.namespace.wrapp }
+          '3': { name: keyword.other.instruction.wrapp }
+        end: '{{end}}'
+        patterns: [{ include: '#words' }]
+
+  # Options and words, an expression after a lone ` = `, and `AS <name>` ending it.
+  words:
+    patterns:
+      - include: '#comment-trailing'
+      - include: '#continuation'
+      - include: '#as-name'
+      - begin: '(?<=[ \t])=(?=\s|$)'
+        beginCaptures:
+          '0': { name: keyword.operator.assignment.wrapp }
+        end: '(?=[ \t]+(?i:AS)[ \t]+[^\s"]+[ \t]*(?:#.*)?$)|{{end}}'
+        patterns: [{ include: '#expression' }]
+      - include: '#option'
+      - include: '#word-parts'
+
+  # docs/wrapp/syntax.md § "Names and `AS`": `AS` and one name, ending the line.
+  as-name:
+    match: '(?<=[ \t])((?i:AS))[ \t]+([^\s"#]+)(?=[ \t]*(?:#.*)?$)'
+    captures:
+      '1': { name: keyword.other.as.wrapp }
+      '2': { name: entity.name.variable.wrapp }
+
+  # docs/wrapp/syntax.md § "Options": `--name`, or `--name=<value>`, a value starting
+  # with `[` or `{` an expression.
+  option:
+    patterns:
+      - match: '(?:^|(?<=[ \t]))--[^\s=]+=?'
+        name: variable.parameter.option.wrapp
+      - begin: '(?<==)\['
+        end: '\]'
+        patterns: [{ include: '#expression' }]
+      - begin: '(?<==)\{'
+        end: '\}'
+        patterns: [{ include: '#object-body' }]
+
+  # docs/wrapp/syntax.md § "Words and quoting".
+  word-parts:
+    patterns:
+      - include: '#string'
+      - include: '#interpolation'
+      - match: '\$\$'
+        name: constant.character.escape.wrapp
+      - match: '\$'
+        name: invalid.illegal.wrapp
+
+  # Quoted text: `""` a quote, `$$` a `$`, `${…}` a value; unclosed, to the line's end.
+  string:
+    begin: '"'
+    end: '"|$'
+    applyEndPatternLast: 1
+    name: string.quoted.double.wrapp
+    patterns:
+      - match: '""'
+        name: constant.character.escape.wrapp
+      - include: '#interpolation'
+      - match: '\$\$'
+        name: constant.character.escape.wrapp
+      - match: '\$'
+        name: invalid.illegal.wrapp
+
+  # docs/wrapp/value-expressions.md: a value read into a word, an expression inside.
+  interpolation:
+    begin: '\$\{'
+    beginCaptures:
+      '0': { name: punctuation.section.interpolation.begin.wrapp }
+    end: '\}'
+    endCaptures:
+      '0': { name: punctuation.section.interpolation.end.wrapp }
+    patterns:
+      # A `#` in a word's value is text, not a comment.
+      - match: '#'
+      - include: '#expression'
+
+  # docs/wrapp/value-expressions.md § "Expressions"; docs/wrapp/syntax.md § "After `=`".
+  expression:
+    patterns:
+      - include: '#comment-trailing'
+      - include: '#continuation'
+      - include: '#as-name'
+      - include: '#string'
+      - include: '#interpolation'
+      - match: '\$'
+        name: invalid.illegal.wrapp
+      - begin: '\{'
+        end: '\}'
+        patterns: [{ include: '#object-body' }]
+      - begin: '\['
+        end: '\]'
+        patterns: [{ include: '#expression' }]
+      - begin: '\('
+        end: '\)'
+        patterns: [{ include: '#expression' }]
+      - match: '[0-9]+(?:\.[0-9]+)?(?:[eE][+-]?[0-9]*)?'
+        name: constant.numeric.wrapp
+      - match: '[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*(?=::)'
+        name: entity.name.namespace.wrapp
+      - match: '(?<=\.)[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*'
+        name: variable.other.wrapp
+      - match: '(?i:input|param|handler|const|state|signal|process|store|error|platform)(?=\.)'
+        name: variable.language.wrapp
+      - match: '(?i:AND|OR|NOT|IN|HAS)(?![A-Za-z0-9_.:-])'
+        name: keyword.operator.wrapp
+      - match: '(?i:true|false|null)(?![A-Za-z0-9_.:-])'
+        name: constant.language.wrapp
+      - match: '[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*'
+        name: variable.other.wrapp
+      - match: '::'
+      - match: '==|!=|<=|>=|[<>+\-*/%!=]'
+        name: keyword.operator.wrapp
+
+  # An object's fields: a key before its `:` a property.
+  object-body:
+    patterns:
+      - match: '[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*(?=[ \t]*:(?!:))'
+        name: support.type.property-name.wrapp
+      - include: '#expression'
+
+  # A raw command: the shell's, with Wrapp's `${…}` and `$$` (docs/wrapp/syntax.md
+  # § "A raw command"), and a small shell grammar of its own, on its own lines.
+  raw-command:
+    patterns:
+      - include: '#comment-line'
+      - include: '#continuation'
+      - include: '#raw-wrapp'
+      - include: '#shell'
+
+  raw-wrapp:
+    patterns:
+      - match: '\$\$'
+        name: constant.character.escape.wrapp
+      - include: '#interpolation'
+
+  shell:
+    patterns:
+      - begin: "'"
+        end: "'|$"
+        name: string.quoted.single.shell
+        patterns: [{ include: '#raw-wrapp' }]
+      - begin: '"'
+        end: '"|$'
+        name: string.quoted.double.shell
+        patterns:
+          - match: '\\.'
+            name: constant.character.escape.shell
+          - include: '#raw-wrapp'
+          - include: '#shell-variable'
+          - include: '#subshell'
+      - include: '#subshell'
+      - include: '#shell-variable'
+      - match: '(?:^|(?<=[ \t]))#.*$'
+        name: comment.line.number-sign.shell
+      - match: '&&|\|\||;;|[|;&]'
+        name: keyword.operator.list.shell
+      - match: '[0-9]*(?:>>|<<|[<>])&?'
+        name: keyword.operator.redirect.shell
+
+  shell-variable:
+    match: '\$(?:[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?!-])'
+    name: variable.other.normal.shell
+
+  subshell:
+    begin: '\$\('
+    end: '\)|$'
+    name: meta.embedded.subshell.shell
+    patterns:
+      - include: '#raw-wrapp'
+      - include: '#shell'

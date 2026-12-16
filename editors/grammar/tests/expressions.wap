@@ -1,0 +1,33 @@
+# SYNTAX TEST "source.wrapp" "expressions after =, and the statements that take one"
+# docs/wrapp/value-expressions.md § "Expressions"
+
+CONST n = state.count + 2 == 3 AND NOT false
+#       ^ keyword.operator.assignment.wrapp
+#         ^^^^^ variable.language.wrapp
+#               ^^^^^ variable.other.wrapp
+#                     ^ keyword.operator.wrapp
+#                       ^ constant.numeric.wrapp
+#                         ^^ keyword.operator.wrapp
+#                              ^^^ keyword.operator.wrapp
+#                                      ^^^^^ constant.language.wrapp
+
+CONST o = {name: "x", list: [1, 2]} AS y
+#          ^^^^ support.type.property-name.wrapp
+#                ^^^ string.quoted.double.wrapp
+#                                   ^^ keyword.other.as.wrapp
+#                                      ^ entity.name.variable.wrapp
+
+IF input.debug
+# <-- keyword.other.instruction.wrapp
+#  ^^^^^ variable.language.wrapp
+ELSE IF platform.arch == "arm64"
+# <---- keyword.control.wrapp
+#    ^^ keyword.control.wrapp
+ELSE
+# <---- keyword.control.wrapp
+END
+
+FOR item IN [1, 2]
+# <--- keyword.other.instruction.wrapp
+#            ^ constant.numeric.wrapp
+END

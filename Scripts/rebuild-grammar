@@ -1,0 +1,22 @@
+#!/bin/zsh
+# Writes Wrapp's TextMate grammar, editors/grammar/wrapp.tmLanguage.json, from its YAML
+# source, then wrappa's own highlighting spans the grammar is checked against
+# (editors/grammar/tests/expected-spans.json), after the highlighter or the corpus
+# changes (docs/documentation-tooling.md § "Keeping it current"). Needs Node
+# (22 or later) and Xcode's toolchain.
+#
+#   Scripts/rebuild-grammar
+set -euo pipefail
+cd "${0:A:h}/.."
+
+if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+  print -u2 "error: the grammar needs Node.js 22 or later, with npm"
+  exit 1
+fi
+
+print "== grammar: its packages"
+(cd editors && npm ci --no-audit --no-fund)
+print "== grammar: the JSON from the YAML"
+node editors/grammar/build.mjs
+print "== grammar: wrappa's spans"
+WRAPPA_UPDATE_SPANS=1 swift test --filter HighlightSpansTests

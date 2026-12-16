@@ -1,0 +1,712 @@
+{
+  "$comment": "Written by Scripts/rebuild-grammar from wrapp.tmLanguage.yaml: edit that instead.",
+  "name": "Wrapp",
+  "scopeName": "source.wrapp",
+  "fileTypes": [
+    "wap"
+  ],
+  "x-wrapp-keywords": {
+    "keywords": [
+      "ADD",
+      "APP",
+      "BREAK",
+      "CONST",
+      "EDIT",
+      "FIELD",
+      "FOR",
+      "IF",
+      "INPUT",
+      "LAUNCH",
+      "LAYER-HINT",
+      "LOCK",
+      "MOUNT",
+      "ON",
+      "PARAM",
+      "REPEAT",
+      "RETURN",
+      "RUN",
+      "SET",
+      "SIGNAL",
+      "STAGE",
+      "START",
+      "STATE",
+      "STOP",
+      "STORE",
+      "TRIGGER",
+      "TRY",
+      "UNMOUNT",
+      "USE",
+      "WAIT",
+      "WHILE"
+    ],
+    "multiWord": [
+      "ON BUILD END",
+      "ON CONDITION",
+      "ON MANUAL TRIGGER",
+      "ON SIGNAL",
+      "ON STATE CHANGE",
+      "REGISTER COMMAND-RUNNER",
+      "REGISTER EDITOR",
+      "REGISTER INSTRUCTION",
+      "REGISTER KIND",
+      "REGISTER MOUNT-TYPE",
+      "REGISTER PATH-SCHEME",
+      "REGISTER TOOL",
+      "REGISTER UNPACKER",
+      "REGISTER WATCHABLE"
+    ],
+    "raw": [
+      "RUN"
+    ],
+    "rawEndingAtAS": [
+      "START"
+    ],
+    "expression": [
+      "IF",
+      "ON CONDITION",
+      "WHILE"
+    ],
+    "expressionAfterWords": [
+      "FOR"
+    ],
+    "arguments": [
+      "LAUNCH"
+    ],
+    "closing": [
+      "ELSE"
+    ],
+    "closingExpression": [
+      "ELSE IF",
+      "UNTIL"
+    ]
+  },
+  "patterns": [
+    {
+      "include": "#comment-line"
+    },
+    {
+      "include": "#statement"
+    }
+  ],
+  "repository": {
+    "comment-line": {
+      "match": "^\\s*(#.*)$",
+      "captures": {
+        "1": {
+          "name": "comment.line.number-sign.wrapp"
+        }
+      }
+    },
+    "comment-trailing": {
+      "match": "(?:^|(?<=[ \\t]))#.*$",
+      "name": "comment.line.number-sign.wrapp"
+    },
+    "continuation": {
+      "match": "(?<=[ \\t])\\\\(?=[ \\t]*$)",
+      "name": "constant.character.escape.line-continuation.wrapp"
+    },
+    "leading-options": {
+      "patterns": [
+        {
+          "include": "#option"
+        },
+        {
+          "include": "#word-parts"
+        }
+      ]
+    },
+    "raw-options": {
+      "begin": "\\G",
+      "end": "(?=[^\\s\\\\-])|(?=-(?!-))|(?=\\\\[ \\t]*\\S)|(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+      "patterns": [
+        {
+          "include": "#continuation"
+        },
+        {
+          "begin": "--[^\\s=]+=?",
+          "beginCaptures": {
+            "0": {
+              "name": "variable.parameter.option.wrapp"
+            }
+          },
+          "end": "(?=\\s)",
+          "patterns": [
+            {
+              "begin": "(?<==)\\[",
+              "end": "\\]",
+              "patterns": [
+                {
+                  "include": "#expression"
+                }
+              ]
+            },
+            {
+              "begin": "(?<==)\\{",
+              "end": "\\}",
+              "patterns": [
+                {
+                  "include": "#object-body"
+                }
+              ]
+            },
+            {
+              "include": "#word-parts"
+            }
+          ]
+        }
+      ]
+    },
+    "statement": {
+      "patterns": [
+        {
+          "begin": "^\\s*((?i:ELSE))[ \\t]+((?i:IF))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.wrapp"
+            },
+            "2": {
+              "name": "keyword.control.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:UNTIL))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:END|ELSE))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.control.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#words"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:RUN))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "contentName": "meta.embedded.shell.wrapp",
+          "patterns": [
+            {
+              "include": "#raw-options"
+            },
+            {
+              "include": "#raw-command"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:START))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "contentName": "meta.embedded.shell.wrapp",
+          "patterns": [
+            {
+              "include": "#raw-options"
+            },
+            {
+              "match": "(?<=[ \\t])((?i:AS))[ \\t]+([^\\s\"]+)[ \\t]*$",
+              "captures": {
+                "1": {
+                  "name": "keyword.other.as.wrapp"
+                },
+                "2": {
+                  "name": "entity.name.variable.wrapp"
+                }
+              }
+            },
+            {
+              "include": "#raw-command"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:FOR))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?:[ \\t]+(\\S+)[ \\t]+(\\S+)(?=\\s|$))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
+              "patterns": [
+                {
+                  "include": "#word-parts"
+                }
+              ]
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:ON[ \\t]+CONDITION|WHILE|IF))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:LAUNCH))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#comment-trailing"
+            },
+            {
+              "include": "#continuation"
+            },
+            {
+              "include": "#word-parts"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=\\S*)?)*)(?:[ \\t]+((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL|LAYER-HINT|TRIGGER|UNMOUNT|LAUNCH|REPEAT|RETURN|SIGNAL|BREAK|CONST|FIELD|INPUT|MOUNT|PARAM|STAGE|START|STATE|STORE|WHILE|EDIT|LOCK|STOP|WAIT|ADD|APP|FOR|RUN|SET|TRY|USE|IF|ON))(?=\\s|$))?",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#words"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*((?i:REGISTER[ \\t]+COMMAND-RUNNER|REGISTER[ \\t]+INSTRUCTION|REGISTER[ \\t]+PATH-SCHEME|REGISTER[ \\t]+MOUNT-TYPE|REGISTER[ \\t]+WATCHABLE|ON[ \\t]+MANUAL[ \\t]+TRIGGER|REGISTER[ \\t]+UNPACKER|ON[ \\t]+STATE[ \\t]+CHANGE|REGISTER[ \\t]+EDITOR|REGISTER[ \\t]+KIND|REGISTER[ \\t]+TOOL|ON[ \\t]+BUILD[ \\t]+END|ON[ \\t]+CONDITION|ON[ \\t]+SIGNAL))(?=\\s|$)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#words"
+            }
+          ]
+        },
+        {
+          "begin": "^\\s*(?:(\\S+)(::)(?=\\S))?(\\S+)",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.name.namespace.wrapp"
+            },
+            "3": {
+              "name": "keyword.other.instruction.wrapp"
+            }
+          },
+          "end": "(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#words"
+            }
+          ]
+        }
+      ]
+    },
+    "words": {
+      "patterns": [
+        {
+          "include": "#comment-trailing"
+        },
+        {
+          "include": "#continuation"
+        },
+        {
+          "include": "#as-name"
+        },
+        {
+          "begin": "(?<=[ \\t])=(?=\\s|$)",
+          "beginCaptures": {
+            "0": {
+              "name": "keyword.operator.assignment.wrapp"
+            }
+          },
+          "end": "(?=[ \\t]+(?i:AS)[ \\t]+[^\\s\"]+[ \\t]*(?:#.*)?$)|(?<![ \\t]\\\\)(?<![ \\t]\\\\[ \\t])(?<![ \\t]\\\\[ \\t]{2})(?=\\n)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "include": "#option"
+        },
+        {
+          "include": "#word-parts"
+        }
+      ]
+    },
+    "as-name": {
+      "match": "(?<=[ \\t])((?i:AS))[ \\t]+([^\\s\"#]+)(?=[ \\t]*(?:#.*)?$)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.as.wrapp"
+        },
+        "2": {
+          "name": "entity.name.variable.wrapp"
+        }
+      }
+    },
+    "option": {
+      "patterns": [
+        {
+          "match": "(?:^|(?<=[ \\t]))--[^\\s=]+=?",
+          "name": "variable.parameter.option.wrapp"
+        },
+        {
+          "begin": "(?<==)\\[",
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "(?<==)\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#object-body"
+            }
+          ]
+        }
+      ]
+    },
+    "word-parts": {
+      "patterns": [
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#interpolation"
+        },
+        {
+          "match": "\\$\\$",
+          "name": "constant.character.escape.wrapp"
+        },
+        {
+          "match": "\\$",
+          "name": "invalid.illegal.wrapp"
+        }
+      ]
+    },
+    "string": {
+      "begin": "\"",
+      "end": "\"|$",
+      "applyEndPatternLast": 1,
+      "name": "string.quoted.double.wrapp",
+      "patterns": [
+        {
+          "match": "\"\"",
+          "name": "constant.character.escape.wrapp"
+        },
+        {
+          "include": "#interpolation"
+        },
+        {
+          "match": "\\$\\$",
+          "name": "constant.character.escape.wrapp"
+        },
+        {
+          "match": "\\$",
+          "name": "invalid.illegal.wrapp"
+        }
+      ]
+    },
+    "interpolation": {
+      "begin": "\\$\\{",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.begin.wrapp"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.end.wrapp"
+        }
+      },
+      "patterns": [
+        {
+          "match": "#"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "expression": {
+      "patterns": [
+        {
+          "include": "#comment-trailing"
+        },
+        {
+          "include": "#continuation"
+        },
+        {
+          "include": "#as-name"
+        },
+        {
+          "include": "#string"
+        },
+        {
+          "include": "#interpolation"
+        },
+        {
+          "match": "\\$",
+          "name": "invalid.illegal.wrapp"
+        },
+        {
+          "begin": "\\{",
+          "end": "\\}",
+          "patterns": [
+            {
+              "include": "#object-body"
+            }
+          ]
+        },
+        {
+          "begin": "\\[",
+          "end": "\\]",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#expression"
+            }
+          ]
+        },
+        {
+          "match": "[0-9]+(?:\\.[0-9]+)?(?:[eE][+-]?[0-9]*)?",
+          "name": "constant.numeric.wrapp"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*(?=::)",
+          "name": "entity.name.namespace.wrapp"
+        },
+        {
+          "match": "(?<=\\.)[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*",
+          "name": "variable.other.wrapp"
+        },
+        {
+          "match": "(?i:input|param|handler|const|state|signal|process|store|error|platform)(?=\\.)",
+          "name": "variable.language.wrapp"
+        },
+        {
+          "match": "(?i:AND|OR|NOT|IN|HAS)(?![A-Za-z0-9_.:-])",
+          "name": "keyword.operator.wrapp"
+        },
+        {
+          "match": "(?i:true|false|null)(?![A-Za-z0-9_.:-])",
+          "name": "constant.language.wrapp"
+        },
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*",
+          "name": "variable.other.wrapp"
+        },
+        {
+          "match": "::"
+        },
+        {
+          "match": "==|!=|<=|>=|[<>+\\-*/%!=]",
+          "name": "keyword.operator.wrapp"
+        }
+      ]
+    },
+    "object-body": {
+      "patterns": [
+        {
+          "match": "[A-Za-z_][A-Za-z0-9_]*(?:-[A-Za-z0-9_]+)*(?=[ \\t]*:(?!:))",
+          "name": "support.type.property-name.wrapp"
+        },
+        {
+          "include": "#expression"
+        }
+      ]
+    },
+    "raw-command": {
+      "patterns": [
+        {
+          "include": "#comment-line"
+        },
+        {
+          "include": "#continuation"
+        },
+        {
+          "include": "#raw-wrapp"
+        },
+        {
+          "include": "#shell"
+        }
+      ]
+    },
+    "raw-wrapp": {
+      "patterns": [
+        {
+          "match": "\\$\\$",
+          "name": "constant.character.escape.wrapp"
+        },
+        {
+          "include": "#interpolation"
+        }
+      ]
+    },
+    "shell": {
+      "patterns": [
+        {
+          "begin": "'",
+          "end": "'|$",
+          "name": "string.quoted.single.shell",
+          "patterns": [
+            {
+              "include": "#raw-wrapp"
+            }
+          ]
+        },
+        {
+          "begin": "\"",
+          "end": "\"|$",
+          "name": "string.quoted.double.shell",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.shell"
+            },
+            {
+              "include": "#raw-wrapp"
+            },
+            {
+              "include": "#shell-variable"
+            },
+            {
+              "include": "#subshell"
+            }
+          ]
+        },
+        {
+          "include": "#subshell"
+        },
+        {
+          "include": "#shell-variable"
+        },
+        {
+          "match": "(?:^|(?<=[ \\t]))#.*$",
+          "name": "comment.line.number-sign.shell"
+        },
+        {
+          "match": "&&|\\|\\||;;|[|;&]",
+          "name": "keyword.operator.list.shell"
+        },
+        {
+          "match": "[0-9]*(?:>>|<<|[<>])&?",
+          "name": "keyword.operator.redirect.shell"
+        }
+      ]
+    },
+    "shell-variable": {
+      "match": "\\$(?:[A-Za-z_][A-Za-z0-9_]*|[0-9@*#?!-])",
+      "name": "variable.other.normal.shell"
+    },
+    "subshell": {
+      "begin": "\\$\\(",
+      "end": "\\)|$",
+      "name": "meta.embedded.subshell.shell",
+      "patterns": [
+        {
+          "include": "#raw-wrapp"
+        },
+        {
+          "include": "#shell"
+        }
+      ]
+    }
+  }
+}

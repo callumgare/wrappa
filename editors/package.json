@@ -1,0 +1,17 @@
+{
+  "name": "wrappa-editors",
+  "private": true,
+  "description": "Wrapp's TextMate grammar and the VS Code extension: their build and checks (docs/language-support.md).",
+  "type": "module",
+  "workspaces": ["vscode"],
+  "scripts": {
+    "build-grammar": "node grammar/build.mjs",
+    "check-grammar": "node grammar/build.mjs --check && vscode-tmgrammar-test -g grammar/wrapp.tmLanguage.json 'grammar/tests/*.wap' && node grammar/tests/agreement.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "^4.1.0",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.2.0",
+    "vscode-tmgrammar-test": "^0.1.3"
+  }
+}

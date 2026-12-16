@@ -34,7 +34,7 @@ import WrappaTestSupport
     let rootPath = Repo.root.path(percentEncoded: false)
     for top in [
       "Package.swift", "Sources", "Tests", "cli/Package.swift", "cli/Sources", "cli/Tests",
-      "cli/Tools",
+      "cli/Tools", "editors/grammar", "editors/vscode/src",
     ] {
       let url = Repo.root.appending(path: top)
       guard manager.fileExists(atPath: url.path(percentEncoded: false)) else { continue }
@@ -45,7 +45,7 @@ import WrappaTestSupport
           ?? [])
       for file in urls {
         let relative = String(file.path(percentEncoded: false).dropFirst(rootPath.count))
-        if file.pathExtension == "swift" {
+        if ["swift", "yaml", "wap", "mjs", "ts"].contains(file.pathExtension) {
           files.append((relative, try String(contentsOf: file, encoding: .utf8)))
         } else if file.lastPathComponent == "case.json" {
           let info = try JSONDecoder().decode(FixtureCase.Info.self, from: Data(contentsOf: file))

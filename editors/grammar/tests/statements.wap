@@ -1,0 +1,39 @@
+# SYNTAX TEST "source.wrapp" "statements, words, options and names"
+# docs/language-support.md § "What's highlighted"
+
+RUN make
+# <--- keyword.other.instruction.wrapp
+
+WINE::PREFIX --create
+# <---- entity.name.namespace.wrapp
+#     ^^^^^^ keyword.other.instruction.wrapp
+#            ^^^^^^^^ variable.parameter.option.wrapp
+
+REGISTER INSTRUCTION GREET
+# <-------- keyword.other.instruction.wrapp
+#        ^^^^^^^^^^^ keyword.other.instruction.wrapp
+END
+# <--- keyword.control.wrapp
+
+STORE saves AS s
+#           ^^ keyword.other.as.wrapp
+#              ^ entity.name.variable.wrapp
+
+ADD "a ""b"" $$c" /dest
+#   ^ string.quoted.double.wrapp
+#      ^^ constant.character.escape.wrapp
+#            ^^ constant.character.escape.wrapp
+
+ADD ${const.n} /dest
+#   ^^ punctuation.section.interpolation.begin.wrapp
+#     ^^^^^ variable.language.wrapp
+#           ^ variable.other.wrapp
+#            ^ punctuation.section.interpolation.end.wrapp
+
+ADD ${a #b} /dest
+#       ^ - comment
+
+ADD a \
+#     ^ constant.character.escape.line-continuation.wrapp
+  b /c # trailing
+#      ^^^^^^^^^^ comment.line.number-sign.wrapp
