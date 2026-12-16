@@ -1,0 +1,8 @@
+{
+  "cites": [
+    "docs/cli.md § \"Signing\" - in an ad hoc build, a library signed by anyone whose signature still matches is left as it is"
+  ],
+  "about": "A library signed with another identity, in an ad hoc build of an app given an entitlement, is left byte for byte as it was, its own signature kept, and the app verifies.",
+  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
+  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}}
+}

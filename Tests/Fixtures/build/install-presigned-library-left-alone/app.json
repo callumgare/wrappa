@@ -1,0 +1,2 @@
+{"codesign-verify": "valid",
+ "signatures": {"Resources/lib/lib.dylib": {"ad-hoc": true, "identifier": "com.example.fixture.library", "entitlements": []}}}

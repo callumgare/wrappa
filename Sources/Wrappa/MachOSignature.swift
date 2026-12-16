@@ -15,10 +15,34 @@ enum MachOSignature {
   /// linker alone (which can carry no entitlements, and seals nothing of a bundle's), or
   /// has an entitlement that isn't `true`.
   static func adHocEntitlements(of file: URL) -> Set<String>? {
+    reading(file) { read in
+      guard let slices = slices(read) else { return nil }
+      var found: Set<String>?
+      for slice in slices {
+        guard let signed = sliceSignature(read, at: slice), signed.flags & adHoc != 0 else {
+          return nil
+        }
+        if let found, found != signed.entitlements { return nil }
+        found = signed.entitlements
+      }
+      return found
+    }
+  }
+
+  /// Whether every architecture of a Mach-O file is signed by `codesign`, ad hoc or with an
+  /// identity, not by the linker alone.
+  static func isSignedByCodesign(_ file: URL) -> Bool {
+    reading(file) { read in
+      guard let slices = slices(read), !slices.isEmpty else { return false }
+      return slices.allSatisfy { sliceSignature(read, at: $0) != nil }
+    } ?? false
+  }
+
+  /// Reads a file's headers and signature through `body`, never the whole of it, as a
+  /// library can be hundreds of megabytes.
+  private static func reading<T>(_ file: URL, _ body: (Reader) -> T?) -> T? {
     guard let handle = try? FileHandle(forReadingFrom: file) else { return nil }
     defer { try? handle.close() }
-    // Only the headers and the signature are read, as a library can be hundreds of
-    // megabytes.
     let read: Reader = { offset, count in
       guard offset >= 0, count >= 0, count < 64 << 20,
         (try? handle.seek(toOffset: UInt64(offset))) != nil,
@@ -26,15 +50,34 @@ enum MachOSignature {
       else { return nil }
       return [UInt8](data)
     }
-    guard let slices = slices(read) else { return nil }
-    var found: Set<String>?
-    for slice in slices {
-      guard let entitlements = sliceEntitlements(read, at: slice) else { return nil }
-      if let found, found != entitlements { return nil }
-      found = entitlements
-    }
-    return found
+    return body(read)
   }
+
+  /// Whether a Mach-O file is a library or a plug-in, not a program: no architecture of it
+  /// is `MH_EXECUTE`. codesign puts entitlements in a program only, so a library signed with
+  /// some has none (docs/cli.md § "Signing" - a library is given none).
+  static func isLibrary(_ file: URL) -> Bool {
+    reading(file) { read in isLibrary(read) } ?? false
+  }
+
+  private static func isLibrary(_ read: Reader) -> Bool {
+    guard let slices = slices(read), !slices.isEmpty else { return false }
+    for slice in slices {
+      // The header's magic says its byte order; its file type follows the CPU's type and
+      // subtype.
+      guard let header = read(slice, 16), let magic = bigEndian(header, 0) else { return false }
+      let fileType: UInt32?
+      switch magic {
+      case 0xfeed_face, 0xfeed_facf: fileType = bigEndian(header, 12)
+      case 0xcefa_edfe, 0xcffa_edfe: fileType = littleEndian(header, 12)
+      default: return false
+      }
+      guard let fileType, fileType != executeFileType else { return false }
+    }
+    return true
+  }
+
+  private static let executeFileType: UInt32 = 0x2
 
   /// Whether a file's signature still matches its contents, every architecture of it,
   /// checked in-process with the Security framework: one changed since it was signed (by
@@ -84,9 +127,12 @@ enum MachOSignature {
   private static let adHoc: UInt32 = 0x2
   private static let linkerSigned: UInt32 = 0x2_0000
 
-  /// One architecture's ad hoc entitlements, from its signature's superblob: the code
-  /// directory's flags, and the entitlements slot.
-  private static func sliceEntitlements(_ read: Reader, at slice: Int) -> Set<String>? {
+  /// One architecture's `codesign` signature, from its superblob: the code directory's
+  /// flags, and the entitlements slot; nil when it isn't signed, or the linker alone
+  /// signed it.
+  private static func sliceSignature(_ read: Reader, at slice: Int) -> (
+    flags: UInt32, entitlements: Set<String>
+  )? {
     guard let signature = signature(read, at: slice),
       bigEndian(signature, 0) == superBlob, let count = bigEndian(signature, 8)
     else { return nil }
@@ -105,8 +151,8 @@ enum MachOSignature {
         entitlements = found
       }
     }
-    guard let flags, flags & adHoc != 0, flags & linkerSigned == 0 else { return nil }
-    return entitlements
+    guard let flags, flags & linkerSigned == 0 else { return nil }
+    return (flags, entitlements)
   }
 
   /// The bytes of an architecture's `LC_CODE_SIGNATURE`, found among its load commands.

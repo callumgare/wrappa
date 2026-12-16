@@ -475,7 +475,8 @@ that isn't signed, and the build has changed what it copied in (the
   (`APP --entitlement`), and none it doesn't name
   ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
   They're the app's own programs': the app, its executable, and what's in
-  its tree. A bundle wrappa adds itself, such as the
+  its tree. A library is given none, as codesign puts entitlements in a
+  program only: what a library loads with is its program's. A bundle wrappa adds itself, such as the
   [rosetta module](modules/rosetta.md)'s helper (one whose bundle
   identifier starts `cafe.cals.wrappa.`), is signed with none, and what's
   in it too, as it's no part of what the `.wap` file asked for; with
@@ -503,10 +504,13 @@ that isn't signed, and the build has changed what it copied in (the
   the app's executable (wrappa's launcher, or `APP --executable`'s), and
   then the app, which seals the tree, `launch.json` and
   `Info.plist`. A file in the tree that's already signed is signed again
-  with the app's identity, but in an ad hoc build, one already signed ad
-  hoc with exactly the entitlements it would be given (none, when it would
-  be given none), and whose signature still matches its contents, is left
-  as it is: signing
+  with the app's identity, but in an ad hoc build, one whose signature
+  still matches its contents is left as it is when it already has what it
+  would be given: a program signed ad hoc with exactly the entitlements it
+  would be given (none, when it would be given none), or a library signed
+  by anyone, as a library is given none, and an ad hoc app's programs, with
+  no hardened runtime, load a library whoever signed it (Wine's, signed
+  with wine-mac-builds' Developer ID). Signing
   rewrites a file, so it would stop sharing its blocks with the APFS
   clones of it in other apps and layers (Wine's programs and libraries,
   hundreds of megabytes in each app). A `--sign` build signs it again.

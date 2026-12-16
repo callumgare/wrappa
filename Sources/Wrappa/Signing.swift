@@ -98,13 +98,20 @@ enum Signing {
       .map { $0.standardizedFileURL.pathComponents }
     for file in inside {
       let components = file.standardizedFileURL.pathComponents
-      let entitled = !wrappasOwn.contains { components.starts(with: $0) }
-      // In an ad hoc build, a file already signed ad hoc with exactly the entitlements it
-      // would be given is left as it is, so it keeps sharing its blocks with its clones,
-      // as long as its signature still matches its contents: one a RUN or an EDIT changed
-      // since it was signed is signed again, or macOS would refuse it.
+      // docs/cli.md § "Signing" - a library is given none, as codesign puts entitlements
+      // in a program only.
+      let library = MachOSignature.isLibrary(file)
+      let entitled = !wrappasOwn.contains { components.starts(with: $0) } && !library
+      // In an ad hoc build, a file that already has what it would be given is left as it
+      // is, so it keeps sharing its blocks with its clones, as long as its signature still
+      // matches its contents: one a RUN or an EDIT changed since it was signed is signed
+      // again, or macOS would refuse it. That's a program signed ad hoc with exactly the
+      // entitlements it would be given, or a library signed by anyone, as an ad hoc app's
+      // programs load one whoever signed it.
       if signing == .adHoc,
-        MachOSignature.adHocEntitlements(of: file) == (entitled ? Set(entitlements) : []),
+        library
+          ? MachOSignature.isSignedByCodesign(file)
+          : MachOSignature.adHocEntitlements(of: file) == (entitled ? Set(entitlements) : []),
         MachOSignature.isValid(file)
       {
         continue

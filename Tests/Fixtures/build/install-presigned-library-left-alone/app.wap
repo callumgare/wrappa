@@ -1,0 +1,3 @@
+APP --default-id=com.example.signed --entitlement=com.apple.security.cs.allow-jit
+ADD lib.dylib Resources/lib/lib.dylib
+LAUNCH /usr/bin/true
