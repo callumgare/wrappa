@@ -55,11 +55,34 @@ for product in $products; do
   mkdir -p $out/graphs/$product
   # Its own graph, and those of its extensions to other modules' types.
   cp $written/$product.symbols.json $written/$product@*.symbols.json(N) $out/graphs/$product/
-  # A symbol it re-exports (`@_exported import`) comes without its comment: given the one
-  # its own module's graph has, so it's documented where it's read.
+  # A symbol it re-exports (`@_exported import`) is in its graph from Swift 6.4, but not
+  # before (CI's Swift 6.3): added from its own module's graph when missing, as 6.4 has it
+  # (a whole module's symbols; one type's, with its members but not its extensions'). And
+  # it comes without its comment: given the one its own module's graph has, so it's
+  # documented where it's read.
   python3 -I -c '
-import glob, json, os, sys
-graph_path, written = sys.argv[1], sys.argv[2]
+import glob, json, os, re, sys
+graph_path, written, sources = sys.argv[1], sys.argv[2], sys.argv[3]
+graph = json.load(open(graph_path))
+have = {s["identifier"]["precise"] for s in graph["symbols"]}
+pattern = re.compile(r"\s*@_exported\s+import\s+(?:[a-z]+\s+)?(\w+)(?:\.(\w+))?")
+for path in glob.glob(os.path.join(sources, "**", "*.swift"), recursive=True):
+    for line in open(path, encoding="utf-8"):
+        match = pattern.match(line)
+        other_path = match and os.path.join(written, match.group(1) + ".symbols.json")
+        if not other_path or not os.path.exists(other_path):
+            continue
+        name, other, added = match.group(2), json.load(open(other_path)), set()
+        for symbol in other["symbols"]:
+            if name is not None and (
+                symbol["pathComponents"][0] != name or "swiftExtension" in symbol
+            ):
+                continue
+            if symbol["identifier"]["precise"] not in have:
+                graph["symbols"].append(symbol)
+                have.add(symbol["identifier"]["precise"])
+                added.add(symbol["identifier"]["precise"])
+        graph["relationships"] += [r for r in other["relationships"] if r["source"] in added]
 comments = {}
 for path in glob.glob(os.path.join(written, "*.symbols.json")):
     if os.path.abspath(path) == os.path.abspath(graph_path) or "@" in os.path.basename(path):
@@ -67,12 +90,11 @@ for path in glob.glob(os.path.join(written, "*.symbols.json")):
     for symbol in json.load(open(path))["symbols"]:
         if "docComment" in symbol:
             comments.setdefault(symbol["identifier"]["precise"], symbol["docComment"])
-graph = json.load(open(graph_path))
 for symbol in graph["symbols"]:
     if "docComment" not in symbol and symbol["identifier"]["precise"] in comments:
         symbol["docComment"] = comments[symbol["identifier"]["precise"]]
 json.dump(graph, open(graph_path, "w"))
-' $out/graphs/$product/$product.symbols.json $written
+' $out/graphs/$product/$product.symbols.json $written Sources/$product
   xcrun docc convert Sources/$product/$product.docc \
     --additional-symbol-graph-dir $out/graphs/$product \
     --output-path $out/$product.doccarchive \
