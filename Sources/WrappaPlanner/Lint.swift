@@ -97,3 +97,14 @@ private struct Place: Comparable {
     return (one.line, one.column) < (other.line, other.column)
   }
 }
+
+extension Planner {
+  /// The syntax's problems and warnings alone, as `lint` reports them: the text parsed,
+  /// with the custom instructions it registers itself, and nothing else read
+  /// (docs/swift-api.md § "Highlighting").
+  package static func lintSyntax(_ text: String, file: String) -> LintReport {
+    let tree = Highlighter.parse(text, file: file, as: .file)
+    return LintReport(
+      problems: tree.problems.map(Problem.init), warnings: tree.warnings.map(Problem.init))
+  }
+}

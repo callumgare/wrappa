@@ -329,4 +329,15 @@ extension Wrappa {
   public static func highlight(_ text: String, as mode: HighlightMode = .file) -> [HighlightSpan] {
     Highlighter.highlight(text, as: mode)
   }
+
+  /// The syntax's problems and warnings in Wrapp text, as `lint` reports them, and no
+  /// more: it reads the text alone, no file, module or handler, so it never runs a
+  /// program (docs/swift-api.md § "Highlighting").
+  ///
+  /// - Parameters:
+  ///   - text: a `.wap` file's text.
+  ///   - file: the file's name, which the problems' locations carry.
+  public static func lintSyntax(_ text: String, file: String = "app.wap") -> LintReport {
+    Planner.lintSyntax(text, file: file)
+  }
 }

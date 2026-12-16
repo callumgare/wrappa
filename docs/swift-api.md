@@ -18,7 +18,7 @@ shape, and what the rest of the spec means where it says "or the Swift API".
 | `wrappa store list`, `remove` | `wrappa.stores.list()`, `.remove(key:sharing:retention:)` |
 | `wrappa clean layers` (`--prune`) | `wrappa.layers.removeAll()`, `.prune(_:)` |
 | `wrappa hash` | `Checksum.of(_:) async throws -> Checksum` |
-| `wrappa lsp`, and `--progress tty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
+| `wrappa lsp`, and `--progress tty`'s colours | `Wrappa.highlight(_:as:) -> [HighlightSpan]` and `Wrappa.lintSyntax(_:file:)`, with `lint` given the editor's text as `request.text` and `format` ([Highlighting](#highlighting)) |
 
 Every call that reads files, runs a [handler](glossary.md#handler) or waits
 is `async`, and none blocks the main actor. Reading a built app
@@ -558,6 +558,11 @@ Text no span covers isn't coloured.
 - **It reads the text alone**: no file, module or handler, so it's
   synchronous and never runs a program. Text that doesn't parse is
   coloured as far as it does.
+
+`Wrappa.lintSyntax(_:file:)` gives the syntax's problems and warnings in a
+`.wap` file's text, as `lint` reports them, a `LintReport` with no
+unchecked uses, reading nothing else either: what a code editor shows as
+it's typed, before a full `lint`.
 
 ## Where it lives
 

@@ -155,10 +155,10 @@ private func parts(_ text: String, as mode: HighlightMode = .file) -> [String] {
   /// instruction of another context is the custom one where that one isn't taken.
   @Test func aCustomInstructionNamedLikeAnotherContextsIsReadAsTheCustomOne() throws {
     let text = "STAGE game\n  REGISTER INSTRUCTION try\n    PARAM file\n  END\n  TRY x\nEND"
-    let stage = try #require(Highlighter.parse(text, as: .file).nodes.first)
+    let stage = try #require(Highlighter.parse(text, file: "", as: .file).nodes.first)
     #expect(stage.body?.last?.keyword == "TRY")
     #expect(stage.body?.last?.body == nil)
-    #expect(Highlighter.parse(text, as: .statement).nodes.first?.body?.last?.body != nil)
+    #expect(Highlighter.parse(text, file: "", as: .statement).nodes.first?.body?.last?.body != nil)
   }
 
   /// A statement as an event gives it: docs/swift-api.md § "Highlighting".

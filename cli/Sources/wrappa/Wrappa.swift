@@ -11,6 +11,7 @@ struct WrappaCommand: ParsableCommand {
     abstract: "Builds macOS apps from .wap files.",
     subcommands: [
       Lint.self, Plan.self, Build.self, Fmt.self, Store.self, Clean.self, Hash.self, Module.self,
+      Lsp.self,
     ]
   )
 }

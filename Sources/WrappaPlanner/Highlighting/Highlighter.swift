@@ -21,7 +21,7 @@ package struct Highlighter {
 
   /// The spans of a `.wap` file's text, or of one statement's, in order.
   package static func highlight(_ text: String, as mode: HighlightMode) -> [HighlightSpan] {
-    let tree = parse(text, as: mode)
+    let tree = parse(text, file: "", as: mode)
     var highlighter = Highlighter(lines: tree.lines)
     highlighter.commentLines()
     highlighter.nodes(tree.nodes)
@@ -32,12 +32,12 @@ package struct Highlighter {
   /// instructions it registers itself, so one named like an instruction of another
   /// context is read as the custom one (docs/wrapp/blocks-and-scope.md § "Contexts").
   /// Nothing else is read: no module, and no handler asked.
-  static func parse(_ text: String, as mode: HighlightMode) -> SyntaxTree {
-    let tree = Parser.parse(text, file: "", signatures: Signatures())
+  static func parse(_ text: String, file: String, as mode: HighlightMode) -> SyntaxTree {
+    let tree = Parser.parse(text, file: file, signatures: Signatures())
     guard mode == .file else { return tree }
     let sharing = Signatures.sharingKeywords(CustomInstruction.registered(in: tree.nodes).keys)
     guard !sharing.isEmpty else { return tree }
-    return Parser.parse(text, file: "", signatures: Signatures(custom: sharing))
+    return Parser.parse(text, file: file, signatures: Signatures(custom: sharing))
   }
 
   /// The spans by where they are, any that overlaps one before it dropped.

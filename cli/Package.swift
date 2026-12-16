@@ -27,10 +27,21 @@ let package = Package(
         .product(name: "WrappaRosetta", package: "wrappa"),
         .product(name: "WrappaWine", package: "wrappa"),
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
+        "WrappaLanguageServer",
       ],
       path: "Sources/wrappa"
     ),
     .testTarget(name: "wrappaTests", dependencies: ["WrappaCLI"]),
+    // `wrappa lsp`, a library so it's tested in-process; its JSON-RPC is written by hand
+    // (docs/implementation-notes.md § "Highlighting").
+    .target(
+      name: "WrappaLanguageServer", dependencies: [.product(name: "Wrappa", package: "wrappa")]),
+    .testTarget(
+      name: "WrappaLanguageServerTests",
+      dependencies: [
+        "WrappaLanguageServer", .product(name: "Wrappa", package: "wrappa"),
+        .product(name: "WrappaWine", package: "wrappa"),
+      ]),
     // Foundation alone: it reads the JSON the built `wrappa` prints.
     .executableTarget(name: "GenCLIDocs", path: "Tools/gen-cli-docs"),
     .testTarget(
