@@ -1959,7 +1959,7 @@ whatever the importer calls the module, and never the same as an app's own
 | `prefix-data` | `cafe.cals.wrappa.wine.prefix-data` | keep | app | What the person's copy of the prefix adds to the app's: `shadow/`, a shadow for each image, and `identity.reg`, the `MachineGuid` layer |
 | `temp` | `cafe.cals.wrappa.wine.temp` | cache | app | `C:\windows\temp` and the user's `Temp`, at launch |
 | `gstreamer` | `cafe.cals.wrappa.wine.gstreamer` | cache | app | GStreamer's plugin registry for the app's copy of Wine, at launch |
-| `gstreamer-build` | `cafe.cals.wrappa.wine.gstreamer-build` | session | app | GStreamer's plugin registry for the build's copy of Wine, at build |
+| `gstreamer-build` | `cafe.cals.wrappa.wine.gstreamer-build` | cache | key | GStreamer's plugin registry for the build's copy of Wine, at build |
 
 - **`prefix-data` is locked** (`--exclusive`), as a shadow can be attached
   only once. `wrappa store remove cafe.cals.wrappa.wine.prefix-data --app <id>`
@@ -1979,9 +1979,12 @@ whatever the importer calls the module, and never the same as an app's own
 - **No store shared by the app is reached at build**, so Wine's install
   and `WINE::PREFIX --create` stay one layer for every app
   ([Wine in the app](#wine-in-the-app)): a step that reaches a store shared by app
-  is keyed to that app ([wrapp/stores.md](../wrapp/stores.md)). A
-  build's session stores have no app id, so `gstreamer-build` doesn't key a
-  step to one.
+  is keyed to that app ([wrapp/stores.md](../wrapp/stores.md)).
+  `gstreamer-build` is shared by key, so it doesn't key a step to an app,
+  and it's a cache store rather than a session one, as a step that writes
+  a session store is never restored, nor is anything after it in its stage
+  ([building/layers.md](../building/layers.md)): with it, every Wine step
+  at build would run on every build.
 - **GStreamer's registry** is its cache of what its plugins offer, rebuilt
   by loading every plugin when it doesn't match (about a minute under
   Rosetta). It's reused only for a plugin at the same path, with the same
@@ -1989,11 +1992,12 @@ whatever the importer calls the module, and never the same as an app's own
   `~/.cache/gstreamer-1.0/`, never matches an app's copy of Wine at its own
   path. The runner points `GST_REGISTRY` into `gstreamer` at launch, where
   an app's Wine stays put, and warms it alongside the rest; and into
-  `gstreamer-build` at build, as each build's tree puts Wine at a path of
-  its own, so a registry kept between builds would be rebuilt anyway. A
-  build that loads GStreamer rebuilds it once. At build it's declared with
-  `"rebuild-on-contents-change": false`, as it only saves a rescan and
-  changes nothing a step writes.
+  `gstreamer-build` at build. Each build's tree puts Wine at a path of its
+  own, so the registry a build finds there doesn't match, and a build that
+  loads GStreamer rebuilds it once, whichever build wrote it last. At build
+  it's declared with `"rebuild-on-contents-change": false`, as it only
+  saves a rescan and changes nothing a step writes, so a step restored
+  from a layer doesn't run again because another build rewrote it.
 
 ## Signals
 

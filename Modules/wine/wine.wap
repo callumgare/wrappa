@@ -26,7 +26,7 @@ STATE mac-drives --kind=object = {}
 STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
 STORE temp --key=cafe.cals.wrappa.wine.temp --retention=cache
 STORE gstreamer --key=cafe.cals.wrappa.wine.gstreamer --retention=cache
-STORE gstreamer-build --key=cafe.cals.wrappa.wine.gstreamer-build --retention=session
+STORE gstreamer-build --key=cafe.cals.wrappa.wine.gstreamer-build --retention=cache --shared-by=key
 
 REGISTER INSTRUCTION install ./Handlers/
 REGISTER INSTRUCTION prefix-form ./Handlers/

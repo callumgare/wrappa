@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "a0d568e91af9b76e",
+    name: "wine", fileText: fileText, revision: "0ac2e8835af9cd28",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 
@@ -40,7 +40,7 @@ public enum Wine: CoreModule {
     STORE prefix-data --key=cafe.cals.wrappa.wine.prefix-data --retention=keep --exclusive
     STORE temp --key=cafe.cals.wrappa.wine.temp --retention=cache
     STORE gstreamer --key=cafe.cals.wrappa.wine.gstreamer --retention=cache
-    STORE gstreamer-build --key=cafe.cals.wrappa.wine.gstreamer-build --retention=session
+    STORE gstreamer-build --key=cafe.cals.wrappa.wine.gstreamer-build --retention=cache --shared-by=key
 
     REGISTER INSTRUCTION install ./Handlers/
     REGISTER INSTRUCTION prefix-form ./Handlers/

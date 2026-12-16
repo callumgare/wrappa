@@ -1,0 +1,32 @@
+{
+  "cites": [
+    "docs/modules/wine.md § \"Its stores\" - no store shared by the app is reached at build, so Wine's install and WINE::PREFIX --create stay one layer for every app"
+  ],
+  "about": "Wine's steps at build reach only gstreamer-build, a cache store shared by key with rebuild-on-contents-change false, so a second build restores WINE::PREFIX --create, a Wine RUN after it and the build end's pack, rather than running them again.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "server": {
+    "routes": {}
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_ROSETTA": "present",
+      "WRAPPA_TEST_WINE_IMAGES": "folder",
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"$SERVER/wine-fake-1.0-build1-macos-x86_64.tar.xz\", \"sha256\": \"108661dc05488ab5a607b0b8cf54afc47f5bf9cb7177e700c79127518eebaf53\", \"has\": [\"activation-policy\", \"app-embedded\", \"cocoa-start-wait\", \"color-depth\", \"gdi-scaled-centred\", \"host-event-time\", \"msync\", \"plugin-hook\", \"rosetta-fs-addr32\", \"rosetta-softice-probes\", \"view-layer\"]}]"
+    }
+  },
+  "builds": [
+    {},
+    {}
+  ]
+}
