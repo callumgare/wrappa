@@ -1,0 +1,60 @@
+{
+  "name": "wrapp",
+  "displayName": "Wrapp",
+  "description": "Wrapp, the language of wrappa's .wap files: colours, problems as you write and formatting, from wrappa's language server.",
+  "version": "0.1.0",
+  "publisher": "wrappa",
+  "private": true,
+  "license": "UNLICENSED",
+  "icon": "images/icon.png",
+  "repository": { "type": "git", "url": "https://github.com/callumgare/wrappa" },
+  "engines": { "vscode": "^1.90.0" },
+  "categories": ["Programming Languages", "Formatters", "Linters"],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In a folder you don't trust, wrappa's language server colours files and shows the syntax's problems, but doesn't check them fully or format them: both may run the programs a .wap file names."
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "wrapp",
+        "aliases": ["Wrapp", "wrapp"],
+        "extensions": [".wap"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      { "language": "wrapp", "scopeName": "source.wrapp", "path": "./dist/wrapp.tmLanguage.json" }
+    ],
+    "configuration": {
+      "title": "Wrapp",
+      "properties": {
+        "wrappa.path": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "The `wrappa` to start the language server with. Empty: the `wrappa` on the `PATH`."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit -p .",
+    "package": "node build.mjs && vsce package --skip-license --no-dependencies --out dist/wrapp.vsix"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  }
+}

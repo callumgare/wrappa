@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Builds wrappa's VS Code extension as a .vsix, editors/vscode/dist/wrapp.vsix, to
+# install with Extensions, …, Install from VSIX… (docs/language-support.md § "VS Code"):
+# its client type-checked and bundled, the grammar beside it. Needs Node (22 or later).
+#
+#   Scripts/package-vscode-extension
+set -euo pipefail
+cd "${0:A:h}/.."
+
+if ! command -v node >/dev/null || ! command -v npm >/dev/null; then
+  print -u2 "error: the extension needs Node.js 22 or later, with npm"
+  exit 1
+fi
+
+(cd editors && npm ci --no-audit --no-fund)
+(cd editors/vscode && npm run --silent typecheck && npm run --silent package)
+print "== the extension: editors/vscode/dist/wrapp.vsix"

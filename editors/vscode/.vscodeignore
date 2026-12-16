@@ -1,0 +1,7 @@
+**
+!dist/extension.js
+!dist/wrapp.tmLanguage.json
+!images/icon.png
+!language-configuration.json
+!package.json
+!README.md
