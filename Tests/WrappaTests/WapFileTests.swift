@@ -98,3 +98,56 @@ private let app = "APP --default-id=com.example.wap\nRUN /usr/bin/true\nLAUNCH /
     #expect(!report.warnings.contains { $0.check == "not-a-wap-file" })
   }
 }
+
+/// @see docs/swift-api.md § "Describing a build" - `text`, the file's text in place of
+/// what's on disk
+@Suite struct TextInPlaceOfTheFileTests {
+  @Test func lintReadsTheTextGivenNotTheFile() async throws {
+    let (wrappa, folder) = try project(["app.wap": app])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var given = request(folder, "app.wap")
+    given.text = "NOT-AN-INSTRUCTION x\n" + app
+    let report = try await wrappa.lint(given)
+    #expect(report.problems.map(\.check) == ["unknown-instruction"])
+    #expect(report.problems.first?.location?.file == "app.wap")
+    #expect(report.problems.first?.location?.line == 1)
+  }
+
+  @Test func aFileNotYetSavedIsRead() async throws {
+    let (wrappa, folder) = try project([:])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var given = request(folder, "app.wap")
+    given.text = app
+    let report = try await wrappa.lint(given)
+    #expect(report.problems.isEmpty)
+  }
+
+  @Test func aUsePathIsReadFromTheFilesFolder() async throws {
+    let (wrappa, folder) = try project([
+      "app.wap": app, "helpers.wap": "CONST x = \"x\"\n",
+    ])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var given = request(folder, "app.wap")
+    given.text = "USE ./helpers.wap AS helpers\nCONST y = helpers::const.x\n" + app
+    let report = try await wrappa.lint(given)
+    #expect(report.problems.isEmpty)
+  }
+
+  @Test func itsPathStillNamesItsKind() async throws {
+    let (wrappa, folder) = try project([:])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    var given = request(folder, "app.txt")
+    given.text = app
+    let report = try await wrappa.lint(given)
+    #expect(report.warnings.map(\.check) == ["not-a-wap-file"])
+  }
+
+  @Test func itsJSONFormIsText() throws {
+    var given = BuildRequest(file: URL(filePath: "/a/app.wap"))
+    given.text = "RUN true"
+    let data = try JSONEncoder().encode(given)
+    let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+    #expect(object?["text"] as? String == "RUN true")
+    #expect(try JSONDecoder().decode(BuildRequest.self, from: data).text == "RUN true")
+  }
+}

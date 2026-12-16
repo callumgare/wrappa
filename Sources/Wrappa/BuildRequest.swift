@@ -7,6 +7,10 @@ import WrappaExtensionKit
 public struct BuildRequest: Sendable {
   /// The `.wap` file.
   public var file: URL
+  /// The file's text, in place of what's on disk, as a code editor has it before it's
+  /// saved; nil reads the file. `file` is still its path: a relative `USE` or `REGISTER`
+  /// path is read from its folder, and its problems are at its name.
+  public var text: String?
   /// The stage to build; `nil` for the default build.
   public var target: String?
   /// The inputs' values, by name.
@@ -122,7 +126,7 @@ public struct BuildRequest: Sendable {
 // given there: wrappa's own kebab-case names, a URL as its text, `lockWait` in seconds.
 extension BuildRequest: Codable {
   enum CodingKeys: String, CodingKey {
-    case file, target, inputs, access, app, signing, destination, cache
+    case file, text, target, inputs, access, app, signing, destination, cache
     case lockWait = "lock-wait"
     case outputEvents = "output-events"
   }
@@ -130,6 +134,7 @@ extension BuildRequest: Codable {
   public init(from decoder: any Decoder) throws {
     let container = try decoder.container(keyedBy: CodingKeys.self)
     self.init(file: try container.decode(URL.self, forKey: .file))
+    text = try container.decodeIfPresent(String.self, forKey: .text)
     target = try container.decodeIfPresent(String.self, forKey: .target)
     inputs = try container.decodeIfPresent([String: InputValue].self, forKey: .inputs) ?? [:]
     access = try container.decodeIfPresent(Access.self, forKey: .access) ?? Access()
@@ -146,6 +151,7 @@ extension BuildRequest: Codable {
   public func encode(to encoder: any Encoder) throws {
     var container = encoder.container(keyedBy: CodingKeys.self)
     try container.encode(file, forKey: .file)
+    try container.encodeIfPresent(text, forKey: .text)
     try container.encode(target, forKey: .target)
     try container.encode(inputs, forKey: .inputs)
     try container.encode(access, forKey: .access)

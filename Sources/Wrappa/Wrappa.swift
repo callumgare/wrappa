@@ -268,6 +268,7 @@ public final class Wrappa: Sendable {
       mac: configuration.mac ?? Mac.this, launcherRevision: LauncherRevision.value,
       wrappaRevision: Wrappa.version, inputs: request.inputs.mapValues(\.given),
       searchPath: configuration.searchPath.folders)
+    planning.text = request.text
     planning.handlers = asking
     planning.handlerCopies = handlers.copies
     planning.coreModules = configuration.includedCoreModules.mapValues(\.text)

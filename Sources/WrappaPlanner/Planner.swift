@@ -9,6 +9,9 @@ import WrappaSyntax
 package struct PlanningRequest: Sendable {
   /// The `.wap` file, absolute.
   package var file: URL
+  /// The file's text in place of what's on disk, as a code editor has it
+  /// (docs/swift-api.md § "Describing a build").
+  package var text: String?
   package var target: String?
   package var access: Access
   /// The caller's app id, which wins over `APP --default-id`.
@@ -89,7 +92,7 @@ public struct PlanningFailed: Error, Sendable {
 }
 
 extension PlanningRequest {
-  /// The `.wap` file's text. A folder is refused, as a command that builds or checks one
+  /// The `.wap` file's text: `text` when it's given, else what's on disk. A folder is refused, as a command that builds or checks one
   /// file takes a file (docs/cli.md § "Check ids" - `not-a-file`).
   func readFile() -> Result<String, Problem> {
     let path = file.path(percentEncoded: false)
@@ -100,6 +103,7 @@ extension PlanningRequest {
           check: "not-a-file", message: "\(path) is a folder: give the path of a .wap file",
           location: nil))
     }
+    if let text { return .success(text) }
     do {
       return .success(try String(contentsOf: file, encoding: .utf8))
     } catch {
