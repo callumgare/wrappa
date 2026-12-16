@@ -1,0 +1,9 @@
+{
+  "target": "game",
+  "app": {
+    "id": "com.example.top",
+    "name": "Top",
+    "entitlements": ["com.apple.security.cs.allow-jit", "com.apple.security.cs.disable-library-validation"]
+  },
+  "launch": {"program": {"path": "/usr/bin/true", "arguments": [{"value": "from-module"}]}}
+}

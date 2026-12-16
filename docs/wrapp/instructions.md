@@ -1775,7 +1775,11 @@ END
 - **`FROM <stage or path>`** starts it from something else:
   - **A stage** starts it from that stage's tree, and what that stage records
     (its launch, `APP`) and declares: another stage of the file, or a
-    module's (`FROM wine::macfixes-11.23-build4`).
+    module's (`FROM wine::macfixes-11.23-build4`). A module's stage records
+    only its own, so with a target, a stage of the built file built from
+    one starts from the top level's records with that stage's over them, as
+    `APP`s combine: its own values win, entitlements add up, and its
+    launch, if it has one, wins.
   - **A path** names a folder of the Mac's (`FROM /Volumes/Drift/Contents`),
     and starts the stage with a clone of everything in it as its tree,
     recording nothing and declaring nothing: the stage starts from the top

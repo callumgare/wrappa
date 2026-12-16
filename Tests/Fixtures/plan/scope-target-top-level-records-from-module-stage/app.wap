@@ -1,0 +1,6 @@
+USE ./modules/engine.wap
+APP --default-id=com.example.top --name=Top --entitlement=com.apple.security.cs.allow-jit
+
+STAGE game FROM engine::base
+  RUN echo game
+END

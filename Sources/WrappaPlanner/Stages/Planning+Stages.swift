@@ -174,8 +174,12 @@ extension Planning {
     for (key, entry) in NameKey.prefixed(parent.names, prefix) where scope.names[key] == nil {
       scope.names[key] = entry
     }
-    app = parent.app
-    launch = parent.launch
+    // The parent's records go over the ones the stage started from: the same for a stage
+    // of this file, which started from them too; for a module's, which records only its
+    // own, the top level's with a target are kept beneath them
+    // (docs/wrapp/instructions.md § "STAGE").
+    merge(parent.app)
+    launch = parent.launch ?? launch
     inheritSignals(parent)
     return .stage(graph.stages[target]!.display)
   }

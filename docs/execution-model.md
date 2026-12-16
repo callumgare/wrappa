@@ -202,7 +202,8 @@ target is given.
   `APP --a=1 --b=1` then `APP --b=2 --c=2` keeps `a=1`, `b=2` and `c=2`, and
   the last `LAUNCH` wins. Every stage starts from them, its own `APP`s and
   `LAUNCH`es winning over them, as it starts with the top level's
-  declarations.
+  declarations; one built `FROM` a module's stage has that stage's records
+  over them too, beneath its own.
 
 ```dockerfile
 STATE arch = "x86_64"

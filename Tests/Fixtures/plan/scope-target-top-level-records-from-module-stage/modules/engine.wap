@@ -1,0 +1,4 @@
+STAGE base
+  APP --entitlement=com.apple.security.cs.disable-library-validation
+  LAUNCH /usr/bin/true from-module
+END
