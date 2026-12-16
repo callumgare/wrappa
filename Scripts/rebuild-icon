@@ -34,7 +34,8 @@ esac
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
-xcrun actool "$source_dir" --compile "$work" --platform macosx \
+# An absolute path: actool can resolve a relative one against another folder than ours.
+xcrun actool "$PWD/$source_dir" --compile "$work" --platform macosx \
   --minimum-deployment-target 15.0 --app-icon GenericWrappIcon \
   --output-partial-info-plist "$work/partial.plist" >/dev/null
 mkdir -p "$out"
