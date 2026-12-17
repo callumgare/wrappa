@@ -188,13 +188,8 @@ final class FakeWine {
   }
 
   /// Waits for a program to end; the deadline is only a backstop.
-  func waitForEnd(_ pid: pid_t, seconds: Double = 60) async -> Bool {
-    let deadline = ContinuousClock.now + .seconds(seconds)
-    while ContinuousClock.now < deadline {
-      if hasEnded(pid) { return true }
-      try? await Task.sleep(for: .milliseconds(20))
-    }
-    return hasEnded(pid)
+  func waitForEnd(_ pid: pid_t) async -> Bool {
+    (try? await waitUntil("program \(pid) has ended") { hasEnded(pid) }) != nil
   }
 
   func server(

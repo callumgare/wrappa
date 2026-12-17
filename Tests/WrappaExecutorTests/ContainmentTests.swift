@@ -64,7 +64,7 @@ import WrappaTestSupport
     }
     // The daemon is on its own (the command exits as it leaves), so it's being given its
     // grace, or is about to be.
-    try await waitForFile(ready)
+    try await waitUntil("\(ready.lastPathComponent) appears") { fileExists(ready) }
     let cancelled = Date()
     running.cancel()
     _ = await running.result
@@ -122,7 +122,7 @@ import WrappaTestSupport
       ],
       environment: ["PATH": "/usr/bin:/bin"])
     // The shell ignores SIGTERM, and its child is running.
-    try await waitForFile(ready)
+    try await waitUntil("\(ready.lastPathComponent) appears") { fileExists(ready) }
     let started = Date()
     try await context.stopProcess("stubborn")
     let took = Date().timeIntervalSince(started)
@@ -173,14 +173,5 @@ import WrappaTestSupport
     #expect(lines.last?.hasPrefix("(deny file-read* (literal") == true)
     #expect(lines.last?.contains("/marker") == true)
     #expect(text.contains("control\"))"))
-  }
-}
-
-/// Waits for a file a process makes once it's ready; the deadline is only a backstop.
-private func waitForFile(_ file: URL, within seconds: Double = 60) async throws {
-  let deadline = Date().addingTimeInterval(seconds)
-  while !FileManager.default.fileExists(atPath: file.path(percentEncoded: false)) {
-    try #require(Date() < deadline, "\(file.lastPathComponent) never appeared")
-    try await Task.sleep(for: .milliseconds(20))
   }
 }

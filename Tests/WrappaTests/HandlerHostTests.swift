@@ -47,21 +47,8 @@ import WrappaTestSupport
         }))
   }
 
-  /// Waits for a condition, polling; false at the backstop.
-  static func eventually(_ backstop: Duration = .seconds(60), _ condition: () -> Bool) async
-    -> Bool
-  {
-    let deadline = ContinuousClock.now + backstop
-    while ContinuousClock.now < deadline {
-      if condition() { return true }
-      try? await Task.sleep(for: .milliseconds(20))
-    }
-    return condition()
-  }
-
-  static func pid(_ pids: Pids) async -> pid_t? {
-    _ = await eventually { pids.first != nil }
-    return pids.first
+  static func pid(_ pids: Pids) async throws -> pid_t {
+    try await waitFor("the handler's pid") { pids.first }
   }
 
   static func isAlive(_ pid: pid_t) -> Bool { ProcessTableScan.facts(of: pid) != nil }
@@ -77,7 +64,7 @@ import WrappaTestSupport
       _ = try await asking.ask(
         .executable(script), provider: "instruction", action: "signature", phase: "lint",
         name: "INSTALL-FONTS", properties: [:])
-      return try #require(await Self.pid(pids))
+      return try await Self.pid(pids)
     }
     // Ended by the time the operation returns.
     #expect(!Self.isAlive(pid))
@@ -93,10 +80,10 @@ import WrappaTestSupport
     _ = try await wrappa?.handlerAsking.ask(
       .executable(script), provider: "instruction", action: "signature", phase: "lint",
       name: "INSTALL-FONTS", properties: [:])
-    let pid = try #require(await Self.pid(pids))
+    let pid = try await Self.pid(pids)
     #expect(Self.isAlive(pid))
     wrappa = nil
-    #expect(await Self.eventually { !Self.isAlive(pid) })
+    try await waitUntil("the handler has ended") { !Self.isAlive(pid) }
     #expect(!FileManager.default.fileExists(atPath: copies.path(percentEncoded: false)))
   }
 
@@ -138,12 +125,9 @@ import WrappaTestSupport
     _ = try await wrappa?.handlerAsking.ask(
       implementation, provider: "instruction", action: "signature", phase: "lint",
       name: "INSTALL-FONTS", properties: [:])
-    let pid = try #require(await Self.pid(pids))
+    let pid = try await Self.pid(pids)
     wrappa = nil
-    #expect(
-      await Self.eventually {
-        !FileManager.default.fileExists(atPath: copiesFolder.path(percentEncoded: false))
-      })
+    try await waitUntil("the handler's copy is removed") { !fileExists(copiesFolder) }
     // Its process had ended by the time its copy was removed.
     #expect(!Self.isAlive(pid))
   }

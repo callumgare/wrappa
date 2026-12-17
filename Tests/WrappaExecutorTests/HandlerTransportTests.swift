@@ -18,7 +18,7 @@ import WrappaTestSupport
 
   /// A pid a handler wrote to a file in its folder, once it has.
   static func recordedPid(_ file: URL) async -> pid_t? {
-    await waitUntil(.seconds(60)) {
+    try? await waitFor("the pid the handler writes") {
       (try? String(contentsOf: file, encoding: .utf8))
         .flatMap { Int32($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
     }
@@ -75,8 +75,7 @@ import WrappaTestSupport
     let pool = Self.pool()
     let asking = Task { try await Self.ask(pool, script, timeLimit: .seconds(30)) }
     // Once the process is started, the pool answers while the write waits.
-    let started = await waitUntil(.seconds(60)) { await pool.liveCount == 1 ? true : nil }
-    #expect(started == true)
+    try await waitUntil("one process is live") { await pool.liveCount == 1 }
     let answered = await finishing(within: .seconds(10)) { await pool.liveCount }
     #expect(answered != nil, "the pool's actor was held by the write")
     asking.cancel()
@@ -90,10 +89,9 @@ import WrappaTestSupport
     let (folder, script) = try Script.handler("exec 3>&-\nexec /bin/sleep 300\n")
     defer { try? FileManager.default.removeItem(at: folder) }
     let process = try await Script.start(script)
-    let closed = await waitUntil(.seconds(60)) {
-      process.socketLock.withLock { process.socket } < 0 ? true : nil
+    try await waitUntil("descriptor 3 is closed") {
+      process.socketLock.withLock { process.socket } < 0
     }
-    #expect(closed == true)
     #expect(!process.isOpen)
     await process.end(grace: .seconds(1), closeWait: .zero)
   }
@@ -164,10 +162,9 @@ import WrappaTestSupport
         provider: "instruction", action: "execute", phase: "build", name: "INSTALL-FONTS",
         properties: [:])
     }
-    let written = await waitUntil(.seconds(60)) {
-      process.lock.withLock { process.pending.values.contains(where: \.written) } ? true : nil
+    try await waitUntil("the request is written") {
+      process.lock.withLock { process.pending.values.contains(where: \.written) }
     }
-    #expect(written == true)
     sending.cancel()
     let outcome = await finishing(within: .seconds(60)) { try await sending.value }
     guard case .failure(let error)? = outcome else {
@@ -197,8 +194,7 @@ import WrappaTestSupport
         helloTimeLimit: testHelloTimeLimit)
     })
     let asking = Task { try await Self.ask(pool, script) }
-    let reached = await waitUntil(.seconds(60)) { gate.isWaiting ? true : nil }
-    #expect(reached == true)
+    try await waitUntil("the process is held at the gate") { gate.isWaiting }
     // Closing waits for the process still starting (HandlerEndingTests).
     let closing = Task { await pool.close() }
     gate.open()
@@ -232,12 +228,10 @@ import WrappaTestSupport
     let pool = Self.pool()
     _ = try await Self.ask(pool, script)
     let first = try #require(await Self.recordedPid(folder.appending(path: "pid")))
-    let gone = await waitUntil(.seconds(60)) { Self.isAlive(first) ? nil : true }
-    #expect(gone == true)
+    try await waitUntil("the first process is gone") { !Self.isAlive(first) }
     _ = try await Self.ask(pool, script)
     // The first is forgotten; the second too, if it's been seen to exit already.
-    let pruned = await waitUntil(.seconds(60)) { await pool.liveCount <= 1 ? true : nil }
-    #expect(pruned == true)
+    try await waitUntil("the pool is pruned to one") { await pool.liveCount <= 1 }
     await pool.close()
   }
 
@@ -254,11 +248,9 @@ import WrappaTestSupport
       try await process.send(
         provider: "instruction", action: "signature", phase: "lint", name: nil, properties: [:])
     }
-    let waiting = await waitUntil(.seconds(60)) {
+    try await waitUntil("the request waits for its answer") {
       process.lock.withLock { process.pending.values.contains { $0.continuation != nil } }
-        ? true : nil
     }
-    #expect(waiting == true)
     process.exited(.exited(0))
     process.writer.resume()
     await #expect(throws: HandlerNotRunning.self) { _ = try await sending.value }

@@ -91,8 +91,8 @@ import WrappaTestSupport
   {
     { index in
       marks.add("call \(index) started")
-      _ = await waitUntil(.seconds(60)) {
-        HandlerProcessTests.marks(in: folder).isEmpty ? nil : true
+      try? await waitUntil("the handler has answered the request made meanwhile") {
+        !HandlerProcessTests.marks(in: folder).isEmpty
       }
       marks.add("call \(index) finished")
       return ["ok": true]
@@ -204,10 +204,7 @@ import WrappaTestSupport
           granted: [:]), sandbox: nil, environment: [:], responder: responder,
         output: { _, _ in }, helloTimeLimit: testHelloTimeLimit)
     }
-    let started = await waitUntil(.seconds(30)) {
-      marks.all.contains("call 0 started") ? true : nil
-    }
-    #expect(started == true)
+    try await waitUntil("the call has started") { marks.all.contains("call 0 started") }
     work.cancel()
     let outcome = await finishing(within: .seconds(30)) { try await work.value }
     // Ended, and by the cancelling: not done as if nothing happened.

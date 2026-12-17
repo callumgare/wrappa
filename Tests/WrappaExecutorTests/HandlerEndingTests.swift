@@ -54,8 +54,7 @@ import WrappaTestSupport
         helloTimeLimit: testHelloTimeLimit)
     })
     let asking = Task { try await HandlerTransportTests.ask(pool, script) }
-    let reached = await waitUntil(.seconds(60)) { gate.isWaiting ? true : nil }
-    #expect(reached == true)
+    try await waitUntil("the process is held at the gate") { gate.isWaiting }
     let closing = Task { await pool.close() }
     // Not closed while the process is still starting: a backstop's wait, not a condition,
     // as it's something that mustn't happen.

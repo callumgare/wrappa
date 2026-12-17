@@ -43,12 +43,7 @@ struct WindowedLaunch {
 
   /// The program, once it has started.
   func program() async throws -> pid_t {
-    let deadline = Date().addingTimeInterval(60)
-    while Date() < deadline {
-      if let pid = await session.programs.first { return pid }
-      try await Task.sleep(for: .milliseconds(10))
-    }
-    throw LaunchFailure("the program didn't start")
+    try await waitFor("the program to start") { await session.programs.first }
   }
 
   /// Waits until the Dock would find a window of the launch, owned by `owner`; the test

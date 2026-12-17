@@ -95,7 +95,7 @@ public final class FixtureHTTPServer: @unchecked Sendable {
     listener = try NWListener(using: parameters)
     listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
     let port: UInt16 = try await withCheckedThrowingContinuation { continuation in
-      let once = Once()
+      let once = RunOnce()
       listener.stateUpdateHandler = { [listener] state in
         switch state {
         case .ready:
@@ -248,7 +248,7 @@ public final class FixtureHTTPServer: @unchecked Sendable {
 }
 
 /// Runs a body once, however often it's asked.
-private final class Once: @unchecked Sendable {
+private final class RunOnce: @unchecked Sendable {
   private let lock = NSLock()
   private var done = false
 
