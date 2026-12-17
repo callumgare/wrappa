@@ -1,6 +1,7 @@
 # Publishes the VS Code extension, callumgare.wrapp (editors/vscode/), to the VS Code
-# Marketplace and Open VSX, and attaches its .vsix to a GitHub release of its own, when a
-# tag wrapp-vscode-v<version> is pushed (docs/language-support.md § "VS Code"). The
+# Marketplace (and to Open VSX once the repository variable PUBLISH_OPEN_VSX is `true`),
+# and attaches its .vsix to a GitHub release of its own, when a tag
+# wrapp-vscode-v<version> is pushed (docs/language-support.md § "VS Code"). The
 # extension is versioned apart from wrappa: its tags don't start with `v`, which
 # cocogitto's are (cog.toml's tag_prefix). Each run waits for approval in the
 # `marketplaces` environment. It publishes by trusted publishing (OIDC), so it holds no
@@ -49,14 +50,18 @@ jobs:
       - name: VS Code Marketplace
         working-directory: editors/vscode
         run: npx vsce publish --oidc --packagePath dist/wrapp.vsix
+      # Only once the repository variable PUBLISH_OPEN_VSX is `true`, its trusted publisher
+      # registered.
       - name: Open VSX
+        if: vars.PUBLISH_OPEN_VSX == 'true'
         working-directory: editors/vscode
         run: npx ovsx publish dist/wrapp.vsix --trusted-publishing
       - name: GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+          REGISTRIES: ${{ vars.PUBLISH_OPEN_VSX == 'true' && 'the VS Code Marketplace or Open VSX' || 'the VS Code Marketplace' }}
         run: |
           # Never marked latest: that's wrappa's own releases'.
           gh release create "$GITHUB_REF_NAME" editors/vscode/dist/wrapp.vsix --latest=false \
             --title "Wrapp for VS Code ${GITHUB_REF_NAME#wrapp-vscode-v}" \
-            --notes "The VS Code extension for Wrapp, version ${GITHUB_REF_NAME#wrapp-vscode-v}: install it from the VS Code Marketplace or Open VSX (callumgare.wrapp), or this .vsix with Extensions, …, Install from VSIX…."
+            --notes "The VS Code extension for Wrapp, version ${GITHUB_REF_NAME#wrapp-vscode-v}: install it from $REGISTRIES (callumgare.wrapp), or this .vsix with Extensions, …, Install from VSIX…."
