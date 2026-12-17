@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 const website = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const dist = path.resolve(website, process.argv[2] ?? 'dist');
 const docs = path.resolve(website, '../docs');
-const { published } = await import('./sync-docs.mjs');
+const { publishedDocs } = await import('./sync-docs.mjs');
 
 const problems = [];
 
@@ -34,11 +34,7 @@ function served(sitePath) {
 }
 
 // Every published doc has its page.
-const expected = published.flatMap((entry) =>
-  entry.endsWith('/')
-    ? readdirSync(path.join(docs, entry)).filter((n) => n.endsWith('.md')).map((n) => entry + n)
-    : [entry],
-);
+const expected = await publishedDocs();
 for (const doc of expected) {
   const page = '/' + doc.replace(/\.md$/, '') + '/';
   if (!served(page)) problems.push(`docs/${doc} has no page at ${page}`);

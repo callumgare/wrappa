@@ -1,0 +1,20 @@
+# PuTTY, the Windows SSH and telnet client, as a Mac app through the wine module.
+# PuTTY is one .exe with no installer, so the build only makes a prefix and adds it;
+# its saved sessions and host keys live in the registry, kept in a store between
+# launches and rebuilds.
+USE wine
+
+STORE settings --key=com.example.putty.settings
+
+STAGE putty FROM wine::macfixes-11.23-build4
+  WINE::PREFIX --create
+  ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+      https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+
+  APP --name=PuTTY --default-id=com.example.putty
+
+  LAUNCH
+    RUN --mount=type=wine::registry,source=store://settings/registry.reg,owns="HKCU\Software\SimonTatham" \
+        wine 'C:\Program Files\PuTTY\putty.exe'
+  END
+END

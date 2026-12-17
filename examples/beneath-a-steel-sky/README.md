@@ -1,0 +1,24 @@
+# Beneath a Steel Sky, in ScummVM
+
+Revolution Software's 1994 science-fiction adventure, which Revolution made
+freeware for [ScummVM](https://www.scummvm.org). The build downloads
+ScummVM and the game from ScummVM's own site, pinned by checksum, so nothing
+is hosted by wrappa.
+
+## Build it
+
+```sh
+wrappa build app.wap --out "Beneath a Steel Sky.app"
+```
+
+The first build downloads about 230 MB: ScummVM's disk image and the game's
+zip. Both are kept in wrappa's download cache, so a rebuild downloads
+nothing.
+
+## What it shows
+
+- Two pinned downloads (`ADD --checksum=…`), one unpacked from a disk image
+  (`--unpack=ScummVM.app`) and one from a zip (`--unpack`)
+- A store for the saved games, kept outside the app so a rebuild keeps them
+- A `LAUNCH` block that passes the store's folder to the program
+  (`--savepath=${store.saves}`)

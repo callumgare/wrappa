@@ -53,6 +53,7 @@ Command Line Tools alone); wrappa's users need neither.
 | `Tests/WrappaTestHandler/`, `Tests/WrappaTestHandlerTypes/` | `wrappa-test-handler`, a test-only executable handler (never a product) that the `handlers/` fixtures register: it plays a transcript beside it, or serves its kit types, a library of their own so tests serve them in-process too ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
 | `Modules/<name>/`, `Tests/CoreModules/testcore/` | A core module's `.wap` file and `module.json`, read by `Scripts/rebuild-core-modules`, which writes its Swift (checked in; a test fails when it's stale); `Modules/rosetta/` also holds its helper's sources (`helper/`) and the helper app built from them, checked in; `Modules/wine/data/` the wine module's version table (`versions.json`), embedded in its handlers; `testcore` is test-only, its handlers in `Tests/WrappaTestcoreHandlers/` (debug builds alone) and built as the program `wrappa-testcore-handler`, as the rosetta module's are as `wrappa-rosetta-handler` (`Tests/WrappaRosettaHandler/`) ([docs/implementation-notes.md](docs/implementation-notes.md#testing-core-modules)) |
 | `Tests/WrappaTestSupport/` | Helpers for the root package's tests only, never a product: fixtures, JSON subset matching, citations, running programs, trees made from `tree.json`, and a local HTTP server (tests never reach the internet) |
+| `examples/` | The examples gallery: an app each (`examples/<name>/app.wap`, its files, and a README whose `wrappa build` command gives its `--target` and `--allow-path`). `DocExampleTests` lints and plans each, and checks that a doc's `<!-- example: <path> -->` block equals its file |
 | `Tests/LauncherGUI/` | The apps `Scripts/check-launcher-gui` builds and opens (a `.wap` file each), its window program and its probe, compiled by the script; never run by `swift test` |
 | `Tests/WineHostCheck/` | A small host app (a package of its own, on `WineHostKit`) for checking a Wine program's windows in the app's own by hand, in a Screen Slots login only; `make-app.zsh` bundles it; never run by `swift test` |
 | `Tests/Fixtures/<area>/<case>/` | Spec-first fixture cases ([Tests/Fixtures/README.md](Tests/Fixtures/README.md)) |
@@ -177,8 +178,11 @@ Principles:
 
 `docs/` holds per-feature/area documentation. Read the one that covers what you are touching. The summaries are written to help indicate when it's likely useful for you to read. Reach for `AGENTS.md` when the material is more overview related, reach for `docs` when you want more in-depth info relating to a specific feature/area.
 
+`docs/` is in two layers: the Guide (`docs/guide/`), which teaches in "you", and the Reference (every other published page, except the Architecture topic's notes), the spec that tests cite. A rule is stated in the Reference first; the Guide never states one the Reference doesn't ([docs/documentation-tooling.md § "Single sources"](docs/documentation-tooling.md#single-sources)).
+
 | Doc | Read it when |
 | --- | --- |
+| [docs/guide/](docs/guide) | Writing for beginners, or wanting the gentle version of a concept: the Guide layer, in "you" (install, the first app, how wrappa works, syntax basics, for Docker users, the examples gallery). It says less than the Reference, links to it, and is never cited by tests |
 | [docs/goals-and-principles.md](docs/goals-and-principles.md) | Before any design decision: the goal of working on a standard macOS install (no Xcode tools); adopt existing concepts, syntax and conventions where their assumptions hold; isolate where it can, to prevent accidents |
 | [docs/execution-model.md](docs/execution-model.md) | Before touching the planner, the builder or the launcher, or deciding what a `.wap` file may compute where: how a `.wap` file is run, a build language first, the phases (`lint`, `plan`, `build`, `launch`) and which are deterministic, when a value is known (when planned, when reached), what may be computed when, the top level and the tree, following a build |
 | [docs/glossary.md](docs/glossary.md) | Using a term the spec gives a meaning of its own (statement, context, handle, watcher, armed, trigger, store key, …), or adding one: a summary table by area, then a section per term to link to |
@@ -221,7 +225,7 @@ where it first uses it (`[trigger](glossary.md#trigger)`), so a reader
 can look up any word the spec gives a meaning of its own. A new term gets a
 row and a section there. A term only the architecture docs need (`node`) is
 in [docs/architecture-glossary.md](docs/architecture-glossary.md) instead,
-which extends the glossary; the site's five topics, and which docs are in
+which extends the glossary; the site's six topics, and which docs are in
 each, are in [docs/documentation-tooling.md § "Single sources"](docs/documentation-tooling.md#single-sources).
 
 ### Citing the documentation

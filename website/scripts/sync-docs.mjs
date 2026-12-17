@@ -17,8 +17,9 @@ const repo = path.resolve(website, '..');
 const docs = path.join(repo, 'docs');
 const content = path.join(website, 'src/content/docs');
 
-/** The published docs, under docs/: whole folders, or single files. */
+/** The published docs, under docs/: whole folders (with their subfolders), or single files. */
 export const published = [
+  'guide/',
   'wrapp/',
   'building/',
   'extensions/',
@@ -41,16 +42,36 @@ const own = new Set(['index.md', 'cli-reference']);
 
 const repoURL = process.env.WRAPPA_REPO_URL?.replace(/\/$/, '');
 
+/** The pictures a page can show, copied beside the published docs as they are. */
+const pictures = /\.(png|jpe?g|svg|webp|gif)$/i;
+
+/** Every file under a folder of docs/, as paths under docs/, in order. */
+export async function filesUnder(folder) {
+  const files = [];
+  for (const entry of (await readdir(path.join(docs, folder), { withFileTypes: true })).sort((a, b) =>
+    a.name.localeCompare(b.name),
+  )) {
+    if (entry.isDirectory()) files.push(...(await filesUnder(folder + entry.name + '/')));
+    else files.push(folder + entry.name);
+  }
+  return files;
+}
+
 /** Every published doc, as a path under docs/. */
-async function publishedDocs() {
+export async function publishedDocs() {
   const files = [];
   for (const entry of published) {
-    if (entry.endsWith('/')) {
-      const names = (await readdir(path.join(docs, entry))).filter((n) => n.endsWith('.md'));
-      files.push(...names.sort().map((name) => entry + name));
-    } else {
-      files.push(entry);
-    }
+    if (entry.endsWith('/')) files.push(...(await filesUnder(entry)).filter((n) => n.endsWith('.md')));
+    else files.push(entry);
+  }
+  return files;
+}
+
+/** Every picture in a published folder, as a path under docs/. */
+async function publishedPictures() {
+  const files = [];
+  for (const entry of published.filter((e) => e.endsWith('/'))) {
+    files.push(...(await filesUnder(entry)).filter((n) => pictures.test(n)));
   }
   return files;
 }
@@ -68,6 +89,8 @@ function rewrite(target, from, pages) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) return target;
   const [file, anchor] = target.split('#');
   const resolved = path.posix.normalize(path.posix.join(path.posix.dirname(from), file));
+  // A picture in a published folder is copied beside its page, so its link stays as it is.
+  if (pictures.test(file) && published.some((e) => e.endsWith('/') && resolved.startsWith(e))) return target;
   if (pages.has(resolved)) {
     // The `# ` heading is the page's title on the site, which has no id of its own.
     const title = anchor && anchor === pages.get(resolved);
@@ -166,8 +189,14 @@ export async function syncDocs() {
     await mkdir(path.dirname(destination), { recursive: true });
     await writeFile(destination, frontMatter(title, doc) + body.replace(/^\n+/, ''));
   }
+  const picturesToCopy = await publishedPictures();
+  for (const picture of picturesToCopy) {
+    const destination = path.join(content, picture);
+    await mkdir(path.dirname(destination), { recursive: true });
+    await writeFile(destination, await readFile(path.join(docs, picture)));
+  }
   console.log(
-    `sync-docs: copied ${docsToCopy.length} docs; ${unlinked.length} links to what isn't published kept as text` +
+    `sync-docs: copied ${docsToCopy.length} docs and ${picturesToCopy.length} pictures; ${unlinked.length} links to what isn't published kept as text` +
       (repoURL ? '' : ' (set WRAPPA_REPO_URL to link them to the repository)'),
   );
   return docsToCopy;

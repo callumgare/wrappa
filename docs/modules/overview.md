@@ -14,8 +14,10 @@ STORE saves --key=org.scummvm.saves
 CONST games = "Resources/games"
 
 STAGE engine
-  ADD --checksum=sha256:… --unpack \
-      https://downloads.scummvm.org/frs/scummvm/2.9.1/scummvm-2.9.1-macosx.dmg Resources/
+  ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+      --unpack=ScummVM.app \
+      https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+      Resources/ScummVM.app
 END
 
 REGISTER INSTRUCTION add-game
@@ -33,9 +35,11 @@ instruction:
 USE ./modules/scummvm.wap
 
 STAGE game FROM scummvm::engine              # the module's stage
-  SCUMMVM::ADD-GAME --checksum=sha256:… \
+  SCUMMVM::ADD-GAME \
+      --checksum=sha256:53209b9400eab6fd7fa71518b2f357c8de75cfeaa5ba57024575ab79cc974593 \
       --url=https://downloads.scummvm.org/frs/extras/Beneath%20a%20Steel%20Sky/bass-cd-1.2.zip
-  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm --path=Resources/games --auto-detect
+  LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm \
+      --path=Resources/games/bass-cd-1.2 --auto-detect
 END
 ```
 

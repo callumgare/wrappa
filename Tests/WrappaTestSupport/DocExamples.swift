@@ -10,6 +10,9 @@ public enum DocExamples {
     public var text: String
     /// Whether `<!-- lint-clean -->` comes before it: it must lint clean too.
     public var lintClean: Bool
+    /// The file it quotes whole, from the repository's root, when
+    /// `<!-- example: <path> -->` comes before it: it must equal that file.
+    public var example: String? = nil
     public var place: String { "docs/\(file):\(line)" }
   }
 
@@ -28,12 +31,15 @@ public enum DocExamples {
     let lines = text.components(separatedBy: "\n")
     var blocks: [Block] = []
     var lintClean = false
+    var example: String?
     var index = 0
     while index < lines.count {
       let line = lines[index]
       let trimmed = line.trimmingCharacters(in: .whitespaces)
       if trimmed == "<!-- lint-clean -->" {
         lintClean = true
+      } else if trimmed.hasPrefix("<!-- example: "), trimmed.hasSuffix(" -->") {
+        example = String(trimmed.dropFirst("<!-- example: ".count).dropLast(" -->".count))
       } else if trimmed == "```dockerfile" {
         // A block in a list item is indented as the item is.
         let indent = line.prefix { $0 == " " }.count
@@ -46,13 +52,102 @@ public enum DocExamples {
           index += 1
         }
         blocks.append(
-          Block(file: file, line: first, text: body.joined(separator: "\n"), lintClean: lintClean))
+          Block(
+            file: file, line: first, text: body.joined(separator: "\n"), lintClean: lintClean,
+            example: example))
         lintClean = false
+        example = nil
       } else if !trimmed.isEmpty {
         lintClean = false
+        example = nil
       }
       index += 1
     }
     return blocks
+  }
+
+  /// An app in the examples gallery, `examples/<name>/`: its `.wap` file, and the
+  /// `wrappa build` command its README gives.
+  public struct GalleryApp: Sendable {
+    public var name: String
+    public var folder: URL
+    public var file: URL { folder.appending(path: "app.wap") }
+    /// The README's `wrappa build` command, as written.
+    public var buildCommand: String
+    /// The `--target` that command gives, if any.
+    public var target: String?
+    /// The `--allow-path`s it gives, as paths in the app's folder.
+    public var allowedPaths: [URL]
+  }
+
+  public struct GalleryError: Error, CustomStringConvertible {
+    public var description: String
+  }
+
+  /// Every app in `examples/` (each folder in it), with its README's `wrappa build`
+  /// command read. A README without one is an error.
+  public static func gallery() throws -> [GalleryApp] {
+    let examples = Repo.root.appending(path: "examples", directoryHint: .isDirectory)
+    let entries = try FileManager.default.contentsOfDirectory(
+      at: examples, includingPropertiesForKeys: [.isDirectoryKey])
+    let folders = try entries.filter {
+      try $0.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
+        && !$0.lastPathComponent.hasPrefix(".")
+    }.sorted { $0.lastPathComponent < $1.lastPathComponent }
+    return try folders.map { folder in
+      let name = folder.lastPathComponent
+      let readme = try String(contentsOf: folder.appending(path: "README.md"), encoding: .utf8)
+      guard
+        let command = readme.components(separatedBy: "\n").first(where: {
+          $0.hasPrefix("wrappa build ")
+        })
+      else { throw GalleryError(description: "examples/\(name)/README.md gives no `wrappa build` command") }
+      let words = shellWords(command)
+      var target: String?
+      var allowed: [URL] = []
+      var index = 0
+      while index < words.count {
+        let word = words[index]
+        func value(of option: String) -> String? {
+          if word.hasPrefix(option + "=") { return String(word.dropFirst(option.count + 1)) }
+          if word == option, index + 1 < words.count {
+            index += 1
+            return words[index]
+          }
+          return nil
+        }
+        if let given = value(of: "--target") {
+          target = given
+        } else if let given = value(of: "--allow-path") {
+          allowed.append(folder.appending(path: given))
+        }
+        index += 1
+      }
+      return GalleryApp(
+        name: name, folder: folder, buildCommand: command, target: target, allowedPaths: allowed)
+    }
+  }
+
+  /// A command's words, split on spaces, double quotes making one word of what's between them.
+  public static func shellWords(_ command: String) -> [String] {
+    var words: [String] = []
+    var word = ""
+    var inQuotes = false
+    var started = false
+    for character in command {
+      if character == "\"" {
+        inQuotes.toggle()
+        started = true
+      } else if character == " " && !inQuotes {
+        if started { words.append(word) }
+        word = ""
+        started = false
+      } else {
+        word.append(character)
+        started = true
+      }
+    }
+    if started { words.append(word) }
+    return words
   }
 }

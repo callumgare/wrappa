@@ -22,23 +22,55 @@ export default defineConfig({
       description: 'Build macOS apps from .wap files, written in Wrapp, a Dockerfile-like language.',
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/callumgare/wrappa' }],
       customCss: ['./src/styles/custom.css'],
+      head: [
+        // docs/documentation-tooling.md § "Single sources" - a link into a collapsed
+        // <details> opens it, so a deep link never lands on a closed box.
+        {
+          tag: 'script',
+          content: `(() => {
+  const open = () => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    let node = id && document.getElementById(id);
+    if (!node) return;
+    for (let at = node; at; at = at.parentElement) if (at.tagName === 'DETAILS') at.open = true;
+    node.scrollIntoView();
+  };
+  addEventListener('hashchange', open);
+  addEventListener('DOMContentLoaded', open);
+})();`,
+        },
+      ],
       expressiveCode: {
         shiki: { langs: [{ ...wrapp, name: 'wrapp' }], langAlias: { dockerfile: 'wrapp' } },
       },
       plugins: [
-        // docs/documentation-tooling.md § "Single sources" - five topics, each with a sidebar
+        // docs/documentation-tooling.md § "Single sources" - six topics, each with a sidebar
         // of its own, by whom a page is for.
         starlightSidebarTopics(
           [
             {
               label: 'Guide',
-              link: '/wrapp/overview/',
+              link: '/guide/start/install/',
               icon: 'open-book',
               items: [
-                { label: 'Start here', items: ['wrapp/overview', 'execution-model', 'glossary'] },
+                { label: 'Get started', items: ['guide/start/install', 'guide/start/first-app'] },
+                {
+                  label: 'Concepts',
+                  items: ['guide/concepts/how-wrappa-works', 'guide/concepts/syntax-basics', 'guide/concepts/for-docker-users'],
+                },
+                { label: 'Examples', items: ['guide/examples'] },
+                { label: 'Code editors', items: ['language-support'] },
+              ],
+            },
+            {
+              label: 'Reference',
+              link: '/wrapp/overview/',
+              icon: 'information',
+              items: [
                 {
                   label: 'Wrapp',
                   items: [
+                    'wrapp/overview',
                     'wrapp/instructions',
                     'wrapp/paths',
                     'wrapp/input',
@@ -50,10 +82,10 @@ export default defineConfig({
                     'wrapp/processes-and-mounts',
                   ],
                 },
-                { label: 'Building', items: ['building/layers', 'building/caching'] },
+                { label: 'Building', items: ['execution-model', 'building/layers', 'building/caching'] },
                 { label: 'Apps', items: ['app-runtime', 'isolation'] },
                 { label: 'Modules', items: ['modules/overview', 'modules/wine', 'modules/rosetta'] },
-                { label: 'Code editors', items: ['language-support'] },
+                'glossary',
               ],
             },
             {
@@ -96,8 +128,7 @@ export default defineConfig({
                 'architecture-glossary',
                 'wrapp/syntax',
                 'building/planning',
-                'implementation-notes',
-                'documentation-tooling',
+                { label: 'Contributing', items: ['implementation-notes', 'documentation-tooling'] },
               ],
             },
           ],

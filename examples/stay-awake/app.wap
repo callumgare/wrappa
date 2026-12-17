@@ -1,0 +1,5 @@
+# Stay Awake: a shell script as a Mac app.
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+
+ADD stay-awake.sh MacOS/stay-awake.sh
+LAUNCH MacOS/stay-awake.sh

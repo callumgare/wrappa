@@ -5,14 +5,14 @@ template: splash
 hero:
   tagline: Build macOS apps from `.wap` files, a language shaped like a Dockerfile. If Docker and Platypus had a baby.
   actions:
-    - text: Read about `.wap` files
-      link: /wrapp/overview/
+    - text: Get started
+      link: /guide/start/install/
       icon: right-arrow
-    - text: The CLI
-      link: /cli/
+    - text: Build your first app
+      link: /guide/start/first-app/
       variant: minimal
-    - text: The Swift API
-      link: /swift-api/
+    - text: Examples
+      link: /guide/examples/
       variant: minimal
 ---
 
@@ -20,21 +20,30 @@ hero:
      from docs/ or generated when the site is built (Scripts/build-website). -->
 
 A `.wap` file says how an app is put together: what to download and copy in, what to
-run to set it up, and what to launch when someone opens it. wrappa plans it, builds it
-step by step in a sandbox, keeping each step as a layer it can reuse, and signs the
-result into an `.app`.
+run to set it up, and what to launch when someone opens it. wrappa builds it step by
+step in a sandbox, keeps layers to reuse next time, and signs the result into an
+`.app`.
+
+This one turns a shell script into a Mac app:
 
 ```dockerfile
-ADD --chmod=755 --checksum=sha256:4c13… https://example.com/tool MacOS/
-LAUNCH MacOS/tool
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+ADD stay-awake.sh MacOS/stay-awake.sh
+LAUNCH MacOS/stay-awake.sh
 ```
 
-- **[`.wap` files](/wrapp/overview/)**: the language, from its syntax to every
-  instruction.
-- **[How a build runs](/execution-model/)**: the phases, and what's known when.
-- **[The apps it builds](/app-runtime/)**: what an app does when it's opened.
-- **[Modules](/modules/overview/)**: importing `.wap` files, and the core modules
-  `wine` and `rosetta`.
+```sh
+wrappa build app.wap --out "Stay Awake.app" --allow-path stay-awake.sh
+```
+
+- **[Get started](/guide/start/install/)**: install wrappa and
+  [build your first app](/guide/start/first-app/).
+- **[How wrappa works](/guide/concepts/how-wrappa-works/)**, and
+  [coming from Docker](/guide/concepts/for-docker-users/).
+- **[Examples](/guide/examples/)**: a shell script, a 1994 adventure game in ScummVM,
+  and a Windows program in Wine.
+- **[Reference](/wrapp/overview/)**: the language, every instruction, the apps it
+  builds and modules.
 - **[The `wrappa` CLI](/cli/)** and **[the Swift API](/swift-api/)**, with
   [every command](/cli-reference/wrappa/) and
   [the API reference](/api/documentation/).

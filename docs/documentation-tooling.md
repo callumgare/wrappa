@@ -102,9 +102,13 @@ and any failure fails the pull request:
   update that changes it shows.
 - **Doc examples are tested**: every fenced `dockerfile` block in `docs/*.md` is
   extracted and run through the parser (`DocExampleTests`). A block marked `<!-- lint-clean -->`
-  must also lint clean. DocC snippets are compiled with the package. A
-  synopsis (`REGISTER <extension point> [<options>]…`) isn't a `.wap` file, so
-  it's fenced as `text`.
+  must also lint clean. A block marked `<!-- example: <path> -->` quotes a
+  file in the repository, and must equal it. DocC snippets are compiled with
+  the package. A synopsis (`REGISTER <extension point> [<options>]…`) isn't a
+  `.wap` file, so it's fenced as `text`.
+- **The examples gallery is tested**: every app in `examples/` lints with no
+  problem and no warning, and plans (`DocExampleTests`), given the
+  `--target` and `--allow-path` its README's `wrappa build` command gives.
 - **The grammar agrees with wrappa's highlighting**
   ([language-support.md](language-support.md)): `GrammarAgreementTests`
   checks its keyword lists against the instructions' signatures, and
@@ -141,7 +145,8 @@ and any failure fails the pull request:
 Hand-written Markdown in `docs/` serves two audiences: contributors (and agents,
 via `AGENTS.md`) and the website. To keep it in one place:
 
-- `docs/wrapp/*.md`, `docs/building/*.md`, `docs/extensions/*.md`,
+- `docs/guide/` (every page in it, and its pictures), `docs/wrapp/*.md`,
+  `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
   `docs/swift-api.md`, `docs/language-support.md`,
@@ -156,13 +161,24 @@ via `AGENTS.md`) and the website. To keep it in one place:
   each page links to its source there. Their "Status" notes are removed once
   the feature ships.
 - Everything else in `docs/` (plans) is contributor-only and not published.
-- **The site is in five topics**, each with a sidebar of its own and a
+  So is `examples/`, the gallery's apps: the Guide's gallery page quotes
+  each app's `.wap` file, and a link to one of the apps' folders is made a
+  link to it in the repository.
+- **The docs are in two layers.** The Guide (`docs/guide/`) teaches, in
+  "you": getting started, concepts, how-tos and troubleshooting. It says less
+  than the Reference and links to it, and tests never cite it. Every other
+  published page is Reference, the spec, in the third person, and what tests
+  cite, except the notes in the Architecture topic (the goals and
+  principles, the implementation notes and this file).
+- **The site is in six topics**, each with a sidebar of its own and a
   switcher between them (the `starlight-sidebar-topics` plugin), by whom a
   page is for:
-  - **Guide**, for people writing `.wap` files and building apps: the
-    language (but its syntax's grammar), building in general terms, the app
-    runtime, isolation, modules, highlighting and the language server, and
-    the glossary.
+  - **Guide**, for people new to wrappa: `docs/guide/`, and, under "Code
+    editors", `docs/language-support.md`, a Reference page that beginners
+    look for early.
+  - **Reference**, for people writing `.wap` files who want an exact rule:
+    the language (except its syntax's grammar), building, the app runtime,
+    isolation, modules and the glossary.
   - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
     per command, generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:
@@ -171,12 +187,21 @@ via `AGENTS.md`) and the website. To keep it in one place:
     `docs/swift-api.md` and the DocC reference.
   - **Architecture**, for people working on wrappa itself: the syntax
     (`docs/wrapp/syntax.md`), the plan's schema (`docs/building/planning.md`),
-    the goals and principles, the implementation notes, this file, the Second
-    Chance history and the architecture glossary. Only these pages, and any
+    the goals and principles and the architecture glossary, and under
+    "Contributing" the implementation notes and this file. Only these pages, and any
     other that uses an architecture term, link to the architecture glossary;
     the Guide never says "node".
 - Published pages use only Markdown that renders correctly both on GitHub and
   in Starlight (no MDX components), so `docs/` stays readable in the repo.
+- **A Reference section collapses its precise rules** in `<details>`, which
+  renders on GitHub and in Starlight alike. Its visible part is what the
+  instruction does, its synopsis (the section's first fenced block, which
+  `SpecAgreementTests` reads), examples, an options table, "Good to know"
+  and any "Coming from Docker?" callout. Collapsed after that are "Full
+  rules" and "Errors", the section's check ids. A `<details>` is never
+  nested in another, its summary says what's inside, and a default that
+  would surprise someone stays visible. A heading inside one keeps its
+  anchor, and the site opens the `<details>` that a link's `#…` points into.
 
 ## Building the site
 
