@@ -65,10 +65,13 @@ struct HandlerAskCase {
     func makeWrappa() throws -> Wrappa {
       var wrappa = try fixtureWrappa(
         fixture, caches: caches, roots: roots, log: { log.append($0) })
-      if let seconds = info["handler-time-limit"]?.numberValue {
+      let limit = info["handler-time-limit"]?.numberValue
+      let hello = info["hello-time-limit"]?.numberValue
+      if limit != nil || hello != nil {
         // M5a: the time limits a debug build reads from WRAPPA_TEST_HANDLER_TIMEOUT, given
         // to this Wrappa alone, so cases running at once don't shorten each other's.
-        wrappa = try wrappa.withHandlerTimeLimit(.seconds(seconds))
+        wrappa = try wrappa.withHandlerTimeLimit(
+          limit.map { .seconds($0) }, hello: hello.map { .seconds($0) })
       }
       return wrappa
     }

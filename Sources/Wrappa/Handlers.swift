@@ -302,20 +302,25 @@ extension Wrappa {
 
   /// The same `Wrappa`, its handlers given `limit` to answer `hello`, the other limits
   /// the standard ones: a test's, as a full run starts so many new programs at once that
-  /// one can take longer than the 10 s a `Wrappa` gives to start and answer.
+  /// one can be slow to start and answer.
   @_spi(Testing) public func withHelloTimeLimit(_ limit: Duration) throws -> Wrappa {
     var limits = HandlerHost.TimeLimits.standard
     limits.hello = limit
     return try Wrappa(configuration: configuration, handlerTimeLimits: limits)
   }
 
-  /// The same `Wrappa`, its handlers given `limit` to answer `hello` and each asking
-  /// action: a test's, so cases running at once don't shorten each other's.
-  func withHandlerTimeLimit(_ limit: Duration) throws -> Wrappa {
-    try Wrappa(
+  /// The same `Wrappa`, its handlers given `limit` for each asking action, `stop` and
+  /// `unwatch`, and `hello` its own (a minute unless given): a test's, so cases running
+  /// at once don't shorten each other's. `hello` keeps its minute unless a case is about
+  /// it, as a new handler can be slow to start while a full run starts many at once.
+  func withHandlerTimeLimit(_ limit: Duration?, hello: Duration? = nil) throws -> Wrappa {
+    let standard = HandlerHost.TimeLimits.standard
+    let action = limit ?? standard.asking
+    return try Wrappa(
       configuration: configuration,
       handlerTimeLimits: HandlerHost.TimeLimits(
-        hello: limit, asking: limit, stop: limit, unwatch: limit))
+        hello: hello ?? HandlerProcess.helloTimeLimit, asking: action,
+        stop: limit ?? standard.stop, unwatch: limit ?? standard.unwatch))
   }
 }
 

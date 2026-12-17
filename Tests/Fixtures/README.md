@@ -478,11 +478,12 @@ with a `server` does (`$CASE_DIR` is the copy), in `mac` (given without
   `"new-wrappa": true` asks through another `Wrappa`, with the same
   configuration. **`asks-at-once`**: `true` sends them all at once instead.
 - **`handler-time-limit`**: seconds, given to the `Wrappa` in place of the
-  time limits on `hello` and the asking actions, as a debug build's
+  time limits on the asking actions, as a debug build's
   `WRAPPA_TEST_HANDLER_TIMEOUT` gives them (implementation-notes.md § "Code
-  instructions"). Without it, a fixture's `Wrappa` gives `hello` a minute
-  rather than 10 s, as a full run starts so many new programs at once that
-  a handler can be slow to start.
+  instructions"). `hello` keeps its minute, as a full run starts so many new
+  programs at once that a handler can be slow to start.
+  **`hello-time-limit`**: seconds, `hello`'s limit, for a case about it
+  (`hello-time-limit`).
 - **`beside`**: `{"<name>": "<text>"}`, files written in the folder that
   holds the case's copy, which is outside what the build may read.
 - **`after`**'s `absent`, paths that mustn't be there.
@@ -622,8 +623,8 @@ A step that fails stops the work, writes `rules: <program> rule <n> failed:
 
 A `plan/`, `lint/` or `build/` case's `case.json` may give
 **`handler-time-limit`**, seconds, as a `handlers/` case does: its handlers'
-time limits, `hello`'s, the asking actions' and a `stop`'s minute, are
-shortened to it, so a case can show what happens when one passes without
+time limits, the asking actions' and a `stop`'s minute, are shortened to it
+(`hello` keeps its minute), so a case can show what happens when one passes without
 waiting a minute. M5f's: an `unwatch`'s minute is shortened to it too
 (`build/watchable-build-unwatch-never-answered`).
 
