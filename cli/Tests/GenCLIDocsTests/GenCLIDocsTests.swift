@@ -205,7 +205,7 @@ func dumpHelp() throws -> Data {
     (command.arguments ?? []).filter {
       $0.kind != .positional && !$0.isHelp && !$0.isVersion && $0.shown
     }
-      .compactMap { $0.names?.first { $0.kind == .long }?.name }
+    .compactMap { $0.names?.first { $0.kind == .long }?.name }
   }
 
   @Test func everyCommandAndOptionIsDocumented() throws {
