@@ -13,7 +13,7 @@ extension Planning {
     let syntax = node.syntax
     guard let word = syntax.firstPlainWord, let name = word.literal else { return }
     // A kind is named as an instruction is, and never as one of wrappa's own kinds, which
-    // `--kind=<name>` names first (clarified 2026-12-11).
+    // `--kind=<name>` names first.
     if Kinds.names.contains(name.lowercased()) || !NameRule.instruction.allows(name) {
       problems.append(
         Problem(

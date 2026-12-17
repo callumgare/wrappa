@@ -16,7 +16,7 @@ struct WinePin: Sendable {
     url: "https://github.com/Gcenx/DXVK-macOS/releases/download/v1.10.3-20230507-repack/"
       + "dxvk-macOS-async-v1.10.3-20230507-repack.tar.gz",
     sha256: "acd1520ad105d8ef124a09c8e11a259a5dc8bdc565ad18e0e52693f9807b2477")
-  /// Sikarugir's macOS fork of winetricks, `20260125-next`, as Second Chance uses.
+  /// Sikarugir's macOS fork of winetricks, `20260125-next`.
   static let winetricks = WinePin(
     url: "https://raw.githubusercontent.com/Sikarugir-App/winetricks/sikarugir/src/winetricks",
     sha256: "24d4ce89419fa883c466bf34a6ffd6229cd0cc862fca6a98182bc6ca550611a5")

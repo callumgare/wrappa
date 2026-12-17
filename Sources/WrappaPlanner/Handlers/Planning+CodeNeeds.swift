@@ -273,8 +273,7 @@ extension Planning {
     }
     guard spec.kind == .bind, var source = spec.source else { return item }
     // docs/wrapp/paths.md § "Where a path can have a scheme" - a bind's source may be
-    // a registered scheme's, resolved as a RUN's is, the plan recording what it resolved to
-    // (clarified 2026-12-10).
+    // a registered scheme's, resolved as a RUN's is, the plan recording what it resolved to.
     if source.contains("://") {
       guard let resolved = await resolvedPath(source, use: .source, at: location) else {
         return nil

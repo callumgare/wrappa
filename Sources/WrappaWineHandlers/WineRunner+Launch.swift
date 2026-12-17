@@ -41,8 +41,8 @@ extension WineRunner {
         helpers.count == 1
         ? helpers[0] : helpers.dropLast().joined(separator: ", ") + " and " + helpers.last!
       plan.warn(
-        "\(named) \(helpers.count == 1 ? "does" : "do") nothing yet: in Second Chance "
-          + "\(helpers.count == 1 ? "it arms" : "each arms") one of the launcher's in-process "
+        "\(named) \(helpers.count == 1 ? "does" : "do") nothing yet: "
+          + "\(helpers.count == 1 ? "it arms" : "each arms") one of a launcher's in-process "
           + "helpers, code loaded into the game's own process, which the wine module doesn't "
           + "have")
     }

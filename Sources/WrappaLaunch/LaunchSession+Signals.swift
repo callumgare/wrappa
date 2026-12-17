@@ -275,7 +275,7 @@ extension LaunchSession {
       data[field] = try givenPaths(value, tagged, schema: kind, at: node, naming: "--\(field)")
     }
     // docs/wrapp/types.md § "Kinds" - a field of a record left out is its default,
-    // wherever the value is checked against its kind (clarified 2026-12-11).
+    // wherever the value is checked against its kind.
     deliver(decl.key, Schema(json: decl.schema).filled(.object(data)), root: bodyRoot)
   }
 

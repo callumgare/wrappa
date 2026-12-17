@@ -158,7 +158,7 @@ extension Planning {
 
   /// A path written in full: its scheme's registration, newest first for `http` and
   /// `https`, which fall through to wrappa's own; another scheme nothing registers fails
-  /// the plan, never read as a relative path (clarified 2026-12-10).
+  /// the plan, never read as a relative path.
   private mutating func resolveFull(
     _ text: String, scheme: String, use: PathUse, at location: SourceLocation
   ) async -> Resolution? {
@@ -289,8 +289,7 @@ extension Planning {
   ) async -> Resolution? {
     let scheme = registration.scheme!
     // docs/extensions/extension-protocol.md § "Resolving" - its own, to download, with what
-    // the download needs, allowed as any request wrappa makes is, pinned or not
-    // (clarified 2026-12-10).
+    // the download needs, allowed as any request wrappa makes is, pinned or not.
     var handling = PlannedHandling(
       point: .pathScheme, by: registration.by,
       handler: Self.plannedHandler(implementation), steps: [])

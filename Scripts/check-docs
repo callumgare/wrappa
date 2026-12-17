@@ -8,7 +8,9 @@
 # fictional or commercial titles the examples don't use. Warns on a sentence
 # longer than its layer allows: 35 words in the Guide (docs/guide/), 50 in the
 # Reference (docs/writing-docs.md § "Sentences"). --quiet leaves the warnings out.
-# docs/historical-plans/ is frozen, and skipped.
+# docs/historical-plans/ is frozen, and skipped. The sources under Sources/ (their
+# comments, messages and DocC articles) fail on a "(clarified …)" marker or a mention of
+# Second Chance too.
 set -euo pipefail
 cd "${0:A:h}/.."
 
@@ -57,6 +59,17 @@ for pattern in $forbidden; do
   fi
 done
 
+# The sources: what a comment, a message or an article never holds either.
+sources=(Sources/**/*.(swift|md|c|h)(N))
+for pattern in 'clarified 20[0-9][0-9]' 'Second Chance'; do
+  matches=$(grep -n -E -- "$pattern" $sources /dev/null || true)
+  if [[ -n $matches ]]; then
+    failed=true
+    print -u2 "error: Sources/ must not match /$pattern/:"
+    print -u2 -r -- "$matches"
+  fi
+done
+
 if ! $quiet; then
   # Sentences over the layer's limit, outside code, tables, headings and comments.
   awk '
@@ -95,4 +108,4 @@ if ! $quiet; then
 fi
 
 if $failed; then exit 1; fi
-print "docs: no forbidden text in ${#files} pages"
+print "docs: no forbidden text in ${#files} pages and ${#sources} source files"

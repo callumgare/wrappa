@@ -24,7 +24,7 @@ extension Planning {
     // docs/wrapp/instructions.md § "RETURN" - the caller's AS name is declared as if
     // the caller had declared the node returned, with the same rules: a process's or
     // mount's beside another's of its name, a state's beside a state's, is declared twice;
-    // beside another kind's, it isn't (clarified 2026-12-11). Signals, stores and locks
+    // beside another kind's, it isn't. Signals, stores and locks
     // aren't tracked here, but by the plan.
     if let handle = syntax.asName?.literal {
       for key in Self.useKeys(handle, kind: useReturnedKind(name, file: file, names: names)) {
@@ -197,7 +197,7 @@ extension Planning {
     else { return }
     // docs/wrapp/instructions.md § "RETURN" - `RETURN <handle>` of any node the body
     // declares that makes one: a signal, store or lock too, which this check doesn't
-    // track (clarified 2026-12-11).
+    // track.
     if keyword.name == "RETURN", checked.bodyHandles.last?.contains(name) == true { return }
     problems.append(
       Problem(

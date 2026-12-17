@@ -170,7 +170,7 @@ extension Planning {
     where handles[returned] == nil {
       var alias = HandleAlias(kind: kind, name: nil, entry: nil, isParam: false)
       // Without an AS, it has a name of the use's own, the plan's, which no `.wap` file can
-      // write: the body still names it by its own (clarified 2026-12-11).
+      // write: the body still names it by its own.
       let unnamed = "\(definition.name.lowercased())#\(flow.expansions + 1)"
       switch kind {
       case .process?, .mount?, nil:
@@ -302,7 +302,7 @@ extension Planning {
         if let name = ended.handles[returned]?.name { scope.launchNames[entry.id] = name }
         guard let asName = frame.asName else { continue }
         // docs/wrapp/blocks-and-scope.md § "Finding a name" - declared in the caller as
-        // if it had declared it, so never shadowing one of its name (clarified 2026-12-11).
+        // if it had declared it, so never shadowing one of its name.
         let callerKey = NameKey.value([], kind.rawValue, asName)
         if let existing = scope.names[callerKey], existing != entry {
           problems.append(declaredTwice(frame, kind.rawValue + "." + asName))

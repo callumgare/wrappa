@@ -132,7 +132,9 @@ and any failure fails the pull request:
   such an article is, on the site, a link to its page under `/api/`.
 - **The docs' prose**: `Scripts/check-docs`, part of `Scripts/check`, fails
   on what a published page never holds ([writing-docs.md § "Kept out of
-  published pages"](writing-docs.md#kept-out-of-published-pages)), and
+  published pages"](writing-docs.md#kept-out-of-published-pages)), and on
+  the same markers and comparisons in `Sources/` (a comment, a message, a
+  DocC article), and
   warns on a sentence over its layer's limit
   ([writing-docs.md § "Sentences"](writing-docs.md#sentences)).
 - **The site's pages and links**: `Scripts/build-website` ends by checking

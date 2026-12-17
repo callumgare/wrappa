@@ -74,7 +74,7 @@ package enum TaggedValues {
   /// one, and its fields left out filled in, as one known when planned is; one that isn't
   /// of its kind is a problem naming the param and the value
   /// (docs/wrapp/types.md § "Text with a meaning" - checked, and resolved, where it's
-  /// given; docs/building/planning.md § "Its schema" - `given`, clarified 2026-12-11).
+  /// given; docs/building/planning.md § "Its schema" - `given`).
   private static func given(
     _ value: JSONValue, _ schema: Schema, _ tagged: JSONValue, at location: PlanLocation,
     paths: PathResolver?

@@ -33,7 +33,7 @@ extension WineWindowHost {
   /// The size AppKit may resize a window to, at a step of the person's live resize: asked
   /// of the program (`QUERY_RESIZE_SIZE`, its `WM_SIZING`), which may keep a minimum size or
   /// a shape, waiting up to 0.1 s for its answer, the proposed size kept without one. A
-  /// connection that lets one go unanswered isn't asked again, as in Second Chance.
+  /// connection that lets one go unanswered isn't asked again.
   func resizeSize(_ window: WineProgramWindow, proposed size: NSSize) -> NSSize {
     guard let resizing = window.resizing, !window.isMaximized, !window.settingFrame,
       window.transitionStarted == nil, !window.inSpace,

@@ -204,8 +204,8 @@ extension WineWindowHost {
 
   // MARK: Closing
 
-  /// Asks the person before closing a program's window, as Second Chance does for a game,
-  /// which saves only from its own menu: "Quit (the game)?", Cancel the default and a
+  /// Asks the person before closing a program's window, as a game that saves only from its
+  /// own menu needs: "Quit (the game)?", Cancel the default and a
   /// destructive Quit, which closes it.
   ///
   /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The close button"

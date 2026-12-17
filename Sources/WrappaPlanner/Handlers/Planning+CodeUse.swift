@@ -16,7 +16,7 @@ extension Planning {
   }
 
   /// A use's `sets` and `warnings`, unless it was skipped: docs/extensions/extension-protocol.md
-  /// § "The actions" - a describe's warnings, in the plan too (clarified 2026-12-12).
+  /// § "The actions" - a describe's warnings, in the plan too.
   private mutating func applySetsAndWarnings(
     _ answer: JSONValue, definition: Definition, useName: String,
     at: SourceLocation

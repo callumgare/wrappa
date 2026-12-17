@@ -218,7 +218,7 @@ extension Planning {
   /// A value given for a kind, tagged: one known only when reached, of a kind that holds a
   /// path, with the folder of the file whose line gives it, which the launcher resolves its
   /// paths against once it's worked out, as the planner would have
-  /// (docs/building/planning.md § "Its schema" - `folder`, clarified 2026-12-11).
+  /// (docs/building/planning.md § "Its schema" - `folder`).
   func tagged(_ value: Evaluated, kind: Schema?) -> JSONValue? {
     guard case .reached(let expression) = value, let kind, Self.holdsPath(kind) else {
       return tagged(value)

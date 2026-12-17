@@ -134,7 +134,7 @@ public struct RosettaInstaller: Sendable {
   }
 
   /// Opens an app through Launch Services' CoreServices call, with no AppKit
-  /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE": clarified 2026-12-11), without
+  /// (docs/modules/rosetta.md § "ROSETTA::REQUIRE"), without
   /// waiting for it, so it may return before the person answers macOS's offer: an error
   /// is thrown as ``RosettaError/declined(_:)``, though whether declining gives one isn't
   /// known yet (docs/modules/rosetta.md § "Not decided yet").

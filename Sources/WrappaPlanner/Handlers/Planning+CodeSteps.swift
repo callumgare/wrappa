@@ -269,8 +269,7 @@ extension Planning {
     // (docs/extensions/executable-handlers.md § "When the build is planned" - it names
     // states as they're named where it was registered).
     // A name the module doesn't have is found where the use is: a store an importer's
-    // mount names in its settings (`source=store://saves`), which the type's steps reach
-    // (clarified 2026-12-12).
+    // mount names in its settings (`source=store://saves`), which the type's steps reach.
     let namesBefore = scope.names
     if program.files.indices.contains(definition.file), program.files[definition.file].isModule,
       let instance = instances[definition.file]

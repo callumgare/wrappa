@@ -5,8 +5,8 @@ import Foundation
 ///
 /// Two are built, ``clear`` and ``cleanExit``. ``displayMode`` is checked, and refused when
 /// a program is run with it, as `WineKit` doesn't carry the Windows program that sets it.
-/// The rest arm Second Chance's in-process helpers, which `WineKit` doesn't have: they're
-/// read and checked, and do nothing (``inert``).
+/// The rest arm in-process helpers, code loaded into the program's own process, which
+/// `WineKit` doesn't have: they're read and checked, and do nothing (``inert``).
 ///
 /// ```swift
 /// var options = try WineLaunchOptions(options: ["clear": #"C:\Game\wmLaunch.tmp"#])
@@ -150,8 +150,8 @@ public struct WineLaunchOptions: Sendable, Equatable {
     "clean-exit-log", "clean-exit-line", "fullscreen-setting", "clear",
   ]
 
-  /// Those that arm Second Chance's in-process helpers, which `WineKit` doesn't have, in
-  /// the order a warning names them.
+  /// Those that arm in-process helpers, which `WineKit` doesn't have, in the order a
+  /// warning names them.
   public static let helperNames: [String] = [
     "window", "mouse", "quit-key", "quit-confirm-key", "fullscreen-setting",
   ]

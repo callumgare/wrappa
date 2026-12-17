@@ -71,7 +71,7 @@ extension Binder {
           CustomInstruction.returnedKind(of: $0, in: custom)
         }
         // docs/wrapp/instructions.md § "RETURN" - a name the body declares as more than
-        // one kind of node is ambiguous, unless its --kind says which (clarified 2026-12-11).
+        // one kind of node is ambiguous, unless its --kind says which.
         if declared.count > 1, stated == nil {
           let name = node.syntax.firstPlainWord?.text ?? ""
           report(
@@ -139,7 +139,7 @@ extension Binder {
   /// The kinds of the nodes making a handle that nodes declare under a name, at any depth
   /// but inside a `REGISTER`: a `PARAM` of a handle's kind, a `START`'s or `MOUNT`'s `AS`,
   /// a `SIGNAL`, `STORE`, `LOCK` or `STATE`, and a use's `AS`, of the kind its instruction
-  /// returns (docs/wrapp/instructions.md § "RETURN", clarified 2026-12-11).
+  /// returns (docs/wrapp/instructions.md § "RETURN").
   static func declaredKinds(
     of name: String, in nodes: [Node], into kinds: inout [String],
     useKind: (String) -> String?, depth: Int

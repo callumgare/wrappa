@@ -203,7 +203,7 @@ package struct Downloader: Sendable {
   {
     if let handler = handlers[url] {
       // docs/extensions/extension-points.md § "Downloading" - a handler's failure is the
-      // download's, with its text (clarified 2026-12-10).
+      // download's, with its text.
       do {
         try await handler(file)
       } catch let cancelled as CancellationError {

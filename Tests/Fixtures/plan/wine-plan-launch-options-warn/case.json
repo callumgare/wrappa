@@ -1,9 +1,9 @@
 {
   "cites": [
-    "docs/modules/wine.md \u00a7 \"Running programs\" - the launch options, exactly: those that arm Second Chance's in-process helpers are read and checked, change nothing yet, and the plan warns (handler-warning) that they do nothing",
+    "docs/modules/wine.md \u00a7 \"Running programs\" - the launch options, exactly: those that arm in-process helpers are read and checked, change nothing yet, and the plan warns (handler-warning) that they do nothing",
     "docs/modules/wine.md \u00a7 \"Running programs\" - --graphics: read and checked, it does nothing else, and warns of nothing"
   ],
-  "about": "The launch options that arm Second Chance's helpers each warn, naming the option; --graphics plans without a warning.",
+  "about": "The launch options that arm in-process helpers each warn, naming the option; --graphics plans without a warning.",
   "mac": {
     "arch": "arm64",
     "macos": "15.4"

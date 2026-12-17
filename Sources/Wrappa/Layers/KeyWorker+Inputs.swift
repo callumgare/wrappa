@@ -105,7 +105,7 @@ extension KeyWorker {
     let lower = source.lowercased()
     // docs/extensions/extension-points.md § "Downloading" - a download a registered
     // scheme's handler makes: keyed on its checksum, as any; one no checksum pins is got
-    // only as its step runs, so its key isn't known before (clarified 2026-12-10).
+    // only as its step runs, so its key isn't known before.
     if node.handledBy.contains(where: { $0.point == .pathScheme && $0.url == source }) {
       guard let checksum else { return nil }
       return .some(["download": .string(source), "checksum": .string(checksum)])

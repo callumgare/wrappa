@@ -85,7 +85,7 @@ public struct Schema: Sendable, Hashable {
 
   /// The same kind, admitting `null` too: its `type` a list that adds `"null"`; for a
   /// kind a `$ref` names, which has no `type`, `anyOf` it and `{"type": "null"}`
-  /// (docs/wrapp/types.md § "The JSON form", clarified 2026-12-11).
+  /// (docs/wrapp/types.md § "The JSON form").
   public func admittingNull() -> Schema {
     guard var object = json.objectValue else { return self }
     if let type = object["type"]?.stringValue {
