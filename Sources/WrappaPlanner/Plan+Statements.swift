@@ -158,6 +158,12 @@ extension Plan {
     var lines: [String] = []
     func list(_ statements: [PlannedStatement], indent: String) {
       for statement in statements {
+        // The LAUNCH the app records is written once, last, as what the app runs.
+        if let launch, statement.keyword == "LAUNCH", statement.at.file == launch.at.file,
+          statement.at.line == launch.at.line
+        {
+          continue
+        }
         // A TRIGGER or LAYER-HINT the plan keeps is written as a node, its body under it.
         if statement.when == .planned && statement.body == nil && statement.arguments.isEmpty {
           lines.append(indent + statement.plannedText)

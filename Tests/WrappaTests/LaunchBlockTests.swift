@@ -121,6 +121,15 @@ import WrappaExtensionKit
     #expect(text.contains("  ELSE\n"))
   }
 
+  /// The plan as text writes the LAUNCH the app records once, however it's written.
+  @Test(arguments: ["LAUNCH MacOS/tool\n", "LAUNCH\n  RUN echo hi\nEND\n"])
+  func itsShownOnceInThePlansText(launch: String) async throws {
+    let flow = try FlowCase("APP --default-id=a.b\nRUN true\n" + launch)
+    defer { flow.remove() }
+    let text = try #require(try await flow.plan().plan).text
+    #expect(text.components(separatedBy: "LAUNCH").count == 2, "\(text)")
+  }
+
   /// @see docs/building/planning.md § "Its schema" - in a launch, a CONST, STATE or SET
   /// node has schema: the kind its value is checked against when reached
   @Test func itsDeclarationsRecordTheKindTheLauncherChecks() async throws {
