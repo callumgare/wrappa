@@ -15,15 +15,15 @@ import WrappaTestSupport
 
   @Test func everyCitationResolves() throws {
     var problems: [String] = []
-    var count = 0
+    var citations: [Citations.Citation] = []
     for (relative, text) in try citingFiles() where !Self.examples.contains(relative) {
-      let (citations, malformed) = Citations.find(inText: text, file: relative)
+      let (found, malformed) = Citations.find(inText: text, file: relative)
       problems += malformed.map(\.description)
-      count += citations.count
-      problems += citations.compactMap { Citations.problem(with: $0, root: Repo.root) }
+      citations += found
     }
+    problems += Citations.problems(with: citations, root: Repo.root)
     #expect(problems.isEmpty, "\(problems.joined(separator: "\n"))")
-    #expect(count > 0)
+    #expect(!citations.isEmpty)
   }
 
   /// The Swift files of both packages, the DocC catalogs' articles, and every fixture's

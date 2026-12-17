@@ -94,4 +94,19 @@ import WrappaTestSupport
       Citations.problem(with: badHeading, root: Repo.root)?.hasSuffix("no such heading") == true)
     #expect(Citations.problem(with: badDoc, root: Repo.root)?.hasSuffix("no such doc") == true)
   }
+
+  /// Many citations at once read each doc once, and still report each that doesn't resolve,
+  /// a doc's bad heading after its good one and a missing doc each time it's named.
+  @Test func resolvesManyCitationsInOrder() {
+    let citations = [
+      Citations.Citation(doc: "docs/cli.md", heading: "wrappa lint", location: "a:1"),
+      Citations.Citation(doc: "docs/nothing.md", heading: "x", location: "b:1"),
+      Citations.Citation(doc: "docs/cli.md", heading: "wrappa nothing", location: "c:1"),
+      Citations.Citation(doc: "docs/nothing.md", heading: "y", location: "d:1"),
+      Citations.Citation(doc: "docs/cli.md", heading: "wrappa plan", location: "e:1"),
+    ]
+    let problems = Citations.problems(with: citations, root: Repo.root)
+    #expect(problems.count == 3)
+    #expect(problems.map { $0.prefix(3) } == ["b:1", "c:1", "d:1"])
+  }
 }

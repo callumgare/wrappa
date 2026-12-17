@@ -112,11 +112,27 @@ public enum Citations {
 
   /// Why a citation doesn't resolve, or `nil` when it does.
   public static func problem(with citation: Citation, root: URL) -> String? {
-    let url = root.appending(path: citation.doc)
-    guard let text = try? String(contentsOf: url, encoding: .utf8) else {
-      return "\(citation): no such doc"
+    problems(with: [citation], root: root).first
+  }
+
+  /// Why each citation that doesn't resolve doesn't, in order. Each cited doc is read and
+  /// its headings found once, however many citations name it: thousands cite a few
+  /// dozen docs.
+  public static func problems(with citations: [Citation], root: URL) -> [String] {
+    var docs: [String: Set<String>] = [:]
+    var missing: Set<String> = []
+    return citations.compactMap { citation in
+      if docs[citation.doc] == nil && !missing.contains(citation.doc) {
+        if let text = try? String(
+          contentsOf: root.appending(path: citation.doc), encoding: .utf8)
+        {
+          docs[citation.doc] = headings(inMarkdown: text)
+        } else {
+          missing.insert(citation.doc)
+        }
+      }
+      guard let headings = docs[citation.doc] else { return "\(citation): no such doc" }
+      return headings.contains(citation.heading) ? nil : "\(citation): no such heading"
     }
-    return headings(inMarkdown: text).contains(citation.heading)
-      ? nil : "\(citation): no such heading"
   }
 }
