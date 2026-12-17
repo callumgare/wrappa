@@ -2472,7 +2472,7 @@ END
 | `stage-cycle` | A stage that builds on or copies from itself, directly or through others. |
 | `path-not-allowed` | `FROM` a folder the build may not read. |
 | `unknown-target` | A `--target` naming no stage. |
-| `nothing-to-build` | A file with no top-level steps built without a `--target`. |
+| `nothing-to-build` | A file whose top level builds nothing (no step, nor, in a file with no stage, a `LAUNCH`) built without a `--target`. |
 
 </details>
 

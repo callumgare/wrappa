@@ -18,7 +18,7 @@ first; the code implements them.
 Scripts/check            # build and test both packages, then lint: what CI runs
 Scripts/check --clean    # the same, then remove both .build folders (disk space)
 Scripts/format           # format every Swift file in place, then write the core modules' Swift and the builder's revision
-Scripts/rebuild-core-modules # write the core modules' generated Swift after a module's files or handlers change
+Scripts/rebuild-core-modules # write the core modules' generated Swift, and the list of their names, after a module's files or handlers change
 Scripts/rebuild-revision # write the builder's revision (layer keys hold it) after Sources/ changes
 Scripts/rebuild-launcher # rebuild the checked-in launcher after its sources change (format first)
 Scripts/rebuild-icon     # recompile the generic app icon after assets/GenericWrappIcon.icon changes

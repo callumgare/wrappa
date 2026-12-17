@@ -576,10 +576,16 @@ what it means for scope is here.
   same `.wap` file can be built either way: a step reading one declared
   below it, or a stage reading one declared below the step that needs it
   ([Inherited scope](#inherited-scope)).
-- **A file with no top-level steps can't be built without a `--target`**,
-  as an empty Dockerfile can't be. This differs from Docker, which builds the
-  last stage: here a stage is built only when it's asked for, by `--target`
-  or by what builds on or copies from it.
+- **A file with no stage whose top level has a `LAUNCH` and no step builds
+  an app that runs a program already on the Mac**, from an empty tree, as a
+  Dockerfile of `FROM` and `CMD` builds an image that adds no files:
+  `APP --default-id=com.example.stay-awake` and
+  `LAUNCH /usr/bin/caffeinate -d` alone make an app.
+- **Any other file with no top-level steps can't be built without a
+  `--target`**, as an empty Dockerfile can't be. In a file with stages, a
+  top-level `LAUNCH` is only the stages' default. This differs from Docker,
+  which builds the last stage: here a stage is built only when it's asked
+  for, by `--target` or by what builds on or copies from it.
 - **A module's top level runs once, without a tree**, the first time the
   build reaches a `USE` of it: its declarations and `SET`s take effect, its
   steps never run, and its `APP`s and `LAUNCH`es are its own default

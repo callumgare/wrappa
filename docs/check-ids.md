@@ -407,7 +407,7 @@ LAUNCH /usr/bin/true
 
 ## `words-after-closing`
 
-An `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`).
+Anything but a comment after `ELSE`, or an `=`, `AS` or command on `ELSE IF` or `UNTIL`.
 
 <!-- expect: words-after-closing -->
 ```dockerfile
@@ -415,12 +415,11 @@ APP --name="Stay Awake" --default-id=com.example.stay-awake
 RUN mkdir -p Resources
 IF platform.arch == "arm64"
   LAUNCH /usr/bin/caffeinate -d
-ELSE AS intel   # ELSE makes nothing to name
-  LAUNCH /usr/bin/caffeinate -di
+ELSE LAUNCH /usr/bin/caffeinate -di   # the LAUNCH belongs on the next line
 END
 ```
 
-The fix: remove the `AS` from the `ELSE`.
+The fix: put the `LAUNCH` in the `ELSE`'s body, on a statement of its own.
 
 <!-- lint-clean -->
 ```dockerfile
@@ -885,15 +884,15 @@ LAUNCH /usr/bin/true
 
 ## `nothing-to-build`
 
-A file with no top-level steps built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
+A file whose top level builds nothing (no step, nor, in a file with no stage, a `LAUNCH`) built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
 
-Reported by `wrappa plan` and `wrappa build`, when the file's statements are all in stages and no `--target` names one. `wrappa lint` checks such a file without planning it, as it would a module, so it doesn't report it.
+Reported by `wrappa plan` and `wrappa build`, when no `--target` names a stage and the top level builds nothing: here a stage, and a top-level `LAUNCH` that's only the stages' default. `wrappa lint` checks such a file without planning it, as it would a module, so it doesn't report it.
 
 ```dockerfile
 STAGE scummvm
   RUN mkdir -p Resources/games
-  LAUNCH MacOS/scummvm
 END
+LAUNCH MacOS/scummvm
 ```
 
 ```sh
