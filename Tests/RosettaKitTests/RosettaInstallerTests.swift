@@ -5,7 +5,13 @@ import Testing
 
 /// RosettaKit: the check, opening the helper, and the wait, with each part stood in for,
 /// as no test may open an app or depend on whether this Mac has Rosetta.
-@Suite struct RosettaInstallerTests {
+@Suite final class RosettaInstallerTests {
+  /// Each test's helper apps, removed when it ends.
+  private let root = FileManager.default.temporaryDirectory
+    .appending(path: "rosetta-kit-\(UUID().uuidString)", directoryHint: .isDirectory)
+
+  deinit { try? FileManager.default.removeItem(at: root) }
+
   /// A fake `arch`: a script exiting with `status`.
   private func fakeArch(exiting status: Int32) throws -> (URL, URL) {
     let folder = FileManager.default.temporaryDirectory
@@ -20,8 +26,7 @@ import Testing
 
   /// A helper app's folder, as a build puts one in the app.
   private func helper() throws -> URL {
-    let folder = FileManager.default.temporaryDirectory
-      .appending(path: "rosetta-kit-\(UUID().uuidString)/Install Rosetta.app")
+    let folder = root.appending(path: "\(UUID().uuidString)/Install Rosetta.app")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     return folder
   }
