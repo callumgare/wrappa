@@ -66,38 +66,7 @@ struct CodeSignature: Sendable {
     }
     var slots: [SlotDeclaration] = []
     let options = signature["options"] ?? ["type": "object", "properties": [:]]
-    // An argument list is checked item by item: `prefixItems` is how a signature lists
-    // its arguments, not a schema a value is checked against.
-    var checked: [(String, Schema)] = []
-    // docs/extensions/extension-protocol.md § "Signatures" - `wrappa:repeat` marks an
-    // option's own property, so it's taken there and nowhere else in the schema.
-    if var schema = signature["options"]?.objectValue {
-      if let properties = schema["properties"]?.objectValue {
-        schema["properties"] = .object(
-          properties.mapValues { property in
-            property.objectValue.map { .object($0.filter { $0.key != "wrappa:repeat" }) }
-              ?? property
-          })
-      }
-      checked.append(("options", Schema(json: .object(schema))))
-    } else if let schema = signature["options"] {
-      checked.append(("options", Schema(json: schema)))
-    }
-    if let schema = signature["returns"] { checked.append(("returns", Schema(json: schema))) }
-    if let arguments = signature["arguments"] {
-      let whole = Schema(json: arguments)
-      for item in arguments["prefixItems"]?.arrayValue ?? [] {
-        checked.append(("arguments", whole.part(item)))
-      }
-      if let items = arguments["items"], items.objectValue != nil {
-        checked.append(("arguments", whole.part(items)))
-      }
-    }
-    for (keyword, schema) in checked {
-      if let unsupported = schema.unsupportedKeyword {
-        throw SignatureUnreadable("its \(keyword) use \(unsupported), which wrappa doesn't support")
-      }
-    }
+    try Self.checkKeywords(signature)
     let required = Set((options["required"]?.arrayValue ?? []).compactMap(\.stringValue))
     let properties = options["properties"]?.objectValue ?? [:]
     for name in properties.keys.sorted() {
@@ -149,6 +118,42 @@ struct CodeSignature: Sendable {
     }
     usedIn = Set(places)
     returns = signature["returns"].map(Schema.init(json:))
+  }
+
+  /// Fails on the first keyword wrappa doesn't support in the signature's schemas. An
+  /// argument list is checked item by item: `prefixItems` is how a signature lists its
+  /// arguments, not a schema a value is checked against.
+  private static func checkKeywords(_ signature: [String: JSONValue]) throws(SignatureUnreadable) {
+    var checked: [(String, Schema)] = []
+    // docs/extensions/extension-protocol.md § "Signatures" - `wrappa:repeat` marks an
+    // option's own property, so it's taken there and nowhere else in the schema.
+    if var schema = signature["options"]?.objectValue {
+      if let properties = schema["properties"]?.objectValue {
+        schema["properties"] = .object(
+          properties.mapValues { property in
+            property.objectValue.map { .object($0.filter { $0.key != "wrappa:repeat" }) }
+              ?? property
+          })
+      }
+      checked.append(("options", Schema(json: .object(schema))))
+    } else if let schema = signature["options"] {
+      checked.append(("options", Schema(json: schema)))
+    }
+    if let schema = signature["returns"] { checked.append(("returns", Schema(json: schema))) }
+    if let arguments = signature["arguments"] {
+      let whole = Schema(json: arguments)
+      for item in arguments["prefixItems"]?.arrayValue ?? [] {
+        checked.append(("arguments", whole.part(item)))
+      }
+      if let items = arguments["items"], items.objectValue != nil {
+        checked.append(("arguments", whole.part(items)))
+      }
+    }
+    for (keyword, schema) in checked {
+      if let unsupported = schema.unsupportedKeyword {
+        throw SignatureUnreadable("its \(keyword) use \(unsupported), which wrappa doesn't support")
+      }
+    }
   }
 }
 
