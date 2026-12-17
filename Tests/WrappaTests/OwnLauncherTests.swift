@@ -12,7 +12,7 @@ import WrappaTestSupport
 /// opened through `WrappaRuntime`, `RosettaKit` and `WineKit` alone, never `WrappaLaunch`
 /// (Tests/Fixtures/README.md, under "`own-launcher/`").
 @Suite struct OwnLauncherTests {
-  /// @see docs/modules/wine.md § "A caller's own launcher"
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher"
   @Test(.timeLimit(.minutes(5)))
   func aCallersLauncherRunsWineThroughTheLibrariesAlone() async throws {
     let original = try FixtureCase(

@@ -26,8 +26,8 @@ import WrappaTestSupport
     #expect(count > 0)
   }
 
-  /// The Swift files of both packages and every fixture's `case.json`, read as JSON so
-  /// an escaped quote is a quote.
+  /// The Swift files of both packages, the DocC catalogs' articles, and every fixture's
+  /// `case.json`, read as JSON so an escaped quote is a quote.
   private func citingFiles() throws -> [(String, String)] {
     let manager = FileManager.default
     var files: [(String, String)] = []
@@ -45,7 +45,10 @@ import WrappaTestSupport
           ?? [])
       for file in urls {
         let relative = String(file.path(percentEncoded: false).dropFirst(rootPath.count))
-        if ["swift", "yaml", "wap", "mjs", "ts"].contains(file.pathExtension) {
+        let inCatalog = file.deletingLastPathComponent().pathExtension == "docc"
+        if ["swift", "yaml", "wap", "mjs", "ts"].contains(file.pathExtension)
+          || (inCatalog && file.pathExtension == "md")
+        {
           files.append((relative, try String(contentsOf: file, encoding: .utf8)))
         } else if file.lastPathComponent == "case.json" {
           let info = try JSONDecoder().decode(FixtureCase.Info.self, from: Data(contentsOf: file))

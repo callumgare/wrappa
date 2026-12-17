@@ -3,7 +3,7 @@ import WineHostProtocol
 
 // The person resizing a program's window: the program's WM_ENTERSIZEMOVE to its end, each
 // step asked of it, and a maximised window restored first
-// (docs/modules/wine.md § "The host's windows" - a live resize).
+// (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a live resize).
 extension WineWindowHost {
   /// The person starts resizing a window: a maximised one asks the program to restore it,
   /// keeping the frame it has (`WINDOW_RESTORE_REQUESTED`, flags 1); any other starts the

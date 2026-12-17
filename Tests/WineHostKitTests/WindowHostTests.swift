@@ -7,7 +7,7 @@ import WineHostProtocol
 
 /// The AppKit host, its windows made but never ordered front: what it does with what the
 /// driver sends, and what it sends back.
-/// @see docs/modules/wine.md § "The host's windows"
+/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows"
 @MainActor @Suite struct WindowHostTests {
   let service: WineHostService
   let host: WineWindowHost
@@ -73,7 +73,7 @@ import WineHostProtocol
     return true
   }
 
-  /// @see docs/modules/wine.md § "The host's windows" - a frame whose size isn't its surface's
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a frame whose size isn't its surface's
   @Test func aFrameWhoseSizeIsntItsSurfacesIsDroppedAndTheSurfaceGivenBack() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -84,7 +84,7 @@ import WineHostProtocol
     #expect(window.hosted.pictureLayer.contents == nil)
   }
 
-  /// @see docs/modules/wine.md § "The host's windows" - a surface is given back once a newer picture has replaced it
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a surface is given back once a newer picture has replaced it
   @Test func aSurfaceIsGivenBackOnceANewerPictureReplacesIt() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -98,7 +98,7 @@ import WineHostProtocol
     #expect(window.hosted.shownSurface == 4)
   }
 
-  /// @see docs/modules/wine.md § "The service" - a connection ends when its process goes
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - a connection ends when its process goes
   @Test func aConnectionEndingClosesItsWindows() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -108,7 +108,7 @@ import WineHostProtocol
     #expect(!window.isVisible)
   }
 
-  /// @see docs/modules/wine.md § "The pointer" - a system cursor the driver names
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The pointer" - a system cursor the driver names
   @Test func aSystemCursorIsNamedAsNSCursorsClassMethodAndAnythingElseIsTheArrow() {
     #expect(WineWindowHost.systemCursor(named: "IBeamCursor") == NSCursor.iBeam)
     #expect(WineWindowHost.systemCursor(named: "pointingHandCursor") == NSCursor.pointingHand)
@@ -121,7 +121,7 @@ import WineHostProtocol
     }
   }
 
-  /// @see docs/modules/wine.md § "The host's windows" - resizable only when the program says
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - resizable only when the program says
   @Test func aWindowIsResizableOnlyWhenTheProgramLetsIt() {
     let titled = UInt32(WMH_WF_TITLE_BAR)
     #expect(!WineProgramWindow.styleMask(titled).contains(.resizable))
@@ -134,7 +134,7 @@ import WineHostProtocol
 
   /// The person resizing a maximised window asks the program to restore it, keeping its
   /// frame, and starts no size-move loop.
-  /// @see docs/modules/wine.md § "The host's windows" - a live resize
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a live resize
   @Test func aLiveResizeOfAMaximisedWindowAsksToRestoreItKeepingItsFrame() async throws {
     defer { service.stop() }
     let window = try await window(
@@ -155,7 +155,7 @@ import WineHostProtocol
   }
 
   /// Each step of the person's live resize is asked of the program, which may change it.
-  /// @see docs/modules/wine.md § "The host's windows" - a live resize
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a live resize
   @Test func aLiveResizeAsksTheProgramEachSizeAndUsesItsAnswer() async throws {
     defer { service.stop() }
     let window = try await window()
@@ -185,7 +185,7 @@ import WineHostProtocol
     #expect(await driver.event(WMH_EV_WINDOW_RESIZE_ENDED) != nil)
   }
 
-  /// @see docs/modules/wine.md § "The host's windows" - a live resize
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a live resize
   @Test func aResizesEdgeIsSentAsWMSizings() {
     #expect(WineWindowHost.edge(left: false, right: true, top: false, bottom: false) == 2)
     #expect(WineWindowHost.edge(left: true, right: false, top: true, bottom: false) == 4)

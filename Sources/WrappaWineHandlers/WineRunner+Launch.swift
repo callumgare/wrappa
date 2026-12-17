@@ -86,7 +86,7 @@ extension WineRunner {
           launch: LaunchServer(session: session, holder: holder))
         return
       }
-      // docs/modules/wine.md § "A caller's own launcher" - what a program's options do
+      // Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - what a program's options do
       // before it starts is WineKit's, as a caller's own launcher has it done.
       let cleared: [String]
       do {

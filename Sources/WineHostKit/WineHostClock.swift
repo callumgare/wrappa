@@ -10,7 +10,7 @@ import WineKit
 /// is covered too. Sent as they are, every event would reach the program as old as the
 /// Mac's sleeps since it started.
 ///
-/// docs/modules/wine.md § "A program's windows in the app's own" - event times
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own" - event times
 public struct WineHostClock: Sendable, Equatable {
   /// Whether the Wine turns `-[NSEvent timestamp]`'s clock into ticks itself.
   public var hostEventTime: Bool

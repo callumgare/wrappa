@@ -40,6 +40,21 @@ import WrappaTestSupport
     #expect(found.map(\.doc) == ["AGENTS.md"])
   }
 
+  @Test func readsACitationOfADocCArticle() {
+    let (found, malformed) = Citations.find(
+      inLine: #"// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service""#,
+      location: "x:1")
+    #expect(malformed.isEmpty)
+    #expect(found.map(\.doc) == ["Sources/WineHostKit/WineHostKit.docc/HostMode.md"])
+  }
+
+  @Test func reportsAnArticleOutsideItsTargetsCatalog() {
+    let (found, malformed) = Citations.find(
+      inLine: #"Sources/Wrappa/Other.docc/HostMode.md § "The service""#, location: "x:1")
+    #expect(found.isEmpty)
+    #expect(malformed.map(\.location) == ["x:1"])
+  }
+
   @Test func ignoresAPlaceholderDoc() {
     let (found, malformed) = Citations.find(
       inLine: #"`docs/<file>.md § "<heading>"` - <claim>"#, location: "x:1")

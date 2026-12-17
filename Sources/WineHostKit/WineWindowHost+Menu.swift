@@ -1,8 +1,8 @@
 import AppKit
 import WineHostProtocol
 
-// The Window menu (docs/modules/wine.md § "The Window menu") and files dragged onto a
-// window (docs/modules/wine.md § "The host's windows" - a drag).
+// The Window menu (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The Window menu") and files dragged onto a
+// window (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a drag).
 extension WineWindowHost {
   /// Gives the app's menu bar a Window menu with Minimize (⌘M), Zoom and Enter Full Screen
   /// (⌃⌘F), acting on the key window as its buttons do, so each is asked of the program.

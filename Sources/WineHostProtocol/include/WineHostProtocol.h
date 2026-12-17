@@ -11,7 +11,7 @@
  * names behind in the host. A dead-name notification is honoured only when the kernel sent
  * it for the connection's own driver port; anyone can send a message with that msgh_id.
  *
- * docs/modules/wine.md § "A program's windows in the app's own" */
+ * Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own" */
 
 #ifndef WINE_HOST_PROTOCOL_H
 #define WINE_HOST_PROTOCOL_H

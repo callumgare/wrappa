@@ -1,6 +1,6 @@
 {
   "cites": [
-    "docs/modules/wine.md § \"A caller's own launcher\"",
+    "Sources/WineKit/WineKit.docc/OwnLauncher.md § \"A caller's own launcher\"",
     "docs/app-runtime.md § \"Another executable\""
   ],
   "about": "An app with its own executable, opened by a test standing in for a caller's launcher through WrappaRuntime and WineKit alone: its stores found by name and locked, Wine's session opened, a program run and found, Wine shut down naming a leftover, the session closed.",

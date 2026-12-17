@@ -10,7 +10,7 @@ import Foundation
 /// driver message runs inside the wait, as each reaches the host through the main queue,
 /// which doesn't run in the mode.
 ///
-/// docs/modules/wine.md § "The host's windows" - a drag onto a window
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a drag onto a window
 enum AnswerWait {
   /// The run-loop mode the main thread waits in.
   static let mode = CFRunLoopMode("WineHostAnswerWait" as CFString)

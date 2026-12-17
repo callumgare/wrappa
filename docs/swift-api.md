@@ -738,12 +738,12 @@ depending on none of wrappa's other targets and named without "wrappa"
   ([modules/wine.md § "A caller's own launcher"](modules/wine.md#a-callers-own-launcher)).
 - **`WineHostKit`** depends on `WineKit` and adds Wine's
   [host mode](glossary.md#host-mode), which shows a program's windows as
-  the app's own, with AppKit. The wine module never links it; Second
-  Chance's launcher does. Its service, `WineHostService`, is what Wine's
+  the app's own, with AppKit. The wine module never links it; a caller's
+  own launcher does. Its service, `WineHostService`, is what Wine's
   Mac driver connects to, and its host, `WineWindowHost`, shows the
   windows; the protocol's header comes with it, as the C module
   `WineHostProtocol`, whose structs its messages carry
-  ([modules/wine.md § "The service"](modules/wine.md#the-service)).
+  ([*A program's windows in the app's own*](../Sources/WineHostKit/WineHostKit.docc/HostMode.md), `WineHostKit`'s article).
 
 For Rosetta there's one, the same kind of library
 ([modules/rosetta.md § "A caller's own launcher"](modules/rosetta.md#a-callers-own-launcher)):

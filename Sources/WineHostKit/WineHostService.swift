@@ -6,7 +6,7 @@ import WineKit
 /// What the service hands the host: each connection, each message in order, on the main
 /// actor.
 ///
-/// docs/modules/wine.md § "A program's windows in the app's own"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
 @MainActor
 public protocol WineHostDelegate: AnyObject {
   /// A Wine process connected and was taken.
@@ -37,7 +37,7 @@ public protocol WineHostDelegate: AnyObject {
 /// let programs = WinePrograms(session: session, gstreamer: gstreamer).hosted(by: service)
 /// ```
 ///
-/// docs/modules/wine.md § "A program's windows in the app's own"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
 public final class WineHostService: @unchecked Sendable {
   /// The service's bootstrap name.
   public let name: String
@@ -61,7 +61,7 @@ public final class WineHostService: @unchecked Sendable {
   /// What a host takes unless told otherwise: every feature, view layers only where
   /// another process's layer tree can be shown (`CALayerHost`).
   ///
-  /// docs/modules/wine.md § "Metal views" - only where `CALayerHost` exists
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Metal views" - only where `CALayerHost` exists
   public static var defaultFeatures: UInt32 {
     NSClassFromString("CALayerHost") != nil
       ? allFeatures : allFeatures & ~UInt32(WMH_FEATURE_VIEW_LAYERS)

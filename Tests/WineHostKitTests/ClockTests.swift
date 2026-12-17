@@ -3,7 +3,7 @@ import WineKit
 
 @testable import WineHostKit
 
-/// @see docs/modules/wine.md § "Event times"
+/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Event times"
 @Suite struct ClockTests {
   @Test func withHostEventTimeAnEventsTimestampIsSentAsItIs() {
     let clock = WineHostClock(features: [.appEmbedded, .hostEventTime])

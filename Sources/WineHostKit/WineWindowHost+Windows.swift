@@ -2,7 +2,7 @@ import AppKit
 import WineHostProtocol
 
 // A program's windows: made, shown, ordered, focused and closed as the program says
-// (docs/modules/wine.md § "The host's windows").
+// (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows").
 extension WineWindowHost {
   /// Handles a window message; whether it was one.
   func handleWindow(_ message: WineDriverMessage, _ state: ConnectionState) -> Bool {
@@ -99,7 +99,7 @@ extension WineWindowHost {
   /// its program to move it; the first window a program shows makes the app active and
   /// takes key, or the first clicks and keys are lost.
   ///
-  /// docs/modules/wine.md § "The host's windows" - a window mostly off the screen
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a window mostly off the screen
   func show(_ window: WineProgramWindow, activate: Bool) {
     guard !window.shown else {
       if activate { NSApp.activate() }
@@ -208,7 +208,7 @@ extension WineWindowHost {
   /// which saves only from its own menu: "Quit (the game)?", Cancel the default and a
   /// destructive Quit, which closes it.
   ///
-  /// docs/modules/wine.md § "The close button"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The close button"
   public func askToQuit(_ window: WineProgramWindow, name: String) {
     let alert = NSAlert()
     alert.messageText = "Quit \(name)?"

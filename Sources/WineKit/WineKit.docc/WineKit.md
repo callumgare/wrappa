@@ -19,3 +19,9 @@ module's launch runs.
 - ``RegistryFile`` and ``RegistryLayers``: reading and layering the
   registry.
 - ``WineServer``: shutting Wine down.
+
+## Topics
+
+### Essentials
+
+- <doc:OwnLauncher>

@@ -5,7 +5,7 @@ import Testing
 @_spi(Testing) @testable import WineKit
 
 /// A program's output, streamed to a caller's own launcher
-/// (docs/modules/wine.md § "A caller's own launcher" - running programs).
+/// (Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - running programs).
 @Suite struct WineRunTests {
   /// A run of `/bin/sh -c script`, its output in a file of its own.
   static func run(
@@ -30,7 +30,7 @@ import Testing
     return lines
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - following starts when the output is first asked for
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - following starts when the output is first asked for
   @Test func followingStartsWhenTheOutputIsFirstAskedFor() async throws {
     let folder = try TemporaryFolder()
     let run = try Self.run("echo one; echo two; printf three", in: folder)
@@ -41,7 +41,7 @@ import Testing
     #expect(run.isFollowing)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - the stream keeps the newest 4096 lines
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - the stream keeps the newest 4096 lines
   @Test func aSlowReaderLosesTheOldestLines() async throws {
     #expect(WineRun.bufferedLines == 4096)
     let folder = try TemporaryFolder()
@@ -55,7 +55,7 @@ import Testing
     #expect(await Self.all(stream) == (21...30).map { "line \($0)" })
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - a line's `\r` is taken off
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - a line's `\r` is taken off
   @Test func aLinesCarriageReturnIsTakenOff() async throws {
     let folder = try TemporaryFolder()
     let run = try Self.run(#"printf 'one\r\ntwo\r\r\nthree\r'"#, in: folder)
@@ -64,7 +64,7 @@ import Testing
 
   /// What `bin/wine` wrote before it ended is all read, even when the run is let go while
   /// it's read: its file stays until the reading is done.
-  /// @see docs/modules/wine.md § "A caller's own launcher" - what's in the file when it ends is read
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - what's in the file when it ends is read
   @Test func whatsWrittenBeforeTheEndIsReadEvenWithTheRunLetGo() async throws {
     let folder = try TemporaryFolder()
     var run: WineRun? = try Self.run(
@@ -83,7 +83,7 @@ import Testing
     #expect(removed, "the file is removed once the run and its reading are done")
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - its own variables over it
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - its own variables over it
   @Test func theCallersVariablesOverrideWineKits() throws {
     let wine = try FakeWine()
     var installation = wine.installation

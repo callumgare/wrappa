@@ -82,7 +82,7 @@ let package = Package(
     // Wine's host mode: the service Wine's Mac driver connects to, and the AppKit host that
     // shows a program's windows as the app's own. Depends on WineKit and no wrappa target;
     // the launcher doesn't link it.
-    // docs/modules/wine.md § "A program's windows in the app's own"
+    // Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
     .target(name: "WineHostKit", dependencies: ["WineKit", "WineHostProtocol"]),
     // The rosetta module's handlers: ROSETTA::REQUIRE, an adapter over RosettaKit, and the
     // helper's files, written by Scripts/rebuild-core-modules.

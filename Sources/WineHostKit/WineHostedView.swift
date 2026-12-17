@@ -10,7 +10,7 @@ import WineHostProtocol
 /// when the program's size isn't the window's (a scaled fullscreen, a Space change), fitted
 /// and centred over black; input is mapped back through it.
 ///
-/// docs/modules/wine.md § "The host's windows"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows"
 public final class WineHostedView: NSView {
   weak var programWindow: WineProgramWindow?
   let canvas = CALayer()
@@ -62,7 +62,7 @@ public final class WineHostedView: NSView {
   /// Places the canvas: at the program's size from the top left when that's the window's,
   /// otherwise the picture fitted and centred.
   ///
-  /// docs/modules/wine.md § "Fullscreen Spaces" - scaled, and during a Space change
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Fullscreen Spaces" - scaled, and during a Space change
   func layoutPicture() {
     guard let window = programWindow else { return }
     let content = bounds.size

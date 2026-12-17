@@ -5,7 +5,7 @@ import Testing
 
 /// Which programs' windows go to a host, chosen through `WineKit` by a caller using
 /// `WineHostKit`.
-/// @see docs/modules/wine.md § "The service" - which programs go to the host
+/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - which programs go to the host
 @Suite struct HostWindowsTests {
   @Test func oneProgramsWindowsGoToTheHostThroughItsAppDefaults() async throws {
     let app = try LaunchedApp()

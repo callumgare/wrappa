@@ -1,5 +1,5 @@
 // The test host app: runs one Wine program with its windows shown as this app's own,
-// through WineHostKit (docs/modules/wine.md § "A program's windows in the app's own").
+// through WineHostKit (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own").
 //
 // Environment: WINE_FOLDER, an unpacked wine-mac-builds archive (holding bin/wine);
 // WINE_PREFIX, the prefix's folder (made if missing); WINE_PROGRAM, what to run

@@ -7,7 +7,7 @@ import WineHostProtocol
 /// left of the primary display, y up. The host's space starts at the screen's top, with no
 /// strip hidden above a notch.
 ///
-/// docs/modules/wine.md § "What the host leaves to its caller" - the notch strip
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "What the host leaves to its caller" - the notch strip
 @MainActor
 enum WineHostSpace {
   /// The primary display's height, which flips one space into the other.
@@ -30,7 +30,7 @@ enum WineHostSpace {
   /// `displays_get`'s answer: the Mac's displays in the protocol's space, the primary first
   /// at the origin, each one's work area its part outside the menu bar and the Dock.
   ///
-  /// docs/modules/wine.md § "The host's windows" - the displays
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - the displays
   static func displays() -> wmh_reply_displays {
     var reply = wmh_reply_displays()
     let screens = Array(NSScreen.screens.prefix(Int(WMH_DISPLAYS_MAX)))

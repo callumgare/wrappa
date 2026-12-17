@@ -3,7 +3,7 @@ import WineHostProtocol
 
 // Typing through an input method: the driver hands the host each key while the program has
 // an IME open (`ime_key`), and the host's text input client gives it to the input method,
-// recording what it composed or committed (docs/modules/wine.md § "Input methods").
+// recording what it composed or committed (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Input methods").
 extension WineHostedView: @MainActor NSTextInputClient {
   /// Hands one key to the input method, as the plain driver drives its own: the key-down
   /// event made from a CGEvent, given to the input context; what the input method called

@@ -61,7 +61,7 @@ docs under `docs/` (though some of those are also published; see
 | Layer | Tool | Where its source lives |
 | --- | --- | --- |
 | Swift API reference | **DocC**, from `///` comments | the Swift sources |
-| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s) | `Sources/<Target>/<Target>.docc/` |
+| Package system/component docs | **DocC articles** in each library target's `.docc` catalog: *Architecture*, *The build pipeline*, *Integrating wrappa into an app* (all three in `Wrappa`'s); *A program's windows in the app's own* (`WineHostKit`'s); *A caller's own launcher* (`WineKit`'s) | `Sources/<Target>/<Target>.docc/` |
 | CLI reference | **`wrappa --experimental-dump-help` → `gen-cli-docs`**, a small Swift executable in the `cli/` package (`cli/Tools/gen-cli-docs/`) that writes one Markdown page per command into the website at build time. Man pages from **`generate-manual`** for releases. | ArgumentParser definitions in `cli/` |
 | Wrapp reference, runtime, principles | **Hand-written Markdown** in `docs/`, the single source, published by the site as is | `docs/*.md` |
 | Website | **Astro Starlight**, with the DocC static output published under `/api/` and linked from the sidebar | `website/` |
@@ -120,7 +120,11 @@ and any failure fails the pull request:
   compares its scopes with those spans, and builds the VS Code extension.
 - **Citations**: tests cite the doc section that states the requirement
   (`AGENTS.md § "Citing the documentation"`), so changing a stated behaviour
-  shows which tests depend on it.
+  shows which tests depend on it. A library's contract that only a caller of
+  its Swift API needs (host mode's, a caller's own launcher's) is a DocC
+  article, cited the same way (`Sources/<Target>/<Target>.docc/<Article>.md
+  § "<heading>"`); its citations of `docs/` are checked too. A doc's link to
+  such an article is, on the site, a link to its page under `/api/`.
 - **The site's pages and links**: `Scripts/build-website` ends by checking
   that every published doc has its page, that the CLI reference, the API
   reference (every public product) and the search index are there, and that

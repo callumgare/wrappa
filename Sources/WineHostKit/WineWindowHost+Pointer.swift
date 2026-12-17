@@ -4,7 +4,7 @@ import IOSurface
 import WineHostProtocol
 
 // The pointer: where it's held and which cursor shows, decided at every move and every
-// change of key, Space, activation, clip or cursor (docs/modules/wine.md § "The pointer").
+// change of key, Space, activation, clip or cursor (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The pointer").
 extension WineWindowHost {
   /// Decides the pointer now.
   func decidePointer() {
@@ -116,7 +116,7 @@ extension WineWindowHost {
   /// `NSCursor` answers as a class method taking nothing and returning an object, and kept
   /// only when that's an `NSCursor`.
   ///
-  /// docs/modules/wine.md § "The pointer" - a system cursor the driver names
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The pointer" - a system cursor the driver names
   static func systemCursor(named name: String) -> NSCursor {
     let identifier = name.unicodeScalars.allSatisfy {
       $0.isASCII && (CharacterSet.alphanumerics.contains($0) || $0 == "_")

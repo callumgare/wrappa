@@ -1,6 +1,7 @@
 import Foundation
 
-/// Citations of the docs, `docs/<file>.md § "<heading>"`, and whether each resolves.
+/// Citations of the docs, `docs/<file>.md § "<heading>"` (or a DocC article,
+/// `Sources/<Target>/<Target>.docc/<Article>.md § "<heading>"`), and whether each resolves.
 ///
 /// See AGENTS.md § "Citing the documentation".
 public enum Citations {
@@ -54,7 +55,7 @@ public enum Citations {
         .map(String.init) ?? ""
       // A placeholder such as `docs/<file>.md` describes the form; it cites nothing.
       if docWord.hasSuffix(".md") && !docWord.contains("<") {
-        if docWord.hasPrefix("docs/") || docWord == "AGENTS.md" {
+        if docWord.hasPrefix("docs/") || docWord == "AGENTS.md" || isDocCArticle(docWord) {
           citations.append(Citation(doc: docWord, heading: heading, location: location))
         } else {
           // A doc named without its path from the repository's root (`cli.md § "…"`)
@@ -66,6 +67,13 @@ public enum Citations {
       rest = afterQuote[afterQuote.index(after: close)...]
     }
     return (citations, malformed)
+  }
+
+  /// Whether a path is an article in a target's DocC catalog
+  /// (`Sources/WineHostKit/WineHostKit.docc/HostMode.md`).
+  static func isDocCArticle(_ path: String) -> Bool {
+    let parts = path.split(separator: "/")
+    return parts.count == 4 && parts[0] == "Sources" && parts[2] == "\(parts[1]).docc"
   }
 
   /// The citations in a file's text.

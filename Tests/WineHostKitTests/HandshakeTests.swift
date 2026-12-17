@@ -5,7 +5,7 @@ import WineHostProtocol
 @testable import WineHostKit
 
 /// The service Wine's Mac driver connects to, against a fake driver over Mach ports.
-/// @see docs/modules/wine.md § "The service"
+/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service"
 @MainActor @Suite struct HandshakeTests {
   @Test func aProcessOfTheWineFolderIsTakenWithThePortsAndFeaturesAgreed() async throws {
     let service = try WineHostService(
@@ -55,7 +55,7 @@ import WineHostProtocol
     #expect(reply.protocol_version == 0)
   }
 
-  /// @see docs/modules/wine.md § "The service" - the environment
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - the environment
   @Test func wineIsGivenTheServicesNameAndTheAppsProcessID() throws {
     let name = uniqueServiceName()
     let service = try WineHostService(name: name, wineFolder: FakeDriver.runnerFolder)
@@ -107,7 +107,7 @@ import WineHostProtocol
     #expect(host.disconnections.first === host.connections.first)
   }
 
-  /// @see docs/modules/wine.md § "The service" - released without stopping
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - released without stopping
   @Test func aServiceReleasedWithoutStoppingEndsItsConnections() async throws {
     var service: WineHostService? = try WineHostService(
       name: uniqueServiceName(), wineFolder: FakeDriver.runnerFolder)

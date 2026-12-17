@@ -6,7 +6,7 @@ import Testing
 @_spi(Testing) @testable import WineKit
 
 /// What a caller's own launcher does through `WineKit` alone, beyond what the module's
-/// launch half uses (docs/modules/wine.md § "A caller's own launcher").
+/// launch half uses (Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher").
 @Suite struct CallerLauncherTests {
   /// @see docs/modules/wine.md § "Running programs" - the launch options, exactly
   @Test func theRunnersLaunchOptionsAreReadAsValues() throws {
@@ -121,7 +121,7 @@ import Testing
     Int(try String(contentsOf: prefix.appending(path: "\(name).txt"), encoding: .utf8)) ?? 0
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - Windows processes found by their exe's name
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - Windows processes found by their exe's name
   @Test func aWindowsProcessIsFoundByItsExesName() throws {
     let wine = try FakeWine()
     let pid = try wine.startProgram(#"C:\Games\Drift\GAME.exe"#)
@@ -131,7 +131,7 @@ import Testing
     #expect(WineProcesses(wine.installation).named("missing.exe").isEmpty)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - a program's output, streamed as it runs
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - a program's output, streamed as it runs
   @Test func aProgramsOutputIsStreamedAsItRuns() async throws {
     let folder = try TemporaryFolder()
     let output = folder.url.appending(path: "out.log")
@@ -159,7 +159,7 @@ import Testing
     #expect(await run.wait() == 0)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - accessories
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - accessories
   @Test func programsKeptAsAccessoriesHaveItInTheRegistry() async throws {
     let app = try LaunchedApp()
     try Self.giveRecord(app, has: [.activationPolicy])
@@ -176,7 +176,7 @@ import Testing
     try await session.close(server: app.server(session), log: app.log)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - accessories
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - accessories
   @Test func accessoriesAreRefusedWithoutActivationPolicy() async throws {
     let app = try LaunchedApp()
     let session = try app.session()
@@ -187,7 +187,7 @@ import Testing
 
   /// Links and layers given in code: a store linked at a Windows path, what a program
   /// writes there collected, and a registry layer composed then split.
-  /// @see docs/modules/wine.md § "A caller's own launcher" - links and registry layers given in code
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - links and registry layers given in code
   @Test func linksAndLayersAreGivenInCode() async throws {
     let app = try LaunchedApp()
     let session = try app.session()
@@ -209,7 +209,7 @@ import Testing
     try await session.close(server: app.server(session), log: app.log)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - a link from a store's folder inside the app is refused
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - a link from a store's folder inside the app is refused
   @Test func aLinkFromAStoreInsideTheAppIsRefused() async throws {
     let app = try LaunchedApp()
     let session = try app.session()

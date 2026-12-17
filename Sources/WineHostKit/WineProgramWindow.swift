@@ -6,7 +6,7 @@ import WineHostProtocol
 /// AppKit never places it: a frame the driver sets is taken as it is. Its minimise, zoom
 /// and close ask the program, which answers with its window state.
 ///
-/// docs/modules/wine.md § "The host's windows"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows"
 public final class WineProgramWindow: NSWindow {
   /// The program's process.
   public let connection: WineHostConnection
@@ -81,7 +81,7 @@ public final class WineProgramWindow: NSWindow {
   /// the program lacks greyed; the person may resize it only when the program lets them (a
   /// sizing border, or a maximise box), as the plain driver decides.
   ///
-  /// docs/modules/wine.md § "The host's windows" - resizable only when the program says
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - resizable only when the program says
   static func styleMask(_ features: UInt32) -> NSWindow.StyleMask {
     guard features & WMH_WF_TITLE_BAR != 0 else { return [.borderless] }
     let resizable = features & (WMH_WF_RESIZABLE | WMH_WF_MAXIMIZE_BUTTON) != 0
@@ -125,7 +125,7 @@ public final class WineProgramWindow: NSWindow {
   /// Whether the person may put it in a fullscreen Space: a window with a title bar the
   /// program doesn't own, not maximised or disabled.
   ///
-  /// docs/modules/wine.md § "Fullscreen Spaces"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Fullscreen Spaces"
   var offersSpace: Bool {
     isTitled && owner == 0 && !isMaximized && !isDisabled
   }

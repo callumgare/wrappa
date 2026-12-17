@@ -11,7 +11,7 @@ import IOSurface
 /// questions (`resize_size_reply`, `drag_done`) never come here: the connection keeps them
 /// where a wait on the main thread can read them (``WineHostConnection/answer(to:within:)``).
 ///
-/// docs/modules/wine.md § "A program's windows in the app's own"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
 public enum WineDriverMessage: @unchecked Sendable {
   case windowCreate(wmh_window_create)
   case windowDestroy(wmh_window_ref)

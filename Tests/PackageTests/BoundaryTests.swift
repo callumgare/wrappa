@@ -266,7 +266,7 @@ import WrappaTestSupport
   /// The test that plays a caller's own launcher reaches Wine through the libraries a
   /// caller has, never wrappa's own launch: it imports nothing of `WrappaLaunch`, and names
   /// none of its types.
-  /// @see docs/modules/wine.md § "A caller's own launcher" - through `WineKit`
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - through `WineKit`
   @Test func theOwnLauncherTestUsesNothingOfWrappaLaunch() throws {
     let package = try Self.package.get()
     let test = Repo.root.appending(path: "Tests/WrappaTests/OwnLauncherTests.swift")

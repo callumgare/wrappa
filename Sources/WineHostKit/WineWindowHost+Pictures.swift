@@ -4,7 +4,7 @@ import QuartzCore
 import WineHostProtocol
 
 // What a program draws: its windows' GDI surfaces, its OpenGL views' surfaces, and its
-// Metal views' layer trees (docs/modules/wine.md § "The host's windows", § "Metal views").
+// Metal views' layer trees (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows", § "Metal views").
 extension WineWindowHost {
   /// Handles a picture message; whether it was one.
   func handlePicture(_ message: WineDriverMessage, _ state: ConnectionState) -> Bool {
@@ -143,7 +143,7 @@ extension WineWindowHost {
   /// process exports, shown with a `CALayerHost` as the view's one sublayer, its origin
   /// its top left and its bounds the view's size; context 0 ends it.
   ///
-  /// docs/modules/wine.md § "Metal views"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Metal views"
   private func showLayerTree(_ given: wmh_view_layer, _ state: ConnectionState) {
     guard let view = state.views[given.view] else { return }
     CATransaction.begin()

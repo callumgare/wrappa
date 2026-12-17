@@ -6,7 +6,7 @@ import WineHostProtocol
 
 /// What a driver in another process can make the host hold or let go of: its rights are
 /// checked here, in the host's own rights space.
-/// @see docs/modules/wine.md § "The service"
+/// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service"
 @MainActor @Suite struct RightsTests {
   let service: WineHostService
   let host = RecordingHost()
@@ -89,7 +89,7 @@ import WineHostProtocol
       })
   }
 
-  /// @see docs/modules/wine.md § "The service" - who may connect
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - who may connect
   @Test func anOutsideProcessIsKnownByItsAuditToken() async throws {
     defer { service.stop() }
     let (driver, connection) = try await connected()
@@ -97,7 +97,7 @@ import WineHostProtocol
     #expect(connection.exeName == "Outside.exe")
   }
 
-  /// @see docs/modules/wine.md § "The service" - who may connect
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - who may connect
   @Test func anOutsideProcessOutsideTheWineFolderIsRefused() async throws {
     let elsewhere = try WineHostService(
       name: uniqueServiceName(),
@@ -110,7 +110,7 @@ import WineHostProtocol
     #expect(other.connections.isEmpty)
   }
 
-  /// @see docs/modules/wine.md § "The service" - one connection for each process
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - one connection for each process
   @Test func aSecondHelloFromAConnectedProcessIsRefused() async throws {
     defer { service.stop() }
     let (driver, _) = try await connected()
@@ -119,7 +119,7 @@ import WineHostProtocol
     #expect(host.connections.count == 1)
   }
 
-  /// @see docs/modules/wine.md § "The service" - stopping
+  /// @see Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - stopping
   @Test func stoppingEndsEveryConnection() async throws {
     let (first, _) = try await connected()
     let (second, _) = try await connected()

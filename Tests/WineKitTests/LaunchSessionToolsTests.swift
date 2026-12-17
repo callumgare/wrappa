@@ -105,7 +105,7 @@ struct ToolsApp {
     #expect(missing?.description.contains("feed") == true)
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - finding a shadow
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - finding a shadow
   @Test func theShadowIsFoundByTheImagesHashInTheStoreGiven() throws {
     let app = try ToolsApp()
     let prefix = try app.prefix

@@ -5,7 +5,7 @@ import Synchronization
 /// A program a caller started (``WinePrograms/start(_:options:accessory:)-(String,_,_)``):
 /// its process, its output as it comes, and its end.
 ///
-/// docs/modules/wine.md § "A caller's own launcher" - a program's output and errors are streamed
+/// Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - a program's output and errors are streamed
 public final class WineRun: Sendable {
   /// The program, `bin/wine` running it.
   public let program: any RunningWineProgram

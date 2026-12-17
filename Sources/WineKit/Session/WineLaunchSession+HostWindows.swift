@@ -1,7 +1,7 @@
 import Foundation
 
 // Which programs' windows go to a host, for a caller's own launcher using `WineHostKit`
-// (docs/modules/wine.md § "A program's windows in the app's own").
+// (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own").
 extension WineLaunchSession {
   /// Sets the prefix's `HostWindows` (`y` or `n`): with `programs` nil, every program's
   /// (`HKCU\Software\Wine\Mac Driver`), else each exe's alone
@@ -10,7 +10,7 @@ extension WineLaunchSession {
   /// host; one whose host isn't listening is the plain driver. Kept in the shadow, as any
   /// write to the prefix's registry is. Refused without `app-embedded`, and while Wine runs.
   ///
-  /// docs/modules/wine.md § "A program's windows in the app's own" - the wiring
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own" - the wiring
   public func sendWindowsToHost(_ on: Bool = true, programs: [String]? = nil) throws {
     guard installation.features.contains(.appEmbedded) else {
       throw WineError(

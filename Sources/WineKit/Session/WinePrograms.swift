@@ -20,7 +20,7 @@ import Foundation
 /// The wine module runs its own `RUN`s through the step, so the launch finds them as the
 /// step's, but works out their environment and their server here.
 ///
-/// docs/modules/wine.md § "A caller's own launcher"
+/// Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher"
 public struct WinePrograms: Sendable {
   /// The session the programs run in, open.
   public var session: WineLaunchSession

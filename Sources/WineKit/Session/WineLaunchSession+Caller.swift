@@ -3,7 +3,7 @@ import Foundation
 
 // What the wine module's launch half and a caller's own launcher both do with a session:
 // opening and closing it, watching Wine's saves, and placing links, registry layers and
-// accessories in code (docs/modules/wine.md § "A caller's own launcher").
+// accessories in code (Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher").
 extension WineLaunchSession {
   /// The session for an app at `app`, its place found by the app's bundle id under
   /// `caches`, wrappa's caches folder; `prefixData` and `temp` are the `prefix-data` and
@@ -169,7 +169,7 @@ extension WineLaunchSession {
   /// `ActivationPolicy` set to `accessory` in the prefix's registry, which a version with
   /// `activation-policy` reads; refused without it, and while Wine runs.
   ///
-  /// docs/modules/wine.md § "A caller's own launcher" - accessories
+  /// Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - accessories
   public func keepAsAccessories(_ names: [String]) throws {
     guard installation.features.contains(.activationPolicy) else {
       throw WineError(

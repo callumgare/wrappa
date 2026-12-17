@@ -76,7 +76,7 @@ final class WineWindowDelegate: NSObject, NSWindowDelegate {
 }
 
 // Fullscreen Spaces, and a display unplugged
-// (docs/modules/wine.md § "Fullscreen Spaces", § "A display unplugged").
+// (Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Fullscreen Spaces", § "A display unplugged").
 extension WineWindowHost {
   /// A move or resize AppKit made: sent to the program, unless it's a frame the program
   /// set, a Space's, or the move into or out of one, which isn't the person resizing it.
@@ -153,7 +153,7 @@ extension WineWindowHost {
   /// Takes a window that covers the screen into a Space once it's drawn in, and out once it
   /// no longer covers it and has drawn again (or half a second has passed).
   ///
-  /// docs/modules/wine.md § "Fullscreen Spaces" - a program that makes itself fullscreen
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Fullscreen Spaces" - a program that makes itself fullscreen
   func considerCovering(_ window: WineProgramWindow) {
     guard takesCoveringWindowsToSpaces else { return updatePresentation() }
     if !window.inSpace, window.transitionStarted == nil, covers(window), window.lastDrawn != nil {
@@ -197,7 +197,7 @@ extension WineWindowHost {
   /// fullscreen where macOS moved it, its program's later frames scaled into it; AppKit's
   /// stale overlay is ordered out; a refitted Space tells Wine its new frame.
   ///
-  /// docs/modules/wine.md § "A display unplugged"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A display unplugged"
   func displaysChanged() {
     for state in states.values where state.askedForDisplays {
       if let sent = event(WMH_EV_DISPLAYS_CHANGED, for: nil) { state.connection.send(sent) }

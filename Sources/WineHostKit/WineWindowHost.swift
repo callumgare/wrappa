@@ -18,7 +18,7 @@ import WineHostProtocol
 /// zooming and fullscreen in a Space, files dragged onto a window, typing through an input
 /// method, the keyboard's layout changing, and quitting.
 ///
-/// docs/modules/wine.md § "The host's windows"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows"
 @MainActor
 public final class WineWindowHost: WineHostDelegate {
   /// The service Wine connects to; the host starts it.
@@ -28,13 +28,13 @@ public final class WineWindowHost: WineHostDelegate {
   /// Asked when the person closes a program's window that isn't a dialog (its red button,
   /// ⌘W); nil closes it at once, as Windows would. ``askToQuit(_:name:)`` asks first.
   ///
-  /// docs/modules/wine.md § "The close button"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The close button"
   public var onCloseRequested: ((WineProgramWindow) -> Void)?
   /// Whether a program that makes itself fullscreen (an unowned window without a title bar
   /// covering the main screen) goes into a fullscreen Space; otherwise the menu bar and
   /// the Dock are hidden while it's shown and the app is active.
   ///
-  /// docs/modules/wine.md § "Fullscreen Spaces"
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Fullscreen Spaces"
   public var takesCoveringWindowsToSpaces = true
   /// Called with each window as it's first shown.
   public var onWindowShown: ((WineProgramWindow) -> Void)?
@@ -190,7 +190,7 @@ public final class WineWindowHost: WineHostDelegate {
   /// Asks every program to quit, as the person's Quit does, with Wine's quit request
   /// (`APP_QUIT_REQUESTED`), which a program answers as it would on Windows.
   ///
-  /// docs/modules/wine.md § "The host's windows" - quitting
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - quitting
   public func requestQuit() {
     for state in states.values {
       guard var sent = event(WMH_EV_APP_QUIT_REQUESTED, for: nil) else { continue }
@@ -239,7 +239,7 @@ public final class WineWindowHost: WineHostDelegate {
 
   /// The input source changed: macOS's own notice doesn't reach the driver in host mode.
   ///
-  /// docs/modules/wine.md § "Input methods" - the keyboard's layout changing
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Input methods" - the keyboard's layout changing
   private func keyboardChanged() {
     for state in states.values {
       if let sent = event(WMH_EV_KEYBOARD_CHANGED, for: nil) { state.connection.send(sent) }

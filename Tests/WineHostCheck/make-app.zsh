@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds the test host app, WineHostCheck.app, into the folder given (default: .build/app):
 # the package's executable in a bundle Launch Services can open (input methods need that:
-# docs/modules/wine.md § "Input methods"). Developer tools are needed here, never in the app.
+# Sources/WineHostKit/WineHostKit.docc/HostMode.md § "Input methods"). Developer tools are needed here, never in the app.
 set -euo pipefail
 cd "${0:A:h}"
 out=${1:-.build/app}

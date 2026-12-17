@@ -96,6 +96,9 @@ function rewrite(target, from, pages) {
     const title = anchor && anchor === pages.get(resolved);
     return pageURL(resolved) + (anchor && !title ? '#' + anchor : '');
   }
+  // An article in a target's DocC catalog is a page of the API reference, under /api/.
+  const article = resolved.match(/^\.\.\/Sources\/([^/]+)\/\1\.docc\/([^/]+)\.md$/);
+  if (article) return `/api/documentation/${article[1].toLowerCase()}/${article[2].toLowerCase()}`;
   if (!repoURL) return null;
   const inRepo = path.posix.normalize(path.posix.join('docs', resolved));
   if (inRepo.startsWith('../')) return null;

@@ -7,7 +7,7 @@ import WineHostProtocol
 /// Sending is safe from any thread. Window, view and surface ids are this connection's
 /// own, as the protocol has them.
 ///
-/// docs/modules/wine.md § "A program's windows in the app's own"
+/// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "A program's windows in the app's own"
 public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// The Wine process, as its audit token gave it.
   public let processIdentifier: pid_t
@@ -131,7 +131,7 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// from the main thread, in milliseconds: one the driver isn't reading is dropped
   /// rather than stall the app's every window.
   ///
-  /// docs/modules/wine.md § "The service" - a full queue
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The service" - a full queue
   static let mainThreadSendTimeout: UInt32 = 10
 
   // MARK: The driver's answers
@@ -167,7 +167,7 @@ public final class WineHostConnection: @unchecked Sendable, Hashable {
   /// queue, and so the driver's other messages, wait until it ends. The answer is read
   /// where the receiving queue put it.
   ///
-  /// docs/modules/wine.md § "The host's windows" - a drag onto a window
+  /// Sources/WineHostKit/WineHostKit.docc/HostMode.md § "The host's windows" - a drag onto a window
   public func answer(to serial: UInt32, within limit: Duration) -> Answer? {
     defer { stopWaiting(for: serial) }
     let deadline = ContinuousClock.now + limit

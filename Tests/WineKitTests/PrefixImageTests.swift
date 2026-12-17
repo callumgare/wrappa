@@ -166,7 +166,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
     #expect(place.appLink.path(percentEncoded: false).hasSuffix("/wine/com.example.drift/app"))
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - with no caches folder given, it's found from `HOME`
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - with no caches folder given, it's found from `HOME`
   @Test func defaultsToWrappasCachesFolderInHOME() throws {
     let place = try WineLaunchPlace(
       appID: "com.example.drift", environment: ["HOME": "/Users/someone-else"])
@@ -175,7 +175,7 @@ private func makePrefix(in sharedSupport: URL, home: String) throws -> URL {
         == "/Users/someone-else/Library/Caches/wrappa/wine/com.example.drift/")
   }
 
-  /// @see docs/modules/wine.md § "A caller's own launcher" - a `HOME` that's missing or relative is refused
+  /// @see Sources/WineKit/WineKit.docc/OwnLauncher.md § "A caller's own launcher" - a `HOME` that's missing or relative is refused
   @Test(arguments: [[:], ["HOME": ""], ["HOME": "relative/home"]])
   func aMissingOrRelativeHOMEIsRefused(_ environment: [String: String]) {
     #expect(throws: WineError.self) {

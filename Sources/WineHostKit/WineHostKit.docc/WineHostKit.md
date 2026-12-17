@@ -11,3 +11,9 @@ protocol's C header comes with it, as the module `WineHostProtocol`, whose
 structs its messages carry.
 
 The `wine` core module never links it: a caller's own launcher does.
+
+## Topics
+
+### Essentials
+
+- <doc:HostMode>
