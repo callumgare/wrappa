@@ -16,7 +16,7 @@ import Testing
 
   /// @see docs/cli.md § "wrappa hash"
   @Test(arguments: cases)
-  func printsTheChecksum(name: String) throws {
+  func printsTheChecksum(name: String) async throws {
     let folder = Self.fixtures.appending(path: name)
     let root = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-cli-hash-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -26,7 +26,7 @@ import Testing
       try JSONSerialization.jsonObject(
         with: Data(contentsOf: folder.appending(path: "case.json"))) as? [String: Any]
     let path = try #require(info?["path"] as? String)
-    let ran = try runWrappa(["hash", path], in: root)
+    let ran = try await runWrappa(["hash", path], in: root)
     #expect(ran.status == 0, "\(ran.errorOutput)")
     #expect(
       ran.output
@@ -34,8 +34,8 @@ import Testing
   }
 
   /// @see docs/cli.md § "wrappa hash" - it exits non-zero if it can't read all of it.
-  @Test func failsForAPathThatIsntThere() throws {
-    let ran = try runWrappa(["hash", "/nonexistent/wrappa-hash"], in: nil)
+  @Test func failsForAPathThatIsntThere() async throws {
+    let ran = try await runWrappa(["hash", "/nonexistent/wrappa-hash"], in: nil)
     #expect(ran.status == 1)
     #expect(ran.errorOutput.hasPrefix("error: "))
   }

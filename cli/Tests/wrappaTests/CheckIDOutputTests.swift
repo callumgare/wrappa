@@ -30,45 +30,45 @@ private func appFolder(_ text: String) throws -> URL {
         == "app.wap:4: warning: careful")
   }
 
-  @Test func lintPrintsAnErrorsID() throws {
+  @Test func lintPrintsAnErrorsID() async throws {
     let folder = try appFolder("CMD x\n")
     defer { removeFolder(folder) }
-    let ran = try runWrappa(["lint", "app.wap"], in: folder)
+    let ran = try await runWrappa(["lint", "app.wap"], in: folder)
     #expect(ran.status == 1)
     #expect(
       ran.errorOutput == "app.wap:1:1: error[unknown-instruction]: CMD isn't an instruction "
         + "wrappa knows\n")
   }
 
-  @Test func lintPrintsAWarningsID() throws {
+  @Test func lintPrintsAWarningsID() async throws {
     let folder = try appFolder("STAGE GAME\n  LAUNCH /usr/bin/true\nEND\n")
     defer { removeFolder(folder) }
-    let ran = try runWrappa(["lint", "app.wap", "--target", "GAME"], in: folder)
+    let ran = try await runWrappa(["lint", "app.wap", "--target", "GAME"], in: folder)
     #expect(ran.status == 0)
     #expect(ran.errorOutput.contains("app.wap:1:7: warning[uppercase-name]: "))
   }
 
-  @Test func planPrintsAProblemsID() throws {
+  @Test func planPrintsAProblemsID() async throws {
     let folder = try appFolder("CMD x\n")
     defer { removeFolder(folder) }
-    let ran = try runWrappa(["plan", "app.wap"], in: folder)
+    let ran = try await runWrappa(["plan", "app.wap"], in: folder)
     #expect(ran.status == 1)
     #expect(ran.errorOutput.hasPrefix("app.wap:1:1: error[unknown-instruction]: "))
   }
 
   /// @see docs/check-ids.md § "`no-app-id`"
   /// @see docs/wrapp/instructions.md § "APP" - with neither, the build fails
-  @Test func noAppIDIsReportedByBuildAloneWithItsID() throws {
+  @Test func noAppIDIsReportedByBuildAloneWithItsID() async throws {
     let folder = try appFolder("RUN mkdir -p Resources\nLAUNCH MacOS/stay-awake\n")
     defer { removeFolder(folder) }
     // lint and plan don't report it: a plan shows its id as null, and the build fails on it.
-    #expect(try runWrappa(["lint", "app.wap"], in: folder).status == 0)
-    let plan = try runWrappa(["plan", "app.wap", "--format", "json"], in: folder)
+    #expect(try await runWrappa(["lint", "app.wap"], in: folder).status == 0)
+    let plan = try await runWrappa(["plan", "app.wap", "--format", "json"], in: folder)
     #expect(plan.status == 0)
     let json = try JSONSerialization.jsonObject(with: Data(plan.output.utf8)) as? [String: Any]
     let app = json?["app"] as? [String: Any]
     #expect(app?["id"] is NSNull)
-    let built = try runWrappa(
+    let built = try await runWrappa(
       ["build", "app.wap", "--out", "Stay Awake.app", "--progress", "plain"], in: folder)
     #expect(built.status == 1)
     #expect(
@@ -82,11 +82,11 @@ private func appFolder(_ text: String) throws -> URL {
   /// @see docs/check-ids.md § "`reserved-app-id`"
   /// @see docs/wrapp/instructions.md § "APP" - `wrappa` isn't an app's id, in any case,
   /// the caller's included: a build fails before its first step.
-  @Test func theCallersIDWrappaIsRefusedBeforeTheFirstStep() throws {
+  @Test func theCallersIDWrappaIsRefusedBeforeTheFirstStep() async throws {
     let folder = try appFolder(
       "APP --default-id=com.example.stay-awake\nRUN /usr/bin/true\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
-    let built = try runWrappa(
+    let built = try await runWrappa(
       ["build", "app.wap", "--app-id", "Wrappa", "--out", "Stay Awake.app", "--progress", "plain"],
       in: folder)
     #expect(built.status == 1)
@@ -99,11 +99,11 @@ private func appFolder(_ text: String) throws -> URL {
   }
 
   /// A failure that isn't a problem in a `.wap` file has no id.
-  @Test func aFailedStepHasNoID() throws {
+  @Test func aFailedStepHasNoID() async throws {
     let folder = try appFolder(
       "APP --default-id=com.example.fails\nRUN /usr/bin/false\nLAUNCH MacOS/x\n")
     defer { removeFolder(folder) }
-    let ran = try runWrappa(
+    let ran = try await runWrappa(
       ["build", "app.wap", "--out", "Fails.app", "--progress", "quiet"], in: folder)
     #expect(ran.status == 1)
     #expect(ran.errorOutput == "error: #1 [1/1] RUN failed: exited with status 1\n")

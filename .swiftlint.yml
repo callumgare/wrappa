@@ -58,3 +58,17 @@ large_tuple:
   warning: 3
 nesting:
   type_level: 2
+
+custom_rules:
+  # A test that blocks its thread holds one of Swift Testing's few cooperative-pool
+  # threads (three on CI's runners), starving the tests beside it of time: tests wait with
+  # WrappaTestSupport's waitForExit and runProgram, or Task.sleep. The separate programs
+  # tests start (handlers, the check app) are excluded: they aren't run in the pool.
+  tests_never_block_a_thread:
+    name: "A test never blocks its thread"
+    regex: '\b(usleep|waitUntilExit|readDataToEndOfFile)\s*\(|\bThread\.sleep\b'
+    match_kinds: [identifier]
+    included: ['/Tests/']
+    excluded: ['/Tests/(WrappaTestHandler|WrappaTestcoreHandlers|WineHostCheck)/']
+    message: "Wait with waitForExit, runProgram or Task.sleep: a blocked thread is one of the cooperative pool's few"
+    severity: error

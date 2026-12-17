@@ -16,22 +16,43 @@ private let docsFolder =
   .deletingLastPathComponent()
   .appending(path: "docs")
 
-/// What the built `wrappa --experimental-dump-help` prints.
-func dumpHelp() throws -> Data {
+/// What the built `wrappa --experimental-dump-help` prints, run once for every test.
+let dumpedHelp = Task { try await dumpHelp() }
+
+private func dumpHelp() async throws -> Data {
   let binary = Bundle(for: BundleMarker.self).bundleURL
     .deletingLastPathComponent().appending(path: "wrappa")
-  try #require(FileManager.default.isExecutableFile(atPath: binary.path(percentEncoded: false)))
+  guard FileManager.default.isExecutableFile(atPath: binary.path(percentEncoded: false)) else {
+    throw DumpHelpFailed(reason: "no built wrappa at \(binary.path(percentEncoded: false))")
+  }
+  // Output goes to a file rather than a pipe, so a full pipe can never block it, and the
+  // wait sleeps between looks rather than holding one of the cooperative pool's threads.
+  let output = FileManager.default.temporaryDirectory
+    .appending(path: "wrappa-dump-help-\(UUID().uuidString)")
+  FileManager.default.createFile(atPath: output.path(percentEncoded: false), contents: nil)
+  defer { try? FileManager.default.removeItem(at: output) }
   let process = Process()
   process.executableURL = binary
   process.arguments = ["--experimental-dump-help"]
-  let output = Pipe()
-  process.standardOutput = output
+  process.standardOutput = try FileHandle(forWritingTo: output)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  let data = output.fileHandleForReading.readDataToEndOfFile()
-  process.waitUntilExit()
-  try #require(process.terminationStatus == 0)
-  return data
+  let deadline = ContinuousClock.now + .seconds(120)
+  while process.isRunning && ContinuousClock.now < deadline {
+    try await Task.sleep(for: .milliseconds(10))
+  }
+  if process.isRunning { kill(process.processIdentifier, SIGKILL) }
+  guard !process.isRunning, process.terminationStatus == 0 else {
+    throw DumpHelpFailed(reason: "it exited \(process.terminationStatus), or never ended")
+  }
+  return try Data(contentsOf: output)
+}
+
+/// Why `wrappa --experimental-dump-help` gave nothing: thrown, not recorded, as it runs
+/// once outside any one test.
+struct DumpHelpFailed: Error, CustomStringConvertible {
+  var reason: String
+  var description: String { "wrappa --experimental-dump-help failed: \(reason)" }
 }
 
 /// The CLI reference is generated from `--experimental-dump-help`, whose JSON is marked
@@ -94,8 +115,8 @@ func dumpHelp() throws -> Data {
 
   /// To update the snapshot after a deliberate change, run with
   /// `WRAPPA_UPDATE_SNAPSHOTS=1`, then read the difference before committing it.
-  @Test func theShapeIsTheSnapshot() throws {
-    let json = try JSONSerialization.jsonObject(with: try dumpHelp())
+  @Test func theShapeIsTheSnapshot() async throws {
+    let json = try JSONSerialization.jsonObject(with: try await dumpedHelp.value)
     let shape = try Self.text(Self.shape(json))
     let snapshot = testsFolder.appending(path: "dump-help-shape.json")
     if ProcessInfo.processInfo.environment["WRAPPA_UPDATE_SNAPSHOTS"] == "1" {
@@ -116,8 +137,8 @@ func dumpHelp() throws -> Data {
 ///
 /// @see docs/documentation-tooling.md § "Decision"
 @Suite struct PagesTests {
-  @Test func everyCommandGetsAPage() throws {
-    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+  @Test func everyCommandGetsAPage() async throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try await dumpedHelp.value)
     let pages = Pages(help: help, guide: "/cli/").pages()
     let names = pages.map(\.name)
     #expect(Set(names).count == names.count)
@@ -208,8 +229,8 @@ func dumpHelp() throws -> Data {
     .compactMap { $0.names?.first { $0.kind == .long }?.name }
   }
 
-  @Test func everyCommandAndOptionIsDocumented() throws {
-    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+  @Test func everyCommandAndOptionIsDocumented() async throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try await dumpedHelp.value)
     let sections = try Self.sections()
     // A group with no options of its own (`wrappa clean`) is documented by its commands'.
     for command in help.commands.dropFirst()
@@ -227,8 +248,8 @@ func dumpHelp() throws -> Data {
     }
   }
 
-  @Test func everyDocumentedCommandAndOptionIsTheCLIs() throws {
-    let help = try JSONDecoder().decode(DumpHelp.self, from: try dumpHelp())
+  @Test func everyDocumentedCommandAndOptionIsTheCLIs() async throws {
+    let help = try JSONDecoder().decode(DumpHelp.self, from: try await dumpedHelp.value)
     let commands = Dictionary(
       help.commands.map { ($0.path.joined(separator: " "), $0) },
       uniquingKeysWith: { one, _ in one })

@@ -19,12 +19,12 @@ struct Ran {
   var errorOutput: String
 }
 
-private func wrappa(_ arguments: String...) throws -> Ran {
-  try wrappa(arguments)
+private func wrappa(_ arguments: String...) async throws -> Ran {
+  try await wrappa(arguments)
 }
 
-private func wrappa(_ arguments: [String]) throws -> Ran {
-  try runWrappa(arguments, in: nil)
+private func wrappa(_ arguments: [String]) async throws -> Ran {
+  try await runWrappa(arguments, in: nil)
 }
 
 /// The environment the built `wrappa` runs in: this process's, with `WRAPPA_TEST_ROOT`
@@ -57,7 +57,7 @@ func removeFolder(_ folder: URL) {
 func runWrappa(
   _ arguments: [String], in workingFolder: URL?, root: URL? = nil, sandbox: String? = nil,
   environment: [String: String] = [:]
-) throws -> Ran {
+) async throws -> Ran {
   // Output goes to files rather than pipes, so a full pipe can never block the program.
   let folder = FileManager.default.temporaryDirectory
     .appending(path: "wrappa-cli-\(UUID().uuidString)", directoryHint: .isDirectory)
@@ -81,9 +81,9 @@ func runWrappa(
   process.standardError = try FileHandle(forWritingTo: errorFile)
   process.standardInput = FileHandle.nullDevice
   try process.run()
-  guard let status = waitForExit(process, timeout: .seconds(600)) else {
+  guard let status = await waitForExit(process, timeout: .seconds(600)) else {
     kill(process.processIdentifier, SIGKILL)
-    _ = waitForExit(process, timeout: .seconds(10))
+    _ = await waitForExit(process, timeout: .seconds(10))
     throw StillRunning(program: "wrappa \(arguments.joined(separator: " "))")
   }
   return Ran(
@@ -100,9 +100,10 @@ struct StillRunning: Error, CustomStringConvertible {
 
 /// Waits for a started process to end, for at most `timeout`, rather than with
 /// `Process.waitUntilExit()`, which has blocked for ever in a test after its process was
-/// reaped. Returns its termination status (`-1` when it ended without Foundation seeing
+/// reaped, and holds one of the cooperative pool's few threads while it waits: this one
+/// sleeps between looks, leaving the thread to other tests. Returns its termination status (`-1` when it ended without Foundation seeing
 /// it), or nil when it's still running at the deadline.
-func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
+func waitForExit(_ process: Process, timeout: Duration) async -> Int32? {
   let clock = ContinuousClock()
   let started = clock.now
   let pid = process.processIdentifier
@@ -119,7 +120,7 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
         return process.isRunning ? -1 : process.terminationStatus
       }
     }
-    usleep(5_000)
+    try? await Task.sleep(for: .milliseconds(5))
   }
   return nil
 }
@@ -135,8 +136,8 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
     ["build", "app.wap", "--out", "Drift.app", "--lock-wait", "soon"],
     ["build", "app.wap", "--out", "Drift.app", "--cache", "some"],
   ])
-  func aWrongCommandLineExits2(arguments: [String]) throws {
-    let ran = try wrappa(arguments)
+  func aWrongCommandLineExits2(arguments: [String]) async throws {
+    let ran = try await wrappa(arguments)
     #expect(ran.status == 2)
     #expect(ran.errorOutput.hasPrefix("error: "))
   }
@@ -157,14 +158,14 @@ func waitForExit(_ process: Process, timeout: Duration) -> Int32? {
     ["store", "remove", "com/example", "--shared"],
     ["store", "remove", ".hidden", "--shared"],
   ])
-  func aWrongStoreCommandLineExits2(arguments: [String]) throws {
-    let ran = try wrappa(arguments)
+  func aWrongStoreCommandLineExits2(arguments: [String]) async throws {
+    let ran = try await wrappa(arguments)
     #expect(ran.status == 2, "\(ran.errorOutput)")
     #expect(ran.errorOutput.hasPrefix("error: "))
   }
 
   @Test(arguments: [["--help"], ["lint", "--help"], ["module", "--help"]])
-  func helpSucceeds(arguments: [String]) throws {
-    #expect(try wrappa(arguments).status == 0)
+  func helpSucceeds(arguments: [String]) async throws {
+    #expect(try await wrappa(arguments).status == 0)
   }
 }

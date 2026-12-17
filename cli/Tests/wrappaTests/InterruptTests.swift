@@ -1,35 +1,54 @@
 import Foundation
 import Testing
 
-/// The pids of the processes whose command line holds `pattern`, by `pgrep -f`.
-private func processes(matching pattern: String) throws -> [Int32] {
-  let folder = FileManager.default.temporaryDirectory
-    .appending(path: "wrappa-pgrep-\(UUID().uuidString)")
-  FileManager.default.createFile(atPath: folder.path(percentEncoded: false), contents: nil)
-  defer { try? FileManager.default.removeItem(at: folder) }
-  let pgrep = Process()
-  pgrep.executableURL = URL(fileURLWithPath: "/usr/bin/pgrep")
-  pgrep.arguments = ["-f", pattern]
-  pgrep.standardOutput = try FileHandle(forWritingTo: folder)
-  pgrep.standardError = FileHandle.nullDevice
-  try pgrep.run()
-  guard waitForExit(pgrep, timeout: .seconds(30)) != nil else {
-    kill(pgrep.processIdentifier, SIGKILL)
-    throw StillRunning(program: "pgrep -f \(pattern)")
+/// The sleeps, other than in this process, with the argument `tag`, read in-process from
+/// the kernel: no `pgrep` is run, so it's quick enough for a `defer`, and the argument is
+/// matched whole (the shell that started the sleep has it only inside its command).
+private func sleeps(tagged tag: String) -> [pid_t] {
+  let count = proc_listallpids(nil, 0)
+  guard count > 0 else { return [] }
+  // Room for processes started since it was counted.
+  var pids = [pid_t](repeating: 0, count: Int(count) + 64)
+  let found = pids.withUnsafeMutableBytes { proc_listallpids($0.baseAddress, Int32($0.count)) }
+  guard found > 0 else { return [] }
+  return pids.prefix(Int(found)).filter { pid in
+    pid > 0 && pid != getpid() && (arguments(of: pid)?.contains(tag) ?? false)
   }
-  return String(decoding: try Data(contentsOf: folder), as: UTF8.self)
-    .split(separator: "\n").compactMap { Int32($0) }
 }
 
-/// Waits for `condition`, for at most `timeout`; whether it held.
-private func eventually(within timeout: Duration, _ condition: () throws -> Bool) rethrows -> Bool {
+/// A process's arguments, its program's name first, or nil when they can't be read (it's
+/// gone, or another user's).
+private func arguments(of pid: pid_t) -> [String]? {
+  var name: [Int32] = [CTL_KERN, KERN_PROCARGS2, pid]
+  var size = 0
+  guard sysctl(&name, 3, nil, &size, nil, 0) == 0, size > MemoryLayout<Int32>.size else {
+    return nil
+  }
+  var buffer = [UInt8](repeating: 0, count: size)
+  guard sysctl(&name, 3, &buffer, &size, nil, 0) == 0 else { return nil }
+  // argc, the executable's path, NULs padding it, then argc NUL-ended arguments.
+  let argc = buffer.withUnsafeBytes { $0.loadUnaligned(as: Int32.self) }
+  var index = MemoryLayout<Int32>.size
+  while index < size && buffer[index] != 0 { index += 1 }
+  while index < size && buffer[index] == 0 { index += 1 }
+  var result: [String] = []
+  while result.count < argc && index < size {
+    let end = buffer[index..<size].firstIndex(of: 0) ?? size
+    result.append(String(decoding: buffer[index..<end], as: UTF8.self))
+    index = end + 1
+  }
+  return result
+}
+
+/// Waits for `condition`, for at most `timeout`, sleeping between looks; whether it held.
+private func eventually(within timeout: Duration, _ condition: () -> Bool) async -> Bool {
   let clock = ContinuousClock()
   let started = clock.now
   while clock.now - started < timeout {
-    if try condition() { return true }
-    usleep(50_000)
+    if condition() { return true }
+    try? await Task.sleep(for: .milliseconds(50))
   }
-  return try condition()
+  return condition()
 }
 
 /// A signal during `wrappa build` cancels the build, which stops what it started, rather
@@ -37,7 +56,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
 /// @see docs/cli.md § "Stopping a build"
 @Suite struct InterruptTests {
   @Test(arguments: [(SIGINT, Int32(130)), (SIGTERM, Int32(143))])
-  func aSignalCancelsTheBuildAndStopsItsProcesses(signal: Int32, code: Int32) throws {
+  func aSignalCancelsTheBuildAndStopsItsProcesses(signal: Int32, code: Int32) async throws {
     let folder = FileManager.default.temporaryDirectory
       .appending(path: "wrappa-interrupt-\(UUID().uuidString)", directoryHint: .isDirectory)
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -69,21 +88,16 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     try build.run()
     defer {
       // Whatever happened, nothing is left running.
-      if build.isRunning {
-        kill(build.processIdentifier, SIGKILL)
-        _ = waitForExit(build, timeout: .seconds(10))
-      }
-      for pid in (try? processes(matching: "sleep \(tag)")) ?? [] { kill(pid, SIGKILL) }
+      if build.isRunning { kill(build.processIdentifier, SIGKILL) }
+      for pid in sleeps(tagged: tag) { kill(pid, SIGKILL) }
     }
 
     // The RUN has started its process.
-    let started = try eventually(within: .seconds(120)) {
-      !(try processes(matching: "sleep \(tag)")).isEmpty
-    }
+    let started = await eventually(within: .seconds(120)) { !sleeps(tagged: tag).isEmpty }
     try #require(started, "the RUN's process never started")
 
     kill(build.processIdentifier, signal)
-    let status = waitForExit(build, timeout: .seconds(60))
+    let status = await waitForExit(build, timeout: .seconds(60))
     let errorOutput = String(decoding: try Data(contentsOf: errorFile), as: UTF8.self)
     #expect(status == code, "\(errorOutput)")
     // The events, on stderr, then the error after them.
@@ -98,7 +112,7 @@ private func eventually(within timeout: Duration, _ condition: () throws -> Bool
     #expect(last?["kind"] as? String == "build-finished")
     #expect(last?["outcome"] as? String == "cancelled")
     // The build stopped its process before the CLI exited.
-    #expect(try processes(matching: "sleep \(tag)").isEmpty)
+    #expect(sleeps(tagged: tag).isEmpty)
     #expect(
       !FileManager.default.fileExists(atPath: folder.appending(path: "Interrupted.app").path()))
   }

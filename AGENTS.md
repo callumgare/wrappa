@@ -68,6 +68,13 @@ Command Line Tools alone); wrappa's users need neither.
   (`.swiftlint.yml`, `brew install swiftlint`) owns the rules beyond it,
   with the overlapping ones turned off. Both run in `--strict` mode in
   `Scripts/check`.
+- **A test never blocks its thread**: Swift Testing runs tests on the
+  cooperative pool's few threads (three on CI), so a test waits with
+  `WrappaTestSupport`'s `waitForExit` and `runProgram`, or `Task.sleep`,
+  never `usleep`, `Thread.sleep`, `waitUntilExit()` or
+  `readDataToEndOfFile()`. A SwiftLint rule of `.swiftlint.yml`'s own
+  (`tests_never_block_a_thread`) fails them in `Tests/` and `cli/Tests/`,
+  except in the separate programs tests start.
 - **Locally, always run `Scripts/check --record-signals`**, never bare
   `Scripts/check` (CI runs it bare). Now and then, under load, a handler is
   killed (`SIGKILL`) before it answers `hello`, and nothing else can name
