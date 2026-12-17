@@ -8,6 +8,17 @@
   padding-block: 0;
 }
 
+/* The light theme's page is a pale grey-blue rather than white, as the home page's design
+   draws it. Starlight's dividers and inline code are its palest grey, about the page's own
+   colour, so they're a step darker. */
+:root[data-theme='light'] {
+  --sl-color-bg: #f0f2f7;
+  --sl-color-hairline-light: hsl(224, 18%, 88%);
+  --sl-color-hairline: hsl(224, 18%, 88%);
+  --sl-color-hairline-shade: hsl(224, 18%, 88%);
+  --sl-color-bg-inline-code: hsl(224, 18%, 90%);
+}
+
 /* The header is the page's own colour, as the home page's design draws it, with a hairline
    under it (src/components/Header.astro). */
 :root,
