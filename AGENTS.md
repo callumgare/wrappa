@@ -129,7 +129,8 @@ from wrappa, by `version` in `editors/vscode/package.json`.
 
 `publish-vscode-extension.yml` runs `Scripts/check-grammar`, builds with
 `Scripts/package-vscode-extension`, and publishes to the VS Code Marketplace
-(`vsce publish --oidc`) and Open VSX (`ovsx publish --trusted-publishing`).
+(`vsce publish --oidc`) and, once the repository variable `PUBLISH_OPEN_VSX`
+is `true`, Open VSX (`ovsx publish --trusted-publishing`).
 It then makes a GitHub release with the `.vsix`, never marked latest, which
 is for wrappa's own releases.
 

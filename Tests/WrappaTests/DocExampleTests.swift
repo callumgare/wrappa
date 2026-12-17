@@ -81,7 +81,8 @@ import WrappaWine
       let report = try await wrappa.lint(request)
       #expect(
         report.problems.isEmpty && report.warnings.isEmpty,
-        "examples/\(app.name) doesn't lint clean: \((report.problems + report.warnings).map(\.message))")
+        "examples/\(app.name) doesn't lint clean: \((report.problems + report.warnings).map(\.message))"
+      )
       await #expect(throws: Never.self, "examples/\(app.name) doesn't plan") {
         _ = try await wrappa.plan(request)
       }
@@ -129,7 +130,8 @@ import WrappaWine
         _ = try await wrappa.build(request) { _ in }
       }
       await wrappa.endHandlers()
-      #expect(FileManager.default.fileExists(atPath: out.appending(path: "Contents/Info.plist").path))
+      #expect(
+        FileManager.default.fileExists(atPath: out.appending(path: "Contents/Info.plist").path))
     }
   }
 
@@ -180,6 +182,7 @@ import WrappaWine
       RUN false
       ```
       """
-    #expect(DocExamples.blocks(in: text, file: "x.md").map(\.example) == ["examples/a/app.wap", nil])
+    #expect(
+      DocExamples.blocks(in: text, file: "x.md").map(\.example) == ["examples/a/app.wap", nil])
   }
 }

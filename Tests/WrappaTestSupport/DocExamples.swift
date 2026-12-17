@@ -12,7 +12,7 @@ public enum DocExamples {
     public var lintClean: Bool
     /// The file it quotes whole, from the repository's root, when
     /// `<!-- example: <path> -->` comes before it: it must equal that file.
-    public var example: String? = nil
+    public var example: String?
     public var place: String { "docs/\(file):\(line)" }
   }
 
@@ -101,7 +101,10 @@ public enum DocExamples {
         let command = readme.components(separatedBy: "\n").first(where: {
           $0.hasPrefix("wrappa build ")
         })
-      else { throw GalleryError(description: "examples/\(name)/README.md gives no `wrappa build` command") }
+      else {
+        throw GalleryError(
+          description: "examples/\(name)/README.md gives no `wrappa build` command")
+      }
       let words = shellWords(command)
       var target: String?
       var allowed: [URL] = []
