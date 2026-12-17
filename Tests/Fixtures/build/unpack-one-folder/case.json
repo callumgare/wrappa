@@ -1,0 +1,19 @@
+{
+  "cites": [
+    "docs/wrapp/instructions.md § \"ADD\" - given a path, just that file or folder, put at <dest>, a folder with everything beneath it"
+  ],
+  "about": "--unpack=<folder> takes that folder out of a zip, with what's in it, and puts it at <dest>.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "allow-net-reqs": [],
+    "inputs": {}
+  }
+}

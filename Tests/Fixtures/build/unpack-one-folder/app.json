@@ -1,0 +1,7 @@
+{
+  "files": {
+    "Resources/Game/readme.txt": {"contents": "hi\n"},
+    "Resources/Game/run.sh": {"contents": "#!/bin/sh\nexit 0\n", "mode": "755"},
+    "Resources/Game/Drift": {"$absent": true}
+  }
+}

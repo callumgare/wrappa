@@ -76,8 +76,8 @@ package enum Unpacker {
     }
   }
 
-  /// Takes one file out of an archive, at its path in it, into a folder under its own
-  /// name. Returns where it was put. Fails when the archive doesn't hold it.
+  /// Takes one file or folder out of an archive, at its path in it, into a folder under its
+  /// own name. Returns where it was put. Fails when the archive doesn't hold it.
   package static func extract(
     _ path: String, from archive: URL, into folder: URL, temporary: URL,
     acceptLicense: Bool = false
@@ -104,9 +104,48 @@ package enum Unpacker {
       }
       return target
     case .other:
-      try extractEntry(wanted, path: path, from: archive, to: target)
+      if try holdsFolder(wanted, archive) {
+        try extractFolder(wanted, from: archive, to: target)
+      } else {
+        try extractEntry(wanted, path: path, from: archive, to: target)
+      }
       return target
     }
+  }
+
+  /// Whether the path in an archive is a folder: an entry of its own that's one, or entries
+  /// beneath it, as a zip may hold a folder's files with no entry for the folder itself.
+  static func holdsFolder(_ wanted: [String], _ archive: URL) throws -> Bool {
+    var folder = false
+    try read(archive) { entry, _ in
+      guard !folder, let parts = try? ArchivePath.parts(entry.path, entry: entry.path),
+        parts.starts(with: wanted)
+      else { return }
+      folder = parts.count > wanted.count || entry.type == WRAPPA_AE_IFDIR
+    }
+    return folder
+  }
+
+  /// Writes a folder in an archive, and everything beneath it, to `target`, as unpacking
+  /// all of an archive writes its entries: never outside it, never through a link
+  /// (docs/wrapp/instructions.md § "ADD" - given a path, just that file or folder).
+  static func extractFolder(_ wanted: [String], from archive: URL, to target: URL) throws {
+    let writer = try EntryWriter(root: target)
+    try read(archive) { entry, reader in
+      let parts = try ArchivePath.parts(entry.path, entry: entry.path)
+      guard parts.starts(with: wanted) else { return }
+      var inside = entry
+      inside.path = parts.dropFirst(wanted.count).joined(separator: "/")
+      // A hard link to a file beneath the folder is to that file as unpacked.
+      if let hardlink = entry.hardlink,
+        let linked = try? ArchivePath.parts(hardlink, entry: entry.path),
+        linked.starts(with: wanted)
+      {
+        inside.hardlink = linked.dropFirst(wanted.count).joined(separator: "/")
+      }
+      try writer.write(inside, from: reader)
+    }
+    try writer.finish()
   }
 
   /// Writes the entry at `wanted` to `target`. A hard link with no data of its own is

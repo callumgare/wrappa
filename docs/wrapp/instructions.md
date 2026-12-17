@@ -238,7 +238,8 @@ source, not more sources.
   is put at `<dest>` as it is: nothing is unpacked unless the step asks.
   The source must be a file, not a folder.
   - **On its own, it unpacks all of the archive** into the folder `<dest>`;
-    **given a path, just that file**, put at `<dest>`.
+    **given a path, just that file or folder**, put at `<dest>`, a folder
+    with everything beneath it.
   - **Each `--unpack` unpacks one level**: an archive inside the archive stays
     packed unless another `--unpack` follows, so unpacking several levels
     takes an `--unpack` for each.
@@ -2167,7 +2168,7 @@ no further into it ([syntax.md](syntax.md)).
     hash, through the
     [download cache](../building/caching.md#the-download-cache), cloned in.
     `unpack=true` unpacks all of it, as a lone `ADD --unpack` would, and
-    `unpack=<path in archive>` just that file, put at the target, as
+    `unpack=<path in archive>` just that file or folder, put at the target, as
     `ADD --unpack=<path in archive>` does. `mirror=<url>`, given as many
     times as needed (`mirror=https://a.example/x.zip,mirror=https://b.example/x.zip`),
     is another URL for the same file, tried in order after `url=` as
