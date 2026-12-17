@@ -1,0 +1,60 @@
+# Publishes the VS Code extension, callumgare.wrapp (editors/vscode/), to the VS Code
+# Marketplace and Open VSX, and attaches its .vsix to a GitHub release of its own, when a
+# tag wrapp-vscode-v<version> is pushed (docs/language-support.md § "VS Code"). The
+# extension is versioned apart from wrappa: its tags don't start with `v`, which
+# cocogitto's are (cog.toml's tag_prefix). Each run waits for approval in the
+# `marketplaces` environment, which holds the registries' tokens.
+name: publish-vscode-extension
+
+on:
+  push:
+    tags: ['wrapp-vscode-v*']
+
+concurrency:
+  group: publish-vscode-extension
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: marketplaces
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # The repository's scripts are zsh's.
+      - name: zsh
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      - name: The tag is the extension's version
+        run: |
+          version=$(node -p "require('./editors/vscode/package.json').version")
+          if [ "$GITHUB_REF_NAME" != "wrapp-vscode-v$version" ]; then
+            echo "::error::the tag $GITHUB_REF_NAME isn't the extension's version, $version: tag wrapp-vscode-v$version"
+            exit 1
+          fi
+      - name: Scripts/check-grammar
+        run: Scripts/check-grammar
+      - name: Scripts/package-vscode-extension
+        run: Scripts/package-vscode-extension
+      - name: VS Code Marketplace
+        working-directory: editors/vscode
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx vsce publish --packagePath dist/wrapp.vsix
+      - name: Open VSX
+        working-directory: editors/vscode
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: npx ovsx publish dist/wrapp.vsix
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Never marked latest: that's wrappa's own releases'.
+          gh release create "$GITHUB_REF_NAME" editors/vscode/dist/wrapp.vsix --latest=false \
+            --title "Wrapp for VS Code ${GITHUB_REF_NAME#wrapp-vscode-v}" \
+            --notes "The VS Code extension for Wrapp, version ${GITHUB_REF_NAME#wrapp-vscode-v}: install it from the VS Code Marketplace or Open VSX (callumgare.wrapp), or this .vsix with Extensions, …, Install from VSIX…."
