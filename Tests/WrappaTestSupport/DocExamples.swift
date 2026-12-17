@@ -17,6 +17,21 @@ public enum DocExamples {
     /// it's a whole `.wap` file that `wrappa lint` reports that problem or warning in.
     public var expect: String?
     public var place: String { "docs/\(file):\(line)" }
+    /// The slug of the heading it's under (`#the-plan-as-json`), empty before any.
+    public var heading = ""
+    /// Its place among the blocks under that heading, from 1.
+    public var index = 1
+    /// A name for it that an edit elsewhere in the doc doesn't change, unlike its line:
+    /// `docs/<file>#<heading>`, then `-2`, `-3` for a later block under the same heading.
+    public var key: String { "docs/\(file)#\(heading)" + (index > 1 ? "-\(index)" : "") }
+  }
+
+  /// A heading's slug, as GitHub and the website make it: lower case, spaces as `-`, and
+  /// only letters, digits, `-` and `_` kept.
+  public static func slug(_ heading: String) -> String {
+    String(
+      heading.lowercased().map { $0 == " " ? "-" : $0 }
+        .filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" })
   }
 
   /// Every block in `docs/`, but for the frozen historical plans.
@@ -36,10 +51,35 @@ public enum DocExamples {
     var lintClean = false
     var example: String?
     var expect: String?
+    var heading = ""
+    var underHeading = 0
+    var otherFence = false
     var index = 0
     while index < lines.count {
       let line = lines[index]
       let trimmed = line.trimmingCharacters(in: .whitespaces)
+      // Another language's block: a `#` line in it isn't a heading.
+      if otherFence {
+        if trimmed == "```" { otherFence = false }
+        index += 1
+        continue
+      }
+      if trimmed.hasPrefix("```"), trimmed != "```dockerfile" {
+        otherFence = true
+      } else if line.hasPrefix("#"), let space = line.firstIndex(of: " "),
+        line[..<space].allSatisfy({ $0 == "#" })
+      {
+        heading = slug(String(line[line.index(after: space)...]))
+        underHeading = 0
+      }
+      if otherFence {
+        // A marker is for the block right after it, never one past another block.
+        lintClean = false
+        example = nil
+        expect = nil
+        index += 1
+        continue
+      }
       if trimmed == "<!-- lint-clean -->" {
         lintClean = true
       } else if trimmed.hasPrefix("<!-- example: "), trimmed.hasSuffix(" -->") {
@@ -57,10 +97,11 @@ public enum DocExamples {
           body.append(String(lines[index].dropFirst(min(indent, spaces))))
           index += 1
         }
+        underHeading += 1
         blocks.append(
           Block(
             file: file, line: first, text: body.joined(separator: "\n"), lintClean: lintClean,
-            example: example, expect: expect))
+            example: example, expect: expect, heading: heading, index: underHeading))
         lintClean = false
         example = nil
         expect = nil

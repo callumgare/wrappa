@@ -122,7 +122,10 @@ now and then killed before it answers `hello`:
   checks its keyword lists against the instructions' signatures, and
   `HighlightSpansTests` that `editors/grammar/tests/expected-spans.json`,
   wrappa's own colouring of the docs' examples, the core modules and a
-  sample of fixtures, is current. `Scripts/check-grammar`, which needs Node
+  sample of fixtures, is current. A doc's example is named by the heading
+  it's under, not its line, and a fixture is in the sample by its path's
+  hash, so editing a doc elsewhere or adding a fixture rarely makes it
+  stale; when it is, the failure names the cases. `Scripts/check-grammar`, which needs Node
   and so is a CI job of its own, checks that the grammar's JSON is built
   from its YAML, runs its assertion files (`editors/grammar/tests/*.wap`),
   compares its scopes with those spans, and builds the VS Code extension.

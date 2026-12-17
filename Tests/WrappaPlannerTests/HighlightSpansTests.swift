@@ -14,15 +14,37 @@ import WrappaTestSupport
   @Test func theExpectedSpansAreCurrent() throws {
     let cases = try Self.corpus()
     #expect(cases.count > 200)
+    #expect(Set(cases.map(\.name)).count == cases.count, "two cases share a name")
     let json = Self.json(cases)
     if ProcessInfo.processInfo.environment["WRAPPA_UPDATE_SPANS"] == "1" {
       try json.write(to: Self.expected, atomically: true, encoding: .utf8)
       return
     }
-    let current = try? String(contentsOf: Self.expected, encoding: .utf8)
+    // Case by case, so a failure names what's stale.
+    let current = try Self.lines(String(contentsOf: Self.expected, encoding: .utf8))
+    let wanted = Self.lines(json)
+    let changed = wanted.keys.filter { current[$0] != nil && current[$0] != wanted[$0] }.sorted()
+    let added = wanted.keys.filter { current[$0] == nil }.sorted()
+    let gone = current.keys.filter { wanted[$0] == nil }.sorted()
     #expect(
-      current == json,
-      "editors/grammar/tests/expected-spans.json is stale: run Scripts/rebuild-grammar")
+      changed.isEmpty && added.isEmpty && gone.isEmpty,
+      """
+      editors/grammar/tests/expected-spans.json is stale: run Scripts/rebuild-grammar
+      changed: \(changed)
+      new: \(added)
+      gone: \(gone)
+      """)
+  }
+
+  /// The JSON's cases, a line each, by name.
+  static func lines(_ json: String) -> [String: String] {
+    var byName: [String: String] = [:]
+    for line in json.split(separator: "\n") where line.hasPrefix("{") {
+      let text = String(line.hasSuffix(",") ? line.dropLast() : line)
+      let object = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any]
+      byName[object?["name"] as? String ?? text] = text
+    }
+    return byName
   }
 
   /// A case: its name, its text, and its spans.
@@ -32,26 +54,31 @@ import WrappaTestSupport
     var spans: [HighlightSpan]
   }
 
-  /// The docs' examples (but the frozen plans'), the core modules, the launcher's apps, the
-  /// test core module, and a fixed sample of the fixtures' `.wap` files, those broken on
-  /// purpose (`error-*`) left out.
+  /// The docs' examples (but the frozen plans'), each by its heading, not its line, so an
+  /// edit above it doesn't make the file stale; the core modules, the launcher's apps, the
+  /// test core module; and a sample of the fixtures' `.wap` files, those broken on purpose
+  /// (`error-*`) left out, each in or out by its path's hash, so adding a fixture never
+  /// shifts the others.
   static func corpus() throws -> [Case] {
-    var files: [(String, String)] = try DocExamples.all().map { ($0.place, $0.text) }
+    var files: [(String, String)] = try DocExamples.all().map { ($0.key, $0.text) }
     let root = Repo.root.path(percentEncoded: false)
-    let all = (FileManager.default.subpaths(atPath: root) ?? []).filter { $0.hasSuffix(".wap") }
-    let fixed = all.filter {
-      $0.hasPrefix("Modules/") || $0.hasPrefix("Tests/LauncherGUI/")
-        || $0.hasPrefix("Tests/CoreModules/")
+    func wapFiles(under folder: String) -> [String] {
+      (FileManager.default.subpaths(atPath: root + "/" + folder) ?? [])
+        .filter { $0.hasSuffix(".wap") }.map { folder + "/" + $0 }
     }
-    let fixtures = all.filter { $0.hasPrefix("Tests/Fixtures/") && !$0.contains("/error-") }
-      .sorted()
-    let sample = stride(from: 0, to: fixtures.count, by: max(1, fixtures.count / 100)).map {
-      fixtures[$0]
+    let fixed = ["Modules", "Tests/LauncherGUI", "Tests/CoreModules"].flatMap(wapFiles)
+    let sample = wapFiles(under: "Tests/Fixtures").filter {
+      !$0.contains("/error-") && Self.stableHash($0) % 12 == 0
     }
-    for path in fixed.sorted() + sample {
+    for path in fixed.sorted() + sample.sorted() {
       files.append((path, try String(contentsOfFile: root + "/" + path, encoding: .utf8)))
     }
     return files.map { Case(name: $0.0, text: $0.1, spans: Highlighter.highlight($0.1, as: .file)) }
+  }
+
+  /// FNV-1a: the same on every run and Mac, unlike `Hasher`.
+  static func stableHash(_ text: String) -> UInt64 {
+    text.utf8.reduce(0xcbf2_9ce4_8422_2325) { ($0 ^ UInt64($1)) &* 0x100_0000_01b3 }
   }
 
   /// The cases as JSON, a case a line, so a change shows as the cases it changes.
