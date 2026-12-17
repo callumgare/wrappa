@@ -15,6 +15,9 @@ import WrappaExtensionKit
 package final class HandlerProcess: @unchecked Sendable {
   package let pid: pid_t
   package let implementation: HandlerImplementation
+  /// When it was started: how long it lived, and when it ended, are shown when it exits
+  /// before answering `hello`, so whatever ended it can be looked for.
+  let started = ContinuousClock.now
   let temporary: URL
   let log: @Sendable (String) -> Void
   /// Where its output goes while it works, by stream, in place of `log`: a step's output

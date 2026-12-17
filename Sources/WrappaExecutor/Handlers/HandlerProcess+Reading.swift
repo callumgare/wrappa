@@ -159,7 +159,18 @@ extension HandlerProcess {
     failPending { action in
       self.failure("exited (\(exit)) with its \(action) request unanswered")
     }
-    failHello(failure("exited (\(exit)) before it answered hello"))
+    failHello(failure("exited (\(exit)) before it answered hello (\(lifeShown()))"))
+  }
+
+  /// Its pid, how long after it started it exited, and when, the Mac's time: what
+  /// finds whatever ended it in the Mac's log (`log show`) or a record of signals.
+  private func lifeShown() -> String {
+    let lived = ContinuousClock.now - started
+    let seconds = Double(lived.components.seconds) + Double(lived.components.attoseconds) / 1e18
+    let formatter = DateFormatter()
+    formatter.dateFormat = "HH:mm:ss.SSS"
+    return "pid \(pid), \(String(format: "%.2f", seconds)) s after it started, at "
+      + formatter.string(from: Date())
   }
 
   /// It's reaped, and what's left of its session ended: done with.
