@@ -207,8 +207,8 @@ extension Planning {
         Problem(
           check: "path-not-allowed",
           message: "\(useName)'s work needs to read \(full), which is outside the app, "
-            + "and nothing allows reading it: allow its folder (--allow-path), or pin "
-            + "it with its checksum", location: location))
+            + "and nothing allows reading it: allow it or its folder (--allow-path), or "
+            + "pin it with its checksum", location: location))
       return nil
     }
     return full

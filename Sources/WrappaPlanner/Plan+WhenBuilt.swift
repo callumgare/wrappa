@@ -127,7 +127,7 @@ extension PlannedHandling {
           guard pinned || access.allows(URL(fileURLWithPath: full)) else {
             throw HandlerAnswerProblem(
               "its work needs to read \(full), which is outside the app, and nothing allows "
-                + "reading it: allow its folder (--allow-path), or pin it with its checksum")
+                + "reading it: allow it or its folder (--allow-path), or pin it with its checksum")
           }
           item = item.setting("path", .string(full))
         }

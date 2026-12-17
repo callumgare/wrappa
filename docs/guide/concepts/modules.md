@@ -110,7 +110,7 @@ wrappa can never change what one of your `USE`s imports
 - Names never clash. The `::` prefix keeps a module's names apart from
   yours and from other modules'.
 - A module is read like any file outside the app. A build reads it only
-  when you allow its folder or pin it with `--checksum`. So a `.wap` file
+  when you allow it or its folder, or pin it with `--checksum`. So a `.wap` file
   you build can't import a file from elsewhere on your Mac without your say
   ([Paths outside the app](../../isolation.md#paths-outside-the-app)).
 

@@ -1,10 +1,23 @@
 {
   "cites": [
     "docs/extensions/extension-protocol.md § \"What it needs\" - an fs-access path is allowed by the rules for a path outside the app: an allowed path, inside an input's path, or pinned by its checksum; wrappa fails the plan for a need they don't allow",
-    "docs/extensions/executable-handlers.md § \"What it may reach\" - if the path isn't allowed some other way and has no checksum, the plan fails, as an ADD of it would"
+    "docs/extensions/executable-handlers.md § \"What it may reach\" - if the path isn't allowed some other way and has no checksum, the plan fails, as an ADD of it would",
+    "docs/isolation.md § \"Allowed paths\" - each is a folder or a file, so the error offers allowing either"
   ],
   "about": "An execute step that needs to read /etc/hosts, neither allowed nor pinned, fails the plan at the use's line, naming the path.",
-  "mac": {"arch": "arm64", "macos": "15.4", "home": "/Users/someone"},
-  "request": {"app-id": null, "allow-paths": ["$CASE_DIR"], "inputs": {}},
-  "rules": {"bin/tables": "rules.json"}
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4",
+    "home": "/Users/someone"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [
+      "$CASE_DIR"
+    ],
+    "inputs": {}
+  },
+  "rules": {
+    "bin/tables": "rules.json"
+  }
 }

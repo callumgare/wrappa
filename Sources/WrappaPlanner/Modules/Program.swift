@@ -156,7 +156,7 @@ struct Program {
         Problem(
           check: "path-not-allowed",
           message: "the module \(shown) is outside the app, and nothing allows reading it: "
-            + "allow its folder (--allow-path), or pin it with --checksum",
+            + "allow it or its folder (--allow-path), or pin it with --checksum",
           location: word.location))
       return nil
     }

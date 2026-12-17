@@ -44,6 +44,18 @@ import WrappaExtensionKit
     #expect(try await flow.lint() == ["path-not-allowed@1", "path-not-allowed@2"])
   }
 
+  /// A module not allowed is told it may be allowed itself or by its folder.
+  /// @see docs/isolation.md § "Allowed paths" - each is a folder or a file
+  @Test func aModuleNotAllowedSaysToAllowItOrItsFolder() async throws {
+    var flow = try FlowCase(
+      "USE ./there.wap\nRUN true\nLAUNCH /usr/bin/true", files: ["there.wap": "CONST x = 1\n"])
+    defer { flow.remove() }
+    flow.request.access.paths = []
+    let problems = try await flow.wrappa.lint(flow.request).problems
+    #expect(problems.map(\.check) == ["path-not-allowed"])
+    #expect(problems.first?.message.contains("allow it or its folder (--allow-path)") == true)
+  }
+
   /// @see docs/modules/overview.md § "Its name" - its file's name, as written
   @Test func aModuleIsNamedAfterThePathAsWrittenNotWhereALinkLeads() async throws {
     var flow = try FlowCase(
