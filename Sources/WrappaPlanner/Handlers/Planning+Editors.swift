@@ -153,7 +153,9 @@ extension Planning {
       options.append(.object(json))
     }
     planned.foreign = []
-    guard !scope.lint, let implementation = registration.implementation else {
+    // docs/cli.md § "What it checks" - where lint plans, its editors are asked in the plan
+    // phase too, with the states as they stand: every option's value is known here.
+    guard let implementation = registration.implementation else {
       return .some(PlannedHandling(point: .editor, by: registration.by, handler: nil, steps: []))
     }
     let create = planned.use.options.contains { $0.name == "create" && $0.value != false }

@@ -1,0 +1,24 @@
+{
+  "cites": [
+    "docs/cli.md \u00a7 \"What it checks\" - where it plans, its code instructions, command runners and editors are asked in the plan phase, with the states as they stand",
+    "docs/modules/wine.md \u00a7 \"Versions and their features\" - a step that needs a feature the version lacks fails the plan (feature-missing)"
+  ],
+  "about": "lint fails an EDIT --registry of ColorDepth with a test-only Wine version lacking color-depth (feature-missing), as plan does.",
+  "mac": {
+    "arch": "arm64",
+    "macos": "15.4"
+  },
+  "request": {
+    "app-id": null,
+    "allow-paths": [],
+    "inputs": {},
+    "core-modules": [
+      "wine",
+      "rosetta"
+    ],
+    "target": "game",
+    "core-environment": {
+      "WRAPPA_TEST_WINE_VERSIONS": "[{\"id\": \"fake-1.0-build1\", \"url\": \"https://example.com/wine-fake.tar.xz\", \"sha256\": \"0000000000000000000000000000000000000000000000000000000000000000\", \"has\": [\"msync\"]}]"
+    }
+  }
+}

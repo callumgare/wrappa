@@ -2738,7 +2738,7 @@ END
 
 A step that needs a Wine feature the version `WINE::INSTALL` laid in lacks, naming it: an `EDIT --registry` of a Mac driver's `ColorDepth` without `color-depth`, among others ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
 
-Reported by `wrappa plan` and `build` when the version laid in lacks the feature. Every version in the module's table has `color-depth`, the one feature this version of wrappa checks for, so none of them is reported for this `EDIT`:
+Reported by `wrappa lint` (where it plans), `plan` and `build` when the version laid in lacks the feature. Every version in the module's table has `color-depth`, the one feature this version of wrappa checks for, so none of them is reported for this `EDIT`:
 
 ```dockerfile
 USE wine

@@ -403,8 +403,8 @@ program, the one place it's written, before any of its uses is checked:
 editor's or a mount type's) and
 `resolve` in the `lint` phase for every use it finds: in stages it can't
 plan, and in `IF` branches a plan wouldn't take. It then plans the
-target too, as `wrappa plan` does, asking each instruction and command
-runner in the `plan` phase, with the states as they stand there, and each
+target too, as `wrappa plan` does, asking each instruction, command
+runner and editor in the `plan` phase, with the states as they stand there, and each
 path scheme in the `lint` phase. A build's `RUN` or `START` given an option
 read from an input `lint` isn't given is asked in the `lint` phase instead,
 as that value isn't known. So a mistake is found even where no plan
