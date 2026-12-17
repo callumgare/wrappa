@@ -5,6 +5,15 @@ handler or launcher when another case deleted the link macOS named them by. Plac
 now outlive their folders until the test process ends; the agreed note is
 docs/implementation-notes.md § "Hard-linked executables in tests". The fix chosen was the
 second below ("Keep the links…").
+*(Post-implementation, 2026-12-18, Claude for Callum: that alone failed within six runs
+of the loop below. The ended processes' links were still links to the build's file, so
+deleting them raced a process started from `.build/debug/…` directly. Each test process
+now links to a copy of its own; the agreed note has it. With that, one more kill was
+caught, on run 8 of a loop while a full build ran beside it, of a handler started from a
+lint case's kept link, the path syspolicyd couldn't read hidden by its log's privacy. 150
+runs of a loop since, recording `unlink`, `rename` and `exec` with `eslogger` too, caught
+none. If it shows up again, record those events as well, and compare the unlinks of the
+victim's inode just before its kill.)*
 Before that: seen twice in full runs, never alone. Every local
 `Scripts/check --record-signals` (AGENTS.md asks for it) now records who sends each
 `SIGKILL`/`SIGTERM`, so the next sighting should name the sender: then come back here.

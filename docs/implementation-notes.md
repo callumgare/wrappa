@@ -1186,7 +1186,8 @@ tests place a built executable they run from a path of their own (the test
 handler as a case's `bin/patcher`, the launcher in an app's
 `Contents/MacOS`), and why a test never deletes one while it runs.
 
-- **Placed as hard links** to the build's file (`placeExecutable` in
+- **Placed as hard links** to a copy of the build's file the test process
+  made (`placeExecutable` in
   `Tests/WrappaTestSupport/PlacedExecutables.swift`). A program's first run
   from a new file waits while macOS checks it, a second or more for the
   launcher and far longer under load; a link is the file already checked.
@@ -1213,6 +1214,15 @@ handler as a case's `bin/patcher`, the launcher in an app's
   kept: no process runs through those links any more, so none is named by
   one. A folder holding a placed link is removed with `FixtureTree.remove`,
   never `FileManager.removeItem`.
+- **Each test process links to its own copy**, made the first time it places
+  that file (under `$TMPDIR/wrappa-placed-executables/<pid>-<start time>/`),
+  never to the build's file. Linked to the build's file, the links an ended
+  process kept would be one vnode with the file every process runs: a test
+  running `.build/debug/wrappa-test-handler` directly, or another test
+  process, could start a process named by an old link just as the sweep
+  deleted it. A copy only one process links to is run by nothing once that
+  process has ended. The first fix, links to the build's file kept until the
+  process ended, failed this way within a few runs.
 - **How it was found**: `eslogger signal` (as `Scripts/check
   --record-signals` runs it) named `/usr/libexec/syspolicyd` as the sender,
   with a target path in another case's folder, while

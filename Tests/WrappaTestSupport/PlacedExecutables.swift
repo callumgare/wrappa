@@ -3,9 +3,9 @@ import Foundation
 import Synchronization
 
 // Built executables a test runs from a path of its own (the test handler as a case's
-// `bin/patcher`, the launcher in an app's `Contents/MacOS`), placed as hard links to the
-// build's file, and never deleted while the test process runs
-// (docs/implementation-notes.md § "Hard-linked executables in tests").
+// `bin/patcher`, the launcher in an app's `Contents/MacOS`), placed as hard links to a
+// copy of the build's file this test process made, and never deleted while the test
+// process runs (docs/implementation-notes.md § "Hard-linked executables in tests").
 //
 // Why links: a program's first run from a new file waits while macOS checks it, a second
 // or more for the launcher and far longer under load; a link is the file already
@@ -17,26 +17,28 @@ import Synchronization
 // folder, the read fails and syspolicyd kills the process ("Terminating process due to
 // Malware rejection"): a handler SIGKILLed before it answers `hello`, a launcher that
 // never records `started`. So `FixtureTree.remove` keeps a placed link, and the folders on
-// its path, until the test process has ended; the next test process removes them. A link
-// left by an ended process is safe to delete: nothing runs through it any more, so no
-// process is named by it.
+// its path, until the test process has ended; the next test process removes them.
+//
+// Why a copy of this process's own: the links an ended test process kept are deleted
+// while this one runs, so they must not be links to a file anything still runs. Linked
+// to the build's own file, they would be: a test running `.build/debug/…` directly, or
+// another test process, starts a process named by an old link just as it's deleted.
+// Linked to a copy only the process that made it links to, an ended process's links are
+// to a file nothing runs any more.
 
-/// Puts a built executable at `target` as a hard link to it, or a copy where a link can't
-/// be made (another volume). Only for a file nothing changes in place: a write to the link
-/// is a write to the build's own. Remove a folder holding one with ``FixtureTree/remove(_:)``,
-/// never `FileManager.removeItem`, which deletes the link while the test process runs
-/// (see the top of this file).
+/// Puts a built executable at `target` as a hard link to this test process's copy of it
+/// (made the first time), or a copy where a link can't be made (another volume). Only for
+/// a file nothing changes in place, and that doesn't change while the tests run: a later
+/// change to `source` isn't seen. Remove a folder holding one with
+/// ``FixtureTree/remove(_:)``, never `FileManager.removeItem`, which deletes the link while
+/// the test process runs (see the top of this file).
 public func placeExecutable(_ source: URL, at target: URL) throws {
   PlacedExecutables.removeLeftByEndedProcesses()
+  let copy = try PlacedExecutables.copy(of: source)
   do {
-    try FileManager.default.linkItem(at: source, to: target)
+    try FileManager.default.linkItem(at: copy, to: target)
   } catch {
-    try FileManager.default.copyItem(at: source, to: target)
-    return
-  }
-  var info = stat()
-  if lstat(target.path(percentEncoded: false), &info) == 0 {
-    PlacedExecutables.state.withLock { _ = $0.files.insert(FileID(info)) }
+    try FileManager.default.copyItem(at: copy, to: target)
   }
 }
 
@@ -53,7 +55,9 @@ struct FileID: Hashable {
 
 enum PlacedExecutables {
   struct State {
-    /// The files placed by link in this process.
+    /// This process's copy of each source placed, by the source's path.
+    var copies: [String: URL] = [:]
+    /// Those copies: every link to one is a placed link.
     var files: Set<FileID> = []
     /// Whether the links left by ended test processes have been removed yet.
     var swept = false
@@ -61,16 +65,39 @@ enum PlacedExecutables {
 
   static let state = Mutex(State())
 
-  /// Where each test process lists the folders it kept placed links in: a file named
-  /// `<pid>-<start time>` a folder a line.
+  /// Where each test process keeps its copies and lists the folders it kept placed links
+  /// in: a folder named `<pid>-<start time>`.
   static var records: URL {
     FileManager.default.temporaryDirectory
       .appending(path: "wrappa-placed-executables", directoryHint: .isDirectory)
   }
 
-  /// This process's record.
-  static var record: URL {
-    records.appending(path: "\(getpid())-\(startTime(of: getpid()) ?? 0)")
+  /// This process's folder there.
+  static var own: URL {
+    records.appending(
+      path: "\(getpid())-\(startTime(of: getpid()) ?? 0)", directoryHint: .isDirectory)
+  }
+
+  /// This process's list of folders kept, a folder a line.
+  static var record: URL { own.appending(path: "kept") }
+
+  /// This process's copy of `source`, made the first time it's asked for.
+  static func copy(of source: URL) throws -> URL {
+    let key = source.standardizedFileURL.path(percentEncoded: false)
+    return try state.withLock { state in
+      if let copy = state.copies[key] { return copy }
+      let folder = own.appending(path: "copies/\(state.copies.count)", directoryHint: .isDirectory)
+      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+      let copy = folder.appending(path: source.lastPathComponent)
+      try FileManager.default.copyItem(at: source, to: copy)
+      var info = stat()
+      guard lstat(copy.path(percentEncoded: false), &info) == 0 else {
+        throw CocoaError(.fileReadUnknown, userInfo: [NSFilePathErrorKey: copy.path])
+      }
+      state.copies[key] = copy
+      state.files.insert(FileID(info))
+      return copy
+    }
   }
 
   /// Whether `path` is a placed link to keep.
@@ -81,7 +108,7 @@ enum PlacedExecutables {
   /// Notes a folder whose placed links were kept, for a later test process to remove.
   static func kept(_ root: URL) {
     let manager = FileManager.default
-    try? manager.createDirectory(at: records, withIntermediateDirectories: true)
+    try? manager.createDirectory(at: own, withIntermediateDirectories: true)
     let line = Data((root.path(percentEncoded: false) + "\n").utf8)
     let path = record.path(percentEncoded: false)
     state.withLock { _ in
@@ -105,8 +132,8 @@ enum PlacedExecutables {
     removeLeft(in: records)
   }
 
-  /// Removes the folders listed in `records` by test processes that have ended, and their
-  /// records.
+  /// Removes what test processes that have ended left in `records`: the folders they kept
+  /// placed links in, their copies and their own folders.
   static func removeLeft(in records: URL) {
     let manager = FileManager.default
     let names = (try? manager.contentsOfDirectory(atPath: records.path(percentEncoded: false)))
@@ -117,12 +144,15 @@ enum PlacedExecutables {
       }
       // Still running: its links may still name its processes.
       if startTime(of: pid) == started { continue }
-      let file = records.appending(path: name)
-      let folders = (try? String(contentsOf: file, encoding: .utf8)) ?? ""
+      let entry = records.appending(path: name)
+      var isFolder: ObjCBool = false
+      _ = manager.fileExists(atPath: entry.path(percentEncoded: false), isDirectory: &isFolder)
+      let list = isFolder.boolValue ? entry.appending(path: "kept") : entry
+      let folders = (try? String(contentsOf: list, encoding: .utf8)) ?? ""
       for folder in folders.split(separator: "\n") {
         FixtureTree.removeAll(URL(fileURLWithPath: String(folder)))
       }
-      try? manager.removeItem(at: file)
+      FixtureTree.removeAll(entry)
     }
   }
 

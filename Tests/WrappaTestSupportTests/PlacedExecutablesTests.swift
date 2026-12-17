@@ -48,6 +48,31 @@ import Testing
     #expect(record.contains(root.path(percentEncoded: false) + "\n"))
   }
 
+  @Test func placedLinksShareThisProcesssCopyNotTheSourcesFile() throws {
+    let source = try folder("source-copy")
+    defer { FixtureTree.removeAll(source) }
+    let program = source.appending(path: "program")
+    try Data("#!/bin/sh\n".utf8).write(to: program)
+    let root = try folder("copies")
+    defer { FixtureTree.removeAll(root) }
+    let first = root.appending(path: "first")
+    let second = root.appending(path: "second")
+    try placeExecutable(program, at: first)
+    try placeExecutable(program, at: second)
+
+    func inode(_ file: URL) -> ino_t {
+      var info = stat()
+      lstat(file.path(percentEncoded: false), &info)
+      return info.st_ino
+    }
+    #expect(inode(first) == inode(second))
+    #expect(inode(first) != inode(program))
+    let copy = try PlacedExecutables.copy(of: program)
+    #expect(inode(copy) == inode(first))
+    #expect(
+      copy.path(percentEncoded: false).hasPrefix(PlacedExecutables.own.path(percentEncoded: false)))
+  }
+
   @Test func aFolderWithNoPlacedLinkIsRemovedWhole() throws {
     let root = try folder("plain")
     try Data("x".utf8).write(to: root.appending(path: "file"))
@@ -64,16 +89,19 @@ import Testing
     let me = getpid()
     let started = try #require(PlacedExecutables.startTime(of: me))
     // The same pid with another start time is a process that has ended.
-    try Data((ended.path(percentEncoded: false) + "\n").utf8)
-      .write(to: records.appending(path: "\(me)-\(started - 1)"))
-    try Data((running.path(percentEncoded: false) + "\n").utf8)
-      .write(to: records.appending(path: "\(me)-\(started)"))
-
+    let endedOwn = records.appending(path: "\(me)-\(started - 1)", directoryHint: .isDirectory)
+    let runningOwn = records.appending(path: "\(me)-\(started)", directoryHint: .isDirectory)
+    for (own, kept) in [(endedOwn, ended), (runningOwn, running)] {
+      try FileManager.default.createDirectory(
+        at: own.appending(path: "copies/0"), withIntermediateDirectories: true)
+      try Data((kept.path(percentEncoded: false) + "\n").utf8).write(
+        to: own.appending(path: "kept"))
+    }
     PlacedExecutables.removeLeft(in: records)
 
     #expect(!fileExists(ended))
-    #expect(!fileExists(records.appending(path: "\(me)-\(started - 1)")))
+    #expect(!fileExists(endedOwn))
     #expect(fileExists(running))
-    #expect(fileExists(records.appending(path: "\(me)-\(started)")))
+    #expect(fileExists(runningOwn.appending(path: "copies/0")))
   }
 }

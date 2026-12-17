@@ -88,7 +88,7 @@ Command Line Tools alone); wrappa's users need neither.
   [docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md](docs/historical-plans/2026-12-17-handler-sigkill-before-hello.md).
 - **A built executable a test runs from a path of its own** (the test
   handler as a case's `bin/…`, the launcher in an app) is placed with
-  `placeExecutable`, a hard link, and its folder removed with
+  `placeExecutable`, a hard link to the test process's own copy, and its folder removed with
   `FixtureTree.remove`, never `FileManager.removeItem`: a link deleted while
   a process of the same file starts gets that process killed by syspolicyd
   ([docs/implementation-notes.md § "Hard-linked executables in tests"](docs/implementation-notes.md#hard-linked-executables-in-tests)).
