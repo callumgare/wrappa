@@ -27,7 +27,7 @@ private func request(_ folder: URL, _ file: String? = nil) -> BuildRequest {
 
 private let app = "APP --default-id=com.example.wap\nRUN /usr/bin/true\nLAUNCH /usr/bin/true\n"
 
-/// @see docs/cli.md § "Check ids" - `not-a-file`
+/// @see docs/check-ids.md § "`not-a-file`"
 @Suite struct AFolderIsNotAFileTests {
   @Test func lintRefusesAFolderGivenAsTheFile() async throws {
     let (wrappa, folder) = try project(["app.wap": app])

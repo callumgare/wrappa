@@ -33,7 +33,7 @@ private enum Resolution {
 // - docs/extensions/extension-protocol.md § "Resolving"
 extension Planning {
   /// How many paths a path may resolve through before it's taken for a chain that never
-  /// ends, as 64 is how deep wrappa reads nesting (docs/cli.md § "Check ids" - `too-deep`).
+  /// ends, as 64 is how deep wrappa reads nesting (docs/check-ids.md § "`too-deep`").
   static let resolvingLimit = 64
 
   /// A path's scheme as written, `name` in `name://…`; nil for one without.

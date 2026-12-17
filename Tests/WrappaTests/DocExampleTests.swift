@@ -13,10 +13,12 @@ import WrappaWine
 ///
 /// @see docs/documentation-tooling.md § "Keeping it current"
 @Suite struct DocExampleTests {
+  /// A block marked `<!-- expect: <check-id> -->` shows a mistake, which may be one the
+  /// parser finds, so it's linted for that check instead.
   @Test func everyWapFileExampleParses() throws {
     let blocks = try DocExamples.all()
     #expect(blocks.count > 100)
-    for block in blocks {
+    for block in blocks where block.expect == nil {
       let tree = Parser.parse(block.text, file: block.place, signatures: Signatures())
       #expect(
         tree.problems.isEmpty,
@@ -31,21 +33,45 @@ import WrappaWine
     let blocks = try DocExamples.all().filter(\.lintClean)
     #expect(!blocks.isEmpty)
     for block in blocks {
-      let folder = try temporaryFolder("doc-example")
-      defer { try? FileManager.default.removeItem(at: folder) }
-      let file = folder.appending(path: "app.wap")
-      try block.text.write(to: file, atomically: true, encoding: .utf8)
-      var configuration = Configuration(
-        coreModules: [Rosetta.self, Wine.self],
-        caches: .isolated(at: folder.appending(path: "caches")))
-      configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
-      let wrappa = try Wrappa(configuration: configuration)
-      let report = try await wrappa.lint(BuildRequest(file: file))
-      await wrappa.endHandlers()
+      let report = try await lint(block)
       #expect(
         report.problems.isEmpty,
         "\(block.place) doesn't lint clean: \(report.problems.map(\.message))")
     }
+  }
+
+  /// A block marked `<!-- expect: <check-id> -->` is a whole `.wap` file, and `wrappa lint`
+  /// reports that check's problem or warning in it, so a page showing a mistake shows the
+  /// one it names.
+  ///
+  /// @see docs/check-ids.md § "Check ids"
+  @Test func expectedProblemsAreReported() async throws {
+    let blocks = try DocExamples.all().filter { $0.expect != nil }
+    #expect(!blocks.isEmpty)
+    for block in blocks {
+      let report = try await lint(block)
+      let checks = (report.problems + report.warnings).map(\.check)
+      #expect(
+        checks.contains(block.expect!),
+        "\(block.place) doesn't report \(block.expect!): \((report.problems + report.warnings).map { "\($0.check): \($0.message)" })"
+      )
+    }
+  }
+
+  /// A block linted as a whole `.wap` file, alone in a folder.
+  private func lint(_ block: DocExamples.Block) async throws -> LintReport {
+    let folder = try temporaryFolder("doc-example")
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let file = folder.appending(path: "app.wap")
+    try block.text.write(to: file, atomically: true, encoding: .utf8)
+    var configuration = Configuration(
+      coreModules: [Rosetta.self, Wine.self],
+      caches: .isolated(at: folder.appending(path: "caches")))
+    configuration.mac = Mac(arch: "arm64", macos: "15.4", home: "/Users/someone")
+    let wrappa = try Wrappa(configuration: configuration)
+    let report = try await wrappa.lint(BuildRequest(file: file))
+    await wrappa.endHandlers()
+    return report
   }
 
   /// A block marked `<!-- example: <path> -->` quotes a file of the repository whole, so a
@@ -164,8 +190,26 @@ import WrappaWine
     let blocks = DocExamples.blocks(in: text, file: "x.md")
     #expect(blocks.map(\.lintClean) == [true, false, false])
     #expect(blocks.map(\.example) == [nil, nil, nil])
+    #expect(blocks.map(\.expect) == [nil, nil, nil])
     #expect(blocks.map(\.text) == ["RUN true", "RUN false", "LAUNCH MacOS/tool"])
     #expect(blocks.map(\.line) == [4, 8, 14])
+  }
+
+  /// `<!-- expect: <check-id> -->` names the check the next block fails, and only that block.
+  @Test func anExpectMarkerNamesTheCheckItFails() {
+    let text = """
+      <!-- expect: unknown-instruction -->
+
+      ```dockerfile
+      FROBNICATE
+      ```
+
+      ```dockerfile
+      RUN true
+      ```
+      """
+    #expect(
+      DocExamples.blocks(in: text, file: "x.md").map(\.expect) == ["unknown-instruction", nil])
   }
 
   /// `<!-- example: <path> -->` names the file the next block quotes, and only that block.

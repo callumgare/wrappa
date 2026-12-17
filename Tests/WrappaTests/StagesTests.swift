@@ -96,7 +96,7 @@ private struct Files {
     #expect(plan.steps.map(\.at.line) == [5])
   }
 
-  /// @see docs/cli.md § "Check ids" - unknown-target
+  /// @see docs/check-ids.md § "`unknown-target`"
   @Test func anUnknownTargetIsAnError() async throws {
     var files = try Files(["app.wap": "APP --default-id=a.b\nRUN true\nLAUNCH /usr/bin/true"])
     defer { files.remove() }

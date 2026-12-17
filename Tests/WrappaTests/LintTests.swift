@@ -20,7 +20,7 @@ private func lint(_ text: String) async throws -> [String] {
 /// What lint's planning finds, through the bound tree.
 @Suite struct LintPlanningTests {
   /// @see docs/modules/overview.md § "Importing" - it's written out, never worked out from a value
-  /// @see docs/cli.md § "Check ids" - not-written-out
+  /// @see docs/check-ids.md § "`not-written-out`"
   @Test func aUsesPathIsWrittenOut() async throws {
     let text = "CONST p = \"x\"\nUSE ${const.p}\nLAUNCH /usr/bin/true"
     #expect(try await lint(text) == ["not-written-out@2"])

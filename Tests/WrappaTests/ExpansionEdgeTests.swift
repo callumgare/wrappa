@@ -204,7 +204,7 @@ import WrappaExtensionKit
     #expect(try await flow.plan().problems == ["undeclared-name@4"])
   }
 
-  /// @see docs/cli.md § "Check ids" - too-many-steps
+  /// @see docs/check-ids.md § "`too-many-steps`"
   @Test func anExpansionGrowingWithoutEndStops() async throws {
     var text = ""
     for level in 0..<17 {

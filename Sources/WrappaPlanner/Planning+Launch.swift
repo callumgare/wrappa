@@ -51,7 +51,7 @@ extension Planning {
           location: node.location))
       return nil
     }
-    // docs/cli.md § "Check ids" - known-when-reached: an argument reads nothing known
+    // docs/check-ids.md § "`known-when-reached`" - an argument reads nothing known
     // when reached but `${platform.…}`.
     for word in words.dropFirst() {
       guard let expression = word["expression"],

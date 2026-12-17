@@ -215,7 +215,7 @@ func withAStep(_ text: String) -> String {
 }
 
 /// Values nesting past what wrappa reads are refused, never crash it.
-/// @see docs/cli.md § "Check ids" - too-deep
+/// @see docs/check-ids.md § "`too-deep`"
 @Suite struct TooDeepTests {
   @Test func anExpressionNestedTooDeepIsRefused() async throws {
     let nested = String(repeating: "(", count: 70) + "1" + String(repeating: ")", count: 70)

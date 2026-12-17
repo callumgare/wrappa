@@ -102,7 +102,9 @@ and any failure fails the pull request:
   update that changes it shows.
 - **Doc examples are tested**: every fenced `dockerfile` block in `docs/*.md` is
   extracted and run through the parser (`DocExampleTests`). A block marked `<!-- lint-clean -->`
-  must also lint clean. A block marked `<!-- example: <path> -->` quotes a
+  must also lint clean. A block marked `<!-- expect: <check-id> -->` shows a
+  mistake: it isn't parsed alone, and `lint` must report that check in it, so
+  each example in [check-ids.md](check-ids.md) shows the mistake it names. A block marked `<!-- example: <path> -->` quotes a
   file in the repository, and must equal it. DocC snippets are compiled with
   the package. A synopsis (`REGISTER <extension point> [<options>]…`) isn't a
   `.wap` file, so it's fenced as `text`.
@@ -153,7 +155,7 @@ via `AGENTS.md`) and the website. To keep it in one place:
   `docs/building/*.md`, `docs/extensions/*.md`,
   `docs/modules/*.md`, `docs/execution-model.md`, `docs/glossary.md`,
   `docs/architecture-glossary.md`, `docs/app-runtime.md`, `docs/cli.md`,
-  `docs/swift-api.md`, `docs/language-support.md`,
+  `docs/check-ids.md`, `docs/swift-api.md`, `docs/language-support.md`,
   `docs/goals-and-principles.md`, `docs/isolation.md`,
   `docs/implementation-notes.md` and this file are published on the site.
   The site build copies them into Starlight's content folder, each page's
@@ -182,7 +184,7 @@ via `AGENTS.md`) and the website. To keep it in one place:
     look for early.
   - **Reference**, for people writing `.wap` files who want an exact rule:
     the language (except its syntax's grammar), building, the app runtime,
-    isolation, modules and the glossary.
+    isolation, modules, the check ids and the glossary.
   - **CLI Reference**, for people running `wrappa`: `docs/cli.md` and a page
     per command, generated from the CLI's own help.
   - **Creating Modules & Extensions**, for module and extension authors:

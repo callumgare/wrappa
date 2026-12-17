@@ -30,7 +30,7 @@ private func fixture(_ path: String) -> URL {
     #expect(keywords == ["APP", "ADD", "RUN", "LAUNCH"])
   }
 
-  /// @see docs/cli.md § "Check ids" - `not-a-file`
+  /// @see docs/check-ids.md § "`not-a-file`"
   @Test(arguments: ["lint", "plan", "build"])
   func aCommandTakingOneFileRefusesAFolder(command: String) throws {
     let folder = fixture("plan/default-build-one-stage")

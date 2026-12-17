@@ -234,7 +234,7 @@ final class Scope: ValueEnvironment {
     -> Evaluated
   {
     let id = try declared(lookup, at: location)
-    // docs/cli.md § "Check ids" - known-when-reached: a one-program LAUNCH's program and
+    // docs/check-ids.md § "`known-when-reached`" - a one-program LAUNCH's program and
     // arguments read nothing known when reached but `${platform.…}`, and it takes no
     // stores (docs/wrapp/instructions.md § "LAUNCH").
     guard oneProgramLaunch == nil else {

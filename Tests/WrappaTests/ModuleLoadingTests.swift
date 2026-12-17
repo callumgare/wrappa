@@ -8,7 +8,7 @@ import WrappaExtensionKit
 /// @see docs/modules/overview.md § "Importing"
 @Suite struct ModuleLoadingTests {
   /// A chain of modules longer than wrappa reads is refused, never a crash.
-  /// @see docs/cli.md § "Check ids" - too-deep
+  /// @see docs/check-ids.md § "`too-deep`"
   @Test func aLongChainOfImportsIsRefusedNotACrash() async throws {
     var files: [String: String] = [:]
     for index in 0..<80 { files["m\(index).wap"] = "USE ./m\(index + 1).wap\n" }

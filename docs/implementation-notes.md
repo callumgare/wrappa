@@ -214,7 +214,7 @@ What's here is how they might be built.
   Its code may also throw `CoreRefusal(check, message)`, answered as an
   `error` with `check` beside it, which wrappa reads of a core module's
   handlers alone, so a core module's problems have ids of their own
-  ([cli.md § "Check ids"](cli.md#check-ids): `rosetta-helper-missing`); a
+  ([`rosetta-helper-missing`](check-ids.md#rosetta-helper-missing)); a
   third party's refusals stay `refused`.
 - **Tests run each core instruction both ways**, in-process and built as an
   executable from the same source, comparing the results, so the two

@@ -78,7 +78,8 @@ Command Line Tools alone); wrappa's users need neither.
   § "<heading>"`), the heading verbatim (backticks included), or the citation
   test fails.
 - **Docs' Wrapp examples parse**: every fenced `dockerfile` block in
-  `docs/` is run through the parser, and one marked `<!-- lint-clean -->`
+  `docs/` is run through the parser, except one marked `<!-- expect: <check-id> -->`,
+  which must fail `lint` with that check, and one marked `<!-- lint-clean -->`
   linted; a synopsis that isn't a `.wap` file is fenced as `text`.
 - **An instruction is a kind, a statement one use of it**: `RUN` is an
   instruction; the `RUN …` on line 3 is a statement, and a `.wap` file is made
@@ -213,6 +214,7 @@ Principles:
 | [docs/modules/rosetta.md](docs/modules/rosetta.md) | Touching the rosetta core module or anything that runs x86_64 code on Apple silicon: `ROSETTA::REQUIRE` at build and launch, the x86_64 helper app that has macOS offer Rosetta, and a caller's own launcher's part |
 | [docs/isolation.md](docs/isolation.md) | Touching anything that reads or writes outside the app, `RUN`'s sandbox, allowed paths, the network, or who shares a store: what a build and an app may reach, and why (a launch is unsandboxed, for now) |
 | [docs/cli.md](docs/cli.md) | Touching the `wrappa` CLI: every command (`wrappa module`, a module's tools, included), flag, output format and exit code, what `lint` checks and `fmt`'s style |
+| [docs/check-ids.md](docs/check-ids.md) | Adding or changing a check id, or a problem `lint`, `plan` or `build` reports: a section per id, what it means, a `.wap` file with the mistake (`<!-- expect: <id> -->`, so `lint` must report it) and its fix, or when it's reported where one file can't show it |
 | [docs/swift-api.md](docs/swift-api.md) | Touching the package's public API, or anything a caller (an app using wrappa) does: configuring, describing a build, checking and planning, building, the builder's events and their JSON (`wrappa-events/1`), staging and installing, reading an app, errors and their codes, `WrappaRuntime` for a caller's own launcher, in-process handlers, the public products |
 | [docs/language-support.md](docs/language-support.md) | Touching Wrapp's highlighting, the TextMate grammar, the VS Code extension or `wrappa lsp`: what's highlighted (TextMate scope names and semantic tokens), the grammar's limits, the extension, the language server (what it checks when, syntax-only mode), the site's and GitHub's colouring, `tty`'s colours |
 | [docs/documentation-tooling.md](docs/documentation-tooling.md) | Touching the website, DocC catalogs or doc generators, or deciding where a piece of documentation belongs: which docs are published, the checks that keep docs current (doc examples parsed, spec–parser and `--help` agreement, DocC warnings and coverage), building the site and deploying it with `cf` |

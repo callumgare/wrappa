@@ -29,6 +29,7 @@ export const published = [
   'architecture-glossary.md',
   'app-runtime.md',
   'cli.md',
+  'check-ids.md',
   'swift-api.md',
   'language-support.md',
   'goals-and-principles.md',

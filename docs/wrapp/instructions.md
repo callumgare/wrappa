@@ -1873,7 +1873,7 @@ SERVER AS api
   it's never an early exit: every path returns one handle, and every branch
   the same kind, checked whether it's taken or not.
   A final `IF` returning in some branches returns in every one, with an
-  `ELSE` (`missing-return`, [cli.md § "Check ids"](../cli.md#check-ids)).
+  `ELSE` ([`missing-return`](../check-ids.md#missing-return)).
 - **A returned handle's name in the body is the body's own**, with lexical
   scope ([Lexical scope](blocks-and-scope.md#lexical-scope)). Only the
   caller's `AS` name is declared in the using stage, so an instruction

@@ -1,0 +1,2865 @@
+# Check ids
+
+Every problem wrappa reports carries the id of the check that found it
+([cli.md § "Check ids"](cli.md#check-ids)). Each section here says what one
+id means, shows a `.wap` file with that mistake, and then the fix. Some
+mistakes can't be shown by linting one `.wap` file alone: those only `plan`,
+`build` or `fmt` report, and those that need a `--target`, an input, a flag,
+a second file or an executable handler. Their sections say when the problem
+is reported instead.
+
+## `unknown-instruction`
+
+A keyword that isn't an instruction in scope.
+
+<!-- expect: unknown-instruction -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+CMD /usr/bin/caffeinate -d   # CMD is Docker's; wrappa's is LAUNCH
+```
+
+The fix: use wrappa's own instruction, `LAUNCH`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `unknown-option`
+
+An option the instruction doesn't take; for a `RUN` or `START`, one neither it nor the command runner that runs its command takes, naming the runner, or one given to a command no runner runs itself ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)); a mount's setting its mount type's signature doesn't have; an option on a registered watcher other than `ON`'s own ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type), [§ "REGISTER WATCHABLE"](extensions/extension-points.md#register-watchable)).
+
+<!-- expect: unknown-option -->
+```dockerfile
+APP --title="Stay Awake" --default-id=com.example.stay-awake   # APP's is --name
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: use the option `APP` has, `--name`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `missing-option`
+
+An option the instruction needs, not given; or a block `REGISTER UNPACKER` with neither `--extension` nor `--magic` ([extensions/extension-points.md § "REGISTER UNPACKER"](extensions/extension-points.md#register-unpacker)), or a block `REGISTER COMMAND-RUNNER` without `--match` ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)).
+
+<!-- expect: missing-option -->
+```dockerfile
+APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
+RUN mkdir -p Resources && touch Resources/dosbox.conf
+EDIT Resources/dosbox.conf   # EDIT needs an editor's option
+LAUNCH /usr/bin/true
+```
+
+The fix: give `EDIT` an editor's option, here `--ini`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
+RUN mkdir -p Resources && touch Resources/dosbox.conf
+EDIT Resources/dosbox.conf --ini=sdl.fullscreen=true
+LAUNCH /usr/bin/true
+```
+
+## `repeated-option`
+
+An option given twice that may be given once.
+
+<!-- expect: repeated-option -->
+```dockerfile
+APP --name="Stay Awake" --name="Keep Awake" --default-id=com.example.stay-awake   # --name twice
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: give `--name` once.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `wrong-argument-count`
+
+Too few or too many arguments.
+
+<!-- expect: wrong-argument-count -->
+```dockerfile
+APP "Stay Awake" --default-id=com.example.stay-awake   # APP takes no arguments
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: give the name as `--name`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `wrong-kind`
+
+A value that isn't of its slot's kind: a condition that isn't `true` or `false`, a `FOR`'s list that isn't a list, a `PARAM` given a value of another kind (or a handle of another kind, a handle's with a `--default`, or a lock, stage or mount read as `${param.<name>}`), a `RETURN` of another kind of handle than its `--kind` or its other branches', a mount in a launch that isn't one (no `type=`, or a type that's no mount type), a launch's watched `store://` path whose `..` leaves its store's folder; a `REGISTER UNPACKER --magic` that isn't hex or a `--separator` that isn't one character; a path a registered scheme resolves to a download where a path in the app is taken, or a declarative scheme's plain path where something is read from, or a path in the app that leaves it; a code instruction's declared download or bind source only a block scheme downloads ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+
+<!-- expect: wrong-kind -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources && echo "Keeps the Mac awake" > Resources/about.txt
+IF platform.arch   # text, not true or false
+  LAUNCH /usr/bin/caffeinate -d
+END
+```
+
+The fix: compare the text, which makes a condition.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources && echo "Keeps the Mac awake" > Resources/about.txt
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+END
+```
+
+## `unclosed-body`
+
+A body left open at the end of the file, naming the line that opened it.
+
+<!-- expect: unclosed-body -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+IF platform.arch == "arm64"   # no END closes it
+  LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: close the `IF` with `END`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+END
+```
+
+## `unexpected-end`
+
+An `END`, or a closing line, with no body open that it closes.
+
+<!-- expect: unexpected-end -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+END   # no body is open
+```
+
+The fix: remove the `END`, as a `LAUNCH <program>` opens no body.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `unclosed-quote`
+
+A quote with no closing quote on its line.
+
+<!-- expect: unclosed-quote -->
+```dockerfile
+APP --name="Stay Awake --default-id=com.example.stay-awake   # the name's quote isn't closed
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: close the quote.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `unclosed-bracket`
+
+A `[`, `{` or `${` with no matching close.
+
+<!-- expect: unclosed-bracket -->
+```dockerfile
+CONST name = "Stay Awake"
+APP --default-id=com.example.stay-awake --name=${const.name
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: close the `${` with `}`.
+
+<!-- lint-clean -->
+```dockerfile
+CONST name = "Stay Awake"
+APP --default-id=com.example.stay-awake --name=${const.name}
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `bad-dollar`
+
+A `$` followed by neither `{` nor `$`, outside a raw command.
+
+<!-- expect: bad-dollar -->
+```dockerfile
+APP --name=Stay$Awake --default-id=com.example.stay-awake   # $ before a letter
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: write the `$` itself as `$$`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=Stay$$Awake --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `words-after-end`
+
+Anything after `END` on its line but a comment.
+
+<!-- expect: words-after-end -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+END IF   # END takes no words after it
+```
+
+The fix: end the block with `END` alone.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+END
+```
+
+## `unexpected-as`
+
+An `AS <name>` on a line whose instruction makes nothing to name.
+
+<!-- expect: unexpected-as -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake AS app   # APP makes nothing to name
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: remove the `AS`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `file-missing`
+
+A file the `.wap` file names, or the `.wap` file itself, isn't there.
+
+Reported for the `.wap` file given to `lint`, `plan` or `build` when it isn't there, and for a module a `USE` imports that isn't there. A `USE`'s module outside the app is read only when it's allowed, so it's reported only with `--allow-path` or a checksum:
+
+```sh
+$ wrappa lint app.wap --allow-path .
+app.wap:1:5: error: the module /Users/someone/apps/putty/putty.wap isn't there
+```
+
+## `not-a-file`
+
+A folder given where one file is taken: as the `.wap` file to check, plan or build, or as the module a `USE` imports ([modules/overview.md § "Importing"](modules/overview.md#importing)).
+
+Reported for a folder given as the `.wap` file to `lint`, `plan` or `build`, and for a `USE` whose path is a folder, once reading it is allowed:
+
+```sh
+$ wrappa lint scummvm
+error: /Users/someone/apps/scummvm/ is a folder: give the path of a .wap file
+```
+
+## `not-a-wap-file`
+
+A warning, from `lint` alone: the file given, or one a `USE` imports, has a name not ending in `.wap` (at the `USE`'s line for an import, as its path is written).
+
+Reported by `lint` for the file it's given, and for a module a `USE` imports once reading it is allowed:
+
+```sh
+$ wrappa lint app.txt
+warning: app.txt doesn't end in .wap
+```
+
+## `refused`
+
+A code instruction refused its use, with its own message; or an executable handler answered a request with an `error`, shown with the last lines it wrote ([extensions/extension-protocol.md § "Requests and responses"](extensions/extension-protocol.md#requests-and-responses)).
+
+<!-- expect: refused -->
+```dockerfile
+USE wine
+APP --name=PuTTY --default-id=com.example.putty
+WINE::INSTALL --version=macfixes-11.23-build4
+WINE::PREFIX --create
+WINE::DRIVE p "C:\putty" --serial=putty   # a serial is up to eight hex digits
+LAUNCH
+  RUN wine 'P:\putty.exe'
+END
+```
+
+The fix: give a serial of up to eight hex digits.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+APP --name=PuTTY --default-id=com.example.putty
+WINE::INSTALL --version=macfixes-11.23-build4
+WINE::PREFIX --create
+WINE::DRIVE p "C:\putty" --serial=9e77a001
+LAUNCH
+  RUN wine 'P:\putty.exe'
+END
+```
+
+## `handler-failed`
+
+An executable handler that didn't answer as the protocol says: no `hello`, or one choosing a version wrappa didn't offer, a request not answered within its time limit, a message wrappa doesn't understand or at the wrong time, or exiting with a request unanswered, shown with the last lines it wrote ([extensions/extension-protocol.md § "Processes"](extensions/extension-protocol.md#processes)).
+
+Reported by `lint`, `plan` or `build` when an executable handler, a program a `REGISTER` names, breaks the protocol, such as a program that isn't a handler at all and never sends `hello`.
+
+## `handler-unusable`
+
+A registered handler wrappa can't run: not an executable file, a folder that's neither a program nor an artifact bundle (a Swift package's, which wrappa doesn't compile), or an artifact bundle without exactly one artifact, of type `executable`, with a variant for the Mac, or a pinned one with a symlink leading out of it ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)).
+
+Reported when a `REGISTER` names a handler that's there, and allowed to be read, which wrappa can't run, such as a plain file that isn't executable.
+
+## `handler-warning`
+
+A warning a code instruction's handler gave about its use when `lint` or `plan` asked, shown at the use's line, not failing it ([extensions/extension-protocol.md § "The `lint` phase"](extensions/extension-protocol.md#the-lint-phase); in `plan`).
+
+<!-- expect: handler-warning -->
+```dockerfile
+USE wine
+APP --default-id=com.example.putty
+WINE::INSTALL --version=macfixes-11.22-build1   # lacks view-layer
+WINE::PREFIX --create
+WINE::DXMT
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+The fix: install a Wine version that has `view-layer`.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+APP --default-id=com.example.putty
+WINE::INSTALL --version=macfixes-11.23-build4
+WINE::PREFIX --create
+WINE::DXMT
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+## `not-one-process-step`
+
+A code instruction's use run as a process (`--monitor-process`), or a `START`'s or process-taking `RUN`'s command a runner runs itself, whose handler didn't answer with exactly one execute step, marked as the process; or such a command a block runner takes, as only a program says which program it started ([extensions/executable-handlers.md § "As a process"](extensions/executable-handlers.md#as-a-process)).
+
+Reported when an executable handler, asked for a use that's run as a process, answers with no execute step marked as the process, or with more than one.
+
+## `unlisted-downloads-at-launch`
+
+A code instruction's execute step in a launch that declared `unlisted-downloads`, which only a build may ([extensions/extension-protocol.md § "What it needs"](extensions/extension-protocol.md#what-it-needs)).
+
+Reported when an executable handler, asked for a use in a `LAUNCH` block, answers with an execute step that declares `unlisted-downloads`.
+
+## `signal-schemas-differ`
+
+Two uses of code instructions declaring one signal with different schemas ([wrapp/states-and-signals.md § "A code instruction's signals"](wrapp/states-and-signals.md#a-code-instructions-signals)).
+
+Reported when two uses of code instructions, whose executable handlers declare their signals, declare one signal's parameters or fields differently.
+
+## `escaped-value`
+
+A `${…}` straight after a `\` in a raw command, which the shell would read together.
+
+<!-- expect: escaped-value -->
+```dockerfile
+CONST folder = "games"
+RUN mkdir -p Resources && echo mount c C:\${const.folder} > Resources/autoexec.txt
+LAUNCH /usr/bin/true
+```
+
+The fix: quote the `\`, so the value follows a quote.
+
+<!-- lint-clean -->
+```dockerfile
+CONST folder = "games"
+RUN mkdir -p Resources && echo mount c 'C:\'${const.folder} > Resources/autoexec.txt
+LAUNCH /usr/bin/true
+```
+
+## `words-after-closing`
+
+An `=`, `AS` or command on a closing line (`ELSE`, `ELSE IF`, `UNTIL`).
+
+<!-- expect: words-after-closing -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+ELSE AS intel   # ELSE makes nothing to name
+  LAUNCH /usr/bin/caffeinate -di
+END
+```
+
+The fix: remove the `AS` from the `ELSE`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources
+IF platform.arch == "arm64"
+  LAUNCH /usr/bin/caffeinate -d
+ELSE
+  LAUNCH /usr/bin/caffeinate -di
+END
+```
+
+## `missing-until`
+
+A `REPEAT` closed by `END`: it closes only with `UNTIL <condition>`.
+
+<!-- expect: missing-until -->
+```dockerfile
+APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
+RUN mkdir -p Resources
+LAUNCH
+  STATE attempt = 0
+  REPEAT
+    SET attempt = state.attempt + 1
+    RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
+  END   # REPEAT closes with UNTIL
+END
+```
+
+The fix: close the `REPEAT` with `UNTIL` and a condition.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="DOSBox Staging" --default-id=com.example.dosbox-staging
+RUN mkdir -p Resources
+LAUNCH
+  STATE attempt = 0
+  REPEAT
+    SET attempt = state.attempt + 1
+    RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox"
+  UNTIL state.attempt >= 3
+END
+```
+
+## `value-in-unsupported-quoting`
+
+A `${…}` in a raw command inside `$'…'`, `$"…"` or backticks, where nothing says how to quote it.
+
+<!-- expect: value-in-unsupported-quoting -->
+```dockerfile
+CONST app = "ScummVM.app"
+RUN mkdir -p Resources && echo `basename ${const.app} .app` > Resources/name.txt
+LAUNCH /usr/bin/true
+```
+
+The fix: use `$(…)` in place of backticks.
+
+<!-- lint-clean -->
+```dockerfile
+CONST app = "ScummVM.app"
+RUN mkdir -p Resources && echo $(basename ${const.app} .app) > Resources/name.txt
+LAUNCH /usr/bin/true
+```
+
+## `value-in-comment`
+
+A `${…}` in a raw command's shell comment, which a line break in the value would end.
+
+<!-- expect: value-in-comment -->
+```dockerfile
+CONST version = "2.9.1"
+RUN mkdir -p Resources && echo ScummVM > Resources/version.txt   # for ScummVM ${const.version}
+LAUNCH /usr/bin/true
+```
+
+The fix: move the value out of the comment.
+
+<!-- lint-clean -->
+```dockerfile
+CONST version = "2.9.1"
+RUN mkdir -p Resources && echo ${const.version} > Resources/version.txt   # for ScummVM
+LAUNCH /usr/bin/true
+```
+
+## `wrong-context`
+
+An instruction used where its context doesn't take it, naming the contexts that do: a `FIELD` in a stage, a `PARAM` that isn't first, a `STAGE` inside another block, a `REGISTER` or `USE` inside an `IF` or a loop, a `REGISTER TOOL` anywhere but a file's top level ([extensions/extension-points.md § "REGISTER TOOL"](extensions/extension-points.md#register-tool)), a launch-only block in a build, a `LAUNCH` block in a launch, a declaration in a `FOR`, `REPEAT` or `WHILE` body, a `BREAK` outside a loop, an instruction a launch doesn't take reached through a custom instruction used in one, naming the chain (`LAUNCH › SETUP › ADD`).
+
+<!-- expect: wrong-context -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources
+LAUNCH
+  LAUNCH /usr/bin/caffeinate -d   # a launch takes no LAUNCH
+END
+```
+
+The fix: start the program with the block's `RUN`.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name="Stay Awake" --default-id=com.example.stay-awake
+RUN mkdir -p Resources
+LAUNCH
+  RUN /usr/bin/caffeinate -d
+END
+```
+
+## `unexpected-assignment`
+
+An ` = <expression>` on a line whose instruction takes none (`APP --name=Drift = 1`).
+
+<!-- expect: unexpected-assignment -->
+```dockerfile
+INPUT edition = "cd"   # INPUT's default is --default
+RUN mkdir -p Resources && echo ${input.edition} > Resources/edition.txt
+LAUNCH /usr/bin/true
+```
+
+The fix: give the default as `--default`.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT edition --default=cd
+RUN mkdir -p Resources && echo ${input.edition} > Resources/edition.txt
+LAUNCH /usr/bin/true
+```
+
+## `missing-assignment`
+
+No ` = <expression>` on a line whose instruction needs one (`CONST`, `SET`).
+
+<!-- expect: missing-assignment -->
+```dockerfile
+CONST version   # a CONST needs its value
+RUN mkdir -p Resources && echo ${const.version} > Resources/version.txt
+LAUNCH /usr/bin/true
+```
+
+The fix: give the `CONST` its value.
+
+<!-- lint-clean -->
+```dockerfile
+CONST version = "2.9.1"
+RUN mkdir -p Resources && echo ${const.version} > Resources/version.txt
+LAUNCH /usr/bin/true
+```
+
+## `missing-watcher`
+
+A `SIGNAL` block with no `ON` line naming its watcher.
+
+<!-- expect: missing-watcher -->
+```dockerfile
+SIGNAL copying   # no ON says what it watches
+  PARAM installer --kind=process
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: name the watcher with an `ON` statement.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" MATCHES "Copying"
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `manual-trigger-with-params`
+
+A `MANUAL TRIGGER` signal with `PARAM`s, which nothing would arm.
+
+<!-- expect: manual-trigger-with-params -->
+```dockerfile
+SIGNAL progress
+  PARAM installer --kind=process   # nothing arms a MANUAL TRIGGER signal
+  ON MANUAL TRIGGER
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: drop the `PARAM`, so the signal is armed from its declaration.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL progress ON MANUAL TRIGGER
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `too-deep`
+
+Blocks nested more than 64 deep, modules importing each other more than 64 deep, an expression or a value given nesting more than 64 deep, or an expression joining more than 1000 operators, which wrappa doesn't read.
+
+Reported where the nesting passes the limit, such as at the 65th `[` of a list written 65 deep (`CONST deep = [[[…1…]]]`), which no example here shows whole.
+
+## `bad-pattern`
+
+A `--pattern` that isn't a regular expression, as ICU reads one ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)), or a `REGISTER PATH-SCHEME`'s or `REGISTER COMMAND-RUNNER`'s `--match` or `--short` that isn't one.
+
+<!-- expect: bad-pattern -->
+```dockerfile
+REGISTER COMMAND-RUNNER --match=^(dosbox\s --to="Resources/DOSBox Staging.app/Contents/MacOS/dosbox "   # ( isn't closed
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: write a regular expression with no group left open.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER COMMAND-RUNNER --match=^dosbox\s --to="Resources/DOSBox Staging.app/Contents/MacOS/dosbox "
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `bad-capture`
+
+A `REGISTER PATH-SCHEME --to` or `REGISTER COMMAND-RUNNER --to` whose `$1` to `$9` names a group its `--match` doesn't have ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+
+<!-- expect: bad-capture -->
+```dockerfile
+REGISTER PATH-SCHEME dosbox --match=^[Cc]:\\(.*)$$ --to=Resources/drive_c/$$2 --separator="\"   # --match has one group
+RUN mkdir -p Resources/drive_c
+LAUNCH /usr/bin/true
+```
+
+The fix: read `$$1`, the one group `--match` has.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER PATH-SCHEME dosbox --match=^[Cc]:\\(.*)$$ --to=Resources/drive_c/$$1 --separator="\"
+RUN mkdir -p Resources/drive_c
+LAUNCH /usr/bin/true
+```
+
+## `reserved-name`
+
+A `REGISTER PATH-SCHEME` of `stage` or `store`, wrappa's own schemes, which no registration replaces ([extensions/extension-points.md § "The `stage` and `store` schemes"](extensions/extension-points.md#the-stage-and-store-schemes)), or a custom instruction named `PARAM`, `RETURN` or a closing word (`END`, `ELSE`, `ELSE IF`, `UNTIL`) ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+
+<!-- expect: reserved-name -->
+```dockerfile
+REGISTER PATH-SCHEME stage --match=^(.*)$$ --to=Resources/$$1   # stage:// is wrappa's
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: register the scheme under a name of its own.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER PATH-SCHEME assets --match=^(.*)$$ --to=Resources/$$1
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `reserved-option`
+
+A command runner's `PARAM … --option` named as one of `RUN`'s or `START`'s own options (`--network`, `--uses`, `--mount`, …), which no runner can declare, or a mount type whose signature declares `type` or `rebuild-on-contents-change`, wrappa's own settings ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)), or a tool whose signature declares `format`, `help` or `allow-path`, `wrappa module`'s own ([cli.md § "wrappa module"](cli.md#wrappa-module)) ([extensions/extension-points.md § "Its options"](extensions/extension-points.md#its-options)).
+
+<!-- expect: reserved-option -->
+```dockerfile
+REGISTER COMMAND-RUNNER --match=^dosbox\s
+  PARAM network --option --default=none   # RUN's own option
+  RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" ${handler.rest}
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: name the option after what the runner does with it.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER COMMAND-RUNNER --match=^dosbox\s
+  PARAM machine --option --default=svga_s3
+  RUN "Resources/DOSBox Staging.app/Contents/MacOS/dosbox" --machine=${param.machine} ${handler.rest}
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `scheme-no-match`
+
+A path in a registered scheme its `--match` doesn't match, or that its program answers isn't its own, written in full, so no other scheme can take it ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)).
+
+<!-- expect: scheme-no-match -->
+```dockerfile
+REGISTER PATH-SCHEME dosbox --match=^[Cc]:\\ --to=Resources/drive_c/ --separator="\"
+RUN mkdir -p Resources/drive_c && touch Resources/drive_c/DOSBOX.CONF
+EDIT "dosbox://D:\DOSBOX.CONF" --ini=sdl.fullscreen=true   # only C: resolves
+LAUNCH /usr/bin/true
+```
+
+The fix: write a path the scheme's `--match` matches.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER PATH-SCHEME dosbox --match=^[Cc]:\\ --to=Resources/drive_c/ --separator="\"
+RUN mkdir -p Resources/drive_c && touch Resources/drive_c/DOSBOX.CONF
+EDIT "dosbox://C:\DOSBOX.CONF" --ini=sdl.fullscreen=true
+LAUNCH /usr/bin/true
+```
+
+## `handler-cycle`
+
+A chain of path schemes that comes back to a path it has already seen, naming the chain, or that goes through more than 64 paths without ending (a program answering a new path each time) ([extensions/extension-points.md § "Resolving"](extensions/extension-points.md#resolving)); or a chain of command runners' rewrites that does the same with commands, or a block runner whose steps run a command it runs itself ([extensions/extension-points.md § "REGISTER COMMAND-RUNNER"](extensions/extension-points.md#register-command-runner)).
+
+<!-- expect: handler-cycle -->
+```dockerfile
+REGISTER PATH-SCHEME games --match=^(.*)$$ --to=data://$$1
+REGISTER PATH-SCHEME data --match=^(.*)$$ --to=games://$$1   # back to games://
+RUN mkdir -p Resources && touch Resources/scummvm.ini
+EDIT games://scummvm.ini --ini=scummvm.fullscreen=true
+LAUNCH /usr/bin/true
+```
+
+The fix: have the last scheme resolve to a path in the app.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER PATH-SCHEME games --match=^(.*)$$ --to=data://$$1
+REGISTER PATH-SCHEME data --match=^(.*)$$ --to=Resources/$$1
+RUN mkdir -p Resources && touch Resources/scummvm.ini
+EDIT games://scummvm.ini --ini=scummvm.fullscreen=true
+LAUNCH /usr/bin/true
+```
+
+## `number-too-large`
+
+A whole number of ±2^53 or beyond, which a value can't keep exactly ([wrapp/types.md § "Values"](wrapp/types.md#values)).
+
+<!-- expect: number-too-large -->
+```dockerfile
+CONST serial = 9007199254740993   # past 2^53
+RUN mkdir -p Resources && echo ${const.serial} > Resources/serial.txt
+LAUNCH /usr/bin/true
+```
+
+The fix: write the number as text.
+
+<!-- lint-clean -->
+```dockerfile
+CONST serial = "9007199254740993"
+RUN mkdir -p Resources && echo ${const.serial} > Resources/serial.txt
+LAUNCH /usr/bin/true
+```
+
+## `bad-name`
+
+A name a `STAGE`, `REGISTER INSTRUCTION` or `USE … AS` defines that breaks its rule: an ASCII letter, then ASCII letters, digits and the punctuation the rule lists, and a module's never `app` ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)); a `REGISTER KIND` name that breaks an instruction's rule, or is one of wrappa's own kinds (`text`, `process`, …) ([wrapp/types.md § "REGISTER KIND"](wrapp/types.md#register-kind)); or a `REGISTER PATH-SCHEME` name under two characters, which a drive letter (`C:`) would be read as.
+
+<!-- expect: bad-name -->
+```dockerfile
+STAGE 2nd-disc   # a name starts with a letter
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: start the name with a letter.
+
+<!-- lint-clean -->
+```dockerfile
+STAGE disc-2
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `name-of-another-context`
+
+A warning: a custom instruction named like an instruction of a context it isn't used in (a custom `TRY`, used in a stage), which that context's own instruction comes before ([wrapp/blocks-and-scope.md § "Contexts"](wrapp/blocks-and-scope.md#contexts)).
+
+<!-- expect: name-of-another-context -->
+```dockerfile
+REGISTER INSTRUCTION try   # a launch's TRY comes before it there
+  RUN mkdir -p Resources
+END
+TRY
+LAUNCH /usr/bin/true
+```
+
+The fix: name the instruction after what it does, a name no context has.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER INSTRUCTION prepare
+  RUN mkdir -p Resources
+END
+PREPARE
+LAUNCH /usr/bin/true
+```
+
+## `uppercase-name`
+
+A warning: a stage's name written all in upper case, as an instruction is ([wrapp/syntax.md § "Names' rules"](wrapp/syntax.md#names-rules)).
+
+<!-- expect: uppercase-name -->
+```dockerfile
+STAGE TOOLS   # reads as an instruction
+  RUN mkdir -p Resources
+END
+STAGE game FROM tools
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: write the stage's name in lower case.
+
+<!-- lint-clean -->
+```dockerfile
+STAGE tools
+  RUN mkdir -p Resources
+END
+STAGE game FROM tools
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `stage-cycle`
+
+A stage that builds on or adds from itself, directly or through others, reported once, at the first `STAGE` of the cycle in the file ([wrapp/blocks-and-scope.md § "Inherited scope"](wrapp/blocks-and-scope.md#inherited-scope)).
+
+<!-- expect: stage-cycle -->
+```dockerfile
+STAGE game FROM game   # builds on itself
+  RUN mkdir -p Resources
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+The fix: build on another stage.
+
+<!-- lint-clean -->
+```dockerfile
+STAGE tools
+  RUN mkdir -p Resources
+END
+STAGE game FROM tools
+  LAUNCH /usr/bin/true
+END
+RUN mkdir -p Resources
+LAUNCH /usr/bin/true
+```
+
+## `nothing-to-build`
+
+A file with no top-level steps built without a `--target` ([wrapp/blocks-and-scope.md § "The top level"](wrapp/blocks-and-scope.md#the-top-level)).
+
+Reported by `wrappa plan` and `wrappa build`, when the file's statements are all in stages and no `--target` names one. `wrappa lint` checks such a file without planning it, as it would a module, so it doesn't report it.
+
+```dockerfile
+STAGE scummvm
+  RUN mkdir -p Resources/games
+  LAUNCH MacOS/scummvm
+END
+```
+
+```sh
+$ wrappa plan app.wap
+error: the top level has no steps to build: give a --target, one of its stages
+```
+
+## `unknown-target`
+
+A `--target` that names no stage, of the file or, through its name, of a module it imports.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given a `--target`. With this file:
+
+```dockerfile
+STAGE scummvm
+  RUN mkdir -p Resources/games
+  LAUNCH MacOS/scummvm
+END
+```
+
+```sh
+$ wrappa lint app.wap --target dosbox
+error: --target dosbox names no stage: there are scummvm
+```
+
+## `unknown-module`
+
+A `USE` of a bare name that isn't a core module this wrappa has, saying a file is written `./…`, or of one the program using wrappa doesn't include, saying so ([modules/overview.md § "Importing"](modules/overview.md#importing)); likewise `wrappa module`'s `<module>`.
+
+<!-- expect: unknown-module -->
+```dockerfile
+USE rossetta   # misspelt
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+The fix: spell the core module's name as it is.
+
+<!-- lint-clean -->
+```dockerfile
+USE rosetta
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+## `module-cycle`
+
+A module that imports itself, directly or through others, at the `USE` that closes the cycle.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, at the `USE` that closes the cycle, naming the files it goes through. A module `modules/loop.wap` that imports itself is the shortest cycle:
+
+```dockerfile
+USE ./loop.wap   # in modules/loop.wap
+```
+
+## `module-name-needed`
+
+A module imported without `AS` whose file's name makes no module name (`app.wap`, `2d.wap`) ([modules/overview.md § "Its name"](modules/overview.md#its-name)).
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, at the `USE` of such a file. The fix is `AS` with a name the module may have.
+
+```dockerfile
+USE ./modules/2d.wap            # makes no module name
+USE ./modules/2d.wap AS sprites # names it
+```
+
+## `input-in-module`
+
+An `INPUT` in a module, which is given values as params instead.
+
+Reported at the `INPUT` in the module's file, when a `.wap` file that imports it is checked. A file checked alone is the app, so its `INPUT`s are allowed. The fix is a `PARAM`, given its value on the `USE`.
+
+```dockerfile
+INPUT disc --kind=any-path   # in a module: an error
+PARAM disc --kind=any-path   # a module's value, given on its USE
+```
+
+## `module-values-differ`
+
+Two `USE`s of one module giving it different values: in `lint` where they're written out, in a plan where they're worked out, at the second ([modules/overview.md § "Its params"](modules/overview.md#its-params)).
+
+Reported at the second `USE` of a module file that declares params, such as a `modules/platform.wap` holding `PARAM account`.
+
+```dockerfile
+USE ./modules/platform.wap --account=alice
+USE ./modules/platform.wap --account=bob AS other   # one module, another value
+```
+
+## `module-under-two-names`
+
+A warning: a file importing one module under two names.
+
+<!-- expect: module-under-two-names -->
+```dockerfile
+USE wine
+USE wine AS w   # wine again, under another name
+RUN mkdir -p Resources
+LAUNCH MacOS/putty
+```
+
+The fix: import it once.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+RUN mkdir -p Resources
+LAUNCH MacOS/putty
+```
+
+## `module-top-level-step`
+
+A warning: a step at a module's top level, which never runs when it's imported.
+
+Reported at the step in the module's file, when a `.wap` file that imports it is checked. A file checked alone is the app, whose top-level steps are its build. The fix is to put the steps in a stage the importer builds `FROM`.
+
+```dockerfile
+RUN mkdir -p Resources/tools   # at a module's top level: never runs
+
+STAGE tools                    # the importer's STAGE … FROM <module>::tools runs it
+  RUN mkdir -p Resources/tools
+END
+```
+
+## `checksum-mismatch`
+
+A module whose file doesn't match its `USE --checksum`, or a handler whose file doesn't match its `REGISTER --checksum`.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, at the `USE` or `REGISTER`, giving the checksum expected and the one found. `wrappa hash <path>` prints a file's checksum, to give as `--checksum`.
+
+```dockerfile
+USE --checksum=sha256:0000000000000000000000000000000000000000000000000000000000000000 ./modules/scummvm.wap
+```
+
+## `equals-without-spaces`
+
+A word with an `=` in it where an `=` alone was likely meant (`STATE foo={bar: 4}`).
+
+<!-- expect: equals-without-spaces -->
+```dockerfile
+STATE volume={music: 4}   # one word, so no value
+RUN mkdir -p Resources
+LAUNCH MacOS/openttd
+```
+
+The fix: put a space on each side of the `=`.
+
+<!-- lint-clean -->
+```dockerfile
+STATE volume = {music: 4}
+RUN mkdir -p Resources
+LAUNCH MacOS/openttd
+```
+
+## `backslash-ends-word`
+
+A warning: a line ending in a `\` that's part of a word, in case a continuation was meant.
+
+<!-- expect: backslash-ends-word -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/putty.ini --ini=Paths.Dir=C:\PuTTY\
+LAUNCH MacOS/putty
+```
+
+The fix: end the word without the `\`, as `C:\PuTTY` names the same folder.
+
+<!-- lint-clean -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/putty.ini --ini=Paths.Dir=C:\PuTTY
+LAUNCH MacOS/putty
+```
+
+## `lowercase-as`
+
+A warning: a lower-case `as` ending a `START`'s raw command, in case quotes were meant.
+
+<!-- expect: lowercase-as -->
+```dockerfile
+RUN mkdir -p Resources
+# names the process draft
+START say Save as draft
+LAUNCH MacOS/stay-awake
+```
+
+The fix: quote the words, so `as` stays one of them.
+
+<!-- lint-clean -->
+```dockerfile
+RUN mkdir -p Resources
+START say "Save as draft" AS speech
+STOP speech
+LAUNCH MacOS/stay-awake
+```
+
+## `bad-expression`
+
+An expression that doesn't parse: an operand or operator out of place, a bracket not closed, `=` where `==` was meant, a key given twice ([wrapp/value-expressions.md § "Expressions"](wrapp/value-expressions.md#expressions)).
+
+<!-- expect: bad-expression -->
+```dockerfile
+INPUT fullscreen --kind=bool --default=false
+IF input.fullscreen = true   # = assigns
+  RUN mkdir -p Resources/fullscreen
+END
+LAUNCH MacOS/dosbox
+```
+
+The fix: compare with `==`.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT fullscreen --kind=bool --default=false
+IF input.fullscreen == true
+  RUN mkdir -p Resources/fullscreen
+END
+LAUNCH MacOS/dosbox
+```
+
+## `escaped-quote`
+
+A `\"` in an expression's quoted text, where a quote is `""` ([wrapp/syntax.md § "After `=`"](wrapp/syntax.md#after-)).
+
+<!-- expect: escaped-quote -->
+```dockerfile
+CONST title = "The \"Stay Awake\" app"
+APP --name=${const.title}
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+The fix: write the quote twice.
+
+<!-- lint-clean -->
+```dockerfile
+CONST title = "The ""Stay Awake"" app"
+APP --name=${const.title}
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+## `undeclared-name`
+
+A value read (`${…}`, or a name in an expression) that names nothing declared above it, or a `SET` of something that isn't a state; a `${handler.…}` outside a `REGISTER` block, or of a field its extension point doesn't give; or a path whose scheme no registration names ([wrapp/paths.md § "Paths with a scheme"](wrapp/paths.md#paths-with-a-scheme)).
+
+<!-- expect: undeclared-name -->
+```dockerfile
+RUN mkdir -p ${const.games}   # no CONST games
+LAUNCH MacOS/scummvm
+```
+
+The fix: declare it above the statement that reads it.
+
+<!-- lint-clean -->
+```dockerfile
+CONST games = "Resources/games"
+RUN mkdir -p ${const.games}
+LAUNCH MacOS/scummvm
+```
+
+## `declared-twice`
+
+A name declared where it's declared already ([wrapp/blocks-and-scope.md § "Inherited scope"](wrapp/blocks-and-scope.md#inherited-scope)).
+
+<!-- expect: declared-twice -->
+```dockerfile
+CONST width = 800
+CONST width = 640   # width again
+RUN echo ${const.width}
+LAUNCH MacOS/openttd
+```
+
+The fix: give the second its own name.
+
+<!-- lint-clean -->
+```dockerfile
+CONST width = 800
+CONST small-width = 640
+RUN echo ${const.width} ${const.small-width}
+LAUNCH MacOS/openttd
+```
+
+## `declared-in-branch-not-taken`
+
+A value read that's declared only in an `IF` branch the build doesn't take, so has no value ([wrapp/blocks-and-scope.md § "In an `IF`"](wrapp/blocks-and-scope.md#in-an-if)).
+
+<!-- expect: declared-in-branch-not-taken -->
+```dockerfile
+INPUT online --kind=bool --default=false
+IF input.online
+  CONST port = 3979
+END
+RUN echo ${const.port}   # the IF isn't taken
+LAUNCH MacOS/openttd
+```
+
+The fix: declare it in every branch, so whichever is taken gives it a value.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT online --kind=bool --default=false
+IF input.online
+  CONST port = 3979
+ELSE
+  CONST port = 0
+END
+RUN echo ${const.port}
+LAUNCH MacOS/openttd
+```
+
+## `recursive-instruction`
+
+A custom instruction whose body uses itself, directly or through others: one error for a cycle, at the first `REGISTER INSTRUCTION` of it in its file, naming the chain; or, for a cycle through a code instruction's steps, found as it's planned, at the use that closes it ([execution-model.md § "What may be computed when"](execution-model.md#what-may-be-computed-when)).
+
+<!-- expect: recursive-instruction -->
+```dockerfile
+REGISTER INSTRUCTION ping
+  PONG
+END
+REGISTER INSTRUCTION pong
+  PING   # PING uses PONG, which uses PING
+END
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+The fix: end the chain with a statement that isn't one of them.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER INSTRUCTION ping
+  PONG
+END
+REGISTER INSTRUCTION pong
+  RUN echo pong
+END
+PING
+LAUNCH MacOS/stay-awake
+```
+
+## `not-written-out`
+
+A `REGISTER INSTRUCTION <name> <path>` whose name or path is worked out from a value (`${…}`), not written out, as its signature is asked before the `.wap` file runs ([extensions/executable-handlers.md § "Registering one"](extensions/executable-handlers.md#registering-one)); a `USE` whose module's path is, as a module is read before the `.wap` file runs ([modules/overview.md § "Importing"](modules/overview.md#importing)).
+
+<!-- expect: not-written-out -->
+```dockerfile
+CONST module = "wine"
+USE ${const.module}   # read before the file runs
+RUN mkdir -p Resources
+LAUNCH MacOS/putty
+```
+
+The fix: write the module's name out.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+RUN mkdir -p Resources
+LAUNCH MacOS/putty
+```
+
+## `return-not-last`
+
+A `RETURN` that isn't the last statement of its body, or of a branch of a final `IF` ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)).
+
+<!-- expect: return-not-last -->
+```dockerfile
+REGISTER INSTRUCTION server
+  START Resources/openttd/openttd -D AS server
+  RETURN server
+  RUN echo started   # after the RETURN
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+The fix: move the other statements above the `RETURN`.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER INSTRUCTION server
+  RUN echo starting
+  START Resources/openttd/openttd -D AS server
+  RETURN server
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+## `missing-return`
+
+A final `IF` that returns a handle in some branches but not every one, or has no `ELSE`, so some path returns none.
+
+<!-- expect: missing-return -->
+```dockerfile
+INPUT online --kind=bool --default=false
+REGISTER INSTRUCTION server
+  IF input.online   # no ELSE
+    START Resources/openttd/openttd -D AS server
+    RETURN server
+  END
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+The fix: add an `ELSE` that returns one too.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT online --kind=bool --default=false
+REGISTER INSTRUCTION server
+  IF input.online
+    START Resources/openttd/openttd -D AS server
+    RETURN server
+  ELSE
+    START Resources/openttd/openttd -D -n AS server
+    RETURN server
+  END
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+## `ambiguous-return`
+
+A `RETURN <name>` whose body declares the name as more than one kind of handle (`STATE server` and `START … AS server`), with no `--kind` saying which ([wrapp/instructions.md § "RETURN"](wrapp/instructions.md#return)).
+
+<!-- expect: ambiguous-return -->
+```dockerfile
+REGISTER INSTRUCTION server
+  STATE server = "starting"
+  START Resources/openttd/openttd -D AS server
+  RETURN server   # the state or the process?
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+The fix: say which with `--kind`.
+
+<!-- lint-clean -->
+```dockerfile
+REGISTER INSTRUCTION server
+  STATE server = "starting"
+  START Resources/openttd/openttd -D AS server
+  RETURN server --kind=process
+END
+SERVER AS game
+STOP game
+LAUNCH MacOS/openttd
+```
+
+## `too-many-steps`
+
+A plan holding more than 50,000 statements, as custom instructions using each other many times over expand to, or more than 50,000 triggers that follow the run order, as an `ON` triggering a signal it hears makes, which wrappa doesn't plan (more than 50,000 from one moment as a build runs fail the build instead, as `step-failed`: [wrapp/states-and-signals.md § "Signals"](wrapp/states-and-signals.md#signals)).
+
+<!-- expect: too-many-steps -->
+```dockerfile
+SIGNAL ping ON MANUAL TRIGGER
+ON SIGNAL ping
+  TRIGGER ping   # heard by this ON again, without end
+END
+TRIGGER ping
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+The fix: trigger another signal, which this `ON` doesn't hear.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL ping ON MANUAL TRIGGER
+SIGNAL pong ON MANUAL TRIGGER
+ON SIGNAL ping
+  TRIGGER pong
+END
+TRIGGER ping
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+## `wrong-operand`
+
+An operator given operands it doesn't take (`1 + "a"`), or a key read from a value that has none: nothing is converted.
+
+<!-- expect: wrong-operand -->
+```dockerfile
+CONST width = 800
+CONST size = const.width + "x600"   # a number and a text
+RUN echo ${const.size}
+LAUNCH MacOS/openttd
+```
+
+The fix: give `+` two texts, with the number written as text.
+
+<!-- lint-clean -->
+```dockerfile
+CONST width = "800"
+CONST size = const.width + "x600"
+RUN echo ${const.size}
+LAUNCH MacOS/openttd
+```
+
+## `divide-by-zero`
+
+A `/` or `%` by zero.
+
+<!-- expect: divide-by-zero -->
+```dockerfile
+CONST columns = 0
+CONST width = 800 / const.columns   # columns is 0
+RUN echo ${const.width}
+LAUNCH MacOS/openttd
+```
+
+The fix: divide by a number that isn't zero.
+
+<!-- lint-clean -->
+```dockerfile
+CONST columns = 2
+CONST width = 800 / const.columns
+RUN echo ${const.width}
+LAUNCH MacOS/openttd
+```
+
+## `missing-key`
+
+A key an object doesn't have, or a position past a list's end.
+
+<!-- expect: missing-key -->
+```dockerfile
+CONST size = {width: 800}
+RUN echo ${const.size.height}   # no key height
+LAUNCH MacOS/openttd
+```
+
+The fix: give the object the key.
+
+<!-- lint-clean -->
+```dockerfile
+CONST size = {width: 800, height: 600}
+RUN echo ${const.size.height}
+LAUNCH MacOS/openttd
+```
+
+## `value-not-text`
+
+A list or object read into text: a word with `${…}` and anything else in it, a quoted text, a `LAUNCH`'s argument.
+
+<!-- expect: value-not-text -->
+```dockerfile
+CONST versions = ["2.8", "2.9"]
+CONST title = "ScummVM ${const.versions}"   # a list in text
+RUN echo ${const.title}
+LAUNCH MacOS/scummvm
+```
+
+The fix: read one item of the list.
+
+<!-- lint-clean -->
+```dockerfile
+CONST versions = ["2.8", "2.9"]
+CONST title = "ScummVM ${const.versions[1]}"
+RUN echo ${const.title}
+LAUNCH MacOS/scummvm
+```
+
+## `value-not-quotable`
+
+A list inside the shell's quotes, or an object anywhere, read into a raw command ([wrapp/syntax.md § "A raw command"](wrapp/syntax.md#a-raw-command)).
+
+<!-- expect: value-not-quotable -->
+```dockerfile
+CONST size = {width: 800, height: 600}
+RUN echo ${const.size}   # an object in a command
+LAUNCH MacOS/openttd
+```
+
+The fix: read its keys into the command one at a time.
+
+<!-- lint-clean -->
+```dockerfile
+CONST size = {width: 800, height: 600}
+RUN echo ${const.size.width}x${const.size.height}
+LAUNCH MacOS/openttd
+```
+
+## `kind-needed`
+
+A `STATE` or `CONST` whose kind its value can't say (`null`, an empty list, items of differing kinds) given no `--kind`, or a `STATE` with neither ([wrapp/types.md § "A state's or constant's kind"](wrapp/types.md#a-states-or-constants-kind)).
+
+<!-- expect: kind-needed -->
+```dockerfile
+CONST games = []   # a list of what?
+RUN echo ${const.games}
+LAUNCH MacOS/scummvm
+```
+
+The fix: say its kind with `--kind`, and its items' with `--of`.
+
+<!-- lint-clean -->
+```dockerfile
+CONST games --kind=list --of=text = []
+RUN echo ${const.games}
+LAUNCH MacOS/scummvm
+```
+
+## `unknown-kind`
+
+A `--kind` or `--of` naming no kind.
+
+<!-- expect: unknown-kind -->
+```dockerfile
+INPUT fullscreen --kind=boolean --default=false   # wrappa's is bool
+RUN echo ${input.fullscreen}
+LAUNCH MacOS/dosbox
+```
+
+The fix: name one of wrappa's kinds.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT fullscreen --kind=bool --default=false
+RUN echo ${input.fullscreen}
+LAUNCH MacOS/dosbox
+```
+
+## `state-not-set`
+
+A state read before anything has set it.
+
+<!-- expect: state-not-set -->
+```dockerfile
+STATE volume --kind=number
+RUN echo ${state.volume}   # nothing has set it
+LAUNCH MacOS/openttd
+```
+
+The fix: give it a value before it's read.
+
+<!-- lint-clean -->
+```dockerfile
+STATE volume = 80
+RUN echo ${state.volume}
+LAUNCH MacOS/openttd
+```
+
+## `missing-input`
+
+An input the target reads that nothing gives a value: no `--input`, no default ([wrapp/input.md § "Giving one"](wrapp/input.md#giving-one)).
+
+Reported by `wrappa plan` and `wrappa build`. `wrappa lint` checks a target that reads an input given no value without planning it, so doesn't report it.
+
+```dockerfile
+INPUT disc --kind=any-path
+RUN echo ${input.disc}
+LAUNCH MacOS/dosbox
+```
+
+```sh
+$ wrappa plan app.wap
+app.wap:2:12: error: input.disc is read here, but nothing gives it a value: give it with --input disc=<value>, or give its INPUT a --default
+```
+
+## `undeclared-input`
+
+An input given that the `.wap` file declares nowhere.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given an `--input`.
+
+```dockerfile
+INPUT fullscreen --kind=bool --default=false
+RUN echo ${input.fullscreen}
+LAUNCH MacOS/dosbox
+```
+
+```sh
+$ wrappa lint app.wap --input full-screen=true
+error: --input full-screen is given, but the .wap file declares no INPUT full-screen: it declares fullscreen
+```
+
+## `unread-input`
+
+A warning: an input given that the target never reads.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given an `--input` that only another stage reads.
+
+```dockerfile
+INPUT fullscreen --kind=bool --default=false
+STAGE tools
+  RUN echo ${input.fullscreen}
+END
+RUN mkdir -p Resources
+LAUNCH MacOS/dosbox
+```
+
+```sh
+$ wrappa lint app.wap --input fullscreen=true
+app.wap:1:1: warning: --input fullscreen is given, but the target never reads input.fullscreen
+```
+
+## `unused-declaration`
+
+A warning: an `INPUT`, `CONST` or `STATE` nothing in the file reads.
+
+<!-- expect: unused-declaration -->
+```dockerfile
+CONST width = 800   # nothing reads it
+RUN mkdir -p Resources
+LAUNCH MacOS/openttd
+```
+
+The fix: read it, or remove it.
+
+<!-- lint-clean -->
+```dockerfile
+CONST width = 800
+RUN echo ${const.width}
+LAUNCH MacOS/openttd
+```
+
+## `dash-between-names`
+
+A warning: a `-` between two names without a space on each side, which is part of a name rather than subtraction (`state.total-state.done`).
+
+<!-- expect: dash-between-names -->
+```dockerfile
+STATE total = 5
+STATE done = 2
+CONST left = state.total-state.done   # one name, total-state
+RUN echo ${const.left}
+LAUNCH MacOS/openttd
+```
+
+The fix: put a space on each side of the `-`.
+
+<!-- lint-clean -->
+```dockerfile
+STATE total = 5
+STATE done = 2
+CONST left = state.total - state.done
+RUN echo ${const.left}
+LAUNCH MacOS/openttd
+```
+
+## `any-path-allowed`
+
+A warning: `--allow-path=*` allows any path, so paths outside the app aren't checked.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given `--allow-path='*'`.
+
+```sh
+$ wrappa lint app.wap --allow-path='*'
+warning: any path outside the app may be read: paths aren't being checked
+```
+
+## `path-not-allowed`
+
+A path outside the app the build may not read ([isolation.md § "Paths outside the app"](isolation.md#paths-outside-the-app)).
+
+<!-- expect: path-not-allowed -->
+```dockerfile
+ADD /Applications/PuTTY.app Resources/   # outside the app
+LAUNCH MacOS/putty
+```
+
+The fix: take the path as an input, which allows it.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT putty --kind=any-path
+ADD ${input.putty} Resources/
+LAUNCH MacOS/putty
+```
+
+## `no-app-id`
+
+An app with no id: neither the caller's nor `APP --default-id`.
+
+Reported by `wrappa build`, before the first step, when there's no `--app-id` and no `APP --default-id`.
+
+```dockerfile
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+```sh
+$ wrappa build app.wap --out "Stay Awake.app"
+error: the app has no id: give it one with APP --default-id, or the build's app id
+```
+
+## `no-launch`
+
+A target that reaches no `LAUNCH` and has no `APP --executable`.
+
+<!-- expect: no-launch -->
+```dockerfile
+RUN mkdir -p Resources   # and nothing to run
+```
+
+The fix: say what the app runs with `LAUNCH`.
+
+<!-- lint-clean -->
+```dockerfile
+RUN mkdir -p Resources
+LAUNCH MacOS/stay-awake
+```
+
+## `two-editors`
+
+An `EDIT` with options of two editors (`--ini` and `--plist`), which uses one ([wrapp/instructions.md § "EDIT"](wrapp/instructions.md#edit)).
+
+<!-- expect: two-editors -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/putty.ini --ini=Window.Columns=120 --plist=Fast:bool=true
+LAUNCH MacOS/putty
+```
+
+The fix: give each editor its own `EDIT`, of the file it edits.
+
+<!-- lint-clean -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/putty.ini --ini=Window.Columns=120
+EDIT Info.plist --plist=Fast:bool=true
+LAUNCH MacOS/putty
+```
+
+## `create-with-glob`
+
+An `EDIT --create` whose `--ini` target is a glob, with no one file to make.
+
+<!-- expect: create-with-glob -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/*.ini --create --ini=Window.Columns=120   # which file?
+LAUNCH MacOS/putty
+```
+
+The fix: name the one file to make.
+
+<!-- lint-clean -->
+```dockerfile
+RUN mkdir -p Resources
+EDIT Resources/putty.ini --create --ini=Window.Columns=120
+LAUNCH MacOS/putty
+```
+
+## `request-not-allowed`
+
+A URL wrappa would request (an `ADD` of one, or one a code instruction's execute step needs) that no checksum pins and nothing allows: no allowed request, and not beneath an input's URL ([isolation.md § "Requests wrappa makes"](isolation.md#requests-wrappa-makes)).
+
+<!-- expect: request-not-allowed -->
+```dockerfile
+ADD https://example.com/scummvm.dmg Resources/   # nothing pins or allows it
+LAUNCH MacOS/scummvm
+```
+
+The fix: take the URL as an input, which allows it.
+
+<!-- lint-clean -->
+```dockerfile
+INPUT installer --kind=url
+ADD ${input.installer} Resources/
+LAUNCH MacOS/scummvm
+```
+
+## `any-request-allowed`
+
+A warning: `--allow-net-req=*` allows any request, so requests aren't checked.
+
+Reported by `wrappa lint`, `wrappa plan` and `wrappa build`, when given `--allow-net-req='*'`.
+
+```sh
+$ wrappa lint app.wap --allow-net-req='*'
+warning: any request may be made: requests aren't being checked
+```
+
+## `mirror-without-checksum`
+
+An `ADD --mirror` on an `ADD` with no `--checksum`, which is what makes another URL safe ([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
+
+<!-- expect: mirror-without-checksum -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+# no --checksum
+ADD --mirror=https://mirror.example.org/scummvm-2026.4.0-macosx.dmg \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+The fix: give the download's checksum, which every URL must match.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --mirror=https://mirror.example.org/scummvm-2026.4.0-macosx.dmg \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `mirror-not-a-download`
+
+An `ADD --mirror` whose source isn't a download.
+
+<!-- expect: mirror-not-a-download -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+# the source is a file beside the .wap file
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --mirror=https://mirror.example.org/scummvm-2026.4.0-macosx.dmg \
+    --unpack=ScummVM.app \
+    scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+The fix: download the file from its URL, with the mirror as another place to get it.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --mirror=https://mirror.example.org/scummvm-2026.4.0-macosx.dmg \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `download-needs-a-name`
+
+An `ADD` of a URL whose path ends in `/`, so names no file, to a destination that ends in `/` too.
+
+<!-- expect: download-needs-a-name -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+# the URL names a folder, and so does the destination
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/ \
+    Resources/
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+The fix: name the file in the URL.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `unpack-not-a-file`
+
+An `ADD --unpack` whose source is a folder: only a file is unpacked.
+
+<!-- expect: unpack-not-a-file -->
+```dockerfile
+APP --name=Chess --default-id=com.example.chess
+# an app is a folder
+ADD --checksum=sha256:11c7454d317c289eb9a41fd25de1b3316244cd0bdd8c91244780ea5bbee828dc \
+    --unpack /System/Applications/Chess.app Resources/Chess.app
+LAUNCH Resources/Chess.app/Contents/MacOS/Chess
+```
+
+The fix: remove `--unpack`, as a folder is added as it is. The checksum shown is one macOS version's copy of Chess; `wrappa hash` prints a Mac's own.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=Chess --default-id=com.example.chess
+ADD --checksum=sha256:11c7454d317c289eb9a41fd25de1b3316244cd0bdd8c91244780ea5bbee828dc \
+    /System/Applications/Chess.app Resources/Chess.app
+LAUNCH Resources/Chess.app/Contents/MacOS/Chess
+```
+
+## `rebuild-without-store`
+
+`rebuild-on-contents-change=false` on an `ADD` whose source isn't in a store, or a mount whose source isn't a store (a `bind` of anything but a `store://` path, a `fetch`) ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+
+<!-- expect: rebuild-without-store -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+# a download isn't in a store
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app --rebuild-on-contents-change=false \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+The fix: remove the setting, as a download is in the step's key by its checksum.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `accept-license-without-unpack`
+
+An `ADD --accept-license` with no `--unpack`: only a disk image being unpacked has a licence agreement to accept ([wrapp/instructions.md § "ADD"](wrapp/instructions.md#add)).
+
+<!-- expect: accept-license-without-unpack -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+# the disk image is added, not unpacked
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --accept-license \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/scummvm.dmg
+LAUNCH /usr/bin/open Resources/scummvm.dmg
+```
+
+The fix: unpack the disk image, whose licence agreement `--accept-license` accepts.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --accept-license --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `program-not-found`
+
+A program a step uses (a `RUN`'s or `START`'s first word or `--uses`, or a script's interpreter) that isn't found: a bare name on no folder of the search path, or a path that isn't a program ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)).
+
+<!-- expect: program-not-found -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+RUN scummvm --version   # scummvm is on no folder of the search path
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+The fix: name the program by its path in the app.
+
+<!-- lint-clean -->
+```dockerfile
+APP --name=ScummVM --default-id=com.example.scummvm
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+RUN Resources/ScummVM.app/Contents/MacOS/scummvm --version
+LAUNCH Resources/ScummVM.app/Contents/MacOS/scummvm
+```
+
+## `needs-command-line-tools`
+
+A program that's one of Apple's `xcrun` stubs (`/usr/bin/git`), on a Mac with no developer folder, or one without that program.
+
+Reported by `wrappa lint`, `plan` and `build` on a Mac with neither Xcode nor the Command Line Tools, for a step whose program is one of the stubs, such as this `RUN`. It's reported too when the developer folder has no program of the stub's name.
+
+```dockerfile
+RUN git --version
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `developer-tool-by-path`
+
+One of Apple's `xcrun` stubs named by its path (`RUN /usr/bin/git …`, `#!/usr/bin/python3`), which can't run in a step's sandbox: named bare, the developer folder's program runs in its place ([isolation.md § "How one is resolved"](isolation.md#how-one-is-resolved)).
+
+<!-- expect: developer-tool-by-path -->
+```dockerfile
+RUN /usr/bin/git --version   # the stub, by its path
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: name the program bare. The building Mac then needs the developer tools, which [`needs-command-line-tools`](#needs-command-line-tools) checks.
+
+<!-- lint-clean -->
+```dockerfile
+RUN git --version
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `not-alive`
+
+A `STOP` or `WAIT` of a process that isn't alive there, or an `UNMOUNT` of a mount that isn't in place there: never started or mounted, or already ended ([wrapp/processes-and-mounts.md § "Known when planning"](wrapp/processes-and-mounts.md#known-when-planning)).
+
+<!-- expect: not-alive -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+STOP awake   # stopped already
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: stop the process once.
+
+<!-- lint-clean -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `started-twice`
+
+A `START … AS <name>` of a name a process was started with already, in the stage or in what it inherits, even one since ended ([wrapp/instructions.md § "START"](wrapp/instructions.md#start)).
+
+<!-- expect: started-twice -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+# awake was started above
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: give the second process a name of its own.
+
+<!-- lint-clean -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+START /usr/bin/caffeinate -d AS awake-again
+STOP awake-again
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `alive-at-stage-end`
+
+A warning: a named process still alive, or a named mount still in place, at its stage's end, where wrappa stops or removes it, at its `START` or `MOUNT` ([wrapp/processes-and-mounts.md § "What ends them"](wrapp/processes-and-mounts.md#what-ends-them)).
+
+<!-- expect: alive-at-stage-end -->
+```dockerfile
+STAGE stay-awake
+  # never stopped
+  START /usr/bin/caffeinate -d AS awake
+  RUN /usr/bin/true
+  LAUNCH /usr/bin/caffeinate -d
+END
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: stop the process where it should end.
+
+<!-- lint-clean -->
+```dockerfile
+STAGE stay-awake
+  START /usr/bin/caffeinate -d AS awake
+  RUN /usr/bin/true
+  STOP awake
+  LAUNCH /usr/bin/caffeinate -d
+END
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `run-mount-while-alive`
+
+A warning: a `RUN --mount` while a process is alive, which can reach a `bind` or `fetch` mount while it's in place ([wrapp/instructions.md § "RUN"](wrapp/instructions.md#run)).
+
+<!-- expect: run-mount-while-alive -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+# awake is alive
+RUN --mount=type=fetch,url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg,sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598,target=scummvm.dmg \
+    /bin/ls -l scummvm.dmg
+STOP awake
+LAUNCH /usr/bin/caffeinate -d
+```
+
+The fix: stop the process before the `RUN`.
+
+<!-- lint-clean -->
+```dockerfile
+START /usr/bin/caffeinate -d AS awake
+STOP awake
+RUN --mount=type=fetch,url=https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg,sha256=5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598,target=scummvm.dmg \
+    /bin/ls -l scummvm.dmg
+LAUNCH /usr/bin/caffeinate -d
+```
+
+## `kept-store-in-build`
+
+A build step reaching a kept store: a mount of one, or its `store://` path, or a code instruction's execute step needing one (`mounts`, `stores`) ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+
+<!-- expect: kept-store-in-build -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+RUN --mount=type=store,source=saves,target=saves/ /bin/ls saves   # saves is kept
+LAUNCH /usr/bin/true
+```
+
+The fix: keep the build's own data in a cache store.
+
+<!-- lint-clean -->
+```dockerfile
+STORE build-cache --retention=cache --key=com.example.scummvm.build-cache
+RUN --mount=type=store,source=build-cache,target=build-cache/ /bin/ls build-cache
+LAUNCH /usr/bin/true
+```
+
+## `store-key-needed`
+
+A store or `LOCK` shared by key with no `--key`, or a `RETURN STORE` or `RETURN LOCK` with none ([wrapp/stores.md § "Stores"](wrapp/stores.md#stores)).
+
+<!-- expect: store-key-needed -->
+```dockerfile
+STORE sign-in --retention=cache --shared-by=key   # no --key
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: give the key the apps share it by.
+
+<!-- lint-clean -->
+```dockerfile
+STORE sign-in --retention=cache --shared-by=key --key=com.example.sign-in
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `bad-store-key`
+
+A store key that isn't ASCII letters, digits, `.`, `-` and `_`, or starts with `.`: written out, or worked out from an input or param.
+
+<!-- expect: bad-store-key -->
+```dockerfile
+STORE saves --key=com.example/saves   # a key has no /
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: write the key with `.` in place of `/`.
+
+<!-- lint-clean -->
+```dockerfile
+STORE saves --key=com.example.saves
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `session-shared-by-key`
+
+A session store shared by key ([wrapp/instructions.md § "STORE"](wrapp/instructions.md#store)).
+
+<!-- expect: session-shared-by-key -->
+```dockerfile
+STORE scratch --retention=session --shared-by=key --key=com.example.scratch
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: remove `--shared-by` and `--key`, as a session store is only its own build's or launch's.
+
+<!-- lint-clean -->
+```dockerfile
+STORE scratch --retention=session
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `lock-shared-differently`
+
+A store shared by `key` whose `--exclusive=<lock>` names a `LOCK` shared by `app-bundle-id` ([wrapp/stores.md § "How a lock is held"](wrapp/stores.md#how-a-lock-is-held)).
+
+<!-- expect: lock-shared-differently -->
+```dockerfile
+LOCK own --key=com.example.scummvm.own   # shared by app-bundle-id
+STORE sign-in --retention=cache --shared-by=key --key=com.example.sign-in --exclusive=own
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: share the lock by key too.
+
+<!-- lint-clean -->
+```dockerfile
+LOCK own --shared-by=key --key=com.example.scummvm.own
+STORE sign-in --retention=cache --shared-by=key --key=com.example.sign-in --exclusive=own
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `store-declared-differently`
+
+Two declarations of one store (the same retention, sharing and key) with different locks, naming both.
+
+<!-- expect: store-declared-differently -->
+```dockerfile
+STORE cache --retention=cache --key=com.example.scummvm.cache
+STORE other-cache --retention=cache --key=com.example.scummvm.cache --exclusive   # the same store, locked
+RUN --mount=type=store,source=cache,target=a/ --mount=type=store,source=other-cache,target=b/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: declare the store once.
+
+<!-- lint-clean -->
+```dockerfile
+STORE cache --retention=cache --key=com.example.scummvm.cache
+RUN --mount=type=store,source=cache,target=a/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `store-in-two-files`
+
+A warning: two declarations of one store from different files, unless both give `--key`.
+
+Reported by `wrappa lint` only for a `.wap` file that uses another, so one file alone never shows it. Here `app.wap` and the module it uses each declare a session store named `scratch`, with no `--key`:
+
+```dockerfile
+# modules/temp.wap
+STORE scratch --retention=session
+```
+
+```dockerfile
+# app.wap
+USE ./modules/temp.wap
+STORE scratch --retention=session
+RUN --mount=type=store,source=scratch,target=a/ --mount=type=store,source=temp::scratch,target=b/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `store-no-key`
+
+A warning: a store shared by `app-bundle-id`, other than a session store, with no `--key`, naming the key it falls back to.
+
+<!-- expect: store-no-key -->
+```dockerfile
+STORE downloads --retention=cache   # its key falls back to downloads
+RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: give the store a key of its own.
+
+<!-- lint-clean -->
+```dockerfile
+STORE downloads --retention=cache --key=com.example.scummvm.downloads
+RUN --mount=type=store,source=downloads,target=downloads/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `store-key-no-dot`
+
+A warning: a key shared by key with no `.` in it.
+
+<!-- expect: store-key-no-dot -->
+```dockerfile
+STORE sign-in --retention=cache --shared-by=key --key=signin   # no .
+RUN --mount=type=store,source=sign-in,target=sign-in/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: give a reverse-DNS key.
+
+<!-- lint-clean -->
+```dockerfile
+STORE sign-in --retention=cache --shared-by=key --key=com.example.sign-in
+RUN --mount=type=store,source=sign-in,target=sign-in/ /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `app-store-needs-executable`
+
+An `APP --store` on an `APP` that gives no `--executable` ([wrapp/instructions.md § "APP"](wrapp/instructions.md#app)).
+
+<!-- expect: app-store-needs-executable -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+APP --default-id=com.example.scummvm --store=saves   # no --executable
+RUN /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true --savepath=${store.saves}
+END
+```
+
+The fix: remove `--store`, as the launch finds the store by `${store.saves}`.
+
+<!-- lint-clean -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+APP --default-id=com.example.scummvm
+RUN /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true --savepath=${store.saves}
+END
+```
+
+## `app-store-session`
+
+An `APP --store` naming a session store.
+
+<!-- expect: app-store-session -->
+```dockerfile
+STORE scratch --retention=session
+APP --default-id=com.example.scummvm --executable=MacOS/scummvm --store=scratch   # a session store
+RUN /usr/bin/true
+```
+
+The fix: name a kept or cache store.
+
+<!-- lint-clean -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+APP --default-id=com.example.scummvm --executable=MacOS/scummvm --store=saves
+RUN /usr/bin/true
+```
+
+## `launch-and-executable`
+
+A target that reaches a `LAUNCH` and has an `APP --executable`: nothing would run its launch.
+
+<!-- expect: launch-and-executable -->
+```dockerfile
+APP --default-id=com.example.scummvm --executable=MacOS/scummvm
+RUN /usr/bin/true
+LAUNCH MacOS/scummvm   # nothing runs it
+```
+
+The fix: remove the `LAUNCH`, as the app's executable runs in its place.
+
+<!-- lint-clean -->
+```dockerfile
+APP --default-id=com.example.scummvm --executable=MacOS/scummvm
+RUN /usr/bin/true
+```
+
+## `manual-trigger-only`
+
+A `TRIGGER` naming a signal whose watcher isn't `MANUAL TRIGGER` ([wrapp/instructions.md § "TRIGGER"](wrapp/instructions.md#trigger)).
+
+<!-- expect: manual-trigger-only -->
+```dockerfile
+SIGNAL installed
+  PARAM installer --kind=process
+  ON PROCESS installer --end
+END
+RUN --monitor-process=installed /usr/bin/true
+TRIGGER installed   # only its watcher triggers it
+LAUNCH /usr/bin/true
+```
+
+The fix: declare the signal with `MANUAL TRIGGER` as its watcher.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL installed ON MANUAL TRIGGER
+RUN /usr/bin/true
+TRIGGER installed
+LAUNCH /usr/bin/true
+```
+
+## `not-a-process-signal`
+
+A `--monitor-process`, `--ready-when`, `--fail-when` or `--done-when` given a signal whose parameters don't take the one process it gives (a first of kind `process`, and any after it with defaults), or a `--monitor-process` given a signal with no parameters, which is armed already ([wrapp/states-and-signals.md § "Arming a signal"](wrapp/states-and-signals.md#arming-a-signal)).
+
+<!-- expect: not-a-process-signal -->
+```dockerfile
+SIGNAL done ON MANUAL TRIGGER
+RUN --monitor-process=done /usr/bin/true   # done takes no process
+LAUNCH /usr/bin/true
+```
+
+The fix: give the signal a parameter of kind `process`.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL done
+  PARAM installer --kind=process
+  ON PROCESS installer --end
+END
+RUN --monitor-process=done /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `armed-twice`
+
+A signal armed where it's armed already, naming both causes.
+
+<!-- expect: armed-twice -->
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" CONTAINS "Copying"
+END
+START --monitor-process=copying /usr/bin/caffeinate -d AS awake
+RUN --monitor-process=copying /usr/bin/true   # the START has armed copying already
+STOP awake
+LAUNCH /usr/bin/true
+```
+
+The fix: arm the signal again only once the process that armed it has ended.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL copying
+  PARAM installer --kind=process
+  ON LOG "${param.installer.output}" CONTAINS "Copying"
+END
+START --monitor-process=copying /usr/bin/caffeinate -d AS awake
+STOP awake
+RUN --monitor-process=copying /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `signal-data-outside-on`
+
+A trigger's data (`${signal.<name>.<field>}`) read anywhere but an `ON` listening to that signal ([wrapp/states-and-signals.md § "A trigger's data"](wrapp/states-and-signals.md#a-triggers-data)).
+
+<!-- expect: signal-data-outside-on -->
+```dockerfile
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL halfway ON MANUAL TRIGGER
+TRIGGER progress --done=50
+IF signal.progress.done >= 50   # outside an ON
+  TRIGGER halfway
+END
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: read the data in an `ON` listening to the signal.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL halfway ON MANUAL TRIGGER
+ON SIGNAL progress
+  IF signal.progress.done >= 50
+    TRIGGER halfway
+  END
+END
+TRIGGER progress --done=50
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `unknown-field`
+
+A `${signal.<name>.<field>}` of a field the signal's data doesn't have.
+
+<!-- expect: unknown-field -->
+```dockerfile
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL halfway ON MANUAL TRIGGER
+ON SIGNAL progress
+  IF signal.progress.total >= 50   # progress has no total
+    TRIGGER halfway
+  END
+END
+TRIGGER progress --done=50
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: read a field the signal declares.
+
+<!-- lint-clean -->
+```dockerfile
+SIGNAL progress
+  ON MANUAL TRIGGER
+  FIELD done --kind=number
+END
+SIGNAL halfway ON MANUAL TRIGGER
+ON SIGNAL progress
+  IF signal.progress.done >= 50
+    TRIGGER halfway
+  END
+END
+TRIGGER progress --done=50
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+## `unreadable-watcher-data`
+
+An `ON` with its watcher written in place whose watcher finds data (`LOG … MATCHES` with named groups), which can't be read: a `SIGNAL` can.
+
+<!-- expect: unreadable-watcher-data -->
+```dockerfile
+STORE logs --key=com.example.scummvm.logs
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH
+  # message is data nothing can read
+  ON LOG "${store.logs}/scummvm.log" MATCHES "ERROR: (?<message>.+)"
+    RUN /usr/bin/logger "ScummVM failed"
+  END
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --logfile=${store.logs}/scummvm.log
+END
+```
+
+The fix: declare the watcher with `SIGNAL`, and listen with `ON SIGNAL`, which reads its data.
+
+<!-- lint-clean -->
+```dockerfile
+STORE logs --key=com.example.scummvm.logs
+ADD --checksum=sha256:5614527fa57ffce14773c69923b96eeb7b1b135bcd96bfe74640ca341cad4598 \
+    --unpack=ScummVM.app \
+    https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
+    Resources/ScummVM.app
+LAUNCH
+  SIGNAL failed
+    ON LOG "${store.logs}/scummvm.log" MATCHES "ERROR: (?<message>.+)"
+    FIELD message --kind=text
+  END
+  ON SIGNAL failed
+    RUN /usr/bin/logger "ScummVM failed: ${signal.failed.message}"
+  END
+  RUN Resources/ScummVM.app/Contents/MacOS/scummvm --logfile=${store.logs}/scummvm.log
+END
+```
+
+## `top-level-watcher-reads-tree`
+
+A signal with no parameters declared at the top level, or a top-level `ON` with its watcher written in place, whose watcher reads the tree (a `FILE` path in it), whether or not a target is given ([wrapp/states-and-signals.md § "Declaring a signal"](wrapp/states-and-signals.md#declaring-a-signal)).
+
+<!-- expect: top-level-watcher-reads-tree -->
+```dockerfile
+SIGNAL done ON FILE "Resources/done.flag"   # a path in the tree
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+```
+
+The fix: declare the signal in the stage whose tree it reads.
+
+<!-- lint-clean -->
+```dockerfile
+RUN /usr/bin/true
+LAUNCH /usr/bin/true
+
+STAGE stay-awake
+  SIGNAL done ON FILE "Resources/done.flag"
+  RUN /usr/bin/true
+  LAUNCH /usr/bin/caffeinate -d
+END
+```
+
+## `signal-and-state-share-name`
+
+A signal and a state named alike where both can be named.
+
+<!-- expect: signal-and-state-share-name -->
+```dockerfile
+STATE phase = "starting"
+SIGNAL phase ON MANUAL TRIGGER   # a state is named phase
+RUN echo ${state.phase}
+LAUNCH /usr/bin/true
+```
+
+The fix: give the signal a name of its own.
+
+<!-- lint-clean -->
+```dockerfile
+STATE phase = "starting"
+SIGNAL phase-changed ON MANUAL TRIGGER
+RUN echo ${state.phase}
+LAUNCH /usr/bin/true
+```
+
+## `known-when-reached`
+
+A value known only when reached (a started process's `${process.…}`) where its slot takes one known when planned: a build's step, or its `SET`, or a kind's option, even in a launch ([wrapp/types.md § "Kinds"](wrapp/types.md#kinds)), or a one-program `LAUNCH`'s program, or an argument of it reading anything known when reached but `${platform.…}`, or a launch's `store://` path whose store's name is read from a value (`store://${state.s}/x`, [wrapp/paths.md § "`store://`"](wrapp/paths.md#store)), or a step or call a code instruction's use in a launch answered with that holds an unknown ([extensions/extension-protocol.md § "At launch"](extensions/extension-protocol.md#at-launch)), or a declarative command runner's `--match` that reaches into such a value in a launch's command ([extensions/extension-points.md § "Its forms"](extensions/extension-points.md#its-forms)) ([execution-model.md § "When a value is known"](execution-model.md#when-a-value-is-known), [wrapp/states-and-signals.md § "Known when planning"](wrapp/states-and-signals.md#known-when-planning)).
+
+<!-- expect: known-when-reached -->
+```dockerfile
+RUN /usr/bin/true
+LAUNCH Resources/${platform.arch}/scummvm   # the program is worked out when the app is opened
+```
+
+The fix: run the program from a `LAUNCH` block, whose `RUN` may work its program out.
+
+<!-- lint-clean -->
+```dockerfile
+RUN /usr/bin/true
+LAUNCH
+  RUN Resources/${platform.arch}/scummvm
+END
+```
+
+## `mount-type-not-at-launch`
+
+A mount of one of wrappa's own types (`store`, `bind`, `fetch`) in a launch, by `MOUNT`, `RUN --mount` or a code instruction's execute step's `mounts` need, each of which places something in the signed app ([wrapp/instructions.md § "The block form"](wrapp/instructions.md#the-block-form)).
+
+<!-- expect: mount-type-not-at-launch -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+RUN /usr/bin/true
+LAUNCH
+  RUN --mount=type=store,source=saves,target=saves/ /usr/bin/true --savepath=saves   # in the app
+END
+```
+
+The fix: reach the store through its folder, `${store.saves}`.
+
+<!-- lint-clean -->
+```dockerfile
+STORE saves --key=com.example.scummvm.saves
+RUN /usr/bin/true
+LAUNCH
+  RUN /usr/bin/true --savepath=${store.saves}
+END
+```
+
+## `mounts-collide`
+
+Two mounts in place at once of which one writes a path the other writes, or one inside it: a mount type's `writes`, wrappa's own mounts' targets, at the statement placing the second ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
+
+<!-- expect: mounts-collide -->
+```dockerfile
+STORE games --retention=cache --key=com.example.scummvm.games
+STORE extras --retention=cache --key=com.example.scummvm.extras
+MOUNT type=store,source=games,target=Resources/games/ AS games
+RUN --mount=type=store,source=extras,target=Resources/games/extras/ /usr/bin/true   # inside games
+UNMOUNT games
+LAUNCH /usr/bin/true
+```
+
+The fix: mount the second store where the first doesn't write.
+
+<!-- lint-clean -->
+```dockerfile
+STORE games --retention=cache --key=com.example.scummvm.games
+STORE extras --retention=cache --key=com.example.scummvm.extras
+MOUNT type=store,source=games,target=Resources/games/ AS games
+RUN --mount=type=store,source=extras,target=Resources/extras/ /usr/bin/true
+UNMOUNT games
+LAUNCH /usr/bin/true
+```
+
+## `launch-writes-app`
+
+An `EDIT` in a launch of a path in the app, which is never written to once built ([wrapp/instructions.md § "EDIT"](wrapp/instructions.md#edit)), or a mount in a launch whose type's `target` setting is a path in the app by its kind ([extensions/extension-points.md § "REGISTER MOUNT-TYPE"](extensions/extension-points.md#register-mount-type)).
+
+<!-- expect: launch-writes-app -->
+```dockerfile
+STORE settings --key=com.example.scummvm.settings
+RUN /usr/bin/true
+LAUNCH
+  EDIT Resources/scummvm.ini --ini=scummvm.fullscreen=true   # in the app
+  RUN /usr/bin/true
+END
+```
+
+The fix: edit the file in one of the launch's stores.
+
+<!-- lint-clean -->
+```dockerfile
+STORE settings --key=com.example.scummvm.settings
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.settings}/scummvm.ini --ini=scummvm.fullscreen=true
+  RUN /usr/bin/true
+END
+```
+
+## `launch-edit-outside-stores`
+
+An `EDIT` in a launch of an absolute path on the Mac, which can't be in one of the launch's stores, or of a `store://` path whose `..` leaves its store's folder.
+
+<!-- expect: launch-edit-outside-stores -->
+```dockerfile
+RUN /usr/bin/true
+LAUNCH
+  EDIT "/Users/someone/Library/Preferences/ScummVM Preferences" --ini=scummvm.fullscreen=true
+  RUN /usr/bin/true
+END
+```
+
+The fix: keep the file in a store, and edit it there.
+
+<!-- lint-clean -->
+```dockerfile
+STORE settings --key=com.example.scummvm.settings
+RUN /usr/bin/true
+LAUNCH
+  EDIT ${store.settings}/scummvm.ini --ini=scummvm.fullscreen=true
+  RUN /usr/bin/true
+END
+```
+
+## `wine-not-installed`
+
+A Wine step (a `RUN` or `START` the wine module's runner takes, a `WINE::PREFIX`) with no `WINE::INSTALL` before it to lay Wine in, or a `WINE::INSTALL --version` the module's table doesn't have ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
+
+<!-- expect: wine-not-installed -->
+```dockerfile
+USE wine
+WINE::PREFIX --create   # no WINE::INSTALL before it
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+The fix: lay Wine in with `WINE::INSTALL` first.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+WINE::INSTALL
+WINE::PREFIX --create
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+## `feature-missing`
+
+A step that needs a Wine feature the version `WINE::INSTALL` laid in lacks, naming it: an `EDIT --registry` of a Mac driver's `ColorDepth` without `color-depth`, among others ([modules/wine.md § "Versions and their features"](modules/wine.md#versions-and-their-features)).
+
+Reported by `wrappa plan` and `build` when the version laid in lacks the feature. Every version in the module's table has `color-depth`, the one feature this version of wrappa checks for, so none of them is reported for this `EDIT`:
+
+```dockerfile
+USE wine
+WINE::INSTALL --version=macfixes-11.23-build4
+WINE::PREFIX --create
+EDIT --registry="HKCU\Software\Wine\AppDefaults\putty.exe\Mac Driver\ColorDepth=dword:00000010"
+```
+
+## `prefix-not-created`
+
+`WINE::PREFIX --pack` or `--delete` of a prefix that isn't `created`, `--unpack` of one that isn't `packed`, `--create` of one that is; a Wine `RUN` or `START` while the prefix isn't `created` (none made, deleted, or packed); or a Windows path into the prefix (`C:\…`) once it's packed, naming the line that packed it or the build's end. A path into `C:\` with no prefix (`none`) resolves into the tree as ever ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Running programs"](modules/wine.md#running-programs), [§ "Windows paths"](modules/wine.md#windows-paths)).
+
+<!-- expect: prefix-not-created -->
+```dockerfile
+USE wine
+WINE::INSTALL
+WINE::PREFIX --create
+WINE::PREFIX --pack
+# the prefix is packed
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+The fix: add the file before the prefix is packed.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+WINE::INSTALL
+WINE::PREFIX --create
+ADD --checksum=sha256:16cbe40fb24ce2d422afddb5a90a5801ced32ef52c22c2fc77b25a90837f28ad \
+    https://the.earth.li/~sgtatham/putty/0.83/w64/putty.exe "C:\Program Files\PuTTY\putty.exe"
+WINE::PREFIX --pack
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+## `wine-alive`
+
+`WINE::PREFIX --delete`, `--pack` or `--unpack`, `WINE::DRIVE`, or a `wine::drive` or `wine::registry` mount, while a Wine process is alive, naming its `START` ([modules/wine.md § "The prefix"](modules/wine.md#the-prefix), [§ "Drives"](modules/wine.md#drives), [§ "Registry layers"](modules/wine.md#registry-layers)).
+
+<!-- expect: wine-alive -->
+```dockerfile
+USE wine
+WINE::INSTALL
+WINE::PREFIX --create
+START wineserver --foreground --persistent AS wineserver
+WINE::PREFIX --pack   # wineserver is alive
+STOP wineserver
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+The fix: stop the Wine process first.
+
+<!-- lint-clean -->
+```dockerfile
+USE wine
+WINE::INSTALL
+WINE::PREFIX --create
+START wineserver --foreground --persistent AS wineserver
+STOP wineserver
+WINE::PREFIX --pack
+LAUNCH
+  RUN wine 'C:\Program Files\PuTTY\putty.exe'
+END
+```
+
+## `rosetta-helper-missing`
+
+A `ROSETTA::REQUIRE` in a launch whose app has no Rosetta helper, as no `ROSETTA::REQUIRE` in its build comes before it ([modules/rosetta.md § "ROSETTA::REQUIRE"](modules/rosetta.md#rosettarequire)).
+
+<!-- expect: rosetta-helper-missing -->
+```dockerfile
+USE rosetta
+RUN /usr/bin/true
+LAUNCH
+  ROSETTA::REQUIRE   # nothing in the build added the helper
+  RUN /usr/bin/true
+END
+```
+
+The fix: add a `ROSETTA::REQUIRE` to the build too, which puts the helper in the app.
+
+<!-- lint-clean -->
+```dockerfile
+USE rosetta
+ROSETTA::REQUIRE
+LAUNCH
+  ROSETTA::REQUIRE
+  RUN /usr/bin/true
+END
+```
+
+## `signature-unknown`
+
+A note from `fmt`, not a problem: a line whose instruction's signature it couldn't learn, which keeps the indentation and spacing it's written with ([cli.md § "The style"](cli.md#the-style)).
+
+Reported by `wrappa fmt` for a statement of a code instruction whose program gave no signature, such as one that isn't there. It doesn't fail `fmt`, which writes the keyword in upper case and leaves the rest as it is:
+
+```dockerfile
+REGISTER INSTRUCTION scummvm-game ./scummvm-game
+scummvm-game   --id=sky
+LAUNCH /usr/bin/true
+```
+
+```sh
+$ wrappa fmt app.wap
+app.wap:2:1: note: SCUMMVM-GAME's signature isn't known, so its line keeps the indentation and spacing it's written with
+```
+
+## `not-yet-supported`
+
+Something the spec has that this version of wrappa doesn't do yet; only while the first version is being written.
+
+Reported by `wrappa lint`, `wrappa plan` or `wrappa build`, naming what this
+version doesn't do. The `.wap` file can only leave it out until a version of
+wrappa does it.

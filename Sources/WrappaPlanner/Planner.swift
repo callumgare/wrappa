@@ -93,7 +93,7 @@ public struct PlanningFailed: Error, Sendable {
 
 extension PlanningRequest {
   /// The `.wap` file's text: `text` when it's given, else what's on disk. A folder is refused, as a command that builds or checks one
-  /// file takes a file (docs/cli.md § "Check ids" - `not-a-file`).
+  /// file takes a file (docs/check-ids.md § "`not-a-file`").
   func readFile() -> Result<String, Problem> {
     let path = file.path(percentEncoded: false)
     var isFolder: ObjCBool = false

@@ -293,7 +293,7 @@ when a [`TRIGGER`](instructions.md) names the signal
 - **Triggers without end fail a build**: an `ON` that triggers a signal it hears,
   directly or through others, would trigger for ever. More than 50,000
   triggers that follow the run order fail the plan
-  ([cli.md § "Check ids"](../cli.md#check-ids), `too-many-steps`),
+  ([`too-many-steps`](../check-ids.md#too-many-steps)),
   and more than 50,000 coming, one after another, from one trigger as a
   build runs (a moment, and what the `ON`s hearing it trigger, and what
   those trigger) fail the build, naming the signals, as a step failing

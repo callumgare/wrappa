@@ -13,6 +13,9 @@ public enum DocExamples {
     /// The file it quotes whole, from the repository's root, when
     /// `<!-- example: <path> -->` comes before it: it must equal that file.
     public var example: String?
+    /// The check id it must fail with, when `<!-- expect: <check-id> -->` comes before it:
+    /// it's a whole `.wap` file that `wrappa lint` reports that problem or warning in.
+    public var expect: String?
     public var place: String { "docs/\(file):\(line)" }
   }
 
@@ -32,6 +35,7 @@ public enum DocExamples {
     var blocks: [Block] = []
     var lintClean = false
     var example: String?
+    var expect: String?
     var index = 0
     while index < lines.count {
       let line = lines[index]
@@ -40,6 +44,8 @@ public enum DocExamples {
         lintClean = true
       } else if trimmed.hasPrefix("<!-- example: "), trimmed.hasSuffix(" -->") {
         example = String(trimmed.dropFirst("<!-- example: ".count).dropLast(" -->".count))
+      } else if trimmed.hasPrefix("<!-- expect: "), trimmed.hasSuffix(" -->") {
+        expect = String(trimmed.dropFirst("<!-- expect: ".count).dropLast(" -->".count))
       } else if trimmed == "```dockerfile" {
         // A block in a list item is indented as the item is.
         let indent = line.prefix { $0 == " " }.count
@@ -54,12 +60,14 @@ public enum DocExamples {
         blocks.append(
           Block(
             file: file, line: first, text: body.joined(separator: "\n"), lintClean: lintClean,
-            example: example))
+            example: example, expect: expect))
         lintClean = false
         example = nil
+        expect = nil
       } else if !trimmed.isEmpty {
         lintClean = false
         example = nil
+        expect = nil
       }
       index += 1
     }
