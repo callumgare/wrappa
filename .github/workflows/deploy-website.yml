@@ -1,9 +1,11 @@
 # Builds the website with Scripts/build-website and deploys it to wrappa.cals.cafe with
 # Scripts/deploy-website (docs/documentation-tooling.md § "Deploying"), for each push to
 # main once check.yml has passed for that commit, or by hand (workflow_dispatch, on main).
-# Its secrets are the `website` environment's: the Developer ID certificate and notarytool's
-# credentials, which sign and notarise the home page's demo app, and the Cloudflare token.
-# Without them it fails, rather than deploy a site without the demo app's download.
+# Two jobs: `build`, on macOS, which needs Xcode and signs and notarises the home page's demo
+# app, and `deploy`, on Linux, which needs Node alone and deploys the built site. Each takes
+# only its own secrets from the `website` environment: the Developer ID certificate and
+# notarytool's API key for `build`, the Cloudflare token for `deploy`. Without every one of
+# them it fails before building, rather than deploy a site without the demo app's download.
 name: deploy-website
 
 on:
@@ -21,8 +23,12 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  # The commit check.yml passed (workflow_run), or main's (workflow_dispatch).
+  SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+
 jobs:
-  deploy:
+  build:
     # A push to main whose check passed, or a run by hand on main; never in a fork.
     if: >-
       github.repository == 'callumgare/wrappa' && (
@@ -31,12 +37,9 @@ jobs:
         || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: macos-latest
     timeout-minutes: 90
-    environment:
-      name: website
-      url: https://wrappa.cals.cafe
-    env:
-      # The commit check.yml passed (workflow_run), or main's (workflow_dispatch).
-      SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    environment: website
+    outputs:
+      current: ${{ steps.current.outputs.current }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,47 +53,46 @@ jobs:
           git fetch -q origin main
           if [ "$(git rev-parse origin/main)" != "$SHA" ]; then
             echo "::notice::main has moved on from $SHA: its own run deploys it"
-            echo "deploy=false" >>"$GITHUB_OUTPUT"
+            echo "current=false" >>"$GITHUB_OUTPUT"
           else
-            echo "deploy=true" >>"$GITHUB_OUTPUT"
+            echo "current=true" >>"$GITHUB_OUTPUT"
           fi
+      # Whether each is set, not its value: the Cloudflare token never reaches this job.
       - name: The environment's secrets
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         env:
-          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
-          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
-          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY }}
-          NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
-          NOTARY_API_ISSUER: ${{ secrets.NOTARY_API_ISSUER }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 != '' }}
+          DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD != '' }}
+          NOTARY_API_KEY: ${{ secrets.NOTARY_API_KEY != '' }}
+          NOTARY_API_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID != '' }}
+          NOTARY_API_ISSUER: ${{ secrets.NOTARY_API_ISSUER != '' }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID != '' }}
         run: |
           missing=
           for name in DEVELOPER_ID_P12 DEVELOPER_ID_P12_PASSWORD NOTARY_API_KEY NOTARY_API_KEY_ID \
               NOTARY_API_ISSUER CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
-            [ -n "$(printenv $name)" ] || missing="$missing $name"
+            [ "$(printenv $name)" = true ] || missing="$missing $name"
           done
           if [ -n "$missing" ]; then
             echo "::error::the website environment lacks:$missing (docs/documentation-tooling.md § \"Deploying\")"
             exit 1
           fi
-      # Development uses Xcode's toolchain: the CLI's build and DocC need it.
+      # Development uses Xcode's toolchain: the CLI's build, DocC and the demo app need it.
       - uses: maxim-lobanov/setup-xcode@v1
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         with:
           xcode-version: latest-stable
       - uses: actions/setup-node@v4
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            website/package-lock.json
-            website/deploy/package-lock.json
+          cache-dependency-path: website/package-lock.json
       # The Developer ID identity, and notarytool's profile, in a keychain of the run's own,
       # deleted at its end.
       - name: Signing keychain
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         env:
           DEVELOPER_ID_P12: ${{ secrets.DEVELOPER_ID_P12 }}
           DEVELOPER_ID_P12_PASSWORD: ${{ secrets.DEVELOPER_ID_P12_PASSWORD }}
@@ -124,20 +126,70 @@ jobs:
       # The notarised demo app, reused while what made it is unchanged (Scripts/build-demo-app
       # keeps its own key beside it, and rebuilds when that differs).
       - uses: actions/cache@v4
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         with:
           path: .build/demo-app
           key: demo-app-${{ hashFiles('website/demo/**', 'Sources/Wrappa/Resources/wrappa-launcher', 'Sources/Wrappa/BuilderRevision.swift') }}
           restore-keys: demo-app-
       - name: Scripts/build-website
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         run: Scripts/build-website
+      - name: Delete the signing keychain
+        if: always() && env.WRAPPA_NOTARY_KEYCHAIN != ''
+        run: security delete-keychain "$WRAPPA_NOTARY_KEYCHAIN"
+      # The site as built, every file of it, for the deploy job; a re-run of that job alone
+      # deploys it again without building or notarising.
+      - uses: actions/upload-artifact@v4
+        if: steps.current.outputs.current == 'true'
+        with:
+          name: website-dist
+          path: website/dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.current == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment:
+      name: website
+      url: https://wrappa.cals.cafe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.SHA }}
+          fetch-depth: 0
+      # Asked again, as the build takes long enough for main to move on.
+      - name: Still main's newest commit
+        id: current
+        run: |
+          git fetch -q origin main
+          if [ "$(git rev-parse origin/main)" != "$SHA" ]; then
+            echo "::notice::main has moved on from $SHA: its own run deploys it"
+            echo "current=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "current=true" >>"$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.current.outputs.current == 'true'
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: website/deploy/package-lock.json
+      # The repository's scripts are zsh's.
+      - name: zsh
+        if: steps.current.outputs.current == 'true'
+        run: sudo apt-get update && sudo apt-get install -y zsh
+      - uses: actions/download-artifact@v4
+        if: steps.current.outputs.current == 'true'
+        with:
+          name: website-dist
+          path: website/dist/
       - name: Scripts/deploy-website
-        if: steps.current.outputs.deploy == 'true'
+        if: steps.current.outputs.current == 'true'
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: Scripts/deploy-website
-      - name: Delete the signing keychain
-        if: always() && env.WRAPPA_NOTARY_KEYCHAIN != ''
-        run: security delete-keychain "$WRAPPA_NOTARY_KEYCHAIN"

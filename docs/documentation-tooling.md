@@ -288,16 +288,25 @@ Scripts/deploy-website --dry-run       # cf build, then checks without uploading
 Scripts/deploy-website                 # cf build, then uploads
 ```
 
-The site deploys from CI. `.github/workflows/deploy-website.yml` runs both
-scripts on a macOS runner, with Xcode and Node 22, for each push to `main`
-once `check.yml` has passed for that commit. It can also be run by hand on
-`main`. Deploys run one at a time, and a run whose commit is no longer
-`main`'s newest skips the deploy and leaves it to the newer commit's run.
-The run caches npm's downloads and `.build/demo-app/`, so the demo app is
-notarised again only when what made it changes.
+The site deploys from CI. `.github/workflows/deploy-website.yml` runs for each
+push to `main` once `check.yml` has passed for that commit, and can also be
+run by hand on `main`. It has two jobs:
+
+- `build` runs `Scripts/build-website` on a macOS runner, with Xcode and
+  Node 22, and keeps `website/dist/` as an artifact. The CLI reference, the
+  API reference and the demo app all need Xcode.
+- `deploy` runs `Scripts/deploy-website` on a Linux runner, with Node 22, on
+  that artifact. Re-running it alone deploys the same site again without
+  building it.
+
+Deploys run one at a time. A run whose commit is no longer `main`'s newest,
+when either job starts, skips the deploy and leaves it to the newer commit's
+run. The run caches npm's downloads and `.build/demo-app/`, so the demo app
+is notarised again only when what made it changes.
 
 The workflow's secrets are those of the GitHub environment `website`, which
-only `main` may deploy from:
+only `main` may deploy from. Each job is given only its own: `build` the
+certificate and the API key, `deploy` the Cloudflare token and account.
 
 | Name | Kind | Holds |
 | --- | --- | --- |
@@ -309,7 +318,7 @@ only `main` may deploy from:
 | `CLOUDFLARE_API_TOKEN` | Secret | A token with Workers Scripts Edit on the account, and Workers Routes Edit and Zone Read on the zone `cals.cafe` |
 | `CLOUDFLARE_ACCOUNT_ID` | Variable | The Cloudflare account's ID, so the token needn't list the account's memberships |
 
-The run imports the certificate into a keychain of its own and stores
+The `build` job imports the certificate into a keychain of its own and stores
 `notarytool`'s profile there (`WRAPPA_NOTARY_KEYCHAIN`), then deletes that
 keychain when it ends. A run without every one of them fails before it builds
 anything, rather than deploy a site without the demo app's download. A fork
