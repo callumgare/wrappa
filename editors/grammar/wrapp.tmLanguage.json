@@ -204,9 +204,19 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:RUN))(?=\\s|$)",
+          "begin": "^\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:RUN))(?=\\s|$)",
           "beginCaptures": {
             "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
               "name": "keyword.other.instruction.wrapp"
             }
           },
@@ -222,9 +232,19 @@
           ]
         },
         {
-          "begin": "^\\s*((?i:START))(?=\\s|$)",
+          "begin": "^\\s*(?:((?i:RETURN))((?:[ \\t]+--[^\\s=]+(?:=(?:\"[^\"]*\"|[^\\s\"])*)?)*)[ \\t]+)?((?i:START))(?=\\s|$)",
           "beginCaptures": {
             "1": {
+              "name": "keyword.other.instruction.wrapp"
+            },
+            "2": {
+              "patterns": [
+                {
+                  "include": "#leading-options"
+                }
+              ]
+            },
+            "3": {
               "name": "keyword.other.instruction.wrapp"
             }
           },

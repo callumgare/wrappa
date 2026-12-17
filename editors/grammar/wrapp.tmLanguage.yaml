@@ -104,18 +104,23 @@ repository:
           '1': { name: keyword.control.wrapp }
         end: '{{end}}'
         patterns: [{ include: '#words' }]
-      # docs/wrapp/syntax.md § "A raw command".
-      - begin: '^\s*((?i:{{raw}}))(?=\s|$)'
+      # docs/wrapp/syntax.md § "A raw command"; after RETURN too, which reads the rest as
+      # the statement it makes (docs/wrapp/instructions.md § "RETURN").
+      - begin: '^\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{raw}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
         contentName: meta.embedded.shell.wrapp
         patterns:
           - include: '#raw-options'
           - include: '#raw-command'
-      - begin: '^\s*((?i:{{rawEndingAtAS}}))(?=\s|$)'
+      - begin: '^\s*(?:((?i:RETURN))((?:[ \t]+--[^\s=]+(?:=(?:"[^"]*"|[^\s"])*)?)*)[ \t]+)?((?i:{{rawEndingAtAS}}))(?=\s|$)'
         beginCaptures:
           '1': { name: keyword.other.instruction.wrapp }
+          '2': { patterns: [{ include: '#leading-options' }] }
+          '3': { name: keyword.other.instruction.wrapp }
         end: '{{end}}'
         contentName: meta.embedded.shell.wrapp
         patterns:

@@ -46,6 +46,13 @@ RETURN --kind="a b" SIGNAL done
 END
 # <--- keyword.control.wrapp
 
+# The raw command of a START that RETURN makes.
+RETURN --kind=process START /bin/sleep 20
+# <------ keyword.other.instruction.wrapp
+#      ^^^^^^^ variable.parameter.option.wrapp
+#                     ^^^^^ keyword.other.instruction.wrapp
+#                           ^^^^^^^^^^^^^ meta.embedded.shell.wrapp
+
 END "a" # done
 # <--- keyword.control.wrapp
 #   ^^^ string.quoted.double.wrapp
