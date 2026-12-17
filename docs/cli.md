@@ -222,7 +222,10 @@ test to match on rather than its message, which may change. An id is
 kebab-case, as `WrappaError`'s codes are
 ([swift-api.md § "Failing"](swift-api.md#failing)), and is stable once a
 release has it. Planning reports problems with the same ids, as a plan
-fails for the same reasons `lint` does. Each id is explained in
+fails for the same reasons `lint` does. The CLI prints a problem's message,
+not its id; the language server shows the id beside it
+([language-support.md § "The language server"](language-support.md#the-language-server)).
+Each id is explained in
 [check-ids.md](check-ids.md), with an example of its mistake and its fix
 where one `.wap` file can show it.
 

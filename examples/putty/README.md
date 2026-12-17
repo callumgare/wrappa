@@ -2,7 +2,7 @@
 
 [PuTTY](https://www.chiark.greenend.org.uk/~sgtatham/putty/), the Windows SSH
 and telnet client, as a Mac app through the [wine module](../../docs/modules/wine.md).
-PuTTY is one `.exe` with no installer, so the build makes a Windows prefix and
+PuTTY's `.exe` needs no installer, so the build makes a Windows prefix and
 adds the program to it. The build downloads PuTTY from its author's site,
 pinned by checksum.
 

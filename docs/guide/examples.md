@@ -74,7 +74,7 @@ store so a rebuild keeps them.
 <!-- example: examples/putty/app.wap -->
 ```dockerfile
 # PuTTY, the Windows SSH and telnet client, as a Mac app through the wine module.
-# PuTTY is one .exe with no installer, so the build only makes a prefix and adds it;
+# PuTTY's .exe needs no installer, so the build only makes a prefix and adds it;
 # its saved sessions and host keys live in the registry, kept in a store between
 # launches and rebuilds.
 USE wine

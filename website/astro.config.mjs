@@ -53,11 +53,26 @@ export default defineConfig({
               link: '/guide/start/install/',
               icon: 'open-book',
               items: [
-                { label: 'Get started', items: ['guide/start/install', 'guide/start/first-app'] },
+                {
+                  label: 'Get started',
+                  items: ['guide/start/install', 'guide/start/first-app', 'guide/start/game-with-saves', 'guide/start/windows-program'],
+                },
                 {
                   label: 'Concepts',
                   items: ['guide/concepts/how-wrappa-works', 'guide/concepts/syntax-basics', 'guide/concepts/for-docker-users'],
                 },
+                {
+                  label: 'How-to guides',
+                  items: [
+                    'guide/how-to/download-safely',
+                    'guide/how-to/unpack',
+                    'guide/how-to/edit-settings',
+                    'guide/how-to/files-from-your-mac',
+                    'guide/how-to/keep-saves',
+                    'guide/how-to/windows-installer',
+                  ],
+                },
+                { label: 'Troubleshooting', items: ['guide/troubleshooting/build-fails', 'guide/troubleshooting/app-wont-open'] },
                 { label: 'Examples', items: ['guide/examples'] },
                 { label: 'Code editors', items: ['language-support'] },
               ],

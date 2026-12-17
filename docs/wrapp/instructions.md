@@ -107,7 +107,7 @@ ADD --chmod=755 --checksum=sha256:9e2a… https://example.com/tool MacOS/  # a p
 ADD --checksum=sha256:5614… --unpack=ScummVM.app \
     https://downloads.scummvm.org/frs/scummvm/2026.4.0/scummvm-2026.4.0-macosx.dmg \
     Resources/ScummVM.app                             # one folder from a disk image
-ADD --checksum=sha256:4c13… --unpack=opengfx-7.1.tar --unpack \
+ADD --checksum=sha256:928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846 --unpack=opengfx-7.1.tar --unpack \
     https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip \
     Resources/baseset/                                # a tar inside a zip, both unpacked
 ADD --checksum=sha256:5320… --mirror=https://mirror.example.org/bass-cd-1.2.zip --unpack \
@@ -1955,7 +1955,7 @@ RUN [--network=none|default] [--uses=<program>]… [--mount=…]… [--monitor-p
 RUN chmod +x MacOS/stay-awake.sh
 RUN mkdir -p Resources/games && cp -R Resources/bass-cd-1.2 Resources/games/bass
 RUN --network=default ./fetch-translations.sh          # a command that needs the network
-RUN --mount=type=fetch,url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip,sha256=4c13…,target=opengfx.zip \
+RUN --mount=type=fetch,url=https://cdn.openttd.org/opengfx-releases/7.1/opengfx-7.1-all.zip,sha256=928fcf34efd0719a3560cbab6821d71ce686b6315e8825360fba87a7a94d7846,target=opengfx.zip \
     unzip -q opengfx.zip -x '__MACOSX/*' -d Resources/baseset
 RUN --fail-when=stuck --timeout=2h wine setup.exe      # with the wine module, and a SIGNAL stuck
 ```
