@@ -31,6 +31,8 @@
   --active: rgba(31, 99, 224, 0.09);
   --glass: rgba(255, 255, 255, 0.28);
   --glass-line: rgba(28, 34, 48, 0.38);
+  --tile: #ffffff;
+  --tile-shadow: rgba(28, 34, 48, 0.12);
   --icon-a: #e6e9ef;
   --icon-b: #f7f8fb;
   --btn: #1f63e0;
@@ -107,6 +109,8 @@
   --active: rgba(110, 162, 255, 0.13);
   --glass: rgba(255, 255, 255, 0.06);
   --glass-line: rgba(236, 239, 245, 0.45);
+  --tile: #2a2c33;
+  --tile-shadow: rgba(0, 0, 0, 0.4);
   --icon-a: #33363b;
   --icon-b: #44474d;
   --btn: #4a8dff;

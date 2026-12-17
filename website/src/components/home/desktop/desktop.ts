@@ -51,16 +51,17 @@ class HomeDesktop extends HTMLElement {
   }
 
   /**
-   * The layer stack scales down to fit between the editor and the glass's right edge. Its drawn
-   * width (the tilted 240px squares) is about 340px, and it keeps 24px clear on each side. The
+   * The layer stack scales down to fit between the editor and the glass's right edge. What it
+   * draws is the 372px tile it sits in (Desktop.astro), which keeps 16px clear on each side. The
    * new size applies at once, with no transition.
    */
   fitStack() {
     const floating = getComputedStyle(this.scene).position === 'absolute';
-    const fit = floating ? Math.min(1, Math.max(0.4, (this.clientWidth * 0.48 - 50 - 48) / 340)).toFixed(3) : '';
-    if (this.stack.style.getPropertyValue('--fit') === fit) return;
+    const fit = floating ? Math.min(1, Math.max(0.4, (this.clientWidth * 0.48 - 50 - 32) / 372)).toFixed(3) : '';
+    // Set on the scene, so the tile behind the stack scales with it
+    if (this.scene.style.getPropertyValue('--fit') === fit) return;
     this.stack.style.transition = 'none';
-    this.stack.style.setProperty('--fit', fit);
+    this.scene.style.setProperty('--fit', fit);
     void this.stack.offsetWidth;
     this.stack.style.transition = '';
   }
