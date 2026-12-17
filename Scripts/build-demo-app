@@ -11,6 +11,8 @@
 #     WRAPPA_NOTARY_PROFILE (default notary, the profile Second Chance's releases use too):
 #       xcrun notarytool store-credentials notary --apple-id <id> --team-id <team>
 #   - the network (the signature's timestamp, and notarising)
+#   - someone logged in at the Mac, for the login keychain both are in (run from elsewhere, it
+#     runs itself in their session: see below)
 #
 # A notarised copy is kept in .build/demo-app/ with a key of what made it (the demo's files,
 # the launcher, the builder's revision, the identity), and reused while that's unchanged, as
@@ -21,6 +23,52 @@ set -euo pipefail
 wrappa=${1:A}
 cd "${0:A:h}/.."
 root=$PWD
+
+# The identity's private key and notarytool's credentials are in the login keychain, which
+# opens only in the person's logged-in session. Run from elsewhere (over SSH, or an agent's
+# shell), the script runs itself again as a launchd job in that session (the gui/<uid>
+# domain), showing its output here and ending with its status.
+if [[ -z ${WRAPPA_IN_GUI_SESSION:-} ]] \
+  && ! security show-keychain-info ~/Library/Keychains/login.keychain-db >/dev/null 2>&1; then
+  domain=gui/$UID
+  if ! launchctl print $domain >/dev/null 2>&1; then
+    print -u2 "error: the login keychain is locked and no one is logged in at this Mac; the demo app is signed with its Developer ID, so log in first"
+    exit 1
+  fi
+  print "the login keychain is locked here: running in the logged-in session, as a launchd job"
+  label=cafe.cals.wrappa.build-demo-app.$$
+  job=$(mktemp -d)
+  plist=$job/job.plist
+  : >$job/log
+  plutil -create xml1 $plist
+  plutil -insert Label -string $label $plist
+  plutil -insert WorkingDirectory -string $root $plist
+  plutil -insert StandardOutPath -string $job/log $plist
+  plutil -insert StandardErrorPath -string $job/log $plist
+  plutil -insert RunAtLoad -bool true $plist
+  plutil -insert ProgramArguments -array $plist
+  # The status is written last, so its file appearing means the run is over.
+  for arg in /bin/zsh -c '"$0" "$1"; print $? >$2.tmp && mv $2.tmp $2' \
+    ${0:A} $wrappa $job/status; do
+    plutil -insert ProgramArguments -string $arg -append $plist
+  done
+  plutil -insert EnvironmentVariables -dictionary $plist
+  plutil -insert EnvironmentVariables.PATH -string $PATH $plist
+  plutil -insert EnvironmentVariables.WRAPPA_IN_GUI_SESSION -string 1 $plist
+  for name in WRAPPA_SIGN_IDENTITY WRAPPA_NOTARY_PROFILE; do
+    [[ -n ${(P)name:-} ]] && plutil -insert EnvironmentVariables.$name -string ${(P)name} $plist
+  done
+  tail -f $job/log &
+  tailing=$!
+  stop() { kill $tailing 2>/dev/null; launchctl bootout $domain/$label 2>/dev/null; rm -rf $job; }
+  trap 'stop; exit 130' INT TERM
+  launchctl bootstrap $domain $plist
+  while [[ ! -f $job/status ]]; do sleep 1; done
+  sleep 0.5
+  job_status=$(<$job/status)
+  stop
+  exit $job_status
+fi
 
 identity=${WRAPPA_SIGN_IDENTITY:-}
 if [[ -z $identity ]]; then

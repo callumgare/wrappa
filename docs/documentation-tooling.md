@@ -266,7 +266,10 @@ It needs a `Developer ID Application` identity in the keychain (named by
 `WRAPPA_SIGN_IDENTITY`, or else the keychain's only one), `notarytool`'s
 credentials stored once as a keychain profile (named by
 `WRAPPA_NOTARY_PROFILE`, by default `notary`, the one Second Chance's
-releases use), and the network.
+releases use), and the network. Both are in the login keychain, which opens
+only in the person's logged-in session: run from elsewhere (over SSH, or an
+agent's shell), the script runs itself again there as a launchd job (in the
+`gui/<uid>` domain), shows its output and ends with its status.
 Notarising takes minutes, so the notarised zip is kept in `.build/demo-app/`
 and reused while the demo's files, the launcher, the builder's revision and
 the identity are unchanged.
