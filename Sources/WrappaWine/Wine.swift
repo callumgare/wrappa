@@ -7,7 +7,7 @@ import WrappaWineHandlers
 public enum Wine: CoreModule {
   /// The module, as wrappa reads it: its .wap file, its handlers and the modules it uses.
   public static let source = CoreModuleSource(
-    name: "wine", fileText: fileText, revision: "e1539bc9bf0cafb2",
+    name: "wine", fileText: fileText, revision: "7e4e195a09fbf2e9",
     handlers: WineHandlers.handlers,
     uses: [Rosetta.self])
 

@@ -260,7 +260,9 @@ public struct Schema: Sendable, Hashable {
     }
     if value == .null && admitsNull { return nil }
     if let type, !Schema.matches(value, type: type) {
-      return "expected \(Schema.kindName(of: self)), got \(value.kindName) \(value)"
+      // null is its own kind: "got null", not "got null null".
+      let got = value == .null ? "null" : "\(value.kindName) \(value)"
+      return "expected \(Schema.kindName(of: self)), got \(got)"
     }
     if let allowed = json["enum"]?.arrayValue, !allowed.contains(value) {
       let list = allowed.map(\.description).joined(separator: ", ")
